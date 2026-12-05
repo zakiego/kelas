@@ -1,28 +1,17 @@
-import { useEffect, useState } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { AppShell } from "@/components/app-shell"
 import { PathCard } from "@/components/path-card"
-import { paths } from "@/lessons"
-import { allStats, type PathStats } from "@/lib/learner"
+import { readSnapshot, useSnapshot } from "@/hooks/use-progress"
+import { allStats } from "@/lib/learner"
 
 export const Route = createFileRoute("/paths/")({
+  loader: () => ({ snapshot: readSnapshot() }),
   head: () => ({ meta: [{ title: "Paths · Kelas" }] }),
   component: PathsPage,
 })
 
-const empty = (): PathStats[] =>
-  paths.map((path) => ({
-    path,
-    done: 0,
-    total: path.lessons.length,
-    steps: 0,
-    nextIndex: 0,
-  }))
-
 function PathsPage() {
-  const [stats, setStats] = useState<PathStats[]>(empty)
-
-  useEffect(() => setStats(allStats()), [])
+  const stats = allStats(useSnapshot(Route.useLoaderData().snapshot).progress)
 
   return (
     <AppShell title="Paths">

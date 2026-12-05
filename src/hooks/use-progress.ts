@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useState } from "react"
+import { createIsomorphicFn } from "@tanstack/react-start"
+import { getCookie } from "@tanstack/react-start/server"
+import {
+  PROGRESS_COOKIE,
+  decodeSnapshot,
+  encodeSnapshot,
+  type Last,
+  type Snapshot,
+} from "@/lib/progress-cookie"
 import { pullProgress, pushProgress } from "@/lib/sync"
 
 const PREFIX = "kelas:progress:"
+const LAST = "kelas:last"
 const EVENT = "kelas:progress"
 const key = (slug: string) => `${PREFIX}${slug}`
 
@@ -22,6 +32,7 @@ function write(slug: string, steps: number[]) {
   try {
     localStorage.setItem(key(slug), JSON.stringify(steps))
   } catch {}
+  mirrorCookie()
 }
 
 function localEntries() {
@@ -34,6 +45,56 @@ function localEntries() {
     }
   } catch {}
   return out
+}
+
+export function saveLast(path: string, lesson: string) {
+  try {
+    localStorage.setItem(LAST, JSON.stringify({ path, lesson }))
+  } catch {}
+  mirrorCookie()
+}
+
+export function readLast(): Last | null {
+  try {
+    const raw = localStorage.getItem(LAST)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
+function localSnapshot(): Snapshot {
+  return { progress: localEntries(), last: readLast() }
+}
+
+// Keeps the cookie copy in step, so the next page the server renders matches.
+function mirrorCookie() {
+  try {
+    document.cookie = `${PROGRESS_COOKIE}=${encodeSnapshot(localSnapshot())}; Path=/; Max-Age=31536000; SameSite=Lax`
+  } catch {}
+}
+
+// For route loaders: the cookie copy on the server, localStorage in the browser.
+export const readSnapshot = createIsomorphicFn()
+  .server(() => decodeSnapshot(getCookie(PROGRESS_COOKIE)))
+  .client(localSnapshot)
+
+// The first render after a page load has to match the server's HTML. Anything
+// that mounts later (a client navigation) can read localStorage right away.
+let hydrated = false
+
+export function useSnapshot(initial: Snapshot) {
+  const [snap, setSnap] = useState(() => (hydrated ? localSnapshot() : initial))
+  const version = useProgressVersion()
+
+  useEffect(() => {
+    hydrated = true
+    setSnap(localSnapshot())
+    // Writes the cookie for progress saved before the cookie existed.
+    mirrorCookie()
+  }, [version])
+
+  return snap
 }
 
 const notify = () => window.dispatchEvent(new Event(EVENT))
@@ -72,14 +133,19 @@ export function useProgressVersion() {
   return version
 }
 
-export function useProgress(slug: string) {
-  const [done, setDone] = useState<number[]>([])
-  const [ready, setReady] = useState(false)
+// `initial` comes from the route's snapshot, so the server can render the
+// step the learner is on. `loaded` turns true once localStorage has been read.
+export function useProgress(slug: string, initial?: number[]) {
+  const [done, setDone] = useState<number[]>(() =>
+    hydrated ? read(slug) : (initial ?? [])
+  )
+  const [loaded, setLoaded] = useState(false)
   const version = useProgressVersion()
 
   useEffect(() => {
+    hydrated = true
     setDone(read(slug))
-    setReady(true)
+    setLoaded(true)
   }, [slug, version])
 
   const complete = useCallback(
@@ -99,13 +165,6 @@ export function useProgress(slug: string) {
     setDone([])
   }, [slug])
 
-  return { done, ready, complete, reset }
-}
-
-export function readProgress(slug: string) {
-  return read(slug)
-}
-
-export function isLessonDone(key: string, steps: number) {
-  return read(key).length >= steps
+  const ready = loaded || hydrated || initial !== undefined
+  return { done, ready, loaded, complete, reset }
 }

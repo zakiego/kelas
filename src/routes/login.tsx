@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { authClient } from "@/lib/auth-client"
+import { getAuthState } from "@/lib/sync"
 
 export const Route = createFileRoute("/login")({
   validateSearch: (
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/login")({
     // Better Auth sends failed sign-ins back here with ?error=<code>.
     error: typeof s.error === "string" ? s.error : undefined,
   }),
+  // Read on the server, so the page renders its sign-in buttons on first paint.
+  loader: () => getAuthState().catch(() => null),
   head: () => ({
     meta: [
       { title: "Sign in · Kelas" },
@@ -34,7 +37,10 @@ const PROVIDERS = {
 
 function Login() {
   const { next, error } = Route.useSearch()
-  const { ready, user, providers } = useAccount()
+  const auth = Route.useLoaderData()
+  const account = useAccount()
+  const { ready, user, providers } =
+    account.ready || !auth ? account : { ...auth, ready: true }
   const [pending, setPending] = useState<string | null>(null)
 
   return (

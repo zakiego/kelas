@@ -1,19 +1,15 @@
-import { useEffect, useState } from "react"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { ArrowRightIcon, CheckIcon } from "lucide-react"
 import { AppShell } from "@/components/app-shell"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
+import { readSnapshot, useSnapshot } from "@/hooks/use-progress"
 import { roadmap } from "@/lessons"
-import {
-  allStats,
-  roadmapStats,
-  type PathStats,
-  type RoadmapStats,
-} from "@/lib/learner"
+import { allStats, roadmapStats, type PathStats } from "@/lib/learner"
 import { cn } from "@/lib/utils"
 
 export const Route = createFileRoute("/roadmap")({
+  loader: () => ({ snapshot: readSnapshot() }),
   head: () => ({
     meta: [
       { title: `${roadmap.title} roadmap · Kelas` },
@@ -23,27 +19,9 @@ export const Route = createFileRoute("/roadmap")({
   component: RoadmapPage,
 })
 
-// Zeroed stats for the server render, replaced from localStorage in an effect.
-const empty = (): RoadmapStats =>
-  roadmapStats(
-    roadmap,
-    roadmap.stages.flatMap((s) =>
-      s.paths.map((path) => ({
-        path,
-        done: 0,
-        total: path.lessons.length,
-        steps: 0,
-        nextIndex: 0,
-      }))
-    )
-  )
-
 function RoadmapPage() {
-  const [stats, setStats] = useState<RoadmapStats | null>(null)
-
-  useEffect(() => setStats(roadmapStats(roadmap, allStats())), [])
-
-  const r = stats ?? empty()
+  const { progress } = useSnapshot(Route.useLoaderData().snapshot)
+  const r = roadmapStats(roadmap, allStats(progress))
   const minutes = r.stages
     .flatMap((s) => s.paths)
     .reduce((m, s) => m + s.path.lessons.reduce((n, l) => n + l.minutes, 0), 0)
@@ -75,7 +53,7 @@ function RoadmapPage() {
         <ol className="flex flex-col" aria-label="Stages">
           {r.stages.map((stage, i) => {
             const done = stage.paths.every((s) => s.done === s.total)
-            const current = !!stats && stage.paths.some((s) => s === r.next)
+            const current = stage.paths.some((s) => s === r.next)
             const last = i === r.stages.length - 1
             return (
               <li
@@ -113,11 +91,7 @@ function RoadmapPage() {
                     {stage.title}
                   </h2>
                   {stage.paths.map((s) => (
-                    <PathRow
-                      key={s.path.slug}
-                      stats={s}
-                      next={!!stats && s === r.next}
-                    />
+                    <PathRow key={s.path.slug} stats={s} next={s === r.next} />
                   ))}
                 </div>
               </li>

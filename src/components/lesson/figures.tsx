@@ -459,8 +459,17 @@ const WORDS = ["cat", "dog"]
 const SIZE = 5
 const STAGES = 5
 
+// As wide as the final number from the first frame, so the centered line
+// doesn't re-center as 0 counts up to 312.
 function Count({ to }: { to: number }) {
-  return <span className="text-brand tabular-nums">{useCountUp(to)}</span>
+  return (
+    <span
+      className="inline-block text-left text-brand tabular-nums"
+      style={{ minWidth: `${String(to).length}ch` }}
+    >
+      {useCountUp(to)}
+    </span>
+  )
 }
 
 function Buckets() {
