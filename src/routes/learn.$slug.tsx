@@ -5,7 +5,6 @@ import {
   redirect,
   useNavigate,
 } from "@tanstack/react-router"
-import { Button } from "@/components/ui/button"
 import { FinishLink, FocusPlayer } from "@/components/lesson/focus-player"
 import { getPath, getShort } from "@/lessons"
 import { highlightLesson } from "@/lib/highlight"
@@ -47,16 +46,6 @@ function ShortLessonPage() {
       onExit={() => navigate({ to: "/" })}
       finishTitle="Lesson complete"
       next={<FinishLink render={<Link to="/paths" />}>Find a path</FinishLink>}
-      back={
-        <Button
-          variant="outline"
-          size="lg"
-          className="h-12 text-base"
-          onClick={() => navigate({ to: "/" })}
-        >
-          Home
-        </Button>
-      }
     />
   )
 }
