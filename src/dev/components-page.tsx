@@ -70,6 +70,9 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
         <State label="Reading" flush>
           <LessonFooter praised={false} canGo onContinue={noop} />
         </State>
+        <State label="Later step" flush>
+          <LessonFooter praised canGo onContinue={noop} onBack={noop} />
+        </State>
       </div>
     ),
   },

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { ArrowRightIcon, CheckIcon, XIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import { Progress } from "@/components/ui/progress"
@@ -74,6 +74,11 @@ export function FocusPlayer({
     window.scrollTo({ top: 0 })
   }
 
+  const back = () => {
+    setIndex((i) => Math.max(0, Math.min(i, total) - 1))
+    window.scrollTo({ top: 0 })
+  }
+
   return (
     // Clips the sideways shift below, without making a scroll box that breaks the sticky bar.
     <div className="overflow-x-clip bg-background">
@@ -136,7 +141,18 @@ export function FocusPlayer({
             <h1 className="animate-rise text-2xl font-semibold tracking-tight">
               {finishTitle}
             </h1>
-            <div className="flex w-full animate-rise flex-col">{next}</div>
+            <div className="flex w-full animate-rise flex-col gap-2">
+              {next}
+              <Button
+                variant="ghost"
+                size="lg"
+                className="h-11 text-[0.9375rem] text-muted-foreground"
+                onClick={back}
+              >
+                <ArrowLeftIcon data-icon="inline-start" />
+                Back
+              </Button>
+            </div>
           </main>
         ) : (
           <>
@@ -170,6 +186,7 @@ export function FocusPlayer({
               praised={stepDone && !isRead}
               canGo={canGo}
               onContinue={go}
+              onBack={index > 0 ? back : undefined}
             />
           </>
         )}
@@ -184,11 +201,14 @@ export function LessonFooter({
   praised,
   canGo,
   onContinue,
+  onBack,
 }: {
   hidden?: boolean
   praised: boolean
   canGo: boolean
   onContinue: () => void
+  // Left out on the first step, where there's nothing to go back to.
+  onBack?: () => void
 }) {
   return (
     <footer
@@ -198,6 +218,17 @@ export function LessonFooter({
       )}
     >
       <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        {onBack && (
+          <Button
+            variant="ghost"
+            size="lg"
+            className="-ml-2 h-11 text-[0.9375rem] text-muted-foreground"
+            onClick={onBack}
+          >
+            <ArrowLeftIcon data-icon="inline-start" />
+            Back
+          </Button>
+        )}
         <p
           className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-muted-foreground"
           aria-live="polite"
