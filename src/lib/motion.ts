@@ -9,7 +9,7 @@ export const reduceMotion = () =>
 // FLIP for every [data-flip] element under `ref`. Call `snapshot()` right before
 // the state change: on the next render each element that moved slides from where
 // it was to where it is now.
-export function useFlip<T extends HTMLElement>() {
+export function useFlip<T extends HTMLElement>(ms = 560) {
   const ref = useRef<T>(null)
   const rects = useRef<Map<string, DOMRect> | null>(null)
   const [tick, setTick] = useState(0)
@@ -33,16 +33,18 @@ export function useFlip<T extends HTMLElement>() {
     root.querySelectorAll<HTMLElement>("[data-flip]").forEach((el) => {
       const from = was.get(el.dataset.flip!)
       if (!from) return
+      // Drop a slide still in flight, so `now` is the real layout position.
+      el.getAnimations().forEach((an) => an.cancel())
       const now = el.getBoundingClientRect()
       const dx = from.left - now.left
       const dy = from.top - now.top
       if (Math.abs(dx) + Math.abs(dy) < 1) return
       el.animate(
         [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
-        { duration: 560, easing: EASE }
+        { duration: ms, easing: EASE }
       )
     })
-  }, [tick])
+  }, [tick, ms])
 
   return { ref, snapshot }
 }
