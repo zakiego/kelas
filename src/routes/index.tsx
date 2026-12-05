@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { Landing } from "@/components/landing"
+import { readSnapshot } from "@/hooks/use-progress"
 
 const URL = "https://kelas.zakiego.com/"
 const TITLE = "Kelas: learn how code works by trying it"
@@ -8,6 +9,7 @@ const DESCRIPTION =
 const IMAGE = `${URL}og.png`
 
 export const Route = createFileRoute("/")({
+  loader: () => ({ snapshot: readSnapshot() }),
   head: () => ({
     meta: [
       { title: TITLE },

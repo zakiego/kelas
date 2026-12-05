@@ -18,6 +18,8 @@ import { cn } from "@/lib/utils"
 type Props = {
   lesson: Lesson
   progressKey: string
+  // Steps already done, from the route's snapshot, so the server renders the right step.
+  initialDone?: number[]
   tokens?: LessonTokens
   onExit: () => void
   // The finish screen's only action.
@@ -29,24 +31,32 @@ type Props = {
 export function FocusPlayer({
   lesson,
   progressKey,
+  initialDone,
   tokens,
   onExit,
   next,
   finishTitle,
 }: Props) {
   const total = lesson.blocks.length
-  const { done, ready, complete } = useProgress(progressKey)
-  const [index, setIndex] = useState(0)
+  const { done, ready, loaded, complete } = useProgress(
+    progressKey,
+    initialDone
+  )
+  // Resume at the first unfinished step. A finished lesson opens on its finish screen.
+  const resume = (steps: number[]) => {
+    const first = lesson.blocks.findIndex((_, i) => !steps.includes(i))
+    return first === -1 ? total : first
+  }
+  const [index, setIndex] = useState(() => resume(done))
   const typing = useTyping()
 
-  // Resume at the first unfinished step. A finished lesson opens on its finish screen.
+  // localStorage is the source of truth; it only disagrees with the snapshot
+  // when the cookie copy was missing or stale.
   useEffect(() => {
-    if (!ready) return
-    const first = lesson.blocks.findIndex((_, i) => !done.includes(i))
-    setIndex(first === -1 ? total : first)
+    if (loaded) setIndex(resume(done))
     // Only on load: later completions move the index through Continue.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready])
+  }, [loaded])
 
   const finished = index >= total
   const block = lesson.blocks[Math.min(index, total - 1)]
@@ -61,7 +71,7 @@ export function FocusPlayer({
     isRead,
     stepDone,
     content: contentRef,
-    enabled: ready && !finished,
+    enabled: loaded && !finished,
   })
   const tutorOn = tutor.open
   const phone = usePhone()

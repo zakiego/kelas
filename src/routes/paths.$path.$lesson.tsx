@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import {
   Link,
   createFileRoute,
@@ -10,8 +10,7 @@ import { Button } from "@/components/ui/button"
 import { FinishLink, FocusPlayer } from "@/components/lesson/focus-player"
 import { getPathLesson, progressKey } from "@/lessons"
 import { highlightLesson } from "@/lib/highlight"
-import { isLessonDone } from "@/hooks/use-progress"
-import { saveLast } from "@/lib/learner"
+import { readSnapshot, saveLast, useSnapshot } from "@/hooks/use-progress"
 
 export const Route = createFileRoute("/paths/$path/$lesson")({
   loader: async ({ params }) => {
@@ -19,7 +18,12 @@ export const Route = createFileRoute("/paths/$path/$lesson")({
     const tokens = await highlightLesson({
       data: { path: params.path, lesson: params.lesson },
     })
-    return { path: params.path, lesson: params.lesson, tokens }
+    return {
+      path: params.path,
+      lesson: params.lesson,
+      tokens,
+      snapshot: readSnapshot(),
+    }
   },
   head: ({ params }) => {
     const hit = getPathLesson(params.path, params.lesson)
@@ -42,19 +46,20 @@ function PathLessonPage() {
     params.path,
     params.lesson
   )!
-  const [locked, setLocked] = useState(false)
+  const { progress } = useSnapshot(params.snapshot)
   const toPath = () =>
     navigate({ to: "/paths/$path", params: { path: path.slug } })
+  const steps = (slug: string) => progress[progressKey(path.slug, slug)] ?? []
 
   // A lesson opens once the one before it is passed.
+  const locked =
+    !!prev &&
+    steps(prev.slug).length < prev.blocks.length &&
+    steps(lesson.slug).length < lesson.blocks.length
+
   useEffect(() => {
     saveLast(path.slug, lesson.slug)
-    setLocked(
-      !!prev &&
-        !isLessonDone(progressKey(path.slug, prev.slug), prev.blocks.length) &&
-        !isLessonDone(progressKey(path.slug, lesson.slug), lesson.blocks.length)
-    )
-  }, [path, prev, lesson])
+  }, [path, lesson])
 
   if (locked && prev) {
     return (
@@ -97,6 +102,7 @@ function PathLessonPage() {
       key={lesson.slug}
       lesson={lesson}
       progressKey={progressKey(path.slug, lesson.slug)}
+      initialDone={steps(lesson.slug)}
       tokens={params.tokens}
       onExit={toPath}
       finishTitle={next ? "Lesson complete" : "Path complete"}

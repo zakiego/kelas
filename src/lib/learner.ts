@@ -1,8 +1,6 @@
-import { readProgress } from "@/hooks/use-progress"
 import { paths, progressKey } from "@/lessons"
 import type { Path } from "@/lessons/types"
-
-const LAST = "kelas:last"
+import type { Snapshot } from "@/lib/progress-cookie"
 
 export type PathStats = {
   path: Path
@@ -12,10 +10,13 @@ export type PathStats = {
   nextIndex: number
 }
 
-// Progress lives in localStorage until there are accounts, so read it in effects only.
-export function pathStats(path: Path): PathStats {
+// Counts come from a snapshot, so the server and the browser compute the same thing.
+export function pathStats(
+  path: Path,
+  progress: Snapshot["progress"]
+): PathStats {
   const counts = path.lessons.map(
-    (l) => readProgress(progressKey(path.slug, l.slug)).length
+    (l) => progress[progressKey(path.slug, l.slug)]?.length ?? 0
   )
   const finished = path.lessons.map((l, i) => counts[i] >= l.blocks.length)
   const next = finished.findIndex((f) => !f)
@@ -28,21 +29,16 @@ export function pathStats(path: Path): PathStats {
   }
 }
 
-export function allStats() {
-  return paths.map(pathStats)
+export function allStats(progress: Snapshot["progress"]) {
+  return paths.map((p) => pathStats(p, progress))
 }
 
-export function saveLast(path: string, lesson: string) {
-  try {
-    localStorage.setItem(LAST, JSON.stringify({ path, lesson }))
-  } catch {}
-}
-
-export function readLast(): { path: string; lesson: string } | null {
-  try {
-    const raw = localStorage.getItem(LAST)
-    return raw ? JSON.parse(raw) : null
-  } catch {
-    return null
+// The path the learner is on: the one opened last, else the first one started.
+export function currentStats(snap: Snapshot) {
+  const stats = allStats(snap.progress)
+  const last = snap.last && stats.find((s) => s.path.slug === snap.last!.path)
+  return {
+    stats,
+    current: last || stats.find((s) => s.steps > 0 && s.done < s.total),
   }
 }

@@ -1,17 +1,16 @@
-import { useEffect, useState } from "react"
 import { Link, createFileRoute, notFound } from "@tanstack/react-router"
 import { ArrowRightIcon, CheckIcon, LockIcon } from "lucide-react"
 import { AppShell } from "@/components/app-shell"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { readProgress } from "@/hooks/use-progress"
+import { readSnapshot, useSnapshot } from "@/hooks/use-progress"
 import { getPath, progressKey } from "@/lessons"
 import { cn } from "@/lib/utils"
 
 export const Route = createFileRoute("/paths/$path/")({
   loader: ({ params }) => {
     if (!getPath(params.path)) throw notFound()
-    return { path: params.path }
+    return { path: params.path, snapshot: readSnapshot() }
   },
   head: ({ params }) => {
     const path = getPath(params.path)
@@ -28,20 +27,14 @@ export const Route = createFileRoute("/paths/$path/")({
 })
 
 function PathPage() {
-  const { path: slug } = Route.useLoaderData()
+  const { path: slug, snapshot } = Route.useLoaderData()
   const path = getPath(slug)!
-  const [done, setDone] = useState<number[] | null>(null)
+  const { progress } = useSnapshot(snapshot)
+  const done = path.lessons.map(
+    (l) => progress[progressKey(path.slug, l.slug)]?.length ?? 0
+  )
 
-  useEffect(() => {
-    setDone(
-      path.lessons.map(
-        (l) => readProgress(progressKey(path.slug, l.slug)).length
-      )
-    )
-  }, [path])
-
-  const isDone = (i: number) =>
-    !!done && done[i] >= path.lessons[i].blocks.length
+  const isDone = (i: number) => done[i] >= path.lessons[i].blocks.length
   const finished = path.lessons.filter((_, i) => isDone(i)).length
   const nextIndex = path.lessons.findIndex((_, i) => !isDone(i))
   const minutes = path.lessons.reduce((m, l) => m + l.minutes, 0)
@@ -145,7 +138,7 @@ function PathPage() {
                       }
                     >
                       {state === "next"
-                        ? done?.[i]
+                        ? done[i]
                           ? "Continue"
                           : "Start"
                         : state === "done"

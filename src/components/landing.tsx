@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react"
-import { Link } from "@tanstack/react-router"
+import { useState } from "react"
+import { Link, useLoaderData } from "@tanstack/react-router"
 import { ArrowRightIcon, CheckIcon } from "lucide-react"
 import { AccountButton, useAccount } from "@/components/account"
 import { Brand } from "@/components/brand"
@@ -15,7 +15,8 @@ import {
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { getPath, paths } from "@/lessons"
-import { allStats, readLast } from "@/lib/learner"
+import { useSnapshot } from "@/hooks/use-progress"
+import { currentStats } from "@/lib/learner"
 import { cn } from "@/lib/utils"
 
 const hashing = getPath("hashing")!
@@ -30,25 +31,16 @@ const FIRST: StartLink = {
 
 // A new visitor starts the hashing path. Someone with progress goes back to
 // the lesson they left, the same rule the app home uses.
-function useStartLink() {
-  const [link, setLink] = useState<StartLink & { returning?: boolean }>(FIRST)
-
-  useEffect(() => {
-    const stats = allStats()
-    const last = readLast()
-    const current =
-      (last && stats.find((s) => s.path.slug === last.path)) ??
-      stats.find((s) => s.steps > 0 && s.done < s.total)
-    if (!current || current.steps === 0) return
-    setLink({
-      label: "Continue learning",
-      returning: true,
-      path: current.path.slug,
-      lesson: current.path.lessons[current.nextIndex].slug,
-    })
-  }, [])
-
-  return link
+function useStartLink(): StartLink & { returning?: boolean } {
+  const snap = useSnapshot(useLoaderData({ from: "/" }).snapshot)
+  const { current } = currentStats(snap)
+  if (!current || current.steps === 0) return FIRST
+  return {
+    label: "Continue learning",
+    returning: true,
+    path: current.path.slug,
+    lesson: current.path.lessons[current.nextIndex].slug,
+  }
 }
 
 function StartButton({ link }: { link: StartLink }) {
