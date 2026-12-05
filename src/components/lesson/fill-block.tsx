@@ -38,7 +38,11 @@ export function FillBlock({
   const [tries, setTries] = useState(0)
   const [solved, setSolved] = useState(done)
   const wrong = tries > 0 && !solved
-  const width = Math.max(...answers.map((a) => a.length), 3) + 2
+  // Grow with the typed text. The extra 1ch keeps room for the caret, and the
+  // calc adds the input's own padding and border so the text never gets clipped.
+  const minChars = Math.max(...answers.map((a) => a.length), 3)
+  const chars = Math.max(value.length, minChars) + 1
+  const width = `calc(${chars}ch + 0.5rem + 2px)`
 
   const check = (e?: FormEvent) => {
     e?.preventDefault()
@@ -72,9 +76,9 @@ export function FillBlock({
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            style={{ width: `${width}ch` }}
+            style={{ width }}
             className={cn(
-              "mx-0.5 rounded-md border border-dashed border-foreground/25 bg-background px-1 text-center font-mono text-code-foreground outline-none focus:border-ok",
+              "mx-0.5 max-w-full rounded-md border border-dashed border-foreground/25 bg-background px-1 text-center font-mono text-code-foreground outline-none focus:border-ok",
               solved && "border-solid border-ok bg-ok/20",
               wrong && "border-solid border-bad bg-bad/20"
             )}
