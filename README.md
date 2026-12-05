@@ -6,6 +6,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 ## What's inside
 
+- **Roadmap**: Web developer, a list of stages from JavaScript to TypeScript, ui-sdk, hashing, hash tables and JWTs, at `/roadmap`.
 - **Paths**: a path is a list of short lessons, each on its own page. A lesson opens once the one before it is passed.
 - **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, fill the blank, or run code.
 - **Code in the browser**: JavaScript and TypeScript run in a Web Worker with a time limit, so a loop can't freeze the page.
@@ -25,7 +26,7 @@ pnpm dev
 
 ## Add a path
 
-A path is one file in `src/lessons/paths/`. Copy `go.ts`, change the lessons, then add it to `paths` in `src/lessons/index.ts`.
+A path is one file in `src/lessons/paths/`. Copy `go.ts`, change the lessons, then add it to a stage of `roadmap` in `src/lessons/index.ts`, or to the `paths` list after the roadmap if it stands alone.
 
 Step types live in `src/lessons/types.ts`: `read`, `quiz`, `fill`, `run`, `hash-lab` and `code`.
 

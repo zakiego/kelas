@@ -1,6 +1,6 @@
 import { readProgress } from "@/hooks/use-progress"
 import { paths, progressKey } from "@/lessons"
-import type { Path } from "@/lessons/types"
+import type { Path, Roadmap } from "@/lessons/types"
 
 const LAST = "kelas:last"
 
@@ -44,5 +44,31 @@ export function readLast(): { path: string; lesson: string } | null {
     return raw ? JSON.parse(raw) : null
   } catch {
     return null
+  }
+}
+
+export type RoadmapStats = {
+  stages: { title: string; paths: PathStats[] }[]
+  done: number
+  total: number
+  // The first path in the roadmap that isn't finished yet.
+  next?: PathStats
+}
+
+export function roadmapStats(
+  roadmap: Roadmap,
+  stats: PathStats[]
+): RoadmapStats {
+  const find = (slug: string) => stats.find((s) => s.path.slug === slug)!
+  const stages = roadmap.stages.map((s) => ({
+    title: s.title,
+    paths: s.paths.map((p) => find(p.slug)),
+  }))
+  const all = stages.flatMap((s) => s.paths)
+  return {
+    stages,
+    done: all.reduce((n, s) => n + s.done, 0),
+    total: all.reduce((n, s) => n + s.total, 0),
+    next: all.find((s) => s.done < s.total),
   }
 }

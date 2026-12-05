@@ -5,6 +5,7 @@ import handler from "@tanstack/react-start/server-entry"
 const OWN = [
   "/home",
   "/paths",
+  "/roadmap",
   "/learn",
   "/login",
   "/api",
