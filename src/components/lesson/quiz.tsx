@@ -41,7 +41,7 @@ export function Quiz({
 
   return (
     <div className="flex flex-col gap-2.5" role="group" aria-label={question}>
-      <p className="mb-1 text-[15px] font-semibold">{question}</p>
+      <p className="mb-1 text-[0.9375rem] font-semibold">{question}</p>
       {code && (
         <div className="mb-1.5">
           <CodeSnippet code={code} lines={lines} />
@@ -85,7 +85,7 @@ export function Quiz({
         )
       })}
       <p
-        className="min-h-5 text-[13px] text-muted-foreground"
+        className="min-h-5 text-[0.8125rem] text-muted-foreground"
         aria-live="polite"
       >
         {solved ? (

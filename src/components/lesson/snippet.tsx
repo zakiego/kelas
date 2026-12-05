@@ -33,7 +33,7 @@ export function CodeSnippet({
   lines?: CodeLines
 }) {
   return (
-    <pre className="bleed overflow-x-auto rounded-xl bg-code px-4 py-3 font-mono text-[13.5px] leading-[22px] [tab-size:4] text-code-foreground ring-1 ring-foreground/10">
+    <pre className="bleed overflow-x-auto rounded-xl bg-code px-4 py-3 font-mono text-[0.8438rem] leading-[1.375rem] [tab-size:4] text-code-foreground ring-1 ring-foreground/10">
       <code>
         <Tokens lines={lines} fallback={code.src} />
       </code>

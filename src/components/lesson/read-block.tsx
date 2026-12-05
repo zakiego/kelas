@@ -29,7 +29,7 @@ export function ReadBlock({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[15px] leading-relaxed text-foreground/90">
+      <p className="text-[0.9375rem] leading-relaxed text-foreground/90">
         <RichText text={body} />
       </p>
       {figure && <Figure name={figure} />}

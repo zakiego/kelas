@@ -38,7 +38,11 @@ export function FillBlock({
   const [tries, setTries] = useState(0)
   const [solved, setSolved] = useState(done)
   const wrong = tries > 0 && !solved
-  const width = Math.max(...answers.map((a) => a.length), 3) + 2
+  // Grow with the typed text. The extra 1ch keeps room for the caret, and the
+  // calc adds the input's own padding and border so the text never gets clipped.
+  const minChars = Math.max(...answers.map((a) => a.length), 3)
+  const chars = Math.max(value.length, minChars) + 1
+  const width = `calc(${chars}ch + 0.5rem + 2px)`
 
   const check = (e?: FormEvent) => {
     e?.preventDefault()
@@ -58,7 +62,7 @@ export function FillBlock({
           src={solved ? before + answers[0] + after : visual.start}
         />
       )}
-      <pre className="bleed overflow-x-auto rounded-xl bg-code px-4 py-3 font-mono text-base leading-7 [overflow-wrap:anywhere] whitespace-pre-wrap [tab-size:4] text-code-foreground ring-1 ring-foreground/10 sm:text-[13.5px] sm:whitespace-pre">
+      <pre className="bleed overflow-x-auto rounded-xl bg-code px-4 py-3 font-mono text-base leading-7 [overflow-wrap:anywhere] whitespace-pre-wrap [tab-size:4] text-code-foreground ring-1 ring-foreground/10 sm:text-[0.8438rem] sm:whitespace-pre">
         <code>
           <Tokens lines={beforeLines} fallback={before} />
           <input
@@ -72,9 +76,9 @@ export function FillBlock({
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            style={{ width: `${width}ch` }}
+            style={{ width }}
             className={cn(
-              "mx-0.5 rounded-md border border-dashed border-foreground/25 bg-background px-1 text-center font-mono text-code-foreground outline-none focus:border-ok",
+              "mx-0.5 max-w-full rounded-md border border-dashed border-foreground/25 bg-background px-1 text-center font-mono text-code-foreground outline-none focus:border-ok",
               solved && "border-solid border-ok bg-ok/20",
               wrong && "border-solid border-bad bg-bad/20"
             )}
@@ -85,7 +89,7 @@ export function FillBlock({
       <div className="flex min-h-8 flex-wrap items-center gap-3">
         {solved ? (
           <p
-            className="flex items-center gap-2 text-[13px] font-medium text-ok"
+            className="flex items-center gap-2 text-[0.8125rem] font-medium text-ok"
             aria-live="polite"
           >
             <CheckIcon className="size-4" aria-hidden="true" />
@@ -98,7 +102,7 @@ export function FillBlock({
             </Button>
             {wrong && (
               <p
-                className="text-[13px] text-muted-foreground"
+                className="text-[0.8125rem] text-muted-foreground"
                 aria-live="polite"
               >
                 <span className="font-semibold text-bad">Not quite.</span>{" "}

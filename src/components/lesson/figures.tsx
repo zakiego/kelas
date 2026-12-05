@@ -62,7 +62,7 @@ function Frame({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <figcaption
-          className="min-w-0 flex-1 text-[13px] text-muted-foreground"
+          className="min-w-0 flex-1 text-[0.8125rem] text-muted-foreground"
           aria-live="polite"
         >
           {caption}
@@ -114,7 +114,7 @@ function Hash({
   const full = sha256(text).slice(0, n)
   const shown = useScramble(full, run)
   return (
-    <code className={cn("font-mono text-[13px] text-brand", className)}>
+    <code className={cn("font-mono text-[0.8125rem] text-brand", className)}>
       {base
         ? [...shown].map((c, j) => (
             <span
@@ -131,7 +131,7 @@ function Hash({
 }
 
 const Pending = ({ n = 12 }: { n?: number }) => (
-  <code className="font-mono text-[13px] text-muted-foreground/40">
+  <code className="font-mono text-[0.8125rem] text-muted-foreground/40">
     {"·".repeat(n)}
   </code>
 )
@@ -169,7 +169,7 @@ function Fingerprint() {
           <div
             key={r.label}
             className={cn(
-              "grid grid-cols-[16px_minmax(0,1fr)_14px_auto] items-center gap-2.5 px-3 py-2",
+              "grid grid-cols-[1rem_minmax(0,1fr)_0.875rem_auto] items-center gap-2.5 px-3 py-2",
               tile,
               move,
               i === d.at - 1 && "ring-2 ring-brand/60"
@@ -180,8 +180,8 @@ function Fingerprint() {
               aria-hidden="true"
             />
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-[13px]">{r.label}</span>
-              <span className="truncate text-[11px] text-muted-foreground">
+              <span className="truncate text-[0.8125rem]">{r.label}</span>
+              <span className="truncate text-[0.6875rem] text-muted-foreground">
                 {r.size}
               </span>
             </span>
@@ -190,7 +190,7 @@ function Fingerprint() {
               {done ? <Hash text={r.text} /> : <Pending />}
               <span
                 className={cn(
-                  "rounded bg-brand/10 px-1 font-mono text-[10px] text-brand",
+                  "rounded bg-brand/10 px-1 font-mono text-[0.625rem] text-brand",
                   move,
                   done ? "opacity-100" : "scale-90 opacity-0"
                 )}
@@ -231,7 +231,7 @@ function Same() {
           >
             <code
               className={cn(
-                "font-mono text-[13px]",
+                "font-mono text-[0.8125rem]",
                 !done && "text-muted-foreground/50"
               )}
             >
@@ -272,7 +272,7 @@ function Change() {
       endAction="Change it back"
     >
       <div className={cn("flex items-center gap-2.5 px-3 py-2.5", tile)}>
-        <code className="font-mono text-[13px]">hello</code>
+        <code className="font-mono text-[0.8125rem]">hello</code>
         <Arrow />
         <Hash text="hello" run={false} className="text-muted-foreground" />
       </div>
@@ -284,7 +284,7 @@ function Change() {
           d.at === 1 && "ring-2 ring-brand/60"
         )}
       >
-        <code className="font-mono text-[13px]">
+        <code className="font-mono text-[0.8125rem]">
           hell
           <span
             key={word}
@@ -316,7 +316,7 @@ function OneWay() {
   return (
     <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
       <div className={cn("flex items-center gap-2.5 px-3 py-2.5", tile)}>
-        <code className="font-mono text-[13px]">hello</code>
+        <code className="font-mono text-[0.8125rem]">hello</code>
         <Arrow className={cn(move, d.at >= 1 && "text-ok")} />
         {d.at >= 1 ? <Hash text="hello" /> : <Pending />}
         {d.at >= 1 && (
@@ -357,7 +357,7 @@ function OneWay() {
 function Scrambled({ text }: { text: string }) {
   const shown = useScramble(text)
   return (
-    <code className="font-mono text-[13px] text-muted-foreground">{shown}</code>
+    <code className="font-mono text-[0.8125rem] text-muted-foreground">{shown}</code>
   )
 }
 
@@ -451,7 +451,7 @@ function Buckets() {
     <span
       key={k}
       data-flip={`w-${k}`}
-      className="rounded-md bg-brand/10 px-1.5 py-0.5 font-mono text-[12px] text-brand ring-1 ring-brand/20"
+      className="rounded-md bg-brand/10 px-1.5 py-0.5 font-mono text-[0.75rem] text-brand ring-1 ring-brand/20"
     >
       {k}
     </span>
@@ -473,14 +473,14 @@ function Buckets() {
               )}
               style={stagger(i)}
             >
-              <span className="font-mono text-[15px] font-semibold">{ch}</span>
-              <span className="font-mono text-[11px] text-brand">
+              <span className="font-mono text-[0.9375rem] font-semibold">{ch}</span>
+              <span className="font-mono text-[0.6875rem] text-brand">
                 {code(ch)}
               </span>
             </div>
           ))}
       </div>
-      <p className="h-5 text-center font-mono text-[13px]">
+      <p className="h-5 text-center font-mono text-[0.8125rem]">
         {stage >= 2 && (
           <span key={w} className="animate-rise">
             {[...w].map((c) => code(c)).join(" + ")} ={" "}
@@ -488,7 +488,7 @@ function Buckets() {
           </span>
         )}
       </p>
-      <p className="h-5 text-center font-mono text-[13px]">
+      <p className="h-5 text-center font-mono text-[0.8125rem]">
         {stage >= 3 && (
           <span key={w} className="animate-rise">
             {sum} % {SIZE} = <span className="text-brand">{box}</span>
@@ -500,14 +500,14 @@ function Buckets() {
           <div
             key={b}
             className={cn(
-              "flex h-[72px] flex-col items-center justify-end gap-1 pb-1.5",
+              "flex h-[4.5rem] flex-col items-center justify-end gap-1 pb-1.5",
               tile,
               move,
               stage >= 3 && b === box && "ring-2 ring-brand"
             )}
           >
             {landed.filter((k) => sumOf(k) % SIZE === b).map(chip)}
-            <span className="font-mono text-[11px] text-muted-foreground">
+            <span className="font-mono text-[0.6875rem] text-muted-foreground">
               {b}
             </span>
           </div>
@@ -542,7 +542,7 @@ function Box() {
       key={v.id}
       data-flip={v.id}
       className={cn(
-        "rounded-md bg-background px-2 py-1 font-mono text-[13px] text-brand ring-1 ring-foreground/10",
+        "rounded-md bg-background px-2 py-1 font-mono text-[0.8125rem] text-brand ring-1 ring-foreground/10",
         bad && "flex items-center gap-1 bg-bad-soft text-bad ring-bad/40"
       )}
     >
@@ -582,7 +582,7 @@ function Box() {
             </div>
             <span
               className={cn(
-                "rounded-md bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground ring-1 ring-foreground/10",
+                "rounded-md bg-background px-1.5 py-0.5 font-mono text-[0.6875rem] text-muted-foreground ring-1 ring-foreground/10",
                 move,
                 rejected && b.label === "age" && "text-bad ring-bad/40"
               )}
