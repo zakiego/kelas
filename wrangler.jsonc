@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kelas",
+  "account_id": "4ff140db4fae29f31ae5f481dc6fb6a4",
+  "compatibility_date": "2026-11-28",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/server.ts",
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "kelas.zakiego.com", "custom_domain": true }]
+}
