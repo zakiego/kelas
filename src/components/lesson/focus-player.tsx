@@ -112,36 +112,57 @@ export function FocusPlayer({
             </div>
           </main>
 
-          <footer
-            className={cn(
-              "sticky bottom-0 border-t bg-background/95 backdrop-blur-md",
-              typing && "hidden"
-            )}
-          >
-            <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-              <p
-                className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-muted-foreground"
-                aria-live="polite"
-              >
-                {stepDone && !isRead && (
-                  <>
-                    <CheckIcon className="size-4 shrink-0" /> Nice work
-                  </>
-                )}
-              </p>
-              <Button
-                size="lg"
-                className="h-11 min-w-32 text-[0.9375rem]"
-                disabled={!canGo}
-                onClick={go}
-              >
-                Continue
-              </Button>
-            </div>
-          </footer>
+          <LessonFooter
+            hidden={typing}
+            praised={stepDone && !isRead}
+            canGo={canGo}
+            onContinue={go}
+          />
         </>
       )}
     </div>
+  )
+}
+
+export function LessonFooter({
+  hidden,
+  praised,
+  canGo,
+  onContinue,
+}: {
+  hidden?: boolean
+  praised: boolean
+  canGo: boolean
+  onContinue: () => void
+}) {
+  return (
+    <footer
+      className={cn(
+        "sticky bottom-0 border-t bg-background/95 backdrop-blur-md",
+        hidden && "hidden"
+      )}
+    >
+      <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <p
+          className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-muted-foreground"
+          aria-live="polite"
+        >
+          {praised && (
+            <>
+              <CheckIcon className="size-4 shrink-0" /> Nice work
+            </>
+          )}
+        </p>
+        <Button
+          size="lg"
+          className="h-11 min-w-32 text-[0.9375rem]"
+          disabled={!canGo}
+          onClick={onContinue}
+        >
+          Continue
+        </Button>
+      </div>
+    </footer>
   )
 }
 
