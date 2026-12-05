@@ -18,6 +18,11 @@ export const BUCKET_KEYS = [
 const charSum = (k: string) => [...k].reduce((s, c) => s + c.charCodeAt(0), 0)
 export const expectedBucket = (k: string, size: number) => charSum(k) % size
 
+const STACK = "col-start-1 row-start-1 flex flex-col-reverse gap-1 sm:gap-1.5"
+const LABEL = "mt-1 text-center font-mono text-xs text-muted-foreground"
+const CHIP =
+  "truncate rounded-md bg-muted px-0.5 py-1.5 text-center font-mono text-[0.6875rem] leading-none font-medium ring-1 ring-foreground/10 sm:text-xs"
+
 type Props = {
   size: number
   onSize: (size: number) => void
@@ -87,7 +92,9 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
       <div className="flex flex-wrap items-center gap-3">
         <p
           className={cn(
-            "min-w-48 flex-1 text-[0.9375rem] font-medium",
+            // Two lines on a phone, where the longest message wraps, so the
+            // first result doesn't push the board down.
+            "min-h-[2lh] min-w-48 flex-1 text-[0.9375rem] font-medium sm:min-h-0",
             passed && "text-ok"
           )}
           aria-live="polite"
@@ -127,25 +134,32 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
         {Array.from({ length: size }, (_, b) => (
           <div
             key={b}
-            className="flex min-h-40 flex-col-reverse gap-1 rounded-lg bg-background p-1 ring-1 ring-foreground/10 sm:gap-1.5 sm:p-2"
+            className="grid rounded-lg bg-background p-1 ring-1 ring-foreground/10 sm:p-2"
           >
-            <span className="mt-1 text-center font-mono text-xs text-muted-foreground">
-              {b}
-            </span>
-            {placed
-              .filter((p) => p.v === b)
-              .map((p) => (
-                <span
-                  key={p.k}
-                  ref={ref(p.k)}
-                  className={cn(
-                    "truncate rounded-md bg-muted px-0.5 py-1.5 text-center font-mono text-[0.6875rem] leading-none font-medium ring-1 ring-foreground/10 sm:text-xs",
-                    p.ok && "bg-ok-soft ring-ok/40"
-                  )}
-                >
-                  {p.k}
+            {/* Room for every key in one bucket, so the board is already its
+                full height before the first run lands and never grows. */}
+            <div aria-hidden="true" className={cn(STACK, "invisible")}>
+              <span className={LABEL}>{b}</span>
+              {BUCKET_KEYS.map((k) => (
+                <span key={k} className={CHIP}>
+                  {k}
                 </span>
               ))}
+            </div>
+            <div className={STACK}>
+              <span className={LABEL}>{b}</span>
+              {placed
+                .filter((p) => p.v === b)
+                .map((p) => (
+                  <span
+                    key={p.k}
+                    ref={ref(p.k)}
+                    className={cn(CHIP, p.ok && "bg-ok-soft ring-ok/40")}
+                  >
+                    {p.k}
+                  </span>
+                ))}
+            </div>
           </div>
         ))}
       </div>
