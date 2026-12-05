@@ -43,7 +43,7 @@ function HashText({
   className?: string
 }) {
   return (
-    <code className={cn("font-mono text-[13px] text-brand", className)}>
+    <code className={cn("font-mono text-[0.8125rem] text-brand", className)}>
       {sha256(text).slice(0, n)}…
     </code>
   )
@@ -76,14 +76,14 @@ export function Figure({ name }: { name: FigureName }) {
           ].map((r, i) => (
             <div
               key={r.label}
-              className="grid animate-rise grid-cols-[16px_minmax(0,1fr)_14px_auto] items-center gap-2.5 rounded-lg bg-background px-3 py-2.5 ring-1 ring-foreground/10"
+              className="grid animate-rise grid-cols-[1rem_minmax(0,1fr)_0.875rem_auto] items-center gap-2.5 rounded-lg bg-background px-3 py-2.5 ring-1 ring-foreground/10"
               style={step(i)}
             >
               <r.icon
                 className="size-4 text-muted-foreground"
                 aria-hidden="true"
               />
-              <span className="truncate text-[13px]">{r.label}</span>
+              <span className="truncate text-[0.8125rem]">{r.label}</span>
               <Arrow />
               <HashText text={r.text} />
             </div>
@@ -100,7 +100,7 @@ export function Figure({ name }: { name: FigureName }) {
               className="flex animate-rise items-center gap-2.5 rounded-lg bg-background px-3 py-2.5 ring-1 ring-foreground/10"
               style={step(i)}
             >
-              <code className="font-mono text-[13px]">cat</code>
+              <code className="font-mono text-[0.8125rem]">cat</code>
               <Arrow />
               <HashText text="cat" n={12} />
               {i === 1 && (
@@ -128,12 +128,12 @@ export function Figure({ name }: { name: FigureName }) {
               className="flex animate-rise items-center gap-2.5 rounded-lg bg-background px-3 py-2.5 ring-1 ring-foreground/10"
               style={step(i)}
             >
-              <code className="font-mono text-[13px]">
+              <code className="font-mono text-[0.8125rem]">
                 hell
                 <span className={cn(i === 1 && "text-brand")}>{r.word[4]}</span>
               </code>
               <Arrow />
-              <code className="font-mono text-[13px]">
+              <code className="font-mono text-[0.8125rem]">
                 {[...r.hash].map((c, j) => (
                   <span
                     key={j}
@@ -161,7 +161,7 @@ export function Figure({ name }: { name: FigureName }) {
             className="flex animate-rise items-center gap-2.5 rounded-lg bg-background px-3 py-2.5 ring-1 ring-foreground/10"
             style={step(0)}
           >
-            <code className="font-mono text-[13px]">hello</code>
+            <code className="font-mono text-[0.8125rem]">hello</code>
             <ArrowRightIcon className="size-3.5 text-ok" aria-hidden="true" />
             <HashText text="hello" />
             <CheckIcon className="ml-auto size-4 text-ok" aria-label="Works" />
@@ -172,7 +172,7 @@ export function Figure({ name }: { name: FigureName }) {
           >
             <HashText text="hello" />
             <ArrowRightIcon className="size-3.5 text-bad" aria-hidden="true" />
-            <code className="font-mono text-[13px] text-muted-foreground">
+            <code className="font-mono text-[0.8125rem] text-muted-foreground">
               ?????
             </code>
             <XIcon
@@ -207,14 +207,14 @@ export function Figure({ name }: { name: FigureName }) {
       return (
         <Frame caption="Add the letters, then the remainder picks the box">
           <p
-            className="animate-rise text-center font-mono text-[13px]"
+            className="animate-rise text-center font-mono text-[0.8125rem]"
             style={step(0)}
           >
             cat <span className="text-muted-foreground">→</span> 99 + 97 + 116 ={" "}
             <span className="text-brand">312</span>
           </p>
           <p
-            className="animate-rise text-center font-mono text-[13px]"
+            className="animate-rise text-center font-mono text-[0.8125rem]"
             style={step(1)}
           >
             312 % 5 = <span className="text-brand">2</span>
@@ -232,11 +232,11 @@ export function Figure({ name }: { name: FigureName }) {
                 )}
               >
                 {b === 2 && (
-                  <span className="rounded bg-brand/10 px-1.5 py-0.5 font-mono text-[11px] text-brand">
+                  <span className="rounded bg-brand/10 px-1.5 py-0.5 font-mono text-[0.6875rem] text-brand">
                     cat
                   </span>
                 )}
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="font-mono text-[0.6875rem] text-muted-foreground">
                   {b}
                 </span>
               </div>
@@ -259,10 +259,10 @@ export function Figure({ name }: { name: FigureName }) {
                 style={step(i)}
               >
                 <span className="font-mono text-xs font-medium">{b.label}</span>
-                <div className="grid h-16 w-24 place-items-center rounded-lg border-2 border-dashed border-foreground/20 bg-background font-mono text-[13px] text-brand">
+                <div className="grid h-16 w-24 place-items-center rounded-lg border-2 border-dashed border-foreground/20 bg-background font-mono text-[0.8125rem] text-brand">
                   {b.value}
                 </div>
-                <span className="rounded-md bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground ring-1 ring-foreground/10">
+                <span className="rounded-md bg-background px-1.5 py-0.5 font-mono text-[0.6875rem] text-muted-foreground ring-1 ring-foreground/10">
                   {b.type}
                 </span>
               </div>

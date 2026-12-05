@@ -51,10 +51,10 @@ function PathPage() {
       <div className="flex flex-col gap-8">
         <section className="flex flex-col gap-4 rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
           <div className="flex flex-col gap-1.5">
-            <p className="text-[13px] font-medium text-ok">
+            <p className="text-[0.8125rem] font-medium text-ok">
               {path.lang} · {minutes} min
             </p>
-            <h1 className="text-[28px] leading-tight font-semibold tracking-tight">
+            <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">
               {path.title}
             </h1>
           </div>
@@ -124,7 +124,7 @@ function PathPage() {
                   >
                     {l.title}
                   </p>
-                  <p className="text-[13px] text-muted-foreground">
+                  <p className="text-[0.8125rem] text-muted-foreground">
                     {l.minutes} min
                   </p>
                   {state !== "locked" && (
@@ -134,7 +134,7 @@ function PathPage() {
                       className={cn(
                         "mt-2 self-start",
                         state === "next"
-                          ? "h-11 px-5 text-[15px]"
+                          ? "h-11 px-5 text-[0.9375rem]"
                           : "-ml-2.5 text-muted-foreground"
                       )}
                       render={

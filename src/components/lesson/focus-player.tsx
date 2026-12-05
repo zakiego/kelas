@@ -93,14 +93,14 @@ export function FocusPlayer({
             className="mx-auto flex w-full max-w-2xl flex-1 animate-rise flex-col gap-5 px-4 pt-6 pb-10"
           >
             <div className="flex flex-col gap-1.5">
-              <p className="text-[13px] font-medium text-ok">
+              <p className="text-[0.8125rem] font-medium text-ok">
                 {kindLabel[block.kind]}
               </p>
               <h1 className="text-2xl leading-tight font-semibold tracking-tight">
                 {block.title}
               </h1>
             </div>
-            <div className="text-[15px]">
+            <div className="text-[0.9375rem]">
               <BlockView
                 block={block}
                 index={index}
@@ -155,7 +155,7 @@ export function LessonFooter({
         </p>
         <Button
           size="lg"
-          className="h-11 min-w-32 text-[15px]"
+          className="h-11 min-w-32 text-[0.9375rem]"
           disabled={!canGo}
           onClick={onContinue}
         >

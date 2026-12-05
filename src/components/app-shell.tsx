@@ -125,7 +125,7 @@ export function AppShell({
                     to={item.to}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted-foreground transition-colors",
+                      "flex h-14 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors",
                       active && "text-foreground"
                     )}
                   >

@@ -166,6 +166,14 @@
   html {
     touch-action: manipulation;
     -webkit-text-size-adjust: 100%;
+    /* Big screens leave the app small in a sea of white, so the whole UI scales up.
+       Every size is in rem, so type, spacing, icons and the sidebar grow together. */
+    @media (width >= 64rem) {
+      font-size: 112.5%;
+    }
+    @media (width >= 80rem) {
+      font-size: 125%;
+    }
   }
   body {
     -webkit-font-smoothing: antialiased;
