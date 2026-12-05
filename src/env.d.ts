@@ -7,6 +7,8 @@ declare namespace Cloudflare {
     GITHUB_CLIENT_SECRET?: string
     GOOGLE_CLIENT_ID?: string
     GOOGLE_CLIENT_SECRET?: string
+    // Comma-separated emails allowed to sign in.
+    ALLOWED_EMAILS?: string
     // The tutor chat's Simpang key (Anthropic API compatible).
     SIMPANG_API_KEY: string
   }
