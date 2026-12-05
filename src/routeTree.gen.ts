@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ApiTutorRouteImport } from './routes/api/tutor'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
 import { Route as LearnSlugRouteImport } from './routes/learn.$slug'
 import { Route as PathsIndexRouteImport } from './routes/paths.index'
@@ -32,6 +33,11 @@ const HomeRoute = HomeRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTutorRoute = ApiTutorRouteImport.update({
+  id: '/api/tutor',
+  path: '/api/tutor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevComponentsRoute = DevComponentsRouteImport.update({
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/api/tutor': typeof ApiTutorRoute
   '/dev/components': typeof DevComponentsRoute
   '/learn/$slug': typeof LearnSlugRoute
   '/paths/': typeof PathsIndexRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/api/tutor': typeof ApiTutorRoute
   '/dev/components': typeof DevComponentsRoute
   '/learn/$slug': typeof LearnSlugRoute
   '/paths': typeof PathsIndexRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/api/tutor': typeof ApiTutorRoute
   '/dev/components': typeof DevComponentsRoute
   '/learn/$slug': typeof LearnSlugRoute
   '/paths/': typeof PathsIndexRoute
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/'
     | '/home'
     | '/login'
+    | '/api/tutor'
     | '/dev/components'
     | '/learn/$slug'
     | '/paths/'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/'
     | '/home'
     | '/login'
+    | '/api/tutor'
     | '/dev/components'
     | '/learn/$slug'
     | '/paths'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/home'
     | '/login'
+    | '/api/tutor'
     | '/dev/components'
     | '/learn/$slug'
     | '/paths/'
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HomeRoute: typeof HomeRoute
   LoginRoute: typeof LoginRoute
+  ApiTutorRoute: typeof ApiTutorRoute
   DevComponentsRoute: typeof DevComponentsRoute
   LearnSlugRoute: typeof LearnSlugRoute
   PathsIndexRoute: typeof PathsIndexRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tutor': {
+      id: '/api/tutor'
+      path: '/api/tutor'
+      fullPath: '/api/tutor'
+      preLoaderRoute: typeof ApiTutorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/components': {
@@ -219,6 +239,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HomeRoute: HomeRoute,
   LoginRoute: LoginRoute,
+  ApiTutorRoute: ApiTutorRoute,
   DevComponentsRoute: DevComponentsRoute,
   LearnSlugRoute: LearnSlugRoute,
   PathsIndexRoute: PathsIndexRoute,
@@ -229,12 +250,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}

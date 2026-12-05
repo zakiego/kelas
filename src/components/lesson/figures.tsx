@@ -67,11 +67,7 @@ function Frame({
         >
           {caption}
         </figcaption>
-        <Button
-          variant="outline"
-          className="bg-background"
-          onClick={demo.next}
-        >
+        <Button variant="outline" className="bg-background" onClick={demo.next}>
           {demo.end ? (
             <>
               <RotateCcwIcon data-icon="inline-start" />
@@ -357,7 +353,9 @@ function OneWay() {
 function Scrambled({ text }: { text: string }) {
   const shown = useScramble(text)
   return (
-    <code className="font-mono text-[0.8125rem] text-muted-foreground">{shown}</code>
+    <code className="font-mono text-[0.8125rem] text-muted-foreground">
+      {shown}
+    </code>
   )
 }
 
@@ -459,9 +457,7 @@ function Buckets() {
 
   return (
     <Frame demo={d} caption={captions[stage]} action={actions[stage]}>
-      <div className="grid h-7 place-items-center">
-        {stage < 4 && chip(w)}
-      </div>
+      <div className="grid h-7 place-items-center">{stage < 4 && chip(w)}</div>
       <div className="flex h-14 justify-center gap-2">
         {stage >= 1 &&
           [...w].map((ch, i) => (
@@ -473,7 +469,9 @@ function Buckets() {
               )}
               style={stagger(i)}
             >
-              <span className="font-mono text-[0.9375rem] font-semibold">{ch}</span>
+              <span className="font-mono text-[0.9375rem] font-semibold">
+                {ch}
+              </span>
               <span className="font-mono text-[0.6875rem] text-brand">
                 {code(ch)}
               </span>
@@ -483,8 +481,7 @@ function Buckets() {
       <p className="h-5 text-center font-mono text-[0.8125rem]">
         {stage >= 2 && (
           <span key={w} className="animate-rise">
-            {[...w].map((c) => code(c)).join(" + ")} ={" "}
-            <Count to={sum} />
+            {[...w].map((c) => code(c)).join(" + ")} = <Count to={sum} />
           </span>
         )}
       </p>

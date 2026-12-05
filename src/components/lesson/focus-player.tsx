@@ -1,8 +1,15 @@
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { ArrowRightIcon, CheckIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Kbd } from "@/components/ui/kbd"
 import { Progress } from "@/components/ui/progress"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { BlockView, kindLabel } from "./block-view"
+import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
 import { useProgress } from "@/hooks/use-progress"
 import type { Lesson } from "@/lessons/types"
 import type { LessonTokens } from "@/lib/highlight"
@@ -46,6 +53,20 @@ export function FocusPlayer({
   const isRead = block.kind === "read"
   const stepDone = done.includes(index)
   const canGo = isRead || stepDone
+  const contentRef = useRef<HTMLElement>(null)
+  const tutor = useLessonTutor({
+    lessonKey: progressKey,
+    step: Math.min(index, total - 1),
+    stepTitle: block.title,
+    isRead,
+    stepDone,
+    content: contentRef,
+    enabled: ready && !finished,
+  })
+  const tutorOn = tutor.open
+  const phone = usePhone()
+  const [mac, setMac] = useState(true)
+  useEffect(() => setMac(isMac()), [])
 
   const go = () => {
     if (isRead) complete(index)
@@ -54,72 +75,106 @@ export function FocusPlayer({
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-background">
-      <header className="mx-auto flex w-full max-w-2xl items-center gap-3 px-3 pt-3 pb-1 sm:px-4 sm:pt-4">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Leave lesson"
-          onClick={onExit}
-        >
-          <XIcon />
-        </Button>
-        <Progress
-          value={(Math.min(index, total) / total) * 100}
-          aria-label="Lesson progress"
-          className="flex-1 flex-nowrap items-center [&_[data-slot=progress-track]]:h-2.5 [&_[data-slot=progress-track]>*]:bg-ok [&_[data-slot=progress-track]>*]:transition-[width] [&_[data-slot=progress-track]>*]:duration-500"
-        />
-        <span className="w-10 text-right font-mono text-xs text-muted-foreground tabular-nums">
-          {Math.min(index + 1, total)}/{total}
-        </span>
-      </header>
-
-      {!ready ? (
-        <main className="flex-1" />
-      ) : finished ? (
-        <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-6 px-6 pb-16 text-center">
-          <span className="grid size-20 animate-rise place-items-center rounded-full bg-ok text-white">
-            <CheckIcon className="size-9" strokeWidth={3} />
-          </span>
-          <h1 className="animate-rise text-2xl font-semibold tracking-tight">
-            {finishTitle}
-          </h1>
-          <div className="flex w-full animate-rise flex-col">{next}</div>
-        </main>
-      ) : (
-        <>
-          <main
-            key={index}
-            className="mx-auto flex w-full max-w-2xl flex-1 animate-rise flex-col gap-5 px-4 pt-6 pb-10"
+    // Clips the sideways shift below, without making a scroll box that breaks the sticky bar.
+    <div className="overflow-x-clip bg-background">
+      <div
+        // On a phone the tutor covers the lesson, so Tab shouldn't land behind it.
+        inert={phone && tutorOn}
+        className={cn(
+          "flex min-h-svh flex-col transition-transform duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]",
+          tutor.instant && "duration-0",
+          // With room for both, the lesson slides left so the tutor never covers it.
+          tutorOn && "min-[88rem]:-translate-x-[12.5rem]"
+        )}
+      >
+        <header className="mx-auto flex w-full max-w-2xl items-center gap-3 px-3 pt-3 pb-1 sm:px-4 sm:pt-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Leave lesson"
+            onClick={onExit}
           >
-            <div className="flex flex-col gap-1.5">
-              <p className="text-[0.8125rem] font-medium text-ok">
-                {kindLabel[block.kind]}
-              </p>
-              <h1 className="text-2xl leading-tight font-semibold tracking-tight">
-                {block.title}
-              </h1>
-            </div>
-            <div className="text-[0.9375rem]">
-              <BlockView
-                block={block}
-                index={index}
-                tokens={tokens}
-                done={stepDone}
-                onDone={() => complete(index)}
-                hideReadButton
-              />
-            </div>
-          </main>
-
-          <LessonFooter
-            hidden={typing}
-            praised={stepDone && !isRead}
-            canGo={canGo}
-            onContinue={go}
+            <XIcon />
+          </Button>
+          <Progress
+            value={(Math.min(index, total) / total) * 100}
+            aria-label="Lesson progress"
+            className="flex-1 flex-nowrap items-center [&_[data-slot=progress-track]]:h-2.5 [&_[data-slot=progress-track]>*]:bg-ok [&_[data-slot=progress-track]>*]:transition-[width] [&_[data-slot=progress-track]>*]:duration-500"
           />
-        </>
-      )}
+          <span className="w-10 text-right font-mono text-xs text-muted-foreground tabular-nums">
+            {Math.min(index + 1, total)}/{total}
+          </span>
+          {ready && !finished && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant={tutorOn ? "secondary" : "ghost"}
+                    aria-expanded={tutorOn}
+                    data-tutor-toggle
+                    onClick={tutor.toggle}
+                    className="-mr-1 text-[0.8125rem]"
+                  />
+                }
+              >
+                Ask AI
+              </TooltipTrigger>
+              <TooltipContent>
+                Select text to ask about it <Kbd>{mac ? "⌘K" : "Ctrl K"}</Kbd>
+              </TooltipContent>
+            </Tooltip>
+          )}
+        </header>
+
+        {!ready ? (
+          <main className="flex-1" />
+        ) : finished ? (
+          <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-6 px-6 pb-16 text-center">
+            <span className="grid size-20 animate-rise place-items-center rounded-full bg-ok text-white">
+              <CheckIcon className="size-9" strokeWidth={3} />
+            </span>
+            <h1 className="animate-rise text-2xl font-semibold tracking-tight">
+              {finishTitle}
+            </h1>
+            <div className="flex w-full animate-rise flex-col">{next}</div>
+          </main>
+        ) : (
+          <>
+            <main
+              ref={contentRef}
+              key={index}
+              className="mx-auto flex w-full max-w-2xl flex-1 animate-rise flex-col gap-5 px-4 pt-6 pb-10"
+            >
+              <div className="flex flex-col gap-1.5">
+                <p className="text-[0.8125rem] font-medium text-ok">
+                  {kindLabel[block.kind]}
+                </p>
+                <h1 className="text-2xl leading-tight font-semibold tracking-tight">
+                  {block.title}
+                </h1>
+              </div>
+              <div className="text-[0.9375rem]">
+                <BlockView
+                  block={block}
+                  index={index}
+                  tokens={tokens}
+                  done={stepDone}
+                  onDone={() => complete(index)}
+                  hideReadButton
+                />
+              </div>
+            </main>
+
+            <LessonFooter
+              hidden={typing}
+              praised={stepDone && !isRead}
+              canGo={canGo}
+              onContinue={go}
+            />
+          </>
+        )}
+      </div>
+      {tutor.ui}
     </div>
   )
 }
@@ -205,4 +260,19 @@ function useTyping() {
   }, [])
 
   return typing
+}
+
+// Below the sm breakpoint the tutor panel is full screen.
+function usePhone() {
+  const [phone, setPhone] = useState(false)
+
+  useEffect(() => {
+    const query = matchMedia("(max-width: 639px)")
+    const update = () => setPhone(query.matches)
+    update()
+    query.addEventListener("change", update)
+    return () => query.removeEventListener("change", update)
+  }, [])
+
+  return phone
 }
