@@ -540,14 +540,11 @@ function SidebarMenuButton({
   }
 
   return (
-    <Tooltip>
+    // `disabled`, not `hidden` on the content: the primitive owns the content's
+    // `hidden` attribute, and a React `hidden` prop leaves closed tooltips visible
+    <Tooltip disabled={state !== "collapsed" || isMobile}>
       {comp}
-      <TooltipContent
-        side="right"
-        align="center"
-        hidden={state !== "collapsed" || isMobile}
-        {...tooltip}
-      />
+      <TooltipContent side="right" align="center" {...tooltip} />
     </Tooltip>
   )
 }
