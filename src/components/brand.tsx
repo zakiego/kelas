@@ -23,7 +23,7 @@ export function Brand() {
       to="/"
       className="inline-flex items-center gap-2 text-sm font-semibold"
     >
-      <BrandMark className="size-[22px] text-foreground" />
+      <BrandMark className="size-[1.375rem] text-foreground" />
       Kelas
     </Link>
   )

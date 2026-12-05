@@ -66,7 +66,7 @@ export function CodeEditor({
 
   return (
     <div className="bleed overflow-hidden rounded-xl bg-code text-code-foreground ring-1 ring-foreground/10 focus-within:ring-2 focus-within:ring-ok/50">
-      <div className="flex h-11 items-center gap-2 border-b border-foreground/10 pr-1.5 pl-4 text-[13px] text-code-muted">
+      <div className="flex h-11 items-center gap-2 border-b border-foreground/10 pr-1.5 pl-4 text-[0.8125rem] text-code-muted">
         <FileCodeIcon className="size-4" aria-hidden="true" />
         <span className="font-mono text-foreground/80">{fileName}</span>
         {live && (
@@ -79,11 +79,11 @@ export function CodeEditor({
           <div className="ml-auto flex items-center gap-1">{actions}</div>
         )}
       </div>
-      <div className="overflow-x-auto font-mono text-base leading-6 sm:text-[13.5px] sm:leading-[22px]">
+      <div className="overflow-x-auto font-mono text-base leading-6 sm:text-[0.8438rem] sm:leading-[1.375rem]">
         <div
           className="grid sm:min-w-(--code-w)"
           style={
-            { "--code-w": `calc(${widest + 2}ch + 32px)` } as CSSProperties
+            { "--code-w": `calc(${widest + 2}ch + 2rem)` } as CSSProperties
           }
         >
           <pre aria-hidden="true" className={layer}>

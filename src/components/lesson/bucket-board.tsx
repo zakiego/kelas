@@ -49,11 +49,8 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
       next.set(k, now)
       const was = rects.current.get(k)
       if (!was || reduceMotion()) return
-      // Rects are in screen px; the translate runs inside the zoomed player.
-      const zoom =
-        (el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom ?? 1
-      const dx = (was.left - now.left) / zoom
-      const dy = (was.top - now.top) / zoom
+      const dx = was.left - now.left
+      const dy = was.top - now.top
       if (Math.abs(dx) + Math.abs(dy) < 1) return
       el.animate(
         [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
@@ -93,7 +90,7 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
       <div className="flex flex-wrap items-center gap-3">
         <p
           className={cn(
-            "min-w-48 flex-1 text-[15px] font-medium",
+            "min-w-48 flex-1 text-[0.9375rem] font-medium",
             passed && "text-ok"
           )}
           aria-live="polite"
@@ -111,7 +108,7 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
           >
             <MinusIcon />
           </Button>
-          <span className="min-w-[72px] text-center font-mono text-xs text-muted-foreground tabular-nums">
+          <span className="min-w-[4.5rem] text-center font-mono text-xs text-muted-foreground tabular-nums">
             {size} buckets
           </span>
           <Button
@@ -145,7 +142,7 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
                   key={p.k}
                   ref={ref(p.k)}
                   className={cn(
-                    "truncate rounded-md bg-muted px-0.5 py-1.5 text-center font-mono text-[11px] leading-none font-medium ring-1 ring-foreground/10 sm:text-xs",
+                    "truncate rounded-md bg-muted px-0.5 py-1.5 text-center font-mono text-[0.6875rem] leading-none font-medium ring-1 ring-foreground/10 sm:text-xs",
                     p.ok && "bg-ok-soft ring-ok/40"
                   )}
                 >

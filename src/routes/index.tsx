@@ -38,7 +38,7 @@ function Home() {
           ) : (
             <section className="flex flex-col gap-5 rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
               <div className="flex flex-col gap-1.5">
-                <p className="text-[13px] font-medium text-ok">
+                <p className="text-[0.8125rem] font-medium text-ok">
                   {current.path.title} · Lesson {current.nextIndex + 1} of{" "}
                   {current.total}
                 </p>

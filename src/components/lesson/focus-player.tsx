@@ -55,7 +55,7 @@ export function FocusPlayer({
 
   return (
     <div className="flex min-h-svh flex-col bg-background">
-      <header className="mx-auto flex w-full max-w-2xl lesson-zoom items-center gap-3 px-3 pt-3 pb-1 sm:px-4 sm:pt-4">
+      <header className="mx-auto flex w-full max-w-2xl items-center gap-3 px-3 pt-3 pb-1 sm:px-4 sm:pt-4">
         <Button
           variant="ghost"
           size="icon"
@@ -77,7 +77,7 @@ export function FocusPlayer({
       {!ready ? (
         <main className="flex-1" />
       ) : finished ? (
-        <main className="mx-auto flex w-full max-w-md flex-1 lesson-zoom flex-col items-center justify-center gap-6 px-6 pb-16 text-center">
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-6 px-6 pb-16 text-center">
           <span className="grid size-20 animate-rise place-items-center rounded-full bg-ok text-white">
             <CheckIcon className="size-9" strokeWidth={3} />
           </span>
@@ -90,17 +90,17 @@ export function FocusPlayer({
         <>
           <main
             key={index}
-            className="mx-auto flex w-full max-w-2xl flex-1 lesson-zoom animate-rise flex-col gap-5 px-4 pt-6 pb-10"
+            className="mx-auto flex w-full max-w-2xl flex-1 animate-rise flex-col gap-5 px-4 pt-6 pb-10"
           >
             <div className="flex flex-col gap-1.5">
-              <p className="text-[13px] font-medium text-ok">
+              <p className="text-[0.8125rem] font-medium text-ok">
                 {kindLabel[block.kind]}
               </p>
               <h1 className="text-2xl leading-tight font-semibold tracking-tight">
                 {block.title}
               </h1>
             </div>
-            <div className="text-[15px]">
+            <div className="text-[0.9375rem]">
               <BlockView
                 block={block}
                 index={index}
@@ -119,7 +119,7 @@ export function FocusPlayer({
               stepDone && !isRead && "border-ok/30 bg-ok-soft"
             )}
           >
-            <div className="mx-auto flex w-full max-w-2xl lesson-zoom items-center gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+            <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
               <p
                 className={cn(
                   "flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-muted-foreground",
@@ -135,7 +135,7 @@ export function FocusPlayer({
               </p>
               <Button
                 size="lg"
-                className="h-11 min-w-32 text-[15px]"
+                className="h-11 min-w-32 text-[0.9375rem]"
                 disabled={!canGo}
                 onClick={go}
               >
