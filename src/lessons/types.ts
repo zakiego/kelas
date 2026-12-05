@@ -9,7 +9,6 @@ export type Block =
       kind: "read"
       title: string
       body: string
-      analogy?: string
       figure?: FigureName
       code?: Snippet
     }

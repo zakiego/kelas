@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Kelas OG card</title>
+<style>
+@font-face { font-family: Geist; src: url(../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: GeistMono; src: url(../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
+* { margin: 0; box-sizing: border-box; }
+html, body { width: 1200px; height: 630px; }
+body {
+  font-family: Geist, sans-serif; color: oklch(0.25 0.015 240);
+  background: oklch(0.978 0.004 230);
+  background-image: linear-gradient(to right, oklch(0.905 0.008 230) 1px, transparent 1px), linear-gradient(to bottom, oklch(0.905 0.008 230) 1px, transparent 1px);
+  background-size: 40px 40px;
+  padding: 72px; display: flex; gap: 56px; align-items: center; overflow: hidden;
+}
+.left { flex: 1; display: flex; flex-direction: column; gap: 28px; }
+.brand { display: flex; align-items: center; gap: 14px; font-size: 32px; font-weight: 600; }
+h1 { text-wrap: balance; font-size: 72px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 600; }
+p { font-size: 32px; color: oklch(0.52 0.015 240); }
+.card { width: 420px; background: #fff; border-radius: 28px; padding: 32px; box-shadow: 0 0 0 1px oklch(0.25 0.015 240 / 0.1), 0 30px 60px -30px oklch(0.25 0.015 240 / 0.35); display: flex; flex-direction: column; gap: 20px; }
+.label { font-size: 22px; font-weight: 500; color: oklch(0.5 0.055 240); }
+.word { font-family: GeistMono; font-size: 30px; border: 2px solid oklch(0.885 0.01 230); border-radius: 14px; padding: 12px 18px; }
+.grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px 0; font-family: GeistMono; font-size: 26px; font-weight: 500; text-align: center; color: oklch(0.25 0.015 240 / 0.8); }
+.c { color: oklch(0.5 0.055 240); }
+.domain { font-size: 24px; color: oklch(0.52 0.015 240); }
+</style></head>
+<body>
+  <div class="left">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="44" height="44"><rect x="1" y="1" width="22" height="22" rx="7" fill="oklch(0.25 0.015 240)"/><path d="M6 17.5h4v-4h4v-4h3" fill="none" stroke="oklch(0.978 0.004 230)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.6" cy="6.4" r="1.9" fill="oklch(0.62 0.07 240)"/></svg>
+      Kelas
+    </div>
+    <h1>Learn how code works by trying it</h1>
+    <p>Short lessons you play in the browser</p>
+    <div class="domain">kelas.zakiego.com</div>
+  </div>
+  <div class="card">
+    <div class="label">Change one letter</div>
+    <div class="word">hellp</div>
+    <div class="grid"><span class="c">f</span><span class="c">d</span><span class="c">d</span><span class="c">7</span><span class="c">5</span><span class="c">8</span><span class="c">5</span><span class="c">e</span><span class="c">0</span><span class="c">8</span><span class="c">c</span><span class="c">4</span><span class="c">e</span><span class="c">2</span><span class="c">a</span><span class="c">f</span><span class="c">d</span><span class="c">7</span><span class="c">1</span><span class="c">d</span><span class="c">c</span><span class="c">a</span><span class="c">b</span><span class="c">d</span><span class="c">b</span><span class="c">4</span><span class="c">6</span><span class="c">3</span><span class="c">6</span><span class="c">c</span><span class="c">8</span><span class="c">9</span><span class="c">d</span><span class="c">5</span><span class="c">5</span><span class="c">7</span><span class="c">a</span><span class="c">3</span><span class="c">f</span><span class="c">4</span><span class="c">2</span><span class="c">d</span><span class="c">b</span><span class="c">9</span><span class="c">e</span><span class="">2</span><span class="c">0</span><span class="c">4</span><span class="c">0</span><span class="c">c</span><span class="c">8</span><span class="c">b</span><span class="c">b</span><span class="c">d</span><span class="c">1</span><span class="c">7</span><span class="c">0</span><span class="c">8</span><span class="c">a</span><span class="c">a</span><span class="c">4</span><span class="c">c</span><span class="c">e</span><span class="c">7</span></div>
+  </div>
+</body></html>

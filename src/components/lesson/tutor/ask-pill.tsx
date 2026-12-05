@@ -140,7 +140,7 @@ export function AskPill({ root, onAsk }: Props) {
         top: spot?.y ?? -9999,
         transformOrigin: spot?.above ? "center bottom" : "center top",
       }}
-      className="fixed z-50 h-8 animate-pop rounded-full bg-popover pr-3.5 pl-3 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_14px_-2px_rgb(0_0_0/0.12)] transition-colors dark:bg-popover"
+      className="fixed z-50 h-8 animate-pop rounded-full bg-popover pr-3.5 pl-3 text-[0.8125rem] shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_14px_-2px_rgb(0_0_0/0.12)] transition-colors dark:bg-popover"
     >
       <TextQuoteIcon className="size-3.5 text-brand" aria-hidden="true" />
       Ask AI

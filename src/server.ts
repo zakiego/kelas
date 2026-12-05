@@ -2,7 +2,15 @@ import handler from "@tanstack/react-start/server-entry"
 
 // kelas.zakiego.com used to redirect to belajar.zakiego.com. Paths this app doesn't
 // own still go there, so old links like /hashing/ keep working.
-const OWN = ["/paths", "/learn", "/login", "/api", "/_serverFn", "/assets"]
+const OWN = [
+  "/home",
+  "/paths",
+  "/learn",
+  "/login",
+  "/api",
+  "/_serverFn",
+  "/assets",
+]
 const OLD_HOME = "https://belajar.zakiego.com"
 
 function isOwn(pathname: string) {

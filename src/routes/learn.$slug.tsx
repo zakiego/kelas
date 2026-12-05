@@ -43,7 +43,7 @@ function ShortLessonPage() {
       lesson={lesson}
       progressKey={slug}
       tokens={tokens}
-      onExit={() => navigate({ to: "/" })}
+      onExit={() => navigate({ to: "/home" })}
       finishTitle="Lesson complete"
       next={<FinishLink render={<Link to="/paths" />}>Find a path</FinishLink>}
     />

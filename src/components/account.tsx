@@ -92,7 +92,11 @@ export function AccountButton() {
 
   if (!user) {
     return (
-      <Button size="sm" variant="outline" render={<Link to="/login" search={{ next: "/" }} />}>
+      <Button
+        size="sm"
+        variant="outline"
+        render={<Link to="/login" search={{ next: "/home" }} />}
+      >
         Sign in
       </Button>
     )

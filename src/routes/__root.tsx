@@ -33,7 +33,7 @@ export const Route = createRootRoute({
   notFoundComponent: () => (
     <main className="mx-auto flex min-h-svh max-w-md flex-col items-start justify-center gap-3 p-6">
       <h1 className="text-lg font-semibold">Page not found</h1>
-      <Button render={<Link to="/" />} variant="outline">
+      <Button render={<Link to="/home" />} variant="outline">
         Back to lessons
       </Button>
     </main>

@@ -30,7 +30,6 @@ export function BlockView({
       return (
         <ReadBlock
           body={block.body}
-          analogy={block.analogy}
           figure={block.figure}
           code={block.code}
           lines={tokens[`${index}:code`]}

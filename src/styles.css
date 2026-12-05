@@ -25,7 +25,7 @@
     --animate-shimmer: shimmer 1.6s linear infinite;
     @keyframes hash-flip {
         from { background: color-mix(in oklch, var(--brand) 18%, transparent); transform: translateY(-3px); }
-        to { background: transparent; transform: none; }
+        to { background: var(--flip-rest, transparent); transform: none; }
     }
     @keyframes nudge {
         30% { transform: translateX(-4px); }
@@ -126,6 +126,29 @@
     --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* Mist: the landing page's calm palette, scoped so the app keeps its own. */
+.landing {
+    --background: oklch(0.978 0.004 230);
+    --card: oklch(0.997 0.001 230);
+    --foreground: oklch(0.25 0.015 240);
+    --muted: oklch(0.952 0.006 230);
+    --muted-foreground: oklch(0.52 0.015 240);
+    --border: oklch(0.905 0.008 230);
+    --input: oklch(0.885 0.01 230);
+    --primary: oklch(0.3 0.02 240);
+    --primary-foreground: oklch(0.98 0.004 230);
+    --brand: oklch(0.5 0.1 245);
+    --ok: oklch(0.5 0.055 240);
+    --ok-soft: oklch(0.95 0.015 235);
+    --ring: oklch(0.5 0.055 240);
+}
+
+/* Changed hash characters get a filled chip, so the change doesn't rest on hue alone. */
+.landing [data-changed] {
+    --flip-rest: var(--ok-soft);
+    background: var(--ok-soft);
+}
+
 .dark {
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
@@ -175,6 +198,14 @@
   html {
     touch-action: manipulation;
     -webkit-text-size-adjust: 100%;
+    /* Big screens leave the app small in a sea of white, so the whole UI scales up.
+       Every size is in rem, so type, spacing, icons and the sidebar grow together. */
+    @media (width >= 64rem) {
+      font-size: 112.5%;
+    }
+    @media (width >= 80rem) {
+      font-size: 125%;
+    }
   }
   body {
     -webkit-font-smoothing: antialiased;

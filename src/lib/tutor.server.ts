@@ -36,7 +36,6 @@ function describe(block: Block, i: number) {
       return [
         head,
         `Text: ${block.body}`,
-        block.analogy && `Analogy: ${block.analogy}`,
         block.code && `Code:\n${clip(block.code.src)}`,
         "No answer to hide: explain freely.",
       ]

@@ -84,7 +84,7 @@ export function FocusPlayer({
           "flex min-h-svh flex-col transition-transform duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]",
           tutor.instant && "duration-0",
           // With room for both, the lesson slides left so the tutor never covers it.
-          tutorOn && "min-[1120px]:-translate-x-[200px]"
+          tutorOn && "min-[88rem]:-translate-x-[12.5rem]"
         )}
       >
         <header className="mx-auto flex w-full max-w-2xl items-center gap-3 px-3 pt-3 pb-1 sm:px-4 sm:pt-4">
@@ -113,7 +113,7 @@ export function FocusPlayer({
                     aria-expanded={tutorOn}
                     data-tutor-toggle
                     onClick={tutor.toggle}
-                    className="-mr-1 text-[13px]"
+                    className="-mr-1 text-[0.8125rem]"
                   />
                 }
               >
@@ -146,14 +146,14 @@ export function FocusPlayer({
               className="mx-auto flex w-full max-w-2xl flex-1 animate-rise flex-col gap-5 px-4 pt-6 pb-10"
             >
               <div className="flex flex-col gap-1.5">
-                <p className="text-[13px] font-medium text-ok">
+                <p className="text-[0.8125rem] font-medium text-ok">
                   {kindLabel[block.kind]}
                 </p>
                 <h1 className="text-2xl leading-tight font-semibold tracking-tight">
                   {block.title}
                 </h1>
               </div>
-              <div className="text-[15px]">
+              <div className="text-[0.9375rem]">
                 <BlockView
                   block={block}
                   index={index}
@@ -165,38 +165,59 @@ export function FocusPlayer({
               </div>
             </main>
 
-            <footer
-              className={cn(
-                "sticky bottom-0 border-t bg-background/95 backdrop-blur-md",
-                typing && "hidden"
-              )}
-            >
-              <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-                <p
-                  className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-muted-foreground"
-                  aria-live="polite"
-                >
-                  {stepDone && !isRead && (
-                    <>
-                      <CheckIcon className="size-4 shrink-0" /> Nice work
-                    </>
-                  )}
-                </p>
-                <Button
-                  size="lg"
-                  className="h-11 min-w-32 text-[15px]"
-                  disabled={!canGo}
-                  onClick={go}
-                >
-                  Continue
-                </Button>
-              </div>
-            </footer>
+            <LessonFooter
+              hidden={typing}
+              praised={stepDone && !isRead}
+              canGo={canGo}
+              onContinue={go}
+            />
           </>
         )}
       </div>
-      {!finished && tutor.ui}
+      {tutor.ui}
     </div>
+  )
+}
+
+export function LessonFooter({
+  hidden,
+  praised,
+  canGo,
+  onContinue,
+}: {
+  hidden?: boolean
+  praised: boolean
+  canGo: boolean
+  onContinue: () => void
+}) {
+  return (
+    <footer
+      className={cn(
+        "sticky bottom-0 border-t bg-background/95 backdrop-blur-md",
+        hidden && "hidden"
+      )}
+    >
+      <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <p
+          className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-muted-foreground"
+          aria-live="polite"
+        >
+          {praised && (
+            <>
+              <CheckIcon className="size-4 shrink-0" /> Nice work
+            </>
+          )}
+        </p>
+        <Button
+          size="lg"
+          className="h-11 min-w-32 text-[0.9375rem]"
+          disabled={!canGo}
+          onClick={onContinue}
+        >
+          Continue
+        </Button>
+      </div>
+    </footer>
   )
 }
 

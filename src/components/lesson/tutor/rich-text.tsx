@@ -10,7 +10,7 @@ export function RichText({ text }: { text: string }) {
         i % 2 === 1 ? (
           <pre
             key={i}
-            className="overflow-x-auto rounded-lg border bg-code px-3 py-2.5 font-mono text-[13px] leading-relaxed whitespace-pre-wrap text-code-foreground"
+            className="overflow-x-auto rounded-lg border bg-code px-3 py-2.5 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap text-code-foreground"
           >
             {part.replace(/\n$/, "")}
           </pre>
@@ -63,7 +63,7 @@ function inline(line: string): ReactNode[] {
       return (
         <code
           key={i}
-          className="rounded-[5px] bg-muted px-1 py-px font-mono text-[0.9em] [overflow-wrap:anywhere]"
+          className="rounded-sm bg-muted px-1 py-px font-mono text-[0.9em] [overflow-wrap:anywhere]"
         >
           {bit.slice(1, -1)}
         </code>

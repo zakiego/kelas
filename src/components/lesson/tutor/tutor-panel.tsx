@@ -130,11 +130,11 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
       aria-label="AI tutor"
       inert={!open}
       className={cn(
-        "fixed inset-0 z-40 flex flex-col bg-background sm:inset-y-0 sm:left-auto sm:w-[400px] sm:border-l sm:bg-card",
+        "fixed inset-0 z-40 flex flex-col bg-background sm:inset-y-0 sm:left-auto sm:w-[25rem] sm:border-l sm:bg-card",
         "transition-[translate,box-shadow] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform",
         instant && "duration-0",
         open
-          ? "translate-0 min-[1120px]:shadow-none sm:shadow-[-12px_0_32px_-16px_rgb(0_0_0/0.18)]"
+          ? "translate-0 sm:shadow-[-12px_0_32px_-16px_rgb(0_0_0/0.18)] min-[88rem]:shadow-none"
           : "translate-y-full sm:translate-x-full sm:translate-y-0"
       )}
     >
@@ -248,7 +248,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
               align="block-start"
               className="animate-pop items-start gap-2 px-3 pt-2.5 font-normal"
             >
-              <p className="line-clamp-2 min-w-0 flex-1 border-l-2 border-brand/60 pl-2 text-[13px] leading-snug">
+              <p className="line-clamp-2 min-w-0 flex-1 border-l-2 border-brand/60 pl-2 text-[0.8125rem] leading-snug">
                 {quote.text}
               </p>
               <InputGroupButton
@@ -331,7 +331,7 @@ function Starters({
           key={p}
           variant="outline"
           style={{ animationDelay: `${i * 40}ms` }}
-          className="h-auto animate-rise justify-start self-start rounded-full px-3.5 py-1.5 text-[13px] font-normal"
+          className="h-auto animate-rise justify-start self-start rounded-full px-3.5 py-1.5 text-[0.8125rem] font-normal"
           onClick={() => onPick(p)}
         >
           {p}
@@ -358,7 +358,7 @@ function Row({
         <li className="flex animate-rise flex-col items-end gap-1.5 [animation-duration:220ms]">
           <div className="max-w-[88%] rounded-2xl rounded-br-md bg-muted px-3.5 py-2">
             {item.quote && (
-              <p className="mb-1.5 line-clamp-3 border-l-2 border-brand/60 pl-2 text-[13px] leading-snug text-muted-foreground">
+              <p className="mb-1.5 line-clamp-3 border-l-2 border-brand/60 pl-2 text-[0.8125rem] leading-snug text-muted-foreground">
                 {item.quote}
               </p>
             )}

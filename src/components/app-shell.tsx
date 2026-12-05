@@ -21,7 +21,7 @@ import { paths } from "@/lessons"
 import { cn } from "@/lib/utils"
 
 const NAV = [
-  { to: "/", label: "Home", icon: HouseIcon },
+  { to: "/home", label: "Home", icon: HouseIcon },
   { to: "/paths", label: "Paths", icon: CompassIcon },
 ] as const
 
@@ -42,7 +42,7 @@ export function AppShell({
             <SidebarMenuItem>
               <SidebarMenuButton
                 size="lg"
-                render={<Link to="/" />}
+                render={<Link to="/home" />}
                 tooltip="Kelas"
               >
                 <BrandMark className="size-6 text-foreground" />
@@ -58,11 +58,7 @@ export function AppShell({
                 {NAV.map((item) => (
                   <SidebarMenuItem key={item.to}>
                     <SidebarMenuButton
-                      isActive={
-                        item.to === "/"
-                          ? pathname === "/"
-                          : pathname === item.to
-                      }
+                      isActive={pathname === item.to}
                       tooltip={item.label}
                       render={<Link to={item.to} />}
                     >
@@ -115,17 +111,14 @@ export function AppShell({
         >
           <ul className="grid grid-cols-2">
             {NAV.map((item) => {
-              const active =
-                item.to === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.to)
+              const active = pathname.startsWith(item.to)
               return (
                 <li key={item.to}>
                   <Link
                     to={item.to}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted-foreground transition-colors",
+                      "flex h-14 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors",
                       active && "text-foreground"
                     )}
                   >
