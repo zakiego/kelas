@@ -7,7 +7,9 @@ function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
       data-slot="spinner"
       role="status"
       aria-label="Loading"
-      className={cn("size-4 animate-spin", className)}
+      // 16px on its own; inside a button the button sizes it like the icon it replaces.
+      size={16}
+      className={cn("animate-spin", className)}
       {...props}
     />
   )
