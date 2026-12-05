@@ -21,6 +21,8 @@
     --animate-hash-flip: hash-flip 0.9s cubic-bezier(0.23, 1, 0.32, 1);
     --animate-nudge: nudge 0.3s cubic-bezier(0.23, 1, 0.32, 1);
     --animate-rise: rise 0.35s cubic-bezier(0.23, 1, 0.32, 1) both;
+    --animate-pop: pop 0.14s cubic-bezier(0.23, 1, 0.32, 1) both;
+    --animate-shimmer: shimmer 1.6s linear infinite;
     @keyframes hash-flip {
         from { background: color-mix(in oklch, var(--brand) 18%, transparent); transform: translateY(-3px); }
         to { background: var(--flip-rest, transparent); transform: none; }
@@ -31,6 +33,13 @@
     }
     @keyframes rise {
         from { opacity: 0; transform: translateY(6px); }
+    }
+    @keyframes pop {
+        from { opacity: 0; transform: scale(0.96); }
+    }
+    @keyframes shimmer {
+        from { background-position: 100% 0; }
+        to { background-position: -100% 0; }
     }
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
@@ -212,6 +221,11 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* The part of the lesson a tutor question is about stays lit while it's attached. */
+::highlight(tutor-quote) {
+  background-color: color-mix(in oklch, var(--brand) 20%, transparent);
 }
 
 /* Code inside a lesson card runs edge to edge on phones, so lines get the full width. */

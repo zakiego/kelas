@@ -22,7 +22,16 @@ import { reduceMotion, useCountUp, useFlip, useScramble } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 export type FigureName =
-  "fingerprint" | "same" | "change" | "one-way" | "letters" | "buckets" | "box"
+  | "fingerprint"
+  | "same"
+  | "change"
+  | "one-way"
+  | "letters"
+  | "buckets"
+  | "box"
+  | "shelf"
+  | "collide"
+  | "token"
 
 // Every figure is a small demo: nothing moves until the learner acts. Most play
 // one step per click. Box is hands-on: the learner drags the values in.
@@ -386,7 +395,9 @@ function OneWay() {
 function Scrambled({ text }: { text: string }) {
   const shown = useScramble(text)
   return (
-    <code className="font-mono text-[0.8125rem] text-muted-foreground">{shown}</code>
+    <code className="font-mono text-[0.8125rem] text-muted-foreground">
+      {shown}
+    </code>
   )
 }
 
@@ -488,9 +499,7 @@ function Buckets() {
 
   return (
     <Frame demo={d} caption={captions[stage]} action={actions[stage]}>
-      <div className="grid h-7 place-items-center">
-        {stage < 4 && chip(w)}
-      </div>
+      <div className="grid h-7 place-items-center">{stage < 4 && chip(w)}</div>
       <div className="flex h-14 justify-center gap-2">
         {stage >= 1 &&
           [...w].map((ch, i) => (
@@ -502,7 +511,9 @@ function Buckets() {
               )}
               style={stagger(i)}
             >
-              <span className="font-mono text-[0.9375rem] font-semibold">{ch}</span>
+              <span className="font-mono text-[0.9375rem] font-semibold">
+                {ch}
+              </span>
               <span className="font-mono text-[0.6875rem] text-brand">
                 {code(ch)}
               </span>
@@ -512,8 +523,7 @@ function Buckets() {
       <p className="h-5 text-center font-mono text-[0.8125rem]">
         {stage >= 2 && (
           <span key={w} className="animate-rise">
-            {[...w].map((c) => code(c)).join(" + ")} ={" "}
-            <Count to={sum} />
+            {[...w].map((c) => code(c)).join(" + ")} = <Count to={sum} />
           </span>
         )}
       </p>
@@ -928,6 +938,262 @@ function Box() {
   )
 }
 
+const SHELF = ['"pen"', '"cup"', '"key"']
+
+function Shelf() {
+  const d = useDemo(3)
+  const items = d.at === 3 ? [...SHELF, '"hat"'] : SHELF
+  const captions = [
+    "An array keeps items in order, like a shelf",
+    "The slots count from 0, not 1",
+    'items[1] is "cup", the second item',
+    `push adds to the end. length is now ${items.length}`,
+  ]
+  const actions = ["Number the slots", "Get items[1]", 'Push "hat"']
+
+  const chip = (v: string, hot = false) => (
+    <span
+      key={v}
+      data-flip={`shelf-${v}`}
+      className={cn(
+        "rounded-md bg-background px-1.5 py-1 font-mono text-[0.75rem] text-brand ring-1 ring-foreground/10",
+        move,
+        hot && "ring-2 ring-brand"
+      )}
+    >
+      {v}
+    </span>
+  )
+
+  return (
+    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+      <div className="flex h-7 items-center justify-end pr-1">
+        {d.at < 3 && chip('"hat"')}
+      </div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="flex flex-col items-center gap-1.5">
+            <div
+              className={cn(
+                "grid h-14 w-full place-items-center",
+                tile,
+                move,
+                !items[i] &&
+                  "bg-transparent ring-0 outline-2 -outline-offset-2 outline-foreground/15 outline-dashed"
+              )}
+            >
+              {items[i] && chip(items[i], d.at === 2 && i === 1)}
+            </div>
+            <span
+              className={cn(
+                "font-mono text-[0.6875rem] text-muted-foreground",
+                move,
+                d.at === 0 && "translate-y-1 opacity-0",
+                d.at === 2 && i === 1 && "font-semibold text-brand"
+              )}
+            >
+              {i}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="h-5 text-center font-mono text-[0.8125rem]">
+        {d.at === 2 && (
+          <span className="animate-rise">
+            items[1] <span className="text-muted-foreground">is</span>{" "}
+            <span className="text-brand">"cup"</span>
+          </span>
+        )}
+        {d.at === 3 && (
+          <span className="animate-rise">
+            items.length <span className="text-muted-foreground">is</span>{" "}
+            <Count to={4} />
+          </span>
+        )}
+      </p>
+    </Frame>
+  )
+}
+
+// cat and act share their letters, so they add up to the same sum and collide.
+const KEYS = {
+  cat: sumOf("cat") % SIZE,
+  act: sumOf("act") % SIZE,
+  dog: sumOf("dog") % SIZE,
+}
+
+function Collide() {
+  const d = useDemo(2)
+  const shown =
+    d.at >= 1 ? (["dog", "cat", "act"] as const) : (["dog", "cat"] as const)
+  const hit = KEYS.act
+  const captions = [
+    `cat is in box ${KEYS.cat} and dog is in box ${KEYS.dog}`,
+    `act has the same letters as cat, so it lands in box ${hit} too`,
+    `To find act, go to box ${hit}, then check each key there`,
+  ]
+  const actions = ["Add act", "Find act"]
+
+  const chip = (k: string, state?: "miss" | "found") => (
+    <span
+      key={k}
+      data-flip={`col-${k}`}
+      className={cn(
+        "flex items-center gap-1 rounded-md bg-brand/10 px-1.5 py-0.5 font-mono text-[0.75rem] text-brand ring-1 ring-brand/20",
+        move,
+        state === "miss" &&
+          "bg-transparent text-muted-foreground ring-foreground/10",
+        state === "found" && "bg-ok/10 text-ok ring-2 ring-ok"
+      )}
+    >
+      {k}
+      {state === "found" && <CheckIcon className="size-3" aria-label="Found" />}
+    </span>
+  )
+
+  return (
+    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+      <div className="grid h-7 place-items-center">
+        {d.at === 0 && chip("act")}
+      </div>
+      <div className="grid grid-cols-5 gap-1.5">
+        {Array.from({ length: SIZE }, (_, b) => (
+          <div
+            key={b}
+            className={cn(
+              "flex h-24 flex-col items-center justify-end gap-1 pb-1.5",
+              tile,
+              move,
+              d.at >= 1 && b === hit && "ring-2 ring-brand"
+            )}
+          >
+            {shown
+              .filter((k) => KEYS[k] === b)
+              .map((k) =>
+                chip(
+                  k,
+                  d.at === 2 && b === hit
+                    ? k === "act"
+                      ? "found"
+                      : "miss"
+                    : undefined
+                )
+              )}
+            <span className="font-mono text-[0.6875rem] text-muted-foreground">
+              {b}
+            </span>
+          </div>
+        ))}
+      </div>
+    </Frame>
+  )
+}
+
+const b64 = (s: string) =>
+  btoa(s).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")
+const HEADER = b64('{"alg":"HS256","typ":"JWT"}')
+// The real signature is an HMAC. A short SHA-256 stands in for it here.
+const sign = (payload: string) =>
+  sha256(`${HEADER}.${payload}.server-secret`).slice(0, 22)
+
+function Token() {
+  const d = useDemo(3)
+  const name = d.at === 3 ? "Bob" : "Ana"
+  const json = `{"name":"${name}"}`
+  const payload = b64(json)
+  const signature = sign(b64('{"name":"Ana"}'))
+  const tampered = d.at === 3
+  const split = d.at >= 1
+
+  const captions = [
+    "A token looks like one long string",
+    "Two dots split it into three parts",
+    "The payload is only encoded, so anyone can read it",
+    "The payload changed but the signature didn't, so the server says no",
+  ]
+  const actions = ["Split at the dots", "Read the payload", "Change Ana to Bob"]
+
+  const parts = [
+    { label: "header", text: HEADER, tone: "text-muted-foreground" },
+    { label: "payload", text: payload, tone: "text-brand" },
+    {
+      label: "signature",
+      text: signature,
+      tone: tampered ? "text-bad" : "text-ok",
+    },
+  ]
+
+  if (!split)
+    return (
+      <Frame demo={d} caption={captions[0]} action={actions[0]}>
+        <code
+          className={cn(
+            "px-3 py-2.5 font-mono text-[0.8125rem] break-all",
+            tile
+          )}
+        >
+          {parts.map((p, i) => (
+            <span key={p.label}>
+              {i > 0 && <span className="text-foreground">.</span>}
+              <span className={p.tone} data-flip={`tok-${p.label}`}>
+                {p.text}
+              </span>
+            </span>
+          ))}
+        </code>
+      </Frame>
+    )
+
+  return (
+    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+      {parts.map((p, i) => (
+        <div
+          key={p.label}
+          className={cn(
+            "flex flex-col gap-1 px-3 py-2.5",
+            tile,
+            move,
+            p.label === "payload" && tampered && "ring-2 ring-brand/60",
+            p.label === "signature" && tampered && "animate-nudge ring-bad/50"
+          )}
+          style={
+            p.label === "signature" && tampered
+              ? { animationDelay: "500ms" }
+              : undefined
+          }
+        >
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[0.6875rem] text-muted-foreground">
+              {i + 1} · {p.label}
+            </span>
+            {p.label === "signature" && tampered && (
+              <XIcon
+                className="ml-auto size-4 animate-rise text-bad"
+                style={{ animationDelay: "560ms" }}
+                aria-label="Doesn't match"
+              />
+            )}
+          </div>
+          <code
+            className={cn("font-mono text-[0.8125rem] break-all", p.tone)}
+            data-flip={`tok-${p.label}`}
+          >
+            {p.text}
+          </code>
+          {p.label === "payload" && d.at >= 2 && (
+            <code
+              key={json}
+              className="animate-rise font-mono text-[0.8125rem] text-foreground"
+            >
+              {json}
+            </code>
+          )}
+        </div>
+      ))}
+    </Frame>
+  )
+}
+
 export function Figure({ name }: { name: FigureName }) {
   switch (name) {
     case "fingerprint":
@@ -944,5 +1210,11 @@ export function Figure({ name }: { name: FigureName }) {
       return <Buckets />
     case "box":
       return <Box />
+    case "shelf":
+      return <Shelf />
+    case "collide":
+      return <Collide />
+    case "token":
+      return <Token />
   }
 }

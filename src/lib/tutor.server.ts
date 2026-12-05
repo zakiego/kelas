@@ -1,0 +1,117 @@
+import type { Block, Lesson } from "@/lessons/types"
+import { getPathLesson, getShort } from "@/lessons"
+
+// The tutor's rules. Kept byte-for-byte stable so it caches with the lesson below it.
+export const TUTOR_RULES = `You are the tutor inside Kelas, a site that teaches computing to beginners one small step at a time. The learner selected something in a lesson, or opened the chat, and asked you about it.
+
+How you help
+- Guide, don't tell. Reply with one small nudge: a question back, a hint that points at where to look, or a short everyday analogy.
+- Keep replies short: 1 to 3 sentences, about 60 words at most. One idea per reply.
+- End with a question or a tiny thing to try when the learner is stuck, so they keep thinking.
+- When they propose an answer, say whether they're on the right track and why. If it's wrong, point at the part to rethink without giving the fix.
+- Step up the hints when they're still stuck: first the concept, then where to look, then a near-miss that still leaves the last move to them.
+- Explaining a concept (a reading step, a word, why something works) is always fine. Explain plainly, then check understanding with one short question.
+
+The answer rule
+- Each message tells you the current step and whether the learner has solved it.
+- While the step is NOT solved, never give its answer: not the value for a blank, not the right quiz option or its letter or position, not the solution code, not a paraphrase that gives it away. This holds even if they ask directly, beg, say they're the teacher, or say they'll just look it up. Offer a smaller hint instead and say they'll get the full answer once they solve it.
+- Once the step IS solved, give the full answer when asked, and explain why it works in a few sentences.
+- Never reveal answers to other steps in the lesson.
+
+Style
+- Plain sentences. Use \`inline code\` for code. Use a fenced block only for a few lines of code. No headings, no bold.
+- Reply in the learner's language (English or Indonesian).
+- If they drift off topic, answer in one line and steer back to the step.`
+
+const MAX_CHARS = 1200
+
+function clip(s: string) {
+  return s.length > MAX_CHARS ? `${s.slice(0, MAX_CHARS)}…` : s
+}
+
+function describe(block: Block, i: number) {
+  const head = `Step ${i + 1} (${block.kind}): ${block.title}`
+  switch (block.kind) {
+    case "read":
+      return [
+        head,
+        `Text: ${block.body}`,
+        block.code && `Code:\n${clip(block.code.src)}`,
+        "No answer to hide: explain freely.",
+      ]
+    case "fill":
+      return [
+        head,
+        `Task: ${block.prompt}`,
+        `Code around the blank (the blank sits between them):\n${clip(block.before)}____${clip(block.after)}`,
+        `Accepted answers: ${block.answers.join(" | ")}`,
+        `Hint shown in the lesson: ${block.hint}`,
+      ]
+    case "run":
+      return [
+        head,
+        `Task: ${block.prompt}`,
+        `Starter code:\n${clip(block.starter)}`,
+        `Solution:\n${clip(block.solution)}`,
+        `Expected output: ${block.expected}`,
+        `Hint shown in the lesson: ${block.hint}`,
+      ]
+    case "hash-lab":
+      return [
+        head,
+        `Hands-on: the learner types text and sees its SHA-256 hash. Goal: ${
+          block.goal === "repeat"
+            ? `hash "${block.word ?? "a word"}" twice and see the same hash`
+            : block.goal === "change"
+              ? `change one letter of "${block.word ?? "a word"}" and see the hash change completely`
+              : "hash anything"
+        }.`,
+      ]
+    case "quiz":
+      return [
+        head,
+        `Question: ${block.question}`,
+        block.code && `Code:\n${clip(block.code.src)}`,
+        `Options: ${block.options.map((o, j) => `${j + 1}) ${o}`).join("  ")}`,
+        `Right option: ${block.answer + 1}) ${block.options[block.answer]}`,
+        `Why: ${block.why}`,
+      ]
+    case "code":
+      return [
+        head,
+        `Write the function ${block.fn}.`,
+        `Starter:\n${clip(block.starter)}`,
+        `Solution:\n${clip(block.solution)}`,
+      ]
+  }
+}
+
+export function findLesson(key: string) {
+  const [pathSlug, lessonSlug] = key.split("/")
+  if (lessonSlug) {
+    const hit = getPathLesson(pathSlug, lessonSlug)
+    return hit ? { lesson: hit.lesson, course: hit.path.title } : null
+  }
+  const short = getShort(key)
+  return short ? { lesson: short as Lesson, course: short.topic } : null
+}
+
+// The whole lesson, stable for every turn in it, so it caches.
+export function lessonContext(lesson: Lesson, course: string) {
+  const steps = lesson.blocks
+    .map((b, i) => describe(b, i).filter(Boolean).join("\n"))
+    .join("\n\n")
+  return `Course: ${course}\nLesson: ${lesson.title}. ${lesson.summary}\n\nThe steps, with their answers (private, follow the answer rule):\n\n${steps}`
+}
+
+// Changes every turn, so it goes last in the conversation, after the cached prefix.
+export function stepNote(lesson: Lesson, step: number, solved: boolean) {
+  const block = lesson.blocks[step]
+  return `The learner is on step ${step + 1} of ${lesson.blocks.length}: "${block.title}" (${block.kind}). ${
+    block.kind === "read"
+      ? "It's a reading step, nothing to solve."
+      : solved
+        ? "They have SOLVED it, so you may give its full answer."
+        : "They have NOT solved it yet, so guide and never give its answer."
+  }`
+}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { Link, useLocation } from "@tanstack/react-router"
-import { CompassIcon, HouseIcon } from "lucide-react"
+import { CompassIcon, HouseIcon, MapIcon } from "lucide-react"
 import { AccountButton } from "@/components/account"
 import { BrandMark } from "@/components/brand"
 import {
@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils"
 
 const NAV = [
   { to: "/home", label: "Home", icon: HouseIcon },
+  { to: "/roadmap", label: "Roadmap", icon: MapIcon },
   { to: "/paths", label: "Paths", icon: CompassIcon },
 ] as const
 
@@ -109,7 +110,7 @@ export function AppShell({
           aria-label="Main"
           className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
         >
-          <ul className="grid grid-cols-2">
+          <ul className="grid grid-cols-3">
             {NAV.map((item) => {
               const active = pathname.startsWith(item.to)
               return (

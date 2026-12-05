@@ -6,8 +6,8 @@ import { PathCard } from "@/components/path-card"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
-import { paths } from "@/lessons"
-import { allStats, readLast, type PathStats } from "@/lib/learner"
+import { paths, roadmap } from "@/lessons"
+import { allStats, readLast, roadmapStats, type PathStats } from "@/lib/learner"
 
 export const Route = createFileRoute("/home")({
   head: () => ({ meta: [{ title: "Home · Kelas" }] }),
@@ -31,6 +31,7 @@ function Home() {
   const current =
     lastStats ?? started.find((s) => s.done < s.total) ?? stats?.[0]
   const lesson = current?.path.lessons[current.nextIndex]
+  const road = stats && roadmapStats(roadmap, stats)
 
   return (
     <AppShell title="Home">
@@ -75,6 +76,30 @@ function Home() {
             </section>
           )}
         </section>
+
+        <Link
+          to="/roadmap"
+          className="group -mt-4 flex items-center gap-3 rounded-2xl p-4 ring-1 ring-foreground/10 transition-shadow hover:ring-foreground/25"
+        >
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-[0.8125rem] text-muted-foreground">
+              Roadmap
+            </span>
+            <span className="font-semibold">{roadmap.title}</span>
+          </div>
+          <Progress
+            value={road ? (road.done / road.total) * 100 : 0}
+            aria-label="Roadmap progress"
+            className="w-16 flex-nowrap items-center [&_[data-slot=progress-track]>*]:bg-ok"
+          />
+          <span className="w-10 font-mono text-xs text-muted-foreground tabular-nums">
+            {road ? `${road.done}/${road.total}` : ""}
+          </span>
+          <ArrowRightIcon
+            className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </Link>
 
         {started.length > 0 && (
           <section className="flex flex-col gap-3">
