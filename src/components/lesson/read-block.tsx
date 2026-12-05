@@ -1,6 +1,5 @@
 import { useState } from "react"
-import { ArrowDownIcon, LightbulbIcon } from "lucide-react"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { ArrowDownIcon } from "lucide-react"
 import { Figure, type FigureName } from "./figures"
 import { Button } from "@/components/ui/button"
 import { CodeSnippet, RichText } from "./snippet"
@@ -9,7 +8,6 @@ import type { CodeLines } from "@/lib/highlight"
 
 type Props = {
   body: string
-  analogy?: string
   figure?: FigureName
   code?: Snippet
   lines?: CodeLines
@@ -20,7 +18,6 @@ type Props = {
 
 export function ReadBlock({
   body,
-  analogy,
   figure,
   code,
   lines,
@@ -36,14 +33,6 @@ export function ReadBlock({
         <RichText text={body} />
       </p>
       {figure && <Figure name={figure} />}
-      {analogy && (
-        <Alert role="note" className="border-transparent bg-muted/50">
-          <LightbulbIcon className="text-muted-foreground" />
-          <AlertDescription className="text-foreground/90">
-            <RichText text={analogy} />
-          </AlertDescription>
-        </Alert>
-      )}
       {code && <CodeSnippet code={code} lines={lines} />}
       {!read && !hideButton && (
         <Button
