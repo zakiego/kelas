@@ -6,9 +6,11 @@ import {
 } from "@tanstack/react-router"
 import { AccountProvider } from "@/components/account"
 import { Button } from "@/components/ui/button"
+import { requireSignIn } from "@/lib/auth-gate"
 import appCss from "../styles.css?url"
 
 export const Route = createRootRoute({
+  beforeLoad: ({ location }) => requireSignIn(location),
   head: () => ({
     meta: [
       { charSet: "utf-8" },

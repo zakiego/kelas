@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { syncProgress } from "@/hooks/use-progress"
 import { authClient } from "@/lib/auth-client"
+import { resetSignIn } from "@/lib/auth-gate"
 import { getAuthState } from "@/lib/sync"
 
 type AccountUser = { name: string; email: string; image: string | null }
@@ -60,10 +61,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     load()
   }, [load])
 
+  // Every page needs an account, so signing out goes straight to the sign-in page.
   const signOut = useCallback(async () => {
     await authClient.signOut()
-    await load()
-  }, [load])
+    resetSignIn()
+    window.location.assign("/login")
+  }, [])
 
   return (
     <AccountContext.Provider value={{ ...state, signOut }}>
