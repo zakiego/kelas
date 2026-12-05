@@ -30,14 +30,14 @@ export function HashLab({ goal, word = "hello", onDone }: Props) {
   const say =
     goal === "any"
       ? value
-        ? "That's its hash. Always 64 characters, whatever you type"
-        : "Type anything, a word or a whole sentence"
+        ? "Always 64 characters"
+        : "Type anything"
       : goal === "repeat"
         ? reached
-          ? "Same text, same hash. Every time"
-          : `Type ${word} and compare the two hashes`
+          ? "Same hash"
+          : `Type ${word}`
         : reached
-          ? `You changed a little. ${changed} of 64 characters changed`
+          ? "One letter, new hash"
           : `Change one letter of ${word}`
 
   const onChange = (next: string) => {
@@ -100,9 +100,7 @@ export function HashLab({ goal, word = "hello", onDone }: Props) {
           {goal === "repeat" ? "Hash of what you typed" : "Hash"}
         </span>
         {goal === "any" && !value ? (
-          <p className="grid h-[110px] max-w-[480px] place-items-center rounded-lg border border-dashed text-[13px] text-muted-foreground">
-            Your hash shows here
-          </p>
+          <div className="h-[110px] max-w-[480px] rounded-lg border border-dashed" />
         ) : (
           <HashGrid
             hash={hash}

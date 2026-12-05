@@ -52,12 +52,11 @@ function PathPage() {
         <section className="flex flex-col gap-4 rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
           <div className="flex flex-col gap-1.5">
             <p className="text-[13px] font-medium text-ok">
-              {path.lang} · {path.lessons.length} lessons · {minutes} min
+              {path.lang} · {minutes} min
             </p>
             <h1 className="text-[28px] leading-tight font-semibold tracking-tight">
               {path.title}
             </h1>
-            <p className="text-muted-foreground">{path.summary}</p>
           </div>
           <div className="flex items-center gap-3">
             <Progress
@@ -126,7 +125,7 @@ function PathPage() {
                     {l.title}
                   </p>
                   <p className="text-[13px] text-muted-foreground">
-                    {l.summary} · {l.minutes} min
+                    {l.minutes} min
                   </p>
                   {state !== "locked" && (
                     <Button
