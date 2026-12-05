@@ -34,15 +34,18 @@ function Login() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="px-3 pt-3">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Close"
-          render={<Link to="/" />}
-        >
-          <XIcon />
-        </Button>
+      {/* Signed out, every other page sends you back here, so there's nothing to close to. */}
+      <header className="h-11 px-3 pt-3">
+        {user && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Close"
+            render={<Link to={next} />}
+          >
+            <XIcon />
+          </Button>
+        )}
       </header>
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-8 px-6 pb-20">
         <div className="flex flex-col items-center gap-4 text-center">
