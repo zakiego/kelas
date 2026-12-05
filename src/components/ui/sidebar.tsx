@@ -540,14 +540,11 @@ function SidebarMenuButton({
   }
 
   return (
-    <Tooltip>
+    // `hidden` on the content loses to its `inline-flex` class, so tooltips
+    // showed (and piled up) on the expanded sidebar. Disable the tooltip instead.
+    <Tooltip disabled={state !== "collapsed" || isMobile}>
       {comp}
-      <TooltipContent
-        side="right"
-        align="center"
-        hidden={state !== "collapsed" || isMobile}
-        {...tooltip}
-      />
+      <TooltipContent side="right" align="center" {...tooltip} />
     </Tooltip>
   )
 }
