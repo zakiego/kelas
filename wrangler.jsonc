@@ -8,7 +8,8 @@
   "observability": { "enabled": true },
   "vars": {
     "LUMBUNG_URL": "https://lumbung.zakiego.com",
-    "BETTER_AUTH_URL": "https://kelas.zakiego.com"
+    "BETTER_AUTH_URL": "https://kelas.zakiego.com",
+    "AI_BASE_URL": "https://simpang.zakiego.com/api"
   },
   "routes": [{ "pattern": "kelas.zakiego.com", "custom_domain": true }]
 }

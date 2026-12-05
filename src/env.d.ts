@@ -7,5 +7,7 @@ declare namespace Cloudflare {
     GITHUB_CLIENT_SECRET?: string
     GOOGLE_CLIENT_ID?: string
     GOOGLE_CLIENT_SECRET?: string
+    // The tutor chat's Simpang key (Anthropic API compatible).
+    SIMPANG_API_KEY: string
   }
 }
