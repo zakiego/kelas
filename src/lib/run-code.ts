@@ -1,0 +1,98 @@
+export type CallResult = { value?: unknown; error?: string }
+export type RunResult =
+  { ok: true; values: CallResult[] } | { ok: false; error: string }
+export type ScriptResult = { logs: string[]; error?: string }
+
+const WORKER_SRC = `
+const safe = (v) => { try { structuredClone(v); return v } catch { return String(v) } }
+const msg = (e) => String((e && e.message) || e)
+const fmt = (v) => typeof v === "string" ? v : (() => { try { return JSON.stringify(v) ?? String(v) } catch { return String(v) } })()
+self.onmessage = (e) => {
+  const { id, mode, src, name, calls } = e.data
+  if (mode === "script") {
+    const logs = []
+    const log = (...args) => logs.push(args.map(fmt).join(" "))
+    const console = { log, info: log, warn: log, error: log }
+    try { new Function("console", src)(console); self.postMessage({ id, logs }) }
+    catch (err) { self.postMessage({ id, logs, error: msg(err) }) }
+    return
+  }
+  let fn
+  try { fn = new Function(src + "\\nreturn typeof " + name + " === 'function' ? " + name + " : undefined")() }
+  catch (err) { self.postMessage({ id, ok: false, error: msg(err) }); return }
+  if (typeof fn !== "function") { self.postMessage({ id, ok: false, error: name + " is not defined" }); return }
+  const values = calls.map((args) => { try { return { value: safe(fn(...args)) } } catch (err) { return { error: msg(err) } } })
+  self.postMessage({ id, ok: true, values })
+}`
+
+let worker: Worker | null = null
+let seq = 0
+
+function getWorker() {
+  if (!worker) {
+    const url = URL.createObjectURL(
+      new Blob([WORKER_SRC], { type: "text/javascript" })
+    )
+    worker = new Worker(url)
+  }
+  return worker
+}
+
+// Runs user code off the main thread, so an infinite loop can't freeze the page.
+function post<T>(message: object, timeoutMs: number, onTimeout: T): Promise<T> {
+  return new Promise((resolve) => {
+    const w = getWorker()
+    const id = ++seq
+    const onMessage = (e: MessageEvent) => {
+      if (e.data.id !== id) return
+      clearTimeout(timer)
+      w.removeEventListener("message", onMessage)
+      resolve(e.data)
+    }
+    const timer = setTimeout(() => {
+      w.removeEventListener("message", onMessage)
+      w.terminate()
+      worker = null
+      resolve(onTimeout)
+    }, timeoutMs)
+    w.addEventListener("message", onMessage)
+    w.postMessage({ id, ...message })
+  })
+}
+
+const stopped = (ms: number) => `Stopped after ${ms / 1000}s. Infinite loop?`
+
+export function runFunction(
+  src: string,
+  name: string,
+  calls: unknown[][],
+  timeoutMs = 1000
+) {
+  return post<RunResult>({ mode: "fn", src, name, calls }, timeoutMs, {
+    ok: false,
+    error: stopped(timeoutMs),
+  })
+}
+
+export async function runScript(
+  src: string,
+  lang: "js" | "ts",
+  timeoutMs = 2000
+) {
+  let js = src
+  if (lang === "ts") {
+    try {
+      const { transform } = await import("sucrase")
+      js = transform(src, { transforms: ["typescript"] }).code
+    } catch (err) {
+      return {
+        logs: [],
+        error: String((err as Error).message),
+      } satisfies ScriptResult
+    }
+  }
+  return post<ScriptResult>({ mode: "script", src: js }, timeoutMs, {
+    logs: [],
+    error: stopped(timeoutMs),
+  })
+}

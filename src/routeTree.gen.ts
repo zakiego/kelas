@@ -8,44 +8,119 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from "./routes/__root"
-import { Route as IndexRouteImport } from "./routes/index"
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as LearnSlugRouteImport } from './routes/learn.$slug'
+import { Route as PathsIndexRouteImport } from './routes/paths.index'
+import { Route as PathsPathIndexRouteImport } from './routes/paths.$path.index'
+import { Route as PathsPathLessonRouteImport } from './routes/paths.$path.$lesson'
 
 const IndexRoute = IndexRouteImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnSlugRoute = LearnSlugRouteImport.update({
+  id: '/learn/$slug',
+  path: '/learn/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PathsIndexRoute = PathsIndexRouteImport.update({
+  id: '/paths/',
+  path: '/paths/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PathsPathIndexRoute = PathsPathIndexRouteImport.update({
+  id: '/paths/$path/',
+  path: '/paths/$path/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PathsPathLessonRoute = PathsPathLessonRouteImport.update({
+  id: '/paths/$path/$lesson',
+  path: '/paths/$path/$lesson',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
-  "/": typeof IndexRoute
+  '/': typeof IndexRoute
+  '/learn/$slug': typeof LearnSlugRoute
+  '/paths/': typeof PathsIndexRoute
+  '/paths/$path/$lesson': typeof PathsPathLessonRoute
+  '/paths/$path/': typeof PathsPathIndexRoute
 }
 export interface FileRoutesByTo {
-  "/": typeof IndexRoute
+  '/': typeof IndexRoute
+  '/learn/$slug': typeof LearnSlugRoute
+  '/paths': typeof PathsIndexRoute
+  '/paths/$path/$lesson': typeof PathsPathLessonRoute
+  '/paths/$path': typeof PathsPathIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  "/": typeof IndexRoute
+  '/': typeof IndexRoute
+  '/learn/$slug': typeof LearnSlugRoute
+  '/paths/': typeof PathsIndexRoute
+  '/paths/$path/$lesson': typeof PathsPathLessonRoute
+  '/paths/$path/': typeof PathsPathIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: "/"
+  fullPaths:
+    '/' | '/learn/$slug' | '/paths/' | '/paths/$path/$lesson' | '/paths/$path/'
   fileRoutesByTo: FileRoutesByTo
-  to: "/"
-  id: "__root__" | "/"
+  to: '/' | '/learn/$slug' | '/paths' | '/paths/$path/$lesson' | '/paths/$path'
+  id:
+    | '__root__'
+    | '/'
+    | '/learn/$slug'
+    | '/paths/'
+    | '/paths/$path/$lesson'
+    | '/paths/$path/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LearnSlugRoute: typeof LearnSlugRoute
+  PathsIndexRoute: typeof PathsIndexRoute
+  PathsPathLessonRoute: typeof PathsPathLessonRoute
+  PathsPathIndexRoute: typeof PathsPathIndexRoute
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    "/": {
-      id: "/"
-      path: "/"
-      fullPath: "/"
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/$slug': {
+      id: '/learn/$slug'
+      path: '/learn/$slug'
+      fullPath: '/learn/$slug'
+      preLoaderRoute: typeof LearnSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paths/': {
+      id: '/paths/'
+      path: '/paths'
+      fullPath: '/paths/'
+      preLoaderRoute: typeof PathsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paths/$path/': {
+      id: '/paths/$path/'
+      path: '/paths/$path'
+      fullPath: '/paths/$path/'
+      preLoaderRoute: typeof PathsPathIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paths/$path/$lesson': {
+      id: '/paths/$path/$lesson'
+      path: '/paths/$path/$lesson'
+      fullPath: '/paths/$path/$lesson'
+      preLoaderRoute: typeof PathsPathLessonRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -53,14 +128,18 @@ declare module "@tanstack/react-router" {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LearnSlugRoute: LearnSlugRoute,
+  PathsIndexRoute: PathsIndexRoute,
+  PathsPathLessonRoute: PathsPathLessonRoute,
+  PathsPathIndexRoute: PathsPathIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from "./router.tsx"
-import type { createStart } from "@tanstack/react-start"
-declare module "@tanstack/react-start" {
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>

@@ -4,10 +4,34 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+    --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+    --color-brand: var(--brand);
+    --color-ok: var(--ok);
+    --color-ok-soft: var(--ok-soft);
+    --color-bad: var(--bad);
+    --color-bad-soft: var(--bad-soft);
+    --color-code: var(--code);
+    --color-code-foreground: var(--code-foreground);
+    --color-code-muted: var(--code-muted);
+    --animate-hash-flip: hash-flip 0.9s cubic-bezier(0.23, 1, 0.32, 1);
+    --animate-nudge: nudge 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+    --animate-rise: rise 0.35s cubic-bezier(0.23, 1, 0.32, 1) both;
+    @keyframes hash-flip {
+        from { background: color-mix(in oklch, var(--brand) 18%, transparent); transform: translateY(-3px); }
+        to { background: transparent; transform: none; }
+    }
+    @keyframes nudge {
+        30% { transform: translateX(-4px); }
+        70% { transform: translateX(3px); }
+    }
+    @keyframes rise {
+        from { opacity: 0; transform: translateY(6px); }
+    }
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
@@ -51,7 +75,15 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
+    --brand: oklch(0.52 0.1 190);
+    --ok: oklch(0.6 0.15 155);
+    --ok-soft: oklch(0.965 0.03 155);
+    --bad: oklch(0.58 0.2 25);
+    --bad-soft: oklch(0.965 0.02 25);
+    --code: oklch(0.985 0.002 250);
+    --code-foreground: oklch(0.32 0.01 250);
+    --code-muted: oklch(0.6 0.01 250);
+    --background: oklch(0.982 0.002 250);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);
@@ -129,4 +161,34 @@
   html {
     @apply font-sans;
     }
+}
+@layer base {
+  html {
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Code inside a lesson card runs edge to edge on phones, so lines get the full width. */
+@utility bleed {
+  margin-inline: calc(var(--card-spacing, 1rem) * -1);
+  border-radius: 0;
+  @media (width >= 40rem) {
+    margin-inline: 0;
+    border-radius: var(--radius-xl);
+  }
 }

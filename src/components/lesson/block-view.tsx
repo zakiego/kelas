@@ -1,0 +1,106 @@
+import { CodeExercise } from "./code-exercise"
+import { FillBlock } from "./fill-block"
+import { HashLab } from "./hash-lab"
+import { Quiz } from "./quiz"
+import { ReadBlock } from "./read-block"
+import { RunBlock } from "./run-block"
+import type { Block } from "@/lessons/types"
+import type { LessonTokens } from "@/lib/highlight"
+
+type Props = {
+  block: Block
+  index: number
+  tokens?: LessonTokens
+  done: boolean
+  onDone: () => void
+  // Players with their own Continue button hide the one inside reading steps.
+  hideReadButton?: boolean
+}
+
+export function BlockView({
+  block,
+  index,
+  tokens = {},
+  done,
+  onDone,
+  hideReadButton,
+}: Props) {
+  switch (block.kind) {
+    case "read":
+      return (
+        <ReadBlock
+          body={block.body}
+          analogy={block.analogy}
+          figure={block.figure}
+          code={block.code}
+          lines={tokens[`${index}:code`]}
+          done={done}
+          hideButton={hideReadButton}
+          onDone={onDone}
+        />
+      )
+    case "fill":
+      return (
+        <FillBlock
+          prompt={block.prompt}
+          before={block.before}
+          after={block.after}
+          answers={block.answers}
+          hint={block.hint}
+          visual={block.visual}
+          beforeLines={tokens[`${index}:before`]}
+          afterLines={tokens[`${index}:after`]}
+          done={done}
+          onDone={onDone}
+        />
+      )
+    case "run":
+      return (
+        <RunBlock
+          prompt={block.prompt}
+          lang={block.lang}
+          starter={block.starter}
+          solution={block.solution}
+          expected={block.expected}
+          hint={block.hint}
+          done={done}
+          onDone={onDone}
+        />
+      )
+    case "hash-lab":
+      return <HashLab goal={block.goal} word={block.word} onDone={onDone} />
+    case "quiz":
+      return (
+        <Quiz
+          question={block.question}
+          code={block.code}
+          lines={tokens[`${index}:code`]}
+          options={block.options}
+          answer={block.answer}
+          why={block.why}
+          done={done}
+          onDone={onDone}
+        />
+      )
+    case "code":
+      return (
+        <CodeExercise
+          fn={block.fn}
+          starter={block.starter}
+          solution={block.solution}
+          tests={block.tests}
+          visual={block.visual}
+          onDone={onDone}
+        />
+      )
+  }
+}
+
+export const kindLabel: Record<Block["kind"], string> = {
+  read: "Learn",
+  "hash-lab": "Try it",
+  quiz: "Check",
+  fill: "Fill the blank",
+  run: "Run code",
+  code: "Write code",
+}
