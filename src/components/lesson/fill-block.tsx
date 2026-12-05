@@ -58,7 +58,7 @@ export function FillBlock({
           src={solved ? before + answers[0] + after : visual.start}
         />
       )}
-      <pre className="bleed overflow-x-auto rounded-xl bg-code px-4 py-3 font-mono text-base leading-7 [overflow-wrap:anywhere] whitespace-pre-wrap [tab-size:4] text-code-foreground ring-1 ring-foreground/10 sm:text-[13.5px] sm:whitespace-pre">
+      <pre className="bleed overflow-x-auto rounded-xl bg-code px-4 py-3 font-mono text-base leading-7 [overflow-wrap:anywhere] whitespace-pre-wrap [tab-size:4] text-code-foreground ring-1 ring-foreground/10 sm:text-[0.8438rem] sm:whitespace-pre">
         <code>
           <Tokens lines={beforeLines} fallback={before} />
           <input
@@ -85,7 +85,7 @@ export function FillBlock({
       <div className="flex min-h-8 flex-wrap items-center gap-3">
         {solved ? (
           <p
-            className="flex items-center gap-2 text-[13px] font-medium text-ok"
+            className="flex items-center gap-2 text-[0.8125rem] font-medium text-ok"
             aria-live="polite"
           >
             <CheckIcon className="size-4" aria-hidden="true" />
@@ -98,7 +98,7 @@ export function FillBlock({
             </Button>
             {wrong && (
               <p
-                className="text-[13px] text-muted-foreground"
+                className="text-[0.8125rem] text-muted-foreground"
                 aria-live="polite"
               >
                 <span className="font-semibold text-bad">Not quite.</span>{" "}
