@@ -1,4 +1,12 @@
-import { useState, type CSSProperties, type ReactNode } from "react"
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react"
 import {
   ArrowRightIcon,
   BookOpenIcon,
@@ -10,14 +18,23 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { sha256 } from "@/lib/sha256"
-import { useCountUp, useFlip, useScramble } from "@/lib/motion"
+import { reduceMotion, useCountUp, useFlip, useScramble } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 export type FigureName =
-  "fingerprint" | "same" | "change" | "one-way" | "letters" | "buckets" | "box"
+  | "fingerprint"
+  | "same"
+  | "change"
+  | "one-way"
+  | "letters"
+  | "buckets"
+  | "box"
+  | "shelf"
+  | "collide"
+  | "token"
 
-// Every figure is a small demo: nothing moves until the learner clicks, and each
-// click plays one step.
+// Every figure is a small demo: nothing moves until the learner acts. Most play
+// one step per click. Box is hands-on: the learner drags the values in.
 
 const stagger = (i: number): CSSProperties => ({
   animationDelay: `${i * 90}ms`,
@@ -42,6 +59,36 @@ function useDemo(steps: number) {
 
 type Demo = ReturnType<typeof useDemo>
 
+// The card every figure sits in: the stage on top, a caption and one button below.
+function Shell({
+  stageRef,
+  caption,
+  button,
+  children,
+}: {
+  stageRef: RefObject<HTMLDivElement | null>
+  caption: ReactNode
+  button: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <figure className="flex flex-col gap-4 rounded-xl bg-muted/50 p-4 ring-1 ring-foreground/5">
+      <div ref={stageRef} className="flex flex-col gap-2.5">
+        {children}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <figcaption
+          className="min-w-0 flex-1 text-[0.8125rem] text-muted-foreground"
+          aria-live="polite"
+        >
+          {caption}
+        </figcaption>
+        {button}
+      </div>
+    </figure>
+  )
+}
+
 function Frame({
   demo,
   caption,
@@ -56,17 +103,10 @@ function Frame({
   children: ReactNode
 }) {
   return (
-    <figure className="flex flex-col gap-4 rounded-xl bg-muted/50 p-4 ring-1 ring-foreground/5">
-      <div ref={demo.ref} className="flex flex-col gap-2.5">
-        {children}
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <figcaption
-          className="min-w-0 flex-1 text-[0.8125rem] text-muted-foreground"
-          aria-live="polite"
-        >
-          {caption}
-        </figcaption>
+    <Shell
+      stageRef={demo.ref}
+      caption={caption}
+      button={
         <Button variant="outline" className="bg-background" onClick={demo.next}>
           {demo.end ? (
             <>
@@ -80,8 +120,10 @@ function Frame({
             </>
           )}
         </Button>
-      </div>
-    </figure>
+      }
+    >
+      {children}
+    </Shell>
   )
 }
 
@@ -523,84 +565,640 @@ function Buckets() {
   )
 }
 
-const VALUES = [
-  { id: "ana", text: '"Ana"', to: "name" },
-  { id: "30", text: "30", to: "age" },
-  { id: "hi", text: '"hi"', to: "age" },
+const BOXES = [
+  { label: "name", type: "string" },
+  { label: "age", type: "number" },
 ] as const
 
+const VALUES = [
+  { id: "ana", text: '"Ana"', type: "string" },
+  { id: "30", text: "30", type: "number" },
+  { id: "hi", text: '"hi"', type: "string" },
+] as const
+
+type BoxLabel = (typeof BOXES)[number]["label"]
+type Value = (typeof VALUES)[number]
+type ValueId = Value["id"]
+type Slots = Record<BoxLabel, ValueId | null>
+type Note = { text: string; bad?: BoxLabel; id?: ValueId }
+type Drag = {
+  id: ValueId
+  el: HTMLElement
+  pointer: number
+  x: number
+  y: number
+  moved: boolean
+}
+
+const EMPTY: Slots = { name: null, age: null }
+const typeOf = (b: BoxLabel) => BOXES.find((x) => x.label === b)!.type
+const valueOf = (id: ValueId) => VALUES.find((v) => v.id === id)!
+const colors = "transition-colors duration-150"
+
+// Hands-on: the learner drags each value into a box, or picks a value (tap or
+// Enter) and then a box. A value of the wrong type bounces back and the box
+// says why.
 function Box() {
-  const d = useDemo(VALUES.length)
-  const placed = VALUES.slice(0, d.at)
-  const tray = VALUES.slice(d.at)
-  const rejected = d.at === 3
+  const [slots, setSlots] = useState<Slots>(EMPTY)
+  const [note, setNote] = useState<Note | null>(null)
+  const [picked, setPicked] = useState<ValueId | null>(null)
+  const [over, setOver] = useState<BoxLabel | null>(null)
+  const [held, setHeld] = useState<ValueId | null>(null)
+  // A drop lands right where the finger let go, so it needs less travel time
+  // than the step demos.
+  const { ref, snapshot } = useFlip<HTMLDivElement>(240)
+  const boxes = useRef(new Map<BoxLabel, HTMLElement>())
+  const targets = useRef(new Map<BoxLabel, HTMLButtonElement>())
+  const tray = useRef<HTMLDivElement>(null)
+  const drag = useRef<Drag | null>(null)
+  const dragged = useRef(false)
 
+  const holder = (id: ValueId) =>
+    BOXES.find((b) => slots[b.label] === id)?.label ?? null
+  const loose = VALUES.filter((v) => !holder(v.id))
+  const done = slots.age === "30" && slots.name !== null
+  const touched = note !== null || slots.name !== null || slots.age !== null
+
+  // Focus moves after React has painted the new layout.
+  const focusLater = (get: () => HTMLElement | null | undefined) =>
+    requestAnimationFrame(() => get()?.focus())
+  const firstLoose = () => tray.current?.querySelector("button")
+
+  const hit = (x: number, y: number) => {
+    for (const [label, el] of boxes.current) {
+      const r = el.getBoundingClientRect()
+      // Half the 16px gap, so no spot between the boxes counts for both.
+      const pad = 8
+      if (
+        x >= r.left - pad &&
+        x <= r.right + pad &&
+        y >= r.top - pad &&
+        y <= r.bottom + pad
+      )
+        return label
+    }
+    return null
+  }
+
+  // A side to side shake: eased per swing, so each one reads.
+  const shake = (to: BoxLabel) => {
+    if (reduceMotion()) return
+    const swing = (x: number) => ({
+      transform: `translateX(${x}px)`,
+      easing: "ease-in-out",
+    })
+    boxes.current
+      .get(to)
+      ?.animate([swing(0), swing(-4), swing(4), swing(-2), swing(0)], 300)
+  }
+
+  // Moves a value into `to`, or back to the tray when null. Every chip slides
+  // from where it was on screen, including from under the pointer.
+  const place = (id: ValueId, to: BoxLabel | null, el?: HTMLElement) => {
+    snapshot()
+    if (el) el.style.transform = ""
+    const v = valueOf(id)
+    const from = holder(id)
+    if (to === from) return
+    if (to === null) {
+      setSlots((s) => ({ ...s, [from!]: null }))
+      setNote(null)
+      return
+    }
+    if (v.type !== typeOf(to)) {
+      shake(to)
+      setNote({
+        text: `${v.text} is a ${v.type}, so ${to} won’t take it`,
+        bad: to,
+        id,
+      })
+      return
+    }
+    const out = slots[to]
+    const next = { ...slots, [to]: id }
+    if (from) next[from] = null
+    setSlots(next)
+    setNote({
+      text: out
+        ? `${v.text} is a ${v.type} too, so it replaces ${valueOf(out).text}`
+        : `${to} takes a ${typeOf(to)}, so ${v.text} fits`,
+    })
+  }
+
+  // Drops a drag in progress, for when its chip is about to move or unmount
+  // and its pointerup would never arrive.
+  const endDrag = () => {
+    const d = drag.current
+    if (!d) return
+    d.el.style.transform = ""
+    drag.current = null
+    setHeld(null)
+    setOver(null)
+  }
+
+  const reset = () => {
+    endDrag()
+    snapshot()
+    setSlots(EMPTY)
+    setNote(null)
+    setPicked(null)
+    focusLater(firstLoose)
+  }
+
+  const onDown = (id: ValueId) => (e: PointerEvent<HTMLElement>) => {
+    // One pointer at a time: a second finger mid-drag would make the chip jump.
+    if (e.button !== 0 || drag.current) return
+    dragged.current = false
+    const el = e.currentTarget
+    el.setPointerCapture(e.pointerId)
+    // Caught mid-slide: freeze it where it is on screen, so it stays under the
+    // finger instead of jumping to where the slide would have ended.
+    const seen = el.getBoundingClientRect()
+    el.getAnimations().forEach((a) => a.cancel())
+    const home = el.getBoundingClientRect()
+    const ox = seen.left - home.left
+    const oy = seen.top - home.top
+    if (Math.abs(ox) + Math.abs(oy) >= 1)
+      el.style.transform = `translate(${ox}px, ${oy}px)`
+    drag.current = {
+      id,
+      el,
+      pointer: e.pointerId,
+      x: e.clientX - ox,
+      y: e.clientY - oy,
+      moved: false,
+    }
+    // Lift on press, so a touch shows it was felt before anything moves.
+    setHeld(id)
+  }
+
+  const mine = (e: PointerEvent<HTMLElement>) =>
+    drag.current?.pointer === e.pointerId ? drag.current : null
+
+  const onMove = (e: PointerEvent<HTMLElement>) => {
+    const d = mine(e)
+    if (!d) return
+    const dx = e.clientX - d.x
+    const dy = e.clientY - d.y
+    if (!d.moved) {
+      if (Math.hypot(dx, dy) < 4) return
+      d.moved = true
+      setPicked(null)
+      if (note?.bad) setNote(null)
+    }
+    d.el.style.transform = `translate(${dx}px, ${dy}px)`
+    setOver(hit(e.clientX, e.clientY))
+  }
+
+  const onUp = (e: PointerEvent<HTMLElement>) => {
+    const d = mine(e)
+    if (!d) return
+    drag.current = null
+    setHeld(null)
+    if (!d.moved) {
+      // A tap on a chip caught mid-slide: let it finish sliding home.
+      if (d.el.style.transform) {
+        snapshot()
+        d.el.style.transform = ""
+      }
+      return
+    }
+    dragged.current = true
+    setOver(null)
+    place(d.id, hit(e.clientX, e.clientY), d.el)
+  }
+
+  const onCancel = (e: PointerEvent<HTMLElement>) => {
+    const d = mine(e)
+    if (!d) return
+    drag.current = null
+    setHeld(null)
+    setOver(null)
+    place(d.id, holder(d.id), d.el)
+  }
+
+  // A tap (no drag) or Enter picks the value. From the keyboard, focus jumps
+  // to the first box so the next Enter drops it there.
+  const onPick = (id: ValueId, keyboard: boolean) => {
+    if (dragged.current && !keyboard) {
+      dragged.current = false
+      return
+    }
+    const next = picked === id ? null : id
+    setPicked(next)
+    if (note?.bad) setNote(null)
+    if (next && keyboard) focusLater(() => targets.current.get(BOXES[0].label))
+  }
+
+  const drop = (to: BoxLabel, keyboard: boolean) => {
+    if (!picked) return
+    endDrag()
+    place(picked, to)
+    // A rejected value stays in the tray: send focus back to it.
+    const back = valueOf(picked).type !== typeOf(to) ? picked : null
+    setPicked(null)
+    if (keyboard)
+      focusLater(() =>
+        back
+          ? tray.current?.querySelector<HTMLElement>(`[data-flip="${back}"]`)
+          : firstLoose()
+      )
+  }
+
+  const unpick = (e: KeyboardEvent) => {
+    if (e.key !== "Escape" || !picked) return
+    const id = picked
+    setPicked(null)
+    focusLater(() =>
+      tray.current?.querySelector<HTMLElement>(`[data-flip="${id}"]`)
+    )
+  }
+
+  const grip = (id: ValueId) => ({
+    onPointerDown: onDown(id),
+    onPointerMove: onMove,
+    onPointerUp: onUp,
+    onPointerCancel: onCancel,
+    onLostPointerCapture: onCancel,
+  })
+
+  const ring =
+    "outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+
+  const chip = (v: Value) => {
+    const bad = note?.id === v.id && note.bad !== undefined
+    return cn(
+      "relative inline-flex touch-none items-center gap-1 rounded-md bg-background px-2 py-1 font-mono text-[0.8125rem] text-brand ring-1 ring-foreground/10 select-none",
+      // A 44px tall hit area without growing the chip.
+      "before:absolute before:-inset-x-1 before:-inset-y-2 before:content-['']",
+      "cursor-grab transition-[scale,box-shadow,background-color,color] duration-150 ease-out",
+      held === v.id && "z-10 scale-105 cursor-grabbing shadow-lg",
+      picked === v.id && "bg-brand/10 text-foreground shadow-md ring-brand/30",
+      bad && "bg-bad-soft text-foreground ring-bad/40"
+    )
+  }
+
+  const caption = picked
+    ? `Pick a box for ${valueOf(picked).text}`
+    : note?.bad
+      ? note.text
+      : done
+        ? "Both boxes hold the right type"
+        : (note?.text ?? "Drag each value into the box it fits")
+
+  return (
+    <Shell
+      stageRef={ref}
+      caption={caption}
+      button={
+        <Button
+          variant="outline"
+          className={cn("bg-background", !touched && "invisible")}
+          onClick={reset}
+        >
+          <RotateCcwIcon data-icon="inline-start" />
+          Start over
+        </Button>
+      }
+    >
+      <div translate="no" className="flex flex-col gap-2.5">
+        <div className="flex justify-center gap-4 pt-2">
+          {BOXES.map((b) => {
+            const id = slots[b.label]
+            const v = id && valueOf(id)
+            const bad = note?.bad === b.label
+            return (
+              <div key={b.label} className="flex flex-col items-center gap-1.5">
+                <span className="font-mono text-xs font-medium">{b.label}</span>
+                <div
+                  ref={(el) => {
+                    if (el) boxes.current.set(b.label, el)
+                    else boxes.current.delete(b.label)
+                  }}
+                  className={cn(
+                    "relative grid h-16 w-24 place-items-center rounded-lg border-2 border-dashed border-foreground/20 bg-background",
+                    colors,
+                    !v &&
+                      (over === b.label || picked) &&
+                      "border-brand/60 bg-brand/5",
+                    v && "border-solid border-ok/40 bg-ok-soft",
+                    bad && "border-bad/50 bg-bad-soft"
+                  )}
+                >
+                  {v && (
+                    <span data-flip={v.id} className={chip(v)} {...grip(v.id)}>
+                      {v.text}
+                    </span>
+                  )}
+                  {picked && (
+                    <button
+                      type="button"
+                      ref={(el) => {
+                        if (el) targets.current.set(b.label, el)
+                        else targets.current.delete(b.label)
+                      }}
+                      aria-label={`Put ${valueOf(picked).text} in ${b.label}`}
+                      className={cn(
+                        "absolute inset-0 cursor-pointer rounded-md",
+                        ring
+                      )}
+                      onClick={(e) => drop(b.label, e.detail === 0)}
+                      onKeyDown={unpick}
+                    />
+                  )}
+                </div>
+                <span
+                  className={cn(
+                    "rounded-md bg-background px-1.5 py-0.5 font-mono text-[0.6875rem] text-muted-foreground ring-1 ring-foreground/10",
+                    colors,
+                    bad && "text-bad ring-bad/40"
+                  )}
+                >
+                  {b.type}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+        <div ref={tray} className="flex h-9 items-center justify-center gap-2">
+          {loose.map((v) => {
+            const bad = note?.id === v.id && note.bad !== undefined
+            return (
+              <button
+                key={v.id}
+                type="button"
+                data-flip={v.id}
+                className={cn(chip(v), ring)}
+                aria-pressed={picked === v.id}
+                onClick={(e) => onPick(v.id, e.detail === 0)}
+                onKeyDown={unpick}
+                {...grip(v.id)}
+              >
+                {v.text}
+                {bad && (
+                  <XIcon className="size-3 text-bad" aria-label="Doesn’t fit" />
+                )}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    </Shell>
+  )
+}
+
+const SHELF = ['"pen"', '"cup"', '"key"']
+
+function Shelf() {
+  const d = useDemo(3)
+  const items = d.at === 3 ? [...SHELF, '"hat"'] : SHELF
   const captions = [
-    "Two labeled boxes, each with a type",
-    'name takes a string, so "Ana" fits',
-    "age takes a number, so 30 fits",
-    '"hi" is text, so age won\'t take it',
+    "An array keeps items in order, like a shelf",
+    "The slots count from 0, not 1",
+    'items[1] is "cup", the second item',
+    `push adds to the end. length is now ${items.length}`,
   ]
-  const actions = ['Put "Ana" in name', "Put 30 in age", 'Try "hi" in age']
+  const actions = ["Number the slots", "Get items[1]", 'Push "hat"']
 
-  const chip = (v: (typeof VALUES)[number], bad = false) => (
+  const chip = (v: string, hot = false) => (
     <span
-      key={v.id}
-      data-flip={v.id}
+      key={v}
+      data-flip={`shelf-${v}`}
       className={cn(
-        "rounded-md bg-background px-2 py-1 font-mono text-[0.8125rem] text-brand ring-1 ring-foreground/10",
-        bad && "flex items-center gap-1 bg-bad-soft text-bad ring-bad/40"
+        "rounded-md bg-background px-1.5 py-1 font-mono text-[0.75rem] text-brand ring-1 ring-foreground/10",
+        move,
+        hot && "ring-2 ring-brand"
       )}
     >
-      {v.text}
-      {bad && <XIcon className="size-3" aria-label="Doesn't fit" />}
+      {v}
     </span>
   )
 
   return (
     <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
-      <div className="flex justify-center gap-4">
-        {[
-          { label: "name", type: "string" },
-          { label: "age", type: "number" },
-        ].map((b) => (
-          <div key={b.label} className="flex flex-col items-center gap-1.5">
+      <div className="flex h-7 items-center justify-end pr-1">
+        {d.at < 3 && chip('"hat"')}
+      </div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="flex flex-col items-center gap-1.5">
             <div
               className={cn(
-                "grid h-8 place-items-center",
-                rejected && b.label === "age" && "animate-nudge"
-              )}
-              style={{ animationDelay: "560ms" }}
-            >
-              {rejected && b.label === "age" && chip(VALUES[2], true)}
-            </div>
-            <span className="font-mono text-xs font-medium">{b.label}</span>
-            <div
-              className={cn(
-                "grid h-16 w-24 place-items-center rounded-lg border-2 border-dashed border-foreground/20 bg-background",
+                "grid h-14 w-full place-items-center",
+                tile,
                 move,
-                rejected && b.label === "age" && "border-bad/50"
+                !items[i] &&
+                  "bg-transparent ring-0 outline-2 -outline-offset-2 outline-foreground/15 outline-dashed"
               )}
             >
-              {placed
-                .filter((v) => v.to === b.label && v.id !== "hi")
-                .map((v) => chip(v))}
+              {items[i] && chip(items[i], d.at === 2 && i === 1)}
             </div>
             <span
               className={cn(
-                "rounded-md bg-background px-1.5 py-0.5 font-mono text-[0.6875rem] text-muted-foreground ring-1 ring-foreground/10",
+                "font-mono text-[0.6875rem] text-muted-foreground",
                 move,
-                rejected && b.label === "age" && "text-bad ring-bad/40"
+                d.at === 0 && "translate-y-1 opacity-0",
+                d.at === 2 && i === 1 && "font-semibold text-brand"
               )}
             >
-              {b.type}
+              {i}
             </span>
           </div>
         ))}
       </div>
-      <div className="flex h-8 items-center justify-center gap-2">
-        {tray.map((v) => chip(v))}
+      <p className="h-5 text-center font-mono text-[0.8125rem]">
+        {d.at === 2 && (
+          <span className="animate-rise">
+            items[1] <span className="text-muted-foreground">is</span>{" "}
+            <span className="text-brand">"cup"</span>
+          </span>
+        )}
+        {d.at === 3 && (
+          <span className="animate-rise">
+            items.length <span className="text-muted-foreground">is</span>{" "}
+            <Count to={4} />
+          </span>
+        )}
+      </p>
+    </Frame>
+  )
+}
+
+// cat and act share their letters, so they add up to the same sum and collide.
+const KEYS = {
+  cat: sumOf("cat") % SIZE,
+  act: sumOf("act") % SIZE,
+  dog: sumOf("dog") % SIZE,
+}
+
+function Collide() {
+  const d = useDemo(2)
+  const shown =
+    d.at >= 1 ? (["dog", "cat", "act"] as const) : (["dog", "cat"] as const)
+  const hit = KEYS.act
+  const captions = [
+    `cat is in box ${KEYS.cat} and dog is in box ${KEYS.dog}`,
+    `act has the same letters as cat, so it lands in box ${hit} too`,
+    `To find act, go to box ${hit}, then check each key there`,
+  ]
+  const actions = ["Add act", "Find act"]
+
+  const chip = (k: string, state?: "miss" | "found") => (
+    <span
+      key={k}
+      data-flip={`col-${k}`}
+      className={cn(
+        "flex items-center gap-1 rounded-md bg-brand/10 px-1.5 py-0.5 font-mono text-[0.75rem] text-brand ring-1 ring-brand/20",
+        move,
+        state === "miss" &&
+          "bg-transparent text-muted-foreground ring-foreground/10",
+        state === "found" && "bg-ok/10 text-ok ring-2 ring-ok"
+      )}
+    >
+      {k}
+      {state === "found" && <CheckIcon className="size-3" aria-label="Found" />}
+    </span>
+  )
+
+  return (
+    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+      <div className="grid h-7 place-items-center">
+        {d.at === 0 && chip("act")}
       </div>
+      <div className="grid grid-cols-5 gap-1.5">
+        {Array.from({ length: SIZE }, (_, b) => (
+          <div
+            key={b}
+            className={cn(
+              "flex h-24 flex-col items-center justify-end gap-1 pb-1.5",
+              tile,
+              move,
+              d.at >= 1 && b === hit && "ring-2 ring-brand"
+            )}
+          >
+            {shown
+              .filter((k) => KEYS[k] === b)
+              .map((k) =>
+                chip(
+                  k,
+                  d.at === 2 && b === hit
+                    ? k === "act"
+                      ? "found"
+                      : "miss"
+                    : undefined
+                )
+              )}
+            <span className="font-mono text-[0.6875rem] text-muted-foreground">
+              {b}
+            </span>
+          </div>
+        ))}
+      </div>
+    </Frame>
+  )
+}
+
+const b64 = (s: string) =>
+  btoa(s).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")
+const HEADER = b64('{"alg":"HS256","typ":"JWT"}')
+// The real signature is an HMAC. A short SHA-256 stands in for it here.
+const sign = (payload: string) =>
+  sha256(`${HEADER}.${payload}.server-secret`).slice(0, 22)
+
+function Token() {
+  const d = useDemo(3)
+  const name = d.at === 3 ? "Bob" : "Ana"
+  const json = `{"name":"${name}"}`
+  const payload = b64(json)
+  const signature = sign(b64('{"name":"Ana"}'))
+  const tampered = d.at === 3
+  const split = d.at >= 1
+
+  const captions = [
+    "A token looks like one long string",
+    "Two dots split it into three parts",
+    "The payload is only encoded, so anyone can read it",
+    "The payload changed but the signature didn't, so the server says no",
+  ]
+  const actions = ["Split at the dots", "Read the payload", "Change Ana to Bob"]
+
+  const parts = [
+    { label: "header", text: HEADER, tone: "text-muted-foreground" },
+    { label: "payload", text: payload, tone: "text-brand" },
+    {
+      label: "signature",
+      text: signature,
+      tone: tampered ? "text-bad" : "text-ok",
+    },
+  ]
+
+  if (!split)
+    return (
+      <Frame demo={d} caption={captions[0]} action={actions[0]}>
+        <code
+          className={cn(
+            "px-3 py-2.5 font-mono text-[0.8125rem] break-all",
+            tile
+          )}
+        >
+          {parts.map((p, i) => (
+            <span key={p.label}>
+              {i > 0 && <span className="text-foreground">.</span>}
+              <span className={p.tone} data-flip={`tok-${p.label}`}>
+                {p.text}
+              </span>
+            </span>
+          ))}
+        </code>
+      </Frame>
+    )
+
+  return (
+    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+      {parts.map((p, i) => (
+        <div
+          key={p.label}
+          className={cn(
+            "flex flex-col gap-1 px-3 py-2.5",
+            tile,
+            move,
+            p.label === "payload" && tampered && "ring-2 ring-brand/60",
+            p.label === "signature" && tampered && "animate-nudge ring-bad/50"
+          )}
+          style={
+            p.label === "signature" && tampered
+              ? { animationDelay: "500ms" }
+              : undefined
+          }
+        >
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[0.6875rem] text-muted-foreground">
+              {i + 1} · {p.label}
+            </span>
+            {p.label === "signature" && tampered && (
+              <XIcon
+                className="ml-auto size-4 animate-rise text-bad"
+                style={{ animationDelay: "560ms" }}
+                aria-label="Doesn't match"
+              />
+            )}
+          </div>
+          <code
+            className={cn("font-mono text-[0.8125rem] break-all", p.tone)}
+            data-flip={`tok-${p.label}`}
+          >
+            {p.text}
+          </code>
+          {p.label === "payload" && d.at >= 2 && (
+            <code
+              key={json}
+              className="animate-rise font-mono text-[0.8125rem] text-foreground"
+            >
+              {json}
+            </code>
+          )}
+        </div>
+      ))}
     </Frame>
   )
 }
@@ -621,5 +1219,11 @@ export function Figure({ name }: { name: FigureName }) {
       return <Buckets />
     case "box":
       return <Box />
+    case "shelf":
+      return <Shelf />
+    case "collide":
+      return <Collide />
+    case "token":
+      return <Token />
   }
 }

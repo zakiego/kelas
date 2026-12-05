@@ -78,3 +78,11 @@ export type Path = {
   lang: string
   lessons: Lesson[]
 }
+
+// A roadmap is a goal made of stages, each stage one or more paths, taken in order.
+export type Roadmap = {
+  slug: string
+  title: string
+  summary: string
+  stages: { title: string; paths: Path[] }[]
+}

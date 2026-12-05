@@ -4,7 +4,7 @@ import { AppShell } from "@/components/app-shell"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { readSnapshot, useSnapshot } from "@/hooks/use-progress"
-import { getPath, progressKey } from "@/lessons"
+import { getPath, nextInRoadmap, progressKey } from "@/lessons"
 import { cn } from "@/lib/utils"
 
 export const Route = createFileRoute("/paths/$path/")({
@@ -38,6 +38,7 @@ function PathPage() {
   const finished = path.lessons.filter((_, i) => isDone(i)).length
   const nextIndex = path.lessons.findIndex((_, i) => !isDone(i))
   const minutes = path.lessons.reduce((m, l) => m + l.minutes, 0)
+  const after = nextInRoadmap(path.slug)
 
   return (
     <AppShell title={path.title}>
@@ -154,6 +155,25 @@ function PathPage() {
             )
           })}
         </ol>
+
+        {after && (
+          <Link
+            to="/paths/$path"
+            params={{ path: after.slug }}
+            className="group flex items-center gap-3 rounded-2xl p-4 ring-1 ring-foreground/10 transition-shadow hover:ring-foreground/25"
+          >
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[0.8125rem] text-muted-foreground">
+                Next on the roadmap
+              </span>
+              <span className="font-semibold">{after.title}</span>
+            </div>
+            <ArrowRightIcon
+              className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+        )}
       </div>
     </AppShell>
   )

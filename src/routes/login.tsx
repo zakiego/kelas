@@ -11,9 +11,13 @@ import { authClient } from "@/lib/auth-client"
 import { getAuthState } from "@/lib/sync"
 
 export const Route = createFileRoute("/login")({
-  validateSearch: (s: Record<string, unknown>) => ({
+  validateSearch: (
+    s: Record<string, unknown>
+  ): { next: string; error?: string } => ({
     next:
       typeof s.next === "string" && s.next.startsWith("/") ? s.next : "/home",
+    // Better Auth sends failed sign-ins back here with ?error=<code>.
+    error: typeof s.error === "string" ? s.error : undefined,
   }),
   // Read on the server, so the page renders its sign-in buttons on first paint.
   loader: () => getAuthState().catch(() => null),
@@ -32,7 +36,7 @@ const PROVIDERS = {
 } as const
 
 function Login() {
-  const { next } = Route.useSearch()
+  const { next, error } = Route.useSearch()
   const auth = Route.useLoaderData()
   const account = useAccount()
   const { ready, user, providers } =
@@ -92,6 +96,7 @@ function Login() {
                     await authClient.signIn.social({
                       provider: p,
                       callbackURL: next,
+                      errorCallbackURL: `/login?next=${encodeURIComponent(next)}`,
                     })
                   }}
                 >
@@ -104,6 +109,16 @@ function Login() {
                 </Button>
               )
             })
+          )}
+          {!user && error && (
+            <p
+              role="alert"
+              className="pt-2 text-center text-sm text-muted-foreground"
+            >
+              {error === "not_allowed"
+                ? "This account can't sign in"
+                : "Couldn't sign in. Try again"}
+            </p>
           )}
         </div>
       </main>

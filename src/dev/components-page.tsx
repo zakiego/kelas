@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { useSearch } from "@tanstack/react-router"
 import { ChevronDownIcon, PlusIcon } from "lucide-react"
 import { BlockView, kindLabel } from "@/components/lesson/block-view"
+import { Figure } from "@/components/lesson/figures"
 import { LessonFooter } from "@/components/lesson/focus-player"
 import { Quiz } from "@/components/lesson/quiz"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -69,6 +70,9 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
         <State label="Reading" flush>
           <LessonFooter praised={false} canGo onContinue={noop} />
         </State>
+        <State label="Later step" flush>
+          <LessonFooter praised canGo onContinue={noop} onBack={noop} />
+        </State>
       </div>
     ),
   },
@@ -96,6 +100,15 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
             <BlockView block={block} index={0} done={false} onDone={noop} />
           </State>
         ))}
+      </div>
+    ),
+  },
+  {
+    id: "box-figure",
+    title: "Box figure",
+    body: (
+      <div className="max-w-2xl">
+        <Figure name="box" />
       </div>
     ),
   },

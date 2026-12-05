@@ -5,7 +5,8 @@ import { PathCard } from "@/components/path-card"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { readSnapshot, useSnapshot } from "@/hooks/use-progress"
-import { currentStats } from "@/lib/learner"
+import { roadmap } from "@/lessons"
+import { currentStats, roadmapStats } from "@/lib/learner"
 
 export const Route = createFileRoute("/home")({
   loader: () => ({ snapshot: readSnapshot() }),
@@ -23,6 +24,7 @@ function Home() {
   // Continue the path opened last, at its first unfinished lesson.
   const current = picked ?? stats[0]
   const lesson = current.path.lessons[current.nextIndex]
+  const road = roadmapStats(roadmap, stats)
 
   return (
     <AppShell title="Home">
@@ -63,6 +65,30 @@ function Home() {
             </Button>
           </section>
         </section>
+
+        <Link
+          to="/roadmap"
+          className="group -mt-4 flex items-center gap-3 rounded-2xl p-4 ring-1 ring-foreground/10 transition-shadow hover:ring-foreground/25"
+        >
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-[0.8125rem] text-muted-foreground">
+              Roadmap
+            </span>
+            <span className="font-semibold">{roadmap.title}</span>
+          </div>
+          <Progress
+            value={(road.done / road.total) * 100}
+            aria-label="Roadmap progress"
+            className="w-16 flex-nowrap items-center [&_[data-slot=progress-track]>*]:bg-ok"
+          />
+          <span className="w-10 font-mono text-xs text-muted-foreground tabular-nums">
+            {road.done}/{road.total}
+          </span>
+          <ArrowRightIcon
+            className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </Link>
 
         {started.length > 0 && (
           <section className="flex flex-col gap-3">
