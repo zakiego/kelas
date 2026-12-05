@@ -27,12 +27,29 @@ const socialProviders = {
 
 export const providers = Object.keys(socialProviders) as ("github" | "google")[]
 
+// Only these emails can sign in or get an account. Comma-separated, set as a Worker
+// secret so the list stays out of this public repo. Unset means nobody gets in.
+const allowed = new Set(
+  (env.ALLOWED_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+)
+
 export const auth = betterAuth({
   appName: "Kelas",
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "sqlite", schema }),
   socialProviders,
+  user: {
+    // Runs on every provider sign-in, account link and new account, with the
+    // email the provider just sent, so an address that leaves the list is out.
+    validateUserInfo: ({ user }) =>
+      user.email && allowed.has(user.email.toLowerCase())
+        ? undefined
+        : { error: "not_allowed", message: "This account can't sign in" },
+  },
   session: {
     expiresIn: 60 * 60 * 24 * 30,
     cookieCache: { enabled: true, maxAge: 60 * 5 },
