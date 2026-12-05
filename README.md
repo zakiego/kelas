@@ -1,21 +1,38 @@
-# TanStack Start + shadcn/ui
+# Kelas
 
-This is a template for a new TanStack Start project with React, TypeScript, and shadcn/ui.
+Learn how the web works by trying it, one small step at a time.
 
-## Adding components
+Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
-To add components to your app, run the following command:
+## What's inside
+
+- **Paths**: a path is a list of short lessons, each on its own page. A lesson opens once the one before it is passed.
+- **Steps**: every lesson is a few steps, shown one per screen: read (with an analogy and a picture), try it, quiz, fill the blank, or run code.
+- **Code in the browser**: JavaScript and TypeScript run in a Web Worker with a time limit, so a loop can't freeze the page.
+
+## Stack
+
+- [TanStack Start](https://tanstack.com/start) on Cloudflare Workers
+- [shadcn/ui](https://ui.shadcn.com) on the [ui-sdk](https://ui-sdk.dev) base, Tailwind CSS 4
+- [Shiki](https://shiki.style) for code colors (server side), [sugar-high](https://sugar-high.vercel.app) for the editor, [Sucrase](https://sucrase.io) to strip TypeScript types
+
+## Run it
 
 ```bash
-npx shadcn@latest add button
+pnpm install
+pnpm dev
 ```
 
-This will place the ui components in the `components` directory.
+## Add a path
 
-## Using components
+A path is one file in `src/lessons/paths/`. Copy `go.ts`, change the lessons, then add it to `paths` in `src/lessons/index.ts`.
 
-To use the components in your app, import them as follows:
+Step types live in `src/lessons/types.ts`: `read`, `quiz`, `fill`, `run`, `hash-lab` and `code`.
 
-```tsx
-import { Button } from "@/components/ui/button";
+## Deploy
+
+```bash
+pnpm deploy
 ```
+
+`src/server.ts` sends any path the app doesn't own to the same path on belajar.zakiego.com, so old links keep working.
