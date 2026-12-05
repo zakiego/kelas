@@ -23,7 +23,7 @@
     --animate-rise: rise 0.35s cubic-bezier(0.23, 1, 0.32, 1) both;
     @keyframes hash-flip {
         from { background: color-mix(in oklch, var(--brand) 18%, transparent); transform: translateY(-3px); }
-        to { background: transparent; transform: none; }
+        to { background: var(--flip-rest, transparent); transform: none; }
     }
     @keyframes nudge {
         30% { transform: translateX(-4px); }
@@ -115,6 +115,29 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
+}
+
+/* Mist: the landing page's calm palette, scoped so the app keeps its own. */
+.landing {
+    --background: oklch(0.978 0.004 230);
+    --card: oklch(0.997 0.001 230);
+    --foreground: oklch(0.25 0.015 240);
+    --muted: oklch(0.952 0.006 230);
+    --muted-foreground: oklch(0.52 0.015 240);
+    --border: oklch(0.905 0.008 230);
+    --input: oklch(0.885 0.01 230);
+    --primary: oklch(0.3 0.02 240);
+    --primary-foreground: oklch(0.98 0.004 230);
+    --brand: oklch(0.5 0.1 245);
+    --ok: oklch(0.5 0.055 240);
+    --ok-soft: oklch(0.95 0.015 235);
+    --ring: oklch(0.5 0.055 240);
+}
+
+/* Changed hash characters get a filled chip, so the change doesn't rest on hue alone. */
+.landing [data-changed] {
+    --flip-rest: var(--ok-soft);
+    background: var(--ok-soft);
 }
 
 .dark {

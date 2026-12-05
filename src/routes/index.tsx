@@ -1,111 +1,36 @@
-import { useEffect, useState } from "react"
-import { Link, createFileRoute } from "@tanstack/react-router"
-import { ArrowRightIcon } from "lucide-react"
-import { AppShell } from "@/components/app-shell"
-import { PathCard } from "@/components/path-card"
-import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
-import { Skeleton } from "@/components/ui/skeleton"
-import { paths } from "@/lessons"
-import { allStats, readLast, type PathStats } from "@/lib/learner"
+import { createFileRoute } from "@tanstack/react-router"
+import { Landing } from "@/components/landing"
 
-export const Route = createFileRoute("/")({ component: Home })
+const URL = "https://kelas.zakiego.com/"
+const TITLE = "Kelas: learn how code works by trying it"
+const DESCRIPTION =
+  "Short lessons on hashing, TypeScript and Go that you play in the browser"
+const IMAGE = `${URL}og.png`
 
-function Home() {
-  const [stats, setStats] = useState<PathStats[] | null>(null)
-  const [last, setLast] = useState<ReturnType<typeof readLast>>(null)
-
-  useEffect(() => {
-    setStats(allStats())
-    setLast(readLast())
-  }, [])
-
-  const started = stats?.filter((s) => s.steps > 0) ?? []
-  const fresh = stats?.filter((s) => s.steps === 0) ?? []
-
-  // Continue the path opened last, at its first unfinished lesson.
-  const lastStats = last && stats?.find((s) => s.path.slug === last.path)
-  const current =
-    lastStats ?? started.find((s) => s.done < s.total) ?? stats?.[0]
-  const lesson = current?.path.lessons[current.nextIndex]
-
-  return (
-    <AppShell title="Home">
-      <div className="flex flex-col gap-10">
-        <section aria-label={started.length ? "Continue" : "Start"}>
-          {!stats || !current || !lesson ? (
-            <Skeleton className="h-56 rounded-2xl" />
-          ) : (
-            <section className="flex flex-col gap-5 rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
-              <div className="flex flex-col gap-1.5">
-                <p className="text-[0.8125rem] font-medium text-ok">
-                  {current.path.title} · Lesson {current.nextIndex + 1} of{" "}
-                  {current.total}
-                </p>
-                <p className="text-2xl leading-tight font-semibold tracking-tight">
-                  {lesson.title}
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <Progress
-                  value={(current.done / current.total) * 100}
-                  aria-label="Path progress"
-                  className="flex-1 flex-nowrap items-center [&_[data-slot=progress-track]]:h-2.5 [&_[data-slot=progress-track]>*]:bg-ok"
-                />
-                <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                  {current.done}/{current.total}
-                </span>
-              </div>
-              <Button
-                size="lg"
-                className="h-12 text-base sm:self-start sm:px-6"
-                render={
-                  <Link
-                    to="/paths/$path/$lesson"
-                    params={{ path: current.path.slug, lesson: lesson.slug }}
-                  />
-                }
-              >
-                {current.steps ? "Continue" : "Start"}
-                <ArrowRightIcon data-icon="inline-end" />
-              </Button>
-            </section>
-          )}
-        </section>
-
-        {started.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <h2 className="text-base font-semibold">Your paths</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {started.map((s) => (
-                <PathCard key={s.path.slug} stats={s} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">
-              {started.length ? "Try next" : "All paths"}
-            </h2>
-            <Button variant="ghost" size="sm" render={<Link to="/paths" />}>
-              See all
-            </Button>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {(stats ? fresh : []).slice(0, 4).map((s) => (
-              <PathCard key={s.path.slug} stats={s} />
-            ))}
-            {!stats &&
-              paths
-                .slice(0, 2)
-                .map((p) => (
-                  <Skeleton key={p.slug} className="h-32 rounded-xl" />
-                ))}
-          </div>
-        </section>
-      </div>
-    </AppShell>
-  )
-}
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { name: "theme-color", content: "#f4f7f9" },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: URL },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:image", content: IMAGE },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:alt",
+        content:
+          "Kelas lesson card: hello changed to hellp and its hash changed",
+      },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: TITLE },
+      { name: "twitter:description", content: DESCRIPTION },
+      { name: "twitter:image", content: IMAGE },
+    ],
+    links: [{ rel: "canonical", href: URL }],
+  }),
+  component: Landing,
+})
