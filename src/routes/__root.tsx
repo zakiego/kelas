@@ -8,6 +8,7 @@ import { AccountProvider } from "@/components/account"
 import { Button } from "@/components/ui/button"
 import { requireSignIn } from "@/lib/auth-gate"
 import appCss from "../styles.css?url"
+import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
 
 export const Route = createRootRoute({
   beforeLoad: ({ location }) => requireSignIn(location),
@@ -25,6 +26,15 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      // Starts the body font with the CSS instead of after it, so it's usually
+      // in before first paint and the fallback never shows.
+      {
+        rel: "preload",
+        href: geistUrl,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.json" },
