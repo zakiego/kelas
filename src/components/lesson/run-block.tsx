@@ -61,7 +61,7 @@ export function RunBlock({
   const output = out && (
     <div
       className={cn(
-        "border-t border-foreground/10 bg-background px-4 py-3 font-mono text-[13.5px] leading-[22px]",
+        "border-t border-foreground/10 bg-background px-4 py-3 font-mono text-[0.8438rem] leading-[1.375rem]",
         solved && "border-ok/30 bg-ok-soft"
       )}
       aria-live="polite"
@@ -113,7 +113,10 @@ export function RunBlock({
       {(wrong || (tries > 1 && !solved)) && (
         <div className="flex flex-wrap items-center gap-3">
           {wrong && (
-            <p className="text-[13px] text-muted-foreground" aria-live="polite">
+            <p
+              className="text-[0.8125rem] text-muted-foreground"
+              aria-live="polite"
+            >
               <span className="font-semibold text-bad">Not quite.</span> {hint}
             </p>
           )}

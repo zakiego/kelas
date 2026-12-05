@@ -35,23 +35,19 @@ function Home() {
   return (
     <AppShell title="Home">
       <div className="flex flex-col gap-10">
-        <section className="flex flex-col gap-3">
-          <h2 className="text-base font-semibold">
-            {started.length ? "Continue learning" : "Start learning"}
-          </h2>
+        <section aria-label={started.length ? "Continue" : "Start"}>
           {!stats || !current || !lesson ? (
             <Skeleton className="h-56 rounded-2xl" />
           ) : (
             <section className="flex flex-col gap-5 rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
               <div className="flex flex-col gap-1.5">
-                <p className="text-[13px] font-medium text-ok">
+                <p className="text-[0.8125rem] font-medium text-ok">
                   {current.path.title} · Lesson {current.nextIndex + 1} of{" "}
                   {current.total}
                 </p>
                 <p className="text-2xl leading-tight font-semibold tracking-tight">
                   {lesson.title}
                 </p>
-                <p className="text-muted-foreground">{lesson.summary}</p>
               </div>
               <div className="flex items-center gap-3">
                 <Progress

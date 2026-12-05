@@ -1,0 +1,336 @@
+import type { ReactNode } from "react"
+import { useSearch } from "@tanstack/react-router"
+import { ChevronDownIcon, PlusIcon } from "lucide-react"
+import { BlockView, kindLabel } from "@/components/lesson/block-view"
+import { LessonFooter } from "@/components/lesson/focus-player"
+import { Quiz } from "@/components/lesson/quiz"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
+import { Kbd, KbdGroup } from "@/components/ui/kbd"
+import { Progress } from "@/components/ui/progress"
+import { Separator } from "@/components/ui/separator"
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { paths } from "@/lessons"
+import type { Block } from "@/lessons/types"
+import { cn } from "@/lib/utils"
+
+const allBlocks = paths.flatMap((p) => p.lessons.flatMap((l) => l.blocks))
+const firstOfKind = Object.keys(kindLabel).flatMap((kind) => {
+  const block = allBlocks.find((b) => b.kind === kind)
+  return block ? [block] : []
+})
+const quiz = allBlocks.find(
+  (b): b is Extract<Block, { kind: "quiz" }> => b.kind === "quiz"
+)
+
+const noop = () => {}
+
+const sections: { id: string; title: string; body: ReactNode }[] = [
+  {
+    id: "lesson-footer",
+    title: "Lesson footer",
+    body: (
+      <div className="flex flex-col gap-4">
+        <State label="Waiting" flush>
+          <LessonFooter praised={false} canGo={false} onContinue={noop} />
+        </State>
+        <State label="Answered" flush>
+          <LessonFooter praised canGo onContinue={noop} />
+        </State>
+        <State label="Reading" flush>
+          <LessonFooter praised={false} canGo onContinue={noop} />
+        </State>
+      </div>
+    ),
+  },
+  {
+    id: "quiz",
+    title: "Quiz",
+    body: quiz && (
+      <div className="flex flex-col gap-6">
+        <State label="Open">
+          <Quiz {...quiz} done={false} onDone={noop} />
+        </State>
+        <State label="Solved">
+          <Quiz {...quiz} done onDone={noop} />
+        </State>
+      </div>
+    ),
+  },
+  {
+    id: "blocks",
+    title: "Lesson blocks",
+    body: (
+      <div className="flex flex-col gap-8">
+        {firstOfKind.map((block) => (
+          <State key={block.kind} label={kindLabel[block.kind]}>
+            <BlockView block={block} index={0} done={false} onDone={noop} />
+          </State>
+        ))}
+      </div>
+    ),
+  },
+  {
+    id: "buttons",
+    title: "Button",
+    body: (
+      <div className="flex flex-col gap-3">
+        <Row>
+          {(
+            [
+              "default",
+              "outline",
+              "secondary",
+              "ghost",
+              "destructive",
+              "link",
+            ] as const
+          ).map((v) => (
+            <Button key={v} variant={v}>
+              {v}
+            </Button>
+          ))}
+        </Row>
+        <Row>
+          {(["xs", "sm", "default", "lg"] as const).map((s) => (
+            <Button key={s} size={s}>
+              {s}
+            </Button>
+          ))}
+          {(["icon-xs", "icon-sm", "icon", "icon-lg"] as const).map((s) => (
+            <Button key={s} size={s} variant="outline" aria-label={s}>
+              <PlusIcon />
+            </Button>
+          ))}
+          <Button disabled>disabled</Button>
+          <Button>
+            <Spinner data-icon="inline-start" />
+            loading
+          </Button>
+        </Row>
+      </div>
+    ),
+  },
+  {
+    id: "badges",
+    title: "Badge",
+    body: (
+      <Row>
+        {(
+          [
+            "default",
+            "secondary",
+            "destructive",
+            "outline",
+            "ghost",
+            "link",
+          ] as const
+        ).map((v) => (
+          <Badge key={v} variant={v}>
+            {v}
+          </Badge>
+        ))}
+      </Row>
+    ),
+  },
+  {
+    id: "alerts",
+    title: "Alert",
+    body: (
+      <div className="flex flex-col gap-3">
+        <Alert>
+          <AlertTitle>Default</AlertTitle>
+          <AlertDescription>Short description</AlertDescription>
+        </Alert>
+        <Alert variant="destructive">
+          <AlertTitle>Destructive</AlertTitle>
+          <AlertDescription>Short description</AlertDescription>
+        </Alert>
+      </div>
+    ),
+  },
+  {
+    id: "cards",
+    title: "Card",
+    body: (
+      <Row>
+        {(["default", "sm"] as const).map((size) => (
+          <Card key={size} size={size} className="w-64">
+            <CardHeader>
+              <CardTitle>Card {size}</CardTitle>
+              <CardDescription>Description</CardDescription>
+            </CardHeader>
+            <CardContent>Content</CardContent>
+          </Card>
+        ))}
+      </Row>
+    ),
+  },
+  {
+    id: "inputs",
+    title: "Input and Kbd",
+    body: (
+      <div className="flex max-w-sm flex-col gap-3">
+        <Input aria-label="Empty input" placeholder="Placeholder" />
+        <Input aria-label="Filled input" defaultValue="Filled" />
+        <Input aria-label="Disabled input" placeholder="Disabled" disabled />
+        <Row>
+          <Kbd>1</Kbd>
+          <KbdGroup>
+            <Kbd>⌘</Kbd>
+            <Kbd>K</Kbd>
+          </KbdGroup>
+        </Row>
+      </div>
+    ),
+  },
+  {
+    id: "progress",
+    title: "Progress",
+    body: (
+      <div className="flex max-w-sm flex-col gap-3">
+        {[0, 33, 100].map((value) => (
+          <Progress key={value} value={value} aria-label={`${value}%`} />
+        ))}
+      </div>
+    ),
+  },
+  {
+    id: "misc",
+    title: "Avatar, Skeleton, Spinner, Separator",
+    body: (
+      <div className="flex flex-col gap-4">
+        <Row>
+          {(["sm", "default", "lg"] as const).map((size) => (
+            <Avatar key={size} size={size}>
+              <AvatarFallback>ZK</AvatarFallback>
+            </Avatar>
+          ))}
+          <Spinner />
+        </Row>
+        <Skeleton className="h-10 w-64" />
+        <Separator />
+      </div>
+    ),
+  },
+  {
+    id: "overlays",
+    title: "Tooltip, Menu, Sheet",
+    body: (
+      <Row>
+        <Tooltip>
+          <TooltipTrigger render={<Button variant="outline" />}>
+            Hover me
+          </TooltipTrigger>
+          <TooltipContent>Tooltip</TooltipContent>
+        </Tooltip>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="outline" />}>
+            Menu
+            <ChevronDownIcon data-icon="inline-end" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>First</DropdownMenuItem>
+            <DropdownMenuItem>Second</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Sheet>
+          <SheetTrigger render={<Button variant="outline" />}>
+            Sheet
+          </SheetTrigger>
+          <SheetContent>
+            <SheetHeader>
+              <SheetTitle>Sheet</SheetTitle>
+            </SheetHeader>
+          </SheetContent>
+        </Sheet>
+      </Row>
+    ),
+  },
+]
+
+export default function ComponentsPage() {
+  const { only } = useSearch({ from: "/dev/components" })
+  const shown = only ? sections.filter((s) => s.id === only) : sections
+
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-4 py-10">
+      {!only && (
+        <nav className="flex flex-wrap gap-2 text-sm">
+          {sections.map((s) => (
+            <a
+              key={s.id}
+              href={`?only=${s.id}`}
+              className="text-muted-foreground underline-offset-4 hover:underline"
+            >
+              {s.id}
+            </a>
+          ))}
+        </nav>
+      )}
+      {shown.map((s) => (
+        <section
+          key={s.id}
+          id={s.id}
+          data-section={s.id}
+          className="flex flex-col gap-4"
+        >
+          <h2 className="text-lg font-semibold tracking-tight">{s.title}</h2>
+          {s.body}
+        </section>
+      ))}
+    </main>
+  )
+}
+
+function State({
+  label,
+  flush,
+  children,
+}: {
+  label: string
+  flush?: boolean
+  children: ReactNode
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="font-mono text-xs text-muted-foreground">{label}</p>
+      <div className={cn("overflow-hidden rounded-lg border", !flush && "p-4")}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function Row({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap items-center gap-2">{children}</div>
+}

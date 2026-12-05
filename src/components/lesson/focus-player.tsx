@@ -12,12 +12,9 @@ type Props = {
   lesson: Lesson
   progressKey: string
   tokens?: LessonTokens
-  // Shown under the Continue bar on reading steps, like "Lesson 2 of 6".
-  where: string
   onExit: () => void
-  // The finish screen's main and secondary actions.
+  // The finish screen's only action.
   next: ReactNode
-  back: ReactNode
   finishTitle: string
 }
 
@@ -26,16 +23,13 @@ export function FocusPlayer({
   lesson,
   progressKey,
   tokens,
-  where,
   onExit,
   next,
-  back,
   finishTitle,
 }: Props) {
   const total = lesson.blocks.length
   const { done, ready, complete } = useProgress(progressKey)
   const [index, setIndex] = useState(0)
-  const [round, setRound] = useState(0)
   const typing = useTyping()
 
   // Resume at the first unfinished step. A finished lesson opens on its finish screen.
@@ -87,91 +81,88 @@ export function FocusPlayer({
           <span className="grid size-20 animate-rise place-items-center rounded-full bg-ok text-white">
             <CheckIcon className="size-9" strokeWidth={3} />
           </span>
-          <div className="flex animate-rise flex-col gap-1">
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {finishTitle}
-            </h1>
-            <p className="text-muted-foreground">{lesson.title}</p>
-          </div>
-          <div className="flex w-full animate-rise flex-col gap-2">
-            {next}
-            {back}
-            <Button
-              variant="ghost"
-              className="text-muted-foreground"
-              onClick={() => {
-                setIndex(0)
-                setRound((r) => r + 1)
-              }}
-            >
-              Practice again
-            </Button>
-          </div>
+          <h1 className="animate-rise text-2xl font-semibold tracking-tight">
+            {finishTitle}
+          </h1>
+          <div className="flex w-full animate-rise flex-col">{next}</div>
         </main>
       ) : (
         <>
           <main
-            key={`${round}-${index}`}
+            key={index}
             className="mx-auto flex w-full max-w-2xl flex-1 animate-rise flex-col gap-5 px-4 pt-6 pb-10"
           >
             <div className="flex flex-col gap-1.5">
-              <p className="text-[13px] font-medium text-ok">
+              <p className="text-[0.8125rem] font-medium text-ok">
                 {kindLabel[block.kind]}
               </p>
               <h1 className="text-2xl leading-tight font-semibold tracking-tight">
                 {block.title}
               </h1>
             </div>
-            <div className="text-[15px]">
+            <div className="text-[0.9375rem]">
               <BlockView
                 block={block}
                 index={index}
                 tokens={tokens}
-                done={stepDone && round === 0}
+                done={stepDone}
                 onDone={() => complete(index)}
                 hideReadButton
               />
             </div>
           </main>
 
-          <footer
-            className={cn(
-              "sticky bottom-0 border-t bg-background/95 backdrop-blur-md transition-colors duration-200",
-              typing && "hidden",
-              stepDone && !isRead && "border-ok/30 bg-ok-soft"
-            )}
-          >
-            <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-              <p
-                className={cn(
-                  "flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-muted-foreground",
-                  stepDone && !isRead && "text-ok"
-                )}
-                aria-live="polite"
-              >
-                {stepDone && !isRead ? (
-                  <>
-                    <CheckIcon className="size-4 shrink-0" /> Nice work
-                  </>
-                ) : isRead ? (
-                  <span className="truncate">{where}</span>
-                ) : (
-                  "Finish the step to continue"
-                )}
-              </p>
-              <Button
-                size="lg"
-                className="h-11 min-w-32 text-[15px]"
-                disabled={!canGo}
-                onClick={go}
-              >
-                Continue
-              </Button>
-            </div>
-          </footer>
+          <LessonFooter
+            hidden={typing}
+            praised={stepDone && !isRead}
+            canGo={canGo}
+            onContinue={go}
+          />
         </>
       )}
     </div>
+  )
+}
+
+export function LessonFooter({
+  hidden,
+  praised,
+  canGo,
+  onContinue,
+}: {
+  hidden?: boolean
+  praised: boolean
+  canGo: boolean
+  onContinue: () => void
+}) {
+  return (
+    <footer
+      className={cn(
+        "sticky bottom-0 border-t bg-background/95 backdrop-blur-md",
+        hidden && "hidden"
+      )}
+    >
+      <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <p
+          className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-muted-foreground"
+          aria-live="polite"
+        >
+          {praised && (
+            <>
+              <CheckIcon className="size-4 shrink-0" /> Nice work
+            </>
+          )}
+        </p>
+        <Button
+          size="lg"
+          className="h-11 min-w-32 text-[0.9375rem]"
+          disabled={!canGo}
+          onClick={onContinue}
+        >
+          Continue
+        </Button>
+      </div>
+    </footer>
   )
 }
 

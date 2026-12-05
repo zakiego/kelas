@@ -7,7 +7,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 ## What's inside
 
 - **Paths**: a path is a list of short lessons, each on its own page. A lesson opens once the one before it is passed.
-- **Steps**: every lesson is a few steps, shown one per screen: read (with an analogy and a picture), try it, quiz, fill the blank, or run code.
+- **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, fill the blank, or run code.
 - **Code in the browser**: JavaScript and TypeScript run in a Web Worker with a time limit, so a loop can't freeze the page.
 
 ## Stack

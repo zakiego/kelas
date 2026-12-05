@@ -55,7 +55,7 @@ function StartButton({ link }: { link: StartLink }) {
   return (
     <Button
       size="lg"
-      className="h-11 px-5 text-[15px]"
+      className="h-11 px-5 text-[0.9375rem]"
       render={
         <Link
           to="/paths/$path/$lesson"
@@ -126,7 +126,7 @@ export function Landing() {
                 <Button
                   size="lg"
                   variant="ghost"
-                  className="h-11 px-4 text-[15px]"
+                  className="h-11 px-4 text-[0.9375rem]"
                   render={<Link to="/paths" />}
                 >
                   See all paths
@@ -175,7 +175,7 @@ export function Landing() {
       </main>
 
       <footer className="border-t">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-6 text-[13px] text-muted-foreground sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-6 text-[0.8125rem] text-muted-foreground sm:px-6">
           <Brand />
           <a href="https://zakiego.com" className="hover:text-foreground">
             Made by Zakiego
@@ -196,13 +196,13 @@ function TryCard() {
         aria-hidden="true"
         className="absolute inset-x-6 -top-3 hidden h-24 rotate-[-2deg] rounded-2xl bg-card/70 ring-1 ring-foreground/10 lg:block"
       >
-        <p className="px-5 pt-4 text-[13px] font-medium text-muted-foreground">
+        <p className="px-5 pt-4 text-[0.8125rem] font-medium text-muted-foreground">
           Lesson 1 · {first.title}
         </p>
       </div>
       <Card className="relative gap-0 rounded-2xl py-0 shadow-[0_24px_48px_-24px_color-mix(in_oklch,var(--foreground)_25%,transparent)]">
         <CardHeader className="pt-5">
-          <CardTitle className="text-[13px] font-medium text-ok">
+          <CardTitle className="text-[0.8125rem] font-medium text-ok">
             {hashing.title}
           </CardTitle>
         </CardHeader>

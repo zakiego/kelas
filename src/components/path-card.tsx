@@ -3,7 +3,6 @@ import { CheckIcon } from "lucide-react"
 import {
   Card,
   CardAction,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -25,7 +24,6 @@ export function PathCard({ stats }: { stats: PathStats }) {
             {path.title}
           </Link>
         </CardTitle>
-        <CardDescription>{path.summary}</CardDescription>
         <CardAction>
           {done === total && (
             <CheckIcon className="size-4 text-ok" aria-label="Done" />
@@ -34,7 +32,6 @@ export function PathCard({ stats }: { stats: PathStats }) {
       </CardHeader>
       <CardFooter className="mt-auto gap-3 text-xs text-muted-foreground">
         <span>{path.lang}</span>
-        <span>{total} lessons</span>
         <Progress
           value={(done / total) * 100}
           aria-label={`${path.title} progress`}

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react"
 import { MinusIcon, PlusIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { reduceMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 export const BUCKET_KEYS = [
@@ -23,10 +24,6 @@ type Props = {
   values?: unknown[]
   passed: boolean
 }
-
-const reduceMotion = () =>
-  typeof matchMedia !== "undefined" &&
-  matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export function BucketBoard({ size, onSize, values, passed }: Props) {
   const chips = useRef(new Map<string, HTMLElement>())
@@ -72,7 +69,7 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
   const say = !values ? (
     "Running your code…"
   ) : passed ? (
-    `Spread across ${used} of ${size} buckets. Try − and +`
+    `${used} of ${size} buckets used`
   ) : first ? (
     <>
       <code className="font-mono text-brand">{first.k}</code> asked for bucket{" "}
@@ -82,7 +79,7 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
   ) : used === 1 ? (
     `Every key piled into bucket ${String(placed[0].v)}. Add each char code`
   ) : (
-    "Close. Some keys sit in the wrong bucket"
+    "Some keys are in the wrong bucket"
   )
 
   return (
@@ -90,7 +87,7 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
       <div className="flex flex-wrap items-center gap-3">
         <p
           className={cn(
-            "min-w-48 flex-1 text-[15px] font-medium",
+            "min-w-48 flex-1 text-[0.9375rem] font-medium",
             passed && "text-ok"
           )}
           aria-live="polite"
@@ -108,7 +105,7 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
           >
             <MinusIcon />
           </Button>
-          <span className="min-w-[72px] text-center font-mono text-xs text-muted-foreground tabular-nums">
+          <span className="min-w-[4.5rem] text-center font-mono text-xs text-muted-foreground tabular-nums">
             {size} buckets
           </span>
           <Button
@@ -142,7 +139,7 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
                   key={p.k}
                   ref={ref(p.k)}
                   className={cn(
-                    "truncate rounded-md bg-muted px-0.5 py-1.5 text-center font-mono text-[11px] leading-none font-medium ring-1 ring-foreground/10 sm:text-xs",
+                    "truncate rounded-md bg-muted px-0.5 py-1.5 text-center font-mono text-[0.6875rem] leading-none font-medium ring-1 ring-foreground/10 sm:text-xs",
                     p.ok && "bg-ok-soft ring-ok/40"
                   )}
                 >

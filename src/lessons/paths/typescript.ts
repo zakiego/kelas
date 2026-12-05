@@ -15,8 +15,7 @@ export const typescript: Path = {
         {
           kind: "read",
           title: "JavaScript plus types",
-          body: "A type after a colon says what a value can hold. `string` is text, `number` is a number.",
-          analogy: "Like labeled boxes: a box marked number won't take text.",
+          body: "A variable is a labeled box, and the type after the colon says what fits inside. A box marked `number` won't take text, and a box marked `string` only takes text.",
           figure: "box",
           code: {
             lang: "tsx",

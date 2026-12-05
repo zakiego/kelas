@@ -17,9 +17,7 @@ export const hashing: Path = {
         {
           kind: "read",
           title: "A fingerprint for text",
-          body: "A hash turns any text into a code of the same length, like a fingerprint. A short word and a whole book both get 64 characters.",
-          analogy:
-            "Like a fingerprint: everyone has one, and they all fit the same small card.",
+          body: "A hash is a fingerprint for text. Everyone's fingerprint fits the same small card, and every hash is 64 characters, whether you hash `hi` or a whole book.",
           figure: "fingerprint",
         },
         { kind: "hash-lab", title: "Make a hash", goal: "any" },
@@ -43,9 +41,7 @@ export const hashing: Path = {
         {
           kind: "read",
           title: "Always the same answer",
-          body: "Hash the same text a million times and you get the same hash every time. That's how a computer checks two things match.",
-          analogy:
-            "Like a recipe: the same ingredients give the same cake, every time.",
+          body: "A hash works like a recipe: the same ingredients always bake the same cake. Hash `cat` a million times and you get the same hash every time, which is how a computer checks two things match.",
           figure: "same",
         },
         { kind: "hash-lab", title: "Try it", goal: "repeat", word: "cat" },
@@ -72,9 +68,7 @@ export const hashing: Path = {
         {
           kind: "read",
           title: "No hints",
-          body: "Change one letter and almost the whole hash changes. So a hash never tells you how close two texts are.",
-          analogy:
-            "Like shaking a snow globe: one small nudge rearranges everything.",
+          body: "Changing one letter is like shaking a snow globe: one small nudge and everything lands somewhere new. So a hash never tells you how close two texts are.",
           figure: "change",
         },
         { kind: "hash-lab", title: "Try it", goal: "change", word: "hello" },
@@ -97,9 +91,7 @@ export const hashing: Path = {
         {
           kind: "read",
           title: "No way back",
-          body: "You can turn text into a hash, but not a hash back into text. That's why sites store your password's hash, not the password.",
-          analogy:
-            "Like a blender: fruit to smoothie is easy, smoothie back to fruit is impossible.",
+          body: "A hash is a blender. Fruit into a smoothie is easy, a smoothie back into fruit is impossible. That's why sites store your password's hash, not the password.",
           figure: "one-way",
         },
         {
@@ -138,9 +130,7 @@ export const hashing: Path = {
         {
           kind: "read",
           title: "Every letter has a number",
-          body: "Computers store each letter as a number, called its char code. `a` is 97, `b` is 98, `c` is 99.",
-          analogy:
-            "Like seat numbers in a cinema: every letter has its own fixed seat.",
+          body: "Computers store each letter as a number, called its char code. It's like cinema seats: every letter always sits in the same seat. `a` sits in 97, `b` in 98, `c` in 99.",
           figure: "letters",
           code: {
             lang: "js",
@@ -178,9 +168,7 @@ export const hashing: Path = {
         {
           kind: "read",
           title: "Boxes for your data",
-          body: "A hash table keeps data in numbered boxes called buckets. A tiny hash picks the box: add up the letters, then wrap the total to fit.",
-          analogy:
-            "Like a mailroom: the letters in a name decide which box it goes in.",
+          body: "A hash table keeps data in numbered boxes called buckets, like the slots in a mailroom. The name on each letter picks its slot: add up its letters, then divide by the number of boxes and keep the remainder.",
           figure: "buckets",
         },
         {

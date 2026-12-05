@@ -51,9 +51,7 @@ export const go: Path = {
         {
           kind: "read",
           title: "Two ways to declare",
-          body: "`var` declares a variable with a type. Inside a function, `:=` declares it and infers the type in one step. Plain `=` only assigns.",
-          analogy:
-            "A variable is a labeled box. `:=` makes a new box, `=` swaps what's inside.",
+          body: "A variable is a labeled box. `var` makes a box with a type. Inside a function, `:=` makes a new box and guesses its type in one step. Plain `=` only swaps what's inside a box you already have.",
           figure: "box",
           code: {
             lang: "go",
