@@ -45,7 +45,7 @@ function ShortLessonPage() {
       progressKey={slug}
       tokens={tokens}
       where={lesson.topic}
-      onExit={() => navigate({ to: "/" })}
+      onExit={() => navigate({ to: "/home" })}
       finishTitle="Lesson complete"
       next={<FinishLink render={<Link to="/paths" />}>Find a path</FinishLink>}
       back={
@@ -53,7 +53,7 @@ function ShortLessonPage() {
           variant="outline"
           size="lg"
           className="h-12 text-base"
-          onClick={() => navigate({ to: "/" })}
+          onClick={() => navigate({ to: "/home" })}
         >
           Home
         </Button>
