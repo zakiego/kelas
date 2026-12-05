@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react"
 import { MinusIcon, PlusIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { reduceMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 export const BUCKET_KEYS = [
@@ -23,10 +24,6 @@ type Props = {
   values?: unknown[]
   passed: boolean
 }
-
-const reduceMotion = () =>
-  typeof matchMedia !== "undefined" &&
-  matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export function BucketBoard({ size, onSize, values, passed }: Props) {
   const chips = useRef(new Map<string, HTMLElement>())
