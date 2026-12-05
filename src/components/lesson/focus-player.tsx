@@ -12,8 +12,6 @@ type Props = {
   lesson: Lesson
   progressKey: string
   tokens?: LessonTokens
-  // Shown under the Continue bar on reading steps, like "Lesson 2 of 6".
-  where: string
   onExit: () => void
   // The finish screen's main and secondary actions.
   next: ReactNode
@@ -26,7 +24,6 @@ export function FocusPlayer({
   lesson,
   progressKey,
   tokens,
-  where,
   onExit,
   next,
   back,
@@ -87,12 +84,9 @@ export function FocusPlayer({
           <span className="grid size-20 animate-rise place-items-center rounded-full bg-ok text-white">
             <CheckIcon className="size-9" strokeWidth={3} />
           </span>
-          <div className="flex animate-rise flex-col gap-1">
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {finishTitle}
-            </h1>
-            <p className="text-muted-foreground">{lesson.title}</p>
-          </div>
+          <h1 className="animate-rise text-2xl font-semibold tracking-tight">
+            {finishTitle}
+          </h1>
           <div className="flex w-full animate-rise flex-col gap-2">
             {next}
             {back}
@@ -149,14 +143,10 @@ export function FocusPlayer({
                 )}
                 aria-live="polite"
               >
-                {stepDone && !isRead ? (
+                {stepDone && !isRead && (
                   <>
                     <CheckIcon className="size-4 shrink-0" /> Nice work
                   </>
-                ) : isRead ? (
-                  <span className="truncate">{where}</span>
-                ) : (
-                  "Finish the step to continue"
                 )}
               </p>
               <Button

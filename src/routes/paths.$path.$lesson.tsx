@@ -38,11 +38,10 @@ export const Route = createFileRoute("/paths/$path/$lesson")({
 function PathLessonPage() {
   const params = Route.useLoaderData()
   const navigate = useNavigate()
-  const { path, lesson, index, prev, next } = getPathLesson(
+  const { path, lesson, prev, next } = getPathLesson(
     params.path,
     params.lesson
   )!
-  const total = path.lessons.length
   const [locked, setLocked] = useState(false)
   const toPath = () =>
     navigate({ to: "/paths/$path", params: { path: path.slug } })
@@ -77,14 +76,7 @@ function PathLessonPage() {
               aria-hidden="true"
             />
           </span>
-          <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Locked for now
-            </h1>
-            <p className="text-muted-foreground">
-              Finish {prev.title} to open this lesson
-            </p>
-          </div>
+          <h1 className="text-2xl font-semibold tracking-tight">Locked</h1>
           <FinishLink
             render={
               <Link
@@ -93,7 +85,7 @@ function PathLessonPage() {
               />
             }
           >
-            Go to {prev.title}
+            Finish {prev.title} first
           </FinishLink>
         </main>
       </div>
@@ -106,7 +98,6 @@ function PathLessonPage() {
       lesson={lesson}
       progressKey={progressKey(path.slug, lesson.slug)}
       tokens={params.tokens}
-      where={`${path.title} · Lesson ${index + 1} of ${total}`}
       onExit={toPath}
       finishTitle={next ? "Lesson complete" : "Path complete"}
       next={
@@ -134,7 +125,7 @@ function PathLessonPage() {
           className="h-12 text-base"
           onClick={toPath}
         >
-          Back to {path.title}
+          All lessons
         </Button>
       }
     />

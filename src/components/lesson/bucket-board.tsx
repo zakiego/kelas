@@ -72,7 +72,7 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
   const say = !values ? (
     "Running your code…"
   ) : passed ? (
-    `Spread across ${used} of ${size} buckets. Try − and +`
+    `${used} of ${size} buckets used`
   ) : first ? (
     <>
       <code className="font-mono text-brand">{first.k}</code> asked for bucket{" "}
@@ -82,7 +82,7 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
   ) : used === 1 ? (
     `Every key piled into bucket ${String(placed[0].v)}. Add each char code`
   ) : (
-    "Close. Some keys sit in the wrong bucket"
+    "Some keys are in the wrong bucket"
   )
 
   return (
