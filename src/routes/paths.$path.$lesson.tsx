@@ -119,23 +119,13 @@ function PathLessonPage() {
               />
             }
           >
-            Next: {next.title}
+            Next
           </FinishLink>
         ) : (
           <FinishLink render={<Link to="/paths" />}>
             Find another path
           </FinishLink>
         )
-      }
-      back={
-        <Button
-          variant="outline"
-          size="lg"
-          className="h-12 text-base"
-          onClick={toPath}
-        >
-          Back to {path.title}
-        </Button>
       }
     />
   )

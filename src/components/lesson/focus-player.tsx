@@ -15,9 +15,8 @@ type Props = {
   // Shown under the Continue bar on reading steps, like "Lesson 2 of 6".
   where: string
   onExit: () => void
-  // The finish screen's main and secondary actions.
+  // The finish screen's only action.
   next: ReactNode
-  back: ReactNode
   finishTitle: string
 }
 
@@ -29,13 +28,11 @@ export function FocusPlayer({
   where,
   onExit,
   next,
-  back,
   finishTitle,
 }: Props) {
   const total = lesson.blocks.length
   const { done, ready, complete } = useProgress(progressKey)
   const [index, setIndex] = useState(0)
-  const [round, setRound] = useState(0)
   const typing = useTyping()
 
   // Resume at the first unfinished step. A finished lesson opens on its finish screen.
@@ -93,25 +90,12 @@ export function FocusPlayer({
             </h1>
             <p className="text-muted-foreground">{lesson.title}</p>
           </div>
-          <div className="flex w-full animate-rise flex-col gap-2">
-            {next}
-            {back}
-            <Button
-              variant="ghost"
-              className="text-muted-foreground"
-              onClick={() => {
-                setIndex(0)
-                setRound((r) => r + 1)
-              }}
-            >
-              Practice again
-            </Button>
-          </div>
+          <div className="flex w-full animate-rise flex-col">{next}</div>
         </main>
       ) : (
         <>
           <main
-            key={`${round}-${index}`}
+            key={index}
             className="mx-auto flex w-full max-w-2xl flex-1 animate-rise flex-col gap-5 px-4 pt-6 pb-10"
           >
             <div className="flex flex-col gap-1.5">
@@ -127,7 +111,7 @@ export function FocusPlayer({
                 block={block}
                 index={index}
                 tokens={tokens}
-                done={stepDone && round === 0}
+                done={stepDone}
                 onDone={() => complete(index)}
                 hideReadButton
               />
