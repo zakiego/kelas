@@ -74,7 +74,8 @@ export function AppShell({
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-          <SidebarGroup>
+          {/* Paths have no icon, so the collapsed rail keeps only the Paths link */}
+          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
             <SidebarGroupLabel>Paths</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
@@ -87,9 +88,6 @@ export function AppShell({
                         <Link to="/paths/$path" params={{ path: p.slug }} />
                       }
                     >
-                      <span className="grid size-4 place-items-center rounded font-mono text-[10px] font-semibold ring-1 ring-foreground/20">
-                        {p.title.replace(/^(Learn |How )/, "")[0].toUpperCase()}
-                      </span>
                       <span>{p.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
