@@ -114,17 +114,13 @@ export function FocusPlayer({
 
           <footer
             className={cn(
-              "sticky bottom-0 border-t bg-background/95 backdrop-blur-md transition-colors duration-200",
-              typing && "hidden",
-              stepDone && !isRead && "border-ok/30 bg-ok-soft"
+              "sticky bottom-0 border-t bg-background/95 backdrop-blur-md",
+              typing && "hidden"
             )}
           >
             <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
               <p
-                className={cn(
-                  "flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-muted-foreground",
-                  stepDone && !isRead && "text-ok"
-                )}
+                className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-muted-foreground"
                 aria-live="polite"
               >
                 {stepDone && !isRead && (
