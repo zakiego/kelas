@@ -10,14 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as LearnSlugRouteImport } from './routes/learn.$slug'
 import { Route as PathsIndexRouteImport } from './routes/paths.index'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as PathsPathIndexRouteImport } from './routes/paths.$path.index'
 import { Route as PathsPathLessonRouteImport } from './routes/paths.$path.$lesson'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LearnSlugRoute = LearnSlugRouteImport.update({
@@ -28,6 +35,11 @@ const LearnSlugRoute = LearnSlugRouteImport.update({
 const PathsIndexRoute = PathsIndexRouteImport.update({
   id: '/paths/',
   path: '/paths/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PathsPathIndexRoute = PathsPathIndexRouteImport.update({
@@ -43,45 +55,68 @@ const PathsPathLessonRoute = PathsPathLessonRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/learn/$slug': typeof LearnSlugRoute
   '/paths/': typeof PathsIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/paths/$path/$lesson': typeof PathsPathLessonRoute
   '/paths/$path/': typeof PathsPathIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/learn/$slug': typeof LearnSlugRoute
   '/paths': typeof PathsIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/paths/$path/$lesson': typeof PathsPathLessonRoute
   '/paths/$path': typeof PathsPathIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/learn/$slug': typeof LearnSlugRoute
   '/paths/': typeof PathsIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/paths/$path/$lesson': typeof PathsPathLessonRoute
   '/paths/$path/': typeof PathsPathIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/learn/$slug' | '/paths/' | '/paths/$path/$lesson' | '/paths/$path/'
+    | '/'
+    | '/login'
+    | '/learn/$slug'
+    | '/paths/'
+    | '/api/auth/$'
+    | '/paths/$path/$lesson'
+    | '/paths/$path/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/learn/$slug' | '/paths' | '/paths/$path/$lesson' | '/paths/$path'
+  to:
+    | '/'
+    | '/login'
+    | '/learn/$slug'
+    | '/paths'
+    | '/api/auth/$'
+    | '/paths/$path/$lesson'
+    | '/paths/$path'
   id:
     | '__root__'
     | '/'
+    | '/login'
     | '/learn/$slug'
     | '/paths/'
+    | '/api/auth/$'
     | '/paths/$path/$lesson'
     | '/paths/$path/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LoginRoute: typeof LoginRoute
   LearnSlugRoute: typeof LearnSlugRoute
   PathsIndexRoute: typeof PathsIndexRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   PathsPathLessonRoute: typeof PathsPathLessonRoute
   PathsPathIndexRoute: typeof PathsPathIndexRoute
 }
@@ -93,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learn/$slug': {
@@ -107,6 +149,13 @@ declare module '@tanstack/react-router' {
       path: '/paths'
       fullPath: '/paths/'
       preLoaderRoute: typeof PathsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/paths/$path/': {
@@ -128,8 +177,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LoginRoute: LoginRoute,
   LearnSlugRoute: LearnSlugRoute,
   PathsIndexRoute: PathsIndexRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
   PathsPathLessonRoute: PathsPathLessonRoute,
   PathsPathIndexRoute: PathsPathIndexRoute,
 }

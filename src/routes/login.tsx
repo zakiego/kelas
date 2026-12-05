@@ -1,0 +1,109 @@
+import { useState } from "react"
+import { Link, createFileRoute } from "@tanstack/react-router"
+import { XIcon } from "lucide-react"
+import { useAccount } from "@/components/account"
+import { BrandMark } from "@/components/brand"
+import { GitHubIcon, GoogleIcon } from "@/components/brand-icons"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
+import { authClient } from "@/lib/auth-client"
+
+export const Route = createFileRoute("/login")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    next: typeof s.next === "string" && s.next.startsWith("/") ? s.next : "/",
+  }),
+  head: () => ({
+    meta: [
+      { title: "Sign in · Kelas" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: Login,
+})
+
+const PROVIDERS = {
+  github: { label: "Continue with GitHub", icon: GitHubIcon },
+  google: { label: "Continue with Google", icon: GoogleIcon },
+} as const
+
+function Login() {
+  const { next } = Route.useSearch()
+  const { ready, user, providers } = useAccount()
+  const [pending, setPending] = useState<string | null>(null)
+
+  return (
+    <div className="flex min-h-svh flex-col">
+      <header className="px-3 pt-3">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Close"
+          render={<Link to="/" />}
+        >
+          <XIcon />
+        </Button>
+      </header>
+      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-8 px-6 pb-20">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <BrandMark className="size-12 text-foreground" />
+          <div className="flex flex-col gap-1">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {user ? `Signed in as ${user.name}` : "Save your progress"}
+            </h1>
+            <p className="text-muted-foreground">
+              {user
+                ? "Your lessons sync on every device"
+                : "Pick up on any device, right where you stopped"}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex w-full flex-col gap-2">
+          {!ready ? (
+            <Skeleton className="h-12 w-full rounded-lg" />
+          ) : user ? (
+            <Button
+              size="lg"
+              className="h-12 text-base"
+              render={<Link to={next} />}
+            >
+              Keep learning
+            </Button>
+          ) : providers.length === 0 ? (
+            <p className="text-center text-sm text-muted-foreground">
+              Sign-in opens soon
+            </p>
+          ) : (
+            providers.map((p) => {
+              const { label, icon: Icon } = PROVIDERS[p]
+              return (
+                <Button
+                  key={p}
+                  size="lg"
+                  variant={p === providers[0] ? "default" : "outline"}
+                  className="h-12 text-base"
+                  disabled={!!pending}
+                  onClick={async () => {
+                    setPending(p)
+                    await authClient.signIn.social({
+                      provider: p,
+                      callbackURL: next,
+                    })
+                  }}
+                >
+                  {pending === p ? (
+                    <Spinner data-icon="inline-start" />
+                  ) : (
+                    <Icon data-icon="inline-start" />
+                  )}
+                  {label}
+                </Button>
+              )
+            })
+          )}
+        </div>
+      </main>
+    </div>
+  )
+}

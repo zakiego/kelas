@@ -1,0 +1,136 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react"
+import { Link } from "@tanstack/react-router"
+import { LogOutIcon } from "lucide-react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { syncProgress } from "@/hooks/use-progress"
+import { authClient } from "@/lib/auth-client"
+import { getAuthState } from "@/lib/sync"
+
+type AccountUser = { name: string; email: string; image: string | null }
+type Account = {
+  ready: boolean
+  user: AccountUser | null
+  providers: ("github" | "google")[]
+  signOut: () => Promise<void>
+}
+
+const AccountContext = createContext<Account>({
+  ready: false,
+  user: null,
+  providers: [],
+  signOut: async () => {},
+})
+
+export function AccountProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<Omit<Account, "signOut">>({
+    ready: false,
+    user: null,
+    providers: [],
+  })
+
+  const load = useCallback(async () => {
+    const res = await getAuthState().catch(() => null)
+    const next = {
+      ready: true,
+      user: res?.user ?? null,
+      providers: res?.providers ?? [],
+    }
+    setState(next)
+    syncProgress(!!next.user)
+  }, [])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const signOut = useCallback(async () => {
+    await authClient.signOut()
+    await load()
+  }, [load])
+
+  return (
+    <AccountContext.Provider value={{ ...state, signOut }}>
+      {children}
+    </AccountContext.Provider>
+  )
+}
+
+export const useAccount = () => useContext(AccountContext)
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase()
+
+export function AccountButton() {
+  const { ready, user, signOut } = useAccount()
+
+  if (!ready) return <span className="size-8" aria-hidden="true" />
+
+  if (!user) {
+    return (
+      <Button size="sm" variant="outline" render={<Link to="/login" search={{ next: "/" }} />}>
+        Sign in
+      </Button>
+    )
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            aria-label="Account"
+          />
+        }
+      >
+        <Avatar className="size-8">
+          {user.image && <AvatarImage src={user.image} alt="" />}
+          <AvatarFallback className="text-xs">
+            {initials(user.name)}
+          </AvatarFallback>
+        </Avatar>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex flex-col gap-0.5">
+            <span className="truncate text-sm font-medium text-foreground">
+              {user.name}
+            </span>
+            <span className="truncate text-xs font-normal">{user.email}</span>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuItem onSelect={() => signOut()}>
+            <LogOutIcon />
+            Sign out
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}

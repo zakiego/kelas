@@ -15,3 +15,4 @@
 - 2026-12-05, code surfaces: light editor (Vitesse Light colors, file name bar, green Run in the bar, output attached inside the same frame), no dark terminal blocks. Zaki: "i dont like the current terminak style, make it better". Editable code is 16px on phones and wraps, so iOS never zooms on focus ("avoid zoom in phonne").
 - 2026-12-05, phone keyboard: the Continue bar hides while a text field has focus on touch screens, so it never rides up over the step. Zaki: "sometimes input doesnt need to be up", "I mesn the continue button".
 - 2026-12-05, name: the app is Kelas at kelas.zakiego.com (code name was Ulik). Unknown paths there 301 to the same path on belajar.zakiego.com, so old kelas links keep working.
+- 2026-12-05, accounts: sign in with GitHub (Google turns on when its keys are set). Progress stays in the browser first and syncs to the Lumbung database `kelas` when signed in; sign-in merges both, so no device erases another.

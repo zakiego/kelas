@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Link, useLocation } from "@tanstack/react-router"
 import { CompassIcon, HouseIcon } from "lucide-react"
+import { AccountButton } from "@/components/account"
 import { BrandMark } from "@/components/brand"
 import {
   Sidebar,
@@ -103,6 +104,9 @@ export function AppShell({
           <SidebarTrigger className="-ml-1 hidden md:inline-flex" />
           <BrandMark className="size-6 text-foreground md:hidden" />
           <h1 className="text-sm font-semibold">{title}</h1>
+          <div className="ml-auto">
+            <AccountButton />
+          </div>
         </header>
         <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-28 sm:px-6 md:pt-8 md:pb-12">
           {children}

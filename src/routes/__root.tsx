@@ -4,6 +4,7 @@ import {
   Scripts,
   createRootRoute,
 } from "@tanstack/react-router"
+import { AccountProvider } from "@/components/account"
 import { Button } from "@/components/ui/button"
 import appCss from "../styles.css?url"
 
@@ -45,7 +46,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <AccountProvider>{children}</AccountProvider>
         <Scripts />
       </body>
     </html>

@@ -6,5 +6,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/server.ts",
   "observability": { "enabled": true },
+  "vars": {
+    "LUMBUNG_URL": "https://lumbung.zakiego.com",
+    "BETTER_AUTH_URL": "https://kelas.zakiego.com"
+  },
   "routes": [{ "pattern": "kelas.zakiego.com", "custom_domain": true }]
 }
