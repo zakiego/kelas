@@ -192,3 +192,14 @@
     border-radius: var(--radius-xl);
   }
 }
+
+/* Big screens leave the lesson column small in a sea of white, so the player
+   scales up as a whole: type, figures, editor and bar keep their proportions. */
+@utility lesson-zoom {
+  @media (width >= 64rem) {
+    zoom: 1.15;
+  }
+  @media (width >= 80rem) {
+    zoom: 1.3;
+  }
+}

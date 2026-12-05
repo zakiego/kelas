@@ -49,8 +49,11 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
       next.set(k, now)
       const was = rects.current.get(k)
       if (!was || reduceMotion()) return
-      const dx = was.left - now.left
-      const dy = was.top - now.top
+      // Rects are in screen px; the translate runs inside the zoomed player.
+      const zoom =
+        (el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom ?? 1
+      const dx = (was.left - now.left) / zoom
+      const dy = (was.top - now.top) / zoom
       if (Math.abs(dx) + Math.abs(dy) < 1) return
       el.animate(
         [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
