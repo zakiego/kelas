@@ -42,7 +42,7 @@ export const Route = createFileRoute("/paths/$path/$lesson")({
 function PathLessonPage() {
   const params = Route.useLoaderData()
   const navigate = useNavigate()
-  const { path, lesson, prev, next } = getPathLesson(
+  const { path, lesson, index, prev } = getPathLesson(
     params.path,
     params.lesson
   )!
@@ -50,6 +50,11 @@ function PathLessonPage() {
   const toPath = () =>
     navigate({ to: "/paths/$path", params: { path: path.slug } })
   const steps = (slug: string) => progress[progressKey(path.slug, slug)] ?? []
+  // Next skips lessons already finished, so a learner coming back doesn't
+  // click through a row of finish screens.
+  const next = path.lessons
+    .slice(index + 1)
+    .find((l) => steps(l.slug).length < l.blocks.length)
 
   // A lesson opens once the one before it is passed.
   const locked =
