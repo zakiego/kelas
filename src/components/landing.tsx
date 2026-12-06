@@ -33,8 +33,8 @@ const FIRST: StartLink = {
 // the lesson they left, the same rule the app home uses.
 function useStartLink(): StartLink & { returning?: boolean } {
   const snap = useSnapshot(useLoaderData({ from: "/" }).snapshot)
-  const { current } = currentStats(snap)
-  if (!current || current.steps === 0) return FIRST
+  const { stats, current } = currentStats(snap)
+  if (!current || !stats.some((s) => s.steps > 0)) return FIRST
   return {
     label: "Continue learning",
     returning: true,

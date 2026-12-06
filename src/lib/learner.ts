@@ -33,13 +33,22 @@ export function allStats(progress: Snapshot["progress"]) {
   return paths.map((p) => pathStats(p, progress))
 }
 
-// The path the learner is on: the one opened last, else the first one started.
+// The path the learner is on: the one opened last while it still has lessons
+// left, else the first one started, else the first one not finished. A
+// finished path would only open a row of "Lesson complete" screens.
 export function currentStats(snap: Snapshot) {
   const stats = allStats(snap.progress)
-  const last = snap.last && stats.find((s) => s.path.slug === snap.last!.path)
+  const open = (s: PathStats) => s.done < s.total
+  const last = snap.last
+    ? stats.find((s) => s.path.slug === snap.last!.path)
+    : undefined
   return {
     stats,
-    current: last || stats.find((s) => s.steps > 0 && s.done < s.total),
+    current:
+      (last && open(last) ? last : undefined) ??
+      stats.find((s) => s.steps > 0 && open(s)) ??
+      stats.find(open) ??
+      last,
   }
 }
 
