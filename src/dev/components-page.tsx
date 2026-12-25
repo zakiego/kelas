@@ -113,6 +113,19 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
     ),
   },
   {
+    id: "auth-figures",
+    title: "Auth figures",
+    body: (
+      <div className="flex max-w-2xl flex-col gap-6">
+        {(["storage", "steal", "http-only", "csrf", "refresh"] as const).map(
+          (name) => (
+            <Figure key={name} name={name} />
+          )
+        )}
+      </div>
+    ),
+  },
+  {
     id: "buttons",
     title: "Button",
     body: (

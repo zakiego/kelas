@@ -1,3 +1,4 @@
+import { auth } from "./paths/auth"
 import { go } from "./paths/go"
 import { hashTables } from "./paths/hash-tables"
 import { hashing } from "./paths/hashing"
@@ -17,7 +18,10 @@ export const roadmap: Roadmap = {
     { title: "Write code", paths: [javascript] },
     { title: "Add types", paths: [typescript] },
     { title: "Build UI", paths: [uiSdk] },
-    { title: "How the web keeps data", paths: [hashing, hashTables, jwt] },
+    {
+      title: "How the web keeps data",
+      paths: [hashing, hashTables, jwt, auth],
+    },
   ],
 }
 
