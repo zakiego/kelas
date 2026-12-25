@@ -62,11 +62,11 @@ export function CodeEditor({
     [value]
   )
   const layer =
-    "col-start-1 row-start-1 m-0 px-4 py-3 whitespace-pre-wrap [overflow-wrap:anywhere] [tab-size:2] sm:whitespace-pre sm:[overflow-wrap:normal]"
+    "col-start-1 row-start-1 m-0 px-3 py-3 whitespace-pre-wrap [overflow-wrap:anywhere] [tab-size:2] sm:px-4 sm:whitespace-pre sm:[overflow-wrap:normal]"
 
   return (
-    <div className="bleed overflow-hidden rounded-xl bg-code text-code-foreground ring-1 ring-foreground/10 focus-within:ring-2 focus-within:ring-ok/50">
-      <div className="flex h-11 items-center gap-2 border-b border-foreground/10 pr-1.5 pl-4 text-[0.8125rem] text-code-muted">
+    <div className="overflow-hidden rounded-xl bg-code text-code-foreground ring-1 ring-foreground/10 focus-within:ring-2 focus-within:ring-ok/50">
+      <div className="flex h-11 items-center gap-2 border-b border-foreground/10 pr-1.5 pl-3 text-[0.8125rem] text-code-muted sm:pl-4">
         <FileCodeIcon className="size-4" aria-hidden="true" />
         <span className="font-mono text-foreground/80">{fileName}</span>
         {live && (
