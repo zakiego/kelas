@@ -12,6 +12,7 @@ import {
   BookOpenIcon,
   CheckIcon,
   FileTextIcon,
+  KeyRoundIcon,
   RotateCcwIcon,
   TypeIcon,
   XIcon,
@@ -32,6 +33,11 @@ export type FigureName =
   | "shelf"
   | "collide"
   | "token"
+  | "storage"
+  | "steal"
+  | "http-only"
+  | "csrf"
+  | "refresh"
 
 // Every figure is a small demo: nothing moves until the learner acts. Most play
 // one step per click. Box is hands-on: the learner drags the values in.
@@ -1203,6 +1209,286 @@ function Token() {
   )
 }
 
+type Tone = "ok" | "bad" | "plain"
+
+// A short result with a mark, used by the auth figures.
+function Verdict({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "flex animate-rise items-center gap-1 text-xs",
+        tone === "ok" && "text-ok",
+        tone === "bad" && "text-bad",
+        tone === "plain" && "text-muted-foreground"
+      )}
+    >
+      {tone === "ok" && <CheckIcon className="size-3.5 shrink-0" aria-hidden />}
+      {tone === "bad" && <XIcon className="size-3.5 shrink-0" aria-hidden />}
+      {children}
+    </span>
+  )
+}
+
+function TokenChip({
+  label = "token",
+  flip,
+  tone = "brand",
+}: {
+  label?: string
+  flip?: string
+  tone?: "brand" | "bad" | "off"
+}) {
+  return (
+    <span
+      data-flip={flip}
+      className={cn(
+        "inline-flex w-fit items-center gap-1 rounded-md bg-background px-1.5 py-0.5 font-mono text-[0.75rem] whitespace-nowrap ring-1",
+        tone === "brand" && "text-brand ring-brand/30",
+        tone === "bad" && "text-bad ring-bad/40",
+        tone === "off" &&
+          "text-muted-foreground line-through ring-foreground/10"
+      )}
+    >
+      <KeyRoundIcon className="size-3 shrink-0" aria-hidden="true" />
+      {label}
+    </span>
+  )
+}
+
+// One place in a figure: a name on the left, what it holds or says on the right.
+function Place({
+  name,
+  hot,
+  bad,
+  children,
+}: {
+  name: string
+  hot?: boolean
+  bad?: boolean
+  children?: ReactNode
+}) {
+  return (
+    <div
+      className={cn(
+        "flex min-h-11 items-center justify-between gap-3 px-3 py-2",
+        tile,
+        move,
+        hot && "ring-2 ring-brand/60",
+        bad && "ring-2 ring-bad/50"
+      )}
+    >
+      <span className="text-[0.8125rem]">{name}</span>
+      <span className="flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
+        {children}
+      </span>
+    </div>
+  )
+}
+
+function Storage() {
+  const d = useDemo(2)
+  const captions = [
+    "The same token in three places",
+    "localStorage hands it over. The cookie can't be read at all",
+    "After a reload the variable is empty, the other two still have it",
+  ]
+  const actions = ["Let a script look", "Reload the page"]
+  const places: {
+    name: string
+    script: [Tone, string]
+    reload: [Tone, string]
+  }[] = [
+    {
+      name: "localStorage",
+      script: ["bad", "easy to read"],
+      reload: ["ok", "still there"],
+    },
+    {
+      name: "a variable",
+      script: ["plain", "harder to grab"],
+      reload: ["plain", "gone"],
+    },
+    {
+      name: "HttpOnly cookie",
+      script: ["ok", "can't read it"],
+      reload: ["ok", "still there"],
+    },
+  ]
+
+  return (
+    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+      {places.map((p) => {
+        const gone = d.at === 2 && p.reload[1] === "gone"
+        const [tone, text] = d.at === 2 ? p.reload : p.script
+        return (
+          <Place
+            key={p.name}
+            name={p.name}
+            bad={d.at === 1 && p.script[0] === "bad"}
+          >
+            {d.at > 0 && (
+              <Verdict key={d.at} tone={tone}>
+                {text}
+              </Verdict>
+            )}
+            {!gone && <TokenChip />}
+          </Place>
+        )
+      })}
+    </Frame>
+  )
+}
+
+function Steal() {
+  const d = useDemo(3)
+  const captions = [
+    "Ana's token sits in localStorage. Someone left a comment",
+    "The comment was really a script, and the page ran it",
+    "The script reads the token and sends it away",
+    "Now the attacker is logged in as Ana, on their own computer",
+  ]
+  const actions = ["Open the page", "Read localStorage", "Use the token"]
+
+  return (
+    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+      <p className="text-xs text-muted-foreground">Ana's browser</p>
+      <Place name="Comment" bad={d.at >= 1}>
+        {d.at === 0 ? (
+          <span className="text-xs text-muted-foreground">Nice post!</span>
+        ) : (
+          <Verdict tone="bad">a script is running</Verdict>
+        )}
+      </Place>
+      <Place name="localStorage" hot={d.at === 2}>
+        <TokenChip flip={d.at < 2 ? "stolen" : undefined} />
+      </Place>
+      <p className="pt-1 text-xs text-muted-foreground">
+        The attacker's computer
+      </p>
+      <Place name="Stolen" bad={d.at >= 2}>
+        {d.at < 2 ? (
+          <span className="text-xs text-muted-foreground">nothing yet</span>
+        ) : (
+          <>
+            {d.at === 3 && <Verdict tone="bad">logged in as Ana</Verdict>}
+            <TokenChip flip="stolen" tone="bad" />
+          </>
+        )}
+      </Place>
+    </Frame>
+  )
+}
+
+function HttpOnly() {
+  const d = useDemo(3)
+  const captions = [
+    "The same bad script, but the token is in an HttpOnly cookie",
+    "Reading the cookie gives the script nothing",
+    "But it can send a request, and the browser adds the cookie",
+    "Close the page and the script stops. It has no token to take along",
+  ]
+  const actions = ["Read the cookie", "Send a request", "Close the page"]
+  const closed = d.at === 3
+
+  return (
+    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+      <Place name="Bad script" bad={d.at === 2}>
+        {d.at === 0 && <Verdict tone="plain">running</Verdict>}
+        {d.at === 1 && <Verdict tone="ok">can't read the token</Verdict>}
+        {d.at === 2 && <Verdict tone="bad">sends a request</Verdict>}
+        {closed && <Verdict tone="ok">stopped, empty-handed</Verdict>}
+      </Place>
+      <Place name="HttpOnly cookie">
+        {d.at !== 2 && <TokenChip flip="cookie" />}
+        {d.at === 2 && <Verdict tone="plain">goes along</Verdict>}
+      </Place>
+      <Place name="Your server" bad={d.at === 2}>
+        {d.at === 2 ? (
+          <>
+            <Verdict tone="bad">says yes, it looks like Ana</Verdict>
+            <TokenChip flip="cookie" />
+          </>
+        ) : (
+          <span className="text-xs text-muted-foreground">waiting</span>
+        )}
+      </Place>
+    </Frame>
+  )
+}
+
+function Csrf() {
+  const d = useDemo(3)
+  const lax = d.at >= 2
+  const captions = [
+    "Ana is logged in to her bank, then opens another site",
+    "The cookie went along, so the bank thinks Ana sent it",
+    "Now the bank's cookie has SameSite=Lax",
+    "Another site sent the form, so the cookie stays home",
+  ]
+  const actions = ["Send its hidden form", "Turn on SameSite", "Send it again"]
+
+  return (
+    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+      <Place name="Other site" hot={d.at === 1 || d.at === 3}>
+        <span className="font-mono text-xs text-muted-foreground">
+          POST bank.example/send
+        </span>
+      </Place>
+      <Place name="Ana's cookie">
+        {lax && <Verdict tone="ok">SameSite=Lax</Verdict>}
+        {d.at !== 1 && <TokenChip flip="csrf" />}
+      </Place>
+      <Place name="Bank" bad={d.at === 1}>
+        {d.at === 1 && (
+          <>
+            <Verdict tone="bad">money sent</Verdict>
+            <TokenChip flip="csrf" />
+          </>
+        )}
+        {d.at === 3 && <Verdict tone="ok">401, who are you?</Verdict>}
+        {(d.at === 0 || d.at === 2) && (
+          <span className="text-xs text-muted-foreground">waiting</span>
+        )}
+      </Place>
+    </Frame>
+  )
+}
+
+function Refresh() {
+  const d = useDemo(3)
+  const captions = [
+    "Ana just logged in and has two tokens",
+    "15 minutes later the access token is expired",
+    "The refresh token got her a new pair, and the old card is void",
+    "Someone used the old card, so the server cancels the login",
+  ]
+  const actions = ["Wait 15 minutes", "Refresh", "Use the old refresh token"]
+  const pair = d.at >= 2 ? 2 : 1
+
+  return (
+    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+      <Place name="Access token" hot={d.at === 2}>
+        {d.at === 0 && <Verdict tone="ok">15 minutes left</Verdict>}
+        {d.at === 1 && <Verdict tone="bad">expired</Verdict>}
+        {d.at === 2 && <Verdict tone="ok">15 minutes left</Verdict>}
+        {d.at === 3 && <Verdict tone="plain">runs out soon</Verdict>}
+        <TokenChip label={`pass ${pair}`} tone={d.at === 1 ? "off" : "brand"} />
+      </Place>
+      <Place name="Refresh token" hot={d.at === 2}>
+        {d.at === 3 && <Verdict tone="bad">cancelled</Verdict>}
+        <TokenChip label={`card ${pair}`} tone={d.at === 3 ? "off" : "brand"} />
+      </Place>
+      <Place name="Old refresh token" bad={d.at === 3}>
+        {d.at < 2 && (
+          <span className="text-xs text-muted-foreground">none yet</span>
+        )}
+        {d.at === 3 && <Verdict tone="bad">used twice</Verdict>}
+        {d.at >= 2 && <TokenChip label="card 1" tone="off" />}
+      </Place>
+    </Frame>
+  )
+}
+
 export function Figure({ name }: { name: FigureName }) {
   switch (name) {
     case "fingerprint":
@@ -1225,5 +1511,15 @@ export function Figure({ name }: { name: FigureName }) {
       return <Collide />
     case "token":
       return <Token />
+    case "storage":
+      return <Storage />
+    case "steal":
+      return <Steal />
+    case "http-only":
+      return <HttpOnly />
+    case "csrf":
+      return <Csrf />
+    case "refresh":
+      return <Refresh />
   }
 }
