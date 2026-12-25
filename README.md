@@ -6,7 +6,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 ## What's inside
 
-- **Roadmap**: Web developer, a list of stages from JavaScript to TypeScript, ui-sdk, hashing, hash tables and JWTs, at `/roadmap`.
+- **Roadmap**: Web developer, a list of stages from JavaScript to TypeScript, ui-sdk, hashing, hash tables, JWTs and auth, at `/roadmap`.
 - **Paths**: a path is a list of short lessons, each on its own page. A lesson opens once the one before it is passed.
 - **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, or write a line or two of code from an empty editor.
 - **Code in the browser**: JavaScript, TypeScript, small Go snippets and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
