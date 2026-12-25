@@ -11,5 +11,13 @@
     "BETTER_AUTH_URL": "https://kelas.zakiego.com",
     "AI_BASE_URL": "https://simpang.zakiego.com/api"
   },
+  // How often one learner can have an essay checked, counted per user id.
+  "ratelimits": [
+    {
+      "name": "ESSAY_LIMIT",
+      "namespace_id": "1225",
+      "simple": { "limit": 6, "period": 60 }
+    }
+  ],
   "routes": [{ "pattern": "kelas.zakiego.com", "custom_domain": true }]
 }

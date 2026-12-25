@@ -51,6 +51,15 @@ export type Block =
       why: string
     }
   | {
+      // The learner explains something in their own words and the AI checks it.
+      kind: "essay"
+      title: string
+      question: string
+      // Every idea a good answer has to cover. Teach them all before this step.
+      points: string[]
+      sample: string
+    }
+  | {
       kind: "code"
       title: string
       fn: string

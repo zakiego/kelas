@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { useSearch } from "@tanstack/react-router"
 import { ChevronDownIcon, PlusIcon } from "lucide-react"
 import { BlockView, kindLabel } from "@/components/lesson/block-view"
+import { EssayBlock } from "@/components/lesson/essay-block"
 import { Figure } from "@/components/lesson/figures"
 import { LessonFooter } from "@/components/lesson/focus-player"
 import { Quiz } from "@/components/lesson/quiz"
@@ -53,6 +54,10 @@ const quiz = allBlocks.find(
   (b): b is Extract<Block, { kind: "quiz" }> => b.kind === "quiz"
 )
 
+const essay = allBlocks.find(
+  (b): b is Extract<Block, { kind: "essay" }> => b.kind === "essay"
+)
+
 const noop = () => {}
 
 const sections: { id: string; title: string; body: ReactNode }[] = [
@@ -91,13 +96,69 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
     ),
   },
   {
+    id: "essay",
+    title: "Essay",
+    // Made-up replies: this page has no sign-in, so the real check would refuse.
+    body: essay && (
+      <div className="flex flex-col gap-6">
+        <State label="Check says not yet">
+          <EssayBlock
+            {...essay}
+            check={async () => ({
+              kind: "graded",
+              pass: false,
+              attempt: true,
+              feedback:
+                "You've said what to save. What happens when a customer types their password?",
+            })}
+            onDone={noop}
+          />
+        </State>
+        <State label="Check passes">
+          <EssayBlock
+            {...essay}
+            check={async () => ({
+              kind: "graded",
+              pass: true,
+              attempt: true,
+              feedback:
+                "You explained how the site checks a login without keeping the password.",
+            })}
+            onDone={noop}
+          />
+        </State>
+        <State label="AI is down">
+          <EssayBlock
+            {...essay}
+            check={async () => ({ kind: "down" })}
+            onDone={noop}
+          />
+        </State>
+        <State label="Solved">
+          <EssayBlock
+            {...essay}
+            check={async () => ({ kind: "down" })}
+            done
+            onDone={noop}
+          />
+        </State>
+      </div>
+    ),
+  },
+  {
     id: "blocks",
     title: "Lesson blocks",
     body: (
       <div className="flex flex-col gap-8">
         {firstOfKind.map((block) => (
           <State key={block.kind} label={kindLabel[block.kind]}>
-            <BlockView block={block} index={0} done={false} onDone={noop} />
+            <BlockView
+              block={block}
+              index={0}
+              lessonKey="dev"
+              done={false}
+              onDone={noop}
+            />
           </State>
         ))}
       </div>

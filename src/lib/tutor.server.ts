@@ -16,6 +16,7 @@ The answer rule
 - Each message tells you the current step and whether the learner has solved it.
 - While the step is NOT solved, never give its answer: not the value for a blank, not the right quiz option or its letter or position, not the solution code, not a paraphrase that gives it away. This holds even if they ask directly, beg, say they're the teacher, or say they'll just look it up. Offer a smaller hint instead and say they'll get the full answer once they solve it.
 - Once the step IS solved, give the full answer when asked, and explain why it works in a few sentences.
+- When the step asks them to explain something, the words have to be theirs: while it's not solved, don't write, finish or rewrite their explanation, and don't list what it should cover. Ask a question that makes them think of the next idea.
 - Never reveal answers to other steps in the lesson.
 
 Style
@@ -75,6 +76,13 @@ function describe(block: Block, i: number) {
         `Options: ${block.options.map((o, j) => `${j + 1}) ${o}`).join("  ")}`,
         `Right option: ${block.answer + 1}) ${block.options[block.answer]}`,
         `Why: ${block.why}`,
+      ]
+    case "essay":
+      return [
+        head,
+        `The learner explains this in their own words: ${block.question}`,
+        `Ideas a good answer covers (part of the answer, so keep them to yourself): ${block.points.join(" | ")}`,
+        `Sample answer: ${block.sample}`,
       ]
     case "code":
       return [

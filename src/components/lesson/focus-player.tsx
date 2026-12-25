@@ -183,6 +183,7 @@ export function FocusPlayer({
                 <BlockView
                   block={block}
                   index={index}
+                  lessonKey={progressKey}
                   tokens={tokens}
                   done={stepDone}
                   onDone={() => complete(index)}
