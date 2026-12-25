@@ -50,11 +50,12 @@ function PathLessonPage() {
   const toPath = () =>
     navigate({ to: "/paths/$path", params: { path: path.slug } })
   const steps = (slug: string) => progress[progressKey(path.slug, slug)] ?? []
-  // Next skips lessons already finished, so a learner coming back doesn't
-  // click through a row of finish screens.
-  const next = path.lessons
-    .slice(index + 1)
-    .find((l) => steps(l.slug).length < l.blocks.length)
+  // Next skips lessons already finished, so a learner coming back goes straight
+  // to what's left. With nothing left, it goes on to the following lesson, so a
+  // finished path can be reviewed in order.
+  const later = path.lessons.slice(index + 1)
+  const next =
+    later.find((l) => steps(l.slug).length < l.blocks.length) ?? later.at(0)
 
   // A lesson opens once the one before it is passed.
   const locked =
