@@ -18,7 +18,7 @@ export const auth: Path = {
           body: "At an office, the front desk checks your ID, then your badge decides which doors open. Checking who you are is authentication. Deciding what you may do is authorization, and each one has its own way to say no.",
           code: {
             lang: "js",
-            src: "401 // Who are you? Log in first\n403 // I know you, but this isn't allowed",
+            src: "401 // Who are you? Log in first\n403 // I know you, but it's not allowed",
           },
         },
         {
