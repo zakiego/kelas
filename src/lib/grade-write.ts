@@ -26,9 +26,12 @@ const bare = (src: string) =>
     .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""')
     .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")
 
-// Strict mode, so a variable that was never declared is an error.
-const run = (src: string, lang: WriteBlock["lang"], sim = "") =>
-  runScript(`${lang === "js" ? '"use strict"\n' : ""}${src}\n${sim}`, lang)
+async function run(src: string, { lang, page, sim }: WriteBlock) {
+  if (lang !== "js") return runScript(src, lang, sim)
+  const setup = page ? (await import("./page-lite")).PAGE_RUNTIME : ""
+  // Strict mode, so a variable that was never declared is an error.
+  return runScript(`"use strict"\n${setup}${src}`, lang, sim)
+}
 
 const quote = (s: string) => (s ? s.split("\n").join(", ") : "nothing")
 
@@ -36,11 +39,12 @@ export async function gradeWrite(
   block: WriteBlock,
   src: string
 ): Promise<Grade> {
-  const { lang, before, after, expected, cases = [], types, sim } = block
+  const { lang, before, after, expected, cases = [], types } = block
   // Given code has no semicolons, so a line starting with one of these would
   // otherwise run into the line above it.
-  const mine = lang !== "go" && /^\s*[[(`]/.test(src) ? `;${src}` : src
-  const main = await run(joinCode(before, mine, after), lang, sim)
+  const script = lang !== "go" && lang !== "http"
+  const mine = script && /^\s*[[(`]/.test(src) ? `;${src}` : src
+  const main = await run(joinCode(before, mine, after), block)
   const grade = (status: Grade["status"], notes: string[] = []) => ({
     ...main,
     status,
@@ -69,8 +73,7 @@ export async function gradeWrite(
   for (const c of cases) {
     const res = await run(
       joinCode(c.before ?? before, mine, c.after ?? after),
-      lang,
-      sim
+      block
     )
     const got = norm(res.logs.join("\n"))
     if (res.error || got !== norm(c.expected))

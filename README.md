@@ -28,7 +28,7 @@ pnpm dev
 
 A path is one file in `src/lessons/paths/`. Copy `go.ts`, change the lessons, then add it to a stage of `roadmap` in `src/lessons/index.ts`, or to the `paths` list after the roadmap if it stands alone.
 
-Step types live in `src/lessons/types.ts`: `read`, `quiz`, `write`, `fill`, `run`, `hash-lab` and `code`. For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass.
+Step types live in `src/lessons/types.ts`: `read`, `quiz`, `write`, `fill`, `run`, `hash-lab` and `code`. For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, and `page: true` gives a js step a stand-in `document` and `localStorage`.
 
 ## Deploy
 

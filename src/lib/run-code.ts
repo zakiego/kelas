@@ -79,6 +79,7 @@ export function runFunction(
 async function toJs(src: string, lang: WriteLang) {
   if (lang === "js") return src
   if (lang === "go") return (await import("./go-lite")).goToJs(src)
+  if (lang === "http") return (await import("./cookie-lite")).headersToJs(src)
   const { transform } = await import("sucrase")
   if (lang === "ts") return transform(src, { transforms: ["typescript"] }).code
   const { UI_RUNTIME } = await import("./ui-lite")
@@ -89,9 +90,11 @@ async function toJs(src: string, lang: WriteLang) {
   return UI_RUNTIME + code
 }
 
+// `sim` is a step's own JavaScript, run after the learner's code.
 export async function runScript(
   src: string,
   lang: WriteLang,
+  sim = "",
   timeoutMs = 2000
 ) {
   let js = src
@@ -105,8 +108,12 @@ export async function runScript(
       } satisfies ScriptResult
     }
   }
-  return post<ScriptResult>({ mode: "script", src: js }, timeoutMs, {
-    logs: [],
-    error: stopped(timeoutMs),
-  })
+  return post<ScriptResult>(
+    { mode: "script", src: `${js}\n${sim}` },
+    timeoutMs,
+    {
+      logs: [],
+      error: stopped(timeoutMs),
+    }
+  )
 }

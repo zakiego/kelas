@@ -4,7 +4,7 @@ export type CodeTest = { args: unknown[]; want: unknown }
 
 export type Snippet = { lang: string; src: string }
 
-export type WriteLang = "js" | "ts" | "tsx" | "go"
+export type WriteLang = "js" | "ts" | "tsx" | "go" | "http"
 
 // A step where the learner writes the code from an empty editor. It's checked by
 // running it, never by comparing text, so every correct way to write it passes.
@@ -33,7 +33,10 @@ export type WriteBlock = {
   // For the rare rule that running can't check, like "let the code do the math".
   // Tested against the learner's code without its text and comments.
   needs?: { match: RegExp; say: string }
-  // Hidden code that runs after a tsx step and prints what the component did.
+  // Gives a js step a stand-in web page, with document and localStorage.
+  page?: true
+  // Hidden code that runs last and prints what the learner's code did: what a
+  // component shows, what's on the page, or where a cookie goes.
   sim?: string
   // Draws where keys land. `start` is what to draw before the first run.
   visual?: { kind: "buckets"; fn: string; start: string }
