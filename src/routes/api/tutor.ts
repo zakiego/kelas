@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { env } from "cloudflare:workers"
-import Anthropic from "@anthropic-ai/sdk"
+import type Anthropic from "@anthropic-ai/sdk"
+import { aiClient } from "@/lib/ai.server"
 import { auth } from "@/lib/auth.server"
 import {
   TUTOR_RULES,
@@ -53,11 +53,7 @@ async function handle(request: Request) {
     return new Response("Bad request", { status: 400 })
   }
 
-  // Model calls go through Simpang, which speaks the Anthropic API and tracks spend.
-  const client = new Anthropic({
-    baseURL: env.AI_BASE_URL,
-    apiKey: env.SIMPANG_API_KEY,
-  })
+  const client = aiClient()
 
   // Two cache points: the lesson (shared by every learner on it) and the newest
   // question (so the next turn reads the whole thread back from cache).
