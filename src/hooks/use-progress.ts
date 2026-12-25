@@ -28,11 +28,16 @@ function read(slug: string): number[] {
   }
 }
 
+// Returns false when the browser blocks storage or it's full.
 function write(slug: string, steps: number[]) {
+  let saved = true
   try {
     localStorage.setItem(key(slug), JSON.stringify(steps))
-  } catch {}
+  } catch {
+    saved = false
+  }
   mirrorCookie()
+  return saved
 }
 
 function localEntries() {
@@ -122,7 +127,8 @@ export async function syncProgress(isSignedIn: boolean) {
   notify()
 }
 
-// Bumps when synced progress lands, so pages that read progress in effects re-read it.
+// Bumps when a step is completed or synced progress lands, so pages that stay
+// mounted (Next opens another lesson on the same route) re-read progress.
 export function useProgressVersion() {
   const [version, setVersion] = useState(0)
   useEffect(() => {
@@ -149,20 +155,22 @@ export function useProgress(slug: string, initial?: number[]) {
   }, [slug, version])
 
   const complete = useCallback(
-    (i: number) =>
-      setDone((prev) => {
-        if (prev.includes(i)) return prev
-        const next = [...prev, i]
-        write(slug, next)
-        push([{ key: slug, steps: next }])
-        return next
-      }),
+    (i: number) => {
+      setDone((prev) => (prev.includes(i) ? prev : [...prev, i]))
+      // Builds on what's saved, not on React state, so quick calls in a row all count.
+      const saved = read(slug)
+      if (saved.includes(i)) return
+      const next = [...saved, i]
+      // Re-reading after a failed save would drop the step that's only in state.
+      if (write(slug, next)) notify()
+      push([{ key: slug, steps: next }])
+    },
     [slug]
   )
 
   const reset = useCallback(() => {
-    write(slug, [])
     setDone([])
+    if (write(slug, [])) notify()
   }, [slug])
 
   const ready = loaded || hydrated || initial !== undefined
