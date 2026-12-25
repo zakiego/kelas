@@ -101,11 +101,16 @@ function readPlain(e: ChangeEvent<HTMLTextAreaElement>) {
   return el.value
 }
 
-function Colored({ src, go }: { src: string; go: boolean }) {
+function Colored({ src, ext }: { src: string; ext?: string }) {
   const lines = useMemo(
-    () => parse(src, go ? goLang : { tokenize }).lines,
-    [src, go]
+    () =>
+      // Read as code, the slash in Path=/ would start a regex.
+      ext === "http"
+        ? null
+        : parse(src, ext === "go" ? goLang : { tokenize }).lines,
+    [src, ext]
   )
+  if (!lines) return src
   return lines.map((line, i) => (
     <span key={i}>
       {i > 0 && "\n"}
@@ -148,7 +153,7 @@ export function CodeEditor({
   const rows = value.split("\n")
   const given = [before, after].flatMap((s) => s?.split("\n") ?? [])
   const widest = Math.max(...[...rows, ...given].map((r) => r.length), 1)
-  const go = fileName.endsWith(".go")
+  const ext = fileName.split(".").pop()
   const field = useRef<HTMLTextAreaElement>(null)
   const layer = `${TEXT} col-start-1 row-start-1`
 
@@ -176,12 +181,12 @@ export function CodeEditor({
         >
           {before && (
             <pre className={cn(GIVEN, "border-b")}>
-              <Colored src={before} go={go} />
+              <Colored src={before} ext={ext} />
             </pre>
           )}
           <div className="grid">
             <pre aria-hidden="true" className={layer}>
-              <Colored src={value} go={go} />
+              <Colored src={value} ext={ext} />
             </pre>
             <textarea
               ref={field}
@@ -199,7 +204,7 @@ export function CodeEditor({
           </div>
           {after && (
             <pre className={cn(GIVEN, "border-t")}>
-              <Colored src={after} go={go} />
+              <Colored src={after} ext={ext} />
             </pre>
           )}
         </div>
