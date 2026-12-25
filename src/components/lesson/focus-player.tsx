@@ -42,10 +42,10 @@ export function FocusPlayer({
     progressKey,
     initialDone
   )
-  // Resume at the first unfinished step. A finished lesson opens on its finish screen.
+  // Resume at the first unfinished step. A finished lesson opens on step 1 for review.
   const resume = (steps: number[]) => {
     const first = lesson.blocks.findIndex((_, i) => !steps.includes(i))
-    return first === -1 ? total : first
+    return first === -1 ? 0 : first
   }
   const [index, setIndex] = useState(() => resume(done))
   const typing = useTyping()
