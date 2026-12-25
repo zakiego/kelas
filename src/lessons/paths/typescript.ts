@@ -23,15 +23,38 @@ export const typescript: Path = {
           },
         },
         {
-          kind: "run",
-          title: "Run your first line",
-          prompt: "Press Run. Then change World to Ana and run it again",
+          kind: "write",
+          title: "Two typed boxes",
+          prompt:
+            "Make the two variables the last line needs, each with its type written on it. The city is Bogor, and it has 5 rivers",
           lang: "ts",
-          starter:
-            'const name: string = "World"\nconsole.log(`Hello, ${name}`)',
-          solution: 'const name: string = "Ana"\nconsole.log(`Hello, ${name}`)',
-          expected: "Hello, Ana",
-          hint: 'It should print Hello, Ana. Change "World" to "Ana"',
+          after: "console.log(`${city} has ${rivers} rivers`)",
+          solution: 'const city: string = "Bogor"\nconst rivers: number = 5',
+          expected: "Bogor has 5 rivers",
+          types: {
+            typed: ["city", "rivers"],
+            probes: [
+              {
+                code: "const t: string = city; const n: number = rivers",
+                say: "One of the types doesn't match its value",
+              },
+              {
+                code: "const n: number = city",
+                bad: true,
+                say: "The type on city lets anything in",
+              },
+              {
+                code: "const t: string = rivers",
+                bad: true,
+                say: "The type on rivers lets anything in",
+              },
+            ],
+          },
+          hints: [
+            "One of these holds text and the other holds a number",
+            "The type goes between the name and the equals sign, after a colon",
+            "Write const, the name, a colon, the type, an equals sign and the value. Do it twice",
+          ],
         },
         {
           kind: "quiz",
@@ -60,26 +83,74 @@ export const typescript: Path = {
           },
         },
         {
-          kind: "fill",
-          title: "Type a parameter",
-          prompt: "name holds text. Fill in its type",
-          lang: "tsx",
-          before: "function greet(name: ",
-          after: "): string {\n  return `Hi, ${name}`\n}",
-          answers: ["string"],
-          hint: "Text is a string",
+          kind: "write",
+          title: "Type the first line",
+          prompt:
+            "Write the first line of `echo`, up to its `{`. It takes `word`, some text, and `times`, a number, and gives back text",
+          lang: "ts",
+          after: '  return word.repeat(times)\n}\n\nconsole.log(echo("ha", 3))',
+          solution: "function echo(word: string, times: number): string {",
+          expected: "hahaha",
+          types: {
+            typed: ["word", "times", "echo"],
+            probes: [
+              {
+                code: 'echo("a", 2).toUpperCase()',
+                say: "echo should give back text",
+              },
+              {
+                code: "echo(1 as number, 2)",
+                bad: true,
+                say: "word still lets a number in",
+              },
+              {
+                code: 'echo("a", "b" as string)',
+                bad: true,
+                say: "times still lets text in",
+              },
+              {
+                code: 'const n: number = echo("a", 2)',
+                bad: true,
+                say: "echo should give back text, nothing else",
+              },
+            ],
+          },
+          cases: [
+            {
+              when: "it's called with go and 2",
+              after:
+                '  return word.repeat(times)\n}\n\nconsole.log(echo("go", 2))',
+              expected: "gogo",
+            },
+          ],
+          hints: [
+            "Three things need a type here: both inputs and what comes back",
+            "Each input gets its type right after its name. The result gets its type after the closing )",
+            "It has the same order as add in the reading step, but the types aren't all number",
+          ],
         },
         {
-          kind: "run",
-          title: "Fix the function",
-          prompt: "double should return twice its input. Make it print 8",
+          kind: "write",
+          title: "Keep the promise",
+          prompt:
+            "The first line promises a number, but both inputs are text. Give back how many letters they have together",
           lang: "ts",
-          starter:
-            "function double(n: number): number {\n  return n\n}\n\nconsole.log(double(4))",
-          solution:
-            "function double(n: number): number {\n  return n * 2\n}\n\nconsole.log(double(4))",
-          expected: "8",
-          hint: "Return n * 2",
+          before: "function letters(a: string, b: string): number {",
+          after: '}\n\nconsole.log(letters("Ana", "Budi"))',
+          solution: "  return a.length + b.length",
+          expected: "7",
+          cases: [
+            {
+              when: "it's called with hi and you",
+              after: '}\n\nconsole.log(letters("hi", "you"))',
+              expected: "5",
+            },
+          ],
+          hints: [
+            "What would a + b give you when both are text? TypeScript won't accept that here",
+            "Each text can tell you its own letter count",
+            "Return the length of a plus the length of b",
+          ],
         },
       ],
     },
@@ -99,14 +170,38 @@ export const typescript: Path = {
           },
         },
         {
-          kind: "fill",
-          title: "Type a list",
-          prompt: "scores holds numbers. Fill in its type",
-          lang: "tsx",
-          before: "const scores: ",
-          after: " = [90, 75, 100]",
-          answers: ["number[]", "Array<number>"],
-          hint: "A list of numbers is number followed by []",
+          kind: "write",
+          title: "Start with an empty list",
+          prompt:
+            "Make `names`, a list that starts empty and only ever takes text",
+          lang: "ts",
+          after:
+            'names.push("Ana")\nnames.push("Budi")\nconsole.log(names.length)',
+          solution: "const names: string[] = []",
+          expected: "2",
+          types: {
+            probes: [
+              { code: 'names.push("Citra")', say: "names should take text" },
+              {
+                code: "names.push(5)",
+                bad: true,
+                say: "names still lets a number in. Write its type",
+              },
+            ],
+          },
+          cases: [
+            {
+              when: "one more name goes in",
+              after:
+                'names.push("Ana")\nnames.push("Budi")\nnames.push("Citra")\nconsole.log(names.length)',
+              expected: "3",
+            },
+          ],
+          hints: [
+            "An empty list doesn't show what goes in it, so TypeScript needs you to say it",
+            "The type of a list is the type of one item, plus a mark that means many",
+            "After names comes a colon, the list type for text, an equals sign and empty square brackets",
+          ],
         },
         {
           kind: "quiz",
@@ -118,17 +213,35 @@ export const typescript: Path = {
           why: "42 is a number, and every item must be a string",
         },
         {
-          kind: "run",
-          title: "Add them up",
+          kind: "write",
+          title: "Find the longest",
           prompt:
-            "This prints only the last score. Make it print the total, 265",
+            "Go through `words` and leave the letter count of the longest one in `max`",
           lang: "ts",
-          starter:
-            "const scores: number[] = [90, 75, 100]\nlet total = 0\nfor (const s of scores) {\n  total = s\n}\nconsole.log(total)",
+          before: "function longest(words: string[]): number {\n  let max = 0",
+          after:
+            '  return max\n}\n\nconsole.log(longest(["hi", "kelas", "go"]))',
           solution:
-            "const scores: number[] = [90, 75, 100]\nlet total = 0\nfor (const s of scores) {\n  total += s\n}\nconsole.log(total)",
-          expected: "265",
-          hint: "Add each score to total: total += s",
+            "  for (const word of words) {\n    if (word.length > max) {\n      max = word.length\n    }\n  }",
+          expected: "5",
+          cases: [
+            {
+              when: "the longest word comes first",
+              after:
+                '  return max\n}\n\nconsole.log(longest(["banana", "fig"]))',
+              expected: "6",
+            },
+            {
+              when: "the list is empty",
+              after: "  return max\n}\n\nconsole.log(longest([]))",
+              expected: "0",
+            },
+          ],
+          hints: [
+            "max starts at 0. When you look at a word, when should max change?",
+            "Loop over the words, and compare each word's letter count with max",
+            "When a word has more letters than max, its count becomes the new max",
+          ],
         },
       ],
     },
@@ -148,14 +261,48 @@ export const typescript: Path = {
           },
         },
         {
-          kind: "fill",
-          title: "Finish the shape",
-          prompt: "pages is a count. Fill in its type",
-          lang: "tsx",
-          before: "type Book = {\n  title: string\n  pages: ",
-          after: '\n}\n\nconst dune: Book = { title: "Dune", pages: 412 }',
-          answers: ["number"],
-          hint: "412 is a number",
+          kind: "write",
+          title: "Write the shape",
+          prompt:
+            "`dune` says it's a Book, but nobody wrote down what a Book is. Write its shape",
+          lang: "ts",
+          after:
+            'const dune: Book = { title: "Dune", pages: 412 }\nconsole.log(dune.title, dune.pages)',
+          solution: "type Book = {\n  title: string\n  pages: number\n}",
+          expected: "Dune 412",
+          types: {
+            probes: [
+              {
+                code: 'const b: Book = { title: "Emma", pages: 1 }',
+                say: "Another book with a title and pages should fit too",
+              },
+              {
+                code: "const b: Book = { pages: 1 }",
+                bad: true,
+                say: "A Book without a title still gets in",
+              },
+              {
+                code: 'const b: Book = { title: "Emma" }',
+                bad: true,
+                say: "A Book without pages still gets in",
+              },
+              {
+                code: 'const b: Book = { title: "Emma", pages: "1" }',
+                bad: true,
+                say: "pages still lets text in",
+              },
+              {
+                code: "const b: Book = { title: 5, pages: 1 }",
+                bad: true,
+                say: "title still lets a number in",
+              },
+            ],
+          },
+          hints: [
+            "Look at what dune holds. The shape is the list of its fields",
+            "Every field in dune needs a line in the shape, with a type instead of a value",
+            "It starts with type Book = { and has one line for title and one for pages",
+          ],
         },
         {
           kind: "quiz",
@@ -170,16 +317,28 @@ export const typescript: Path = {
           why: "A User needs every field the type lists, and age is missing",
         },
         {
-          kind: "run",
+          kind: "write",
           title: "Use the fields",
-          prompt: "Ana just had a birthday. Change her age to 31 and run it",
+          prompt:
+            "Give back a sentence like the one below, for whichever user comes in",
           lang: "ts",
-          starter:
-            'type User = {\n  name: string\n  age: number\n}\n\nconst ana: User = { name: "Ana", age: 30 }\nconsole.log(`${ana.name} is ${ana.age}`)',
-          solution:
-            'type User = {\n  name: string\n  age: number\n}\n\nconst ana: User = { name: "Ana", age: 31 }\nconsole.log(`${ana.name} is ${ana.age}`)',
+          before:
+            "type User = {\n  name: string\n  age: number\n}\n\nfunction intro(user: User): string {",
+          after: '}\n\nconsole.log(intro({ name: "Ana", age: 31 }))',
+          solution: "  return `${user.name} is ${user.age}`",
           expected: "Ana is 31",
-          hint: "Change age: 30 to age: 31",
+          cases: [
+            {
+              when: "Budi, 9, comes in",
+              after: '}\n\nconsole.log(intro({ name: "Budi", age: 9 }))',
+              expected: "Budi is 9",
+            },
+          ],
+          hints: [
+            "Only the name and the age change. Both live inside user",
+            "The Book step read a title with dune.title. A user's fields work the same way",
+            "Return a template string with user.name in one blank and user.age in the other",
+          ],
         },
       ],
     },
@@ -199,14 +358,39 @@ export const typescript: Path = {
           },
         },
         {
-          kind: "fill",
-          title: "Make it optional",
-          prompt: "rex has no age. Make age optional so rex is allowed",
-          lang: "tsx",
-          before: "type Pet = {\n  name: string\n  age",
-          after: ': number\n}\n\nconst rex: Pet = { name: "Rex" }',
-          answers: ["?"],
-          hint: "One character after the field name: ?",
+          kind: "write",
+          title: "Allow a missing field",
+          prompt:
+            "Both pets below are fine, even though Tom's age is unknown. Write the Pet type that allows them",
+          lang: "ts",
+          after:
+            'const rex: Pet = { name: "Rex", age: 3 }\nconst tom: Pet = { name: "Tom" }\nconsole.log(rex.age, tom.age)',
+          solution: "type Pet = {\n  name: string\n  age?: number\n}",
+          expected: "3 undefined",
+          types: {
+            probes: [
+              {
+                code: "const p: Pet = { age: 3 }",
+                bad: true,
+                say: "A Pet without a name still gets in",
+              },
+              {
+                code: 'const p: Pet = { name: "Bo", age: "3" }',
+                bad: true,
+                say: "age still lets text in",
+              },
+              {
+                code: "const p: Pet = { name: 5 }",
+                bad: true,
+                say: "name still lets a number in",
+              },
+            ],
+          },
+          hints: [
+            "Compare the two pets. Which field do both have, and which one can be missing?",
+            "The reading step has a nickname you can leave out. What did it add to the field's name?",
+            "name is a normal text field. age holds a number, with a ? right after its name",
+          ],
         },
         {
           kind: "quiz",
@@ -217,17 +401,29 @@ export const typescript: Path = {
           why: "A field you leave out is undefined",
         },
         {
-          kind: "run",
+          kind: "write",
           title: "Fall back",
           prompt:
-            "This prints undefined. Add ?? ana.name so it prints Ana instead",
+            "Greet people by their nickname. When someone has none, use their name",
           lang: "ts",
-          starter:
-            'type User = {\n  name: string\n  nickname?: string\n}\n\nconst ana: User = { name: "Ana" }\nconsole.log(ana.nickname)',
-          solution:
-            'type User = {\n  name: string\n  nickname?: string\n}\n\nconst ana: User = { name: "Ana" }\nconsole.log(ana.nickname ?? ana.name)',
-          expected: "Ana",
-          hint: "Write console.log(ana.nickname ?? ana.name)",
+          before:
+            "type User = {\n  name: string\n  nickname?: string\n}\n\nfunction hello(user: User): string {",
+          after:
+            '}\n\nconsole.log(hello({ name: "Ana", nickname: "Nana" }))\nconsole.log(hello({ name: "Budi" }))',
+          solution: "  return `Hi, ${user.nickname ?? user.name}`",
+          expected: "Hi, Nana\nHi, Budi",
+          cases: [
+            {
+              when: "Citra has no nickname",
+              after: '}\n\nconsole.log(hello({ name: "Citra" }))',
+              expected: "Hi, Citra",
+            },
+          ],
+          hints: [
+            "Budi has no nickname, so user.nickname is undefined for him",
+            "The reading step has a mark that means use this one, or else that one",
+            "Return a greeting whose blank tries user.nickname first and falls back to user.name with ??",
+          ],
         },
       ],
     },
@@ -259,26 +455,72 @@ export const typescript: Path = {
           why: "huge isn't one of the sizes",
         },
         {
-          kind: "fill",
+          kind: "write",
           title: "Text or a number",
-          prompt: "id can be text or a number. Fill the symbol that means or",
-          lang: "tsx",
-          before: "let id: string ",
-          after: ' number\n\nid = "a1"\nid = 42',
-          answers: ["|"],
-          hint: "The or symbol is a straight bar: |",
+          prompt:
+            "`id` starts as text and turns into a number later. Declare it so both lines are fine, but nothing else fits",
+          lang: "ts",
+          after: 'id = "a1"\nid = 42\nconsole.log(id)',
+          solution: "let id: string | number",
+          expected: "42",
+          types: {
+            probes: [
+              {
+                code: "id = true",
+                bad: true,
+                say: "id still lets true and false in. Say which two types it can hold",
+              },
+              {
+                code: 'id = "b2"; id = 7',
+                say: "id should take any text and any number",
+              },
+            ],
+          },
+          hints: [
+            "id changes, so think about which word makes the box. Its type has to allow two kinds of value",
+            "The menu in the reading step lists its choices with a mark that means or. It works for whole types too",
+            "Write let id, a colon, then the two types with | between them",
+          ],
         },
         {
-          kind: "run",
-          title: "Order a size",
-          prompt: "Order a large instead. Make it print 5",
+          kind: "write",
+          title: "Write the menu",
+          prompt:
+            "A traffic light is red, yellow or green, never anything else. Write the `Light` type, then make `now`, a Light that's red",
           lang: "ts",
-          starter:
-            'type Size = "small" | "large"\n\nfunction price(size: Size): number {\n  if (size === "small") return 3\n  return 5\n}\n\nconsole.log(price("small"))',
+          after: "console.log(now)",
           solution:
-            'type Size = "small" | "large"\n\nfunction price(size: Size): number {\n  if (size === "small") return 3\n  return 5\n}\n\nconsole.log(price("large"))',
-          expected: "5",
-          hint: 'Change price("small") to price("large")',
+            'type Light = "red" | "yellow" | "green"\n\nconst now: Light = "red"',
+          expected: "red",
+          types: {
+            typed: ["now"],
+            probes: [
+              {
+                code: 'const a: Light = "yellow"; const b: Light = "green"; const c: Light = "red"',
+                say: "Light should allow red, yellow and green",
+              },
+              {
+                code: 'const f = (l: Light): "red" | "yellow" | "green" => l',
+                say: "Light still lets something else in, like blue",
+              },
+              {
+                code: 'const a: Light = "blue"',
+                bad: true,
+                say: "Light still lets blue in",
+              },
+              { code: "const a: Light = now", say: "now should be a Light" },
+              {
+                code: "const a: 5 = now",
+                bad: true,
+                say: "The type on now lets anything in",
+              },
+            ],
+          },
+          hints: [
+            "string would let any text in. You want only three exact words",
+            "A type can list exact values, like the cup sizes in the reading step",
+            "First type Light = and the three words in quotes with | between them. Then now, with Light as its type",
+          ],
         },
       ],
     },
@@ -314,27 +556,51 @@ export const typescript: Path = {
           why: "Numbers have no toUpperCase. Check typeof x first",
         },
         {
-          kind: "fill",
-          title: "Pick the check",
-          prompt: "Only text has .length. Fill the type to check for",
-          lang: "tsx",
-          before:
-            'function size(x: string | number): number {\n  if (typeof x === "',
-          after: '") return x.length\n  return x\n}',
-          answers: ["string"],
-          hint: "Text is a string",
+          kind: "write",
+          title: "Check, then use",
+          prompt:
+            "Text gives back its letter count. A number gives back itself. Write the inside of `size`",
+          lang: "ts",
+          before: "function size(x: string | number): number {",
+          after: '}\n\nconsole.log(size("kelas"))\nconsole.log(size(7))',
+          solution: '  if (typeof x === "string") return x.length\n  return x',
+          expected: "5\n7",
+          cases: [
+            {
+              when: "x is hi, or 100",
+              after: '}\n\nconsole.log(size("hi"))\nconsole.log(size(100))',
+              expected: "2\n100",
+            },
+          ],
+          hints: [
+            "Only text has a length, so TypeScript wants you to find out what x is first",
+            "typeof x tells you the kind as a word. Use it in an if",
+            'If typeof x is "string", return its length. After that if, x can only be a number',
+          ],
         },
         {
-          kind: "run",
-          title: "Label it",
-          prompt: "Make numbers print with No. in front, like No. 7",
+          kind: "write",
+          title: "Two kinds, two answers",
+          prompt:
+            "A number comes back doubled. Text comes back in capitals with a ! on the end. Write the inside of `boost`",
           lang: "ts",
-          starter:
-            'function label(x: string | number): string {\n  if (typeof x === "number") return `#${x}`\n  return x\n}\n\nconsole.log(label(7))\nconsole.log(label("Ana"))',
+          before: "function boost(x: string | number): string | number {",
+          after: '}\n\nconsole.log(boost("hey"))\nconsole.log(boost(7))',
           solution:
-            'function label(x: string | number): string {\n  if (typeof x === "number") return `No. ${x}`\n  return x\n}\n\nconsole.log(label(7))\nconsole.log(label("Ana"))',
-          expected: "No. 7\nAna",
-          hint: "Change `#${x}` to `No. ${x}`",
+            '  if (typeof x === "number") return x * 2\n  return `${x.toUpperCase()}!`',
+          expected: "HEY!\n14",
+          cases: [
+            {
+              when: "x is 50, or go",
+              after: '}\n\nconsole.log(boost(50))\nconsole.log(boost("go"))',
+              expected: "100\nGO!",
+            },
+          ],
+          hints: [
+            "Doubling only makes sense for one kind, and capitals only for the other",
+            "Split the two kinds with typeof. The reading step also shows how text becomes capitals",
+            'For a number return x * 2. For text return x.toUpperCase() with "!" added to it',
+          ],
         },
       ],
     },

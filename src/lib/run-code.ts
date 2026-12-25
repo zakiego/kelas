@@ -1,3 +1,5 @@
+import type { WriteLang } from "@/lessons/types"
+
 export type CallResult = { value?: unknown; error?: string }
 export type RunResult =
   { ok: true; values: CallResult[] } | { ok: false; error: string }
@@ -74,16 +76,28 @@ export function runFunction(
   })
 }
 
+async function toJs(src: string, lang: WriteLang) {
+  if (lang === "js") return src
+  if (lang === "go") return (await import("./go-lite")).goToJs(src)
+  const { transform } = await import("sucrase")
+  if (lang === "ts") return transform(src, { transforms: ["typescript"] }).code
+  const { UI_RUNTIME } = await import("./ui-lite")
+  const { code } = transform(src, {
+    transforms: ["typescript", "jsx", "imports"],
+    production: true,
+  })
+  return UI_RUNTIME + code
+}
+
 export async function runScript(
   src: string,
-  lang: "js" | "ts",
+  lang: WriteLang,
   timeoutMs = 2000
 ) {
   let js = src
-  if (lang === "ts") {
+  if (lang !== "js") {
     try {
-      const { transform } = await import("sucrase")
-      js = transform(src, { transforms: ["typescript"] }).code
+      js = await toJs(src, lang)
     } catch (err) {
       return {
         logs: [],

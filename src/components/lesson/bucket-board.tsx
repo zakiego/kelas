@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { MinusIcon, PlusIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { reduceMotion } from "@/lib/motion"
+import { runFunction } from "@/lib/run-code"
 import { cn } from "@/lib/utils"
 
 export const BUCKET_KEYS = [
@@ -179,5 +180,33 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
         </div>
       )}
     </div>
+  )
+}
+
+// Runs the code and draws where its function sends every key.
+export function LiveBuckets({ fn, src }: { fn: string; src: string }) {
+  const [size, setSize] = useState(5)
+  const [values, setValues] = useState<unknown[]>()
+
+  useEffect(() => {
+    let live = true
+    runFunction(
+      src,
+      fn,
+      BUCKET_KEYS.map((k) => [k, size])
+    ).then((res) => {
+      if (live) setValues(res.ok ? res.values.map((r) => r.value) : [])
+    })
+    return () => {
+      live = false
+    }
+  }, [src, fn, size])
+
+  const passed =
+    !!values &&
+    BUCKET_KEYS.every((k, i) => values[i] === expectedBucket(k, size))
+
+  return (
+    <BucketBoard size={size} onSize={setSize} values={values} passed={passed} />
   )
 }

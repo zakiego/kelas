@@ -4,6 +4,7 @@ import { HashLab } from "./hash-lab"
 import { Quiz } from "./quiz"
 import { ReadBlock } from "./read-block"
 import { RunBlock } from "./run-block"
+import { WriteBlock } from "./write-block"
 import type { Block } from "@/lessons/types"
 import type { LessonTokens } from "@/lib/highlight"
 
@@ -66,6 +67,8 @@ export function BlockView({
           onDone={onDone}
         />
       )
+    case "write":
+      return <WriteBlock block={block} done={done} onDone={onDone} />
     case "hash-lab":
       return <HashLab goal={block.goal} word={block.word} onDone={onDone} />
     case "quiz":
@@ -102,4 +105,5 @@ export const kindLabel: Record<Block["kind"], string> = {
   fill: "Fill the blank",
   run: "Run code",
   code: "Write code",
+  write: "Write it yourself",
 }

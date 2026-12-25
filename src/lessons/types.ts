@@ -4,7 +4,45 @@ export type CodeTest = { args: unknown[]; want: unknown }
 
 export type Snippet = { lang: string; src: string }
 
+export type WriteLang = "js" | "ts" | "tsx" | "go"
+
+// A step where the learner writes the code from an empty editor. It's checked by
+// running it, never by comparing text, so every correct way to write it passes.
+export type WriteBlock = {
+  kind: "write"
+  title: string
+  // Says what the result should do, not what to type.
+  prompt: string
+  lang: WriteLang
+  // Given code, shown read-only above and below the empty editor.
+  before?: string
+  after?: string
+  // One right way to write the learner's part.
+  solution: string
+  expected: string
+  // The same code again with other given code, so an answer that only fits the
+  // values on screen doesn't pass. `when` finishes "It should also work when".
+  cases?: { when: string; before?: string; after?: string; expected: string }[]
+  // TypeScript is stripped before it runs, so ts steps check the types here.
+  types?: {
+    // Names that need a written type.
+    typed?: string[]
+    // Lines TypeScript should accept, or refuse when `bad`. `say` is for the learner.
+    probes?: { code: string; bad?: boolean; say: string }[]
+  }
+  // For the rare rule that running can't check, like "let the code do the math".
+  // Tested against the learner's code without its text and comments.
+  needs?: { match: RegExp; say: string }
+  // Hidden code that runs after a tsx step and prints what the component did.
+  sim?: string
+  // Draws where keys land. `start` is what to draw before the first run.
+  visual?: { kind: "buckets"; fn: string; start: string }
+  // Shown one per wrong try: the idea, then where to look, then nearly there.
+  hints: [string, string, string]
+}
+
 export type Block =
+  | WriteBlock
   | {
       kind: "read"
       title: string

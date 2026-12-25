@@ -62,14 +62,26 @@ export const jwt: Path = {
           code: { lang: "text", src: TOKEN },
         },
         {
-          kind: "run",
-          title: "Count the parts",
-          prompt: "Split the token at each dot so it prints 3",
+          kind: "write",
+          title: "Find the signature",
+          prompt:
+            "Print only the signature. `split` cuts a text into a list at the character you give it",
           lang: "js",
-          starter: `const token = "${TOKEN}"\nconst parts = token.split(",")\nconsole.log(parts.length)`,
-          solution: `const token = "${TOKEN}"\nconst parts = token.split(".")\nconsole.log(parts.length)`,
-          expected: "3",
-          hint: 'The parts are joined by dots: split(".")',
+          before: `const token = "${TOKEN}"`,
+          solution: 'console.log(token.split(".")[2])',
+          expected: SIGNATURE,
+          cases: [
+            {
+              when: "the token is aa.bb.cc",
+              before: 'const token = "aa.bb.cc"',
+              expected: "cc",
+            },
+          ],
+          hints: [
+            "The token is three parts in one text. Which character sits between them?",
+            "split gives you a list, and slots start at 0. The signature is the third part",
+            'Split the token at "." and print the item in slot 2',
+          ],
         },
         {
           kind: "quiz",
@@ -97,15 +109,26 @@ export const jwt: Path = {
           },
         },
         {
-          kind: "run",
-          title: "Decode it",
-          prompt:
-            "This prints the header. Change the index so it prints the payload",
+          kind: "write",
+          title: "Read who it is",
+          prompt: "Print the payload of this token as text people can read",
           lang: "js",
-          starter: `const token = "${TOKEN}"\nconst part = token.split(".")[0]\nconsole.log(atob(part))`,
-          solution: `const token = "${TOKEN}"\nconst part = token.split(".")[1]\nconsole.log(atob(part))`,
+          before: `const token = "${TOKEN}"`,
+          solution: 'console.log(atob(token.split(".")[1]))',
           expected: '{"name":"Ana","admin":false}',
-          hint: "Parts count from 0: header 0, payload 1, signature 2",
+          cases: [
+            {
+              when: "Budi logs in",
+              before:
+                'const token = "eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoiQnVkaSJ9.c2VhbA"',
+              expected: '{"name":"Budi"}',
+            },
+          ],
+          hints: [
+            "Two moves: get the right part out of the token, then turn it into readable text",
+            "You split a token in the last lesson. The payload is the middle part",
+            "Take slot 1 of the split token, and give it to atob",
+          ],
         },
         {
           kind: "quiz",
@@ -183,15 +206,28 @@ export const jwt: Path = {
           why: "A different signature means the token was changed or faked",
         },
         {
-          kind: "fill",
+          kind: "write",
           title: "Still valid?",
           prompt:
-            "A token works while exp is later than now. Fill the comparison",
-          lang: "javascript",
-          before: "if (payload.exp ",
-          after: " now) {\n  // still valid\n}",
-          answers: [">"],
-          hint: "exp must be bigger than now: >",
+            "Write the inside of `check`. It gives back ok while the token still works, and expired once its time has passed",
+          lang: "js",
+          before: "function check(payload, now) {",
+          after:
+            "}\n\nconsole.log(check({ exp: 500 }, 200))\nconsole.log(check({ exp: 500 }, 900))",
+          solution: '  if (payload.exp > now) return "ok"\n  return "expired"',
+          expected: "ok\nexpired",
+          cases: [
+            {
+              when: "it runs out one second from now",
+              after: "}\n\nconsole.log(check({ exp: 101 }, 100))",
+              expected: "ok",
+            },
+          ],
+          hints: [
+            "exp is the moment the wristband stops working, and now is the current moment",
+            "While the token works, is exp ahead of now or behind it?",
+            'If payload.exp is bigger than now, return "ok". After that, return "expired"',
+          ],
         },
         {
           kind: "quiz",

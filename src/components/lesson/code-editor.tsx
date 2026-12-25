@@ -1,12 +1,16 @@
 import {
   useMemo,
+  useRef,
+  type ChangeEvent,
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from "react"
 import { FileCodeIcon } from "lucide-react"
 import { parse } from "sugar-high/core"
-import { tokenize as tokenizeTs } from "sugar-high/lang/typescript"
+import * as goLang from "sugar-high/lang/go"
+import { tokenize } from "sugar-high/lang/typescript"
+import { cn } from "@/lib/utils"
 
 type Props = {
   value: string
@@ -14,6 +18,15 @@ type Props = {
   label: string
   fileName: string
   live?: boolean
+  // Given code around the learner's part. It can't be edited.
+  before?: string
+  after?: string
+  // Keeps an empty editor tall enough to tap.
+  minRows?: number
+  placeholder?: string
+  // Shows a row of code symbols on touch screens, where they hide behind
+  // two or three keyboard pages.
+  symbols?: boolean
   // Buttons on the right of the top bar, like Run.
   actions?: ReactNode
   // Attached under the code, inside the same frame, like the output.
@@ -42,6 +55,78 @@ export function insertTab(
   onChange(el.value)
 }
 
+const SYMBOLS = [
+  "(",
+  ")",
+  "{",
+  "}",
+  "[",
+  "]",
+  '"',
+  "`",
+  "$",
+  "=",
+  "<",
+  ">",
+  ":",
+  "|",
+  "+",
+  "/",
+  "_",
+]
+
+// Phone keyboards swap in curly quotes, long dashes and one-character dots, which
+// no language can read. Straightens them in place, so the caret stays put.
+const SMART: Record<string, string> = {
+  "\u201c": '"',
+  "\u201d": '"',
+  "\u2018": "'",
+  "\u2019": "'",
+  "\u2013": "--",
+  "\u2014": "--",
+  "\u2026": "...",
+}
+const plain = (s: string) =>
+  s.replace(/[\u201c\u201d\u2018\u2019\u2013\u2014\u2026]/g, (c) => SMART[c])
+
+function readPlain(e: ChangeEvent<HTMLTextAreaElement>) {
+  const el = e.target
+  const fixed = plain(el.value)
+  // Mid-composition the keyboard still owns the text, so leave it alone.
+  if (fixed !== el.value && !(e.nativeEvent as InputEvent).isComposing) {
+    const caret = plain(el.value.slice(0, el.selectionStart)).length
+    el.value = fixed
+    el.setSelectionRange(caret, caret)
+  }
+  return el.value
+}
+
+function Colored({ src, go }: { src: string; go: boolean }) {
+  const lines = useMemo(
+    () => parse(src, go ? goLang : { tokenize }).lines,
+    [src, go]
+  )
+  return lines.map((line, i) => (
+    <span key={i}>
+      {i > 0 && "\n"}
+      {line.tokens.map((t, j) => (
+        <span
+          key={j}
+          style={
+            CODE_COLORS[t.type] ? { color: CODE_COLORS[t.type] } : undefined
+          }
+        >
+          {t.value}
+        </span>
+      ))}
+    </span>
+  ))
+}
+
+const TEXT =
+  "m-0 px-3 py-3 whitespace-pre-wrap [overflow-wrap:anywhere] [tab-size:2] sm:px-4 sm:whitespace-pre sm:[overflow-wrap:normal]"
+const GIVEN = `${TEXT} border-foreground/10 bg-muted/70`
+
 // No registry ships a code editor. This is a transparent textarea over colored text,
 // both in one grid cell so they share every line break and character width.
 // Phones get 16px text, because iOS zooms the page into any field smaller than that,
@@ -52,17 +137,20 @@ export function CodeEditor({
   label,
   fileName,
   live = true,
+  before,
+  after,
+  minRows = 1,
+  placeholder,
+  symbols = false,
   actions,
   footer,
 }: Props) {
   const rows = value.split("\n")
-  const widest = Math.max(...rows.map((r) => r.length), 1)
-  const lines = useMemo(
-    () => parse(value, { tokenize: tokenizeTs }).lines,
-    [value]
-  )
-  const layer =
-    "col-start-1 row-start-1 m-0 px-3 py-3 whitespace-pre-wrap [overflow-wrap:anywhere] [tab-size:2] sm:px-4 sm:whitespace-pre sm:[overflow-wrap:normal]"
+  const given = [before, after].flatMap((s) => s?.split("\n") ?? [])
+  const widest = Math.max(...[...rows, ...given].map((r) => r.length), 1)
+  const go = fileName.endsWith(".go")
+  const field = useRef<HTMLTextAreaElement>(null)
+  const layer = `${TEXT} col-start-1 row-start-1`
 
   return (
     <div className="overflow-hidden rounded-xl bg-code text-code-foreground ring-1 ring-foreground/10 focus-within:ring-2 focus-within:ring-ok/50">
@@ -81,43 +169,67 @@ export function CodeEditor({
       </div>
       <div className="overflow-x-auto font-mono text-base leading-6 sm:text-[0.8438rem] sm:leading-[1.375rem]">
         <div
-          className="grid sm:min-w-(--code-w)"
+          className="sm:min-w-(--code-w)"
           style={
             { "--code-w": `calc(${widest + 2}ch + 2rem)` } as CSSProperties
           }
         >
-          <pre aria-hidden="true" className={layer}>
-            {lines.map((line, i) => (
-              <span key={i}>
-                {i > 0 && "\n"}
-                {line.tokens.map((t, j) => (
-                  <span
-                    key={j}
-                    style={
-                      CODE_COLORS[t.type]
-                        ? { color: CODE_COLORS[t.type] }
-                        : undefined
-                    }
-                  >
-                    {t.value}
-                  </span>
-                ))}
-              </span>
-            ))}
-          </pre>
-          <textarea
-            aria-label={label}
-            value={value}
-            rows={rows.length}
-            onChange={(e) => onChange(e.target.value)}
-            onKeyDown={(e) => insertTab(e, onChange)}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            className={`${layer} block h-full w-full resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none selection:bg-ok/20`}
-          />
+          {before && (
+            <pre className={cn(GIVEN, "border-b")}>
+              <Colored src={before} go={go} />
+            </pre>
+          )}
+          <div className="grid">
+            <pre aria-hidden="true" className={layer}>
+              <Colored src={value} go={go} />
+            </pre>
+            <textarea
+              ref={field}
+              aria-label={label}
+              value={value}
+              rows={Math.max(rows.length, minRows)}
+              placeholder={placeholder}
+              onChange={(e) => onChange(readPlain(e))}
+              onKeyDown={(e) => insertTab(e, onChange)}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              className={`${layer} block h-full w-full resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none selection:bg-ok/20 placeholder:text-code-muted`}
+            />
+          </div>
+          {after && (
+            <pre className={cn(GIVEN, "border-t")}>
+              <Colored src={after} go={go} />
+            </pre>
+          )}
         </div>
       </div>
+      {symbols && (
+        <div
+          role="group"
+          aria-label="Code symbols"
+          className="hidden [scrollbar-width:none] overflow-x-auto border-t border-foreground/10 bg-background p-1 pointer-coarse:flex"
+        >
+          {SYMBOLS.map((s) => (
+            <button
+              key={s}
+              type="button"
+              // Keeps the focus, and the keyboard, on the editor.
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => {
+                const el = field.current
+                if (!el) return
+                el.focus()
+                el.setRangeText(s, el.selectionStart, el.selectionEnd, "end")
+                onChange(el.value)
+              }}
+              className="grid h-10 min-w-10 shrink-0 place-items-center rounded-md font-mono text-base active:bg-muted"
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
       {footer}
     </div>
   )

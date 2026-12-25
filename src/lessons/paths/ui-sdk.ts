@@ -60,14 +60,24 @@ export const uiSdk: Path = {
           },
         },
         {
-          kind: "fill",
+          kind: "write",
           title: "Control an input",
-          prompt: "Fill the callback that receives the new value",
+          prompt:
+            "Return an Input that shows `query` and keeps it up to date while someone types. Screen readers should call it Search",
           lang: "tsx",
-          before: "<Input\n  value={url}\n  ",
-          after: '={setUrl}\n  aria-label="Website"\n/>',
-          answers: ["onValueChange"],
-          hint: "It starts with on and ends with Change",
+          before:
+            'import { useState } from "react"\nimport { Input } from "@ui-sdk/react/input"\n\nfunction SearchBox() {\n  const [query, setQuery] = useState("")',
+          after: "}",
+          solution:
+            '  return (\n    <Input value={query} onValueChange={setQuery} aria-label="Search" />\n  )',
+          expected:
+            "Screen readers say Search\nType shoes: the box shows shoes, query is shoes",
+          sim: 'const ui = __ui(SearchBox)\nconsole.log(`Screen readers say ${ui.name("Input")}`)\nui.type("Input", "shoes")\nconsole.log(`Type shoes: the box shows ${ui.value("Input") || "nothing"}, query is ${ui.state() || "empty"}`)',
+          hints: [
+            "query has to go into the input, and every change has to come back out to query",
+            "You need three props: what it shows, what to call when it changes, and a name",
+            "Pass query as value, setQuery as onValueChange, and the name as aria-label",
+          ],
         },
         {
           kind: "quiz",
@@ -108,14 +118,24 @@ export const uiSdk: Path = {
           },
         },
         {
-          kind: "fill",
-          title: "Wire the callback",
-          prompt: "Fill the prop that tells you the switch wants to change",
+          kind: "write",
+          title: "Hold the switch",
+          prompt:
+            "Return a Switch, with its thumb inside, that always matches `on` and changes it when pressed",
           lang: "tsx",
-          before: "<Switch\n  checked={on}\n  ",
-          after: "={setOn}\n>\n  <SwitchThumb />\n</Switch>",
-          answers: ["onCheckedChange"],
-          hint: "It's on + Checked + Change",
+          before:
+            'import { useState } from "react"\nimport { Switch, SwitchThumb } from "@ui-sdk/react/switch"\n\nfunction Alerts() {\n  const [on, setOn] = useState(true)',
+          after: "}",
+          solution:
+            "  return (\n    <Switch checked={on} onCheckedChange={setOn}>\n      <SwitchThumb />\n    </Switch>\n  )",
+          expected:
+            "Press 1: the switch is off, on is false\nPress 2: the switch is on, on is true",
+          sim: 'const ui = __ui(Alerts)\nif (!ui.has("SwitchThumb")) throw new Error("The switch has no thumb inside")\nfor (const n of [1, 2]) {\n  ui.click("Switch")\n  console.log(`Press ${n}: the switch is ${ui.checked("Switch") ? "on" : "off"}, on is ${ui.state()}`)\n}',
+          hints: [
+            "on decides what the switch shows, so the switch can't keep its own state",
+            "It has to be told its value, and it has to ask you when someone presses it",
+            "Pass on as checked and setOn as onCheckedChange. SwitchThumb goes between the tags",
+          ],
         },
         {
           kind: "quiz",
@@ -157,16 +177,23 @@ export const uiSdk: Path = {
           why: "Focus returns to the button that opened it, so keyboard users don't lose their place",
         },
         {
-          kind: "fill",
-          title: "Control it",
+          kind: "write",
+          title: "Control a dialog",
           prompt:
-            "Fill the callback that runs when the dialog wants to open or close",
+            "Write the opening Dialog tag, so `open` decides if it shows, and the trigger and Escape can still change `open`",
           lang: "tsx",
           before:
-            "const [open, setOpen] = useState(false)\n\n<Dialog open={open} ",
-          after: "={setOpen}>",
-          answers: ["onOpenChange"],
-          hint: "Same pattern as onCheckedChange, but for open",
+            'import { useState } from "react"\nimport { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog"\n\nfunction Share() {\n  const [open, setOpen] = useState(false)\n  return (',
+          after:
+            "      <DialogTrigger>Share</DialogTrigger>\n      <DialogContent>\n        <DialogTitle>Share link</DialogTitle>\n      </DialogContent>\n    </Dialog>\n  )\n}",
+          solution: "    <Dialog open={open} onOpenChange={setOpen}>",
+          expected: "Press Share: open is true\nPress Escape: open is false",
+          sim: 'const ui = __ui(Share)\nfor (const [press, next] of [["Share", true], ["Escape", false]]) {\n  ui.openChange(next)\n  if (!ui.follows("Dialog", "open")) throw new Error("The dialog ignores open")\n  console.log(`Press ${press}: open is ${ui.state()}`)\n}',
+          hints: [
+            "This is the same deal as the switch: you hold the state, and the dialog asks to change it",
+            "A switch has checked and onCheckedChange. A dialog's value is called open, so what's its callback?",
+            "Give Dialog two props: open, and a callback named like onCheckedChange but for open",
+          ],
         },
         {
           kind: "quiz",
@@ -195,14 +222,24 @@ export const uiSdk: Path = {
           },
         },
         {
-          kind: "fill",
-          title: "Color the open trigger",
-          prompt: "Make the trigger darker while its dialog is open",
+          kind: "write",
+          title: "Style the open state",
+          prompt:
+            "Return a DialogTrigger that says Share. It has the class `bg-white`, and `bg-gray-100` while its dialog is open",
           lang: "tsx",
-          before: '<DialogTrigger className="bg-white data-',
-          after: ':bg-gray-100">\n  Share\n</DialogTrigger>',
-          answers: ["open"],
-          hint: "A dialog's state attributes are data-open and data-closed",
+          before:
+            'import { DialogTrigger } from "@ui-sdk/react/dialog"\n\nfunction ShareButton() {',
+          after: "}",
+          solution:
+            '  return (\n    <DialogTrigger className="bg-white data-open:bg-gray-100">\n      Share\n    </DialogTrigger>\n  )',
+          expected:
+            "Share, dialog closed: bg-white\nShare, dialog open: bg-gray-100",
+          sim: 'const ui = __ui(ShareButton)\nconst text = ui.text("DialogTrigger") || "No text"\nconsole.log(`${text}, dialog closed: ${ui.background("DialogTrigger", false)}`)\nconsole.log(`${text}, dialog open: ${ui.background("DialogTrigger", true)}`)',
+          hints: [
+            "You don't need state for this. The part already carries a sign that says it's open",
+            "The switch in the reading step used data-checked: before a class. A dialog's sign has another word",
+            "One className with two classes: bg-white, and bg-gray-100 with data-open: in front",
+          ],
         },
         {
           kind: "quiz",
@@ -231,14 +268,23 @@ export const uiSdk: Path = {
           },
         },
         {
-          kind: "fill",
+          kind: "write",
           title: "Name an icon button",
-          prompt: "This close button shows only an icon. Give it a name",
+          prompt:
+            "Return a DialogClose that shows only the XIcon. A screen reader should call it Close",
           lang: "tsx",
-          before: "<DialogClose ",
-          after: '="Close">\n  <XIcon aria-hidden="true" />\n</DialogClose>',
-          answers: ["aria-label"],
-          hint: "The attribute starts with aria-",
+          before:
+            'import { XIcon } from "lucide-react"\nimport { DialogClose } from "@ui-sdk/react/dialog"\n\nfunction CloseButton() {',
+          after: "}",
+          solution:
+            '  return (\n    <DialogClose aria-label="Close">\n      <XIcon aria-hidden="true" />\n    </DialogClose>\n  )',
+          expected: "On screen: X icon\nScreen readers say Close",
+          sim: 'const ui = __ui(CloseButton)\nconsole.log(`On screen: ${ui.text("DialogClose") || "nothing"}`)\nconsole.log(`Screen readers say ${ui.name("DialogClose")}`)',
+          hints: [
+            "An icon has no words in it, so a screen reader has nothing to read out",
+            "The reading step names two ways to label a control. Which one works without visible text?",
+            "Put the XIcon inside DialogClose, and give DialogClose an aria-label",
+          ],
         },
         {
           kind: "quiz",
