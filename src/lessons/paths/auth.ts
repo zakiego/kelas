@@ -1,33 +1,11 @@
 import type { Path } from "../types"
 
-// A typed answer is matched as text, so list the other ways to write the same code.
-const GET_TOKEN = [
-  'localStorage.getItem("token")',
-  "localStorage.getItem('token')",
-  "localStorage.getItem(`token`)",
-  'localStorage["token"]',
-  "localStorage['token']",
-  "localStorage.token",
-].flatMap((code) => [code, `${code};`])
+const SESSIONS =
+  'const sessions = new Map()\nsessions.set("s_81f3", "Ana")\nsessions.set("s_04bc", "Budi")\n'
 
-const SAFE_LINE = [
-  "box.textContent = comment",
-  "box.textContent=comment",
-  "box.innerText = comment",
-  "box.innerText=comment",
-].flatMap((code) => [code, `${code};`])
-
-// The three flags work in any order, and Strict is as good an answer as Lax.
-const THREE_FLAGS = ["SameSite=Lax", "SameSite=Strict"].flatMap((sameSite) =>
-  [
-    ["HttpOnly", "Secure", sameSite],
-    ["HttpOnly", sameSite, "Secure"],
-    ["Secure", "HttpOnly", sameSite],
-    ["Secure", sameSite, "HttpOnly"],
-    [sameSite, "HttpOnly", "Secure"],
-    [sameSite, "Secure", "HttpOnly"],
-  ].map((flags) => flags.join("; "))
-)
+const TOKENS =
+  'const tokens = new Map()\ntokens.set("r_52c9", "Ana")\ntokens.set("r_77aa", "Budi")\ntokens.set("r_e310", "Ana")\n'
+const LEFT = "for (const [id, owner] of tokens) console.log(id, owner)"
 
 export const auth: Path = {
   slug: "auth",
@@ -51,30 +29,55 @@ export const auth: Path = {
           },
         },
         {
-          kind: "run",
+          kind: "write",
           title: "Nobody there",
           prompt:
-            "The first request has no user, but it still gets 200. Write the check that turns it away with the right number",
+            "`answer` gives every request a 200, even when nobody is logged in. Write the check that turns those away with the right number",
           lang: "js",
-          starter:
-            'const requests = [\n  { user: "", admin: false },\n  { user: "Budi", admin: false },\n  { user: "Ana", admin: true },\n]\n\nfor (const r of requests) {\n  let status = 200\n  // write your check here\n\n  console.log(status)\n}\n\n// !x is true when x is empty or false',
-          solution:
-            'const requests = [\n  { user: "", admin: false },\n  { user: "Budi", admin: false },\n  { user: "Ana", admin: true },\n]\n\nfor (const r of requests) {\n  let status = 200\n  if (!r.user) status = 401\n\n  console.log(status)\n}\n\n// !x is true when x is empty or false',
-          expected: "401\n200\n200",
-          hint: "Use if with r.user. The last comment shows how to ask if something is empty",
+          before: "function answer(request) {",
+          after:
+            '  return 200\n}\n\nconsole.log(answer({ page: "orders", user: "Budi" }))\nconsole.log(answer({ page: "orders", user: null }))',
+          solution: "  if (request.user === null) return 401",
+          expected: "200\n401",
+          cases: [
+            {
+              when: "nobody asks first and Ana asks second",
+              after:
+                '  return 200\n}\n\nconsole.log(answer({ page: "cart", user: null }))\nconsole.log(answer({ page: "cart", user: "Ana" }))',
+              expected: "401\n200",
+            },
+          ],
+          hints: [
+            "Compare the two requests under your code. One of them is missing something",
+            "The server wants to ask who are you? The reading step has the number for that",
+            "If request.user is null, return 401",
+          ],
         },
         {
-          kind: "run",
+          kind: "write",
           title: "Not your door",
           prompt:
-            "This page is for admins only. Write the check that stops Budi, while the first request keeps its 401",
+            "This page is for admins. Budi has an account here, but still shouldn't get in. Write the check that's missing",
           lang: "js",
-          starter:
-            'const requests = [\n  { user: "", admin: false },\n  { user: "Budi", admin: false },\n  { user: "Ana", admin: true },\n]\n\nfor (const r of requests) {\n  let status = 200\n  // write your check here\n\n  if (!r.user) status = 401\n  console.log(status)\n}',
-          solution:
-            'const requests = [\n  { user: "", admin: false },\n  { user: "Budi", admin: false },\n  { user: "Ana", admin: true },\n]\n\nfor (const r of requests) {\n  let status = 200\n  if (!r.admin) status = 403\n\n  if (!r.user) status = 401\n  console.log(status)\n}',
+          before:
+            "function openAdminPage(user) {\n  if (user === null) return 401",
+          after:
+            '  return 200\n}\n\nconsole.log(openAdminPage(null))\nconsole.log(openAdminPage({ name: "Budi", admin: false }))\nconsole.log(openAdminPage({ name: "Ana", admin: true }))',
+          solution: "  if (!user.admin) return 403",
           expected: "401\n403\n200",
-          hint: "The server knows who Budi is, so 401 is wrong for him. Look at the other field on r",
+          cases: [
+            {
+              when: "Siti isn't an admin and Budi is",
+              after:
+                '  return 200\n}\n\nconsole.log(openAdminPage({ name: "Siti", admin: false }))\nconsole.log(openAdminPage({ name: "Budi", admin: true }))',
+              expected: "403\n200",
+            },
+          ],
+          hints: [
+            "The server knows exactly who Budi is, so logging in again wouldn't help",
+            "Look at what else is written on each user. And the reading step had a second number",
+            "If user.admin is false, return 403. A ! in front turns false into true: !user.admin",
+          ],
         },
         {
           kind: "quiz",
@@ -116,17 +119,38 @@ export const auth: Path = {
           },
         },
         {
-          kind: "run",
+          kind: "write",
           title: "Look up the tickets",
           prompt:
-            "Two requests come in, and one id is made up. Print who the server finds for each id",
+            "A request brings only a session id. Give back who sent it. When the server doesn't know the id, give back the number from the last lesson that means log in first",
           lang: "js",
-          starter:
-            'const sessions = new Map()\nsessions.set("s_81f3", "Ana")\nsessions.set("s_04bc", "Budi")\n\nfor (const id of ["s_04bc", "s_9999"]) {\n  // write your line here\n}',
+          before: SESSIONS + "\nfunction whoSent(id) {",
+          after:
+            '}\n\nconsole.log(whoSent("s_04bc"))\nconsole.log(whoSent("s_9999"))',
           solution:
-            'const sessions = new Map()\nsessions.set("s_81f3", "Ana")\nsessions.set("s_04bc", "Budi")\n\nfor (const id of ["s_04bc", "s_9999"]) {\n  console.log(sessions.get(id))\n}',
-          expected: "Budi\nundefined",
-          hint: "You looked keys up in a Map in the hash tables path. A made-up id finds nothing, and that's fine",
+            "  if (sessions.has(id)) return sessions.get(id)\n  return 401",
+          expected: "Budi\n401",
+          cases: [
+            {
+              when: "Siti logs in and gets the id s_2d60",
+              before:
+                SESSIONS +
+                'sessions.set("s_2d60", "Siti")\n\nfunction whoSent(id) {',
+              after:
+                '}\n\nconsole.log(whoSent("s_2d60"))\nconsole.log(whoSent("s_81f3"))',
+              expected: "Siti\nAna",
+            },
+            {
+              when: "one character of Ana's id is wrong",
+              after: '}\n\nconsole.log(whoSent("s_81f4"))',
+              expected: "401",
+            },
+          ],
+          hints: [
+            "The id says nothing by itself. The name is on the server's list",
+            "You looked keys up in a Map in the hash tables path. A made-up id isn't in there, so that needs its own answer",
+            "If sessions.has(id), return sessions.get(id). After that, return 401",
+          ],
         },
         {
           kind: "quiz",
@@ -178,15 +202,29 @@ export const auth: Path = {
           figure: "storage",
         },
         {
-          kind: "fill",
+          kind: "write",
           title: "Any script can do this",
           prompt:
-            "The site saved a token on line 1. Write the code that a stranger's script on the same page would use to read it",
-          lang: "javascript",
-          before: 'localStorage.setItem("token", "eyJhbGci…")\n\nconst copy = ',
-          after: "",
-          answers: GET_TOKEN,
-          hint: "setItem has a partner that reads. It only needs the name, and it starts on localStorage too",
+            "This page also shows an ad, and the ad's script runs right next to the site's own code. Write the ad's line that prints the login token",
+          lang: "js",
+          page: true,
+          before:
+            '// the site\nlocalStorage.setItem("lang", "en")\nlocalStorage.setItem("token", "eyJhbGci…")\n\n// the ad',
+          solution: 'console.log(localStorage.getItem("token"))',
+          expected: "eyJhbGci…",
+          cases: [
+            {
+              when: "someone else logs in",
+              before:
+                '// the site\nlocalStorage.setItem("lang", "id")\nlocalStorage.setItem("token", "eyJ0eXAi…")\n\n// the ad',
+              expected: "eyJ0eXAi…",
+            },
+          ],
+          hints: [
+            "localStorage is a hook by the door. The ad reaches it the same way the site does",
+            "The site used setItem to save. It has a partner that reads, and it only needs the name",
+            "Call getItem on localStorage with the name token, and print what you get",
+          ],
         },
         {
           kind: "quiz",
@@ -246,15 +284,31 @@ export const auth: Path = {
           },
         },
         {
-          kind: "fill",
+          kind: "write",
           title: "Close the door",
           prompt:
-            "This line puts a visitor's comment on the page and runs any code hidden in it. Write the safe version of the whole line",
-          lang: "javascript",
-          before: "// unsafe: box.innerHTML = comment\n",
-          after: "",
-          answers: SAFE_LINE,
-          hint: "Go back one step and look at how the name is shown as plain text. Same idea, other names",
+            "Put this visitor's comment in `box`. People should see it exactly as it was typed, and the code hidden in it must not run",
+          lang: "js",
+          page: true,
+          before:
+            'const box = document.querySelector("#comments")\nconst comment = "Nice cats! <img src=x onerror=steal()>"',
+          solution: "box.textContent = comment",
+          sim: 'console.log("The page shows: " + box.textContent)\nconsole.log("steal() ran: " + (page.ran ? "yes" : "no"))',
+          expected:
+            "The page shows: Nice cats! <img src=x onerror=steal()>\nsteal() ran: no",
+          cases: [
+            {
+              when: "the comment is I <3 your cats",
+              before:
+                'const box = document.querySelector("#comments")\nconst comment = "I <3 your cats"',
+              expected: "The page shows: I <3 your cats\nsteal() ran: no",
+            },
+          ],
+          hints: [
+            "The browser only runs the hidden part if you hand it over as HTML. Hand it over as plain text",
+            "The reading step fills a title in two ways. Only one of them can run code",
+            "Set the textContent of box to the comment",
+          ],
         },
         {
           kind: "quiz",
@@ -297,17 +351,30 @@ export const auth: Path = {
           figure: "http-only",
         },
         {
-          kind: "run",
+          kind: "write",
           title: "What a script sees",
           prompt:
-            "A script runs on this page. Print the names of the cookies it can read",
+            "A bad script got onto this page. Print every cookie it can copy, each one as name=value",
           lang: "js",
-          starter:
-            'const cookies = [\n  { name: "theme", httpOnly: false },\n  { name: "token", httpOnly: true },\n  { name: "lang", httpOnly: false },\n]\n\nfor (const c of cookies) {\n  // write your line here\n}',
+          before:
+            'const cookies = [\n  { name: "lang", value: "en", httpOnly: false },\n  { name: "token", value: "eyJhbGci…", httpOnly: true },\n  { name: "theme", value: "dark", httpOnly: false },\n]\n\nfor (const cookie of cookies) {',
+          after: "}",
           solution:
-            'const cookies = [\n  { name: "theme", httpOnly: false },\n  { name: "token", httpOnly: true },\n  { name: "lang", httpOnly: false },\n]\n\nfor (const c of cookies) {\n  if (!c.httpOnly) console.log(c.name)\n}',
-          expected: "theme\nlang",
-          hint: "Two of the three should print. Check c.httpOnly before you print c.name",
+            "  if (!cookie.httpOnly) console.log(`${cookie.name}=${cookie.value}`)",
+          expected: "lang=en\ntheme=dark",
+          cases: [
+            {
+              when: "a teammate forgot HttpOnly on the token",
+              before:
+                'const cookies = [\n  { name: "token", value: "eyJhbGci…", httpOnly: false },\n  { name: "theme", value: "dark", httpOnly: true },\n]\n\nfor (const cookie of cookies) {',
+              expected: "token=eyJhbGci…",
+            },
+          ],
+          hints: [
+            "Some of these boxes are locked and some aren't. The script only gets into the open ones",
+            "Check cookie.httpOnly before you print. A ! in front asks for the opposite",
+            "If !cookie.httpOnly, print the name, then =, then the value, all in one template string",
+          ],
         },
         {
           kind: "quiz",
@@ -353,15 +420,22 @@ export const auth: Path = {
           },
         },
         {
-          kind: "fill",
+          kind: "write",
           title: "Lock down a session",
           prompt:
-            "A session id needs the same care as a token. Write all three flags, so scripts, plain HTTP and forms on other sites are covered",
-          lang: "text",
-          before: "Set-Cookie: session=s_81f3; Path=/;\n",
-          after: "",
-          answers: THREE_FLAGS,
-          hint: "One flag per problem in the task. Put a ; and a space between them, and the last one needs a value",
+            "Ana logs in, and the server puts the id s_81f3 in a cookie called session. Write that header, so no script can read it, plain HTTP never carries it and a form on another site goes without it",
+          lang: "http",
+          before: "POST /login",
+          solution:
+            "Set-Cookie: session=s_81f3; Path=/; HttpOnly; Secure; SameSite=Lax",
+          sim: 'console.log("A page on the site " + carry("session"))\nconsole.log("Plain HTTP " + carry("session", { http: true }))\nconsole.log("A form on another site " + carry("session", { other: true }))\nconsole.log("A script on the page " + carry("session", { script: true }))',
+          expected:
+            "A page on the site sends session=s_81f3\nPlain HTTP sends nothing\nA form on another site sends nothing\nA script on the page reads nothing",
+          hints: [
+            "The task names three ways to lose this cookie. Each one has its own flag",
+            "Start with Set-Cookie: and then name=value. The flags come after it, with a ; before each one",
+            "After session=s_81f3 you need HttpOnly, Secure and SameSite. SameSite takes a value, and Lax or Strict both work here",
+          ],
         },
         {
           kind: "quiz",
@@ -430,17 +504,42 @@ export const auth: Path = {
           body: "One lock is not enough. `SameSite=Lax` still sends the cookie when someone clicks a link, and it trusts every subdomain of your site. So the server checks too, like a guard asking where a letter came from: it reads the `Origin` header the browser adds, or asks for a secret CSRF token that only your own pages have.",
         },
         {
-          kind: "run",
+          kind: "write",
           title: "Check where it came from",
           prompt:
-            "Three sites send a form. Write the check that says ok to the bank's own pages and nobody else",
+            "The bank only wants transfers sent from its own `site`. Write the inside of `check`, so it gives back ok for those and blocked for every other origin",
           lang: "js",
-          starter:
-            'const site = "https://bank.example"\nconst origins = [\n  "https://bank.example",\n  "https://evil.example",\n  "https://bank.example.evil.example",\n]\n\nfor (const origin of origins) {\n  let answer = "blocked"\n  // write your check here\n\n  console.log(answer)\n}',
-          solution:
-            'const site = "https://bank.example"\nconst origins = [\n  "https://bank.example",\n  "https://evil.example",\n  "https://bank.example.evil.example",\n]\n\nfor (const origin of origins) {\n  let answer = "blocked"\n  if (origin === site) answer = "ok"\n\n  console.log(answer)\n}',
+          before:
+            'const site = "https://bank.example"\n\nfunction check(origin) {',
+          after:
+            '}\n\nconsole.log(check("https://bank.example"))\nconsole.log(check("https://evil.example"))\nconsole.log(check("https://bank.example.evil.example"))',
+          solution: '  if (origin === site) return "ok"\n  return "blocked"',
           expected: "ok\nblocked\nblocked",
-          hint: "The last one only looks like the bank. The whole address has to be the same, not just the start",
+          cases: [
+            {
+              when: "the form comes from https://notbank.example",
+              after: '}\n\nconsole.log(check("https://notbank.example"))',
+              expected: "blocked",
+            },
+            {
+              when: "the address starts with http instead of https",
+              after: '}\n\nconsole.log(check("http://bank.example"))',
+              expected: "blocked",
+            },
+            {
+              when: "the site is https://shop.example",
+              before:
+                'const site = "https://shop.example"\n\nfunction check(origin) {',
+              after:
+                '}\n\nconsole.log(check("https://shop.example"))\nconsole.log(check("https://bank.example"))',
+              expected: "ok\nblocked",
+            },
+          ],
+          hints: [
+            "The third address only looks like the bank. Anyone can put bank.example at the start of their own address",
+            "The whole origin has to be the same as site, not just a part of it",
+            'If origin === site, return "ok". After that, return "blocked"',
+          ],
         },
         {
           kind: "quiz",
@@ -474,29 +573,57 @@ export const auth: Path = {
           figure: "refresh",
         },
         {
-          kind: "run",
+          kind: "write",
           title: "Set the clock",
           prompt:
-            "exp is a time in seconds. Ana logs in at second 5000 and her pass should last 15 minutes. Fix the exp line",
+            "`login` is the moment Ana logged in, in milliseconds, the way `Date.now()` gives it. A JWT counts exp in seconds. Print the exp for a pass that lasts 15 minutes",
           lang: "js",
-          starter: "const login = 5000\nconst exp = login\n\nconsole.log(exp)",
-          solution:
-            "const login = 5000\nconst exp = login + 15 * 60\n\nconsole.log(exp)",
+          before: "const login = 5000000",
+          solution: "console.log(login / 1000 + 15 * 60)",
           expected: "5900",
-          hint: "How many seconds are in 15 minutes? They start counting at login",
+          cases: [
+            {
+              when: "login is 1767225600000",
+              before: "const login = 1767225600000",
+              expected: "1767226500",
+            },
+          ],
+          hints: [
+            "Three units are mixed up here: milliseconds, seconds and minutes. Turn them all into seconds first",
+            "A second has 1000 milliseconds, and a minute has 60 seconds",
+            "Divide login by 1000, then add 15 times 60",
+          ],
         },
         {
-          kind: "run",
-          title: "Which pass is old",
+          kind: "write",
+          title: "Pass, card or password",
           prompt:
-            "Print refresh for a pass that ran out and ok for one that still works",
+            "`pass` is the short token and `card` is the refresh token. Give back ok while the pass works, refresh when only the card still works, and log in when both ran out",
           lang: "js",
-          starter:
-            'const now = 1000\nconst passes = [\n  { name: "first", exp: 400 },\n  { name: "second", exp: 1900 },\n]\n\nfor (const p of passes) {\n  // write your check here\n}',
+          before: "function next(pass, card, now) {",
+          after:
+            "}\n\nconst pass = { exp: 900 }\nconst card = { exp: 5000 }\nconsole.log(next(pass, card, 300))\nconsole.log(next(pass, card, 1200))\nconsole.log(next(pass, card, 7000))",
           solution:
-            'const now = 1000\nconst passes = [\n  { name: "first", exp: 400 },\n  { name: "second", exp: 1900 },\n]\n\nfor (const p of passes) {\n  if (p.exp > now) {\n    console.log("ok")\n  } else {\n    console.log("refresh")\n  }\n}',
-          expected: "refresh\nok",
-          hint: "Compare p.exp with now. You need an if and an else, each with its own console.log",
+            '  if (pass.exp > now) return "ok"\n  if (card.exp > now) return "refresh"\n  return "log in"',
+          expected: "ok\nrefresh\nlog in",
+          cases: [
+            {
+              when: "the pass ends at 300 and the card at 600",
+              after:
+                "}\n\nconst pass = { exp: 300 }\nconst card = { exp: 600 }\nconsole.log(next(pass, card, 299))\nconsole.log(next(pass, card, 450))\nconsole.log(next(pass, card, 800))",
+              expected: "ok\nrefresh\nlog in",
+            },
+            {
+              when: "the card runs out before the pass does",
+              after: "}\n\nconsole.log(next({ exp: 900 }, { exp: 500 }, 600))",
+              expected: "ok",
+            },
+          ],
+          hints: [
+            "The browser tries the easy thing first. Which of the two would it rather use?",
+            "Something still works while its exp is bigger than now. Check the pass, and only then the card",
+            'If pass.exp > now, return "ok". If card.exp > now, return "refresh". After both, return "log in"',
+          ],
         },
         {
           kind: "quiz",
@@ -538,29 +665,51 @@ export const auth: Path = {
           body: "Logging out deletes the cookie, like cutting off your wristband. But a stolen copy still has a good seal, so the guards let it in until it expires. That's why the server also cancels the refresh token: once the short access token runs out, there's no way to get another.",
         },
         {
-          kind: "fill",
+          kind: "write",
           title: "Delete the cookie",
           prompt:
-            "At login the cookie gets 900 seconds to live. Write the part of the logout header that ends it right away",
-          lang: "text",
+            "Ana presses log out. Write the header the server answers with, so the browser drops the token right away",
+          lang: "http",
           before:
-            "at login:\nSet-Cookie: token=eyJhbGci…; Path=/; Max-Age=900\n\nat logout:\nSet-Cookie: token=; Path=/; ",
-          after: "",
-          answers: ["Max-Age=0", "max-age=0", "Max-age=0"],
-          hint: "Same setting as at login. How many seconds should be left?",
+            "POST /login\nSet-Cookie: token=eyJhbGci…; Path=/; Max-Age=900\n\nPOST /logout",
+          solution: "Set-Cookie: token=; Path=/; Max-Age=0",
+          sim: 'console.log("The next page " + carry("token"))',
+          expected: "The next page sends nothing",
+          hints: [
+            "The server can set the same cookie again. The new one takes the place of the old one",
+            "One part of the login header says how many seconds the cookie has to live. How many should be left now?",
+            "Set token to nothing, keep Path=/ the same, and give it a Max-Age of 0",
+          ],
         },
         {
-          kind: "run",
-          title: "Log out everywhere",
+          kind: "write",
+          title: "Log out the other devices",
           prompt:
-            "Ana presses log out on every device. Cancel her refresh tokens and leave Budi's alone. tokens.delete(id) drops one",
+            "Someone logs out all their other devices. `here` is the token of the one they're using now, so it stays, and so do other people's tokens. `tokens.delete(id)` cancels one",
           lang: "js",
-          starter:
-            'const tokens = new Map()\ntokens.set("r_52c9", "Ana")\ntokens.set("r_77aa", "Budi")\ntokens.set("r_e310", "Ana")\n\nfor (const id of ["r_52c9", "r_77aa", "r_e310"]) {\n  // write your line here\n}\n\nconsole.log(tokens.size)\nconsole.log(tokens.has("r_77aa"))',
-          solution:
-            'const tokens = new Map()\ntokens.set("r_52c9", "Ana")\ntokens.set("r_77aa", "Budi")\ntokens.set("r_e310", "Ana")\n\nfor (const id of ["r_52c9", "r_77aa", "r_e310"]) {\n  if (tokens.get(id) === "Ana") tokens.delete(id)\n}\n\nconsole.log(tokens.size)\nconsole.log(tokens.has("r_77aa"))',
-          expected: "1\ntrue",
-          hint: "First find out whose token it is. A Map gives you that when you ask with the id",
+          before:
+            TOKENS +
+            "\nfunction logOutOthers(name, here) {\n  for (const [id, owner] of tokens) {",
+          after: '  }\n}\n\nlogOutOthers("Ana", "r_e310")\n' + LEFT,
+          solution: "    if (owner === name && id !== here) tokens.delete(id)",
+          expected: "r_77aa Budi\nr_e310 Ana",
+          cases: [
+            {
+              when: "Ana does it from the device with r_52c9",
+              after: '  }\n}\n\nlogOutOthers("Ana", "r_52c9")\n' + LEFT,
+              expected: "r_52c9 Ana\nr_77aa Budi",
+            },
+            {
+              when: "Budi is logged in on just one device",
+              after: '  }\n}\n\nlogOutOthers("Budi", "r_77aa")\n' + LEFT,
+              expected: "r_52c9 Ana\nr_77aa Budi\nr_e310 Ana",
+            },
+          ],
+          hints: [
+            "A token has to go only when two things are true about it",
+            "Is it this person's token? And is it a different one from here? !== means not the same, and && between two checks means both",
+            "If owner === name && id !== here, delete that id from tokens",
+          ],
         },
         {
           kind: "quiz",
@@ -662,17 +811,30 @@ export const auth: Path = {
           why: "The browser adds the cookie to the script's requests. HttpOnly makes the hole smaller, it doesn't close it",
         },
         {
-          kind: "run",
+          kind: "write",
           title: "Case 5: the audit",
           prompt:
-            "Every login cookie needs both flags. Print the name of each cookie that's missing one",
+            "These are all login cookies. Print the name of each one that isn't locked down yet, and never print a name twice",
           lang: "js",
-          starter:
-            'const cookies = [\n  { name: "token", httpOnly: true, secure: true },\n  { name: "session", httpOnly: true, secure: false },\n  { name: "refresh", httpOnly: false, secure: true },\n]\n\nfor (const c of cookies) {\n  // write your checks here\n}',
+          before:
+            'const cookies = [\n  { name: "token", httpOnly: true, secure: true },\n  { name: "session", httpOnly: true, secure: false },\n  { name: "refresh", httpOnly: false, secure: true },\n  { name: "remember", httpOnly: false, secure: false },\n]\n\nfor (const cookie of cookies) {',
+          after: "}",
           solution:
-            'const cookies = [\n  { name: "token", httpOnly: true, secure: true },\n  { name: "session", httpOnly: true, secure: false },\n  { name: "refresh", httpOnly: false, secure: true },\n]\n\nfor (const c of cookies) {\n  if (!c.httpOnly) console.log(c.name)\n  if (!c.secure) console.log(c.name)\n}',
-          expected: "session\nrefresh",
-          hint: "Two problems to look for, so two checks. A cookie with both flags prints nothing",
+            "  if (!cookie.httpOnly || !cookie.secure) console.log(cookie.name)",
+          expected: "session\nrefresh\nremember",
+          cases: [
+            {
+              when: "the only bad one is a cookie called login",
+              before:
+                'const cookies = [\n  { name: "login", httpOnly: true, secure: false },\n  { name: "refresh", httpOnly: true, secure: true },\n]\n\nfor (const cookie of cookies) {',
+              expected: "login",
+            },
+          ],
+          hints: [
+            "A login cookie needs both flags. How many have to be missing before it's a problem?",
+            "One missing flag is enough, and remember is missing two but should print once. || between two checks means at least one",
+            "If !cookie.httpOnly || !cookie.secure, print cookie.name",
+          ],
         },
       ],
     },
