@@ -1,5 +1,6 @@
 import type { CodeLines } from "@/lib/highlight"
 import type { Snippet } from "@/lessons/types"
+import { cn } from "@/lib/utils"
 
 export function Tokens({
   lines,
@@ -28,12 +29,20 @@ export function Tokens({
 export function CodeSnippet({
   code,
   lines,
+  wrap,
 }: {
   code: Snippet
   lines?: CodeLines
+  // Wraps long lines on phones, for code the learner copies by hand.
+  wrap?: boolean
 }) {
   return (
-    <pre className="overflow-x-auto rounded-xl bg-code px-3 py-3 font-mono text-[0.8438rem] leading-[1.375rem] [tab-size:4] text-code-foreground ring-1 ring-foreground/10 sm:px-4">
+    <pre
+      className={cn(
+        "overflow-x-auto rounded-xl bg-code px-3 py-3 font-mono text-[0.8438rem] leading-[1.375rem] [tab-size:4] text-code-foreground ring-1 ring-foreground/10 sm:px-4",
+        wrap && "[overflow-wrap:anywhere] whitespace-pre-wrap sm:whitespace-pre"
+      )}
+    >
       <code>
         <Tokens lines={lines} fallback={code.src} />
       </code>

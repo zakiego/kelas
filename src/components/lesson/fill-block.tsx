@@ -1,9 +1,8 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useState, type FormEvent } from "react"
 import { CheckIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { BucketBoard, BUCKET_KEYS, expectedBucket } from "./bucket-board"
+import { LiveBuckets } from "./bucket-board"
 import { Tokens } from "./snippet"
-import { runFunction } from "@/lib/run-code"
 import type { CodeLines } from "@/lib/highlight"
 import { cn } from "@/lib/utils"
 
@@ -122,32 +121,5 @@ export function FillBlock({
         )}
       </div>
     </form>
-  )
-}
-
-function LiveBuckets({ fn, src }: { fn: string; src: string }) {
-  const [size, setSize] = useState(5)
-  const [values, setValues] = useState<unknown[]>()
-
-  useEffect(() => {
-    let live = true
-    runFunction(
-      src,
-      fn,
-      BUCKET_KEYS.map((k) => [k, size])
-    ).then((res) => {
-      if (live) setValues(res.ok ? res.values.map((r) => r.value) : [])
-    })
-    return () => {
-      live = false
-    }
-  }, [src, fn, size])
-
-  const passed =
-    !!values &&
-    BUCKET_KEYS.every((k, i) => values[i] === expectedBucket(k, size))
-
-  return (
-    <BucketBoard size={size} onSize={setSize} values={values} passed={passed} />
   )
 }
