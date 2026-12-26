@@ -1,12 +1,13 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { ArrowRightIcon } from "lucide-react"
+import type { CSSProperties } from "react"
+import { ArrowRightIcon, CheckIcon, ChevronRightIcon } from "lucide-react"
 import { AppShell } from "@/components/app-shell"
-import { PathCard } from "@/components/path-card"
+import { PathMark, PathPicture, pathHue } from "@/components/path-picture"
 import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
 import { readSnapshot, useSnapshot } from "@/hooks/use-progress"
 import { uiIn, useLessons, useUi } from "@/i18n"
-import { currentStats, roadmapStats } from "@/lib/learner"
+import { homeStats, type PathStats } from "@/lib/learner"
+import { cn } from "@/lib/utils"
 
 export const Route = createFileRoute("/home")({
   loader: () => ({ snapshot: readSnapshot() }),
@@ -16,116 +17,270 @@ export const Route = createFileRoute("/home")({
   component: Home,
 })
 
+// Three parts, each with its own job: the lesson to do now, the path it belongs
+// to, and the other paths left open. Nothing is said twice.
 function Home() {
   const snap = useSnapshot(Route.useLoaderData().snapshot)
   const t = useUi()
   const { paths, roadmap } = useLessons()
-  const { stats, current: picked } = currentStats(paths, snap)
-
-  const started = stats.filter((s) => s.steps > 0)
-  const fresh = stats.filter((s) => s.steps === 0)
-
-  // Continue the path opened last, at its first unfinished lesson.
-  const current = picked ?? stats[0]
-  const lesson = current.path.lessons[current.nextIndex]
-  const road = roadmapStats(roadmap, stats)
+  const { stats, current, justFinished, after, others } = homeStats(
+    paths,
+    roadmap,
+    snap
+  )
 
   return (
     <AppShell title={t.nav.home}>
-      <div className="flex flex-col gap-10">
-        <section
-          aria-label={started.length ? t.common.continue : t.common.start}
-        >
-          <section className="flex flex-col gap-5 rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
-            <div className="flex flex-col gap-1.5">
-              <p className="text-[0.8125rem] font-medium text-ok">
-                {t.home.lessonOf(
-                  current.path.title,
-                  current.nextIndex + 1,
-                  current.total
-                )}
-              </p>
-              <p className="text-2xl leading-tight font-semibold tracking-tight">
-                {lesson.title}
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <Progress
-                value={(current.done / current.total) * 100}
-                aria-label={t.common.pathProgress}
-                className="flex-1 flex-nowrap items-center [&_[data-slot=progress-track]]:h-2.5 [&_[data-slot=progress-track]>*]:bg-ok"
-              />
-              <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                {current.done}/{current.total}
-              </span>
-            </div>
-            <Button
-              size="lg"
-              className="h-12 text-base sm:self-start sm:px-6"
-              render={
-                <Link
-                  to="/paths/$path/$lesson"
-                  params={{ path: current.path.slug, lesson: lesson.slug }}
+      {current ? (
+        <div className="flex flex-col gap-9 md:gap-11">
+          <div className="flex flex-col gap-4">
+            {justFinished && (
+              <p className="flex items-center gap-2 text-[0.9375rem]">
+                <CheckIcon
+                  className="size-4 shrink-0 text-ok"
+                  strokeWidth={3}
+                  aria-hidden="true"
                 />
-              }
-            >
-              {current.steps ? t.common.continue : t.common.start}
-              <ArrowRightIcon data-icon="inline-end" />
-            </Button>
-          </section>
-        </section>
-
-        <Link
-          to="/roadmap"
-          className="group -mt-4 flex items-center gap-3 rounded-2xl p-4 ring-1 ring-foreground/10 transition-shadow hover:ring-foreground/25"
-        >
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-[0.8125rem] text-muted-foreground">
-              {t.nav.roadmap}
-            </span>
-            <span className="font-semibold">{roadmap.title}</span>
+                {t.home.finished(justFinished.path.title)}
+              </p>
+            )}
+            <Now stats={current} fresh={!stats.some((s) => s.steps > 0)} />
           </div>
-          <Progress
-            value={(road.done / road.total) * 100}
-            aria-label={t.common.roadmapProgress}
-            className="w-16 flex-nowrap items-center [&_[data-slot=progress-track]>*]:bg-ok"
-          />
-          <span className="w-10 font-mono text-xs text-muted-foreground tabular-nums">
-            {road.done}/{road.total}
+          <Track stats={current} after={after} />
+          {others.length > 0 && <Others list={others} />}
+        </div>
+      ) : (
+        <AllFinished list={stats} />
+      )}
+    </AppShell>
+  )
+}
+
+// The one thing to do next, with the picture of its path.
+function Now({ stats, fresh }: { stats: PathStats; fresh: boolean }) {
+  const { path, nextIndex, nextSteps } = stats
+  const lesson = path.lessons[nextIndex]
+  const t = useUi()
+
+  return (
+    <section
+      aria-labelledby="now"
+      className="grid overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10 md:grid-cols-2"
+    >
+      <div
+        className="path-art bg-(--pic-bg) px-4 py-3 md:order-last md:py-6"
+        style={pathHue(path.slug)}
+      >
+        <PathPicture slug={path.slug} className="h-44 w-full md:h-64" />
+      </div>
+      <div className="flex flex-col justify-center gap-5 p-5 md:p-8">
+        <div className="flex flex-col gap-2">
+          <h2
+            id="now"
+            className="text-[1.75rem] leading-tight font-semibold tracking-tight"
+          >
+            {lesson.title}
+          </h2>
+          <p className="text-pretty text-muted-foreground">{lesson.summary}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <Button
+            size="lg"
+            className="h-12 w-full px-6 text-base sm:w-auto"
+            render={
+              <Link
+                to="/paths/$path/$lesson"
+                params={{ path: path.slug, lesson: lesson.slug }}
+              />
+            }
+          >
+            {stats.steps ? t.common.continue : t.common.start}
+            <ArrowRightIcon data-icon="inline-end" />
+          </Button>
+          <span className="text-[0.8125rem] text-muted-foreground">
+            {nextSteps
+              ? t.home.stepsLeft(lesson.blocks.length - nextSteps)
+              : t.common.minutes(lesson.minutes)}
           </span>
-          <ArrowRightIcon
-            className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+          {fresh && (
+            <Button
+              variant="ghost"
+              className="ml-auto text-muted-foreground sm:ml-0"
+              render={<Link to="/paths" />}
+            >
+              {t.home.pickAnother}
+            </Button>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// The whole path as a line of lessons: what's done, where the learner is, and
+// which path follows. Down the page on phones, across it from sm up.
+function Track({ stats, after }: { stats: PathStats; after?: PathStats }) {
+  const { path, finished, nextIndex } = stats
+  const t = useUi()
+  const stops = path.lessons.length + (after ? 1 : 0)
+  // One row when it fits, else two even ones.
+  const columns = stops > 8 ? Math.ceil(stops / 2) : stops
+
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className="font-semibold">
+        <Link
+          to="/paths/$path"
+          params={{ path: path.slug }}
+          className="group inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-foreground/50"
+        >
+          {path.title}
+          <ChevronRightIcon
+            className="size-4 text-muted-foreground"
             aria-hidden="true"
           />
         </Link>
-
-        {started.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <h2 className="text-base font-semibold">{t.home.yourPaths}</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {started.map((s) => (
-                <PathCard key={s.path.slug} stats={s} />
-              ))}
-            </div>
-          </section>
+      </h2>
+      <ol
+        style={{ "--stops": columns } as CSSProperties}
+        className="grid text-[0.8125rem] sm:grid-cols-4 sm:gap-y-5 xl:grid-cols-[repeat(var(--stops),minmax(0,1fr))]"
+      >
+        {path.lessons.map((l, i) => {
+          const done = finished[i]
+          const now = i === nextIndex
+          const last = i === stops - 1
+          return (
+            <li
+              key={l.slug}
+              aria-current={now ? "step" : undefined}
+              className="relative flex items-center gap-3 pb-3 last:pb-0 sm:flex-col sm:items-start sm:gap-2 sm:pr-3 sm:pb-0"
+            >
+              {!last && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute top-3.5 -bottom-3.5 left-3.5 w-0.5 -translate-x-1/2 bg-border sm:inset-x-0 sm:bottom-auto sm:h-0.5 sm:w-auto sm:translate-x-0 sm:-translate-y-1/2",
+                    done && "bg-ok"
+                  )}
+                />
+              )}
+              <span
+                className={cn(
+                  "relative grid size-7 shrink-0 place-items-center rounded-full bg-card text-xs font-medium tabular-nums ring-2 ring-border",
+                  done && "bg-ok text-white ring-ok",
+                  now && "bg-foreground text-background ring-foreground"
+                )}
+              >
+                {done ? (
+                  <CheckIcon
+                    className="size-4"
+                    strokeWidth={3}
+                    aria-label={t.common.done}
+                  />
+                ) : (
+                  i + 1
+                )}
+              </span>
+              {now ? (
+                <span className="font-semibold">{t.home.now}</span>
+              ) : done ? (
+                <Link
+                  to="/paths/$path/$lesson"
+                  params={{ path: path.slug, lesson: l.slug }}
+                  className="rounded-sm underline-offset-4 outline-none after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:ring-foreground/50"
+                >
+                  {l.title}
+                </Link>
+              ) : (
+                <span className="text-muted-foreground">{l.title}</span>
+              )}
+            </li>
+          )
+        })}
+        {after && (
+          <li className="relative flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
+            <PathMark slug={after.path.slug} className="size-7 rounded-lg" />
+            <Link
+              to="/paths/$path"
+              params={{ path: after.path.slug }}
+              className="rounded-sm text-muted-foreground underline-offset-4 outline-none after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:ring-foreground/50"
+            >
+              {after.path.title}
+            </Link>
+          </li>
         )}
+      </ol>
+    </section>
+  )
+}
 
-        <section className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">
-              {started.length ? t.home.tryNext : t.home.allPaths}
-            </h2>
-            <Button variant="ghost" size="sm" render={<Link to="/paths" />}>
-              {t.home.seeAll}
-            </Button>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {fresh.slice(0, 4).map((s) => (
-              <PathCard key={s.path.slug} stats={s} />
-            ))}
-          </div>
-        </section>
-      </div>
-    </AppShell>
+// Paths left open, each one tap from the lesson it stopped at.
+function Others({ list }: { list: PathStats[] }) {
+  const t = useUi().home
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="font-semibold">{t.alsoStarted}</h2>
+      <ul className="-mx-2 grid gap-1 sm:grid-cols-2 xl:grid-cols-3">
+        {list.map(({ path, nextIndex }) => (
+          <li
+            key={path.slug}
+            className="relative flex items-center gap-3 rounded-xl p-2 focus-within:bg-muted hover:bg-muted"
+          >
+            <PathMark slug={path.slug} />
+            <span className="flex min-w-0 flex-col">
+              <Link
+                to="/paths/$path/$lesson"
+                params={{
+                  path: path.slug,
+                  lesson: path.lessons[nextIndex].slug,
+                }}
+                className="font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-foreground/50"
+              >
+                {path.lessons[nextIndex].title}
+              </Link>
+              <span className="text-[0.8125rem] text-muted-foreground">
+                {path.title}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function AllFinished({ list }: { list: PathStats[] }) {
+  const t = useUi().home
+  return (
+    <section className="flex flex-col gap-7 md:pt-4">
+      <h2 className="text-[1.75rem] leading-tight font-semibold tracking-tight">
+        {t.allFinished}
+      </h2>
+      <ul className="grid grid-cols-4 gap-3 sm:max-w-xl">
+        {list.map(({ path }) => (
+          <li key={path.slug}>
+            <Link
+              to="/paths/$path"
+              params={{ path: path.slug }}
+              aria-label={path.title}
+              className="block rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-foreground/50"
+            >
+              <PathMark
+                slug={path.slug}
+                className="aspect-square h-auto w-full rounded-2xl"
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Button
+        size="lg"
+        className="h-12 px-6 text-base sm:self-start"
+        render={<Link to="/paths" />}
+      >
+        {t.review}
+        <ArrowRightIcon data-icon="inline-end" />
+      </Button>
+    </section>
   )
 }
