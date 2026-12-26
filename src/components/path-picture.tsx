@@ -1,0 +1,582 @@
+import type { CSSProperties, ReactNode } from "react"
+import type { LessonTexts } from "@/lessons"
+import { sha256 } from "@/lib/sha256"
+import { cn } from "@/lib/utils"
+
+// Every path has one picture from its own subject, drawn twice: a wide scene for
+// the lesson on the stage and a square mark for small places. It's all plain
+// shapes and code, so both languages share it and it renders on the server.
+
+type Slug = keyof LessonTexts["paths"]
+type Art = { hue: number; scene: ReactNode; mark: ReactNode }
+
+const card = "fill-card stroke-(--pic-line)"
+const soft = "fill-(--pic-soft)"
+const mid = "fill-(--pic-mid)"
+const ink = "fill-(--pic-ink)"
+const line = "fill-none stroke-(--pic-ink)"
+
+function Text({
+  x,
+  y,
+  size = 15,
+  className,
+  children,
+}: {
+  x: number
+  y: number
+  size?: number
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <text
+      x={x}
+      y={y}
+      fontSize={size}
+      textAnchor="middle"
+      dominantBaseline="central"
+      className={cn("font-mono", className ?? ink)}
+    >
+      {children}
+    </text>
+  )
+}
+
+function Chip({
+  x,
+  y,
+  w,
+  children,
+}: {
+  x: number
+  y: number
+  w: number
+  children: ReactNode
+}) {
+  return (
+    <>
+      <rect
+        x={x - w / 2}
+        y={y - 16}
+        width={w}
+        height={32}
+        rx={9}
+        strokeWidth={1.5}
+        className={card}
+      />
+      <Text x={x} y={y}>
+        {children}
+      </Text>
+    </>
+  )
+}
+
+const Key = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
+  <g
+    transform={`translate(${x} ${y}) scale(${s})`}
+    strokeWidth={6}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={line}
+  >
+    <circle cx={-16} cy={0} r={11} className="fill-card" />
+    <path d="M-5 0H26M16 0v9M26 0v11" />
+  </g>
+)
+
+// The 64 characters of a real hash, darker for higher values.
+const HELLO = [...sha256("hello")].map((c) => parseInt(c, 16))
+const shade = (v: number) => 0.12 + (v / 15) * 0.88
+
+// Letters added up and divided by 5, the way the lesson builds its buckets.
+const bucket = (w: string) =>
+  [...w].reduce((n, c) => n + c.charCodeAt(0), 0) % 5
+const KEYS = ["dog", "cat", "act"].map((k, i, all) => ({
+  k,
+  b: bucket(k),
+  above: all.slice(0, i).filter((o) => bucket(o) === bucket(k)).length,
+}))
+
+// A round wax seal with a scalloped edge.
+const seal = (cx: number, cy: number, r: number) =>
+  Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2
+    return (
+      <circle
+        key={i}
+        cx={(cx + Math.cos(a) * r).toFixed(1)}
+        cy={(cy + Math.sin(a) * r).toFixed(1)}
+        r={(r * 0.3).toFixed(1)}
+      />
+    )
+  })
+
+const ART: Record<Slug, Art> = {
+  // A list: values in numbered slots, one more on its way in.
+  javascript: {
+    hue: 88,
+    scene: (
+      <>
+        {[0, 1, 2, 3].map((i) => (
+          <g key={i}>
+            <rect
+              x={34 + i * 85}
+              y={112}
+              width={77}
+              height={77}
+              rx={14}
+              strokeWidth={i === 3 ? 2 : 1.5}
+              strokeDasharray={i === 3 ? "6 6" : undefined}
+              className={i === 3 ? "fill-none stroke-(--pic-mid)" : card}
+            />
+            <Text x={72.5 + i * 85} y={210} size={14}>
+              {i}
+            </Text>
+          </g>
+        ))}
+        {['"pen"', '"cup"', '"key"'].map((t, i) => (
+          <Text key={t} x={72.5 + i * 85} y={150.5} size={17}>
+            {t}
+          </Text>
+        ))}
+        <path
+          d="M327.500 88v12m-6-5 6 6 6-6"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+        <Chip x={327.5} y={60} w={70}>
+          {'"hat"'}
+        </Chip>
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={7} y={19} width={15} height={15} rx={4} className={ink} />
+        <rect x={26} y={19} width={15} height={15} rx={4} className={mid} />
+        <rect x={26} y={7} width={15} height={6} rx={3} className={ink} />
+        <path
+          d="M7 40h34"
+          strokeWidth={3}
+          strokeLinecap="round"
+          className="stroke-(--pic-mid)"
+        />
+      </>
+    ),
+  },
+
+  // Each value only fits the hole of its own type.
+  typescript: {
+    hue: 245,
+    scene: (
+      <>
+        <rect
+          x={36}
+          y={96}
+          width={328}
+          height={108}
+          rx={20}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <circle cx={96} cy={141} r={27} className={mid} />
+        <rect x={173} y={114} width={54} height={54} rx={8} className={soft} />
+        <path d="M304 113l30 54h-60z" className={soft} />
+        <Text x={96} y={141} size={14}>
+          {'"Ana"'}
+        </Text>
+        <Text x={96} y={186} size={14}>
+          string
+        </Text>
+        <Text x={200} y={186} size={14}>
+          number
+        </Text>
+        <Text x={304} y={186} size={14}>
+          boolean
+        </Text>
+        <rect x={173} y={26} width={54} height={54} rx={8} className={ink} />
+        <Text x={200} y={53} size={18} className="fill-card">
+          30
+        </Text>
+      </>
+    ),
+    mark: (
+      <>
+        <circle cx={15} cy={15} r={8.5} className={mid} />
+        <rect x={25} y={7} width={16} height={16} rx={3.5} className={ink} />
+        <path
+          d="M15 25.500l9 15.500H6z"
+          strokeWidth={2}
+          strokeLinejoin="round"
+          className={cn(ink, "stroke-(--pic-ink)")}
+        />
+        <rect x={26} y={26} width={14} height={14} rx={3.5} className={mid} />
+      </>
+    ),
+  },
+
+  // A dialog with a switch in focus and the key that presses it.
+  "ui-sdk": {
+    hue: 20,
+    scene: (
+      <>
+        <rect
+          x={62}
+          y={42}
+          width={276}
+          height={150}
+          rx={18}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <rect x={86} y={66} width={104} height={12} rx={6} className={ink} />
+        <path
+          d="M304 66l12 12m0-12-12 12"
+          strokeWidth={3}
+          strokeLinecap="round"
+          className="stroke-(--pic-mid)"
+        />
+        <rect x={86} y={118} width={92} height={10} rx={5} className={soft} />
+        <rect x={86} y={138} width={64} height={10} rx={5} className={soft} />
+        <rect
+          x={240}
+          y={110}
+          width={82}
+          height={48}
+          rx={24}
+          strokeWidth={3}
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <rect x={247} y={117} width={68} height={34} rx={17} className={ink} />
+        <circle cx={298} cy={134} r={13} className="fill-card" />
+        <path
+          d="M281 170v22"
+          strokeWidth={2.5}
+          strokeDasharray="2 6"
+          strokeLinecap="round"
+          className={line}
+        />
+        <rect x={228} y={202} width={106} height={34} rx={9} className={mid} />
+        <rect
+          x={228}
+          y={198}
+          width={106}
+          height={34}
+          rx={9}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <Text x={281} y={215} size={14}>
+          Space
+        </Text>
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={5} y={13} width={38} height={22} rx={11} className={ink} />
+        <circle cx={32} cy={24} r={7.5} className="fill-card" />
+      </>
+    ),
+  },
+
+  // A word and the fingerprint it always gets.
+  hashing: {
+    hue: 190,
+    scene: (
+      <>
+        <Chip x={92} y={130} w={84}>
+          hello
+        </Chip>
+        <path
+          d="M146 130h28m-8-8 8 8-8 8"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+        {HELLO.map((v, i) => (
+          <rect
+            key={i}
+            x={194 + (i % 8) * 21}
+            y={47 + Math.floor(i / 8) * 21}
+            width={18}
+            height={18}
+            rx={4}
+            opacity={shade(v)}
+            className={ink}
+          />
+        ))}
+      </>
+    ),
+    mark: HELLO.slice(0, 16).map((v, i) => (
+      <rect
+        key={i}
+        x={6 + (i % 4) * 9.4}
+        y={6 + Math.floor(i / 4) * 9.4}
+        width={7.8}
+        height={7.8}
+        rx={1.8}
+        opacity={shade(v)}
+        className={ink}
+      />
+    )),
+  },
+
+  // Keys in buckets. cat and act share one.
+  "hash-tables": {
+    hue: 150,
+    scene: (
+      <>
+        {[0, 1, 2, 3, 4].map((b) => (
+          <g key={b}>
+            <path
+              d={`M${38 + b * 66} 58v124a12 12 0 0 0 12 12h36a12 12 0 0 0 12-12V58`}
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              className="fill-card stroke-(--pic-mid)"
+            />
+            <Text x={68 + b * 66} y={214} size={14}>
+              {b}
+            </Text>
+          </g>
+        ))}
+        {KEYS.map(({ k, b, above }) => (
+          <g key={k}>
+            <rect
+              x={45 + b * 66}
+              y={157 - above * 36}
+              width={46}
+              height={30}
+              rx={7}
+              className={above ? mid : ink}
+            />
+            <Text
+              x={68 + b * 66}
+              y={172 - above * 36}
+              size={15}
+              className={above ? ink : "fill-card"}
+            >
+              {k}
+            </Text>
+          </g>
+        ))}
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M6 8v29a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4V8M30 8v29a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4V8"
+          transform="translate(0 -1)"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <rect x={8.5} y={28} width={7} height={8} rx={2} className={ink} />
+        <rect x={32.5} y={28} width={7} height={8} rx={2} className={ink} />
+        <rect x={32.5} y={18} width={7} height={8} rx={2} className={ink} />
+      </>
+    ),
+  },
+
+  // A ticket in three parts, the last one sealed.
+  jwt: {
+    hue: 55,
+    scene: (
+      <>
+        <rect
+          x={30}
+          y={78}
+          width={340}
+          height={104}
+          rx={16}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <path
+          d="M134 90v80M252 90v80"
+          strokeWidth={2.5}
+          strokeDasharray="1 8"
+          strokeLinecap="round"
+          className="stroke-(--pic-mid)"
+        />
+        {[
+          { x: 82, t: "header" },
+          { x: 193, t: "payload" },
+        ].map((p) => (
+          <Text key={p.t} x={p.x} y={104} size={14}>
+            {p.t}
+          </Text>
+        ))}
+        <rect x={52} y={128} width={60} height={9} rx={4.5} className={soft} />
+        <rect x={52} y={146} width={40} height={9} rx={4.5} className={soft} />
+        <rect x={153} y={128} width={80} height={9} rx={4.5} className={mid} />
+        <rect x={153} y={146} width={56} height={9} rx={4.5} className={mid} />
+        <g className={ink}>
+          {seal(311, 130, 32)}
+          <circle cx={311} cy={130} r={33} />
+        </g>
+        <path
+          d="M298 131l9 9 17-19"
+          strokeWidth={5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="fill-none stroke-card"
+        />
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={5} y={10} width={12} height={28} rx={3.5} className={mid} />
+        <rect x={19.5} y={10} width={12} height={28} rx={3.5} className={mid} />
+        <g className={ink}>
+          {seal(36, 24, 7)}
+          <circle cx={36} cy={24} r={7.5} />
+        </g>
+      </>
+    ),
+  },
+
+  // A key kept inside a cookie that scripts can't open.
+  auth: {
+    hue: 350,
+    scene: (
+      <>
+        <path
+          d="M200 40a90 90 0 1 0 89 77 26 26 0 0 1-36-25 30 30 0 0 1-34-50 92 92 0 0 0-19-2z"
+          strokeWidth={1.5}
+          className={card}
+        />
+        {[
+          [152, 88, 8],
+          [136, 142, 6],
+          [172, 192, 8],
+          [238, 188, 6],
+          [262, 146, 5],
+          [196, 68, 5],
+        ].map(([cx, cy, r]) => (
+          <circle key={cx} cx={cx} cy={cy} r={r} className={mid} />
+        ))}
+        <Key x={196} y={130} s={1.5} />
+        <circle cx={300} cy={62} r={6} className={mid} />
+        <circle cx={284} cy={84} r={4} className={mid} />
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M24 5a19 19 0 1 0 18.800 16 6 6 0 0 1-7.500-5.500A7 7 0 0 1 28 5.500 19 19 0 0 0 24 5z"
+          className={mid}
+        />
+        <g
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        >
+          <circle cx={17} cy={25} r={4.5} />
+          <path d="M21.500 25H33M29 25v4" />
+        </g>
+      </>
+    ),
+  },
+
+  // One loop, three times around.
+  go: {
+    hue: 220,
+    scene: (
+      <>
+        <path
+          d="M200 44a86 86 0 1 1-80.800 56.600"
+          strokeWidth={16}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-soft)"
+        />
+        <path
+          d="M104 118l14-20 21 13"
+          strokeWidth={9}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        {[
+          [200, 44],
+          [284, 148],
+          [152, 201],
+        ].map(([x, y], i) => (
+          <g key={i}>
+            <circle cx={x} cy={y} r={23} className={i === 0 ? ink : mid} />
+            <Text x={x} y={y} size={18} className={i === 0 ? "fill-card" : ink}>
+              {i}
+            </Text>
+          </g>
+        ))}
+        <Text x={200} y={130} size={26}>
+          for
+        </Text>
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M24 8a16 16 0 1 1-15 10.500"
+          strokeWidth={5}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <circle cx={24} cy={8} r={5.5} className={ink} />
+        <circle cx={38} cy={31.5} r={5.5} className={ink} />
+        <circle cx={14} cy={36.5} r={5.5} className={ink} />
+      </>
+    ),
+  },
+}
+
+const artOf = (slug: string) => ART[slug as Slug]
+
+// The path's own color, for the surface a picture sits on.
+export const pathHue = (slug: string) =>
+  ({ "--pic-hue": artOf(slug).hue }) as CSSProperties
+
+export function PathPicture({
+  slug,
+  className,
+}: {
+  slug: string
+  className?: string
+}) {
+  return (
+    <svg
+      viewBox="0 0 400 260"
+      aria-hidden="true"
+      style={pathHue(slug)}
+      className={cn("path-art select-none", className)}
+    >
+      {artOf(slug).scene}
+    </svg>
+  )
+}
+
+export function PathMark({
+  slug,
+  className,
+}: {
+  slug: string
+  className?: string
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      style={pathHue(slug)}
+      className={cn(
+        "path-art grid size-11 shrink-0 place-items-center rounded-xl bg-(--pic-bg)",
+        className
+      )}
+    >
+      <svg viewBox="0 0 48 48" className="size-[62%]">
+        {artOf(slug).mark}
+      </svg>
+    </span>
+  )
+}
