@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from "react"
 import { Kbd } from "@/components/ui/kbd"
+import { useUi } from "@/i18n"
 import { suggest } from "@/lib/suggest"
 import { cn } from "@/lib/utils"
 
@@ -31,6 +32,7 @@ const EDGE = 8
 // Enter on its own always makes a new line.
 export function useSuggestions(options: Options) {
   const { field, text, value, before, after, lang } = options
+  const t = useUi().editor
   const id = useId()
   const box = useRef<HTMLDivElement>(null)
   // Where the learner last typed. The list is only for that exact text.
@@ -53,6 +55,7 @@ export function useSuggestions(options: Options) {
   }, [spot, value, before, after, lang])
   const open = !!found
   const touch = !!spot?.touch
+  const count = found?.names.length
 
   const close = () => setSpot(null)
   // For changes to the text that aren't typing.
@@ -194,14 +197,16 @@ export function useSuggestions(options: Options) {
     } as const,
     list: (
       <>
-        <Announcer count={found?.names.length ?? 0} touch={touch} />
+        <Announcer
+          text={count ? (touch ? t.suggested : t.suggestedKeys)(count) : ""}
+        />
         {found && (
           <div
             ref={box}
             id={id}
             popover="manual"
             role="listbox"
-            aria-label="Suggestions"
+            aria-label={t.suggestions}
             aria-orientation={touch ? "horizontal" : "vertical"}
             // Keeps the focus, and the keyboard, on the editor.
             onPointerDown={(e) => e.preventDefault()}
@@ -241,17 +246,13 @@ export function useSuggestions(options: Options) {
 }
 
 // Speaks after a pause in typing, not on every key.
-function Announcer({ count, touch }: { count: number; touch: boolean }) {
+function Announcer({ text }: { text: string }) {
   const [said, setSaid] = useState("")
   useEffect(() => {
-    if (!count) return setSaid("")
-    const names = `${count} ${count === 1 ? "suggestion" : "suggestions"}`
-    const timer = setTimeout(
-      () => setSaid(touch ? names : `${names}, Down arrow to choose`),
-      800
-    )
+    if (!text) return setSaid("")
+    const timer = setTimeout(() => setSaid(text), 800)
     return () => clearTimeout(timer)
-  }, [count, touch])
+  }, [text])
   return (
     <p role="status" className="sr-only">
       {said}
