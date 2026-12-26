@@ -289,7 +289,10 @@ function useTyping() {
     if (!matchMedia("(pointer: coarse)").matches) return
     const editable = (el: Element | null) =>
       !!el &&
-      (el.matches("input:not([type=checkbox]):not([type=radio]), textarea") ||
+      // With inputmode none no keyboard comes up, like while Format swaps the text.
+      (el.matches(
+        "input:not([type=checkbox]):not([type=radio]), textarea:not([inputmode=none])"
+      ) ||
         (el as HTMLElement).isContentEditable)
     const onIn = (e: FocusEvent) =>
       editable(e.target as Element) && setTyping(true)
