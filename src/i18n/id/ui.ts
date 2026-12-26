@@ -105,9 +105,9 @@ export const ui: Ui = {
   home: {
     stepsLeft: (n) => `${n} langkah lagi`,
     now: "Sekarang",
-    alsoStarted: "Juga sudah dimulai",
+    alsoStarted: "Materi lain yang sudah dimulai",
     pickAnother: "Pilih materi lain",
-    finished: (path) => `${path} selesai`,
+    finished: (path) => `Materi ${path} selesai`,
     allFinished: "Semua materi sudah selesai",
     review: "Ulangi materi",
   },

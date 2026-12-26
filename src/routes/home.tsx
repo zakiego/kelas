@@ -71,7 +71,7 @@ function Now({ stats, fresh }: { stats: PathStats; fresh: boolean }) {
         className="path-art bg-(--pic-bg) px-4 py-3 md:order-last md:py-6"
         style={pathHue(path.slug)}
       >
-        <PathPicture slug={path.slug} className="h-44 w-full md:h-64 xl:h-76" />
+        <PathPicture slug={path.slug} className="h-44 w-full md:h-64" />
       </div>
       <div className="flex flex-col justify-center gap-5 p-5 md:p-8">
         <div className="flex flex-col gap-2">
@@ -132,7 +132,7 @@ function Track({ stats, after }: { stats: PathStats; after?: PathStats }) {
         <Link
           to="/paths/$path"
           params={{ path: path.slug }}
-          className="group inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="group inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-foreground/50"
         >
           {path.title}
           <ChevronRightIcon
@@ -187,7 +187,7 @@ function Track({ stats, after }: { stats: PathStats; after?: PathStats }) {
                 <Link
                   to="/paths/$path/$lesson"
                   params={{ path: path.slug, lesson: l.slug }}
-                  className="rounded-sm underline-offset-4 outline-none after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="rounded-sm underline-offset-4 outline-none after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:ring-foreground/50"
                 >
                   {l.title}
                 </Link>
@@ -203,7 +203,7 @@ function Track({ stats, after }: { stats: PathStats; after?: PathStats }) {
             <Link
               to="/paths/$path"
               params={{ path: after.path.slug }}
-              className="rounded-sm text-muted-foreground underline-offset-4 outline-none after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="rounded-sm text-muted-foreground underline-offset-4 outline-none after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:ring-foreground/50"
             >
               {after.path.title}
             </Link>
@@ -234,7 +234,7 @@ function Others({ list }: { list: PathStats[] }) {
                   path: path.slug,
                   lesson: path.lessons[nextIndex].slug,
                 }}
-                className="font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+                className="font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-foreground/50"
               >
                 {path.lessons[nextIndex].title}
               </Link>
@@ -256,15 +256,23 @@ function AllFinished({ list }: { list: PathStats[] }) {
       <h2 className="text-[1.75rem] leading-tight font-semibold tracking-tight">
         {t.allFinished}
       </h2>
-      <div className="grid grid-cols-4 gap-3 sm:max-w-xl" aria-hidden="true">
-        {list.map((s) => (
-          <PathMark
-            key={s.path.slug}
-            slug={s.path.slug}
-            className="aspect-square h-auto w-full rounded-2xl"
-          />
+      <ul className="grid grid-cols-4 gap-3 sm:max-w-xl">
+        {list.map(({ path }) => (
+          <li key={path.slug}>
+            <Link
+              to="/paths/$path"
+              params={{ path: path.slug }}
+              aria-label={path.title}
+              className="block rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-foreground/50"
+            >
+              <PathMark
+                slug={path.slug}
+                className="aspect-square h-auto w-full rounded-2xl"
+              />
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
       <Button
         size="lg"
         className="h-12 px-6 text-base sm:self-start"

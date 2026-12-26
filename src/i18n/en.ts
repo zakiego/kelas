@@ -104,7 +104,7 @@ export const en = {
     now: "Now",
     alsoStarted: "Also started",
     pickAnother: "Pick another path",
-    finished: (path: string) => `${path} finished`,
+    finished: (path: string) => `You finished ${path}`,
     allFinished: "You finished every path",
     review: "Review a path",
   },

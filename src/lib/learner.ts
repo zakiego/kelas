@@ -66,29 +66,34 @@ export function currentStats(paths: Path[], snap: Snapshot) {
 export function homeStats(paths: Path[], roadmap: Roadmap, snap: Snapshot) {
   const { stats, current: picked } = currentStats(paths, snap)
   const road = roadmap.stages.flatMap((s) => s.paths.map((p) => p.slug))
-  // The first path left on the roadmap after this one.
-  const following = (slug: string) =>
-    road
-      .slice(road.indexOf(slug) + 1 || road.length)
-      .map((r) => stats.find((s) => s.path.slug === r)!)
-      .find(open)
+  // The first path left on the roadmap after this one, or from its start when
+  // nothing follows, like after Go or the last stage.
+  const following = (slug: string) => {
+    const left = (slugs: string[]) =>
+      slugs
+        .map((r) => stats.find((s) => s.path.slug === r)!)
+        .find((s) => open(s) && s.path.slug !== slug)
+    return left(road.slice(road.indexOf(slug) + 1)) ?? left(road)
+  }
 
-  // Right after finishing a path, the one that builds on it comes next, unless
-  // another one is already started.
+  // After a finished path, the one that builds on it comes next, unless another
+  // one is already started.
   const last = stats.find((s) => s.path.slug === snap.last?.path)
-  const justFinished = last && !open(last) ? last : undefined
+  const closed = last && !open(last) ? last : undefined
   const started = stats.filter((s) => s.steps > 0 && open(s))
   const current =
-    justFinished && !started.length
-      ? (following(justFinished.path.slug) ?? picked)
-      : picked
+    closed && !started.length ? (following(closed.path.slug) ?? picked) : picked
   if (!current || !open(current)) return { stats }
 
   const after = following(current.path.slug)
   return {
     stats,
     current,
-    justFinished,
+    // Only from the path's last lesson, not when an old one is reviewed.
+    justFinished:
+      closed?.path.lessons.at(-1)?.slug === snap.last?.lesson
+        ? closed
+        : undefined,
     others: started.filter((s) => s !== current),
     // A path that's already started is in `others`.
     after: after?.steps ? undefined : after,
