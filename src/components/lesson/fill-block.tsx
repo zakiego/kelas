@@ -61,7 +61,7 @@ export function FillBlock({
           src={solved ? before + answers[0] + after : visual.start}
         />
       )}
-      <pre className="overflow-x-auto rounded-xl bg-code px-3 py-3 font-mono text-base leading-7 [overflow-wrap:anywhere] whitespace-pre-wrap [tab-size:4] text-code-foreground ring-1 ring-foreground/10 sm:px-4 sm:text-[0.8438rem] sm:whitespace-pre">
+      <pre className="overflow-x-auto rounded-xl bg-code px-3 py-3 font-mono code-text [overflow-wrap:anywhere] whitespace-pre-wrap [tab-size:4] text-code-foreground ring-1 ring-foreground/10 [--code-base-line:1.75rem] max-sm:[--code-base:1rem] sm:px-4 sm:whitespace-pre">
         <code>
           <Tokens lines={beforeLines} fallback={before} />
           <input

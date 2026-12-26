@@ -10,7 +10,7 @@ export function RichText({ text }: { text: string }) {
         i % 2 === 1 ? (
           <pre
             key={i}
-            className="overflow-x-auto rounded-lg border bg-code px-3 py-2.5 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap text-code-foreground"
+            className="overflow-x-auto rounded-lg border bg-code px-3 py-2.5 font-mono code-text whitespace-pre-wrap text-code-foreground [--code-base-line:1.3125rem] [--code-base:0.8125rem]"
           >
             {part.replace(/\n$/, "")}
           </pre>

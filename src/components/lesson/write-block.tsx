@@ -59,7 +59,7 @@ export function WriteBlock({ block, done, onDone }: Props) {
   const output = (
     <div
       className={cn(
-        "border-t border-foreground/10 bg-background px-3 py-3 font-mono text-[0.8438rem] leading-[1.375rem] sm:px-4",
+        "border-t border-foreground/10 bg-background px-3 py-3 font-mono code-text sm:px-4",
         right && "border-ok/30 bg-ok-soft"
       )}
     >
