@@ -7,11 +7,15 @@ import {
 import { AccountProvider } from "@/components/account"
 import { Button } from "@/components/ui/button"
 import { requireSignIn } from "@/lib/auth-gate"
+import { attribute, loadCodeSize } from "@/lib/code-size"
 import appCss from "../styles.css?url"
 import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
 
 export const Route = createRootRoute({
   beforeLoad: ({ location }) => requireSignIn(location),
+  loader: () => loadCodeSize(),
+  // Later changes go straight to <html>, so there's nothing to load again.
+  staleTime: Infinity,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -52,8 +56,10 @@ export const Route = createRootRoute({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const codeSize = attribute(Route.useLoaderData())
+
   return (
-    <html lang="en">
+    <html lang="en" data-code-size={codeSize}>
       <head>
         <HeadContent />
       </head>

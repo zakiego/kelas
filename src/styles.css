@@ -244,10 +244,56 @@
   }
 }
 
-/* Every code surface uses this. A surface can set its own base size. */
+/* The learner's font size for code, set as data-code-size on <html>. Every code
+   surface uses `code-text`. With no choice made, each keeps its own base size. */
+@layer base {
+  html[data-code-size="xs"] { --code-size: 0.75rem; --code-line: 1.125rem; }
+  html[data-code-size="s"] { --code-size: 0.8125rem; --code-line: 1.3125rem; }
+  html[data-code-size="l"] { --code-size: 1.125rem; --code-line: 1.6875rem; }
+  html[data-code-size="xl"] { --code-size: 1.25rem; --code-line: 1.875rem; }
+  /* The default is smaller from here up, so the steps around it are too. */
+  @media (width >= 40rem) {
+    html[data-code-size="xs"] { --code-size: 0.6875rem; --code-line: 1.125rem; }
+    html[data-code-size="s"] { --code-size: 0.75rem; --code-line: 1.25rem; }
+    html[data-code-size="l"] { --code-size: 1rem; --code-line: 1.5rem; }
+    html[data-code-size="xl"] { --code-size: 1.125rem; --code-line: 1.6875rem; }
+  }
+}
 @utility code-text {
   font-size: var(--code-size, var(--code-base, 0.8438rem));
   line-height: var(--code-line, var(--code-base-line, 1.375rem));
+}
+
+/* iPhones zoom the page into a focused field whose font size is under 16px. They
+   read the CSS font size and ignore transforms, so for the small sizes the field is
+   laid out at 16px or more and scaled down to match. It lands on the colored text
+   behind it, and pinch zoom still works. Both scales keep line heights in whole
+   pixels, so long code doesn't drift. Only iOS supports -webkit-touch-callout.
+   Android doesn't zoom on a page that fits the screen. */
+@supports (-webkit-touch-callout: none) {
+  html {
+    --code-fit: 1;
+    &[data-code-size="xs"], &[data-code-size="s"] { --code-fit: 0.75; }
+    @media (width >= 40rem) {
+      &:not([data-code-size="l"], [data-code-size="xl"]) { --code-fit: calc(2 / 3); }
+    }
+  }
+  .code-field {
+    width: calc(100% / var(--code-fit));
+    height: calc(100% / var(--code-fit));
+    padding: calc(0.75rem / var(--code-fit));
+    font-size: calc(1em / var(--code-fit));
+    line-height: calc(var(--code-line, var(--code-base-line, 1.375rem)) / var(--code-fit));
+    transform: scale(var(--code-fit));
+    transform-origin: 0 0;
+    @media (width >= 40rem) {
+      padding-inline: calc(1rem / var(--code-fit));
+    }
+  }
+  /* This one sits inside a line of code, so it stays at 16px instead. */
+  .code-text input {
+    font-size: 1rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,6 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { BlockView, kindLabel } from "./block-view"
+import { LessonSettings } from "./lesson-settings"
 import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
 import { useProgress } from "@/hooks/use-progress"
 import type { Lesson } from "@/lessons/types"
@@ -119,6 +120,7 @@ export function FocusPlayer({
           <span className="w-10 text-right font-mono text-xs text-muted-foreground tabular-nums">
             {Math.min(index + 1, total)}/{total}
           </span>
+          {ready && !finished && <LessonSettings />}
           {ready && !finished && (
             <Tooltip>
               <TooltipTrigger
