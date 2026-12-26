@@ -23,10 +23,10 @@ export const expectedBucket = (k: string, size: number) => charSum(k) % size
 // The board sits in a full column or in the narrow half of a code step, so its
 // parts follow its own width, not the window's.
 const STACK =
-  "col-start-1 row-start-1 flex min-w-0 flex-col-reverse gap-1 @min-[32rem]:gap-1.5"
+  "col-start-1 row-start-1 flex flex-col-reverse gap-1 @min-[36rem]:gap-1.5"
 const LABEL = "mt-1 text-center font-mono text-xs text-muted-foreground"
 const CHIP =
-  "truncate rounded-md bg-muted px-0.5 py-1.5 text-center font-mono text-[0.6875rem] leading-none font-medium ring-1 ring-foreground/10 @min-[32rem]:text-xs"
+  "truncate rounded-md bg-muted px-0.5 py-1.5 text-center font-mono text-[0.6875rem] leading-none font-medium ring-1 ring-foreground/10 @min-[36rem]:text-xs"
 
 type Props = {
   size: number
@@ -102,7 +102,7 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
           className={cn(
             // Two lines on a phone, where the longest message wraps, so the
             // first result doesn't push the board down.
-            "min-h-[2lh] min-w-48 flex-1 text-[0.9375rem] font-medium @min-[32rem]:min-h-0",
+            "min-h-[2lh] min-w-48 flex-1 text-[0.9375rem] font-medium @min-[36rem]:min-h-0",
             passed && "text-ok"
           )}
           aria-live="polite"
@@ -144,13 +144,13 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
         </div>
       </div>
       <div
-        className="grid gap-1 @min-[32rem]:gap-2"
+        className="grid gap-1 @min-[36rem]:gap-2"
         style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
       >
         {Array.from({ length: size }, (_, b) => (
           <div
             key={b}
-            className="grid rounded-lg bg-background p-1 ring-1 ring-foreground/10 @min-[32rem]:p-2"
+            className="grid rounded-lg bg-background p-1 ring-1 ring-foreground/10 @min-[36rem]:p-2"
           >
             {/* Room for every key in one bucket, so the board is already its
                 full height before the first run lands and never grows. */}
