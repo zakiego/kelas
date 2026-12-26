@@ -119,7 +119,10 @@ export function useSuggestions(options: Options) {
     const place = () => {
       const word = charBox(text.current, Math.min(found.from, found.to - 1))
       const last = charBox(text.current, found.to - 1)
-      const frame = field.current?.parentElement?.getBoundingClientRect()
+      // The part of the code that's in sight. Long code scrolls inside its frame.
+      const frame = field.current
+        ?.closest("[data-code-scroll]")
+        ?.getBoundingClientRect()
       if (!word || !last || !frame) return
       // What the keyboard leaves of the screen.
       const view = window.visualViewport
@@ -140,7 +143,9 @@ export function useSuggestions(options: Options) {
       const y = fits ? under : over
       list.style.left = `${x + window.scrollX}px`
       list.style.top = `${y + window.scrollY}px`
-      const shown = last.bottom > top && last.top < bottom
+      const shown =
+        last.bottom > Math.max(top, frame.top) &&
+        last.top < Math.min(bottom, frame.bottom)
       list.style.visibility = shown ? "" : "hidden"
     }
     place()
