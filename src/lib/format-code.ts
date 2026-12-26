@@ -1,0 +1,85 @@
+import { createIsomorphicFn } from "@tanstack/react-start"
+import { guard, joinCode } from "./grade-write"
+
+const LANGS = ["js", "ts", "tsx"] as const
+type FormatLang = (typeof LANGS)[number]
+
+// Prettier doesn't read Go or cookie headers.
+export const canFormat = (ext?: string): ext is FormatLang =>
+  LANGS.some((l) => l === ext)
+
+// The style the lessons are written in. Phones fit about 34 characters a line,
+// so long lines break here instead of wrapping back to the left edge.
+const STYLE = { semi: false, trailingComma: "es5", printWidth: 40 } as const
+
+// Lines that mark the learner's part while it's formatted together with the given
+// code. The second end is for a part that stops between JSX tags.
+const START = "// kelas:start"
+const ENDS = ["// kelas:end", "{/* kelas:end */}"]
+const MINE =
+  /^[ \t]*\/\/ kelas:start\n([\s\S]*?)\n[ \t]*(?:\/\/ kelas:end|\{\/\* kelas:end \*\/\})$/m
+
+// Client only, or the build would copy Prettier into the server too. Acorn is half
+// the size of Babel and as strict as the browser, but it can't read types.
+const loadPrettier = createIsomorphicFn()
+  .server((_: FormatLang): ReturnType<typeof fetchPrettier> => {
+    throw new Error("Code is formatted in the browser")
+  })
+  .client((lang: FormatLang) => fetchPrettier(lang))
+
+async function fetchPrettier(lang: FormatLang) {
+  const [{ formatWithCursor }, estree, parser] = await Promise.all([
+    import("prettier/standalone"),
+    import("prettier/plugins/estree"),
+    lang === "js"
+      ? import("prettier/plugins/acorn")
+      : import("prettier/plugins/babel"),
+  ])
+  return (code: string, cursorOffset = 0) =>
+    formatWithCursor(code, {
+      ...STYLE,
+      parser: lang === "js" ? "acorn" : "babel-ts",
+      plugins: [estree, parser],
+      cursorOffset,
+    })
+}
+
+type Part = { src: string; caret: number; before?: string; after?: string }
+
+// Rejects when Prettier can't load. The function it returns gives null when the code
+// can't be read, or can't be split from the given code again.
+export async function loadFormatter(lang: FormatLang) {
+  const print = await loadPrettier(lang)
+
+  return async ({ src, caret, before, after }: Part) => {
+    const lead = /^(?:[ \t]*\n)*/.exec(src)![0].length
+    const part = src.slice(lead).trimEnd()
+    const mine = guard(part)
+    const added = mine.length - part.length
+    const top = `${joinCode(before, START)}\n`
+    const at = Math.min(Math.max(caret - lead, 0), part.length) + added
+    try {
+      const want = (await print(joinCode(before, mine, after))).formatted
+      for (const end of ENDS) {
+        const { formatted, cursorOffset } = await print(
+          top + joinCode(mine, end, after),
+          top.length + at
+        )
+        const found = MINE.exec(formatted)
+        if (!found) continue
+        // `guard` puts its semicolon back before the code runs.
+        const code = added ? found[1].replace(/^(\s*);/, "$1") : found[1]
+        // Same whole program as before, or the text stays as typed.
+        const got = await print(joinCode(before, guard(code), after))
+        if (got.formatted !== want) continue
+        const from = found.index + found[0].indexOf("\n") + 1
+        const cut = found[1].length - code.length
+        const spot = cursorOffset - from - cut
+        return { code, caret: Math.min(Math.max(spot, 0), code.length) }
+      }
+    } catch {
+      // Prettier can't read it: a typo, or code that isn't finished.
+    }
+    return null
+  }
+}
