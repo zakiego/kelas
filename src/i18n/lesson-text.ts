@@ -6,20 +6,22 @@ import type { Block, Path } from "@/lessons/types"
 // One string for every item of a list.
 type Each<T> = { -readonly [K in keyof T]: string }
 
-type WriteText<B> = {
+type WriteText<TBlock> = {
   title: string
   prompt: string
   hints: [string, string, string]
-} & (B extends { cases: infer C } ? { cases: Each<C> } : unknown) &
-  (B extends { types: { probes: infer P } } ? { probes: Each<P> } : unknown) &
-  (B extends { needs: object } ? { needs: string } : unknown)
+} & (TBlock extends { cases: infer C } ? { cases: Each<C> } : unknown) &
+  (TBlock extends { types: { probes: infer P } }
+    ? { probes: Each<P> }
+    : unknown) &
+  (TBlock extends { needs: object } ? { needs: string } : unknown)
 
-type BlockText<B> = B extends { kind: "write" }
-  ? WriteText<B>
-  : B extends { kind: "read" }
+type BlockText<TBlock> = TBlock extends { kind: "write" }
+  ? WriteText<TBlock>
+  : TBlock extends { kind: "read" }
     ? // `code` is only for a snippet with words in it, like comments.
       { title: string; body: string; code?: string }
-    : B extends { kind: "quiz"; options: infer O }
+    : TBlock extends { kind: "quiz"; options: infer O }
       ? {
           title: string
           question: string
@@ -27,15 +29,15 @@ type BlockText<B> = B extends { kind: "write" }
           why: string
           code?: string
         }
-      : B extends { kind: "essay" }
+      : TBlock extends { kind: "essay" }
         ? // The key points stay in English. Only the grader reads them, so an
           // answer is checked the same way in every language.
           { title: string; question: string; sample: string }
-        : B extends { kind: "fill" | "run" }
+        : TBlock extends { kind: "fill" | "run" }
           ? { title: string; prompt: string; hint: string }
           : { title: string }
 
-type LessonText<L> = L extends { blocks: infer B }
+type LessonText<TLesson> = TLesson extends { blocks: infer B }
   ? {
       title: string
       summary: string
@@ -43,19 +45,19 @@ type LessonText<L> = L extends { blocks: infer B }
     }
   : never
 
-export type PathText<P extends Path> = {
+export type PathText<TPath extends Path> = {
   title: string
   summary: string
   lang: string
   lessons: {
-    [L in P["lessons"][number] as L["slug"]]: LessonText<L>
+    [L in TPath["lessons"][number] as L["slug"]]: LessonText<L>
   }
 }
 
-export type RoadmapText<R extends { stages: unknown }> = {
+export type RoadmapText<TRoadmap extends { stages: unknown }> = {
   title: string
   summary: string
-  stages: Each<R["stages"]>
+  stages: Each<TRoadmap["stages"]>
 }
 
 type AnyBlockText = {

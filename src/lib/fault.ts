@@ -15,9 +15,9 @@ class LearnerError extends Error {
   }
 }
 
-export function fail<K extends FaultKey>(
-  key: K,
-  ...args: Parameters<Faults[K]>
+export function fail<TKey extends FaultKey>(
+  key: TKey,
+  ...args: Parameters<Faults[TKey]>
 ): never {
   throw new LearnerError(key, args)
 }
@@ -32,7 +32,8 @@ export const FAIL_RUNTIME = `
 const __fail = (key, ...args) => { throw Object.assign(new Error(key), { fault: { key, args } }) }
 `
 
-export const faultText = (t: Ui, fault: Fault) =>
-  "text" in fault
-    ? t.engine(fault.text)
-    : (t.faults[fault.key] as (...args: string[]) => string)(...fault.args)
+export function faultText(t: Ui, fault: Fault) {
+  if ("text" in fault) return t.engine(fault.text)
+  const say: (...args: string[]) => string = t.faults[fault.key]
+  return say(...fault.args)
+}

@@ -34,7 +34,7 @@ export function CodeExercise({
   visual,
   onDone,
 }: Props) {
-  const t = useUi().common
+  const { common } = useUi()
   const [src, setSrc] = useState(starter)
   const [size, setSize] = useState(5)
   const [run, setRun] = useState<Run | null>(null)
@@ -88,14 +88,14 @@ export function CodeExercise({
       <CodeEditor
         value={src}
         onChange={setSrc}
-        label={t.code}
+        label={common.code}
         fileName={`${fn}.js`}
       />
       <TestList fn={fn} tests={tests} run={run} testOk={testOk} />
 
       <div className="flex">
         <Button variant="ghost" onClick={() => setSrc(solution)}>
-          {t.showAnswer}
+          {common.showAnswer}
         </Button>
       </div>
     </div>

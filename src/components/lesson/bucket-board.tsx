@@ -73,7 +73,7 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
     else chips.current.delete(k)
   }
 
-  const first = spill[0]
+  const first = spill.at(0)
   const say = !values
     ? t.running
     : passed

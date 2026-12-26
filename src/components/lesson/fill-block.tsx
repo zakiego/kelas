@@ -51,7 +51,7 @@ export function FillBlock({
     if (answers.some((a) => norm(a) === norm(value))) {
       setSolved(true)
       onDone()
-    } else setTries((t) => t + 1)
+    } else setTries((n) => n + 1)
   }
 
   return (

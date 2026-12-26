@@ -56,7 +56,7 @@ export function RunBlock({
         setSolved(true)
         onDone()
       }
-    } else if (src !== starter) setTries((t) => t + 1)
+    } else if (src !== starter) setTries((n) => n + 1)
   }
 
   const wrong = !!out && !solved && !ranStarter
