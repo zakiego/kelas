@@ -8,7 +8,6 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
@@ -17,7 +16,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { useLessons, useUi } from "@/i18n"
+import { useUi } from "@/i18n"
 import { cn } from "@/lib/utils"
 
 const NAV = [
@@ -34,7 +33,6 @@ export function AppShell({
   children: ReactNode
 }) {
   const { pathname } = useLocation()
-  const { paths } = useLessons()
   const t = useUi().nav
 
   return (
@@ -61,33 +59,12 @@ export function AppShell({
                 {NAV.map((item) => (
                   <SidebarMenuItem key={item.to}>
                     <SidebarMenuButton
-                      isActive={pathname === item.to}
+                      isActive={pathname.startsWith(item.to)}
                       tooltip={t[item.label]}
                       render={<Link to={item.to} />}
                     >
                       <item.icon />
                       <span>{t[item.label]}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-          {/* Paths have no icon, so the collapsed rail keeps only the Paths link */}
-          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <SidebarGroupLabel>{t.paths}</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {paths.map((p) => (
-                  <SidebarMenuItem key={p.slug}>
-                    <SidebarMenuButton
-                      isActive={pathname.startsWith(`/paths/${p.slug}`)}
-                      tooltip={p.title}
-                      render={
-                        <Link to="/paths/$path" params={{ path: p.slug }} />
-                      }
-                    >
-                      <span>{p.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -105,7 +82,7 @@ export function AppShell({
             <AccountButton />
           </div>
         </header>
-        <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-28 sm:px-6 md:pt-8 md:pb-12">
+        <div className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 sm:px-6 md:pt-8 md:pb-12">
           {children}
         </div>
         <nav
