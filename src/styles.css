@@ -223,6 +223,15 @@
     --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* A path's own color. Each picture sets only its hue, so all of them stay equally calm. */
+.path-art {
+    --pic-bg: oklch(0.955 0.025 var(--pic-hue));
+    --pic-line: oklch(0.86 0.045 var(--pic-hue));
+    --pic-soft: oklch(0.9 0.05 var(--pic-hue));
+    --pic-mid: oklch(0.79 0.085 var(--pic-hue));
+    --pic-ink: oklch(0.43 0.08 var(--pic-hue));
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
