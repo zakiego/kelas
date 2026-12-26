@@ -1,6 +1,7 @@
 import {
   forwardRef,
   useEffect,
+  useId,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -11,12 +12,23 @@ import {
   ArrowUpIcon,
   LockIcon,
   LockOpenIcon,
+  MoveIcon,
   RotateCcwIcon,
   SquareIcon,
   SquarePenIcon,
   XIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Kbd } from "@/components/ui/kbd"
 import {
   InputGroup,
@@ -32,6 +44,14 @@ import {
 import { useUi } from "@/i18n"
 import { cn } from "@/lib/utils"
 import { RichText } from "./rich-text"
+import {
+  CORNERS,
+  SIZES,
+  useWindow,
+  type Corner,
+  type Edge,
+  type Size,
+} from "./use-window"
 import type { Item, Quote } from "./use-tutor"
 
 export type TutorPanelHandle = { focus: () => void }
@@ -51,11 +71,26 @@ type Props = {
   gated: boolean
   solved: boolean
   currentStep: number
-  // Opened from the keyboard: no slide, it just appears.
+  // Opened from the keyboard: no animation, it just appears.
   instant: boolean
 }
 
-// The tutor lives in a panel on the right. It never blocks the lesson, so it isn't a dialog.
+// The edges and corners that resize the window. They reach outside it, so they don't
+// take presses meant for the chat, and further on touch screens.
+const EDGES: Record<Edge, string> = {
+  n: "inset-x-3 -top-1.5 h-2.5 cursor-ns-resize pointer-coarse:-top-3 pointer-coarse:h-4",
+  s: "inset-x-3 -bottom-1.5 h-2.5 cursor-ns-resize pointer-coarse:-bottom-3 pointer-coarse:h-4",
+  w: "inset-y-3 -left-1.5 w-2.5 cursor-ew-resize pointer-coarse:-left-3 pointer-coarse:w-4",
+  e: "inset-y-3 -right-1.5 w-2.5 cursor-ew-resize pointer-coarse:-right-3 pointer-coarse:w-4",
+  nw: "-top-1.5 -left-1.5 size-4.5 cursor-nwse-resize pointer-coarse:-top-3 pointer-coarse:-left-3 pointer-coarse:size-6",
+  ne: "-top-1.5 -right-1.5 size-4.5 cursor-nesw-resize pointer-coarse:-top-3 pointer-coarse:-right-3 pointer-coarse:size-6",
+  sw: "-bottom-1.5 -left-1.5 size-4.5 cursor-nesw-resize pointer-coarse:-bottom-3 pointer-coarse:-left-3 pointer-coarse:size-6",
+  se: "-right-1.5 -bottom-1.5 size-4.5 cursor-nwse-resize pointer-coarse:-right-3 pointer-coarse:-bottom-3 pointer-coarse:size-6",
+}
+
+// The tutor lives in a window that floats over the lesson and never blocks it. It's a
+// dialog the page stays usable beside. It isn't the ui-sdk Dialog, because that one
+// opens in the top layer, over the Ask AI pill, and moves the focus by its own rules.
 export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
   {
     open,
@@ -80,6 +115,14 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+  const empty = items.length === 0
+  const win = useWindow(panelRef, open, {
+    step: currentStep,
+    empty,
+    quoted: !!quote,
+  })
 
   useImperativeHandle(ref, () => ({
     focus: () => inputRef.current?.focus({ preventScroll: true }),
@@ -95,9 +138,8 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
     if (!open) return
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return
-      const panel = scrollRef.current?.closest("aside")
       const active = document.activeElement
-      if (panel?.contains(active) || active === document.body) {
+      if (panelRef.current?.contains(active) || active === document.body) {
         e.preventDefault()
         onClose(true)
       }
@@ -121,195 +163,294 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
     if (e.key === "Backspace" && !draft && quote) onClearQuote()
   }
 
-  const empty = items.length === 0
   const last = items.at(-1)
   const failed =
     last?.kind === "ai" &&
     (last.status === "error" || last.status === "refusal")
 
   return (
-    <aside
-      aria-label={t.title}
+    <div
+      ref={panelRef}
+      role="dialog"
+      aria-labelledby={titleId}
+      data-tutor
       inert={!open}
       className={cn(
-        "fixed inset-0 z-40 flex flex-col bg-background sm:inset-y-0 sm:left-auto sm:w-[25rem] sm:border-l sm:bg-card",
-        "transition-[translate,box-shadow] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform",
-        instant && "duration-0",
-        open
-          ? "translate-0 sm:shadow-[-12px_0_32px_-16px_rgb(0_0_0/0.18)] min-[88rem]:shadow-none"
-          : "translate-y-full sm:translate-x-full sm:translate-y-0"
+        // Its place and size come from useWindow.
+        "fixed top-0 left-0 z-40 rounded-2xl border bg-card shadow-[0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-8px_rgb(0_0_0/0.2)]",
+        "origin-bottom transition-[opacity,scale] ease-[cubic-bezier(0.23,1,0.32,1)]",
+        open ? "duration-200" : "scale-[0.97] opacity-0 duration-[120ms]",
+        instant && "duration-0"
       )}
     >
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:px-4">
-        <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
-          <h2 className="text-sm font-semibold">{t.title}</h2>
-          {gated && (
-            <span
-              key={String(solved)}
-              className={cn(
-                "inline-flex animate-pop items-center gap-1 text-xs",
-                solved ? "text-ok" : "text-muted-foreground"
-              )}
-            >
-              {solved ? (
-                <LockOpenIcon className="size-3" aria-hidden="true" />
-              ) : (
-                <LockIcon className="size-3" aria-hidden="true" />
-              )}
-              {solved ? t.unlocked : t.hintsOnly}
-            </span>
+      <div className="flex h-full flex-col overflow-hidden rounded-[inherit]">
+        <header
+          onPointerDown={(e) => {
+            // The buttons and the open menu are inside the header too.
+            const on = e.target as Element
+            if (!on.closest("button, [role=menu]")) win.grab(e)
+          }}
+          className={cn(
+            "flex h-12 shrink-0 items-center gap-1 border-b pr-2 pl-4",
+            !win.phone &&
+              "cursor-grab touch-none select-none active:cursor-grabbing"
           )}
-        </div>
-        {!empty && (
+        >
+          <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
+            <h2 id={titleId} className="shrink-0 text-sm font-semibold">
+              {t.title}
+            </h2>
+            {gated && (
+              <span
+                key={String(solved)}
+                className={cn(
+                  "inline-flex animate-pop items-center gap-1 text-xs",
+                  solved ? "text-ok" : "text-muted-foreground"
+                )}
+              >
+                {solved ? (
+                  <LockOpenIcon className="size-3" aria-hidden="true" />
+                ) : (
+                  <LockIcon className="size-3" aria-hidden="true" />
+                )}
+                {solved ? t.unlocked : t.hintsOnly}
+              </span>
+            )}
+          </div>
+          {!empty && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t.newChat}
+                    onClick={() => {
+                      onReset()
+                      inputRef.current?.focus()
+                    }}
+                  />
+                }
+              >
+                <SquarePenIcon />
+              </TooltipTrigger>
+              <TooltipContent>{t.newChat}</TooltipContent>
+            </Tooltip>
+          )}
+          {!win.phone && <WindowMenu {...win} />}
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={t.newChat}
-                  onClick={() => {
-                    onReset()
-                    inputRef.current?.focus()
-                  }}
+                  aria-label={t.closeTutor}
+                  onClick={() => onClose()}
                 />
               }
             >
-              <SquarePenIcon />
+              <XIcon />
             </TooltipTrigger>
-            <TooltipContent>{t.newChat}</TooltipContent>
+            <TooltipContent>
+              {ui.close} <Kbd>Esc</Kbd>
+            </TooltipContent>
           </Tooltip>
-        )}
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t.closeTutor}
-                onClick={() => onClose()}
-              />
-            }
-          >
-            <XIcon />
-          </TooltipTrigger>
-          <TooltipContent>
-            {ui.close} <Kbd>Esc</Kbd>
-          </TooltipContent>
-        </Tooltip>
-      </header>
+        </header>
 
-      <div
-        ref={scrollRef}
-        onScroll={(e) => {
-          const el = e.currentTarget
-          pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48
-        }}
-        className="flex-1 overflow-y-auto overscroll-contain"
-      >
-        {empty ? (
-          <Starters
-            solved={solved}
-            gated={gated}
-            hasQuote={!!quote}
-            onPick={submit}
-          />
-        ) : (
-          <ol
-            className="flex flex-col gap-5 px-4 py-5 text-sm leading-relaxed"
-            aria-live="polite"
-            aria-busy={busy}
-          >
-            {items.map((item) => (
-              <Row
-                key={item.id}
-                item={item}
-                currentStep={currentStep}
-                onShowAnswer={() => submit(t.answer)}
-                busy={busy}
-              />
-            ))}
-            {failed && (
-              <li>
-                <Button variant="outline" size="sm" onClick={onRetry}>
-                  <RotateCcwIcon data-icon="inline-start" />
-                  {ui.tryAgain}
-                </Button>
-              </li>
-            )}
-          </ol>
-        )}
-      </div>
-
-      <div className="shrink-0 px-3 pt-1 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-4 sm:pb-4">
-        <InputGroup className="rounded-xl bg-background shadow-xs dark:bg-background">
-          {quote && (
-            <InputGroupAddon
-              align="block-start"
-              className="animate-pop items-start gap-2 px-3 pt-2.5 font-normal"
+        <div
+          ref={scrollRef}
+          onScroll={(e) => {
+            const el = e.currentTarget
+            pinned.current =
+              el.scrollHeight - el.scrollTop - el.clientHeight < 48
+          }}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        >
+          {empty ? (
+            <Starters
+              solved={solved}
+              gated={gated}
+              hasQuote={!!quote}
+              onPick={submit}
+            />
+          ) : (
+            <ol
+              className="flex flex-col gap-5 px-4 py-5 text-sm leading-relaxed"
+              aria-live="polite"
+              aria-busy={busy}
             >
-              <p className="line-clamp-2 min-w-0 flex-1 border-l-2 border-brand/60 pl-2 text-[0.8125rem] leading-snug">
-                {quote.text}
-              </p>
-              <InputGroupButton
-                size="icon-xs"
-                aria-label={t.removeQuote}
-                className="-mt-0.5 -mr-1"
-                onClick={() => {
-                  onClearQuote()
-                  inputRef.current?.focus()
-                }}
-              >
-                <XIcon />
-              </InputGroupButton>
-            </InputGroupAddon>
+              {items.map((item) => (
+                <Row
+                  key={item.id}
+                  item={item}
+                  currentStep={currentStep}
+                  onShowAnswer={() => submit(t.answer)}
+                  busy={busy}
+                />
+              ))}
+              {failed && (
+                <li>
+                  <Button variant="outline" size="sm" onClick={onRetry}>
+                    <RotateCcwIcon data-icon="inline-start" />
+                    {ui.tryAgain}
+                  </Button>
+                </li>
+              )}
+            </ol>
           )}
-          <InputGroupTextarea
-            ref={inputRef}
-            value={draft}
-            rows={1}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={onKeyDown}
-            enterKeyHint="send"
-            placeholder={quote ? t.askThis : t.askStep}
-            aria-label={t.message}
-            // One line is exactly as tall as its text and padding. A taller minimum
-            // would leave the extra space under the text and push it off center.
-            className="max-h-40 min-h-0 px-3 py-2 text-base sm:py-2.5 sm:text-sm"
-          />
-          <InputGroupAddon
-            align={quote ? "block-end" : "inline-end"}
-            // Next to the last line, like the caret, however many there are.
-            className={quote ? "justify-end pr-1.5 pb-1.5" : "self-end"}
-          >
-            {busy ? (
-              <InputGroupButton
-                size="icon-xs"
-                variant="secondary"
-                className="size-7 rounded-full"
-                aria-label={t.stop}
-                onClick={onStop}
+        </div>
+
+        <div className="shrink-0 px-3 pt-1 pb-3">
+          <InputGroup className="rounded-xl bg-background shadow-xs dark:bg-background">
+            {quote && (
+              <InputGroupAddon
+                align="block-start"
+                className="animate-pop items-start gap-2 px-3 pt-2.5 font-normal"
               >
-                <SquareIcon className="size-2.5 fill-current" />
-              </InputGroupButton>
-            ) : (
-              <InputGroupButton
-                size="icon-xs"
-                variant="default"
-                className="size-7 rounded-full"
-                aria-label={t.send}
-                disabled={!draft.trim()}
-                onClick={() => submit()}
-              >
-                <ArrowUpIcon />
-              </InputGroupButton>
+                <p className="line-clamp-2 min-w-0 flex-1 border-l-2 border-brand/60 pl-2 text-[0.8125rem] leading-snug">
+                  {quote.text}
+                </p>
+                <InputGroupButton
+                  size="icon-xs"
+                  aria-label={t.removeQuote}
+                  className="-mt-0.5 -mr-1"
+                  onClick={() => {
+                    onClearQuote()
+                    inputRef.current?.focus()
+                  }}
+                >
+                  <XIcon />
+                </InputGroupButton>
+              </InputGroupAddon>
             )}
-          </InputGroupAddon>
-        </InputGroup>
+            <InputGroupTextarea
+              ref={inputRef}
+              value={draft}
+              rows={1}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={onKeyDown}
+              enterKeyHint="send"
+              placeholder={quote ? t.askThis : t.askStep}
+              aria-label={t.message}
+              // One line is exactly as tall as its text and padding. A taller minimum
+              // would leave the extra space under the text and push it off center.
+              className="max-h-40 min-h-0 px-3 py-2 text-base sm:py-2.5 sm:text-sm"
+            />
+            <InputGroupAddon
+              align={quote ? "block-end" : "inline-end"}
+              // Next to the last line, like the caret, however many there are.
+              className={quote ? "justify-end pr-1.5 pb-1.5" : "self-end"}
+            >
+              {busy ? (
+                <InputGroupButton
+                  size="icon-xs"
+                  variant="secondary"
+                  className="size-7 rounded-full"
+                  aria-label={t.stop}
+                  onClick={onStop}
+                >
+                  <SquareIcon className="size-2.5 fill-current" />
+                </InputGroupButton>
+              ) : (
+                <InputGroupButton
+                  size="icon-xs"
+                  variant="default"
+                  className="size-7 rounded-full"
+                  aria-label={t.send}
+                  disabled={!draft.trim()}
+                  onClick={() => submit()}
+                >
+                  <ArrowUpIcon />
+                </InputGroupButton>
+              )}
+            </InputGroupAddon>
+          </InputGroup>
+        </div>
       </div>
-    </aside>
+      {!win.phone &&
+        (Object.keys(EDGES) as Edge[]).map((edge) => (
+          <div
+            key={edge}
+            aria-hidden="true"
+            onPointerDown={(e) => win.grab(e, edge)}
+            className={cn("absolute touch-none", EDGES[edge])}
+          />
+        ))}
+    </div>
   )
 })
+
+// Moves and resizes the window without dragging, for the keyboard and for anyone
+// who can't drag.
+function WindowMenu({
+  corner,
+  size,
+  setCorner,
+  setSize,
+}: Pick<
+  ReturnType<typeof useWindow>,
+  "corner" | "size" | "setCorner" | "setSize"
+>) {
+  const t = useUi().tutor.window
+  return (
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <DropdownMenuTrigger
+              render={
+                <Button variant="ghost" size="icon" aria-label={t.title} />
+              }
+            />
+          }
+        >
+          <MoveIcon />
+        </TooltipTrigger>
+        <TooltipContent>{t.title}</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{t.position}</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={corner ?? ""}
+            onValueChange={(next) => setCorner(next as Corner)}
+          >
+            {CORNERS.map((value) => (
+              <DropdownMenuRadioItem
+                key={value}
+                value={value}
+                // The window moves out from under the menu, so it closes.
+                closeOnSelect
+                className="pointer-coarse:py-2.5"
+              >
+                {t.corners[value]}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{t.size}</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={size ?? ""}
+            onValueChange={(next) => setSize(next as Size)}
+          >
+            {SIZES.map((value) => (
+              <DropdownMenuRadioItem
+                key={value}
+                value={value}
+                closeOnSelect
+                className="pointer-coarse:py-2.5"
+              >
+                {t.sizes[value]}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
 
 function Starters({
   solved,
@@ -329,7 +470,7 @@ function Starters({
     ...(gated && solved ? [t.answer] : []),
   ]
   return (
-    <div className="flex h-full flex-col justify-end gap-2 px-4 pb-3">
+    <div className="flex min-h-full flex-col justify-end gap-2 px-4 pt-4 pb-3">
       {picks.map((p, i) => (
         <Button
           key={i}

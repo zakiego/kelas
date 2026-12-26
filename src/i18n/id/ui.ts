@@ -239,6 +239,18 @@ export const ui: Ui = {
     hintsOnly: "Petunjuk saja",
     newChat: "Obrolan baru",
     closeTutor: "Tutup tutor",
+    window: {
+      title: "Pindah dan ubah ukuran",
+      position: "Posisi",
+      corners: {
+        "top-left": "Kiri atas",
+        "top-right": "Kanan atas",
+        "bottom-left": "Kiri bawah",
+        "bottom-right": "Kanan bawah",
+      },
+      size: "Ukuran",
+      sizes: { s: "Kecil", m: "Standar", l: "Besar" },
+    },
     removeQuote: "Hapus kutipan",
     askThis: "Tanya soal ini…",
     askStep: "Tanya soal langkah ini…",
