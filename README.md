@@ -30,6 +30,8 @@ A path is one file in `src/lessons/paths/`. Copy `go.ts`, change the lessons, th
 
 Step types live in `src/lessons/types.ts`: `read`, `quiz`, `write`, `fill`, `run`, `hash-lab`, `code` and `essay`. For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, and `page: true` gives a js step a stand-in `document` and `localStorage`.
 
+The editor suggests names from the given code and from the lists in `src/lib/suggest-words.ts`. When a lesson needs a method or a component that isn't listed there, add it.
+
 An `essay` step has a question, the key points a good answer must cover and a sample answer. The server grades it in `src/lib/essay.server.ts`. Ask about a situation, not a definition, and only list key points the lesson has already taught. Progress is saved by step number, so swap a step in place or add a new lesson at the end of a path. Don't insert a step into an existing lesson.
 
 ## Deploy
