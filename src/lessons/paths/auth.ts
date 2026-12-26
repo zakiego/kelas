@@ -743,7 +743,7 @@ export const auth: Path = {
       slug: "pick",
       title: "Pick the storage",
       summary: "Five real cases, you decide",
-      minutes: 7,
+      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -798,17 +798,16 @@ export const auth: Path = {
           why: "It's gone after a reload and harder to grab, but a bad script can still get at it. Safer still: add a small server that holds the token and gives the page an HttpOnly cookie",
         },
         {
-          kind: "quiz",
+          kind: "essay",
           title: "Case 4: it can wait",
           question:
-            "Someone reports an XSS hole. A teammate says it can wait, because the token is in an HttpOnly cookie. What could an attacker do today?",
-          options: [
-            "Copy the tokens of everyone who visits",
-            "Act as anyone who has the page open",
-            "Nothing until a token expires",
+            "Someone reports an XSS hole on your site. A teammate says it can wait, because the login token is in an HttpOnly cookie. What are they right about, and why should you still fix it today?",
+          points: [
+            "They're right that a script can't read or copy the token out of an HttpOnly cookie",
+            "The browser still adds the cookie to requests the bad script sends, so the attacker can act as anyone who has the page open",
           ],
-          answer: 1,
-          why: "The browser adds the cookie to the script's requests. HttpOnly makes the hole smaller, it doesn't close it",
+          sample:
+            "They're right that the script can't read the token, so nobody can copy it and use it later from another computer. But the script runs on our page, and the browser adds the cookie to every request it sends. While someone has the page open, the attacker can do anything that person can do, so the hole has to be fixed now.",
         },
         {
           kind: "write",

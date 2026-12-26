@@ -9,7 +9,7 @@ declare namespace Cloudflare {
     GOOGLE_CLIENT_SECRET?: string
     // Comma-separated emails allowed to sign in.
     ALLOWED_EMAILS?: string
-    // The tutor chat's Simpang key (Anthropic API compatible).
+    // The Simpang key for the tutor chat and essay checks (Anthropic API compatible).
     SIMPANG_API_KEY: string
   }
 }

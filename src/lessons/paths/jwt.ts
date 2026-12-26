@@ -148,7 +148,7 @@ export const jwt: Path = {
       slug: "signature",
       title: "The seal",
       summary: "Why nobody can fake a token",
-      minutes: 3,
+      minutes: 5,
       blocks: [
         {
           kind: "read",
@@ -163,17 +163,16 @@ export const jwt: Path = {
           word: "admin:false",
         },
         {
-          kind: "quiz",
-          title: "Check yourself",
+          kind: "essay",
+          title: "Ana's trick",
           question:
-            "Ana edits her payload to say admin true but keeps the old signature. What happens?",
-          options: [
-            "The signature no longer matches",
-            "She becomes an admin",
-            "The signature updates itself",
+            "Ana changes admin false to admin true in her token's payload and sends it back with the old signature. Why doesn't the server let her in as an admin, and why can't she just fix the signature herself?",
+          points: [
+            "The signature was made from the original payload, so it no longer matches the changed one and the server can tell",
+            "Making a matching signature needs the secret, and only the server has it",
           ],
-          answer: 0,
-          why: "A new payload hashes to a new signature, and she can't make one without the secret",
+          sample:
+            "The signature is a hash of the header, the original payload and a secret. Once she changes the payload, the old signature doesn't fit it anymore, so the server sees the token was changed and refuses it. She can't make a new signature that fits, because that takes the secret and only the server knows it.",
         },
       ],
     },

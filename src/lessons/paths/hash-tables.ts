@@ -227,7 +227,7 @@ export const hashTables: Path = {
       slug: "lookup",
       title: "Look a key up",
       summary: "One bucket, not the whole table",
-      minutes: 3,
+      minutes: 5,
       blocks: [
         {
           kind: "read",
@@ -298,12 +298,17 @@ export const hashTables: Path = {
           ],
         },
         {
-          kind: "quiz",
-          title: "Check yourself",
-          question: "To find dog, how many buckets does has open?",
-          options: ["One", "All five", "Half of them"],
-          answer: 0,
-          why: "The hash points to one bucket, so that's the only one it opens",
+          kind: "essay",
+          title: "Convince a teammate",
+          question:
+            "Your app keeps a million usernames in a plain list, and checking if a name is taken is slow. Explain to a teammate why the list is slow and how a hash table finds one name so much faster.",
+          points: [
+            "A plain list is checked name by name, so it can take up to a million checks",
+            "Hashing the name tells you which bucket it belongs in, so you go straight to that bucket",
+            "Only the few names in that one bucket get checked, not the whole table",
+          ],
+          sample:
+            "With a plain list we compare names one by one, and if the name is last or missing that's a million checks. A hash table hashes the name first, and the hash says which bucket it would be in. We open that one bucket and look at the few names inside, so the rest of the million never gets touched.",
         },
       ],
     },

@@ -86,26 +86,26 @@ export const hashing: Path = {
       slug: "one-way",
       title: "One way only",
       summary: "Why sites store password hashes",
-      minutes: 2,
+      minutes: 4,
       blocks: [
         {
           kind: "read",
           title: "No way back",
-          body: "A hash is a blender. Fruit into a smoothie is easy, a smoothie back into fruit is impossible. That's why sites store your password's hash, not the password.",
+          body: "A hash is a blender. Fruit into a smoothie is easy, a smoothie back into fruit is impossible. That's why sites store your password's hash, not the password. When you log in, the site hashes what you typed and checks that the two match.",
           figure: "one-way",
         },
         {
-          kind: "quiz",
-          title: "Logging in",
+          kind: "essay",
+          title: "Help a friend",
           question:
-            "A site only stores your password's hash. How does it check your login?",
-          options: [
-            "It hashes what you type and compares",
-            "It turns the hash back into your password",
-            "It emails you to confirm",
+            "A friend's shop site saves every customer's password as plain text. What should they save instead, why is that safer if the database gets stolen, and how can people still log in?",
+          points: [
+            "Save the hash of the password instead of the password itself",
+            "A stolen hash can't be turned back into the password, so the thief doesn't get the passwords",
+            "At login the site hashes what the person types and checks that it matches the saved hash",
           ],
-          answer: 0,
-          why: "Same text, same hash. If the hashes match, the password matches",
+          sample:
+            "Save a hash of each password, never the password. If someone steals the database they only get hashes, and a hash can't be turned back into the password. When a customer logs in, the site hashes what they typed and compares it with the saved hash. The same password always gives the same hash, so a match means it's right.",
         },
         {
           kind: "quiz",

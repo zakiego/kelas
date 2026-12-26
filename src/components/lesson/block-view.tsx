@@ -1,4 +1,6 @@
+import { checkEssay } from "@/lib/essay"
 import { CodeExercise } from "./code-exercise"
+import { EssayBlock } from "./essay-block"
 import { FillBlock } from "./fill-block"
 import { HashLab } from "./hash-lab"
 import { Quiz } from "./quiz"
@@ -11,6 +13,8 @@ import type { LessonTokens } from "@/lib/highlight"
 type Props = {
   block: Block
   index: number
+  // Like "hashing/what". Essay steps need it to ask the server for a check.
+  lessonKey: string
   tokens?: LessonTokens
   done: boolean
   onDone: () => void
@@ -21,6 +25,7 @@ type Props = {
 export function BlockView({
   block,
   index,
+  lessonKey,
   tokens = {},
   done,
   onDone,
@@ -84,6 +89,19 @@ export function BlockView({
           onDone={onDone}
         />
       )
+    case "essay":
+      return (
+        <EssayBlock
+          question={block.question}
+          sample={block.sample}
+          draftKey={`${lessonKey}:${index}`}
+          check={(answer, signal) =>
+            checkEssay({ lesson: lessonKey, step: index, answer }, signal)
+          }
+          done={done}
+          onDone={onDone}
+        />
+      )
     case "code":
       return (
         <CodeExercise
@@ -104,6 +122,7 @@ export const kindLabel: Record<Block["kind"], string> = {
   quiz: "Check",
   fill: "Fill the blank",
   run: "Run code",
+  essay: "Explain it",
   code: "Write code",
   write: "Write it yourself",
 }

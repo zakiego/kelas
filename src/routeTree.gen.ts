@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RoadmapRouteImport } from './routes/roadmap'
+import { Route as ApiEssayRouteImport } from './routes/api/essay'
 import { Route as ApiTutorRouteImport } from './routes/api/tutor'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
 import { Route as LearnSlugRouteImport } from './routes/learn.$slug'
@@ -39,6 +40,11 @@ const LoginRoute = LoginRouteImport.update({
 const RoadmapRoute = RoadmapRouteImport.update({
   id: '/roadmap',
   path: '/roadmap',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEssayRoute = ApiEssayRouteImport.update({
+  id: '/api/essay',
+  path: '/api/essay',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTutorRoute = ApiTutorRouteImport.update({
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
   '/roadmap': typeof RoadmapRoute
+  '/api/essay': typeof ApiEssayRoute
   '/api/tutor': typeof ApiTutorRoute
   '/dev/components': typeof DevComponentsRoute
   '/learn/$slug': typeof LearnSlugRoute
@@ -95,6 +102,7 @@ export interface FileRoutesByTo {
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
   '/roadmap': typeof RoadmapRoute
+  '/api/essay': typeof ApiEssayRoute
   '/api/tutor': typeof ApiTutorRoute
   '/dev/components': typeof DevComponentsRoute
   '/learn/$slug': typeof LearnSlugRoute
@@ -109,6 +117,7 @@ export interface FileRoutesById {
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
   '/roadmap': typeof RoadmapRoute
+  '/api/essay': typeof ApiEssayRoute
   '/api/tutor': typeof ApiTutorRoute
   '/dev/components': typeof DevComponentsRoute
   '/learn/$slug': typeof LearnSlugRoute
@@ -124,6 +133,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/login'
     | '/roadmap'
+    | '/api/essay'
     | '/api/tutor'
     | '/dev/components'
     | '/learn/$slug'
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/login'
     | '/roadmap'
+    | '/api/essay'
     | '/api/tutor'
     | '/dev/components'
     | '/learn/$slug'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/login'
     | '/roadmap'
+    | '/api/essay'
     | '/api/tutor'
     | '/dev/components'
     | '/learn/$slug'
@@ -164,6 +176,7 @@ export interface RootRouteChildren {
   HomeRoute: typeof HomeRoute
   LoginRoute: typeof LoginRoute
   RoadmapRoute: typeof RoadmapRoute
+  ApiEssayRoute: typeof ApiEssayRoute
   ApiTutorRoute: typeof ApiTutorRoute
   DevComponentsRoute: typeof DevComponentsRoute
   LearnSlugRoute: typeof LearnSlugRoute
@@ -201,6 +214,13 @@ declare module '@tanstack/react-router' {
       path: '/roadmap'
       fullPath: '/roadmap'
       preLoaderRoute: typeof RoadmapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/essay': {
+      id: '/api/essay'
+      path: '/api/essay'
+      fullPath: '/api/essay'
+      preLoaderRoute: typeof ApiEssayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/tutor': {
@@ -260,6 +280,7 @@ const rootRouteChildren: RootRouteChildren = {
   HomeRoute: HomeRoute,
   LoginRoute: LoginRoute,
   RoadmapRoute: RoadmapRoute,
+  ApiEssayRoute: ApiEssayRoute,
   ApiTutorRoute: ApiTutorRoute,
   DevComponentsRoute: DevComponentsRoute,
   LearnSlugRoute: LearnSlugRoute,
