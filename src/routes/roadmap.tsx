@@ -31,10 +31,14 @@ function RoadmapPage() {
   const { paths, roadmap } = useLessons()
   const { stats, current } = homeStats(paths, roadmap, snap)
   const r = roadmapStats(roadmap, stats)
+  // On a path outside the roadmap, the place to pick it up again is marked.
+  const spot = r.stages.some((s) => s.paths.includes(current!))
+    ? current
+    : r.next
 
   return (
     <AppShell title={t.nav.roadmap}>
-      <div className="grid gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-14">
+      <div className="grid gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-14">
         <header className="flex flex-col gap-5 lg:sticky lg:top-22 lg:self-start">
           <div className="flex flex-col gap-2">
             <h2 className="text-[1.75rem] leading-tight font-semibold tracking-tight">
@@ -48,7 +52,7 @@ function RoadmapPage() {
             <Progress
               value={(r.done / r.total) * 100}
               aria-label={t.common.roadmapProgress}
-              className="[&_[data-slot=progress-track]]:h-2.5 [&_[data-slot=progress-track]>*]:bg-ok"
+              className="[&_[data-slot=progress-track]]:h-2.5 [&_[data-slot=progress-track]]:bg-foreground/15 [&_[data-slot=progress-track]>*]:bg-ok"
             />
             <span className="text-[0.8125rem] text-muted-foreground">
               {t.roadmap.doneOf(r.done, r.total)}
@@ -59,7 +63,7 @@ function RoadmapPage() {
         <ol className="flex flex-col" aria-label={t.roadmap.stages}>
           {r.stages.map((stage, i) => {
             const done = stage.paths.every((s) => s.done === s.total)
-            const here = stage.paths.includes(current!)
+            const here = stage.paths.includes(spot!)
             return (
               <li key={i} className="group relative flex gap-4 pb-8 last:pb-0">
                 <span
@@ -88,12 +92,18 @@ function RoadmapPage() {
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-2 pt-1.5">
                   <h3 className="font-semibold">{stage.title}</h3>
-                  <ul className="-mx-2 flex flex-col gap-1">
+                  <ul className="-mx-2 grid gap-1 xl:grid-cols-2">
                     {stage.paths.map((s) => (
                       <PathRow
                         key={s.path.slug}
                         stats={s}
-                        here={s === current}
+                        mark={
+                          s !== spot
+                            ? undefined
+                            : s === current
+                              ? t.roadmap.here
+                              : t.path.next
+                        }
                       />
                     ))}
                   </ul>
@@ -107,12 +117,12 @@ function RoadmapPage() {
   )
 }
 
-function PathRow({ stats, here }: { stats: PathStats; here: boolean }) {
+function PathRow({ stats, mark }: { stats: PathStats; mark?: string }) {
   const { path, done, total } = stats
   const t = useUi()
   return (
     <li
-      aria-current={here ? "step" : undefined}
+      aria-current={mark ? "step" : undefined}
       className="relative flex items-center gap-3 rounded-xl p-2 focus-within:bg-muted hover:bg-muted"
     >
       <PathMark slug={path.slug} />
@@ -120,15 +130,13 @@ function PathRow({ stats, here }: { stats: PathStats; here: boolean }) {
         <Link
           to="/paths/$path"
           params={{ path: path.slug }}
-          className="font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+          className="font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-foreground/50"
         >
           {path.title}
         </Link>
         <span className="text-[0.8125rem] text-muted-foreground">
-          {here && (
-            <span className="font-medium text-foreground">
-              {t.roadmap.here} ·{" "}
-            </span>
+          {mark && (
+            <span className="font-medium text-foreground">{mark} · </span>
           )}
           {done > 0 && done < total
             ? t.roadmap.doneOf(done, total)
