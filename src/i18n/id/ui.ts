@@ -25,7 +25,7 @@ export const ui: Ui = {
     paths: "Materi",
     main: "Utama",
     sidebar: "Sidebar",
-    sidebarAbout: "Link ke semua halaman dan materi",
+    sidebarAbout: "Link ke semua halaman",
     toggleSidebar: "Buka tutup sidebar",
   },
 
@@ -103,17 +103,19 @@ export const ui: Ui = {
   },
 
   home: {
-    lessonOf: (path, n, total) => `${path} · Pelajaran ${n} dari ${total}`,
-    yourPaths: "Materi kamu",
-    tryNext: "Coba berikutnya",
-    allPaths: "Semua materi",
-    seeAll: "Lihat semua",
+    stepsLeft: (n) => `${n} langkah lagi`,
+    now: "Sekarang",
+    alsoStarted: "Juga sudah dimulai",
+    pickAnother: "Pilih materi lain",
+    finished: (path) => `${path} selesai`,
+    allFinished: "Semua materi sudah selesai",
+    review: "Ulangi materi",
   },
 
   roadmap: {
-    summary: (lessons, hours) =>
-      `Roadmap · ${lessons} pelajaran · ${String(hours).replace(".", ",")} jam`,
+    doneOf: (n, total) => `${n} dari ${total} pelajaran`,
     stages: "Tahapan",
+    here: "Kamu di sini",
   },
 
   path: {

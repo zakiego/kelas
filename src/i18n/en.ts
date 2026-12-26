@@ -23,7 +23,7 @@ export const en = {
     paths: "Paths",
     main: "Main",
     sidebar: "Sidebar",
-    sidebarAbout: "Links to every page and path",
+    sidebarAbout: "Links to every page",
     toggleSidebar: "Toggle sidebar",
   },
 
@@ -100,18 +100,19 @@ export const en = {
   },
 
   home: {
-    lessonOf: (path: string, n: number, total: number) =>
-      `${path} · Lesson ${n} of ${total}`,
-    yourPaths: "Your paths",
-    tryNext: "Try next",
-    allPaths: "All paths",
-    seeAll: "See all",
+    stepsLeft: (n: number) => `${n} ${n === 1 ? "step" : "steps"} left`,
+    now: "Now",
+    alsoStarted: "Also started",
+    pickAnother: "Pick another path",
+    finished: (path: string) => `${path} finished`,
+    allFinished: "You finished every path",
+    review: "Review a path",
   },
 
   roadmap: {
-    summary: (lessons: number, hours: number) =>
-      `Roadmap · ${lessons} lessons · ${hours} h`,
+    doneOf: (n: number, total: number) => `${n} of ${total} lessons`,
     stages: "Stages",
+    here: "You're here",
   },
 
   path: {

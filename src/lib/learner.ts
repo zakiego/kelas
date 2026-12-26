@@ -8,6 +8,10 @@ export type PathStats = {
   total: number
   steps: number
   nextIndex: number
+  // One per lesson, in order.
+  finished: boolean[]
+  // Done steps of the lesson at nextIndex.
+  nextSteps: number
 }
 
 // Counts come from a snapshot, so the server and the browser compute the same thing.
@@ -19,13 +23,18 @@ export function pathStats(
     (l) => progress[progressKey(path.slug, l.slug)]?.length ?? 0
   )
   const finished = path.lessons.map((l, i) => counts[i] >= l.blocks.length)
-  const next = finished.findIndex((f) => !f)
+  const next = Math.max(
+    finished.findIndex((f) => !f),
+    0
+  )
   return {
     path,
     done: finished.filter(Boolean).length,
     total: path.lessons.length,
     steps: counts.reduce((a, b) => a + b, 0),
-    nextIndex: next === -1 ? 0 : next,
+    nextIndex: next,
+    finished,
+    nextSteps: counts[next],
   }
 }
 
@@ -33,12 +42,13 @@ export function allStats(paths: Path[], progress: Snapshot["progress"]) {
   return paths.map((p) => pathStats(p, progress))
 }
 
+const open = (s: PathStats) => s.done < s.total
+
 // The path the learner is on: the one opened last while it still has lessons
 // left, else the first one started, else the first one not finished. A
 // finished path would only open a row of "Lesson complete" screens.
 export function currentStats(paths: Path[], snap: Snapshot) {
   const stats = allStats(paths, snap.progress)
-  const open = (s: PathStats) => s.done < s.total
   const last = snap.last
     ? stats.find((s) => s.path.slug === snap.last!.path)
     : undefined
@@ -49,6 +59,39 @@ export function currentStats(paths: Path[], snap: Snapshot) {
       stats.find((s) => s.steps > 0 && open(s)) ??
       stats.find(open) ??
       last,
+  }
+}
+
+// What the home shows. Without `current` every path is finished.
+export function homeStats(paths: Path[], roadmap: Roadmap, snap: Snapshot) {
+  const { stats, current: picked } = currentStats(paths, snap)
+  const road = roadmap.stages.flatMap((s) => s.paths.map((p) => p.slug))
+  // The first path left on the roadmap after this one.
+  const following = (slug: string) =>
+    road
+      .slice(road.indexOf(slug) + 1 || road.length)
+      .map((r) => stats.find((s) => s.path.slug === r)!)
+      .find(open)
+
+  // Right after finishing a path, the one that builds on it comes next, unless
+  // another one is already started.
+  const last = stats.find((s) => s.path.slug === snap.last?.path)
+  const justFinished = last && !open(last) ? last : undefined
+  const started = stats.filter((s) => s.steps > 0 && open(s))
+  const current =
+    justFinished && !started.length
+      ? (following(justFinished.path.slug) ?? picked)
+      : picked
+  if (!current || !open(current)) return { stats }
+
+  const after = following(current.path.slug)
+  return {
+    stats,
+    current,
+    justFinished,
+    others: started.filter((s) => s !== current),
+    // A path that's already started is in `others`.
+    after: after?.steps ? undefined : after,
   }
 }
 
@@ -74,6 +117,6 @@ export function roadmapStats(
     stages,
     done: all.reduce((n, s) => n + s.done, 0),
     total: all.reduce((n, s) => n + s.total, 0),
-    next: all.find((s) => s.done < s.total),
+    next: all.find(open),
   }
 }
