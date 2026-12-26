@@ -229,7 +229,6 @@ export function LiveBuckets({
   useEffect(() => {
     if (values) onDrawn?.()
     // Only a new drawing counts, not a new function.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [values])
 
   const passed =
