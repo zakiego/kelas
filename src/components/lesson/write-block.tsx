@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { CheckIcon, PlayIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -30,6 +30,9 @@ export function WriteBlock({ block, done, onDone }: Props) {
   // Each different wrong answer counts once, so pressing Run again and again
   // doesn't walk through the hints to the answer.
   const [wrongs, setWrongs] = useState<string[]>([])
+  // Formatted code to the code it came from, so formatting a wrong answer and
+  // running it again isn't a new wrong try.
+  const typed = useRef(new Map<string, string>())
   const [answer, setAnswer] = useState(false)
   const [drawn, setDrawn] = useState(
     done ? joinCode(before, solution, after) : visual?.start
@@ -49,7 +52,7 @@ export function WriteBlock({ block, done, onDone }: Props) {
       setSolved(true)
       onDone()
     }
-    const code = src.trim()
+    const code = typed.current.get(src.trim()) ?? src.trim()
     if (res.status === "wrong" && !wrongs.includes(code))
       setWrongs([...wrongs, code])
   }
@@ -60,7 +63,7 @@ export function WriteBlock({ block, done, onDone }: Props) {
   const output = (
     <div
       className={cn(
-        "border-t border-foreground/10 bg-background px-3 py-3 font-mono text-[0.8438rem] leading-[1.375rem] sm:px-4",
+        "border-t border-foreground/10 bg-background px-3 py-3 font-mono code-text sm:px-4",
         right && "border-ok/30 bg-ok-soft"
       )}
     >
@@ -104,6 +107,10 @@ export function WriteBlock({ block, done, onDone }: Props) {
       <CodeEditor
         value={src}
         onChange={setSrc}
+        onFormat={(from, to) => {
+          const code = typed.current.get(from.trim()) ?? from.trim()
+          if (code !== to.trim()) typed.current.set(to.trim(), code)
+        }}
         label={t.label}
         fileName={`main.${lang}`}
         live={false}

@@ -1,4 +1,4 @@
-import { LanguagesIcon, Settings2Icon } from "lucide-react"
+import { LanguagesIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -27,7 +27,12 @@ export function LanguageItems() {
         onValueChange={(next) => void setLang(next as Lang)}
       >
         {LANGS.map((l) => (
-          <DropdownMenuRadioItem key={l} value={l} lang={l}>
+          <DropdownMenuRadioItem
+            key={l}
+            value={l}
+            lang={l}
+            className="pointer-coarse:py-2.5"
+          >
             {LANG_NAMES[l]}
           </DropdownMenuRadioItem>
         ))}
@@ -58,26 +63,6 @@ export function LanguageMenu() {
         <span className="max-[22.4375rem]:hidden">{lang.toUpperCase()}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
-        <LanguageItems />
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
-// Settings a learner may want in the middle of a lesson.
-export function LessonSettings() {
-  const t = useUi()
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button variant="ghost" size="icon" aria-label={t.settings.title} />
-        }
-      >
-        <Settings2Icon />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
         <LanguageItems />
       </DropdownMenuContent>
     </DropdownMenu>

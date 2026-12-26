@@ -4,7 +4,7 @@ import { ArrowRightIcon, CheckIcon } from "lucide-react"
 import { AccountButton, useAccount } from "@/components/account"
 import { Brand } from "@/components/brand"
 import { HashLab } from "@/components/lesson/hash-lab"
-import { LanguageMenu } from "@/components/settings"
+import { LanguageMenu } from "@/components/language"
 import { Button } from "@/components/ui/button"
 import {
   Card,

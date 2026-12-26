@@ -1,4 +1,5 @@
 import type { Block } from "@/lessons/types"
+import type { CodeSize } from "@/lib/code-size"
 
 // Every word of the app outside the lessons. `Ui` is the shape a translation has
 // to fill, so a missing or extra string fails the typecheck.
@@ -6,6 +7,14 @@ export const en = {
   settings: {
     title: "Settings",
     language: "Language",
+    codeSize: "Code size",
+    codeSizes: {
+      xs: "Smallest",
+      s: "Small",
+      m: "Default",
+      l: "Large",
+      xl: "Largest",
+    } satisfies Record<CodeSize, string>,
   },
 
   nav: {
@@ -145,6 +154,13 @@ export const en = {
   editor: {
     live: "live",
     symbols: "Code symbols",
+    format: "Format",
+    formatAbout: "Line breaks and spacing",
+    notes: {
+      tidy: "Formatted",
+      unread: "Can't format this yet. It isn't finished or has a typo",
+      offline: "Format didn't load. Check your connection and try again",
+    },
   },
 
   run: {

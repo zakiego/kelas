@@ -30,6 +30,7 @@
     "cn": "^0.5.2",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.87.0",
+    "prettier": "^3.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "shadcn": "^4.24.1",
@@ -49,7 +50,6 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6",
     "eslint": "^10",
-    "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "vite": "^8",
     "wrangler": "4.170.0"

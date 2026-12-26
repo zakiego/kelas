@@ -31,6 +31,10 @@ const norm = (s: string) =>
 export const joinCode = (before = "", src = "", after = "") =>
   [before, src, after].filter(Boolean).join("\n")
 
+// Given code has no semicolons, so a line starting with one of these would
+// otherwise run into the line above it.
+export const guard = (src: string) => (/^\s*[[(`]/.test(src) ? `;${src}` : src)
+
 // Drops comments and what's inside quotes, so `needs` only sees code.
 const bare = (src: string) =>
   src
@@ -76,10 +80,7 @@ export async function gradeWrite(
   src: string
 ): Promise<Grade> {
   const { lang, before, after, expected, cases = [], types } = block
-  // Given code has no semicolons, so a line starting with one of these would
-  // otherwise run into the line above it.
-  const script = lang !== "go" && lang !== "http"
-  const mine = script && /^\s*[[(`]/.test(src) ? `;${src}` : src
+  const mine = lang === "go" || lang === "http" ? src : guard(src)
   const main = await run(joinCode(before, mine, after), block)
   const grade = (status: Grade["status"], notes: Note[] = []) => ({
     ...main,

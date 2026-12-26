@@ -8,8 +8,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { LessonSettings } from "@/components/settings"
 import { BlockView } from "./block-view"
+import { LessonSettings } from "./lesson-settings"
 import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
 import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
@@ -122,6 +122,7 @@ export function FocusPlayer({
           <span className="w-10 text-right font-mono text-xs text-muted-foreground tabular-nums">
             {Math.min(index + 1, total)}/{total}
           </span>
+          {ready && !finished && <LessonSettings />}
           {ready && !finished && (
             <Tooltip>
               <TooltipTrigger
@@ -142,7 +143,6 @@ export function FocusPlayer({
               </TooltipContent>
             </Tooltip>
           )}
-          <LessonSettings />
         </header>
 
         {!ready ? (
@@ -292,7 +292,10 @@ function useTyping() {
     if (!matchMedia("(pointer: coarse)").matches) return
     const editable = (el: Element | null) =>
       !!el &&
-      (el.matches("input:not([type=checkbox]):not([type=radio]), textarea") ||
+      // With inputmode none no keyboard comes up, like while Format swaps the text.
+      (el.matches(
+        "input:not([type=checkbox]):not([type=radio]), textarea:not([inputmode=none])"
+      ) ||
         (el as HTMLElement).isContentEditable)
     const onIn = (e: FocusEvent) =>
       editable(e.target as Element) && setTyping(true)

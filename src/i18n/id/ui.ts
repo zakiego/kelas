@@ -9,6 +9,14 @@ export const ui: Ui = {
   settings: {
     title: "Pengaturan",
     language: "Bahasa",
+    codeSize: "Ukuran kode",
+    codeSizes: {
+      xs: "Terkecil",
+      s: "Kecil",
+      m: "Standar",
+      l: "Besar",
+      xl: "Terbesar",
+    },
   },
 
   nav: {
@@ -148,6 +156,14 @@ export const ui: Ui = {
   editor: {
     live: "langsung",
     symbols: "Simbol kode",
+    format: "Rapikan",
+    formatAbout: "Baris baru dan spasi",
+    notes: {
+      tidy: "Sudah rapi",
+      unread:
+        "Belum bisa dirapikan. Kodenya belum selesai atau ada salah ketik",
+      offline: "Perapi kode gagal dimuat. Cek koneksimu, lalu coba lagi",
+    },
   },
 
   run: {

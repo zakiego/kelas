@@ -1,21 +1,35 @@
 import {
+  useEffect,
   useMemo,
   useRef,
+  useState,
   type ChangeEvent,
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from "react"
-import { FileCodeIcon } from "lucide-react"
+import { CheckIcon, FileCodeIcon, TextAlignStartIcon } from "lucide-react"
 import { parse } from "sugar-high/core"
 import * as goLang from "sugar-high/lang/go"
 import { tokenize } from "sugar-high/lang/typescript"
+import { Button } from "@/components/ui/button"
+import { Kbd } from "@/components/ui/kbd"
+import { Spinner } from "@/components/ui/spinner"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { useUi } from "@/i18n"
+import { canFormat, loadFormatter } from "@/lib/format-code"
 import { cn } from "@/lib/utils"
+import { isMac } from "./tutor/lesson-tutor"
 
 type Props = {
   value: string
   onChange: (value: string) => void
+  // Told when the Format button changed the code, right after onChange.
+  onFormat?: (from: string, to: string) => void
   label: string
   fileName: string
   live?: boolean
@@ -54,6 +68,27 @@ export function insertTab(
   const el = e.currentTarget
   el.setRangeText("  ", el.selectionStart, el.selectionEnd, "end")
   onChange(el.value)
+}
+
+// Swaps the text the way typing would, so the browser's own Undo brings the old text
+// back. A field without focus gets it only for a moment, with no phone keyboard.
+function swapText(el: HTMLTextAreaElement, text: string, caret: number) {
+  const { scrollX, scrollY } = window
+  const was = document.activeElement
+  const away = was !== el
+  if (away) {
+    el.inputMode = "none"
+    el.focus({ preventScroll: true })
+  }
+  el.select()
+  document.execCommand("insertText", false, text)
+  el.setSelectionRange(caret, caret)
+  if (away) {
+    el.blur()
+    el.removeAttribute("inputmode")
+    if (was instanceof HTMLElement) was.focus({ preventScroll: true })
+  }
+  window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" })
 }
 
 const SYMBOLS = [
@@ -134,12 +169,13 @@ const TEXT =
 const GIVEN = `${TEXT} border-foreground/10 bg-muted/70`
 
 // No registry ships a code editor. This is a transparent textarea over colored text,
-// both in one grid cell so they share every line break and character width.
-// Phones get 16px text, because iOS zooms the page into any field smaller than that,
-// and lines wrap there instead of scrolling sideways.
+// in the same box so they share every line break and character width.
+// Lines wrap on phones instead of scrolling sideways. The learner picks the font
+// size, and `code-field` keeps iPhones from zooming in on the small ones.
 export function CodeEditor({
   value,
   onChange,
+  onFormat,
   label,
   fileName,
   live = true,
@@ -157,7 +193,36 @@ export function CodeEditor({
   const widest = Math.max(...[...rows, ...given].map((r) => r.length), 1)
   const ext = fileName.split(".").pop()
   const field = useRef<HTMLTextAreaElement>(null)
-  const layer = `${TEXT} col-start-1 row-start-1`
+  const [mac, setMac] = useState(true)
+  useEffect(() => setMac(isMac()), [])
+  const [formatting, setFormatting] = useState(false)
+  const old = useRef({ src: "", caret: 0 })
+  const [result, setResult] = useState<{
+    src: string
+    is: "tidy" | "unread" | "offline"
+  }>()
+  // Typing on, or undoing, makes the last result old news.
+  const note = result?.src === value ? result.is : undefined
+
+  const format = async () => {
+    if (formatting || !canFormat(ext)) return
+    setFormatting(true)
+    const formatter = await loadFormatter(ext).catch(() => null)
+    const el = field.current
+    // Read after loading, because the learner may have typed on.
+    const src = el?.value ?? ""
+    const caret = el?.selectionStart ?? 0
+    const done = await formatter?.({ src, caret, before, after })
+    setFormatting(false)
+    if (!el?.isConnected || el.value !== src) return
+    if (!done) return setResult({ src, is: formatter ? "unread" : "offline" })
+    if (done.code !== src) {
+      old.current = { src, caret }
+      swapText(el, done.code, done.caret)
+      onFormat?.(src, done.code)
+    }
+    setResult({ src: done.code, is: "tidy" })
+  }
 
   return (
     <div className="overflow-hidden rounded-xl bg-code text-code-foreground ring-1 ring-foreground/10 focus-within:ring-2 focus-within:ring-ok/50">
@@ -170,11 +235,41 @@ export function CodeEditor({
             {t.live}
           </span>
         )}
-        {actions && (
-          <div className="ml-auto flex items-center gap-1">{actions}</div>
-        )}
+        <div className="ml-auto flex items-center gap-1">
+          {canFormat(ext) && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8"
+                    aria-keyshortcuts="Alt+Shift+F"
+                    disabled={!value.trim()}
+                    // Keeps the focus, and the keyboard, where they are.
+                    onPointerDown={(e) => e.preventDefault()}
+                    onClick={format}
+                  />
+                }
+              >
+                {formatting ? (
+                  <Spinner data-icon="inline-start" />
+                ) : note === "tidy" ? (
+                  <CheckIcon data-icon="inline-start" />
+                ) : (
+                  <TextAlignStartIcon data-icon="inline-start" />
+                )}
+                {t.format}
+              </TooltipTrigger>
+              <TooltipContent>
+                {t.formatAbout} <Kbd>{mac ? "⇧⌥F" : "Shift Alt F"}</Kbd>
+              </TooltipContent>
+            </Tooltip>
+          )}
+          {actions}
+        </div>
       </div>
-      <div className="overflow-x-auto font-mono text-base leading-6 sm:text-[0.8438rem] sm:leading-[1.375rem]">
+      <div className="overflow-x-auto font-mono code-text max-sm:[--code-base-line:1.5rem] max-sm:[--code-base:1rem]">
         <div
           className="sm:min-w-(--code-w)"
           style={
@@ -186,22 +281,41 @@ export function CodeEditor({
               <Colored src={before} ext={ext} />
             </pre>
           )}
-          <div className="grid">
-            <pre aria-hidden="true" className={layer}>
-              <Colored src={value} ext={ext} />
+          <div className="relative">
+            <pre
+              aria-hidden="true"
+              className={`${TEXT} min-h-[calc(var(--rows)*1lh+1.5rem)]`}
+              style={{ "--rows": minRows } as CSSProperties}
+            >
+              {/* A pre leaves out its last line break, but the caret can sit after it. */}
+              <Colored src={`${value}\n`} ext={ext} />
             </pre>
             <textarea
               ref={field}
               aria-label={label}
               value={value}
-              rows={Math.max(rows.length, minRows)}
               placeholder={placeholder}
-              onChange={(e) => onChange(readPlain(e))}
-              onKeyDown={(e) => insertTab(e, onChange)}
+              onChange={(e) => {
+                onChange(readPlain(e))
+                // Undoing a format leaves all the text selected, and then the next
+                // key would erase it.
+                const { inputType } = e.nativeEvent as InputEvent
+                const { src, caret } = old.current
+                if (inputType === "historyUndo" && e.target.value === src)
+                  e.target.setSelectionRange(caret, caret)
+              }}
+              onKeyDown={(e) => {
+                insertTab(e, onChange)
+                // By code, because Option+Shift+F types a letter on a Mac.
+                if (e.code !== "KeyF" || !e.altKey || !e.shiftKey) return
+                if (e.metaKey || e.ctrlKey || !canFormat(ext)) return
+                e.preventDefault()
+                void format()
+              }}
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
-              className={`${layer} block h-full w-full resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none selection:bg-ok/20 placeholder:text-code-muted`}
+              className={`${TEXT} code-field absolute inset-0 block h-full w-full resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none selection:bg-ok/20 placeholder:text-code-muted`}
             />
           </div>
           {after && (
@@ -211,6 +325,16 @@ export function CodeEditor({
           )}
         </div>
       </div>
+      <p
+        aria-live="polite"
+        className={
+          note && note !== "tidy"
+            ? "border-t border-foreground/10 bg-background px-3 py-2 text-[0.8125rem] text-muted-foreground sm:px-4"
+            : "sr-only"
+        }
+      >
+        {note && t.notes[note]}
+      </p>
       {symbols && (
         <div
           role="group"

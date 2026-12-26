@@ -10,6 +10,7 @@ import { AccountProvider } from "@/components/account"
 import { Button } from "@/components/ui/button"
 import { LangProvider, langContext, uiIn, useUi } from "@/i18n"
 import { requireSignIn } from "@/lib/auth-gate"
+import { attribute, loadCodeSize } from "@/lib/code-size"
 import appCss from "../styles.css?url"
 import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
 
@@ -21,6 +22,9 @@ export const Route = createRootRoute({
     ])
     return context
   },
+  loader: () => loadCodeSize(),
+  // Later changes go straight to <html>, so there's nothing to load again.
+  staleTime: Infinity,
   head: ({ match }) => ({
     meta: [
       { charSet: "utf-8" },
@@ -69,8 +73,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     from: rootRouteId,
     select: (m) => m.context.lang,
   })
+  const codeSize = attribute(Route.useLoaderData())
+
   return (
-    <html lang={lang}>
+    <html lang={lang} data-code-size={codeSize}>
       <head>
         <HeadContent />
       </head>
