@@ -39,7 +39,7 @@ export function CodeSnippet({
   return (
     <pre
       className={cn(
-        "overflow-x-auto rounded-xl bg-code px-3 py-3 font-mono text-[0.8438rem] leading-[1.375rem] [tab-size:4] text-code-foreground ring-1 ring-foreground/10 sm:px-4",
+        "overflow-x-auto rounded-xl bg-code px-3 py-3 font-mono code-text [tab-size:4] text-code-foreground ring-1 ring-foreground/10 sm:px-4",
         wrap && "[overflow-wrap:anywhere] whitespace-pre-wrap sm:whitespace-pre"
       )}
     >

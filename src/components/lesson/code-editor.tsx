@@ -133,9 +133,9 @@ const TEXT =
 const GIVEN = `${TEXT} border-foreground/10 bg-muted/70`
 
 // No registry ships a code editor. This is a transparent textarea over colored text,
-// both in one grid cell so they share every line break and character width.
-// Phones get 16px text, because iOS zooms the page into any field smaller than that,
-// and lines wrap there instead of scrolling sideways.
+// in the same box so they share every line break and character width.
+// Lines wrap on phones instead of scrolling sideways. The learner picks the font
+// size, and `code-field` keeps iPhones from zooming in on the small ones.
 export function CodeEditor({
   value,
   onChange,
@@ -155,7 +155,6 @@ export function CodeEditor({
   const widest = Math.max(...[...rows, ...given].map((r) => r.length), 1)
   const ext = fileName.split(".").pop()
   const field = useRef<HTMLTextAreaElement>(null)
-  const layer = `${TEXT} col-start-1 row-start-1`
 
   return (
     <div className="overflow-hidden rounded-xl bg-code text-code-foreground ring-1 ring-foreground/10 focus-within:ring-2 focus-within:ring-ok/50">
@@ -172,7 +171,7 @@ export function CodeEditor({
           <div className="ml-auto flex items-center gap-1">{actions}</div>
         )}
       </div>
-      <div className="overflow-x-auto font-mono text-base leading-6 sm:text-[0.8438rem] sm:leading-[1.375rem]">
+      <div className="overflow-x-auto font-mono code-text max-sm:[--code-base-line:1.5rem] max-sm:[--code-base:1rem]">
         <div
           className="sm:min-w-(--code-w)"
           style={
@@ -184,22 +183,26 @@ export function CodeEditor({
               <Colored src={before} ext={ext} />
             </pre>
           )}
-          <div className="grid">
-            <pre aria-hidden="true" className={layer}>
-              <Colored src={value} ext={ext} />
+          <div className="relative">
+            <pre
+              aria-hidden="true"
+              className={`${TEXT} min-h-[calc(var(--rows)*1lh+1.5rem)]`}
+              style={{ "--rows": minRows } as CSSProperties}
+            >
+              {/* A pre leaves out its last line break, but the caret can sit after it. */}
+              <Colored src={`${value}\n`} ext={ext} />
             </pre>
             <textarea
               ref={field}
               aria-label={label}
               value={value}
-              rows={Math.max(rows.length, minRows)}
               placeholder={placeholder}
               onChange={(e) => onChange(readPlain(e))}
               onKeyDown={(e) => insertTab(e, onChange)}
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
-              className={`${layer} block h-full w-full resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none selection:bg-ok/20 placeholder:text-code-muted`}
+              className={`${TEXT} code-field absolute inset-0 block h-full w-full resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none selection:bg-ok/20 placeholder:text-code-muted`}
             />
           </div>
           {after && (
