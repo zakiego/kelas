@@ -1,13 +1,14 @@
 import type { WriteLang } from "@/lessons/types"
+import { FAIL_RUNTIME, faultOf, type Fault } from "./fault"
 
-export type CallResult = { value?: unknown; error?: string }
+export type CallResult = { value?: unknown; error?: Fault }
 export type RunResult =
-  { ok: true; values: CallResult[] } | { ok: false; error: string }
-export type ScriptResult = { logs: string[]; error?: string }
+  { ok: true; values: CallResult[] } | { ok: false; error: Fault }
+export type ScriptResult = { logs: string[]; error?: Fault }
 
 const WORKER_SRC = `
 const safe = (v) => { try { structuredClone(v); return v } catch { return String(v) } }
-const msg = (e) => String((e && e.message) || e)
+const msg = (e) => (e && e.fault) || { text: String((e && e.message) || e) }
 const fmt = (v) => typeof v === "string" ? v : (() => { try { return JSON.stringify(v) ?? String(v) } catch { return String(v) } })()
 self.onmessage = (e) => {
   const { id, mode, src, name, calls } = e.data
@@ -22,7 +23,7 @@ self.onmessage = (e) => {
   let fn
   try { fn = new Function(src + "\\nreturn typeof " + name + " === 'function' ? " + name + " : undefined")() }
   catch (err) { self.postMessage({ id, ok: false, error: msg(err) }); return }
-  if (typeof fn !== "function") { self.postMessage({ id, ok: false, error: name + " is not defined" }); return }
+  if (typeof fn !== "function") { self.postMessage({ id, ok: false, error: { text: name + " is not defined" } }); return }
   const values = calls.map((args) => { try { return { value: safe(fn(...args)) } } catch (err) { return { error: msg(err) } } })
   self.postMessage({ id, ok: true, values })
 }`
@@ -62,7 +63,10 @@ function post<T>(message: object, timeoutMs: number, onTimeout: T): Promise<T> {
   })
 }
 
-const stopped = (ms: number) => `Stopped after ${ms / 1000}s. Infinite loop?`
+const stopped = (ms: number): Fault => ({
+  key: "stopped",
+  args: [String(ms / 1000)],
+})
 
 export function runFunction(
   src: string,
@@ -87,7 +91,7 @@ async function toJs(src: string, lang: WriteLang) {
     transforms: ["typescript", "jsx", "imports"],
     production: true,
   })
-  return UI_RUNTIME + code
+  return FAIL_RUNTIME + UI_RUNTIME + code
 }
 
 // `sim` is a step's own JavaScript, run after the learner's code.
@@ -104,7 +108,7 @@ export async function runScript(
     } catch (err) {
       return {
         logs: [],
-        error: String((err as Error).message),
+        error: faultOf(err),
       } satisfies ScriptResult
     }
   }

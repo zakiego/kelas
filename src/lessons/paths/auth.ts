@@ -1,4 +1,4 @@
-import type { Path } from "../types"
+import { definePath } from "../types"
 
 const SESSIONS =
   'const sessions = new Map()\nsessions.set("s_81f3", "Ana")\nsessions.set("s_04bc", "Budi")\n'
@@ -7,7 +7,7 @@ const TOKENS =
   'const tokens = new Map()\ntokens.set("r_52c9", "Ana")\ntokens.set("r_77aa", "Budi")\ntokens.set("r_e310", "Ana")\n'
 const LEFT = "for (const [id, owner] of tokens) console.log(id, owner)"
 
-export const auth: Path = {
+export const auth = definePath({
   slug: "auth",
   title: "How auth works",
   summary: "Where to keep a JWT, how tokens get stolen and how to log out",
@@ -838,4 +838,4 @@ export const auth: Path = {
       ],
     },
   ],
-}
+})

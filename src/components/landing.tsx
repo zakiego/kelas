@@ -4,6 +4,7 @@ import { ArrowRightIcon, CheckIcon } from "lucide-react"
 import { AccountButton, useAccount } from "@/components/account"
 import { Brand } from "@/components/brand"
 import { HashLab } from "@/components/lesson/hash-lab"
+import { LanguageMenu } from "@/components/language"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -14,29 +15,29 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { getPath, paths } from "@/lessons"
+import { useLessons, useUi } from "@/i18n"
 import { useSnapshot } from "@/hooks/use-progress"
 import { currentStats } from "@/lib/learner"
 import { cn } from "@/lib/utils"
 
-const hashing = getPath("hashing")!
-
-type StartLink = { label: string; path: string; lesson: string }
-
-const FIRST: StartLink = {
-  label: "Start with hashing",
-  path: "hashing",
-  lesson: "what",
+type StartLink = {
+  label: string
+  path: string
+  lesson: string
+  returning?: boolean
 }
 
 // A new visitor starts the hashing path. Someone with progress goes back to
 // the lesson they left, the same rule the app home uses.
-function useStartLink(): StartLink & { returning?: boolean } {
+function useStartLink(): StartLink {
+  const t = useUi().landing
+  const { paths } = useLessons()
   const snap = useSnapshot(useLoaderData({ from: "/" }).snapshot)
-  const { stats, current } = currentStats(snap)
-  if (!current || !stats.some((s) => s.steps > 0)) return FIRST
+  const { stats, current } = currentStats(paths, snap)
+  if (!current || !stats.some((s) => s.steps > 0))
+    return { label: t.startHashing, path: "hashing", lesson: "what" }
   return {
-    label: "Continue learning",
+    label: t.continueLearning,
     returning: true,
     path: current.path.slug,
     lesson: current.path.lessons[current.nextIndex].slug,
@@ -64,6 +65,9 @@ function StartButton({ link }: { link: StartLink }) {
 export function Landing() {
   const start = useStartLink()
   const { user } = useAccount()
+  const { paths } = useLessons()
+  const ui = useUi()
+  const t = ui.landing
 
   return (
     <div className="landing min-h-svh bg-background text-foreground">
@@ -76,7 +80,7 @@ export function Landing() {
             className="ml-3 text-muted-foreground"
             render={<Link to="/paths" />}
           >
-            Paths
+            {ui.nav.paths}
           </Button>
           {(user || start.returning) && (
             <Button
@@ -85,10 +89,11 @@ export function Landing() {
               className="text-muted-foreground"
               render={<Link to="/home" />}
             >
-              Home
+              {ui.nav.home}
             </Button>
           )}
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1">
+            <LanguageMenu />
             <AccountButton />
           </div>
         </div>
@@ -108,10 +113,10 @@ export function Landing() {
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 md:pt-20 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-16 lg:pt-24 lg:pb-28">
             <div className="flex flex-col items-start gap-5">
               <h1 className="max-w-[14ch] text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-                Learn how code works by trying it
+                {t.title}
               </h1>
               <p className="max-w-md text-base text-muted-foreground sm:text-lg">
-                Short lessons you play in the browser
+                {t.subtitle}
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-2">
                 <StartButton link={start} />
@@ -121,7 +126,7 @@ export function Landing() {
                   className="h-11 px-4 text-[0.9375rem]"
                   render={<Link to="/paths" />}
                 >
-                  See all paths
+                  {t.seeAll}
                 </Button>
               </div>
             </div>
@@ -133,7 +138,7 @@ export function Landing() {
         <Separator />
 
         <section className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-16 sm:px-6 md:py-20">
-          <h2 className="text-2xl font-semibold tracking-tight">Pick a path</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">{t.pick}</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {paths.map((p) => (
               <Card
@@ -154,7 +159,7 @@ export function Landing() {
                 </CardHeader>
                 <CardFooter className="mt-auto gap-3 text-xs text-muted-foreground">
                   <span>{p.lang}</span>
-                  <span>{p.lessons.length} lessons</span>
+                  <span>{ui.common.lessons(p.lessons.length)}</span>
                   <ArrowRightIcon
                     className="ml-auto size-3.5 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 group-hover:text-foreground"
                     aria-hidden="true"
@@ -170,7 +175,7 @@ export function Landing() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-6 text-[0.8125rem] text-muted-foreground sm:px-6">
           <Brand />
           <a href="https://zakiego.com" className="hover:text-foreground">
-            Made by Zakiego
+            {t.madeBy}
           </a>
         </div>
       </footer>
@@ -180,7 +185,10 @@ export function Landing() {
 
 function TryCard() {
   const [done, setDone] = useState(false)
+  const hashing = useLessons().getPath("hashing")!
   const first = hashing.lessons[0]
+  const ui = useUi()
+  const t = ui.landing
 
   return (
     <div className="relative lg:pt-6">
@@ -189,7 +197,7 @@ function TryCard() {
         className="absolute inset-x-6 -top-3 hidden h-24 rotate-[-2deg] rounded-2xl bg-card/70 ring-1 ring-foreground/10 lg:block"
       >
         <p className="px-5 pt-4 text-[0.8125rem] font-medium text-muted-foreground">
-          Lesson 1 · {first.title}
+          {t.firstLesson(first.title)}
         </p>
       </div>
       <Card className="relative gap-0 rounded-2xl py-0 shadow-[0_24px_48px_-24px_color-mix(in_oklch,var(--foreground)_25%,transparent)]">
@@ -216,10 +224,10 @@ function TryCard() {
             {done ? (
               <span className="flex animate-rise items-center gap-2 [animation-duration:220ms]">
                 <CheckIcon className="size-4 shrink-0" aria-hidden="true" />
-                Nice work
+                {ui.common.niceWork}
               </span>
             ) : (
-              "Finish the step to continue"
+              t.finishStep
             )}
           </p>
           {done ? (
@@ -232,11 +240,11 @@ function TryCard() {
                 />
               }
             >
-              Start lesson 1
+              {t.startLesson}
             </Button>
           ) : (
             <Button className="h-10 px-4" variant="outline" disabled>
-              Start lesson 1
+              {t.startLesson}
             </Button>
           )}
         </CardFooter>

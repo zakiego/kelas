@@ -1,4 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk"
+import type { Lang } from "@/i18n/lang"
+import { LANG_IN_ENGLISH } from "./tutor.server"
 import type { Block } from "@/lessons/types"
 import type { EssayGrade } from "./essay"
 
@@ -70,6 +72,7 @@ export async function gradeEssay(
   client: Anthropic,
   step: EssayStep,
   answer: string,
+  lang: Lang,
   signal?: AbortSignal
 ) {
   const message = await client.beta.messages.create(
@@ -84,6 +87,10 @@ export async function gradeEssay(
       system: [
         { type: "text", text: RULES },
         { type: "text", text: rubric(step) },
+        {
+          type: "text",
+          text: `The learner's app is set to ${LANG_IN_ENGLISH[lang]}, so they read the question in that language. Write the feedback in the language they answered in. When you can't tell which that is, use ${LANG_IN_ENGLISH[lang]}.`,
+        },
       ],
       // Only the learner's words go in the user turn, quoted so they can't
       // break out of it.

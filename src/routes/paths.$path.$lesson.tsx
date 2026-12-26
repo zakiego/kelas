@@ -8,16 +8,19 @@ import {
 import { LockIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FinishLink, FocusPlayer } from "@/components/lesson/focus-player"
-import { getPathLesson, progressKey } from "@/lessons"
+import { lessonsIn, useLessons, useUi } from "@/i18n"
+import { english, progressKey } from "@/lessons"
 import { highlightLesson } from "@/lib/highlight"
 import { readSnapshot, saveLast, useSnapshot } from "@/hooks/use-progress"
 
 export const Route = createFileRoute("/paths/$path/$lesson")({
-  loader: async ({ params }) => {
-    if (!getPathLesson(params.path, params.lesson)) throw notFound()
+  loader: async ({ params, context }) => {
+    if (!english.getPathLesson(params.path, params.lesson)) throw notFound()
+    // Without its colors a lesson still works, so a dropped connection here
+    // doesn't take the page down.
     const tokens = await highlightLesson({
-      data: { path: params.path, lesson: params.lesson },
-    })
+      data: { path: params.path, lesson: params.lesson, lang: context.lang },
+    }).catch(() => undefined)
     return {
       path: params.path,
       lesson: params.lesson,
@@ -25,8 +28,11 @@ export const Route = createFileRoute("/paths/$path/$lesson")({
       snapshot: readSnapshot(),
     }
   },
-  head: ({ params }) => {
-    const hit = getPathLesson(params.path, params.lesson)
+  head: ({ params, match }) => {
+    const hit = lessonsIn(match.context.lang).getPathLesson(
+      params.path,
+      params.lesson
+    )
     return {
       meta: hit
         ? [
@@ -42,6 +48,8 @@ export const Route = createFileRoute("/paths/$path/$lesson")({
 function PathLessonPage() {
   const params = Route.useLoaderData()
   const navigate = useNavigate()
+  const t = useUi().path
+  const { getPathLesson } = useLessons()
   const { path, lesson, index, prev } = getPathLesson(
     params.path,
     params.lesson
@@ -65,7 +73,7 @@ function PathLessonPage() {
 
   useEffect(() => {
     saveLast(path.slug, lesson.slug)
-  }, [path, lesson])
+  }, [path.slug, lesson.slug])
 
   if (locked && prev) {
     return (
@@ -74,7 +82,7 @@ function PathLessonPage() {
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Back to path"
+            aria-label={t.backToPath}
             onClick={toPath}
           >
             <XIcon />
@@ -87,7 +95,7 @@ function PathLessonPage() {
               aria-hidden="true"
             />
           </span>
-          <h1 className="text-2xl font-semibold tracking-tight">Locked</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t.locked}</h1>
           <FinishLink
             render={
               <Link
@@ -96,7 +104,7 @@ function PathLessonPage() {
               />
             }
           >
-            Finish {prev.title} first
+            {t.finishFirst(prev.title)}
           </FinishLink>
         </main>
       </div>
@@ -111,7 +119,7 @@ function PathLessonPage() {
       initialDone={steps(lesson.slug)}
       tokens={params.tokens}
       onExit={toPath}
-      finishTitle={next ? "Lesson complete" : "Path complete"}
+      finishTitle={next ? t.lessonComplete : t.pathComplete}
       next={
         next ? (
           <FinishLink
@@ -122,12 +130,10 @@ function PathLessonPage() {
               />
             }
           >
-            Next
+            {t.next}
           </FinishLink>
         ) : (
-          <FinishLink render={<Link to="/paths" />}>
-            Find another path
-          </FinishLink>
+          <FinishLink render={<Link to="/paths" />}>{t.findAnother}</FinishLink>
         )
       }
     />

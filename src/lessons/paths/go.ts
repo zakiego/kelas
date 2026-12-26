@@ -1,6 +1,6 @@
-import type { Path } from "../types"
+import { definePath } from "../types"
 
-export const go: Path = {
+export const go = definePath({
   slug: "go",
   title: "Learn Go",
   summary: "From your first program to loops, one small step at a time",
@@ -158,4 +158,4 @@ export const go: Path = {
       ],
     },
   ],
-}
+})

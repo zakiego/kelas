@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { useSearch } from "@tanstack/react-router"
 import { ChevronDownIcon, PlusIcon } from "lucide-react"
-import { BlockView, kindLabel } from "@/components/lesson/block-view"
+import { BlockView } from "@/components/lesson/block-view"
 import { EssayBlock } from "@/components/lesson/essay-block"
 import { Figure } from "@/components/lesson/figures"
 import { LessonFooter } from "@/components/lesson/focus-player"
@@ -41,11 +41,15 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { paths } from "@/lessons"
+import { en } from "@/i18n/en"
+import { english } from "@/lessons"
 import type { Block } from "@/lessons/types"
 import { cn } from "@/lib/utils"
 
-const allBlocks = paths.flatMap((p) => p.lessons.flatMap((l) => l.blocks))
+const kindLabel = en.player.kinds
+const allBlocks = english.paths.flatMap((p) =>
+  p.lessons.flatMap((l) => l.blocks)
+)
 const firstOfKind = Object.keys(kindLabel).flatMap((kind) => {
   const block = allBlocks.find((b) => b.kind === kind)
   return block ? [block] : []

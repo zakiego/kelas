@@ -1,6 +1,6 @@
-import type { Path } from "../types"
+import { definePath } from "../types"
 
-export const uiSdk: Path = {
+export const uiSdk = definePath({
   slug: "ui-sdk",
   title: "Learn ui-sdk",
   summary: "Build accessible UI from behaviors you style yourself",
@@ -130,7 +130,7 @@ export const uiSdk: Path = {
             "  return (\n    <Switch checked={on} onCheckedChange={setOn}>\n      <SwitchThumb />\n    </Switch>\n  )",
           expected:
             "Press 1: the switch is off, on is false\nPress 2: the switch is on, on is true",
-          sim: 'const ui = __ui(Alerts)\nif (!ui.has("SwitchThumb")) throw new Error("The switch has no thumb inside")\nfor (const n of [1, 2]) {\n  ui.click("Switch")\n  console.log(`Press ${n}: the switch is ${ui.checked("Switch") ? "on" : "off"}, on is ${ui.state()}`)\n}',
+          sim: 'const ui = __ui(Alerts)\nif (!ui.has("SwitchThumb")) __fail("noThumb")\nfor (const n of [1, 2]) {\n  ui.click("Switch")\n  console.log(`Press ${n}: the switch is ${ui.checked("Switch") ? "on" : "off"}, on is ${ui.state()}`)\n}',
           hints: [
             "on decides what the switch shows, so the switch can't keep its own state",
             "It has to be told its value, and it has to ask you when someone presses it",
@@ -188,7 +188,7 @@ export const uiSdk: Path = {
             "      <DialogTrigger>Share</DialogTrigger>\n      <DialogContent>\n        <DialogTitle>Share link</DialogTitle>\n      </DialogContent>\n    </Dialog>\n  )\n}",
           solution: "    <Dialog open={open} onOpenChange={setOpen}>",
           expected: "Press Share: open is true\nPress Escape: open is false",
-          sim: 'const ui = __ui(Share)\nfor (const [press, next] of [["Share", true], ["Escape", false]]) {\n  ui.openChange(next)\n  if (!ui.follows("Dialog", "open")) throw new Error("The dialog ignores open")\n  console.log(`Press ${press}: open is ${ui.state()}`)\n}',
+          sim: 'const ui = __ui(Share)\nfor (const [press, next] of [["Share", true], ["Escape", false]]) {\n  ui.openChange(next)\n  if (!ui.follows("Dialog", "open")) __fail("ignoresOpen")\n  console.log(`Press ${press}: open is ${ui.state()}`)\n}',
           hints: [
             "This is the same deal as the switch: you hold the state, and the dialog asks to change it",
             "A switch has checked and onCheckedChange. A dialog's value is called open, so what's its callback?",
@@ -297,4 +297,4 @@ export const uiSdk: Path = {
       ],
     },
   ],
-}
+})

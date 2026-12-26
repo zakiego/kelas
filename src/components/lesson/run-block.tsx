@@ -3,6 +3,8 @@ import { CheckIcon, PlayIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { CodeEditor } from "./code-editor"
+import { useUi } from "@/i18n"
+import { faultText } from "@/lib/fault"
 import { runScript, type ScriptResult } from "@/lib/run-code"
 import { cn } from "@/lib/utils"
 
@@ -34,6 +36,7 @@ export function RunBlock({
   done,
   onDone,
 }: Props) {
+  const t = useUi()
   const [src, setSrc] = useState(done ? solution : starter)
   const [out, setOut] = useState<ScriptResult | null>(null)
   const [running, setRunning] = useState(false)
@@ -53,7 +56,7 @@ export function RunBlock({
         setSolved(true)
         onDone()
       }
-    } else if (src !== starter) setTries((t) => t + 1)
+    } else if (src !== starter) setTries((n) => n + 1)
   }
 
   const wrong = !!out && !solved && !ranStarter
@@ -70,16 +73,20 @@ export function RunBlock({
         {solved && (
           <CheckIcon className="size-3.5 text-ok" aria-hidden="true" />
         )}
-        {solved ? "Output matches" : "Output"}
+        {solved ? t.run.matches : t.run.output}
       </p>
       {out.logs.map((l, i) => (
         <p key={i} className="whitespace-pre-wrap">
           {l}
         </p>
       ))}
-      {out.error && <p className="whitespace-pre-wrap text-bad">{out.error}</p>}
+      {out.error && (
+        <p className="whitespace-pre-wrap text-bad">
+          {faultText(t, out.error)}
+        </p>
+      )}
       {!out.logs.length && !out.error && (
-        <p className="text-muted-foreground">Nothing printed</p>
+        <p className="text-muted-foreground">{t.run.nothing}</p>
       )}
     </div>
   )
@@ -90,7 +97,7 @@ export function RunBlock({
       <CodeEditor
         value={src}
         onChange={setSrc}
-        label="Code"
+        label={t.common.code}
         fileName={`main.${lang}`}
         live={false}
         actions={
@@ -105,7 +112,7 @@ export function RunBlock({
             ) : (
               <PlayIcon data-icon="inline-start" />
             )}
-            Run
+            {t.common.run}
           </Button>
         }
         footer={output}
@@ -117,12 +124,15 @@ export function RunBlock({
               className="text-[0.8125rem] text-muted-foreground"
               aria-live="polite"
             >
-              <span className="font-semibold text-bad">Not quite.</span> {hint}
+              <span className="font-semibold text-bad">
+                {t.common.notQuite}
+              </span>{" "}
+              {hint}
             </p>
           )}
           {tries > 1 && !solved && (
             <Button variant="ghost" onClick={() => setSrc(solution)}>
-              Show answer
+              {t.common.showAnswer}
             </Button>
           )}
         </div>

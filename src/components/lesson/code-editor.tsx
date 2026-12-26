@@ -20,6 +20,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useUi } from "@/i18n"
 import { canFormat, loadFormatter } from "@/lib/format-code"
 import { cn } from "@/lib/utils"
 import { useSuggestions } from "./suggestions"
@@ -89,12 +90,6 @@ function swapText(el: HTMLTextAreaElement, text: string, caret: number) {
     if (was instanceof HTMLElement) was.focus({ preventScroll: true })
   }
   window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" })
-}
-
-const NOTES = {
-  tidy: "Formatted",
-  unread: "Can't format this yet. It isn't finished or has a typo",
-  offline: "Format didn't load. Check your connection and try again",
 }
 
 const SYMBOLS = [
@@ -193,6 +188,7 @@ export function CodeEditor({
   actions,
   footer,
 }: Props) {
+  const t = useUi().editor
   const rows = value.split("\n")
   const given = [before, after].flatMap((s) => s?.split("\n") ?? [])
   const widest = Math.max(...[...rows, ...given].map((r) => r.length), 1)
@@ -213,7 +209,7 @@ export function CodeEditor({
   const old = useRef({ src: "", caret: 0 })
   const [result, setResult] = useState<{
     src: string
-    is: keyof typeof NOTES
+    is: "tidy" | "unread" | "offline"
   }>()
   // Typing on, or undoing, makes the last result old news.
   const note = result?.src === value ? result.is : undefined
@@ -247,7 +243,7 @@ export function CodeEditor({
         {live && (
           <span className="ml-1 inline-flex items-center gap-1.5 text-xs">
             <span className="size-1.5 rounded-full bg-ok" aria-hidden="true" />
-            live
+            {t.live}
           </span>
         )}
         <div className="ml-auto flex items-center gap-1">
@@ -274,10 +270,10 @@ export function CodeEditor({
                 ) : (
                   <TextAlignStartIcon data-icon="inline-start" />
                 )}
-                Format
+                {t.format}
               </TooltipTrigger>
               <TooltipContent>
-                Line breaks and spacing <Kbd>{mac ? "⇧⌥F" : "Shift Alt F"}</Kbd>
+                {t.formatAbout} <Kbd>{mac ? "⇧⌥F" : "Shift Alt F"}</Kbd>
               </TooltipContent>
             </Tooltip>
           )}
@@ -353,12 +349,12 @@ export function CodeEditor({
             : "sr-only"
         }
       >
-        {note && NOTES[note]}
+        {note && t.notes[note]}
       </p>
       {symbols && (
         <div
           role="group"
-          aria-label="Code symbols"
+          aria-label={t.symbols}
           className="hidden [scrollbar-width:none] overflow-x-auto border-t border-foreground/10 bg-background p-1 pointer-coarse:flex"
         >
           {SYMBOLS.map((s) => (

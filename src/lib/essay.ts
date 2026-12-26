@@ -1,8 +1,16 @@
+import type { Lang } from "@/i18n/lang"
+
 // Shared by the essay step and its API route.
 
 export const MAX_ESSAY_CHARS = 1500
 
-export type EssayRequest = { lesson: string; step: number; answer: string }
+export type EssayRequest = {
+  lesson: string
+  step: number
+  answer: string
+  // What the app is set to, for feedback on an answer that doesn't show a language.
+  lang: Lang
+}
 
 export type EssayGrade = {
   pass: boolean

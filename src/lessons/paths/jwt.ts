@@ -1,11 +1,11 @@
-import type { Path } from "../types"
+import { definePath } from "../types"
 
 const HEADER = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
 const PAYLOAD = "eyJuYW1lIjoiQW5hIiwiYWRtaW4iOmZhbHNlfQ"
 const SIGNATURE = "W-Ug4nnQ7P9HV2kPVqQWaOSXqTo2VYb0X9Kd7V6Rz70"
 const TOKEN = `${HEADER}.${PAYLOAD}.${SIGNATURE}`
 
-export const jwt: Path = {
+export const jwt = definePath({
   slug: "jwt",
   title: "How JWTs work",
   summary: "How a site remembers you're logged in, and why it can't be faked",
@@ -243,4 +243,4 @@ export const jwt: Path = {
       ],
     },
   ],
-}
+})

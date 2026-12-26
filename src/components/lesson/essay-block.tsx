@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { useUi } from "@/i18n"
 import { MAX_ESSAY_CHARS, type EssayReply } from "@/lib/essay"
 import { cn } from "@/lib/utils"
 
@@ -55,6 +56,8 @@ export function EssayBlock({
   done = false,
   onDone,
 }: Props) {
+  const ui = useUi()
+  const t = ui.essay
   const [text, setText] = useState("")
   const [tries, setTries] = useState(0)
   const [fails, setFails] = useState(0)
@@ -123,14 +126,14 @@ export function EssayBlock({
       </p>
 
       {finished ? (
-        answer && <Written label="Your answer">{answer}</Written>
+        answer && <Written label={t.yours}>{answer}</Written>
       ) : (
         <div className="flex flex-col gap-1.5">
           <Textarea
             ref={field}
             aria-labelledby={id}
             aria-describedby={`${id}-reply`}
-            placeholder="In your own words, English or Indonesian"
+            placeholder={t.placeholder}
             value={text}
             onChange={(e) => keep({ text: e.target.value, tries })}
             onKeyDown={(e) => {
@@ -146,7 +149,7 @@ export function EssayBlock({
           />
           {left <= 200 && (
             <p className="text-right text-xs text-muted-foreground tabular-nums">
-              {left} left
+              {t.left(left)}
             </p>
           )}
         </div>
@@ -158,30 +161,30 @@ export function EssayBlock({
             <span
               className={cn("font-semibold", passed ? "text-ok" : "text-bad")}
             >
-              {passed ? "Right." : "Not yet."}
+              {passed ? ui.common.right : t.notYet}
             </span>{" "}
             {reply.feedback}
           </p>
         ) : failed && !finished ? (
-          <p>
-            {reply.kind === "busy"
-              ? "That's a lot of checks in a row. Wait a minute, then try again."
-              : "The check isn't working right now. Your answer is still here, so try again."}
-          </p>
+          <p>{reply.kind === "busy" ? t.busy : t.down}</p>
         ) : null}
       </div>
 
       {finished ? (
-        <Written label="Sample answer">{sample}</Written>
+        <Written label={t.sample}>{sample}</Written>
       ) : (
         <div className="flex min-h-8 flex-wrap items-center gap-2">
           <Button type="submit" disabled={!canCheck}>
             {checking && <Spinner data-icon="inline-start" />}
-            {checking ? "Checking" : failed ? "Try again" : "Check"}
+            {checking
+              ? t.checking
+              : failed
+                ? ui.common.tryAgain
+                : ui.common.check}
           </Button>
           {!checking && (tries >= TRIES || fails >= FAILS) && (
             <Button variant="ghost" type="button" onClick={finish}>
-              {fails >= FAILS ? "Compare it yourself" : "Show sample answer"}
+              {fails >= FAILS ? t.compare : t.showSample}
             </Button>
           )}
         </div>

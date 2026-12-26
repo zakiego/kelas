@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { SettingsIcon } from "lucide-react"
+import { LanguageItems } from "@/components/language"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -8,8 +9,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useUi } from "@/i18n"
 import {
   CODE_SIZES,
   currentCodeSize,
@@ -19,26 +22,31 @@ import {
 
 // Settings a learner needs mid-lesson. Each one is a group in this menu.
 export function LessonSettings() {
+  const t = useUi().settings
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon" aria-label="Settings" />}
+        render={<Button variant="ghost" size="icon" aria-label={t.title} />}
       >
         <SettingsIcon />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-44">
+      <DropdownMenuContent align="end" className="w-48">
         <CodeSizeGroup />
+        <DropdownMenuSeparator />
+        <LanguageItems />
       </DropdownMenuContent>
     </DropdownMenu>
   )
 }
 
 function CodeSizeGroup() {
+  const t = useUi().settings
   const [size, setSize] = useState(currentCodeSize)
 
   return (
     <DropdownMenuGroup>
-      <DropdownMenuLabel>Code size</DropdownMenuLabel>
+      <DropdownMenuLabel>{t.codeSize}</DropdownMenuLabel>
       <DropdownMenuRadioGroup
         value={size}
         onValueChange={(next) => {
@@ -46,7 +54,7 @@ function CodeSizeGroup() {
           saveCodeSize(next as CodeSize)
         }}
       >
-        {CODE_SIZES.map(({ value, label }) => (
+        {CODE_SIZES.map((value) => (
           <DropdownMenuRadioItem
             key={value}
             value={value}
@@ -54,7 +62,7 @@ function CodeSizeGroup() {
             closeOnSelect={false}
             className="pointer-coarse:py-2.5"
           >
-            {label}
+            {t.codeSizes[value]}
           </DropdownMenuRadioItem>
         ))}
       </DropdownMenuRadioGroup>

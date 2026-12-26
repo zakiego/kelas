@@ -1,14 +1,25 @@
+import { FAIL_RUNTIME, faultText, type Fault } from "./fault"
 import { runScript } from "./run-code"
 import { checkTypes } from "./type-check"
+import type { Ui } from "@/i18n/en"
 import type { WriteBlock } from "@/lessons/types"
 
 export type Grade = {
   status: "right" | "wrong" | "offline"
   logs: string[]
-  error?: string
+  error?: Fault
   // Why it's wrong, when the output alone doesn't show it.
-  notes: string[]
+  notes: Note[]
 }
+
+// Points at the message instead of holding it, so a note already on screen follows
+// the language too.
+export type Note =
+  | { kind: "types"; fault: Fault }
+  | { kind: "untyped"; name: string }
+  | { kind: "probe"; at: number }
+  | { kind: "case"; at: number; got: string; error?: Fault }
+  | { kind: "needs" }
 
 const norm = (s: string) =>
   s
@@ -32,12 +43,37 @@ const bare = (src: string) =>
 
 async function run(src: string, { lang, page, sim }: WriteBlock) {
   if (lang !== "js") return runScript(src, lang, sim)
-  const setup = page ? (await import("./page-lite")).PAGE_RUNTIME : ""
+  const setup = page
+    ? FAIL_RUNTIME + (await import("./page-lite")).PAGE_RUNTIME
+    : ""
   // Strict mode, so a variable that was never declared is an error.
   return runScript(`"use strict"\n${setup}${src}`, lang, sim)
 }
 
-const quote = (s: string) => (s ? s.split("\n").join(", ") : "nothing")
+const oneLine = (s: string) => s.split("\n").join(", ")
+
+export function noteText(t: Ui, block: WriteBlock, note: Note) {
+  switch (note.kind) {
+    case "types":
+      return faultText(t, note.fault)
+    case "untyped":
+      return t.write.untyped(note.name)
+    case "probe":
+      return block.types?.probes?.[note.at].say ?? ""
+    case "needs":
+      return block.needs?.say ?? ""
+    case "case": {
+      const { when, expected } = block.cases![note.at]
+      return note.error
+        ? t.write.alsoWhenError(
+            when,
+            oneLine(expected),
+            faultText(t, note.error)
+          )
+        : t.write.alsoWhen(when, oneLine(expected), oneLine(note.got))
+    }
+  }
+}
 
 export async function gradeWrite(
   block: WriteBlock,
@@ -46,7 +82,7 @@ export async function gradeWrite(
   const { lang, before, after, expected, cases = [], types } = block
   const mine = lang === "go" || lang === "http" ? src : guard(src)
   const main = await run(joinCode(before, mine, after), block)
-  const grade = (status: Grade["status"], notes: string[] = []) => ({
+  const grade = (status: Grade["status"], notes: Note[] = []) => ({
     ...main,
     status,
     notes,
@@ -60,10 +96,16 @@ export async function gradeWrite(
       probes: probes.map((p) => p.code),
     })
     if (!found) return grade("offline")
-    if (found.errors.length) return grade("wrong", found.errors)
-    const notes = [
-      ...found.untyped.map((name) => `${name} has no type written on it`),
-      ...probes.filter((p, i) => found.probes[i] === !!p.bad).map((p) => p.say),
+    if (found.errors.length)
+      return grade(
+        "wrong",
+        found.errors.map((fault) => ({ kind: "types", fault }))
+      )
+    const notes: Note[] = [
+      ...found.untyped.map((name) => ({ kind: "untyped" as const, name })),
+      ...probes.flatMap((p, at) =>
+        found.probes[at] === !!p.bad ? [{ kind: "probe" as const, at }] : []
+      ),
     ]
     if (notes.length) return grade("wrong", notes.slice(0, 1))
   }
@@ -71,19 +113,17 @@ export async function gradeWrite(
   if (main.error || norm(main.logs.join("\n")) !== norm(expected))
     return grade("wrong")
 
-  for (const c of cases) {
+  for (const [at, c] of cases.entries()) {
     const res = await run(
       joinCode(c.before ?? before, mine, c.after ?? after),
       block
     )
     const got = norm(res.logs.join("\n"))
     if (res.error || got !== norm(c.expected))
-      return grade("wrong", [
-        `It should also work when ${c.when}. Then it should print ${quote(c.expected)}, and yours prints ${res.error ? `an error: ${res.error}` : quote(got)}`,
-      ])
+      return grade("wrong", [{ kind: "case", at, got, error: res.error }])
   }
 
   if (block.needs && !block.needs.match.test(bare(src)))
-    return grade("wrong", [block.needs.say])
+    return grade("wrong", [{ kind: "needs" }])
   return grade("right")
 }

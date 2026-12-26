@@ -1,5 +1,11 @@
 import type { Block, Lesson } from "@/lessons/types"
-import { getPathLesson, getShort } from "@/lessons"
+import { lessonsIn } from "@/i18n"
+import type { Lang } from "@/i18n/lang"
+
+export const LANG_IN_ENGLISH: Record<Lang, string> = {
+  en: "English",
+  id: "Indonesian",
+}
 
 // The tutor's rules. Kept byte-for-byte stable so it caches with the lesson below it.
 export const TUTOR_RULES = `You are the tutor inside Kelas, a site that teaches computing to beginners one small step at a time. The learner selected something in a lesson, or opened the chat, and asked you about it.
@@ -107,7 +113,9 @@ function describe(block: Block, i: number) {
   }
 }
 
-export function findLesson(key: string) {
+// Load the language first, with `loadLang`.
+export function findLesson(key: string, lang: Lang) {
+  const { getPathLesson, getShort } = lessonsIn(lang)
   const [pathSlug, lessonSlug] = key.split("/")
   if (lessonSlug) {
     const hit = getPathLesson(pathSlug, lessonSlug)
@@ -117,7 +125,8 @@ export function findLesson(key: string) {
   return short ? { lesson: short as Lesson, course: short.topic } : null
 }
 
-// The whole lesson, stable for every turn in it, so it caches.
+// The whole lesson as the learner sees it, so the tutor talks about the same words.
+// Stable for every turn in it, so it caches once per language.
 export function lessonContext(lesson: Lesson, course: string) {
   const steps = lesson.blocks
     .map((b, i) => describe(b, i).filter(Boolean).join("\n"))
@@ -126,7 +135,12 @@ export function lessonContext(lesson: Lesson, course: string) {
 }
 
 // Changes every turn, so it goes last in the conversation, after the cached prefix.
-export function stepNote(lesson: Lesson, step: number, solved: boolean) {
+export function stepNote(
+  lesson: Lesson,
+  step: number,
+  solved: boolean,
+  lang: Lang
+) {
   const block = lesson.blocks[step]
   return `The learner is on step ${step + 1} of ${lesson.blocks.length}: "${block.title}" (${block.kind}). ${
     block.kind === "read"
@@ -134,5 +148,5 @@ export function stepNote(lesson: Lesson, step: number, solved: boolean) {
       : solved
         ? "They have SOLVED it, so you may give its full answer."
         : "They have NOT solved it yet, so guide and never give its answer."
-  }`
+  } Their app is set to ${LANG_IN_ENGLISH[lang]}: reply in ${LANG_IN_ENGLISH[lang]}, unless they write to you in another language.`
 }

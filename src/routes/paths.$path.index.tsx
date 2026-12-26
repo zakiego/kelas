@@ -4,16 +4,17 @@ import { AppShell } from "@/components/app-shell"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { readSnapshot, useSnapshot } from "@/hooks/use-progress"
-import { getPath, nextInRoadmap, progressKey } from "@/lessons"
+import { lessonsIn, useLessons, useUi } from "@/i18n"
+import { english, progressKey } from "@/lessons"
 import { cn } from "@/lib/utils"
 
 export const Route = createFileRoute("/paths/$path/")({
   loader: ({ params }) => {
-    if (!getPath(params.path)) throw notFound()
+    if (!english.getPath(params.path)) throw notFound()
     return { path: params.path, snapshot: readSnapshot() }
   },
-  head: ({ params }) => {
-    const path = getPath(params.path)
+  head: ({ params, match }) => {
+    const path = lessonsIn(match.context.lang).getPath(params.path)
     return {
       meta: path
         ? [
@@ -28,6 +29,8 @@ export const Route = createFileRoute("/paths/$path/")({
 
 function PathPage() {
   const { path: slug, snapshot } = Route.useLoaderData()
+  const t = useUi()
+  const { getPath, nextInRoadmap } = useLessons()
   const path = getPath(slug)!
   const { progress } = useSnapshot(snapshot)
   const done = path.lessons.map(
@@ -46,7 +49,7 @@ function PathPage() {
         <section className="flex flex-col gap-4 rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
           <div className="flex flex-col gap-1.5">
             <p className="text-[0.8125rem] font-medium text-ok">
-              {path.lang} · {minutes} min
+              {path.lang} · {t.common.minutes(minutes)}
             </p>
             <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">
               {path.title}
@@ -55,7 +58,7 @@ function PathPage() {
           <div className="flex items-center gap-3">
             <Progress
               value={(finished / path.lessons.length) * 100}
-              aria-label="Path progress"
+              aria-label={t.common.pathProgress}
               className="flex-1 flex-nowrap items-center [&_[data-slot=progress-track]]:h-2.5 [&_[data-slot=progress-track]>*]:bg-ok"
             />
             <span className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -64,7 +67,7 @@ function PathPage() {
           </div>
         </section>
 
-        <ol className="relative flex flex-col" aria-label="Lessons">
+        <ol className="relative flex flex-col" aria-label={t.path.lessons}>
           {path.lessons.map((l, i) => {
             const state = isDone(i)
               ? "done"
@@ -98,7 +101,7 @@ function PathPage() {
                   {state === "done" ? (
                     <CheckIcon className="size-5" strokeWidth={3} />
                   ) : state === "locked" ? (
-                    <LockIcon className="size-4" aria-label="Locked" />
+                    <LockIcon className="size-4" aria-label={t.path.locked} />
                   ) : (
                     i + 1
                   )}
@@ -119,7 +122,7 @@ function PathPage() {
                     {l.title}
                   </p>
                   <p className="text-[0.8125rem] text-muted-foreground">
-                    {l.minutes} min
+                    {t.common.minutes(l.minutes)}
                   </p>
                   {state !== "locked" && (
                     <Button
@@ -140,11 +143,11 @@ function PathPage() {
                     >
                       {state === "next"
                         ? done[i]
-                          ? "Continue"
-                          : "Start"
+                          ? t.common.continue
+                          : t.common.start
                         : state === "done"
-                          ? "Review"
-                          : "Open"}
+                          ? t.path.review
+                          : t.path.open}
                       {state === "next" && (
                         <ArrowRightIcon data-icon="inline-end" />
                       )}
@@ -164,7 +167,7 @@ function PathPage() {
           >
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-[0.8125rem] text-muted-foreground">
-                Next on the roadmap
+                {t.path.nextOnRoadmap}
               </span>
               <span className="font-semibold">{after.title}</span>
             </div>

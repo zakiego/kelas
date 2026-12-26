@@ -1,8 +1,10 @@
 import { createIsomorphicFn } from "@tanstack/react-start"
 
+import type { Fault } from "./fault"
+
 export type TypeRequest = { src: string; typed?: string[]; probes?: string[] }
 export type TypeResult = {
-  errors: string[]
+  errors: Fault[]
   // Names that needed a written type and didn't get one.
   untyped: string[]
   // For each probe, whether TypeScript accepted it.

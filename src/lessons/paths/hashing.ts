@@ -1,8 +1,8 @@
-import type { Path } from "../types"
+import { definePath } from "../types"
 
 const START = "function bucket(key, size) {\n  let sum = 0\n"
 
-export const hashing: Path = {
+export const hashing = definePath({
   slug: "hashing",
   title: "How hashing works",
   summary: "From what a hash is to building your own, no experience needed",
@@ -247,4 +247,4 @@ export const hashing: Path = {
       ],
     },
   ],
-}
+})

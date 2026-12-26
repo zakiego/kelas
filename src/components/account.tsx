@@ -19,7 +19,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { LanguageItems } from "@/components/language"
 import { syncProgress } from "@/hooks/use-progress"
+import { useUi } from "@/i18n"
 import { authClient } from "@/lib/auth-client"
 import { resetSignIn } from "@/lib/auth-gate"
 import { getAuthState } from "@/lib/sync"
@@ -87,6 +89,7 @@ const initials = (name: string) =>
 
 export function AccountButton() {
   const { ready, user, signOut } = useAccount()
+  const t = useUi().account
 
   if (!ready) return <span className="size-8" aria-hidden="true" />
 
@@ -97,7 +100,7 @@ export function AccountButton() {
         variant="outline"
         render={<Link to="/login" search={{ next: "/home" }} />}
       >
-        Sign in
+        {t.signIn}
       </Button>
     )
   }
@@ -110,7 +113,7 @@ export function AccountButton() {
             variant="ghost"
             size="icon"
             className="rounded-full"
-            aria-label="Account"
+            aria-label={t.label}
           />
         }
       >
@@ -131,10 +134,12 @@ export function AccountButton() {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        <LanguageItems />
+        <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem onSelect={() => signOut()}>
             <LogOutIcon />
-            Sign out
+            {t.signOut}
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

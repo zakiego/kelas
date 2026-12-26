@@ -28,7 +28,7 @@ const __ui = (App) => {
   const get = (type) => {
     __at = 0
     const hit = walk(App()).find((e) => e.type === type)
-    if (!hit) throw new Error("There is no " + type + " in what you return")
+    if (!hit) __fail("noPart", type)
     return hit.props
   }
   const words = (node, skip) => {

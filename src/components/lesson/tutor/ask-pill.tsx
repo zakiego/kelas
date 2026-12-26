@@ -8,6 +8,7 @@ import {
 import { createPortal } from "react-dom"
 import { TextQuoteIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useUi } from "@/i18n"
 import type { Quote } from "./use-tutor"
 
 const MIN = 2
@@ -53,6 +54,7 @@ type Props = {
 
 // "Ask AI" appears next to whatever the learner selects in the lesson.
 export function AskPill({ root, onAsk }: Props) {
+  const t = useUi().tutor
   const [quote, setQuote] = useState<Quote | null>(null)
   const [spot, setSpot] = useState<Spot | null>(null)
   const pillRef = useRef<HTMLButtonElement>(null)
@@ -143,7 +145,7 @@ export function AskPill({ root, onAsk }: Props) {
       className="fixed z-50 h-8 animate-pop rounded-full bg-popover pr-3.5 pl-3 text-[0.8125rem] shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_14px_-2px_rgb(0_0_0/0.12)] transition-colors dark:bg-popover"
     >
       <TextQuoteIcon className="size-3.5 text-brand" aria-hidden="true" />
-      Ask AI
+      {t.ask}
     </Button>,
     document.body
   )

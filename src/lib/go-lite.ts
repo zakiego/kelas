@@ -2,6 +2,8 @@
 // run in the browser and be checked by what they print. It covers main, var, :=,
 // for, if and fmt printing. Anything else throws a message the learner can read.
 
+import { fail } from "./fault"
+
 type Token = { t: "str" | "num" | "rune" | "id" | "op" | "end"; v: string }
 type Kind = "text" | "number" | "bool"
 
@@ -57,19 +59,19 @@ function tokenize(src: string): Token[] {
     } else if ((m = s.match(/^'(?:\\.|[^'\\\n])'/u))) {
       out.push({ t: "rune", v: String(m[0].codePointAt(1)) })
     } else if (s[0] === "'") {
-      throw new Error("Go text goes in double quotes")
+      fail("goQuotes")
     } else if (s[0] === '"' || s[0] === "`") {
-      throw new Error("A piece of text is missing its closing quote")
+      fail("goOpenText")
     } else if ((m = s.match(/^\d+(?:\.\d+)?/))) {
       out.push({ t: "num", v: m[0] })
     } else if ((m = s.match(/^[\p{L}_][\p{L}\p{N}_]*/u))) {
-      if (NOT_GO.has(m[0])) throw new Error(`Go has no ${m[0]}`)
+      if (NOT_GO.has(m[0])) fail("goHasNo", m[0])
       out.push({ t: "id", v: m[0] })
     } else if ((m = s.match(/^(?:===|!==|=>)/))) {
-      throw new Error(`Go has no ${m[0]}`)
+      fail("goHasNo", m[0])
     } else if ((m = s.match(OPS))) {
       out.push(m[0] === ";" ? { t: "end", v: ";" } : { t: "op", v: m[0] })
-    } else throw new Error(`Go doesn't understand ${s[0]}`)
+    } else fail("goUnknown", s[0])
     s = s.slice(m[0].length)
   }
   endLine()
@@ -88,11 +90,10 @@ export function goToJs(src: string) {
     while (toks[at]?.t === "end") at++
   }
   const eat = (v: string) => {
-    if (!is(v)) throw new Error(`Expected ${v}, found ${name(toks[at])}`)
+    if (!is(v)) fail("goExpected", v, name(toks[at]))
     at++
   }
-  const name = (t?: Token) =>
-    !t || t.t === "end" ? "the end of the line" : t.v
+  const name = (t?: Token) => (!t || t.t === "end" ? "" : t.v)
 
   const kindOf = (e: Token[]): Kind | undefined => {
     if (e.length !== 1) return undefined
@@ -108,11 +109,11 @@ export function goToJs(src: string) {
     let js = ""
     for (let i = 0; i < e.length; i++) {
       const t = e[i]
-      if (t.v === ":=" && t.t === "op") throw new Error("Unexpected :=")
+      if (t.v === ":=" && t.t === "op") fail("goUnexpected", ":=")
       if (t.t === "op" && t.v === "+") {
         const a = kindOf([e[i - 1]].filter(Boolean))
         const b = kindOf([e[i + 1]].filter(Boolean))
-        if (a && b && a !== b) throw new Error(`Go can't add ${a} and ${b}`)
+        if (a && b && a !== b) fail("goAdd", a, b)
       }
       const list =
         t.v === "[" && t.t === "op"
@@ -151,7 +152,7 @@ export function goToJs(src: string) {
         }
       } else if (t.t === "end" && !depth) {
         if (!block) break
-        if (t.v === "\n") throw new Error("Keep the { on the same line")
+        if (t.v === "\n") fail("goBrace")
       }
       out.push(t)
       at++
@@ -182,23 +183,20 @@ export function goToJs(src: string) {
     word: "let" | "const",
     type?: string
   ) => {
-    if (type && !TYPES[type]) throw new Error(`undefined: ${type}`)
-    if (values.length && values.length !== names.length)
-      throw new Error("Each name needs one value")
+    if (type && !TYPES[type]) fail("goUndefined", type)
+    if (values.length && values.length !== names.length) fail("goOneValue")
     const pairs = names.map((n, i) => {
-      if (n.length !== 1 || n[0].t !== "id")
-        throw new Error("The left side has to be a name")
+      if (n.length !== 1 || n[0].t !== "id") fail("goLeftName")
       const id = n[0].v
       const kind = kindOf(values[i] ?? [])
-      if (type && kind && kind !== TYPES[type])
-        throw new Error(`${type} can't hold ${kind}`)
+      if (type && kind && kind !== TYPES[type]) fail("goHold", type, kind)
       const k = type ? TYPES[type] : kind
       if (k) kinds.set(id, k)
       else kinds.delete(id)
       if (word === "let" && id !== "_") declared.push(id)
       return [id, values.length ? expr(values[i]) : ZERO[k as Kind]]
     })
-    if (pairs.some(([, v]) => !v)) throw new Error("A value is missing")
+    if (pairs.some(([, v]) => !v)) fail("goNoValue")
     const real = pairs.map(([id, v], i) => [id === "_" ? `_${at}${i}` : id, v])
     return `${word} [${real.map((p) => p[0])}] = [${real.map((p) => p[1])}]`
   }
@@ -212,7 +210,7 @@ export function goToJs(src: string) {
     if (from) {
       const a = kindOf(to)
       const b = kindOf(from)
-      if (a && b && a !== b) throw new Error(`${to[0].v} can't hold ${b}`)
+      if (a && b && a !== b) fail("goHold", to[0].v, b)
     }
     return expr(e)
   }
@@ -222,7 +220,7 @@ export function goToJs(src: string) {
     const names = split(left, ",")
     const last = names[names.length - 1]
     const type = last.length > 1 ? last.splice(1) : []
-    if (!right && !type.length) throw new Error("var needs a type or a value")
+    if (!right && !type.length) fail("goVar")
     return declare(
       names,
       right ? split(right, ",") : [],
@@ -235,7 +233,7 @@ export function goToJs(src: string) {
     eat("{")
     let js = "{\n"
     for (skipEnds(); !is("}"); skipEnds()) {
-      if (at >= toks.length) throw new Error("A } is missing")
+      if (at >= toks.length) fail("goMissing", "}")
       js += statement() + ";\n"
     }
     at++
@@ -251,7 +249,7 @@ export function goToJs(src: string) {
       at++
       let js = ""
       for (skipEnds(); !is(")"); skipEnds()) {
-        if (at >= toks.length) throw new Error("A ) is missing")
+        if (at >= toks.length) fail("goMissing", ")")
         js += varLine(word) + "\n"
       }
       at++
@@ -277,10 +275,9 @@ export function goToJs(src: string) {
         const list = expr(head.slice(range + 1))
         const op = head[range - 1]?.v
         if (!range) return `for (const __i of __range(${list})) ${block()}`
-        if (op !== ":=" && op !== "=")
-          throw new Error("range needs := before it")
+        if (op !== ":=" && op !== "=") fail("goRange")
         const names = split(head.slice(0, range - 1), ",").map((n) => n[0]?.v)
-        if (names.some((n) => !n)) throw new Error("A name is missing")
+        if (names.some((n) => !n)) fail("goNoName")
         const fresh = op === ":="
         if (fresh) {
           declared.push(...names.filter((n) => n !== "_"))
@@ -293,7 +290,7 @@ export function goToJs(src: string) {
       if (parts.length === 1) return `while (${parts[0] || "true"}) ${block()}`
       return `for (${parts[0]}; ${parts[1]}; ${parts[2] ?? ""}) ${block()}`
     }
-    if (is("func")) throw new Error("Write your code inside main")
+    if (is("func")) fail("goFunc")
     return simple(take(false))
   }
 
@@ -312,13 +309,13 @@ export function goToJs(src: string) {
       eat(")")
       js += `function main() ${block()}\n`
     } else if (is("var") || is("const")) js += statement() + "\n"
-    else throw new Error("Code outside a function has to start with a keyword")
+    else fail("goOutside")
   }
 
   const used = (id: string) =>
     toks.filter((t) => t.t === "id" && t.v === id).length
   const idle = declared.find((id) => used(id) < 2)
-  if (idle) throw new Error(`declared and not used: ${idle}`)
-  if (usesFmt && !used("fmt")) throw new Error('"fmt" imported and not used')
+  if (idle) fail("goUnused", idle)
+  if (usesFmt && !used("fmt")) fail("goUnusedFmt")
   return `"use strict"\n${GO_RUNTIME}${js}main()\nconsole.log(__out)`
 }

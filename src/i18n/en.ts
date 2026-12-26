@@ -1,0 +1,509 @@
+import type { Block } from "@/lessons/types"
+import type { CodeSize } from "@/lib/code-size"
+
+// Every word of the app outside the lessons. `Ui` is the shape a translation has
+// to fill, so a missing or extra string fails the typecheck.
+export const en = {
+  settings: {
+    title: "Settings",
+    language: "Language",
+    codeSize: "Code size",
+    codeSizes: {
+      xs: "Smallest",
+      s: "Small",
+      m: "Default",
+      l: "Large",
+      xl: "Largest",
+    } satisfies Record<CodeSize, string>,
+  },
+
+  nav: {
+    home: "Home",
+    roadmap: "Roadmap",
+    paths: "Paths",
+    main: "Main",
+    sidebar: "Sidebar",
+    sidebarAbout: "Links to every page and path",
+    toggleSidebar: "Toggle sidebar",
+  },
+
+  common: {
+    start: "Start",
+    continue: "Continue",
+    back: "Back",
+    done: "Done",
+    close: "Close",
+    loading: "Loading",
+    niceWork: "Nice work",
+    showAnswer: "Show answer",
+    check: "Check",
+    correct: "Correct",
+    right: "Right.",
+    notQuite: "Not quite.",
+    tryAgain: "Try again",
+    run: "Run",
+    code: "Code",
+    minutes: (n: number) => `${n} min`,
+    lessons: (n: number) => `${n} ${n === 1 ? "lesson" : "lessons"}`,
+    pathProgress: "Path progress",
+    roadmapProgress: "Roadmap progress",
+    progressOf: (title: string) => `${title} progress`,
+  },
+
+  meta: {
+    title: "Kelas: learn the web by poking at it",
+    description:
+      "Interactive lessons on how the web works, with animations, quizzes and live code",
+    landingTitle: "Kelas: learn how code works by trying it",
+    landingDescription:
+      "Short lessons on hashing, TypeScript and Go that you play in the browser",
+    imageAlt: "Kelas lesson card: hello changed to hellp and its hash changed",
+    home: "Home",
+    paths: "Paths",
+    signIn: "Sign in",
+    roadmap: (title: string) => `${title} roadmap`,
+  },
+
+  notFound: {
+    title: "Page not found",
+    back: "Back to lessons",
+  },
+
+  account: {
+    label: "Account",
+    signIn: "Sign in",
+    signOut: "Sign out",
+  },
+
+  login: {
+    title: "Save your progress",
+    signedInAs: (name: string) => `Signed in as ${name}`,
+    keepLearning: "Keep learning",
+    soon: "Sign-in opens soon",
+    github: "Continue with GitHub",
+    google: "Continue with Google",
+    notAllowed: "This account can't sign in",
+    failed: "Couldn't sign in. Try again",
+  },
+
+  landing: {
+    title: "Learn how code works by trying it",
+    subtitle: "Short lessons you play in the browser",
+    startHashing: "Start with hashing",
+    continueLearning: "Continue learning",
+    seeAll: "See all paths",
+    pick: "Pick a path",
+    madeBy: "Made by Zakiego",
+    firstLesson: (title: string) => `Lesson 1 · ${title}`,
+    finishStep: "Finish the step to continue",
+    startLesson: "Start lesson 1",
+  },
+
+  home: {
+    lessonOf: (path: string, n: number, total: number) =>
+      `${path} · Lesson ${n} of ${total}`,
+    yourPaths: "Your paths",
+    tryNext: "Try next",
+    allPaths: "All paths",
+    seeAll: "See all",
+  },
+
+  roadmap: {
+    summary: (lessons: number, hours: number) =>
+      `Roadmap · ${lessons} lessons · ${hours} h`,
+    stages: "Stages",
+  },
+
+  path: {
+    lessons: "Lessons",
+    locked: "Locked",
+    review: "Review",
+    open: "Open",
+    nextOnRoadmap: "Next on the roadmap",
+    backToPath: "Back to path",
+    finishFirst: (title: string) => `Finish ${title} first`,
+    lessonComplete: "Lesson complete",
+    pathComplete: "Path complete",
+    next: "Next",
+    findAnother: "Find another path",
+    find: "Find a path",
+  },
+
+  player: {
+    leave: "Leave lesson",
+    progress: "Lesson progress",
+    selectToAsk: "Select text to ask about it",
+    kinds: {
+      read: "Learn",
+      "hash-lab": "Try it",
+      quiz: "Check",
+      fill: "Fill the blank",
+      run: "Run code",
+      essay: "Explain it",
+      code: "Write code",
+      write: "Write it yourself",
+    } satisfies Record<Block["kind"], string> as Record<Block["kind"], string>,
+  },
+
+  read: { gotIt: "Got it" },
+
+  quiz: { tryAnother: "Try another" },
+
+  fill: { blank: "Blank" },
+
+  editor: {
+    live: "live",
+    symbols: "Code symbols",
+    format: "Format",
+    formatAbout: "Line breaks and spacing",
+    notes: {
+      tidy: "Formatted",
+      unread: "Can't format this yet. It isn't finished or has a typo",
+      offline: "Format didn't load. Check your connection and try again",
+    },
+  },
+
+  run: {
+    output: "Output",
+    matches: "Output matches",
+    nothing: "Nothing printed",
+  },
+
+  exercise: {
+    pass: "Pass",
+    fail: "Fail",
+    wanted: (want: string, got: string) => `wanted ${want}, got ${got}`,
+  },
+
+  write: {
+    label: "Your code",
+    placeholder: "Write your code here",
+    yours: "Yours prints",
+    shouldPrint: "Should print",
+    nothing: "Nothing",
+    offline:
+      "The type checker didn't load. Check your connection and press Run again",
+    hint: (n: number) => `Hint ${n}.`,
+    oneWay: "One way to write it. Now type it in yourself",
+    untyped: (name: string) => `${name} has no type written on it`,
+    // `when` comes from the lesson. The outputs are what the code prints, and an
+    // empty one means it printed nothing.
+    alsoWhen: (when: string, want: string, got: string) =>
+      `It should also work when ${when}. Then it should print ${want || "nothing"}, and yours prints ${got || "nothing"}`,
+    alsoWhenError: (when: string, want: string, error: string) =>
+      `It should also work when ${when}. Then it should print ${want || "nothing"}, and yours prints an error: ${error}`,
+  },
+
+  essay: {
+    placeholder: "In your own words, English or Indonesian",
+    left: (n: number) => `${n} left`,
+    yours: "Your answer",
+    sample: "Sample answer",
+    notYet: "Not yet.",
+    busy: "That's a lot of checks in a row. Wait a minute, then try again.",
+    down: "The check isn't working right now. Your answer is still here, so try again.",
+    checking: "Checking",
+    compare: "Compare it yourself",
+    showSample: "Show sample answer",
+  },
+
+  hashLab: {
+    always: "Always 64 characters",
+    typeAnything: "Type anything",
+    same: "Same hash",
+    typeWord: (word: string) => `Type ${word}`,
+    changed: "One letter, new hash",
+    changeOne: (word: string) => `Change one letter of ${word}`,
+    hashOf: "Hash of",
+    input: "Text to hash",
+    placeholder: "Type here",
+    hash: "Hash",
+    yours: "Hash of what you typed",
+    progress: "Characters changed",
+    count: (n: number) => `${n} of 64 changed`,
+    label: (hash: string) => `Hash ${hash}`,
+  },
+
+  // Text in backticks shows as code.
+  board: {
+    running: "Running your code…",
+    used: (used: number, size: number) => `${used} of ${size} buckets used`,
+    outside: (key: string, value: string, size: number) =>
+      `\`${key}\` asked for bucket \`${value}\`. Keep it under ${size}`,
+    piled: (bucket: string) =>
+      `Every key piled into bucket ${bucket}. Add each char code`,
+    wrong: "Some keys are in the wrong bucket",
+    fewer: "Fewer buckets",
+    more: "More buckets",
+    size: (n: number) => `${n} buckets`,
+    none: "No bucket",
+  },
+
+  tutor: {
+    ask: "Ask AI",
+    title: "AI tutor",
+    unlocked: "Answer unlocked",
+    hintsOnly: "Hints only",
+    newChat: "New chat",
+    closeTutor: "Close tutor",
+    removeQuote: "Remove quote",
+    askThis: "Ask about this…",
+    askStep: "Ask about this step…",
+    message: "Message the tutor",
+    stop: "Stop",
+    send: "Send",
+    thinking: "Thinking…",
+    stopped: "Stopped",
+    failed: "Couldn't reply",
+    refused: "Can't help with that one",
+    // Buttons that send themselves as the learner's message.
+    simplerThis: "Explain this simpler",
+    simplerStep: "Explain this step simpler",
+    hint: "Give me a hint",
+    example: "Give me an example",
+    answer: "Show me the answer and why it works",
+    aboutPart: "About this part of the lesson:",
+  },
+
+  // What the code runners say about code they can't run or accept.
+  faults: {
+    line: (line: string, _code: string, text: string) =>
+      `Line ${line}: ${text}`,
+    stopped: (seconds: string) => `Stopped after ${seconds}s. Infinite loop?`,
+    noPart: (part: string) => `There is no ${part} in what you return`,
+    noThumb: () => "The switch has no thumb inside",
+    ignoresOpen: () => "The dialog ignores open",
+    appendText: () => "appendChild needs an element, not text",
+    insecureNone: () => "Browsers refuse a SameSite=None cookie without Secure",
+    notHeader: (line: string) =>
+      `"${line}" isn't a header. A header is one line: its name, a colon, then its value`,
+    goQuotes: () => "Go text goes in double quotes",
+    goOpenText: () => "A piece of text is missing its closing quote",
+    goHasNo: (word: string) => `Go has no ${word}`,
+    goUnknown: (char: string) => `Go doesn't understand ${char}`,
+    // An empty `found` means the line ended.
+    goExpected: (want: string, found: string) =>
+      `Expected ${want}, found ${found || "the end of the line"}`,
+    goUnexpected: (token: string) => `Unexpected ${token}`,
+    goAdd: (a: string, b: string) => `Go can't add ${a} and ${b}`,
+    goBrace: () => "Keep the { on the same line",
+    goUndefined: (name: string) => `undefined: ${name}`,
+    goOneValue: () => "Each name needs one value",
+    goLeftName: () => "The left side has to be a name",
+    goHold: (name: string, kind: string) => `${name} can't hold ${kind}`,
+    goNoValue: () => "A value is missing",
+    goVar: () => "var needs a type or a value",
+    goMissing: (char: string) => `A ${char} is missing`,
+    goRange: () => "range needs := before it",
+    goNoName: () => "A name is missing",
+    goFunc: () => "Write your code inside main",
+    goOutside: () => "Code outside a function has to start with a keyword",
+    goUnused: (name: string) => `declared and not used: ${name}`,
+    goUnusedFmt: () => '"fmt" imported and not used',
+  },
+  // Messages from JavaScript itself, already in English.
+  engine: (text: string) => text,
+
+  figures: {
+    replay: "Replay",
+    fingerprint: {
+      rows: [
+        { label: "hi", size: "2 letters" },
+        { label: "a sentence", size: "24 letters" },
+        { label: "a whole book", size: "500,000 letters" },
+      ],
+      captions: [
+        "Three inputs, very different sizes",
+        "hi comes out as 64 characters",
+        "A sentence: also 64",
+        "A whole book: still 64",
+      ],
+      actions: ["Hash hi", "Hash the sentence", "Hash the book"],
+    },
+    same: {
+      captions: [
+        "Hash cat a few times",
+        "First time",
+        "Second time: the same hash",
+        "Third time: still the same",
+      ],
+      actions: ["Hash cat", "Hash it again", "One more time"],
+      match: "Same as the first",
+    },
+    change: {
+      before: "Two copies of hello, the same hash",
+      after: (moved: number) =>
+        `One letter changed, ${moved} of 12 characters moved`,
+      action: "Change o to p",
+      undo: "Change it back",
+    },
+    oneWay: {
+      captions: [
+        "Turn hello into a hash",
+        "Text to hash: easy",
+        "Hash back to text: no way",
+      ],
+      actions: ["Hash it", "Now go back"],
+      works: "Works",
+      impossible: "Not possible",
+    },
+    letters: {
+      start: "Every letter has its own number",
+      is: (letter: string, code: number) => `${letter} is ${code}`,
+      show: (letter: string) => `Show ${letter}`,
+    },
+    buckets: {
+      captions: (
+        word: string,
+        sum: number,
+        size: number,
+        times: number,
+        box: number
+      ) => [
+        `Which box does ${word} go in?`,
+        "Each letter is a number",
+        `${word} adds up to ${sum}`,
+        `${sum} ÷ ${size} is ${times}, remainder ${box}`,
+        `${word} goes in box ${box}`,
+      ],
+      actions: (size: number, nextWord: string) => [
+        "Split into letters",
+        "Add them up",
+        `Divide by ${size}`,
+        "Drop it in",
+        `Try ${nextWord}`,
+      ],
+    },
+    box: {
+      wrong: (value: string, type: string, box: string) =>
+        `${value} is a ${type}, so ${box} won’t take it`,
+      replaces: (value: string, type: string, old: string) =>
+        `${value} is a ${type} too, so it replaces ${old}`,
+      fits: (value: string, type: string, box: string) =>
+        `${box} takes a ${type}, so ${value} fits`,
+      pick: (value: string) => `Pick a box for ${value}`,
+      done: "Both boxes hold the right type",
+      start: "Drag each value into the box it fits",
+      reset: "Start over",
+      put: (value: string, box: string) => `Put ${value} in ${box}`,
+      noFit: "Doesn’t fit",
+    },
+    shelf: {
+      captions: (length: number) => [
+        "An array keeps items in order, like a shelf",
+        "The slots count from 0, not 1",
+        'items[1] is "cup", the second item',
+        `push adds to the end. length is now ${length}`,
+      ],
+      actions: ["Number the slots", "Get items[1]", 'Push "hat"'],
+      is: "is",
+    },
+    collide: {
+      captions: (cat: number, dog: number, act: number) => [
+        `cat is in box ${cat} and dog is in box ${dog}`,
+        `act has the same letters as cat, so it lands in box ${act} too`,
+        `To find act, go to box ${act}, then check each key there`,
+      ],
+      actions: ["Add act", "Find act"],
+      found: "Found",
+    },
+    token: {
+      captions: [
+        "A token looks like one long string",
+        "Two dots split it into three parts",
+        "The payload is only encoded, so anyone can read it",
+        "The payload changed but the signature didn't, so the server says no",
+      ],
+      actions: ["Split at the dots", "Read the payload", "Change Ana to Bob"],
+      noMatch: "Doesn't match",
+    },
+    storage: {
+      cookie: "HttpOnly cookie",
+      captions: [
+        "The same token in three places",
+        "localStorage hands it over. The cookie can't be read at all",
+        "After a reload the variable is empty, the other two still have it",
+      ],
+      actions: ["Let a script look", "Reload the page"],
+      variable: "a variable",
+      easy: "easy to read",
+      harder: "harder to grab",
+      cantRead: "can't read it",
+      still: "still there",
+      gone: "gone",
+    },
+    steal: {
+      captions: [
+        "Ana's token sits in localStorage. Someone left a comment",
+        "The comment was really a script, and the page ran it",
+        "The script reads the token and sends it away",
+        "Now the attacker is logged in as Ana, on their own computer",
+      ],
+      actions: ["Open the page", "Read localStorage", "Use the token"],
+      browser: "Ana's browser",
+      comment: "Comment",
+      nice: "Nice post!",
+      running: "a script is running",
+      attacker: "The attacker's computer",
+      stolen: "Stolen",
+      nothing: "nothing yet",
+      loggedIn: "logged in as Ana",
+    },
+    httpOnly: {
+      cookie: "HttpOnly cookie",
+      captions: [
+        "The same bad script, but the token is in an HttpOnly cookie",
+        "Reading the cookie gives the script nothing",
+        "But it can send a request, and the browser adds the cookie",
+        "Close the page and the script stops. It has no token to take along",
+      ],
+      actions: ["Read the cookie", "Send a request", "Close the page"],
+      script: "Bad script",
+      running: "running",
+      cantRead: "can't read the token",
+      sends: "sends a request",
+      stopped: "stopped, empty-handed",
+      along: "goes along",
+      server: "Your server",
+      yes: "says yes, it looks like Ana",
+      waiting: "waiting",
+    },
+    csrf: {
+      captions: [
+        "Ana is logged in to her bank, then opens another site",
+        "The cookie went along, so the bank thinks Ana sent it",
+        "Now the bank's cookie has SameSite=Lax",
+        "Another site sent the form, so the cookie stays home",
+      ],
+      actions: ["Send its hidden form", "Turn on SameSite", "Send it again"],
+      other: "Other site",
+      cookie: "Ana's cookie",
+      bank: "Bank",
+      sent: "money sent",
+      who: "401, who are you?",
+      waiting: "waiting",
+    },
+    refresh: {
+      captions: [
+        "Ana just logged in and has two tokens",
+        "15 minutes later the access token is expired",
+        "The refresh token got her a new pair, and the old card is void",
+        "Someone used the old card, so the server cancels the login",
+      ],
+      actions: ["Wait 15 minutes", "Refresh", "Use the old refresh token"],
+      access: "Access token",
+      refresh: "Refresh token",
+      old: "Old refresh token",
+      left: "15 minutes left",
+      expired: "expired",
+      soon: "runs out soon",
+      cancelled: "cancelled",
+      none: "none yet",
+      twice: "used twice",
+      pass: (n: number) => `pass ${n}`,
+      card: (n: number) => `card ${n}`,
+    },
+  },
+}
+
+export type Ui = typeof en
