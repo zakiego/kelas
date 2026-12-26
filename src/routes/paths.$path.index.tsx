@@ -1,6 +1,7 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router"
 import { ArrowRightIcon, CheckIcon, LockIcon } from "lucide-react"
 import { AppShell } from "@/components/app-shell"
+import { PathMark } from "@/components/path-picture"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { readSnapshot, useSnapshot } from "@/hooks/use-progress"
@@ -47,13 +48,16 @@ function PathPage() {
     <AppShell title={path.title}>
       <div className="flex flex-col gap-8">
         <section className="flex flex-col gap-4 rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
-          <div className="flex flex-col gap-1.5">
-            <p className="text-[0.8125rem] font-medium text-ok">
-              {path.lang} · {t.common.minutes(minutes)}
-            </p>
-            <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">
-              {path.title}
-            </h1>
+          <div className="flex items-center gap-4">
+            <PathMark slug={path.slug} className="size-14" />
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <p className="text-[0.8125rem] font-medium text-ok">
+                {path.lang} · {t.common.minutes(minutes)}
+              </p>
+              <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">
+                {path.title}
+              </h1>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <Progress
