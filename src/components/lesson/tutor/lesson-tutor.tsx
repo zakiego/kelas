@@ -21,7 +21,7 @@ export const isMac = () =>
   typeof navigator !== "undefined" &&
   /Mac|iPhone|iPad/.test(navigator.userAgent)
 
-// Everything the lesson player needs for the tutor: the panel, the pill and ⌘K.
+// Everything the lesson player needs for the tutor: the window, the pill and ⌘K.
 export function useLessonTutor({
   lessonKey,
   step,
@@ -32,7 +32,7 @@ export function useLessonTutor({
   enabled,
 }: Options) {
   const [open, setOpen] = useState(false)
-  // Opened or closed from the keyboard: no slide, keyboard actions shouldn't animate.
+  // Opened or closed from the keyboard: no animation, keyboard actions shouldn't animate.
   const [instant, setInstant] = useState(false)
   const [quote, setQuote] = useState<Quote | null>(null)
   const panelRef = useRef<TutorPanelHandle>(null)
@@ -56,7 +56,7 @@ export function useLessonTutor({
       returnTo.current =
         active instanceof HTMLElement &&
         active !== document.body &&
-        !active.closest("aside")
+        !active.closest("[data-tutor]")
           ? active
           : null
     }
@@ -64,7 +64,7 @@ export function useLessonTutor({
     setOpen(true)
     // On a phone, focusing would throw the keyboard over the starter prompts.
     if (fromKey || matchMedia("(pointer: fine)").matches) {
-      // Waits for the panel to stop being inert before focusing into it.
+      // Waits for the window to stop being inert before focusing into it.
       requestAnimationFrame(() => panelRef.current?.focus())
     }
   }, [])
@@ -73,17 +73,35 @@ export function useLessonTutor({
     setInstant(fromKey)
     setOpen(false)
     setQuote(null)
-    // The panel goes inert, so focus goes back to where the learner was. After the
-    // render, since on a phone the lesson is inert until the panel closes.
+    // The window goes inert, so focus goes back to where the learner was.
     requestAnimationFrame(() => {
       const now = document.activeElement
-      const lost = !now || now === document.body || !!now.closest("aside")
+      const lost =
+        !now || now === document.body || !!now.closest("[data-tutor]")
       if (!lost) return
       const back = returnTo.current
       if (back?.isConnected) back.focus({ preventScroll: true })
       else document.querySelector<HTMLElement>("[data-tutor-toggle]")?.focus()
     })
   }, [])
+
+  // On a phone the keyboard leaves no room for both, so typing in the lesson closes
+  // the window. The chat is still there when it opens again.
+  useEffect(() => {
+    if (!open) return
+    const onFocus = (e: FocusEvent) => {
+      const field = e.target as Element
+      if (
+        // With inputmode none no keyboard comes up, like while Format swaps the text.
+        field.matches("textarea:not([inputmode=none]), input") &&
+        content.current?.contains(field) &&
+        matchMedia("(max-width: 639px)").matches
+      )
+        close()
+    }
+    document.addEventListener("focusin", onFocus)
+    return () => document.removeEventListener("focusin", onFocus)
+  }, [open, close, content])
 
   // The quoted words stay lit in the lesson while they're attached.
   useEffect(() => {
@@ -150,7 +168,6 @@ export function useLessonTutor({
 
   return {
     open: open && enabled,
-    instant,
     toggle: () => (open ? close() : show()),
     ui,
   }
