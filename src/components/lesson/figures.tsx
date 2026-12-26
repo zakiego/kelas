@@ -85,7 +85,8 @@ function Shell({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <figcaption
-          className="min-w-0 flex-1 text-[0.8125rem] text-muted-foreground"
+          // Wide enough to read, so next to a long button it takes its own line.
+          className="min-w-40 flex-1 text-[0.8125rem] text-muted-foreground"
           aria-live="polite"
         >
           {caption}

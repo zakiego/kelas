@@ -96,7 +96,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
             "Cetak satu angka: jumlah huruf nama depan dan nama belakang digabung",
           cases: ["namanya Budi Santoso"],
           hints: [
-            "Setiap string tahu berapa karakter yang dia punya",
+            "Setiap string tahu jumlah karakternya sendiri",
             "Ambil jumlah huruf tiap nama, lalu tambahkan keduanya",
             "Satu length ditambah length yang lain, di dalam console.log",
           ],

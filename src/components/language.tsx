@@ -24,13 +24,15 @@ export function LanguageItems() {
       <DropdownMenuLabel>{t.settings.language}</DropdownMenuLabel>
       <DropdownMenuRadioGroup
         value={lang}
-        onValueChange={(next) => void setLang(next as Lang)}
+        // Offline the words can't load, so the language stays as it is.
+        onValueChange={(next) => void setLang(next as Lang).catch(() => {})}
       >
         {LANGS.map((l) => (
           <DropdownMenuRadioItem
             key={l}
             value={l}
             lang={l}
+            closeOnSelect
             className="pointer-coarse:py-2.5"
           >
             {LANG_NAMES[l]}

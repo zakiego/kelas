@@ -138,7 +138,7 @@ export const ui: Ui = {
     kinds: {
       read: "Pelajari",
       "hash-lab": "Coba",
-      quiz: "Cek pemahaman",
+      quiz: "Kuis",
       fill: "Isi bagian kosong",
       run: "Jalankan kode",
       essay: "Jelaskan",
@@ -181,8 +181,8 @@ export const ui: Ui = {
   write: {
     label: "Kodemu",
     placeholder: "Tulis kodemu di sini",
-    yours: "Punyamu mencetak",
-    shouldPrint: "Harus mencetak",
+    yours: "Hasil kodemu",
+    shouldPrint: "Harusnya",
     nothing: "Kosong",
     offline:
       "Pemeriksa type gagal dimuat. Cek koneksimu, lalu tekan Jalankan lagi",
