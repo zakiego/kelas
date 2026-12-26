@@ -46,23 +46,6 @@ function describe(block: Block, i: number) {
         block.code && `Code:\n${clip(block.code.src)}`,
         "No answer to hide: explain freely.",
       ]
-    case "fill":
-      return [
-        head,
-        `Task: ${block.prompt}`,
-        `Code around the blank (the blank sits between them):\n${clip(block.before)}____${clip(block.after)}`,
-        `Accepted answers: ${block.answers.join(" | ")}`,
-        `Hint shown in the lesson: ${block.hint}`,
-      ]
-    case "run":
-      return [
-        head,
-        `Task: ${block.prompt}`,
-        `Starter code:\n${clip(block.starter)}`,
-        `Solution:\n${clip(block.solution)}`,
-        `Expected output: ${block.expected}`,
-        `Hint shown in the lesson: ${block.hint}`,
-      ]
     case "write":
       return [
         head,

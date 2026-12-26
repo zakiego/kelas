@@ -30,10 +30,6 @@ export const highlightLesson = createServerFn({ method: "GET" })
       if ((b.kind === "read" || b.kind === "quiz") && b.code) {
         out[`${i}:code`] = tokenize(b.code.src, b.code.lang)
       }
-      if (b.kind === "fill") {
-        out[`${i}:before`] = tokenize(b.before, b.lang)
-        out[`${i}:after`] = tokenize(b.after, b.lang)
-      }
     })
     return out
   })

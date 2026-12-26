@@ -137,8 +137,6 @@ export const en = {
       read: "Learn",
       "hash-lab": "Try it",
       quiz: "Check",
-      fill: "Fill the blank",
-      run: "Run code",
       essay: "Explain it",
       code: "Write code",
       write: "Write it yourself",
@@ -148,8 +146,6 @@ export const en = {
   read: { gotIt: "Got it" },
 
   quiz: { tryAnother: "Try another" },
-
-  fill: { blank: "Blank" },
 
   editor: {
     live: "live",
@@ -166,12 +162,6 @@ export const en = {
       unread: "Can't format this yet. It isn't finished or has a typo",
       offline: "Format didn't load. Check your connection and try again",
     },
-  },
-
-  run: {
-    output: "Output",
-    matches: "Output matches",
-    nothing: "Nothing printed",
   },
 
   exercise: {

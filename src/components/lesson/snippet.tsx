@@ -2,13 +2,7 @@ import type { CodeLines } from "@/lib/highlight"
 import type { Snippet } from "@/lessons/types"
 import { cn } from "@/lib/utils"
 
-export function Tokens({
-  lines,
-  fallback,
-}: {
-  lines?: CodeLines
-  fallback: string
-}) {
+function Tokens({ lines, fallback }: { lines?: CodeLines; fallback: string }) {
   if (!lines) return <>{fallback}</>
   return (
     <>
