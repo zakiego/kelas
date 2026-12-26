@@ -290,10 +290,6 @@
       padding-inline: calc(1rem / var(--code-fit));
     }
   }
-  /* This one sits inside a line of code, so it stays at 16px instead. */
-  .code-text input {
-    font-size: 1rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

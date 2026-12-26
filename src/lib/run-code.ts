@@ -4,7 +4,7 @@ import { FAIL_RUNTIME, faultOf, type Fault } from "./fault"
 export type CallResult = { value?: unknown; error?: Fault }
 export type RunResult =
   { ok: true; values: CallResult[] } | { ok: false; error: Fault }
-export type ScriptResult = { logs: string[]; error?: Fault }
+type ScriptResult = { logs: string[]; error?: Fault }
 
 const WORKER_SRC = `
 const safe = (v) => { try { structuredClone(v); return v } catch { return String(v) } }

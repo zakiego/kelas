@@ -1,11 +1,9 @@
 import { checkEssay } from "@/lib/essay"
 import { CodeExercise } from "./code-exercise"
 import { EssayBlock } from "./essay-block"
-import { FillBlock } from "./fill-block"
 import { HashLab } from "./hash-lab"
 import { Quiz } from "./quiz"
 import { ReadBlock } from "./read-block"
-import { RunBlock } from "./run-block"
 import { WriteBlock } from "./write-block"
 import { useLang } from "@/i18n"
 import type { Block } from "@/lessons/types"
@@ -43,34 +41,6 @@ export function BlockView({
           lines={tokens[`${index}:code`]}
           done={done}
           hideButton={hideReadButton}
-          onDone={onDone}
-        />
-      )
-    case "fill":
-      return (
-        <FillBlock
-          prompt={block.prompt}
-          before={block.before}
-          after={block.after}
-          answers={block.answers}
-          hint={block.hint}
-          visual={block.visual}
-          beforeLines={tokens[`${index}:before`]}
-          afterLines={tokens[`${index}:after`]}
-          done={done}
-          onDone={onDone}
-        />
-      )
-    case "run":
-      return (
-        <RunBlock
-          prompt={block.prompt}
-          lang={block.lang}
-          starter={block.starter}
-          solution={block.solution}
-          expected={block.expected}
-          hint={block.hint}
-          done={done}
           onDone={onDone}
         />
       )

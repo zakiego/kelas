@@ -54,29 +54,6 @@ export type Block =
       code?: Snippet
     }
   | {
-      kind: "fill"
-      title: string
-      prompt: string
-      lang: string
-      before: string
-      after: string
-      answers: string[]
-      hint: string
-      // Runs the function from before + answer + after and shows where keys land.
-      // `start` is the code to run before the blank is solved.
-      visual?: { kind: "buckets"; fn: string; start: string }
-    }
-  | {
-      kind: "run"
-      title: string
-      prompt: string
-      lang: "js" | "ts"
-      starter: string
-      solution: string
-      expected: string
-      hint: string
-    }
-  | {
       kind: "hash-lab"
       title: string
       goal: "any" | "repeat" | "change"

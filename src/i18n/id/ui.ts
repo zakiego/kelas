@@ -139,8 +139,6 @@ export const ui: Ui = {
       read: "Pelajari",
       "hash-lab": "Coba",
       quiz: "Kuis",
-      fill: "Isi bagian kosong",
-      run: "Jalankan kode",
       essay: "Jelaskan",
       code: "Tulis kode",
       write: "Tulis sendiri",
@@ -150,8 +148,6 @@ export const ui: Ui = {
   read: { gotIt: "Paham" },
 
   quiz: { tryAnother: "Coba yang lain" },
-
-  fill: { blank: "Bagian kosong" },
 
   editor: {
     live: "langsung",
@@ -167,12 +163,6 @@ export const ui: Ui = {
         "Belum bisa dirapikan. Kodenya belum selesai atau ada salah ketik",
       offline: "Perapi kode gagal dimuat. Cek koneksimu, lalu coba lagi",
     },
-  },
-
-  run: {
-    output: "Output",
-    matches: "Output cocok",
-    nothing: "Tidak ada yang dicetak",
   },
 
   exercise: {

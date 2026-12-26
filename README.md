@@ -36,7 +36,7 @@ Changing the words of an existing step means changing both files. Text outside t
 
 ### Step types
 
-Step types live in `src/lessons/types.ts`: `read`, `quiz`, `write`, `fill`, `run`, `hash-lab`, `code` and `essay`. For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, and `page: true` gives a js step a stand-in `document` and `localStorage`.
+Step types live in `src/lessons/types.ts`: `read`, `quiz`, `write`, `hash-lab`, `code` and `essay`. For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, and `page: true` gives a js step a stand-in `document` and `localStorage`.
 
 The editor suggests names from the given code and from the lists in `src/lib/suggest-words.ts`. When a lesson needs a method or a component that isn't listed there, add it.
 
