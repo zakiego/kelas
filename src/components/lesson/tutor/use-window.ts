@@ -141,9 +141,22 @@ function windowBox(
       : size === "m"
         ? { w: PRESETS.m.w, h: tall }
         : PRESETS[size]
-  const box = { x: 0, y: 0, w: w * unit, h: h * unit }
-  if (typeof spot === "object") {
-    const fitted = fit(box, area)
+  const gap = GAP * unit
+  const top = HEADER * unit
+  const under = (bar()?.offsetHeight ?? 0) + gap
+  // Leaves the header and the Continue bar clear while there's room for that. Only a
+  // height the learner pulled themselves, away from a corner, goes over them.
+  const room = Math.max(area.h - top - under, MIN.h * unit)
+  const free = typeof spot === "object"
+  const pulled = typeof size === "object" && size.h !== undefined
+  const box = {
+    x: 0,
+    y: 0,
+    w: w * unit,
+    h: free && pulled ? h * unit : Math.min(h * unit, room),
+  }
+  const fitted = fit(box, area)
+  if (free) {
     const x = spot.x * unit
     const y = spot.y * unit
     return fit(
@@ -156,12 +169,6 @@ function windowBox(
     )
   }
   const corner = spot ?? first
-  const gap = GAP * unit
-  const top = HEADER * unit
-  const under = (bar()?.offsetHeight ?? 0) + gap
-  // A corner clears the header and the Continue bar while there's room for both.
-  const room = Math.max(area.h - top - under, MIN.h * unit)
-  const fitted = fit({ ...box, h: Math.min(box.h, room) }, area)
   return fit(
     {
       ...fitted,
@@ -329,7 +336,10 @@ export function useWindow(
         spot,
         size: {
           w: /[ew]/.test(edge) ? box.w / unit : was.w,
-          h: /[ns]/.test(edge) ? box.h / unit : was.h,
+          // What was on screen, when that was less than the saved height.
+          h: /[ns]/.test(edge)
+            ? box.h / unit
+            : was.h && Math.min(was.h, from.h / unit),
         },
       })
     }

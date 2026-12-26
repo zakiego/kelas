@@ -115,6 +115,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
+  const lastTop = useRef(0)
   const panelRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const empty = items.length === 0
@@ -274,8 +275,11 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
           ref={scrollRef}
           onScroll={(e) => {
             const el = e.currentTarget
-            pinned.current =
-              el.scrollHeight - el.scrollTop - el.clientHeight < 48
+            const end = el.scrollHeight - el.scrollTop - el.clientHeight < 48
+            // Only scrolling up lets go of the end. A resize also makes a gap there.
+            if (end) pinned.current = true
+            else if (el.scrollTop < lastTop.current) pinned.current = false
+            lastTop.current = el.scrollTop
           }}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         >
