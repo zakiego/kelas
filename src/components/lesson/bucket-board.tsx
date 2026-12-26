@@ -20,10 +20,13 @@ export const BUCKET_KEYS = [
 const charSum = (k: string) => [...k].reduce((s, c) => s + c.charCodeAt(0), 0)
 export const expectedBucket = (k: string, size: number) => charSum(k) % size
 
-const STACK = "col-start-1 row-start-1 flex flex-col-reverse gap-1 sm:gap-1.5"
+// The board sits in a full column or in the narrow half of a code step, so its
+// parts follow its own width, not the window's.
+const STACK =
+  "col-start-1 row-start-1 flex min-w-0 flex-col-reverse gap-1 @min-[32rem]:gap-1.5"
 const LABEL = "mt-1 text-center font-mono text-xs text-muted-foreground"
 const CHIP =
-  "truncate rounded-md bg-muted px-0.5 py-1.5 text-center font-mono text-[0.6875rem] leading-none font-medium ring-1 ring-foreground/10 sm:text-xs"
+  "truncate rounded-md bg-muted px-0.5 py-1.5 text-center font-mono text-[0.6875rem] leading-none font-medium ring-1 ring-foreground/10 @min-[32rem]:text-xs"
 
 type Props = {
   size: number
@@ -35,7 +38,8 @@ type Props = {
 export function BucketBoard({ size, onSize, values, passed }: Props) {
   const t = useUi().board
   const chips = useRef(new Map<string, HTMLElement>())
-  const rects = useRef(new Map<string, DOMRect>())
+  const rects = useRef(new Map<string, { left: number; top: number }>())
+  const board = useRef<HTMLDivElement>(null)
 
   const placed = BUCKET_KEYS.map((k, i) => {
     const v = values?.[i]
@@ -48,9 +52,13 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
 
   // FLIP: a chip that changed bucket starts where it was, then slides home.
   useLayoutEffect(() => {
-    const next = new Map<string, DOMRect>()
+    const next = new Map<string, { left: number; top: number }>()
+    // From the board's corner, so scrolling the page doesn't count as a move.
+    const from = board.current?.getBoundingClientRect()
+    if (!from) return
     chips.current.forEach((el, k) => {
-      const now = el.getBoundingClientRect()
+      const at = el.getBoundingClientRect()
+      const now = { left: at.left - from.left, top: at.top - from.top }
       next.set(k, now)
       const was = rects.current.get(k)
       if (!was || reduceMotion()) return
@@ -85,13 +93,16 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
           : t.wrong
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl bg-muted/60 p-4 ring-1 ring-foreground/5">
+    <div
+      ref={board}
+      className="@container flex flex-col gap-4 rounded-xl bg-muted/60 p-4 ring-1 ring-foreground/5"
+    >
       <div className="flex flex-wrap items-center gap-3">
         <p
           className={cn(
             // Two lines on a phone, where the longest message wraps, so the
             // first result doesn't push the board down.
-            "min-h-[2lh] min-w-48 flex-1 text-[0.9375rem] font-medium sm:min-h-0",
+            "min-h-[2lh] min-w-48 flex-1 text-[0.9375rem] font-medium @min-[32rem]:min-h-0",
             passed && "text-ok"
           )}
           aria-live="polite"
@@ -133,13 +144,13 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
         </div>
       </div>
       <div
-        className="grid gap-1 sm:gap-2"
+        className="grid gap-1 @min-[32rem]:gap-2"
         style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
       >
         {Array.from({ length: size }, (_, b) => (
           <div
             key={b}
-            className="grid rounded-lg bg-background p-1 ring-1 ring-foreground/10 sm:p-2"
+            className="grid rounded-lg bg-background p-1 ring-1 ring-foreground/10 @min-[32rem]:p-2"
           >
             {/* Room for every key in one bucket, so the board is already its
                 full height before the first run lands and never grows. */}
@@ -188,7 +199,16 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
 }
 
 // Runs the code and draws where its function sends every key.
-export function LiveBuckets({ fn, src }: { fn: string; src: string }) {
+export function LiveBuckets({
+  fn,
+  src,
+  onDrawn,
+}: {
+  fn: string
+  src: string
+  // After every new drawing, which can be taller than the last one.
+  onDrawn?: () => void
+}) {
   const [size, setSize] = useState(5)
   const [values, setValues] = useState<unknown[]>()
 
@@ -205,6 +225,12 @@ export function LiveBuckets({ fn, src }: { fn: string; src: string }) {
       live = false
     }
   }, [src, fn, size])
+
+  useEffect(() => {
+    if (values) onDrawn?.()
+    // Only a new drawing counts, not a new function.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [values])
 
   const passed =
     !!values &&

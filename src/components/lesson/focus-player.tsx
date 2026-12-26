@@ -100,8 +100,8 @@ export function FocusPlayer({
         className={cn(
           "@container/lesson flex min-h-svh flex-col transition-[padding] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]",
           tutor.instant && "duration-0",
-          // With room for both, the lesson gives up the tutor's width, so the tutor
-          // never covers it and `split` measures what's left.
+          // With room for both, the lesson gives up the docked tutor's width, so the
+          // tutor never covers it. Not needed once the tutor floats.
           tutorOn && "min-[55rem]:pr-[25rem]"
         )}
       >

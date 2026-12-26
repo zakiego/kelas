@@ -60,19 +60,26 @@ export function WriteBlock({ block, done, onDone }: Props) {
     const mine = field.getBoundingClientRect()
     const above = mine.top - see.top
     const below = mine.bottom - see.bottom
-    if (above < 0) pane.scrollTop += above
-    else if (below > 0) pane.scrollTop += Math.min(below, above)
+    // Their code can be taller than the frame. Then it's in sight already.
+    if (above < 0 && below < 0) pane.scrollTop += Math.max(above, below)
+    else if (above > 0 && below > 0) pane.scrollTop += Math.min(below, above)
   }, [grade])
 
   // The code also stays put while the left side scrolls, so help that lands under
   // the bucket drawing can come into view. In one column that would pull the code
   // away.
-  useEffect(() => {
+  const showHelp = () => {
     if (!sideBySide(root.current)) return
     help.current?.scrollIntoView({
       block: "nearest",
       behavior: reduceMotion() ? "instant" : "smooth",
     })
+  }
+  // A run also redraws the buckets, a moment later and maybe taller, so the help
+  // waits for that.
+  const drawing = useRef(false)
+  useEffect(() => {
+    if (!drawing.current) showHelp()
   }, [grade, answer])
 
   const run = async () => {
@@ -80,7 +87,11 @@ export function WriteBlock({ block, done, onDone }: Props) {
     const res = await gradeWrite(block, src)
     setRunning(false)
     setGrade(res)
-    if (visual && !res.error) setDrawn(joinCode(before, src, after))
+    if (visual && !res.error) {
+      const next = joinCode(before, src, after)
+      drawing.current = next !== drawn
+      setDrawn(next)
+    }
     if (res.status === "right" && !solved) {
       setSolved(true)
       onDone()
@@ -97,13 +108,17 @@ export function WriteBlock({ block, done, onDone }: Props) {
   const output = (
     <div
       className={cn(
-        // Never squeezed by long code. Long output scrolls from half the frame on.
-        "shrink-0 border-t border-foreground/10 bg-background px-3 py-3 font-mono code-text sm:px-4 split:max-h-[calc(var(--pane)/2)] split:overflow-y-auto",
+        // Never squeezed by long code. At half the frame, what the learner printed
+        // scrolls and what it should print stays in sight.
+        "shrink-0 border-t border-foreground/10 bg-background px-3 py-3 font-mono code-text sm:px-4 split:flex split:max-h-[calc(var(--pane)/2)] split:flex-col split:overflow-y-auto",
         right && "border-ok/30 bg-ok-soft"
       )}
     >
       {grade && !right && (
-        <div className="mb-3" aria-live="polite">
+        <div
+          className="mb-3 split:min-h-10 split:overflow-y-auto"
+          aria-live="polite"
+        >
           <Label>{t.yours}</Label>
           {grade.logs.map((l, i) => (
             <p key={i} className="[overflow-wrap:anywhere] whitespace-pre-wrap">
@@ -141,7 +156,16 @@ export function WriteBlock({ block, done, onDone }: Props) {
         <p className="font-medium">
           <RichText text={block.prompt} />
         </p>
-        {visual && drawn && <LiveBuckets fn={visual.fn} src={drawn} />}
+        {visual && drawn && (
+          <LiveBuckets
+            fn={visual.fn}
+            src={drawn}
+            onDrawn={() => {
+              if (drawing.current) showHelp()
+              drawing.current = false
+            }}
+          />
+        )}
       </div>
       <CodeEditor
         // As tall as the space between the header and the Continue bar at most, so
