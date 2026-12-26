@@ -10,6 +10,7 @@ import { FileCodeIcon } from "lucide-react"
 import { parse } from "sugar-high/core"
 import * as goLang from "sugar-high/lang/go"
 import { tokenize } from "sugar-high/lang/typescript"
+import { useUi } from "@/i18n"
 import { cn } from "@/lib/utils"
 
 type Props = {
@@ -150,6 +151,7 @@ export function CodeEditor({
   actions,
   footer,
 }: Props) {
+  const t = useUi().editor
   const rows = value.split("\n")
   const given = [before, after].flatMap((s) => s?.split("\n") ?? [])
   const widest = Math.max(...[...rows, ...given].map((r) => r.length), 1)
@@ -165,7 +167,7 @@ export function CodeEditor({
         {live && (
           <span className="ml-1 inline-flex items-center gap-1.5 text-xs">
             <span className="size-1.5 rounded-full bg-ok" aria-hidden="true" />
-            live
+            {t.live}
           </span>
         )}
         {actions && (
@@ -212,7 +214,7 @@ export function CodeEditor({
       {symbols && (
         <div
           role="group"
-          aria-label="Code symbols"
+          aria-label={t.symbols}
           className="hidden [scrollbar-width:none] overflow-x-auto border-t border-foreground/10 bg-background p-1 pointer-coarse:flex"
         >
           {SYMBOLS.map((s) => (

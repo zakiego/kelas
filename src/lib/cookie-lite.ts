@@ -1,3 +1,5 @@
+import { fail } from "./fault"
+
 // Stands in for a browser's cookie jar when a step asks for an HTTP header. It reads
 // the headers the way RFC 6265bis says a browser does, so flags pass in any order and
 // letter case, and a step is checked by where the cookie goes afterwards.
@@ -59,8 +61,7 @@ function readCookie(header: string, page: string) {
         break
     }
   }
-  if (cookie.sameSite === "none" && !cookie.secure)
-    throw new Error("Browsers refuse a SameSite=None cookie without Secure")
+  if (cookie.sameSite === "none" && !cookie.secure) fail("insecureNone")
   // Max-Age wins over Expires when a header has both.
   const gone = maxAge === undefined ? expires <= Date.now() : maxAge <= 0
   const { domain } = cookie
@@ -90,10 +91,7 @@ export function readHeaders(src: string) {
       continue
     }
     const [, name, value] = HEADER.exec(line) ?? []
-    if (!name)
-      throw new Error(
-        `"${line}" isn't a header. A header is one line: its name, a colon, then its value`
-      )
+    if (!name) fail("notHeader", line)
     if (name.toLowerCase() === "clear-site-data") {
       if (/"(?:cookies|\*)"/.test(value)) jar = []
     }

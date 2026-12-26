@@ -1,9 +1,9 @@
-import type { Path } from "../types"
+import { definePath } from "../types"
 
 const BUCKET =
   "function bucket(key, size) {\n  let sum = 0\n  for (const ch of key) sum += ch.charCodeAt(0)\n  return sum % size\n}\n"
 
-export const hashTables: Path = {
+export const hashTables = definePath({
   slug: "hash-tables",
   title: "How hash tables work",
   summary: "Use a hash to find anything in one step",
@@ -388,4 +388,4 @@ export const hashTables: Path = {
       ],
     },
   ],
-}
+})

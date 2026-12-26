@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { env } from "cloudflare:workers"
+import { isLang } from "@/i18n/lang"
 import { aiClient } from "@/lib/ai.server"
 import { auth } from "@/lib/auth.server"
 import { MAX_ESSAY_CHARS, type EssayRequest } from "@/lib/essay"
@@ -8,12 +9,12 @@ import { findLesson } from "@/lib/tutor.server"
 
 function parse(raw: unknown): EssayRequest | null {
   if (!raw || typeof raw !== "object") return null
-  const { lesson, step, answer } = raw as Partial<EssayRequest>
+  const { lesson, step, answer, lang } = raw as Partial<EssayRequest>
   if (typeof lesson !== "string" || typeof step !== "number") return null
   if (typeof answer !== "string") return null
   const text = answer.trim()
   if (!text || text.length > MAX_ESSAY_CHARS) return null
-  return { lesson, step, answer: text }
+  return { lesson, step, answer: text, lang: isLang(lang) ? lang : "en" }
 }
 
 async function handle(request: Request) {
@@ -21,9 +22,10 @@ async function handle(request: Request) {
   if (!session) return new Response("Sign in first", { status: 401 })
 
   // The browser only says which step it's on. The question, the key points and
-  // the sample answer come from the lesson here.
+  // the sample answer come from the lesson here, always the English one, so every
+  // language is graded against the same words.
   const body = parse(await request.json().catch(() => null))
-  const block = body && findLesson(body.lesson)?.lesson.blocks[body.step]
+  const block = body && findLesson(body.lesson, "en")?.lesson.blocks[body.step]
   if (!body || block?.kind !== "essay") {
     return new Response("Bad request", { status: 400 })
   }
@@ -36,6 +38,7 @@ async function handle(request: Request) {
       aiClient(),
       block,
       body.answer,
+      body.lang,
       request.signal
     )
     if (grade) {

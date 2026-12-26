@@ -37,7 +37,7 @@ const { window, self, globalThis, document, localStorage, sessionStorage, page }
     prepend(...nodes) { const old = this.#text; this.#text = ""; this.append(...nodes); this.#text += old }
     replaceChildren(...nodes) { this.#text = ""; this.append(...nodes) }
     appendChild(node) {
-      if (!(node instanceof Box)) throw new TypeError("appendChild needs an element, not text")
+      if (!(node instanceof Box)) __fail("appendText")
       this.append(node)
       return node
     }

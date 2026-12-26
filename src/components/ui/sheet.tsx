@@ -1,6 +1,7 @@
 import * as React from "react"
 import * as SheetPrimitive from "@ui-sdk/react/dialog"
 import { cn } from "cn"
+import { useUi } from "@/i18n"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
@@ -53,6 +54,7 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  const t = useUi().common
   return (
     <>
       <SheetOverlay />
@@ -76,7 +78,7 @@ function SheetContent({
             }
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t.close}</span>
           </SheetPrimitive.DialogClose>
         )}
       </SheetPrimitive.DialogContent>

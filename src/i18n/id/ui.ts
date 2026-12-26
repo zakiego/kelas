@@ -1,0 +1,481 @@
+import type { Ui } from "../en"
+import { explainError, explainType } from "./errors"
+
+// The glossary and the tone rules are in DESIGN.md, under Languages.
+const KINDS: Partial<Record<string, string>> = { text: "teks", number: "angka" }
+const kind = (k: string) => KINDS[k] ?? k
+
+export const ui: Ui = {
+  settings: {
+    title: "Pengaturan",
+    language: "Bahasa",
+  },
+
+  nav: {
+    home: "Beranda",
+    roadmap: "Roadmap",
+    paths: "Materi",
+    main: "Utama",
+    sidebar: "Sidebar",
+    sidebarAbout: "Link ke semua halaman dan materi",
+    toggleSidebar: "Buka tutup sidebar",
+  },
+
+  common: {
+    start: "Mulai",
+    continue: "Lanjut",
+    back: "Kembali",
+    done: "Selesai",
+    close: "Tutup",
+    loading: "Memuat",
+    niceWork: "Mantap",
+    showAnswer: "Lihat jawaban",
+    check: "Periksa",
+    correct: "Benar",
+    right: "Benar.",
+    notQuite: "Belum tepat.",
+    tryAgain: "Coba lagi",
+    run: "Jalankan",
+    code: "Kode",
+    minutes: (n) => `${n} menit`,
+    lessons: (n) => `${n} pelajaran`,
+    pathProgress: "Progres materi",
+    roadmapProgress: "Progres roadmap",
+    progressOf: (title) => `Progres ${title}`,
+  },
+
+  meta: {
+    title: "Kelas: belajar web sambil diutak-atik",
+    description:
+      "Pelajaran interaktif tentang cara kerja web, lengkap dengan animasi, kuis, dan kode yang bisa langsung dijalankan",
+    landingTitle: "Kelas: paham cara kerja kode dengan mencobanya",
+    landingDescription:
+      "Pelajaran singkat soal hashing, TypeScript, dan Go yang bisa kamu mainkan di browser",
+    imageAlt:
+      "Kartu pelajaran Kelas: hello diganti jadi hellp dan hash-nya ikut berubah",
+    home: "Beranda",
+    paths: "Materi",
+    signIn: "Masuk",
+    roadmap: (title) => `Roadmap ${title}`,
+  },
+
+  notFound: {
+    title: "Halaman tidak ditemukan",
+    back: "Kembali ke pelajaran",
+  },
+
+  account: {
+    label: "Akun",
+    signIn: "Masuk",
+    signOut: "Keluar",
+  },
+
+  login: {
+    title: "Simpan progresmu",
+    signedInAs: (name) => `Masuk sebagai ${name}`,
+    keepLearning: "Lanjut belajar",
+    soon: "Fitur masuk segera dibuka",
+    github: "Lanjut dengan GitHub",
+    google: "Lanjut dengan Google",
+    notAllowed: "Akun ini tidak bisa masuk",
+    failed: "Gagal masuk. Coba lagi",
+  },
+
+  landing: {
+    title: "Paham cara kerja kode dengan mencobanya",
+    subtitle: "Pelajaran singkat langsung di browser",
+    startHashing: "Mulai dari hashing",
+    continueLearning: "Lanjut belajar",
+    seeAll: "Lihat semua materi",
+    pick: "Pilih materi",
+    madeBy: "Dibuat oleh Zakiego",
+    firstLesson: (title) => `Pelajaran 1 · ${title}`,
+    finishStep: "Selesaikan ini dulu",
+    startLesson: "Mulai pelajaran 1",
+  },
+
+  home: {
+    lessonOf: (path, n, total) => `${path} · Pelajaran ${n} dari ${total}`,
+    yourPaths: "Materi kamu",
+    tryNext: "Coba berikutnya",
+    allPaths: "Semua materi",
+    seeAll: "Lihat semua",
+  },
+
+  roadmap: {
+    summary: (lessons, hours) =>
+      `Roadmap · ${lessons} pelajaran · ${String(hours).replace(".", ",")} jam`,
+    stages: "Tahapan",
+  },
+
+  path: {
+    lessons: "Pelajaran",
+    locked: "Terkunci",
+    review: "Ulangi",
+    open: "Buka",
+    nextOnRoadmap: "Berikutnya di roadmap",
+    backToPath: "Kembali ke materi",
+    finishFirst: (title) => `Selesaikan ${title} dulu`,
+    lessonComplete: "Pelajaran selesai",
+    pathComplete: "Materi selesai",
+    next: "Berikutnya",
+    findAnother: "Cari materi lain",
+    find: "Cari materi",
+  },
+
+  player: {
+    leave: "Keluar dari pelajaran",
+    progress: "Progres pelajaran",
+    selectToAsk: "Pilih teks untuk menanyakannya",
+    kinds: {
+      read: "Pelajari",
+      "hash-lab": "Coba",
+      quiz: "Cek pemahaman",
+      fill: "Isi bagian kosong",
+      run: "Jalankan kode",
+      essay: "Jelaskan",
+      code: "Tulis kode",
+      write: "Tulis sendiri",
+    },
+  },
+
+  read: { gotIt: "Paham" },
+
+  quiz: { tryAnother: "Coba yang lain" },
+
+  fill: { blank: "Bagian kosong" },
+
+  editor: {
+    live: "langsung",
+    symbols: "Simbol kode",
+  },
+
+  run: {
+    output: "Output",
+    matches: "Output cocok",
+    nothing: "Tidak ada yang dicetak",
+  },
+
+  exercise: {
+    pass: "Lolos",
+    fail: "Gagal",
+    wanted: (want, got) => `harusnya ${want}, hasilnya ${got}`,
+  },
+
+  write: {
+    label: "Kodemu",
+    placeholder: "Tulis kodemu di sini",
+    yours: "Punyamu mencetak",
+    shouldPrint: "Harus mencetak",
+    nothing: "Kosong",
+    offline:
+      "Pemeriksa type gagal dimuat. Cek koneksimu, lalu tekan Jalankan lagi",
+    hint: (n) => `Petunjuk ${n}.`,
+    oneWay: "Ini salah satu cara menulisnya. Sekarang ketik sendiri",
+    untyped: (name) => `${name} belum punya type`,
+    alsoWhen: (when, want, got) =>
+      `Kodemu juga harus benar kalau ${when}. Harusnya ${want ? `tercetak ${want}` : "tidak ada yang tercetak"}, tapi punyamu ${got ? `mencetak ${got}` : "tidak mencetak apa-apa"}`,
+    alsoWhenError: (when, want, error) =>
+      `Kodemu juga harus benar kalau ${when}. Harusnya ${want ? `tercetak ${want}` : "tidak ada yang tercetak"}, tapi punyamu error: ${error}`,
+  },
+
+  essay: {
+    placeholder: "Pakai kata-katamu sendiri, bahasa Indonesia atau Inggris",
+    left: (n) => `sisa ${n}`,
+    yours: "Jawabanmu",
+    sample: "Contoh jawaban",
+    notYet: "Belum.",
+    busy: "Kamu sudah memeriksa berkali-kali. Tunggu semenit, lalu coba lagi.",
+    down: "Pemeriksaannya lagi bermasalah. Jawabanmu masih ada di sini, jadi coba lagi.",
+    checking: "Memeriksa",
+    compare: "Bandingkan sendiri",
+    showSample: "Lihat contoh jawaban",
+  },
+
+  hashLab: {
+    always: "Selalu 64 karakter",
+    typeAnything: "Ketik apa saja",
+    same: "Hash-nya sama",
+    typeWord: (word) => `Ketik ${word}`,
+    changed: "Satu huruf, hash baru",
+    changeOne: (word) => `Ganti satu huruf dari ${word}`,
+    hashOf: "Hash dari",
+    input: "Teks yang mau di-hash",
+    placeholder: "Ketik di sini",
+    hash: "Hash",
+    yours: "Hash dari yang kamu ketik",
+    progress: "Karakter yang berubah",
+    count: (n) => `${n} dari 64 berubah`,
+    label: (hash) => `Hash ${hash}`,
+  },
+
+  board: {
+    running: "Menjalankan kodemu…",
+    used: (used, size) => `${used} dari ${size} bucket terpakai`,
+    outside: (key, value, size) =>
+      `\`${key}\` minta bucket \`${value}\`. Harus di bawah ${size}`,
+    piled: (bucket) =>
+      `Semua key menumpuk di bucket ${bucket}. Jumlahkan char code tiap huruf`,
+    wrong: "Ada key yang salah bucket",
+    fewer: "Kurangi bucket",
+    more: "Tambah bucket",
+    size: (n) => `${n} bucket`,
+    none: "Tanpa bucket",
+  },
+
+  tutor: {
+    ask: "Tanya AI",
+    title: "Tutor AI",
+    unlocked: "Jawaban terbuka",
+    hintsOnly: "Petunjuk saja",
+    newChat: "Obrolan baru",
+    closeTutor: "Tutup tutor",
+    removeQuote: "Hapus kutipan",
+    askThis: "Tanya soal ini…",
+    askStep: "Tanya soal langkah ini…",
+    message: "Kirim pesan ke tutor",
+    stop: "Berhenti",
+    send: "Kirim",
+    thinking: "Berpikir…",
+    stopped: "Dihentikan",
+    failed: "Gagal membalas",
+    refused: "Yang ini tidak bisa kubantu",
+    simplerThis: "Jelaskan ini lebih sederhana",
+    simplerStep: "Jelaskan langkah ini lebih sederhana",
+    hint: "Kasih aku petunjuk",
+    example: "Kasih aku contoh",
+    answer: "Tunjukkan jawabannya dan kenapa itu benar",
+    aboutPart: "Soal bagian pelajaran ini:",
+  },
+
+  faults: {
+    line: (line, code, text) => `Baris ${line}: ${explainType(code, text)}`,
+    stopped: (seconds) =>
+      `Dihentikan setelah ${seconds} detik. Loop-nya tidak pernah selesai?`,
+    noPart: (part) => `Tidak ada ${part} di yang kamu return`,
+    noThumb: () => "Switch-nya belum punya thumb di dalam",
+    ignoresOpen: () => "Dialog-nya tidak mengikuti open",
+    appendText: () => "appendChild butuh elemen, bukan teks",
+    insecureNone: () => "Browser menolak cookie SameSite=None tanpa Secure",
+    notHeader: (line) =>
+      `"${line}" bukan header. Header itu satu baris: namanya, titik dua, lalu isinya`,
+    goQuotes: () => "Teks di Go pakai kutip ganda",
+    goOpenText: () => "Ada teks yang belum ditutup kutipnya",
+    goHasNo: (word) => `Go tidak punya ${word}`,
+    goUnknown: (char) => `Go tidak mengerti ${char}`,
+    goExpected: (want, found) =>
+      `Harusnya ada ${want}, tapi ${found ? `yang ketemu ${found}` : "barisnya sudah habis"}`,
+    goUnexpected: (token) => `${token} tidak cocok di sini`,
+    goAdd: (a, b) => `Go tidak bisa menjumlahkan ${kind(a)} dan ${kind(b)}`,
+    goBrace: () => "Taruh { di baris yang sama",
+    goUndefined: (name) => `${name} belum didefinisikan (undefined)`,
+    goOneValue: () => "Tiap nama butuh satu nilai",
+    goLeftName: () => "Sisi kiri harus berupa nama",
+    goHold: (name, k) => `${name} tidak bisa diisi ${kind(k)}`,
+    goNoValue: () => "Ada nilai yang belum ditulis",
+    goVar: () => "var butuh type atau nilai",
+    goMissing: (char) => `${char} belum ditulis`,
+    goRange: () => "range butuh := di depannya",
+    goNoName: () => "Ada nama yang belum ditulis",
+    goFunc: () => "Tulis kodemu di dalam main",
+    goOutside: () => "Kode di luar function harus diawali keyword",
+    goUnused: (name) => `${name} dibuat tapi tidak dipakai`,
+    goUnusedFmt: () => '"fmt" di-import tapi tidak dipakai',
+  },
+  engine: explainError,
+
+  figures: {
+    replay: "Ulangi",
+    fingerprint: {
+      rows: [
+        { label: "hi", size: "2 huruf" },
+        { label: "satu kalimat", size: "24 huruf" },
+        { label: "satu buku", size: "500.000 huruf" },
+      ],
+      captions: [
+        "Tiga input, ukurannya jauh berbeda",
+        "hi jadi 64 karakter",
+        "Satu kalimat: 64 juga",
+        "Satu buku penuh: tetap 64",
+      ],
+      actions: ["Hash hi", "Hash kalimatnya", "Hash bukunya"],
+    },
+    same: {
+      captions: [
+        "Hash cat beberapa kali",
+        "Percobaan pertama",
+        "Kedua kali: hash-nya sama",
+        "Ketiga kali: tetap sama",
+      ],
+      actions: ["Hash cat", "Hash lagi", "Sekali lagi"],
+      match: "Sama dengan yang pertama",
+    },
+    change: {
+      before: "Dua hello, hash-nya sama",
+      after: (moved) =>
+        `Satu huruf diganti, ${moved} dari 12 karakter ikut berubah`,
+      action: "Ganti o jadi p",
+      undo: "Kembalikan",
+    },
+    oneWay: {
+      captions: [
+        "Ubah hello jadi hash",
+        "Teks jadi hash: gampang",
+        "Hash balik jadi teks: tidak bisa",
+      ],
+      actions: ["Hash", "Sekarang balikkan"],
+      works: "Berhasil",
+      impossible: "Tidak mungkin",
+    },
+    letters: {
+      start: "Tiap huruf punya angkanya sendiri",
+      is: (letter, code) => `${letter} itu ${code}`,
+      show: (letter) => `Lihat ${letter}`,
+    },
+    buckets: {
+      captions: (word, sum, size, times, box) => [
+        `${word} masuk kotak mana?`,
+        "Tiap huruf itu angka",
+        `Jumlah huruf ${word} jadi ${sum}`,
+        `${sum} ÷ ${size} itu ${times}, sisanya ${box}`,
+        `${word} masuk kotak ${box}`,
+      ],
+      actions: (size, nextWord) => [
+        "Pecah jadi huruf",
+        "Jumlahkan",
+        `Bagi dengan ${size}`,
+        "Masukkan",
+        `Coba ${nextWord}`,
+      ],
+    },
+    box: {
+      wrong: (value, type, box) =>
+        `${value} itu ${type}, jadi tidak muat di ${box}`,
+      replaces: (value, type, old) =>
+        `${value} juga ${type}, jadi menggantikan ${old}`,
+      fits: (value, type, box) =>
+        `${box} menerima ${type}, jadi ${value} cocok`,
+      pick: (value) => `Pilih kotak untuk ${value}`,
+      done: "Isi kedua kotak sudah sesuai type-nya",
+      start: "Geser tiap nilai ke kotak yang cocok",
+      reset: "Mulai ulang",
+      put: (value, box) => `Masukkan ${value} ke ${box}`,
+      noFit: "Tidak cocok",
+    },
+    shelf: {
+      captions: (length) => [
+        "Array menyimpan item berurutan, seperti rak",
+        "Slotnya dihitung dari 0, bukan 1",
+        'items[1] itu "cup", item kedua',
+        `push menambah di ujung. length sekarang ${length}`,
+      ],
+      actions: ["Beri nomor slot", "Ambil items[1]", 'Push "hat"'],
+      is: "itu",
+    },
+    collide: {
+      captions: (cat, dog, act) => [
+        `cat ada di kotak ${cat} dan dog di kotak ${dog}`,
+        `Huruf act sama dengan cat, jadi masuk kotak ${act} juga`,
+        `Untuk mencari act, buka kotak ${act}, lalu cek key di situ satu per satu`,
+      ],
+      actions: ["Tambah act", "Cari act"],
+      found: "Ketemu",
+    },
+    token: {
+      captions: [
+        "Token kelihatannya cuma satu string panjang",
+        "Dua titik membaginya jadi tiga bagian",
+        "Payload cuma di-encode, jadi siapa pun bisa membacanya",
+        "Payload berubah tapi signature-nya tidak, jadi server menolak",
+      ],
+      actions: ["Pecah di titiknya", "Baca payload-nya", "Ganti Ana jadi Bob"],
+      noMatch: "Tidak cocok",
+    },
+    storage: {
+      cookie: "Cookie HttpOnly",
+      captions: [
+        "Token yang sama di tiga tempat",
+        "localStorage langsung memberikannya. Cookie-nya tidak bisa dibaca sama sekali",
+        "Setelah reload variabelnya kosong, dua yang lain masih menyimpannya",
+      ],
+      actions: ["Biarkan script mengintip", "Reload halaman"],
+      variable: "variabel",
+      easy: "gampang dibaca",
+      harder: "lebih susah diambil",
+      cantRead: "tidak bisa dibaca",
+      still: "masih ada",
+      gone: "hilang",
+    },
+    steal: {
+      captions: [
+        "Token Ana ada di localStorage. Seseorang meninggalkan komentar",
+        "Komentar itu ternyata script, dan halamannya menjalankannya",
+        "Script itu membaca token lalu mengirimnya keluar",
+        "Sekarang penyerang login sebagai Ana, dari komputernya sendiri",
+      ],
+      actions: ["Buka halamannya", "Baca localStorage", "Pakai token-nya"],
+      browser: "Browser Ana",
+      comment: "Komentar",
+      nice: "Keren!",
+      running: "ada script yang jalan",
+      attacker: "Komputer penyerang",
+      stolen: "Hasil curian",
+      nothing: "belum ada",
+      loggedIn: "login sebagai Ana",
+    },
+    httpOnly: {
+      cookie: "Cookie HttpOnly",
+      captions: [
+        "Script jahatnya sama, tapi token ada di cookie HttpOnly",
+        "Script mencoba membaca cookie dan tidak dapat apa-apa",
+        "Tapi dia bisa mengirim request, dan browser menyertakan cookie-nya",
+        "Halaman ditutup, script berhenti. Tidak ada token yang bisa dibawa",
+      ],
+      actions: ["Baca cookie-nya", "Kirim request", "Tutup halaman"],
+      script: "Script jahat",
+      running: "jalan",
+      cantRead: "tidak bisa membaca token",
+      sends: "mengirim request",
+      stopped: "berhenti, tangan kosong",
+      along: "ikut terkirim",
+      server: "Server kamu",
+      yes: "menerima, kelihatannya Ana",
+      waiting: "menunggu",
+    },
+    csrf: {
+      captions: [
+        "Ana sudah login di bank, lalu membuka situs lain",
+        "Cookie-nya ikut terkirim, jadi bank mengira Ana yang mengirim",
+        "Sekarang cookie bank punya SameSite=Lax",
+        "Form-nya dikirim situs lain, jadi cookie-nya tidak ikut",
+      ],
+      actions: ["Kirim form tersembunyinya", "Nyalakan SameSite", "Kirim lagi"],
+      other: "Situs lain",
+      cookie: "Cookie Ana",
+      bank: "Bank",
+      sent: "uang terkirim",
+      who: "401, kamu siapa?",
+      waiting: "menunggu",
+    },
+    refresh: {
+      captions: [
+        "Ana baru login dan punya dua token",
+        "15 menit kemudian access token-nya kedaluwarsa",
+        "Refresh token memberinya pasangan baru, dan kartu lama hangus",
+        "Ada yang memakai kartu lama, jadi server membatalkan login-nya",
+      ],
+      actions: ["Tunggu 15 menit", "Refresh", "Pakai refresh token lama"],
+      access: "Access token",
+      refresh: "Refresh token",
+      old: "Refresh token lama",
+      left: "sisa 15 menit",
+      expired: "kedaluwarsa",
+      soon: "sebentar lagi habis",
+      cancelled: "dibatalkan",
+      none: "belum ada",
+      twice: "dipakai dua kali",
+      pass: (n) => `tiket ${n}`,
+      card: (n) => `kartu ${n}`,
+    },
+  },
+}

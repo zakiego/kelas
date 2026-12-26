@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import ts from "typescript"
+import type { Fault } from "./fault"
 import type { TypeRequest, TypeResult } from "./type-check"
 
 // The real compiler, so any correct way to write a type passes. It runs in its own
@@ -61,12 +62,15 @@ function program(main: string) {
   return ts.createProgram(["/env.d.ts", "/main.ts"], options, host)
 }
 
-const say = (d: ts.Diagnostic) => {
+const say = (d: ts.Diagnostic): Fault => {
   const text = ts.flattenDiagnosticMessageText(d.messageText, "\n")
   const line = d.file
     ? d.file.getLineAndCharacterOfPosition(d.start ?? 0).line + 1
     : 0
-  return `Line ${line}: ${text.split("\n")[0]}`
+  return {
+    key: "line",
+    args: [String(line), String(d.code), text.split("\n")[0]],
+  }
 }
 
 // Names from `typed` that were declared without a type written on them.

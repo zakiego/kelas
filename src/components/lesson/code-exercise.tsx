@@ -3,6 +3,8 @@ import { CheckIcon, CircleIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CodeEditor } from "./code-editor"
 import { BucketBoard, BUCKET_KEYS, expectedBucket } from "./bucket-board"
+import { useUi } from "@/i18n"
+import { faultText, type Fault } from "@/lib/fault"
 import { runFunction, type CallResult } from "@/lib/run-code"
 import type { CodeTest } from "@/lessons/types"
 import { cn } from "@/lib/utils"
@@ -19,7 +21,7 @@ type Props = {
 const show = (v: unknown) => (v === undefined ? "undefined" : JSON.stringify(v))
 
 type Run = {
-  error?: string
+  error?: Fault
   tests: CallResult[]
   keys: CallResult[]
 }
@@ -32,6 +34,7 @@ export function CodeExercise({
   visual,
   onDone,
 }: Props) {
+  const t = useUi().common
   const [src, setSrc] = useState(starter)
   const [size, setSize] = useState(5)
   const [run, setRun] = useState<Run | null>(null)
@@ -85,14 +88,14 @@ export function CodeExercise({
       <CodeEditor
         value={src}
         onChange={setSrc}
-        label="Code"
+        label={t.code}
         fileName={`${fn}.js`}
       />
       <TestList fn={fn} tests={tests} run={run} testOk={testOk} />
 
       <div className="flex">
         <Button variant="ghost" onClick={() => setSrc(solution)}>
-          Show answer
+          {t.showAnswer}
         </Button>
       </div>
     </div>
@@ -110,17 +113,20 @@ function TestList({
   run: Run | null
   testOk: (i: number) => boolean
 }) {
+  const ui = useUi()
   return (
     <div className="flex flex-col gap-0.5 font-mono text-xs" aria-live="polite">
       {run?.error ? (
         <p className="flex gap-2 rounded-md bg-bad-soft px-2.5 py-1.5 text-bad">
           <XIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          {run.error}
+          {faultText(ui, run.error)}
         </p>
       ) : (
         tests.map((t, i) => {
           const state = !run ? "idle" : testOk(i) ? "pass" : "fail"
           const call = `${fn}(${t.args.map(show).join(", ")})`
+          const res = run?.tests[i]
+          const got = res?.error ? faultText(ui, res.error) : show(res?.value)
           return (
             <p
               key={call}
@@ -132,12 +138,12 @@ function TestList({
               {state === "pass" ? (
                 <CheckIcon
                   className="mt-0.5 size-3.5 shrink-0 text-ok"
-                  aria-label="Pass"
+                  aria-label={ui.exercise.pass}
                 />
               ) : state === "fail" ? (
                 <XIcon
                   className="mt-0.5 size-3.5 shrink-0 text-bad"
-                  aria-label="Fail"
+                  aria-label={ui.exercise.fail}
                 />
               ) : (
                 <CircleIcon
@@ -149,7 +155,7 @@ function TestList({
                 {call}{" "}
                 <span className="text-muted-foreground">
                   {state === "fail"
-                    ? `wanted ${show(t.want)}, got ${run?.tests[i]?.error ?? show(run?.tests[i]?.value)}`
+                    ? ui.exercise.wanted(show(t.want), got)
                     : `→ ${show(t.want)}`}
                 </span>
               </span>

@@ -29,6 +29,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useUi } from "@/i18n"
 import { cn } from "@/lib/utils"
 import { RichText } from "./rich-text"
 import type { Item, Quote } from "./use-tutor"
@@ -74,6 +75,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
   },
   ref
 ) {
+  const { tutor: t, common: ui } = useUi()
   const [draft, setDraft] = useState("")
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -127,7 +129,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
 
   return (
     <aside
-      aria-label="AI tutor"
+      aria-label={t.title}
       inert={!open}
       className={cn(
         "fixed inset-0 z-40 flex flex-col bg-background sm:inset-y-0 sm:left-auto sm:w-[25rem] sm:border-l sm:bg-card",
@@ -140,7 +142,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
     >
       <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:px-4">
         <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
-          <h2 className="text-sm font-semibold">AI tutor</h2>
+          <h2 className="text-sm font-semibold">{t.title}</h2>
           {gated && (
             <span
               key={String(solved)}
@@ -154,7 +156,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
               ) : (
                 <LockIcon className="size-3" aria-hidden="true" />
               )}
-              {solved ? "Answer unlocked" : "Hints only"}
+              {solved ? t.unlocked : t.hintsOnly}
             </span>
           )}
         </div>
@@ -165,7 +167,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="New chat"
+                  aria-label={t.newChat}
                   onClick={() => {
                     onReset()
                     inputRef.current?.focus()
@@ -175,7 +177,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
             >
               <SquarePenIcon />
             </TooltipTrigger>
-            <TooltipContent>New chat</TooltipContent>
+            <TooltipContent>{t.newChat}</TooltipContent>
           </Tooltip>
         )}
         <Tooltip>
@@ -184,7 +186,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Close tutor"
+                aria-label={t.closeTutor}
                 onClick={() => onClose()}
               />
             }
@@ -192,7 +194,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
             <XIcon />
           </TooltipTrigger>
           <TooltipContent>
-            Close <Kbd>Esc</Kbd>
+            {ui.close} <Kbd>Esc</Kbd>
           </TooltipContent>
         </Tooltip>
       </header>
@@ -223,9 +225,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
                 key={item.id}
                 item={item}
                 currentStep={currentStep}
-                onShowAnswer={() =>
-                  submit("Show me the answer and why it works")
-                }
+                onShowAnswer={() => submit(t.answer)}
                 busy={busy}
               />
             ))}
@@ -233,7 +233,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
               <li>
                 <Button variant="outline" size="sm" onClick={onRetry}>
                   <RotateCcwIcon data-icon="inline-start" />
-                  Try again
+                  {ui.tryAgain}
                 </Button>
               </li>
             )}
@@ -253,7 +253,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
               </p>
               <InputGroupButton
                 size="icon-xs"
-                aria-label="Remove quote"
+                aria-label={t.removeQuote}
                 className="-mt-0.5 -mr-1"
                 onClick={() => {
                   onClearQuote()
@@ -271,8 +271,8 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
             enterKeyHint="send"
-            placeholder={quote ? "Ask about this…" : "Ask about this step…"}
-            aria-label="Message the tutor"
+            placeholder={quote ? t.askThis : t.askStep}
+            aria-label={t.message}
             className="max-h-40 min-h-10 px-3 text-base sm:text-sm"
           />
           <InputGroupAddon
@@ -284,7 +284,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
                 size="icon-xs"
                 variant="secondary"
                 className="size-7 rounded-full"
-                aria-label="Stop"
+                aria-label={t.stop}
                 onClick={onStop}
               >
                 <SquareIcon className="size-2.5 fill-current" />
@@ -294,7 +294,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
                 size="icon-xs"
                 variant="default"
                 className="size-7 rounded-full"
-                aria-label="Send"
+                aria-label={t.send}
                 disabled={!draft.trim()}
                 onClick={() => submit()}
               >
@@ -319,16 +319,17 @@ function Starters({
   hasQuote: boolean
   onPick: (text: string) => void
 }) {
+  const t = useUi().tutor
   const picks = [
-    hasQuote ? "Explain this simpler" : "Explain this step simpler",
-    gated && !solved ? "Give me a hint" : "Give me an example",
-    ...(gated && solved ? ["Show me the answer and why it works"] : []),
+    hasQuote ? t.simplerThis : t.simplerStep,
+    gated && !solved ? t.hint : t.example,
+    ...(gated && solved ? [t.answer] : []),
   ]
   return (
     <div className="flex h-full flex-col justify-end gap-2 px-4 pb-3">
       {picks.map((p, i) => (
         <Button
-          key={p}
+          key={i}
           variant="outline"
           style={{ animationDelay: `${i * 40}ms` }}
           className="h-auto animate-rise justify-start self-start rounded-full px-3.5 py-1.5 text-[0.8125rem] font-normal"
@@ -352,6 +353,7 @@ function Row({
   onShowAnswer: () => void
   busy: boolean
 }) {
+  const { tutor: t, common } = useUi()
   switch (item.kind) {
     case "user":
       return (
@@ -373,21 +375,19 @@ function Row({
         <li className="min-w-0 [overflow-wrap:anywhere]">
           {item.status === "waiting" ? (
             <span className="animate-shimmer bg-[linear-gradient(90deg,var(--muted-foreground)_40%,var(--foreground)_50%,var(--muted-foreground)_60%)] bg-[length:200%_100%] bg-clip-text text-transparent motion-reduce:animate-none motion-reduce:bg-none motion-reduce:text-muted-foreground">
-              Thinking…
+              {t.thinking}
             </span>
           ) : (
             item.text && <RichText text={item.text} />
           )}
           {item.status === "stopped" && (
-            <p className="mt-1.5 text-xs text-muted-foreground">Stopped</p>
+            <p className="mt-1.5 text-xs text-muted-foreground">{t.stopped}</p>
           )}
           {item.status === "error" && (
-            <p className="mt-1.5 text-xs text-bad">Couldn't reply</p>
+            <p className="mt-1.5 text-xs text-bad">{t.failed}</p>
           )}
           {item.status === "refusal" && (
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              Can't help with that one
-            </p>
+            <p className="mt-1.5 text-xs text-muted-foreground">{t.refused}</p>
           )}
         </li>
       )
@@ -412,7 +412,7 @@ function Row({
             onClick={onShowAnswer}
           >
             <LockOpenIcon data-icon="inline-start" />
-            Show answer
+            {common.showAnswer}
           </Button>
         </li>
       )

@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import type Anthropic from "@anthropic-ai/sdk"
+import { loadLang } from "@/i18n"
+import { isLang, type Lang } from "@/i18n/lang"
 import { aiClient } from "@/lib/ai.server"
 import { auth } from "@/lib/auth.server"
 import {
@@ -10,7 +12,13 @@ import {
 } from "@/lib/tutor.server"
 
 type Turn = { role: "user" | "assistant"; content: string }
-type Body = { lesson: string; step: number; solved: boolean; messages: Turn[] }
+type Body = {
+  lesson: string
+  step: number
+  solved: boolean
+  lang: Lang
+  messages: Turn[]
+}
 
 // What the browser reads: one JSON object per line.
 export type TutorEvent =
@@ -40,7 +48,13 @@ function parse(raw: unknown): Body | null {
   // The API wants the conversation to start with the learner.
   while (messages[0]?.role === "assistant") messages.shift()
   if (messages.at(-1)?.role !== "user") return null
-  return { lesson: b.lesson, step: b.step, solved: !!b.solved, messages }
+  return {
+    lesson: b.lesson,
+    step: b.step,
+    solved: !!b.solved,
+    lang: isLang(b.lang) ? b.lang : "en",
+    messages,
+  }
 }
 
 async function handle(request: Request) {
@@ -48,7 +62,8 @@ async function handle(request: Request) {
   if (!session) return new Response("Sign in first", { status: 401 })
 
   const body = parse(await request.json().catch(() => null))
-  const hit = body && findLesson(body.lesson)
+  if (body) await loadLang(body.lang)
+  const hit = body && findLesson(body.lesson, body.lang)
   if (!body || !hit || !hit.lesson.blocks[body.step]) {
     return new Response("Bad request", { status: 400 })
   }
@@ -96,7 +111,7 @@ async function handle(request: Request) {
         // Where the learner is right now. Last, so the cached prefix stays the same.
         {
           role: "system",
-          content: stepNote(hit.lesson, body.step, body.solved),
+          content: stepNote(hit.lesson, body.step, body.solved, body.lang),
         },
       ],
     },

@@ -2,6 +2,7 @@ import { useState } from "react"
 import { ArrowDownIcon } from "lucide-react"
 import { Figure, type FigureName } from "./figures"
 import { Button } from "@/components/ui/button"
+import { useUi } from "@/i18n"
 import { CodeSnippet, RichText } from "./snippet"
 import type { Snippet } from "@/lessons/types"
 import type { CodeLines } from "@/lib/highlight"
@@ -25,6 +26,7 @@ export function ReadBlock({
   hideButton = false,
   onDone,
 }: Props) {
+  const t = useUi().read
   const [read, setRead] = useState(done)
 
   return (
@@ -42,7 +44,7 @@ export function ReadBlock({
             onDone()
           }}
         >
-          Got it
+          {t.gotIt}
           <ArrowDownIcon data-icon="inline-end" />
         </Button>
       )}

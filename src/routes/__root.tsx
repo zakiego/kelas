@@ -3,24 +3,32 @@ import {
   Link,
   Scripts,
   createRootRoute,
+  rootRouteId,
+  useMatch,
 } from "@tanstack/react-router"
 import { AccountProvider } from "@/components/account"
 import { Button } from "@/components/ui/button"
+import { LangProvider, langContext, uiIn, useUi } from "@/i18n"
 import { requireSignIn } from "@/lib/auth-gate"
 import appCss from "../styles.css?url"
 import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
 
 export const Route = createRootRoute({
-  beforeLoad: ({ location }) => requireSignIn(location),
-  head: () => ({
+  beforeLoad: async ({ location }) => {
+    const [context] = await Promise.all([
+      langContext(),
+      requireSignIn(location),
+    ])
+    return context
+  },
+  head: ({ match }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Kelas: learn the web by poking at it" },
+      { title: uiIn(match.context.lang).meta.title },
       {
         name: "description",
-        content:
-          "Interactive lessons on how the web works, with animations, quizzes and live code",
+        content: uiIn(match.context.lang).meta.description,
       },
       { name: "theme-color", content: "#fafafa" },
     ],
@@ -40,25 +48,36 @@ export const Route = createRootRoute({
       { rel: "manifest", href: "/manifest.json" },
     ],
   }),
-  notFoundComponent: () => (
-    <main className="mx-auto flex min-h-svh max-w-md flex-col items-start justify-center gap-3 p-6">
-      <h1 className="text-lg font-semibold">Page not found</h1>
-      <Button render={<Link to="/home" />} variant="outline">
-        Back to lessons
-      </Button>
-    </main>
-  ),
+  notFoundComponent: NotFound,
   shellComponent: RootDocument,
 })
 
-function RootDocument({ children }: { children: React.ReactNode }) {
+function NotFound() {
+  const t = useUi().notFound
   return (
-    <html lang="en">
+    <main className="mx-auto flex min-h-svh max-w-md flex-col items-start justify-center gap-3 p-6">
+      <h1 className="text-lg font-semibold">{t.title}</h1>
+      <Button render={<Link to="/home" />} variant="outline">
+        {t.back}
+      </Button>
+    </main>
+  )
+}
+
+function RootDocument({ children }: { children: React.ReactNode }) {
+  const lang = useMatch({
+    from: rootRouteId,
+    select: (m) => m.context.lang,
+  })
+  return (
+    <html lang={lang}>
       <head>
         <HeadContent />
       </head>
       <body>
-        <AccountProvider>{children}</AccountProvider>
+        <LangProvider lang={lang}>
+          <AccountProvider>{children}</AccountProvider>
+        </LangProvider>
         <Scripts />
       </body>
     </html>

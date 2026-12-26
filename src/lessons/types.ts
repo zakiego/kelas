@@ -136,3 +136,8 @@ export type Roadmap = {
   summary: string
   stages: { title: string; paths: Path[] }[]
 }
+
+// These keep the exact slugs and step counts in the type, so the compiler can tell
+// when a translation misses something.
+export const definePath = <const P extends Path>(path: P) => path
+export const defineRoadmap = <const R extends Roadmap>(roadmap: R) => roadmap

@@ -18,6 +18,7 @@ import {
   XIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useUi } from "@/i18n"
 import { sha256 } from "@/lib/sha256"
 import { reduceMotion, useCountUp, useFlip, useScramble } from "@/lib/motion"
 import { cn } from "@/lib/utils"
@@ -99,7 +100,7 @@ function Frame({
   demo,
   caption,
   action,
-  endAction = "Replay",
+  endAction,
   children,
 }: {
   demo: Demo
@@ -108,6 +109,7 @@ function Frame({
   endAction?: string
   children: ReactNode
 }) {
+  const { replay } = useUi().figures
   return (
     <Shell
       stageRef={demo.ref}
@@ -117,7 +119,7 @@ function Frame({
           {demo.end ? (
             <>
               <RotateCcwIcon data-icon="inline-start" />
-              {endAction}
+              {endAction ?? replay}
             </>
           ) : (
             <>
@@ -181,37 +183,22 @@ const Pending = ({ n = 12 }: { n?: number }) => (
 )
 
 function Fingerprint() {
-  const rows = [
-    { icon: TypeIcon, label: "hi", size: "2 letters", text: "hi" },
-    {
-      icon: FileTextIcon,
-      label: "a sentence",
-      size: "24 letters",
-      text: "a whole sentence of text",
-    },
-    {
-      icon: BookOpenIcon,
-      label: "a whole book",
-      size: "500,000 letters",
-      text: "imagine a whole book here",
-    },
+  const t = useUi().figures.fingerprint
+  const inputs = [
+    { icon: TypeIcon, text: "hi" },
+    { icon: FileTextIcon, text: "a whole sentence of text" },
+    { icon: BookOpenIcon, text: "imagine a whole book here" },
   ]
+  const rows = inputs.map((input, i) => ({ ...input, ...t.rows[i] }))
   const d = useDemo(rows.length)
-  const captions = [
-    "Three inputs, very different sizes",
-    "hi comes out as 64 characters",
-    "A sentence: also 64",
-    "A whole book: still 64",
-  ]
-  const actions = ["Hash hi", "Hash the sentence", "Hash the book"]
 
   return (
-    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
       {rows.map((r, i) => {
         const done = i < d.at
         return (
           <div
-            key={r.label}
+            key={i}
             className={cn(
               "grid grid-cols-[1rem_minmax(0,1fr)_0.875rem_auto] items-center gap-2.5 px-3 py-2",
               tile,
@@ -224,8 +211,8 @@ function Fingerprint() {
               aria-hidden="true"
             />
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-[0.8125rem]">{r.label}</span>
-              <span className="truncate text-[0.6875rem] text-muted-foreground">
+              <span className="text-[0.8125rem]">{r.label}</span>
+              <span className="text-[0.6875rem] text-muted-foreground">
                 {r.size}
               </span>
             </span>
@@ -251,16 +238,10 @@ function Fingerprint() {
 
 function Same() {
   const d = useDemo(3)
-  const captions = [
-    "Hash cat a few times",
-    "First time",
-    "Second time: the same hash",
-    "Third time: still the same",
-  ]
-  const actions = ["Hash cat", "Hash it again", "One more time"]
+  const t = useUi().figures.same
 
   return (
-    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
       {[0, 1, 2].map((i) => {
         const done = i < d.at
         return (
@@ -287,7 +268,7 @@ function Same() {
               <CheckIcon
                 className="ml-auto size-4 animate-rise text-ok"
                 style={{ animationDelay: "560ms" }}
-                aria-label="Same as the first"
+                aria-label={t.match}
               />
             )}
           </div>
@@ -299,6 +280,7 @@ function Same() {
 
 function Change() {
   const d = useDemo(1)
+  const t = useUi().figures.change
   const a = sha256("hello").slice(0, 12)
   const b = sha256("hellp").slice(0, 12)
   const moved = [...b].filter((c, j) => c !== a[j]).length
@@ -307,13 +289,9 @@ function Change() {
   return (
     <Frame
       demo={d}
-      caption={
-        d.at === 0
-          ? "Two copies of hello, the same hash"
-          : `One letter changed, ${moved} of 12 characters moved`
-      }
-      action="Change o to p"
-      endAction="Change it back"
+      caption={d.at === 0 ? t.before : t.after(moved)}
+      action={t.action}
+      endAction={t.undo}
     >
       <div className={cn("flex items-center gap-2.5 px-3 py-2.5", tile)}>
         <code className="font-mono text-[0.8125rem]">hello</code>
@@ -350,15 +328,10 @@ function Change() {
 
 function OneWay() {
   const d = useDemo(2)
-  const captions = [
-    "Turn hello into a hash",
-    "Text to hash: easy",
-    "Hash back to text: no way",
-  ]
-  const actions = ["Hash it", "Now go back"]
+  const t = useUi().figures.oneWay
 
   return (
-    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
       <div className={cn("flex items-center gap-2.5 px-3 py-2.5", tile)}>
         <code className="font-mono text-[0.8125rem]">hello</code>
         <Arrow className={cn(move, d.at >= 1 && "text-ok")} />
@@ -367,7 +340,7 @@ function OneWay() {
           <CheckIcon
             className="ml-auto size-4 animate-rise text-ok"
             style={{ animationDelay: "560ms" }}
-            aria-label="Works"
+            aria-label={t.works}
           />
         )}
       </div>
@@ -388,7 +361,7 @@ function OneWay() {
             <XIcon
               className="ml-auto size-4 animate-rise text-bad"
               style={{ animationDelay: "560ms" }}
-              aria-label="Not possible"
+              aria-label={t.impossible}
             />
           </>
         )}
@@ -409,18 +382,15 @@ function Scrambled({ text }: { text: string }) {
 
 function Letters() {
   const word = "cat"
+  const t = useUi().figures.letters
   const d = useDemo(word.length)
   const last = word[d.at - 1]
 
   return (
     <Frame
       demo={d}
-      caption={
-        d.at === 0
-          ? "Every letter has its own number"
-          : `${last} is ${code(last)}`
-      }
-      action={`Show ${word[d.at]}`}
+      caption={d.at === 0 ? t.start : t.is(last, code(last))}
+      action={t.show(word[d.at])}
     >
       <div className="flex justify-center gap-2">
         {[...word].map((ch, i) => {
@@ -487,20 +457,9 @@ function Buckets() {
   const box = sum % SIZE
   const landed = [...WORDS.slice(0, wi), ...(stage === 4 ? [w] : [])]
 
-  const captions = [
-    `Which box does ${w} go in?`,
-    "Each letter is a number",
-    `${w} adds up to ${sum}`,
-    `${sum} ÷ ${SIZE} is ${Math.floor(sum / SIZE)}, remainder ${box}`,
-    `${w} goes in box ${box}`,
-  ]
-  const actions = [
-    "Split into letters",
-    "Add them up",
-    `Divide by ${SIZE}`,
-    "Drop it in",
-    `Try ${WORDS[wi + 1]}`,
-  ]
+  const t = useUi().figures.buckets
+  const captions = t.captions(w, sum, SIZE, Math.floor(sum / SIZE), box)
+  const actions = t.actions(SIZE, WORDS[wi + 1])
 
   const chip = (k: string) => (
     <span
@@ -586,7 +545,9 @@ type BoxLabel = (typeof BOXES)[number]["label"]
 type Value = (typeof VALUES)[number]
 type ValueId = Value["id"]
 type Slots = Record<BoxLabel, ValueId | null>
-type Note = { text: string; bad?: BoxLabel; id?: ValueId }
+// What just happened to the value `id`. `bad` is the box that refused it, `out` the
+// value it pushed out.
+type Note = { id: ValueId; to: BoxLabel; bad?: BoxLabel; out?: ValueId }
 type Drag = {
   id: ValueId
   el: HTMLElement
@@ -605,6 +566,7 @@ const colors = "transition-colors duration-150"
 // Enter) and then a box. A value of the wrong type bounces back and the box
 // says why.
 function Box() {
+  const t = useUi().figures.box
   const [slots, setSlots] = useState<Slots>(EMPTY)
   const [note, setNote] = useState<Note | null>(null)
   const [picked, setPicked] = useState<ValueId | null>(null)
@@ -673,22 +635,14 @@ function Box() {
     }
     if (v.type !== typeOf(to)) {
       shake(to)
-      setNote({
-        text: `${v.text} is a ${v.type}, so ${to} won’t take it`,
-        bad: to,
-        id,
-      })
+      setNote({ id, to, bad: to })
       return
     }
     const out = slots[to]
     const next = { ...slots, [to]: id }
     if (from) next[from] = null
     setSlots(next)
-    setNote({
-      text: out
-        ? `${v.text} is a ${v.type} too, so it replaces ${valueOf(out).text}`
-        : `${to} takes a ${typeOf(to)}, so ${v.text} fits`,
-    })
+    setNote({ id, to, out: out ?? undefined })
   }
 
   // Drops a drag in progress, for when its chip is about to move or unmount
@@ -844,13 +798,20 @@ function Box() {
     )
   }
 
+  const noteText = ({ id, to, bad, out }: Note) => {
+    const { text, type } = valueOf(id)
+    if (bad) return t.wrong(text, type, bad)
+    return out
+      ? t.replaces(text, type, valueOf(out).text)
+      : t.fits(text, type, to)
+  }
   const caption = picked
-    ? `Pick a box for ${valueOf(picked).text}`
-    : note?.bad
-      ? note.text
+    ? t.pick(valueOf(picked).text)
+    : note && (note.bad || !done)
+      ? noteText(note)
       : done
-        ? "Both boxes hold the right type"
-        : (note?.text ?? "Drag each value into the box it fits")
+        ? t.done
+        : t.start
 
   return (
     <Shell
@@ -863,7 +824,7 @@ function Box() {
           onClick={reset}
         >
           <RotateCcwIcon data-icon="inline-start" />
-          Start over
+          {t.reset}
         </Button>
       }
     >
@@ -903,7 +864,7 @@ function Box() {
                         if (el) targets.current.set(b.label, el)
                         else targets.current.delete(b.label)
                       }}
-                      aria-label={`Put ${valueOf(picked).text} in ${b.label}`}
+                      aria-label={t.put(valueOf(picked).text, b.label)}
                       className={cn(
                         "absolute inset-0 cursor-pointer rounded-md",
                         ring
@@ -942,7 +903,7 @@ function Box() {
               >
                 {v.text}
                 {bad && (
-                  <XIcon className="size-3 text-bad" aria-label="Doesn’t fit" />
+                  <XIcon className="size-3 text-bad" aria-label={t.noFit} />
                 )}
               </button>
             )
@@ -958,13 +919,7 @@ const SHELF = ['"pen"', '"cup"', '"key"']
 function Shelf() {
   const d = useDemo(3)
   const items = d.at === 3 ? [...SHELF, '"hat"'] : SHELF
-  const captions = [
-    "An array keeps items in order, like a shelf",
-    "The slots count from 0, not 1",
-    'items[1] is "cup", the second item',
-    `push adds to the end. length is now ${items.length}`,
-  ]
-  const actions = ["Number the slots", "Get items[1]", 'Push "hat"']
+  const t = useUi().figures.shelf
 
   const chip = (v: string, hot = false) => (
     <span
@@ -981,7 +936,11 @@ function Shelf() {
   )
 
   return (
-    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+    <Frame
+      demo={d}
+      caption={t.captions(items.length)[d.at]}
+      action={t.actions[d.at]}
+    >
       <div className="flex h-7 items-center justify-end pr-1">
         {d.at < 3 && chip('"hat"')}
       </div>
@@ -1015,13 +974,13 @@ function Shelf() {
       <p className="h-5 text-center font-mono text-[0.8125rem]">
         {d.at === 2 && (
           <span className="animate-rise">
-            items[1] <span className="text-muted-foreground">is</span>{" "}
+            items[1] <span className="text-muted-foreground">{t.is}</span>{" "}
             <span className="text-brand">"cup"</span>
           </span>
         )}
         {d.at === 3 && (
           <span className="animate-rise">
-            items.length <span className="text-muted-foreground">is</span>{" "}
+            items.length <span className="text-muted-foreground">{t.is}</span>{" "}
             <Count to={4} />
           </span>
         )}
@@ -1042,12 +1001,8 @@ function Collide() {
   const shown =
     d.at >= 1 ? (["dog", "cat", "act"] as const) : (["dog", "cat"] as const)
   const hit = KEYS.act
-  const captions = [
-    `cat is in box ${KEYS.cat} and dog is in box ${KEYS.dog}`,
-    `act has the same letters as cat, so it lands in box ${hit} too`,
-    `To find act, go to box ${hit}, then check each key there`,
-  ]
-  const actions = ["Add act", "Find act"]
+  const t = useUi().figures.collide
+  const captions = t.captions(KEYS.cat, KEYS.dog, hit)
 
   const chip = (k: string, state?: "miss" | "found") => (
     <span
@@ -1062,12 +1017,14 @@ function Collide() {
       )}
     >
       {k}
-      {state === "found" && <CheckIcon className="size-3" aria-label="Found" />}
+      {state === "found" && (
+        <CheckIcon className="size-3" aria-label={t.found} />
+      )}
     </span>
   )
 
   return (
-    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+    <Frame demo={d} caption={captions[d.at]} action={t.actions[d.at]}>
       <div className="grid h-7 place-items-center">
         {d.at === 0 && chip("act")}
       </div>
@@ -1120,13 +1077,7 @@ function Token() {
   const tampered = d.at === 3
   const split = d.at >= 1
 
-  const captions = [
-    "A token looks like one long string",
-    "Two dots split it into three parts",
-    "The payload is only encoded, so anyone can read it",
-    "The payload changed but the signature didn't, so the server says no",
-  ]
-  const actions = ["Split at the dots", "Read the payload", "Change Ana to Bob"]
+  const t = useUi().figures.token
 
   const parts = [
     { label: "header", text: HEADER, tone: "text-muted-foreground" },
@@ -1140,7 +1091,7 @@ function Token() {
 
   if (!split)
     return (
-      <Frame demo={d} caption={captions[0]} action={actions[0]}>
+      <Frame demo={d} caption={t.captions[0]} action={t.actions[0]}>
         <code
           className={cn(
             "px-3 py-2.5 font-mono text-[0.8125rem] break-all",
@@ -1160,7 +1111,7 @@ function Token() {
     )
 
   return (
-    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
+    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
       {parts.map((p, i) => (
         <div
           key={p.label}
@@ -1185,7 +1136,7 @@ function Token() {
               <XIcon
                 className="ml-auto size-4 animate-rise text-bad"
                 style={{ animationDelay: "560ms" }}
-                aria-label="Doesn't match"
+                aria-label={t.noMatch}
               />
             )}
           </div>
@@ -1287,12 +1238,7 @@ function Place({
 
 function Storage() {
   const d = useDemo(2)
-  const captions = [
-    "The same token in three places",
-    "localStorage hands it over. The cookie can't be read at all",
-    "After a reload the variable is empty, the other two still have it",
-  ]
-  const actions = ["Let a script look", "Reload the page"]
+  const t = useUi().figures.storage
   const places: {
     name: string
     script: [Tone, string]
@@ -1300,29 +1246,29 @@ function Storage() {
   }[] = [
     {
       name: "localStorage",
-      script: ["bad", "easy to read"],
-      reload: ["ok", "still there"],
+      script: ["bad", t.easy],
+      reload: ["ok", t.still],
     },
     {
-      name: "a variable",
-      script: ["plain", "harder to grab"],
-      reload: ["plain", "gone"],
+      name: t.variable,
+      script: ["plain", t.harder],
+      reload: ["plain", t.gone],
     },
     {
-      name: "HttpOnly cookie",
-      script: ["ok", "can't read it"],
-      reload: ["ok", "still there"],
+      name: t.cookie,
+      script: ["ok", t.cantRead],
+      reload: ["ok", t.still],
     },
   ]
 
   return (
-    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
-      {places.map((p) => {
-        const gone = d.at === 2 && p.reload[1] === "gone"
+    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
+      {places.map((p, i) => {
+        const gone = d.at === 2 && p.reload[0] === "plain"
         const [tone, text] = d.at === 2 ? p.reload : p.script
         return (
           <Place
-            key={p.name}
+            key={i}
             name={p.name}
             bad={d.at === 1 && p.script[0] === "bad"}
           >
@@ -1341,36 +1287,28 @@ function Storage() {
 
 function Steal() {
   const d = useDemo(3)
-  const captions = [
-    "Ana's token sits in localStorage. Someone left a comment",
-    "The comment was really a script, and the page ran it",
-    "The script reads the token and sends it away",
-    "Now the attacker is logged in as Ana, on their own computer",
-  ]
-  const actions = ["Open the page", "Read localStorage", "Use the token"]
+  const t = useUi().figures.steal
 
   return (
-    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
-      <p className="text-xs text-muted-foreground">Ana's browser</p>
-      <Place name="Comment" bad={d.at >= 1}>
+    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
+      <p className="text-xs text-muted-foreground">{t.browser}</p>
+      <Place name={t.comment} bad={d.at >= 1}>
         {d.at === 0 ? (
-          <span className="text-xs text-muted-foreground">Nice post!</span>
+          <span className="text-xs text-muted-foreground">{t.nice}</span>
         ) : (
-          <Verdict tone="bad">a script is running</Verdict>
+          <Verdict tone="bad">{t.running}</Verdict>
         )}
       </Place>
       <Place name="localStorage" hot={d.at === 2}>
         <TokenChip flip={d.at < 2 ? "stolen" : undefined} />
       </Place>
-      <p className="pt-1 text-xs text-muted-foreground">
-        The attacker's computer
-      </p>
-      <Place name="Stolen" bad={d.at >= 2}>
+      <p className="pt-1 text-xs text-muted-foreground">{t.attacker}</p>
+      <Place name={t.stolen} bad={d.at >= 2}>
         {d.at < 2 ? (
-          <span className="text-xs text-muted-foreground">nothing yet</span>
+          <span className="text-xs text-muted-foreground">{t.nothing}</span>
         ) : (
           <>
-            {d.at === 3 && <Verdict tone="bad">logged in as Ana</Verdict>}
+            {d.at === 3 && <Verdict tone="bad">{t.loggedIn}</Verdict>}
             <TokenChip flip="stolen" tone="bad" />
           </>
         )}
@@ -1381,35 +1319,29 @@ function Steal() {
 
 function HttpOnly() {
   const d = useDemo(3)
-  const captions = [
-    "The same bad script, but the token is in an HttpOnly cookie",
-    "Reading the cookie gives the script nothing",
-    "But it can send a request, and the browser adds the cookie",
-    "Close the page and the script stops. It has no token to take along",
-  ]
-  const actions = ["Read the cookie", "Send a request", "Close the page"]
+  const t = useUi().figures.httpOnly
   const closed = d.at === 3
 
   return (
-    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
-      <Place name="Bad script" bad={d.at === 2}>
-        {d.at === 0 && <Verdict tone="plain">running</Verdict>}
-        {d.at === 1 && <Verdict tone="ok">can't read the token</Verdict>}
-        {d.at === 2 && <Verdict tone="bad">sends a request</Verdict>}
-        {closed && <Verdict tone="ok">stopped, empty-handed</Verdict>}
+    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
+      <Place name={t.script} bad={d.at === 2}>
+        {d.at === 0 && <Verdict tone="plain">{t.running}</Verdict>}
+        {d.at === 1 && <Verdict tone="ok">{t.cantRead}</Verdict>}
+        {d.at === 2 && <Verdict tone="bad">{t.sends}</Verdict>}
+        {closed && <Verdict tone="ok">{t.stopped}</Verdict>}
       </Place>
-      <Place name="HttpOnly cookie">
+      <Place name={t.cookie}>
         {d.at !== 2 && <TokenChip flip="cookie" />}
-        {d.at === 2 && <Verdict tone="plain">goes along</Verdict>}
+        {d.at === 2 && <Verdict tone="plain">{t.along}</Verdict>}
       </Place>
-      <Place name="Your server" bad={d.at === 2}>
+      <Place name={t.server} bad={d.at === 2}>
         {d.at === 2 ? (
           <>
-            <Verdict tone="bad">says yes, it looks like Ana</Verdict>
+            <Verdict tone="bad">{t.yes}</Verdict>
             <TokenChip flip="cookie" />
           </>
         ) : (
-          <span className="text-xs text-muted-foreground">waiting</span>
+          <span className="text-xs text-muted-foreground">{t.waiting}</span>
         )}
       </Place>
     </Frame>
@@ -1419,35 +1351,29 @@ function HttpOnly() {
 function Csrf() {
   const d = useDemo(3)
   const lax = d.at >= 2
-  const captions = [
-    "Ana is logged in to her bank, then opens another site",
-    "The cookie went along, so the bank thinks Ana sent it",
-    "Now the bank's cookie has SameSite=Lax",
-    "Another site sent the form, so the cookie stays home",
-  ]
-  const actions = ["Send its hidden form", "Turn on SameSite", "Send it again"]
+  const t = useUi().figures.csrf
 
   return (
-    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
-      <Place name="Other site" hot={d.at === 1 || d.at === 3}>
+    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
+      <Place name={t.other} hot={d.at === 1 || d.at === 3}>
         <span className="font-mono text-xs text-muted-foreground">
           POST bank.example/send
         </span>
       </Place>
-      <Place name="Ana's cookie">
+      <Place name={t.cookie}>
         {lax && <Verdict tone="ok">SameSite=Lax</Verdict>}
         {d.at !== 1 && <TokenChip flip="csrf" />}
       </Place>
-      <Place name="Bank" bad={d.at === 1}>
+      <Place name={t.bank} bad={d.at === 1}>
         {d.at === 1 && (
           <>
-            <Verdict tone="bad">money sent</Verdict>
+            <Verdict tone="bad">{t.sent}</Verdict>
             <TokenChip flip="csrf" />
           </>
         )}
-        {d.at === 3 && <Verdict tone="ok">401, who are you?</Verdict>}
+        {d.at === 3 && <Verdict tone="ok">{t.who}</Verdict>}
         {(d.at === 0 || d.at === 2) && (
-          <span className="text-xs text-muted-foreground">waiting</span>
+          <span className="text-xs text-muted-foreground">{t.waiting}</span>
         )}
       </Place>
     </Frame>
@@ -1456,34 +1382,28 @@ function Csrf() {
 
 function Refresh() {
   const d = useDemo(3)
-  const captions = [
-    "Ana just logged in and has two tokens",
-    "15 minutes later the access token is expired",
-    "The refresh token got her a new pair, and the old card is void",
-    "Someone used the old card, so the server cancels the login",
-  ]
-  const actions = ["Wait 15 minutes", "Refresh", "Use the old refresh token"]
+  const t = useUi().figures.refresh
   const pair = d.at >= 2 ? 2 : 1
 
   return (
-    <Frame demo={d} caption={captions[d.at]} action={actions[d.at]}>
-      <Place name="Access token" hot={d.at === 2}>
-        {d.at === 0 && <Verdict tone="ok">15 minutes left</Verdict>}
-        {d.at === 1 && <Verdict tone="bad">expired</Verdict>}
-        {d.at === 2 && <Verdict tone="ok">15 minutes left</Verdict>}
-        {d.at === 3 && <Verdict tone="plain">runs out soon</Verdict>}
-        <TokenChip label={`pass ${pair}`} tone={d.at === 1 ? "off" : "brand"} />
+    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
+      <Place name={t.access} hot={d.at === 2}>
+        {d.at === 0 && <Verdict tone="ok">{t.left}</Verdict>}
+        {d.at === 1 && <Verdict tone="bad">{t.expired}</Verdict>}
+        {d.at === 2 && <Verdict tone="ok">{t.left}</Verdict>}
+        {d.at === 3 && <Verdict tone="plain">{t.soon}</Verdict>}
+        <TokenChip label={t.pass(pair)} tone={d.at === 1 ? "off" : "brand"} />
       </Place>
-      <Place name="Refresh token" hot={d.at === 2}>
-        {d.at === 3 && <Verdict tone="bad">cancelled</Verdict>}
-        <TokenChip label={`card ${pair}`} tone={d.at === 3 ? "off" : "brand"} />
+      <Place name={t.refresh} hot={d.at === 2}>
+        {d.at === 3 && <Verdict tone="bad">{t.cancelled}</Verdict>}
+        <TokenChip label={t.card(pair)} tone={d.at === 3 ? "off" : "brand"} />
       </Place>
-      <Place name="Old refresh token" bad={d.at === 3}>
+      <Place name={t.old} bad={d.at === 3}>
         {d.at < 2 && (
-          <span className="text-xs text-muted-foreground">none yet</span>
+          <span className="text-xs text-muted-foreground">{t.none}</span>
         )}
-        {d.at === 3 && <Verdict tone="bad">used twice</Verdict>}
-        {d.at >= 2 && <TokenChip label="card 1" tone="off" />}
+        {d.at === 3 && <Verdict tone="bad">{t.twice}</Verdict>}
+        {d.at >= 2 && <TokenChip label={t.card(1)} tone="off" />}
       </Place>
     </Frame>
   )
