@@ -136,7 +136,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
         "transition-[translate,box-shadow] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform",
         instant && "duration-0",
         open
-          ? "translate-0 sm:shadow-[-12px_0_32px_-16px_rgb(0_0_0/0.18)] min-[88rem]:shadow-none"
+          ? "translate-0 sm:shadow-[-12px_0_32px_-16px_rgb(0_0_0/0.18)] min-[55rem]:shadow-none"
           : "translate-y-full sm:translate-x-full sm:translate-y-0"
       )}
     >

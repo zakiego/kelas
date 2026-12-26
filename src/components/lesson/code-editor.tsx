@@ -47,6 +47,8 @@ type Props = {
   actions?: ReactNode
   // Attached under the code, inside the same frame, like the output.
   footer?: ReactNode
+  // For the frame. With a max height, the code scrolls inside it.
+  className?: string
 }
 
 // The Vitesse Light palette, the same theme the read-only snippets use.
@@ -75,6 +77,8 @@ export function insertTab(
 // back. A field without focus gets it only for a moment, with no phone keyboard.
 function swapText(el: HTMLTextAreaElement, text: string, caret: number) {
   const { scrollX, scrollY } = window
+  const pane = el.closest("[data-code-scroll]")
+  const paneY = pane?.scrollTop
   const was = document.activeElement
   const away = was !== el
   if (away) {
@@ -89,6 +93,8 @@ function swapText(el: HTMLTextAreaElement, text: string, caret: number) {
     el.removeAttribute("inputmode")
     if (was instanceof HTMLElement) was.focus({ preventScroll: true })
   }
+  // Formatted lines are short, so they start at the left edge again.
+  pane?.scrollTo({ left: 0, top: paneY, behavior: "instant" })
   window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" })
 }
 
@@ -187,6 +193,7 @@ export function CodeEditor({
   symbols = false,
   actions,
   footer,
+  className,
 }: Props) {
   const t = useUi().editor
   const rows = value.split("\n")
@@ -236,8 +243,13 @@ export function CodeEditor({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl bg-code text-code-foreground ring-1 ring-foreground/10 focus-within:ring-2 focus-within:ring-ok/50">
-      <div className="flex h-11 items-center gap-2 border-b border-foreground/10 pr-1.5 pl-3 text-[0.8125rem] text-code-muted sm:pl-4">
+    <div
+      className={cn(
+        "flex flex-col overflow-hidden rounded-xl bg-code text-code-foreground ring-1 ring-foreground/10 focus-within:ring-2 focus-within:ring-ok/50",
+        className
+      )}
+    >
+      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-foreground/10 pr-1.5 pl-3 text-[0.8125rem] text-code-muted sm:pl-4">
         <FileCodeIcon className="size-4" aria-hidden="true" />
         <span className="font-mono text-foreground/80">{fileName}</span>
         {live && (
@@ -280,7 +292,12 @@ export function CodeEditor({
           {actions}
         </div>
       </div>
-      <div className="overflow-x-auto font-mono code-text max-sm:[--code-base-line:1.5rem] max-sm:[--code-base:1rem]">
+      <div
+        data-code-scroll
+        // The fade says there's more code below. It's off while typing, because the
+        // line with the caret can be the last one in sight.
+        className="min-h-0 overflow-x-auto font-mono code-text [--scroll-fade-b-size:1.5rem] max-sm:[--code-base-line:1.5rem] max-sm:[--code-base:1rem] split:not-focus-within:supports-[animation-timeline:scroll()]:scroll-fade-b"
+      >
         <div
           className="sm:min-w-(--code-w)"
           style={
@@ -345,7 +362,7 @@ export function CodeEditor({
         aria-live="polite"
         className={
           note && note !== "tidy"
-            ? "border-t border-foreground/10 bg-background px-3 py-2 text-[0.8125rem] text-muted-foreground sm:px-4"
+            ? "shrink-0 border-t border-foreground/10 bg-background px-3 py-2 text-[0.8125rem] text-muted-foreground sm:px-4"
             : "sr-only"
         }
       >
@@ -355,7 +372,7 @@ export function CodeEditor({
         <div
           role="group"
           aria-label={t.symbols}
-          className="hidden [scrollbar-width:none] overflow-x-auto border-t border-foreground/10 bg-background p-1 pointer-coarse:flex"
+          className="hidden shrink-0 [scrollbar-width:none] overflow-x-auto border-t border-foreground/10 bg-background p-1 pointer-coarse:flex"
         >
           {SYMBOLS.map((s) => (
             <button

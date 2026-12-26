@@ -27,14 +27,16 @@ export function CodeSnippet({
 }: {
   code: Snippet
   lines?: CodeLines
-  // Wraps long lines on phones, for code the learner copies by hand.
+  // Wraps long lines on phones and in the left column of a code step, for code the
+  // learner copies by hand.
   wrap?: boolean
 }) {
   return (
     <pre
       className={cn(
         "overflow-x-auto rounded-xl bg-code px-3 py-3 font-mono code-text [tab-size:4] text-code-foreground ring-1 ring-foreground/10 sm:px-4",
-        wrap && "[overflow-wrap:anywhere] whitespace-pre-wrap sm:whitespace-pre"
+        wrap &&
+          "[overflow-wrap:anywhere] whitespace-pre-wrap sm:whitespace-pre split:whitespace-pre-wrap"
       )}
     >
       <code>
