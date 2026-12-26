@@ -129,17 +129,30 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
   }))
 
   // Stays at the newest message while it streams, unless the learner scrolled up to read.
-  useLayoutEffect(() => {
+  const follow = () => {
     const el = scrollRef.current
     if (el && pinned.current) el.scrollTop = el.scrollHeight
-  }, [items])
+  }
+  useLayoutEffect(follow, [items])
+  // Also when the window or a longer question leaves less room for the chat.
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const sizes = new ResizeObserver(follow)
+    sizes.observe(el)
+    return () => sizes.disconnect()
+  }, [])
 
   useEffect(() => {
     if (!open) return
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return
+      // In the lesson's own fields Escape is for the field.
       const active = document.activeElement
-      if (panelRef.current?.contains(active) || active === document.body) {
+      if (
+        panelRef.current?.contains(active) ||
+        !active?.matches("input, textarea")
+      ) {
         e.preventDefault()
         onClose(true)
       }
@@ -178,7 +191,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
       className={cn(
         // Its place and size come from useWindow.
         "fixed top-0 left-0 z-40 rounded-2xl border bg-card shadow-[0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-8px_rgb(0_0_0/0.2)]",
-        "origin-bottom transition-[opacity,scale] ease-[cubic-bezier(0.23,1,0.32,1)]",
+        "transition-[opacity,scale] ease-[cubic-bezier(0.23,1,0.32,1)]",
         open ? "duration-200" : "scale-[0.97] opacity-0 duration-[120ms]",
         instant && "duration-0"
       )}

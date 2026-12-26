@@ -92,7 +92,8 @@ export function useLessonTutor({
     const onFocus = (e: FocusEvent) => {
       const field = e.target as Element
       if (
-        field.matches("textarea, input") &&
+        // With inputmode none no keyboard comes up, like while Format swaps the text.
+        field.matches("textarea:not([inputmode=none]), input") &&
         content.current?.contains(field) &&
         matchMedia("(max-width: 639px)").matches
       )

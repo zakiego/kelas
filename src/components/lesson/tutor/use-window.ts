@@ -26,8 +26,8 @@ type Box = { x: number; y: number; w: number; h: number }
 // that corner when the browser changes size.
 type Spot = { right: boolean; bottom: boolean; x: number; y: number }
 // Everything saved is in rem, like the rest of the app. A part the learner never
-// changed is left out.
-type Place = { spot?: Corner | Spot; size?: Size | { w: number; h: number } }
+// changed is left out, so a window that was only made wider still grows with the chat.
+type Place = { spot?: Corner | Spot; size?: Size | { w?: number; h?: number } }
 
 const PRESETS: Record<Size, { w: number; h: number }> = {
   s: { w: 18, h: 18 },
@@ -46,6 +46,11 @@ const EDGE = 8
 // Clears the lesson's header and its Continue bar, in rem.
 const GAP = 0.75
 const HEADER = 4
+
+// The least a phone's card needs to show some of the chat.
+const CARD = 13
+// How far the pointer goes before a press on the header counts as a drag.
+const SLOP = 3
 
 const KEY = "kelas:tutor-window"
 const PHONE = "(max-width: 639px)"
@@ -72,8 +77,11 @@ function load(): Place {
         y: spot.y,
       }
     if (SIZES.includes(size)) place.size = size
-    else if (Number.isFinite(size?.w) && Number.isFinite(size?.h))
-      place.size = { w: size.w, h: size.h }
+    else if (size && typeof size === "object")
+      place.size = {
+        w: Number.isFinite(size.w) ? Math.max(size.w, MIN.w) : undefined,
+        h: Number.isFinite(size.h) ? Math.max(size.h, MIN.h) : undefined,
+      }
     return place
   } catch {
     return {}
@@ -105,10 +113,13 @@ function fit(box: Box, area: Box): Box {
 }
 
 // On a phone it's a card over the Continue bar, as wide as the screen allows. It
-// never takes more than 80% of the room, so part of the lesson always shows.
+// takes at most 80% of the room, so part of the lesson shows. On a very short screen
+// it covers the bar too, because the chat wouldn't fit otherwise.
 function cardBox(area: Box, unit: number, tall: number): Box {
-  const room = area.h - (bar()?.offsetHeight ?? 0) - EDGE * 2
-  const h = Math.min(tall * unit, room * 0.8)
+  const all = area.h - EDGE * 2
+  const over = all - (bar()?.offsetHeight ?? 0)
+  const room = over < CARD * unit ? all : over
+  const h = Math.min(tall * unit, Math.max(room * 0.8, CARD * unit), room)
   return {
     x: area.x + EDGE,
     y: area.y + EDGE + room - h,
@@ -126,7 +137,7 @@ function windowBox(
 ): Box {
   const { w, h } =
     typeof size === "object"
-      ? size
+      ? { w: size.w ?? PRESETS.m.w, h: size.h ?? tall }
       : size === "m"
         ? { w: PRESETS.m.w, h: tall }
         : PRESETS[size]
@@ -202,6 +213,9 @@ export function useWindow(
       el.style.translate = `${Math.round(box.x)}px ${Math.round(box.y)}px`
       el.style.width = `${Math.round(box.w)}px`
       el.style.height = `${Math.round(box.h)}px`
+      // Opens and closes from the edge it's nearest to.
+      const middle = box.y + box.h / 2
+      el.style.transformOrigin = middle < innerHeight / 2 ? "top" : "bottom"
     },
     [ref]
   )
@@ -223,10 +237,11 @@ export function useWindow(
     const put = () => {
       if (held.current) return
       // Pinch zoom also shrinks the visible part, but that's for looking closer.
-      if ((window.visualViewport?.scale ?? 1) > 1.01) return
+      const zoomed = (window.visualViewport?.scale ?? 1) > 1.01
+      if (zoomed && live.current) return
       // The keyboard only pushes the window up when it's typing in the window.
       const typing = !!ref.current?.contains(document.activeElement)
-      const area = screen(typing)
+      const area = screen(typing && !zoomed)
       const unit = rem()
       const full = empty ? EMPTY + (quoted ? QUOTE : 0) : PRESETS.m.h
       const tall = split.current ? Math.min(full, BESIDE) : full
@@ -272,7 +287,8 @@ export function useWindow(
   // Follows one pointer from here until it lifts. Without an edge the window moves.
   const grab = (e: PointerEvent<HTMLElement>, edge?: Edge) => {
     const from = live.current
-    if (phone || held.current || !from || e.button !== 0) return
+    // Ctrl and a click is a right click on a Mac.
+    if (phone || held.current || !from || e.button !== 0 || e.ctrlKey) return
     // Keeps the drag from selecting text or taking the focus off the lesson.
     e.preventDefault()
     const target = e.currentTarget
@@ -282,10 +298,15 @@ export function useWindow(
     held.current = true
     target.setPointerCapture(pointerId)
 
+    let moved = false
     const move = (ev: globalThis.PointerEvent) => {
       if (ev.pointerId !== pointerId) return
+      // The button came up where the browser didn't say so, like over a system menu.
+      if (ev.buttons === 0) return target.releasePointerCapture(pointerId)
       const dx = ev.clientX - clientX
       const dy = ev.clientY - clientY
+      if (!moved && Math.hypot(dx, dy) < SLOP) return
+      moved = true
       write(
         edge
           ? stretch(from, edge, dx, dy, area, unit)
@@ -298,11 +319,18 @@ export function useWindow(
       target.removeEventListener("lostpointercapture", end)
       held.current = false
       const box = live.current
-      // A plain click on the header isn't a move.
-      if (!box || box === from) return
+      if (!box || !moved) return
+      const spot = spotOf(box, area, unit)
+      if (!edge) return save({ ...place, spot })
+      const { size = "m" } = place
+      const was =
+        typeof size === "object" ? size : size === "m" ? {} : PRESETS[size]
       save({
-        spot: spotOf(box, area, unit),
-        size: edge ? { w: box.w / unit, h: box.h / unit } : place.size,
+        spot,
+        size: {
+          w: /[ew]/.test(edge) ? box.w / unit : was.w,
+          h: /[ns]/.test(edge) ? box.h / unit : was.h,
+        },
       })
     }
     target.addEventListener("pointermove", move)

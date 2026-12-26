@@ -299,6 +299,13 @@
   }
 }
 
+/* On a phone the tutor's card can't be moved, so Tab scrolls to clear it. */
+@media (width < 40rem) {
+  html:has([data-tutor]:not([inert])) {
+    scroll-padding-bottom: min(29rem, 65svh);
+  }
+}
+
 /* The part of the lesson a tutor question is about stays lit while it's attached. */
 ::highlight(tutor-quote) {
   background-color: color-mix(in oklch, var(--brand) 20%, transparent);
