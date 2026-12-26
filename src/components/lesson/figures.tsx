@@ -768,6 +768,8 @@ function Box() {
 
   const unpick = (e: KeyboardEvent) => {
     if (e.key !== "Escape" || !picked) return
+    // Used up here, so it doesn't also close the tutor.
+    e.preventDefault()
     const id = picked
     setPicked(null)
     focusLater(() =>

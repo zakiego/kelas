@@ -1,3 +1,4 @@
+import type { Corner, Size } from "@/components/lesson/tutor/use-window"
 import type { Block } from "@/lessons/types"
 import type { CodeSize } from "@/lib/code-size"
 
@@ -241,6 +242,21 @@ export const en = {
     hintsOnly: "Hints only",
     newChat: "New chat",
     closeTutor: "Close tutor",
+    window: {
+      title: "Move and resize",
+      position: "Position",
+      corners: {
+        "top-left": "Top left",
+        "top-right": "Top right",
+        "bottom-left": "Bottom left",
+        "bottom-right": "Bottom right",
+      } satisfies Record<Corner, string>,
+      size: "Size",
+      sizes: { s: "Small", m: "Default", l: "Large" } satisfies Record<
+        Size,
+        string
+      >,
+    },
     removeQuote: "Remove quote",
     askThis: "Ask about this…",
     askStep: "Ask about this step…",

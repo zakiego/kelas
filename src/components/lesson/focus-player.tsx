@@ -77,7 +77,6 @@ export function FocusPlayer({
     enabled: loaded && !finished,
   })
   const tutorOn = tutor.open
-  const phone = usePhone()
   const [mac, setMac] = useState(true)
   useEffect(() => setMac(isMac()), [])
 
@@ -94,17 +93,7 @@ export function FocusPlayer({
 
   return (
     <div className="bg-background">
-      <div
-        // On a phone the tutor covers the lesson, so Tab shouldn't land behind it.
-        inert={phone && tutorOn}
-        className={cn(
-          "@container/lesson flex min-h-svh flex-col transition-[padding] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]",
-          tutor.instant && "duration-0",
-          // With room for both, the lesson gives up the docked tutor's width, so the
-          // tutor never covers it. Not needed once the tutor floats.
-          tutorOn && "min-[55rem]:pr-[25rem]"
-        )}
-      >
+      <div className="@container/lesson flex min-h-svh flex-col">
         <header
           // As wide as a code step on every step, so it stays put between them.
           className="mx-auto flex w-full max-w-2xl items-center gap-3 px-3 pt-3 pb-1 sm:px-4 sm:pt-4 split:max-w-6xl"
@@ -181,7 +170,10 @@ export function FocusPlayer({
                 // The task on the left, the code on the right. The boxes in between
                 // step aside so WriteBlock can place its parts in this grid.
                 block.kind === "write" &&
-                  "split:grid split:max-w-6xl split:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] split:grid-rows-[auto_auto_1fr] split:gap-x-12 split:pb-5"
+                  "split:grid split:max-w-6xl split:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] split:grid-rows-[auto_auto_1fr] split:gap-x-12 split:pb-5",
+                // The tutor's card can't be moved on a phone, so this leaves room
+                // to scroll the end of the step out from behind it.
+                tutorOn && "max-sm:pb-[26rem]"
               )}
             >
               <div className="flex flex-col gap-1.5">
@@ -242,6 +234,8 @@ export function LessonFooter({
   const t = useUi().common
   return (
     <footer
+      // The tutor's window opens above this bar.
+      data-lesson-bar
       className={cn(
         "sticky bottom-0 border-t bg-background/95 backdrop-blur-md",
         hidden && "hidden"
@@ -324,19 +318,4 @@ function useTyping() {
   }, [])
 
   return typing
-}
-
-// Below the sm breakpoint the tutor panel is full screen.
-function usePhone() {
-  const [phone, setPhone] = useState(false)
-
-  useEffect(() => {
-    const query = matchMedia("(max-width: 639px)")
-    const update = () => setPhone(query.matches)
-    update()
-    query.addEventListener("change", update)
-    return () => query.removeEventListener("change", update)
-  }, [])
-
-  return phone
 }

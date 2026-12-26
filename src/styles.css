@@ -36,10 +36,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Room for the task and the code side by side. It asks for the space the lesson
-   really has, so an open tutor counts too, and rem here follows the root font: 880px
-   while that's 16px, always met from 1024px up. The height keeps a phone lying on its
-   side in one column. */
+/* Room for the task and the code side by side. It asks for the width the lesson
+   has, and rem here follows the root font: 880px while that's 16px, always met from
+   1024px up. The height keeps a phone lying on its side in one column. */
 @custom-variant split {
   @container lesson (width >= 55rem) {
     @media (height >= 32rem) {
@@ -317,6 +316,13 @@
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* On a phone the tutor's card can't be moved, so Tab scrolls to clear it. */
+@media (width < 40rem) {
+  html:has([data-tutor]:not([inert])) {
+    scroll-padding-bottom: min(29rem, 65svh);
   }
 }
 
