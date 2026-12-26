@@ -31,10 +31,12 @@ function RoadmapPage() {
   const { paths, roadmap } = useLessons()
   const { stats, current } = homeStats(paths, roadmap, snap)
   const r = roadmapStats(roadmap, stats)
-  // On a path outside the roadmap, the place to pick it up again is marked.
-  const spot = r.stages.some((s) => s.paths.includes(current!))
-    ? current
-    : r.next
+  // On a path outside the roadmap, mark where to pick the roadmap up again.
+  const onRoad = r.stages.flatMap((s) => s.paths)
+  const spot =
+    onRoad.find((s) => s === current) ??
+    onRoad.find((s) => s.steps > 0 && s.done < s.total) ??
+    r.next
 
   return (
     <AppShell title={t.nav.roadmap}>
@@ -63,7 +65,7 @@ function RoadmapPage() {
         <ol className="flex flex-col" aria-label={t.roadmap.stages}>
           {r.stages.map((stage, i) => {
             const done = stage.paths.every((s) => s.done === s.total)
-            const here = stage.paths.includes(spot!)
+            const here = stage.paths.some((s) => s === spot)
             return (
               <li key={i} className="group relative flex gap-4 pb-8 last:pb-0">
                 <span

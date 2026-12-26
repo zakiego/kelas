@@ -49,7 +49,6 @@ export const ui: Ui = {
     lessons: (n) => `${n} pelajaran`,
     pathProgress: "Progres materi",
     roadmapProgress: "Progres roadmap",
-    progressOf: (title) => `Progres ${title}`,
   },
 
   meta: {

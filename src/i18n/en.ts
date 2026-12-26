@@ -47,7 +47,6 @@ export const en = {
     lessons: (n: number) => `${n} ${n === 1 ? "lesson" : "lessons"}`,
     pathProgress: "Path progress",
     roadmapProgress: "Roadmap progress",
-    progressOf: (title: string) => `${title} progress`,
   },
 
   meta: {
