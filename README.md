@@ -30,7 +30,8 @@ pnpm dev
 1. Write it in English in `src/lessons/paths/`. Copy `go.ts` and change the lessons.
 2. Add it to a stage of `roadmap` in `src/lessons/index.ts`, or to `others` if it stands alone.
 3. Write the Indonesian in `src/i18n/id/lessons/`, one file per path, and add it to `src/i18n/id/index.ts`. It holds only the words, in the same step order. `pnpm typecheck` lists whatever is missing. The glossary and the voice are in [DESIGN.md](DESIGN.md) under Languages.
-4. Run `pnpm check:lessons`. It looks for English left in the Indonesian text and checks that every `write` step accepts its own solution in both languages.
+4. Draw its picture in `src/components/path-picture.tsx`: a scene, a small mark and a hue, from the path's own subject. `pnpm typecheck` fails until it's there.
+5. Run `pnpm check:lessons`. It looks for English left in the Indonesian text and checks that every `write` step accepts its own solution in both languages.
 
 Changing the words of an existing step means changing both files. Text outside the lessons (buttons, figures, error messages) is in `src/i18n/en.ts` and `src/i18n/id/ui.ts`. Get it with `useUi()`, and get lessons with `useLessons()`.
 
