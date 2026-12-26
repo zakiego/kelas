@@ -57,6 +57,19 @@ function describe(block: Block, i: number) {
         `Expected output: ${block.expected}`,
         `Hint shown in the lesson: ${block.hint}`,
       ]
+    case "write":
+      return [
+        head,
+        `Task: ${block.prompt}`,
+        "The learner writes this from an empty editor. Kelas runs it, so any code that behaves the same is right, not only the solution below.",
+        block.before && `Given code above theirs:\n${clip(block.before)}`,
+        block.after && `Given code below theirs:\n${clip(block.after)}`,
+        `One solution:\n${clip(block.solution)}`,
+        `Expected output: ${block.expected}`,
+        block.cases &&
+          `It also has to work when: ${block.cases.map((c) => c.when).join("; ")}`,
+        `Hints shown in the lesson, one per wrong try: ${block.hints.join(" | ")}`,
+      ]
     case "hash-lab":
       return [
         head,

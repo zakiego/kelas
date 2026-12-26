@@ -146,16 +146,26 @@ export const hashing: Path = {
           why: "a 97, b 98, c 99, d 100",
         },
         {
-          kind: "run",
-          title: "See the numbers",
-          prompt: "Press Run to see the number for each letter in cat",
+          kind: "write",
+          title: "Add two letters",
+          prompt:
+            "Print one number: the numbers of these two letters added together",
           lang: "js",
-          starter:
-            'for (const ch of "cat") {\n  console.log(ch, ch.charCodeAt(0))\n}',
-          solution:
-            'for (const ch of "cat") {\n  console.log(ch, ch.charCodeAt(0))\n}',
-          expected: "c 99\na 97\nt 116",
-          hint: "Run the code as it is",
+          before: 'const a = "h"\nconst b = "i"',
+          solution: "console.log(a.charCodeAt(0) + b.charCodeAt(0))",
+          expected: "209",
+          cases: [
+            {
+              when: "the letters are o and k",
+              before: 'const a = "o"\nconst b = "k"',
+              expected: "218",
+            },
+          ],
+          hints: [
+            "a + b would join them into the text hi. You want their numbers instead",
+            "The reading step asks a letter for its number. Ask both, then add",
+            "It's the charCodeAt(0) of a plus the charCodeAt(0) of b, inside console.log",
+          ],
         },
       ],
     },
@@ -172,31 +182,55 @@ export const hashing: Path = {
           figure: "buckets",
         },
         {
-          kind: "fill",
+          kind: "write",
           title: "Step 1: add up the letters",
-          prompt: "Every key sits in box 0. Add each letter's number to sum",
-          lang: "javascript",
-          before: START + "  for (const ch of key) sum ",
-          after: " ch.charCodeAt(0)\n  return sum\n}",
-          answers: ["+="],
-          hint: "Add to sum and keep the result: +=",
+          prompt:
+            "`ch` is one letter of the key at a time. Write the line that adds its number to `sum`",
+          lang: "js",
+          before: START + "  for (const ch of key) {",
+          after: '  }\n  return sum\n}\n\nconsole.log(bucket("cat", 5))',
+          solution: "    sum = sum + ch.charCodeAt(0)",
+          expected: "312",
+          cases: [
+            {
+              when: "the key is dog",
+              after: '  }\n  return sum\n}\n\nconsole.log(bucket("dog", 5))',
+              expected: "314",
+            },
+          ],
           visual: {
             kind: "buckets",
             fn: "bucket",
             start: START + "  return sum\n}",
           },
+          hints: [
+            "sum has to grow a little with every letter, by that letter's number",
+            "You got a letter's number in the last lesson. The new sum is the old sum plus that",
+            "Put sum plus ch.charCodeAt(0) back into sum",
+          ],
         },
         {
-          kind: "fill",
+          kind: "write",
           title: "Step 2: wrap it to fit",
-          prompt: "Now the totals are too big for 5 boxes. Wrap them around",
-          lang: "javascript",
-          before:
-            START +
-            "  for (const ch of key) sum += ch.charCodeAt(0)\n  return sum ",
-          after: " size\n}",
-          answers: ["%"],
-          hint: "% gives the remainder, so 312 % 5 is 2",
+          prompt:
+            "The sums are too big for `size` boxes. Give back the box each key goes in, always from 0 up to one less than `size`",
+          lang: "js",
+          before: START + "  for (const ch of key) sum += ch.charCodeAt(0)",
+          after: '}\n\nconsole.log(bucket("cat", 5))',
+          solution: "  return sum % size",
+          expected: "2",
+          cases: [
+            {
+              when: "there are 8 boxes",
+              after: '}\n\nconsole.log(bucket("cat", 8))',
+              expected: "0",
+            },
+            {
+              when: "the key is dog",
+              after: '}\n\nconsole.log(bucket("dog", 5))',
+              expected: "4",
+            },
+          ],
           visual: {
             kind: "buckets",
             fn: "bucket",
@@ -204,6 +238,11 @@ export const hashing: Path = {
               START +
               "  for (const ch of key) sum += ch.charCodeAt(0)\n  return sum\n}",
           },
+          hints: [
+            "Think of a clock: after the last hour you're back at the start. The boxes should wrap the same way",
+            "Divide sum by size and look at what's left over. That's never as big as size",
+            "JavaScript has a sign for the remainder of a division: %. Return the remainder of sum and size",
+          ],
         },
       ],
     },

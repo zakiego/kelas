@@ -22,16 +22,29 @@ export const hashTables: Path = {
           figure: "buckets",
         },
         {
-          kind: "run",
+          kind: "write",
           title: "Count the checks",
-          prompt: "Press Run to count how many names it checks to find eka",
+          prompt:
+            "Count each name you look at in `checks`, and stop once you find eka. The word `break` leaves a loop early",
           lang: "js",
-          starter:
-            'const names = ["ana", "budi", "cici", "dodi", "eka"]\nlet checks = 0\nfor (const n of names) {\n  checks++\n  if (n === "eka") break\n}\nconsole.log(checks)',
-          solution:
-            'const names = ["ana", "budi", "cici", "dodi", "eka"]\nlet checks = 0\nfor (const n of names) {\n  checks++\n  if (n === "eka") break\n}\nconsole.log(checks)',
-          expected: "5",
-          hint: "Run the code as it is",
+          before:
+            'const names = ["ana", "budi", "eka", "cici", "dodi"]\nlet checks = 0\nfor (const name of names) {',
+          after: "}\nconsole.log(checks)",
+          solution: '  checks = checks + 1\n  if (name === "eka") break',
+          expected: "3",
+          cases: [
+            {
+              when: "eka is last",
+              before:
+                'const names = ["ana", "budi", "cici", "eka"]\nlet checks = 0\nfor (const name of names) {',
+              expected: "4",
+            },
+          ],
+          hints: [
+            "Two things happen for every name: it counts, and you see if it's the one",
+            "If you look for eka before you count, does eka itself get counted?",
+            "First make checks 1 bigger. Then, if name is eka, break",
+          ],
         },
         {
           kind: "quiz",
@@ -51,36 +64,65 @@ export const hashTables: Path = {
       minutes: 3,
       blocks: [
         {
-          kind: "fill",
+          kind: "write",
           title: "Turn letters into numbers",
           prompt:
-            "Every key sits in bucket 0. Fill the method that gives a letter's number",
-          lang: "javascript",
-          before:
-            "function bucket(key, size) {\n  let sum = 0\n  for (const ch of key) sum += ch.",
-          after: "(0)\n  return sum % size\n}",
-          answers: ["charCodeAt"],
-          hint: "You used it in the hashing path: ch.charCodeAt(0)",
+            "Every key sits in bucket 0 because `sum` never grows. Add the number of every letter in `key` to it",
+          lang: "js",
+          before: "function bucket(key, size) {\n  let sum = 0",
+          after: '  return sum % size\n}\n\nconsole.log(bucket("cat", 5))',
+          solution:
+            "  for (const ch of key) {\n    sum = sum + ch.charCodeAt(0)\n  }",
+          expected: "2",
+          cases: [
+            {
+              when: "the key is dog",
+              after: '  return sum % size\n}\n\nconsole.log(bucket("dog", 5))',
+              expected: "4",
+            },
+            {
+              when: "there are 1000 buckets",
+              after:
+                '  return sum % size\n}\n\nconsole.log(bucket("cat", 1000))',
+              expected: "312",
+            },
+          ],
           visual: {
             kind: "buckets",
             fn: "bucket",
             start: "function bucket(key, size) {\n  return 0\n}",
           },
+          hints: [
+            "A key can have any number of letters, so you have to go through them one by one",
+            "for...of works on text too, and hands you a letter at a time",
+            "Loop over key. Inside, add the letter's charCodeAt(0) to sum",
+          ],
         },
         {
-          kind: "run",
-          title: "Fill the table",
+          kind: "write",
+          title: "Put a key away",
           prompt:
-            "cat is already in its bucket. Add a line that puts dog in its bucket too",
+            "Put `key` in the bucket its hash picks. It should land in the right one whatever the key is",
           lang: "js",
-          starter:
-            BUCKET +
-            '\nconst table = [[], [], [], [], []]\ntable[bucket("cat", 5)].push("cat")\nconsole.log(table)',
-          solution:
-            BUCKET +
-            '\nconst table = [[], [], [], [], []]\ntable[bucket("cat", 5)].push("cat")\ntable[bucket("dog", 5)].push("dog")\nconsole.log(table)',
-          expected: '[[],[],["cat"],[],["dog"]]',
-          hint: 'Copy the cat line and change both "cat" to "dog"',
+          before:
+            BUCKET + '\nconst table = [[], [], [], [], []]\nconst key = "dog"',
+          after: "console.log(table)",
+          solution: "table[bucket(key, 5)].push(key)",
+          expected: '[[],[],[],[],["dog"]]',
+          cases: [
+            {
+              when: "the key is cat",
+              before:
+                BUCKET +
+                '\nconst table = [[], [], [], [], []]\nconst key = "cat"',
+              expected: '[[],[],["cat"],[],[]]',
+            },
+          ],
+          hints: [
+            "Don't count the buckets yourself. The function above already knows where the key goes",
+            "Call bucket to get a number, and use that number to pick a list out of table",
+            "table[ the bucket number ] is a list. Push the key onto it",
+          ],
         },
         {
           kind: "quiz",
@@ -109,30 +151,63 @@ export const hashTables: Path = {
           figure: "collide",
         },
         {
-          kind: "fill",
-          title: "Keep both keys",
+          kind: "write",
+          title: "Keep every key",
           prompt:
-            "cat and a both land in bucket 2. Fill the method that adds a key to the bucket's list",
-          lang: "javascript",
-          before: 'table[bucket("cat", 5)].push("cat")\ntable[bucket("a", 5)].',
-          after: '("a")\n\n// table[2] is now ["cat", "a"]',
-          answers: ["push"],
-          hint: "The line above uses it: .push",
+            "Put all the keys in their buckets. cat and a want the same one, and neither may get lost",
+          lang: "js",
+          before:
+            BUCKET +
+            '\nconst table = [[], [], [], [], []]\nconst keys = ["cat", "dog", "a"]',
+          after: "console.log(table)",
+          solution:
+            "for (const key of keys) {\n  table[bucket(key, 5)].push(key)\n}",
+          expected: '[[],[],["cat","a"],[],["dog"]]',
+          cases: [
+            {
+              when: "the keys are key, dog and zoe",
+              before:
+                BUCKET +
+                '\nconst table = [[], [], [], [], []]\nconst keys = ["key", "dog", "zoe"]',
+              expected: '[[],[],[],[],["key","dog","zoe"]]',
+            },
+          ],
+          hints: [
+            "Every key goes through the same move, so write it once and repeat it",
+            "Setting a bucket with = would throw out the key that's already there. Add to its list instead",
+            "Loop over keys, and push each one onto the list its bucket number picks",
+          ],
         },
         {
-          kind: "run",
-          title: "See the collision",
+          kind: "write",
+          title: "Count the collisions",
           prompt:
-            "Add key to the table, then run it and see which bucket it shares",
+            "Count how many buckets hold more than one key, so `crowded` is right when it prints",
           lang: "js",
-          starter:
-            BUCKET +
-            '\nconst table = [[], [], [], [], []]\nfor (const k of ["cat", "dog", "a"]) {\n  table[bucket(k, 5)].push(k)\n}\nconsole.log(table)',
+          before:
+            'const table = [["ab", "hash"], [], ["cat", "a"], ["web"], ["dog", "key"]]\nlet crowded = 0',
+          after: "console.log(crowded)",
           solution:
-            BUCKET +
-            '\nconst table = [[], [], [], [], []]\nfor (const k of ["cat", "dog", "a", "key"]) {\n  table[bucket(k, 5)].push(k)\n}\nconsole.log(table)',
-          expected: '[[],[],["cat","a"],[],["dog","key"]]',
-          hint: 'Add "key" to the list: ["cat", "dog", "a", "key"]',
+            "for (const list of table) {\n  if (list.length > 1) {\n    crowded = crowded + 1\n  }\n}",
+          expected: "3",
+          cases: [
+            {
+              when: "three keys share one bucket",
+              before:
+                'const table = [["ab"], [], ["cat", "a", "fig"], []]\nlet crowded = 0',
+              expected: "1",
+            },
+            {
+              when: "no bucket is shared",
+              before: 'const table = [["ab"], [], ["cat"]]\nlet crowded = 0',
+              expected: "0",
+            },
+          ],
+          hints: [
+            "The table is a list of lists. What tells you a bucket is shared?",
+            "Go through the buckets one at a time, and look at how long each one's list is",
+            "Loop over table. When the list you hold is longer than 1, crowded goes up by 1",
+          ],
         },
         {
           kind: "quiz",
@@ -164,30 +239,63 @@ export const hashTables: Path = {
           },
         },
         {
-          kind: "fill",
-          title: "Check the list",
-          prompt: "Fill the method that says whether the list holds key",
-          lang: "javascript",
+          kind: "write",
+          title: "Open one bucket",
+          prompt:
+            "This table has 3 buckets. Write the inside of `has`, so it says true or false after opening only the key's own bucket",
+          lang: "js",
           before:
-            "function has(key) {\n  const list = table[bucket(key, 5)]\n  return list.",
-          after: "(key)\n}",
-          answers: ["includes"],
-          hint: "Arrays have a method that returns true or false: includes",
+            BUCKET +
+            '\nconst table = [["cat"], ["a"], ["dog", "key"]]\n\nfunction has(key) {',
+          after: '}\n\nconsole.log(has("key"))\nconsole.log(has("zoe"))',
+          solution:
+            "  const list = table[bucket(key, 3)]\n  return list.includes(key)",
+          expected: "true\nfalse",
+          cases: [
+            {
+              when: "you look for cat",
+              after: '}\n\nconsole.log(has("cat"))',
+              expected: "true",
+            },
+            {
+              when: "zoe sits in the wrong bucket, because you only open one",
+              before:
+                BUCKET +
+                '\nconst table = [["cat", "zoe"], ["a"], ["dog", "key"]]\n\nfunction has(key) {',
+              expected: "true\nfalse",
+            },
+          ],
+          hints: [
+            "The hash tells you which bucket to open, but it needs to know how many buckets there are",
+            "The reading step's table had 5 buckets. What changes when there are 3?",
+            "Get the list at bucket(key, 3), then return whether that list includes the key",
+          ],
         },
         {
-          kind: "run",
-          title: "Find a key",
+          kind: "write",
+          title: "Add it only once",
           prompt:
-            "has looks in the wrong bucket. Fix it so it prints true, then false",
+            "Write the inside of `add`. It puts a key in its bucket, unless the key is already there",
           lang: "js",
-          starter:
+          before:
             BUCKET +
-            '\nconst table = [[], [], [], [], []]\nfor (const k of ["cat", "dog", "a"]) {\n  table[bucket(k, 5)].push(k)\n}\n\nfunction has(key) {\n  const list = table[0]\n  return list.includes(key)\n}\n\nconsole.log(has("dog"))\nconsole.log(has("zoe"))',
+            "\nconst table = [[], [], [], [], []]\n\nfunction add(key) {",
+          after: '}\n\nadd("dog")\nadd("cat")\nadd("dog")\nconsole.log(table)',
           solution:
-            BUCKET +
-            '\nconst table = [[], [], [], [], []]\nfor (const k of ["cat", "dog", "a"]) {\n  table[bucket(k, 5)].push(k)\n}\n\nfunction has(key) {\n  const list = table[bucket(key, 5)]\n  return list.includes(key)\n}\n\nconsole.log(has("dog"))\nconsole.log(has("zoe"))',
-          expected: "true\nfalse",
-          hint: "Use the key's bucket: table[bucket(key, 5)]",
+            "  const list = table[bucket(key, 5)]\n  if (list.includes(key)) return\n  list.push(key)",
+          expected: '[[],[],["cat"],[],["dog"]]',
+          cases: [
+            {
+              when: "two different keys share a bucket",
+              after: '}\n\nadd("cat")\nadd("a")\nadd("a")\nconsole.log(table)',
+              expected: '[[],[],["cat","a"],[],[]]',
+            },
+          ],
+          hints: [
+            "Before you put a key away, you need to know if it's in its bucket already",
+            "Open the key's bucket first and give that list a name. Then you can both check it and add to it",
+            "If the list includes the key, return early. After that, push the key onto the list",
+          ],
         },
         {
           kind: "essay",
@@ -220,26 +328,53 @@ export const hashTables: Path = {
           },
         },
         {
-          kind: "run",
-          title: "Store and read",
-          prompt: "Set budi to 25, so it prints 30 then 25",
+          kind: "write",
+          title: "Update a value",
+          prompt:
+            "2 more apples arrive. Update what the map holds for apple, whatever number is in there now",
           lang: "js",
-          starter:
-            'const ages = new Map()\nages.set("ana", 30)\n\nconsole.log(ages.get("ana"))\nconsole.log(ages.get("budi"))',
-          solution:
-            'const ages = new Map()\nages.set("ana", 30)\nages.set("budi", 25)\n\nconsole.log(ages.get("ana"))\nconsole.log(ages.get("budi"))',
-          expected: "30\n25",
-          hint: 'Copy the set line: ages.set("budi", 25)',
+          before: 'const stock = new Map()\nstock.set("apple", 3)',
+          after: 'console.log(stock.get("apple"))',
+          solution: 'stock.set("apple", stock.get("apple") + 2)',
+          expected: "5",
+          cases: [
+            {
+              when: "there were 10 apples",
+              before: 'const stock = new Map()\nstock.set("apple", 10)',
+              expected: "12",
+            },
+          ],
+          hints: [
+            "A map keeps one value per key. Setting the same key again swaps the value",
+            "The new number depends on the old one, so read it first",
+            "Set apple to what get gives you for apple, plus 2",
+          ],
         },
         {
-          kind: "fill",
+          kind: "write",
           title: "Ask before you take",
-          prompt: "Fill the method that checks if a key is in the map",
-          lang: "javascript",
-          before: "if (ages.",
-          after: '("cici")) {\n  console.log(ages.get("cici"))\n}',
-          answers: ["has"],
-          hint: "set, get and one more: has",
+          prompt:
+            "Write the inside of `priceOf`. It gives back the price, or the text Not sold when the shop doesn't have it",
+          lang: "js",
+          before:
+            'const prices = new Map()\nprices.set("tea", 2)\nprices.set("water", 0)\n\nfunction priceOf(name) {',
+          after:
+            '}\n\nconsole.log(priceOf("tea"))\nconsole.log(priceOf("rice"))',
+          solution:
+            '  if (prices.has(name)) return prices.get(name)\n  return "Not sold"',
+          expected: "2\nNot sold",
+          cases: [
+            {
+              when: "you ask for water, which is free",
+              after: '}\n\nconsole.log(priceOf("water"))',
+              expected: "0",
+            },
+          ],
+          hints: [
+            "Looking up a key that isn't there gives you undefined, not a nice message",
+            "Water is free, so its price is 0. How can you tell a price of 0 from no price at all?",
+            "If the map has the name, return what get gives you. After that, return the text",
+          ],
         },
         {
           kind: "quiz",
