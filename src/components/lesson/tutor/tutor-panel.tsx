@@ -273,11 +273,14 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
             enterKeyHint="send"
             placeholder={quote ? t.askThis : t.askStep}
             aria-label={t.message}
-            className="max-h-40 min-h-10 px-3 text-base sm:text-sm"
+            // One line is exactly as tall as its text and padding. A taller minimum
+            // would leave the extra space under the text and push it off center.
+            className="max-h-40 min-h-0 px-3 py-2 text-base sm:py-2.5 sm:text-sm"
           />
           <InputGroupAddon
             align={quote ? "block-end" : "inline-end"}
-            className={cn(quote && "justify-end pr-1.5 pb-1.5")}
+            // Next to the last line, like the caret, however many there are.
+            className={quote ? "justify-end pr-1.5 pb-1.5" : "self-end"}
           >
             {busy ? (
               <InputGroupButton
