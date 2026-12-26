@@ -2,6 +2,7 @@ import { useState } from "react"
 import { CheckIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
+import { useUi } from "@/i18n"
 import { cn } from "@/lib/utils"
 import { CodeSnippet } from "./snippet"
 import type { CodeLines } from "@/lib/highlight"
@@ -28,6 +29,7 @@ export function Quiz({
   done = false,
   onDone,
 }: Props) {
+  const t = useUi()
   const [picked, setPicked] = useState<number[]>(done ? [answer] : [])
   const solved = picked.includes(answer)
 
@@ -55,7 +57,7 @@ export function Quiz({
           : undefined
         return (
           <Button
-            key={option}
+            key={i}
             variant="outline"
             data-result={result}
             aria-pressed={!!result}
@@ -90,12 +92,13 @@ export function Quiz({
       >
         {solved ? (
           <>
-            <span className="font-semibold text-ok">Right.</span> {why}
+            <span className="font-semibold text-ok">{t.common.right}</span>{" "}
+            {why}
           </>
         ) : last !== undefined ? (
           <>
-            <span className="font-semibold text-bad">Not quite.</span> Try
-            another
+            <span className="font-semibold text-bad">{t.common.notQuite}</span>{" "}
+            {t.quiz.tryAnother}
           </>
         ) : null}
       </p>

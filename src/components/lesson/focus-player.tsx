@@ -8,9 +8,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { BlockView, kindLabel } from "./block-view"
+import { BlockView } from "./block-view"
 import { LessonSettings } from "./lesson-settings"
 import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
+import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
 import type { Lesson } from "@/lessons/types"
 import type { LessonTokens } from "@/lib/highlight"
@@ -38,6 +39,7 @@ export function FocusPlayer({
   next,
   finishTitle,
 }: Props) {
+  const t = useUi()
   const total = lesson.blocks.length
   const { done, ready, loaded, complete } = useProgress(
     progressKey,
@@ -107,14 +109,14 @@ export function FocusPlayer({
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Leave lesson"
+            aria-label={t.player.leave}
             onClick={onExit}
           >
             <XIcon />
           </Button>
           <Progress
             value={(Math.min(index, total) / total) * 100}
-            aria-label="Lesson progress"
+            aria-label={t.player.progress}
             className="flex-1 flex-nowrap items-center [&_[data-slot=progress-track]]:h-2.5 [&_[data-slot=progress-track]>*]:bg-ok [&_[data-slot=progress-track]>*]:transition-[width] [&_[data-slot=progress-track]>*]:duration-500"
           />
           <span className="w-10 text-right font-mono text-xs text-muted-foreground tabular-nums">
@@ -134,10 +136,10 @@ export function FocusPlayer({
                   />
                 }
               >
-                Ask AI
+                {t.tutor.ask}
               </TooltipTrigger>
               <TooltipContent>
-                Select text to ask about it <Kbd>{mac ? "⌘K" : "Ctrl K"}</Kbd>
+                {t.player.selectToAsk} <Kbd>{mac ? "⌘K" : "Ctrl K"}</Kbd>
               </TooltipContent>
             </Tooltip>
           )}
@@ -162,7 +164,7 @@ export function FocusPlayer({
                 onClick={back}
               >
                 <ArrowLeftIcon data-icon="inline-start" />
-                Back
+                {t.common.back}
               </Button>
             </div>
           </main>
@@ -175,7 +177,7 @@ export function FocusPlayer({
             >
               <div className="flex flex-col gap-1.5">
                 <p className="text-[0.8125rem] font-medium text-ok">
-                  {kindLabel[block.kind]}
+                  {t.player.kinds[block.kind]}
                 </p>
                 <h1 className="text-2xl leading-tight font-semibold tracking-tight">
                   {block.title}
@@ -223,6 +225,7 @@ export function LessonFooter({
   // Left out on the first step, where there's nothing to go back to.
   onBack?: () => void
 }) {
+  const t = useUi().common
   return (
     <footer
       className={cn(
@@ -239,7 +242,7 @@ export function LessonFooter({
             onClick={onBack}
           >
             <ArrowLeftIcon data-icon="inline-start" />
-            Back
+            {t.back}
           </Button>
         )}
         <p
@@ -248,7 +251,7 @@ export function LessonFooter({
         >
           {praised && (
             <>
-              <CheckIcon className="size-4 shrink-0" /> Nice work
+              <CheckIcon className="size-4 shrink-0" /> {t.niceWork}
             </>
           )}
         </p>
@@ -258,7 +261,7 @@ export function LessonFooter({
           disabled={!canGo}
           onClick={onContinue}
         >
-          Continue
+          {t.continue}
         </Button>
       </div>
     </footer>

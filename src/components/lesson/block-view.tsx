@@ -7,6 +7,7 @@ import { Quiz } from "./quiz"
 import { ReadBlock } from "./read-block"
 import { RunBlock } from "./run-block"
 import { WriteBlock } from "./write-block"
+import { useLang } from "@/i18n"
 import type { Block } from "@/lessons/types"
 import type { LessonTokens } from "@/lib/highlight"
 
@@ -31,6 +32,7 @@ export function BlockView({
   onDone,
   hideReadButton,
 }: Props) {
+  const lang = useLang()
   switch (block.kind) {
     case "read":
       return (
@@ -96,7 +98,7 @@ export function BlockView({
           sample={block.sample}
           draftKey={`${lessonKey}:${index}`}
           check={(answer, signal) =>
-            checkEssay({ lesson: lessonKey, step: index, answer }, signal)
+            checkEssay({ lesson: lessonKey, step: index, answer, lang }, signal)
           }
           done={done}
           onDone={onDone}
@@ -114,15 +116,4 @@ export function BlockView({
         />
       )
   }
-}
-
-export const kindLabel: Record<Block["kind"], string> = {
-  read: "Learn",
-  "hash-lab": "Try it",
-  quiz: "Check",
-  fill: "Fill the blank",
-  run: "Run code",
-  essay: "Explain it",
-  code: "Write code",
-  write: "Write it yourself",
 }

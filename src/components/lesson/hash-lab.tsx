@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
+import { useUi } from "@/i18n"
 import { sha256 } from "@/lib/sha256"
 import { cn } from "@/lib/utils"
 
@@ -13,6 +14,7 @@ type Props = {
 }
 
 export function HashLab({ goal, word = "hello", onDone }: Props) {
+  const t = useUi().hashLab
   const [value, setValue] = useState(goal === "change" ? word : "")
   const [before, setBefore] = useState<string | null>(null)
   const fired = useRef(false)
@@ -30,15 +32,15 @@ export function HashLab({ goal, word = "hello", onDone }: Props) {
   const say =
     goal === "any"
       ? value
-        ? "Always 64 characters"
-        : "Type anything"
+        ? t.always
+        : t.typeAnything
       : goal === "repeat"
         ? reached
-          ? "Same hash"
-          : `Type ${word}`
+          ? t.same
+          : t.typeWord(word)
         : reached
-          ? "One letter, new hash"
-          : `Change one letter of ${word}`
+          ? t.changed
+          : t.changeOne(word)
 
   const onChange = (next: string) => {
     setBefore(hash)
@@ -77,16 +79,16 @@ export function HashLab({ goal, word = "hello", onDone }: Props) {
       {goal === "repeat" && (
         <div className="flex flex-col gap-1.5">
           <span className="text-xs text-muted-foreground">
-            Hash of <code className="font-mono text-foreground">{word}</code>
+            {t.hashOf} <code className="font-mono text-foreground">{word}</code>
           </span>
           <HashGrid hash={target} tone={reached ? "ok" : "muted"} />
         </div>
       )}
 
       <Input
-        aria-label="Text to hash"
+        aria-label={t.input}
         value={value}
-        placeholder={goal === "repeat" ? word : "Type here"}
+        placeholder={goal === "repeat" ? word : t.placeholder}
         onValueChange={onChange}
         maxLength={40}
         autoComplete="off"
@@ -97,7 +99,7 @@ export function HashLab({ goal, word = "hello", onDone }: Props) {
 
       <div className="flex flex-col gap-1.5">
         <span className="text-xs text-muted-foreground">
-          {goal === "repeat" ? "Hash of what you typed" : "Hash"}
+          {goal === "repeat" ? t.yours : t.hash}
         </span>
         {goal === "any" && !value ? (
           <div className="h-[6.875rem] max-w-[30rem] rounded-lg border border-dashed" />
@@ -114,11 +116,11 @@ export function HashLab({ goal, word = "hello", onDone }: Props) {
       {goal === "change" && (
         <Progress
           value={(changed / 64) * 100}
-          aria-label="Characters changed"
+          aria-label={t.progress}
           className="max-w-[30rem] flex-nowrap items-center"
         >
           <span className="order-last shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-            {changed} of 64 changed
+            {t.count(changed)}
           </span>
         </Progress>
       )}
@@ -137,11 +139,12 @@ function HashGrid({
   compare?: string
   tone?: "default" | "muted" | "ok"
 }) {
+  const t = useUi().hashLab
   return (
     <div
       className="grid max-w-[30rem] grid-cols-16 gap-0.5 font-mono text-sm font-medium"
       role="img"
-      aria-label={`Hash ${hash}`}
+      aria-label={t.label(hash)}
     >
       {[...hash].map((c, i) => {
         const flipped = !!before && before[i] !== c

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { MinusIcon, PlusIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useUi } from "@/i18n"
 import { reduceMotion } from "@/lib/motion"
 import { runFunction } from "@/lib/run-code"
 import { cn } from "@/lib/utils"
@@ -32,6 +33,7 @@ type Props = {
 }
 
 export function BucketBoard({ size, onSize, values, passed }: Props) {
+  const t = useUi().board
   const chips = useRef(new Map<string, HTMLElement>())
   const rects = useRef(new Map<string, DOMRect>())
 
@@ -71,22 +73,16 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
     else chips.current.delete(k)
   }
 
-  const first = spill[0]
-  const say = !values ? (
-    "Running your code…"
-  ) : passed ? (
-    `${used} of ${size} buckets used`
-  ) : first ? (
-    <>
-      <code className="font-mono text-brand">{first.k}</code> asked for bucket{" "}
-      <code className="font-mono text-brand">{String(first.v)}</code>. Keep it
-      under {size}
-    </>
-  ) : used === 1 ? (
-    `Every key piled into bucket ${String(placed[0].v)}. Add each char code`
-  ) : (
-    "Some keys are in the wrong bucket"
-  )
+  const first = spill.at(0)
+  const say = !values
+    ? t.running
+    : passed
+      ? t.used(used, size)
+      : first
+        ? t.outside(first.k, String(first.v), size)
+        : used === 1
+          ? t.piled(String(placed[0].v))
+          : t.wrong
 
   return (
     <div className="flex flex-col gap-4 rounded-xl bg-muted/60 p-4 ring-1 ring-foreground/5">
@@ -100,27 +96,35 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
           )}
           aria-live="polite"
         >
-          {say}
+          {say.split(/`([^`]*)`/).map((part, i) =>
+            i % 2 ? (
+              <code key={i} className="font-mono text-brand">
+                {part}
+              </code>
+            ) : (
+              part
+            )
+          )}
         </p>
         <div className="inline-flex items-center gap-1 rounded-full bg-background p-0.5 ring-1 ring-foreground/10">
           <Button
             variant="ghost"
             size="icon-sm"
             className="rounded-full"
-            aria-label="Fewer buckets"
+            aria-label={t.fewer}
             disabled={size <= 2}
             onClick={() => onSize(size - 1)}
           >
             <MinusIcon />
           </Button>
           <span className="min-w-[4.5rem] text-center font-mono text-xs text-muted-foreground tabular-nums">
-            {size} buckets
+            {t.size(size)}
           </span>
           <Button
             variant="ghost"
             size="icon-sm"
             className="rounded-full"
-            aria-label="More buckets"
+            aria-label={t.more}
             disabled={size >= 8}
             onClick={() => onSize(size + 1)}
           >
@@ -166,7 +170,7 @@ export function BucketBoard({ size, onSize, values, passed }: Props) {
       </div>
       {spill.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 rounded-lg bg-bad-soft p-2.5 ring-1 ring-bad/30">
-          <span className="mr-1 text-xs text-bad">No bucket</span>
+          <span className="mr-1 text-xs text-bad">{t.none}</span>
           {spill.map((p) => (
             <span
               key={p.k}

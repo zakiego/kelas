@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react"
 import { CheckIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useUi } from "@/i18n"
 import { LiveBuckets } from "./bucket-board"
 import { Tokens } from "./snippet"
 import type { CodeLines } from "@/lib/highlight"
@@ -33,6 +34,7 @@ export function FillBlock({
   done,
   onDone,
 }: Props) {
+  const t = useUi()
   const [value, setValue] = useState(done ? answers[0] : "")
   const [tries, setTries] = useState(0)
   const [solved, setSolved] = useState(done)
@@ -49,7 +51,7 @@ export function FillBlock({
     if (answers.some((a) => norm(a) === norm(value))) {
       setSolved(true)
       onDone()
-    } else setTries((t) => t + 1)
+    } else setTries((n) => n + 1)
   }
 
   return (
@@ -65,7 +67,7 @@ export function FillBlock({
         <code>
           <Tokens lines={beforeLines} fallback={before} />
           <input
-            aria-label="Blank"
+            aria-label={t.fill.blank}
             value={value}
             onChange={(e) => {
               setValue(e.target.value)
@@ -92,19 +94,21 @@ export function FillBlock({
             aria-live="polite"
           >
             <CheckIcon className="size-4" aria-hidden="true" />
-            Correct
+            {t.common.correct}
           </p>
         ) : (
           <>
             <Button type="submit" disabled={!value.trim()}>
-              Check
+              {t.common.check}
             </Button>
             {wrong && (
               <p
                 className="text-[0.8125rem] text-muted-foreground"
                 aria-live="polite"
               >
-                <span className="font-semibold text-bad">Not quite.</span>{" "}
+                <span className="font-semibold text-bad">
+                  {t.common.notQuite}
+                </span>{" "}
                 {hint}
               </p>
             )}
@@ -114,7 +118,7 @@ export function FillBlock({
                 type="button"
                 onClick={() => setValue(answers[0])}
               >
-                Show answer
+                {t.common.showAnswer}
               </Button>
             )}
           </>

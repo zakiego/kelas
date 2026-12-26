@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useLang, useUi } from "@/i18n"
 import type { TutorEvent } from "@/routes/api/tutor"
 
 export type Quote = { text: string; range: Range | null }
@@ -42,6 +43,8 @@ export function useTutor({
   solved,
   canUnlock,
 }: Options) {
+  const lang = useLang()
+  const { aboutPart } = useUi().tutor
   const [items, setItems] = useState<Item[]>([])
   const [busy, setBusy] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
@@ -75,7 +78,7 @@ export function useTutor({
       const messages = history.flatMap((i): Turn[] => {
         if (i.kind === "user") {
           const content = i.quote
-            ? `About this part of the lesson:\n> ${i.quote.replace(/\n/g, "\n> ")}\n\n${i.text}`
+            ? `${aboutPart}\n> ${i.quote.replace(/\n/g, "\n> ")}\n\n${i.text}`
             : i.text
           return [{ role: "user", content }]
         }
@@ -92,6 +95,7 @@ export function useTutor({
             lesson: lessonKey,
             step: at,
             solved: open,
+            lang,
             messages,
           }),
           signal: controller.signal,
@@ -129,7 +133,7 @@ export function useTutor({
         setBusy(false)
       }
     },
-    [lessonKey]
+    [lessonKey, lang, aboutPart]
   )
 
   const send = useCallback(

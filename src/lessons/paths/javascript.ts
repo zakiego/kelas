@@ -1,6 +1,6 @@
-import type { Path } from "../types"
+import { definePath } from "../types"
 
-export const javascript: Path = {
+export const javascript = definePath({
   slug: "javascript",
   title: "Learn JavaScript",
   summary: "Write your first lines of code and run them right here",
@@ -524,4 +524,4 @@ export const javascript: Path = {
       ],
     },
   ],
-}
+})

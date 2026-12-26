@@ -5,7 +5,9 @@ import { Spinner } from "@/components/ui/spinner"
 import { LiveBuckets } from "./bucket-board"
 import { CodeEditor } from "./code-editor"
 import { CodeSnippet, RichText } from "./snippet"
-import { gradeWrite, joinCode, type Grade } from "@/lib/grade-write"
+import { useUi } from "@/i18n"
+import { faultText } from "@/lib/fault"
+import { gradeWrite, joinCode, noteText, type Grade } from "@/lib/grade-write"
 import { warmTypes } from "@/lib/type-check"
 import type { WriteBlock as Block } from "@/lessons/types"
 import { cn } from "@/lib/utils"
@@ -19,6 +21,8 @@ type Props = {
 // The learner writes the code from an empty editor, and running it is the check.
 export function WriteBlock({ block, done, onDone }: Props) {
   const { lang, before, after, solution, hints, visual } = block
+  const ui = useUi()
+  const t = ui.write
   const [src, setSrc] = useState(done ? solution : "")
   const [grade, setGrade] = useState<Grade | null>(null)
   const [running, setRunning] = useState(false)
@@ -65,23 +69,25 @@ export function WriteBlock({ block, done, onDone }: Props) {
     >
       {grade && !right && (
         <div className="mb-3" aria-live="polite">
-          <Label>Yours prints</Label>
+          <Label>{t.yours}</Label>
           {grade.logs.map((l, i) => (
             <p key={i} className="[overflow-wrap:anywhere] whitespace-pre-wrap">
               {l}
             </p>
           ))}
           {grade.error && (
-            <p className="whitespace-pre-wrap text-bad">{grade.error}</p>
+            <p className="whitespace-pre-wrap text-bad">
+              {faultText(ui, grade.error)}
+            </p>
           )}
           {!grade.logs.join("") && !grade.error && (
-            <p className="text-muted-foreground">Nothing</p>
+            <p className="text-muted-foreground">{t.nothing}</p>
           )}
         </div>
       )}
       <Label>
         {right && <CheckIcon className="size-3.5 text-ok" aria-hidden="true" />}
-        {right ? "Correct" : "Should print"}
+        {right ? ui.common.correct : t.shouldPrint}
       </Label>
       <p
         className="[overflow-wrap:anywhere] whitespace-pre-wrap"
@@ -105,13 +111,13 @@ export function WriteBlock({ block, done, onDone }: Props) {
           const code = typed.current.get(from.trim()) ?? from.trim()
           if (code !== to.trim()) typed.current.set(to.trim(), code)
         }}
-        label="Your code"
+        label={t.label}
         fileName={`main.${lang}`}
         live={false}
         before={before}
         after={after}
         minRows={3}
-        placeholder="Write your code here"
+        placeholder={t.placeholder}
         symbols
         actions={
           <Button
@@ -125,15 +131,14 @@ export function WriteBlock({ block, done, onDone }: Props) {
             ) : (
               <PlayIcon data-icon="inline-start" />
             )}
-            Run
+            {ui.common.run}
           </Button>
         }
         footer={output}
       />
       {grade?.status === "offline" && (
         <p className="text-[0.8125rem] text-bad" aria-live="polite">
-          The type checker didn't load. Check your connection and press Run
-          again
+          {t.offline}
         </p>
       )}
       {helping && (
@@ -142,15 +147,15 @@ export function WriteBlock({ block, done, onDone }: Props) {
           aria-live="polite"
         >
           {grade?.status === "wrong" &&
-            grade.notes.map((note) => (
-              <p key={note} className="text-bad">
-                {note}
+            grade.notes.map((note, i) => (
+              <p key={i} className="text-bad">
+                {noteText(ui, block, note)}
               </p>
             ))}
           {hints.slice(0, wrongs.length).map((hint, i) => (
-            <p key={hint}>
+            <p key={i}>
               <span className="font-semibold text-foreground">
-                Hint {i + 1}.
+                {t.hint(i + 1)}
               </span>{" "}
               {hint}
             </p>
@@ -158,12 +163,12 @@ export function WriteBlock({ block, done, onDone }: Props) {
           {wrongs.length > hints.length &&
             (answer ? (
               <div className="flex w-full flex-col gap-2">
-                <p>One way to write it. Now type it in yourself</p>
+                <p>{t.oneWay}</p>
                 <CodeSnippet wrap code={{ lang, src: solution }} />
               </div>
             ) : (
               <Button variant="ghost" onClick={() => setAnswer(true)}>
-                Show answer
+                {ui.common.showAnswer}
               </Button>
             ))}
         </div>

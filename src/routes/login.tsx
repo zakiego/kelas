@@ -4,9 +4,11 @@ import { XIcon } from "lucide-react"
 import { useAccount } from "@/components/account"
 import { BrandMark } from "@/components/brand"
 import { GitHubIcon, GoogleIcon } from "@/components/brand-icons"
+import { LanguageMenu } from "@/components/language"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { uiIn, useUi } from "@/i18n"
 import { authClient } from "@/lib/auth-client"
 import { getAuthState } from "@/lib/sync"
 
@@ -21,18 +23,18 @@ export const Route = createFileRoute("/login")({
   }),
   // Read on the server, so the page renders its sign-in buttons on first paint.
   loader: () => getAuthState().catch(() => null),
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
-      { title: "Sign in · Kelas" },
+      { title: `${uiIn(match.context.lang).meta.signIn} · Kelas` },
       { name: "robots", content: "noindex" },
     ],
   }),
   component: Login,
 })
 
-const PROVIDERS = {
-  github: { label: "Continue with GitHub", icon: GitHubIcon },
-  google: { label: "Continue with Google", icon: GoogleIcon },
+const ICONS = {
+  github: GitHubIcon,
+  google: GoogleIcon,
 } as const
 
 function Login() {
@@ -41,28 +43,33 @@ function Login() {
   const account = useAccount()
   const { ready, user, providers } =
     account.ready || !auth ? account : { ...auth, ready: true }
+  const ui = useUi()
+  const t = ui.login
   const [pending, setPending] = useState<string | null>(null)
 
   return (
     <div className="flex min-h-svh flex-col">
       {/* Signed out, every other page sends you back here, so there's nothing to close to. */}
-      <header className="h-11 px-3 pt-3">
+      <header className="flex h-11 items-center px-3 pt-3">
         {user && (
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Close"
+            aria-label={ui.common.close}
             render={<Link to={next} />}
           >
             <XIcon />
           </Button>
         )}
+        <div className="ml-auto">
+          <LanguageMenu />
+        </div>
       </header>
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-8 px-6 pb-20">
         <div className="flex flex-col items-center gap-4 text-center">
           <BrandMark className="size-12 text-foreground" />
           <h1 className="text-2xl font-semibold tracking-tight">
-            {user ? `Signed in as ${user.name}` : "Save your progress"}
+            {user ? t.signedInAs(user.name) : t.title}
           </h1>
         </div>
 
@@ -75,15 +82,15 @@ function Login() {
               className="h-12 text-base"
               render={<Link to={next} />}
             >
-              Keep learning
+              {t.keepLearning}
             </Button>
           ) : providers.length === 0 ? (
             <p className="text-center text-sm text-muted-foreground">
-              Sign-in opens soon
+              {t.soon}
             </p>
           ) : (
             providers.map((p) => {
-              const { label, icon: Icon } = PROVIDERS[p]
+              const Icon = ICONS[p]
               return (
                 <Button
                   key={p}
@@ -105,7 +112,7 @@ function Login() {
                   ) : (
                     <Icon data-icon="inline-start" />
                   )}
-                  {label}
+                  {t[p]}
                 </Button>
               )
             })
@@ -115,9 +122,7 @@ function Login() {
               role="alert"
               className="pt-2 text-center text-sm text-muted-foreground"
             >
-              {error === "not_allowed"
-                ? "This account can't sign in"
-                : "Couldn't sign in. Try again"}
+              {error === "not_allowed" ? t.notAllowed : t.failed}
             </p>
           )}
         </div>

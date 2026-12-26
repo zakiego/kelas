@@ -1,4 +1,4 @@
-import { paths, progressKey } from "@/lessons"
+import { progressKey } from "@/lessons"
 import type { Path, Roadmap } from "@/lessons/types"
 import type { Snapshot } from "@/lib/progress-cookie"
 
@@ -29,15 +29,15 @@ export function pathStats(
   }
 }
 
-export function allStats(progress: Snapshot["progress"]) {
+export function allStats(paths: Path[], progress: Snapshot["progress"]) {
   return paths.map((p) => pathStats(p, progress))
 }
 
 // The path the learner is on: the one opened last while it still has lessons
 // left, else the first one started, else the first one not finished. A
 // finished path would only open a row of "Lesson complete" screens.
-export function currentStats(snap: Snapshot) {
-  const stats = allStats(snap.progress)
+export function currentStats(paths: Path[], snap: Snapshot) {
+  const stats = allStats(paths, snap.progress)
   const open = (s: PathStats) => s.done < s.total
   const last = snap.last
     ? stats.find((s) => s.path.slug === snap.last!.path)

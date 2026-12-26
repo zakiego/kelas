@@ -17,13 +17,13 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { paths } from "@/lessons"
+import { useLessons, useUi } from "@/i18n"
 import { cn } from "@/lib/utils"
 
 const NAV = [
-  { to: "/home", label: "Home", icon: HouseIcon },
-  { to: "/roadmap", label: "Roadmap", icon: MapIcon },
-  { to: "/paths", label: "Paths", icon: CompassIcon },
+  { to: "/home", label: "home", icon: HouseIcon },
+  { to: "/roadmap", label: "roadmap", icon: MapIcon },
+  { to: "/paths", label: "paths", icon: CompassIcon },
 ] as const
 
 export function AppShell({
@@ -34,6 +34,8 @@ export function AppShell({
   children: ReactNode
 }) {
   const { pathname } = useLocation()
+  const { paths } = useLessons()
+  const t = useUi().nav
 
   return (
     <SidebarProvider>
@@ -60,11 +62,11 @@ export function AppShell({
                   <SidebarMenuItem key={item.to}>
                     <SidebarMenuButton
                       isActive={pathname === item.to}
-                      tooltip={item.label}
+                      tooltip={t[item.label]}
                       render={<Link to={item.to} />}
                     >
                       <item.icon />
-                      <span>{item.label}</span>
+                      <span>{t[item.label]}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -73,7 +75,7 @@ export function AppShell({
           </SidebarGroup>
           {/* Paths have no icon, so the collapsed rail keeps only the Paths link */}
           <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <SidebarGroupLabel>Paths</SidebarGroupLabel>
+            <SidebarGroupLabel>{t.paths}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {paths.map((p) => (
@@ -107,7 +109,7 @@ export function AppShell({
           {children}
         </div>
         <nav
-          aria-label="Main"
+          aria-label={t.main}
           className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
         >
           <ul className="grid grid-cols-3">
@@ -127,7 +129,7 @@ export function AppShell({
                       className={cn("size-5", active && "text-ok")}
                       aria-hidden="true"
                     />
-                    {item.label}
+                    {t[item.label]}
                   </Link>
                 </li>
               )

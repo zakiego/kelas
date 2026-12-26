@@ -1,5 +1,40 @@
 # Kelas design
 
+## Languages
+
+Kelas is in English and Indonesian. The English text is written in the lesson files and `src/i18n/en.ts`, the Indonesian in `src/i18n/id/`. How to add a path in both is in README.md.
+
+Indonesian voice: a friend explaining to a beginner. Casual words (cuma, kalau, gampang, soal), always "kamu", always "tidak" (not "nggak" or "tak"). Say the idea again in Indonesian, don't translate word for word, and swap an analogy that doesn't land: the coat check became penitipan barang, the snow globe a shuffled deck of cards, the smoothie jus. Headlines and buttons are one phrase with no full stop, and there are no long dashes. Security claims in the auth and JWT paths have to mean exactly the same in both.
+
+Glossary, the same in every path:
+
+| English | Indonesian |
+| --- | --- |
+| path | materi |
+| lesson, step | pelajaran, langkah |
+| roadmap | roadmap |
+| hint | petunjuk |
+| reading step | langkah bacaan |
+| value, number, text | nilai, angka, teks |
+| letter | huruf |
+| variable, box | variabel, kotak |
+| list | daftar |
+| print | cetak |
+| give back, return | kembalikan, return |
+| run (code) | jalan, jalankan |
+| log in, log out (in a lesson) | login, logout |
+| Sign in, Sign out (buttons) | Masuk, Keluar |
+| expire, expired | kedaluwarsa |
+| attacker, thief | penyerang, pencuri |
+| seal (of a token) | segel |
+| wristband, ticket stub | gelang konser, tiket penitipan |
+| authentication, authorization | autentikasi, otorisasi |
+| teammate | rekan setim |
+
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy. Explain one in plain Indonesian where the lesson introduces it.
+
+Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
+
 ## Decisions
 
 - 2026-12-05, lesson screen: round 1 offered Workspace (light split IDE), Stage (dark one-step-per-screen) and Article (warm scrolling explainer). Zaki leaned to Workspace, then asked for it to be less like DataCamp.
@@ -46,3 +81,10 @@
   - It lives in a Settings menu (the gear) in the lesson header, on every step. The editor bar was the other option, but reading and quiz steps show code without a bar, and at 320px the bar has to fit Run and Format. Settings a learner needs mid-lesson go in this menu, one group each. It stays open after a pick, so sizes can be compared.
   - Saved in the `kelas_code_size` cookie and rendered on `<html>` by the server, so nothing moves after load. The server sends the cookie back on every page load, because Safari drops cookies set by scripts after 7 days.
   - iPhones zoom into a focused field under 16px, and Zaki wants no zoom. So on iOS the small sizes lay the text field out at 16px or more and scale it down with a transform, which iOS ignores when it decides to zoom. Don't use `zoom` for this (it counts toward the font size) and don't turn off pinch zoom.
+- 2026-12-26, two languages: the whole app and every lesson are in English and Indonesian, with a setting to switch. Zaki: "Tambah bahasa indoensia, bisa disetting". The rest of this entry is the agent's pick, not Zaki's.
+  - The setting is in the lesson's gear menu next to Code size, in the account menu, and as its own button on the landing and login pages, which have no account menu before signing in. Picking a language applies right away and keeps the step and anything typed, so never put the language in a React `key`.
+  - Saved in the `kelas_lang` cookie, so the server renders the right language with nothing moving after load. A first visit follows the browser's language, Indonesian or else English. It isn't in the URL, because `src/server.ts` sends unknown paths to belajar.zakiego.com, and it isn't in the database, so each device has its own choice.
+  - A translation only holds words. Code, solutions, expected output, checks, the right quiz option, slugs and step order exist once, so grading and saved progress can't differ. The types are read from the English lessons, and a missing step, option or hint fails the typecheck.
+  - Feedback travels as a key with its values (`fault.ts`), not as a sentence, so a note already on screen changes language too. TypeScript and the browser only speak English: the errors beginners hit are translated in `src/i18n/id/errors.ts`, the rest stay in English.
+  - The Indonesian text is its own download, so English readers don't pay for it.
+  - The tutor and the essay check are told which language the app is set to. That's the default, and they still answer in the language the learner writes in. Essays are graded against the same English key points in both.

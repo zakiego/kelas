@@ -6,18 +6,13 @@ import { getCookie, setCookie } from "@tanstack/react-start/server"
 const COOKIE = "kelas_code_size"
 const YEAR = 60 * 60 * 24 * 365
 
-export const CODE_SIZES = [
-  { value: "xs", label: "Smallest" },
-  { value: "s", label: "Small" },
-  { value: "m", label: "Default" },
-  { value: "l", label: "Large" },
-  { value: "xl", label: "Largest" },
-] as const
+// Their names are in the dictionaries, under `settings.codeSizes`.
+export const CODE_SIZES = ["xs", "s", "m", "l", "xl"] as const
 
-export type CodeSize = (typeof CODE_SIZES)[number]["value"]
+export type CodeSize = (typeof CODE_SIZES)[number]
 
 const parse = (raw: string | undefined): CodeSize =>
-  CODE_SIZES.find((s) => s.value === raw)?.value ?? "m"
+  CODE_SIZES.find((s) => s === raw) ?? "m"
 
 export const attribute = (size: CodeSize | undefined) =>
   size === "m" ? undefined : size
