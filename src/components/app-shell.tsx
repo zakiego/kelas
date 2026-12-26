@@ -54,7 +54,7 @@ export function AppShell({
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupContent>
+            <SidebarGroupContent role="navigation" aria-label={t.main}>
               <SidebarMenu>
                 {NAV.map((item) => (
                   <SidebarMenuItem key={item.to}>
@@ -73,7 +73,8 @@ export function AppShell({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset>
+      {/* A touch darker than the default, so small gray text also passes on a hovered row. */}
+      <SidebarInset className="[--muted-foreground:oklch(0.54_0_0)]">
         <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md">
           <SidebarTrigger className="-ml-1 hidden md:inline-flex" />
           <BrandMark className="size-6 text-foreground md:hidden" />

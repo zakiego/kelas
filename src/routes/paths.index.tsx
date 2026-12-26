@@ -45,7 +45,7 @@ function PathTile({ stats: { path, done, total } }: { stats: PathStats }) {
           <Link
             to="/paths/$path"
             params={{ path: path.slug }}
-            className="underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-2xl hover:underline focus-visible:after:ring-3 focus-visible:after:ring-ring"
+            className="underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-2xl hover:underline focus-visible:after:ring-3 focus-visible:after:ring-foreground/50"
           >
             {path.title}
           </Link>
