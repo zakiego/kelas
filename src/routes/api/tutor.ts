@@ -75,7 +75,7 @@ async function handle(request: Request) {
 
   const stream = client.beta.messages.stream(
     {
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       // Replies are a few sentences; this only caps the worst case.
       max_tokens: 4000,
       // Chat replies are short, so low effort keeps the first word quick.
