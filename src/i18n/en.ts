@@ -154,6 +154,11 @@ export const en = {
   editor: {
     live: "live",
     symbols: "Code symbols",
+    suggestions: "Suggestions",
+    // Only spoken by screen readers.
+    suggested: (n: number) => `${n} ${n === 1 ? "suggestion" : "suggestions"}`,
+    suggestedKeys: (n: number) =>
+      `${n} ${n === 1 ? "suggestion" : "suggestions"}, Down arrow to choose`,
     format: "Format",
     formatAbout: "Line breaks and spacing",
     notes: {

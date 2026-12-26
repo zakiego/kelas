@@ -23,6 +23,7 @@ import {
 import { useUi } from "@/i18n"
 import { canFormat, loadFormatter } from "@/lib/format-code"
 import { cn } from "@/lib/utils"
+import { useSuggestions } from "./suggestions"
 import { isMac } from "./tutor/lesson-tutor"
 
 type Props = {
@@ -193,6 +194,15 @@ export function CodeEditor({
   const widest = Math.max(...[...rows, ...given].map((r) => r.length), 1)
   const ext = fileName.split(".").pop()
   const field = useRef<HTMLTextAreaElement>(null)
+  const colored = useRef<HTMLPreElement>(null)
+  const names = useSuggestions({
+    field,
+    text: colored,
+    value,
+    before,
+    after,
+    lang: ext,
+  })
   const [mac, setMac] = useState(true)
   useEffect(() => setMac(isMac()), [])
   const [formatting, setFormatting] = useState(false)
@@ -206,6 +216,7 @@ export function CodeEditor({
 
   const format = async () => {
     if (formatting || !canFormat(ext)) return
+    names.close()
     setFormatting(true)
     const formatter = await loadFormatter(ext).catch(() => null)
     const el = field.current
@@ -218,7 +229,7 @@ export function CodeEditor({
     if (!done) return setResult({ src, is: formatter ? "unread" : "offline" })
     if (done.code !== src) {
       old.current = { src, caret }
-      swapText(el, done.code, done.caret)
+      names.quietly(() => swapText(el, done.code, done.caret))
       onFormat?.(src, done.code)
     }
     setResult({ src: done.code, is: "tidy" })
@@ -283,6 +294,7 @@ export function CodeEditor({
           )}
           <div className="relative">
             <pre
+              ref={colored}
               aria-hidden="true"
               className={`${TEXT} min-h-[calc(var(--rows)*1lh+1.5rem)]`}
               style={{ "--rows": minRows } as CSSProperties}
@@ -295,16 +307,19 @@ export function CodeEditor({
               aria-label={label}
               value={value}
               placeholder={placeholder}
+              {...names.fieldProps}
               onChange={(e) => {
                 onChange(readPlain(e))
                 // Undoing a format leaves all the text selected, and then the next
                 // key would erase it.
                 const { inputType } = e.nativeEvent as InputEvent
+                names.onType(inputType)
                 const { src, caret } = old.current
                 if (inputType === "historyUndo" && e.target.value === src)
                   e.target.setSelectionRange(caret, caret)
               }}
               onKeyDown={(e) => {
+                if (names.onKeyDown(e)) return
                 insertTab(e, onChange)
                 // By code, because Option+Shift+F types a letter on a Mac.
                 if (e.code !== "KeyF" || !e.altKey || !e.shiftKey) return
@@ -318,6 +333,7 @@ export function CodeEditor({
               className={`${TEXT} code-field absolute inset-0 block h-full w-full resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none selection:bg-ok/20 placeholder:text-code-muted`}
             />
           </div>
+          {names.list}
           {after && (
             <pre className={cn(GIVEN, "border-t")}>
               <Colored src={after} ext={ext} />

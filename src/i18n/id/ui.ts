@@ -156,6 +156,9 @@ export const ui: Ui = {
   editor: {
     live: "langsung",
     symbols: "Simbol kode",
+    suggestions: "Saran",
+    suggested: (n) => `${n} saran`,
+    suggestedKeys: (n) => `${n} saran, panah bawah untuk memilih`,
     format: "Rapikan",
     formatAbout: "Baris baru dan spasi",
     notes: {
