@@ -378,6 +378,43 @@ export default {
   },
   [at("cache step 4")]: {
     right: [
+      `const known = notes.get(id)
+       if (known) return known
+       const answer = loadOrder(id).catch((error) => {
+         notes.delete(id)
+         throw error
+       })
+       notes.set(id, answer)
+       return answer`,
+      `if (!notes.has(id)) {
+         const ask = async () => {
+           try { return await loadOrder(id) }
+           catch (error) { notes.delete(id); throw error }
+         }
+         notes.set(id, ask())
+       }
+       return notes.get(id)`,
+    ],
+    wrong: [
+      `return loadOrder(id)`,
+      // The failure stays
+      `if (!notes.has(id)) notes.set(id, loadOrder(id))
+       return notes.get(id)`,
+      // Two at once ask twice
+      `if (notes.has(id)) return Promise.resolve(notes.get(id))
+       return loadOrder(id).then((order) => { notes.set(id, order); return order })`,
+      // Swallows the error
+      `if (!notes.has(id)) notes.set(id, loadOrder(id).catch(() => { notes.delete(id) }))
+       return notes.get(id)`,
+      // Forgets everything
+      `const answer = loadOrder(id)
+       notes.set(id, answer)
+       answer.catch(() => {}).then(() => notes.delete(id))
+       return answer`,
+    ],
+  },
+  [at("cache step 5")]: {
+    right: [
       `if (!notes.has(id) || Date.now() - notes.get(id).at >= 60000) {
          notes.set(id, { price: await loadPrice(id), at: Date.now() })
        }
@@ -490,89 +527,52 @@ export default {
   },
   [at("checkpoint-advanced step 2")]: {
     right: [
-      `function* pieces(list, size) {
-         let rest = list
-         while (rest.length > 0) {
-           yield rest.slice(0, size)
-           rest = rest.slice(size)
-         }
+      `const pause = () => new Promise((resolve) => setTimeout(resolve))
+       let rest = names
+       while (rest.length) {
+         yield rest.slice(0, 2).filter((n) => n.includes(text))
+         rest = rest.slice(2)
+         await pause()
        }`,
-      `function* pieces(list, size) {
-         let piece = []
-         for (const item of list) {
-           piece.push(item)
-           if (piece.length === size) { yield piece; piece = [] }
-         }
-         if (piece.length) yield piece
+      `for (let i = 0; i < names.length; i += 2) {
+         if (i > 0) await new Promise((resolve) => setTimeout(resolve, 0))
+         const found = []
+         for (const name of names.slice(i, i + 2)) if (name.includes(text)) found.push(name)
+         yield found
        }`,
     ],
     wrong: [
-      // Loses the rest
-      `function* pieces(list, size) {
-         for (let i = 0; i + size <= list.length; i = i + size) yield list.slice(i, i + size)
+      `yield names.filter((name) => name.includes(text))`,
+      // A note goes before the key press
+      `for (let i = 0; i < names.length; i = i + 2) {
+         yield names.slice(i, i + 2).filter((name) => name.includes(text))
+         await null
        }`,
-      // An array has no next()
-      `function pieces(list, size) {
-         const all = []
-         for (let i = 0; i < list.length; i = i + size) all.push(list.slice(i, i + size))
-         return all
+      // Waits only at the end
+      `for (let i = 0; i < names.length; i = i + 2) {
+         yield names.slice(i, i + 2).filter((name) => name.includes(text))
+       }
+       await new Promise((resolve) => setTimeout(resolve, 0))`,
+      // Sets a timer but doesn't wait for it
+      `for (let i = 0; i < names.length; i = i + 2) {
+         yield names.slice(i, i + 2).filter((name) => name.includes(text))
+         setTimeout(() => {}, 0)
        }`,
-      `function* pieces(list, size) { for (const item of list) yield item }`,
-      // An empty piece at the end
-      `function* pieces(list, size) {
-         for (let i = 0; i <= list.length; i = i + size) yield list.slice(i, i + size)
+      // Gives everything back at the end
+      `const found = []
+       for (let i = 0; i < names.length; i = i + 2) {
+         found.push(...names.slice(i, i + 2).filter((name) => name.includes(text)))
+         await new Promise((resolve) => setTimeout(resolve, 0))
+       }
+       return found`,
+      // Loses the last one
+      `for (let i = 0; i + 2 <= names.length; i = i + 2) {
+         yield names.slice(i, i + 2).filter((name) => name.includes(text))
+         await new Promise((resolve) => setTimeout(resolve, 0))
        }`,
     ],
   },
   [at("checkpoint-advanced step 3")]: {
-    right: [
-      `const pause = () => new Promise((resolve) => setTimeout(resolve))
-       let found = []
-       for (const piece of pieces(names, 2)) {
-         found = [...found, ...piece.filter((n) => n.includes(text))]
-         await pause()
-       }
-       return found`,
-      `const found = []
-       for (const piece of pieces(names, 2)) {
-         for (const name of piece) if (name.includes(text)) found.push(name)
-         await new Promise((resolve) => setTimeout(resolve, 0))
-       }
-       return found`,
-    ],
-    wrong: [
-      `return names.filter((name) => name.includes(text))`,
-      // A note goes before the key press
-      `const found = []
-       for (const piece of pieces(names, 2)) {
-         found.push(...piece.filter((name) => name.includes(text)))
-         await null
-       }
-       return found`,
-      // Waits only once, at the end
-      `const found = []
-       for (const piece of pieces(names, 2)) {
-         found.push(...piece.filter((name) => name.includes(text)))
-       }
-       await new Promise((resolve) => setTimeout(resolve, 0))
-       return found`,
-      // All pieces before the first wait
-      `const found = []
-       for (const piece of [...pieces(names, 2)]) {
-         found.push(...piece.filter((name) => name.includes(text)))
-         await new Promise((resolve) => setTimeout(resolve, 0))
-       }
-       return found`,
-      // Doesn't wait for the timer
-      `const found = []
-       for (const piece of pieces(names, 2)) {
-         found.push(...piece.filter((name) => name.includes(text)))
-         setTimeout(() => {}, 0)
-       }
-       return found`,
-    ],
-  },
-  [at("checkpoint-advanced step 4")]: {
     right: [
       `open() {
          this.stop = new AbortController()
@@ -589,7 +589,7 @@ export default {
        close() { page.removeEventListener("key", this.onKey) }`,
     ],
     wrong: [
-      // Loses this
+      // The page is this, not the box
       `open() { page.addEventListener("key", this.type) }
        close() { page.removeEventListener("key", this.type) }`,
       // Two binds are two functions
@@ -609,19 +609,20 @@ export default {
        close() { this.isOpen = false }`,
     ],
   },
-  [at("checkpoint-advanced step 5")]: {
+  [at("checkpoint-advanced step 4")]: {
     right: [
       `const ask = (text) => {
          const known = notes.get(text)
          if (known) return known
-         const fresh = find(text)
+         const fresh = find(text).catch((error) => { notes.delete(text); throw error })
          notes.set(text, fresh)
          return fresh
        }
        const priceChanged = () => notes.clear()`,
       `async function ask(text) {
          if (!notes.has(text)) notes.set(text, find(text))
-         return await notes.get(text)
+         try { return await notes.get(text) }
+         catch (error) { notes.delete(text); throw error }
        }
        function priceChanged() { for (const key of [...notes.keys()]) notes.delete(key) }`,
     ],
@@ -632,41 +633,54 @@ export default {
          return notes.get(text)
        }
        function priceChanged() { notes.clear() }`,
-      // Old prices stay
+      // A failure stays forever
       `function ask(text) {
          if (!notes.has(text)) notes.set(text, find(text))
+         return notes.get(text)
+       }
+       function priceChanged() { notes.clear() }`,
+      // Old prices stay
+      `function ask(text) {
+         if (!notes.has(text)) {
+           notes.set(text, find(text))
+           notes.get(text).catch(() => notes.delete(text))
+         }
          return notes.get(text)
        }
        function priceChanged() {}`,
       `function ask(text) { return find(text) }
        function priceChanged() {}`,
-      // Only forgets the tea
-      `function ask(text) {
-         if (!notes.has(text)) notes.set(text, find(text))
-         return notes.get(text)
-       }
-       function priceChanged() { notes.delete("tea") }`,
     ],
   },
-  [at("checkpoint-advanced step 6")]: {
+  [at("checkpoint-advanced step 5")]: {
     right: [
-      `const onType = debounce((text) => {
-         button.abort()
+      `const later = debounce((text) => {
          const mine = new AbortController()
          button = mine
          find(text, mine.signal)
            .then((r) => console.log(r))
-           .catch((e) => { if (!mine.signal.aborted) console.log("Sorry") })
-       }, 300)`,
+           .catch(() => { if (!mine.signal.aborted) console.log("Sorry") })
+       }, 300)
+       const onType = (text) => { button.abort(); later(text) }`,
       `async function show(text) {
-         button.abort()
-         button = new AbortController()
          try { console.log(await find(text, button.signal)) }
          catch (e) { if (e.name === "AbortError") return; console.log("Sorry") }
        }
-       const onType = debounce(show, 300)`,
+       const slowShow = debounce(show, 300)
+       function onType(text) {
+         button.abort()
+         button = new AbortController()
+         slowShow(text)
+       }`,
     ],
     wrong: [
+      // An old answer can still land during the pause
+      `const onType = debounce(async (text) => {
+         button.abort()
+         button = new AbortController()
+         try { console.log(await find(text, button.signal)) }
+         catch (e) { if (e.name !== "AbortError") console.log("Sorry") }
+       }, 300)`,
       // Asks for every letter
       `const onType = async (text) => {
          button.abort()
@@ -675,22 +689,24 @@ export default {
          catch (e) { if (e.name !== "AbortError") console.log("Sorry") }
        }`,
       // A new debounce every time
-      `const onType = (text) => debounce(async (t) => {
+      `const onType = (text) => {
          button.abort()
          button = new AbortController()
-         try { console.log(await find(t, button.signal)) }
-         catch (e) { if (e.name !== "AbortError") console.log("Sorry") }
-       }, 300)(text)`,
+         debounce(async (t) => {
+           try { console.log(await find(t, button.signal)) }
+           catch (e) { if (e.name !== "AbortError") console.log("Sorry") }
+         }, 300)(text)
+       }`,
       // Shows old results
       `const onType = debounce(async (text) => {
          console.log(await find(text))
        }, 300)`,
       // Says sorry when it stopped the search itself
-      `const onType = debounce(async (text) => {
-         button.abort()
+      `const later = debounce(async (text) => {
          button = new AbortController()
          try { console.log(await find(text, button.signal)) } catch { console.log("Sorry") }
-       }, 300)`,
+       }, 300)
+       function onType(text) { button.abort(); later(text) }`,
     ],
   },
 }

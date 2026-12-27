@@ -30,7 +30,7 @@ export const advanced: Pick<
           "Setelah 0,1 detik, di tengah loop",
           "Setelah 2,1 detik, karena timer baru mulai saat loop selesai",
         ],
-        why: "Jamnya tetap jalan, jadi setelah 0,1 detik timernya masuk antrean. Tapi loop-nya masih di tangan juru masak. Angka itu bilang paling cepat kapan timer jalan, bukan tepatnya kapan",
+        why: "Jamnya tetap jalan, jadi setelah 0,1 detik timernya masuk antrean. Tapi loop-nya masih di tangan juru masak. Menggambar halaman juga menunggu saat yang sama. Angka itu bilang paling cepat kapan timer jalan, bukan tepatnya kapan",
       },
       {
         title: "Macet atau cuma menunggu",
@@ -48,7 +48,7 @@ export const advanced: Pick<
           },
           {
             text: "Loop yang sama, di dalam function `async`",
-            why: "`async` membuat function bisa menunggu. Pekerjaannya tidak pindah ke orang lain, jadi loop-nya jalan seperti tadi",
+            why: "`async` membuat function bisa menunggu. Pekerjaannya tidak pindah ke orang lain. Yang bisa memindahkannya itu Web Worker",
           },
           {
             text: "`setTimeout(save, 10000)`",
@@ -82,12 +82,12 @@ export const advanced: Pick<
     ],
   },
   microtasks: {
-    title: "Promise duluan sebelum timer",
+    title: "Promise yang siap mendahului timer",
     summary: "Yang ada setelah await punya antrean lebih cepat",
     blocks: [
       {
         title: "Catatan di papannya sendiri",
-        body: "Juru masak juga punya papan berisi catatan untuk dirinya sendiri. Yang ada setelah `await` atau di dalam `.then` ditempel di situ, sebagai microtask. Begitu satu pesanan selesai, dia mengerjakan semua catatan dulu, juga yang baru ditambahkan. Baru setelah itu dia melihat antrean. Jadi promise yang sudah selesai tetap menunggu giliran, tapi tidak pernah di belakang timer.",
+        body: "Juru masak juga punya papan berisi catatan untuk dirinya sendiri. Begitu sebuah promise siap, yang menunggunya ditempel di situ: isi `.then`, atau kode setelah `await`. Itu microtask. Setelah satu pesanan selesai, dia mengerjakan semua catatan dulu, juga yang baru ditambahkan. Baru setelah itu dia melihat antrean. Jadi promise yang siap tetap menunggu giliran, tapi tidak pernah di belakang timer.",
         code: '// Promise yang sudah siap dari awal\nconst ready = Promise.resolve()\n\nsetTimeout(() => console.log("timer"), 0)\nready.then(() => console.log("promise"))\nconsole.log("now")\n\n// Mencetak now, promise, timer',
       },
       {
@@ -105,7 +105,7 @@ export const advanced: Pick<
       {
         title: "Tiga perubahan sekali simpan",
         prompt:
-          "`add` memanggil `changed` untuk tiap barang, dan dulu tiga barang mengirim tiga penyimpanan. Tulis isi `changed`. Dia menyimpan sekali saja, setelah kode yang sedang jalan selesai dan sebelum task berikutnya",
+          "`add` memanggil `changed` untuk tiap barang, dan dulu tiga barang berarti tiga kali simpan. Tulis isi `changed`. Dia menyimpan sekali saja, setelah kode yang sedang jalan selesai dan sebelum task berikutnya. Perubahan setelah itu menyimpan lagi",
         cases: ["nanti ada tambahan lagi"],
         hints: [
           "Perubahan pertama merencanakan penyimpanan. Apa yang harus diketahui perubahan kedua dan ketiga?",
@@ -114,7 +114,7 @@ export const advanced: Pick<
         ],
       },
       {
-        title: "Halaman yang tidak pernah kembali",
+        title: "Menunggu klik",
         question:
           "Kode ini menunggu klik yang mengubah `ready` jadi true. Apa yang terjadi?",
         options: [
@@ -163,9 +163,9 @@ export const advanced: Pick<
         why: "Error-nya menghentikan function di dalam, jadi tidak ada yang menekan resolve atau reject. loadOrder sudah memberi promise, jadi tidak perlu yang baru. Jadikan nameOf function async dan return order.name",
       },
       {
-        title: "Menyerah pada waktunya",
+        title: "Tahu kapan menyerah",
         prompt:
-          "Ada server yang tidak pernah menjawab. Tulis `withLimit`. Dia menerima promise dan jumlah milidetik, lalu mengembalikan promise dengan jawaban atau error yang sama. Kalau kelamaan, dia gagal dengan pesan `Too slow`",
+          "Ada server yang tidak pernah menjawab. Tulis `withLimit`. Dia menerima promise dan jumlah milidetik, lalu mengembalikan promise dengan jawaban atau error yang sama. Kalau kelamaan, dia gagal dengan pesan `Too slow`. Pekerjaan yang lambat itu tetap jalan, kamu cuma berhenti menunggunya",
         cases: ["server-nya menolak sebelum waktunya habis"],
         hints: [
           "Ada dua yang balapan: promise yang kamu terima dan sebuah timer. Ingat tekanan mana yang dihitung",
@@ -182,13 +182,13 @@ export const advanced: Pick<
       {
         title: "Satu dialog di panggung",
         body: 'Di naskah drama ada dialog "Akulah rajanya". Siapa si aku? Yang mengucapkannya, bukan yang menulisnya. `this` juga begitu: di `ana.hi()`, dia itu yang ada di depan titik. Lepaskan function dari object-nya lalu panggil sendirian, dan tidak ada yang bicara: `this` jadi `undefined`. Arrow function tidak punya `this` sendiri. Dia memakai yang ada di sekitarnya.',
-        code: "const ana = {\n  name: \"Ana\",\n  hi() {\n    return `I'm ${this.name}`\n  },\n}\n\nana.hi() // I'm Ana\nconst hi = ana.hi\nhi() // error, karena this undefined\nconst always = ana.hi.bind(ana)\nalways() // I'm Ana",
+        code: "const ana = {\n  name: \"Ana\",\n  hi() {\n    return `I'm ${this.name}`\n  },\n}\n\nana.hi() // I'm Ana\n\nconst hi = ana.hi\nhi() // error di dalam modul\n\n// bind membuat salinan yang this-nya selalu ana\nconst always = ana.hi.bind(ana)\nalways() // I'm Ana",
       },
       {
         title: "Dialog yang sama untuk Budi",
         question: "Apa yang dicetak kode ini?",
         options: ["I'm Budi", "I'm Ana", "Error"],
-        why: "Function-nya cuma satu, dan dia tidak ingat ditulis di mana. Yang ada di depan titik itu Budi, jadi dia yang bicara",
+        why: "Function-nya cuma satu, dan dia tidak ingat dulu milik siapa. Yang ada di depan titik itu Budi, jadi dia yang bicara",
       },
       {
         title: "Lepas dari object-nya",
@@ -238,8 +238,9 @@ export const advanced: Pick<
         title: "Semua pakai arrow",
         question:
           "Rekan setim membaca bahwa arrow membereskan masalah `this`, lalu mengubah semua method jadi arrow. Apa yang terjadi di sebuah modul?",
+        code: "// Di bagian terluar modul, this itu undefined\nconst cart = {\n  total: 40,\n  show: () => {\n    console.log(this.total)\n  },\n}\n\ncart.show()",
         options: ["Mencetak 40", "Error", "Mencetak 0"],
-        why: "Arrow memakai this di sekitarnya. Di sekitar cart cuma ada file-nya, dan di sana this itu undefined. Kurung kurawal object tidak membuat this baru. Jadi: method untuk object-nya, arrow untuk yang kamu tulis di dalamnya",
+        why: "Arrow memakai this di sekitarnya. Di sekitar cart cuma ada modulnya. Kurung kurawal object tidak membuat this baru. Jadi: method untuk object-nya, arrow untuk yang kamu tulis di dalamnya",
       },
     ],
   },
@@ -253,15 +254,16 @@ export const advanced: Pick<
         code: 'const list = [1, 2]\nObject.hasOwn(list, "map") // false\nlist.map === Array.prototype.map // true\n\n// Buatanmu sendiri, satu tingkat ke atas\nconst waiter = {\n  greet: () => "Welcome",\n}\nconst budi = Object.create(waiter)\nbudi.greet() // Welcome',
       },
       {
-        title: "Baca ke atas tapi tulis di sini",
+        title: "Mobil biru",
         question:
           "`basic` ada satu tingkat di atas `car`. Apa yang dicetak kode ini?",
         options: ["blue", "undefined", "red"],
-        why: "Membaca bisa naik ke atas, menulis tidak. Tanda = memberi car warnanya sendiri, dan sejak itu warna itulah yang ketemu duluan",
+        why: "Membaca bisa naik ke atas, tapi menulis nilai seperti ini tidak. Tanda = memberi car warnanya sendiri, dan sejak itu warna itulah yang ketemu duluan",
       },
       {
         title: "Yang ditulis class untukmu",
         body: "`class` menyusun hal yang sama. Method-nya ditaruh satu tingkat ke atas, jadi `press` cuma ada satu, sebanyak apa pun pintu yang kamu buat. Baris dengan `=` berbeda: tiap object baru dapat miliknya sendiri. `new` membuat object, menaruh prototype class itu di atasnya, lalu mengisi baris-baris tadi, dengan `this` sebagai object barunya.",
+        code: "class Door {\n  open = false\n  press() {\n    this.open = !this.open\n  }\n  // Arrow di baris seperti ini tetap ingat pintunya\n  onRing = () => this.press()\n}\n\nconst front = new Door()\nconst back = new Door()\nfront.press()\nfront.open // true\nback.open // false\nfront.press === back.press // true\nsetTimeout(front.onRing, 1000) // menutup front",
       },
       {
         title: "Keranjang untuk semua orang",
@@ -275,7 +277,7 @@ export const advanced: Pick<
         ],
       },
       {
-        title: "Teh milik orang lain",
+        title: "Dua keranjang",
         question: "Ana menambah teh. Berapa barang yang dipunyai Budi?",
         options: ["1", "0", "Error"],
         why: "Dua-duanya tidak punya items sendiri, jadi mereka menemukan daftar yang sama satu tingkat di atas, dan push mengubah daftar itu. Tidak ada yang ditulis dengan =. Yang bisa berubah harus ada di object-nya sendiri, seperti prices = [] di dalam class",
@@ -285,7 +287,7 @@ export const advanced: Pick<
         question:
           "Rekan setim menambahkan ini ke kode tokomu, supaya semua daftar punya `last()`: `Array.prototype.last = function () { return this[this.length - 1] }`. Kodenya jalan, dan praktis. Kamu mau me-merge-nya? Jelaskan apa yang bisa salah, dan apa yang akan kamu lakukan sebagai gantinya",
         sample:
-          "Aku tidak akan me-merge ini. Array.prototype dipakai bersama oleh semua array di halaman, jadi ini juga mengubah array di dalam library kita. Kalau salah satunya, atau JavaScript sendiri, nanti punya last yang cara kerjanya beda, yang satu menimpa yang lain dan ada yang rusak jauh dari baris ini. Aku akan menulis function biasa last(list) di sebuah file, lalu meng-import-nya di tempat yang butuh.",
+          "Aku tidak akan me-merge ini. Array.prototype dipakai bersama oleh semua array di halaman, jadi ini juga mengubah array di dalam library kita. Kalau salah satunya, atau JavaScript sendiri, nanti punya last yang cara kerjanya beda, yang satu menimpa yang lain dan ada yang rusak jauh dari baris ini. JavaScript sudah punya list.at(-1) untuk ini. Kalau belum ada, aku akan menulis function biasa last(list), lalu meng-import-nya di tempat yang butuh.",
       },
     ],
   },
@@ -299,7 +301,7 @@ export const advanced: Pick<
         code: 'function* menu() {\n  console.log("cooking soup")\n  yield "soup"\n  console.log("cooking rice")\n  yield "rice"\n}\n\nfor (const dish of menu()) {\n  console.log(`eating ${dish}`)\n  break\n}\n\n// Mencetak cooking soup, lalu eating soup',
       },
       {
-        title: "Cuma dipanggil",
+        title: "Dua cetakan",
         question: "Apa yang dicetak kode ini?",
         options: ["start, lalu ready", "ready, lalu start", "Cuma ready"],
         why: "Memanggil generator belum menjalankan kodenya sama sekali. Kamu dapat sesuatu yang bisa ditanya, dan belum ada yang meminta nilainya",
@@ -317,7 +319,7 @@ export const advanced: Pick<
       },
       {
         title: "Yang sebenarnya ditanyakan loop",
-        body: "`for...of` tidak ajaib. Dia memanggil `next()` terus sampai jawabannya bilang `done`. Apa pun yang menjawab seperti itu disebut iterator. Array, teks, dan `Map` bisa memberimu iterator, dan karena itu loop yang sama jalan untuk semuanya. `[...menu]` bertanya dengan cara yang sama, lalu menaruh semua nilainya di array.",
+        body: "`for...of` tidak ajaib. Dia memanggil `next()` terus sampai jawabannya bilang `done`. Apa pun yang menjawab seperti itu disebut iterator. Array dan teks bisa memberimu iterator, dan karena itu loop yang sama jalan untuk semuanya. `[...menu()]` bertanya dengan cara yang sama, lalu menaruh semua nilainya di array.",
       },
       {
         title: "Dihitung dua kali",
@@ -329,97 +331,13 @@ export const advanced: Pick<
       {
         title: "Halaman demi halaman",
         prompt:
-          "`loadPage(1)` memberi promise berisi `{ items, more }`, dan `more` bilang apakah masih ada halaman berikutnya. Tulis isi `allOrders`. Dia mengeluarkan semua nama, dan baru memuat halaman kalau ada yang butuh. `async function*` juga bisa menunggu, dan `for await` me-loop-nya",
+          "`loadPage(1)` memberi promise berisi `{ items, more }`, dan `more` bilang apakah masih ada halaman berikutnya. Tulis isi `allOrders`. Dia mengeluarkan semua nama, dan baru memuat halaman kalau ada yang butuh. Di `async function*`, `await` boleh dipakai di samping `yield`, dan `for await` me-loop-nya",
         cases: ["ada yang mau semuanya, dan isinya tiga"],
         hints: [
           "Orang yang berhenti di Citra tidak boleh membuat halaman ketiga dimuat. Jadi kapan kamu memuatnya?",
           "Pakai loop: muat satu halaman, keluarkan isinya satu per satu, lalu cek apakah masih ada halaman berikutnya",
           "Mulai dari halaman 1. Di dalam loop, await loadPage(page), yield tiap nama di items-nya, lalu naikkan nomor halamannya. Berhenti kalau tidak ada halaman berikutnya",
         ],
-      },
-    ],
-  },
-  memory: {
-    title: "Yang tertinggal di memori",
-    summary: "Temukan siapa yang masih memegang barang lama",
-    blocks: [
-      {
-        title: "Balon dan talinya",
-        body: "Tiap object itu balon, dan apa pun yang bisa mencapainya memegang talinya: variabel, daftar, listener. Kalau tidak ada lagi tali dari halaman yang menuju ke sana, balonnya terbang sendiri. Itu garbage collection. Satu tali yang kelupaan sudah cukup untuk menahannya. Itulah kebocoran memori: sesuatu yang tidak dibutuhkan, tapi masih ada yang memegang.",
-        code: '// Halaman memegang draw, dan draw memegang rows\nconst draw = () => paint(rows)\npage.addEventListener("resize", draw)\n\n// Lepaskan, dengan function yang sama\npage.removeEventListener("resize", draw)',
-      },
-      {
-        title: "Diisi null",
-        question:
-          "Ada yang mengisi variabelnya dengan `null` supaya fotonya hilang dari memori. Sudah hilang?",
-        options: [
-          "Ya, null menghapusnya",
-          "Ya, tapi baru beberapa saat lagi",
-          "Belum, recent masih menuju ke sana",
-        ],
-        why: "null cuma memotong satu tali: tali variabelnya. Di JavaScript tidak ada yang menghapus object. Dia hilang kalau jalan terakhir ke sana sudah tidak ada, dan daftar itu masih satu jalan",
-      },
-      {
-        title: "Siapa yang masih memegang",
-        question:
-          "Halamannya terbuka seharian. Apa yang terjadi dengan tiap object ini?",
-        groups: ["Tertahan", "Terbang"],
-        items: [
-          {
-            text: "Daftar yang dibuat di function yang sudah selesai, dan tidak diberikan ke siapa pun",
-            why: "Satu-satunya tali itu variabel di function tadi, dan variabel itu sudah tidak ada",
-          },
-          {
-            text: "Baris data panel yang sudah ditutup, yang dipakai listener resize-nya",
-            why: "Halaman memegang listener-nya, dan ransel listener itu berisi baris datanya. Menutup panel tidak memotong keduanya",
-          },
-          {
-            text: "Dua object lama yang saling menunjuk, dan tidak ditunjuk yang lain",
-            why: "Saling terikat, tapi tidak ada tali dari halaman ke sana. Yang dihitung: apakah halaman bisa sampai ke mereka",
-          },
-          {
-            text: "Jawaban di dalam `Map` yang cuma pernah memanggil `set`",
-            why: "Cache tanpa batas memegang semua yang pernah dia lihat, dibutuhkan atau tidak",
-          },
-          {
-            text: "Object yang dipakai `setInterval` yang tidak pernah dihentikan",
-            why: "Browser akan memanggil function itu lagi, jadi dia harus menyimpannya beserta semua yang dipakainya",
-          },
-          {
-            text: "Object yang dipakai `setTimeout` satu detik, sejam yang lalu",
-            why: "Timernya sudah jalan sekali lalu dibuang, dan function-nya ikut dibuang",
-          },
-        ],
-        hint: "Mulai dari halaman dan ikuti talinya. Apakah kamu masih bisa sampai ke sana?",
-      },
-      {
-        title: "Tutup sampai bersih",
-        prompt:
-          "Tiap panel menggambar ulang dirinya saat ada `resize`. Tulis isi `openPanel`. Dia mendengarkan, menggambar dengan `draw(name)` di tiap resize, dan mengembalikan function yang menutup panelnya, sampai tidak ada yang tertinggal",
-        cases: ["ada dua panel terbuka dan satu ditutup"],
-        hints: [
-          "Untuk melepaskan, kamu harus menyerahkan function yang sama dengan yang kamu berikan dulu. Dua arrow yang mirip bukan function yang sama",
-          "Jadi beri dulu function itu nama. Pakai nama itu untuk menambahkannya, dan sekali lagi di function yang kamu kembalikan",
-          'Simpan () => draw(name) di const. Tambahkan untuk "resize". Return function yang memanggil page.removeEventListener dengan "resize" dan const yang sama',
-        ],
-      },
-      {
-        title: "Catatan untuk tiap gambar",
-        question:
-          "Sebuah galeri menyimpan ukuran tiap gambar di halaman dalam `Map`, dengan gambarnya sebagai key. Gambar datang dan pergi seharian, dan memorinya cuma bertambah. Apa yang kamu pilih?",
-        options: [
-          "WeakMap, yang tidak menahan key-nya",
-          "Isi tiap gambar dengan null setelah dipakai",
-          "Muat ulang halamannya tiap jam",
-        ],
-        why: "Map memegang tali ke tiap key. Di WeakMap tali itu tidak dihitung, jadi gambar yang sudah tidak ada di halaman bisa hilang, dan catatannya ikut hilang. Harganya: kamu tidak bisa menghitung atau mendaftar isinya",
-      },
-      {
-        title: "Makin sore makin lambat",
-        question:
-          "Sebuah dashboard cepat di pagi hari. Menjelang malam dia memakai 2 GB, dan tiap resize butuh satu detik. Orang membuka dan menutup panelnya seharian. Rekan setim bilang ini tidak mungkin kebocoran memori, karena JavaScript punya garbage collection. Apa jawabanmu, dan di mana kamu akan mencari?",
-        sample:
-          "Garbage collection cuma membuang yang tidak bisa dicapai halaman. Kalau masih ada yang memegang panel lama, dia harus menyimpannya. Aku akan mencari apa yang ditambahkan saat panel dibuka dan tidak diambil lagi saat ditutup. Resize yang makin lambat mengarah ke listener resize: kalau tiap panel yang ditutup meninggalkan satu, semuanya masih jalan dan menggambar. Aku akan melepas listener-nya saat panel ditutup, dan mengecek timer serta cache dengan cara yang sama.",
       },
     ],
   },
@@ -430,7 +348,7 @@ export const advanced: Pick<
       {
         title: "Pintu lift",
         body: "Kotak pencarian yang bertanya ke server di tiap huruf mengirim enam pertanyaan untuk teapot, dan lima di antaranya sia-sia. Lift lebih pintar: tiap orang baru membuat pintunya menunggu lagi, dan dia baru berangkat setelah tidak ada yang datang sebentar. Itu namanya debounce. `setTimeout` memberimu nomor timernya, dan `clearTimeout` dengan nomor itu menghentikannya.",
-        code: 'const timer = setTimeout(ring, 1000)\nclearTimeout(timer) // tidak pernah berbunyi\n\n// Yang akan kamu buat\nconst search = debounce(ask, 300)\nsearch("t")\nsearch("te")\nsearch("tea")\n// 300 ms kemudian: ask("tea"), sekali',
+        code: 'const timer = setTimeout(ring, 1000)\nclearTimeout(timer) // tidak pernah berbunyi\nclearTimeout(undefined) // boleh, tidak terjadi apa-apa\n\n// Yang akan kamu buat\nconst search = debounce(ask, 300)\nsearch("t")\nsearch("te")\nsearch("tea")\n// 300 ms kemudian: ask("tea"), sekali',
       },
       {
         title: "Baru setelah huruf terakhir",
@@ -473,15 +391,15 @@ export const advanced: Pick<
           },
           {
             text: "Menampilkan tiap huruf di kotak begitu diketik",
-            why: "Telat sedikit saja terasa seperti keyboard rusak, dan menampilkan huruf tidak butuh biaya",
+            why: "Telat sedikit saja terasa seperti keyboard rusak, dan menampilkan huruf hampir tanpa beban",
           },
           {
-            text: "Menggambar ulang grafik yang berat, setelah orang selesai mengubah ukuran jendela",
+            text: "Menggambar ulang grafik yang berat setelah ukuran jendela berubah",
             why: "Semua ukuran di tengah jalan akan dibuang. Cuma yang terakhir yang penting",
           },
           {
-            text: "Menyimpan surat panjang sesekali, juga kalau penulisnya tidak pernah berhenti",
-            why: "Menunggu dia berhenti bisa berarti sepuluh menit tulisan hilang",
+            text: "Menyimpan surat yang ditulis orang sepuluh menit tanpa berhenti",
+            why: "Dia mungkin tidak berhenti sama sekali, lalu kalau halamannya rusak semua tulisannya hilang",
           },
           {
             text: "Mengirim pembayaran saat orang menekan Bayar",
@@ -499,7 +417,7 @@ export const advanced: Pick<
           "Tidak ada, timernya tetap jalan",
           "Tunggu lebih lama, supaya sekali simpan muat lebih banyak",
         ],
-        why: "Kalau halamannya hilang, timernya juga hilang, beserta kalimat terakhirnya. Debounce selalu menahan sesuatu, jadi tanyakan apa yang terjadi dengan itu kalau orangnya pergi",
+        why: "Kalau halamannya hilang, timernya juga hilang, beserta kalimat terakhirnya. Debounce selalu menahan sesuatu, jadi tanyakan apa yang terjadi dengan itu kalau orangnya pergi. Kirim simpanan terakhir itu dengan `keepalive: true`, karena browser bisa ikut membuangnya",
       },
     ],
   },
@@ -535,9 +453,20 @@ export const advanced: Pick<
         why: "Catatannya memegang promise itu, dan promise yang gagal akan tetap gagal. Jadi buang catatannya kalau gagal. Menyimpan promise-nya sendiri ide bagus: dua orang yang bertanya bersamaan cukup dengan satu pertanyaan ke server",
       },
       {
+        title: "Lupakan kegagalan",
+        prompt:
+          "Tulis isi `load`. Semua yang meminta pesanan yang sama berbagi satu pertanyaan ke server, juga kalau mereka meminta bersamaan. Tapi setelah gagal, yang berikutnya bertanya lagi",
+        cases: ["sebuah pesanan diminta lagi belakangan"],
+        hints: [
+          "Apa yang ditulis di catatan: pesanannya, atau promise untuk pesanan itu? Orang kedua bertanya sebelum jawaban pertama sampai",
+          "Taruh promise-nya di catatan saat itu juga. Lalu tentukan apa yang terjadi dengan catatannya kalau promise itu gagal",
+          "Kalau belum ada catatan, isi dengan loadOrder(id) dan beri promise itu .catch yang menghapus catatannya. Return isi catatannya",
+        ],
+      },
+      {
         title: "Berlaku satu menit",
         prompt:
-          "Harga kadang berubah, dan untuk halaman ini harga berumur satu menit masih boleh. Tulis isi `priceOf`. Dia memakai catatannya kalau umurnya kurang dari 60.000 ms, kalau tidak dia bertanya ke `loadPrice`",
+          "Harga kadang berubah. Tulis isi `priceOf`. Dia memakai catatannya selama umurnya kurang dari 60.000 ms, kalau tidak dia bertanya ke `loadPrice`",
         cases: [
           "ada yang bertanya soal cake juga, lalu bertanya lagi dua menit kemudian",
         ],
@@ -582,24 +511,108 @@ export const advanced: Pick<
       },
     ],
   },
+  memory: {
+    title: "Yang tertinggal di memori",
+    summary: "Temukan siapa yang masih memegang barang lama",
+    blocks: [
+      {
+        title: "Balon dan talinya",
+        body: "Tiap object itu balon, dan apa pun yang bisa mencapainya memegang talinya: variabel, daftar, listener. Kalau tidak ada lagi tali dari halaman yang menuju ke sana, balonnya terbang sendiri. Itu garbage collection. Satu tali yang kelupaan sudah cukup untuk menahannya. Itulah kebocoran memori: sesuatu yang tidak dibutuhkan, tapi masih ada yang memegang.",
+        code: '// Halaman memanggil draw di tiap resize. Jadi dia\n// memegang draw, dan draw memegang rows\nconst draw = () => paint(rows)\npage.addEventListener("resize", draw)\n\n// Lepaskan, dengan function yang sama\npage.removeEventListener("resize", draw)',
+      },
+      {
+        title: "Diisi null",
+        question:
+          "Ada yang mengisi variabelnya dengan `null` supaya fotonya hilang dari memori. Sudah hilang?",
+        options: [
+          "Ya, null menghapusnya",
+          "Ya, tapi baru beberapa saat lagi",
+          "Belum, recent masih menuju ke sana",
+        ],
+        why: "null cuma memotong satu tali: tali variabelnya. Di JavaScript tidak ada yang menghapus object. Dia hilang kalau jalan terakhir ke sana sudah tidak ada, dan daftar itu masih satu jalan",
+      },
+      {
+        title: "Siapa yang masih memegang",
+        question:
+          "Halamannya terbuka seharian. Apa yang terjadi dengan tiap object ini?",
+        groups: ["Tertahan", "Terbang"],
+        items: [
+          {
+            text: "Daftar yang dibuat di function yang sudah selesai, dan tidak diberikan ke siapa pun",
+            why: "Satu-satunya tali itu variabel di function tadi, dan variabel itu sudah tidak ada",
+          },
+          {
+            text: "Baris data panel yang sudah ditutup, tapi listener resize-nya masih ada",
+            why: "Halaman memegang listener-nya, dan ransel listener itu berisi baris datanya. Menutup panel tidak memotong keduanya",
+          },
+          {
+            text: "Dua object lama yang saling menunjuk, dan tidak ditunjuk yang lain",
+            why: "Saling terikat, tapi tidak ada tali dari halaman ke sana. Yang dihitung: apakah halaman bisa sampai ke mereka",
+          },
+          {
+            text: "Jawaban di cache halaman, yang isinya tidak pernah dihapus",
+            why: "Cache tanpa batas memegang semua yang pernah dia lihat, dibutuhkan atau tidak",
+          },
+          {
+            text: "Object yang dipakai `setInterval`, timer yang berulang, dan tidak pernah dihentikan",
+            why: "Browser akan memanggil function itu lagi, jadi dia harus menyimpannya beserta semua yang dipakainya",
+          },
+          {
+            text: "Object yang dipakai `setTimeout` satu detik, sejam yang lalu",
+            why: "Timernya sudah jalan sekali lalu dibuang, dan function-nya ikut dibuang",
+          },
+        ],
+        hint: "Mulai dari halaman dan ikuti talinya. Apakah kamu masih bisa sampai ke sana?",
+      },
+      {
+        title: "Tutup sampai bersih",
+        prompt:
+          "Tiap panel menggambar ulang dirinya saat ada `resize`. Tulis isi `openPanel`. Dia mendengarkan, menggambar dengan `draw(name)` di tiap resize, dan mengembalikan function yang menutup panelnya, sampai tidak ada yang tertinggal",
+        cases: ["ada dua panel terbuka dan satu ditutup"],
+        hints: [
+          "Untuk melepaskan, kamu harus menyerahkan function yang sama dengan yang kamu berikan dulu. Dua arrow yang mirip bukan function yang sama",
+          "Jadi beri dulu function itu nama. Pakai nama itu untuk menambahkannya, dan sekali lagi di function yang kamu kembalikan",
+          'Simpan () => draw(name) di const. Tambahkan untuk "resize". Return function yang memanggil page.removeEventListener dengan "resize" dan const yang sama',
+        ],
+      },
+      {
+        title: "Catatan untuk tiap gambar",
+        question:
+          "Sebuah galeri menyimpan ukuran tiap gambar di halaman dalam `Map`, dengan gambarnya sebagai key. Gambar datang dan pergi seharian, dan memorinya cuma bertambah. Apa yang kamu pilih?",
+        options: [
+          "Tidak ada, gambar yang sudah pergi pasti dibuang sendiri",
+          "WeakMap, di situ key tidak dihitung sebagai tali",
+          "Object biasa, karena lebih ringan dari Map",
+        ],
+        why: "Map memegang tali ke tiap key, begitu juga daftar atau object yang berisi gambarnya. Di WeakMap tali itu tidak dihitung, jadi gambar yang sudah tidak ada di halaman bisa hilang, dan catatannya ikut hilang. Kekurangannya: kamu tidak bisa menghitung atau mendaftar isinya",
+      },
+      {
+        title: "Makin sore makin lambat",
+        question:
+          "Sebuah dashboard cepat di pagi hari. Menjelang malam dia memakai 2 GB, dan tiap resize butuh satu detik. Orang membuka dan menutup panelnya seharian. Rekan setim bilang ini tidak mungkin kebocoran memori, karena JavaScript punya garbage collection. Apa jawabanmu, dan di mana kamu akan mencari?",
+        sample:
+          "Garbage collection cuma membuang yang tidak bisa dicapai halaman. Kalau masih ada yang memegang panel lama, dia harus menyimpannya. Aku akan mencari apa yang ditambahkan saat panel dibuka dan tidak diambil lagi saat ditutup. Resize yang makin lambat mengarah ke listener resize: kalau tiap panel yang ditutup meninggalkan satu, semuanya masih jalan dan menggambar. Aku akan melepas listener-nya saat panel ditutup, dan mengecek timer serta cache dengan cara yang sama. Dua heap snapshot di DevTools browser, sebelum dan sesudah membuka panel, menunjukkan apa yang masih ada.",
+      },
+    ],
+  },
   cancel: {
     title: "Hentikan yang tidak perlu",
     summary: "Jangan sampai jawaban lama menimpa yang baru",
     blocks: [
       {
         title: "Jawaban yang datang terlambat",
-        body: "Ketik te, lalu tea. Dua pertanyaan berangkat, dan tidak ada yang menjamin mereka pulang sesuai urutan. Kalau te lebih lambat, dia sampai terakhir dan menimpa hasil yang benar. `AbortController` itu tombol stop dengan kabel. Berikan kabelnya, `signal`, ke pekerjaannya, dan tekan dengan `abort()`. Yang sedang berjalan lalu gagal dengan `AbortError`.",
+        body: "Ketik te, lalu tea. Dua pertanyaan berangkat, dan tidak ada yang menjamin mereka pulang sesuai urutan. Kalau te lebih lambat, dia sampai terakhir dan menimpa hasil yang benar. `AbortController` itu tombol stop dengan kabel. Berikan kabelnya, `signal`, ke pekerjaannya, dan tekan dengan `abort()`. Pekerjaan yang mendengarkannya berhenti, dan gagal dengan `AbortError`.",
       },
       {
-        title: "Yang ada di layar",
+        title: "Nama yang salah",
         question:
-          "`find` butuh 900 ms untuk te dan 200 ms untuk tea. Ana mengetik keduanya beruntun. Apa yang akhirnya tampil di halaman?",
+          "Pesanan 7 butuh 900 ms untuk dimuat, pesanan 8 butuh 200 ms. Ana membuka 7, sadar salah, lalu langsung membuka 8. Apa yang akhirnya ada di halaman?",
         options: [
-          "Hasil untuk tea, itu yang terakhir dia ketik",
-          "Hasil untuk keduanya",
-          "Hasil untuk te",
+          "Pesanan 8, dengan nama dari pesanan 8",
+          "Pesanan 7, dengan nama dari pesanan 7",
+          "Pesanan 8, dengan nama dari pesanan 7",
         ],
-        why: "Tiap panggilan menunggu jawabannya sendiri lalu menampilkannya, apa pun yang terjadi sementara itu. te sampai terakhir, jadi te yang tersisa. Di koneksi cepat kamu tidak akan pernah melihatnya, dan karena itu bug ini sampai ke pengguna",
+        why: "Judulnya langsung berubah, dan 8 yang terakhir. Tapi tiap panggilan menunggu jawabannya sendiri lalu menuliskannya, apa pun yang terjadi sementara itu. 7 sampai terakhir. Di koneksi cepat kamu jarang melihatnya, dan karena itu bug ini sampai ke pengguna",
       },
       {
         title: "Cuma yang terbaru yang bicara",
@@ -618,7 +631,7 @@ export const advanced: Pick<
       {
         title: "Tekan stop",
         prompt:
-          "Sekarang server juga boleh istirahat. Tulis isi `onType`. Dia menghentikan pencarian yang masih berjalan, memberi `find` teksnya dan `signal` baru, lalu mencetak hasilnya. Dihentikan itu bukan masalah, jadi diam saja. Untuk error lain, cetak `Sorry`",
+          "Sekarang hentikan juga pencarian yang lama. Tulis isi `onType`. Dia menghentikan pencarian yang masih berjalan, memberi `find` teksnya dan `signal` baru, lalu mencetak hasilnya. Dihentikan itu bukan masalah, jadi diam saja. Untuk error lain, cetak `Sorry`",
         cases: [
           "server-nya terlalu sibuk untuk milk",
           "sudah tidak ada yang berjalan",
@@ -638,10 +651,10 @@ export const advanced: Pick<
           "Tidak, abort menariknya kembali",
           "Ya, request tidak bisa dihentikan",
         ],
-        why: "abort membuat halamanmu berhenti menunggu. Yang sudah sampai di server tetap bisa dikerjakan. Untuk pencarian tidak masalah, untuk pesanan masalah. Kalau mau menariknya, minta server membatalkannya",
+        why: "abort membuat halamanmu berhenti menunggu. Yang sudah sampai di server tetap bisa dikerjakan. Untuk pencarian tidak masalah, tapi untuk pesanan, itu masalah. Kalau mau menariknya, minta server membatalkannya",
       },
       {
-        title: "Satu tombol untuk seluruh panel",
+        title: "Panel dengan dua listener",
         question:
           "Listener juga menerima `signal`. Ada yang menutup panel ini, lalu ukuran jendelanya berubah. Apa yang terjadi?",
         code: 'const panel = new AbortController()\nconst { signal } = panel\n\npage.addEventListener("resize", draw, { signal })\npage.addEventListener("keydown", type, { signal })\n\n// Saat ditutup\npanel.abort()',
@@ -657,41 +670,30 @@ export const advanced: Pick<
   "checkpoint-advanced": {
     title: "Kotak pencarian",
     summary:
-      "Perbaiki pencarian yang lambat, bocor, dan menampilkan hasil lama",
+      "Perbaiki pencarian yang lambat, bocor memorinya, dan menampilkan hasil lama",
     blocks: [
       {
         title: "Tehnya tidak ketemu",
         body: "Toko Ana punya 200.000 produk dan satu kotak pencarian, dan orang mengeluh. Halamannya macet selagi mereka mengetik. Tab yang terbuka seharian makin lama makin lambat. Ada yang melihat hasil untuk kata yang sudah dia ganti, ada yang melihat harga kemarin. Yang membuatnya sudah pergi. Kamu membangunnya ulang, sedikit demi sedikit.",
       },
       {
-        title: "Potong daftarnya",
-        prompt:
-          "Tidak ada yang seharusnya menunggu 200.000 nama sekaligus. Tulis generator `pieces`. Dia menerima daftar dan ukuran, lalu mengeluarkan satu potong sebesar itu tiap kali, dengan sisanya di potongan terakhir",
-        cases: ["daftarnya pas habis dibagi, atau kosong"],
-        hints: [
-          "Dia baru membuat potongan berikutnya kalau ada yang meminta",
-          "Mulai dari 0 dan naik sebesar ukurannya. list.slice memberi bagian di antara dua posisi",
-          "Di dalam function* pieces(list, size), loop i dari 0 dengan langkah size selama masih di bawah list.length, dan yield list.slice(i, i + size)",
-        ],
-      },
-      {
         title: "Cari tanpa macet",
         prompt:
-          "Tulis isi `search`. Dia mengembalikan semua nama yang mengandung `text`, dan menelusuri daftarnya dua nama sekali jalan. Setelah tiap potongan, tekanan tombol yang sedang menunggu dapat gilirannya",
-        cases: ["tidak ada yang cocok"],
+          "Tulis isi `search`. Dia melihat dua nama sekali jalan, mengeluarkan array berisi yang mengandung `text`, dan memberi jalan dulu untuk tekanan tombol yang menunggu sebelum melihat lagi. `name.includes(text)` memberi tahu apakah teksnya ada di situ. Halaman sungguhan mengambil ribuan sekali jalan, karena tiap giliran makan waktu sekitar 4 ms",
+        cases: ["ada empat nama dan orang mencari cake"],
         hints: [
           "Tekanan tombol menunggu di antrean, di belakang kode yang sedang jalan dan di belakang semua catatan",
-          "Jadi menunggu sesuatu yang sudah siap tidak cukup. Apa yang harus kamu tunggu, supaya antreannya maju?",
-          "Loop pieces(names, 2). Push nama yang cocok, lalu await new Promise yang di-resolve oleh setTimeout 0. Return hasilnya setelah loop",
+          "Jadi menunggu sesuatu yang sudah siap tidak cukup. Apa yang harus kamu tunggu, supaya antreannya maju? Dan names.slice(i, i + 2) memberi dua nama",
+          "Loop i dari 0 dengan langkah 2. Yield nama yang cocok dari potongan itu, lalu await new Promise yang di-resolve oleh setTimeout 0",
         ],
       },
       {
         title: "Buka dan tutup",
         prompt:
-          "Halaman memanggil listener dengan tiap tombol. Selesaikan class-nya. Setelah `open`, tiap tombol masuk ke `type`. Setelah `close`, tidak ada apa pun dari kotak ini yang tertinggal di halaman",
+          "Halaman memanggil listener dengan tiap tombol keyboard. Selesaikan class-nya. Setelah `open`, tiap tombol itu masuk ke `type`. Setelah `close`, tidak ada apa pun dari kotak ini yang tertinggal di halaman, dan dia bisa dibuka lagi",
         cases: ["ada dua kotak, dan salah satunya dibuka lagi"],
         hints: [
-          "Halaman memanggil function-mu tanpa kotaknya di depan. Dan dia cuma melepas function yang persis sama",
+          "Halaman memanggil function-mu dengan dirinya sendiri sebagai this, bukan kotaknya. Dan dia cuma melepas function yang persis sama",
           "bind dan arrow masing-masing membuat function baru tiap kali. Jadi buat sekali per kotak, dan simpan di kotaknya",
           'Tulis onKey = (key) => this.type(key) di dalam class. open menambahkan this.onKey untuk "key", close melepas this.onKey',
         ],
@@ -699,23 +701,26 @@ export const advanced: Pick<
       {
         title: "Jangan tanya dua kali",
         prompt:
-          "`find` memberi promise berisi hasilnya. Tulis `ask`, yang memberi hal yang sama tapi cuma bertanya sekali ke toko untuk tiap teks, juga saat jawaban pertama masih di jalan. Tulis juga `priceChanged`, supaya setelah itu tidak ada yang melihat harga lama",
-        cases: ["orang mencari dua hal"],
+          "`find` memberi promise berisi hasilnya. Tulis `ask`, yang memberi hal yang sama tapi berbagi satu pertanyaan untuk tiap teks, juga saat jawaban pertama masih di jalan. Kegagalan tidak ikut disimpan. Tulis juga `priceChanged`, supaya setelah itu tidak ada yang melihat harga lama",
+        cases: [
+          "orang mencari dua hal",
+          "tokonya mati saat pertama kali ada yang mencari milk",
+        ],
         hints: [
           "Pertanyaan kedua datang sebelum jawaban pertama. Jadi apa yang sudah bisa ditulis di catatan?",
-          "Simpan promise-nya sendiri, bukan isinya. Lalu catatan mana saja yang salah begitu harganya berubah?",
-          "Di ask, simpan find(text) di notes untuk teks itu kalau belum ada, lalu return isi catatannya. priceChanged menghapus semua catatan",
+          "Simpan promise-nya sendiri, bukan isinya. Catatan mana yang harus hilang kalau dia gagal, dan mana yang hilang kalau harganya berubah?",
+          "Di ask, simpan find(text) di notes kalau belum ada, dan beri .catch yang menghapus catatannya. Return isi catatannya. priceChanged menghapus semua catatan",
         ],
       },
       {
         title: "Pasang di kotaknya",
         prompt:
-          "`debounce` ini yang kamu tulis sendiri. Buat `onType` dengannya. Dia menunggu jeda 300 ms, menghentikan pencarian yang masih berjalan, dan mencetak hasil `find(text, signal)`. Diam saja soal pencarian yang kamu hentikan, dan cetak `Sorry` untuk error lain",
+          "`debounce` ini yang kamu tulis sendiri. Tulis `onType`, yang menerima teksnya di tiap ketikan. Dia langsung menghentikan pencarian yang masih berjalan. Setelah jeda 300 ms, dia mencetak hasil `find(text, signal)`. Diam saja soal pencarian yang kamu hentikan, dan cetak `Sorry` untuk error lain",
         cases: ["tokonya terlalu sibuk untuk milk, lalu datang cake"],
         hints: [
-          "Ada dua perlindungan, masing-masing untuk hal berbeda: pertanyaan yang terlalu banyak, dan jawaban yang urutannya salah",
-          "debounce menerima function dan angka, dan function itu boleh async. Di dalamnya: hentikan yang lama, buat tombol baru, tunggu jawabannya",
-          'Isi onType dengan debounce(async (text) => ..., 300). Di dalamnya, abort tombolnya, buat yang baru, dan di dalam try cetak await find(text, button.signal). Di dalam catch, cetak Sorry kalau error.name !== "AbortError"',
+          "Apa yang harus terjadi di tiap ketikan, dan apa yang baru terjadi setelah jeda? Itu dua function",
+          "Kalau pencarian lama baru dihentikan setelah jeda, jawabannya masih bisa sampai dalam 300 ms itu. Jadi tekan stop di luar debounce, dan buat tombol barunya di dalam",
+          'Isi search dengan debounce(async (text) => ..., 300), yang membuat tombol baru dan di dalam try mencetak await find(text, button.signal). Di dalam catch, cetak Sorry kalau error.name !== "AbortError". onType menekan abort di tombolnya lalu memanggil search(text)',
         ],
       },
       {
@@ -723,7 +728,7 @@ export const advanced: Pick<
         question:
           "Tulis catatan singkat untuk developer berikutnya. Kotak yang lama macet selagi orang mengetik, makin lambat sepanjang hari, dan kadang menampilkan hasil untuk kata sebelumnya. Apa penyebab masing-masing, dan apa yang memperbaikinya?",
         sample:
-          "Dia macet karena satu loop menelusuri 200.000 nama sementara yang lain tidak bisa jalan, dan itu terjadi di tiap huruf. Sekarang dia menunggu jeda, lalu bekerja per potong dengan timer di antaranya. Dia makin lambat sepanjang hari karena tiap kotak yang dibuka menambah listener yang tidak dilepas saat ditutup, jadi kotak lama terus jalan. Sekarang close melepasnya. Dan dia menampilkan hasil lama karena jawaban untuk te bisa sampai setelah jawaban untuk tea. Sekarang pencarian baru menghentikan yang sebelumnya.",
+          "Dia macet karena satu loop menelusuri 200.000 nama sementara yang lain tidak bisa jalan, dan itu terjadi di tiap huruf. Sekarang dia menunggu jeda, lalu bekerja per potong dengan timer di antaranya. Dia makin lambat sepanjang hari karena tiap kotak yang dibuka menambah listener yang tidak dilepas saat ditutup, jadi kotak lama terus jalan. Sekarang close melepasnya. Dan dia menampilkan hasil lama karena jawaban untuk te bisa sampai setelah jawaban untuk tea. Sekarang tiap ketikan menghentikan pencarian sebelumnya.",
       },
     ],
   },

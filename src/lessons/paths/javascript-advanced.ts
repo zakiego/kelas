@@ -115,33 +115,48 @@ const DEBOUNCE = {
   folded: true as const,
 }
 
-// Every question is counted, and the price is a new one each time.
-const COUNTED = [
+// Order 8 fails the first time.
+const SHAKY = [
   {
     name: "shop.js",
-    src: `let price = 7
+    src: `let down = true
 
-export const find = (text) =>
-  new Promise((resolve) => {
-    console.log(\`asked \${text}\`)
-    price = price + 1
-    const now = price
-    setTimeout(() => resolve(\`\${text}: \${now}\`), 500)
+export const loadOrder = (id) =>
+  new Promise((resolve, reject) => {
+    console.log(\`asked for \${id}\`)
+    setTimeout(() => {
+      if (id === 8 && down) {
+        down = false
+        reject(new Error("Server is down"))
+      } else resolve(\`order \${id}\`)
+    }, 500)
   })`,
     folded: true as const,
   },
 ]
 
-const PIECES = {
-  name: "pieces.js",
-  src: `export function* pieces(list, size) {
-  for (let i = 0; i < list.length; i = i + size) {
-    console.log("piece")
-    yield list.slice(i, i + size)
-  }
-}`,
-  folded: true as const,
-}
+// Every question is counted, the price is a new one each time, and milk fails once.
+const COUNTED = [
+  {
+    name: "shop.js",
+    src: `let price = 7
+let down = true
+
+export const find = (text) =>
+  new Promise((resolve, reject) => {
+    console.log(\`asked \${text}\`)
+    price = price + 1
+    const now = price
+    setTimeout(() => {
+      if (text === "milk" && down) {
+        down = false
+        reject(new Error("Shop is down"))
+      } else resolve(\`\${text}: \${now}\`)
+    }, 500)
+  })`,
+    folded: true as const,
+  },
+]
 
 export const advanced = defineLevel({
   id: "advanced",
@@ -187,7 +202,7 @@ export const advanced = defineLevel({
             "After 2.1 seconds, because the timer starts when the loop is done",
           ],
           answer: 0,
-          why: "The clock does go on, so after 0.1 seconds the timer gets in line. But the loop is still in the cook's hands. The number says how long a timer waits at least, never exactly",
+          why: "The clock does go on, so after 0.1 seconds the timer gets in line. But the loop is still in the cook's hands. Drawing the page waits for the same moment. The number says how long a timer waits at least, never exactly",
         },
         {
           kind: "sort",
@@ -209,7 +224,7 @@ export const advanced = defineLevel({
             {
               text: "The same loop, inside an `async` function",
               group: 1,
-              why: "`async` lets a function wait. It doesn't move work to anyone else, so the loop runs as before",
+              why: "`async` lets a function wait. It doesn't move work to anyone else, so the loop runs as before. A Web Worker would move it",
             },
             {
               text: "`setTimeout(save, 10000)`",
@@ -284,14 +299,14 @@ function drawFrom(start) {`,
     },
     {
       slug: "microtasks",
-      title: "Promises go before timers",
+      title: "Ready promises go before timers",
       summary: "What comes after an await has a faster line",
-      minutes: 11,
+      minutes: 12,
       blocks: [
         {
           kind: "read",
           title: "Notes on his own board",
-          body: "The cook also has a board with notes to himself. What comes after an `await` or in a `.then` goes there, as a microtask. When an order is done, he first does every note, also the ones he adds meanwhile. Only then does he look at the line. So a finished promise still waits its turn, but never behind a timer.",
+          body: "The cook also has a board with notes. Once a promise is ready, what waited for it goes there: the `.then`, or the code after the `await`. That's a microtask. When an order is done, he first does every note, also the ones he adds meanwhile. Only then does he look at the line. So a ready promise still waits, but never behind a timer.",
           figure: "notes",
           code: {
             lang: "js",
@@ -326,7 +341,7 @@ function drawFrom(start) {`,
           kind: "write",
           title: "Three changes and one save",
           prompt:
-            "`add` calls `changed` for every item, and three items used to send three saves. Write the inside of `changed`. It saves once, when the running code is done and before the next task",
+            "`add` calls `changed` for every item, and three items used to send three saves. Write the inside of `changed`. It saves once, when the running code is done and before the next task. A change after that saves again",
           lang: "js",
           before: `const cart = []
 const save = () => console.log(\`save \${cart.length}\`)
@@ -374,7 +389,7 @@ setTimeout(() => {
         },
         {
           kind: "quiz",
-          title: "The page that never came back",
+          title: "Waiting for a click",
           question:
             "This waits for a click that sets `ready` to true. What happens?",
           code: {
@@ -395,7 +410,7 @@ setTimeout(() => {
       slug: "new-promise",
       title: "Make your own promise",
       summary: "Turn a callback or a timer into something you can await",
-      minutes: 11,
+      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -403,7 +418,7 @@ setTimeout(() => {
           body: "So far someone else gave you tickets. With `new Promise` you hand them out. The function you give it runs right away and gets two buttons: `resolve` calls the number and hands over the food, `reject` says there won't be any. Only the first press counts. When nobody presses, whoever holds the ticket waits forever.",
           code: {
             lang: "js",
-            src: 'const wait = (ms) =>\n  new Promise((resolve) => {\n    setTimeout(resolve, ms)\n  })\n\nawait wait(1000)\nconsole.log("a second later")',
+            src: 'const wait = (ms) =>\n  new Promise((resolve) => {\n    setTimeout(resolve, ms)\n  })\n\nawait wait(1000)\n\nconst flip = () =>\n  new Promise((resolve, reject) => {\n    if (Math.random() < 0.5) resolve("heads")\n    else reject(new Error("tails"))\n  })',
           },
         },
         {
@@ -483,7 +498,7 @@ try {
           kind: "write",
           title: "Give up in time",
           prompt:
-            "Some servers never answer. Write `withLimit`. It takes a promise and a number of milliseconds, and gives back a promise with the same answer or the same error. When that takes too long it fails with Too slow",
+            "Some servers never answer. Write `withLimit`. It takes a promise and a number of milliseconds, and gives back a promise with the same answer or the same error. When that takes too long it fails with Too slow. The slow work itself goes on, you only stop waiting for it",
           lang: "js",
           before: `const answer = (ms, value) =>
   new Promise((resolve) => {
@@ -536,7 +551,7 @@ try {
           figure: "play",
           code: {
             lang: "js",
-            src: "const ana = {\n  name: \"Ana\",\n  hi() {\n    return `I'm ${this.name}`\n  },\n}\n\nana.hi() // I'm Ana\nconst hi = ana.hi\nhi() // an error, this is undefined\nconst always = ana.hi.bind(ana)\nalways() // I'm Ana",
+            src: "const ana = {\n  name: \"Ana\",\n  hi() {\n    return `I'm ${this.name}`\n  },\n}\n\nana.hi() // I'm Ana\n\nconst hi = ana.hi\nhi() // an error in a module\n\n// bind makes a copy where this is always ana\nconst always = ana.hi.bind(ana)\nalways() // I'm Ana",
           },
         },
         {
@@ -549,7 +564,7 @@ try {
           },
           options: ["I'm Budi", "I'm Ana", "It's an error"],
           answer: 0,
-          why: "There's one function, and it doesn't remember where it was written. Budi is in front of the dot, so he's the one speaking",
+          why: "There's one function, and it doesn't remember whose it was. Budi is in front of the dot, so he's the one speaking",
         },
         {
           kind: "sort",
@@ -641,11 +656,11 @@ console.log(shop.withFee())`,
             "A teammate read that arrows fix `this` and made every method an arrow. What does this do in a module?",
           code: {
             lang: "js",
-            src: "const cart = {\n  total: 40,\n  show: () => {\n    console.log(this.total)\n  },\n}\n\ncart.show()",
+            src: "// At the top of a module, this is undefined\nconst cart = {\n  total: 40,\n  show: () => {\n    console.log(this.total)\n  },\n}\n\ncart.show()",
           },
           options: ["It prints 40", "It's an error", "It prints 0"],
           answer: 1,
-          why: "An arrow uses the this around it. Around cart there's only the file, and there this is undefined. The braces of an object don't make a new this. So: a method for the object, an arrow for what you write inside it",
+          why: "An arrow uses the this around it. Around cart there's only the module. The braces of an object don't make a new this. So: a method for the object, an arrow for what you write inside it",
         },
       ],
     },
@@ -653,7 +668,7 @@ console.log(shop.withFee())`,
       slug: "prototypes",
       title: "Where methods come from",
       summary: "What an object doesn't have it asks one step up",
-      minutes: 12,
+      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -666,7 +681,7 @@ console.log(shop.withFee())`,
         },
         {
           kind: "quiz",
-          title: "Up to read and here to write",
+          title: "A blue car",
           question: "`car` has `basic` one step up. What does this print?",
           code: {
             lang: "js",
@@ -674,7 +689,7 @@ console.log(shop.withFee())`,
           },
           options: ["blue", "undefined", "red"],
           answer: 2,
-          why: "Reading goes up, writing doesn't. The = gave car a color of its own, and from now on that one is found first",
+          why: "Reading goes up, but writing a value like this doesn't. The = gave car a color of its own, and from now on that one is found first",
         },
         {
           kind: "read",
@@ -682,7 +697,7 @@ console.log(shop.withFee())`,
           body: "`class` sets up the same thing. Its methods go one step up, so there's one `press`, however many doors you make. A line with `=` is different: every new object gets its own. `new` makes an object, puts the class's prototype one step up, and fills in those lines with `this` as the new object.",
           code: {
             lang: "js",
-            src: "class Door {\n  open = false\n  press() {\n    this.open = !this.open\n  }\n}\n\nconst front = new Door()\nconst back = new Door()\nfront.press()\nfront.open // true\nback.open // false\nfront.press === back.press // true",
+            src: "class Door {\n  open = false\n  press() {\n    this.open = !this.open\n  }\n  // An arrow in such a line keeps its own door\n  onRing = () => this.press()\n}\n\nconst front = new Door()\nconst back = new Door()\nfront.press()\nfront.open // true\nback.open // false\nfront.press === back.press // true\nsetTimeout(front.onRing, 1000) // closes front",
           },
         },
         {
@@ -729,7 +744,7 @@ console.log(Object.hasOwn(ana, "total"))`,
         },
         {
           kind: "quiz",
-          title: "Someone else's tea",
+          title: "Two carts",
           question: "Ana adds tea. How many items does Budi have?",
           code: {
             lang: "js",
@@ -746,11 +761,11 @@ console.log(Object.hasOwn(ana, "total"))`,
             "A teammate adds this to your shop's code, so every list gets a `last()`: `Array.prototype.last = function () { return this[this.length - 1] }`. It works, and it's handy. Would you merge it? Say what can go wrong, and what you'd do instead",
           points: [
             "There's one Array.prototype for the whole page, so it changes every array, also those in libraries and in other people's code",
-            "It can clash: a library or a later version of JavaScript can add the same name with other behavior, and then one of the two breaks",
-            "A plain function, like last(list), does the same without touching anyone else's arrays",
+            "It can clash or show up where nobody expects it: a library or a later JavaScript can add the same name with other behavior, or a for...in loop over an array suddenly also gives last",
+            "list.at(-1), which is built in, or a plain function like last(list) does the same without touching anyone else's arrays",
           ],
           sample:
-            "I wouldn't merge it. Array.prototype is shared by every array on the page, so this also changes the arrays inside our libraries. If one of them, or JavaScript itself, gets a last with other behavior, one overwrites the other and something breaks far away from this line. I'd write a normal function last(list) in a file and import it where we need it.",
+            "I wouldn't merge it. Array.prototype is shared by every array on the page, so this also changes the arrays inside our libraries. If one of them, or JavaScript itself, gets a last with other behavior, one overwrites the other and something breaks far away from this line. JavaScript already has list.at(-1) for this. If it didn't, I'd write a normal function last(list) and import it where we need it.",
         },
       ],
     },
@@ -758,7 +773,7 @@ console.log(Object.hasOwn(ana, "total"))`,
       slug: "generators",
       title: "One value when you ask",
       summary: "Write a loop that makes its values on the way",
-      minutes: 13,
+      minutes: 15,
       blocks: [
         {
           kind: "read",
@@ -771,7 +786,7 @@ console.log(Object.hasOwn(ana, "total"))`,
         },
         {
           kind: "quiz",
-          title: "Only the call",
+          title: "Two prints",
           question: "What does this print?",
           code: {
             lang: "js",
@@ -822,7 +837,7 @@ console.log(last)`,
         {
           kind: "read",
           title: "What the loop really asks",
-          body: "`for...of` has no magic. It calls `next()` until the answer says `done`. Anything that answers like that is an iterator. Arrays, texts and `Map`s can give you one, and that's why the same loop works on all of them. `[...menu]` asks the same way, and puts every value in an array.",
+          body: "`for...of` has no magic. It calls `next()` until the answer says `done`. Anything that answers like that is an iterator. Arrays and texts can give you one, and that's why the same loop works on all of them. `[...menu()]` asks the same way, and puts every value in an array.",
           code: {
             lang: "js",
             src: 'function* menu() {\n  yield "soup"\n  yield "rice"\n}\n\nconst dish = menu()\ndish.next() // {"value":"soup","done":false}\ndish.next() // {"value":"rice","done":false}\ndish.next() // {"value":undefined,"done":true}',
@@ -845,7 +860,7 @@ console.log(last)`,
           kind: "write",
           title: "Page after page",
           prompt:
-            "`loadPage(1)` gives a promise for `{ items, more }`, and `more` says if there's a next page. Write the inside of `allOrders`. It hands out every name, and loads a page only when someone needs it. An `async function*` can wait too, and `for await` loops over it",
+            "`loadPage(1)` gives a promise for `{ items, more }`, and `more` says if there's a next page. Write the inside of `allOrders`. It hands out every name, and loads a page only when someone needs it. An `async function*` may use `await` next to `yield`, and `for await` loops over it",
           lang: "js",
           files: paged("Ana", "Budi", "Citra", "Dodi", "Eka", "Fani", "Gita"),
           before:
@@ -888,153 +903,10 @@ console.log(\`\${asked()} pages\`)`,
       ],
     },
     {
-      slug: "memory",
-      title: "What stays in memory",
-      summary: "Find what still holds on to something old",
-      minutes: 13,
-      blocks: [
-        {
-          kind: "read",
-          title: "Balloons on strings",
-          body: "Every object is a balloon, and whatever can reach it holds a string: a variable, a list, a listener. When no string from the page leads to it anymore, it floats away by itself. That's garbage collection. One forgotten string is enough to keep it. That's a leak: something nobody needs, that somebody still holds.",
-          figure: "balloons",
-          code: {
-            lang: "js",
-            src: '// The page holds draw, and draw holds rows\nconst draw = () => paint(rows)\npage.addEventListener("resize", draw)\n\n// Lets go, with the same function\npage.removeEventListener("resize", draw)',
-          },
-        },
-        {
-          kind: "quiz",
-          title: "Set to null",
-          question:
-            "Someone sets the variable to `null` to free the photo. Is it gone?",
-          code: {
-            lang: "js",
-            src: "let photo = loadPhoto()\nconst recent = [photo]\n\nphoto = null",
-          },
-          options: [
-            "Yes, null deletes it",
-            "Yes, but only after a while",
-            "No, recent still leads to it",
-          ],
-          answer: 2,
-          why: "null cuts one string: the one of the variable. Nothing in JavaScript deletes an object. It goes when the last way to it is gone, and the list is still one",
-        },
-        {
-          kind: "sort",
-          title: "Who still holds it",
-          question: "The page stays open all day. What happens to each object?",
-          groups: ["Stays", "Floats away"],
-          items: [
-            {
-              text: "A list made in a function that's done, and that nobody else got",
-              group: 1,
-              why: "Its only string was a variable in that function, and that's gone",
-            },
-            {
-              text: "The rows of a closed panel, used by its resize listener",
-              group: 0,
-              why: "The page holds the listener, and the listener's backpack holds the rows. Closing the panel cut neither",
-            },
-            {
-              text: "Two old objects that point at each other, and nothing else does",
-              group: 1,
-              why: "Tied together, but no string leads there from the page. What counts is whether the page can get to them",
-            },
-            {
-              text: "Answers in a `Map` that only ever calls `set`",
-              group: 0,
-              why: "A cache without an end holds everything it ever saw, needed or not",
-            },
-            {
-              text: "An object used in a `setInterval` that nobody stopped",
-              group: 0,
-              why: "The browser will call that function again, so it has to keep it and all it uses",
-            },
-            {
-              text: "An object used in a `setTimeout` of one second, an hour ago",
-              group: 1,
-              why: "The timer ran once and was dropped, and its function with it",
-            },
-          ],
-          hint: "Start at the page and follow the strings. Can you still get to it?",
-        },
-        {
-          kind: "write",
-          title: "Close it for real",
-          prompt:
-            "Every panel draws itself again on a `resize`. Write the inside of `openPanel`. It listens, draws with `draw(name)` on every resize, and gives back a function that closes the panel, so that nothing is left behind",
-          lang: "js",
-          files: PAGE,
-          before: `import { page } from "./page.js"
-
-const draw = (name) => console.log(\`draw \${name}\`)
-
-function openPanel(name) {`,
-          after: `}
-
-const close = openPanel("cart")
-page.happen("resize")
-close()
-page.happen("resize")
-console.log(\`\${page.count()} listeners\`)`,
-          solution: `  const onResize = () => draw(name)
-  page.addEventListener("resize", onResize)
-  return () => page.removeEventListener("resize", onResize)`,
-          expected: "draw cart\n0 listeners",
-          cases: [
-            {
-              when: "two panels are open and one closes",
-              after: `}
-
-const closeCart = openPanel("cart")
-const closeMenu = openPanel("menu")
-closeCart()
-page.happen("resize")
-console.log(\`\${page.count()} listeners\`)
-closeMenu()
-console.log(\`\${page.count()} listeners\`)`,
-              expected: "draw menu\n1 listeners\n0 listeners",
-            },
-          ],
-          hints: [
-            "To let go you have to hand over the same function you gave. Two arrows that look alike aren't the same",
-            "So give the function a name first. Use that name to add it, and again in the function you give back",
-            'Put () => draw(name) in a const. Add it for "resize". Return a function that calls page.removeEventListener with "resize" and that same const',
-          ],
-        },
-        {
-          kind: "quiz",
-          title: "A note for every picture",
-          question:
-            "A gallery keeps the size of every picture on the page in a `Map`, with the picture as the key. Pictures come and go all day, and the memory only grows. What would you pick?",
-          options: [
-            "A WeakMap, which doesn't hold on to its keys",
-            "Set every picture to null after using it",
-            "Load the page again every hour",
-          ],
-          answer: 0,
-          why: "A Map holds a string to each key. In a WeakMap that string doesn't count, so a picture that left the page can go, and its note goes with it. The price: you can't count or list what's in it",
-        },
-        {
-          kind: "essay",
-          title: "Slower all day",
-          question:
-            "A dashboard is fast in the morning. By the evening it uses 2 GB, and every resize takes a second. People open and close its panels all day. A teammate says it can't be a leak, because JavaScript has garbage collection. What do you tell them, and where would you look?",
-          points: [
-            "Garbage collection only removes what nothing can reach anymore, so something that's still held stays, even when nobody needs it",
-            "Look for what each opened panel adds and closing doesn't remove, like a listener, a timer or an entry in a list or cache, and remove it on close",
-          ],
-          sample:
-            "Garbage collection only throws away what the page can't reach. If something still holds the old panels, it has to keep them. I'd look at what opening a panel adds and closing it doesn't take away. A resize that gets slower points at resize listeners: if every closed panel left one behind, all of them still run and draw. I'd remove the listener on close, and check timers and caches the same way.",
-        },
-      ],
-    },
-    {
       slug: "debounce",
       title: "Wait for a pause",
       summary: "Turn ten calls into one and know when that's wrong",
-      minutes: 12,
+      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -1042,7 +914,7 @@ console.log(\`\${page.count()} listeners\`)`,
           body: "A search box that asks the server on every letter sends six questions for teapot, and five are for nothing. An elevator does it better: every new person makes the door wait again, and it leaves once nobody came for a moment. That's a debounce. `setTimeout` gives you a number for its timer, and `clearTimeout` with that number stops it.",
           code: {
             lang: "js",
-            src: 'const timer = setTimeout(ring, 1000)\nclearTimeout(timer) // it never rings\n\n// What you\'ll build\nconst search = debounce(ask, 300)\nsearch("t")\nsearch("te")\nsearch("tea")\n// 300 ms later: ask("tea"), once',
+            src: 'const timer = setTimeout(ring, 1000)\nclearTimeout(timer) // it never rings\nclearTimeout(undefined) // fine, does nothing\n\n// What you\'ll build\nconst search = debounce(ask, 300)\nsearch("t")\nsearch("te")\nsearch("tea")\n// 300 ms later: ask("tea"), once',
           },
         },
         {
@@ -1116,7 +988,7 @@ city("Bogor")`,
           body: "Someone who writes for ten minutes without a break never gives a debounce its pause, so nothing gets saved. A bus doesn't wait for that. It leaves every ten minutes, whoever is on it. That's a throttle: it runs at most once every so often, also while the calls keep coming.",
           code: {
             lang: "js",
-            src: "const throttle = (run, ms) => {\n  let last = -Infinity\n  return (value) => {\n    if (Date.now() - last < ms) return\n    last = Date.now()\n    run(value)\n  }\n}",
+            src: "const throttle = (run, ms) => {\n  let timer\n  let latest\n  return (value) => {\n    latest = value\n    if (timer) return\n    timer = setTimeout(() => {\n      timer = undefined\n      run(latest)\n    }, ms)\n  }\n}",
           },
         },
         {
@@ -1141,14 +1013,14 @@ city("Bogor")`,
               why: "Any delay here feels like a broken keyboard, and showing a letter costs nothing",
             },
             {
-              text: "Draw a heavy chart again, once someone is done resizing the window",
+              text: "Draw a heavy chart again after the window got another size",
               group: 0,
               why: "Every size on the way is thrown away. Only the last one matters",
             },
             {
-              text: "Save a long letter now and then, also when the writer never stops",
+              text: "Save a letter that someone writes in one go, for ten minutes",
               group: 1,
-              why: "Waiting for a break could mean ten minutes of lost words",
+              why: "A break may never come, and then a crash takes all the words with it",
             },
             {
               text: "Send the payment when someone presses Pay",
@@ -1169,7 +1041,7 @@ city("Bogor")`,
             "Make the wait longer, so more fits in one save",
           ],
           answer: 0,
-          why: "When the page is gone, so are its timers, and with them the last sentence. A debounce always holds something back, so ask what happens to it when someone leaves",
+          why: "When the page is gone, so are its timers, and with them the last sentence. A debounce always holds something back, so ask what happens to it when someone leaves. Send that last save with `keepalive: true`, or the browser can drop it too",
         },
       ],
     },
@@ -1177,7 +1049,7 @@ city("Bogor")`,
       slug: "cache",
       title: "Remember the answer",
       summary: "Save the work once and throw it away in time",
-      minutes: 13,
+      minutes: 15,
       blocks: [
         {
           kind: "read",
@@ -1256,9 +1128,56 @@ console.log(double(2), triple(2))`,
         },
         {
           kind: "write",
+          title: "Forget a failure",
+          prompt:
+            "Write the inside of `load`. Everyone who asks for the same order shares one question to the server, also when they ask at the same moment. But after a failure, the next one asks again",
+          lang: "js",
+          files: SHAKY,
+          before: `import { loadOrder } from "./shop.js"
+
+const notes = new Map()
+
+function load(id) {`,
+          after: `}
+
+const both = [load(7), load(7)]
+console.log(await Promise.all(both))
+try {
+  await load(8)
+} catch (error) {
+  console.log(error.message)
+}
+console.log(await load(8))`,
+          solution: `  if (!notes.has(id)) {
+    const answer = loadOrder(id)
+    notes.set(id, answer)
+    answer.catch(() => notes.delete(id))
+  }
+  return notes.get(id)`,
+          expected:
+            'asked for 7\n["order 7","order 7"]\nasked for 8\nServer is down\nasked for 8\norder 8',
+          cases: [
+            {
+              when: "an order is asked for again later",
+              after: `}
+
+console.log(await load(7))
+console.log(await load(7))
+console.log(await load(9))`,
+              expected: "asked for 7\norder 7\norder 7\nasked for 9\norder 9",
+            },
+          ],
+          hints: [
+            "What goes on the note: the order, or the promise for it? The second person asks before the first answer is there",
+            "Put the promise on the note right away. Then say what should happen to the note when that promise fails",
+            "When there's no note, put loadOrder(id) on it and give that promise a .catch that deletes the note. Return what's on the note",
+          ],
+        },
+        {
+          kind: "write",
           title: "Good for one minute",
           prompt:
-            "Prices change now and then, and a price of a minute old is fine for this page. Write the inside of `priceOf`. It uses the note when it's less than 60,000 ms old, else it asks `loadPrice`",
+            "Prices change now and then. Write the inside of `priceOf`. It uses the note as long as that's less than 60,000 ms old, else it asks `loadPrice`",
           lang: "js",
           files: PRICES,
           before: `import { loadPrice, wait } from "./shop.js"
@@ -1342,15 +1261,158 @@ console.log(await priceOf("cake"), await priceOf("cake"))`,
       ],
     },
     {
+      slug: "memory",
+      title: "What stays in memory",
+      summary: "Find what still holds on to something old",
+      minutes: 14,
+      blocks: [
+        {
+          kind: "read",
+          title: "Balloons on strings",
+          body: "Every object is a balloon, and whatever can reach it holds a string: a variable, a list, a listener. When no string from the page leads to it anymore, it floats away by itself. That's garbage collection. One forgotten string is enough to keep it. That's a leak: something nobody needs, that somebody still holds.",
+          figure: "balloons",
+          code: {
+            lang: "js",
+            src: '// The page calls draw on every resize. So it\n// holds draw, and draw holds rows\nconst draw = () => paint(rows)\npage.addEventListener("resize", draw)\n\n// Lets go, with the same function\npage.removeEventListener("resize", draw)',
+          },
+        },
+        {
+          kind: "quiz",
+          title: "Set to null",
+          question:
+            "Someone sets the variable to `null` to free the photo. Is it gone?",
+          code: {
+            lang: "js",
+            src: "let photo = loadPhoto()\nconst recent = [photo]\n\nphoto = null",
+          },
+          options: [
+            "Yes, null deletes it",
+            "Yes, but only after a while",
+            "No, recent still leads to it",
+          ],
+          answer: 2,
+          why: "null cuts one string: the one of the variable. Nothing in JavaScript deletes an object. It goes when the last way to it is gone, and the list is still one",
+        },
+        {
+          kind: "sort",
+          title: "Who still holds it",
+          question: "The page stays open all day. What happens to each object?",
+          groups: ["Stays", "Floats away"],
+          items: [
+            {
+              text: "A list made in a function that's done, and that nobody else got",
+              group: 1,
+              why: "Its only string was a variable in that function, and that's gone",
+            },
+            {
+              text: "The rows of a closed panel, whose resize listener is still there",
+              group: 0,
+              why: "The page holds the listener, and the listener's backpack holds the rows. Closing the panel cut neither",
+            },
+            {
+              text: "Two old objects that point at each other, and nothing else does",
+              group: 1,
+              why: "Tied together, but no string leads there from the page. What counts is whether the page can get to them",
+            },
+            {
+              text: "Answers in the page's cache, where nothing is ever deleted",
+              group: 0,
+              why: "A cache without an end holds everything it ever saw, needed or not",
+            },
+            {
+              text: "An object used in a `setInterval`, a timer that repeats, and nobody stopped it",
+              group: 0,
+              why: "The browser will call that function again, so it has to keep it and all it uses",
+            },
+            {
+              text: "An object used in a `setTimeout` of one second, an hour ago",
+              group: 1,
+              why: "The timer ran once and was dropped, and its function with it",
+            },
+          ],
+          hint: "Start at the page and follow the strings. Can you still get to it?",
+        },
+        {
+          kind: "write",
+          title: "Close it for real",
+          prompt:
+            "Every panel draws itself again on a `resize`. Write the inside of `openPanel`. It listens, draws with `draw(name)` on every resize, and gives back a function that closes the panel, so that nothing is left behind",
+          lang: "js",
+          files: PAGE,
+          before: `import { page } from "./page.js"
+
+const draw = (name) => console.log(\`draw \${name}\`)
+
+function openPanel(name) {`,
+          after: `}
+
+const close = openPanel("cart")
+page.happen("resize")
+close()
+page.happen("resize")
+console.log(\`\${page.count()} listeners\`)`,
+          solution: `  const onResize = () => draw(name)
+  page.addEventListener("resize", onResize)
+  return () => page.removeEventListener("resize", onResize)`,
+          expected: "draw cart\n0 listeners",
+          cases: [
+            {
+              when: "two panels are open and one closes",
+              after: `}
+
+const closeCart = openPanel("cart")
+const closeMenu = openPanel("menu")
+closeCart()
+page.happen("resize")
+console.log(\`\${page.count()} listeners\`)
+closeMenu()
+console.log(\`\${page.count()} listeners\`)`,
+              expected: "draw menu\n1 listeners\n0 listeners",
+            },
+          ],
+          hints: [
+            "To let go you have to hand over the same function you gave. Two arrows that look alike aren't the same",
+            "So give the function a name first. Use that name to add it, and again in the function you give back",
+            'Put () => draw(name) in a const. Add it for "resize". Return a function that calls page.removeEventListener with "resize" and that same const',
+          ],
+        },
+        {
+          kind: "quiz",
+          title: "A note for every picture",
+          question:
+            "A gallery keeps the size of every picture on the page in a `Map`, with the picture as the key. Pictures come and go all day, and the memory only grows. What would you pick?",
+          options: [
+            "Nothing, pictures that left are collected anyway",
+            "A WeakMap, where a key doesn't count as a string",
+            "A plain object, because it's lighter than a Map",
+          ],
+          answer: 1,
+          why: "A Map holds a string to each key, and so does a list or an object that has the picture in it. In a WeakMap that string doesn't count, so a picture that left the page can go, and its note goes with it. The price: you can't count or list what's in it",
+        },
+        {
+          kind: "essay",
+          title: "Slower all day",
+          question:
+            "A dashboard is fast in the morning. By the evening it uses 2 GB, and every resize takes a second. People open and close its panels all day. A teammate says it can't be a leak, because JavaScript has garbage collection. What do you tell them, and where would you look?",
+          points: [
+            "Garbage collection only removes what nothing can reach anymore, so something that's still held stays, even when nobody needs it",
+            "Look for what each opened panel adds and closing doesn't remove, like a listener, a timer or an entry in a list or cache, and remove it on close",
+          ],
+          sample:
+            "Garbage collection only throws away what the page can't reach. If something still holds the old panels, it has to keep them. I'd look at what opening a panel adds and closing it doesn't take away. A resize that gets slower points at resize listeners: if every closed panel left one behind, all of them still run and draw. I'd remove the listener on close, and check timers and caches the same way. Two heap snapshots in the browser's DevTools, before and after opening a panel, show what's still there.",
+        },
+      ],
+    },
+    {
       slug: "cancel",
       title: "Stop what nobody needs",
       summary: "Keep an old answer from replacing a new one",
-      minutes: 13,
+      minutes: 14,
       blocks: [
         {
           kind: "read",
           title: "The answer that came too late",
-          body: "Type te, then tea. Two questions are on their way, and nothing says they come back in that order. If te is slower, it lands last and replaces the right results. An `AbortController` is a stop button with a wire. Give the wire, `signal`, to the work, and press with `abort()`. What was going on then fails with an `AbortError`.",
+          body: "Type te, then tea. Two questions are on their way, and nothing says they come back in that order. If te is slower, it lands last and replaces the right results. An `AbortController` is a stop button with a wire. Give the wire, `signal`, to the work, and press with `abort()`. Work that listens to it stops, and fails with an `AbortError`.",
           figure: "late-answer",
           code: {
             lang: "js",
@@ -1359,20 +1421,20 @@ console.log(await priceOf("cake"), await priceOf("cake"))`,
         },
         {
           kind: "quiz",
-          title: "What's on the screen",
+          title: "The wrong name",
           question:
-            "`find` needs 900 ms for te and 200 ms for tea. Ana types them right after each other. What does the page show in the end?",
+            "Order 7 takes 900 ms to load, order 8 takes 200 ms. Ana opens 7, sees it's the wrong one and opens 8 right away. What's on the page in the end?",
           code: {
             lang: "js",
-            src: "async function onType(text) {\n  const results = await find(text)\n  show(results)\n}",
+            src: "async function open(id) {\n  title.textContent = `Order ${id}`\n  const order = await loadOrder(id)\n  body.textContent = order.name\n}",
           },
           options: [
-            "The results for tea, she typed that last",
-            "The results for both",
-            "The results for te",
+            "Order 8, with the name from order 8",
+            "Order 7, with the name from order 7",
+            "Order 8, with the name from order 7",
           ],
           answer: 2,
-          why: "Each call waits for its own answer and then shows it, whatever happened meanwhile. te lands last, so te stays. On a fast connection you'd never notice, and that's why this bug reaches real users",
+          why: "The title changes at once, and 8 is last. But each call waits for its own answer and then writes it, whatever happened meanwhile. 7 lands last. On a fast connection you'd rarely see it, and that's why this bug reaches real users",
         },
         {
           kind: "write",
@@ -1422,7 +1484,7 @@ setTimeout(() => onType("tea"), 5000)`,
           kind: "write",
           title: "Press stop",
           prompt:
-            "Now the server gets a break too. Write the inside of `onType`. It stops the search that's still going on, gives `find` the text and a new `signal`, and prints the results. Being stopped isn't a problem, so stay quiet then. For any other error print Sorry",
+            "Now stop the old search too. Write the inside of `onType`. It stops the search that's still going on, gives `find` the text and a new `signal`, and prints the results. Being stopped isn't a problem, so stay quiet then. For any other error print Sorry",
           lang: "js",
           files: SEARCH,
           before: `import { find } from "./shop.js"
@@ -1478,7 +1540,7 @@ setTimeout(() => onType("te"), 1000)`,
         },
         {
           kind: "quiz",
-          title: "One button for the whole panel",
+          title: "A panel with two listeners",
           question:
             "A listener takes a `signal` too. Someone closes this panel, and then the window gets another size. What happens?",
           code: {
@@ -1509,81 +1571,51 @@ setTimeout(() => onType("te"), 1000)`,
         },
         {
           kind: "write",
-          title: "Cut the list in pieces",
-          prompt:
-            "Nobody should have to wait for 200,000 names at once. Write the generator `pieces`. It takes a list and a size, and hands out one piece of that size at a time, with the rest in the last one",
-          lang: "js",
-          after: `for (const piece of pieces(["tea", "cake", "milk"], 2)) {
-  console.log(piece)
-}
-console.log(pieces([1], 1).next().value)`,
-          solution: `function* pieces(list, size) {
-  for (let i = 0; i < list.length; i = i + size) {
-    yield list.slice(i, i + size)
-  }
-}`,
-          expected: '["tea","cake"]\n["milk"]\n[1]',
-          cases: [
-            {
-              when: "the list fits exactly, or is empty",
-              after: `console.log([...pieces([1, 2, 3, 4], 2)])
-console.log([...pieces([], 2)])
-console.log(pieces([1], 1).next().value)`,
-              expected: "[[1,2],[3,4]]\n[]\n[1]",
-            },
-          ],
-          hints: [
-            "It makes the next piece only when someone asks",
-            "Start at 0 and go up by the size. list.slice gives the part between two places",
-            "In function* pieces(list, size), loop i from 0 in steps of size while it's under list.length, and yield list.slice(i, i + size)",
-          ],
-        },
-        {
-          kind: "write",
           title: "Search without hanging",
           prompt:
-            "Write the inside of `search`. It gives back every name with `text` in it, and goes through the list two names at a time. After every piece, a key press that's waiting gets its turn",
+            "Write the inside of `search`. It looks at two names at a time, hands out an array with the ones that have `text` in them, and lets a waiting key press go first before it looks further. `name.includes(text)` says if it's in there. A real page would take thousands per turn, because every turn costs about 4 ms",
           lang: "js",
-          files: [PIECES],
-          before: `import { pieces } from "./pieces.js"
+          before: `const names = ["tea", "cake", "iced tea", "milk", "teapot"]
 
-const names = ["tea", "cake", "iced tea", "milk", "teapot"]
-
-async function search(text) {`,
+async function* search(text) {`,
           after: `}
 
 setTimeout(() => console.log("key press"), 0)
-console.log("cake".includes("ak"))
-console.log(await search("tea"))`,
-          solution: `  const found = []
-  for (const piece of pieces(names, 2)) {
-    found.push(...piece.filter((name) => name.includes(text)))
+for await (const found of search("tea")) {
+  console.log(found)
+}`,
+          solution: `  for (let i = 0; i < names.length; i = i + 2) {
+    const piece = names.slice(i, i + 2)
+    yield piece.filter((name) => name.includes(text))
     await new Promise((resolve) => setTimeout(resolve, 0))
-  }
-  return found`,
-          expected:
-            'true\npiece\nkey press\npiece\npiece\n["tea","iced tea","teapot"]',
+  }`,
+          expected: '["tea"]\nkey press\n["iced tea"]\n["teapot"]',
           cases: [
             {
-              when: "nothing matches",
+              when: "there are four names and someone looks for cake",
+              before: `const names = ["cake", "tea", "milk", "cupcake"]
+
+async function* search(text) {`,
               after: `}
 
 setTimeout(() => console.log("key press"), 0)
-console.log(await search("xyz"))`,
-              expected: "piece\nkey press\npiece\npiece\n[]",
+for await (const found of search("cake")) {
+  console.log(found)
+}`,
+              expected: '["cake"]\nkey press\n["cupcake"]',
             },
           ],
           hints: [
             "A key press waits in the line, behind the running code and behind every note",
-            "So awaiting something that's ready isn't enough. What do you have to wait for, to let the line move?",
-            "Loop over pieces(names, 2). Push the names that match, then await a new Promise that a setTimeout of 0 resolves. Return what you found after the loop",
+            "So awaiting something that's ready isn't enough. What do you have to wait for, to let the line move? And names.slice(i, i + 2) gives two names",
+            "Loop i from 0 in steps of 2. Yield the names of that piece that match, then await a new Promise that a setTimeout of 0 resolves",
           ],
         },
         {
           kind: "write",
           title: "Open and close",
           prompt:
-            "The page calls a listener with every key. Finish the class. After `open`, every key goes to `type`. After `close`, nothing of this box is left on the page",
+            "The page calls a listener with every key. Finish the class. After `open`, every key goes to `type`. After `close`, nothing of this box is left on the page, and it can open again",
           lang: "js",
           files: PAGE,
           before: `import { page } from "./page.js"
@@ -1631,7 +1663,7 @@ console.log(top.text, side.text, page.count())`,
             },
           ],
           hints: [
-            "The page calls your function without the box in front of it. And it only removes the very same function",
+            "The page calls your function with itself as this, not the box. And it only removes the very same function",
             "bind and an arrow each make a new function every time. So make it once per box, and keep it on the box",
             'Write onKey = (key) => this.type(key) in the class. open adds this.onKey for "key", close removes this.onKey',
           ],
@@ -1640,7 +1672,7 @@ console.log(top.text, side.text, page.count())`,
           kind: "write",
           title: "Never ask twice",
           prompt:
-            "`find` gives a promise for the results. Write `ask`, which gives back the same but asks the shop only once per text, also when the first answer is still on its way. And write `priceChanged`, so nobody sees an old price after it",
+            "`find` gives a promise for the results. Write `ask`, which gives back the same but shares one question per text, also when the first answer is still on its way. A failure isn't kept. And write `priceChanged`, so nobody sees an old price after it",
           lang: "js",
           files: COUNTED,
           before: `import { find } from "./shop.js"
@@ -1651,7 +1683,11 @@ console.log(await Promise.all(both))
 priceChanged()
 console.log(await ask("tea"))`,
           solution: `function ask(text) {
-  if (!notes.has(text)) notes.set(text, find(text))
+  if (!notes.has(text)) {
+    const answer = find(text)
+    notes.set(text, answer)
+    answer.catch(() => notes.delete(text))
+  }
   return notes.get(text)
 }
 
@@ -1669,18 +1705,29 @@ console.log(await ask("cake"))`,
               expected:
                 "asked tea\nasked cake\ntea: 8 cake: 9\ncake: 9 tea: 8\nasked cake\ncake: 10",
             },
+            {
+              when: "the shop is down the first time someone wants milk",
+              after: `try {
+  await ask("milk")
+} catch (error) {
+  console.log(error.message)
+}
+console.log(await ask("milk"))
+priceChanged()`,
+              expected: "asked milk\nShop is down\nasked milk\nmilk: 9",
+            },
           ],
           hints: [
             "The second question comes before the first answer. So what can already be on the note?",
-            "Keep the promise itself, not what comes out of it. And which notes are wrong once prices changed?",
-            "In ask, set notes for text to find(text) when it isn't there, and return what's on the note. priceChanged clears all notes",
+            "Keep the promise itself, not what comes out of it. Which notes have to go when it fails, and which when prices change?",
+            "In ask, put find(text) in notes when there's nothing yet, and give it a .catch that deletes the note. Return what's on the note. priceChanged clears all notes",
           ],
         },
         {
           kind: "write",
           title: "Put it behind the box",
           prompt:
-            "`debounce` is the one you wrote. Make `onType` with it. It waits for a pause of 300 ms, stops the search that's still going on, and prints what `find(text, signal)` gives. Stay quiet about a search you stopped, and print Sorry for any other error",
+            "`debounce` is the one you wrote. Write `onType`, which gets the text at every key. It stops the search that's still going on right away. After a pause of 300 ms it prints what `find(text, signal)` gives. Stay quiet about a search you stopped, and print Sorry for any other error",
           lang: "js",
           files: [DEBOUNCE, ...LOUD_SEARCH],
           before: `import { debounce } from "./tools.js"
@@ -1689,16 +1736,20 @@ import { find } from "./shop.js"
 let button = new AbortController()`,
           after: `onType("t")
 setTimeout(() => onType("te"), 100)
-setTimeout(() => onType("tea"), 800)`,
-          solution: `const onType = debounce(async (text) => {
-  button.abort()
+setTimeout(() => onType("tea"), 1200)`,
+          solution: `const search = debounce(async (text) => {
   button = new AbortController()
   try {
     console.log(await find(text, button.signal))
   } catch (error) {
     if (error.name !== "AbortError") console.log("Sorry")
   }
-}, 300)`,
+}, 300)
+
+function onType(text) {
+  button.abort()
+  search(text)
+}`,
           expected: "asked te\nstopped te\nasked tea\nresults for tea",
           cases: [
             {
@@ -1709,9 +1760,9 @@ setTimeout(() => onType("cake"), 2000)`,
             },
           ],
           hints: [
-            "Two protections, each against something else: too many questions, and answers in the wrong order",
-            "debounce takes a function and a number, and that function may be async. Inside it: stop the old one, make a new button, wait for the answer",
-            'Set onType to debounce(async (text) => ..., 300). In it, abort the button, make a new one, and in a try print await find(text, button.signal). In the catch, print Sorry when error.name !== "AbortError"',
+            "What has to happen at every key, and what only after a pause? Those are two functions",
+            "If you only stop the old search after the pause, its answer can still land in those 300 ms. So press stop outside the debounce, and make the new button inside",
+            'Set search to debounce(async (text) => ..., 300), which makes a new button and in a try prints await find(text, button.signal). In the catch, print Sorry when error.name !== "AbortError". onType aborts the button and calls search(text)',
           ],
         },
         {
@@ -1720,12 +1771,12 @@ setTimeout(() => onType("cake"), 2000)`,
           question:
             "Write a short note for the next developer. The old box hung while people typed, got slower all day, and sometimes showed results for an earlier word. What was the cause of each, and what fixes it?",
           points: [
-            "It hung because too much ran in one go, a question on every letter or a loop over the whole list, and a debounce or cutting the work in pieces fixes that",
+            "It hung because one loop went over the whole list in one go, for every letter. Cutting the work in pieces lets key presses in between, and a debounce makes it run less often",
             "It got slower all day because something was kept that nobody needed, like listeners of closed boxes or a cache that only grows, so remove or clear it",
             "It showed old results because a slower, earlier answer landed after the newer one, so stop the old search or ignore its answer",
           ],
           sample:
-            "It hung because one loop went through all 200,000 names while nothing else could run, and it did that for every letter. Now it waits for a pause and works in pieces with a timer in between. It got slower all day because every box that opened added a listener that closing didn't remove, so old boxes kept running. close removes it now. And it showed old results because the answer for te could land after the one for tea. Now a new search stops the one before it.",
+            "It hung because one loop went through all 200,000 names while nothing else could run, and it did that for every letter. Now it waits for a pause and works in pieces with a timer in between. It got slower all day because every box that opened added a listener that closing didn't remove, so old boxes kept running. close removes it now. And it showed old results because the answer for te could land after the one for tea. Now every key stops the search before it.",
         },
       ],
     },
