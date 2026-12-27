@@ -247,6 +247,8 @@ const MISTAKES = [
   ["x = 1\ny = (x ? 5 : 0)", 2, "no ? and :", "? dan :"],
   ["a = []\na.each(n => n)", 2, "for loop", "loop for"],
   ['a = "yes"\nif a is "yes":\n    pass', 2, "Use ==", "Pakai =="],
+  ["x = 1e300 * 1e300\nprint(round(x))", 2, "too big", "terlalu besar"],
+  ["x = 1e300 * 1e300\nprint(round(x - x))", 2, "so big", "terlalu besar"],
   ["If 3 > 2:\n    pass", 1, "lowercase", "huruf kecil"],
 ]
 for (const [src, line, en, id] of MISTAKES) {

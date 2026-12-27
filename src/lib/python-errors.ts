@@ -741,6 +741,24 @@ const RULES: Rule[] = [
       ),
   ],
   [
+    "OverflowError",
+    /./,
+    () =>
+      both(
+        "a number got too big to work with",
+        "ada angka yang jadi terlalu besar untuk dihitung"
+      ),
+  ],
+  [
+    "ValueError",
+    /^cannot convert float NaN/,
+    () =>
+      both(
+        "a number got so big that there's nothing left to calculate with",
+        "ada angka yang jadi terlalu besar sampai tidak bisa dihitung lagi"
+      ),
+  ],
+  [
     "ZeroDivisionError",
     /./,
     () => both("it divides by zero", "ada pembagian dengan nol"),
