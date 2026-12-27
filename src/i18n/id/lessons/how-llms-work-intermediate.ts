@@ -398,7 +398,7 @@ export const intermediate: Pick<
       {
         title: "Bolak-balik",
         prompt:
-          'Tulis isi loop-nya. `ask` menerima semua `messages` dan memberi sebuah balasan. Kalau di dalamnya tidak ada `call`, balasan itu jawabannya, jadi kembalikan `text`-nya. Kalau ada, modelnya harus melihat formulirnya sendiri dan apa hasilnya. Tambahkan balasannya ke `messages`, lalu tambahkan satu pesan lagi seperti `{ from: "tool", result: 2 }`, dengan `result` berisi hasil dari `run`',
+          'Tulis isi loop-nya. `ask` menggantikan model sungguhan, dengan balasan yang kami tulis. Dia menerima semua `messages` dan memberi sebuah balasan. Kalau di dalamnya tidak ada `call`, balasan itu jawabannya, jadi kembalikan `text`-nya. Kalau ada, modelnya harus melihat formulirnya sendiri dan apa hasilnya. Tambahkan balasannya ke `messages`, lalu tambahkan satu pesan lagi seperti `{ from: "tool", result: 2 }`, dengan `result` berisi hasil dari `run`',
         cases: [
           "modelnya terus meminta hal yang sama, jadi harus berhenti setelah 5 putaran",
         ],

@@ -155,6 +155,7 @@ const toolModel = (body: string) => ({
 export const ask = async (messages) => {
 ${body}
 }`,
+  folded: true as const,
 })
 const COUNTER_MODEL = toolModel(`  const last = messages[messages.length - 1]
   if (last.from === "guest")
@@ -927,7 +928,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "Back and forth",
           prompt:
-            'Write the inside of the loop. `ask` gets all `messages` and gives a reply. Without a `call` in it, the reply is the answer, so give back its `text`. Else the model has to see its own slip and what came out of it. Add the reply to `messages`, and then one like `{ from: "tool", result: 2 }`, with what `run` gives back',
+            'Write the inside of the loop. `ask` stands in for a model, with replies we wrote. It gets all `messages` and gives a reply. Without a `call` in it, the reply is the answer, so give back its `text`. Else the model has to see its own slip and what came out of it. Add the reply to `messages`, and then one like `{ from: "tool", result: 2 }`, with what `run` gives back',
           lang: "js",
           files: [COUNTER_MODEL, RUN_FILE],
           before:
