@@ -245,6 +245,12 @@ export const advanced = defineLevel({
                 "}\n\nadd()\nadd()\nadd()\nadd()\nadd()\nconsole.log(used, size, moved)",
               expected: "5 8 7",
             },
+            {
+              when: "you add 4, and it's exactly full",
+              after:
+                "}\n\nadd()\nadd()\nadd()\nadd()\nconsole.log(used, size, moved)",
+              expected: "4 4 3",
+            },
           ],
           hints: [
             "Most of the time only one thing happens. When does more happen?",
@@ -906,7 +912,7 @@ export const advanced = defineLevel({
               why: "A cheap first flight can bring you to a place where every next one is expensive",
             },
             {
-              text: "Cut ropes into pieces of 1 meter and sell as many as you can: always cut the longest rope",
+              text: "As many pieces of 1 meter as possible from some ropes: always cut the longest rope",
               group: 0,
               why: "Every full meter gives one piece, in whatever order you cut",
             },
@@ -1051,7 +1057,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "Dodi's cargo bike",
-          body: "Dodi delivers parcels by cargo bike. The city map is a list of roads with their lengths. In the morning he has a pile of parcels and wants a short round. During the day new ones come in, and some are urgent. Until now he planned it all by hand. You build his planner, and then you explain to him why it works the way it does.",
+          body: "Dodi delivers parcels by cargo bike. The city map is a list of roads with their lengths. In the morning he wants a short round for his parcels. During the day new ones come in, and some are urgent. Until now he planned it all by hand. You build his planner, and then you explain to him why it works the way it does.",
         },
         {
           kind: "write",

@@ -64,7 +64,7 @@ export const advanced: Pick<
         hints: [
           "Sekarang lebar bingkainya tidak selalu sama. Dia bisa memanjang di satu ujung dan memendek di ujung lain",
           "Satu pesan bisa sebesar itu sampai beberapa pesan harus keluar. Jadi if atau while? Dan dari slot 2 sampai slot 4, itu ada berapa?",
-          "Selama sum > room: kurangi sum dengan sizes[from] dan tambah from dengan 1. Setelah itu yang muat ada to - from + 1",
+          "Selama sum > room: kurangi sum dengan ukuran pesan paling depan, lalu geser tepi depannya satu. Yang muat itu to dikurangi tepi depan, ditambah 1",
         ],
       },
     ],
@@ -81,7 +81,7 @@ export const advanced: Pick<
         title: "Hitung pindahannya",
         prompt:
           "`size` itu besar tempatnya, `used` itu berapa isinya, dan `moved` menghitung berapa yang sudah diangkut. Tulis isi `add`: kalau penuh, semuanya pindah ke tempat yang dua kali lebih besar. Setelah itu satu lagi masuk",
-        cases: ["kamu menambah 5"],
+        cases: ["kamu menambah 5", "kamu menambah 4, dan pas penuh"],
         hints: [
           "Biasanya cuma satu hal yang terjadi. Kapan lebih dari itu?",
           "Penuh itu waktu used sama besar dengan size. Berapa yang harus diangkut saat itu?",

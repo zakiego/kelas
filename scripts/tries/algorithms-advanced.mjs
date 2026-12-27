@@ -20,22 +20,24 @@ export default {
   [`${p}/move-the-window step 3`]: {
     right: [
       "while (times[first] <= now - 60) first++\nif (times.length - first < LIMIT) {\n  times.push(now)\n  return true\n}\nreturn false",
+      // One at a time is enough, because there are never more than LIMIT.
+      "if (times[first] <= now - 60) first = first + 1\nif (times.length - first >= LIMIT) return false\ntimes.push(now)\nreturn true",
       "const recent = times.filter((t) => t > now - 60)\nif (recent.length >= LIMIT) return false\ntimes.push(now)\nreturn true",
     ],
     wrong: [
       "if (times.length - first >= LIMIT) return false\ntimes.push(now)\nreturn true",
       "while (times[first] < now - 60) first = first + 1\nif (times.length - first >= LIMIT) return false\ntimes.push(now)\nreturn true",
       "while (times[first] <= now - 60) first = first + 1\ntimes.push(now)\nif (times.length - first > LIMIT) return false\nreturn true",
-      "if (times[first] <= now - 60) first = first + 1\nif (times.length - first >= LIMIT) return false\ntimes.push(now)\nreturn true",
     ],
   },
   [`${p}/move-the-window step 5`]: {
     right: [
+      // Also right: the window never grows while it's too much.
+      "if (sum > room) {\n  sum = sum - sizes[from]\n  from = from + 1\n}\nif (to - from + 1 > best) best = to - from + 1",
       "while (sum > room) sum -= sizes[from++]\nbest = Math.max(best, to - from + 1)",
       "for (; sum > room; from = from + 1) sum = sum - sizes[from]\nconst fit = to + 1 - from\nif (fit > best) best = fit",
     ],
     wrong: [
-      "if (sum > room) {\n  sum = sum - sizes[from]\n  from = from + 1\n}\nif (to - from + 1 > best) best = to - from + 1",
       "while (sum > room) {\n  sum = sum - sizes[from]\n  from = from + 1\n}\nif (to - from > best) best = to - from",
       "while (sum > room) {\n  from = from + 1\n}\nif (to - from + 1 > best) best = to - from + 1",
       "if (sum <= room) best = to - from + 1",
@@ -73,7 +75,6 @@ export default {
       "if (heap[above] <= heap[i]) return\nswap(heap, i, above)\nreturn",
       "if (heap[above] <= heap[i]) return\nswap(heap, i, above)",
     ],
-    ,
   },
   [`${p}/next-smallest step 4`]: {
     right: [
