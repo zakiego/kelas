@@ -16,6 +16,7 @@ import { howLlmsWork } from "./paths/how-llms-work"
 import { howTheWebWorks } from "./paths/how-the-web-works"
 import { javascript } from "./paths/javascript"
 import { jwt } from "./paths/jwt"
+import { logInWithAnotherSite } from "./paths/log-in-with-another-site"
 import { machineLearning } from "./paths/machine-learning"
 import { passwords } from "./paths/passwords"
 import { python } from "./paths/python"
@@ -37,6 +38,7 @@ const paths = [
   passwords,
   jwt,
   auth,
+  logInWithAnotherSite,
   go,
   howLlmsWork,
   machineLearning,

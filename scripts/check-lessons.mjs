@@ -62,6 +62,7 @@ const KEPT = [
   /\bEnjoy the show\b/g,
   /\bNot enough cash\b/g,
   /\blist\[0\]/g,
+  /\bphotos\.\w+/g, // scopes
   /\bPage</g,
   /\bfor \w+(?:, \w+)* in \w+/g,
   /https?:\/\/\S+/g, // addresses, what's after their ?, and types of content
