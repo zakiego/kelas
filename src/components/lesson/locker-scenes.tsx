@@ -24,9 +24,8 @@ import {
 
 const BOXES = [0, 1, 2, 3, 4]
 // The lesson's own hash: the letters added up, then what's left after dividing by 5.
-const numbersOf = (key: string) => [...key].map((c) => c.charCodeAt(0))
 const lockerOf = (key: string) =>
-  numbersOf(key).reduce((a, b) => a + b, 0) % BOXES.length
+  [...key].reduce((sum, c) => sum + c.charCodeAt(0), 0) % BOXES.length
 
 const FLOOR = 228
 // The floor inside a locker.
@@ -126,8 +125,8 @@ function CollideScene({ at, wide }: SceneProps) {
           delay={at === 1 ? 260 : 0}
         />
       </Move>
-      <Move to={[clerk, FLOOR + 40]} show={at > 0}>
-        <Sum numbers={numbersOf("act")} size={BOXES.length} />
+      <Move to={[clerk, FLOOR + 48]} show={at > 0}>
+        <Sum word="act" size={BOXES.length} />
       </Move>
     </>
   )
@@ -261,11 +260,11 @@ function LookUpScene({ at, wide }: SceneProps) {
       {["act", "zoe"].map((key) => (
         <Move
           key={key}
-          to={[clerk, FLOOR + 40]}
+          to={[clerk, FLOOR + 48]}
           show={key === wanted && at > 0}
           delay={key === "zoe" && at === 3 ? 160 : 0}
         >
-          <Sum numbers={numbersOf(key)} size={BOXES.length} />
+          <Sum word={key} size={BOXES.length} />
         </Move>
       ))}
     </>
