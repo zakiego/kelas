@@ -20,7 +20,11 @@ import { logInWithAnotherSite } from "./paths/log-in-with-another-site"
 import { machineLearning } from "./paths/machine-learning"
 import { passwords } from "./paths/passwords"
 import { python } from "./paths/python"
+<<<<<<< HEAD
 import { react } from "./paths/react"
+=======
+import { sql } from "./paths/sql"
+>>>>>>> origin/main
 import { typescript } from "./paths/typescript"
 import { uiSdk } from "./paths/ui-sdk"
 import { tracks } from "./tracks"
@@ -31,6 +35,7 @@ const paths = [
   javascript,
   python,
   howTheWebWorks,
+  sql,
   typescript,
   react,
   uiSdk,

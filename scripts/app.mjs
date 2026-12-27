@@ -127,9 +127,9 @@ const reactHere = {
 }
 
 // SQLite too. It logs every mistake it meets, and here those are made on purpose.
-globalThis.sqlite3ApiConfig = { warn: () => {} }
 globalThis.sqliteHere = async () => {
   if (offline) throw new Error("Failed to fetch")
+  globalThis.sqlite3ApiConfig = { warn: () => {} }
   return startSqlite()
 }
 const sqlBoot = {

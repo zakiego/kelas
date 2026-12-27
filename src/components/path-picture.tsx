@@ -292,6 +292,7 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+<<<<<<< HEAD
   // A painting on an easel: a card with a tick, and the brush that just made it.
   react: {
     hue: 170,
@@ -375,6 +376,80 @@ const ART: Record<Slug, Art> = {
           className="fill-none stroke-(--pic-ink)"
         />
       </g>
+=======
+  // A table, and the one row a question picks out of it.
+  sql: {
+    hue: 38,
+    scene: (
+      <>
+        <rect
+          x={58}
+          y={30}
+          width={250}
+          height={200}
+          rx={16}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <path
+          d="M58 46a16 16 0 0 1 16-16H292a16 16 0 0 1 16 16V70H58Z"
+          className={soft}
+        />
+        {[86, 152, 246].map((x, i) => (
+          <rect
+            key={x}
+            x={x}
+            y={45}
+            width={[22, 58, 34][i]}
+            height={10}
+            rx={5}
+            className={ink}
+          />
+        ))}
+        {[0, 1, 3].map((row) =>
+          [86, 152, 246].map((x, i) => (
+            <rect
+              key={`${row}-${x}`}
+              x={x}
+              y={86 + row * 40}
+              width={[14, [72, 48, 0, 62][row], 26][i]}
+              height={9}
+              rx={4.5}
+              className={mid}
+              opacity={0.55}
+            />
+          ))
+        )}
+        <rect
+          x={82}
+          y={148}
+          width={272}
+          height={44}
+          rx={12}
+          strokeWidth={2.5}
+          className="fill-card stroke-(--pic-ink)"
+        />
+        <Text x={108} y={170} size={16}>
+          3
+        </Text>
+        <rect x={136} y={164} width={92} height={12} rx={6} className={ink} />
+        <rect x={262} y={164} width={36} height={12} rx={6} className={mid} />
+        <path
+          d="M320 170l7 7 13-14"
+          strokeWidth={4}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={7} y={8} width={34} height={8} rx={3} className={mid} />
+        <rect x={7} y={20} width={34} height={9} rx={3} className={ink} />
+        <rect x={7} y={33} width={34} height={8} rx={3} className={mid} />
+      </>
+>>>>>>> origin/main
     ),
   },
 
