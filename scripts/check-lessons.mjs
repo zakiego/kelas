@@ -40,6 +40,9 @@ const KEPT = [
   /\bNot enough cash\b/g,
   /\blist\[0\]/g,
   /\bPage</g,
+  /https?:\/\/\S+/g, // addresses, what's after their ?, and types of content
+  /\b[\w-]+=[\w&=-]+/g,
+  /\btext\/\w+/g,
 ]
 const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 // In Python these are the names of things, like array and && are in JavaScript.
@@ -49,7 +52,7 @@ let inPython = false
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar|Age: \w+|\[.*\]|[a-d](?: [a-d])+)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|[a-d](?: [a-d])+)$/
 
 function words(where, english, other) {
   if (/[\u2013\u2014]|--(?!\w)/.test(other))
@@ -305,13 +308,22 @@ for (const [p, path] of english.paths.entries()) {
       // Folded code is only hidden, so it has to be the start of what's on screen.
       if (block.fold && !block.before?.startsWith(block.fold))
         bad(where, "folds code that isn't at the start")
+      if (
+        block.web !== undefined &&
+        (block.files || !["http", "js"].includes(block.lang))
+      )
+        bad(
+          where,
+          "has a web, and that's only for http and js steps without files"
+        )
       // Names in backticks have to be real: from the code or the output.
       const known = [block.before, block.after, block.solution, block.expected]
         .concat(
           block.sim,
+          block.web,
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
           block.types?.probes?.map((p) => p.code).join("\n"),
-          'String(5) Number("5")',
+          'String(5) Number("5") for...in any { handle(event: T): void }',
           "break split atob Date.now() exp $ true false name=value tokens.delete(id) Map"
         )
         .join("\n")

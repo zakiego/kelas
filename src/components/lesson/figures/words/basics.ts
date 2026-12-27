@@ -1,4 +1,4 @@
-// The words in the JavaScript, hash table and JWT drawings. They load with the lessons that use them.
+// The words in the box and shelf drawings. They load with the lessons that use them.
 const en = {
   box: {
     wrong: (value: string, type: string, box: string) =>
@@ -15,33 +15,19 @@ const en = {
     noFit: "Doesn’t fit",
   },
   shelf: {
-    captions: (length: number) => [
+    captions: [
       "An array keeps items in order, like a shelf",
       "The slots count from 0, not 1",
       'items[1] is "cup", the second item',
-      `push adds to the end. length is now ${length}`,
+      "push adds a slot at the end. length is now 4",
     ],
     actions: ["Number the slots", "Get items[1]", 'Push "hat"'],
-    is: "is",
-  },
-  collide: {
-    captions: (cat: number, dog: number, act: number) => [
-      `cat is in box ${cat} and dog is in box ${dog}`,
-      `act has the same letters as cat, so it lands in box ${act} too`,
-      `To find act, go to box ${act}, then check each key there`,
+    alt: [
+      "A shelf called items on the wall of Ana's room has three slots with a pen, a cup and a key. Ana holds a hat, and a board says items.length 3",
+      "Under the slots are the numbers 0, 1 and 2",
+      "Ana says items[1]. The slot with the number 1 lights up, and the cup in it is bigger",
+      "The shelf has a fourth slot with the number 3, and the hat is in it. The board says items.length 4",
     ],
-    actions: ["Add act", "Find act"],
-    found: "Found",
-  },
-  token: {
-    captions: [
-      "A token looks like one long string",
-      "Two dots split it into three parts",
-      "The payload is only encoded, so anyone can read it",
-      "The payload changed but the signature didn't, so the server says no",
-    ],
-    actions: ["Split at the dots", "Read the payload", "Change Ana to Bob"],
-    noMatch: "Doesn't match",
   },
 }
 
@@ -60,33 +46,19 @@ const id: typeof en = {
     noFit: "Tidak cocok",
   },
   shelf: {
-    captions: (length) => [
+    captions: [
       "Array menyimpan item berurutan, seperti rak",
       "Slotnya dihitung dari 0, bukan 1",
       'items[1] itu "cup", item kedua',
-      `push menambah di ujung. length sekarang ${length}`,
+      "push menambah satu slot di ujung. length sekarang 4",
     ],
     actions: ["Beri nomor slot", "Ambil items[1]", 'Push "hat"'],
-    is: "itu",
-  },
-  collide: {
-    captions: (cat, dog, act) => [
-      `cat ada di kotak ${cat} dan dog di kotak ${dog}`,
-      `Huruf act sama dengan cat, jadi masuk kotak ${act} juga`,
-      `Untuk mencari act, buka kotak ${act}, lalu cek key di situ satu per satu`,
+    alt: [
+      "Rak bernama items di dinding kamar Ana punya tiga slot berisi pena, cangkir, dan kunci. Ana memegang topi, dan papannya bertuliskan items.length 3",
+      "Di bawah slot-slotnya ada angka 0, 1, dan 2",
+      "Ana berkata items[1]. Slot dengan angka 1 menyala, dan cangkir di dalamnya jadi lebih besar",
+      "Raknya punya slot keempat dengan angka 3, dan topinya ada di situ. Papannya bertuliskan items.length 4",
     ],
-    actions: ["Tambah act", "Cari act"],
-    found: "Ketemu",
-  },
-  token: {
-    captions: [
-      "Token kelihatannya cuma satu string panjang",
-      "Dua titik membaginya jadi tiga bagian",
-      "Payload cuma di-encode, jadi siapa pun bisa membacanya",
-      "Payload berubah tapi signature-nya tidak, jadi server menolak",
-    ],
-    actions: ["Pecah di titiknya", "Baca payload-nya", "Ganti Ana jadi Bob"],
-    noMatch: "Tidak cocok",
   },
 }
 

@@ -27,7 +27,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check:lessons` checks the lessons, `pnpm check:runner` the worker that runs a learner's code, and `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python).
+`pnpm check:lessons` checks the lessons, `pnpm check:runner` the worker that runs a learner's code, `pnpm check:web` the small web behind `http` and `fetch` steps, and `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python).
 
 ## Add a path
 
@@ -58,7 +58,7 @@ Progress is mirrored in the `kelas_progress` cookie, so the server can render it
 
 ### Step types
 
-Step types live in `src/lessons/types.ts`: `read`, `quiz`, `sort`, `write`, `hash-lab`, `token-lab`, `code` and `essay`. Which one to use is in [docs/AUTHORING.md](docs/AUTHORING.md#pick-the-step-type). For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, and `page: true` gives a js step a stand-in `document` and `localStorage`. `visual: { kind: "plot" }` draws points and what the learner's code returns next to it, and `fold` hides the start of the given code when they've seen it before.
+Step types live in `src/lessons/types.ts`: `read`, `quiz`, `sort`, `write`, `hash-lab`, `token-lab`, `code` and `essay`. Which one to use is in [docs/AUTHORING.md](docs/AUTHORING.md#pick-the-step-type). For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, or for whole messages with `web`, see below. `page: true` gives a js step a stand-in `document` and `localStorage`. `visual: { kind: "plot" }` draws points and what the learner's code returns next to it, and `fold` hides the start of the given code when they've seen it before.
 
 `work` runs a js step once more with a lot of data and counts its steps, so a right answer that does too much work isn't passed. A step is one round of a loop, one call of a function to itself, or one item a built-in goes through: `includes` that looks at 40 items is 40 steps, a sort is n times the halvings of n, and `push`, `get` and `has` are part of the round they're in. So the number is the same on every device. `data` makes the big list and is free. Every other loop counts, given code too. `enough` is what the solution takes, and the check counts it. `most` leaves room for other good ways. Past a million steps the code is stopped. The learner sees both numbers, and which built-in most steps were in. `count-steps.ts` puts the marks in with acorn, which is 35 KB and only loads on these steps, and `tally.ts` counts.
 
@@ -102,11 +102,33 @@ An `essay` step has a question, the key points a good answer must cover and a sa
 
 A `sort` step has a question, two or three `groups`, 4 to 7 `items` and a `hint`. `code` shows a snippet above the cards. An item is a situation (`text`, with `code` in backticks), the number of its group from 0 (`group`) and a reason (`why`). The translation holds the same groups, `text`, `why` and hint, in the same order. The first two wrong tries only say how many are right, and the second adds the hint. From the third on, each card is marked and shows its reason. So write a reason that explains the card without naming the group. The learner's cards are a draft like typed code, saved as one character a card.
 
+### A small web
+
+`web` gives an `http` or `js` step a web of its own, in `src/lib/web-lite.ts`: a browser with a cache, a CDN, servers, and pages on other sites. It's hidden code that sets things up with `$web`, and the comment above `WEB_RUNTIME` lists what `$web` has.
+
+- In an `http` step, everything on screen is read as real messages: a request line or a status line, headers, an empty line, content. `$web.answer()` and `$web.request()` are what the learner wrote, and `sim` prints what happens with it: who asked the server again, who got a page from the CDN, which page may read the answer. So `max-age=60`, `MAX-AGE=60, public` and a header order of their own all pass.
+- In a `js` step, `fetch` asks those servers. It answers on the runner's clock, a 404 isn't an error and a lost connection is, like in a browser.
+- `carry` works next to it, for a step with a cookie and other headers. An `http` step without `web` is only about cookies and runs as before.
+- A case can have a `web` of its own, for a server that answers differently.
+- After changing it, run `pnpm check:web`. It compares caching, 304, CORS and `fetch` with the standards, and the cookie steps with how they graded before.
+
+```ts
+before: "HTTP/1.1 200 OK\nContent-Type: image/png",
+web: "",
+sim: `$web.server().on("GET /logo.png", $web.answer())
+const ana = $web.browser()
+ana.open("/logo.png")
+$web.wait("1 day")
+console.log("The next day: " + ana.open("/logo.png").from)`,
+solution: "Cache-Control: max-age=31536000",
+expected: "The next day: copy",
+```
+
 ## Lazy imports
 
 A release renames the files in `/assets/`, and Safari never tries a failed `import()` again until the page reloads. So every lazy import in the browser can fail, and that failure is the app's, never the learner's:
 
-- Import it statically if it's small. The Go, cookie, page and ui-sdk runners are 7 KB together, so they ship with the lesson.
+- Import it statically if it's small. The Go, cookie, web, page and ui-sdk runners are 12 KB together, so they ship with the lesson.
 - If it's big, start the download when the step opens, like `warmRunner` and `warmTypes`, not when the learner presses the button.
 - Never catch a failed import in the same place as an error in the learner's code. In the grader, let it throw: `gradeWrite` turns it into "offline", which shows no output, costs no try and gives no hint. `pnpm check:lessons` makes every lazy import in `src/lib` fail and checks this.
 - Call `recover()` from `src/lib/release.ts` when something the learner pressed couldn't load. It reloads the page only when the server answers and what they typed is saved. Code that runs by itself uses `recoverOnce()`, so it can't loop. Never reload from `vite:preloadError`: it also fires for downloads nobody waits for.

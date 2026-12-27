@@ -14,6 +14,10 @@ export const tracks = [
         parts: [{ path: "javascript", levels: ["basic"] }],
       },
       {
+        title: "See how the web works",
+        parts: [{ path: "how-the-web-works", levels: ["basic"] }],
+      },
+      {
         title: "Write real programs",
         parts: [{ path: "javascript", levels: ["intermediate"] }],
       },
@@ -32,7 +36,7 @@ export const tracks = [
       },
       {
         title: "Go deeper",
-        parts: [{ path: "typescript", levels: ["intermediate"] }],
+        parts: [{ path: "typescript", levels: ["intermediate", "advanced"] }],
       },
     ],
   },
@@ -63,6 +67,7 @@ export const tracks = [
         parts: [
           { path: "hashing", levels: ["basic"] },
           { path: "hash-tables", levels: ["basic"] },
+          { path: "how-the-web-works", levels: ["basic"] },
           { path: "jwt" },
         ],
       },
@@ -88,6 +93,7 @@ export const tracks = [
           { path: "go" },
         ],
       },
+      { title: "Answer requests", parts: [{ path: "how-the-web-works" }] },
       {
         title: "Find data fast",
         parts: [

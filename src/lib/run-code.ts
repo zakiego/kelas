@@ -4,6 +4,7 @@ import { FAIL_RUNTIME, faultOf, type Fault } from "./fault"
 import { goToJs } from "./go-lite"
 import { SCRIPT_RUNNER } from "./script-runner"
 import { UI_RUNTIME } from "./ui-lite"
+import { messagesToJs } from "./web-lite"
 
 export type CallResult = { value?: unknown; error?: Fault }
 export type RunResult =
@@ -100,9 +101,13 @@ export function warmRunner(lang: WriteLang, files = false) {
 }
 
 // Python doesn't come through here, see python-runner.ts.
-function toJs(src: string, lang: WriteLang, sucrase?: Sucrase) {
+function toJs(src: string, lang: WriteLang, sucrase?: Sucrase, web?: string) {
   if (lang === "go") return goToJs(src)
-  if (lang === "http") return headersToJs(src)
+  // Without `web` a step is only about where a cookie goes.
+  if (lang === "http")
+    return web === undefined
+      ? headersToJs(src)
+      : FAIL_RUNTIME + messagesToJs(src, web)
   if (!sucrase) return src
   const { transform } = sucrase
   if (lang === "ts") return transform(src, { transforms: ["typescript"] }).code
@@ -119,13 +124,14 @@ export async function runScript(
   src: string,
   lang: WriteLang,
   sim = "",
-  timeoutMs = 2000
+  timeoutMs = 2000,
+  web?: string
 ) {
   // Outside the try, or a failed download would look like the learner's mistake.
   const sucrase = usesSucrase(lang) ? await loadSucrase() : undefined
   let js: string
   try {
-    js = toJs(src, lang, sucrase)
+    js = toJs(src, lang, sucrase, web)
   } catch (err) {
     return { logs: [], error: faultOf(err) } satisfies ScriptResult
   }

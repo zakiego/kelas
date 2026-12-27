@@ -30,6 +30,8 @@ Glossary, the same in every path:
 | expire, expired | kedaluwarsa |
 | attacker, thief | penyerang, pencuri |
 | seal (of a token) | segel |
+| heading, note, stamp (of a letter) | kop, isi surat, cap |
+| locker, shelf (in a coat check) | loker, rak |
 | wristband, ticket stub | gelang konser, tiket penitipan |
 | authentication, authorization | autentikasi, otorisasi |
 | teammate | rekan setim |
@@ -44,6 +46,11 @@ Glossary, the same in every path:
 | counter (of a shop, for `export`) | etalase |
 | backpack (a closure) | ransel |
 | load (from a server) | muat, memuat |
+| address (of a page) | alamat |
+| answer (of a server) | jawaban |
+| part (of a page) | bagian |
+| lock (https) | gembok |
+| envelope, postcard, box | amplop, kartu pos, kotak |
 | slope (of the loss) | kemiringan |
 | scaling, baseline | scaling, baseline |
 | valley, hill | lembah, bukit |
@@ -57,8 +64,11 @@ Glossary, the same in every path:
 | drawer (of a `Record`) | laci |
 | switch, dial (states) | sakelar, kenop |
 | sealed parcel, inspector (`unknown`, `satisfies`) | paket tersegel, petugas pemeriksa |
+| gate, mold (a conditional type, `infer`) | gerbang, cetakan |
+| tag on a key (a brand) | gantungan kunci |
+| vet for cats (variance) | dokter kucing |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -80,7 +90,7 @@ Code and what it prints stay in English, comments in code are translated. When a
 - 2026-12-05, name: the app is Kelas at kelas.zakiego.com (code name was Ulik). Unknown paths there 301 to the same path on belajar.zakiego.com, so old kelas links keep working.
 - 2026-12-05, accounts: sign in with GitHub (Google turns on when its keys are set). Progress stays in the browser first and syncs to the Lumbung database `kelas` when signed in; sign-in merges both, so no device erases another.
 - 2026-12-05, app size on desktop: the whole app scales up from 1024px wide (root font 112.5%, then 125% from 1280px) so screens fill the window. Every size is in rem so it all grows together, and phones stay at 16px. Zaki: "Feels like too many empty size, i mean i want to more zoom in", then "not only hashing, but the whole app".
-- 2026-12-05, landing page: round 1 offered Desk (split hero with a real lesson card you play), Stage (the page is a 3-step lesson) and Paper (warm paper, serif, a big hash grid). All three are light, so the page doesn't look like the dark landing pages of the other zakiego OSS repos ("use separated design, dont like other oss"). Zaki kept Desk, but not its mint green and teal: "i dont like the color". Round 2 tried Desk in Tomato, Butter and Blush. Zaki: "Give calm color". Round 3 offered low-chroma palettes: Stone (warm greige, clay accent), Mist (cool white, dusty blue) and Sage (soft paper, muted sage). Zaki kept Mist. It is scoped to the `.landing` class, so the app keeps its own colors until he says otherwise. The landing lives at `/` and the app home moved to `/home`. The landing is the one page open without signing in; every app page still requires sign-in.
+- 2026-12-05, landing page: round 1 offered Desk (split hero with a real lesson card you play), Stage (the page is a 3-step lesson) and Paper (warm paper, serif, a big hash grid). All three are light, so the page doesn't look like the dark landing pages of the other zakiego OSS repos ("use separated design, dont like other oss"). Zaki kept Desk, but not its mint green and teal: "i dont like the color". Round 2 tried Desk in Tomato, Butter and Blush. Zaki: "Give calm color". Round 3 offered low-chroma palettes: Stone (warm greige, clay accent), Mist (cool white, dusty blue) and Sage (soft paper, muted sage). Zaki kept Mist. It is scoped to the `.landing` class, so the app keeps its own colors until he says otherwise. The landing lives at `/` and the app home moved to `/home`. The landing is the one page open without signing in; every app page still requires sign-in. Its look was replaced on 2026-12-28, see the last landing page entry.
 - 2026-12-05, AI tutor: select text in a lesson, an "Ask AI" pill opens a docked right panel with the quote attached (⌘K too). It guides with hints and questions and only gives a step's answer once that step is solved, then shows "Show answer". Zaki: "AI should guide, except user finish the question, then can get also the answer". The docked panel was replaced on 2026-12-26, see Ask AI window. Calls go through Simpang (key `kelas-tutor`, $20/month cap).
 - 2026-12-05, roadmap: one roadmap, Web developer, at /roadmap. Its stages are JavaScript, TypeScript, ui-sdk, then hashing, hash tables and JWTs. Zaki: "Lets start with javascript, typescript, ui-sdk, and hashing". Hash tables and JWTs sit after hashing because both build on it. Paths aren't locked by the roadmap, only lessons inside a path lock. The fake "Soon" cards are gone, every path listed is real. Go stays as a path outside the roadmap.
 - 2026-12-25, auth path: Zaki asked for lessons about auth, above all where to store a JWT ("Tambah materi soal auth. Silakan design kelasnya, salah satu yang aku mau tau, di mana menyimpan jwt, dll"). The rest of this entry is the agent's pick, not Zaki's. It's its own 10-lesson path right after JWTs, in the same roadmap stage. The storage answer (an HttpOnly cookie) comes early, in lesson 3, and the lessons after it show what that protects from and what it costs. Security claims follow the OWASP cheat sheets, MDN, RFC 9700 and the IETF draft on browser-based apps, so check those before changing one. Passwords and OAuth are left for a later path. The questions were made harder before the first release. Zaki: "Quiz input masih terllau gampang, buat lebih sulit agar user dipaksa memahami dan mmenginput sendiri dari 0". So quizzes use situations the reading step didn't show, run steps leave an empty spot where the learner writes a whole line or check, and hints point at where to look without giving the code.
@@ -275,6 +285,19 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Sealed: `as User` is a label on a closed parcel, and it's still empty. The next parcel gets opened and checked before it gets the same label. The first one stays in view under the table, or it looks like the same parcel filled itself.
   - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that a faded pot shows where each one came from, the needle got bigger, the spinner stands out in the mess, and the second parcel has another tape.
 - 2026-12-28, errors from TypeScript: feedback on a step shows the whole message, not only its first line, because the reason is often in the last one. A lesson teaches to read them from the end. A long one keeps its first two and last two lines. The agent's pick, not Zaki's.
+- 2026-12-28, hash table and JWT scenes: four drawn scenes, the last old figures in these two paths, under Zaki's "ILUSTRASI BENERAN ILUSTRASI" and "Semua sih harus diredesign". The orchestrator thread asked for `collide` and `token`. The rest of this entry is the agent's pick, not Zaki's.
+  - Six concepts were sketched with real motion. Hash tables: an octopus at a coat check, a hotel where the number is the floor, a clerk with guests. The octopus won, because one arm to one locker shows "straight there" even in a still. JWT: an open letter, a train with a glass wagon, a castle gate. The letter took the parts and the castle took the check, because the train made three loose things out of one sealed thing.
+  - Two reading steps without a picture got one: "Straight to the bucket" (look a key up) and "How the server checks". The other steps of these paths are fine without.
+  - Hash tables, in `locker-world.tsx`: a green coat check (hue 150) with a cream counter like the hashing scenes. A key is a bag with its name on it. The lockers are open when the scene is about what's in the table, and shut when it's about looking up, so opening only one says something. The octopus never chooses: the number comes from the sum on the counter, `97+99+116 = 312` and `312 % 5 = 2`, the lesson's own hash.
+  - A key that isn't there is part of the scene: zoe goes to locker 4, only dog is in it, and the other doors stay shut.
+  - JWT, in `letter-world.tsx`: a town in amber evening light (hue 55). A token is an open letter held up in the street: the header is the heading, the payload is the note, the signature is a wax seal. Never draw it in an envelope, because anyone can read a payload. The text said envelope too, so that changed in both languages.
+  - The print in the wax is the signature's own 32 bytes, drawn like the hashes in the hashing scenes. The tokens and signatures are real (HMAC-SHA256, the secret is `kelas`), and the first one is the token in the lesson.
+  - The server is a castle, and the secret is the only stamp. It never looks a seal up: it makes a new one from the heading and the note, and hangs it next to the old one.
+  - Facts the drawings must keep: the seal proves that whoever has the secret made it and that nothing changed since. It hides nothing and doesn't prove who is holding the letter. Changing the note never changes or breaks the old seal, it only stops matching, so the sign between them is "not equal". A good seal isn't enough: `exp` counts too, after the seal.
+  - Fresh readers without any project context saw only the pictures, in three rounds, and got the idea of all four from the first. After that the sum went on the counter, the bags got light handles, and a bracket shows that the new seal is made from the heading and the note, not only the last line.
+  - "Why a table" got its own scene later the same day, because its text is about a pile of bags and the hopping letters belong to the hashing path. The orchestrator thread asked for it. The same bags are in a pile and in the lockers, with the same counter in both rooms, first 5 and then 30. The names are the ones in the lesson's next step.
+  - The pile must keep saying that Ana's bag is at the bottom, because a search doesn't always take every look. With 30 bags there are 30 lockers, not 5, because a table only stays quick when it grows. `ana` is really number 4 in both, and really alone in there.
+  - Every number in the sum on the counter has its letter above it.
 - 2026-12-28, when the database is away: the login page said "Sign-in opens soon" without a button, because a failed session check looked the same as sign-in not being set up. Zaki: "Bikin bisa login". The rest of this entry is the agent's pick, not Zaki's.
   - "Sign-in opens soon" only shows when no provider is set up. The sign-in buttons are always there otherwise.
   - When an account can't be checked, one line under the buttons says so, with Try again next to it. No error page and no banner, because most people who see it just need a minute.
@@ -296,4 +319,36 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The explanations are the same text. Only names and a few words differ, like list and array.
   - Someone who picks JavaScript never downloads Python.
   - Python prints `325.0` where JavaScript prints `325`. The lessons show what Python really prints, but 750 and 750.0 both count, because that isn't what a step is about.
-  - scikit-learn is only shown to read. It would be another 20 MB or more to download for two lines.
+  - scikit-learn is only shown to read. It would be another 21.6 MB to download, for two lines.
+- 2026-12-28, web scenes: six drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a snowy valley at dawn (hue 325), in `web-world.tsx`. A browser is a window on legs with its eyes in the bar on top, and what it shows is the page. The server is a bear behind a bakery's counter. What travels between them hangs in a cable car, so distance and "on the way" are something you see.
+  - One role each, the same in every scene: the owl with the book is DNS and only has the number, the fox is whoever reads along. A request is an envelope or a slip, an answer is the page itself. Ana's browser is blue and Budi's is green, with their names next to them.
+  - Facts the drawings must keep: the first page is only lines, and its gap stays when one part fails. The old bakery is shut and Budi's note still leads there. In the 404 the bear is right there, in the last picture nobody is, and the browser writes that message itself. The fox still sees where the locked box goes. His own shop has the same lock, and only the name on the sign is different.
+  - The numbers are from the ranges for examples (RFC 5737) and every site ends in `.example`, so nobody can open one by accident.
+  - On a phone the bakery stands up on the mountain and the browser below it, so both stay as big as on a desktop.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all six. After that the page leaves the car when it arrives, Ana steps aside before Budi asks again, because his line seemed to lead to her, and the parts became a palette, a button and a photo.
+- 2026-12-28, landing page: a new one, for people who have never heard of Kelas. Zaki: "Redesign landing page, buat 3 desain".
+  - Round 1 offered three pages built on one drawn idea: a burglar who comes for Ana's key, a station board with a train that stops at every path, and a robot whose line you drag onto the roofs. Zaki rejected all three: "Jelek. Bikin general aja design estetik modern. Intinya, when. everbody create, we go back to fundamental". So the landing page doesn't use the lessons' characters or play like a game.
+  - Round 2 had that one message three ways: Foundation (a calm picture), Real lesson (a step that runs on the page, in Mist) and Underneath (a typed word, down through its numbers, bits and hash). Zaki: "Aku suka landing A, pakai warna B. Jangan terllau banyak nampilin materi kita, in general aja", then "Execute". The rest of this entry is the agent's pick, not Zaki's.
+  - The picture is the Kelas mark as a place: three steps and a ball, on a floor in Mist. Picking a level moves the ball. The floor is `--scene`, so the pictures have no edge.
+  - It stays general: no path names, no lesson counts and no list. The levels say what you do there, not what a path teaches, and the five tracks are only names. So it doesn't change when a path is added.
+  - One thing to try without an account: change a letter and see the real hash change. It isn't a lesson, so nothing is saved.
+  - Inter, only here. The app stays in Geist. It's the font Zaki saw when they picked, and it keeps the big headlines tight.
+  - Start learning opens the first lesson of the first path. Someone with progress gets Continue learning, to the same lesson Home offers.
+- 2026-12-28, TypeScript scenes for Advanced: three more in the same depot. The agent's pick, not Zaki's.
+  - Gate: a union goes through one at a time. Text gets a yes and drops into never, the other two go on and are tied together again. It stays visible in the hole, faded, because "gone" is the point.
+  - Vet: the sign says who's needed, the desk says what they know. The second sign has another color, or nobody sees that the question changed. The dog is much bigger than the cat, so it's clear why a cat vet gives up.
+  - Tags: two gold keys that look the same. The wrong one opens the locker and does harm, and with tags the same mistake stops at the door. Round and blue against square and orange, so it doesn't rest on color.
+  - A fresh reader saw only the pictures, without captions, and named the idea of all three.
+- 2026-12-28, a small web for `http` and `fetch` steps: the learner writes a header or a request, and a browser, a CDN or another site's page then acts on it. The orchestrator thread asked for it. How it works is the agent's pick, not Zaki's.
+  - The output is a story, not a grade: "Budi sees: Hi Ana". A wrong header isn't refused, it does what it would do on the real web. A misspelled rule is skipped without a word, because that's what a browser does.
+  - Only what never works says so right away: no first line, a space before the colon, a small-letter method, an ETag without quotes, a header under an empty line.
+  - It has no guesses. Where browsers differ, like how long to keep a page that says nothing, it takes the careful side: not kept.
+  - Cookie steps still run on the old, smaller reader, so nothing that was right before can turn wrong.
+- 2026-12-28, box and shelf: the last two figures with labeled boxes are drawn scenes now, under Zaki's "ILUSTRASI BENERAN ILUSTRASI" and "Semua sih harus diredesign". The rest of this entry is the agent's pick, not Zaki's.
+  - They play in Ana's room, in `home-world.tsx`, in the same colors as her street. JavaScript, TypeScript and Go share the box, so it's nobody's own world.
+  - Box: what the learner does didn't change. They drag a value into a box, or pick it and then the box, with a finger, a mouse or the keyboard. New is that the shape already says what fits: text is a strip of paper and its box has a slot, a number is a wooden block and its box has a square hole. A value in a box sticks out of the hole, so it can be read and taken out again.
+  - Everything the learner can grab is a real button in rem, and only the room behind it is a stretched drawing. So nothing has to line up with the background, whatever the width.
+  - Ana stands behind the table, and only her face reacts. The check and the cross sit on the outside of the boxes, or they cover it.
+  - Shelf: the fourth slot isn't there until `push`, because an array has no empty slot waiting. A board says `items.length` from the start, so the learner sees 3 become 4. The slot she asks for lights up and its number turns red and bigger.
+  - A fresh reader saw only the pictures, without captions, and got both ideas. After that the shelf got its name, `items`, on a plate.
