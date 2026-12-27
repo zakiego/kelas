@@ -116,7 +116,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | JavaScript Advanced | Yes. Tasks and microtasks run in the real order, and a busy loop makes a timer late. `AbortController` is the browser's own | Nothing |
 | TypeScript | Yes. Probes check types, and `again` checks them once more after the given code changed | Nothing |
 | HTML and CSS | No | An `html` language: the learner's markup in an `<iframe sandbox="allow-same-origin">`, where scripts can't run, checked by asking the page what's in it and where it is. No download |
-| How the web works | Basic is live. For the rest, `http` only knows cookie headers | `http` steps for a request line, status and more headers |
+| How the web works | Yes. `http` steps read whole messages, and a small browser, CDN and server act on them. `js` steps have a `fetch` | Nothing |
 | React | No. `ui-lite.ts` fakes `useState` and ui-sdk parts, one component at a time | Try real React first, in the worker, with a small renderer of our own that prints what's on screen. That keeps keys, effects and batching honest, and a loop can still be stopped. Measure the download. Only if that fails, grow the stand-in, and then React Advanced stays parked |
 | Build an API | Yes: a function from `Request` to `Response` | Nothing |
 | ui-sdk | Yes | Nothing |
@@ -126,7 +126,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | Testing | Mostly | `write` cases where the learner's test has to fail on broken code |
 | System design | Yes, with small simulations in `js` and essays | Nothing |
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
-| Passwords, Web attacks, Log in with another site, Passkeys | Yes, with `js`, `http` and essays | More headers in `http` (the same work as above) |
+| Passwords, Web attacks, Log in with another site, Passkeys | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
 | Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
 | Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
 | Machine learning | Basic, yes: the `plot` drawing shows the points, the learner's line and how far off it is | For Intermediate: two kinds of points and the border between them, in the same drawing |
@@ -331,7 +331,7 @@ What writing it showed, all the agent's picks:
 
 Intermediate can use: a page is many requests, GET and POST, status codes, headers with `Content-Type`, `Host` and the cookie, and that a browser sometimes shows a copy it kept. It still has to say how long a copy may be kept, and that parts can come from other sites.
 
-**Intermediate, blocked by more `http` headers.** After this you can make a site fast and call its API right.
+**Intermediate, next.** After this you can make a site fast and call its API right.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
@@ -866,7 +866,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, Build an API, Testing Basic. TypeScript Intermediate is live.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
-8. **More `http` headers.** Then How the web works Intermediate, Web attacks Intermediate, Log in with another site, Passkeys.
+8. **More `http` headers.** Live. Then How the web works Intermediate, Web attacks Intermediate, Log in with another site, Passkeys.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
 10. **Going deep.** Machine learning Advanced, How LLMs work Advanced, JavaScript Advanced, TypeScript Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
 

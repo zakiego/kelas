@@ -313,3 +313,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The numbers are from the ranges for examples (RFC 5737) and every site ends in `.example`, so nobody can open one by accident.
   - On a phone the bakery stands up on the mountain and the browser below it, so both stay as big as on a desktop.
   - A fresh reader saw only the pictures, without captions, and got the idea of all six. After that the page leaves the car when it arrives, Ana steps aside before Budi asks again, because his line seemed to lead to her, and the parts became a palette, a button and a photo.
+- 2026-12-28, a small web for `http` and `fetch` steps: the learner writes a header or a request, and a browser, a CDN or another site's page then acts on it. The orchestrator thread asked for it. How it works is the agent's pick, not Zaki's.
+  - The output is a story, not a grade: "Budi sees: Hi Ana". A wrong header isn't refused, it does what it would do on the real web. A misspelled rule is skipped without a word, because that's what a browser does.
+  - Only what never works says so right away: no first line, a space before the colon, a small-letter method, an ETag without quotes, a header under an empty line.
+  - It has no guesses. Where browsers differ, like how long to keep a page that says nothing, it takes the careful side: not kept.
+  - Cookie steps still run on the old, smaller reader, so nothing that was right before can turn wrong.
