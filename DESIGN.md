@@ -85,6 +85,11 @@ Glossary, the same in every path:
 | half of a ticket (`state`) | potongan karcis |
 
 Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager. Explain one in plain Indonesian where the lesson introduces it.
+| pile (a stack), line (a queue) | tumpukan, antrean |
+| recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
+| ring (of a search) | lingkaran |
+
+Stay in English, because Indonesian developers say them that way: stack, queue, tree, graph, call stack, array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -397,6 +402,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Kelas is stricter than SQLite. What Postgres refuses is refused here too, with a reason, because SQLite's answer would be wrong without saying so.
   - An error is one sentence that helps: a table's real columns, the word that was probably meant, or that text goes in single quotes. No line numbers and no error codes.
   - The editor has Format here, and it writes a query a clause a line, like the lessons do. The suggestions are the tables and columns on screen and SQL's own words, in capitals or small letters, whichever the learner types.
+- 2026-12-28, scenes for shapes of data: six more scenes in the ant hill, for Algorithms Intermediate. The agent's pick, not Zaki's.
+  - One idea each: brackets as plates on a pile, a line where everyone moves up or a flag that moves, rooms that ask the rooms behind them, two lines at one door, pots that merge floor by floor, and a hill that fills up ring by ring.
+  - Facts the drawings must keep: the order at the door, the rows of pots and the numbers in the rooms are worked out by the real algorithm in the code. Rooms with nothing behind them answer first, wherever they are, not the deepest level first.
+  - A fresh reader saw only the pictures and got all six. They tripped over two scenes that start over with another example, so those say it on a sign now.
+- 2026-12-28, code that never ends, in words: a function that keeps calling itself and an array that gets too long have a sentence of their own in both languages, because every browser words those errors in another way. The agent's pick, not Zaki's.
 - 2026-12-28, scenes for logging in with another site: four drawn scenes in the auth world, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - They're in `oauth-scenes.tsx`. The print shop has an orange awning, the photo site a teal one, and a pipe under the street is what their servers tell each other. Ana's browser is the helper from CSRF, on his feet now: whatever goes through an address, he carries.
   - One idea each: a house where one key opens every room or only one, a trip there and back, two halves of a torn ticket, and a secret that stays home while its fingerprint travels.
