@@ -35,6 +35,9 @@ const KEPT = [
   /\bhi dan you\b/g,
   /\bnot sold\b/gi,
   /\bNot enough cash\b/g,
+  /https?:\/\/\S+/g, // addresses, what's after their ?, and types of content
+  /\b[\w-]+=[\w&=-]+/g,
+  /\btext\/\w+/g,
 ]
 const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 

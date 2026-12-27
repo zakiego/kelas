@@ -84,5 +84,14 @@
   "javascript/modules": 5,
   "javascript/promises": 5,
   "javascript/take-apart": 6,
-  "javascript/together": 6
+  "javascript/together": 6,
+  "how-the-web-works/addresses": 5,
+  "how-the-web-works/ask-and-answer": 5,
+  "how-the-web-works/checkpoint-basic": 5,
+  "how-the-web-works/dns": 5,
+  "how-the-web-works/get-and-post": 5,
+  "how-the-web-works/headers": 6,
+  "how-the-web-works/https": 5,
+  "how-the-web-works/many-asks": 5,
+  "how-the-web-works/status-codes": 5
 }
