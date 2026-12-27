@@ -447,19 +447,31 @@ The lesson on `Map` moved up. Use one first, then open it and see how it works.
 | Room to grow (next) | A full table gets slow, so it doubles and moves everything | Say when one insert is slow |
 | Checkpoint: your own Map | | Swap a value, count the keys, and explain a terrible hash |
 
-### Algorithms and Big O (new)
+### Algorithms and Big O
 
-**Basic, next.** After this you can say how code slows down when the data grows.
+**Basic, live.** After this you can say how code slows down when the data grows, and fix the slow part.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Count the steps | Steps matter, seconds don't | Count what a loop does |
+| Count the steps | Steps matter, seconds don't | Count what a loop does, also when nothing is found |
+| A loop in a loop | Inside multiplies, one after the other adds | Say how many rounds a report takes |
 | Twice the data | Ask what happens when it doubles | Tell steady, growing and exploding apart |
-| Big O | Keep the part that grows, drop the rest | Name the cost of a loop in a loop |
+| Loops you don't see | `includes` is a walk too | Spot a loop in a loop with one `for` in it |
+| Remember what you saw | Trade memory for steps, with a `Set` | Find a duplicate in one pass |
 | Repeat until | `while` goes on until something is true | Halve a number until it's 1 |
-| Cut it in half | Binary search needs a sorted list | Find a word in 20 steps out of a million |
-| Remember what you saw | Trade memory for time | Find a duplicate in one pass |
-| Checkpoint: the guest list | | Pick the faster of two programs and rewrite the slow one |
+| Cut it in half | Binary search needs a sorted list | Find the release that broke an app in 10 tries |
+| Big O | Names for growth. Keep the part that grows, drop the rest | Name the cost of a loop in a loop |
+| Fast enough | The simple way is often the right one | Say what not to speed up |
+| Checkpoint: the guest list | | Make a slow gate quick, and defend it |
+
+What writing it showed, all the agent's picks:
+
+- The names come eighth, not third. By then the learner has felt, counted and fixed all four kinds of growth, so O(n²) is only a short name for something they know.
+- A loop in a loop and hidden loops became their own lessons. Someone who only knows JavaScript Basic hasn't seen `includes`, and it's how most slow code really looks.
+- Fast enough is new, because "the clever one is always right" is the wrong idea people leave an algorithms course with.
+- Binary search is for finding a place in something sorted. For one yes or no, a `Set` is quicker, and the lesson says so.
+- The slow examples have to be really slow. One walk past 100,000 names takes less than a millisecond, so nobody waits for that. A loop in a loop, on every key or every scan, is what people feel.
+- It stays with four names. O(n log n) comes with sorting, in Intermediate.
 
 **Intermediate.** After this you can solve a problem by picking the right shape for the data.
 

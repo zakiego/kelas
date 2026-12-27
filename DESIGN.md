@@ -69,6 +69,10 @@ Glossary, the same in every path:
 | gate, mold (a conditional type, `infer`) | gerbang, cetakan |
 | tag on a key (a brand) | gantungan kunci |
 | vet for cats (variance) | dokter kucing |
+| step (of work) | langkah |
+| round (of a loop) | putaran |
+| look (at one item) | kali lihat |
+| sorted | terurut, diurutkan |
 
 Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi. Explain one in plain Indonesian where the lesson introduces it.
 
@@ -349,3 +353,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Ana stands behind the table, and only her face reacts. The check and the cross sit on the outside of the boxes, or they cover it.
   - Shelf: the fourth slot isn't there until `push`, because an array has no empty slot waiting. A board says `items.length` from the start, so the learner sees 3 become 4. The slot she asks for lights up and its number turns red and bigger.
   - A fresh reader saw only the pictures, without captions, and got both ideas. After that the shelf got its name, `items`, on a plate.
+- 2026-12-28, algorithm scenes: five drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is an ant hill at night, cut open, in the path's own indigo (hue 272), in `ant-world.tsx`. Ants walk, look and dig, so a step is something you see someone do. The one the story is about wears a yellow helmet. A sign keeps the count.
+  - One idea each: opening pots until there's honey, a floor for every photo so the lamps make a square, a guard with a hook for every letter, soil that comes down on the half that's out, and four shafts that get deeper when the list doubles.
+  - Facts the drawings must keep: every number is counted. The pots she looks at are what a real binary search looks at, worked out in the code. A rung is one step, and O(n²) leaves the picture instead of being drawn smaller.
+  - The guard's board has letters, or it looks like she reads all the names there too. It's a small hash table, and How hash tables work opens it up.
+  - A fresh reader saw only the pictures. Pots, floors, halves and shafts were clear. The board wasn't, so it got its letters and a line for where she looks. The ants on the floors really walk now, lids stay with their pots, and nobody wears a helmet in the shafts, because that looked like a favorite.
