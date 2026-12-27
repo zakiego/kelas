@@ -104,16 +104,18 @@ export const withTotals = (orders) =>
 const reportMain = (orders: string, shown = "order.name, order.total") => [
   {
     name: "main.js",
-    src: `import { withTotals } from "./report.js"
-
-const orders = [
-${orders}
-]
+    src: `import { orders } from "./orders.js"
+import { withTotals } from "./report.js"
 
 for (const order of withTotals(orders)) {
   console.log(${shown})
 }
 console.log(orders.length, orders[0].total)`,
+  },
+  {
+    name: "orders.js",
+    src: `export const orders = [\n${orders}\n]`,
+    folded: true as const,
   },
 ]
 
@@ -1273,7 +1275,7 @@ export const intermediate = defineLevel({
           body: "Order a dish, wait, order the next one: three dishes of a minute take three minutes. Order all three first and you wait only one. `Promise.all` takes an array of promises and waits for all of them. You get an array of answers, in the order you asked. If one fails, the whole wait fails.",
           code: {
             lang: "js",
-            src: "// Two seconds\nconst first = await loadOrder(7)\nconst second = await loadOrder(8)\n\n// One second\nconst tickets = [7, 8].map((id) => loadOrder(id))\nconst both = await Promise.all(tickets)\nconsole.log(both.length) // 2",
+            src: "// Two seconds\nconst first = await loadOrder(7)\nconst second = await loadOrder(8)\n\n// One second\nconst ids = [7, 8]\nconst tickets = ids.map((id) =>\n  loadOrder(id)\n)\nconst both = await Promise.all(tickets)\nconsole.log(both.length) // 2",
           },
         },
         {
@@ -1446,7 +1448,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "What counts",
           prompt:
-            "`main.js` needs `withTotals` from your file. It gives back a new list with only the orders that count, so nothing canceled and nothing with a `problem`. Each one also gets a `total`. The orders that came in stay as they were",
+            "`main.js` needs `withTotals` from your file. It gives back a new list with only the orders that count, so nothing canceled and nothing with a `problem`. Each one also gets a `total`. The orders that came in stay as they were. `orders.js` shows what they look like",
           lang: "js",
           file: "report.js",
           files: reportMain(

@@ -540,7 +540,7 @@ export const intermediate: Pick<
       {
         title: "Tiga masakan, sekali tunggu",
         body: "Pesan satu masakan, tunggu, baru pesan berikutnya: tiga masakan yang masing-masing satu menit jadi tiga menit. Kalau dipesan semua sejak awal, kamu cuma menunggu satu menit. `Promise.all` menerima array berisi promise dan menunggu semuanya. Kamu dapat array jawaban, sesuai urutan bertanya. Satu saja gagal, semuanya ikut gagal.",
-        code: "// Dua detik\nconst first = await loadOrder(7)\nconst second = await loadOrder(8)\n\n// Satu detik\nconst tickets = [7, 8].map((id) => loadOrder(id))\nconst both = await Promise.all(tickets)\nconsole.log(both.length) // 2",
+        code: "// Dua detik\nconst first = await loadOrder(7)\nconst second = await loadOrder(8)\n\n// Satu detik\nconst ids = [7, 8]\nconst tickets = ids.map((id) =>\n  loadOrder(id)\n)\nconst both = await Promise.all(tickets)\nconsole.log(both.length) // 2",
       },
       {
         title: "Bikin lebih cepat",
@@ -628,7 +628,7 @@ export const intermediate: Pick<
       {
         title: "Yang dihitung",
         prompt:
-          "`main.js` butuh `withTotals` dari file-mu. Dia mengembalikan daftar baru berisi pesanan yang dihitung saja, jadi tidak ada yang dibatalkan dan tidak ada yang punya `problem`. Masing-masing juga dapat `total`. Pesanan yang masuk tetap seperti semula",
+          "`main.js` butuh `withTotals` dari file-mu. Dia mengembalikan daftar baru berisi pesanan yang dihitung saja, jadi tidak ada yang dibatalkan dan tidak ada yang punya `problem`. Masing-masing juga dapat `total`. Pesanan yang masuk tetap seperti semula. Bentuknya bisa dilihat di `orders.js`",
         cases: ["semuanya dihitung, dan main.js juga butuh id-nya"],
         hints: [
           "Ada dua pekerjaan: kurangi dulu pesanannya, lalu tambahkan sesuatu di masing-masing",
