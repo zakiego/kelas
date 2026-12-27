@@ -390,7 +390,7 @@ export function Hut({
         strokeWidth={2}
         strokeLinejoin="round"
       />
-      <Sign w={Math.max(76, name.length * 7.3 + 14)} at={[0, -119]}>
+      <Sign w={Math.max(76, name.length * 7.25 + 8)} at={[0, -119]}>
         {name}
       </Sign>
       {number && (

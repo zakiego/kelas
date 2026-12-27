@@ -153,11 +153,28 @@ function CableScene({ at, wide }: SceneProps) {
           <Move to={[0, 0]} show={at === 1}>
             <Envelope />
           </Move>
-          <Move to={[0, 0]} show={at === 3}>
-            <Page s={0.55} />
-          </Move>
         </Car>
       </Move>
+      {/* It gets out when the car arrives, so there aren't two of it. */}
+      <Move to={p.from} via={at === 3 ? back : undefined} show={false} ms={900}>
+        <g transform="translate(0 29.500)">
+          <Page s={0.55} />
+        </g>
+      </Move>
+      {(["browser", "server"] as const).map((who) => {
+        const [x, y] = who === "browser" ? p.browser : p.hut
+        return (
+          <Label
+            key={who}
+            at={[x, y + (who === "server" ? 32 : wide ? 34 : 17)]}
+            size={13}
+            fill={ink.paper}
+            mono
+          >
+            {who}
+          </Label>
+        )
+      })}
     </Across>
   )
 }
@@ -182,25 +199,55 @@ const Sheet = () => (
 )
 
 // What the cars of the next scene go for: colors, a button and a photo.
-const Drop = () => (
-  <path
-    d="M0-10Q9 1 5 7 0 12-5 7-9 1 0-10Z"
-    fill={ink.red}
-    stroke={ink.dark}
-    strokeWidth={1.8}
-  />
+const Paint = () => (
+  <>
+    <path
+      d="M-14 1C-14-14 13-15 14-1 14 6 5 2 3 6 2 11-14 12-14 1Z"
+      fill={ink.paper}
+      stroke={ink.dark}
+      strokeWidth={1.8}
+    />
+    <circle cx={-7} cy={-3} r={3} fill={ink.red} />
+    <circle cx={0} cy={-6.5} r={3} fill={ink.yellow} />
+    <circle cx={7.5} cy={-3.5} r={3} fill={ink.blue} />
+    <circle cx={-6} cy={4.5} r={3} fill={ink.green} />
+  </>
+)
+// A slip that asks for one of them.
+const Wish = ({ children }: { children: ReactNode }) => (
+  <>
+    <rect
+      x={-17}
+      y={-11}
+      width={34}
+      height={22}
+      rx={2}
+      fill={ink.paper}
+      stroke={ink.dark}
+      strokeWidth={1.8}
+    />
+    <g transform="translate(-6 0) scale(0.66)">{children}</g>
+    <Label at={[10, 5]} size={14} fill={ink.dark} mono>
+      ?
+    </Label>
+  </>
 )
 const Press = () => (
-  <rect
-    x={-13}
-    y={-6}
-    width={26}
-    height={12}
-    rx={6}
-    fill={ink.blue}
-    stroke={ink.dark}
-    strokeWidth={1.8}
-  />
+  <>
+    <rect
+      x={-15}
+      y={-8}
+      width={30}
+      height={16}
+      rx={8}
+      fill={ink.blue}
+      stroke={ink.dark}
+      strokeWidth={1.8}
+    />
+    <Label at={[0, 4]} size={11} fill={ink.paper}>
+      OK
+    </Label>
+  </>
 )
 const Photo = () => (
   <>
@@ -235,9 +282,9 @@ function PartsScene({ at, wide }: SceneProps) {
   const p = placeOf(wide)
   const spot = (t: number) => along(p.from, p.to, p.sag, 20)[Math.round(t * 20)]
   const cars = [
-    { part: <Drop />, out: 0.9, home: 0.05 },
-    { part: <Press />, out: 0.55, home: 0.4 },
-    { part: <Photo />, out: 0.2, home: 0.75 },
+    { part: <Paint />, out: 0.8, home: 0.2 },
+    { part: <Press />, out: 0.5, home: 0.5 },
+    { part: <Photo />, out: 0.2, home: 0.8 },
   ]
   return (
     <Across
@@ -269,7 +316,7 @@ function PartsScene({ at, wide }: SceneProps) {
       {cars.map(({ part, out, home }, i) => {
         // The photo's car waits at the bakery, then comes home with nothing.
         const late = i === 2
-        const t = at < 2 ? out : late ? (at === 2 ? 0.9 : 0.4) : home
+        const t = at < 2 ? out : late && at === 3 ? 0.4 : home
         return (
           <Move
             key={i}
@@ -279,7 +326,7 @@ function PartsScene({ at, wide }: SceneProps) {
           >
             <Car color={at > 1 && !late ? ink.green : ink.yellow}>
               <Move to={[0, 0]} show={!(late && at === 3)}>
-                {at === 1 ? <g opacity={0.4}>{part}</g> : part}
+                {at === 1 ? <Wish>{part}</Wish> : part}
               </Move>
               <Move to={[0, 0]} show={late && at === 3}>
                 <Cross />
@@ -304,7 +351,7 @@ function MovedScene({ at, wide }: SceneProps) {
   const second: Point = wide ? [556, 180] : [240, 166]
   const owl: Point = wide ? [222, 176] : [160, 268]
   const budi: Point = wide ? [84, 284] : [50, 400]
-  const ana: Point = wide ? [580, 284] : [270, 400]
+  const ana: Point = wide ? [452, 284] : [270, 400]
   const moved = at > 1
   const note = at === 1 || at === 2 || at === 3
   const says = (from: Point, show: boolean, shift: number) => (
@@ -314,9 +361,10 @@ function MovedScene({ at, wide }: SceneProps) {
       </Says>
     </Move>
   )
+  // From a note to the counter with that number.
   const way = ([x, y]: Point, [hx, hy]: Point) =>
     wide
-      ? `M${x < hx ? x + 58 : x - 58} ${y - 4}Q${x < hx ? hx - 60 : hx - 40} ${y - 2} ${x < hx ? hx : hx - 20} ${hy + 10}`
+      ? `M${x + 58} ${y - 4}Q${hx - (hx - x) * 0.12} ${y - 2} ${hx} ${hy + 10}`
       : `M${x} ${y - 98}Q${x + (hx - x) * 0.1} ${hy + 60} ${hx} ${hy + 10}`
   return (
     <>
@@ -401,7 +449,7 @@ function MovedScene({ at, wide }: SceneProps) {
           Budi
         </Label>
       </g>
-      <Move to={at > 2 ? ana : [ana[0], ana[1] + 24]} show={at > 2}>
+      <Move to={at === 3 ? ana : [ana[0], ana[1] + 24]} show={at === 3}>
         <Browser color={ink.blue} eyes={0.6} mood="happy">
           <Move to={[0, 0]} show={at > 2} delay={600}>
             <Page />
@@ -710,6 +758,8 @@ const Binoculars = () => (
     <rect x={-13} y={-5} width={11} height={10} rx={2} />
     <rect x={2} y={-5} width={11} height={10} rx={2} />
     <rect x={-4} y={-3} width={8} height={5} />
+    <circle cx={-7.5} cy={0} r={3} fill={ink.sky} />
+    <circle cx={7.5} cy={0} r={3} fill={ink.sky} />
   </g>
 )
 
@@ -797,16 +847,18 @@ function SealedScene({ at, wide }: SceneProps) {
         </Car>
       </Move>
       <Move to={own ? [fox[0], fox[1] + 30] : fox} show={!own}>
-        <Fox
-          mood={at === 0 ? "happy" : at === 2 ? "sad" : "calm"}
-          eyes={wide ? 0 : -1}
-          left={at === 1 ? 14 : 150}
-          inLeft={
-            <Move to={[0, 0]} show={at !== 1}>
-              <Binoculars />
-            </Move>
-          }
-        />
+        <g transform={wide ? "scale(-1 1)" : undefined}>
+          <Fox
+            mood={at === 0 ? "happy" : at === 2 ? "sad" : "calm"}
+            eyes={wide ? 0 : -1}
+            left={at === 1 ? 14 : 150}
+            inLeft={
+              <Move to={[0, 0]} show={at !== 1}>
+                <Binoculars />
+              </Move>
+            }
+          />
+        </g>
       </Move>
       <g transform={at0(p.browser)}>
         <Browser eyes={1} mood={at === 1 || at === 2 ? "happy" : "calm"}>
@@ -837,7 +889,7 @@ function SealedScene({ at, wide }: SceneProps) {
       {["lemon-cake7", `${SITE} ???`].map((found, i) => (
         <Move
           key={found}
-          to={wide ? [i ? 418 : 402, 236] : [fox[0] - 26, fox[1] - 78]}
+          to={wide ? [i ? 424 : 402, 236] : [fox[0] - 26, fox[1] - 78]}
           show={at === i * 2}
         >
           <Slip w={i ? 138 : 94}>{found}</Slip>

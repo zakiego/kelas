@@ -51,9 +51,9 @@ export const howTheWebWorks = definePath({
                   why: "It shows up on your screen, but the list of codes that still work isn't on your phone",
                 },
                 {
-                  text: "A form fills in your address, because you saved it on this laptop once",
+                  text: "You tap an empty address field on a site that's new to you, and your street pops up",
                   group: 0,
-                  why: "It looks like the shop knows you, but the address was saved on this laptop",
+                  why: "The site can't know where you live, you've never been there. It was saved right here on this laptop",
                 },
                 {
                   text: "A shop picks 40 red shoes out of a million products",
@@ -68,7 +68,7 @@ export const howTheWebWorks = definePath({
                 {
                   text: "Yesterday's tabs are open again this morning",
                   group: 0,
-                  why: "Nobody but you knows which tabs you had open. That was written down right here",
+                  why: "No site keeps track of your tabs. The app you open them in wrote them down",
                 },
               ],
               hint: "Ask this about each one: would it still work without a connection?",
@@ -77,11 +77,11 @@ export const howTheWebWorks = definePath({
               kind: "quiz",
               title: "The new price",
               question:
-                "You have a simple shop page open. The owner changes a price from 20 to 15. When do you see 15?",
+                "You have an ordinary shop page open, one without live updates. The owner changes a price from 20 to 15. When do you see 15?",
               options: [
                 "Right away, the server changes your screen",
                 "When your browser asks for the page again",
-                "Tomorrow, pages change once a day",
+                "As soon as the owner restarts the server",
               ],
               answer: 1,
               why: "A server answers, it doesn't call. A chat or a live score only looks different: its page has code that keeps asking, or keeps a line open",
@@ -110,7 +110,7 @@ export const howTheWebWorks = definePath({
             {
               kind: "read",
               title: "First the list, then the parts",
-              body: "The first answer is only text, called HTML: the words of the page, its name for the tab, and a list of what else it needs. A file with the colors, every photo, the code behind the buttons. The browser goes down that list and sends one request for each, many of them at once. An ordinary page needs dozens.",
+              body: "The first answer is only text, called HTML: the words of the page, its name for the tab, and a list of what else it needs. A file with the colors, every photo, the code behind the buttons. The browser goes down that list and requests every part it doesn't have yet, many at once. An ordinary page needs dozens.",
               figure: "parts",
             },
             {
@@ -133,11 +133,11 @@ export const howTheWebWorks = definePath({
                 "One photo on a page is a broken icon. Everything else is fine, and a reload doesn't help. What's the best guess?",
               options: [
                 "That one file isn't where the page says it is",
-                "Your connection is too slow",
-                "The whole site is about to go down",
+                "Your connection is too slow for photos",
+                "The photo is too big for your screen, so the browser skips it",
               ],
               answer: 0,
-              why: "A slow connection would hurt every part a little. One part that's always missing points at that one request",
+              why: "A slow connection would hurt every part a little. One part that's always missing points at that one request. It may even go to another company's server",
             },
             {
               kind: "quiz",
@@ -198,7 +198,7 @@ export const howTheWebWorks = definePath({
             {
               kind: "read",
               title: "Every part has a job",
-              body: "An address, or URL, is like the one on a parcel: every part is for somebody else. How to travel, whose server, which thing there. After a `?` come extra wishes, like a search word or a page number. After a `#` comes a spot on the page. That last part never leaves your browser.",
+              body: "An address, or URL, is like the one on a parcel: every part is for somebody else. How to travel, whose server, which thing there. After a `?` come extra wishes, like a search word or a page number. After a `#` comes a spot on the page, and your browser keeps that part to itself.",
               code: {
                 lang: "text",
                 src: "https://bakery.example/bread?type=rye&page=2#prices\n\nhttps            how to travel\nbakery.example   whose server\n/bread           which thing there\ntype=rye&page=2  extra wishes\nprices           a spot on the page",
@@ -224,7 +224,7 @@ export const howTheWebWorks = definePath({
             {
               kind: "read",
               title: "Read the name backwards",
-              body: "Somebody pays for `bakery.example`, and only they decide what stands in front of it, like `shop.bakery.example`. So the owner is at the end of the name, right before the first single `/`. In `bakery.example.win.example` that's `win.example`, and the bakery has nothing to do with it. Some endings are two words, like `.co.id` or `.co.uk`. Then the owner is the word before those.",
+              body: "Somebody pays for `bakery.example`, and only they decide what goes in front, like `shop.bakery.example`. So the owner is at the end of the name, and the name stops at the first single `/`, `?` or `#`. In `bakery.example.win.example` that's `win.example`, not the bakery. Some endings are two words, like `.co.uk`. Then the owner is the word before that.",
             },
             {
               kind: "sort",
@@ -251,7 +251,7 @@ export const howTheWebWorks = definePath({
                 {
                   text: "You won a prize: https://mybank.example/win?gift=yes",
                   group: 0,
-                  why: "It sounds fishy, but the name stops at the first single slash. What comes after can't change the owner",
+                  why: "It sounds fishy, but the name stops at the single slash. What comes after can't change the owner",
                 },
                 {
                   text: "Read what people say: https://news.example/mybank.example",
@@ -259,7 +259,7 @@ export const howTheWebWorks = definePath({
                   why: "The name you trust is after the slash, so it's only a page on news.example",
                 },
               ],
-              hint: "Find the first single slash after https://. What are the last two parts right before it?",
+              hint: "Find where the name stops, then read it backwards: first the ending, then the owner",
             },
             {
               kind: "quiz",
@@ -293,14 +293,14 @@ export const howTheWebWorks = definePath({
               kind: "quiz",
               title: "The phone book is gone",
               question:
-                "Your internet provider's DNS breaks for an hour. The rest of your connection is fine. Can you open a site you've never been to?",
+                "The DNS your phone uses breaks for an hour. The rest of your connection is fine. Can you open a site you've never been to?",
               options: [
                 "Yes, the site's own server is fine",
-                "Yes, but without the photos",
-                "No, your browser can't find out where it is",
+                "Yes, it only takes a bit longer",
+                "No, not even the front page",
               ],
               answer: 2,
-              why: "The server is up and so is your connection, but the name leads nowhere. A site you opened a minute ago may still work, because its number is written down",
+              why: "The server is up and so is your connection, but your browser can't find out where it is. A site you opened a minute ago may still work, because its number is written down",
             },
             {
               kind: "quiz",
@@ -309,7 +309,7 @@ export const howTheWebWorks = definePath({
                 "A shop gets a completely new design. It stays on the same server. What has to change in DNS?",
               options: [
                 "Nothing",
-                "The number, or people keep the old design",
+                "The number, or people keep seeing the old design",
                 "The pages, DNS needs the new ones",
               ],
               answer: 0,
@@ -323,10 +323,10 @@ export const howTheWebWorks = definePath({
               options: [
                 "Wait until tomorrow, DNS takes days",
                 "Reload the page",
-                "Ask the shop for another name",
+                "Restart his wifi router",
               ],
               answer: 1,
-              why: "Notes from before noon ran out hours ago. But his browser hasn't asked for anything since the morning, and a page on the screen doesn't change by itself",
+              why: "Notes from before noon ran out hours ago. But his browser hasn't asked for anything since the morning, and a page on the screen doesn't change by itself. If a reload doesn't help, his browser may be showing a copy it kept",
             },
             {
               kind: "essay",
@@ -356,7 +356,7 @@ export const howTheWebWorks = definePath({
               figure: "twice",
               code: {
                 lang: "text",
-                src: "GET /cakes?sort=price\n\nPOST /orders\ncake=lemon&count=1",
+                src: "GET /cakes?sort=price\n\nPOST /orders\n\ncake=lemon&count=1",
               },
             },
             {
@@ -365,9 +365,9 @@ export const howTheWebWorks = definePath({
               question:
                 "You just ordered, and you reload the page. The browser stops and asks: do you want to send the form again? Why doesn't it ask that on other pages?",
               options: [
-                "This request changes something, so sending it twice may order twice",
-                "This page is bigger, so a reload takes longer",
-                "The shop asked for it, to keep you on the page",
+                "This request may order a second time",
+                "This page is bigger than most, so a reload takes a long time",
+                "The shop never got your order, so it needs it once more",
               ],
               answer: 0,
               why: "Most pages come from a GET, and looking again hurts nobody. This one came from a POST, and the browser can't know if twice is what you want",
@@ -415,14 +415,14 @@ export const howTheWebWorks = definePath({
               kind: "quiz",
               title: "The password in the bar",
               question:
-                "A login form sends its fields with GET, so they end up behind the ? in the address. The site has a lock in the address bar. Why is this still a bad idea?",
+                "A login form sends its fields with GET, so they end up behind the ? in the address. The site uses https, so nobody can read along on the way. Why is this still a bad idea?",
               options: [
-                "GET requests go around the lock",
-                "The password is saved wherever addresses are saved, like your history",
-                "A password is too long for an address",
+                "https doesn't work for GET requests, only for POST",
+                "The password ends up in your history",
+                "Everyone else who opens the site can see that address too",
               ],
               answer: 1,
-              why: "On the way it's safe. But addresses are kept in your history, in the server's records and in every link you copy. A POST carries its fields inside, not in the address",
+              why: "Addresses are kept in your history, in the server's records and in every link you copy. A POST carries its fields inside, not in the address",
             },
             {
               kind: "quiz",
@@ -448,7 +448,7 @@ export const howTheWebWorks = definePath({
             {
               kind: "read",
               title: "Every answer has a number",
-              body: "Every answer starts with a number, the status code. The first digit says how it went. With 2 it's fine, with 3 you have to look somewhere else. With 4 something's off with what was asked, with 5 it's the server's own problem. So a 404 is a real answer: someone looked, and didn't have it. No server, no number.",
+              body: "Every answer starts with a number, the status code. The first digit says how it went. With 2 it's fine, with 3 you have to look somewhere else. With 4 something's off with what was asked, with 5 it's the server's own problem. So a 404 is a real answer: someone looked, and didn't have it. No answer, no number.",
               figure: "signs",
               code: {
                 lang: "text",
@@ -475,9 +475,9 @@ export const howTheWebWorks = definePath({
               groups: ["The visitor", "The site's team"],
               items: [
                 {
-                  text: "404, after you typed the address over from a poster",
+                  text: "404, after you typed an address from memory",
                   group: 0,
-                  why: "Type it again first. One wrong letter asks for a page that never existed",
+                  why: "Look it up first. One wrong letter asks for a page that never existed",
                 },
                 {
                   text: "404, on a link in the site's own menu",
@@ -509,11 +509,11 @@ export const howTheWebWorks = definePath({
                 "A page says: sorry, this product is gone. But it comes with the number 200. Who gets this wrong?",
               options: [
                 "You, when you read it",
-                "Nobody, the number is only decoration",
-                "A search engine, which keeps showing it to people",
+                "Nobody, because the number is only there for the server",
+                "A search engine, which may go on showing it",
               ],
               answer: 2,
-              why: "People read the words, programs read the number. With 200 a search engine thinks there's a good page here. A 404 tells both the same thing",
+              why: "People read the words, programs read the number. With 200 a search engine has to guess that it's gone. A 404 tells people and programs the same thing",
             },
             {
               kind: "quiz",
@@ -522,8 +522,8 @@ export const howTheWebWorks = definePath({
                 "An old link leads to a page that now answers with 301 and a new address. What do you notice?",
               options: [
                 "An error page with 301 on it",
-                "The page opens, and the address bar shows another address",
-                "The old page, a little out of date",
+                "The right page, at another address",
+                "The old page, a little out of date, with a note at the top",
               ],
               answer: 1,
               why: "A 301 is a note for the browser: ask over there. It sends a second request by itself, so all you see is the right page. That's why a shop that renames a page leaves a 301 behind",
@@ -539,10 +539,10 @@ export const howTheWebWorks = definePath({
             {
               kind: "read",
               title: "Outside and inside",
-              body: "Around every request and every answer are a few lines you never see: the headers. They're the notes on an envelope. Which site you want, which language you read. And on the answer: what's inside. The browser goes by that note, not by a look in the envelope. After the empty line comes the content itself.",
+              body: "Around every request and every answer are a few lines you never see: the headers. They're the notes on an envelope. Which site you want, which language you read. And on the answer: what's inside. For a page, the browser goes by that note, not by a look inside: `text/html` is a page, `text/plain` only letters. After an empty line comes the content.",
               code: {
                 lang: "text",
-                src: "GET /menu HTTP/1.1\nHost: bakery.example\nAccept-Language: id\n\n\nHTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Our menu</h1>",
+                src: "REQUEST\nGET /menu HTTP/1.1\nHost: bakery.example\nAccept-Language: id\n\nRESPONSE\nHTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Our menu</h1>",
               },
             },
             {
@@ -600,23 +600,23 @@ export const howTheWebWorks = definePath({
                 {
                   text: "This login belongs to Ana",
                   group: 0,
-                  why: "The browser shows who's asking next to every request. This note has a name of its own: the cookie",
+                  why: "The site gave Ana's browser this note, and it goes back with every request to that site. It's called a cookie",
                 },
               ],
               hint: "Is it what was sent, or a note about what was sent?",
             },
             {
               kind: "quiz",
-              title: "In your language",
+              title: "Still logged in",
               question:
-                "Budi opens a site for the very first time. It's in Indonesian. Ana opens the same address and it's in English. What's the simplest way that can work?",
+                "You logged in to a shop yesterday. Today it still knows you on this phone, but on your tablet you have to log in. Same wifi, same address. Why?",
               options: [
-                "Each of them has another address without knowing it",
-                "The site asked them on an earlier visit",
-                "Their browsers say which language they like, in a header",
+                "The shop recognizes your phone by its number on the wifi",
+                "The tablet's browser is too old to be remembered",
+                "This phone's browser got a note at login, and sends it along",
               ],
               answer: 2,
-              why: "Accept-Language goes along with every request, from the first one on. Nobody has to ask or remember anything",
+              why: "Every request stands alone, so the server forgets you after each one. At login it hands your browser a cookie, and the browser puts it on every next request. The tablet never got one",
             },
             {
               kind: "quiz",
@@ -624,12 +624,12 @@ export const howTheWebWorks = definePath({
               question:
                 "A site wants no robots, so it refuses every request whose User-Agent header doesn't name a normal browser. Does that work?",
               options: [
-                "Yes, a header can't be changed on the way",
-                "No, a robot can write Chrome there just as well",
+                "Yes, because nobody can change a header on the way",
+                "No, a robot can write Chrome there too",
                 "Yes, only real browsers can send headers",
               ],
               answer: 1,
-              why: "Whoever sends a request writes its headers, like the sender's name on an envelope. They're useful, but they prove nothing",
+              why: "Whoever sends a request writes its headers, like the sender's name on an envelope. They prove nothing. That's why the note that keeps you logged in is a long secret nobody can guess",
             },
           ],
         },
@@ -642,7 +642,7 @@ export const howTheWebWorks = definePath({
             {
               kind: "read",
               title: "A postcard or a locked box",
-              body: "Your request passes through many hands: the café's wifi, your provider, cables under the sea. With `http` it's a postcard. Anyone on the way can read it, or change it. With `https` it's a locked box, and only the right server can open it. First your browser checks that the server can prove its name. That's what the lock in the address bar means.",
+              body: "Your request passes through many hands, from the café's wifi to cables under the sea. With `http` it's a postcard anyone on the way can read or change. With `https` everything, headers too, goes in a box only the right server can open. First that server proves its name, and whoever owns a name can get that proof. Some browsers show a lock for it, others only warn without.",
               figure: "sealed",
             },
             {
@@ -678,7 +678,7 @@ export const howTheWebWorks = definePath({
                   why: "It's content, like the page itself, and it's sealed before it leaves your phone",
                 },
               ],
-              hint: "Do the people who carry the box need to know this to deliver it?",
+              hint: "Could you tell this from the outside of the boxes, without opening one?",
             },
             {
               kind: "quiz",
@@ -687,8 +687,8 @@ export const howTheWebWorks = definePath({
                 "On hotel wifi, your browser stops and warns that the connection to your mail isn't private. What did it notice?",
               options: [
                 "The hotel's wifi has no password",
-                "Someone else is logged in to your mail",
-                "Whoever answered couldn't prove it's your mail's server",
+                "Someone else is logged in to your mail at the same time",
+                "Whoever answered couldn't prove their name",
               ],
               answer: 2,
               why: "The name was right, the proof wasn't. Maybe the hotel's login page got in between, maybe someone is pretending. Either way, don't type your password there",
@@ -699,8 +699,8 @@ export const howTheWebWorks = definePath({
               question:
                 "A café's site shows the menu and its phone number. Nobody logs in, nobody pays. The owner says: https is no use here. What's missing in that thought?",
               options: [
-                "Someone on the way can also change a page, like the phone number",
-                "Without https the site can't have photos",
+                "Someone on the way could change the phone number",
+                "Without https no search engine can find the site",
                 "Nothing, the lock is only for passwords and money",
               ],
               answer: 0,
@@ -731,7 +731,7 @@ export const howTheWebWorks = definePath({
             {
               kind: "read",
               title: "Sari's cake shop",
-              body: "Sari bakes, and since last night she has a site: `sari-cakes.example`. This morning she put it on a flyer, and now her phone won't stop buzzing. For some customers it works, for others it doesn't. She has no idea where to start. You do.",
+              body: "Sari bakes, and she has a site: `sari-cakes.example`. Last night it moved to a new server. This morning she handed out flyers, and now her phone won't stop buzzing. For some customers it works, for others it doesn't. She has no idea where to start. You do.",
             },
             {
               kind: "sort",
@@ -756,9 +756,9 @@ export const howTheWebWorks = definePath({
                   why: "A number means the server was reached and spoke. It only had no page to give",
                 },
                 {
-                  text: "I just opened it and see last week's page. My wife sees the new one",
+                  text: "I've never been here, and I see last week's page. My wife, on another network, doesn't",
                   group: 0,
-                  why: "The site moved last night. This phone still has the old number written down, so it asks at the wrong place",
+                  why: "The site moved last night. On his network the old number is still written down, so he asks at the wrong place",
                 },
                 {
                   text: "It's all black text on white, like a letter",
@@ -771,9 +771,9 @@ export const howTheWebWorks = definePath({
                   why: "All the text arrived, but the note on the envelope says it's plain text instead of a page",
                 },
                 {
-                  text: "The order button looks fine, but pressing it does nothing",
+                  text: "The arrows next to the photos look fine, but pressing them does nothing",
                   group: 2,
-                  why: "What you see is here. The code behind the button comes in a file of its own",
+                  why: "What you see is here. The code behind the arrows comes in a file of its own",
                 },
               ],
               hint: "Was the right server reached? If so, did the text of the page come in as a page?",
@@ -782,14 +782,14 @@ export const howTheWebWorks = definePath({
               kind: "essay",
               title: "Is the site down",
               question:
-                "A customer writes: your site is down! I typed sari-cakes.example/lemmon from your flyer and it says 404. Sari wants to call the company that runs her server. The page is really called /lemon. Write her what the 404 tells you, and what she can do so the flyer works after all.",
+                "A customer writes: your site is down! I opened the address on your flyer and it says 404. You look at the flyer. It says sari-cakes.example/lemmon, but the page is called /lemon. Sari wants to call the company that runs her server. Write her what the 404 tells you, and what she can do now that the flyers are out.",
               points: [
                 "The site isn't down: a 404 is an answer from her server, which looked and has no page with that address",
-                "The address on the flyer has a typo, so there's nothing for the server company to fix",
+                "The address printed on the flyer is wrong, so there's nothing for the server company to fix",
                 "Let /lemmon send people on to /lemon (a 301), or make the page work at that address too, because the flyers are already out",
               ],
               sample:
-                "Your site is up. A 404 comes from your own server: it looked for a page called lemmon and doesn't have one. The flyer has a typo, so the server company can't help. You can't reprint what's already out there, so make /lemmon answer with a 301 that sends people to /lemon. Then the flyer just works.",
+                "Your site is up. A 404 comes from your own server: it looked for a page called lemmon and doesn't have one. The mistake is on the flyer, so the server company can't help. You can't take the flyers back, so make /lemmon answer with a 301 that sends people to /lemon. Then the flyer just works.",
             },
             {
               kind: "quiz",
@@ -806,15 +806,16 @@ export const howTheWebWorks = definePath({
             },
             {
               kind: "essay",
-              title: "Her cousin's advice",
+              title: "It had your photos",
               question:
-                "Sari's cousin says: leave https off. Nobody pays on your site, they only send a name, an address and a phone number, and pick up the cake in cash. Tell Sari what could happen to a customer who orders on a café's wifi, and give one more reason to turn https on.",
+                "A customer paid for a cake at https://sari-cakes.example.orders.example and never got it. He says: it had your photos, and https too. Sari asks you three things. Was that my site? What was the https good for, then? And my own site is still on http, with a form for names, addresses and phone numbers: should I change that?",
               points: [
-                "Without https, someone on the same network or on the way can read the name, address and phone number",
-                "One more real reason, such as: someone on the way can change what the customer sees or sends, or the customer can't be sure it's really Sari's server",
+                "It wasn't Sari's site: the owner is at the end of the name, so it belongs to orders.example",
+                "https only means that the message went sealed to the site with that name. It doesn't say that its owner is honest",
+                "She should turn https on, because with http anyone on the way can read or change what customers send",
               ],
               sample:
-                "Without https an order is a postcard. Whoever runs the café's wifi can read who the customer is, where they live and their phone number, and that's private even without a payment. They could also change the page on the way, like putting another phone number on it, and neither you nor the customer would notice. So turn it on.",
+                "That wasn't your site. Read the name from the end: it belongs to orders.example, and they can write sari-cakes.example in front of it. The https only sealed the way, so nobody else could read his payment, and it went straight to the thief. And yes, turn it on for your own site. Right now a customer on a café's wifi sends you a postcard: others can read where they live, or change the order on the way.",
             },
           ],
         },

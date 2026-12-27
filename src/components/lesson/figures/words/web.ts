@@ -25,7 +25,7 @@ const en = {
     actions: ["Ask for the parts", "Wait a moment", "Wait for the photo"],
     alt: [
       "The browser shows a plain page: a few black lines and an empty square",
-      "Three cable cars are on their way to the bakery, one for each part",
+      "Three cable cars are on their way to the bakery, each with a slip that asks for one part",
       "The page has colors and a button now. The place of the photo is still empty",
       "The last cable car comes back with a red cross in it. The page shows a red cross where the photo should be. The bear shrugs",
     ],
@@ -57,7 +57,7 @@ const en = {
       "GET: show me the cakes. The bear shows them, and that's all",
       "Reload, and reload again. Looking three times changes nothing",
       "POST: here's an order. Now something is different: a line on the list, and a cake",
-      "The same POST once more. The bear can't know that only one was meant",
+      "The same POST once more. Nothing on it says that only one was meant",
     ],
     actions: ["Reload twice", "Order a cake", "Send it again"],
     alt: [
@@ -86,7 +86,7 @@ const en = {
     captions: [
       "http is a postcard. A fox on the way reads the password",
       "With https the browser first asks who's there. Only the real bakery can show this badge",
-      "Then everything goes in a locked box. The fox still sees where it goes, and nothing else",
+      "Then everything goes in a locked box. The fox still sees where it goes, but not what's inside",
       "But a fox can open a shop too, with a lock that's just as real. The name on the sign gives it away",
     ],
     actions: ["Switch to https", "Lock the box", "Visit another site"],
@@ -129,7 +129,7 @@ const id: typeof en = {
     actions: ["Minta bagian-bagiannya", "Tunggu sebentar", "Tunggu fotonya"],
     alt: [
       "Browser menampilkan halaman polos: beberapa garis hitam dan kotak kosong",
-      "Tiga kereta gantung berangkat ke toko roti, satu untuk tiap bagian",
+      "Tiga kereta gantung berangkat ke toko roti, masing-masing membawa kertas yang meminta satu bagian",
       "Halamannya sekarang punya warna dan tombol. Tempat fotonya masih kosong",
       "Kereta gantung terakhir kembali dengan tanda silang merah di dalamnya. Di halaman, tempat fotonya juga bertanda silang merah. Beruangnya angkat tangan",
     ],
@@ -161,7 +161,7 @@ const id: typeof en = {
       "GET: coba lihat kuenya. Beruangnya memperlihatkan, sudah, itu saja",
       "Muat ulang, lalu muat ulang lagi. Lihat tiga kali pun tidak ada yang berubah",
       "POST: ini pesananku. Sekarang ada yang berubah: satu baris di daftar, dan satu kue",
-      "POST yang sama sekali lagi. Beruangnya tidak tahu kalau maksudnya cuma satu",
+      "POST yang sama sekali lagi. Tidak ada tulisan kalau maksudnya cuma satu",
     ],
     actions: ["Muat ulang dua kali", "Pesan kue", "Kirim lagi"],
     alt: [
@@ -190,7 +190,7 @@ const id: typeof en = {
     captions: [
       "http itu kartu pos. Rubah di tengah jalan bisa membaca passwordnya",
       "Dengan https, browser bertanya dulu siapa di sana. Cuma toko roti yang asli yang punya kartu ini",
-      "Lalu semuanya masuk kotak terkunci. Rubahnya masih tahu kotak itu ke mana, dan cuma itu",
+      "Lalu semuanya masuk kotak terkunci. Rubahnya masih tahu kotak itu ke mana, tapi tidak tahu isinya",
       "Tapi rubah juga bisa buka toko, dengan gembok yang sama aslinya. Nama di papannya yang membongkar",
     ],
     actions: ["Ganti ke https", "Kunci kotaknya", "Buka situs lain"],

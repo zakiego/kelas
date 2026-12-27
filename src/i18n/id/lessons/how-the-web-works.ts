@@ -42,8 +42,8 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
               why: "Munculnya memang di layarmu, tapi daftar kode yang masih berlaku tidak ada di HP-mu",
             },
             {
-              text: "Formulir terisi alamatmu sendiri, karena dulu pernah kamu simpan di laptop ini",
-              why: "Kelihatannya tokonya kenal kamu, padahal alamat itu tersimpan di laptop ini",
+              text: "Kolom alamat di situs yang baru buatmu kamu ketuk, dan nama jalanmu langsung muncul",
+              why: "Situs itu tidak mungkin tahu rumahmu, kamu belum pernah ke sana. Alamatnya tersimpan di laptop ini",
             },
             {
               text: "Toko memilih 40 sepatu merah dari sejuta produk",
@@ -55,7 +55,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
             },
             {
               text: "Tab kemarin terbuka lagi pagi ini",
-              why: "Cuma kamu yang tahu tab apa saja yang terbuka. Catatannya ada di sini",
+              why: "Tidak ada situs yang mencatat tab-mu. Yang mencatat itu aplikasi tempat kamu membukanya",
             },
           ],
           hint: "Tanya ini untuk tiap kartu: masih bisa jalan tidak kalau internetnya putus?",
@@ -63,11 +63,11 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
         {
           title: "Harga baru",
           question:
-            "Kamu sedang membuka halaman toko yang sederhana. Pemiliknya mengubah harga dari 20 ribu jadi 15 ribu. Kapan kamu melihat harga 15 ribu itu?",
+            "Kamu sedang membuka halaman toko biasa, yang tidak memperbarui dirinya sendiri. Pemiliknya mengubah harga dari 20 ribu jadi 15 ribu. Kapan kamu melihat harga 15 ribu itu?",
           options: [
             "Saat itu juga, server mengubah layarmu",
             "Waktu browser-mu meminta halamannya lagi",
-            "Besok, halaman web berubah sekali sehari",
+            "Begitu pemiliknya menyalakan ulang server",
           ],
           why: "Server itu menjawab, bukan menelepon. Chat atau skor langsung cuma kelihatannya beda: di halamannya ada kode yang terus bertanya, atau yang membiarkan sambungannya terbuka",
         },
@@ -90,7 +90,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
       blocks: [
         {
           title: "Daftarnya dulu, baru bagiannya",
-          body: "Jawaban pertama cuma berisi teks, namanya HTML: kata-kata di halaman, nama untuk tab-nya, dan daftar apa lagi yang dibutuhkan. File untuk warna, semua foto, kode di balik tombol. Browser menelusuri daftar itu dan mengirim satu request untuk tiap bagian, banyak sekaligus. Halaman biasa saja butuh puluhan.",
+          body: "Jawaban pertama cuma berisi teks, namanya HTML: kata-kata di halaman, nama untuk tab-nya, dan daftar apa lagi yang dibutuhkan. File untuk warna, semua foto, kode di balik tombol. Browser menelusuri daftar itu dan meminta tiap bagian yang belum dia punya, banyak sekaligus. Halaman biasa saja butuh puluhan.",
         },
         {
           title: "Halaman polos",
@@ -109,10 +109,10 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
             "Satu foto di halaman cuma jadi ikon rusak. Yang lain baik-baik saja, dan dimuat ulang pun sama. Tebakan terbaiknya apa?",
           options: [
             "File itu tidak ada di tempat yang ditulis halamannya",
-            "Koneksimu terlalu lambat",
-            "Seluruh situsnya sebentar lagi mati",
+            "Koneksimu terlalu lambat untuk foto",
+            "Fotonya terlalu besar untuk layarmu, jadi browser melewatinya",
           ],
-          why: "Koneksi lambat akan terasa sedikit di semua bagian. Kalau yang hilang selalu bagian yang sama, masalahnya di request yang satu itu",
+          why: "Koneksi lambat akan terasa sedikit di semua bagian. Kalau yang hilang selalu bagian yang sama, masalahnya di request yang satu itu. Bisa jadi tujuannya server perusahaan lain",
         },
         {
           title: "Dua detik yang lama",
@@ -161,7 +161,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
       blocks: [
         {
           title: "Tiap bagian ada tugasnya",
-          body: "Alamat web, atau URL, mirip alamat di paket: tiap bagiannya untuk orang yang beda. Lewat jalan apa, ke server siapa, minta apa di sana. Setelah `?` ada permintaan tambahan, misalnya kata pencarian atau nomor halaman. Setelah `#` ada titik tertentu di halaman itu. Yang terakhir ini tidak pernah keluar dari browser-mu.",
+          body: "Alamat web, atau URL, mirip alamat di paket: tiap bagiannya untuk orang yang beda. Lewat jalan apa, ke server siapa, minta apa di sana. Setelah `?` ada permintaan tambahan, misalnya kata pencarian atau nomor halaman. Setelah `#` ada titik tertentu di halaman itu, dan bagian ini disimpan browser-mu sendiri.",
           code: "https://bakery.example/bread?type=rye&page=2#prices\n\nhttps            lewat jalan apa\nbakery.example   server siapa\n/bread           minta apa di sana\ntype=rye&page=2  permintaan tambahan\nprices           titik di halamannya",
         },
         {
@@ -178,7 +178,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
         },
         {
           title: "Baca namanya dari belakang",
-          body: "Ada orang yang membayar untuk `bakery.example`, dan cuma dia yang menentukan apa yang ada di depannya, misalnya `shop.bakery.example`. Jadi pemiliknya ada di ujung nama, tepat sebelum `/` tunggal yang pertama. Di `bakery.example.win.example` pemiliknya `win.example`, dan toko rotinya tidak ada hubungannya. Ada akhiran yang terdiri dari dua kata, seperti `.co.id` atau `.co.uk`. Kalau begitu pemiliknya kata sebelum itu.",
+          body: "Ada orang yang membayar untuk `bakery.example`, dan cuma dia yang menentukan apa yang ditulis di sebelah kirinya, misalnya `shop.bakery.example`. Jadi pemiliknya ada di ujung nama, dan nama itu berhenti di `/` tunggal, `?`, atau `#` yang pertama. Di `bakery.example.win.example` pemiliknya `win.example`, dan toko rotinya tidak ada hubungannya. Akhiran bisa dua kata, seperti `.co.id`. Pemiliknya kata tepat sebelum akhiran itu.",
         },
         {
           title: "Benar dari bankmu?",
@@ -200,14 +200,14 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
             },
             {
               text: "Kamu dapat hadiah: https://mybank.example/win?gift=yes",
-              why: "Bunyinya mencurigakan, tapi namanya berhenti di garis miring tunggal pertama. Yang sesudahnya tidak bisa mengubah pemilik",
+              why: "Bunyinya mencurigakan, tapi namanya berhenti di garis miring tunggal. Yang sesudahnya tidak bisa mengubah pemilik",
             },
             {
-              text: "Baca kata mereka: https://news.example/mybank.example",
+              text: "Baca kata orang: https://news.example/mybank.example",
               why: "Nama yang kamu percaya ada setelah garis miring, jadi itu cuma sebuah halaman di news.example",
             },
           ],
-          hint: "Cari garis miring tunggal pertama setelah https://. Dua bagian terakhir tepat sebelum itu apa?",
+          hint: "Cari di mana namanya berhenti, lalu baca dari belakang: akhirannya dulu, baru pemiliknya",
         },
         {
           title: "Lihat keranjangku",
@@ -234,13 +234,13 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
         {
           title: "Buku teleponnya hilang",
           question:
-            "DNS dari penyedia internetmu rusak selama satu jam. Koneksimu yang lain baik-baik saja. Bisa tidak kamu membuka situs yang belum pernah kamu kunjungi?",
+            "DNS yang dipakai HP-mu rusak selama satu jam. Selain itu, koneksimu baik-baik saja. Bisa tidak kamu membuka situs yang belum pernah kamu kunjungi?",
           options: [
             "Bisa, server situsnya sendiri kan tidak apa-apa",
-            "Bisa, tapi tanpa foto",
-            "Tidak, browser-mu tidak bisa tahu letaknya di mana",
+            "Bisa, cuma sedikit lebih lama",
+            "Tidak, halaman depannya pun tidak",
           ],
-          why: "Server-nya hidup dan koneksimu juga, tapi namanya tidak menuju ke mana-mana. Situs yang baru saja kamu buka mungkin masih bisa, karena nomornya sudah dicatat",
+          why: "Server-nya hidup dan koneksimu juga, tapi browser-mu tidak bisa tahu letaknya di mana. Situs yang baru saja kamu buka mungkin masih bisa, karena nomornya sudah dicatat",
         },
         {
           title: "Cat baru",
@@ -260,9 +260,9 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
           options: [
             "Tunggu sampai besok, DNS butuh berhari-hari",
             "Muat ulang halamannya",
-            "Minta tokonya ganti nama",
+            "Nyalakan ulang router wifi-nya",
           ],
-          why: "Catatan dari sebelum jam dua belas sudah lama kedaluwarsa. Tapi browser-nya belum meminta apa-apa lagi sejak pagi, dan halaman di layar tidak berubah sendiri",
+          why: "Catatan dari sebelum jam dua belas sudah lama kedaluwarsa. Tapi browser-nya belum meminta apa-apa lagi sejak pagi, dan halaman di layar tidak berubah sendiri. Kalau dimuat ulang pun tetap sama, mungkin browser-nya menampilkan salinan yang dia simpan",
         },
         {
           title: "Hari pindahan",
@@ -280,16 +280,16 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
         {
           title: "Melihat, atau menyerahkan sesuatu",
           body: "Tiap request diawali satu kata yang bilang kamu mau apa. `GET` artinya: coba lihat, jangan ubah apa-apa. `POST` artinya: terima ini dan lakukan sesuatu. Bedanya seperti melihat-lihat etalase toko roti dan menyerahkan pesanan. Melihat sepuluh kali tidak masalah. Pesan sepuluh kali, dan kamu dapat sepuluh kue.",
-          code: "GET /cakes?sort=price\n\nPOST /orders\ncake=lemon&count=1",
+          code: "GET /cakes?sort=price\n\nPOST /orders\n\ncake=lemon&count=1",
         },
         {
           title: "Kirim lagi?",
           question:
             "Kamu baru saja memesan, lalu memuat ulang halamannya. Browser berhenti dan bertanya: mau mengirim formulirnya lagi? Kenapa di halaman lain dia tidak bertanya begitu?",
           options: [
-            "Request ini mengubah sesuatu, jadi kalau dikirim dua kali bisa jadi dua pesanan",
-            "Halaman ini lebih besar, jadi memuatnya lebih lama",
-            "Tokonya yang minta, supaya kamu tidak pergi",
+            "Request ini bisa memesan untuk kedua kalinya",
+            "Halaman ini lebih besar dari biasanya, jadi memuatnya lama sekali",
+            "Pesananmu tidak sampai ke tokonya, jadi harus dikirim sekali lagi",
           ],
           why: "Kebanyakan halaman datang dari GET, dan melihat lagi tidak merugikan siapa pun. Yang ini datang dari POST, dan browser tidak tahu apa kamu memang mau dua kali",
         },
@@ -320,7 +320,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
             },
             {
               text: "Kamu memasukkan kue ke keranjang, belum bayar",
-              why: "Belum ada uang yang pindah, tapi tokonya sekarang mengingat satu hal lebih banyak dari tadi",
+              why: "Belum ada uang yang pindah, tapi sekarang ada satu hal lagi yang diingat tokonya",
             },
           ],
           hint: "Tanya ini untuk tiap kartu: sesudahnya, apakah ada yang beda di situsnya sendiri?",
@@ -328,13 +328,13 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
         {
           title: "Password di address bar",
           question:
-            "Sebuah formulir login mengirim isinya dengan GET, jadi semuanya muncul setelah ? di alamat. Situsnya punya gembok di address bar. Kenapa ini tetap ide buruk?",
+            "Sebuah formulir login mengirim isinya dengan GET, jadi semuanya muncul setelah ? di alamat. Situsnya memakai https, jadi tidak ada yang bisa ikut membaca di jalan. Kenapa ini tetap ide buruk?",
           options: [
-            "Request GET tidak lewat gembok itu",
-            "Password-nya ikut tersimpan di mana pun alamat disimpan, misalnya riwayat browser-mu",
-            "Password terlalu panjang untuk sebuah alamat",
+            "https tidak berlaku untuk request GET, cuma untuk POST",
+            "Password-nya masuk ke riwayat browser-mu",
+            "Semua orang yang membuka situs itu bisa melihat alamat tadi",
           ],
-          why: "Di jalan memang aman. Tapi alamat disimpan di riwayat, di catatan server, dan ikut di tiap link yang kamu salin. POST membawa isinya di dalam, bukan di alamat",
+          why: "Alamat disimpan di riwayat, di catatan server, dan ikut di tiap link yang kamu salin. POST membawa isinya di dalam, bukan di alamat",
         },
         {
           title: "Album yang kosong",
@@ -355,7 +355,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
       blocks: [
         {
           title: "Tiap jawaban punya angka",
-          body: "Tiap jawaban diawali sebuah angka, namanya status code. Angka depannya bilang hasilnya bagaimana. 2 berarti beres, 3 berarti cari di tempat lain. 4 berarti ada yang tidak pas dengan permintaannya, 5 berarti masalahnya di server sendiri. Jadi 404 itu jawaban sungguhan: ada yang sudah mencari, dan memang tidak punya. Kalau tidak ada server, tidak ada angka.",
+          body: "Tiap jawaban diawali sebuah angka, namanya status code. Angka depannya bilang hasilnya bagaimana. 2 berarti beres, 3 berarti cari di tempat lain. 4 berarti ada yang tidak pas dengan permintaannya, 5 berarti masalahnya di server sendiri. Jadi 404 itu jawaban sungguhan: server sudah mencari, tapi halaman itu memang tidak ada. Tidak ada jawaban, tidak ada angka.",
           code: "200  ini dia\n301  sudah pindah, cari di sana\n401  login dulu\n403  bukan untukmu\n404  saya tidak punya itu\n500  ada yang rusak di sini\n503  sedang terlalu ramai",
         },
         {
@@ -375,16 +375,16 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
           groups: ["Pengunjung", "Tim situsnya"],
           items: [
             {
-              text: "404, setelah kamu mengetik ulang alamat dari sebuah poster",
-              why: "Ketik ulang dulu. Satu huruf salah berarti meminta halaman yang memang tidak pernah ada",
+              text: "404, setelah kamu mengetik sebuah alamat dari ingatan",
+              why: "Cek dulu alamatnya. Satu huruf salah berarti meminta halaman yang memang tidak pernah ada",
             },
             {
               text: "404, dari link di menu situs itu sendiri",
               why: "Kamu tidak melakukan apa-apa yang aneh. Menunya meminta halaman yang tidak ada, jadi menunya yang salah",
             },
             {
-              text: "500, tapi cuma untuk orang yang namanya pakai tanda petik",
-              why: "O'Neil itu nama yang sah. Angka 5 di depan berarti kodenya yang tersandung, bukan orangnya",
+              text: "500, tapi cuma untuk orang yang namanya pakai apostrof",
+              why: "O'Neil itu nama yang sah. Angka 5 di depan berarti kodenya yang gagal mengolah nama itu, orangnya tidak salah",
             },
             {
               text: "401, di daftar pesananmu, sebulan setelah terakhir kali login",
@@ -398,15 +398,15 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
           hint: "Lihat angka depannya, lalu tanya: alamat ini datangnya dari mana?",
         },
         {
-          title: "Bohong yang ramah",
+          title: "Halamannya bilang begini, angkanya begitu",
           question:
             "Sebuah halaman bilang: maaf, produk ini sudah tidak ada. Tapi angkanya 200. Siapa yang jadi salah paham?",
           options: [
             "Kamu, waktu membacanya",
-            "Tidak ada, angkanya cuma hiasan",
-            "Mesin pencari, yang terus menampilkannya ke orang",
+            "Tidak ada, karena angkanya cuma untuk server sendiri",
+            "Mesin pencari, yang bisa terus menampilkannya",
           ],
-          why: "Orang membaca tulisannya, program membaca angkanya. Dengan 200, mesin pencari mengira di sini ada halaman yang bagus. 404 memberi tahu dua-duanya hal yang sama",
+          why: "Orang membaca tulisannya, program membaca angkanya. Dengan 200, mesin pencari harus menebak sendiri kalau produknya sudah tidak ada. 404 memberi tahu orang dan program hal yang sama",
         },
         {
           title: "Sudah pindah",
@@ -414,8 +414,8 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
             "Sebuah link lama menuju halaman yang sekarang menjawab 301 dengan alamat baru. Apa yang kamu lihat?",
           options: [
             "Halaman error dengan tulisan 301",
-            "Halamannya terbuka, dan di address bar ada alamat lain",
-            "Halaman lama yang agak ketinggalan",
+            "Halaman yang benar, di alamat lain",
+            "Halaman lama yang agak ketinggalan, dengan catatan di atasnya",
           ],
           why: "301 itu pesan untuk browser: tanya di sana. Dia mengirim request kedua sendiri, jadi yang kamu lihat cuma halaman yang benar. Karena itu toko yang mengganti nama halaman meninggalkan 301 di tempat lama",
         },
@@ -427,8 +427,8 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
       blocks: [
         {
           title: "Bagian luar dan isinya",
-          body: "Di luar tiap request dan tiap jawaban ada beberapa baris yang tidak pernah kamu lihat: header. Itu seperti catatan di amplop. Situs mana yang kamu mau, bahasa apa yang kamu baca. Dan di jawabannya: isinya apa. Browser percaya pada catatan itu, bukan mengintip isi amplopnya. Setelah baris kosong, baru isinya.",
-          code: "GET /menu HTTP/1.1\nHost: bakery.example\nAccept-Language: id\n\n\nHTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Our menu</h1>",
+          body: "Di luar tiap request dan tiap jawaban ada beberapa baris yang tidak pernah kamu lihat: header. Itu seperti catatan di amplop. Situs mana yang kamu mau, bahasa apa yang kamu baca. Dan di jawabannya: isinya apa. Untuk halaman, browser percaya pada catatan itu, tidak mengintip isinya: `text/html` berarti halaman, `text/plain` cuma huruf. Setelah baris kosong, baru isinya.",
+          code: "REQUEST\nGET /menu HTTP/1.1\nHost: bakery.example\nAccept-Language: id\n\nRESPONSE\nHTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Our menu</h1>",
         },
         {
           title: "Teks mentah",
@@ -475,32 +475,32 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
             },
             {
               text: "Login ini punya Ana",
-              why: "Browser menunjukkan siapa yang meminta di tiap request. Catatan ini punya nama sendiri: cookie",
+              why: "Situsnya memberi catatan ini ke browser Ana, dan dia ikut kembali di tiap request ke situs itu. Namanya cookie",
             },
           ],
           hint: "Ini barang yang dikirim, atau catatan soal kiriman itu?",
         },
         {
-          title: "Dalam bahasamu",
+          title: "Masih login",
           question:
-            "Budi membuka sebuah situs untuk pertama kalinya, dan isinya bahasa Indonesia. Ana membuka alamat yang sama dan isinya bahasa Inggris. Cara paling sederhana supaya bisa begitu apa?",
+            "Kemarin kamu login ke sebuah toko. Hari ini dia masih mengenalmu di HP ini, tapi di tablet kamu harus login lagi. Wifi-nya sama, alamatnya sama. Kenapa?",
           options: [
-            "Alamat mereka sebenarnya beda, cuma mereka tidak sadar",
-            "Situsnya sudah bertanya di kunjungan sebelumnya",
-            "Browser mereka menyebut bahasa yang mereka suka, di sebuah header",
+            "Tokonya mengenali HP-mu dari nomornya di wifi",
+            "Browser di tablet terlalu lama untuk bisa diingat",
+            "Browser di HP ini dapat catatan waktu login, dan selalu mengirimnya",
           ],
-          why: "Accept-Language ikut di tiap request, dari yang pertama. Tidak ada yang perlu bertanya atau mengingat apa-apa",
+          why: "Tiap request berdiri sendiri, jadi server langsung lupa kamu setelah menjawab. Waktu login dia memberi browser-mu cookie, dan browser menempelkannya di tiap request berikutnya. Tablet-mu belum pernah dapat",
         },
         {
           title: "Robot dilarang masuk",
           question:
             "Sebuah situs tidak mau ada robot, jadi dia menolak semua request yang header User-Agent-nya tidak menyebut browser biasa. Berhasil tidak?",
           options: [
-            "Berhasil, header tidak bisa diubah di jalan",
+            "Berhasil, karena tidak ada yang bisa mengubah header di jalan",
             "Tidak, robot juga bisa menulis Chrome di situ",
             "Berhasil, cuma browser asli yang bisa mengirim header",
           ],
-          why: "Yang menulis header adalah si pengirim request, sama seperti nama pengirim di amplop. Berguna, tapi tidak membuktikan apa-apa",
+          why: "Yang menulis header adalah si pengirim request, sama seperti nama pengirim di amplop. Header tidak membuktikan apa-apa. Karena itu catatan yang membuatmu tetap login berisi rahasia panjang yang tidak bisa ditebak",
         },
       ],
     },
@@ -510,7 +510,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
       blocks: [
         {
           title: "Kartu pos atau kotak terkunci",
-          body: "Request-mu lewat di tangan orang lain: wifi kafe, penyedia internetmu, kabel di dasar laut. Dengan `http` dia seperti kartu pos. Siapa pun di jalan bisa membacanya, atau mengubahnya. Dengan `https` dia jadi kotak terkunci, dan cuma server yang benar yang bisa membukanya. Sebelum mengirim apa pun, browser-mu memastikan server itu bisa membuktikan namanya. Itulah arti gembok di address bar.",
+          body: "Request-mu lewat di tangan orang lain: wifi kafe, penyedia internetmu, kabel di dasar laut. Dengan `http` dia seperti kartu pos: siapa pun di jalan bisa membaca atau mengubahnya. Dengan `https` semuanya, header juga, masuk kotak yang cuma bisa dibuka server yang benar. Sebelum itu server membuktikan namanya, dan pemilik nama apa pun bisa dapat bukti itu. Sebagian browser menandainya dengan gembok, yang lain cuma memperingatkan kalau tidak ada.",
         },
         {
           title: "Yang dilihat kafenya",
@@ -531,7 +531,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
               why: "Di address bar kamu memang melihatnya, tapi dia dikirim di dalam request. Yang dibutuhkan di luar cuma namanya",
             },
             {
-              text: "Kamu sibuk di situs itu selama dua puluh menit",
+              text: "Kamu membuka situs itu selama dua puluh menit",
               why: "Tidak ada yang bisa membuka kotaknya, tapi yang membawanya bisa menghitung ada berapa",
             },
             {
@@ -539,7 +539,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
               why: "Itu termasuk isi, sama seperti halamannya, dan sudah disegel sebelum keluar dari HP-mu",
             },
           ],
-          hint: "Orang yang membawa kotaknya perlu tahu ini tidak supaya kotaknya sampai?",
+          hint: "Ini bisa diketahui dari luar kotaknya tidak, tanpa membukanya?",
         },
         {
           title: "Tidak privat",
@@ -547,8 +547,8 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
             "Di wifi hotel, browser-mu berhenti dan memperingatkan bahwa koneksi ke email-mu tidak privat. Apa yang dia temukan?",
           options: [
             "Wifi hotelnya tidak pakai password",
-            "Ada orang lain yang sedang login ke email-mu",
-            "Yang menjawab tidak bisa membuktikan dia server email-mu",
+            "Ada orang lain yang sedang login ke email-mu di saat yang sama",
+            "Yang menjawab tidak bisa membuktikan namanya",
           ],
           why: "Namanya benar, buktinya tidak. Mungkin halaman login hotelnya menyela, mungkin ada yang berpura-pura. Yang mana pun, jangan ketik password-mu di situ",
         },
@@ -557,8 +557,8 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
           question:
             "Situs sebuah kafe cuma berisi menu dan nomor teleponnya. Tidak ada yang login, tidak ada yang bayar. Pemiliknya bilang: https tidak ada gunanya di sini. Apa yang terlewat?",
           options: [
-            "Orang di jalan juga bisa mengubah halaman, misalnya nomor teleponnya",
-            "Tanpa https situsnya tidak bisa menampilkan foto",
+            "Orang di jalan bisa mengubah nomor teleponnya",
+            "Tanpa https situsnya tidak bisa ditemukan mesin pencari",
             "Tidak ada, gembok cuma untuk password dan uang",
           ],
           why: "Kartu pos bisa dibaca, dan bisa ditulis ulang. Dengan https, yang sampai persis seperti yang dikirim server",
@@ -578,7 +578,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
       blocks: [
         {
           title: "Toko kue Sari",
-          body: "Sari jago bikin kue, dan sejak semalam dia punya situs: `sari-cakes.example`. Tadi pagi alamatnya dia cetak di brosur, dan sekarang HP-nya bunyi terus. Untuk sebagian pelanggan situsnya jalan, untuk yang lain tidak. Dia bingung harus mulai dari mana. Kamu tidak.",
+          body: "Sari jago bikin kue, dan dia punya situs: `sari-cakes.example`. Semalam situsnya pindah ke server baru. Tadi pagi dia membagikan brosur, dan sekarang HP-nya bunyi terus. Untuk sebagian pelanggan situsnya jalan, untuk yang lain tidak. Dia bingung harus mulai dari mana. Kamu tahu.",
         },
         {
           title: "Tujuh pesan",
@@ -599,8 +599,8 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
               why: "Ada angkanya berarti server-nya ketemu dan sudah bicara. Dia cuma tidak punya halaman untuk diberikan",
             },
             {
-              text: "Baru saya buka, tapi yang muncul halaman minggu lalu. Di HP istri saya sudah baru",
-              why: "Situsnya pindah semalam. HP ini masih mencatat nomor lama, jadi dia bertanya di tempat yang salah",
+              text: "Baru pertama kali buka, yang muncul halaman minggu lalu. Istri saya, di jaringan lain, tidak begitu",
+              why: "Situsnya pindah semalam. Di jaringannya nomor lama masih tercatat, jadi dia bertanya di tempat yang salah",
             },
             {
               text: "Isinya tulisan hitam di atas putih, seperti surat",
@@ -611,8 +611,8 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
               why: "Semua teksnya sampai, tapi catatan di amplopnya bilang ini teks biasa, bukan halaman",
             },
             {
-              text: "Tombol pesannya kelihatan normal, tapi ditekan tidak terjadi apa-apa",
-              why: "Yang kelihatan sudah ada. Kode di balik tombol datang di file sendiri",
+              text: "Panah di sebelah fotonya kelihatan normal, tapi ditekan tidak terjadi apa-apa",
+              why: "Yang kelihatan sudah ada. Kode di balik panah itu datang di file sendiri",
             },
           ],
           hint: "Server yang benar sudah ketemu belum? Kalau sudah, teks halamannya masuk sebagai halaman tidak?",
@@ -620,9 +620,9 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
         {
           title: "Situsnya mati?",
           question:
-            "Seorang pelanggan menulis: situsnya mati! Saya mengetik sari-cakes.example/lemmon dari brosur dan muncul 404. Sari mau menelepon perusahaan yang mengurus server-nya. Nama halaman yang benar /lemon. Tulis ke Sari apa yang bisa kamu simpulkan dari 404 itu, dan apa yang bisa dia lakukan supaya brosurnya tetap berguna.",
+            "Seorang pelanggan menulis: situsnya mati! Saya membuka alamat di brosur dan muncul 404. Kamu cek brosurnya. Di situ tercetak sari-cakes.example/lemmon, padahal nama halamannya /lemon. Sari mau menelepon perusahaan yang mengurus server-nya. Tulis ke dia apa yang bisa kamu simpulkan dari 404 itu, dan apa yang bisa dia lakukan karena brosurnya sudah telanjur dibagikan.",
           sample:
-            "Situsmu hidup. Angka 404 itu datang dari server-mu sendiri: dia mencari halaman bernama lemmon dan tidak punya. Brosurnya salah ketik, jadi perusahaan server tidak bisa bantu. Brosur yang sudah dibagikan tidak bisa ditarik, jadi buat /lemmon menjawab 301 yang mengarahkan orang ke /lemon. Setelah itu brosurnya langsung bisa dipakai.",
+            "Situsmu hidup. Angka 404 itu datang dari server-mu sendiri: dia mencari halaman bernama lemmon dan tidak punya. Yang salah brosurnya, jadi perusahaan server tidak bisa bantu. Brosur yang sudah dibagikan tidak bisa ditarik, jadi buat /lemmon menjawab 301 yang mengarahkan orang ke /lemon. Setelah itu brosurnya langsung bisa dipakai.",
         },
         {
           title: "Empat kue lemon",
@@ -636,11 +636,11 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
           why: "Link mengirim GET, dan membuka alamat lagi seharusnya tidak mengubah apa-apa. Pesanan mengubah sesuatu, jadi butuh request yang tidak terjadi cuma karena melihat",
         },
         {
-          title: "Saran sepupunya",
+          title: "Ada foto-foto kuemu",
           question:
-            "Sepupu Sari bilang: tidak usah pakai https. Tidak ada yang bayar di situsmu, orang cuma mengirim nama, alamat, dan nomor telepon, lalu bayar tunai waktu ambil kuenya. Ceritakan ke Sari apa yang bisa terjadi pada pelanggan yang memesan lewat wifi kafe, dan beri satu alasan lagi untuk memakai https.",
+            "Seorang pelanggan membayar kue di https://sari-cakes.example.orders.example dan kuenya tidak pernah datang. Dia bilang: di situ ada foto-foto kuemu, dan sudah https. Sari bertanya tiga hal. Itu situsku bukan? Kalau begitu, https-nya gunanya apa? Dan situsku sendiri masih http, dengan formulir untuk nama, alamat, dan nomor telepon: perlu kuganti tidak?",
           sample:
-            "Tanpa https, pesanan itu seperti kartu pos. Siapa pun yang mengurus wifi kafe bisa membaca nama pelanggannya, rumahnya di mana, dan nomor teleponnya, dan itu data pribadi walau tidak ada pembayaran. Mereka juga bisa mengubah halamannya di jalan, misalnya mengganti nomor telepon, dan kamu maupun pelanggan tidak akan sadar. Jadi nyalakan saja.",
+            "Itu bukan situsmu. Baca namanya dari belakang: pemiliknya orders.example, dan mereka bebas menulis sari-cakes.example di depannya. https-nya cuma menyegel perjalanannya, jadi orang lain tidak bisa membaca pembayarannya, dan uangnya langsung sampai ke penipunya. Dan ya, ganti situsmu ke https. Sekarang pelanggan yang memesan lewat wifi kafe seperti mengirimmu kartu pos: orang lain bisa membaca rumahnya di mana, atau mengubah pesanannya di jalan.",
         },
       ],
     },
