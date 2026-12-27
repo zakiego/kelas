@@ -326,7 +326,8 @@ export function LessonFooter({
         </p>
         <Button
           size="lg"
-          className="h-11 min-w-32 text-[0.9375rem]"
+          // Narrower on the smallest phones, where the praise next to it needs the room.
+          className="h-11 min-w-24 text-[0.9375rem] min-[22.5rem]:min-w-32"
           disabled={!canGo}
           onClick={onContinue}
         >
