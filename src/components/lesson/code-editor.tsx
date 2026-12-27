@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/tooltip"
 import { useUi } from "@/i18n"
 import { canFormat, loadFormatter } from "@/lib/format-code"
+import { recover } from "@/lib/release"
 import { cn } from "@/lib/utils"
 import { useSuggestions } from "./suggestions"
 import { isMac } from "./tutor/lesson-tutor"
@@ -228,6 +229,7 @@ export function CodeEditor({
     names.close()
     setFormatting(true)
     const formatter = await loadFormatter(ext).catch(() => null)
+    if (!formatter && (await recover())) return
     const el = field.current
     // Read after loading, because the learner may have typed on.
     const src = el?.value ?? ""

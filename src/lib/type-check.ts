@@ -26,17 +26,18 @@ const startWorker = createIsomorphicFn()
     return new TypeWorker()
   })
 
-// Resolves to null when the compiler can't load, like on a dropped connection.
+// Resolves to null when the compiler can't load, like on a dropped connection. The
+// next call downloads it again. Rejects when the import failed, because in Safari only
+// a reload brings that back.
 export async function checkTypes(
   request: TypeRequest
 ): Promise<TypeResult | null> {
   starting ??= startWorker()
   const mine = starting
-  const w = await mine.catch(() => null)
-  if (!w) {
+  const w = await mine.catch((err: unknown) => {
     if (starting === mine) starting = null
-    return null
-  }
+    throw err
+  })
   return new Promise((resolve) => {
     const id = ++seq
     const end = (result: TypeResult | null) => {
@@ -61,4 +62,4 @@ export async function checkTypes(
 }
 
 // Starts the download when a step opens, so the first Run doesn't wait for it.
-export const warmTypes = () => void checkTypes({ src: "" })
+export const warmTypes = () => void checkTypes({ src: "" }).catch(() => {})

@@ -1,5 +1,8 @@
 import type { WriteLang } from "@/lessons/types"
+import { headersToJs } from "./cookie-lite"
 import { FAIL_RUNTIME, faultOf, type Fault } from "./fault"
+import { goToJs } from "./go-lite"
+import { UI_RUNTIME } from "./ui-lite"
 
 export type CallResult = { value?: unknown; error?: Fault }
 export type RunResult =
@@ -80,13 +83,31 @@ export function runFunction(
   })
 }
 
-async function toJs(src: string, lang: WriteLang) {
-  if (lang === "js") return src
-  if (lang === "go") return (await import("./go-lite")).goToJs(src)
-  if (lang === "http") return (await import("./cookie-lite")).headersToJs(src)
-  const { transform } = await import("sucrase")
+// Sucrase is the only part of the runner that isn't in the lesson's own file, because
+// it's 45 KB and only TypeScript steps need it.
+const SLOWEST = 30_000
+const loadSucrase = () =>
+  Promise.race([
+    import("sucrase"),
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Sucrase took too long")), SLOWEST)
+    ),
+  ])
+type Sucrase = Awaited<ReturnType<typeof loadSucrase>>
+
+const usesSucrase = (lang: WriteLang) => lang === "ts" || lang === "tsx"
+
+// Starts the download when a step opens, so Run doesn't wait for it.
+export function warmRunner(lang: WriteLang) {
+  if (usesSucrase(lang)) void loadSucrase().catch(() => {})
+}
+
+function toJs(src: string, lang: WriteLang, sucrase?: Sucrase) {
+  if (lang === "go") return goToJs(src)
+  if (lang === "http") return headersToJs(src)
+  if (!sucrase) return src
+  const { transform } = sucrase
   if (lang === "ts") return transform(src, { transforms: ["typescript"] }).code
-  const { UI_RUNTIME } = await import("./ui-lite")
   const { code } = transform(src, {
     transforms: ["typescript", "jsx", "imports"],
     production: true,
@@ -94,23 +115,21 @@ async function toJs(src: string, lang: WriteLang) {
   return FAIL_RUNTIME + UI_RUNTIME + code
 }
 
-// `sim` is a step's own JavaScript, run after the learner's code.
+// `sim` is a step's own JavaScript, run after the learner's code. An error in the
+// learner's code is in the result. This only rejects when the app itself failed.
 export async function runScript(
   src: string,
   lang: WriteLang,
   sim = "",
   timeoutMs = 2000
 ) {
-  let js = src
-  if (lang !== "js") {
-    try {
-      js = await toJs(src, lang)
-    } catch (err) {
-      return {
-        logs: [],
-        error: faultOf(err),
-      } satisfies ScriptResult
-    }
+  // Outside the try, or a failed download would look like the learner's mistake.
+  const sucrase = usesSucrase(lang) ? await loadSucrase() : undefined
+  let js: string
+  try {
+    js = toJs(src, lang, sucrase)
+  } catch (err) {
+    return { logs: [], error: faultOf(err) } satisfies ScriptResult
   }
   return post<ScriptResult>(
     { mode: "script", src: `${js}\n${sim}` },
