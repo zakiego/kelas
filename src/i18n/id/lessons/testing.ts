@@ -201,7 +201,7 @@ export const testing: LessonTexts["paths"]["testing"] = {
         {
           title: "Remnya juga perlu diuji",
           body: "Semua orang menguji apakah truknya jalan. Jarang ada yang menguji apakah truknya berhenti. Kode yang harusnya berhenti dengan error gampang rusak tanpa ketahuan: dia jalan terus saja. Untuk ini ada `toThrow`. Beri `expect` sebuah function yang melakukan panggilannya. `toThrow` menjalankannya, dan menangkap yang keluar. Tambahkan sebagian pesannya, karena tanpa itu error apa pun dianggap cocok.",
-          code: '// ship berhenti kalau keranjangnya kosong\ntest("an empty cart can\'t be shipped", () => {\n  expect(() => ship([])).toThrow("Empty")\n})',
+          code: '// ship berhenti kalau keranjangnya kosong\ntest("no empty carts", () => {\n  expect(() => ship([]))\n    .toThrow("Empty")\n})',
         },
         {
           title: "Padahal memang error",

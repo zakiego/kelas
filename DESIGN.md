@@ -50,7 +50,7 @@ Glossary, the same in every path:
 | string (of a balloon, a reference) | tali |
 | leak | kebocoran memori |
 | test (noun), to test | test, menguji |
-| caught, slipped through (a mistake) | tertangkap, lolos begitu saja |
+| caught, slipped through (a mistake) | tertangkap, tidak ketahuan (never "lolos", that's a test that passes) |
 | broken copy, rewrite | salinan yang rusak, ditulis ulang |
 | edge, limit | batas |
 | plank, barrier (of the bridge) | papan, palang |

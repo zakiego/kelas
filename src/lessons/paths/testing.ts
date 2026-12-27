@@ -497,7 +497,7 @@ test("leaves the old cart alone", () => {
               body: "Everyone tests that the truck drives. Few test that it stops. Code that should stop with an error is easy to break without noticing: it just goes on. For this there's `toThrow`. Give `expect` a function that does the call. `toThrow` runs it, and catches what comes out. Add a part of the message, or any error will do.",
               code: {
                 lang: "js",
-                src: '// ship stops when the cart is empty\ntest("an empty cart can\'t be shipped", () => {\n  expect(() => ship([])).toThrow("Empty")\n})',
+                src: '// ship stops when the cart is empty\ntest("no empty carts", () => {\n  expect(() => ship([]))\n    .toThrow("Empty")\n})',
               },
             },
             {
@@ -507,7 +507,7 @@ test("leaves the old cart alone", () => {
                 "`ship` stops with the error Empty order, as it should. Still, this test is red. Why?",
               code: {
                 lang: "js",
-                src: 'test("an empty order can\'t be shipped", () => {\n  expect(ship([])).toThrow("Empty order")\n})',
+                src: 'test("no empty orders", () => {\n  expect(ship([]))\n    .toThrow("Empty order")\n})',
               },
               options: [
                 "toThrow doesn't take a text",
@@ -584,7 +584,7 @@ test("stops when there isn't enough", () => {
                 "Someone doesn't like `toThrow` and writes this. Then a change breaks `withdraw`, and it never stops anymore. What does the test say?",
               code: {
                 lang: "js",
-                src: 'test("stops without enough money", () => {\n  try {\n    withdraw(100, 130)\n  } catch (error) {\n    expect(error.message).toBe(\n      "Not enough money"\n    )\n  }\n})',
+                src: 'test("stops in time", () => {\n  try {\n    withdraw(100, 130)\n  } catch (error) {\n    expect(error.message).toBe(\n      "Not enough money"\n    )\n  }\n})',
               },
               options: [
                 "It fails, there's no error to catch",

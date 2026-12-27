@@ -307,7 +307,7 @@ export const ui: Ui = {
           ? "Gagal di satu salinan yang rusak"
           : `Gagal di ${n} salinan yang rusak`,
       caught: (say) => `Tertangkap: ${say}`,
-      slipped: (say) => `Lolos begitu saja: ${say}`,
+      slipped: (say) => `Tidak ketahuan: ${say}`,
       kept: (say) => `Tetap lolos: ${say}`,
       broke: (say) => `Gagal, padahal salinan ini benar: ${say}`,
       hidden: (when, fault = "") =>

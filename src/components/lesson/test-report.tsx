@@ -40,7 +40,8 @@ export function TestReport({
 
   return (
     <div className="flex min-h-0 flex-col gap-3 font-sans text-[0.8125rem] split:overflow-y-auto">
-      {ran && (
+      {/* Once all is right, what the tests caught says it all. */}
+      {ran && !(ran.status === "right" && block.tests === "mine") && (
         <div aria-live="polite">
           <Head>{block.tests === "mine" ? t.yours : t.given}</Head>
           <ul className="flex flex-col gap-1.5">
