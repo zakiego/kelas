@@ -27,6 +27,7 @@ import {
   OneWay,
   Same,
 } from "./hash-scenes"
+import { Csrf } from "./csrf-scene"
 
 export type FigureName =
   | "fingerprint"
@@ -905,38 +906,6 @@ function Storage() {
           </Place>
         )
       })}
-    </Frame>
-  )
-}
-
-function Csrf() {
-  const d = useDemo(3)
-  const lax = d.at >= 2
-  const t = useUi().figures.csrf
-
-  return (
-    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
-      <Place name={t.other} hot={d.at === 1 || d.at === 3}>
-        <span className="font-mono text-xs text-muted-foreground">
-          POST bank.example/send
-        </span>
-      </Place>
-      <Place name={t.cookie}>
-        {lax && <Verdict tone="ok">SameSite=Lax</Verdict>}
-        {d.at !== 1 && <TokenChip flip="csrf" />}
-      </Place>
-      <Place name={t.bank} bad={d.at === 1}>
-        {d.at === 1 && (
-          <>
-            <Verdict tone="bad">{t.sent}</Verdict>
-            <TokenChip flip="csrf" />
-          </>
-        )}
-        {d.at === 3 && <Verdict tone="ok">{t.who}</Verdict>}
-        {(d.at === 0 || d.at === 2) && (
-          <span className="text-xs text-muted-foreground">{t.waiting}</span>
-        )}
-      </Place>
     </Frame>
   )
 }

@@ -66,7 +66,7 @@ function WhatScene({ at, wide }: SceneProps) {
         const shoulder = [
           [15, -19],
           [36, -22],
-          [26, -28],
+          [37, -15],
         ][i]
         return (
           <Fragment key={x}>

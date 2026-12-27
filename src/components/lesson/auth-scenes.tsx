@@ -13,6 +13,7 @@ import {
   Envelope,
   Label,
   LockedBox,
+  Mark,
   Move,
   NoKey,
   Padlock,
@@ -327,13 +328,7 @@ function HttpOnlyScene({ at, wide }: SceneProps) {
         delay={at === 1 ? 300 : 0}
         ease="pop"
       >
-        <circle r={10} fill={ink.red} />
-        <path
-          d="M-4-4 4 4M4-4-4 4"
-          stroke={ink.paper}
-          strokeWidth={2.6}
-          strokeLinecap="round"
-        />
+        <Mark ok={false} />
       </Move>
 
       <Trail

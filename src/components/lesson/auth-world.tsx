@@ -38,6 +38,17 @@ export const ink = {
   pale: "oklch(0.88 0.03 75)",
   red: "oklch(0.54 0.19 27)",
   green: "oklch(0.5 0.12 155)",
+  floor: "oklch(0.86 0.035 195)",
+  nightFloor: "oklch(0.25 0.03 225)",
+  light: "oklch(0.95 0.07 95)",
+  wood: "oklch(0.62 0.08 60)",
+  woodDark: "oklch(0.45 0.07 55)",
+  woodLight: "oklch(0.72 0.08 65)",
+  jeans: "oklch(0.45 0.07 250)",
+  chair: "oklch(0.62 0.07 285)",
+  suit: "oklch(0.4 0.07 280)",
+  uniform: "oklch(0.43 0.09 190)",
+  gray: "oklch(0.72 0.02 240)",
 }
 
 type Point = readonly [x: number, y: number]
@@ -114,22 +125,67 @@ export function Label({
   )
 }
 
-type Mood = "smile" | "flat" | "sad"
+type Mood = "smile" | "flat" | "sad" | "oh"
 const mouths: Record<Mood, string> = {
   smile: "M-6 0Q0 6 6 0",
   flat: "M-5 2H5",
   sad: "M-6 4Q0-2 6 4",
+  oh: "M-3 2A3 3 0 1 0 3 2A3 3 0 1 0-3 2",
 }
-const Mouth = ({ mood, x = 0, y }: { mood: Mood; x?: number; y: number }) => (
-  <path
-    d={mouths[mood]}
-    transform={`translate(${x} ${y})`}
-    fill="none"
-    stroke={ink.dark}
-    strokeWidth={2}
-    strokeLinecap="round"
-  />
+// `delay` holds a face back until the thing it reacts to has happened.
+const Mouth = ({
+  mood,
+  x = 0,
+  y,
+  delay = 0,
+}: {
+  mood: Mood
+  x?: number
+  y: number
+  delay?: number
+}) => (
+  <g transform={`translate(${x} ${y})`}>
+    {(Object.keys(mouths) as Mood[]).map((m) => (
+      <path
+        key={m}
+        d={mouths[m]}
+        fill="none"
+        stroke={ink.dark}
+        strokeWidth={2}
+        strokeLinecap="round"
+        className="motion-reduce:delay-0!"
+        style={{
+          opacity: m === mood ? 1 : 0,
+          transition: `opacity 0s ${delay}ms`,
+        }}
+      />
+    ))}
+  </g>
 )
+
+export const Shadow = ({ rx, x = 0 }: { rx: number; x?: number }) => (
+  <ellipse cx={x} rx={rx} ry={5} fill={ink.dark} opacity={0.22} />
+)
+
+// Light that falls through a shape and fades out on the way down.
+export function Light({
+  d,
+  strength = 0.35,
+}: {
+  d: string
+  strength?: number
+}) {
+  const id = useId()
+  return (
+    <>
+      <linearGradient id={id} x2="0" y2="1">
+        <stop stopColor={ink.light} stopOpacity={strength} />
+        <stop offset="1" stopColor={ink.light} stopOpacity="0" />
+      </linearGradient>
+      <path d={d} fill={`url(#${id})`} />
+    </>
+  )
+}
 
 export const AnaHead = () => (
   <>
@@ -159,6 +215,172 @@ export const Ana = ({ name }: { name: string }) => (
     <Label at={[0, -7]} fill={ink.paper}>
       {name}
     </Label>
+  </>
+)
+
+// Ana from top to toe in her armchair, facing right. The floor is at 0,0.
+export const AnaSitting = ({ sips = false }: { sips?: boolean }) => (
+  <>
+    <Shadow rx={44} x={6} />
+    <path
+      d="M-26-2V-14M20-2V-14"
+      stroke={ink.woodDark}
+      strokeWidth={5}
+      strokeLinecap="round"
+    />
+    <path
+      d="M-40-84Q-40-97-28-97T-16-84V-36H28V-13H-31Q-40-13-40-22Z"
+      fill={ink.chair}
+      stroke={ink.dark}
+      strokeWidth={1.8}
+      strokeLinejoin="round"
+    />
+    <path
+      d="M-4-39H24Q34-39 34-29V-8"
+      fill="none"
+      stroke={ink.jeans}
+      strokeWidth={15}
+      strokeLinejoin="round"
+    />
+    <path d="M26 0V-9H39Q48-8 48 0Z" fill={ink.dark} />
+    <path d="M-21-32V-70Q-20-89 0-89T20-70V-32Z" fill={ink.shirt} />
+    <path d="M-6-99H8V-87Q1-80-6-87Z" fill={ink.skin} />
+    <g transform="translate(2 -113)">
+      <AnaHead />
+    </g>
+    <Move to={[5, -73]} turn={sips ? -62 : 0} ms={600} ease="inOut">
+      <path
+        d="M0 0Q2 18 14 22L26 18"
+        fill="none"
+        stroke={ink.dark}
+        strokeWidth={14.5}
+        strokeLinecap="round"
+      />
+      <path
+        d="M0 0Q2 18 14 22L26 18"
+        fill="none"
+        stroke={ink.shirt}
+        strokeWidth={11.5}
+        strokeLinecap="round"
+      />
+      <Move to={[33, 13]} turn={sips ? 40 : 0} ms={600} ease="inOut">
+        <g stroke={ink.dark} strokeWidth={1.6} strokeLinejoin="round">
+          <path d="M6-5q7 0 6 5t-6 4" fill="none" />
+          <path d="M-7-9H7V5Q7 9 3 9H-3Q-7 9-7 5Z" fill={ink.paper} />
+        </g>
+        <circle cx={-6} cy={4} r={5.5} fill={ink.skin} />
+      </Move>
+    </Move>
+  </>
+)
+
+// The browser as a helper at a desk. His head is a browser window.
+export const Helper = ({
+  mood = "smile",
+  look = 0,
+  strict = false,
+  turn = 0,
+  delay = 0,
+}: {
+  mood?: Mood
+  look?: number
+  strict?: boolean
+  turn?: number
+  delay?: number
+}) => (
+  <>
+    <path
+      d="M-27 54V18Q-27 0-10 0H10Q27 0 27 18V54Z"
+      fill={ink.uniform}
+      stroke={ink.dark}
+      strokeWidth={1.8}
+    />
+    <path d="M-9 0 0 11 9 0Z" fill={ink.paper} />
+    <path d="M0 8-5 14 0 32 5 14Z" fill={ink.red} />
+    <Move to={[0, -27]} turn={turn} delay={delay}>
+      <rect
+        x={-31}
+        y={-26}
+        width={62}
+        height={52}
+        rx={10}
+        fill={ink.paper}
+        stroke={ink.dark}
+        strokeWidth={2}
+      />
+      <path
+        d="M-30-12V-16A9 9 0 0 1-21-25H21A9 9 0 0 1 30-16V-12Z"
+        fill={ink.teal}
+      />
+      {[-22, -15, -8].map((x) => (
+        <circle key={x} cx={x} cy={-18.5} r={2.3} fill={ink.paper} />
+      ))}
+      <Move to={[look, 0]} delay={delay} ms={300}>
+        <circle cx={-9} cy={1} r={3} fill={ink.dark} />
+        <circle cx={9} cy={1} r={3} fill={ink.dark} />
+        <Mouth mood={mood} y={11} delay={delay} />
+        <Move to={[0, 0]} show={strict} delay={delay}>
+          <path
+            d="M-15-8-5-5M15-8 5-5"
+            stroke={ink.dark}
+            strokeWidth={2.2}
+            strokeLinecap="round"
+          />
+        </Move>
+      </Move>
+    </Move>
+  </>
+)
+
+// One of the helper's arms, hanging down from the shoulder at 0,0.
+export const HelperArm = () => (
+  <>
+    <path
+      d="M0 0Q7 14 1 32"
+      fill="none"
+      stroke={ink.dark}
+      strokeWidth={14.5}
+      strokeLinecap="round"
+    />
+    <path
+      d="M0 0Q7 14 1 32"
+      fill="none"
+      stroke={ink.uniform}
+      strokeWidth={11}
+      strokeLinecap="round"
+    />
+    <g fill={ink.paper} stroke={ink.dark} strokeWidth={1.6}>
+      <circle cy={39} r={7.5} />
+      <circle cx={-6} cy={35} r={3.5} />
+    </g>
+  </>
+)
+
+// Whoever works at the counter on the server's side. The counter hides the rest.
+export const Clerk = ({ mood, delay }: { mood: Mood; delay?: number }) => (
+  <>
+    <path
+      d="M-28 40V14Q-28-4-8-4H8Q28-4 28 14V40Z"
+      fill={ink.suit}
+      stroke={ink.dark}
+      strokeWidth={1.8}
+    />
+    <path d="M-10-4 0 12 10-4Z" fill={ink.paper} />
+    <path d="M-9 2 0 6 9 2V11L0 7-9 11Z" fill={ink.red} />
+    <g transform="translate(0 -22)">
+      <ellipse rx={16} ry={18} fill={ink.pale} />
+      <path
+        d="M-17 0C-20-22-6-22 0-20 8-24 20-18 17 0 13-10 8-11 0-11S-13-10-17 0Z"
+        fill={ink.gray}
+      />
+      <g fill={ink.paper} stroke={ink.dark} strokeWidth={1.6}>
+        <circle cx={-7} r={5.5} />
+        <circle cx={7} r={5.5} />
+      </g>
+      <circle cx={-8.5} r={1.8} fill={ink.dark} />
+      <circle cx={5.5} r={1.8} fill={ink.dark} />
+      <Mouth mood={mood} y={9} delay={delay} />
+    </g>
   </>
 )
 
@@ -233,7 +455,43 @@ export const Arm = () => (
   </>
 )
 
-export const Attacker = ({ name, mood }: { name: string; mood: Mood }) => (
+// The attacker's arm, from the shoulder at 0,0 to a glove on the right.
+export const AttackerArm = () => (
+  <>
+    <path
+      d="M0 0Q22 12 44 2"
+      fill="none"
+      stroke={ink.nightLine}
+      strokeWidth={16}
+      strokeLinecap="round"
+    />
+    <path
+      d="M0 0Q22 12 44 2"
+      fill="none"
+      stroke={ink.dark}
+      strokeWidth={13}
+      strokeLinecap="round"
+    />
+    <circle
+      cx={52}
+      cy={-1}
+      r={7.5}
+      fill={ink.nightBar}
+      stroke={ink.nightLine}
+      strokeWidth={1.5}
+    />
+  </>
+)
+
+export const Attacker = ({
+  name,
+  mood,
+  delay,
+}: {
+  name: string
+  mood: Mood
+  delay?: number
+}) => (
   <>
     <g fill={ink.dark} stroke={ink.nightLine} strokeWidth={1.5}>
       <path d="M-38 1C-38-26-22-34 0-34S38-26 38 1Z" />
@@ -243,7 +501,7 @@ export const Attacker = ({ name, mood }: { name: string; mood: Mood }) => (
     <g transform="translate(0 -57)">
       <EyeMask look={-2} />
     </g>
-    <Mouth mood={mood} x={-1} y={-45} />
+    <Mouth mood={mood} x={-1} y={-45} delay={delay} />
     <Label at={[0, -7]} size={12} fill={ink.nightText}>
       {name}
     </Label>
@@ -329,6 +587,35 @@ export const LockedBox = () => (
   </>
 )
 
+// What someone says, with the tip of the tail at 0,0.
+export const Bubble = ({ w, children }: { w: number; children: ReactNode }) => (
+  <>
+    <path
+      d={`M${9 - w / 2}-40H${w / 2 - 9}a9 9 0 0 1 9 9V-17a9 9 0 0 1-9 9H7L0 0-7-8H${9 - w / 2}a9 9 0 0 1-9-9V-31a9 9 0 0 1 9-9Z`}
+      fill={ink.paper}
+      stroke={ink.dark}
+      strokeWidth={1.8}
+      strokeLinejoin="round"
+    />
+    {children}
+  </>
+)
+
+// Yes or no, as a mark and not only a color.
+export const Mark = ({ ok }: { ok: boolean }) => (
+  <>
+    <circle r={10} fill={ok ? ink.green : ink.red} />
+    <path
+      d={ok ? "M-4.5 0-1.5 3.5 4.5-3.5" : "M-4-4 4 4M4-4-4 4"}
+      fill="none"
+      stroke={ink.paper}
+      strokeWidth={2.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </>
+)
+
 // Says who does something, on the way it goes.
 export const Tag = ({ fill, children }: { fill: string; children: string }) => (
   <>
@@ -382,6 +669,20 @@ export function BrowserWindow({
   )
 }
 
+export const Cat = ({ fill = ink.teal }: { fill?: string }) => (
+  <>
+    <path
+      d="M-14 11V-9L-7-4H7L14-9V11Z"
+      fill={fill}
+      stroke={fill}
+      strokeWidth={3}
+      strokeLinejoin="round"
+    />
+    <circle cx={-5} cy={3} r={1.8} fill={ink.paper} />
+    <circle cx={5} cy={3} r={1.8} fill={ink.paper} />
+  </>
+)
+
 const Photo = ({ gone }: { gone: boolean }) => (
   <>
     <rect
@@ -396,15 +697,7 @@ const Photo = ({ gone }: { gone: boolean }) => (
       strokeDasharray={gone ? "4 4" : undefined}
     />
     <Move to={[0, 0]} show={!gone} delay={gone ? 800 : 0}>
-      <path
-        d="M-14 11V-9L-7-4H7L14-9V11Z"
-        fill={ink.teal}
-        stroke={ink.teal}
-        strokeWidth={3}
-        strokeLinejoin="round"
-      />
-      <circle cx={-5} cy={3} r={1.8} fill={ink.paper} />
-      <circle cx={5} cy={3} r={1.8} fill={ink.paper} />
+      <Cat />
     </Move>
   </>
 )
@@ -567,13 +860,22 @@ export const lower = (wide: boolean, [x, y]: Point): Point =>
 
 export type SceneProps = { at: number; wide: boolean }
 
+type Size = readonly [w: number, h: number]
+type Sizes = { wide: Size; narrow: Size }
+const halves: Sizes = {
+  wide: [PANEL.w * 2, PANEL.top],
+  narrow: [PANEL.w, PANEL.top + PANEL.low],
+}
+
 // The card around a scene: the drawing on top, a caption and one button below. It
 // moves one step per tap and keeps its height, whatever the caption says.
 export function SceneFigure({
   scene: Scene,
+  size = halves,
   text,
 }: {
   scene: (props: SceneProps) => ReactNode
+  size?: Sizes
   text: {
     captions: readonly string[]
     actions: readonly string[]
@@ -601,11 +903,7 @@ export function SceneFigure({
         {[false, true].map((wide) => (
           <svg
             key={`${wide}-${run}`}
-            viewBox={
-              wide
-                ? `0 0 ${PANEL.w * 2} ${PANEL.top}`
-                : `0 0 ${PANEL.w} ${PANEL.top + PANEL.low}`
-            }
+            viewBox={`0 0 ${size[wide ? "wide" : "narrow"].join(" ")}`}
             className={cn(
               "w-full select-none",
               wide ? "hidden @xl:block" : "block @xl:hidden",
