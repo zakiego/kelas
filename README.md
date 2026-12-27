@@ -58,7 +58,7 @@ Progress is mirrored in the `kelas_progress` cookie, so the server can render it
 
 ### Step types
 
-Step types live in `src/lessons/types.ts`: `read`, `quiz`, `sort`, `write`, `hash-lab`, `code` and `essay`. Which one to use is in [docs/AUTHORING.md](docs/AUTHORING.md#pick-the-step-type). For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, and `page: true` gives a js step a stand-in `document` and `localStorage`. `visual: { kind: "plot" }` draws points and what the learner's code returns next to it, and `fold` hides the start of the given code when they've seen it before.
+Step types live in `src/lessons/types.ts`: `read`, `quiz`, `sort`, `write`, `hash-lab`, `token-lab`, `code` and `essay`. Which one to use is in [docs/AUTHORING.md](docs/AUTHORING.md#pick-the-step-type). For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, and `page: true` gives a js step a stand-in `document` and `localStorage`. `visual: { kind: "plot" }` draws points and what the learner's code returns next to it, and `fold` hides the start of the given code when they've seen it before.
 
 A js step can have more than one file. `files` holds the given ones, and the learner writes `main.js`, or the one named in `file`. The code starts with `main.js`. Those steps load Sucrase, like TypeScript steps do.
 
@@ -87,7 +87,7 @@ The editor suggests names from the given code and from the lists in `src/lib/sug
 
 An `essay` step has a question, the key points a good answer must cover and a sample answer. The server grades it in `src/lib/essay.server.ts`. Ask about a situation, not a definition, and only list key points the lesson has already taught. Swap a step in place or add a new lesson before the checkpoint. Don't insert a step into an existing lesson.
 
-A `sort` step has a question, two or three `groups`, 4 to 7 `items` and a `hint`. An item is a situation (`text`), the number of its group from 0 (`group`) and a reason (`why`). The translation holds the same groups, `text`, `why` and hint, in the same order. The first two wrong tries only say how many are right, and the second adds the hint. From the third on, each card is marked and shows its reason. So write a reason that explains the card without naming the group. The learner's cards are a draft like typed code, saved as one character a card.
+A `sort` step has a question, two or three `groups`, 4 to 7 `items` and a `hint`. `code` shows a snippet above the cards. An item is a situation (`text`, with `code` in backticks), the number of its group from 0 (`group`) and a reason (`why`). The translation holds the same groups, `text`, `why` and hint, in the same order. The first two wrong tries only say how many are right, and the second adds the hint. From the third on, each card is marked and shows its reason. So write a reason that explains the card without naming the group. The learner's cards are a draft like typed code, saved as one character a card.
 
 ## Lazy imports
 

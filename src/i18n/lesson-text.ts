@@ -14,6 +14,9 @@ type WriteText<TBlock> = {
   (TBlock extends { types: { probes: infer P } }
     ? { probes: Each<P> }
     : unknown) &
+  (TBlock extends { types: { again: infer A } }
+    ? { again: Each<A> }
+    : unknown) &
   (TBlock extends { needs: object } ? { needs: string } : unknown) &
   (TBlock extends { visual: { axes: unknown } }
     ? { axes: [x: string, y: string] }
@@ -39,6 +42,7 @@ type BlockText<TBlock> = TBlock extends { kind: "write" }
             groups: Each<G>
             items: { -readonly [K in keyof I]: { text: string; why: string } }
             hint: string
+            code?: string
           }
         : TBlock extends { kind: "essay" }
           ? // The key points stay in English. Only the grader reads them, so an
@@ -97,6 +101,7 @@ type AnyBlockText = {
   hints?: [string, string, string]
   cases?: string[]
   probes?: string[]
+  again?: string[]
   needs?: string
   axes?: [x: string, y: string]
 }
@@ -111,7 +116,7 @@ export type AnyPathText = Omit<PathText<Path>, "levels" | "lessons"> & {
 // Puts translated words on a block. Everything that decides an answer (code,
 // expected output, answer index, checks) comes from the English block.
 function translateBlock(block: Block, text: AnyBlockText): Block {
-  const { cases, probes, needs, axes, code, items, ...words } = text
+  const { cases, probes, again, needs, axes, code, items, ...words } = text
   const out = { ...block, ...words } as Block
   if (out.kind === "write") {
     if (out.cases && cases)
@@ -121,14 +126,18 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
         ...out.types,
         probes: out.types.probes.map((p, i) => ({ ...p, say: probes[i] })),
       }
+    if (out.types?.again && again)
+      out.types = {
+        ...out.types,
+        again: out.types.again.map((a, i) => ({ ...a, say: again[i] })),
+      }
     if (out.needs && needs) out.needs = { ...out.needs, say: needs }
     if (out.visual?.kind === "plot" && axes)
       out.visual = { ...out.visual, axes }
   }
   if (out.kind === "sort" && items)
     out.items = out.items.map((item, i) => ({ ...item, ...items[i] }))
-  if ((out.kind === "read" || out.kind === "quiz") && out.code && code)
-    out.code = { ...out.code, src: code }
+  if ("code" in out && out.code && code) out.code = { ...out.code, src: code }
   return out
 }
 

@@ -174,6 +174,7 @@ export const en = {
     kinds: {
       read: "Learn",
       "hash-lab": "Try it",
+      "token-lab": "Try it",
       quiz: "Check",
       sort: "Sort it",
       essay: "Explain it",
@@ -283,6 +284,22 @@ export const en = {
     progress: "Characters changed",
     count: (n: number) => `${n} of 64 changed`,
     label: (hash: string) => `Hash ${hash}`,
+  },
+
+  tokenLab: {
+    find: (n: number) => `Find one word that gets cut into ${n} pieces or more`,
+    found: "That word is a few pieces, not one",
+    input: "Text to cut",
+    placeholder: "Type here",
+    count: (n: number): string => (n === 1 ? "1 token" : `${n} tokens`),
+    ideas:
+      "Try your name, a long word or an emoji. A space in front counts too",
+    // Under the pieces. The dot is what a space looks like there.
+    space: "A · is a space. The number is all the model gets",
+    label: (pieces: string) => `Pieces: ${pieces}`,
+    source: "This is the real list of GPT-2, a model from 2019",
+    failed: "The list didn't load. Check your connection and try again",
+    again: "Try again",
   },
 
   // Text in backticks shows as code.

@@ -6,6 +6,7 @@ import type { Kept } from "./kept"
 import { Quiz } from "./quiz"
 import { ReadBlock } from "./read-block"
 import { SortBlock } from "./sort-block"
+import { TokenLab } from "./token-lab"
 import { WriteBlock } from "./write-block"
 import { useLang } from "@/i18n"
 import { stepDraftKey } from "@/lib/drafts"
@@ -76,6 +77,17 @@ export function BlockView({
         <HashLab
           goal={block.goal}
           word={block.word}
+          draftKey={draftKey}
+          done={done}
+          kept={kept}
+          onKeep={onKeep}
+          onDone={onDone}
+        />
+      )
+    case "token-lab":
+      return (
+        <TokenLab
+          pieces={block.pieces}
           draftKey={draftKey}
           done={done}
           kept={kept}

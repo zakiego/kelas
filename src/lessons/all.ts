@@ -11,6 +11,7 @@ import { auth } from "./paths/auth"
 import { go } from "./paths/go"
 import { hashTables } from "./paths/hash-tables"
 import { hashing } from "./paths/hashing"
+import { howLlmsWork } from "./paths/how-llms-work"
 import { javascript } from "./paths/javascript"
 import { jwt } from "./paths/jwt"
 import { machineLearning } from "./paths/machine-learning"
@@ -29,6 +30,7 @@ const paths = [
   jwt,
   auth,
   go,
+  howLlmsWork,
   machineLearning,
 ] as const
 
