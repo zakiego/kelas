@@ -150,7 +150,7 @@ const en = {
       "Dogs welcome",
       "No cats",
     ],
-    question: "Can I leave my car?",
+    question: "Where do I leave my car?",
   },
   fetch: {
     captions: [
@@ -391,7 +391,7 @@ const id: typeof en = {
       "Anjing boleh",
       "Kucing jangan",
     ],
-    question: "Mobilku di mana?",
+    question: "Mobilku ditaruh di mana?",
   },
   fetch: {
     captions: [

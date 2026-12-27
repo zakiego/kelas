@@ -72,8 +72,8 @@ function NotesMapScene({ at, wide }: SceneProps) {
         [138, 86],
         [356, 60],
         [388, 92],
-        [228, 140],
-        [262, 170],
+        [330, 142],
+        [356, 172],
       ]
     : [
         [72, 40],
@@ -87,7 +87,7 @@ function NotesMapScene({ at, wide }: SceneProps) {
     (wide ? 96 : 64) + (n % 3) * (wide ? 134 : 96),
     bench + 2 + Math.floor(n / 3) * 20,
   ])
-  const asked: Point = wide ? [222, 72] : [118, 104]
+  const asked: Point = wide ? [150, 124] : [116, 104]
   const from: Point = wide ? [560, 60] : [w / 2, bench + 16]
 
   return (
@@ -176,7 +176,7 @@ function FetchScene({ at, wide }: SceneProps) {
   const mouse: Point =
     at === 1
       ? [wall.x + (wide ? 60 : 32), bench + 22]
-      : [wide ? 350 : 164, bench + (wide ? 22 : 40)]
+      : [wide ? 350 : 206, bench + (wide ? 22 : 40)]
 
   return (
     <>
@@ -271,7 +271,7 @@ function SlipsScene({ at, wide }: SceneProps) {
       ? [rack.x + (wide ? 60 : 44), bench + 20]
       : [wide ? 382 : 212, bench + 20]
   const slip: Point =
-    at === 2 ? [mouse[0] + (wide ? 34 : 34), bench - 16] : onDesk
+    at === 2 ? [mouse[0] + (wide ? 22 : 10), bench + 34] : onDesk
 
   return (
     <>
@@ -362,8 +362,8 @@ function ForgedScene({ at, wide }: SceneProps) {
     { title: t.review, lines: t.reviewSays },
   ]
   const [pw, ph] = wide ? [118, 60] : [94, 64]
-  const box: Point = wide ? [548, 126] : [262, 158]
-  const mouse: Point = wide ? [476, bench + 6] : [256, bench + 4]
+  const box: Point = wide ? [572, 126] : [262, 158]
+  const mouse: Point = wide ? [502, bench + 14] : [256, bench + 4]
 
   return (
     <>
@@ -473,12 +473,12 @@ function InspectScene({ at, wide }: SceneProps) {
         14 + Math.floor(i / 3) * 86,
       ])
   const good = MARKS[at].filter((m) => m).length
-  const sign: Point = wide ? [270, bench - 34] : [262, 142]
+  const sign: Point = wide ? [420, bench - 44] : [262, 142]
 
   return (
     <>
       <Shop w={w} h={h} bench={bench} drawers={false} drying={false} />
-      <g transform={`translate(${wide ? 566 : 214} ${bench})`}>
+      <g transform={`translate(${wide ? 566 : 276} ${bench})`}>
         <Printer look={-1} mood={at === 2 ? "puzzled" : "calm"} />
       </g>
       <Move
