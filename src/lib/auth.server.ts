@@ -56,9 +56,13 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 24 * 30,
     cookieCache: { enabled: true, maxAge: 60 * 5 },
   },
-  // Instead of Better Auth's own bare error page.
-  onAPIError: { errorURL: `${env.BETTER_AUTH_URL}/login` },
-  // Its own log prints whole errors, and those can hold session tokens and emails.
+  onAPIError: {
+    // Instead of Better Auth's own bare error page.
+    errorURL: `${env.BETTER_AUTH_URL}/login`,
+    // The route catches it, because it's printed as a whole otherwise.
+    throw: true,
+  },
+  // Whole errors can hold session tokens and emails, so only the reason is logged.
   logger: {
     log: (level, message, ...args: unknown[]) =>
       console[level](
