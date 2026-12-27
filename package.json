@@ -15,6 +15,7 @@
     "check:runner": "node scripts/check-runner.mjs",
     "check:web": "node scripts/check-web.mjs",
     "check:python": "node scripts/check-python.mjs",
+    "check:sql": "node scripts/check-sql.mjs",
     "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "@fontsource-variable/inter": "^6.0.0",
     "@libsql/client": "^0.18.0",
     "@shadcn/react": "^0.3.1",
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
     "@tailwindcss/vite": "^4",
     "@tanstack/react-router": "latest",
     "@tanstack/react-start": "latest",

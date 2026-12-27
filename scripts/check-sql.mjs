@@ -1,0 +1,451 @@
+// Checks the SQL runner: what SQLite gives, what Kelas refuses on top, the error
+// sentences in both languages, Format and the suggestions.
+// Run it with `pnpm check:sql` after changing one of them or updating SQLite. `--print`
+// shows every sentence.
+import { load, loadSql, vite } from "./app.mjs"
+
+const problems = []
+const print = process.argv.includes("--print")
+const kit = await loadSql()
+const { runSql } = await load("/src/lib/sql-runner.ts")
+const { writeTable, compareTables, readTable } = await load(
+  "/src/lib/sql-table.ts"
+)
+const { gradeWrite, noteText } = await load("/src/lib/grade-write.ts")
+const { faultText } = await load("/src/lib/fault.ts")
+const { en } = await load("/src/i18n/en.ts")
+const { ui: id } = await load("/src/i18n/id/ui.ts")
+
+const setup = `
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE, city TEXT) STRICT;
+CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT NOT NULL, price INTEGER CHECK (price > 0), stock INTEGER NOT NULL DEFAULT 0) STRICT;
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers (id), book_id INTEGER NOT NULL REFERENCES books (id), day TEXT NOT NULL) STRICT;
+INSERT INTO customers VALUES (1, 'Ana', 'ana@kelas.example', 'Bandung'), (2, 'Budi', NULL, 'Medan'), (3, 'Citra', 'citra@kelas.example', 'Bandung');
+INSERT INTO books VALUES (1, 'Dune', 12, 3), (2, 'Emma', 8, 0), (3, 'Ulysses', NULL, 1);
+INSERT INTO orders VALUES (1, 1, 1, '2026-03-01'), (2, 1, 2, '2026-03-02'), (3, 3, 1, '2026-03-02');
+`
+const run = (src, more = {}) => runSql({ setup, src, ...more })
+const same = (what, got, want) => {
+  if (got !== want)
+    problems.push(
+      `${what}\n  gives ${JSON.stringify(got)}\n  not   ${JSON.stringify(want)}`
+    )
+}
+
+// --- What comes back ---
+
+const ROWS = [
+  [
+    "SELECT title, price FROM books WHERE price > 10",
+    "title | price\nDune | 12",
+  ],
+  ["SELECT title FROM books WHERE price = NULL", "title"],
+  ["SELECT title FROM books WHERE price IS NULL", "title\nUlysses"],
+  [
+    "SELECT AVG(price) AS a, 7 / 2 AS b, 0.1 + 0.2 AS c, 7 / 2.0 AS d FROM books",
+    "a | b | c | d\n10.0 | 3 | 0.3 | 3.5",
+  ],
+  ["SELECT 1; SELECT 2 AS two;", "two\n2"],
+  ["-- a note\nSELECT 'it''s' AS s", "s\nit's"],
+  [
+    "SELECT city, COUNT(*) FROM customers GROUP BY city",
+    "city | COUNT(*)\nBandung | 2\nMedan | 1",
+  ],
+  [
+    "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1",
+    "plan\nSCAN orders",
+  ],
+  [
+    "CREATE INDEX i ON orders (customer_id); EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 1",
+    "plan\nSEARCH orders USING INDEX i (customer_id=?)",
+  ],
+  // Kelas looks at these closely, and they're fine everywhere.
+  [
+    "SELECT c.name, COUNT(*) AS n FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id ORDER BY n DESC",
+    "name | n\nAna | 2\nCitra | 1",
+  ],
+  [
+    "SELECT c.name, COUNT(o.id) FROM customers AS c LEFT JOIN orders AS o ON o.customer_id = c.id GROUP BY c.id, c.name HAVING COUNT(o.id) = 0",
+    "name | COUNT(o.id)\nBudi | 0",
+  ],
+  [
+    "SELECT substr(day, 1, 7) AS month, COUNT(*) FROM orders GROUP BY month",
+    "month | COUNT(*)\n2026-03 | 3",
+  ],
+  [
+    "SELECT substr(day, 1, 7), COUNT(*) FROM orders GROUP BY substr(day, 1, 7)",
+    "substr(day, 1, 7) | COUNT(*)\n2026-03 | 3",
+  ],
+  [
+    "SELECT city, COUNT(*) FROM customers GROUP BY 1",
+    "city | COUNT(*)\nBandung | 2\nMedan | 1",
+  ],
+  ["SELECT MAX(price) FROM books", "MAX(price)\n12"],
+  [
+    "SELECT title FROM books WHERE price = (SELECT MAX(price) FROM books)",
+    "title\nDune",
+  ],
+  [
+    "SELECT title, price, MAX(price) OVER () AS top FROM books WHERE price IS NOT NULL",
+    "title | price | top\nDune | 12 | 12\nEmma | 8 | 12",
+  ],
+  [
+    "SELECT city, SUM(COUNT(*)) OVER () AS everyone FROM customers GROUP BY city",
+    "city | everyone\nBandung | 3\nMedan | 3",
+  ],
+  [
+    "WITH big AS (SELECT city, COUNT(*) AS n FROM customers GROUP BY city) SELECT city FROM big WHERE n > 1",
+    "city\nBandung",
+  ],
+  [
+    "SELECT name FROM customers WHERE NOT EXISTS (SELECT 1 FROM orders WHERE orders.customer_id = customers.id)",
+    "name\nBudi",
+  ],
+  [
+    "SELECT name FROM customers CROSS JOIN (SELECT 1 AS one) WHERE city = 'Medan'",
+    "name\nBudi",
+  ],
+  [
+    "SELECT customers.name, books.title FROM orders JOIN customers ON customers.id = orders.customer_id JOIN books ON books.id = orders.book_id WHERE orders.id = 1",
+    "name | title\nAna | Dune",
+  ],
+  [
+    "SELECT CASE WHEN price > 10 THEN 'much' ELSE 'little' END AS size, COUNT(*) FROM books GROUP BY CASE WHEN price > 10 THEN 'much' ELSE 'little' END",
+    "size | COUNT(*)\nlittle | 2\nmuch | 1",
+  ],
+  ["SELECT price * 2 AS price FROM books WHERE price = 8", "price\n16"],
+]
+for (const [src, want] of ROWS) {
+  const { table, error } = await run(src)
+  same(
+    src,
+    error
+      ? faultText(en, error)
+      : writeTable(table ?? { columns: [], rows: [] }),
+    want
+  )
+}
+
+const AFTER = [
+  [
+    "UPDATE books SET price = 9 WHERE id = 2",
+    "SELECT price FROM books WHERE id = 2",
+    "price\n9",
+  ],
+  [
+    "BEGIN; UPDATE books SET price = 9",
+    "SELECT price FROM books WHERE id = 2",
+    "price\n8",
+  ],
+  [
+    "",
+    "-- An order for nobody\nINSERT INTO orders VALUES (9, 99, 1, '2026-01-01');\n-- One for Budi\nINSERT INTO orders VALUES (9, 2, 1, '2026-01-01');\n-- How many\nSELECT COUNT(*) FROM orders;\n-- A book nobody has\nDELETE FROM books WHERE id = 77",
+    "what | result\nAn order for nobody | refused\nOne for Budi | done\nHow many | 4\nA book nobody has | nothing changed",
+  ],
+]
+for (const [src, sim, want] of AFTER) {
+  const { table, error } = await run(src || "SELECT 1", { sim })
+  same(
+    `${src} then ${sim}`,
+    error ? faultText(en, error) : writeTable(table),
+    want
+  )
+}
+if (
+  !(await run("BEGIN; UPDATE books SET price = 9", { sim: "SELECT 1" }))
+    .unfinished
+)
+  problems.push("an open transaction isn't noticed")
+
+// --- Values for ? ---
+
+const trick = "x' OR 1 = 1 --"
+for (const [src, values, want] of [
+  ["SELECT title FROM books WHERE title = ?", ["Emma"], "title\nEmma"],
+  ["SELECT title FROM books WHERE title = ?", [trick], "title"],
+  // In quotes it's a question mark like any other.
+  ["SELECT title FROM books WHERE title = '?'", ["Emma"], "title"],
+  [
+    "SELECT title FROM books WHERE price > ? AND stock > ?",
+    [9, 2],
+    "title\nDune",
+  ],
+]) {
+  const { table, error } = await run(src, { values })
+  same(
+    `${src} with ${values}`,
+    error ? faultText(en, error) : writeTable(table),
+    want
+  )
+}
+
+// --- What it says about a mistake ---
+
+const BROKEN = [
+  "SELCT title FROM books",
+  "SELECT title FORM books",
+  "SELECT title, FROM books",
+  "SELECT title FROM books ORDER BY title WHERE price > 5",
+  "SELECT title FROM books LIMIT 2 ORDER BY title",
+  "SELECT title FROM books WHERE",
+  "SELECT title FROM books WHERE title = 'Dune",
+  "SELECT title FROM books WHERE title = Dune",
+  'SELECT title FROM books WHERE title = "Dune"',
+  "SELECT titel FROM books",
+  "SELECT author FROM books",
+  "SELECT email FROM books",
+  "SELECT title FROM book",
+  "SELECT title FROM shelves",
+  "SELECT name FROM customers JOIN orders ON customers.id = orders.customer_id WHERE id = 1",
+  "SELECT id FROM customers JOIN orders ON customers.id = orders.customer_id",
+  "SELECT city FROM customers WHERE COUNT(*) > 1 GROUP BY city",
+  "SELECT title FROM books WHERE RANK() OVER (ORDER BY price) = 1",
+  "INSERT INTO customers VALUES (4, 'Dewi', 'ana@kelas.example', 'Medan')",
+  "INSERT INTO customers (id, city) VALUES (4, 'Medan')",
+  "INSERT INTO books VALUES (4, 'It', -5, 0)",
+  "INSERT INTO books VALUES (4, 'It', 'five', 0)",
+  "INSERT INTO books VALUES ('x', 'It', 5, 0)",
+  "INSERT INTO books VALUES (4, 'It', 5)",
+  "INSERT INTO books (id, title) VALUES (4, 'It', 5)",
+  "INSERT INTO orders VALUES (4, 99, 1, '2026-01-01')",
+  "DELETE FROM customers WHERE id = 1",
+  "CREATE TABLE books (id INTEGER)",
+  "CREATE TABLE shelves (id INTEGER, name VARCHAR(20)) STRICT",
+  "CREATE TABLE shelves (id INTEGER, name) STRICT",
+  "ALTER TABLE books ADD COLUMN pages INTEGER NOT NULL",
+  "SELECT LENGHT(title) FROM books",
+  "SELECT ROUND() FROM books",
+  "SELECT title FROM books UNION SELECT id, name FROM customers",
+  "SELECT *",
+  "COMMIT",
+  "BEGIN; BEGIN",
+  "SELECT title FROM books WHERE price # 5",
+  // SQLite would run the rest.
+  "SELECT title FROM books WHERE price == 8",
+  "SELECT name FROM customers JOIN orders",
+  "SELECT price * 2 AS twice FROM books WHERE twice > 20",
+  "SELECT city, COUNT(*) AS n FROM customers GROUP BY city HAVING n > 1",
+  "SELECT name, city, COUNT(*) FROM customers GROUP BY city",
+  "SELECT customers.name, COUNT(*) FROM customers JOIN orders ON customers.id = orders.customer_id GROUP BY customers.city",
+  "SELECT title, MAX(price) FROM books",
+  "SELECT * FROM customers GROUP BY city",
+  "SELECT city, COUNT(*) FROM customers GROUP BY city ORDER BY name",
+]
+for (const src of BROKEN) {
+  const { error } = await run(src)
+  if (!error) {
+    problems.push(`${src}\n  should be refused`)
+    continue
+  }
+  const said = [faultText(en, error), faultText(id, error)]
+  if (print) console.log(`${src}\n  ${said.join("\n  ")}`)
+  if (said[0] === said[1])
+    problems.push(`${src}\n  has the same words in both languages: ${said[0]}`)
+  if (/SQLite (?:says|: )/.test(said[0]))
+    problems.push(`${src}\n  has no sentence of ours: ${said[0]}`)
+  for (const s of said) {
+    if (/undefined|null|\n|[\u2013\u2014]/.test(s))
+      problems.push(`${src}\n  reads badly: ${s}`)
+    if (s.split("`").length % 2 === 0)
+      problems.push(`${src}\n  has odd backticks: ${s}`)
+  }
+}
+
+// --- Too much work ---
+
+const started = performance.now()
+const endless = await run(
+  "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT COUNT(*) FROM n"
+)
+if (endless.error?.key !== "sqlStopped")
+  problems.push("a query that never ends isn't stopped")
+if (performance.now() - started > 2600)
+  problems.push("a query that never ends is stopped too late")
+
+const many = `;INSERT INTO orders (customer_id, book_id, day) WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 10000) SELECT i % 3 + 1, i % 2 + 1, '2026-04-' || (i % 20 + 10) FROM n`
+const count = async (src) =>
+  (await runSql({ setup: setup + many, src, count: true })).steps
+const slow = await count(
+  "SELECT * FROM orders WHERE id = 5000 + 0 AND +id = 5000"
+)
+const [scan, search] = [
+  await count(
+    "SELECT day FROM orders WHERE day = '2026-04-10' AND book_id = 1"
+  ),
+  await count(
+    "CREATE INDEX i ON orders (day, book_id); SELECT day FROM orders WHERE day = '2026-04-10' AND book_id = 1"
+  ),
+]
+if (!(scan > search * 3))
+  problems.push(`an index doesn't save steps: ${scan} and ${search}`)
+if (!(slow < 100)) problems.push(`finding one id takes ${slow} steps`)
+if (print) console.log({ scan, search, slow })
+
+// --- Grading ---
+
+const step = (more) => ({
+  kind: "write",
+  title: "",
+  prompt: "",
+  lang: "sql",
+  db: setup,
+  hints: ["", "", ""],
+  ...more,
+})
+const cheap = step({
+  solution: "SELECT title, price FROM books WHERE price < 10",
+  expected: "title | price\nEmma | 8",
+  cases: [
+    {
+      when: "a cheap book arrives",
+      add: "INSERT INTO books VALUES (4, 'It', 5, 1)",
+      expected: "title | price\nEmma | 8\nIt | 5",
+    },
+  ],
+})
+const best = step({
+  solution:
+    "SELECT title FROM books WHERE price IS NOT NULL ORDER BY price DESC",
+  expected: "title\nDune\nEmma",
+  ordered: true,
+})
+const GRADES = [
+  [cheap, "SELECT title, price FROM books WHERE price < 10", "right"],
+  [cheap, "select price, title from books where 10 > price;", "right"],
+  [
+    cheap,
+    "SELECT title AS book, price AS cost FROM books WHERE price <= 9 ORDER BY id DESC",
+    "right",
+  ],
+  [
+    cheap,
+    "SELECT title, price * 1.0 AS price FROM books WHERE price < 10",
+    "right",
+  ],
+  [cheap, "SELECT 'Emma' AS title, 8 AS price", "wrong", "case"],
+  [cheap, "SELECT title, price FROM books WHERE id = 2", "wrong", "case"],
+  [cheap, "SELECT title FROM books WHERE price < 10", "wrong", "columns"],
+  [cheap, "SELECT title, price FROM books", "wrong"],
+  [cheap, "UPDATE books SET price = 1", "wrong"],
+  [cheap, "", "wrong"],
+  [
+    best,
+    "SELECT title FROM books WHERE price > 0 ORDER BY price DESC",
+    "right",
+  ],
+  [
+    best,
+    "SELECT title FROM books WHERE price > 0 ORDER BY price",
+    "wrong",
+    "rowOrder",
+  ],
+]
+for (const [block, src, status, note] of GRADES) {
+  const got = await gradeWrite(block, src)
+  same(
+    `grading ${src || "nothing"}`,
+    `${got.status} ${got.notes[0]?.kind}`,
+    `${status} ${note}`
+  )
+  for (const n of got.notes)
+    if (print) console.log(noteText(en, block, n), "\n", noteText(id, block, n))
+}
+same(
+  "1 and 1.0",
+  compareTables(readTable("n\n1"), readTable("n\n1.0")),
+  undefined
+)
+same(
+  "NULL and 0",
+  compareTables(readTable("n\nNULL"), readTable("n\n0")),
+  "rows"
+)
+
+// --- Format ---
+
+const FORMAT = [
+  [
+    "select title,price from books where price<10 and stock>0 order by price desc limit 5",
+    "select title, price\nfrom books\nwhere price < 10\n  and stock > 0\norder by price desc\nlimit 5",
+  ],
+  [
+    "SELECT customers.name, COUNT( * ) AS n FROM customers LEFT JOIN orders ON orders.customer_id=customers.id GROUP BY customers.id HAVING COUNT(*)>1;",
+    "SELECT customers.name, COUNT(*) AS n\nFROM customers\nLEFT JOIN orders ON orders.customer_id = customers.id\nGROUP BY customers.id\nHAVING COUNT(*) > 1;",
+  ],
+  [
+    "update books set stock=stock-1 where id=3 and stock between 1 and 5",
+    "update books\nset stock = stock - 1\nwhere id = 3\n  and stock between 1 and 5",
+  ],
+  [
+    "CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), price INTEGER CHECK(price>-1)) STRICT;",
+    "CREATE TABLE orders (\n  id INTEGER PRIMARY KEY,\n  customer_id INTEGER NOT NULL REFERENCES customers (id),\n  price INTEGER CHECK (price > -1)\n) STRICT;",
+  ],
+  [
+    "insert into books(id,title) values (4,'It  is'),(5,'A,b')",
+    "insert into books (id, title)\nvalues (4, 'It  is'), (5, 'A,b')",
+  ],
+  ["select 1;-- next\nselect 2", "select 1;\n-- next\nselect 2"],
+]
+for (const [src, want] of FORMAT) {
+  const got = kit.format(src)
+  same(`formatting ${src}`, got, want)
+  same(`formatting twice ${src}`, kit.format(got ?? ""), got)
+}
+for (const src of ["SELECT (1", "SELECT 'a", "SELECT 1)"])
+  same(`formatting ${src}`, kit.format(src), undefined)
+for (const [src] of ROWS) {
+  const tidy = kit.format(src)
+  if (!tidy) problems.push(`can't format ${src}`)
+  else if (print) console.log(tidy + "\n")
+  const [a, b] = [await run(src), await run(tidy ?? "")]
+  // The name of a column that has none is its own text.
+  same(
+    `running ${src} after Format`,
+    JSON.stringify(b.table?.rows),
+    JSON.stringify(a.table?.rows)
+  )
+}
+
+// --- Suggestions ---
+
+const tables = [
+  { name: "customers", rows: "id | name | email | city" },
+  { name: "books", rows: "id | title | price | stock" },
+  { name: "orders", rows: "id | customer_id | book_id | day" },
+]
+const names = (text, more = {}) => {
+  const caret = text.indexOf("|")
+  return (
+    kit
+      .suggest({ src: text.replace("|", ""), caret, tables, ...more })
+      ?.names.join(" ") ?? ""
+  )
+}
+const HELP = [
+  ["SEL|", "SELECT"],
+  ["sel|", "select"],
+  ["SELECT ti| FROM books", "title"],
+  ["SELECT * FROM b|", "books"],
+  ["SELECT * FROM books WHERE pr|", "price primary"],
+  ["SELECT o.| FROM orders o", "id customer_id book_id day"],
+  ["SELECT orders.c| FROM orders", "customer_id"],
+  ["SELECT price AS p|", ""],
+  ["SELECT * FROM books WHERE title = 'D|", ""],
+  ["-- S|", ""],
+  ["SELECT ti|tle FROM books", ""],
+  ["SELECT 1; U|", "UPDATE"],
+  ["|", ""],
+]
+for (const [text, want] of HELP)
+  same(`suggestions for ${text}`, names(text), want)
+
+await vite.close()
+if (problems.length) {
+  console.error(problems.join("\n"))
+  console.error(`\n${problems.length} problems`)
+  process.exit(1)
+}
+console.log(
+  `${ROWS.length + AFTER.length} programs, ${BROKEN.length} mistakes, ${GRADES.length} grades, ${FORMAT.length} formats and ${HELP.length} suggestions are right`
+)
+process.exit(0)
