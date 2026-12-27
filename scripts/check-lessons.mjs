@@ -4,7 +4,7 @@
 // Run it with `pnpm check:lessons` after changing a lesson or a translation, and with
 // `--save` after adding a lesson.
 import { readFile, readdir, writeFile } from "node:fs/promises"
-import { dropConnection, load, vite } from "./app.mjs"
+import { dropConnection, load, loadPython, vite } from "./app.mjs"
 
 const problems = []
 const bad = (where, what) => problems.push(`${where}: ${what}`)
@@ -15,6 +15,7 @@ const { en } = await load("/src/i18n/en.ts")
 const { gradeWrite, noteText } = await load("/src/lib/grade-write.ts")
 const { faultText } = await load("/src/lib/fault.ts")
 const { ui } = await load("/src/i18n/id/ui.ts")
+await loadPython()
 const { lessons } = await load("/src/i18n/id/lessons/index.ts")
 const indonesian = buildLessons(lessons)
 
@@ -441,12 +442,13 @@ if (!saving)
 // The app's own failure must never count against the learner, see README.md.
 dropConnection()
 const broken = await load("/src/lib/grade-write.ts")
+await loadPython()
 for (const path of english.paths) {
   for (const lesson of lessonsOf(path)) {
     for (const [i, block] of lesson.blocks.entries()) {
       if (block.kind !== "write") continue
       const where = `${path.slug}/${lesson.slug} step ${i + 1}, offline`
-      const lazy = block.lang === "ts" || block.lang === "tsx" || !!block.files
+      const lazy = ["ts", "tsx", "py"].includes(block.lang) || !!block.files
       const { status, logs, error } = await broken
         .gradeWrite(block, block.solution)
         .catch(() => ({ status: "an error nobody catches", logs: [] }))

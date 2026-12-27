@@ -429,30 +429,44 @@ export const auth = definePath({
               figure: "http-only",
             },
             {
-              kind: "write",
+              kind: "sort",
               title: "What a script sees",
-              prompt:
-                "A bad script got onto this page. Print every cookie it can copy, each one as name=value",
-              lang: "js",
-              before:
-                'const cookies = [\n  { name: "lang", value: "en", httpOnly: false },\n  { name: "token", value: "eyJhbGci…", httpOnly: true },\n  { name: "theme", value: "dark", httpOnly: false },\n]\n\nfor (const cookie of cookies) {',
-              after: "}",
-              solution:
-                "  if (!cookie.httpOnly) console.log(`${cookie.name}=${cookie.value}`)",
-              expected: "lang=en\ntheme=dark",
-              cases: [
+              question:
+                "A bad script got onto Ana's page. What can it copy and take home?",
+              groups: ["Can be copied", "Stays locked"],
+              items: [
                 {
-                  when: "a teammate forgot HttpOnly on the token",
-                  before:
-                    'const cookies = [\n  { name: "token", value: "eyJhbGci…", httpOnly: false },\n  { name: "theme", value: "dark", httpOnly: true },\n]\n\nfor (const cookie of cookies) {',
-                  expected: "token=eyJhbGci…",
+                  text: "A login token in an HttpOnly cookie, while Ana has the page open",
+                  group: 1,
+                  why: "An open page doesn't unlock it. The browser holds the cookie and never shows it to a script",
+                },
+                {
+                  text: "The cart, in a cookie a teammate made without HttpOnly",
+                  group: 0,
+                  why: "A cookie alone isn't a lock. Without HttpOnly, every script on the page can read it",
+                },
+                {
+                  text: "The card number Ana is typing in the site's own form",
+                  group: 0,
+                  why: "HttpOnly is only for cookies. What's on the page is open to every script that runs there",
+                },
+                {
+                  text: "A new token that arrives in an HttpOnly cookie after the script got in",
+                  group: 1,
+                  why: "The browser puts it straight in the box. A script never sees a cookie like that come in",
+                },
+                {
+                  text: "The dark mode choice in localStorage",
+                  group: 0,
+                  why: "Nothing in there has a lock. For a color theme that's fine",
+                },
+                {
+                  text: "Ana's address, shown on the page after the server recognized her HttpOnly cookie",
+                  group: 0,
+                  why: "The lock is on the cookie, not on what the server sends back. Once it's on the page, every script can read it",
                 },
               ],
-              hints: [
-                "Some of these boxes are locked and some aren't. The script only gets into the open ones",
-                "Check cookie.httpOnly before you print. A ! in front asks for the opposite",
-                "If !cookie.httpOnly, print the name, then =, then the value, all in one template string",
-              ],
+              hint: "Ask this about each one: could the site's own script read it?",
             },
             {
               kind: "quiz",
@@ -1001,30 +1015,44 @@ export const auth = definePath({
                 "They're right that the script can't read the token, so nobody can copy it and use it later from another computer. But the script runs on our page, and the browser adds the cookie to every request it sends. While someone has the page open, the attacker can do anything that person can do, so the hole has to be fixed now.",
             },
             {
-              kind: "write",
+              kind: "sort",
               title: "Case 5: the audit",
-              prompt:
-                "These are all login cookies. Print the name of each one that isn't locked down yet, and never print a name twice",
-              lang: "js",
-              before:
-                'const cookies = [\n  { name: "token", httpOnly: true, secure: true },\n  { name: "session", httpOnly: true, secure: false },\n  { name: "refresh", httpOnly: false, secure: true },\n  { name: "remember", httpOnly: false, secure: false },\n]\n\nfor (const cookie of cookies) {',
-              after: "}",
-              solution:
-                "  if (!cookie.httpOnly || !cookie.secure) console.log(cookie.name)",
-              expected: "session\nrefresh\nremember",
-              cases: [
+              question:
+                "You check what a site does with logins, and what it keeps in the browser. What can't wait?",
+              groups: ["Fix it today", "Leave it"],
+              items: [
                 {
-                  when: "the only bad one is a cookie called login",
-                  before:
-                    'const cookies = [\n  { name: "login", httpOnly: true, secure: false },\n  { name: "refresh", httpOnly: true, secure: true },\n]\n\nfor (const cookie of cookies) {',
-                  expected: "login",
+                  text: "The login cookie has HttpOnly and SameSite, but no Secure. The site still opens on plain HTTP",
+                  group: 0,
+                  why: "One missing flag is enough. Over plain HTTP, anyone on the same wifi can read the cookie",
+                },
+                {
+                  text: "The language someone picked is in localStorage, where any script can read it",
+                  group: 1,
+                  why: "Nobody can log in with a language, so a copy of it is worth nothing",
+                },
+                {
+                  text: "The login cookie has no HttpOnly, because the page reads the name from the token",
+                  group: 0,
+                  why: "A good reason doesn't lock it. The server can send the name separately, and the token stays out of reach",
+                },
+                {
+                  text: "Logging out deletes the cookies, but the refresh token still works on the server",
+                  group: 0,
+                  why: "Whoever has a copy doesn't care what the browser deleted. The server has to cancel it too",
+                },
+                {
+                  text: "A 15 minute access token and a refresh token the server can cancel, in cookies with every flag",
+                  group: 1,
+                  why: "No script can read them and plain HTTP never carries them. The short one runs out by itself, the long one can be cancelled",
+                },
+                {
+                  text: "The cookie that remembers a closed banner has no flags at all",
+                  group: 1,
+                  why: "It only knows a banner was closed. Nobody can act as you with that, so a leak costs nothing",
                 },
               ],
-              hints: [
-                "A login cookie needs both flags. How many have to be missing before it's a problem?",
-                "One missing flag is enough, and remember is missing two but should print once. || between two checks means at least one",
-                "If !cookie.httpOnly || !cookie.secure, print cookie.name",
-              ],
+              hint: "Ask this about each one: is a copy easy to get or hard to stop, and could someone log in with it?",
             },
           ],
         },

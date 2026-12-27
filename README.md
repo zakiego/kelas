@@ -11,13 +11,14 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 - **Paths and levels**: a path is one subject with up to three levels: Basic, Intermediate and Advanced. Any level can be started right away. Inside one, a lesson opens once the one before it is passed.
 - **Checkpoints**: every level ends with one small, real task. It's open from the start, so someone who knows the subject can pass it and move on.
 - **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, sort cards into groups, write a line or two of code from an empty editor, or explain it in your own words and have AI check it.
-- **Code in the browser**: JavaScript, TypeScript, small Go snippets and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
+- **Code in the browser**: JavaScript, TypeScript, Python, small Go snippets and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
 
 ## Stack
 
 - [TanStack Start](https://tanstack.com/start) on Cloudflare Workers
 - [shadcn/ui](https://ui.shadcn.com) on the [ui-sdk](https://ui-sdk.dev) base, Tailwind CSS 4
 - [Shiki](https://shiki.style) for the colors of code samples (while building, see `scripts/lessons`), [sugar-high](https://sugar-high.vercel.app) for the editor, [Sucrase](https://sucrase.io) to strip TypeScript types
+- [Pyodide](https://pyodide.org) for Python: real CPython, compiled to WebAssembly
 
 ## Run it
 
@@ -26,7 +27,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check:lessons` checks the lessons and `pnpm check:runner` the worker that runs a learner's code.
+`pnpm check:lessons` checks the lessons, `pnpm check:runner` the worker that runs a learner's code, and `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python).
 
 ## Add a path
 
@@ -69,6 +70,18 @@ A js step can have more than one file. `files` holds the given ones, and the lea
 - Code that never ends stops after 2 seconds, and a timer that repeats forever after 10,000 turns. A promise that failed and wasn't caught is an error. One that never settles is only mentioned when the output is wrong too.
 - `console.log` shows objects as JSON, plus what JSON leaves out: `undefined`, `NaN`, an error, a promise.
 - After changing the worker, run `pnpm check:runner`. It runs the same programs in Node on the real clock and compares the order. Try it in a browser too, because Node lets some things pass that a browser refuses.
+
+### How Python runs
+
+`lang: "py"` runs real CPython, so what a lesson prints is what Python prints. A path with Python in it gets `src/lib/python-kit.ts` with its steps: the runner, the error messages, the names to suggest and the editor's keys. Other paths download none of it.
+
+- Python itself is about 5 MB compressed: 3.4 MB for the engine, 1.4 MB for its library and 0.3 MB of JavaScript. `python-runner.ts` starts the download when a lesson with Python opens, so it's usually there before the first Run. It stays in the browser's cache, and the names only change with a new version.
+- `scripts/python/build-lib.ts` makes the library while building: only the modules a lesson may import, compiled already. A lesson that needs another one adds it to `MODULES`.
+- `python-engine.ts` is what runs a program. It's used by the worker in the browser and by the checks in Node. Code that never ends is stopped after 2 seconds from inside Python. When that isn't possible, the worker is killed and started again from the files it already has.
+- `time.sleep` takes no time, like a timer in a JavaScript step, and `input()` says it can't be used.
+- `python-errors.ts` says the mistakes beginners make in one sentence, in both languages. It matches on the texts of this Python version, so run `pnpm check:python` after an update of Pyodide. `--print` shows every sentence.
+- End `before` with an empty line when the learner's code starts at the left edge, because the editor puts the caret where the line above asks for it.
+- Pyodide is under the MPL-2.0 and Python under the PSF license, see `public/licenses.txt`.
 
 The editor suggests names from the given code and from the lists in `src/lib/suggest-words.ts`. When a lesson needs a method or a component that isn't listed there, add it.
 

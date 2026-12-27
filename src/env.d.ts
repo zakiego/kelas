@@ -28,6 +28,17 @@ declare module "virtual:outline/id" {
   const outline: Outline
   export default outline
 }
+declare module "virtual:python-files" {
+  import type { Lockfile } from "pyodide"
+
+  // Python's own files by name, see scripts/python/plugin.ts.
+  export type PythonFiles = Record<
+    string,
+    { url: string; size: number; type: string }
+  >
+  export const files: PythonFiles
+  export const info: Lockfile["info"]
+}
 declare module "virtual:lesson-files" {
   import type { PathSteps } from "@/lessons/text"
 

@@ -11,10 +11,12 @@ import {
 import { BlockView } from "./block-view"
 import type { Kept } from "./kept"
 import { LessonSettings } from "./lesson-settings"
+import { RunKeyTip } from "./run-key"
 import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
 import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
 import type { Block } from "@/lessons/types"
+import { python } from "@/lib/python"
 import { takePlace, usePlace } from "@/lib/release"
 import { cn } from "@/lib/utils"
 
@@ -98,6 +100,12 @@ export function FocusPlayer({
   }, [loaded])
 
   usePlace(progressKey, index)
+
+  // Python is the one big download. It starts while they read the first step.
+  const hasPython = blocks.some((b) => b.kind === "write" && b.lang === "py")
+  useEffect(() => {
+    if (hasPython) python()?.warm()
+  }, [hasPython])
 
   const finished = index >= total
   const block = blocks[Math.min(index, total - 1)]
@@ -258,6 +266,7 @@ export function FocusPlayer({
                   kept={review ? kept.get(index) : undefined}
                   onKeep={(k) => kept.set(index, k)}
                   onDone={() => finishStep(index)}
+                  onNext={go}
                   solo={alone}
                   mustPass={mustPass}
                   hideReadButton
@@ -269,6 +278,7 @@ export function FocusPlayer({
               hidden={typing}
               praised={stepDone && !isRead}
               canGo={canGo}
+              runKey={stepDone && block.kind === "write"}
               onContinue={go}
               onBack={index > 0 ? back : undefined}
             />
@@ -284,12 +294,15 @@ export function LessonFooter({
   hidden,
   praised,
   canGo,
+  runKey = false,
   onContinue,
   onBack,
 }: {
   hidden?: boolean
   praised: boolean
   canGo: boolean
+  // The keys that run code press Continue now, see WriteBlock.
+  runKey?: boolean
   onContinue: () => void
   // Left out on the first step, where there's nothing to go back to.
   onBack?: () => void
@@ -326,15 +339,17 @@ export function LessonFooter({
             </>
           )}
         </p>
-        <Button
-          size="lg"
-          // Narrower on the smallest phones, where the praise next to it needs the room.
-          className="h-11 min-w-24 text-[0.9375rem] min-[22.5rem]:min-w-32"
-          disabled={!canGo}
-          onClick={onContinue}
-        >
-          {t.continue}
-        </Button>
+        <RunKeyTip on={runKey}>
+          <Button
+            size="lg"
+            // Narrower on the smallest phones, where the praise next to it needs the room.
+            className="h-11 min-w-24 text-[0.9375rem] min-[22.5rem]:min-w-32"
+            disabled={!canGo}
+            onClick={onContinue}
+          >
+            {t.continue}
+          </Button>
+        </RunKeyTip>
       </div>
     </footer>
   )
