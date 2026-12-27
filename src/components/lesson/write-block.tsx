@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { LiveBuckets } from "./bucket-board"
 import { CodeEditor } from "./code-editor"
+import type { Kept } from "./kept"
 import { CodeSnippet, RichText } from "./snippet"
 import { useUi } from "@/i18n"
 import { faultText } from "@/lib/fault"
@@ -16,6 +17,9 @@ import { cn } from "@/lib/utils"
 type Props = {
   block: Block
   done: boolean
+  // Their own right answer from earlier in a review.
+  kept?: Kept
+  onKeep?: (kept: Kept) => void
   onDone: () => void
 }
 
@@ -24,11 +28,11 @@ const sideBySide = (el: HTMLElement | null) =>
   !!el && getComputedStyle(el).display === "contents"
 
 // The learner writes the code from an empty editor, and running it is the check.
-export function WriteBlock({ block, done, onDone }: Props) {
+export function WriteBlock({ block, done, kept, onKeep, onDone }: Props) {
   const { lang, before, after, solution, hints, visual } = block
   const ui = useUi()
   const t = ui.write
-  const [src, setSrc] = useState(done ? solution : "")
+  const [src, setSrc] = useState(done ? (kept?.text ?? solution) : "")
   const [grade, setGrade] = useState<Grade | null>(null)
   const [running, setRunning] = useState(false)
   const [solved, setSolved] = useState(done)
@@ -40,7 +44,7 @@ export function WriteBlock({ block, done, onDone }: Props) {
   const typed = useRef(new Map<string, string>())
   const [answer, setAnswer] = useState(false)
   const [drawn, setDrawn] = useState(
-    done ? joinCode(before, solution, after) : visual?.start
+    done ? joinCode(before, src, after) : visual?.start
   )
 
   const root = useRef<HTMLDivElement>(null)
@@ -94,6 +98,7 @@ export function WriteBlock({ block, done, onDone }: Props) {
     }
     if (res.status === "right" && !solved) {
       setSolved(true)
+      onKeep?.({ text: src })
       onDone()
     }
     const code = typed.current.get(src.trim()) ?? src.trim()

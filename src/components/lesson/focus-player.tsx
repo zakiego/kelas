@@ -9,6 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { BlockView } from "./block-view"
+import type { Kept } from "./kept"
 import { LessonSettings } from "./lesson-settings"
 import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
 import { useUi } from "@/i18n"
@@ -53,6 +54,22 @@ export function FocusPlayer({
   const [index, setIndex] = useState(() => resume(done))
   const typing = useTyping()
 
+  // A lesson that was already finished is a review: every step starts empty and
+  // only what's answered now counts. Saved progress never changes. Finishing it
+  // here for the first time isn't a review, so the answers stay on screen.
+  const [answered, setAnswered] = useState<number[]>([])
+  const [finishedHere, setFinishedHere] = useState(false)
+  const [kept] = useState(() => new Map<number, Kept>())
+  const isFinished = (steps: number[]) =>
+    lesson.blocks.every((_, i) => steps.includes(i))
+  const review = isFinished(done) && !finishedHere
+
+  const finishStep = (i: number) => {
+    setAnswered((prev) => [...prev, i])
+    if (!isFinished(done) && isFinished([...done, i])) setFinishedHere(true)
+    complete(i)
+  }
+
   // localStorage is the source of truth; it only disagrees with the snapshot
   // when the cookie copy was missing or stale.
   useEffect(() => {
@@ -64,8 +81,8 @@ export function FocusPlayer({
   const finished = index >= total
   const block = lesson.blocks[Math.min(index, total - 1)]
   const isRead = block.kind === "read"
-  const stepDone = done.includes(index)
-  const canGo = isRead || stepDone
+  const stepDone = (review ? answered : done).includes(index)
+  const canGo = isRead || stepDone || review
   const contentRef = useRef<HTMLElement>(null)
   const tutor = useLessonTutor({
     lessonKey: progressKey,
@@ -81,7 +98,7 @@ export function FocusPlayer({
   useEffect(() => setMac(isMac()), [])
 
   const go = () => {
-    if (isRead) complete(index)
+    if (isRead) finishStep(index)
     setIndex((i) => i + 1)
     window.scrollTo({ top: 0 })
   }
@@ -196,7 +213,10 @@ export function FocusPlayer({
                   lessonKey={progressKey}
                   tokens={tokens}
                   done={stepDone}
-                  onDone={() => complete(index)}
+                  review={review}
+                  kept={review ? kept.get(index) : undefined}
+                  onKeep={(k) => kept.set(index, k)}
+                  onDone={() => finishStep(index)}
                   hideReadButton
                 />
               </div>

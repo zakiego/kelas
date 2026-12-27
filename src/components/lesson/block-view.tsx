@@ -2,6 +2,7 @@ import { checkEssay } from "@/lib/essay"
 import { CodeExercise } from "./code-exercise"
 import { EssayBlock } from "./essay-block"
 import { HashLab } from "./hash-lab"
+import type { Kept } from "./kept"
 import { Quiz } from "./quiz"
 import { ReadBlock } from "./read-block"
 import { WriteBlock } from "./write-block"
@@ -16,6 +17,10 @@ type Props = {
   lessonKey: string
   tokens?: LessonTokens
   done: boolean
+  // A finished lesson opened again. Nothing from the first time shows up.
+  review?: boolean
+  kept?: Kept
+  onKeep?: (kept: Kept) => void
   onDone: () => void
   // Players with their own Continue button hide the one inside reading steps.
   hideReadButton?: boolean
@@ -27,6 +32,9 @@ export function BlockView({
   lessonKey,
   tokens = {},
   done,
+  review,
+  kept,
+  onKeep,
   onDone,
   hideReadButton,
 }: Props) {
@@ -45,9 +53,25 @@ export function BlockView({
         />
       )
     case "write":
-      return <WriteBlock block={block} done={done} onDone={onDone} />
+      return (
+        <WriteBlock
+          block={block}
+          done={done}
+          kept={kept}
+          onKeep={onKeep}
+          onDone={onDone}
+        />
+      )
     case "hash-lab":
-      return <HashLab goal={block.goal} word={block.word} onDone={onDone} />
+      return (
+        <HashLab
+          goal={block.goal}
+          word={block.word}
+          kept={kept}
+          onKeep={onKeep}
+          onDone={onDone}
+        />
+      )
     case "quiz":
       return (
         <Quiz
@@ -66,7 +90,10 @@ export function BlockView({
         <EssayBlock
           question={block.question}
           sample={block.sample}
-          draftKey={`${lessonKey}:${index}`}
+          // The draft in the browser is the first-time answer.
+          draftKey={review ? undefined : `${lessonKey}:${index}`}
+          kept={kept}
+          onKeep={onKeep}
           check={(answer, signal) =>
             checkEssay({ lesson: lessonKey, step: index, answer, lang }, signal)
           }
@@ -82,6 +109,8 @@ export function BlockView({
           solution={block.solution}
           tests={block.tests}
           visual={block.visual}
+          kept={kept}
+          onKeep={onKeep}
           onDone={onDone}
         />
       )

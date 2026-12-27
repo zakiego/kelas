@@ -13,12 +13,16 @@ import { Textarea } from "@/components/ui/textarea"
 import { useUi } from "@/i18n"
 import { MAX_ESSAY_CHARS, type EssayReply } from "@/lib/essay"
 import { cn } from "@/lib/utils"
+import type { Kept } from "./kept"
 
 type Props = {
   question: string
   sample: string
   // Where the answer is kept, so going back to reread a step doesn't lose it.
+  // Left out in a review, where only `kept` brings an answer back.
   draftKey?: string
+  kept?: Kept
+  onKeep?: (kept: Kept) => void
   check: (answer: string, signal: AbortSignal) => Promise<EssayReply>
   done?: boolean
   onDone: () => void
@@ -52,14 +56,16 @@ export function EssayBlock({
   question,
   sample,
   draftKey,
+  kept,
+  onKeep,
   check,
   done = false,
   onDone,
 }: Props) {
   const ui = useUi()
   const t = ui.essay
-  const [text, setText] = useState("")
-  const [tries, setTries] = useState(0)
+  const [text, setText] = useState(kept?.text ?? "")
+  const [tries, setTries] = useState(kept?.tries ?? 0)
   const [fails, setFails] = useState(0)
   const [checking, setChecking] = useState(false)
   const [reply, setReply] = useState<EssayReply | null>(null)
@@ -76,12 +82,15 @@ export function EssayBlock({
       setText(draft.text)
       setTries(draft.tries)
     }
-    return () => request.current?.abort()
   }, [draftKey])
+
+  // On its own, because the draft key can go away while a check is running.
+  useEffect(() => () => request.current?.abort(), [])
 
   const keep = (next: Draft) => {
     setText(next.text)
     setTries(next.tries)
+    onKeep?.(next)
     if (draftKey) saveDraft(draftKey, next)
   }
 
