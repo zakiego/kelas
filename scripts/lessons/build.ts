@@ -3,6 +3,7 @@ import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 import bash from "shiki/dist/langs/bash.mjs"
 import go from "shiki/dist/langs/go.mjs"
 import javascript from "shiki/dist/langs/javascript.mjs"
+import python from "shiki/dist/langs/python.mjs"
 import rust from "shiki/dist/langs/rust.mjs"
 import tsx from "shiki/dist/langs/tsx.mjs"
 import vitesseLight from "shiki/dist/themes/vitesse-light.mjs"
@@ -13,11 +14,19 @@ import type { Block, ColorRun, Path, Snippet } from "@/lessons/types"
 
 const highlighter = createHighlighterCoreSync({
   themes: [vitesseLight],
-  langs: [bash, go, javascript, rust, tsx],
+  langs: [bash, go, javascript, python, rust, tsx],
   engine: createJavaScriptRegexEngine(),
 })
 
-const LANGS = new Set(["bash", "go", "javascript", "js", "rust", "tsx"])
+const LANGS = new Set([
+  "bash",
+  "go",
+  "javascript",
+  "js",
+  "python",
+  "rust",
+  "tsx",
+])
 
 // The whole sample as [length, color] pairs, spaces and line breaks included.
 function withColors(code: Snippet): Snippet {

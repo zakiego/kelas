@@ -60,5 +60,15 @@
   "javascript/checkpoint-basic": 5,
   "jwt/checkpoint-basic": 5,
   "typescript/checkpoint-basic": 5,
-  "ui-sdk/checkpoint-basic": 5
+  "ui-sdk/checkpoint-basic": 5,
+  "machine-learning/checkpoint-basic": 6,
+  "machine-learning/draw-a-line": 4,
+  "machine-learning/features-and-labels": 5,
+  "machine-learning/how-wrong": 5,
+  "machine-learning/keep-some-back": 5,
+  "machine-learning/rules-or-examples": 4,
+  "machine-learning/same-scale": 5,
+  "machine-learning/step-size": 4,
+  "machine-learning/two-knobs": 6,
+  "machine-learning/which-way-is-down": 6
 }

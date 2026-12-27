@@ -126,7 +126,7 @@ The step types are `read`, `quiz`, `write`, `essay`, `hash-lab` and `code`. A `w
 | Passwords, Web attacks, Log in with another site, Passkeys | Yes, with `js`, `http` and essays | More headers in `http` (the same work as above) |
 | Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
 | Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
-| Machine learning | Yes, in `js`, for lessons without a picture | A `plot` drawing next to a `write` step: the points, the learner's line or border, and the error. Without it the numbers mean nothing |
+| Machine learning | Basic, yes: the `plot` drawing shows the points, the learner's line and how far off it is | For Intermediate: two kinds of points and the border between them, in the same drawing |
 | How LLMs work | Yes, with a tiny model in `js` | A real token list for the tokens lesson. Pick a small one and check its size |
 
 ## Paths
@@ -665,22 +665,34 @@ Source: WebAuthn Level 3 and the passkeys.dev docs.
 
 Everything is built from scratch in JavaScript, because that runs here and the learner knows it. Lessons marked Py also show the same thing in Python with scikit-learn or PyTorch, to read and not to write.
 
-**Basic, blocked by the `plot` drawing.** After this you can train a small model and say how wrong it is.
+**Basic, live.** After this you can train a small model and say how wrong it is.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | Rules or examples | Learning is finding the rule from answers | Sort five problems into "write a rule" and "learn it" |
 | Features and labels | What you know, and what you want to know | Turn a house into numbers |
-| Draw a line | A model is a guess with knobs | Predict a price from a size |
+| Draw a line | A model is a guess with a knob | Predict a price from a size |
 | How wrong | One number for all the mistakes (mean squared error) | Compare two lines |
-| Which way is down | Nudge the knob and see if the error falls (gradient descent) | Take one step on the slope |
-| The step size | Too big jumps over, too small never arrives (learning rate) | Pick one that gets there |
+| Which way is down | Nudge the knob and see if the loss falls (the slope) | Take one step on the slope |
+| The step size | Too big jumps over, too small never arrives (gradient descent, learning rate) | Pick one that gets there |
 | Same scale | A knob for 150 square meters and one for 3 rooms need numbers of the same size | Scale a column, and watch it arrive |
 | Two knobs | The same step, for slope and start | Fit a line. Py, with a note that `LinearRegression` solves it without steps |
 | Keep some back | Test on examples it never saw | Split the data, and beat always guessing the average |
 | Checkpoint: house prices | | Fit, test and explain a model |
 
 Tried while planning: on raw sizes from 50 to 200, two knobs either blow up or crawl for 10,000 steps. Scaled, they arrive within 1,000. So the scale lesson has to come before the second knob.
+
+What writing it showed, all the agent's picks:
+
+- The first model has one knob and starts at 0: rooms times what a room is worth. Then the slope, the step size and the scale can each be taught with one number, and the second knob comes last. Rooms (1 to 4) come first and square meters (50 to 200) after, so the scale lesson starts from a walk that worked and now blows up.
+- The slope is half the difference between the loss one turn higher and one turn lower. For a squared loss that's exact, so the numbers are round and a learner can check them. Advanced has to say that this costs two runs per knob, and that's why backpropagation exists.
+- "Slope" is only for the loss. The line has a `start` and a `perSize`, never a slope, or the same word means two things.
+- The word is loss, not error, because an error in this app is code that stops.
+- A row is an array, `[size, price]`, because JavaScript Basic has no objects. A counting `for` loop is always given and explained in the prompt, never asked for.
+- The best line is a round number in every set of houses (200 a room, or 100 + 800 for the biggest size), and most houses miss it by 10 to 30. Change a price and that's gone, so run the numbers again.
+- The learner's `if` answers print "turn up" and "turn down", because walking downhill can mean turning the knob up.
+
+Intermediate can use: rows as arrays, `loss`, `start` and `perSize`, the split and the lazy guess. It still has to build: points of two kinds and a border in the `plot` drawing (see `Plot` in `types.ts`), and data where the classes overlap. It has to say that one test pile of two houses was only for practice, and that squared error isn't the only loss.
 
 **Intermediate.** After this you can tell a good model from one that only looks good.
 
@@ -769,7 +781,7 @@ Prices and model names change every month, so lessons use made-up ones and say s
 Each wave makes at least one track better on its own. One thread per path. Two threads never work on the same path or the same runner at once. Everything below wave 5 is a direction, not a promise: look at what people finish before going on.
 
 1. **Holes in what's live.** JavaScript Objects and Both, either, not. Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
-2. **What Zaki asked for first.** The `plot` drawing, then Machine learning Basic. At the same time How LLMs work Basic, which needs nothing. Together they open the AI track.
+2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic is next, and needs nothing.
 3. **New with today's steps.** Passwords, How the web works Basic, Algorithms Basic, Web attacks Basic.
 4. **The runner waits for promises.** Then JavaScript Intermediate, because most of what follows leans on it.
 5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, TypeScript Intermediate, Build an API, Testing Basic.

@@ -33,8 +33,13 @@ Glossary, the same in every path:
 | wristband, ticket stub | gelang konser, tiket penitipan |
 | authentication, authorization | autentikasi, otorisasi |
 | teammate | rekan setim |
+| knob (of a model) | kenop |
+| feature, label | fitur, label |
+| guess, miss, times itself | tebakan, selisih (meleset for being off), dikuadratkan |
+| slope (of the loss) | kemiringan |
+| valley, hill | lembah, bukit |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -194,3 +199,16 @@ Code and what it prints stay in English, comments in code are translated. When a
   - On the path page the level someone is in is open and the others are closed, because a path can get 27 lessons long. Opening one slides, but nothing moves when the page loads.
   - Sorted: hashing is ideas first (Basic) and building one second (Intermediate). In hash tables, using `Map` moved before building a table, and storing a value with a key became its own lesson. Auth goes from who's asking (Basic) to attacks (Intermediate) to expiry and logging out (Advanced). Everything else is Basic. "Pick the storage" stays a lesson, because its cases cover the whole path but not logging out.
   - Fixed on the way, after a review by a fresh reader as a teacher: the password lesson says real sites use a slow hash with something random mixed in, JWTs say base64url, the right answer is no longer the first option in every hashing quiz, and signs like `%`, `!` and `&&` are explained before a step needs them.
+- 2026-12-27, machine learning, the plot: a chart next to a `write` step that shows what the learner's code does. The orchestrator thread asked for it, for Zaki's "Tambah dong learning path machine learning". How it looks and works is the agent's pick, not Zaki's.
+  - The points are there from the start. Everything else comes from running the code: the line at 41 places, and where the walk went. Nothing in it is faked, so a wrong answer draws a wrong line.
+  - It changes on Run, not while typing. The line slides from the last one to the new one, and the last one stays as a dashed line, so better or worse is something you see. One sentence above the chart says it too: how far off it is, and if that's better than before.
+  - Not by color alone: points are round, the line is solid, the last run is dashed, a miss is dotted. The picture is hidden from screen readers. They get the sentence and a list with the real value and the line's value for each point.
+  - Labels are HTML and the lines are SVG that stretches, so text is the same size at 320px and on a desktop. The card has its full height before the first run.
+  - It draws one of two things: houses with a line, or the loss for every knob with the learner's steps on it. Something off the chart is said in words, because a walk can end at 1e30.
+  - `Plot` in `types.ts` is only data and two pieces of code, `line` and `walk`. Two kinds of points and a border fit next to those, and aren't built yet.
+- 2026-12-27, code you've seen: a step can fold the start of its given code away (`fold`), as one line that says how many lines there are. The agent's pick, not Zaki's. The machine learning steps lean on functions from earlier steps, and on a phone that was a page of old code above the editor. It still runs, the checks still see it, and opening it is one tap. Never fold something the learner hasn't seen.
+- 2026-12-27, machine learning scenes: six drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a small town on violet hills in the evening (hue 300, the furthest from the other paths), in `learning-world.tsx`. The model is always the same mint robot with its knob on its belly. A room is a lit window, a real price is a square white tag, a guess is a round mint tag with a dashed edge.
+  - One idea each: three prices become a line in the robot's head, a rope over the roofs that follows a knob, misses that become squares of tiles, a robot in fog, three walks with different steps, and two houses under a sheet while the robot learns.
+  - Facts the drawings must keep: roofs in the rope scene are as high as their prices. The tiles are counted (1, 4 and 16 make 21, so 7 each). The walks are the real math of a round valley, times 0.9, -1.15 and 0.4 each step. The robot in the covers scene learns 200 a room from the three open houses alone. In the fog it never sees the valley before it's there.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all six. After that the misses first lie down as a row of tiles, the tiny steps lost their arcs, the start got a flag with a word, and a house on the hill went away because it looked like the goal.

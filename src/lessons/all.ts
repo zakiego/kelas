@@ -13,6 +13,7 @@ import { hashTables } from "./paths/hash-tables"
 import { hashing } from "./paths/hashing"
 import { javascript } from "./paths/javascript"
 import { jwt } from "./paths/jwt"
+import { machineLearning } from "./paths/machine-learning"
 import { typescript } from "./paths/typescript"
 import { uiSdk } from "./paths/ui-sdk"
 import { tracks } from "./tracks"
@@ -28,6 +29,7 @@ const paths = [
   jwt,
   auth,
   go,
+  machineLearning,
 ] as const
 
 type AnyPath = (typeof paths)[number]

@@ -5,12 +5,19 @@ import { Spinner } from "@/components/ui/spinner"
 import { LiveBuckets } from "./bucket-board"
 import { CodeEditor } from "./code-editor"
 import type { Kept } from "./kept"
+import { LivePlot } from "./live-plot"
 import { CodeSnippet, RichText } from "./snippet"
 import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
 import type { Draft } from "@/lib/drafts"
 import { faultText } from "@/lib/fault"
-import { gradeWrite, joinCode, noteText, type Grade } from "@/lib/grade-write"
+import {
+  gradeWrite,
+  guard,
+  joinCode,
+  noteText,
+  type Grade,
+} from "@/lib/grade-write"
 import { reduceMotion } from "@/lib/motion"
 import { recover } from "@/lib/release"
 import { warmRunner } from "@/lib/run-code"
@@ -73,8 +80,9 @@ export function WriteBlock({
   )
   const origin = (code: string) => typed.current.get(code.trim()) ?? code.trim()
   const [answer, setAnswer] = useState(false)
+  const whole = (mine: string) => joinCode(before, guard(mine), after)
   const [drawn, setDrawn] = useState(
-    done ? joinCode(before, src, after) : visual?.start
+    done ? whole(src) : visual?.kind === "buckets" ? visual.start : undefined
   )
 
   const help = useRef<HTMLDivElement>(null)
@@ -115,7 +123,7 @@ export function WriteBlock({
   }, [grade])
 
   // The code also stays put while the left side scrolls, so help that lands under
-  // the bucket drawing can come into view. In one column that would pull the code
+  // the drawing can come into view. In one column that would pull the code
   // away.
   const showHelp = () => {
     if (!sideBySide(root.current)) return
@@ -124,13 +132,18 @@ export function WriteBlock({
       behavior: reduceMotion() ? "instant" : "smooth",
     })
   }
-  // A run also redraws the buckets, a moment later and maybe taller, so the help
+  // A run also redraws the picture, a moment later and maybe taller, so the help
   // waits for that.
   const drawing = useRef(false)
   useEffect(() => {
     // Hints that came back with a draft don't scroll the page.
     if ((grade || answer) && !drawing.current) showHelp()
   }, [grade, answer])
+
+  const onDrawn = () => {
+    if (drawing.current) showHelp()
+    drawing.current = false
+  }
 
   const run = async (pressed = true) => {
     setRunning(true)
@@ -142,7 +155,7 @@ export function WriteBlock({
     setRunning(false)
     setGrade(res)
     if (visual && !res.error) {
-      const next = joinCode(before, src, after)
+      const next = whole(src)
       drawing.current = next !== drawn
       setDrawn(next)
     }
@@ -217,15 +230,11 @@ export function WriteBlock({
         <p className="font-medium">
           <RichText text={block.prompt} />
         </p>
-        {visual && drawn && (
-          <LiveBuckets
-            fn={visual.fn}
-            src={drawn}
-            onDrawn={() => {
-              if (drawing.current) showHelp()
-              drawing.current = false
-            }}
-          />
+        {visual?.kind === "buckets" && drawn && (
+          <LiveBuckets fn={visual.fn} src={drawn} onDrawn={onDrawn} />
+        )}
+        {visual?.kind === "plot" && (
+          <LivePlot plot={visual} src={drawn} onDrawn={onDrawn} />
         )}
       </div>
       <CodeEditor
@@ -244,6 +253,7 @@ export function WriteBlock({
         fileName={`main.${lang}`}
         live={false}
         before={before}
+        fold={block.fold}
         after={after}
         minRows={3}
         placeholder={t.placeholder}

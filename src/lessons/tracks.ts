@@ -84,6 +84,22 @@ export const tracks = [
       },
     ],
   },
+  {
+    slug: "ai",
+    title: "AI and machine learning",
+    summary:
+      "From your first line of code to a model that learns from examples",
+    stages: [
+      {
+        title: "Write code",
+        parts: [{ path: "javascript", levels: ["basic"] }],
+      },
+      {
+        title: "Learn from examples",
+        parts: [{ path: "machine-learning" }],
+      },
+    ],
+  },
 ] as const satisfies Tracks
 
 type Tracks = readonly (Omit<Track, "stages"> & {

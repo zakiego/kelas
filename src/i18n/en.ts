@@ -189,6 +189,7 @@ export const en = {
       `${n} ${n === 1 ? "suggestion" : "suggestions"}, Down arrow to choose`,
     format: "Format",
     formatAbout: "Line breaks and spacing",
+    earlier: (lines: number) => `Code you've seen, ${lines} lines`,
     notes: {
       tidy: "Formatted",
       unread: "Can't format this yet. It isn't finished or has a typo",
@@ -266,6 +267,29 @@ export const en = {
     more: "More buckets",
     size: (n: number) => `${n} buckets`,
     none: "No bucket",
+  },
+
+  plot: {
+    drawn: "This is what your code gives",
+    first: "Press Run to see what your code does",
+    // One of the three below can follow, after a comma.
+    off: (n: string) => `Off by ${n} on average`,
+    loss: (n: string) => `Loss ${n}`,
+    closer: "better than before",
+    further: "worse than before",
+    same: "the same as before",
+    walked: (from: string, to: string) => `Loss went from ${from} to ${to}`,
+    away: "It jumped off the chart",
+    outside: "Your line is outside the chart",
+    none: "There's no number to draw yet",
+    real: "Real",
+    line: "Your line",
+    before: "Last run",
+    steps: "Your steps",
+    // Only for screen readers.
+    point: (axis: string, x: string, real: string, yours: string): string =>
+      `${axis} ${x}: real ${real}, your line ${yours}`,
+    thousand: (n: string) => `${n}k`,
   },
 
   tutor: {
