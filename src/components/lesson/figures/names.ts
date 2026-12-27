@@ -13,6 +13,7 @@ export const FIGURES = {
   typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
   llms: ["blocks", "next-block", "wheel", "desk", "print", "order"],
+  shop: ["photos", "price-stamp"],
   web: ["cable", "parts", "moved", "twice", "signs", "postcard"],
 } as const
 

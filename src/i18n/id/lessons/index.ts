@@ -9,6 +9,7 @@ import { javascript } from "./javascript"
 import { jwt } from "./jwt"
 import { machineLearning } from "./machine-learning"
 import { python } from "./python"
+import { sql } from "./sql"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
 
@@ -49,6 +50,7 @@ export const lessons: LessonTexts = {
       stages: [
         "Tulis kode",
         "Jawab request",
+        "Simpan data",
         "Cari data dengan cepat",
         "Buat orang bisa login",
       ],
@@ -69,6 +71,7 @@ export const lessons: LessonTexts = {
   paths: {
     javascript,
     python,
+    sql,
     "how-the-web-works": howTheWebWorks,
     typescript,
     "ui-sdk": uiSdk,

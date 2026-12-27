@@ -94,6 +94,7 @@ export const tracks = [
         ],
       },
       { title: "Answer requests", parts: [{ path: "how-the-web-works" }] },
+      { title: "Keep data", parts: [{ path: "sql" }] },
       {
         title: "Find data fast",
         parts: [

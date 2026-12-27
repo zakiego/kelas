@@ -135,5 +135,16 @@
   "how-the-web-works/headers": 6,
   "how-the-web-works/https": 5,
   "how-the-web-works/many-asks": 5,
-  "how-the-web-works/status-codes": 5
+  "how-the-web-works/status-codes": 5,
+  "sql/change": 6,
+  "sql/checkpoint-basic": 6,
+  "sql/conditions": 5,
+  "sql/groups": 6,
+  "sql/having": 5,
+  "sql/join": 5,
+  "sql/join-rows": 5,
+  "sql/null": 5,
+  "sql/rows": 5,
+  "sql/sort": 5,
+  "sql/where": 5
 }

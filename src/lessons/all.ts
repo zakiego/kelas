@@ -17,6 +17,7 @@ import { javascript } from "./paths/javascript"
 import { jwt } from "./paths/jwt"
 import { machineLearning } from "./paths/machine-learning"
 import { python } from "./paths/python"
+import { sql } from "./paths/sql"
 import { typescript } from "./paths/typescript"
 import { uiSdk } from "./paths/ui-sdk"
 import { tracks } from "./tracks"
@@ -27,6 +28,7 @@ const paths = [
   javascript,
   python,
   howTheWebWorks,
+  sql,
   typescript,
   uiSdk,
   hashing,
