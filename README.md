@@ -11,7 +11,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 - **Paths and levels**: a path is one subject with up to three levels: Basic, Intermediate and Advanced. Any level can be started right away. Inside one, a lesson opens once the one before it is passed.
 - **Checkpoints**: every level ends with one small, real task. It's open from the start, so someone who knows the subject can pass it and move on.
 - **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, sort cards into groups, write a line or two of code from an empty editor, or explain it in your own words and have AI check it.
-- **Code in the browser**: JavaScript, TypeScript, Python, SQL, small Go snippets and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
+- **Code in the browser**: JavaScript, TypeScript, Python, SQL, small Go snippets, React and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
 
 ## Stack
 
@@ -28,7 +28,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check:lessons` checks the lessons, `pnpm check:runner` the worker that runs a learner's code, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), and `pnpm check:sql` the SQL runner.
+`pnpm check:lessons` checks the lessons, `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), and `pnpm check:sql` the SQL runner.
 
 ## Add a path
 
@@ -114,6 +114,21 @@ A path can be done in Python and in JavaScript, like machine learning. The learn
 - The words are written once. `{{len(train)|train.length}}` is what differs, Python first, and a name like `perRoom` becomes `per_room` by itself.
 - `src/lessons/in-code.ts` picks one of the two. `stepsOf()` calls it, so a component never sees both.
 - `pnpm check:lessons` checks both, also that each has other right and wrong answers.
+
+### How React runs
+
+`lang: "jsx"` runs real React in a worker, so a render, a key, an effect, a transition and React's own warnings are what people see in their own projects. A level with React in it gets `src/lib/react-kit.ts` with its steps. Other levels download none of it.
+
+- `src/lib/react/engine.ts` is the worker's half: React's development build on a small page of our own (`document.ts`), because a worker has none. `scripts/react/build.ts` bundles it into one file of 115 KB compressed, which downloads when a lesson with React opens. It starts from zero for every run, in about 5 ms.
+- The page acts like a browser where React can tell: events go down and up, a box ticks before its click, Enter sends a form, a form nobody stops loads a new page, Tab moves the focus. It has no layout, so nothing has a size.
+- `app` is what's on the page, as JSX: `"<Counter start={3} />"`. `sim` gets it as `app` and uses it like a person: `press`, `type`, `key`, `wait`, and `screen()` or `line()` for what's there. They're all in `engine.ts`. It finds a button or a field by the name a screen reader says, so a `div` with an `onClick` and a field without a label don't pass, and the learner is told why.
+- Print what happens: `console.log("Press Add: " + app.line())`. Then any markup that shows the same passes. `app.changes()` says what React changed on the page, and `app.warnings()` what it said in the console. The learner sees those warnings too.
+- Time is the runner's clock, so a slow component has to use it up: `while (performance.now() < end) {}`. Then a slow draw takes as long on every device, and a transition gives way at the same moment.
+- A component that keeps drawing is stopped after 300 draws for one press.
+- `files` are other modules, and `web` gives the step a `fetch`, see below.
+- After changing any of it, run `pnpm check:react`.
+
+After a Run the learner can use the component for real (`live-app.tsx`). It runs in a worker of its own on the real clock, and `live-copy.ts` makes the same elements in a `PageFrame` and sends clicks and keys back. The learner's code never leaves the worker. That worker is made from a `data:` address, so its origin is nobody's: it can't read what the app keeps, and a request to the app comes without cookies. Keep it that way, a `blob:` worker has the app's own origin.
 
 The editor suggests names from the given code and from the lists in `src/lib/suggest-words.ts`. When a lesson needs a method or a component that isn't listed there, add it.
 
