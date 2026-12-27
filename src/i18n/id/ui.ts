@@ -6,6 +6,7 @@ const KINDS: Partial<Record<string, string>> = { text: "teks", number: "angka" }
 const kind = (k: string) => KINDS[k] ?? k
 
 export const ui: Ui = {
+  lang: "id",
   settings: {
     title: "Pengaturan",
     language: "Bahasa",
@@ -201,6 +202,8 @@ export const ui: Ui = {
   editor: {
     live: "langsung",
     symbols: "Simbol kode",
+    indent: "Geser baris ke kanan",
+    dedent: "Geser baris ke kiri",
     suggestions: "Saran",
     suggested: (n) => `${n} saran`,
     suggestedKeys: (n) => `${n} saran, panah bawah untuk memilih`,
@@ -231,6 +234,9 @@ export const ui: Ui = {
       "Ada bagian aplikasi yang gagal dimuat, jadi percobaan ini tidak dihitung. Cek koneksimu, lalu tekan Jalankan lagi",
     hint: (n) => `Petunjuk ${n}.`,
     noHints: "Bingung? Caranya ada di pelajaran sebelum ini",
+    pythonLoading: (percent) =>
+      `Mengambil Python, ${percent}%. Ukurannya 5 MB, dan cuma sekali ini`,
+    pythonStarting: "Menyalakan Python",
     oneWay: "Ini salah satu cara menulisnya. Sekarang ketik sendiri",
     untyped: (name) => `${name} belum punya type`,
     alsoWhen: (when, want, got) =>

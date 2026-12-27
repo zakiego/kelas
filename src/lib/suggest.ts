@@ -1,5 +1,6 @@
 import { readCode, type CodeType } from "./code-names"
 import { lastIndex, lex, type Token } from "./code-tokens"
+import { python } from "./python"
 import {
   GO_FMT,
   GO_WORDS,
@@ -28,6 +29,8 @@ const NAMING = /^(?:const|let|var|function|class|type|interface)$/
 // Names for the word being typed, one name at a time. It only reads code the learner
 // can see, so never pass it a step's solution, hints or cases.
 export function suggest({ src, caret, before, after, lang }: Part) {
+  if (lang === "py")
+    return python()?.suggest({ src, caret, before, after }) ?? null
   if (!lang || !LANGS.includes(lang)) return null
   const head = before ? `${before}\n` : ""
   const code = head + src + (after ? `\n${after}` : "")

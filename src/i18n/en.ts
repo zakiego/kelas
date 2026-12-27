@@ -1,10 +1,13 @@
 import type { Corner, Size } from "@/components/lesson/tutor/use-window"
 import type { Block, LevelId } from "@/lessons/types"
 import type { CodeSize } from "@/lib/code-size"
+import type { Lang } from "./lang"
 
 // Every word of the app outside the lessons. `Ui` is the shape a translation has
 // to fill, so a missing or extra string fails the typecheck.
 export const en = {
+  // Which language this is, for words that come with something else.
+  lang: "en" as Lang,
   settings: {
     title: "Settings",
     language: "Language",
@@ -202,6 +205,8 @@ export const en = {
   editor: {
     live: "live",
     symbols: "Code symbols",
+    indent: "Move line right",
+    dedent: "Move line left",
     suggestions: "Suggestions",
     // Only spoken by screen readers.
     suggested: (n: number) => `${n} ${n === 1 ? "suggestion" : "suggestions"}`,
@@ -233,6 +238,9 @@ export const en = {
       "Part of the app didn't load, so this try doesn't count. Check your connection and press Run again",
     hint: (n: number) => `Hint ${n}.`,
     noHints: "Stuck? The lessons before this one teach it",
+    pythonLoading: (percent: string) =>
+      `Getting Python, ${percent}%. It's 5 MB, and only the first time`,
+    pythonStarting: "Starting Python",
     oneWay: "One way to write it. Now type it in yourself",
     untyped: (name: string) => `${name} has no type written on it`,
     // `when` comes from the lesson. The outputs are what the code prints, and an
