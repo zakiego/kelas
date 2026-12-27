@@ -1,22 +1,22 @@
 import type { ReactNode } from "react"
 import { Label, Move, type Point } from "./scene-kit"
 
-// The world the web scenes play in: a snowy valley in the mountains. The browser lives
+// The world the web scenes play in: a snowy valley in the mountains at dawn. The browser lives
 // on one side, the server is a bear with a bakery on the other, and everything between
 // them travels in a cable car. Everyone stands on 0,0.
 
 export const ink = {
-  sky: "oklch(0.91 0.045 272)",
+  sky: "oklch(0.91 0.045 325)",
   sun: "oklch(0.98 0.03 90)",
-  far: "oklch(0.82 0.07 274)",
-  mid: "oklch(0.72 0.09 274)",
-  rock: "oklch(0.5 0.095 274)",
-  snow: "oklch(0.985 0.008 272)",
+  far: "oklch(0.82 0.07 325)",
+  mid: "oklch(0.72 0.09 325)",
+  rock: "oklch(0.5 0.095 325)",
+  snow: "oklch(0.985 0.008 325)",
   river: "oklch(0.8 0.07 225)",
-  dark: "oklch(0.27 0.055 274)",
+  dark: "oklch(0.27 0.055 325)",
   paper: "oklch(0.99 0.006 100)",
-  soft: "oklch(0.91 0.02 272)",
-  gap: "oklch(0.78 0.035 272)",
+  soft: "oklch(0.91 0.02 325)",
+  gap: "oklch(0.78 0.035 325)",
   wood: "oklch(0.64 0.09 62)",
   plank: "oklch(0.5 0.075 55)",
   bear: "oklch(0.52 0.075 50)",
@@ -28,7 +28,7 @@ export const ink = {
   green: "oklch(0.62 0.12 160)",
   yellow: "oklch(0.86 0.15 92)",
   cream: "oklch(0.93 0.06 90)",
-  night: "oklch(0.42 0.05 274)",
+  night: "oklch(0.42 0.05 325)",
 }
 
 export type Mood = "calm" | "happy" | "oh" | "sad"

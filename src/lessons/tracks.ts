@@ -115,15 +115,20 @@ export const tracks = [
     stages: [
       {
         title: "Write code",
+        parts: [{ path: "python", levels: ["basic"] }],
+      },
+      {
+        title: "Learn from examples",
+        parts: [{ path: "machine-learning" }],
+      },
+      // The path after it is written in JavaScript.
+      {
+        title: "Add JavaScript",
         parts: [{ path: "javascript", levels: ["basic"] }],
       },
       {
         title: "Use it well",
         parts: [{ path: "how-llms-work", levels: ["basic"] }],
-      },
-      {
-        title: "Learn from examples",
-        parts: [{ path: "machine-learning" }],
       },
       {
         title: "Write real programs",

@@ -35,7 +35,7 @@ pnpm dev
 2. Add it to the list in `src/lessons/all.ts` and to a stage of at least one track in `src/lessons/tracks.ts`.
 3. Write the Indonesian in `src/i18n/id/lessons/`, one file per path, and add it to `src/i18n/id/lessons/index.ts`. It holds only the words, in the same step order. `pnpm typecheck` lists whatever is missing. The glossary and the voice are in [DESIGN.md](DESIGN.md) under Languages.
 4. Draw its picture in `src/components/path-picture.tsx`: a scene, a small mark and a hue, from the path's own subject. `pnpm typecheck` fails until it's there.
-5. Run `pnpm check:lessons --save` and commit `src/lessons/released.json`. It looks for English left in the Indonesian text, checks that every `write` step accepts its own solution in both languages, and checks the teaching rules.
+5. Run `pnpm check:lessons --save` and commit `src/lessons/released.json`. Python steps also need other right and wrong answers in `scripts/tries/`. The check looks for English left in the Indonesian text, checks that every `write` step accepts its own solution in both languages, and checks the teaching rules.
 
 What to write is in [docs/CURRICULUM.md](docs/CURRICULUM.md), and how to write it in [docs/AUTHORING.md](docs/AUTHORING.md).
 
@@ -59,6 +59,10 @@ Progress is mirrored in the `kelas_progress` cookie, so the server can render it
 ### Step types
 
 Step types live in `src/lessons/types.ts`: `read`, `quiz`, `sort`, `write`, `hash-lab`, `token-lab`, `code` and `essay`. Which one to use is in [docs/AUTHORING.md](docs/AUTHORING.md#pick-the-step-type). For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, and `page: true` gives a js step a stand-in `document` and `localStorage`. `visual: { kind: "plot" }` draws points and what the learner's code returns next to it, and `fold` hides the start of the given code when they've seen it before.
+
+`work` runs a js step once more with a lot of data and counts its steps, so a right answer that does too much work isn't passed. A step is one round of a loop, one call of a function to itself, or one item a built-in goes through: `includes` that looks at 40 items is 40 steps, a sort is n times the halvings of n, and `push`, `get` and `has` are part of the round they're in. So the number is the same on every device. `data` makes the big list and is free. Every other loop counts, given code too. `enough` is what the solution takes, and the check counts it. `most` leaves room for other good ways. Past a million steps the code is stopped. The learner sees both numbers, and which built-in most steps were in. `count-steps.ts` puts the marks in with acorn, which is 35 KB and only loads on these steps, and `tally.ts` counts.
+
+`scripts/tries` holds other answers to a step: `right`, `wrong` and `slow` ones. The check runs them all, and a step with `work` needs all three.
 
 A js step can have more than one file. `files` holds the given ones, and the learner writes `main.js`, or the one named in `file`. The code starts with `main.js`. Those steps load Sucrase, like TypeScript steps do.
 

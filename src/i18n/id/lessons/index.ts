@@ -8,6 +8,7 @@ import { howTheWebWorks } from "./how-the-web-works"
 import { javascript } from "./javascript"
 import { jwt } from "./jwt"
 import { machineLearning } from "./machine-learning"
+import { python } from "./python"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
 
@@ -58,14 +59,16 @@ export const lessons: LessonTexts = {
         "Dari baris kode pertamamu sampai model yang belajar dari contoh",
       stages: [
         "Tulis kode",
-        "Pakai dengan paham",
         "Belajar dari contoh",
+        "Tambah JavaScript",
+        "Pakai dengan paham",
         "Tulis program sungguhan",
       ],
     },
   },
   paths: {
     javascript,
+    python,
     "how-the-web-works": howTheWebWorks,
     typescript,
     "ui-sdk": uiSdk,
