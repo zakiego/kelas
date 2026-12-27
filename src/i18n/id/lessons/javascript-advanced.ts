@@ -182,7 +182,7 @@ export const advanced: Pick<
       {
         title: "Satu dialog di panggung",
         body: 'Di naskah drama ada dialog "Akulah rajanya". Siapa si aku? Yang mengucapkannya, bukan yang menulisnya. `this` juga begitu: di `ana.hi()`, dia itu yang ada di depan titik. Lepaskan function dari object-nya lalu panggil sendirian, dan tidak ada yang bicara: `this` jadi `undefined`. Arrow function tidak punya `this` sendiri. Dia memakai yang ada di sekitarnya.',
-        code: "const ana = {\n  name: \"Ana\",\n  hi() {\n    return `I'm ${this.name}`\n  },\n}\n\nana.hi() // I'm Ana\n\nconst hi = ana.hi\nhi() // error di dalam modul\n\n// bind membuat salinan yang this-nya selalu ana\nconst always = ana.hi.bind(ana)\nalways() // I'm Ana",
+        code: "const ana = {\n  name: \"Ana\",\n  hi() {\n    return `I'm ${this.name}`\n  },\n}\n\nana.hi() // I'm Ana\n\nconst hi = ana.hi\nhi() // error di dalam modul\n\n// bind membuat salinan yang\n// this-nya selalu ana\nconst always = ana.hi.bind(ana)\nalways() // I'm Ana",
       },
       {
         title: "Dialog yang sama untuk Budi",
@@ -238,7 +238,7 @@ export const advanced: Pick<
         title: "Semua pakai arrow",
         question:
           "Rekan setim membaca bahwa arrow membereskan masalah `this`, lalu mengubah semua method jadi arrow. Apa yang terjadi di sebuah modul?",
-        code: "// Di bagian terluar modul, this itu undefined\nconst cart = {\n  total: 40,\n  show: () => {\n    console.log(this.total)\n  },\n}\n\ncart.show()",
+        code: "// Di bagian terluar modul,\n// this itu undefined\nconst cart = {\n  total: 40,\n  show: () => {\n    console.log(this.total)\n  },\n}\n\ncart.show()",
         options: ["Mencetak 40", "Error", "Mencetak 0"],
         why: "Arrow memakai this di sekitarnya. Di sekitar cart cuma ada modulnya. Kurung kurawal object tidak membuat this baru. Jadi: method untuk object-nya, arrow untuk yang kamu tulis di dalamnya",
       },
@@ -263,7 +263,7 @@ export const advanced: Pick<
       {
         title: "Yang ditulis class untukmu",
         body: "`class` menyusun hal yang sama. Method-nya ditaruh satu tingkat ke atas, jadi `press` cuma ada satu, sebanyak apa pun pintu yang kamu buat. Baris dengan `=` berbeda: tiap object baru dapat miliknya sendiri. `new` membuat object, menaruh prototype class itu di atasnya, lalu mengisi baris-baris tadi, dengan `this` sebagai object barunya.",
-        code: "class Door {\n  open = false\n  press() {\n    this.open = !this.open\n  }\n  // Arrow di baris seperti ini tetap ingat pintunya\n  onRing = () => this.press()\n}\n\nconst front = new Door()\nconst back = new Door()\nfront.press()\nfront.open // true\nback.open // false\nfront.press === back.press // true\nsetTimeout(front.onRing, 1000) // menutup front",
+        code: "class Door {\n  open = false\n  press() {\n    this.open = !this.open\n  }\n  // Arrow ini tetap ingat pintunya\n  onRing = () => this.press()\n}\n\nconst front = new Door()\nconst back = new Door()\nfront.press()\nfront.open // true\nback.open // false\nfront.press === back.press // true\n\n// Menutup front sedetik kemudian\nsetTimeout(front.onRing, 1000)",
       },
       {
         title: "Keranjang untuk semua orang",
@@ -298,7 +298,7 @@ export const advanced: Pick<
       {
         title: "Dimasak kalau dipesan",
         body: "Array itu prasmanan: semuanya sudah dimasak sebelum ada yang makan. Generator memasak kalau ada pesanan. `function*` menulisnya. Dia jalan sampai ketemu `yield`, menyerahkan nilai itu, lalu berhenti sebentar tepat di situ. `for...of` meminta yang berikutnya, dan dia lanjut dari tempat yang sama. Kalau kamu berhenti meminta, sisanya tidak pernah dibuat.",
-        code: 'function* menu() {\n  console.log("cooking soup")\n  yield "soup"\n  console.log("cooking rice")\n  yield "rice"\n}\n\nfor (const dish of menu()) {\n  console.log(`eating ${dish}`)\n  break\n}\n\n// Mencetak cooking soup, lalu eating soup',
+        code: 'function* menu() {\n  console.log("cooking soup")\n  yield "soup"\n  console.log("cooking rice")\n  yield "rice"\n}\n\nfor (const dish of menu()) {\n  console.log(`eating ${dish}`)\n  break\n}\n\n// Mencetak cooking soup,\n// lalu eating soup',
       },
       {
         title: "Dua cetakan",
@@ -348,7 +348,7 @@ export const advanced: Pick<
       {
         title: "Pintu lift",
         body: "Kotak pencarian yang bertanya ke server di tiap huruf mengirim enam pertanyaan untuk teapot, dan lima di antaranya sia-sia. Lift lebih pintar: tiap orang baru membuat pintunya menunggu lagi, dan dia baru berangkat setelah tidak ada yang datang sebentar. Itu namanya debounce. `setTimeout` memberimu nomor timernya, dan `clearTimeout` dengan nomor itu menghentikannya.",
-        code: 'const timer = setTimeout(ring, 1000)\nclearTimeout(timer) // tidak pernah berbunyi\nclearTimeout(undefined) // boleh, tidak terjadi apa-apa\n\n// Yang akan kamu buat\nconst search = debounce(ask, 300)\nsearch("t")\nsearch("te")\nsearch("tea")\n// 300 ms kemudian: ask("tea"), sekali',
+        code: 'const timer = setTimeout(ring, 1000)\nclearTimeout(timer) // batal\n// Boleh, tidak terjadi apa-apa\nclearTimeout(undefined)\n\n// Yang akan kamu buat\nconst search = debounce(ask, 300)\nsearch("t")\nsearch("te")\nsearch("tea")\n// 300 ms kemudian: ask("tea"), sekali',
       },
       {
         title: "Baru setelah huruf terakhir",
@@ -428,7 +428,7 @@ export const advanced: Pick<
       {
         title: "Catatan di pintu kulkas",
         body: "Kamu mencari nomor telepon, menulisnya di catatan, dan lain kali tinggal membaca catatannya. Itu cache. `Map` memegang catatannya: pertanyaan di satu sisi, jawaban di sisi lain. Tapi catatan itu berisi apa yang benar saat kamu menulisnya. Kalau nomornya ganti, catatannya salah dan dia tidak bilang apa-apa. Membuangnya tepat waktu, itu yang sulit.",
-        code: 'const notes = new Map()\nnotes.set("Ana", "0812")\nnotes.has("Ana") // true\nnotes.get("Ana") // 0812\nnotes.delete("Ana") // semuanya: notes.clear()\nnotes.get("Ana") // undefined',
+        code: 'const notes = new Map()\nnotes.set("Ana", "0812")\nnotes.has("Ana") // true\nnotes.get("Ana") // 0812\nnotes.delete("Ana")\nnotes.get("Ana") // undefined\nnotes.clear() // lupa semuanya',
       },
       {
         title: "Sekali kerja per pertanyaan",
@@ -518,7 +518,7 @@ export const advanced: Pick<
       {
         title: "Balon dan talinya",
         body: "Tiap object itu balon, dan apa pun yang bisa mencapainya memegang talinya: variabel, daftar, listener. Kalau tidak ada lagi tali dari halaman yang menuju ke sana, balonnya terbang sendiri. Itu garbage collection. Satu tali yang kelupaan sudah cukup untuk menahannya. Itulah kebocoran memori: sesuatu yang tidak dibutuhkan, tapi masih ada yang memegang.",
-        code: '// Halaman memanggil draw di tiap resize. Jadi dia\n// memegang draw, dan draw memegang rows\nconst draw = () => paint(rows)\npage.addEventListener("resize", draw)\n\n// Lepaskan, dengan function yang sama\npage.removeEventListener("resize", draw)',
+        code: '// Halaman memanggil draw di tiap\n// resize. Jadi dia memegang draw,\n// dan draw memegang rows\nconst draw = () => paint(rows)\npage.addEventListener("resize", draw)\n\n// Lepas, dengan function yang sama\npage.removeEventListener("resize", draw)',
       },
       {
         title: "Diisi null",
@@ -657,7 +657,7 @@ export const advanced: Pick<
         title: "Panel dengan dua listener",
         question:
           "Listener juga menerima `signal`. Ada yang menutup panel ini, lalu ukuran jendelanya berubah. Apa yang terjadi?",
-        code: 'const panel = new AbortController()\nconst { signal } = panel\n\npage.addEventListener("resize", draw, { signal })\npage.addEventListener("keydown", type, { signal })\n\n// Saat ditutup\npanel.abort()',
+        code: 'const panel = new AbortController()\nconst { signal } = panel\n\npage.addEventListener("resize", draw, {\n  signal,\n})\npage.addEventListener("keydown", type, {\n  signal,\n})\n\n// Saat ditutup\npanel.abort()',
         options: [
           "draw jalan, abort cuma menghentikan request",
           "Tidak ada, dua listener itu sudah hilang",

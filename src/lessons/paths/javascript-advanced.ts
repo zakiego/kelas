@@ -418,7 +418,7 @@ setTimeout(() => {
           body: "So far someone else gave you tickets. With `new Promise` you hand them out. The function you give it runs right away and gets two buttons: `resolve` calls the number and hands over the food, `reject` says there won't be any. Only the first press counts. When nobody presses, whoever holds the ticket waits forever.",
           code: {
             lang: "js",
-            src: 'const wait = (ms) =>\n  new Promise((resolve) => {\n    setTimeout(resolve, ms)\n  })\n\nawait wait(1000)\n\nconst flip = () =>\n  new Promise((resolve, reject) => {\n    if (Math.random() < 0.5) resolve("heads")\n    else reject(new Error("tails"))\n  })',
+            src: 'const wait = (ms) =>\n  new Promise((resolve) => {\n    setTimeout(resolve, ms)\n  })\n\nawait wait(1000)\n\nconst flip = () =>\n  new Promise((resolve, reject) => {\n    const coin = Math.random()\n    if (coin < 0.5) resolve("heads")\n    else reject(new Error("tails"))\n  })',
           },
         },
         {
@@ -551,7 +551,7 @@ try {
           figure: "play",
           code: {
             lang: "js",
-            src: "const ana = {\n  name: \"Ana\",\n  hi() {\n    return `I'm ${this.name}`\n  },\n}\n\nana.hi() // I'm Ana\n\nconst hi = ana.hi\nhi() // an error in a module\n\n// bind makes a copy where this is always ana\nconst always = ana.hi.bind(ana)\nalways() // I'm Ana",
+            src: "const ana = {\n  name: \"Ana\",\n  hi() {\n    return `I'm ${this.name}`\n  },\n}\n\nana.hi() // I'm Ana\n\nconst hi = ana.hi\nhi() // an error in a module\n\n// bind makes a copy where\n// this is always ana\nconst always = ana.hi.bind(ana)\nalways() // I'm Ana",
           },
         },
         {
@@ -656,7 +656,7 @@ console.log(shop.withFee())`,
             "A teammate read that arrows fix `this` and made every method an arrow. What does this do in a module?",
           code: {
             lang: "js",
-            src: "// At the top of a module, this is undefined\nconst cart = {\n  total: 40,\n  show: () => {\n    console.log(this.total)\n  },\n}\n\ncart.show()",
+            src: "// At the top of a module,\n// this is undefined\nconst cart = {\n  total: 40,\n  show: () => {\n    console.log(this.total)\n  },\n}\n\ncart.show()",
           },
           options: ["It prints 40", "It's an error", "It prints 0"],
           answer: 1,
@@ -697,7 +697,7 @@ console.log(shop.withFee())`,
           body: "`class` sets up the same thing. Its methods go one step up, so there's one `press`, however many doors you make. A line with `=` is different: every new object gets its own. `new` makes an object, puts the class's prototype one step up, and fills in those lines with `this` as the new object.",
           code: {
             lang: "js",
-            src: "class Door {\n  open = false\n  press() {\n    this.open = !this.open\n  }\n  // An arrow in such a line keeps its own door\n  onRing = () => this.press()\n}\n\nconst front = new Door()\nconst back = new Door()\nfront.press()\nfront.open // true\nback.open // false\nfront.press === back.press // true\nsetTimeout(front.onRing, 1000) // closes front",
+            src: "class Door {\n  open = false\n  press() {\n    this.open = !this.open\n  }\n  // This arrow keeps its own door\n  onRing = () => this.press()\n}\n\nconst front = new Door()\nconst back = new Door()\nfront.press()\nfront.open // true\nback.open // false\nfront.press === back.press // true\n\n// Closes front a second later\nsetTimeout(front.onRing, 1000)",
           },
         },
         {
@@ -840,7 +840,7 @@ console.log(last)`,
           body: "`for...of` has no magic. It calls `next()` until the answer says `done`. Anything that answers like that is an iterator. Arrays and texts can give you one, and that's why the same loop works on all of them. `[...menu()]` asks the same way, and puts every value in an array.",
           code: {
             lang: "js",
-            src: 'function* menu() {\n  yield "soup"\n  yield "rice"\n}\n\nconst dish = menu()\ndish.next() // {"value":"soup","done":false}\ndish.next() // {"value":"rice","done":false}\ndish.next() // {"value":undefined,"done":true}',
+            src: 'function* menu() {\n  yield "soup"\n  yield "rice"\n}\n\nconst dish = menu()\ndish.next()\n// {"value":"soup","done":false}\ndish.next()\n// {"value":"rice","done":false}\ndish.next()\n// {"value":undefined,"done":true}',
           },
         },
         {
@@ -914,7 +914,7 @@ console.log(\`\${asked()} pages\`)`,
           body: "A search box that asks the server on every letter sends six questions for teapot, and five are for nothing. An elevator does it better: every new person makes the door wait again, and it leaves once nobody came for a moment. That's a debounce. `setTimeout` gives you a number for its timer, and `clearTimeout` with that number stops it.",
           code: {
             lang: "js",
-            src: 'const timer = setTimeout(ring, 1000)\nclearTimeout(timer) // it never rings\nclearTimeout(undefined) // fine, does nothing\n\n// What you\'ll build\nconst search = debounce(ask, 300)\nsearch("t")\nsearch("te")\nsearch("tea")\n// 300 ms later: ask("tea"), once',
+            src: 'const timer = setTimeout(ring, 1000)\nclearTimeout(timer) // it never rings\n// Fine, this does nothing\nclearTimeout(undefined)\n\n// What you\'ll build\nconst search = debounce(ask, 300)\nsearch("t")\nsearch("te")\nsearch("tea")\n// 300 ms later: ask("tea"), once',
           },
         },
         {
@@ -1057,7 +1057,7 @@ city("Bogor")`,
           body: "You look up a phone number, write it down and next time you read your note. That's a cache. A `Map` holds the notes: a question on one side, the answer on the other. But a note says what was true back then. When the number changes, it's wrong and doesn't tell you. Throwing it away in time is the hard part.",
           code: {
             lang: "js",
-            src: 'const notes = new Map()\nnotes.set("Ana", "0812")\nnotes.has("Ana") // true\nnotes.get("Ana") // 0812\nnotes.delete("Ana") // notes.clear() for all\nnotes.get("Ana") // undefined',
+            src: 'const notes = new Map()\nnotes.set("Ana", "0812")\nnotes.has("Ana") // true\nnotes.get("Ana") // 0812\nnotes.delete("Ana")\nnotes.get("Ana") // undefined\nnotes.clear() // forgets all',
           },
         },
         {
@@ -1273,7 +1273,7 @@ console.log(await priceOf("cake"), await priceOf("cake"))`,
           figure: "balloons",
           code: {
             lang: "js",
-            src: '// The page calls draw on every resize. So it\n// holds draw, and draw holds rows\nconst draw = () => paint(rows)\npage.addEventListener("resize", draw)\n\n// Lets go, with the same function\npage.removeEventListener("resize", draw)',
+            src: '// The page calls draw on every\n// resize. So it holds draw, and\n// draw holds rows\nconst draw = () => paint(rows)\npage.addEventListener("resize", draw)\n\n// Lets go, with the same function\npage.removeEventListener("resize", draw)',
           },
         },
         {
@@ -1545,7 +1545,7 @@ setTimeout(() => onType("te"), 1000)`,
             "A listener takes a `signal` too. Someone closes this panel, and then the window gets another size. What happens?",
           code: {
             lang: "js",
-            src: 'const panel = new AbortController()\nconst { signal } = panel\n\npage.addEventListener("resize", draw, { signal })\npage.addEventListener("keydown", type, { signal })\n\n// On close\npanel.abort()',
+            src: 'const panel = new AbortController()\nconst { signal } = panel\n\npage.addEventListener("resize", draw, {\n  signal,\n})\npage.addEventListener("keydown", type, {\n  signal,\n})\n\n// On close\npanel.abort()',
           },
           options: [
             "draw runs, abort only stops requests",
