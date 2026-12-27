@@ -72,5 +72,12 @@
   "machine-learning/two-knobs": 6,
   "machine-learning/which-way-is-down": 6,
   "javascript/both-either-not": 5,
-  "javascript/objects": 6
+  "javascript/objects": 6,
+  "how-llms-work/ask-well": 5,
+  "how-llms-work/checkpoint-basic": 6,
+  "how-llms-work/spin-the-wheel": 5,
+  "how-llms-work/sure-and-wrong": 6,
+  "how-llms-work/the-desk": 6,
+  "how-llms-work/tokens": 6,
+  "how-llms-work/what-comes-next": 6
 }

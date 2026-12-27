@@ -95,6 +95,10 @@ export const tracks = [
         parts: [{ path: "javascript", levels: ["basic"] }],
       },
       {
+        title: "Use it well",
+        parts: [{ path: "how-llms-work", levels: ["basic"] }],
+      },
+      {
         title: "Learn from examples",
         parts: [{ path: "machine-learning" }],
       },
