@@ -83,7 +83,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | --- | --- |
 | JavaScript Intermediate, Go Basic, LLMs Basic | JavaScript Basic |
 | TypeScript Basic | JavaScript Basic |
-| TypeScript Intermediate | JavaScript Intermediate |
+| TypeScript Intermediate | TypeScript Basic, JavaScript Intermediate |
 | HTML and CSS Basic, How the web works Basic, Hashing Basic, SQL Basic, Git Basic | Nothing |
 | React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic |
 | ui-sdk | React Basic |
@@ -112,7 +112,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | --- | --- | --- |
 | JavaScript Intermediate | Yes | Nothing |
 | JavaScript Advanced | Yes. Tasks and microtasks run in the real order, and a busy loop makes a timer late. `AbortController` is the browser's own | Nothing |
-| TypeScript | Yes. Probes check types already | Nothing |
+| TypeScript | Yes. Probes check types, and `again` checks them once more after the given code changed | Nothing |
 | HTML and CSS | No | An `html` language: the learner's markup in an `<iframe sandbox="allow-same-origin">`, where scripts can't run, checked by asking the page what's in it and where it is. No download |
 | How the web works | Basic, yes. `http` only knows cookie headers | `http` steps for a request line, status and more headers |
 | React | No. `ui-lite.ts` fakes `useState` and ui-sdk parts, one component at a time | Try real React first, in the worker, with a small renderer of our own that prints what's on screen. That keeps keys, effects and batching honest, and a loop can still be stopped. Measure the download. Only if that fails, grow the stand-in, and then React Advanced stays parked |
@@ -218,19 +218,32 @@ Advanced can use: closures, promises, modules and the clock. It still has to say
 | Check before you use | A check tells TypeScript which type it is | Handle text and numbers in one function |
 | Checkpoint: the delivery label | | Type a parcel and handle every kind |
 
-**Intermediate.** After this you can write types that stop a wrong state before it runs.
+**Intermediate, live.** After this you can write types that stop a wrong state before the code runs.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Fill in the type later | A generic links the input's type to the output's | Type `first(list)` for any list |
-| Only types that have it | `extends` limits a generic | Sort anything that has a `date` |
+| Functions have types too | A function type says what goes in and what comes back | Type a function you hand to another one |
+| Read the error from the end | The last line says what's wrong, the ones above it say where | Let the errors lead you through a nested object |
+| Fill in the type later | A generic links the input's type to the output's | Type `first(list)` for any list, also an empty one |
+| Only types that have it | `extends` limits a generic | Find the cheapest of anything with a price |
 | Types from types | `Pick`, `Omit` and `Partial` reuse a shape | Type an update form without copying fields |
-| Lookup shapes | `Record` and `keyof` type a dictionary | Type prices by size and miss none |
+| A value for every name | `Record` types a table of values | Get an error when a status has no text |
+| The names of the fields | `keyof`, and a second blank that remembers which one | Type `column(rows, "total")` |
 | States that can't clash | One shared field tells the shapes apart (discriminated union) | Type loading, failed and done |
 | Did I cover them all | `never` catches a case you forgot | Get an error when a new state is added |
 | Don't trust, check | `unknown` has to be checked before use | Read JSON from a server safely |
 | Check it, keep it exact | `satisfies` checks a value and keeps its own type | Type a config and still get its keys |
-| Checkpoint: the payment status | | Model a payment so a wrong state doesn't compile |
+| Checkpoint: the payment status | | Model a payment so a wrong state is an error |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons more than planned. Function types come first, because JavaScript Intermediate hands functions around and Basic never typed one. Reading errors comes second, because everything after it makes long ones. `Record` and `keyof` were one lesson, and a learner copied the second half without getting it.
+- Each lesson starts from a bug that slips through: `save()` instead of `save`, a list that was empty, a phone number nobody saves, a price of `NaN`, a spinner on top of an error, a refund shown as Paid, a field the server spells differently.
+- The wrong ideas it aims at, each with its own step: `any` handles every type, `T` can be two things at once, `extends` says everything about T, a type removes fields or keeps extra ones out, an optional field and `undefined` are the same, `as` checks something, `never` helps while the code runs, and an error is always where the mistake is.
+- A type is checked the way it's used: probes for what should and shouldn't fit, and `again`, which compiles the answer once more after someone added a field or a status. That's the only honest check for "it has to keep up".
+- `boolean` gets its name here. `switch` isn't used, because no JavaScript lesson has it yet, but the checks accept it. The same goes for `interface`.
+- An `id` that comes along inside a variable passes any type, so the update steps check it by running too.
+- A bank answer nobody can read stays "waiting" and isn't "failed", or people pay twice.
 
 **Advanced.** After this you can type a library so its users never write a type.
 
@@ -804,7 +817,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic is next, and needs nothing.
 3. **New with today's steps.** Passwords, How the web works Basic, Algorithms Basic, Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, TypeScript Intermediate, Build an API, Testing Basic.
+5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, Build an API, Testing Basic. TypeScript Intermediate is live.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Then How the web works Intermediate, Web attacks Intermediate, Log in with another site, Passkeys.
