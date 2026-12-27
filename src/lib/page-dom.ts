@@ -14,7 +14,7 @@ export const EMPTY_PAGE = `<!doctype html>
 
 const words = (s: string) => new Set(s.split(" "))
 
-const TAGS = words(
+export const TAGS = words(
   "a abbr address article aside b bdi bdo blockquote br button caption cite code col colgroup data datalist dd del details dfn dialog div dl dt em fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr i img input ins kbd label legend li main mark menu meter nav ol optgroup option output p picture pre progress q s samp search section select small span strong style sub summary sup table tbody td textarea tfoot th thead time tr u ul var wbr"
 )
 const ATTRIBUTES = words(
@@ -43,7 +43,7 @@ export type Pics = Record<string, string>
 export const readPage = (html: string) =>
   new DOMParser().parseFromString(html, "text/html")
 
-const allowed = (name: string) =>
+export const allowed = (name: string) =>
   ATTRIBUTES.has(name) || /^(?:aria|data)-[\w-]+$/.test(name)
 
 function copyAttributes(from: Element, to: Element, pics: Pics) {

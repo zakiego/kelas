@@ -12,7 +12,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 - **Checkpoints**: every level ends with one small, real task. It's open from the start, so someone who knows the subject can pass it and move on.
 - **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, sort cards into groups, write a line or two of code from an empty editor, or explain it in your own words and have AI check it.
 - **Pages in the browser**: an HTML and CSS step shows the learner's page next to the editor while they type, and what a screen reader says about it. The page is in a frame where nothing can run or load.
-- **Code in the browser**: JavaScript, TypeScript, Python, small Go snippets and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
+- **Code in the browser**: JavaScript, TypeScript, Python, SQL, small Go snippets, React and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
 
 ## Stack
 
@@ -20,6 +20,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 - [shadcn/ui](https://ui.shadcn.com) on the [ui-sdk](https://ui-sdk.dev) base, Tailwind CSS 4
 - [Shiki](https://shiki.style) for the colors of code samples (while building, see `scripts/lessons`), [sugar-high](https://sugar-high.vercel.app) for the editor, [Sucrase](https://sucrase.io) to strip TypeScript types
 - [Pyodide](https://pyodide.org) for Python: real CPython, compiled to WebAssembly
+- [SQLite](https://sqlite.org/wasm/doc/trunk/index.md) for SQL, in the WebAssembly build its own makers publish
 
 ## Run it
 
@@ -28,7 +29,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check:lessons` checks the lessons, `pnpm check:runner` the worker that runs a learner's code, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), and `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python).
+`pnpm check:lessons` checks the lessons, `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), and `pnpm check:sql` the SQL runner.
 
 ## Add a path
 
@@ -36,7 +37,7 @@ pnpm dev
 2. Add it to the list in `src/lessons/all.ts` and to a stage of at least one track in `src/lessons/tracks.ts`.
 3. Write the Indonesian in `src/i18n/id/lessons/`, one file per path, and add it to `src/i18n/id/lessons/index.ts`. It holds only the words, in the same step order. `pnpm typecheck` lists whatever is missing. The glossary and the voice are in [DESIGN.md](DESIGN.md) under Languages.
 4. Draw its picture in `src/components/path-picture.tsx`: a scene, a small mark and a hue, from the path's own subject. `pnpm typecheck` fails until it's there.
-5. Run `pnpm check:lessons --save` and commit `src/lessons/released.json`. Python steps also need other right and wrong answers in `scripts/tries/`. The check looks for English left in the Indonesian text, checks that every `write` step accepts its own solution in both languages, and checks the teaching rules.
+5. Run `pnpm check:lessons --save` and commit `src/lessons/released.json`. Python and SQL steps also need other right and wrong answers in `scripts/tries/`. The check looks for English left in the Indonesian text, checks that every `write` step accepts its own solution in both languages, and checks the teaching rules.
 
 What to write is in [docs/CURRICULUM.md](docs/CURRICULUM.md), and how to write it in [docs/AUTHORING.md](docs/AUTHORING.md).
 
@@ -88,6 +89,24 @@ A js step can have more than one file. `files` holds the given ones, and the lea
 - End `before` with an empty line when the learner's code starts at the left edge, because the editor puts the caret where the line above asks for it.
 - Pyodide is under the MPL-2.0 and Python under the PSF license, see `public/licenses.txt`.
 
+### How SQL runs
+
+`lang: "sql"` runs real SQLite in a worker. A path with SQL in it gets `src/lib/sql-kit.ts` with its steps: the runner, the grader, the error messages, Format and the suggestions. Other paths download none of it.
+
+- SQLite is about 0.4 MB compressed and starts downloading when a lesson with SQL opens. Every Run gets a new database in memory, so nothing a learner breaks stays broken.
+- `db` is hidden SQL that makes the tables, and `add` is more of it, for what's different in one step. `show` names the tables to show and `folded` the ones to show closed. They work on every step type. The rows on screen come from running that SQL while building, so they can't be wrong, and only `write` steps send it to the browser.
+- A code sample in a reading step with `run: true` shows its query and the rows it gives.
+- The answer is the rows of the last query. With `sim`, it's the rows of that query, run afterwards, for a step that changes the database. A statement in `sim` under a comment is tried, and gives a row that says "done", "nothing changed" or "refused".
+- `expected` is a table in text. Columns with the same name go together and other names are free, so `SELECT price, title` is as good as `SELECT title, price`. The order of the rows only counts with `ordered: true`. 20 and 20.0 are equal, `NULL` and 0 aren't.
+- `cases` use `add` for other rows. A case that gives the same rows as the step fails the check, because it wouldn't catch an answer typed in by hand.
+- `values` is what the `?` in a query stand for, in order. They're bound, never glued in.
+- `work` counts the steps SQLite itself takes (its virtual machine's), so an index is something you can measure, and the number is the same on every device. Making tables and indexes is free.
+- SQLite runs things that Postgres refuses, and often gives a wrong answer without a word. `sql-lint.ts` refuses them too: a column that isn't in `GROUP BY`, a `JOIN` without `ON`, `==`, and a name from `SELECT` in `WHERE` or `HAVING`. Text in double quotes is turned off in SQLite itself. When it can't follow a query it says nothing, because a right answer that's refused is worse.
+- Foreign keys are on. A transaction that's still open at the end is rolled back, like when a connection closes, and the learner is told.
+- A query stops after 2 seconds, from inside SQLite.
+- `sql-errors.ts` says each mistake in one sentence, in both languages. It matches on SQLite's own texts, so run `pnpm check:sql` after an update. `--print` shows every sentence.
+- Format is ours too (`sql-format.ts`), because it only has to move spaces. It never changes anything else, and leaves text it can't follow as it is.
+
 ### Lessons in two languages
 
 A path can be done in Python and in JavaScript, like machine learning. The learner switches on the step. It's kept in the `kelas_code` cookie, Python when there's none, and progress counts for both. Drafts don't mix, because their key holds the solution.
@@ -96,6 +115,21 @@ A path can be done in Python and in JavaScript, like machine learning. The learn
 - The words are written once. `{{len(train)|train.length}}` is what differs, Python first, and a name like `perRoom` becomes `per_room` by itself.
 - `src/lessons/in-code.ts` picks one of the two. `stepsOf()` calls it, so a component never sees both.
 - `pnpm check:lessons` checks both, also that each has other right and wrong answers.
+
+### How React runs
+
+`lang: "jsx"` runs real React in a worker, so a render, a key, an effect, a transition and React's own warnings are what people see in their own projects. A level with React in it gets `src/lib/react-kit.ts` with its steps. Other levels download none of it.
+
+- `src/lib/react/engine.ts` is the worker's half: React's development build on a small page of our own (`document.ts`), because a worker has none. `scripts/react/build.ts` bundles it into one file of 115 KB compressed, which downloads when a lesson with React opens. It starts from zero for every run, in about 5 ms.
+- The page acts like a browser where React can tell: events go down and up, a box ticks before its click, Enter sends a form, a form nobody stops loads a new page, Tab moves the focus. It has no layout, so nothing has a size.
+- `app` is what's on the page, as JSX: `"<Counter start={3} />"`. `sim` gets it as `app` and uses it like a person: `press`, `type`, `key`, `wait`, and `screen()` or `line()` for what's there. They're all in `engine.ts`. It finds a button or a field by the name a screen reader says, so a `div` with an `onClick` and a field without a label don't pass, and the learner is told why.
+- Print what happens: `console.log("Press Add: " + app.line())`. Then any markup that shows the same passes. `app.changes()` says what React changed on the page, and `app.warnings()` what it said in the console. The learner sees those warnings too.
+- Time is the runner's clock, so a slow component has to use it up: `while (performance.now() < end) {}`. Then a slow draw takes as long on every device, and a transition gives way at the same moment.
+- A component that keeps drawing is stopped after 300 draws for one press.
+- `files` are other modules, and `web` gives the step a `fetch`, see below.
+- After changing any of it, run `pnpm check:react`.
+
+After a Run the learner can use the component for real (`live-app.tsx`). It runs in a worker of its own on the real clock, and `live-copy.ts` makes the same elements in a `PageFrame` and sends clicks and keys back. The learner's code never leaves the worker. That worker is made from a `data:` address, so its origin is nobody's: it can't read what the app keeps, and a request to the app comes without cookies. Keep it that way, a `blob:` worker has the app's own origin.
 
 The editor suggests names from the given code and from the lists in `src/lib/suggest-words.ts`. When a lesson needs a method or a component that isn't listed there, add it.
 

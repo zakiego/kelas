@@ -32,6 +32,8 @@ import { canFormat, loadFormatter } from "@/lib/format-code"
 import { pages } from "@/lib/page"
 import { python } from "@/lib/python"
 import { recover } from "@/lib/release"
+import { sql } from "@/lib/sql"
+import type { GivenTable } from "@/lessons/types"
 import { cn } from "@/lib/utils"
 import { usePythonKeys } from "./python-keys"
 import { useSuggestions } from "./suggestions"
@@ -52,6 +54,8 @@ type Props = {
   fold?: string
   // The step's other file, for the names in it.
   other?: string
+  // The tables on screen, so their names can be suggested.
+  tables?: readonly GivenTable[]
   // Keeps an empty editor tall enough to tap.
   minRows?: number
   placeholder?: string
@@ -156,6 +160,25 @@ const PYTHON_SYMBOLS = [
   "#",
 ]
 
+const SQL_SYMBOLS = [
+  "'",
+  ",",
+  "=",
+  "*",
+  "(",
+  ")",
+  ".",
+  "<",
+  ">",
+  "_",
+  ";",
+  "+",
+  "-",
+  "/",
+  "|",
+  "%",
+  "?",
+]
 const HTML_SYMBOLS = words('< > / = " - . # ! ( ) & : ;')
 const CSS_SYMBOLS = words("{ } : ; . - ( ) # % , @ * > / =")
 const symbolsOf = (ext?: string) =>
@@ -165,7 +188,9 @@ const symbolsOf = (ext?: string) =>
       ? HTML_SYMBOLS
       : ext === "css"
         ? CSS_SYMBOLS
-        : SYMBOLS
+        : ext === "sql"
+          ? SQL_SYMBOLS
+          : SYMBOLS
 
 // Phone keyboards swap in curly quotes, long dashes and one-character dots, which
 // no language can read. Straightens them in place, so the caret stays put.
@@ -207,7 +232,9 @@ export function Colored({ src, ext }: { src: string; ext?: string }) {
                 ? python()!.language
                 : ext === "html" || ext === "css"
                   ? (pages()!.languages[ext] as ParseOptions)
-                  : { tokenize }
+                  : ext === "sql"
+                    ? sql()!.language
+                    : { tokenize }
           ).lines,
     [src, ext]
   )
@@ -250,6 +277,7 @@ export function CodeEditor({
   fold = "",
   after,
   other,
+  tables,
   minRows = 1,
   placeholder,
   symbols = false,
@@ -274,6 +302,7 @@ export function CodeEditor({
     after,
     lang: ext,
     other,
+    tables,
   })
   const spaces = usePythonKeys({ on: ext === "py", field, before })
   const [mac, setMac] = useState(true)

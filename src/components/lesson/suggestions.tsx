@@ -10,6 +10,7 @@ import {
 } from "react"
 import { Kbd } from "@/components/ui/kbd"
 import { useUi } from "@/i18n"
+import type { GivenTable } from "@/lessons/types"
 import { suggest } from "@/lib/suggest"
 import { cn } from "@/lib/utils"
 
@@ -23,6 +24,7 @@ type Options = {
   after?: string
   lang?: string
   other?: string
+  tables?: readonly GivenTable[]
 }
 
 const GAP = 6
@@ -32,7 +34,7 @@ const EDGE = 8
 // the learner taps one, presses Tab, or moves into the list with the arrow keys, so
 // Enter on its own always makes a new line.
 export function useSuggestions(options: Options) {
-  const { field, text, value, before, after, lang, other } = options
+  const { field, text, value, before, after, lang, other, tables } = options
   const t = useUi().editor
   const id = useId()
   const box = useRef<HTMLDivElement>(null)
@@ -55,12 +57,13 @@ export function useSuggestions(options: Options) {
         after,
         lang,
         other,
+        tables,
       })
     } catch {
       // Half-written code comes in every shape. Typing goes on without a list.
       return null
     }
-  }, [spot, value, before, after, lang, other])
+  }, [spot, value, before, after, lang, other, tables])
   const open = !!found
   const touch = !!spot?.touch
   const count = found?.names.length

@@ -3,6 +3,7 @@ import { PAGE_RUNTIME } from "./page-lite"
 import { pages } from "./page"
 import type { PageFault } from "./page-lint"
 import { python } from "./python"
+import { react } from "./react"
 import {
   MOST_STEPS,
   runCounted,
@@ -10,6 +11,8 @@ import {
   runScript,
   type Steps,
 } from "./run-code"
+import { sql } from "./sql"
+import type { Table } from "./sql-table"
 import { checkTypes } from "./type-check"
 import { WEB_RUNTIME } from "./web-lite"
 import type { Ui } from "@/i18n/en"
@@ -21,9 +24,13 @@ export type Grade = {
   // Only a reload can fix it, because Safari doesn't try a failed import again.
   stuck?: boolean
   logs: string[]
+  // The rows an sql step gave.
+  table?: Table
   error?: Fault
   // Why it's wrong, when the output alone doesn't show it.
   notes: Note[]
+  // What React says in the console, in its own words. The code still runs.
+  warnings?: string[]
   // How much work it was, for a step that counts it and an answer that's right.
   steps?: Steps
 }
@@ -35,7 +42,7 @@ export type Note =
   | { kind: "untyped"; name: string }
   | { kind: "probe"; at: number }
   | { kind: "again"; at: number }
-  | { kind: "case"; at: number; got: string; error?: Fault }
+  | { kind: "case"; at: number; got: string; error?: Fault; table?: Table }
   | { kind: "needs" }
   // Python takes ^ for something else and says nothing.
   | { kind: "power" }
@@ -45,6 +52,11 @@ export type Note =
   // Of an html step: a slip in the markup, and what isn't true about the page.
   | { kind: "slip"; fault: PageFault }
   | { kind: "look"; at: number; width: number }
+  // Only sql: what's wrong with the rows, when they alone don't show it.
+  | { kind: "columns"; got: number; want: number }
+  | { kind: "rowOrder" }
+  // BEGIN without COMMIT.
+  | { kind: "unfinished" }
 
 const norm = (s: string) =>
   s
@@ -69,12 +81,16 @@ export const joinCode = (before = "", src = "", after = "") =>
 // Given code has no semicolons, so a line of JavaScript starting with one of these
 // would otherwise run into the line above it.
 export const guard = (src: string, lang: WriteBlock["lang"] | "html" = "js") =>
-  !["go", "http", "py", "html"].includes(lang) && /^\s*[[(`]/.test(src)
+  !["go", "http", "py", "sql", "html"].includes(lang) && /^\s*[[(`]/.test(src)
     ? `;${src}`
     : src
 
 // Drops comments and what's inside quotes, so `needs` only sees code.
 const bare = (src: string, lang: WriteBlock["lang"]) => {
+  if (lang === "sql")
+    return src.replace(/'(?:''|[^'])*'|--.*/g, (s) =>
+      s[0] === "'" ? "''" : ""
+    )
   // In one pass, or a quote in a comment would open a string. The blanks of an
   // f-string are code.
   if (lang === "py")
@@ -99,8 +115,10 @@ function start(
   web = block.web
 ) {
   const { lang, page, sim } = block
+  const given = [...(block.files ?? []), ...files].map((f) => [f.name, f.src])
+  if (lang === "jsx")
+    return react()!.run({ src, block, files: Object.fromEntries(given), web })
   if (block.files) {
-    const given = [...block.files, ...files].map((f) => [f.name, f.src])
     return runFiles({
       ...Object.fromEntries(given),
       [block.file ?? "main.js"]: src,
@@ -213,14 +231,28 @@ export function noteText(t: Ui, block: WriteBlock | PageBlock, note: Note) {
             : t.write.slowIn(name)
       return `${slow}. ${why}`
     }
+    case "columns":
+      return t.write.columnsOff(note.got, note.want)
+    case "rowOrder":
+      return t.write.rowOrder
+    case "unfinished":
+      return t.write.unfinished
     case "work": {
       const { when, expected } = block.work!
+      if (block.lang === "sql")
+        return note.error
+          ? t.write.workError(when, faultText(t, note.error))
+          : t.write.alsoRows(when)
       return note.error
         ? t.write.workError(when, faultText(t, note.error))
         : t.write.workWrong(when, oneLine(expected), oneLine(note.got))
     }
     case "case": {
       const { when, expected } = block.cases![note.at]
+      if (block.lang === "sql")
+        return note.error
+          ? t.write.alsoRowsError(when, faultText(t, note.error))
+          : t.write.alsoRows(when)
       return note.error
         ? t.write.alsoWhenError(
             when,
@@ -262,6 +294,14 @@ async function look(block: PageBlock, src: string): Promise<Grade> {
 
 async function check(block: WriteBlock, src: string): Promise<Grade> {
   const { lang, before, after, expected, cases = [], types } = block
+  if (lang === "sql") {
+    const grade = await sql()!.grade(block, src)
+    return grade.status === "right" &&
+      block.needs &&
+      !block.needs.match.test(bare(src, lang))
+      ? { ...grade, status: "wrong", notes: [{ kind: "needs" }] }
+      : grade
+  }
   const mine = guard(src, lang)
   const main = await run(joinCode(before, mine, after), block, expected)
   const grade = (status: Grade["status"], notes: Note[] = []) => ({
@@ -311,7 +351,7 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
   for (const [at, c] of cases.entries()) {
     const res = await run(
       joinCode(c.before ?? before, mine, c.after ?? after),
-      block,
+      c.app ? { ...block, app: c.app } : block,
       c.expected,
       c.files,
       c.web
