@@ -17,6 +17,7 @@ import {
   Cable,
   Cake,
   Car,
+  Coin,
   Envelope,
   Field,
   Fox,
@@ -26,8 +27,11 @@ import {
   Mast,
   Owl,
   Page,
+  Receipt,
   Says,
   Slip,
+  Stand,
+  Tag,
   Trail,
   Valley,
 } from "./web-world"
@@ -180,7 +184,7 @@ function CableScene({ at, wide }: SceneProps) {
 }
 
 // A page in someone's hand.
-const Sheet = () => (
+const Sheet = ({ accent }: { accent?: string }) => (
   <>
     <rect
       x={-20}
@@ -193,7 +197,7 @@ const Sheet = () => (
       strokeWidth={1.8}
     />
     <g transform="translate(0 -10.500)">
-      <Page s={0.66} />
+      <Page s={0.66} accent={accent} />
     </g>
   </>
 )
@@ -921,6 +925,544 @@ const Card = () => (
   </>
 )
 
+// Says what the cable car did in this step, so a still picture tells it too: there and
+// back, or asleep because nothing was sent.
+function Trip({
+  from,
+  to,
+  sag,
+  went,
+  delay = 0,
+}: {
+  from: Point
+  to: Point
+  sag: number
+  went: boolean
+  delay?: number
+}) {
+  const steep = Math.abs(to[1] - from[1]) > 80
+  const [a, b]: Point[] = steep
+    ? [
+        [from[0] + 6, from[1] - 40],
+        [to[0] - 36, to[1] - 4],
+      ]
+    : [
+        [from[0] + 34, from[1] - 14],
+        [to[0] - 26, to[1] - 14],
+      ]
+  const mid: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + (steep ? 0 : sag)]
+  const turn = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
+  return (
+    <>
+      <Move to={[0, 0]} show={went} delay={went ? delay : 0}>
+        <path
+          d={`M${a.join(" ")}Q${mid.join(" ")} ${b.join(" ")}`}
+          fill="none"
+          stroke={ink.dark}
+          strokeWidth={2.6}
+          strokeLinecap="round"
+          strokeDasharray="7 6"
+        />
+        {[
+          { at: a, turn: turn + 180 },
+          { at: b, turn },
+        ].map((end, k) => (
+          <g key={k} transform={`${at0(end.at)} rotate(${end.turn})`}>
+            <path d="M-3-6L8 0L-3 6Z" fill={ink.dark} />
+          </g>
+        ))}
+      </Move>
+      <Move to={from} show={!went}>
+        {[0, 1, 2].map((k) => (
+          <Label
+            key={k}
+            // Next to the cable, which climbs to the right.
+            at={
+              steep ? [k * 4 - 14, -12 - k * 14] : [14 + k * 11, -10 - k * 11]
+            }
+            size={12 + k * 3}
+            fill={ink.dark}
+          >
+            z
+          </Label>
+        ))}
+      </Move>
+    </>
+  )
+}
+
+// Shelf: the page comes with a date. Until then the browser opens its own copy, also
+// when the bakery already has a new one.
+function ShelfScene({ at, wide }: SceneProps) {
+  const p = placeOf(wide)
+  const way = along(p.from, p.to, p.sag)
+  const back = [...way].reverse()
+  const [old, fresh] = [ink.red, ink.green]
+  const times = ["10:00", "10:05", "10:07", "10:12"]
+  const comes = at === 0 || at === 3
+  return (
+    <Across
+      wide={wide}
+      hut={
+        <Hut name={SITE}>
+          <Bear
+            eyes={-1}
+            mood={at === 2 ? "happy" : "calm"}
+            right={-140}
+            inRight={
+              <Move to={[0, -10]}>
+                <Sheet accent={at < 2 ? old : fresh} />
+              </Move>
+            }
+          />
+        </Hut>
+      }
+      front={
+        <>
+          <Browser eyes={at === 1 ? 0 : 1} mood={at === 2 ? "calm" : "happy"}>
+            <Page accent={at < 3 ? old : fresh} />
+          </Browser>
+          <Move to={[wide ? 58 : 60, -42]}>
+            <Tag>{at < 3 ? "10:10" : "10:22"}</Tag>
+          </Move>
+        </>
+      }
+    >
+      <Move
+        to={p.from}
+        via={at === 3 ? [...way, ...back] : undefined}
+        ms={1400}
+      >
+        <Car />
+      </Move>
+      {comes && (
+        <Move
+          to={p.from}
+          via={at === 3 ? back : undefined}
+          show={false}
+          ms={700}
+          delay={700}
+        >
+          <g transform="translate(0 29.500)">
+            <Page s={0.55} accent={fresh} />
+          </g>
+        </Move>
+      )}
+      <Trip {...p} went={comes} delay={at === 3 ? 1400 : 0} />
+      <Clock at={wide ? [324, 34] : [48, 34]} times={times} now={at} />
+    </Across>
+  )
+}
+
+const Clock = ({
+  at,
+  times,
+  now,
+}: {
+  at: Point
+  times: string[]
+  now: number
+}) => (
+  <g transform={at0(at)}>
+    <rect
+      x={-36}
+      y={-18}
+      width={72}
+      height={36}
+      rx={8}
+      fill={ink.dark}
+      stroke={ink.paper}
+      strokeWidth={2}
+    />
+    {times.map((time, i) => (
+      <Move key={time} to={[0, 0]} show={i === now}>
+        <Label at={[0, 6.5]} size={19} fill={ink.yellow} mono>
+          {time}
+        </Label>
+      </Move>
+    ))}
+  </g>
+)
+
+// A page that's made for one person.
+const Hello = ({ name, s = 1 }: { name: string; s?: number }) => (
+  <g transform={`scale(${s})`}>
+    <rect
+      x={-27}
+      y={-20}
+      width={54}
+      height={40}
+      rx={2}
+      fill={name === "Ana" ? ink.blue : ink.green}
+    />
+    <Label at={[0, 5]} size={13} fill={ink.paper}>
+      {`Hi ${name}`}
+    </Label>
+  </g>
+)
+
+// Stand: one long trip for the whole city. But it hands the same thing to everybody,
+// so a page for one person may not stay there.
+function StandScene({ at, wide }: SceneProps) {
+  const [w, h] = STAND[wide ? "wide" : "narrow"]
+  const far = placeOf(wide)
+  const from: Point = wide ? [286, 104] : [18, 250]
+  const to = far.to
+  const left: Point = wide ? [312, 198] : [330, 356]
+  const stand: Point = wide ? [216, 206] : [82, 366]
+  const ana: Point = wide ? [44, 208] : [172, 370]
+  const budi: Point = wide ? [128, 208] : [268, 370]
+  const way = along(from, to, far.sag)
+  const back = [...way].reverse()
+  const trip = at === 1 || at === 3 || at === 4
+  const small = (place: Point, who: ReactNode) => (
+    <g transform={`${at0(place)} scale(0.88)`}>{who}</g>
+  )
+  const empty = (show: boolean) => (
+    <Move to={[0, 0]} show={show}>
+      <Label at={[0, 6]} size={17} fill={ink.gap} mono>
+        ...
+      </Label>
+    </Move>
+  )
+  return (
+    <>
+      <Valley w={w} h={h} left={left} right={far.right} sun={0.62} />
+      <g transform={at0(to)}>
+        <Mast tall={far.right[1] - to[1] + 2} />
+      </g>
+      <g transform={at0(far.hut)}>
+        <Hut name={SITE}>
+          <Bear eyes={-1} />
+        </Hut>
+      </g>
+      <Cable from={from} to={to} sag={far.sag} />
+      <g transform={at0(from)}>
+        <Mast tall={left[1] - from[1] + 2} />
+      </g>
+      <Move
+        to={from}
+        via={trip ? [...way, ...back] : undefined}
+        ms={trip ? 1500 : 500}
+      >
+        <Car />
+      </Move>
+      <Trip
+        from={from}
+        to={to}
+        sag={far.sag}
+        went={trip}
+        delay={trip ? 1300 : 0}
+      />
+      <g transform={at0(stand)}>
+        <Stand
+          eyes={wide ? -1 : 1}
+          left={wide && at > 0 ? 80 : 14}
+          right={!wide && at > 0 ? -80 : -14}
+        >
+          <Move
+            to={[0, 0]}
+            show={at === 1 || at === 2}
+            delay={at === 1 ? 1300 : 0}
+          >
+            <Page s={0.5} />
+          </Move>
+          <Move to={[0, 0]} show={at === 3} delay={at === 3 ? 1000 : 0}>
+            <Hello name="Ana" s={0.5} />
+          </Move>
+        </Stand>
+      </g>
+      {small(
+        ana,
+        <Browser eyes={wide ? 1 : -1} mood={at === 0 ? "calm" : "happy"}>
+          {empty(at === 0)}
+          <Move
+            to={[0, 0]}
+            show={at === 1 || at === 2}
+            delay={at === 1 ? 1300 : 0}
+          >
+            <Page />
+          </Move>
+          <Move to={[0, 0]} show={at > 2} delay={at === 3 ? 1000 : 0}>
+            <Hello name="Ana" />
+          </Move>
+        </Browser>
+      )}
+      {small(
+        budi,
+        <Browser
+          color={ink.green}
+          eyes={wide ? 1 : -1}
+          mood={at === 3 ? "oh" : at === 2 || at === 4 ? "happy" : "calm"}
+        >
+          {empty(at < 2)}
+          <Move to={[0, 0]} show={at === 2} delay={at === 2 ? 300 : 0}>
+            <Page />
+          </Move>
+          <Move to={[0, 0]} show={at === 3} delay={at === 3 ? 1500 : 0}>
+            <Hello name="Ana" />
+          </Move>
+          <Move to={[0, 0]} show={at === 4} delay={at === 4 ? 1300 : 0}>
+            <Hello name="Budi" />
+          </Move>
+        </Browser>
+      )}
+      {(["Ana", "Budi"] as const).map((name) => {
+        const [x, y] = name === "Ana" ? ana : budi
+        return (
+          <Label
+            key={name}
+            at={[x, y + (wide ? 36 : 24)]}
+            size={13}
+            fill={ink.paper}
+          >
+            {name}
+          </Label>
+        )
+      })}
+    </>
+  )
+}
+const STAND = { narrow: [320, 404], wide: [640, 256] } as const
+
+// Receipt: the money arrives and the proof gets lost. Sending it again takes the money
+// again, unless the bakery can see that it's the same payment.
+function ReceiptScene({ at, wide }: SceneProps) {
+  const p = placeOf(wide)
+  const way = along(p.from, p.to, p.sag)
+  const back = [...way].reverse()
+  const middle = way[5]
+  const coins = at === 2 ? 2 : 1
+  // Another day, with a key: it gets lost once more, and then it's found again.
+  const keyed = at > 2
+  const lost = at === 1 || at === 3
+  const paid = at === 4
+  const says = (
+    show: boolean,
+    children: ReactNode,
+    w: number,
+    color?: string
+  ) => (
+    <Move to={wide ? [0, -112] : [34, -112]} show={show}>
+      <Says w={w} tail={wide ? 0 : -34} color={color}>
+        {children}
+      </Says>
+    </Move>
+  )
+  return (
+    <Across
+      wide={wide}
+      hut={
+        <Hut
+          name={SITE}
+          back={
+            <>
+              {/* What's in the till. */}
+              <g transform="translate(-37 -44)">
+                <path
+                  d="M-17-28H17V8Q17 14 11 14H-11Q-17 14-17 8Z"
+                  fill={ink.sky}
+                  stroke={ink.dark}
+                  strokeWidth={2}
+                />
+                <path d="M-20-30H20" stroke={ink.dark} strokeWidth={4} />
+                {[0, 1].map((i) => (
+                  <Move
+                    key={i}
+                    to={[0, 2 - i * 19 + (coins > i ? 0 : -20)]}
+                    show={coins > i}
+                    delay={(at === 0 || at === 2) && coins === i + 1 ? 800 : 0}
+                  >
+                    <Coin />
+                  </Move>
+                ))}
+              </g>
+              <Move to={[38, -84]} show={keyed} delay={at === 3 ? 500 : 0}>
+                <Slip w={34}>#7</Slip>
+              </Move>
+            </>
+          }
+        >
+          <g transform="translate(10 0)">
+            <Bear
+              eyes={-1}
+              mood={at === 1 ? "calm" : "happy"}
+              left={at === 1 || paid ? 14 : 80}
+              right={paid ? -150 : -14}
+              delay={paid ? 500 : 0}
+            />
+          </g>
+        </Hut>
+      }
+      front={
+        <>
+          <Browser
+            eyes={lost ? 0 : 1}
+            mood={
+              at === 1 ? "oh" : at === 2 ? "sad" : at === 3 ? "happy" : "calm"
+            }
+            left={lost ? 55 : 14}
+            right={lost ? -55 : at === 0 || at === 2 ? -120 : -14}
+          >
+            <Move to={[0, 0]} show={at === 0 || at === 2}>
+              <Label at={[0, 6]} size={17} fill={ink.gap} mono>
+                ...
+              </Label>
+            </Move>
+            <Move to={[0, 0]} show={lost}>
+              <Label at={[0, 9]} size={26} fill={ink.red}>
+                ?
+              </Label>
+            </Move>
+            <Move to={[0, 0]} show={paid} delay={paid ? 1500 : 0}>
+              <Receipt s={1.4} />
+            </Move>
+          </Browser>
+          {says(at === 0, "POST /payments", 118, ink.red)}
+          {says(at === 2, "POST /payments", 118, ink.red)}
+          {says(keyed, "POST /payments #7", 142, ink.red)}
+        </>
+      }
+    >
+      <Move
+        to={lost ? middle : paid ? p.from : p.to}
+        via={
+          at === 1
+            ? back.slice(0, 6)
+            : at === 3
+              ? [...way, ...back.slice(0, 6)]
+              : paid
+                ? [...way, ...back]
+                : way
+        }
+        turn={lost ? 24 : 0}
+        ms={at > 2 ? 1500 : 800}
+      >
+        <Car>
+          <Move to={[0, 0]} show={at === 0 || at === 2}>
+            <Coin />
+          </Move>
+        </Car>
+      </Move>
+      {/* The receipt falls into the valley. */}
+      <Move
+        to={
+          at === 1
+            ? [middle[0] + (wide ? 14 : 92), middle[1] + (wide ? 108 : 112)]
+            : [middle[0], middle[1] + 26]
+        }
+        turn={lost ? 50 : 0}
+        show={lost}
+        delay={at === 1 ? 600 : at === 3 ? 1300 : 0}
+        ms={700}
+      >
+        <Receipt />
+      </Move>
+    </Across>
+  )
+}
+
+// Permission: the answer arrives either way. The browser only opens it for a page when
+// it says so, and someone without a browser never gets asked.
+function PermissionScene({ at, wide }: SceneProps) {
+  const p = placeOf(wide)
+  const way = along(p.from, p.to, p.sag)
+  const back = [...way].reverse()
+  const fox = at === 3
+  return (
+    <Across
+      wide={wide}
+      hut={
+        <Hut name="api.example">
+          <Bear
+            eyes={-1}
+            mood="happy"
+            left={at === 0 ? 105 : 14}
+            delay={at === 0 ? 600 : 0}
+          />
+        </Hut>
+      }
+      front={
+        <>
+          <Move to={fox ? [-30, 0] : [0, 0]} show={!fox}>
+            <Browser
+              eyes={at === 0 ? 1 : 0.6}
+              mood={at === 2 ? "happy" : "calm"}
+              right={at === 0 ? -14 : at === 1 ? -150 : -100}
+              inRight={
+                <Move to={[4, -8]} show={at === 1}>
+                  <Envelope s={1.15} />
+                </Move>
+              }
+            >
+              <Move to={[0, 0]} show={at < 2}>
+                <rect
+                  x={-27}
+                  y={-20}
+                  width={54}
+                  height={9}
+                  rx={2}
+                  fill={ink.green}
+                />
+                <circle cx={-7} cy={0} r={2} fill={ink.dark} />
+                <circle cx={7} cy={0} r={2} fill={ink.dark} />
+                <path
+                  d={at ? "M-5 12Q0 7 5 12" : "M-4 9Q0 12 4 9"}
+                  fill="none"
+                  stroke={ink.dark}
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                />
+              </Move>
+              <Move to={[0, 0]} show={at === 2} delay={at === 2 ? 300 : 0}>
+                <Page accent={ink.green} />
+              </Move>
+            </Browser>
+          </Move>
+          <Move to={wide ? [54, -96] : [62, -104]} show={at === 1}>
+            <Slip w={44}>???</Slip>
+          </Move>
+          <Move to={wide ? [54, -96] : [62, -104]} show={at === 2}>
+            <Slip w={92}>app.example</Slip>
+          </Move>
+          <Move to={fox ? [0, 0] : [30, 0]} show={fox} delay={fox ? 200 : 0}>
+            <Fox
+              mood="happy"
+              eyes={1}
+              left={14}
+              right={-130}
+              inRight={
+                <Move to={[4, -4]}>
+                  <Sheet accent={ink.green} />
+                </Move>
+              }
+            />
+          </Move>
+          <Move to={[0, wide ? 34 : 17]} show={!fox}>
+            <Label at={[0, 0]} size={13} fill={ink.paper} mono>
+              app.example
+            </Label>
+          </Move>
+        </>
+      }
+    >
+      <Move
+        to={at === 0 ? p.to : p.from}
+        via={
+          at === 0 ? way : at === 1 ? back : fox ? [...way, ...back] : undefined
+        }
+        ms={fox ? 1000 : 800}
+      >
+        <Car>
+          <Move to={[0, 0]} show={at === 0}>
+            <Envelope />
+          </Move>
+        </Car>
+      </Move>
+    </Across>
+  )
+}
+
 type Name = keyof (typeof words)["en"]
 const figure = (
   name: Name,
@@ -947,6 +1489,20 @@ export const Signs = figure("signs", SignsScene, COUNTER.narrow, COUNTER.wide)
 export const Postcard = figure(
   "postcard",
   PostcardScene,
+  sizes.narrow,
+  sizes.wide
+)
+export const ShelfFigure = figure("shelf", ShelfScene, sizes.narrow, sizes.wide)
+export const StandFigure = figure("stand", StandScene, STAND.narrow, STAND.wide)
+export const ReceiptFigure = figure(
+  "receipt",
+  ReceiptScene,
+  sizes.narrow,
+  sizes.wide
+)
+export const Permission = figure(
+  "permission",
+  PermissionScene,
   sizes.narrow,
   sizes.wide
 )

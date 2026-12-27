@@ -93,9 +93,11 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic |
 | ui-sdk | React Basic |
 | Hashing Intermediate, Hash tables Basic, Algorithms Basic | JavaScript Basic |
+| Algorithms Intermediate | Algorithms Basic |
 | Hash tables Intermediate | Hashing Intermediate |
 | JWTs | JavaScript Basic, Hashing Basic |
 | Auth Basic | JavaScript Basic, JWTs, Hash tables Basic |
+| How the web works Intermediate | JavaScript Intermediate, How the web works Basic |
 | Build an API | JavaScript Intermediate, How the web works Basic |
 | Passwords | JavaScript Basic, Hashing Basic |
 | Web attacks | How the web works Basic, Auth Basic |
@@ -111,14 +113,14 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 
 ## What the steps can teach today
 
-The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `py`, `sql`, `go` or `http` in a worker with a time limit. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
+The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `py`, `sql`, `go` or `http` in a worker with a time limit, or shows an `html` page in a frame. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
 
 | Path | Ready today? | Build first |
 | --- | --- | --- |
 | JavaScript Intermediate | Yes | Nothing |
 | JavaScript Advanced | Yes. Tasks and microtasks run in the real order, and a busy loop makes a timer late. `AbortController` is the browser's own. A page with listeners is a given file, `page.js` | Nothing |
 | TypeScript | Yes. Probes check types, and `again` checks them once more after the given code changed | Nothing |
-| HTML and CSS | No | An `html` language: the learner's markup in an `<iframe sandbox="allow-same-origin">`, where scripts can't run, checked by asking the page what's in it and where it is. No download |
+| HTML and CSS | Yes. An `html` step shows the page live, at any width, and what a screen reader says about it. It's checked by asking the page what's in it and where it is | Nothing |
 | How the web works | Yes. `http` steps read whole messages, and a small browser, CDN and server act on them. `js` steps have a `fetch` | Nothing |
 | React | Yes. `jsx` steps run real React on a small page in the worker, and the learner can use the component. No layout there, so nothing has a size | A server half for React Advanced, about pages that are drawn twice |
 | Build an API | Yes: a function from `Request` to `Response` | Nothing |
@@ -308,7 +310,7 @@ What writing it showed, all the agent's picks:
 
 ### HTML and CSS (new)
 
-**Basic, blocked by `html` steps.** After this you can build a page that reads well on a phone and with a screen reader.
+**Basic, next.** After this you can build a page that reads well on a phone and with a screen reader.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
@@ -320,7 +322,7 @@ What writing it showed, all the agent's picks:
 | In a row | Flexbox shares out a line | Put a logo left and a menu right |
 | Checkpoint: the profile card | | Build a card from a drawing |
 
-**Intermediate.** After this you can lay out a real page at any width.
+**Intermediate, next.** After this you can lay out a real page at any width.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
@@ -357,17 +359,32 @@ What writing it showed, all the agent's picks:
 
 Intermediate can use: a page is many requests, GET and POST, status codes, headers with `Content-Type`, `Host` and the cookie, and that a browser sometimes shows a copy it kept. It still has to say how long a copy may be kept, and that parts can come from other sites.
 
-**Intermediate, next.** After this you can make a site fast and call its API right.
+**Intermediate, live.** After this you can make a site quick for people far away, and call its API so nothing gets lost or done twice.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Don't ask twice | `Cache-Control` says how long an answer is good | Cache a logo for a year, and give it a new address when it changes |
-| Has it changed | An `ETag` asks if a copy is still good | Say when a 304 comes back |
-| Asking for data | `fetch` asks, and the answer is JSON | Load a list, and notice when it failed |
-| Safe to send again | Some requests can be repeated without harm (idempotent) | Design a payment that can't charge twice |
-| Another site's data | CORS is the server saying who may read | Fix a CORS error in the right place |
-| Close to you | A CDN keeps copies near people | Say what may live there |
-| Checkpoint: the slow shop | | Write the headers that make a slow page quick |
+| Where the time goes | You wait for the trip, the server or the download, and each has another cure | Say why a faster server won't help Jakarta |
+| Don't ask twice | `Cache-Control` says how long an answer is good, and nobody can take that back | Cache a logo for a year, and give it a new address when it changes |
+| Has it changed | An `ETag` checks a copy without downloading it again | Tell `no-cache` from `no-store`, and read a 304 |
+| Close to you | A CDN shares one copy with a whole city | Say what may live there, and keep one person's page out |
+| Asking for data | `fetch` is happy with any answer, so look at `ok` | Load a list, and show the right message for each way to fail |
+| Sending data | An object has to become text, with a note that says which kind | Post JSON, and read what a 400 says |
+| Safe to send again | A retry needs the same key, or it's a second payment | Retry a payment that can't charge twice |
+| Another site's data | The answer says which site may read it (CORS), for the visitor's sake | Fix a CORS error in the right place |
+| May I send this | Before a `DELETE` or JSON to another site, the browser asks (preflight) | Answer an `OPTIONS` request |
+| Checkpoint: the slow shop | | Write the answers that make a shop quick in another country, and an order that survives a lost connection |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons more than planned. Where the time goes comes first, because caching, a CDN and a smaller photo each fix another wait. Sending data came out of Asking for data, and the preflight out of CORS. Those are two ideas each.
+- It's really two halves, a fast site and an API. They stay one level, because the checkpoint needs both. If a tenth is ever needed, split it after Close to you.
+- A header is only typed where something acts on it, see `web` in the README. Every typed step prints a story, like "Budi sees: Hi Ana".
+- `s-maxage` always comes with a `max-age` for browsers. Alone it lets them guess, and people think it means they don't keep the page.
+- CORS is told as a permission. The browser forbids reading, and the answer allows it. The other way round is the usual mistake, also in many articles.
+- A key for a payment is `crypto.randomUUID()`, never a counter. Someone will copy it.
+- Wrong ideas it aims at: a faster server makes everything faster, no-cache means nothing is kept, a CDN is safe for every page, a 404 makes `fetch` fail, turning off the Pay button is enough, CORS protects the server, `no-cors` fixes the error.
+
+Build an API and the security paths can use: methods and status codes in both directions, JSON in a `POST`, `Idempotency-Key`, the login in a cookie or in `Authorization`, `private`, CORS with and without a login, and `Vary`. Left out on purpose: HTTP/2 and 3, service workers, and how to configure one real CDN.
 
 ### Learn React
 
@@ -500,17 +517,28 @@ What writing it showed, all the agent's picks:
 - The slow examples have to be really slow. One walk past 100,000 names takes less than a millisecond, so nobody waits for that. A loop in a loop, on every key or every scan, is what people feel.
 - It stays with four names. O(n log n) comes with sorting, in Intermediate.
 
-**Intermediate.** After this you can solve a problem by picking the right shape for the data.
+**Intermediate, live.** After this you can solve a problem by picking the right shape for the data.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Last in, first out | A stack remembers where you were | Check that brackets match |
-| First in, first out | A queue is fair | Handle orders in turn |
-| A function that calls itself | Recursion needs an end | Add up a nested list |
-| Merge two sorted lists | Sorting well is merging | Write the merge step |
-| Trees | Everything has one parent | Find the size of a folder |
-| Graphs | Things connect any way they like | Find the shortest path by steps |
-| Checkpoint: the maze | | Find the way out |
+| Last in, first out | A stack remembers where you were | Build undo, and check that brackets match |
+| First in, first out | A queue is fair, and nobody has to move | Serve orders in turn |
+| Find it by its name | A `Map` leads from a name to anything | Count, group, and put two lists together |
+| A function that calls itself | Recursion needs an end | Count comments in comments |
+| Merge two sorted lists | Only the two in front can be next | Show two feeds as one |
+| What sorting costs | Rounds of merging: O(n log n) | Sort with a compare function, and know when not to sort |
+| Trees | Everything has one parent | Find the way to a folder |
+| Graphs | Things connect any way they like, so remember where you've been | Find everyone you can reach |
+| Ring by ring | A queue finds the way with the fewest steps | Find the shortest path by steps |
+| Checkpoint: the museum map | | Go from a list of doors to the way to the cafe |
+
+What writing it showed, all the agent's picks:
+
+- `Map` has a lesson of its own. Counting, grouping and matching up is what people need most when they choose a shape, and Basic only has `Set`. It repeats a bit of How hash tables work Basic on purpose, because this level only needs Algorithms Basic.
+- Sorting became two lessons: merging, and what it costs. The second one ends in the built-in `sort`, because that's what people use, and in the mistake of leaving out the compare function.
+- A stack and a queue give the same answer on small graphs. The lesson and the check use one with a long way around, or "a pile is fine too" looks true.
+- `shift` really is quick up to tens of thousands of items in Chrome, and then it isn't. The lesson says so, and counts steps to show what a long line costs.
+- The checkpoint is a museum and not a maze. A maze is a puzzle, and a map app is something people build.
 
 **Advanced.** After this you can see when a problem is one you already know.
 
@@ -961,7 +989,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 5. **On top of that.** NumPy and given files in the Python runner, then Python Intermediate, then Machine learning Intermediate. Next to that: Build an API, Testing Basic, and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React Basic too. Next: React Intermediate and Advanced. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
-8. **More `http` headers.** Live. Then How the web works Intermediate, Web attacks Intermediate, Log in with another site, Passkeys.
+8. **More `http` headers.** Live, and How the web works Intermediate too. Next: Web attacks Intermediate, Log in with another site, Passkeys.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
 10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
 

@@ -144,8 +144,12 @@ export const Room = ({
   h: number
   floor?: number
 }) => {
-  const r = Math.min(26, h / 2.4)
-  const shape = `M${r} 3Q${w / 3} -4 ${w / 2} 2T${w - r} 1Q${w + 2} 0 ${w} ${r}Q${w - 3} ${h / 2} ${w} ${h - r / 2}Q${w} ${h} ${w - r / 2} ${h}H${r / 2}Q0 ${h} 0 ${h - r / 2}Q3 ${h / 2} 0 ${r}Q-1 4 ${r} 3Z`
+  // A small one has no room for a wavy ceiling.
+  const small = w < 90
+  const r = small ? 11 : Math.min(26, h / 2.4)
+  const shape = small
+    ? `M${r} 0H${w - r}Q${w} 0 ${w} ${r}V${h - r}Q${w} ${h} ${w - r} ${h}H${r}Q0 ${h} 0 ${h - r}V${r}Q0 0 ${r} 0Z`
+    : `M${r} 3Q${w / 3} -4 ${w / 2} 2T${w - r} 1Q${w + 2} 0 ${w} ${r}Q${w - 3} ${h / 2} ${w} ${h - r / 2}Q${w} ${h} ${w - r / 2} ${h}H${r / 2}Q0 ${h} 0 ${h - r / 2}Q3 ${h / 2} 0 ${r}Q-1 4 ${r} 3Z`
   return (
     <g transform={at0([x, y])}>
       <path d={shape} fill={ink.deep} transform="translate(0 -4)" />

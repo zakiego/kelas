@@ -429,6 +429,10 @@ export const ui: Ui = {
       `Dihentikan setelah ${seconds} detik. Loop-nya tidak pernah selesai?`,
     timersForever: () =>
       "Ada timer yang terus berulang dan tidak ada yang menghentikannya, jadi kodenya tidak pernah selesai",
+    tooDeep: () =>
+      "Ada function yang terus memanggil dirinya dan tidak pernah sampai ujung, jadi terlalu banyak panggilan yang menunggu",
+    tooLong: () =>
+      "Array-nya jadi terlalu panjang untuk disimpan. Loop yang mengisinya pernah selesai atau tidak?",
     neverSettles: () =>
       "Kodenya berakhir saat masih menunggu. Ada promise yang tidak pernah dapat jawaban",
     unhandled: (reason) =>
