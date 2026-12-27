@@ -92,7 +92,38 @@ export default {
        })`,
     ],
   },
-  [at("compare step 4")]: {
+  [at("compare step 3")]: {
+    right: [
+      `test("both", () => {
+         const old = ["a", "b"]
+         const got = withItem(old, "c")
+         expect(got).toEqual(["a", "b", "c"])
+         expect(old).toHaveLength(2)
+       })`,
+      `test("a new list", () => {
+         const old = ["a"]
+         expect(withItem(old, "b")).not.toBe(old)
+       })
+       test("at the end", () => { expect(withItem(["a"], "b")[1]).toBe("b") })`,
+    ],
+    wrong: [
+      `test("at the end", () => { expect(withItem(["tea"], "cake")).toEqual(["tea", "cake"]) })`,
+      `test("the old one", () => {
+         const cart = ["tea"]
+         withItem(cart, "cake")
+         expect(cart).toEqual(["tea"])
+       })`,
+      // Compares a list with itself
+      `test("the old one", () => {
+         const cart = ["tea"]
+         const before = cart
+         expect(withItem(cart, "cake")).toEqual(["tea", "cake"])
+         expect(cart).toEqual(before)
+       })`,
+      `test("at the end", () => { expect(withItem(["tea"], "cake")).toBe(["tea", "cake"]) })`,
+    ],
+  },
+  [at("errors step 3")]: {
     right: [
       `test("ok", () => { expect(withdraw(10, 10)).toBe(0) })
        test("no", () => { expect(() => { withdraw(1, 2) }).toThrow(/not enough/i) })`,
@@ -119,24 +150,24 @@ export default {
   },
   [at("edges step 3")]: {
     right: [
-      `test.each([[0, 0], [1, 10], [9, 90], [10, 80], [11, 88]])("%i", (n, want) => {
+      `test.each([[0, 0], [1, 10], [9, 90], [10, 95], [11, 105], [30, 295]])("%i", (n, want) => {
          expect(cost(n)).toBe(want)
        })`,
       `test("all", () => {
          expect(cost(0)).toBe(0)
          expect(cost(9)).toBe(90)
-         expect(cost(10)).toBe(80)
-         expect(cost(100)).toBe(800)
+         expect(cost(10)).toBe(95)
+         expect(cost(100)).toBe(995)
        })`,
     ],
     wrong: [
       // Only the middle
       `test("few", () => { expect(cost(3)).toBe(30) })
-       test("many", () => { expect(cost(30)).toBe(240) })`,
-      `test("at the limit", () => { expect(cost(10)).toBe(80) })
+       test("many", () => { expect(cost(30)).toBe(295) })`,
+      `test("at the limit", () => { expect(cost(10)).toBe(95) })
        test("one below", () => { expect(cost(9)).toBe(90) })`,
       `test("nothing", () => { expect(cost(0)).toBe(0) })
-       test("ten", () => { expect(cost(10)).toBe(80) })`,
+       test("ten", () => { expect(cost(10)).toBe(95) })`,
       // Wrong about the rule
       `test("ten", () => { expect(cost(10)).toBe(100) })`,
     ],
@@ -154,7 +185,8 @@ export default {
     ],
     wrong: [
       `test("middle", () => { expect(pages(25)).toBe(3) })`,
-      `test.each([[0, 0], [10, 1], [11, 2]])("%i %i", (count, want) => { expect(pages(count)).toBe(want) })`,
+      `test.each([[0, 0], [10, 1], [11, 2]])("%i %i", (count, want) => { expect(pages(count)).toBeGreaterThanOrEqual(0) })`,
+      `test.each([[1, 1], [10, 1], [11, 2]])("%i %i", (count, want) => { expect(pages(count)).toBe(want) })`,
       `test.each([[0, 1], [1, 1], [10, 1], [11, 2]])("%i %i", (count, want) => { expect(pages(count)).toBe(want) })`,
       `test.each([])("%i %i", (count, want) => { expect(pages(count)).toBe(want) })`,
     ],
@@ -307,24 +339,34 @@ export default {
   [at("checkpoint-basic step 4")]: {
     right: [
       `test("99", () => { expect(toPay(99, 0)).toBe(99) })
+       test("100", () => { expect(toPay(100, 0)).toBe(90) })
        test("no percent", () => { expect(toPay(300, 0)).toBe(290) })
        test("card after the discount", () => { expect(toPay(110, 50)).toBe(50) })
-       test("not below 0", () => { expect(toPay(5, 20)).toBe(0) })`,
+       test("not below 0", () => { expect(toPay(5, 20)).toBe(0) })
+       test("broken", () => { expect(() => toPay(5, -1)).toThrow() })`,
       `test("all", () => {
          expect(toPay(99, 0)).toBe(99)
+         expect(toPay(100, 0)).toBe(90)
          expect(toPay(150, 60)).toBe(80)
+         expect(toPay(5, 6)).toBe(0)
+         expect(() => toPay(200, -5)).toThrow("Broken")
        })`,
     ],
     wrong: [
       // The two old ones
       `test("100", () => { expect(toPay(100, 0)).toBe(90) })
        test("0", () => { expect(toPay(5, 20)).toBe(0) })`,
-      `test("99", () => { expect(toPay(99, 0)).toBe(99) })
-       test("200", () => { expect(toPay(200, 0)).toBe(190) })`,
-      // The card, but never together with an order that stays at 100 without it
-      `test("99", () => { expect(toPay(99, 0)).toBe(99) })
-       test("both", () => { expect(toPay(300, 50)).toBe(240) })`,
-      `test("card", () => { expect(toPay(105, 10)).toBe(95) })`,
+      // Without the bugs that were there
+      `test.each([[99, 0, 99], [200, 0, 190], [105, 10, 85]])("%i %i %i", (total, card, pays) => {
+         expect(toPay(total, card)).toBe(pays)
+       })
+       test("broken", () => { expect(() => toPay(5, -1)).toThrow() })`,
+      // Calls it before toThrow can catch
+      `test("broken", () => { expect(toPay(50, -5)).toThrow("Broken card") })`,
+      // No new rule
+      `test.each([[99, 0, 99], [100, 0, 90], [200, 0, 190], [105, 10, 85], [5, 20, 0]])("%i %i %i", (total, card, pays) => {
+         expect(toPay(total, card)).toBe(pays)
+       })`,
     ],
   },
 }

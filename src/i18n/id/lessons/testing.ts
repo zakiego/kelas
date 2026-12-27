@@ -18,7 +18,7 @@ export const testing: LessonTexts["paths"]["testing"] = {
         {
           title: "Truk dulu sebelum orang banyak",
           body: "Sebelum jembatan baru dibuka, truk berat disuruh lewat dulu sambil diperhatikan. Test melakukan itu untuk kode. Dia memanggil function dengan sesuatu yang jawabannya sudah kamu tahu. `expect` menerima apa yang kamu dapat, dan `toBe` bilang harusnya apa. Jalankan test-mu setelah tiap perubahan, dan kamu yang pertama tahu kalau ada yang rusak.",
-          code: '// Vitest itu alat untuk menjalankan test\nimport { expect, test } from "vitest"\nimport { total } from "./total.js"\n\ntest("adds up two prices", () => {\n  expect(total([8, 15])).toBe(23)\n})',
+          code: '// Vitest menjalankan test-mu. Di\n// proyekmu sendiri: npx vitest\nimport { expect, test } from "vitest"\nimport { total } from "./total.js"\n\ntest("adds up two prices", () => {\n  expect(total([8, 15])).toBe(23)\n})',
         },
         {
           title: "Test pertamamu",
@@ -40,7 +40,7 @@ export const testing: LessonTexts["paths"]["testing"] = {
             "Perbaiki test-nya, karena 8 dan 15 jadi 23",
             "Jalankan lagi sampai lolos",
           ],
-          why: "Test merah cuma bilang bahwa kode dan test-nya tidak sepakat. Cari tahu sendiri mana yang salah. Jangan pernah mengganti angkanya cuma supaya hijau",
+          why: "Test merah cuma bilang bahwa kode dan test-nya tidak sepakat. Cari tahu sendiri mana yang salah. Jangan pernah mengganti angkanya cuma supaya hijau. (Vitest menulisnya terbalik: `expected 23 to be 24`)",
         },
         {
           title: "Separuh yang lain",
@@ -77,10 +77,10 @@ export const testing: LessonTexts["paths"]["testing"] = {
       blocks: [
         {
           title: "Lampu yang tetap hijau",
-          body: "Lampu di sebelah jembatan hijau selama jembatannya aman. Suatu malam jembatannya ambruk ke sungai, dan lampunya tetap hijau. Ternyata tidak pernah ada yang mencolokkannya. Test bisa seperti lampu itu. Jadi rusak kodenya dengan sengaja, sekali saja, dan lihat test-mu jadi merah. Setelah itu, hijaunya baru ada artinya.",
+          body: "Lampu di sebelah jembatan hijau selama jembatannya aman. Suatu malam jembatannya ambruk ke sungai, dan lampunya tetap hijau. Ternyata lampunya tidak pernah tersambung ke jembatan. Test bisa seperti lampu itu. Jadi rusakkan kodenya dengan sengaja, lihat test-mu jadi merah, lalu kembalikan kodenya. Setelah itu, hijaunya baru ada artinya.",
         },
         {
-          title: "Dibandingkan dengan apa",
+          title: "Total yang rusak",
           question: "`total` rusak dan selalu memberi 0. Apa kata test ini?",
           options: ["Gagal, 0 bukan 23", "Lolos", "Error, sum ada dua kali"],
           why: "Dia membandingkan jawaban dengan jawaban itu sendiri, dan itu selalu sama. Hasil yang seharusnya harus datang darimu, bukan dari kode yang sedang kamu test",
@@ -121,7 +121,7 @@ export const testing: LessonTexts["paths"]["testing"] = {
         {
           title: "Pilih angkamu",
           prompt:
-            "Member dapat potongan 10 persen, yang lain bayar penuh. Tulis test-nya. Pikirkan bagaimana orang bisa salah membuatnya, dan pilih jumlah yang akan menunjukkannya",
+            "Member dapat potongan 10 persen, yang lain bayar penuh. Tulis test-nya. Pikirkan bagaimana orang bisa salah membuatnya, dan pilih angka bulat yang akan menunjukkannya",
           copies: [
             "tidak ada yang dapat potongan",
             "semua orang dapat potongan 10 persen",
@@ -144,17 +144,17 @@ export const testing: LessonTexts["paths"]["testing"] = {
     },
     compare: {
       title: "Bandingkan isinya",
-      summary: "Test untuk daftar, object, dan error",
+      summary: "Dua daftar yang mirip bukan daftar yang sama",
       blocks: [
         {
           title: "Sama atau cuma mirip",
-          body: "`toBe` bertanya: apakah ini benar-benar hal yang itu juga? Untuk angka atau teks, itu yang kamu mau. Tapi dua daftar dengan isi yang sama tetap dua daftar, seperti dua rumah yang mirip. `toEqual` masuk ke dalam dan membandingkan tiap ruangan. Untuk error, beri `expect` sebuah function. Dia memanggilnya sendiri, jadi dia bisa menangkap yang keluar.",
-          code: 'expect([1, 2]).toBe([1, 2]) // gagal\nexpect([1, 2]).toEqual([1, 2]) // lolos\n\n// ship berhenti dengan error\nexpect(() => ship([])).toThrow("Empty")',
+          body: "`toBe` bertanya: apakah keduanya benar-benar satu hal yang sama? Untuk angka atau teks, itu yang kamu mau. Tapi dua daftar dengan isi yang sama tetap dua daftar, seperti dua rumah yang mirip. `toEqual` masuk ke dalam dan membandingkannya ruangan demi ruangan. Untuk object juga begitu, dan untuk object di dalam daftar.",
+          code: 'expect([1, 2]).toBe([1, 2]) // gagal\nexpect([1, 2]).toEqual([1, 2]) // lolos\n\nconst cart = [{ name: "tea" }]\nexpect(cart).toEqual([{ name: "tea" }])',
         },
         {
           title: "Yang ada di rak",
           prompt:
-            "`inStock` memberi nama semua barang yang masih bisa dibeli, dengan urutan yang sama. Tulis test dengan beberapa produk buatanmu sendiri, supaya tidak ada kesalahan yang lolos",
+            "`inStock` mengembalikan nama semua barang yang masih bisa dibeli, dengan urutan yang sama. Tulis test dengan beberapa produk buatanmu sendiri, supaya semua kesalahan ketahuan",
           copies: [
             "sama, tapi pakai loop",
             "yang sudah habis juga ada di daftar",
@@ -166,6 +166,42 @@ export const testing: LessonTexts["paths"]["testing"] = {
             "Dengan satu produk kamu tidak bisa melihat urutannya, dan tanpa yang habis kamu tidak tahu apakah dia dibuang",
             "Buat tiga produk, satu dengan stock 0. Panggil inStock dengan itu dan pakai toEqual dengan nama dua yang lain",
           ],
+        },
+        {
+          title: "Jangan sentuh punyaku",
+          prompt:
+            "`withItem` mengembalikan keranjang baru dengan barang itu di ujungnya. Keranjang yang masuk tetap seperti semula, karena halamannya masih menampilkannya. Tulis test untuk kedua janji itu",
+          copies: [
+            "sama, tapi pakai concat",
+            "barangnya ikut masuk ke keranjang lama",
+            "barangnya ditaruh di depan",
+          ],
+          hints: [
+            "Ada dua janji: apa yang keluar, dan apa yang terjadi dengan yang masuk",
+            "Untuk melihat keranjang lama setelahnya, kamu butuh nama untuknya. Simpan di const sebelum memanggil withItem",
+            'Satu test membandingkan withItem(["tea"], "cake") dengan ["tea", "cake"]. Yang lain menyimpan keranjangnya di const, memanggil withItem dengan itu, lalu mengecek bahwa isi const itu masih ["tea"]',
+          ],
+        },
+        {
+          title: "Sepuluh sen dan dua puluh sen",
+          question: "Apa kata test ini?",
+          options: [
+            "Gagal, jumlahnya tidak persis 0.3",
+            "Lolos",
+            "Kadang gagal, kadang lolos, tergantung komputernya",
+          ],
+          why: "Komputer tidak bisa menyimpan 0.1 dengan persis, jadi jumlahnya 0.30000000000000004. Untuk hasil pengukuran ada toBeCloseTo(0.3). Untuk uang, jumlahkan dalam sen bulat",
+        },
+      ],
+    },
+    errors: {
+      title: "Uji saat ada yang salah",
+      summary: "Pastikan kodenya berhenti saat memang harus berhenti",
+      blocks: [
+        {
+          title: "Remnya juga perlu diuji",
+          body: "Semua orang menguji apakah truknya jalan. Jarang ada yang menguji apakah truknya berhenti. Kode yang harusnya berhenti dengan error gampang rusak tanpa ketahuan: dia jalan terus saja. Untuk ini ada `toThrow`. Beri `expect` sebuah function yang melakukan panggilannya. `toThrow` menjalankannya, dan menangkap yang keluar. Tambahkan sebagian pesannya, karena tanpa itu error apa pun dianggap cocok.",
+          code: '// ship berhenti kalau keranjangnya kosong\ntest("an empty cart can\'t be shipped", () => {\n  expect(() => ship([])).toThrow("Empty")\n})',
         },
         {
           title: "Padahal memang error",
@@ -189,25 +225,26 @@ export const testing: LessonTexts["paths"]["testing"] = {
           ],
           hints: [
             "Satu test untuk yang berjalan lancar, satu untuk yang tidak",
-            "Untuk yang kedua, expect yang harus memanggilnya. Dan tanpa teks, toThrow puas dengan error apa pun",
+            "Untuk yang kedua, toThrow yang harus memanggilnya. Dan tanpa teks, toThrow puas dengan error apa pun",
             'Harapkan withdraw(100, 30) jadi 70. Lalu expect(() => withdraw(100, 130)).toThrow("Not enough money")',
           ],
         },
         {
-          title: "Sepuluh sen dan dua puluh sen",
-          question: "Apa kata test ini?",
+          title: "Ditulis sendiri",
+          question:
+            "Ada yang tidak suka `toThrow` dan menulis ini. Lalu sebuah perubahan merusak `withdraw`, dan dia tidak pernah berhenti lagi. Apa kata test-nya?",
           options: [
-            "Gagal, jumlahnya tidak persis 0.3",
-            "Lolos",
-            "Error, toBe cuma menerima bilangan bulat",
+            "Gagal, tidak ada error yang bisa ditangkap",
+            "Lolos, karena expect-nya tidak pernah jalan",
+            "Gagal, pesannya undefined",
           ],
-          why: "Komputer tidak bisa menyimpan 0.1 dengan persis, jadi jumlahnya 0.30000000000000004. Untuk hasil pengukuran ada toBeCloseTo(0.3). Untuk uang, hitung dalam sen bulat, dan ini tidak pernah terjadi",
+          why: "Tidak ada yang dilempar, jadi catch-nya dilewati, dan test tanpa expect yang gagal itu hijau. Hal yang sama terjadi dengan expect di dalam loop yang daftarnya kosong. toThrow sadar kalau tidak terjadi apa-apa",
         },
       ],
     },
     edges: {
       title: "Lihat di batasnya",
-      summary: "Kesalahan tinggal di nol, satu, dan batas",
+      summary: "Kesalahan sering ada di nol, satu, dan batas",
       blocks: [
         {
           title: "Pas sepuluh ton",
@@ -218,39 +255,39 @@ export const testing: LessonTexts["paths"]["testing"] = {
           question:
             "Harusnya gratis ongkir mulai dari 50. Kamu cuma boleh mencoba satu pesanan. Total berapa yang menunjukkan kesalahannya?",
           options: ["0", "49", "50", "51"],
-          why: "49 dan 51 hasilnya benar dengan > maupun >=. Cuma yang pas 50 yang membedakannya, dan itu harusnya gratis",
+          why: "49 dan 51 hasilnya benar dengan > maupun >=. Cuma yang pas 50 yang membedakannya, dan itu harusnya gratis. Test dengan 80 dan 20 di pelajaran pertama juga tidak menemukannya",
         },
         {
           title: "Gelas kesepuluh",
           prompt:
-            "Satu gelas harganya 10. Mulai 10 gelas, tiap gelas jadi 8. Ada empat salinan rusak yang menunggu, masing-masing salah di tempat yang berbeda. Tulis test yang menemukan keempatnya",
+            "Satu gelas harganya 10. Mulai 10 gelas, seluruh pesanan dipotong 5. Ada empat salinan rusak yang menunggu, masing-masing salah di tempat yang berbeda. Tulis test yang menemukan keempatnya",
           copies: [
-            "yang pas 10 gelas masih kena harga 10",
-            "9 gelas sudah dapat harga 8",
+            "yang pas 10 gelas tidak dapat potongan",
+            "9 gelas sudah dapat potongan 5",
             "nol gelas harganya 10",
-            "cuma gelas setelah yang kesembilan yang lebih murah",
+            "di pesanan besar, tiap gelas setelah yang kesembilan dipotong 5",
           ],
           hints: [
             "Di mana harganya berubah? Dan pesanan paling kecil itu berapa?",
-            "Test tepat di perubahannya dan tepat sebelumnya. Lalu satu untuk yang tidak pesan apa-apa",
-            "Harapkan cost(0) jadi 0, cost(9) jadi 90, dan cost(10) jadi 80",
+            "Test tepat di perubahannya dan tepat sebelumnya. Lalu satu untuk yang tidak pesan apa-apa, dan satu yang jauh di atasnya",
+            "Harapkan cost(0) jadi 0, cost(9) jadi 90, cost(10) jadi 95, dan cost(20) jadi 195",
           ],
         },
         {
           title: "Satu test untuk banyak nilai",
-          body: "Batas datangnya beramai-ramai, dan menyalin test lima kali itu membosankan. `test.each` menerima daftar, dan menjalankan test-nya sekali untuk tiap baris. Di namanya, tiap `%i` diisi angka berikutnya. Kalau ada yang gagal, namanya bilang baris yang mana.",
+          body: "Batas jarang datang sendirian, dan menyalin test lima kali itu membosankan. `test.each` menerima daftar, dan menjalankan test-nya sekali untuk tiap baris. Di namanya, tiap `%i` diisi bilangan bulat berikutnya. Kalau ada yang gagal, namanya bilang baris yang mana.",
           code: 'test.each([\n  [49, 5],\n  [50, 0],\n])("%i pays %i", (total, pays) => {\n  expect(shipping(total)).toBe(pays)\n})\n\n// Dua test: 49 pays 5, dan 50 pays 0',
         },
         {
           title: "Halaman terakhir",
           prompt:
-            "Toko menampilkan 10 produk per halaman, dan `pages` bilang butuh berapa halaman. Temukan semua kesalahannya dengan test-mu. Satu test dengan banyak baris atau beberapa test terpisah, terserah kamu",
+            "Toko menampilkan 10 produk per halaman. `pages` bilang butuh berapa halaman, dan 0 kalau tokonya kosong. `Math.ceil` membulatkan ke atas. Temukan semua kesalahannya dengan test-mu. Satu test dengan banyak baris atau beberapa test terpisah, terserah kamu",
           copies: [
             "sama, tapi dihitung halaman demi halaman",
             "10 produk butuh 2 halaman",
             "produk ke-11 tidak dapat halaman",
             "toko kosong punya satu halaman",
-            "satu produk saja tidak dapat halaman",
+            "yang kurang dari satu halaman penuh tidak dapat halaman",
           ],
           hints: [
             "Kapan halaman baru dimulai? Lihat di kedua sisinya",
@@ -261,7 +298,7 @@ export const testing: LessonTexts["paths"]["testing"] = {
         {
           title: "Yang dicoba pertama kali",
           question:
-            "Rekan setim membuat pencarian yang menampilkan hasil pertama dengan huruf besar. Kamu dapat jatah satu test. Mana yang paling mungkin menemukan kesalahan?",
+            "Rekan setim membuat pencarian yang menampilkan hasil pertama dengan tulisan besar. Kamu dapat jatah satu test. Mana yang paling mungkin menemukan kesalahan?",
           options: [
             "Mencari tea, yang menemukan tiga produk",
             "Pencarian yang sama dua kali berturut-turut",
@@ -277,24 +314,24 @@ export const testing: LessonTexts["paths"]["testing"] = {
       blocks: [
         {
           title: "Tutup mata di tiap papan",
-          body: "Laporan coverage menghitung baris mana yang jalan selama test-mu. Bayangkan pengawas yang menyeberangi jembatan dengan mata tertutup. Semua papan sudah dia injak, jadi laporannya 100%. Papan yang longgar tidak pernah dia lihat. Laporan seperti itu berguna untuk satu hal: menunjukkan papan yang belum pernah diinjak. Dia tidak bisa bilang bahwa ada yang melihat.",
+          body: "Laporan coverage mencatat baris mana yang jalan selama test. Bayangkan pengawas yang menyeberangi jembatan dengan mata tertutup. Semua papan sudah dia injak, jadi laporannya 100%. Papan yang longgar tidak pernah dia lihat. Laporan seperti itu berguna untuk satu hal: menunjukkan papan yang belum pernah diinjak. Dia tidak bisa bilang bahwa ada yang melihat.",
           code: "File         Baris  Belum jalan\nshipping.js   100%\nrefund.js      40%  baris 8 sampai 21",
         },
         {
           title: "Hijau semua dan lengkap",
           question:
-            "Tokonya menjanjikan gratis ongkir mulai dari 50. Kedua test lolos, dan semua baris sudah jalan. Masih adakah kesalahan?",
+            "Beberapa teman membagi tagihan. Test-nya lolos, dan laporannya bilang 100%. Masih adakah yang bisa ditemukan?",
           options: [
-            "Ada, pesanan yang pas 50 bayar 5",
+            "Ada, dengan 0 orang masing-masing bayar Infinity",
             "Tidak, dengan 100% semua kemungkinan sudah dicoba",
-            "Tidak, kalau ada pasti salah satu test merah",
+            "Tidak, kalau ada pasti test-nya merah",
           ],
-          why: "Kedua jalannya sudah dilewati, tapi tidak ada yang berdiri di titik cabangnya. Coverage menghitung baris, bukan nilai yang kamu coba di situ",
+          why: "Satu panggilan sudah cukup untuk menjalankan semua baris. Laporannya mencatat apa yang jalan, bukan nilai apa yang kamu coba di situ",
         },
         {
           title: "Buka matamu",
           prompt:
-            "Kode `TEA10` memotong 10, dan tidak ada yang bayar kurang dari 0. Test di atas kodemu menjalankan semua baris, jadi laporannya 100%, padahal dia tidak mengecek apa-apa. Tambahkan test yang benar-benar melihat",
+            "Kode `TEA10` memotong 10, kode lain tidak berpengaruh, dan tidak ada yang bayar kurang dari 0. Test di atas kodemu menjalankan semua baris, jadi laporannya 100%, padahal dia tidak mengecek apa-apa. Tambahkan test yang benar-benar melihat",
           copies: [
             "TEA10 tidak memotong apa-apa",
             "kode apa pun memotong 10",
@@ -312,7 +349,7 @@ export const testing: LessonTexts["paths"]["testing"] = {
           groups: ["Ada di laporan", "Dia tidak tahu"],
           items: [
             {
-              text: "Tidak ada test yang pernah menjalankan kode pengembalian uang",
+              text: "Di file yang punya test, bagian pengembalian uangnya belum pernah jalan",
               why: "Baris-baris itu tidak pernah jalan, dan memang itu yang dia hitung",
             },
             {
@@ -325,7 +362,7 @@ export const testing: LessonTexts["paths"]["testing"] = {
             },
             {
               text: "Isi sebuah `catch` belum pernah dicoba",
-              why: "Di semua test tidak ada yang gagal, jadi baris di dalamnya tidak pernah jalan",
+              why: "Selama test tidak pernah ada error, jadi baris di dalamnya tidak pernah jalan",
             },
             {
               text: "Sebuah `if` memakai `>` padahal maksudnya `>=`, dan kedua jalannya sudah dilewati",
@@ -344,18 +381,18 @@ export const testing: LessonTexts["paths"]["testing"] = {
       ],
     },
     behavior: {
-      title: "Test apa yang dikerjakan",
+      title: "Uji apa yang dikerjakan kodenya",
       summary: "Simpan test yang tetap benar setelah kodenya ditulis ulang",
       blocks: [
         {
           title: "Truk tidak menghitung papan",
-          body: "Tahun depan jembatan kayunya diganti baja. Truknya tetap bisa lewat, jadi pemeriksaan itu tetap berguna. Pengawas yang mencatat 40 papan sekarang bilang jembatan barunya salah. Test kode dengan cara dia dipakai: apa yang masuk, dan apa yang keluar. Setelah itu kamu bebas membangun ulang isinya, dan test-nya bilang apakah semuanya masih jalan.",
-          code: '// Menghitung papan\nexpect(cart.items.length).toBe(1)\n\n// Lewat di atasnya\ncart.add("tea", 8)\nexpect(cart.total()).toBe(8)',
+          body: "Tahun depan jembatan kayunya diganti baja. Truknya tetap bisa lewat, jadi pemeriksaan itu tetap berguna. Pengawas yang mencatat 40 papan sekarang bilang jembatan barunya salah. Uji kode sesuai cara pakainya: apa yang masuk, dan apa yang keluar. Setelah itu kamu bebas membangun ulang isinya, dan test-nya bilang apakah semuanya masih jalan.",
+          code: 'cart.add("tea", 8)\n\n// Menghitung papan\nexpect(cart.items.length).toBe(1)\n\n// Lewat di atasnya\nexpect(cart.total()).toBe(8)',
         },
         {
           title: "Siap untuk keranjang baru",
           prompt:
-            "Tiap pelanggan dapat keranjangnya sendiri. Minggu depan ada yang menulis ulang keranjang ini, dan `items` mungkin hilang atau bentuknya lain. Tulis test yang tetap benar setelah itu, dan yang menangkap keranjang yang salah menjumlahkan",
+            "Tiap pelanggan dapat keranjangnya sendiri, dan boleh memasukkan barang yang sama dua kali. Minggu depan ada yang menulis ulang keranjang ini, dan `items` mungkin hilang atau bentuknya lain. Tulis test yang tetap benar setelah itu, dan yang menangkap keranjang yang salah menjumlahkan",
           copies: [
             "ditulis ulang supaya cuma menyimpan jumlahnya",
             "ditulis ulang supaya menghitung di dalam Map",
@@ -366,28 +403,28 @@ export const testing: LessonTexts["paths"]["testing"] = {
           hints: [
             "Apa yang dilakukan orang dengan keranjang, dan apa yang mau mereka tahu?",
             "Pakai add dan total saja. Masukkan beberapa barang, salah satunya dua kali. Dan bagaimana kamu bisa tahu kalau dua keranjang berbagi sesuatu?",
-            "Cek bahwa total keranjang baru 0, juga setelah keranjang lain diisi. Dan bahwa tea, tea, dan cake menjumlahkan ketiga harganya",
+            "Cek bahwa total keranjang baru 0, juga setelah keranjang lain diisi. Dan bahwa total tea, tea, dan cake adalah jumlah ketiganya",
           ],
         },
         {
           title: "Empat belas test merah",
           question:
-            "Kamu menulis ulang isi sebuah file, dan 14 test jadi merah. Di aplikasinya semua tetap jalan, juga saat kamu coba sendiri. Apa yang dilihat test-test itu?",
+            "Kamu menulis ulang isi sebuah file, dan 14 test jadi merah. Kamu baca satu per satu: bagi pengguna tidak ada yang berubah. Apa yang dilihat test-test itu?",
           options: [
             "Yang dilihat pengguna, jadi pasti ada yang rusak di aplikasinya",
             "Cara kodenya dibangun, bukan apa yang dikerjakannya",
             "Terlalu sedikit, kalau tidak pasti hijau",
           ],
-          why: "Mereka menghitung papan. Test seperti itu merah padahal tidak ada yang salah, dan lama-lama tidak ada yang percaya lagi. Lihat apa yang harusnya dikerjakan kodenya, dan tulis test untuk itu",
+          why: "Mereka menghitung papan. Test seperti itu merah padahal tidak ada yang salah, dan lama-lama tidak ada yang percaya lagi. Jadi baca dulu test yang merah, dan kalau dia cuma menghitung papan, tulis test untuk apa yang harusnya dikerjakan kodenya",
         },
         {
           title: "Setelah ditulis ulang",
           question:
-            "Ada yang memberi `search` cara yang lebih cepat untuk mencari produk. Bagi pengguna tidak ada yang berubah. Test mana yang tetap hijau?",
-          groups: ["Tetap hijau", "Jadi merah"],
+            "Ada yang memberi `search` cara yang lebih cepat untuk mencari produk. Bagi pengguna tidak ada yang berubah. Test mana yang aman?",
+          groups: ["Aman", "Bisa merah"],
           items: [
             {
-              text: "Mencari tea memberi iced tea dan teapot",
+              text: "Mencari tea menghasilkan iced tea dan teapot",
               why: "Untuk inilah orang memakainya, dan ini sama seperti sebelumnya",
             },
             {
@@ -395,7 +432,7 @@ export const testing: LessonTexts["paths"]["testing"] = {
               why: "Cara yang lebih cepat mungkin tidak memakai filter sama sekali. Tidak ada yang pernah menjanjikan itu",
             },
             {
-              text: "Mencari tanpa kata apa pun memberi daftar kosong",
+              text: "Kata yang tidak dijual siapa pun menghasilkan daftar kosong",
               why: "Yang memanggilnya mengandalkan ini, apa pun yang terjadi di dalam",
             },
             {
@@ -429,16 +466,17 @@ export const testing: LessonTexts["paths"]["testing"] = {
     },
     "checkpoint-basic": {
       title: "Bug diskon",
-      summary: "Tangkap bug dengan test, perbaiki, dan jangan biarkan kembali",
+      summary:
+        "Tangkap bug dengan test, perbaiki, dan jangan sampai muncul lagi",
       blocks: [
         {
           title: "Dua pelanggan marah",
-          body: "Toko Ana punya dua aturan. Mulai dari 100, pesanan dapat potongan 10. Setelah itu kartu hadiah memotong sebanyak isinya, tapi tidak ada yang bayar kurang dari 0. Kemarin ada yang pesanannya pas 100 dan membayar harga penuh. Ada juga yang pesanannya 5 dengan kartu hadiah 20, dan tokonya jadi berutang 15. Perbaiki untuk seterusnya.",
+          body: "Toko Ana punya dua aturan. Mulai dari 100, pesanan dapat potongan 10. Setelah itu kartu hadiah memotong sebanyak isinya, tapi tidak ada yang bayar kurang dari 0. Kemarin ada yang pesanannya pas 100 dan membayar harga penuh. Ada juga yang pesanannya 5 dengan kartu hadiah 20, dan tokonya jadi berutang 15. Perbaiki sampai tuntas.",
         },
         {
           title: "Tunjukkan kedua bug",
           prompt:
-            "Jangan perbaiki apa pun dulu. Tulis test untuk dua keluhan itu, dengan jumlah yang harusnya dibayar kedua pelanggan. Sekarang test-nya harus merah, dan jadi hijau begitu kodenya benar",
+            "Jangan perbaiki apa pun dulu. Tulis test untuk dua keluhan itu, dengan jumlah yang harusnya dibayar kedua pelanggan. `toPay(80, 0)` itu pesanan 80 tanpa kartu. Sekarang dua-duanya harus merah, dan jadi hijau begitu kodenya benar",
           copies: [
             "kedua bug sudah diperbaiki",
             "cuma kartu hadiahnya yang diperbaiki",
@@ -467,24 +505,26 @@ export const testing: LessonTexts["paths"]["testing"] = {
         {
           title: "Sebelum ditulis ulang lagi",
           prompt:
-            "Bulan depan ada yang mau menulis ulang `toPay`. Tulis test yang dia butuhkan, supaya semua aturannya aman. Test-mu dijalankan di versi baru yang benar, dan di salinan dengan kesalahan yang tidak ditemukan dua test lama",
+            "Ada satu aturan baru: kartu yang isinya kurang dari 0 berhenti dengan `Broken card`. Bulan depan ada yang mau menulis ulang `toPay`. Tulis test yang dia butuhkan, supaya semua aturannya aman. Dua bug lama ada di antara salinan yang rusak",
           copies: [
-            "ditulis ulang dalam satu baris",
+            "ditulis ulang dengan lebih sedikit baris",
+            "pesanan yang pas 100 bayar harga penuh",
+            "kartu yang besar membuat toko berutang",
             "pesanan 99 juga dapat potongan 10",
             "potongan pesanan besar 10 persen, bukan 10",
             "kartu hadiahnya dipotong sebelum mengecek 100",
-            "kalau dapat potongan, kartu hadiahnya tidak dihitung",
+            "kartu dengan isi -5 membuat pesanannya lebih mahal",
           ],
           hints: [
-            "Dua test lama cuma kenal 100 dan 5. Pesanan mana lagi yang ada di batas, atau yang kena dua aturan sekaligus?",
-            "Tepat di bawah 100. Pesanan yang hasilnya beda antara 10 dan 10 persen. Dan pesanan besar yang turun di bawah 100 karena kartu hadiah",
-            "Coba 99 tanpa kartu, 200 tanpa kartu, 200 dengan kartu 50, dan 105 dengan kartu 10, di samping dua yang lama",
+            "Tiap aturan butuh pesanan yang hasilnya salah kalau aturan itu tidak ada. Pesanan mana yang ada di batas, atau yang kena dua aturan sekaligus?",
+            "Pas 100 dan tepat di bawahnya. Pesanan yang hasilnya beda antara 10 dan 10 persen. Kartu hadiah yang membuat pesanan besar turun di bawah 100, yang lebih besar dari pesanannya, dan yang isinya di bawah 0",
+            'Coba 99, 100, dan 200 tanpa kartu, 105 dengan kartu 10, dan 5 dengan kartu 20. Lalu expect(() => toPay(50, -5)).toThrow("Broken card")',
           ],
         },
         {
           title: "Kok bisa terjadi",
           question:
-            "Kata Ana: laporannya bilang coverage 100% dan semua test hijau, tapi dua pelanggan tetap dapat harga yang salah. Kok bisa? Dan dari mana kamu tahu dua bug ini tidak akan kembali?",
+            "Kata Ana: laporannya bilang coverage 100% dan semua test hijau, tapi dua pelanggan tetap dapat harga yang salah. Kok bisa? Dan apa yang terjadi kalau salah satu dari dua bug ini muncul lagi?",
           sample:
             "Laporannya cuma menghitung baris mana yang jalan. Semuanya memang jalan, tapi tidak ada test yang pernah mencoba pesanan yang pas 100, atau kartu hadiah yang lebih besar dari pesanannya, jadi tidak ada yang melihat hasilnya. Sekarang masing-masing punya test. Aku sudah melihat keduanya gagal dengan kode lama dan lolos dengan yang baru, jadi aku tahu test itu benar-benar melihat bug ini. Mereka jalan di tiap perubahan. Kalau ada yang membawa salah satunya kembali, test-nya merah sebelum pelanggan menemukannya.",
         },

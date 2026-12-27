@@ -342,7 +342,7 @@ for (const [p, path] of english.paths.entries()) {
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5") for...in any { handle(event: T): void }',
-          'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes Math.floor(2.5) "ana" < "budi"'
+          'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map rows.slice(2, 4) toPay(80, 0) loadPage(1) { items, more } find(text, signal) includes Math.floor(2.5) "ana" < "budi"'
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))
