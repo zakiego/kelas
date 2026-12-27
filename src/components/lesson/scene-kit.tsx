@@ -102,7 +102,7 @@ export function Label({
   at: Point
   size?: number
   fill: string
-  anchor?: "start" | "middle"
+  anchor?: "start" | "middle" | "end"
   mono?: boolean
   children: ReactNode
 }) {

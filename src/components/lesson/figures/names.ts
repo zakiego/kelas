@@ -6,6 +6,7 @@ export const FIGURES = {
   basics: ["box", "shelf", "collide", "token"],
   hashing: ["fingerprint", "same", "change", "one-way", "letters", "buckets"],
   auth: ["storage", "steal", "http-only", "csrf", "refresh"],
+  learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
 } as const
 
 type Groups = typeof FIGURES
