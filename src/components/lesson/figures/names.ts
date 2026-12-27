@@ -10,6 +10,7 @@ export const FIGURES = {
   auth: ["storage", "steal", "http-only", "csrf", "refresh"],
   passwords: ["same-print", "salted", "slow-lock", "spare-key"],
   oauth: ["guest-key", "round-trip", "half-ticket", "own-finger"],
+  passkeys: ["stamp", "fresh-number", "other-name"],
   program: ["links", "backpack", "ticket"],
   engine: ["one-cook", "notes", "play", "balloons", "late-answer"],
   python: ["hallway"],

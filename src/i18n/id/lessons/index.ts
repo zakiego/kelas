@@ -10,6 +10,7 @@ import { javascript } from "./javascript"
 import { jwt } from "./jwt"
 import { logInWithAnotherSite } from "./log-in-with-another-site"
 import { machineLearning } from "./machine-learning"
+import { passkeys } from "./passkeys"
 import { passwords } from "./passwords"
 import { python } from "./python"
 import { typescript } from "./typescript"
@@ -91,6 +92,7 @@ export const lessons: LessonTexts = {
     jwt,
     auth,
     "log-in-with-another-site": logInWithAnotherSite,
+    passkeys,
     go,
     "how-llms-work": howLlmsWork,
     "machine-learning": machineLearning,
