@@ -193,5 +193,16 @@
   "how-the-web-works/other-sites": 7,
   "how-the-web-works/safe-to-repeat": 5,
   "how-the-web-works/sending-data": 5,
-  "how-the-web-works/where-time-goes": 5
+  "how-the-web-works/where-time-goes": 5,
+  "react/checkpoint-basic": 6,
+  "react/components": 6,
+  "react/fields": 5,
+  "react/keys": 6,
+  "react/lift-it-up": 6,
+  "react/new-not-changed": 6,
+  "react/press": 5,
+  "react/props": 6,
+  "react/show-or-not": 5,
+  "react/snapshot": 5,
+  "react/state": 6
 }
