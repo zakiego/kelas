@@ -216,14 +216,32 @@ export const auth: LessonTexts["paths"]["auth"] = {
         },
         {
           title: "Yang dilihat script",
-          prompt:
-            "Script jahat berhasil masuk ke halaman ini. Cetak semua cookie yang bisa disalinnya, masing-masing dengan bentuk `name=value`",
-          cases: ["rekan setimmu lupa HttpOnly di cookie token"],
-          hints: [
-            "Ada kotak yang terkunci dan ada yang tidak. Script cuma bisa masuk ke yang terbuka",
-            "Cek cookie.httpOnly sebelum mencetak. Tanda ! di depan artinya kebalikannya",
-            "Kalau !cookie.httpOnly, cetak namanya, lalu =, lalu nilainya, semua dalam satu template string",
+          question:
+            "Script jahat berhasil masuk ke halaman Ana. Apa yang bisa disalin dan dibawanya pulang?",
+          groups: ["Bisa disalin", "Tetap terkunci"],
+          items: [
+            {
+              text: "Token login di cookie HttpOnly, selagi Ana membuka halamannya",
+              why: "Halaman yang terbuka tidak membuka kuncinya. Cookie itu dipegang browser dan tidak pernah diperlihatkan ke script",
+            },
+            {
+              text: "Isi keranjang, di cookie yang dibuat rekan setim tanpa HttpOnly",
+              why: "Cookie saja belum jadi kunci. Tanpa flag itu, semua script di halaman bisa membacanya",
+            },
+            {
+              text: "Nomor kartu yang lagi diketik Ana di halaman",
+              why: "HttpOnly cuma untuk cookie. Isi halaman terbuka untuk semua script yang jalan di situ",
+            },
+            {
+              text: "Token baru yang datang di cookie HttpOnly setelah script-nya masuk",
+              why: "Browser langsung menaruhnya di dalam kotak. Script tidak pernah melihat cookie seperti itu datang",
+            },
+            {
+              text: "Pilihan mode gelap di localStorage",
+              why: "Di sana tidak ada kuncinya sama sekali. Untuk warna tema, itu tidak masalah",
+            },
           ],
+          hint: "Tanya ini untuk tiap kartu: siapa yang memegangnya, browser atau halamannya?",
         },
         {
           title: "Selama halamannya terbuka",
@@ -507,14 +525,36 @@ export const auth: LessonTexts["paths"]["auth"] = {
         },
         {
           title: "Kasus 5: pemeriksaan",
-          prompt:
-            "Ini semua cookie login. Cetak nama tiap cookie yang belum terkunci dengan benar, dan jangan cetak nama yang sama dua kali",
-          cases: ["yang bermasalah cuma cookie bernama login"],
-          hints: [
-            "Cookie login butuh kedua flag. Berapa yang harus hilang sampai jadi masalah?",
-            "Satu flag hilang saja sudah cukup, dan remember kehilangan dua tapi cuma boleh tercetak sekali. || di antara dua pengecekan artinya minimal salah satu",
-            "Kalau !cookie.httpOnly || !cookie.secure, cetak cookie.name",
+          question:
+            "Kamu memeriksa cara sebuah situs mengurus login, dan apa saja yang disimpannya di browser. Mana yang tidak bisa menunggu?",
+          groups: ["Perbaiki hari ini", "Biarkan saja"],
+          items: [
+            {
+              text: "Cookie login punya HttpOnly dan SameSite, tapi tanpa Secure. Situsnya masih bisa dibuka lewat HTTP biasa",
+              why: "Satu flag hilang saja sudah cukup. Lewat HTTP biasa, siapa pun di wifi yang sama bisa membaca cookie-nya",
+            },
+            {
+              text: "Pilihan bahasa disimpan di localStorage, jadi semua script bisa membacanya",
+              why: "Tidak ada yang bisa login dengan pilihan bahasa, jadi salinannya tidak ada gunanya",
+            },
+            {
+              text: "Cookie login tanpa HttpOnly, karena halamannya membaca nama dari token",
+              why: "Alasan yang bagus tidak membuatnya terkunci. Server bisa mengirim nama secara terpisah, dan token tetap tidak terjangkau",
+            },
+            {
+              text: "Logout menghapus cookie-nya, tapi refresh token masih berlaku di server",
+              why: "Yang punya salinan tidak peduli browser menghapus apa. Server juga harus membatalkannya",
+            },
+            {
+              text: "Access token 15 menit dan refresh token yang bisa dibatalkan server, di cookie dengan semua flag",
+              why: "Script, HTTP biasa, dan form di situs lain sudah tercegah, dan salinan curian tidak bertahan lama",
+            },
+            {
+              text: "Cookie yang mengingat banner sudah ditutup, tanpa flag sama sekali",
+              why: "Isinya tidak menunjukkan siapa kamu. Flag itu untuk hal yang bisa dipakai orang untuk menyamar jadi kamu",
+            },
           ],
+          hint: "Tanya ini untuk tiap kartu: kalau ada yang punya salinannya, dia bisa apa, dan sampai kapan?",
         },
       ],
     },
