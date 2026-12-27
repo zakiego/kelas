@@ -1,4 +1,5 @@
 import { definePath } from "../types"
+import { intermediate } from "./how-llms-work-intermediate"
 
 // The tiny model of this path counts which word came after which. Every output here
 // comes from running it, so change the numbers in the text along with the code. The
@@ -942,5 +943,6 @@ export const howLlmsWork = definePath({
         },
       ],
     },
+    intermediate,
   ],
 })
