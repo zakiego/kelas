@@ -119,6 +119,7 @@ export const tracks = [
         ],
       },
       { title: "Answer requests", parts: [{ path: "how-the-web-works" }] },
+      { title: "Keep data", parts: [{ path: "sql" }] },
       {
         title: "Find data fast",
         parts: [
@@ -162,6 +163,10 @@ export const tracks = [
       {
         title: "Build with LLMs",
         parts: [{ path: "how-llms-work", levels: ["intermediate"] }],
+      },
+      {
+        title: "Write Python for data",
+        parts: [{ path: "python", levels: ["intermediate"] }],
       },
     ],
   },

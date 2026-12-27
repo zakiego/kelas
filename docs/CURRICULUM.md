@@ -134,8 +134,8 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | Passwords, Web attacks, Log in with another site, Passkeys | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
 | Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
 | Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
-| Python | Basic, yes, in real CPython | For Intermediate: given files in a `py` step, and NumPy on the steps that need it. That's 3 MB more, from our own site, loaded when a lesson with NumPy opens, with the same honest wait |
-| Machine learning | Basic, yes, in Python and JavaScript: the `plot` drawing shows the points, the learner's line and how far off it is | For Intermediate: NumPy, and two kinds of points and the border between them in the same drawing |
+| Python | Yes, in real CPython, with given files, and NumPy (2.1 MB more) on the steps that import it | Nothing |
+| Machine learning | Basic, yes, in Python and JavaScript: the `plot` drawing shows the points, the learner's line and how far off it is | For Intermediate: two kinds of points and the border between them in the same drawing |
 | How LLMs work | Yes, with a tiny model in `js` and the real tokens of the `token-lab` step | Nothing |
 
 ## Paths
@@ -221,7 +221,7 @@ What writing it showed, all the agent's picks:
 - Two right answers in the first version still had the bug they were about: a search that was only stopped after the pause could show an old result in between, and a cache kept a failed promise forever. A reviewer found both. The checkpoint has a run for each now.
 - The search in the checkpoint goes through two names per turn, so it fits on a screen. The prompt says a real page takes thousands, because browsers make timers that start timers wait about 4 ms.
 
-**Intermediate, blocked by NumPy and given files.** After this you can clean up a messy file and work out what's in it, without a loop for every number.
+**Intermediate, live.** After this you can clean up a messy file and work out what's in it, without a loop for every number.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
@@ -229,15 +229,27 @@ What writing it showed, all the agent's picks:
 | Two at once | A tuple holds a few values, and names can unpack it | Loop over names and prices with `zip` and `.items()` |
 | Say which is which | Arguments can have a name and a default | Call a function so a reader knows what `True` means |
 | Two tags on one list | `b = a` doesn't copy, and a default list is shared | Fix a list that grows by itself |
+| Read a file | `with open` gives you lines, `csv` splits them, and all of it is text | Add up a column |
 | When it goes wrong | `try` and `except` catch one kind of error, `raise` makes one | Skip one bad row, and let real mistakes through |
-| Read a file | `with open` gives you lines, and `csv` splits them | Read a file with a header |
-| Use what's there | `import` brings in a module | Pick the right thing out of `collections`, `statistics` and `datetime` |
+| Use what's there | `import` brings in a module, also your own file | Pick the right thing out of `collections`, `statistics` and `datetime` |
 | Your own kind of thing | A class keeps data with the functions that use it | Write a small one, and say when a dictionary is enough |
 | Numbers in bulk | A NumPy array does one thing to every number at once | Replace a loop with one line |
 | Rows and columns | A shape, and which way a sum goes (`axis`) | Get a column, and the average of each |
+| Shapes that fit | Cut out `X` and `y`, and sizes that stretch without an error | Find out why a loss is wrong when the guesses are right |
 | Checkpoint: the messy sales file | | Read it, survive the bad rows, and report per month |
 
-NumPy comes last on purpose: nothing before it needs the download, so only two lessons and the checkpoint wait for it. Scaling in machine learning Basic is a good example to do again in one line.
+NumPy comes last on purpose: nothing before it needs the download, so only three lessons and the checkpoint wait for it.
+
+What writing it showed, all the agent's picks:
+
+- Reading a file comes before errors. `except` only makes sense once a row has a price that says "n/a".
+- An engineer who reviewed it missed three things that every machine learning script has: cutting a table into `X` and `y`, shapes that stretch, and `nan`. The first two are a lesson of their own now, Shapes that fit, and `nan` is a question in Numbers in bulk. Guesses of shape `(3, 1)` against prices of `(3,)` give a loss of 1.33 for perfect guesses, without an error.
+- "Machine learning tools look like this" is a class with `fit` and `predict` that gets a table, because scikit-learn refuses a plain list of sizes.
+- A net without a name is refused in the step about `except`, although it prints the right numbers. That's the point of the lesson.
+- The learner writes one whole class before the checkpoint asks for one.
+- Leave out numbers that change with a version, like how many settings a scikit-learn model has.
+
+Machine learning Intermediate can use: `X` and `y`, masks, `axis`, `argmax`, `np.mean` of a check, `fit` and `predict` on a class, reading a line of scikit-learn, and a named argument.
 
 An Advanced level isn't planned. Generators, decorators and types are worth it once people ask for more than machine learning needs.
 
@@ -554,18 +566,25 @@ In JavaScript, with nothing but a function that takes a `Request` and gives back
 
 ### SQL and databases (new)
 
-**Basic, blocked by `sql` steps.** After this you can ask a database a question and get the right rows.
+One bookshop for the whole path, with books, customers and orders, so tables only have to be explained once. The database is SQLite. What it lets pass and Postgres refuses is refused here too, see "How SQL runs" in the README.
+
+**Basic, live.** After this you can ask a database a question and get the right rows.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Rows and columns | A table is a list of things of one kind | Read a table |
-| Pick what you want | `SELECT` columns, `WHERE` rows | Find every unpaid order |
-| Nothing isn't zero | `NULL` means unknown | Find the rows that `=` misses |
-| Sort and cut | `ORDER BY` and `LIMIT` | Get the five newest |
-| Add, change, remove | `UPDATE` without `WHERE` changes everything | Change one row safely |
-| Count by group | `GROUP BY` makes one row per group | Total sales per city |
-| Two tables | A join puts matching rows side by side | Show each order with its customer |
-| Checkpoint: the bookshop | | Answer four questions the owner asks |
+| Rows and columns | A table is a list of things of one kind | Read a table and pick its columns |
+| Pick the rows | `WHERE` keeps the rows a condition is true for | Find what fits a voucher of exactly 12 |
+| Two conditions | `AND` goes before `OR`, and "and" in a question is often an `OR` | Put brackets where they belong |
+| Nothing isn't zero | `NULL` means unknown | Find the rows that `=` and `<>` miss |
+| Sort and cut | A table has no order until you ask for one | Get the newest three, ties included |
+| One row per group | A pile of rows becomes one row | Count and add up per customer |
+| Pick the groups | `WHERE` looks at rows, `HAVING` at groups | Say where a condition goes |
+| Two tables | A join puts matching rows side by side | Total sales per city |
+| A join makes rows | One match, one row | Count people and not matches |
+| Change one row | `UPDATE` without `WHERE` changes everything | Change and remove exactly what you mean |
+| Checkpoint: Monday at the bookshop | | Answer four questions the owner asks, and say why 7 customers is wrong |
+
+That's three more than planned (the agent's pick). `AND` with `OR`, `HAVING`, and rows that show up twice after a join are each a mistake people keep making for years. `INSERT` moved to Intermediate, next to `CREATE TABLE`, because this level is about asking.
 
 **Intermediate.** After this you can design tables that stay right and fast.
 
@@ -980,7 +999,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
 3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** NumPy and given files in the Python runner, then Python Intermediate, then Machine learning Intermediate. Next to that: Build an API, Testing Basic, and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
+5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Next to that: Build an API, Testing Basic, and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Next: Web attacks Intermediate, Log in with another site, Passkeys.

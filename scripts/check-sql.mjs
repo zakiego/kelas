@@ -113,6 +113,65 @@ const ROWS = [
     "SELECT CASE WHEN price > 10 THEN 'much' ELSE 'little' END AS size, COUNT(*) FROM books GROUP BY CASE WHEN price > 10 THEN 'much' ELSE 'little' END",
     "size | COUNT(*)\nlittle | 2\nmuch | 1",
   ],
+  // Found by a reviewer: all of this is fine in Postgres too.
+  [
+    "SELECT city, COUNT(*) FROM customers GROUP BY (customers.city)",
+    "city | COUNT(*)\nBandung | 2\nMedan | 1",
+  ],
+  [
+    "SELECT price * 2 AS p, COUNT(*) FROM books WHERE price > 0 GROUP BY (price * 2)",
+    "p | COUNT(*)\n16 | 1\n24 | 1",
+  ],
+  [
+    "SELECT CASE WHEN price > 10 THEN 'a' ELSE 'b' END kind, COUNT(*) FROM books GROUP BY kind",
+    "kind | COUNT(*)\na | 1\nb | 2",
+  ],
+  [
+    "SELECT COALESCE(city, 'none') AS c, COUNT(*) FROM customers GROUP BY COALESCE(city, 'none') HAVING COALESCE(city, 'none') <> 'Medan'",
+    "c | COUNT(*)\nBandung | 2",
+  ],
+  [
+    "SELECT substr(day, 1, 7) || '-01' AS m, COUNT(*) FROM orders GROUP BY substr(day, 1, 7) ORDER BY substr(day, 1, 7) DESC NULLS LAST",
+    "m | COUNT(*)\n2026-03-01 | 3",
+  ],
+  [
+    "SELECT city, COUNT(*) FROM customers GROUP BY city UNION ALL SELECT 'all', COUNT(*) FROM customers ORDER BY city",
+    "city | COUNT(*)\nBandung | 2\nMedan | 1\nall | 3",
+  ],
+  ["SELECT 'all' title, SUM(price) FROM books", "title | SUM(price)\nall | 20"],
+  [
+    "SELECT name, (WITH x AS (SELECT id FROM orders) SELECT MAX(id) FROM x) AS top FROM customers WHERE id = 1",
+    "name | top\nAna | 3",
+  ],
+  [
+    "SELECT * FROM books WHERE price > 10 GROUP BY id",
+    "id | title | price | stock\n1 | Dune | 12 | 3",
+  ],
+  [
+    "SELECT customers.* FROM customers JOIN orders ON orders.customer_id = customers.id GROUP BY customers.id",
+    "id | name | email | city\n1 | Ana | ana@kelas.example | Bandung\n3 | Citra | citra@kelas.example | Bandung",
+  ],
+  ["SELECT SUM(price) FROM books HAVING SUM(price) > 10", "SUM(price)\n20"],
+  [
+    "SELECT title FROM books WHERE price BETWEEN 5 AND 10 AND NOT (stock = 1 OR stock = 2)",
+    "title\nEmma",
+  ],
+  [
+    "SELECT title FROM books WHERE (price > 10 OR stock = 0) AND title LIKE 'E%'",
+    "title\nEmma",
+  ],
+  [
+    "SELECT name FROM customers WHERE EXISTS (SELECT 1 FROM orders WHERE customer_id = customers.id) AND city IS NOT NULL",
+    "name\nAna\nCitra",
+  ],
+  [
+    "SELECT title FROM books WHERE price IS NOT NULL AND id IN (1, 3)",
+    "title\nDune",
+  ],
+  [
+    "SELECT title FROM books WHERE CASE WHEN stock = 0 THEN 0 ELSE 1 END = 1 AND price = 12",
+    "title\nDune",
+  ],
   ["SELECT price * 2 AS price FROM books WHERE price = 8", "price\n16"],
 ]
 for (const [src, want] of ROWS) {
@@ -220,8 +279,25 @@ const BROKEN = [
   "COMMIT",
   "BEGIN; BEGIN",
   "SELECT title FROM books WHERE price # 5",
+  "SELECT title FROM books WHERE price <= 12 AND > 0",
+  "SELECT COUNT(*) AS orders SUM(price) AS money FROM books",
+  "DELETE orders WHERE id = 1",
+  "INSERT books VALUES (4, 'It', 5, 1)",
+  "SELECT id, DISTINCT title FROM books",
+  "SELECT name FROM orders WHERE total > 5 JOIN customers ON customers.id = orders.customer_id",
+  "SELECT title FROM books HAVING price > 5",
   // SQLite would run the rest.
   "SELECT title FROM books WHERE price == 8",
+  "SELECT name FROM customers WHERE city IS NOT 'Bandung'",
+  "SELECT name FROM customers WHERE city NOT NULL",
+  "SELECT name FROM customers WHERE city <> 'NULL'",
+  "SELECT name FROM customers WHERE city",
+  "SELECT name FROM customers WHERE city = 'Bandung' OR 'Medan'",
+  "SELECT id FROM orders WHERE day < 2026-03-08",
+  "DELETE FROM orders WHERE day < 2026-03-08",
+  "SELECT TOTAL(price) FROM books",
+  "SELECT city, COUNT(*) FROM customers GROUP BY city IS NULL",
+  "SELECT id, title, COUNT(*) FILTER (WHERE price > 10) FROM books",
   "SELECT name FROM customers JOIN orders",
   "SELECT price * 2 AS twice FROM books WHERE twice > 20",
   "SELECT city, COUNT(*) AS n FROM customers GROUP BY city HAVING n > 1",
