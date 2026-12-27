@@ -1,4 +1,5 @@
 import type { FigureName } from "@/components/lesson/figures/names"
+import type { Page } from "@/lib/page-check"
 
 export type CodeTest = { args: unknown[]; want: unknown }
 
@@ -17,7 +18,8 @@ export type ColorRun = [length: number, color: string]
 
 export type GivenFile = { name: string; src: string; folded?: true }
 
-export type WriteLang = "js" | "ts" | "tsx" | "go" | "http" | "py" | "sql"
+export type WriteLang =
+  "js" | "ts" | "tsx" | "jsx" | "go" | "http" | "py" | "sql" | "html"
 
 // The database a step is about. Every run starts with a new one.
 export type OnDatabase = {
@@ -40,14 +42,14 @@ export type GivenTable = {
   folded?: true
 }
 
-// A step where the learner writes the code from an empty editor. It's checked by
-// running it, never by comparing text, so every correct way to write it passes.
-export type WriteBlock = OnDatabase & {
+// What every step has where the learner writes the code from an empty editor. It's
+// checked by running it, never by comparing text, so every correct way to write it
+// passes.
+type WriteStep = {
   kind: "write"
   title: string
   // Says what the result should do, not what to type.
   prompt: string
-  lang: WriteLang
   // Given code, shown read-only above and below the empty editor.
   before?: string
   after?: string
@@ -55,72 +57,115 @@ export type WriteBlock = OnDatabase & {
   // folded away until they open it, so a phone doesn't start with a page of old code.
   fold?: string
   // The other files of a js step, shown read-only next to the editor. The code starts
-  // with main.js. `folded` shows only the name of one they don't have to read.
+  // with main.js. `folded` shows only the name of one they don't have to read. An html
+  // step has at most the other one of index.html and style.css.
   files?: GivenFile[]
   // The learner's own file, when it isn't main.js. Then `files` has a main.js that
-  // imports from it.
+  // imports from it. An html step is about index.html, unless this says style.css.
   file?: string
   // One right way to write the learner's part.
   solution: string
-  // What it prints. In an sql step these are the rows, as a table in text:
-  // "title | price\nDune | 12".
-  expected: string
-  // The order of the rows counts too, because the task asks for one. Only for sql.
-  ordered?: true
-  // What each `?` in the learner's SQL stands for, in order. It's on screen too.
-  values?: readonly (string | number)[]
-  // The same code again with other given code, so an answer that only fits the
-  // values on screen doesn't pass. `when` finishes "It should also work when".
-  cases?: {
-    when: string
-    before?: string
-    after?: string
-    // Take the place of the files with the same name.
-    files?: GivenFile[]
-    // Takes the place of the step's own `web`.
-    web?: string
-    // SQL that changes the rows, after the step's own `db` and `add`.
-    add?: string
-    values?: readonly (string | number)[]
-    expected: string
-  }[]
-  // TypeScript is stripped before it runs, so ts steps check the types here.
-  types?: {
-    // Names that need a written type.
-    typed?: string[]
-    // Lines TypeScript should accept, or refuse when `bad`. `say` is for the learner.
-    probes?: { code: string; bad?: boolean; say: string }[]
-    // The same code with other given code, for an answer that has to keep up with a
-    // change, like one more state in a union. TypeScript should accept it, or refuse
-    // it when `bad`.
-    again?: { before?: string; after?: string; bad?: boolean; say: string }[]
-  }
-  // For the rare rule that running can't check, like "let the code do the math".
-  // Tested against the learner's code without its text and comments.
-  needs?: { match: RegExp; say: string }
-  // Gives a js step a stand-in web page, with document and localStorage.
-  page?: true
-  // Gives an http or js step a small web of its own: hidden code that sets up servers,
-  // caches and browsers with `$web`, see src/lib/web-lite.ts. An http step's text is
-  // read as whole messages then, and a js step gets a `fetch` that asks those servers.
-  // Leave it empty when `sim` does it all. Not for steps with files.
-  web?: string
-  // Hidden code that runs last and prints what the learner's code did: what a
-  // component shows, what's on the page, or where a cookie goes. It's JavaScript, and
-  // Python in a py step. In an sql step it's SQL: its last rows are the answer then,
-  // and a statement under a comment gives a row that says if it worked.
-  sim?: string
-  // The same code once more with a lot of data, where the steps are counted. So an
-  // answer that's right but takes too much work can be told apart. For js steps
-  // without files.
-  work?: Work
-  // Draws where keys land. `start` is what to draw before the first run.
-  visual?: { kind: "buckets"; fn: string; start: string } | Plot
   // Shown one per wrong try: the idea, then where to look, then nearly there.
   hints: [string, string, string]
-  // The same step in Python, for a lesson that can be done in both. See in-code.ts.
-  python?: PythonVersion
 }
+
+// A step where the learner writes a page, or how it looks. The page is live next to the
+// editor, and it's checked by asking it what's in it and where that is.
+export type PageBlock = WriteStep & { lang: "html"; look: Look }
+
+export type Look = {
+  // What has to be true, most basic first. The first one that isn't gets told, so
+  // `say` is what's wrong with the page now. `ok` can only use `page`: the build writes
+  // it down as text.
+  checks: PageCheck[]
+  // Screens to look at, narrow to wide. The learner can drag between them, and every
+  // check without its own `at` has to hold on each.
+  widths?: number[]
+  // The step is about the whole file, so a phone treats it like a real one: without the
+  // viewport line it shows a tiny desktop page.
+  whole?: true
+  // For when hearing the page says nothing new.
+  quiet?: true
+}
+
+export type PageCheck = {
+  say: string
+  ok: (page: Page) => boolean
+  // Only on a screen this wide.
+  at?: number
+  // For somebody who set their browser's text this many times bigger.
+  text?: number
+  // The same page with other words in it, like a much longer name.
+  swap?: [from: string, to: string][]
+}
+
+// A step where the learner's code runs and prints something.
+export type WriteBlock = WriteStep &
+  OnDatabase & {
+    lang: Exclude<WriteLang, "html">
+    // What it prints. In an sql step these are the rows, as a table in text:
+    // "title | price\nDune | 12".
+    expected: string
+    // The order of the rows counts too, because the task asks for one. Only for sql.
+    ordered?: true
+    // What each `?` in the learner's SQL stands for, in order. It's on screen too.
+    values?: readonly (string | number)[]
+    // The same code again with other given code, so an answer that only fits the
+    // values on screen doesn't pass. `when` finishes "It should also work when".
+    cases?: {
+      when: string
+      before?: string
+      after?: string
+      // Take the place of the files with the same name.
+      files?: GivenFile[]
+      // Take the place of the step's own `web` and `app`.
+      web?: string
+      app?: string
+      // SQL that changes the rows, after the step's own `db` and `add`.
+      add?: string
+      values?: readonly (string | number)[]
+      expected: string
+    }[]
+    // TypeScript is stripped before it runs, so ts steps check the types here.
+    types?: {
+      // Names that need a written type.
+      typed?: string[]
+      // Lines TypeScript should accept, or refuse when `bad`. `say` is for the learner.
+      probes?: { code: string; bad?: boolean; say: string }[]
+      // The same code with other given code, for an answer that has to keep up with a
+      // change, like one more state in a union. TypeScript should accept it, or refuse
+      // it when `bad`.
+      again?: { before?: string; after?: string; bad?: boolean; say: string }[]
+    }
+    // For the rare rule that running can't check, like "let the code do the math".
+    // Tested against the learner's code without its text and comments.
+    needs?: { match: RegExp; say: string }
+    // Gives a js step a stand-in web page, with document and localStorage.
+    page?: true
+    // Gives an http or js step a small web of its own: hidden code that sets up servers,
+    // caches and browsers with `$web`, see src/lib/web-lite.ts. An http step's text is
+    // read as whole messages then, and a js step gets a `fetch` that asks those servers.
+    // Leave it empty when `sim` does it all. Not for steps with files.
+    web?: string
+    // The component a jsx step shows, as JSX: "<Counter start={3} />". The learner can use
+    // it after every Run, and `sim` gets it as `app`, see src/lib/react/engine.ts.
+    app?: string
+    // More room for what it shows.
+    tall?: true
+    // Hidden code that runs last and prints what the learner's code did: what a
+    // component shows, what's on the page, or where a cookie goes. It's JavaScript, and
+    // Python in a py step. In an sql step it's SQL: its last rows are the answer then,
+    // and a statement under a comment gives a row that says if it worked.
+    sim?: string
+    // The same code once more with a lot of data, where the steps are counted. So an
+    // answer that's right but takes too much work can be told apart. For js steps
+    // without files.
+    work?: Work
+    // Draws where keys land. `start` is what to draw before the first run.
+    visual?: { kind: "buckets"; fn: string; start: string } | Plot
+    // The same step in Python, for a lesson that can be done in both. See in-code.ts.
+    python?: PythonVersion
+  }
 
 // Everything about a step that's code. Its words come from the step itself, and so do
 // the `when` of the cases, in the same order.
@@ -195,6 +240,7 @@ export type SortBlock = OnDatabase & {
 
 export type Block =
   | WriteBlock
+  | PageBlock
   | SortBlock
   | (OnDatabase & {
       kind: "read"

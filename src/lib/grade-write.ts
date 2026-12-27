@@ -1,6 +1,9 @@
 import { FAIL_RUNTIME, faultText, type Fault } from "./fault"
 import { PAGE_RUNTIME } from "./page-lite"
+import { pages } from "./page"
+import type { PageFault } from "./page-lint"
 import { python } from "./python"
+import { react } from "./react"
 import {
   MOST_STEPS,
   runCounted,
@@ -13,7 +16,7 @@ import type { Table } from "./sql-table"
 import { checkTypes } from "./type-check"
 import { WEB_RUNTIME } from "./web-lite"
 import type { Ui } from "@/i18n/en"
-import type { GivenFile, WriteBlock } from "@/lessons/types"
+import type { GivenFile, PageBlock, WriteBlock } from "@/lessons/types"
 
 export type Grade = {
   // "offline" is when the app couldn't check the code. It says nothing about the code.
@@ -26,6 +29,8 @@ export type Grade = {
   error?: Fault
   // Why it's wrong, when the output alone doesn't show it.
   notes: Note[]
+  // What React says in the console, in its own words. The code still runs.
+  warnings?: string[]
   // How much work it was, for a step that counts it and an answer that's right.
   steps?: Steps
 }
@@ -44,6 +49,9 @@ export type Note =
   | { kind: "slow"; steps: Steps }
   // Wrong or broken with a lot of data, though it worked with a little.
   | { kind: "work"; got: string; error?: Fault }
+  // Of an html step: a slip in the markup, and what isn't true about the page.
+  | { kind: "slip"; fault: PageFault }
+  | { kind: "look"; at: number; width: number }
   // Only sql: what's wrong with the rows, when they alone don't show it.
   | { kind: "columns"; got: number; want: number }
   | { kind: "rowOrder" }
@@ -72,8 +80,8 @@ export const joinCode = (before = "", src = "", after = "") =>
 
 // Given code has no semicolons, so a line of JavaScript starting with one of these
 // would otherwise run into the line above it.
-export const guard = (src: string, lang: WriteBlock["lang"] = "js") =>
-  !["go", "http", "py", "sql"].includes(lang) && /^\s*[[(`]/.test(src)
+export const guard = (src: string, lang: WriteBlock["lang"] | "html" = "js") =>
+  !["go", "http", "py", "sql", "html"].includes(lang) && /^\s*[[(`]/.test(src)
     ? `;${src}`
     : src
 
@@ -107,8 +115,10 @@ function start(
   web = block.web
 ) {
   const { lang, page, sim } = block
+  const given = [...(block.files ?? []), ...files].map((f) => [f.name, f.src])
+  if (lang === "jsx")
+    return react()!.run({ src, block, files: Object.fromEntries(given), web })
   if (block.files) {
-    const given = [...block.files, ...files].map((f) => [f.name, f.src])
     return runFiles({
       ...Object.fromEntries(given),
       [block.file ?? "main.js"]: src,
@@ -178,8 +188,26 @@ export const workText = (t: Ui, block: WriteBlock, steps: Steps) =>
 
 const oneLine = (s: string) => s.split("\n").join(", ")
 
-export function noteText(t: Ui, block: WriteBlock, note: Note) {
+function slipText(t: Ui, fault: PageFault) {
+  const say: (...args: string[]) => string =
+    pages()!.words[t.lang].slips[fault.key]
+  return say(fault.what, "value" in fault ? fault.value : "")
+}
+
+export function noteText(t: Ui, block: WriteBlock | PageBlock, note: Note) {
+  if (note.kind === "slip") return slipText(t, note.fault)
+  if (block.lang === "html") {
+    if (note.kind !== "look") return ""
+    const { say, at } = block.look.checks[note.at]
+    // Which screen it was is only news when there's more than one.
+    return block.look.widths && !at
+      ? pages()!.words[t.lang].onScreen(note.width, say)
+      : say
+  }
   switch (note.kind) {
+    // Only an html step has these.
+    case "look":
+      return ""
     case "types":
       return faultText(t, note.fault)
     case "untyped":
@@ -245,13 +273,30 @@ export function noteText(t: Ui, block: WriteBlock, note: Note) {
 
 // The learner's mistakes come back as values, so anything thrown here is the app's own
 // failure and never counts as a wrong answer.
-export const gradeWrite = (block: WriteBlock, src: string): Promise<Grade> =>
-  check(block, src).catch(() => ({
+export const gradeWrite = (
+  block: WriteBlock | PageBlock,
+  src: string
+): Promise<Grade> =>
+  (block.lang === "html" ? look(block, src) : check(block, src)).catch(() => ({
     status: "offline",
     stuck: true,
     logs: [],
     notes: [],
   }))
+
+async function look(block: PageBlock, src: string): Promise<Grade> {
+  const found = await pages()!.check(block, src)
+  if (found.ok) return { status: "right", logs: [], notes: [] }
+  const { faults, at, width } = found
+  return {
+    status: "wrong",
+    logs: [],
+    notes: [
+      ...faults.map((fault) => ({ kind: "slip" as const, fault })),
+      { kind: "look", at, width },
+    ],
+  }
+}
 
 async function check(block: WriteBlock, src: string): Promise<Grade> {
   const { lang, before, after, expected, cases = [], types } = block
@@ -312,7 +357,7 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
   for (const [at, c] of cases.entries()) {
     const res = await run(
       joinCode(c.before ?? before, mine, c.after ?? after),
-      block,
+      c.app ? { ...block, app: c.app } : block,
       c.expected,
       c.files,
       c.web

@@ -296,6 +296,15 @@ export const ui: Ui = {
       `Di sini jalan, tapi dengan ${when} jadi error: ${error}`,
   },
 
+  live: {
+    title: "Halamanmu",
+    first: "Tekan Jalankan untuk memakai komponenmu di sini",
+    restart: "Mulai ulang",
+    offline: "Bagian ini gagal dimuat. Cek koneksimu, lalu tekan Jalankan lagi",
+    says: "Kata React",
+    crashed: "Komponennya rusak, jadi React mencabutnya dari halaman",
+  },
+
   essay: {
     placeholder: "Pakai kata-katamu sendiri, bahasa Indonesia atau Inggris",
     left: (n) => `sisa ${n}`,
@@ -420,6 +429,10 @@ export const ui: Ui = {
       `Dihentikan setelah ${seconds} detik. Loop-nya tidak pernah selesai?`,
     timersForever: () =>
       "Ada timer yang terus berulang dan tidak ada yang menghentikannya, jadi kodenya tidak pernah selesai",
+    tooDeep: () =>
+      "Ada function yang terus memanggil dirinya dan tidak pernah sampai ujung, jadi terlalu banyak panggilan yang menunggu",
+    tooLong: () =>
+      "Array-nya jadi terlalu panjang untuk disimpan. Loop yang mengisinya pernah selesai atau tidak?",
     neverSettles: () =>
       "Kodenya berakhir saat masih menunggu. Ada promise yang tidak pernah dapat jawaban",
     unhandled: (reason) =>
@@ -430,6 +443,22 @@ export const ui: Ui = {
     noExport: (name, file) => `${file} tidak meng-export ${name}`,
     noPart: (part) => `Tidak ada ${part} di yang kamu return`,
     noThumb: () => "Switch-nya belum punya thumb di dalam",
+    tagMismatch: (open, close) =>
+      `<${open}> ditutup dengan </${close}>, padahal harusnya </${open}>`,
+    tagsTogether: () =>
+      "Dua tag yang berjejer butuh sesuatu yang membungkusnya, seperti <> dan </>",
+    tagOpen: (name) => `<${name}> belum ditutup. Tambahkan </${name}>`,
+    tagExtra: (name) => `</${name}> tidak punya <${name}> di depannya`,
+    pageLeft: () =>
+      "Browser mengirim form-nya sendiri dan memuat halaman baru, jadi semua yang diketik hilang",
+    drawsForever: () =>
+      "Layarnya digambar ulang tanpa henti. Ada yang mengganti state di setiap gambar, dan itu meminta gambar berikutnya",
+    noButton: (name) => `Tidak ada tombol atau kotak bernama ${name} di layar`,
+    notAButton: (name) =>
+      `${name} ada di layar, tapi bukan tombol, jadi keyboard tidak bisa menekannya`,
+    noField: (name) =>
+      `Tidak ada kolom isian bernama ${name}. Nama kolom datang dari label-nya`,
+    notOnScreen: (name) => `Tidak ada ${name} di layar`,
     ignoresOpen: () => "Dialog-nya tidak mengikuti open",
     appendText: () => "appendChild butuh elemen, bukan teks",
     insecureNone: () => "Browser menolak cookie SameSite=None tanpa Secure",

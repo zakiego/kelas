@@ -86,8 +86,11 @@ Glossary, the same in every path:
 | pile, group (of GROUP BY) | tumpukan, kelompok |
 | order, customer, stock (of the bookshop) | pesanan, pelanggan, stok |
 | rows a query gives | hasil |
+| pile (a stack), line (a queue) | tumpukan, antrean |
+| recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
+| ring (of a search) | lingkaran |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, query, join, primary key, foreign key, transaction. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: stack, queue, tree, graph, call stack, array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, query, join, primary key, foreign key, transaction. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -400,6 +403,18 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Kelas is stricter than SQLite. What Postgres refuses is refused here too, with a reason, because SQLite's answer would be wrong without saying so.
   - An error is one sentence that helps: a table's real columns, the word that was probably meant, or that text goes in single quotes. No line numbers and no error codes.
   - The editor has Format here, and it writes a query a clause a line, like the lessons do. The suggestions are the tables and columns on screen and SQL's own words, in capitals or small letters, whichever the learner types.
+- 2026-12-28, scenes for shapes of data: six more scenes in the ant hill, for Algorithms Intermediate. The agent's pick, not Zaki's.
+  - One idea each: brackets as plates on a pile, a line where everyone moves up or a flag that moves, rooms that ask the rooms behind them, two lines at one door, pots that merge floor by floor, and a hill that fills up ring by ring.
+  - Facts the drawings must keep: the order at the door, the rows of pots and the numbers in the rooms are worked out by the real algorithm in the code. Rooms with nothing behind them answer first, wherever they are, not the deepest level first.
+  - A fresh reader saw only the pictures and got all six. They tripped over two scenes that start over with another example, so those say it on a sign now.
+- 2026-12-28, code that never ends, in words: a function that keeps calling itself and an array that gets too long have a sentence of their own in both languages, because every browser words those errors in another way. The agent's pick, not Zaki's.
+- 2026-12-28, a live page for `html` steps: the learner's page shows next to the editor while they type, and below the code is what a screen reader says about it. The orchestrator thread asked for a live page at a phone width and a wide one, and for learners to hear or read the screen reader. How it looks is the agent's pick, not Zaki's.
+  - The page is the output. There's no "Should print", because looks can differ and still be right. Check asks the page questions and tells the first thing that isn't true, like "Listen: it should say link".
+  - A step about layout has one screen and a slider, not two small ones. Next to an editor two screens are too small to read, and dragging shows the width where it breaks. When a check fails on one screen, or for somebody with big text, the page jumps there.
+  - The page has no styles of ours. Times on white is what a page without CSS looks like, and the first `font-size` should be felt.
+  - A phone shows the page on top while the keyboard is open. It sticks there and stays small, so the code below it still fits.
+  - Listen only uses a voice that's on the device, because some browsers send the words for the other ones to a server. Without one the button isn't there, and the words still are. The thing being read gets an outline in the page.
+  - A slip that browsers forgive without a word, like a tag that isn't closed, is only told when the answer is wrong. A right page is right.
 - 2026-12-28, SQL scenes: drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is a brick bookshop in terracotta (hue 38), in `shop-world.tsx`. The database is a tortoise in an apron: she does exactly what the note says and never asks if you're sure. Ana and Budi come from `program-world.tsx`. Every customer has their number on their chest.
   - Photos: a join is a photo of every parcel with its owner. A parcel is an order and only has the customer's number. Ana has two parcels, so she's in two photos, and Dewi has none, so there's no photo of her. The parcels start on one pile, because next to the customers each one looks like it belongs to whoever stands there.
