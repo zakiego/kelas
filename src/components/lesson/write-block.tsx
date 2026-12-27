@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import { CheckIcon, PlayIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -21,6 +27,7 @@ import {
   type Grade,
 } from "@/lib/grade-write"
 import { reduceMotion } from "@/lib/motion"
+import { python } from "@/lib/python"
 import { recover } from "@/lib/release"
 import { warmRunner } from "@/lib/run-code"
 import { warmTypes } from "@/lib/type-check"
@@ -89,7 +96,7 @@ export function WriteBlock({
   // The last right answer, and when it turned right.
   const [passed, setPassed] = useState(done ? { src, at: 0 } : undefined)
   const [answer, setAnswer] = useState(false)
-  const whole = (mine: string) => joinCode(before, guard(mine), after)
+  const whole = (mine: string) => joinCode(before, guard(mine, lang), after)
   const [drawn, setDrawn] = useState(
     done ? whole(src) : visual?.kind === "buckets" ? visual.start : undefined
   )
@@ -114,6 +121,7 @@ export function WriteBlock({
   useEffect(() => {
     warmRunner(lang, !!block.files)
     if (lang === "ts") warmTypes()
+    if (lang === "py") python()?.warm()
   }, [lang, block.files])
 
   // Side by side, long code scrolls inside its frame, and a longer output takes
@@ -163,7 +171,7 @@ export function WriteBlock({
     }
     setRunning(false)
     setGrade(res)
-    if (visual && !res.error) {
+    if (visual && !res.error && res.status !== "offline") {
       const next = whole(src)
       drawing.current = next !== drawn
       setDrawn(next)
@@ -205,6 +213,7 @@ export function WriteBlock({
         right && "border-ok/30 bg-ok-soft"
       )}
     >
+      {lang === "py" && running && <PythonWait />}
       {grade && !right && !offline && (
         <div
           className="mb-3 split:min-h-10 split:overflow-y-auto"
@@ -251,7 +260,7 @@ export function WriteBlock({
           <LiveBuckets fn={visual.fn} src={drawn} onDrawn={onDrawn} />
         )}
         {visual?.kind === "plot" && (
-          <LivePlot plot={visual} src={drawn} onDrawn={onDrawn} />
+          <LivePlot plot={visual} lang={lang} src={drawn} onDrawn={onDrawn} />
         )}
         {block.files?.map((file) => (
           <GivenFile key={file.name} file={file} />
@@ -316,7 +325,10 @@ export function WriteBlock({
             >
               {grade?.status === "wrong" &&
                 grade.notes.map((note, i) => (
-                  <p key={i} className="text-bad">
+                  <p
+                    key={i}
+                    className="[overflow-wrap:anywhere] whitespace-pre-wrap text-bad"
+                  >
                     {noteText(ui, block, note)}
                   </p>
                 ))}
@@ -346,6 +358,21 @@ export function WriteBlock({
         </div>
       )}
     </div>
+  )
+}
+
+// Python is a big download on a phone, so a Run that has to wait for it says so.
+function PythonWait() {
+  const t = useUi().write
+  const { watch, state } = python()!
+  const now = useSyncExternalStore(watch, state, state)
+  if (now.is !== "loading") return null
+  return (
+    <p className="mb-3 font-sans text-[0.8125rem] text-muted-foreground tabular-nums">
+      {now.part < 1
+        ? t.pythonLoading(String(Math.floor(now.part * 100)))
+        : t.pythonStarting}
+    </p>
   )
 }
 

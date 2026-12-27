@@ -1,5 +1,6 @@
 import { FAIL_RUNTIME, faultText, type Fault } from "./fault"
 import { PAGE_RUNTIME } from "./page-lite"
+import { python } from "./python"
 import { runFiles, runScript } from "./run-code"
 import { checkTypes } from "./type-check"
 import type { Ui } from "@/i18n/en"
@@ -22,6 +23,7 @@ export type Note =
   | { kind: "types"; fault: Fault }
   | { kind: "untyped"; name: string }
   | { kind: "probe"; at: number }
+  | { kind: "again"; at: number }
   | { kind: "case"; at: number; got: string; error?: Fault }
   | { kind: "needs" }
 
@@ -35,15 +37,24 @@ const norm = (s: string) =>
 export const joinCode = (before = "", src = "", after = "") =>
   [before, src, after].filter(Boolean).join("\n")
 
-// Given code has no semicolons, so a line starting with one of these would
-// otherwise run into the line above it.
-export const guard = (src: string) => (/^\s*[[(`]/.test(src) ? `;${src}` : src)
+// Given code has no semicolons, so a line of JavaScript starting with one of these
+// would otherwise run into the line above it.
+export const guard = (src: string, lang: WriteBlock["lang"] = "js") =>
+  !["go", "http", "py"].includes(lang) && /^\s*[[(`]/.test(src)
+    ? `;${src}`
+    : src
 
 // Drops comments and what's inside quotes, so `needs` only sees code.
-const bare = (src: string) =>
-  src
+const bare = (src: string, lang: WriteBlock["lang"]) => {
+  if (lang === "py")
+    return src
+      .replace(/"""[\s\S]*?"""|'''[\s\S]*?'''/g, '""')
+      .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""')
+      .replace(/#.*/g, "")
+  return src
     .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""')
     .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")
+}
 
 function start(src: string, block: WriteBlock, files: GivenFile[] = []) {
   const { lang, page, sim } = block
@@ -60,12 +71,43 @@ function start(src: string, block: WriteBlock, files: GivenFile[] = []) {
   return runScript(`"use strict"\n${setup}${src}`, lang, sim)
 }
 
+const lineCount = (src?: string) => (src ? src.split("\n").length : 0)
+
+// A mistake in the step's own hidden code has no line the learner can look at.
+async function runPython(src: string, sim?: string) {
+  const res = await python()!.run([src, sim].filter(Boolean).join("\n"))
+  const { error } = res
+  if (!error || !("python" in error) || error.python.line <= lineCount(src))
+    return res
+  return { ...res, error: { python: { ...error.python, line: 0 } } }
+}
+
+// A case can have other given code, so its lines aren't the ones on screen. The
+// learner's own lines are found again, and other lines are left out.
+function onScreen(
+  error: Fault | undefined,
+  block: WriteBlock,
+  mine: string,
+  before?: string
+): Fault | undefined {
+  if (!error || !("python" in error)) return error
+  const line = error.python.line - lineCount(before)
+  const known = line > 0 && line <= lineCount(mine)
+  return {
+    python: {
+      ...error.python,
+      line: known ? line + lineCount(block.before) : 0,
+    },
+  }
+}
+
 async function run(
   src: string,
   block: WriteBlock,
   expected: string,
   files?: GivenFile[]
 ) {
+  if (block.lang === "py") return runPython(src, block.sim)
   const { pending, ...res } = await start(src, block, files)
   // Code can leave a promise open on purpose, so that's only worth a word when the
   // output is wrong too.
@@ -84,6 +126,8 @@ export function noteText(t: Ui, block: WriteBlock, note: Note) {
       return t.write.untyped(note.name)
     case "probe":
       return block.types?.probes?.[note.at].say ?? ""
+    case "again":
+      return block.types?.again?.[note.at].say ?? ""
     case "needs":
       return block.needs?.say ?? ""
     case "case": {
@@ -92,7 +136,8 @@ export function noteText(t: Ui, block: WriteBlock, note: Note) {
         ? t.write.alsoWhenError(
             when,
             oneLine(expected),
-            faultText(t, note.error)
+            // The line of code under a Python error doesn't fit in a sentence.
+            faultText(t, note.error).split("\n")[0]
           )
         : t.write.alsoWhen(when, oneLine(expected), oneLine(note.got))
     }
@@ -111,7 +156,7 @@ export const gradeWrite = (block: WriteBlock, src: string): Promise<Grade> =>
 
 async function check(block: WriteBlock, src: string): Promise<Grade> {
   const { lang, before, after, expected, cases = [], types } = block
-  const mine = lang === "go" || lang === "http" ? src : guard(src)
+  const mine = guard(src, lang)
   const main = await run(joinCode(before, mine, after), block, expected)
   const grade = (status: Grade["status"], notes: Note[] = []) => ({
     ...main,
@@ -139,6 +184,14 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
       ),
     ]
     if (notes.length) return grade("wrong", notes.slice(0, 1))
+    for (const [at, next] of (types?.again ?? []).entries()) {
+      const same = await checkTypes({
+        src: joinCode(next.before ?? before, mine, next.after ?? after),
+      })
+      if (!same) return grade("offline")
+      if (!!same.errors.length !== !!next.bad)
+        return grade("wrong", [{ kind: "again", at }])
+    }
   }
 
   if (main.error || norm(main.logs.join("\n")) !== norm(expected))
@@ -153,10 +206,17 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
     )
     const got = norm(res.logs.join("\n"))
     if (res.error || got !== norm(c.expected))
-      return grade("wrong", [{ kind: "case", at, got, error: res.error }])
+      return grade("wrong", [
+        {
+          kind: "case",
+          at,
+          got,
+          error: onScreen(res.error, block, mine, c.before ?? before),
+        },
+      ])
   }
 
-  if (block.needs && !block.needs.match.test(bare(src)))
+  if (block.needs && !block.needs.match.test(bare(src, lang)))
     return grade("wrong", [{ kind: "needs" }])
   return grade("right")
 }

@@ -763,8 +763,8 @@ const Binoculars = () => (
   </g>
 )
 
-// Sealed: an open postcard, a badge, a locked box, and a fox with a lock of his own.
-function SealedScene({ at, wide }: SceneProps) {
+// Postcard: an open postcard, a badge, a locked box, and a fox with a lock of his own.
+function PostcardScene({ at, wide }: SceneProps) {
   const p = placeOf(wide)
   const mid = along(p.from, p.to, p.sag)[5]
   const own = at === 3
@@ -831,7 +831,7 @@ function SealedScene({ at, wide }: SceneProps) {
       <Move to={at === 1 ? p.from : mid} ms={700}>
         <Car color={at > 1 ? ink.green : ink.yellow}>
           <Move to={[0, 0]} show={at === 0}>
-            <Postcard />
+            <Card />
           </Move>
           <Move to={[0, 1]} show={at > 1}>
             <rect
@@ -899,7 +899,7 @@ function SealedScene({ at, wide }: SceneProps) {
   )
 }
 
-const Postcard = () => (
+const Card = () => (
   <>
     <rect
       x={-16}
@@ -944,4 +944,9 @@ export const Parts = figure("parts", PartsScene, sizes.narrow, sizes.wide)
 export const Moved = figure("moved", MovedScene, [320, 420], [640, 304])
 export const Twice = figure("twice", TwiceScene, COUNTER.narrow, COUNTER.wide)
 export const Signs = figure("signs", SignsScene, COUNTER.narrow, COUNTER.wide)
-export const Sealed = figure("sealed", SealedScene, sizes.narrow, sizes.wide)
+export const Postcard = figure(
+  "postcard",
+  PostcardScene,
+  sizes.narrow,
+  sizes.wide
+)

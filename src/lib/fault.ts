@@ -1,11 +1,15 @@
 import type { Ui } from "@/i18n/en"
+import { python } from "./python"
+import type { PythonError } from "./python-engine"
 
 type Faults = Ui["faults"]
 export type FaultKey = keyof Faults
 
 // Why code didn't run. Our own messages travel as a key, so they show in whatever
-// language is set right now. `text` is from the browser's JavaScript engine.
-export type Fault = { key: FaultKey; args: string[] } | { text: string }
+// language is set right now. `text` is from the browser's JavaScript engine, and
+// `python` from Python.
+export type Fault =
+  { key: FaultKey; args: string[] } | { text: string } | { python: PythonError }
 
 class LearnerError extends Error {
   fault: Fault
@@ -34,6 +38,8 @@ const __fail = (key, ...args) => { throw Object.assign(new Error(key), { fault: 
 
 export function faultText(t: Ui, fault: Fault) {
   if ("text" in fault) return t.engine(fault.text)
+  if ("python" in fault)
+    return python()?.explain(t.lang, fault.python) ?? fault.python.text
   const say: (...args: string[]) => string = t.faults[fault.key]
   return say(...fault.args)
 }

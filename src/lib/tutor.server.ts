@@ -53,6 +53,7 @@ function describe(block: Block, i: number) {
       return [
         head,
         `Task: ${block.prompt}`,
+        block.lang === "py" && "The code is Python.",
         "The learner writes this from an empty editor. Kelas runs it, so any code that behaves the same is right, not only the solution below.",
         ...(block.files ?? []).map(
           (f) => `Given file ${f.name}:\n${clip(f.src)}`
@@ -77,6 +78,11 @@ function describe(block: Block, i: number) {
               : "hash anything"
         }.`,
       ]
+    case "token-lab":
+      return [
+        head,
+        `Hands-on: the learner types text and sees how GPT-2's real list cuts it into tokens. Goal: find one word that takes ${block.pieces} tokens or more. Long, rare or made-up words and names do.`,
+      ]
     case "quiz":
       return [
         head,
@@ -90,6 +96,7 @@ function describe(block: Block, i: number) {
       return [
         head,
         `Question: ${block.question}`,
+        block.code && `Code:\n${clip(block.code.src)}`,
         `The learner puts each card in a group: ${block.groups.join(" / ")}. A wrong try only says how many are right. From the third one, each card is marked.`,
         ...block.items.map(
           (item, j) =>

@@ -7,8 +7,10 @@ export const FIGURES = {
   hashing: ["fingerprint", "same", "change", "one-way", "letters", "buckets"],
   auth: ["storage", "steal", "http-only", "csrf", "refresh"],
   program: ["links", "backpack", "ticket"],
+  typing: ["blank", "dial", "sealed"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
-  web: ["cable", "parts", "moved", "twice", "signs", "sealed"],
+  llms: ["blocks", "next-block", "wheel", "desk", "print", "order"],
+  web: ["cable", "parts", "moved", "twice", "signs", "postcard"],
 } as const
 
 type Groups = typeof FIGURES

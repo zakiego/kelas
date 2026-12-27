@@ -16,6 +16,7 @@ import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
 import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
 import type { Block } from "@/lessons/types"
+import { python } from "@/lib/python"
 import { takePlace, usePlace } from "@/lib/release"
 import { cn } from "@/lib/utils"
 
@@ -99,6 +100,12 @@ export function FocusPlayer({
   }, [loaded])
 
   usePlace(progressKey, index)
+
+  // Python is the one big download. It starts while they read the first step.
+  const hasPython = blocks.some((b) => b.kind === "write" && b.lang === "py")
+  useEffect(() => {
+    if (hasPython) python()?.warm()
+  }, [hasPython])
 
   const finished = index >= total
   const block = blocks[Math.min(index, total - 1)]
@@ -356,7 +363,12 @@ export function FinishLink({
   render: React.ReactElement
 }) {
   return (
-    <Button size="lg" className="h-12 text-base" {...props}>
+    <Button
+      size="lg"
+      // A long lesson title takes a second line on a small phone.
+      className="h-auto min-h-12 max-w-full py-2 text-base whitespace-normal"
+      {...props}
+    >
       {children}
       <ArrowRightIcon data-icon="inline-end" />
     </Button>

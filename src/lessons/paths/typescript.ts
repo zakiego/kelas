@@ -1,4 +1,5 @@
 import { definePath } from "../types"
+import { intermediate } from "./typescript-intermediate"
 
 export const typescript = definePath({
   slug: "typescript",
@@ -802,5 +803,6 @@ export const typescript = definePath({
         },
       ],
     },
+    intermediate,
   ],
 })

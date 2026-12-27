@@ -82,7 +82,7 @@ const en = {
       "The browser asks for /cakes, but the bakery's shutter is down and nobody is there. The browser shows a red question mark",
     ],
   },
-  sealed: {
+  postcard: {
     captions: [
       "http is a postcard. A fox on the way reads the password",
       "With https the browser first asks who's there. Only the real bakery can show this badge",
@@ -186,7 +186,7 @@ const id: typeof en = {
       "Browser minta /cakes, tapi pintu gulung toko rotinya tertutup dan tidak ada siapa-siapa. Browser menampilkan tanda tanya merah",
     ],
   },
-  sealed: {
+  postcard: {
     captions: [
       "http itu kartu pos. Rubah di tengah jalan bisa membaca passwordnya",
       "Dengan https, browser bertanya dulu siapa di sana. Cuma toko roti yang asli yang punya kartu ini",

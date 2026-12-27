@@ -308,28 +308,44 @@ export const machineLearning = definePath({
               },
             },
             {
-              kind: "write",
-              title: "One more sale",
-              prompt:
-                "A house just sold for 1010. It has 5 rooms. Add it to `houses`",
-              lang: "js",
-              before: list("houses", HOUSES),
-              after: "\nconsole.log(houses.length)\nconsole.log(houses[4])",
-              solution: "houses.push([5, 1010])",
-              expected: "5\n[5,1010]",
-              cases: [
+              kind: "sort",
+              title: "Same number, another job",
+              question:
+                "Every app here has to guess something. What is each of these to its app?",
+              groups: ["Feature", "Label"],
+              items: [
                 {
-                  when: "it's the second house on the list",
-                  before: "const houses = [[1, 220]]",
-                  after: "\nconsole.log(houses)",
-                  expected: "[[1,220],[5,1010]]",
+                  text: "The price of a house, for a site that suggests a price to sellers",
+                  group: 1,
+                  why: "The site doesn't know the price yet. Finding it is the whole job",
+                },
+                {
+                  text: "The price of a house, for a bank that guesses if you'll pay back the loan",
+                  group: 0,
+                  why: "The bank already knows the price. It wants to find out if the money comes back",
+                },
+                {
+                  text: "How warm it is today, for a shop that guesses tomorrow's ice cream sales",
+                  group: 0,
+                  why: "The shop can read it off a thermometer before it guesses. The sales are what's missing",
+                },
+                {
+                  text: "How warm it gets tomorrow, for a weather app",
+                  group: 1,
+                  why: "Nobody can measure tomorrow yet, so that's what the app has to find",
+                },
+                {
+                  text: "How many rooms a house has, for an app that works it out from the size",
+                  group: 1,
+                  why: "You often know the rooms, but this app only gets the size. The rooms are what it has to find",
+                },
+                {
+                  text: "How many words an essay has, for an app that grades essays",
+                  group: 0,
+                  why: "The app can count them as soon as an essay comes in",
                 },
               ],
-              hints: [
-                "The new house has to look like the others. What is each one made of?",
-                "Each house is an array with two numbers, and it goes at the end of the big array",
-                "Push one thing: square brackets with the rooms, a comma and the price",
-              ],
+              hint: "Ask this about each one: does the app already know it when it has to guess?",
             },
             {
               kind: "write",

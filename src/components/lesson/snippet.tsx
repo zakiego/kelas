@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils"
 
 export function CodeSnippet({
   code,
-  wrap,
+  // A message from the compiler is prose, so it always wraps.
+  wrap = code.lang === "error",
 }: {
   code: Snippet
   // Wraps long lines on phones and in the left column of a code step, for code the
@@ -14,8 +15,10 @@ export function CodeSnippet({
     <pre
       className={cn(
         "overflow-x-auto rounded-xl bg-code px-3 py-3 font-mono code-text [tab-size:4] text-code-foreground ring-1 ring-foreground/10 sm:px-4",
+        wrap && "[overflow-wrap:anywhere] whitespace-pre-wrap",
         wrap &&
-          "[overflow-wrap:anywhere] whitespace-pre-wrap sm:whitespace-pre split:whitespace-pre-wrap"
+          code.lang !== "error" &&
+          "sm:whitespace-pre split:whitespace-pre-wrap"
       )}
     >
       <code>

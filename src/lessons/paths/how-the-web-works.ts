@@ -643,7 +643,7 @@ export const howTheWebWorks = definePath({
               kind: "read",
               title: "A postcard or a locked box",
               body: "Your request passes through many hands, like the café's wifi. With `http` it's a postcard anyone on the way can read or change. With `https` everything, headers too, goes in a box only the right server can open. First it proves its name, and whoever owns a name can get that proof. Some browsers show a lock for it, others only warn without.",
-              figure: "sealed",
+              figure: "postcard",
             },
             {
               kind: "sort",
