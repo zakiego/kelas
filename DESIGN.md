@@ -119,3 +119,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Popups (suggestions, menus, tooltips) are in the browser's top layer, so they always show over the window. The Ask AI pill does too.
   - Escape closes it from anywhere but the lesson's own text fields, where Escape belongs to the field.
   - The input has no minimum height. One line is exactly its text plus the same padding above and below, so the text lines up with the send button. The old `min-h-10` was taller than the line, and the extra space went under the text. The send button stays next to the last line.
+- 2026-12-27, reviewing a finished lesson: every step starts empty. Zaki: "kalau review ulang, ya hapus jawaban yang bebar", with phone screenshots of a write step and a quiz that already showed the right answer. The rest of this entry is the agent's pick, not Zaki's.
+  - A review is opening a lesson that's already finished. Each step looks like the first time: empty editor, nothing picked, no hints, no sample answer, bucket drawings at their start. An essay ignores the draft the browser still has from the first time.
+  - Saved progress never changes in a review, so nothing locks again and Home, Roadmap and the path page stay the same.
+  - Answers given in a review stay while the lesson is open, in the learner's own words, and going Back shows them. They're only held in memory. Leaving the lesson or reloading the page starts a new, empty review on step 1.
+  - Continue is always open in a review, so someone can look one thing up. "Nice work" only shows after a right answer in this review.
+  - Ask AI treats a step as unsolved until it's answered again: hints only, no "Show answer".
+  - Finishing a lesson for the first time isn't a review, so the answers stay until the learner leaves. An unfinished lesson works as before.
+  - When the account's progress lands after load and the lesson turns out to be finished, it becomes a review where the learner is. The step on screen and what they're typing stay.
