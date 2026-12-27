@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { intermediate } from "./typescript-intermediate"
 
 export const typescript: LessonTexts["paths"]["typescript"] = {
   title: "Belajar TypeScript",
@@ -7,6 +8,10 @@ export const typescript: LessonTexts["paths"]["typescript"] = {
     basic: {
       goal: "memberi type pada data dan function, dan menangani nilai yang bisa dua jenis",
       needs: "JavaScript Dasar",
+    },
+    intermediate: {
+      goal: "menulis type yang menghentikan status yang salah sebelum kodenya jalan",
+      needs: "TypeScript Dasar dan JavaScript Menengah",
     },
   },
   lessons: {
@@ -372,5 +377,6 @@ export const typescript: LessonTexts["paths"]["typescript"] = {
         },
       ],
     },
+    ...intermediate,
   },
 }

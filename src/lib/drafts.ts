@@ -73,6 +73,8 @@ function question(block: Block) {
       return `${block.groups.length} ${block.items.map((i) => i.group).join("")}`
     case "hash-lab":
       return `${block.goal} ${block.word}`
+    case "token-lab":
+      return String(block.pieces)
     default:
       return ""
   }

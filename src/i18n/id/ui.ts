@@ -97,6 +97,7 @@ export const ui: Ui = {
     label: "Akun",
     signIn: "Masuk",
     signOut: "Keluar",
+    signOutFailed: "Gagal keluar. Coba lagi",
   },
 
   login: {
@@ -108,6 +109,8 @@ export const ui: Ui = {
     google: "Lanjut dengan Google",
     notAllowed: "Akun ini tidak bisa masuk",
     failed: "Gagal masuk. Coba lagi",
+    down: "Fitur masuk sedang bermasalah. Coba lagi sebentar lagi",
+    unchecked: "Akunmu belum bisa dicek sekarang",
   },
 
   landing: {
@@ -169,6 +172,7 @@ export const ui: Ui = {
     kinds: {
       read: "Pelajari",
       "hash-lab": "Coba",
+      "token-lab": "Coba",
       quiz: "Kuis",
       sort: "Kelompokkan",
       essay: "Jelaskan",
@@ -274,6 +278,21 @@ export const ui: Ui = {
     progress: "Karakter yang berubah",
     count: (n) => `${n} dari 64 berubah`,
     label: (hash) => `Hash ${hash}`,
+  },
+
+  tokenLab: {
+    find: (n) => `Cari satu kata yang terpotong jadi ${n} potongan atau lebih`,
+    found: "Kata itu jadi beberapa potongan, bukan satu",
+    input: "Teks yang mau dipotong",
+    placeholder: "Ketik di sini",
+    count: (n) => `${n} token`,
+    ideas:
+      "Coba namamu, kata yang panjang, atau emoji. Spasi di depannya juga berpengaruh",
+    space: "Tanda · itu spasi. Yang diterima model cuma nomornya",
+    label: (pieces) => `Potongan: ${pieces}`,
+    source: "Ini daftar asli milik GPT-2, model dari tahun 2019",
+    failed: "Daftarnya gagal dimuat. Cek koneksimu lalu coba lagi",
+    again: "Coba lagi",
   },
 
   board: {

@@ -8,16 +8,16 @@ import {
   type SceneProps,
 } from "./scene-kit"
 
-// The world of the Python drawings: a house seen from above, in the path's own green.
+// The world of the Python drawings: a house seen from above, in the path's own violet blue.
 // A small snake walks through the code the way Python does.
 const ink = {
-  ground: "oklch(0.9 0.06 130)",
-  hall: "oklch(0.98 0.02 125)",
+  ground: "oklch(0.88 0.06 275)",
+  hall: "oklch(0.98 0.012 275)",
   room: "oklch(0.95 0.06 95)",
-  wall: "oklch(0.42 0.07 145)",
+  wall: "oklch(0.4 0.09 275)",
   door: "oklch(0.64 0.12 60)",
-  line: "oklch(0.3 0.04 145)",
-  quiet: "oklch(0.62 0.04 140)",
+  line: "oklch(0.28 0.05 275)",
+  quiet: "oklch(0.58 0.04 275)",
   snake: "oklch(0.6 0.15 145)",
   belly: "oklch(0.86 0.12 120)",
   white: "oklch(1 0 0)",

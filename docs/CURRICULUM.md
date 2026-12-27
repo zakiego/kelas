@@ -65,15 +65,16 @@ Written as path and level. A path without a level means all of it. Parts that do
 
 **AI and machine learning.** From fitting a line to knowing what a chatbot really does.
 
-1. Write code: JavaScript Basic
-2. Use it well: How LLMs work Basic
-3. Learn from examples: Machine learning Basic
-4. Write real programs: JavaScript Intermediate
-5. Trust the numbers: Machine learning Intermediate
-6. Build with LLMs: How LLMs work Intermediate
-7. Look inside: Machine learning Advanced, How LLMs work Advanced
+1. Write code: Python Basic
+2. Learn from examples: Machine learning Basic
+3. Add JavaScript: JavaScript Basic
+4. Use it well: How LLMs work Basic
+5. Write real programs: JavaScript Intermediate
+6. Trust the numbers: Machine learning Intermediate
+7. Build with LLMs: How LLMs work Intermediate
+8. Look inside: Machine learning Advanced, How LLMs work Advanced
 
-LLMs Basic comes before machine learning on purpose. Everyone has used a chatbot, so it's the shortest way to "it learned this from examples", and it needs no math. JavaScript Intermediate comes after both, because neither needs it and the levels after them do.
+This is the one track that starts with Python, because that's the language of machine learning. LLMs Basic is a better second stage: everyone has used a chatbot, and it needs no math. But its steps are in JavaScript, so for now it waits until JavaScript Basic is done. Once its code can be written in Python too, it goes back to second place, and JavaScript Basic moves next to Intermediate.
 
 ## What comes before what
 
@@ -81,9 +82,10 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 
 | Level | Needs |
 | --- | --- |
+| Python Basic | Nothing |
 | JavaScript Intermediate, Go Basic, LLMs Basic | JavaScript Basic |
 | TypeScript Basic | JavaScript Basic |
-| TypeScript Intermediate | JavaScript Intermediate |
+| TypeScript Intermediate | TypeScript Basic, JavaScript Intermediate |
 | HTML and CSS Basic, How the web works Basic, Hashing Basic, SQL Basic, Git Basic | Nothing |
 | React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic |
 | ui-sdk | React Basic |
@@ -112,7 +114,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | --- | --- | --- |
 | JavaScript Intermediate | Yes | Nothing |
 | JavaScript Advanced | Yes. Tasks and microtasks run in the real order, and a busy loop makes a timer late. `AbortController` is the browser's own | Nothing |
-| TypeScript | Yes. Probes check types already | Nothing |
+| TypeScript | Yes. Probes check types, and `again` checks them once more after the given code changed | Nothing |
 | HTML and CSS | No | An `html` language: the learner's markup in an `<iframe sandbox="allow-same-origin">`, where scripts can't run, checked by asking the page what's in it and where it is. No download |
 | How the web works | Basic, yes. `http` only knows cookie headers | `http` steps for a request line, status and more headers |
 | React | No. `ui-lite.ts` fakes `useState` and ui-sdk parts, one component at a time | Try real React first, in the worker, with a small renderer of our own that prints what's on screen. That keeps keys, effects and batching honest, and a loop can still be stopped. Measure the download. Only if that fails, grow the stand-in, and then React Advanced stays parked |
@@ -128,7 +130,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
 | Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
 | Machine learning | Basic, yes: the `plot` drawing shows the points, the learner's line and how far off it is | For Intermediate: two kinds of points and the border between them, in the same drawing |
-| How LLMs work | Yes, with a tiny model in `js` | A real token list for the tokens lesson. Pick a small one and check its size |
+| How LLMs work | Yes, with a tiny model in `js` and the real tokens of the `token-lab` step | Nothing |
 
 ## Paths
 
@@ -203,6 +205,27 @@ Advanced can use: closures, promises, modules and the clock. It still has to say
 | Cancel it | An `AbortController` stops work nobody needs | Ignore a late answer in a search box |
 | Checkpoint: the search box | | Fix a search that's slow, leaks and shows old results |
 
+### Learn Python
+
+**Basic, live.** After this you can write a small Python program that decides, repeats and looks things up.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Values | Dividing gives a number with a point | Print a result the code worked out |
+| Variables | A name tag you can move, with no `const` or `let` | Update a number |
+| Strings | An f-string has blanks for values | Build a sentence, and measure a text |
+| Decisions | The first road that fits wins | Pick one of three |
+| Spaces that count | Where a line starts says what it belongs to | Put a line inside or outside an `if` |
+| Both, either, not | `and`, `or` and `not` join checks | Write one rule with two conditions |
+| Lists | Slots from 0, and -1 is the last | Add to a list and read both ends |
+| Loops | Do the same thing for every item | Add up or count a list |
+| Count with range | It stops right before the end | Repeat something a number of times |
+| Functions | Name some steps and hand back a result | Write a whole function |
+| Dictionaries | Look a value up by its name | Go over a list of dictionaries |
+| Checkpoint: Rina's laundry | | Price the orders and print the day |
+
+It's the first path for someone who has never written code, not a copy of JavaScript Basic: other situations, and a lesson of its own for spaces, because that's where Python beginners get stuck. Someone who knows JavaScript opens the checkpoint first. Typing `&&`, `const` or `for...of` there gets told how Python writes it.
+
 ### Learn TypeScript
 
 **Basic, live.** After this you can put types on data and functions, and read the errors.
@@ -218,19 +241,32 @@ Advanced can use: closures, promises, modules and the clock. It still has to say
 | Check before you use | A check tells TypeScript which type it is | Handle text and numbers in one function |
 | Checkpoint: the delivery label | | Type a parcel and handle every kind |
 
-**Intermediate.** After this you can write types that stop a wrong state before it runs.
+**Intermediate, live.** After this you can write types that stop a wrong state before the code runs.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Fill in the type later | A generic links the input's type to the output's | Type `first(list)` for any list |
-| Only types that have it | `extends` limits a generic | Sort anything that has a `date` |
+| Functions have types too | A function type says what goes in and what comes back | Type a function you hand to another one |
+| Read the error from the end | The last line says what's wrong, the ones above it say where | Let the errors lead you through a nested object |
+| Fill in the type later | A generic links the input's type to the output's | Type `first(list)` for any list, also an empty one |
+| Only types that have it | `extends` limits a generic | Find the cheapest of anything with a price |
 | Types from types | `Pick`, `Omit` and `Partial` reuse a shape | Type an update form without copying fields |
-| Lookup shapes | `Record` and `keyof` type a dictionary | Type prices by size and miss none |
+| A value for every name | `Record` types a table of values | Get an error when a status has no text |
+| The names of the fields | `keyof`, and a second blank that remembers which one | Type `column(rows, "total")` |
 | States that can't clash | One shared field tells the shapes apart (discriminated union) | Type loading, failed and done |
 | Did I cover them all | `never` catches a case you forgot | Get an error when a new state is added |
 | Don't trust, check | `unknown` has to be checked before use | Read JSON from a server safely |
 | Check it, keep it exact | `satisfies` checks a value and keeps its own type | Type a config and still get its keys |
-| Checkpoint: the payment status | | Model a payment so a wrong state doesn't compile |
+| Checkpoint: the payment status | | Model a payment so a wrong state is an error |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons more than planned. Function types come first, because JavaScript Intermediate hands functions around and Basic never typed one. Reading errors comes second, because everything after it makes long ones. `Record` and `keyof` were one lesson, and a learner copied the second half without getting it.
+- Each lesson starts from a bug that slips through: `save()` instead of `save`, a list that was empty, a phone number nobody saves, a price of `NaN`, a spinner on top of an error, a refund shown as Paid, a field the server spells differently.
+- The wrong ideas it aims at, each with its own step: `any` handles every type, `T` can be two things at once, `extends` says everything about T, a type removes fields or keeps extra ones out, an optional field and `undefined` are the same, `as` checks something, `never` helps while the code runs, and an error is always where the mistake is.
+- A type is checked the way it's used: probes for what should and shouldn't fit, and `again`, which compiles the answer once more after someone added a field or a status. That's the only honest check for "it has to keep up".
+- `boolean` gets its name here. `switch` isn't used, because no JavaScript lesson has it yet, but the checks accept it. The same goes for `interface`.
+- An `id` that comes along inside a variable passes any type, so the update steps check it by running too.
+- A bank answer nobody can read stays "waiting" and isn't "failed", or people pay twice.
 
 **Advanced.** After this you can type a library so its users never write a type.
 
@@ -747,17 +783,30 @@ Forests and clustering (k-means) are cut from the first version. Both are worth 
 
 ### How LLMs work (new)
 
-**Basic, next.** After this you can predict what a chatbot is good and bad at.
+**Basic, live.** After this you can predict what a chatbot is good and bad at.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Tokens | It reads pieces, not letters | Say why it miscounts letters |
-| What comes next | It guesses the next token, again and again | Build one from word pairs |
-| Roll the dice | Temperature decides how daring the pick is | Pick one for code and one for a poem |
+| Pieces, not letters | It reads tokens, not letters | Say why it miscounts letters |
+| What comes next | It guesses the next token, again and again | Build a model from word pairs |
+| Spin the wheel | Temperature changes the odds, nothing else | Say what a low one fixes, and what it doesn't |
 | The desk | Context is all it can see right now | Say what it forgot, and why |
 | Sure and wrong | It writes what's likely, not what's true | Decide when to check |
 | Ask well | Say the job, the facts and the shape of the answer | Fix a vague prompt |
-| Checkpoint: the support bot | | Explain three strange answers |
+| Checkpoint: three strange answers | | Say what went wrong with a shop's chatbot, and what to change |
+
+What writing it showed, all the agent's picks:
+
+- The tokens step uses the real list of GPT-2 (2019, modified MIT license, 50,256 pieces). It's 200 KB, stored as pairs, and only that step downloads it. `src/lib/tokens` reads it, and gives the same tokens as `tiktoken`.
+- strawberry is three pieces on its own and one piece after a space. So never write that a model always gets it in three.
+- Temperature is taught as odds, not as a setting to go and find: many newer models don't have it anymore. At 0.5 every chance is multiplied by itself, which is exact, so the learner can build it.
+- The tiny model is a list of counted word pairs. The text says three times where a real one differs: it looks at all the text, it has no list, and its mistakes fit much better.
+- A model writes one token at a time, but it can already be heading for a rhyme further on. Don't write that it can't plan.
+- The chatbot answers in the lessons are written by hand, and the page says so where one is shown in full.
+- The made-up country is Zanovia. Narnia didn't work, because a real model knows its capital.
+- The essay in Ask well is itself a prompt. Its key points tell the grader to grade the instructions and not to follow them.
+
+Intermediate can use: `tokens`, `room` and `used`, `desk`, a list of objects with `times`, and Nadia's shop with a 14-day return rule.
 
 **Intermediate.** After this you can build a feature on an LLM that you'd trust.
 
@@ -794,17 +843,16 @@ Prices and model names change every month, so lessons use made-up ones and say s
 - Go concurrency and Go servers: parked until real Go can run
 - A second ui-sdk or JWT level: the next step is another path
 - A regex path, a terminal path and a design patterns path: small ideas that belong inside a lesson
-- Python as something to write: it would mean a second runner, Pyodide, at 3.6 MB for its engine alone, for the same ideas
 
 ## Build order
 
 Each wave makes at least one track better on its own. One thread per path. Two threads never work on the same path or the same runner at once. Everything below wave 5 is a direction, not a promise: look at what people finish before going on.
 
 1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
-2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic is next, and needs nothing.
+2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic, live.
 3. **New with today's steps.** Passwords, How the web works Basic, Algorithms Basic, Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, TypeScript Intermediate, Build an API, Testing Basic.
+5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, Build an API, Testing Basic. TypeScript Intermediate is live.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Then How the web works Intermediate, Web attacks Intermediate, Log in with another site, Passkeys.

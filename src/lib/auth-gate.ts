@@ -21,8 +21,9 @@ export async function requireSignIn(location: ParsedLocation) {
   if (import.meta.env.DEV && location.pathname.startsWith("/dev/")) return false
   if (isBrowser && passed) return true
   const answer = signInGate()
-  const { user } = await getAuthState()
-  answer(!!user)
+  const { user, checked } = await getAuthState()
+  // Without an answer from the database, the login page says so and can try again.
+  if (user || checked) answer(!!user)
   if (!user) throw redirect({ to: "/login", search: { next: location.href } })
   return true
 }

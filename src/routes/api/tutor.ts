@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import type Anthropic from "@anthropic-ai/sdk"
 import { isLang, type Lang } from "@/i18n/lang"
 import { aiClient } from "@/lib/ai.server"
-import { auth } from "@/lib/auth.server"
+import { checkSession } from "@/lib/session.server"
 import {
   TUTOR_RULES,
   findLesson,
@@ -57,8 +57,12 @@ function parse(raw: unknown): Body | null {
 }
 
 async function handle(request: Request) {
-  const session = await auth.api.getSession({ headers: request.headers })
-  if (!session) return new Response("Sign in first", { status: 401 })
+  const { user, checked } = await checkSession()
+  if (!user) {
+    return checked
+      ? new Response("Sign in first", { status: 401 })
+      : new Response("Couldn't check the session", { status: 503 })
+  }
 
   const body = parse(await request.json().catch(() => null))
   const hit = body && (await findLesson(body.lesson, body.lang))

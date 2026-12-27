@@ -9,6 +9,7 @@ import {
   type Last,
   type Snapshot,
 } from "@/lib/progress-cookie"
+import { retrier } from "@/lib/retrier"
 import { pullProgress, pushProgress } from "@/lib/sync"
 
 const PREFIX = "kelas:progress:"
@@ -109,18 +110,28 @@ const notify = () => window.dispatchEvent(new Event(EVENT))
 // A first sign-in can bring every lesson at once, and the server takes 200 at most.
 const PUSH = 100
 
+// Steps that couldn't be saved are still in the browser, and a full sync sends them.
+const again = retrier(() => void syncProgress(signedIn))
+
 function push(entries: { key: string; steps: number[] }[]) {
   if (!signedIn) return
   for (let at = 0; at < entries.length; at += PUSH)
     pushProgress({ data: { entries: entries.slice(at, at + PUSH) } }).catch(
-      () => {}
+      again.later
     )
 }
 
 export async function syncProgress(isSignedIn: boolean) {
   signedIn = isSignedIn
-  if (!isSignedIn) return
-  const remote = await pullProgress().catch(() => null)
+  if (!isSignedIn) return again.done()
+  let remote
+  try {
+    remote = await pullProgress()
+  } catch {
+    return again.later()
+  }
+  again.done()
+  // Signed out in the meantime.
   if (!remote) return
   const local = localEntries()
   const toPush: { key: string; steps: number[] }[] = []
