@@ -239,4 +239,6 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Once all are right, every card shows its reason. A reason never names a group, because with three groups a wrong card still has to be thought about.
   - Someone who opens a checkpoint before its lessons only ever gets the count, and the reasons once it's passed.
   - Unfinished sorts follow the rules under unfinished answers: the cards and the tries come back after a refresh, before the first paint, and the last result doesn't. A review starts with an empty table.
+  - All 158 typed steps were read once for the same problem. Three more were a choice in disguise and became sorting steps: what a bad script can copy (`auth/http-only`), the audit at the end of `auth/pick`, and the house that had to be copied into an array (`machine-learning/features-and-labels`). Each has cards where the obvious word points to the wrong group.
+  - The rest stays typed, because there the code is the lesson. That goes for steps that end in a word too, like 401 or 403, "refresh" or "log in", and "turn up": the learner writes the check a real server or model runs, and later steps use it. Finding the knob and the learning rate stays typed because the chart answers every try.
   - Ask AI may talk about the idea, but never says where a card goes and doesn't answer "is this one right?" either.
