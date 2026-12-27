@@ -83,6 +83,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | --- | --- |
 | JavaScript Intermediate, Go Basic, LLMs Basic | JavaScript Basic |
 | TypeScript Basic | JavaScript Basic |
+| TypeScript Advanced | TypeScript Intermediate |
 | TypeScript Intermediate | TypeScript Basic, JavaScript Intermediate |
 | HTML and CSS Basic, How the web works Basic, Hashing Basic, SQL Basic, Git Basic | Nothing |
 | React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic |
@@ -245,17 +246,30 @@ What writing it showed, all the agent's picks:
 - An `id` that comes along inside a variable passes any type, so the update steps check it by running too.
 - A bank answer nobody can read stays "waiting" and isn't "failed", or people pay twice.
 
-**Advanced.** After this you can type a library so its users never write a type.
+**Advanced, live.** After this you can type a library so the people who use it never have to write a type.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A type with an if | Conditional types pick one of two | Write `NonEmpty<T>` |
-| Pull a type out | `infer` names a part of a type | Get the value inside a promise |
-| Every field at once | Mapped types change a whole shape | Make every field read-only |
+| Every field at once | Mapped types make one shape follow another | Type the errors of any form |
+| A type with an if | Conditional types pick one of two, one union member at a time | Give a listener the right event, and say when two functions are better |
+| Pull a type out | `infer` names a part of a type | Get a type a library forgot to export |
 | Names made of names | Template literal types build strings | Turn `name` into `onNameChange` |
+| A type inside itself | A type can use its own name, as long as every round gets smaller | Split a key at its dots, and stop in time |
+| Let them write less | A blank has to link two things | Write a `parse` that doesn't lie |
 | When it fits, when it doesn't | A function's input goes the other way (variance) | Say why a handler is refused |
-| Types that aren't shapes | Branding keeps a user id from being an order id | Stop two ids from being swapped |
-| Checkpoint: a typed API client | | Type `get("/users/:id")` so the id and the answer are known |
+| Two ids that look the same | Branding keeps a user id from being an order id | Stop two ids from being swapped |
+| Test what they see | A line that must be an error | Notice when a type turns into `any` |
+| Types are a promise | Asking for more or promising less breaks other people's builds | Add an option without breaking old calls |
+| Checkpoint: the typed API client | | Type `get("/orders/:id")` so the id and the answer are known |
+
+What writing it showed, all the agent's picks:
+
+- Four lessons more than planned. A type that calls itself is what the checkpoint needs. Inference, type tests and types as part of the API are what people who write libraries miss most, says a reviewer who writes them.
+- Mapped types come first, because they only need `keyof` and `T[K]` from Intermediate.
+- Every lesson says what the trick costs and when plain types are better: a conditional return type leaves the body unchecked, a generated name can't be found by searching, five digits are too many for a template, a recursive type stops at about 50 or 1,000 rounds, a brand needs someone to hand it out. Three of them end by sorting cases into "worth it" and "keep it plain".
+- The wrong ideas it aims at, each with its own step: `readonly` goes all the way down, a union always goes through whole, `infer` where a blank would do, `parse<Order>(text)` checks something, a `Cat[]` is safe where an `Animal[]` is asked, a second name makes a new type, a passing test proves a type works, and more fields in a type are always harmless.
+- Type tests are checked by breaking the thing they test: `again` compiles the learner's tests next to a function that gives back `any`, and they have to fail.
+- Left out: declaration merging, `this` types, decorators, and publishing itself. The first three are rare, and the last one is a path of its own.
 
 ### HTML and CSS (new)
 
@@ -830,12 +844,12 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic, live.
 3. **New with today's steps.** Passwords, How the web works Basic, Algorithms Basic, Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, Build an API, Testing Basic. TypeScript Intermediate is live.
+5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, Build an API, Testing Basic. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Then How the web works Intermediate, Web attacks Intermediate, Log in with another site, Passkeys.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
-10. **Going deep.** Machine learning Advanced, How LLMs work Advanced, JavaScript Advanced, TypeScript Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
+10. **Going deep.** Machine learning Advanced, How LLMs work Advanced, JavaScript Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
 
 Left for later, until someone needs them: System design Advanced, SQL Advanced, Testing Intermediate.
 

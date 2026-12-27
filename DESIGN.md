@@ -56,6 +56,9 @@ Glossary, the same in every path:
 | drawer (of a `Record`) | laci |
 | switch, dial (states) | sakelar, kenop |
 | sealed parcel, inspector (`unknown`, `satisfies`) | paket tersegel, petugas pemeriksa |
+| gate, mold (a conditional type, `infer`) | gerbang, cetakan |
+| tag on a key (a brand) | gantungan kunci |
+| vet for cats (variance) | dokter kucing |
 
 Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring. Explain one in plain Indonesian where the lesson introduces it.
 
@@ -274,3 +277,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Sealed: `as User` is a label on a closed parcel, and it's still empty. The next parcel gets opened and checked before it gets the same label. The first one stays in view under the table, or it looks like the same parcel filled itself.
   - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that a faded pot shows where each one came from, the needle got bigger, the spinner stands out in the mess, and the second parcel has another tape.
 - 2026-12-28, errors from TypeScript: feedback on a step shows the whole message, not only its first line, because the reason is often in the last one. A lesson teaches to read them from the end. A long one keeps its first two and last two lines. The agent's pick, not Zaki's.
+- 2026-12-28, TypeScript scenes for Advanced: three more in the same depot. The agent's pick, not Zaki's.
+  - Gate: a union goes through one at a time. Text gets a yes and drops into never, the other two go on and are tied together again. It stays visible in the hole, faded, because "gone" is the point.
+  - Vet: the sign says who's needed, the desk says what they know. The second sign has another color, or nobody sees that the question changed. The dog is much bigger than the cat, so it's clear why a cat vet gives up.
+  - Tags: two gold keys that look the same. The wrong one opens the locker and does harm, and with tags the same mistake stops at the door. Round and blue against square and orange, so it doesn't rest on color.
+  - A fresh reader saw only the pictures, without captions, and named the idea of all three.
