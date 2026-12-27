@@ -32,6 +32,10 @@ export type PythonError = {
   opener?: string
   // There's no code above that line.
   first?: boolean
+  // The mistake was made on an earlier line: `rate = 0,5`, a function that lost its
+  // name to a number, or a list that lost its name to append.
+  cause?: "comma" | "renamed" | "lost"
+  name?: string
 }
 
 export type PythonReply = {
@@ -98,6 +102,13 @@ BUILTINS = dict(vars(builtins))
 # How a block starts in JavaScript. Python only stumbles over what comes after it.
 BRACE = re.compile(r"\s*(?:(?:if|for|while|else|elif|def|function)\b|\}).*\{\s*$")
 
+# Lines that Python accepts and only stumbles over later.
+CAUSES = [
+    ("comma", re.compile(r"\s*(\w+)\s*=\s*-?\d+,\d+\s*(?:#.*)?$")),
+    ("renamed", re.compile(r"\s*(\w+)\s*=(?!=).*\b\1\(")),
+    ("lost", re.compile(r"\s*(\w+)\s*=\s*\1\.append\(")),
+]
+
 def describe(e, src):
     kind = type(e).__name__
     more = {"at": 0}
@@ -122,6 +133,17 @@ def describe(e, src):
         text = "".join(said).strip()
         head, colon, rest = text.partition(": ")
         text = rest if colon and head.split(".")[-1] == kind else str(e)
+        for cause, blame in CAUSES:
+            if kind not in ("TypeError", "AttributeError"):
+                break
+            for n, l in enumerate(src.split("\n"), 1):
+                found = blame.match(l)
+                if found and (cause != "renamed" or "not callable" in text) and (cause != "lost" or "None" in text):
+                    more.update(cause=cause, name=found[1])
+                    line = n
+                    break
+            if "cause" in more:
+                break
     lines = src.split("\n")
     code = lines[line - 1] if 0 < line <= len(lines) else ""
     bare = code.lstrip()

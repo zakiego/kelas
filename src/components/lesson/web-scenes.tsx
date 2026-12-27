@@ -1115,8 +1115,8 @@ function StandScene({ at, wide }: SceneProps) {
   const way = along(from, to, far.sag)
   const back = [...way].reverse()
   const trip = at === 1 || at === 3 || at === 4
-  const small = (at: Point, who: ReactNode) => (
-    <g transform={`${at0(at)} scale(0.88)`}>{who}</g>
+  const small = (place: Point, who: ReactNode) => (
+    <g transform={`${at0(place)} scale(0.88)`}>{who}</g>
   )
   const empty = (show: boolean) => (
     <Move to={[0, 0]} show={show}>

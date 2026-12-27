@@ -156,6 +156,11 @@ same(
   `[undefined,NaN,1] {"a":undefined} undefined NaN Error: no [TypeError: a "b"] Promise [Promise] null [null]`
 )
 same(
+  "sets and maps",
+  await run(`console.log(new Set(["a", "b"]), [new Map([["a", 1]])])`),
+  `Set(2) ["a","b"] [Map(1) [["a",1]]]`
+)
+same(
   "our own names stay ours",
   await run(`console.log(typeof turn, typeof fail, typeof start, typeof open)`),
   await run(`console.log("undefined", "undefined", "undefined", typeof open)`)
@@ -409,6 +414,11 @@ const STEPS = {
     `class Q { shift() { return 1 } }\nnew Q().shift()`,
     0,
   ],
+  "with a question mark": [
+    five,
+    `const none = null\nconsole.log(list?.includes(1), none?.includes(1), none?.map((n) => n).length)`,
+    3,
+  ],
   "splitting text": ["", `"a,b".split(",")`, 3],
   "work after a wait": [five, `await 0\nfor (const n of list) await n`, 5],
 }
@@ -453,6 +463,8 @@ for (const path of buildLessons().paths)
   for (const lesson of path.levels.flatMap((l) => l.lessons))
     for (const [i, b] of lesson.blocks.entries()) {
       if (b.kind !== "write" || b.lang !== "js" || b.files || b.page) continue
+      // These need the servers around them, and check:web is about those.
+      if (b.web !== undefined) continue
       const src = joinCode(b.before, b.solution, b.after)
       same(
         `marked: ${path.slug}/${lesson.slug} step ${i + 1}`,

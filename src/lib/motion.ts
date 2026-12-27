@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react"
+import { useCallback, useLayoutEffect, useRef, useState } from "react"
 
 export const EASE = "cubic-bezier(.23, 1, .32, 1)"
 
@@ -53,27 +47,4 @@ export function useFlip<T extends HTMLElement>(ms = 560) {
   }, [tick, ms])
 
   return { ref, snapshot }
-}
-
-// Counts up from 0 to `to` with an ease-out.
-export function useCountUp(to: number, ms = 700) {
-  const [n, setN] = useState(0)
-
-  useEffect(() => {
-    if (reduceMotion()) {
-      setN(to)
-      return
-    }
-    const start = performance.now()
-    let raf = 0
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / ms)
-      setN(Math.round(to * (1 - Math.pow(1 - t, 3))))
-      if (t < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [to, ms])
-
-  return n
 }
