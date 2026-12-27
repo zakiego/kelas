@@ -8,7 +8,19 @@ export const FIGURES = {
   auth: ["storage", "steal", "http-only", "csrf", "refresh"],
   program: ["links", "backpack", "ticket"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
-  llms: ["blocks", "next-block", "wheel", "desk", "print", "order"],
+  llms: [
+    "blocks",
+    "next-block",
+    "wheel",
+    "desk",
+    "print",
+    "order",
+    "notes-map",
+    "fetch",
+    "slips",
+    "forged",
+    "inspect",
+  ],
 } as const
 
 type Groups = typeof FIGURES
