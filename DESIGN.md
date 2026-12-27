@@ -46,8 +46,13 @@ Glossary, the same in every path:
 | load (from a server) | muat, memuat |
 | slope (of the loss) | kemiringan |
 | valley, hill | lembah, bukit |
+| piece (of a word) | potongan |
+| chance, slice (of a wheel) | peluang, irisan |
+| likely | peluangnya besar, paling mungkin (never "mungkin" alone, that's maybe) |
+| the desk | meja |
+| hallucination | halusinasi |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, promise, closure, export, import, method, destructuring. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -240,3 +245,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Someone who opens a checkpoint before its lessons only ever gets the count, and the reasons once it's passed.
   - Unfinished sorts follow the rules under unfinished answers: the cards and the tries come back after a refresh, before the first paint, and the last result doesn't. A review starts with an empty table.
   - Ask AI may talk about the idea, but never says where a card goes and doesn't answer "is this one right?" either.
+- 2026-12-28, LLM scenes and the token step: under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a small print shop in green (hue 125), in `llm-world.tsx`. The model is always the same printer, a mole in a lime cap who works with ready-made blocks and reads the number on the back. A token is a wooden block, and everything that goes in or comes out is paper. The big press, the drawers and the drying line stay dark, so they never compete with the scene.
+  - One idea each: a word cut into blocks, a line that gets one block at a time, a wheel with a temperature dial, notes that fall off a full desk, three posters in the same neat letters, and the same order with a bare and a full note.
+  - Facts the drawings must keep: 301, 1831 and 8396 are GPT-2's real numbers for st, raw and berry. The slices are the same chances (60, 30, 10) to the power of 1 / temperature, at 1, 0.5 and 2, and the ten spins are the rounded average. The needle stands on the name of the last spin. The oldest note goes first, and saying it again is a new note.
+  - Two fresh readers saw only the pictures. After the first one the characters got arms that touch things, the dial and the wheel are connected, the names on the wheel have nothing to do with heat, the blocks only turn lime once they're placed, and the right answers stand under the posters. The second one missed a person in the desk scene, so the customer hands over the notes on a wide screen. On a phone there's no room for that.
+  - `token-lab` is a step where the learner types and sees real tokens, each with its number. It isn't a chart or a demo in a figure, because trying your own name is the point. When the list can't load, it says so with a button and nothing counts as wrong.
