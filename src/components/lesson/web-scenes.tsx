@@ -976,7 +976,10 @@ function Trip({
         {[0, 1, 2].map((k) => (
           <Label
             key={k}
-            at={[14 + k * 11, -10 - k * 11]}
+            // Next to the cable, which climbs to the right.
+            at={
+              steep ? [k * 4 - 14, -12 - k * 14] : [14 + k * 11, -10 - k * 11]
+            }
             size={12 + k * 3}
             fill={ink.dark}
           >

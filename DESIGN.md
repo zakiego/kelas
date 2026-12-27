@@ -51,6 +51,10 @@ Glossary, the same in every path:
 | part (of a page) | bagian |
 | lock (https) | gembok |
 | envelope, postcard, box | amplop, kartu pos, kotak |
+| copy (in a cache) | salinan |
+| the stand (of a CDN) | kios |
+| the trip (network time) | perjalanan |
+| knock (preflight) | mengetuk |
 | slope (of the loss) | kemiringan |
 | valley, hill | lembah, bukit |
 | piece (of a word) | potongan |
@@ -67,7 +71,7 @@ Glossary, the same in every path:
 | tag on a key (a brand) | gantungan kunci |
 | vet for cats (variance) | dokter kucing |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -313,6 +317,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The world is a snowy valley at dawn (hue 325), in `web-world.tsx`. A browser is a window on legs with its eyes in the bar on top, and what it shows is the page. The server is a bear behind a bakery's counter. What travels between them hangs in a cable car, so distance and "on the way" are something you see.
   - One role each, the same in every scene: the owl with the book is DNS and only has the number, the fox is whoever reads along. A request is an envelope or a slip, an answer is the page itself. Ana's browser is blue and Budi's is green, with their names next to them.
   - Facts the drawings must keep: the first page is only lines, and its gap stays when one part fails. The old bakery is shut and Budi's note still leads there. In the 404 the bear is right there, in the last picture nobody is, and the browser writes that message itself. The fox still sees where the locked box goes. His own shop has the same lock, and only the name on the sign is different.
+  - Intermediate has four more in the same valley: a page with a date on it, a stand of a CDN with a young bear, a receipt that falls out of the car, and an envelope the browser may not open. A dashed arrow shows a trip in a still picture, and the car sleeps when nothing was sent. Without those, a reader couldn't tell the two apart.
+  - The payment story is told twice, without a key and with one, and the money in the jar is what to compare. The fox reads the same answer without a browser, because CORS is a rule only browsers follow.
   - The numbers are from the ranges for examples (RFC 5737) and every site ends in `.example`, so nobody can open one by accident.
   - On a phone the bakery stands up on the mountain and the browser below it, so both stay as big as on a desktop.
   - A fresh reader saw only the pictures, without captions, and got the idea of all six. After that the page leaves the car when it arrives, Ana steps aside before Budi asks again, because his line seemed to lead to her, and the parts became a palette, a button and a photo.
@@ -332,5 +338,5 @@ Code and what it prints stay in English, comments in code are translated. When a
 - 2026-12-28, a small web for `http` and `fetch` steps: the learner writes a header or a request, and a browser, a CDN or another site's page then acts on it. The orchestrator thread asked for it. How it works is the agent's pick, not Zaki's.
   - The output is a story, not a grade: "Budi sees: Hi Ana". A wrong header isn't refused, it does what it would do on the real web. A misspelled rule is skipped without a word, because that's what a browser does.
   - Only what never works says so right away: no first line, a space before the colon, a small-letter method, an ETag without quotes, a header under an empty line.
-  - It has no guesses. Where browsers differ, like how long to keep a page that says nothing, it takes the careful side: not kept.
+  - Where browsers differ, it says so: a page with only a Last-Modified prints that the browser has to guess.
   - Cookie steps still run on the old, smaller reader, so nothing that was right before can turn wrong.
