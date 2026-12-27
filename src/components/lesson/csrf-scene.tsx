@@ -8,6 +8,7 @@ import {
   Bubble,
   Cat,
   Clerk,
+  Desk,
   Helper,
   HelperArm,
   Label,
@@ -15,17 +16,20 @@ import {
   LockedBox,
   Mark,
   Move,
+  NamePlate,
   SceneFigure,
   Shadow,
   Trail,
+  Window,
+  add,
+  at0,
   ink,
+  type Point,
   type SceneProps,
 } from "./auth-world"
 
 // CSRF: the other site is a stage set. Ana sits in front of it and sees cats. Behind
 // it someone hands a form to her browser, the helper, who adds her cookie to anything.
-
-type Point = readonly [x: number, y: number]
 
 const SIZE = { wide: [720, 330], narrow: [320, 448] } as const
 
@@ -55,9 +59,6 @@ const narrowSpots = {
   bankScale: 0.84,
   way: -1,
 } as const
-
-const add = ([x, y]: Point, dx: number, dy: number): Point => [x + dx, y + dy]
-const at0 = ([x, y]: Point) => `translate(${x} ${y})`
 
 function CsrfScene({ at, wide }: SceneProps) {
   const w = useUi().figures.world
@@ -128,7 +129,11 @@ function CsrfScene({ at, wide }: SceneProps) {
             delay={reaching ? 500 : 0}
           />
         </g>
-        <Desk name={t.browser} />
+        <Desk>
+          <g transform="translate(0 -13)">
+            <NamePlate>{w.browser}</NamePlate>
+          </g>
+        </Desk>
       </g>
 
       {/* Holds the form from behind, so it can be read. */}
@@ -366,22 +371,6 @@ const Room = ({ wide }: { wide: boolean }) =>
     </>
   )
 
-const Window = ({ x, y }: { x: number; y: number }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <rect
-      width={62}
-      height={58}
-      rx={3}
-      fill={ink.paper}
-      stroke={ink.line}
-      strokeWidth={5}
-    />
-    <circle cx={44} cy={18} r={8} fill={ink.goldLight} />
-    <path d="M2 56V44Q16 28 30 42T60 38V56Z" fill={ink.mid} />
-    <path d="M31 2V56M2 29H60" stroke={ink.line} strokeWidth={3} />
-  </g>
-)
-
 const Pigeonholes = ({ x, y }: { x: number; y: number }) => (
   <g transform={`translate(${x} ${y})`} opacity={0.55}>
     <rect width={130} height={64} rx={3} fill={ink.uniform} />
@@ -527,26 +516,6 @@ const StageSet = ({ title }: { title: string }) => (
       </g>
     ))}
   </g>
-)
-
-const Desk = ({ name }: { name: string }) => (
-  <>
-    <g stroke={ink.dark} strokeWidth={1.8}>
-      <rect x={-72} y={-64} width={144} height={64} rx={4} fill={ink.wood} />
-      <rect
-        x={-80}
-        y={-70}
-        width={160}
-        height={11}
-        rx={3}
-        fill={ink.woodLight}
-      />
-    </g>
-    <rect x={-56} y={-30} width={112} height={24} rx={4} fill={ink.paper} />
-    <Label at={[0, -13]} size={14}>
-      {name}
-    </Label>
-  </>
 )
 
 const Bank = ({ name, children }: { name: string; children: ReactNode }) => (
