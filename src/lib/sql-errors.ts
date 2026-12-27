@@ -11,6 +11,9 @@ type Say = {
   typo: (word: string, meant: string) => string
   order: (word: string, before: string) => string
   comma: (word: string) => string
+  distinct: string
+  deleteFrom: (table: string) => string
+  insertInto: (table: string) => string
   lost: (word: string) => string
   short: string
   openText: string
@@ -74,6 +77,10 @@ export const says: Record<Lang, Say> = {
       `\`${word}\` isn't an SQL word. Did you mean ${meant}?`,
     order: (word, before) => `${word} has to come before ${before}`,
     comma: (word) => `There's a comma too many right before ${word}`,
+    distinct:
+      "DISTINCT goes right after SELECT, or right after a ( like in COUNT",
+    deleteFrom: (table) => `DELETE needs FROM: DELETE FROM ${table}`,
+    insertInto: (table) => `INSERT needs INTO: INSERT INTO ${table}`,
     lost: (word) =>
       `SQL can't follow it at \`${word}\`. Look at that word and what's right before it`,
     short: "It stops too early. Something is missing at the end",
@@ -122,7 +129,8 @@ export const says: Record<Lang, Say> = {
     countIn: (table, columns, values) =>
       `\`${table}\` has ${columns} columns and you give ${values} values. Name the columns you fill, or give all of them`,
     union: "Both queries around a UNION need the same number of columns",
-    havingAlone: "HAVING looks at groups, so it needs a GROUP BY",
+    havingAlone:
+      "HAVING looks at groups, and this query has none. For single rows there's WHERE",
     starAlone: "Say which table to read, with FROM",
     inTransaction: "There's already a transaction open. End it first",
     noTransaction: "There's no transaction open. It starts with BEGIN",
@@ -138,16 +146,30 @@ export const says: Record<Lang, Say> = {
         `\`${name}\` is a name from SELECT, and ${clause.toUpperCase()} runs before SELECT. Write out what it stands for. SQLite lets this pass, but Postgres doesn't`,
       notGrouped: (name, group) =>
         group
-          ? `Every group is one row now, and \`${name}\` can have many values in it. Which one should it show? Put it in GROUP BY, or in something like MAX`
+          ? `Every group is one row now, and as far as the database knows, \`${name}\` can have many values in it. Put it in GROUP BY too, or in something like MAX`
           : `All rows become one row here, and \`${name}\` has many values. Which one should it show? SQLite just picks one, and most databases refuse`,
       starGrouped: () =>
         "Every group is one row now, so * has more values than fit. Name the columns you want",
+      isValue: (sign) =>
+        `IS is only for NULL. To compare with a value, use ${sign}. SQLite lets this pass, but Postgres doesn't`,
+      needsIs: () => "It's IS NOT NULL, with IS in front",
+      nullText: () =>
+        "'NULL' in quotes is a text of four letters. NULL without quotes is the sign for nothing, and you look for it with IS NULL or IS NOT NULL",
+      notCondition: (what) =>
+        `\`${what}\` on its own isn't a condition. After AND or OR comes a whole comparison again, with a column, a sign and a value`,
+      bareDate: (date) =>
+        `Without quotes ${date} is a sum: the year minus the month minus the day. Put it in single quotes: '${date}'`,
+      total: () => "TOTAL only exists in SQLite. Use SUM",
     },
   },
   id: {
     typo: (word, meant) => `\`${word}\` bukan kata SQL. Maksudmu ${meant}?`,
     order: (word, before) => `${word} harus ditulis sebelum ${before}`,
     comma: (word) => `Ada koma yang kelebihan tepat sebelum ${word}`,
+    distinct:
+      "DISTINCT ditulis tepat setelah SELECT, atau tepat setelah ( seperti di COUNT",
+    deleteFrom: (table) => `DELETE butuh FROM: DELETE FROM ${table}`,
+    insertInto: (table) => `INSERT butuh INTO: INSERT INTO ${table}`,
     lost: (word) =>
       `SQL bingung di \`${word}\`. Cek kata itu dan apa yang ada tepat sebelumnya`,
     short: "Berhentinya terlalu cepat. Ada yang kurang di bagian akhir",
@@ -195,7 +217,8 @@ export const says: Record<Lang, Say> = {
       `\`${table}\` punya ${columns} kolom dan kamu memberi ${values} nilai. Sebutkan kolom yang diisi, atau isi semuanya`,
     union:
       "Kedua query di kiri dan kanan UNION harus punya jumlah kolom yang sama",
-    havingAlone: "HAVING melihat kelompok, jadi butuh GROUP BY",
+    havingAlone:
+      "HAVING melihat kelompok, dan query ini tidak punya kelompok. Untuk baris satu per satu ada WHERE",
     starAlone: "Sebutkan tabel mana yang dibaca, dengan FROM",
     inTransaction: "Masih ada transaksi yang terbuka. Akhiri dulu yang itu",
     noTransaction: "Tidak ada transaksi yang terbuka. Mulainya dengan BEGIN",
@@ -211,10 +234,20 @@ export const says: Record<Lang, Say> = {
         `\`${name}\` itu nama dari SELECT, dan ${clause.toUpperCase()} jalan sebelum SELECT. Tulis lagi isi aslinya. SQLite meloloskan ini, tapi Postgres tidak`,
       notGrouped: (name, group) =>
         group
-          ? `Setiap kelompok sekarang jadi satu baris, dan \`${name}\` bisa punya banyak nilai di dalamnya. Mana yang harus ditampilkan? Masukkan ke GROUP BY, atau ke fungsi seperti MAX`
+          ? `Setiap kelompok sekarang jadi satu baris, dan setahu database, \`${name}\` bisa punya banyak nilai di dalamnya. Masukkan juga ke GROUP BY, atau ke fungsi seperti MAX`
           : `Semua baris di sini jadi satu baris, dan \`${name}\` punya banyak nilai. Mana yang harus ditampilkan? SQLite asal pilih satu, dan kebanyakan database menolak`,
       starGrouped: () =>
         "Setiap kelompok sekarang jadi satu baris, jadi isi * tidak muat. Sebutkan kolom yang kamu mau",
+      isValue: (sign) =>
+        `IS cuma untuk NULL. Untuk membandingkan dengan sebuah nilai, pakai ${sign}. SQLite meloloskan ini, tapi Postgres tidak`,
+      needsIs: () => "Yang benar IS NOT NULL, dengan IS di depannya",
+      nullText: () =>
+        "'NULL' di dalam kutip itu teks empat huruf. NULL tanpa kutip adalah tanda kosong, dan cara mencarinya IS NULL atau IS NOT NULL",
+      notCondition: (what) =>
+        `\`${what}\` sendirian bukan syarat. Setelah AND atau OR tulis lagi perbandingan yang lengkap: kolom, tanda, dan nilainya`,
+      bareDate: (date) =>
+        `Tanpa kutip, ${date} jadi hitungan: tahun dikurangi bulan dikurangi hari. Tulis di dalam kutip tunggal: '${date}'`,
+      total: () => "TOTAL cuma ada di SQLite. Pakai SUM",
     },
   },
 }
@@ -224,9 +257,12 @@ const WORDS =
   "SELECT FROM WHERE GROUP HAVING ORDER LIMIT OFFSET JOIN LEFT INNER OUTER INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE INDEX UNIQUE PRIMARY KEY REFERENCES FOREIGN DEFAULT CHECK ALTER DROP COLUMN RENAME ADD BEGIN COMMIT ROLLBACK EXPLAIN QUERY PLAN DISTINCT BETWEEN PARTITION OVER WITH UNION EXISTS CASE WHEN THEN ELSE END STRICT DESC".split(
     " "
   )
+// Right as they are, so never a typo of something else.
+const FINE =
+  /^(?:and|or|not|in|is|null|as|on|by|asc|like|glob|all|any|of|to|do|if|no|cross|natural|using|with|count|sum|avg|min|max|total|round|coalesce|length|lower|upper|substr|integer|text|real|blob|date|true|false|returning|cascade|restrict|conflict|nothing|recursive|rank|row_number|lag|lead|over|filter|rows|end)$/i
 const FIRST =
   /^(?:select|insert|update|delete|create|alter|drop|begin|commit|end|rollback|explain|with|values|pragma|savepoint|release|replace|analyze|vacuum|reindex|attach|detach)$/i
-const CLAUSES = ["WHERE", "GROUP", "HAVING", "ORDER", "LIMIT"]
+const CLAUSES = ["JOIN", "WHERE", "GROUP", "HAVING", "ORDER", "LIMIT"]
 
 // How many letters to change, add, drop or swap.
 function far(a: string, b: string) {
@@ -262,7 +298,10 @@ function closest(word: string, names: string[]) {
     : ""
 }
 
-function syntax(s: Say, near: string, src: string) {
+function syntax(s: Say, near: string, src: string, schema: SqlError["schema"]) {
+  const names = new Set(
+    Object.entries(schema).flatMap(([n, t]) => [n, ...t.columns])
+  )
   const toks = lexSql(src).filter((t) => t.t !== "com")
   if (toks.some((t) => t.t === "str" && t.open)) return s.openText
   const at = toks.findIndex((t) => t.v === near)
@@ -284,12 +323,21 @@ function syntax(s: Say, near: string, src: string) {
     }
   }
   const last = before.at(-1)
+  if (up === "DISTINCT") return s.distinct
+  if (/^delete$/i.test(last?.v ?? "") && before.length === 1)
+    return s.deleteFrom(near)
+  if (/^insert$/i.test(last?.v ?? "") && before.length === 1)
+    return s.insertInto(near)
   if (last?.v === "," && /^[\p{L})]/u.test(near) && WORDS.includes(up))
     return s.comma(up)
   // `FORM books` reads as a new name for the column before it, so SQLite only stops
   // one word later.
   for (const t of [toks.at(at), last, before.at(-2)]) {
     if (t?.t !== "word" || WORDS.includes(t.v.toUpperCase())) continue
+    // A name made up with AS is right too.
+    if (toks.some((x, i) => x.v === t.v && /^as$/i.test(toks[i - 1]?.v ?? "")))
+      continue
+    if (FINE.test(t.v) || names.has(t.v.toLowerCase())) continue
     const meant = closest(t.v, WORDS)
     if (meant && t.v.length > 2) return s.typo(t.v, meant)
   }
@@ -312,7 +360,9 @@ export function explainSql(lang: Lang, error: SqlError): string {
     return found ? say(...found.slice(1)) : undefined
   }
   return (
-    on(/^near "([\s\S]*)": syntax error$/, (near) => syntax(s, near, src)) ??
+    on(/^near "([\s\S]*)": syntax error$/, (near) =>
+      syntax(s, near, src, schema)
+    ) ??
     on(/^incomplete input$/, () => s.short) ??
     on(/^unrecognized token: "([\s\S]*)"$/, (t) =>
       /^['"]/.test(t) ? s.openText : s.char(t)

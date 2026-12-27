@@ -92,11 +92,16 @@ Glossary, the same in every path:
 | reset link, spare key | link reset, kunci cadangan |
 | Continue with (the button) | Lanjutkan dengan |
 | half of a ticket (`state`) | potongan karcis |
+| table, row, column (of a database) | tabel, baris, kolom |
+| condition (in WHERE) | syarat |
+| pile, group (of GROUP BY) | tumpukan, kelompok |
+| order, customer, stock (of the bookshop) | pesanan, pelanggan, stok |
+| rows a query gives | hasil |
 | pile (a stack), line (a queue) | tumpukan, antrean |
 | recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
 | ring (of a search) | lingkaran |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -429,6 +434,18 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Facts the drawings must keep: the token is the gold key and never touches the browser. The password is the big dark key and stays with Ana. In the ticket scene nobody breaks into Ana's account, she ends up in the attacker's drawer. The two prints are real SHA-256 hashes of two different texts. Don't put a real-looking secret in the code for them, the secret scan stops the pull request.
   - Three marks: red dots are what an attacker does, teal is the shop, gold is the photo site handing something out.
   - A fresh reader saw only the pictures and got the idea of all four. After that the browser holds the print up himself, the code visibly comes from the photo site, and the key in the last scene has a step of its own, because it looked like it came before the check.
+- 2026-12-28, NumPy: the lessons that calculate with a lot of numbers use the real NumPy, next to the real Python. The orchestrator thread asked for it. How it works is the agent's pick, not Zaki's.
+  - It's 2.1 MB instead of the 2.9 it has for everyone, because its tests, its tools for C and Fortran and a few parts no lesson uses are left out. Only a lesson that imports it downloads it, so nobody waits for it in Python Basic.
+  - It starts together with Python on the first step, which is one to read. The line under Run says what's still coming and how big it is: Python, NumPy or both. The percentage never goes back.
+  - When only NumPy doesn't come, the learner gets the same line as for any part of the app that didn't load, and Run tries again.
+  - Every run starts with a fresh NumPy: print settings and a name someone overwrote are gone.
+  - Its errors are said in one sentence like Python's own. "Operands could not be broadcast together" became "these two arrays don't fit together: one is (3,) and the other (2,)".
+- 2026-12-28, SQL scenes: drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a brick bookshop in terracotta (hue 38), in `shop-world.tsx`. The database is a tortoise in an apron: she does exactly what the note says and never asks if you're sure. Ana and Budi come from `program-world.tsx`. Every customer has their number on their chest.
+  - Photos: a join is a photo of every parcel with its owner. A parcel is an order and only has the customer's number. Ana has two parcels, so she's in two photos, and Dewi has none, so there's no photo of her. The parcels start on one pile, because next to the customers each one looks like it belongs to whoever stands there.
+  - Price stamp: `WHERE` is the last line of the note, and it gets torn off. All six prices change and the old ones can't be read anymore. It's a stamp and not a label gun, because that looked like a pistol.
+  - Facts the drawings must keep: the orders are the first four of the lesson's own table, so order 2 is for customer 3. The books and prices are the shop's.
+  - A fresh reader saw only the pictures, without captions, and got the idea of both. After that the photos say "order 2" and not "#2", the first caption says that a parcel is an order, and the note starts with `UPDATE books`.
 - 2026-12-28, steps with tests: the orchestrator thread asked for a check where the learner's test passes on good code and fails on broken code, and shows which bug slipped through. How it looks is the agent's pick, not Zaki's.
   - The place where other steps show their output has two lists: every test with what it wanted and what it got, and what the tests have to do. Before the first run the second one only says how many broken copies there are. After it, each copy has a line of its own: Caught, or Slipped through, with what was wrong in it.
   - Naming what slipped through isn't giving the answer away. It's the moment where someone sees what their test didn't look at, and that's the lesson. It costs a try like any wrong answer.
