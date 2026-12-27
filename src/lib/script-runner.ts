@@ -19,11 +19,13 @@ const msg = (e) => (e && e.fault) || { text: String((e && e.message) || e) }
 // --- What console.log shows ---
 
 const MARK = "\u0001"
-// JSON has no undefined, NaN, errors or promises, and turns them into null or {}.
+// JSON has no undefined, NaN, errors, promises, sets or maps, and turns them into null
+// or {}.
 const plain = (v) =>
   v instanceof Error ? String(v)
   : v instanceof native.Promise ? "Promise"
   : typeof v === "function" ? "function"
+  : v instanceof Set || v instanceof Map ? v.constructor.name + "(" + v.size + ") " + fmt([...v])
   : v === undefined || typeof v === "bigint" || (typeof v === "number" && !Number.isFinite(v)) ? String(v)
   : null
 const fmt = (v) => {

@@ -52,6 +52,7 @@ Glossary, the same in every path:
 | lock (https) | gembok |
 | envelope, postcard, box | amplop, kartu pos, kotak |
 | slope (of the loss) | kemiringan |
+| scaling, baseline | scaling, baseline |
 | valley, hill | lembah, bukit |
 | piece (of a word) | potongan |
 | chance, slice (of a wheel) | peluang, irisan |
@@ -69,8 +70,15 @@ Glossary, the same in every path:
 | gate, mold (a conditional type, `infer`) | gerbang, cetakan |
 | tag on a key (a brand) | gantungan kunci |
 | vet for cats (variance) | dokter kucing |
+| step (of work) | langkah |
+| round (of a loop) | putaran |
+| look (at one item) | kali lihat |
+| sorted | terurut, diurutkan |
+| print (a hash as a fingerprint) | sidik jari |
+| lock (what protects an account) | pengaman, because kunci is also the key |
+| reset link, spare key | link reset, kunci cadangan |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -317,6 +325,13 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A slow answer still counts as a try and earns hints, but the message starts with "Your answer is right" and isn't red, because nothing in it is wrong. It gives both numbers, and says so when most steps hide inside something like `includes`, because that looks like one step.
   - A quick answer shows its number too, under Correct.
   - Code that never ends is stopped at a million steps instead of after two seconds, so that's the same everywhere too.
+- 2026-12-28, machine learning in Python: every step of Machine learning Basic can be done in Python or JavaScript. Zaki: "Kita perlu menambahkan python deh, karena ML ini kan bahasa commonnya pakai python". The orchestrator thread asked for Python as the default and JavaScript as a choice, because Zaki had started this path in JavaScript. How it works is the agent's pick, not Zaki's.
+  - The switch sits at the top of the step, not behind the gear, because it changes what the step asks for. It's on every step, also on reading ones, so it's always in the same place.
+  - Switching keeps everything: the step you're on, what's typed in either language, and what's done. A step that's done in one language is done, but it can be done again in the other, and it doesn't show the answer there.
+  - The explanations are the same text. Only names and a few words differ, like list and array.
+  - Someone who picks JavaScript never downloads Python.
+  - Python prints `325.0` where JavaScript prints `325`. The lessons show what Python really prints, but 750 and 750.0 both count, because that isn't what a step is about.
+  - scikit-learn is only shown to read. It would be another 21.6 MB to download, for two lines.
 - 2026-12-28, web scenes: six drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is a snowy valley at dawn (hue 325), in `web-world.tsx`. A browser is a window on legs with its eyes in the bar on top, and what it shows is the page. The server is a bear behind a bakery's counter. What travels between them hangs in a cable car, so distance and "on the way" are something you see.
   - One role each, the same in every scene: the owl with the book is DNS and only has the number, the fox is whoever reads along. A request is an envelope or a slip, an answer is the page itself. Ana's browser is blue and Budi's is green, with their names next to them.
@@ -349,3 +364,15 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Ana stands behind the table, and only her face reacts. The check and the cross sit on the outside of the boxes, or they cover it.
   - Shelf: the fourth slot isn't there until `push`, because an array has no empty slot waiting. A board says `items.length` from the start, so the learner sees 3 become 4. The slot she asks for lights up and its number turns red and bigger.
   - A fresh reader saw only the pictures, without captions, and got both ideas. After that the shelf got its name, `items`, on a plate.
+- 2026-12-28, algorithm scenes: five drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is an ant hill at night, cut open, in the path's own indigo (hue 272), in `ant-world.tsx`. Ants walk, look and dig, so a step is something you see someone do. The one the story is about wears a yellow helmet. A sign keeps the count.
+  - One idea each: opening pots until there's honey, a floor for every photo so the lamps make a square, a guard with a hook for every letter, soil that comes down on the half that's out, and four shafts that get deeper when the list doubles.
+  - Facts the drawings must keep: every number is counted. The pots she looks at are what a real binary search looks at, worked out in the code. A rung is one step, and O(n²) leaves the picture instead of being drawn smaller.
+  - The guard's board has letters, or it looks like she reads all the names there too. It's a small hash table, and How hash tables work opens it up.
+  - A fresh reader saw only the pictures. Pots, floors, halves and shafts were clear. The board wasn't, so it got its letters and a line for where she looks. The ants on the floors really walk now, lids stay with their pots, and nobody wears a helmet in the shafts, because that looked like a favorite.
+- 2026-12-28, password scenes: four drawn scenes in the auth world, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - Ana, the clerk and the attacker are the ones from the auth scenes, and a hash is the fingerprint from the hashing scenes. He's called the thief here, because the text is about a stolen database. They're in `password-scenes.tsx`, in the path's own hue only for the picture (285).
+  - One idea each: a cork board where red thread ties equal prints together, the same board with a salt shaker per person, a light door next to a vault with cogwheels, and a spare key in a mailbox.
+  - The first two have the same rooms, so the only thing that's different is the salt.
+  - Facts the drawings must keep: every print is the real SHA-256 of what the picture says went in, `sunflower` alone and `k3v9sunflower` with salt. The thief's copy has the salts too. The site's own cards never leave the wall. The slow lock lets Ana in as well, and it only makes every try cost more. The thief can ask for a reset, but it only works because he can open Ana's mail.
+  - A fresh reader saw only the pictures and got the idea of all four. After that Siti hangs next to Ana, the piles show a guess with the salt on it, the thief moves from one door to the other instead of standing at both, and he says "I'm Ana" when he asks for a new key.

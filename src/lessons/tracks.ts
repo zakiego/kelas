@@ -32,7 +32,7 @@ export const tracks = [
       },
       {
         title: "Log people in",
-        parts: [{ path: "jwt" }, { path: "auth" }],
+        parts: [{ path: "passwords" }, { path: "jwt" }, { path: "auth" }],
       },
       {
         title: "Go deeper",
@@ -48,6 +48,10 @@ export const tracks = [
       {
         title: "Write code",
         parts: [{ path: "javascript", levels: ["basic"] }],
+      },
+      {
+        title: "Count the work",
+        parts: [{ path: "algorithms", levels: ["basic"] }],
       },
       { title: "Turn anything into a number", parts: [{ path: "hashing" }] },
       { title: "Find things fast", parts: [{ path: "hash-tables" }] },
@@ -68,15 +72,22 @@ export const tracks = [
           { path: "hashing", levels: ["basic"] },
           { path: "hash-tables", levels: ["basic"] },
           { path: "how-the-web-works", levels: ["basic"] },
+        ],
+      },
+      {
+        title: "Prove who you are",
+        parts: [
+          { path: "passwords" },
           { path: "jwt" },
+          { path: "auth", levels: ["basic"] },
         ],
       },
       {
         title: "Break it, then fix it",
-        parts: [{ path: "auth", levels: ["basic", "intermediate"] }],
+        parts: [{ path: "auth", levels: ["intermediate"] }],
       },
       {
-        title: "Defend your choices",
+        title: "Log in with less risk",
         parts: [{ path: "auth", levels: ["advanced"] }],
       },
     ],
@@ -103,7 +114,7 @@ export const tracks = [
       },
       {
         title: "Log people in",
-        parts: [{ path: "jwt" }, { path: "auth" }],
+        parts: [{ path: "passwords" }, { path: "jwt" }, { path: "auth" }],
       },
     ],
   },

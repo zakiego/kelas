@@ -183,6 +183,7 @@ export const en = {
     progress: "Lesson progress",
     noHelp: "You're here before the lessons, so there are no hints",
     selectToAsk: "Select text to ask about it",
+    codeLang: "Programming language",
     kinds: {
       read: "Learn",
       "hash-lab": "Try it",
@@ -257,6 +258,7 @@ export const en = {
     pythonLoading: (percent: string) =>
       `Getting Python, ${percent}%. It's 5 MB, and only the first time`,
     pythonStarting: "Starting Python",
+    power: "^ isn't a power in Python. That's **, like 3 ** 2",
     oneWay: "One way to write it. Now type it in yourself",
     untyped: (name: string) => `${name} has no type written on it`,
     // `when` comes from the lesson. The outputs are what the code prints, and an

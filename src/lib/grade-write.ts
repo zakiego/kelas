@@ -38,6 +38,8 @@ export type Note =
   | { kind: "again"; at: number }
   | { kind: "case"; at: number; got: string; error?: Fault }
   | { kind: "needs" }
+  // Python takes ^ for something else and says nothing.
+  | { kind: "power" }
   | { kind: "slow"; steps: Steps }
   // Wrong or broken with a lot of data, though it worked with a little.
   | { kind: "work"; got: string; error?: Fault }
@@ -48,6 +50,16 @@ const norm = (s: string) =>
     .map((l) => l.trimEnd())
     .join("\n")
     .trim()
+
+// Python prints 750.0 where someone wrote 450 / 3 * 5, and that's the same amount. A
+// step can't ask for one of the two without giving the answer away.
+const amounts = (s: string) =>
+  s
+    .replace(/(?<![\w.])(-?\d+)\.0(?![\w.])/g, "$1")
+    .replace(/(?<![\w.])-0(?![\w.])/g, "0")
+const matches = (got: string, want: string, lang: WriteBlock["lang"]) =>
+  norm(got) === norm(want) ||
+  (lang === "py" && amounts(norm(got)) === amounts(norm(want)))
 
 export const joinCode = (before = "", src = "", after = "") =>
   [before, src, after].filter(Boolean).join("\n")
@@ -170,6 +182,8 @@ export function noteText(t: Ui, block: WriteBlock, note: Note) {
       return block.types?.again?.[note.at].say ?? ""
     case "needs":
       return block.needs?.say ?? ""
+    case "power":
+      return t.write.power
     case "slow": {
       const { mostly } = note.steps
       const slow = t.write.slow(
@@ -257,8 +271,13 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
     }
   }
 
-  if (main.error || norm(main.logs.join("\n")) !== norm(expected))
-    return grade("wrong")
+  if (main.error || !matches(main.logs.join("\n"), expected, lang))
+    return grade(
+      "wrong",
+      lang === "py" && !main.error && /[\w)]\s*\^\s*\d/.test(bare(src, lang))
+        ? [{ kind: "power" }]
+        : []
+    )
 
   for (const [at, c] of cases.entries()) {
     const res = await run(
@@ -269,7 +288,7 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
       c.web
     )
     const got = norm(res.logs.join("\n"))
-    if (res.error || got !== norm(c.expected))
+    if (res.error || !matches(got, c.expected, lang))
       return grade("wrong", [
         {
           kind: "case",
