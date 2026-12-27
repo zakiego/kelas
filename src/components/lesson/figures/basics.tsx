@@ -10,7 +10,6 @@ import { ArrowRightIcon, RotateCcwIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useUi, useWords } from "@/i18n"
 import { words } from "./words/basics"
-import { sha256 } from "@/lib/sha256"
 import { reduceMotion, useCountUp, useFlip } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import type { FigureGroup } from "./names"
@@ -578,107 +577,7 @@ function Shelf() {
   )
 }
 
-const b64 = (s: string) =>
-  btoa(s).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")
-const HEADER = b64('{"alg":"HS256","typ":"JWT"}')
-// The real signature is an HMAC. A short SHA-256 stands in for it here.
-const sign = (payload: string) =>
-  sha256(`${HEADER}.${payload}.server-secret`).slice(0, 22)
-
-function Token() {
-  const d = useDemo(3)
-  const name = d.at === 3 ? "Bob" : "Ana"
-  const json = `{"name":"${name}"}`
-  const payload = b64(json)
-  const signature = sign(b64('{"name":"Ana"}'))
-  const tampered = d.at === 3
-  const split = d.at >= 1
-
-  const t = useWords(words).token
-
-  const parts = [
-    { label: "header", text: HEADER, tone: "text-muted-foreground" },
-    { label: "payload", text: payload, tone: "text-brand" },
-    {
-      label: "signature",
-      text: signature,
-      tone: tampered ? "text-bad" : "text-ok",
-    },
-  ]
-
-  if (!split)
-    return (
-      <Frame demo={d} caption={t.captions[0]} action={t.actions[0]}>
-        <code
-          className={cn(
-            "px-3 py-2.5 font-mono text-[0.8125rem] break-all",
-            tile
-          )}
-        >
-          {parts.map((p, i) => (
-            <span key={p.label}>
-              {i > 0 && <span className="text-foreground">.</span>}
-              <span className={p.tone} data-flip={`tok-${p.label}`}>
-                {p.text}
-              </span>
-            </span>
-          ))}
-        </code>
-      </Frame>
-    )
-
-  return (
-    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
-      {parts.map((p, i) => (
-        <div
-          key={p.label}
-          className={cn(
-            "flex flex-col gap-1 px-3 py-2.5",
-            tile,
-            move,
-            p.label === "payload" && tampered && "ring-2 ring-brand/60",
-            p.label === "signature" && tampered && "animate-nudge ring-bad/50"
-          )}
-          style={
-            p.label === "signature" && tampered
-              ? { animationDelay: "500ms" }
-              : undefined
-          }
-        >
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[0.6875rem] text-muted-foreground">
-              {i + 1} · {p.label}
-            </span>
-            {p.label === "signature" && tampered && (
-              <XIcon
-                className="ml-auto size-4 animate-rise text-bad"
-                style={{ animationDelay: "560ms" }}
-                aria-label={t.noMatch}
-              />
-            )}
-          </div>
-          <code
-            className={cn("font-mono text-[0.8125rem] break-all", p.tone)}
-            data-flip={`tok-${p.label}`}
-          >
-            {p.text}
-          </code>
-          {p.label === "payload" && d.at >= 2 && (
-            <code
-              key={json}
-              className="animate-rise font-mono text-[0.8125rem] text-foreground"
-            >
-              {json}
-            </code>
-          )}
-        </div>
-      ))}
-    </Frame>
-  )
-}
-
 export const figures = {
   box: Box,
   shelf: Shelf,
-  token: Token,
 } satisfies FigureGroup<"basics">

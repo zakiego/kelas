@@ -47,7 +47,7 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
       blocks: [
         {
           title: "Pecah di titiknya",
-          body: "JWT terdiri dari tiga bagian yang disambung titik, seperti surat resmi: ada amplop, isi surat, dan segel. Header menjelaskan cara menyegelnya, payload berisi siapa kamu, dan signature adalah segelnya.",
+          body: "JWT terdiri dari tiga bagian yang disambung titik, seperti surat resmi: ada kop, isi surat, dan segel. Header menjelaskan cara menyegelnya, payload berisi siapa kamu, dan signature adalah segelnya.",
         },
         {
           title: "Cari signature-nya",
@@ -122,7 +122,7 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
       blocks: [
         {
           title: "Cara server memeriksa",
-          body: "Saat token kembali, server menyegel ulang header dan payload dengan secret miliknya, lalu membandingkan. Seperti penjaga yang mencocokkan gelangmu dengan gelang asli: polanya sama, kamu boleh masuk. Setelah itu dia mengecek `exp`, yaitu kapan gelangnya berhenti berlaku.",
+          body: "Saat token kembali, server menyegel ulang header dan payload dengan secret miliknya. Seperti penjaga gerbang yang memegang satu-satunya cap: dia membuat segel baru dan menaruhnya di sebelah segelmu. Polanya sama, berarti asli. Setelah itu dia mengecek `exp`, yaitu kapan token-nya berhenti berlaku.",
           code: '{ "name": "Ana", "exp": 1767225600 }\n// exp itu waktu dalam detik. Lewat dari itu, token ditolak',
         },
         {
@@ -142,7 +142,7 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
             "Tulis isi `check`. Dia mengembalikan `ok` selama token masih berlaku, dan `expired` kalau waktunya sudah lewat",
           cases: ["token-nya habis satu detik lagi"],
           hints: [
-            "exp itu saat gelangnya berhenti berlaku, dan now itu saat ini",
+            "exp itu saat token-nya berhenti berlaku, dan now itu saat ini",
             "Selama token masih berlaku, exp ada di depan now atau di belakangnya?",
             'Kalau payload.exp lebih besar dari now, return "ok". Setelah itu, return "expired"',
           ],

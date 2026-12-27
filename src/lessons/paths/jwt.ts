@@ -61,7 +61,7 @@ export const jwt = definePath({
             {
               kind: "read",
               title: "Split at the dots",
-              body: "A JWT is three parts joined by dots, like a letter with an envelope, the note inside, and a wax seal. The header says how it was sealed, the payload says who you are, and the signature is the seal.",
+              body: "A JWT is three parts joined by dots, like an official letter: the heading, the note, and a wax seal. The header says how it was sealed, the payload says who you are, and the signature is the seal.",
               figure: "token",
               code: { lang: "text", src: TOKEN },
             },
@@ -93,7 +93,7 @@ export const jwt = definePath({
               question: "Which part says who you are?",
               options: ["The header", "The signature", "The payload"],
               answer: 2,
-              why: "The payload is the note inside: your name and other facts",
+              why: "The payload is the note: your name and other facts",
             },
           ],
         },
@@ -189,7 +189,8 @@ export const jwt = definePath({
             {
               kind: "read",
               title: "How the server checks",
-              body: "When a token comes back, the server seals the header and payload again with its secret and compares. It's like a bouncer holding your wristband up to the real one: same pattern, you're in. Then it checks `exp`, the time the wristband stops working.",
+              body: "When a token comes back, the server seals the header and payload again with its secret. It's like a gatekeeper with the only stamp, who puts a fresh seal next to yours: same pattern, it's real. Then it checks `exp`, the time the token stops working.",
+              figure: "check-token",
               code: {
                 lang: "js",
                 src: '{ "name": "Ana", "exp": 1767225600 }\n// exp is a time in seconds. After it, the token is refused',
@@ -228,7 +229,7 @@ export const jwt = definePath({
                 },
               ],
               hints: [
-                "exp is the moment the wristband stops working, and now is the current moment",
+                "exp is the moment the token stops working, and now is the current moment",
                 "While the token works, is exp ahead of now or behind it?",
                 'If payload.exp is bigger than now, return "ok". After that, return "expired"',
               ],

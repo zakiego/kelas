@@ -5,6 +5,8 @@ import { BlockView } from "@/components/lesson/block-view"
 import { EssayBlock } from "@/components/lesson/essay-block"
 import { figures as auth } from "@/components/lesson/figures/auth"
 import { figures as basics } from "@/components/lesson/figures/basics"
+import { figures as jwt } from "@/components/lesson/figures/jwt"
+import { figures as tables } from "@/components/lesson/figures/tables"
 import { LessonFooter } from "@/components/lesson/focus-player"
 import { Quiz } from "@/components/lesson/quiz"
 import { SortBlock } from "@/components/lesson/sort-block"
@@ -227,6 +229,17 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <div className="flex max-w-2xl flex-col gap-6">
         {Object.entries(auth).map(([name, Figure]) => (
+          <Figure key={name} />
+        ))}
+      </div>
+    ),
+  },
+  {
+    id: "hash-table-and-jwt-figures",
+    title: "Hash table and JWT figures",
+    body: (
+      <div className="flex max-w-2xl flex-col gap-6">
+        {Object.entries({ ...tables, ...jwt }).map(([name, Figure]) => (
           <Figure key={name} />
         ))}
       </div>
