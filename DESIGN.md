@@ -63,6 +63,9 @@ Glossary, the same in every path:
 | drawer (of a `Record`) | laci |
 | switch, dial (states) | sakelar, kenop |
 | sealed parcel, inspector (`unknown`, `satisfies`) | paket tersegel, petugas pemeriksa |
+| gate, mold (a conditional type, `infer`) | gerbang, cetakan |
+| tag on a key (a brand) | gantungan kunci |
+| vet for cats (variance) | dokter kucing |
 
 Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi. Explain one in plain Indonesian where the lesson introduces it.
 
@@ -321,3 +324,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - One thing to try without an account: change a letter and see the real hash change. It isn't a lesson, so nothing is saved.
   - Inter, only here. The app stays in Geist. It's the font Zaki saw when they picked, and it keeps the big headlines tight.
   - Start learning opens the first lesson of the first path. Someone with progress gets Continue learning, to the same lesson Home offers.
+- 2026-12-28, TypeScript scenes for Advanced: three more in the same depot. The agent's pick, not Zaki's.
+  - Gate: a union goes through one at a time. Text gets a yes and drops into never, the other two go on and are tied together again. It stays visible in the hole, faded, because "gone" is the point.
+  - Vet: the sign says who's needed, the desk says what they know. The second sign has another color, or nobody sees that the question changed. The dog is much bigger than the cat, so it's clear why a cat vet gives up.
+  - Tags: two gold keys that look the same. The wrong one opens the locker and does harm, and with tags the same mistake stops at the door. Round and blue against square and orange, so it doesn't rest on color.
+  - A fresh reader saw only the pictures, without captions, and named the idea of all three.
