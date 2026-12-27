@@ -2,7 +2,7 @@
 const en = {
   photos: {
     captions: [
-      "Four parcels are ready. A parcel only has the number of its customer",
+      "Every parcel is an order. It only has the number of its customer",
       "The first one says 1, and that's Ana. The two go in a photo together",
       "Every parcel gets one photo with its owner. Ana has two parcels, so she's in two",
       "No parcel has number 4 on it, so there's no photo of Dewi",
@@ -23,7 +23,7 @@ const en = {
     ],
     actions: ["Do what it says", "Tear off WHERE"],
     alt: [
-      "Six books on a shelf cost 8, 12, 9, 15, 12 and 7. A tortoise in an apron holds a price stamp. The note next to her says SET price = 10 WHERE id = 3",
+      "Six books on a shelf cost 8, 12, 9, 15, 12 and 7. A tortoise in an apron holds a price stamp. The note next to her says UPDATE books SET price = 10 WHERE id = 3",
       "The third book, Persuasion, has a light behind it and a new price of 10. The others still have their own price",
       "The piece of paper with WHERE id = 3 is on the floor. All six books have the price 10 and look startled",
     ],
@@ -33,7 +33,7 @@ const en = {
 const id: typeof en = {
   photos: {
     captions: [
-      "Empat paket sudah siap. Di paketnya cuma ada nomor pelanggan",
+      "Satu paket adalah satu pesanan. Di paketnya cuma ada nomor pelanggan",
       "Yang pertama bernomor 1, dan itu Ana. Keduanya difoto bersama",
       "Setiap paket dapat satu foto bersama pemiliknya. Ana punya dua paket, jadi dia ada di dua foto",
       "Tidak ada paket yang bernomor 4, jadi tidak ada foto Dewi",
@@ -54,7 +54,7 @@ const id: typeof en = {
     ],
     actions: ["Kerjakan", "Sobek WHERE-nya"],
     alt: [
-      "Enam buku di rak berharga 8, 12, 9, 15, 12, dan 7. Seekor kura-kura bercelemek memegang stempel harga. Kertas di sebelahnya bertuliskan SET price = 10 WHERE id = 3",
+      "Enam buku di rak berharga 8, 12, 9, 15, 12, dan 7. Seekor kura-kura bercelemek memegang stempel harga. Kertas di sebelahnya bertuliskan UPDATE books SET price = 10 WHERE id = 3",
       "Buku ketiga, Persuasion, disorot cahaya dan punya harga baru 10. Yang lain masih dengan harganya sendiri",
       "Potongan kertas bertuliskan WHERE id = 3 ada di lantai. Keenam buku berharga 10 dan kelihatan kaget",
     ],

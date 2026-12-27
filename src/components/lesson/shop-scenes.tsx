@@ -196,7 +196,7 @@ function PriceStampScene({ at, wide }: SceneProps) {
   ]
   const floor = wide ? 212 : 332
   const clerk: Point = wide ? [214, 284] : [62, 420]
-  const note: Point = wide ? [352, 226] : [210, 352]
+  const note: Point = wide ? [352, 218] : [210, 342]
 
   return (
     <>
@@ -270,13 +270,13 @@ function PriceStampScene({ at, wide }: SceneProps) {
       </g>
       <g transform={`translate(${note.join()})`}>
         <Move
-          to={at === 2 ? [wide ? 172 : 8, wide ? 20 : 36] : [0, 25]}
+          to={at === 2 ? [wide ? 172 : 8, wide ? 28 : 52] : [0, 42]}
           turn={at === 2 ? 6 : 0}
           ms={600}
         >
           <Slip w={150} lines={["WHERE id = 3"]} />
         </Move>
-        <Slip w={150} lines={["SET price = 10"]} />
+        <Slip w={150} lines={["UPDATE books", "SET price = 10"]} />
       </g>
     </>
   )

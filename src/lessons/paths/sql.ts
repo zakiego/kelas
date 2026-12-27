@@ -19,7 +19,7 @@ export const sql = definePath({
             {
               kind: "read",
               title: "What a shop has to remember",
-              body: "A bookshop has to remember a lot: its books, its customers, their orders. A database keeps all that in tables. A table is a list of things of one kind. Every row is one thing, here one title in the shop. Every column is one fact, and every row has the same columns. The `id` is a number that belongs to one row only.",
+              body: "A bookshop has to remember a lot: its books, its customers, their orders. A database keeps all that in tables. A table is a list of things of one kind. Every row is one thing, here one title in the shop. Every column is one fact, and every row has the same columns. The `id` is a number only one row in this table has.",
               db: SHOP,
               show: ["books"],
             },
@@ -108,7 +108,7 @@ export const sql = definePath({
                   why: "Every title has its own number of copies, and who bought the others doesn't matter here",
                 },
                 {
-                  text: "The phone number to call when a parcel is lost",
+                  text: "Someone's phone number",
                   group: 1,
                   why: "The number belongs to a person. It's the same for every parcel they get",
                 },
@@ -126,7 +126,7 @@ export const sql = definePath({
             {
               kind: "read",
               title: "Only the ones you need",
-              body: "`SELECT` picks columns, and `WHERE` picks rows. The database goes past every row and only keeps the ones where the condition is true. You can compare with `=`, `<>` for not equal, `<`, `>`, `<=` and `>=`. Text goes in single quotes, like `'Emma'`. A number doesn't.",
+              body: "`SELECT` picks columns, and `WHERE` picks rows. The database goes past every row and only keeps the ones where the condition is true. You can compare with `=`, `<>` for not equal, `<`, `>`, `<=` and `>=`. Text goes in single quotes and has to match exactly, so `'emma'` doesn't find Emma. A number has no quotes.",
               db: SHOP,
               folded: ["books"],
               code: {
@@ -336,7 +336,7 @@ export const sql = definePath({
         {
           slug: "null",
           title: "Nothing isn't zero",
-          summary: "NULL means unknown, and nothing is equal to it",
+          summary: "NULL means unknown, and you look for it another way",
           minutes: 5,
           blocks: [
             {
@@ -437,12 +437,12 @@ export const sql = definePath({
             {
               kind: "read",
               title: "A pile has no order",
-              body: "A table is a pile, not a queue. Without `ORDER BY` the database may give its rows in any order. `ORDER BY price` puts them from small to large, and `DESC` turns that around. `LIMIT 3` keeps the first three. It comes last, because cutting only makes sense after sorting. Where `NULL` ends up is different from one database to the next.",
+              body: "A table is a pile, not a queue. Without `ORDER BY` the rows can come in any order. `ORDER BY price` goes from small to large, `DESC` turns that around. A second column only decides when the first is the same: here Dracula and Frankenstein both cost 12. `LIMIT 3` keeps the first three, and it comes last. Where `NULL` ends up differs per database.",
               db: SHOP,
               folded: ["books"],
               code: {
                 lang: "sql",
-                src: "SELECT title, price\nFROM books\nORDER BY price DESC\nLIMIT 3",
+                src: "SELECT title, price\nFROM books\nORDER BY price DESC, title\nLIMIT 3",
                 run: true,
               },
             },
@@ -519,18 +519,18 @@ export const sql = definePath({
               kind: "write",
               title: "The big gift",
               prompt:
-                "Someone wants the most expensive book they can take home right now. Give its `title`",
+                "Someone wants the most expensive book they can take home right now. If two cost the same, take the first one in the alphabet. Give its `title`",
               lang: "sql",
               db: SHOP,
               show: ["books"],
               solution:
-                "SELECT title\nFROM books\nWHERE stock > 0\nORDER BY price DESC\nLIMIT 1",
+                "SELECT title\nFROM books\nWHERE stock > 0\nORDER BY price DESC, title\nLIMIT 1",
               expected: "title\nMoby Dick",
               cases: [
                 {
-                  when: "the most expensive one is sold out",
-                  add: "UPDATE books SET stock = 0 WHERE id = 4; UPDATE books SET price = 13 WHERE id = 5",
-                  expected: "title\nFrankenstein",
+                  when: "the most expensive one is sold out, and the next two cost the same",
+                  add: "UPDATE books SET stock = 0 WHERE id = 4; INSERT INTO books VALUES (7, 'Dubliners', 'Joyce', 12, 2)",
+                  expected: "title\nDubliners",
                 },
               ],
               hints: [
@@ -550,7 +550,7 @@ export const sql = definePath({
             {
               kind: "read",
               title: "Many rows, one answer",
-              body: "`COUNT(*)` counts rows and `SUM(total)` adds up a column. `MIN`, `MAX` and `AVG` give the smallest, the largest and the average. The whole pile becomes one row. `COUNT(paid_on)` only counts rows with something in that column, so `NULL` doesn't count. `AS` gives a column in the answer a name.",
+              body: "`COUNT(*)` counts rows and `SUM(total)` adds up a column. The whole pile becomes one row. `COUNT(paid_on)` only counts rows with something in that column, so `NULL` doesn't count. `AS` gives a column in the answer a name.",
               db: SHOP,
               folded: ["orders"],
               code: {
@@ -586,7 +586,7 @@ export const sql = definePath({
             {
               kind: "read",
               title: "A pile for each",
-              body: "One number for the whole shop is nice, but usually you want one for each writer or each customer. `GROUP BY author` puts rows with the same author on one pile, and every pile becomes one row. So after `SELECT` there's room for two things: what the piles were made by, and something about the whole pile, like `COUNT(*)`.",
+              body: "One number for the whole shop is nice, but usually you want one for each writer or each customer. `GROUP BY author` puts rows with the same author on one pile, and every pile becomes one row. So after `SELECT` there's room for two things: what the piles were made by, and something about the whole pile, like `COUNT(*)` or the highest price, `MAX(price)`.",
               db: SHOP,
               folded: ["books"],
               code: {
@@ -608,9 +608,9 @@ export const sql = definePath({
               },
               options: [
                 "There are two titles by Austen, and her pile has only one row to show them in",
-                "`COUNT(*)` has to be the first column",
-                "You can't ask for text and a number in one query",
-                "`GROUP BY` needs an `ORDER BY` after it",
+                "`COUNT(*)` counts all the books, so it can't be next to one writer and one title",
+                "`GROUP BY` needs a number to work with, and a writer is text",
+                "The groups have no order, so the database doesn't know which row goes first",
               ],
               answer: 0,
               why: "One pile is one row. Which of the two titles should it show? SQLite, the database behind these lessons, just picks one. Kelas refuses it, like Postgres does.",
@@ -629,10 +629,10 @@ export const sql = definePath({
                 "customer_id | orders | money\n1 | 3 | 39\n2 | 2 | 27\n3 | 2 | 35",
               cases: [
                 {
-                  when: "customer 4 orders something for the first time",
-                  add: "INSERT INTO orders VALUES (8, 4, '2026-03-10', 30, NULL)",
+                  when: "customer 4 orders twice on one day",
+                  add: "INSERT INTO orders VALUES (8, 4, '2026-03-10', 30, NULL), (9, 4, '2026-03-10', 30, NULL)",
                   expected:
-                    "customer_id | orders | money\n1 | 3 | 39\n2 | 2 | 27\n3 | 2 | 35\n4 | 1 | 30",
+                    "customer_id | orders | money\n1 | 3 | 39\n2 | 2 | 27\n3 | 2 | 35\n4 | 2 | 60",
                 },
               ],
               hints: [
@@ -645,7 +645,7 @@ export const sql = definePath({
               kind: "write",
               title: "Who pays",
               prompt:
-                "For every `customer_id`, give how many orders they made and how many of those are paid, in that order",
+                "For every `customer_id`, give how many orders they made, and next to it how many of those are paid",
               lang: "sql",
               db: SHOP,
               show: ["orders"],
@@ -655,10 +655,10 @@ export const sql = definePath({
                 "customer_id | orders | paid\n1 | 3 | 2\n2 | 2 | 1\n3 | 2 | 1",
               cases: [
                 {
-                  when: "someone has paid for nothing yet",
-                  add: "INSERT INTO orders VALUES (8, 4, '2026-03-10', 30, NULL)",
+                  when: "someone hasn't paid yet, and someone else pays twice on one day",
+                  add: "INSERT INTO orders VALUES (8, 4, '2026-03-10', 30, NULL), (9, 2, '2026-03-10', 5, '2026-03-05')",
                   expected:
-                    "customer_id | orders | paid\n1 | 3 | 2\n2 | 2 | 1\n3 | 2 | 1\n4 | 1 | 0",
+                    "customer_id | orders | paid\n1 | 3 | 2\n2 | 3 | 2\n3 | 2 | 1\n4 | 1 | 0",
                 },
               ],
               hints: [
@@ -781,9 +781,9 @@ export const sql = definePath({
               expected: "customer_id | owes\n3 | 27",
               cases: [
                 {
-                  when: "customer 1 has two small orders open",
-                  add: "UPDATE orders SET paid_on = NULL WHERE id = 6",
-                  expected: "customer_id | owes\n1 | 19\n3 | 27",
+                  when: "customer 1 has two small orders open and customer 4 owes 13",
+                  add: "UPDATE orders SET paid_on = NULL WHERE id = 6; INSERT INTO orders VALUES (8, 4, '2026-03-10', 13, NULL)",
+                  expected: "customer_id | owes\n1 | 19\n3 | 27\n4 | 13",
                 },
               ],
               hints: [
@@ -851,13 +851,13 @@ export const sql = definePath({
                 run: true,
               },
               options: [
-                "Nothing, both sides of ON are an id",
+                "Nothing. Both sides of `ON` are an id, so every order finds its customer",
                 "Order 1 goes with customer 1, order 2 with customer 2. That has nothing to do with who ordered",
-                "`FROM` should have the customers, because the names are there",
-                "The city is missing, so the rows can't be matched",
+                "The names are in customers, so that table has to be in `FROM` and orders in `JOIN`",
+                "There are more orders than customers, so the last orders get the wrong name",
               ],
               answer: 1,
-              why: "The database does what `ON` says, even when it makes no sense. Order 2 was made by customer 3, Citra, and here it says Budi. Check one row by hand before you trust a join.",
+              why: "The database does what `ON` says, even when it makes no sense. Order 2 was made by customer 3, Citra, and here it says Budi. Orders 6 and 7 are gone, because nobody has that number. Check one row by hand before you trust a join.",
             },
             {
               kind: "write",
@@ -872,9 +872,9 @@ export const sql = definePath({
               expected: "name | total\nAna | 12\nCitra | 27\nBudi | 12",
               cases: [
                 {
-                  when: "Ana pays for order 3",
-                  add: "UPDATE orders SET paid_on = '2026-03-10' WHERE id = 3",
-                  expected: "name | total\nCitra | 27\nBudi | 12",
+                  when: "Ana pays for order 3, and Dewi has a small one open",
+                  add: "UPDATE orders SET paid_on = '2026-03-10' WHERE id = 3; INSERT INTO orders VALUES (8, 4, '2026-03-10', 6, NULL)",
+                  expected: "name | total\nCitra | 27\nBudi | 12\nDewi | 6",
                 },
               ],
               hints: [
@@ -887,7 +887,7 @@ export const sql = definePath({
               kind: "write",
               title: "City by city",
               prompt:
-                "The owner wants to know where the money comes from. Give every city, and what all the orders from there add up to",
+                "The owner wants to know where the money comes from. Give every city that has orders, and what all the orders from there add up to",
               lang: "sql",
               db: SHOP,
               show: ["orders", "customers"],
@@ -896,10 +896,10 @@ export const sql = definePath({
               expected: "city | money\nBandung | 74\nMedan | 27",
               cases: [
                 {
-                  when: "Dewi from Makassar orders too",
-                  add: "INSERT INTO orders VALUES (8, 4, '2026-03-10', 30, NULL)",
+                  when: "Dewi from Makassar orders the same thing twice",
+                  add: "INSERT INTO orders VALUES (8, 4, '2026-03-10', 30, NULL), (9, 4, '2026-03-11', 30, NULL)",
                   expected:
-                    "city | money\nBandung | 74\nMakassar | 30\nMedan | 27",
+                    "city | money\nBandung | 74\nMakassar | 60\nMedan | 27",
                 },
               ],
               hints: [
@@ -919,7 +919,7 @@ export const sql = definePath({
             {
               kind: "read",
               title: "A row for every match",
-              body: "It's easy to think that a join only puts extra columns next to a table. It doesn't: it makes a row for every match. Ana has three orders, so there are three rows with Ana. Dewi and Eko never ordered. They have no match, so they aren't in the answer at all.",
+              body: "It's easy to think that a join only puts extra columns next to a table. It doesn't: it makes a row for every match. Ana has three orders, so there are three rows with Ana. Dewi and Eko never ordered. They have no match, so they aren't in the answer at all. Which table you name first makes no difference here.",
               db: SHOP,
               folded: ["customers", "orders"],
               code: {
@@ -955,33 +955,35 @@ export const sql = definePath({
             },
             {
               kind: "write",
-              title: "A thank you card",
+              title: "Orders by name",
               prompt:
-                "Everyone who ever made an order over 10 gets one card, no matter how many of those orders they have. Give the `id` and the `name` of each customer once",
+                "Give the `id` and the `name` of every customer who ever ordered, with how many orders they made. Two customers can share a name, so make the piles by both, with a comma between them",
               lang: "sql",
               db: SHOP,
               show: ["customers", "orders"],
               solution:
-                "SELECT DISTINCT customers.id, customers.name\nFROM customers\nJOIN orders ON orders.customer_id = customers.id\nWHERE orders.total > 10",
-              expected: "id | name\n1 | Ana\n2 | Budi\n3 | Citra",
+                "SELECT customers.id, customers.name, COUNT(*) AS orders\nFROM customers\nJOIN orders ON orders.customer_id = customers.id\nGROUP BY customers.id, customers.name",
+              expected:
+                "id | name | orders\n1 | Ana | 3\n2 | Budi | 2\n3 | Citra | 2",
               cases: [
                 {
                   when: "a second Ana orders something",
                   add: "INSERT INTO customers VALUES (6, 'Ana', 'Solo'); INSERT INTO orders VALUES (8, 6, '2026-03-10', 30, NULL)",
-                  expected: "id | name\n1 | Ana\n2 | Budi\n3 | Citra\n6 | Ana",
+                  expected:
+                    "id | name | orders\n1 | Ana | 3\n2 | Budi | 2\n3 | Citra | 2\n6 | Ana | 1",
                 },
               ],
               hints: [
-                "Make the join with the condition first. Who's in it more than once?",
-                "Rows that are exactly the same should be there once. One word right after SELECT does that",
-                "SELECT DISTINCT with the id and the name of the customer, then the join and WHERE",
+                "Make the join first. It has a row for every order, and that's exactly what you want to count",
+                "One pile per customer. By name alone, two people called Ana would end up on the same pile",
+                "GROUP BY with the id and the name, and after SELECT those two and COUNT(*)",
               ],
             },
             {
               kind: "write",
               title: "Buyers per city",
               prompt:
-                "Give every city with the number of customers there who ever ordered something. Someone with three orders is still one customer",
+                "For every city that has orders, give how many customers there ordered something. Someone with three orders is still one customer",
               lang: "sql",
               db: SHOP,
               show: ["customers", "orders"],
@@ -1013,11 +1015,11 @@ export const sql = definePath({
             {
               kind: "read",
               title: "Every row that fits",
-              body: "So far you only asked. `UPDATE` changes rows: `SET` says what they become, and `WHERE` says which ones. It changes every row that fits. Leave `WHERE` out and every row fits, so the whole table changes at once, without a question first. That's why people run a `SELECT` with the same `WHERE` before they change anything.",
+              body: "`UPDATE` changes rows: `SET` says what they become, and it can use the old value. `WHERE` says which rows. It changes every row that fits, so without `WHERE` that's the whole table, and nobody asks if you're sure. That's why people first run a `SELECT` with the same `WHERE`. This one makes book 3 cost 1 more.",
               figure: "price-stamp",
               code: {
                 lang: "sql",
-                src: "UPDATE books\nSET price = 10\nWHERE id = 3",
+                src: "UPDATE books\nSET price = price + 1\nWHERE id = 3",
               },
             },
             {
@@ -1035,9 +1037,9 @@ export const sql = definePath({
               cases: [
                 {
                   when: "there's another edition of Walden",
-                  add: "INSERT INTO books VALUES (7, 'Walden', 'Thoreau', 30, 2)",
+                  add: "INSERT INTO books VALUES (7, 'Walden', 'Thoreau', 7, 2)",
                   expected:
-                    "id | title | price\n1 | Emma | 8\n2 | Dracula | 12\n3 | Persuasion | 9\n4 | Moby Dick | 15\n5 | Frankenstein | 12\n6 | Walden | 5\n7 | Walden | 30",
+                    "id | title | price\n1 | Emma | 8\n2 | Dracula | 12\n3 | Persuasion | 9\n4 | Moby Dick | 15\n5 | Frankenstein | 12\n6 | Walden | 5\n7 | Walden | 7",
                 },
               ],
               hints: [
@@ -1070,15 +1072,15 @@ export const sql = definePath({
               db: SHOP,
               show: ["books"],
               solution: "UPDATE books SET stock = stock - 1 WHERE id = 4",
-              sim: "SELECT id, title, stock FROM books",
+              sim: "SELECT id, title, price, stock FROM books",
               expected:
-                "id | title | stock\n1 | Emma | 5\n2 | Dracula | 0\n3 | Persuasion | 2\n4 | Moby Dick | 2\n5 | Frankenstein | 1\n6 | Walden | 4",
+                "id | title | price | stock\n1 | Emma | 8 | 5\n2 | Dracula | 12 | 0\n3 | Persuasion | 9 | 2\n4 | Moby Dick | 15 | 2\n5 | Frankenstein | 12 | 1\n6 | Walden | 7 | 4",
               cases: [
                 {
-                  when: "a new box came in, and there are 13",
-                  add: "UPDATE books SET stock = 13 WHERE id = 4",
+                  when: "there are 13 now, and there's another edition of Moby Dick",
+                  add: "UPDATE books SET stock = 13 WHERE id = 4; INSERT INTO books VALUES (7, 'Moby Dick', 'Melville', 9, 8)",
                   expected:
-                    "id | title | stock\n1 | Emma | 5\n2 | Dracula | 0\n3 | Persuasion | 2\n4 | Moby Dick | 12\n5 | Frankenstein | 1\n6 | Walden | 4",
+                    "id | title | price | stock\n1 | Emma | 8 | 5\n2 | Dracula | 12 | 0\n3 | Persuasion | 9 | 2\n4 | Moby Dick | 15 | 12\n5 | Frankenstein | 12 | 1\n6 | Walden | 7 | 4\n7 | Moby Dick | 9 | 8",
                 },
               ],
               hints: [
@@ -1100,7 +1102,7 @@ export const sql = definePath({
               kind: "write",
               title: "Clean up",
               prompt:
-                "Orders from before 8 March that still aren't paid get canceled. Take them out of the table",
+                "Someone tried out the new website and made orders that aren't real: everything from before 8 March that isn't paid. Take those out of the table",
               lang: "sql",
               db: SHOP,
               show: ["orders"],
@@ -1111,8 +1113,8 @@ export const sql = definePath({
                 "id | day | paid_on\n1 | 2026-03-02 | 2026-03-02\n2 | 2026-03-03 | 2026-03-05\n4 | 2026-03-05 | 2026-03-05\n6 | 2026-03-08 | 2026-03-08\n7 | 2026-03-09 | NULL",
               cases: [
                 {
-                  when: "an order from 8 March isn't paid",
-                  add: "UPDATE orders SET paid_on = NULL WHERE id = 6",
+                  when: "an order from 8 March isn't paid, and an old one was typed in late",
+                  add: "UPDATE orders SET paid_on = NULL WHERE id = 6; INSERT INTO orders VALUES (8, 2, '2026-03-01', 5, NULL)",
                   expected:
                     "id | day | paid_on\n1 | 2026-03-02 | 2026-03-02\n2 | 2026-03-03 | 2026-03-05\n4 | 2026-03-05 | 2026-03-05\n6 | 2026-03-08 | NULL\n7 | 2026-03-09 | NULL",
                 },
@@ -1153,10 +1155,10 @@ export const sql = definePath({
               ordered: true,
               cases: [
                 {
-                  when: "the stock is different",
-                  add: "UPDATE books SET stock = 2 WHERE id IN (2, 6); UPDATE books SET stock = 9 WHERE id = 5",
+                  when: "other books are almost gone",
+                  add: "UPDATE books SET stock = 2 WHERE id IN (2, 6); UPDATE books SET stock = 9 WHERE id = 5; INSERT INTO books VALUES (7, 'Middlemarch', 'Eliot', 13, 1), (8, 'Agnes Grey', 'Brontë', 10, 1)",
                   expected:
-                    "title | stock\nEmma | 1\nDracula | 2\nPersuasion | 2\nWalden | 2",
+                    "title | stock\nAgnes Grey | 1\nEmma | 1\nDracula | 2\nPersuasion | 2\nWalden | 2",
                 },
               ],
               hints: [
@@ -1204,9 +1206,9 @@ export const sql = definePath({
               expected: "city | money\nBandung | 74",
               cases: [
                 {
-                  when: "Medan and Makassar order more",
-                  add: "INSERT INTO orders VALUES (8, 2, '2026-03-10', 14, NULL), (9, 4, '2026-03-10', 30, NULL)",
-                  expected: "city | money\nBandung | 74\nMedan | 41",
+                  when: "Medan orders three small things and Makassar one big one",
+                  add: "UPDATE orders SET total = 5 WHERE customer_id = 2; INSERT INTO orders VALUES (8, 2, '2026-03-10', 14, NULL), (9, 4, '2026-03-10', 50, NULL)",
+                  expected: "city | money\nBandung | 74\nMakassar | 50",
                 },
               ],
               hints: [

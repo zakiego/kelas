@@ -276,7 +276,7 @@ export const Photo = ({ id, order }: { id: Customer; order: number }) => (
     </g>
     <rect x={-31} y={57} width={62} height={17} fill={ink.paper} />
     <Label at={[0, 70]} size={10.5} fill={ink.dark}>
-      {`#${order} ${PEOPLE[id].name}`}
+      {`order ${order}`}
     </Label>
     <path d="M-4-5H4V7H-4Z" fill={ink.red} />
   </>

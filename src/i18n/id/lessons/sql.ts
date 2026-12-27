@@ -16,7 +16,7 @@ export const sql: PathText<typeof english> = {
       blocks: [
         {
           title: "Yang harus diingat sebuah toko",
-          body: "Toko buku harus mengingat banyak hal: bukunya, pelanggannya, dan apa saja yang mereka pesan. Database menyimpan semuanya dalam tabel. Tabel itu daftar berisi satu jenis hal. Setiap baris adalah satu hal, di sini satu judul buku. Setiap kolom adalah satu keterangan, dan semua baris punya kolom yang sama. `id` itu nomor yang cuma dimiliki satu baris.",
+          body: "Toko buku harus mengingat banyak hal: bukunya, pelanggannya, dan apa saja yang mereka pesan. Database menyimpan semuanya dalam tabel. Tabel itu daftar berisi satu jenis hal. Setiap baris adalah satu hal, di sini satu judul buku. Setiap kolom adalah satu keterangan, dan semua baris punya kolom yang sama. `id` itu nomor yang cuma dimiliki satu baris di tabel ini.",
         },
         {
           title: "Kiriman datang",
@@ -28,11 +28,11 @@ export const sql: PathText<typeof english> = {
             "Tambah kolom baru untuk eksemplar yang baru",
             "Tidak ada, karena Emma sudah tercatat",
           ],
-          why: "Satu baris di sini adalah satu judul, bukan satu eksemplar di rak. Jumlah eksemplarnya itu keterangan tentang judul tersebut, jadi tempatnya di kolom. Biasakan bilang dalam hati: satu baris ini mewakili apa.",
+          why: "Satu baris di sini adalah satu judul, bukan satu eksemplar di rak. Jumlah eksemplarnya itu keterangan tentang judul tersebut, jadi tempatnya di kolom. Biasakan tanya dalam hati, satu baris ini mewakili apa.",
         },
         {
           title: "Tinggal tanya",
-          body: "Mencari sesuatu di tabel tidak perlu digulir satu per satu. Kamu tinggal bertanya, pakai bahasa yang namanya SQL. `SELECT` menyebut kolom yang kamu mau, dipisah koma, dan `FROM` menyebut tabelnya. Database membalas dengan baris, jadi jawabannya juga berbentuk tabel. Huruf besar tidak wajib untuk kata-kata SQL, tapi bikin query lebih enak dibaca.",
+          body: "Kamu tidak perlu scroll tabel untuk mencari sesuatu. Tinggal tanya, pakai bahasa yang namanya SQL. `SELECT` menyebut kolom yang kamu mau, dipisah koma, dan `FROM` menyebut tabelnya. Database membalas dengan baris, jadi jawabannya juga berbentuk tabel. Huruf besar tidak wajib untuk kata-kata SQL, tapi bikin query lebih enak dibaca.",
         },
         {
           title: "Daftar harga",
@@ -72,7 +72,7 @@ export const sql: PathText<typeof english> = {
               why: "Setiap judul punya jumlahnya sendiri, dan siapa yang membeli sisanya tidak penting di sini",
             },
             {
-              text: "Nomor telepon yang dihubungi kalau paketnya hilang",
+              text: "Nomor telepon seseorang",
               why: "Nomornya milik seseorang. Paket mana pun yang dia terima, nomornya sama",
             },
           ],
@@ -82,11 +82,11 @@ export const sql: PathText<typeof english> = {
     },
     where: {
       title: "Pilih barisnya",
-      summary: "WHERE menyimpan baris yang memenuhi syarat",
+      summary: "WHERE cuma mengambil baris yang memenuhi syarat",
       blocks: [
         {
           title: "Cuma yang kamu perlu",
-          body: "`SELECT` memilih kolom, `WHERE` memilih baris. Database melewati semua baris satu per satu, dan cuma menyimpan yang memenuhi syarat. Kamu bisa membandingkan dengan `=`, `<>` untuk tidak sama dengan, `<`, `>`, `<=` dan `>=`. Teks ditulis di dalam kutip tunggal, misalnya `'Emma'`. Angka tidak perlu.",
+          body: "`SELECT` memilih kolom, `WHERE` memilih baris. Database melewati semua baris satu per satu, dan cuma mengambil yang memenuhi syarat. Kamu bisa membandingkan dengan `=`, `<>` untuk tidak sama dengan, `<`, `>`, `<=` dan `>=`. Teks ditulis di dalam kutip tunggal dan harus sama persis, jadi `'emma'` tidak menemukan Emma. Angka tidak pakai kutip.",
         },
         {
           title: "Habis",
@@ -178,11 +178,11 @@ export const sql: PathText<typeof english> = {
     },
     null: {
       title: "Kosong bukan nol",
-      summary: "NULL artinya tidak diketahui, dan tidak sama dengan apa pun",
+      summary: "NULL artinya tidak diketahui, dan mencarinya pakai cara lain",
       blocks: [
         {
           title: "Belum dibayar",
-          body: 'Ini tabel pesanan. Setiap baris satu pesanan, dan `customer_id` adalah nomor pelanggannya. Ada pesanan yang belum dibayar. Lalu `paid_on` diisi apa? Nol bukan tanggal, teks kosong juga bukan. Jadi database punya tanda khusus untuk "di sini tidak ada isinya": `NULL`. Itu bukan sebuah nilai. Artinya nilainya belum ada.',
+          body: 'Ini tabel pesanan. Setiap baris satu pesanan, dan `customer_id` adalah nomor pelanggannya. Ada pesanan yang belum dibayar. Lalu `paid_on` diisi apa? Nol bukan tanggal, teks kosong juga bukan. Jadi database punya tanda khusus untuk "di sini tidak ada isinya": `NULL`. Itu bukan sebuah nilai. Artinya nilainya tidak ada atau belum diketahui.',
         },
         {
           title: "Mencari yang kosong",
@@ -198,7 +198,7 @@ export const sql: PathText<typeof english> = {
         },
         {
           title: "Sama-sama tidak tahu",
-          body: "Kamu tidak tahu kapan Ana lahir, dan tidak tahu kapan Budi lahir. Apakah tanggal lahir mereka sama? Kamu tidak bisa bilang ya, tidak bisa juga bilang tidak. Begitulah `NULL`: membandingkan dengannya menghasilkan tidak diketahui, tidak pernah benar. Padahal `WHERE` cuma menyimpan yang benar. Jadi ada pertanyaan khusus untuknya: `IS NULL`, atau `IS NOT NULL`.",
+          body: 'Kamu tidak tahu kapan Ana lahir, dan tidak tahu kapan Budi lahir. Apakah tanggal lahir mereka sama? Kamu tidak bisa bilang ya, tidak bisa juga bilang tidak. Begitulah `NULL`: apa pun yang dibandingkan dengannya, hasilnya "tidak diketahui", tidak pernah "benar". Padahal `WHERE` cuma mengambil yang benar. Jadi ada pertanyaan khusus untuknya: `IS NULL`, atau `IS NOT NULL`.',
         },
         {
           title: "Uang yang sudah masuk",
@@ -206,7 +206,7 @@ export const sql: PathText<typeof english> = {
           cases: ["pesanan 3 ikut dibayar"],
           hints: [
             "Pesanan yang sudah dibayar punya tanggal di salah satu kolomnya. Tanggal berapa tidak penting",
-            "Membandingkan dengan `<>` hasilnya tidak diketahui untuk semua baris, jadi tidak ada yang keluar",
+            "Kalau pakai `<> NULL`, hasilnya tidak diketahui untuk semua baris, jadi tidak ada yang keluar",
             "Pakai pertanyaan dari langkah bacaan, yang ada NOT-nya",
           ],
         },
@@ -232,7 +232,7 @@ export const sql: PathText<typeof english> = {
       blocks: [
         {
           title: "Tumpukan tidak punya urutan",
-          body: "Tabel itu tumpukan, bukan antrean. Tanpa `ORDER BY`, database boleh memberi barisnya dalam urutan apa saja. `ORDER BY price` mengurutkan dari kecil ke besar, dan `DESC` membaliknya. `LIMIT 3` mengambil tiga yang pertama. Letaknya paling akhir, karena memotong baru masuk akal setelah diurutkan. Letak `NULL` dalam urutan beda-beda di setiap database.",
+          body: "Tabel itu tumpukan, bukan antrean. Tanpa `ORDER BY`, urutan barisnya bisa apa saja. `ORDER BY price` mengurutkan dari kecil ke besar, dan `DESC` membaliknya. Kolom kedua cuma menentukan kalau yang pertama sama: di sini Dracula dan Frankenstein sama-sama 12. `LIMIT 3` mengambil tiga yang pertama, dan ditulis paling akhir. Letak `NULL` dalam urutan beda-beda di setiap database.",
         },
         {
           title: "Yang baru masuk",
@@ -253,11 +253,11 @@ export const sql: PathText<typeof english> = {
             "Sebuah halaman menampilkan pesanan tanpa `ORDER BY`. Setahun penuh hasilnya selalu urut berdasarkan `id`. Apa yang bisa kamu simpulkan?",
           options: [
             "Baris memang disimpan urut menurut id, jadi ini aman",
-            "Database ingat bagaimana kamu memintanya sebelum ini",
+            "Database ingat urutan yang kamu minta sebelumnya",
             "Ini aman selama tidak ada baris yang dihapus",
             "Tidak ada. Besok urutannya bisa lain, dengan baris yang sama",
           ],
-          why: "Database mengambil jalan tercepat ke barisnya, dan jalan itu bisa berubah: karena datanya bertambah, karena ada index, atau karena versinya baru. Kalau urutannya penting buatmu, sebutkan.",
+          why: "Database mengambil baris dengan cara yang paling cepat, dan cara itu bisa berubah: karena datanya bertambah, karena ada index, atau karena versinya baru. Kalau urutannya penting buatmu, tulis `ORDER BY`.",
         },
         {
           title: "Harganya sama",
@@ -273,8 +273,8 @@ export const sql: PathText<typeof english> = {
         {
           title: "Hadiah besar",
           prompt:
-            "Ada yang mau buku termahal yang bisa dibawa pulang sekarang juga. Tampilkan `title`-nya",
-          cases: ["buku termahalnya habis"],
+            "Ada yang mau buku termahal yang bisa dibawa pulang sekarang juga. Kalau ada dua yang harganya sama, ambil yang duluan menurut abjad. Tampilkan `title`-nya",
+          cases: ["buku termahalnya habis, dan dua berikutnya sama harganya"],
           hints: [
             "Pecah dulu: buku mana yang bisa dibawa pulang, dan mana yang paling atas kalau diurutkan?",
             "Memilih baris dilakukan sebelum mengurutkannya, di dalam query juga begitu",
@@ -289,12 +289,12 @@ export const sql: PathText<typeof english> = {
       blocks: [
         {
           title: "Banyak baris, satu jawaban",
-          body: "`COUNT(*)` menghitung jumlah baris, dan `SUM(total)` menjumlahkan satu kolom. `MIN`, `MAX` dan `AVG` memberi yang terkecil, yang terbesar, dan rata-ratanya. Seluruh tumpukan jadi satu baris. `COUNT(paid_on)` cuma menghitung baris yang ada isinya di kolom itu, jadi `NULL` tidak ikut. `AS` memberi nama pada kolom di jawabannya.",
+          body: "`COUNT(*)` menghitung jumlah baris, dan `SUM(total)` menjumlahkan satu kolom. Seluruh tumpukan jadi satu baris. `COUNT(paid_on)` cuma menghitung baris yang ada isinya di kolom itu, jadi `NULL` tidak ikut. `AS` memberi nama pada kolom di hasilnya.",
         },
         {
           title: "Yang masih ditunggu",
           prompt:
-            "Berapa uang yang masih ditunggu toko ini? Berikan satu angka: jumlah semua yang belum dibayar",
+            "Berapa uang yang masih ditunggu toko ini? Berikan satu angka: total uang dari semua pesanan yang belum dibayar",
           cases: ["pesanan 5 dibayar"],
           hints: [
             "Pilih dulu baris yang tepat, lalu jumlahkan. Satu query bisa melakukan keduanya",
@@ -304,35 +304,37 @@ export const sql: PathText<typeof english> = {
         },
         {
           title: "Satu tumpukan untuk masing-masing",
-          body: "Satu angka untuk seluruh toko memang berguna, tapi biasanya kamu mau satu angka untuk setiap penulis atau setiap pelanggan. `GROUP BY author` menumpuk baris yang penulisnya sama, dan setiap tumpukan jadi satu baris. Jadi setelah `SELECT` cuma ada tempat untuk dua hal: dasar pengelompokannya, dan sesuatu tentang seluruh tumpukan, misalnya `COUNT(*)`.",
+          body: "Satu angka untuk seluruh toko memang berguna, tapi biasanya kamu mau satu angka untuk setiap penulis atau setiap pelanggan. `GROUP BY author` menumpuk baris yang penulisnya sama, dan setiap tumpukan, atau kelompok, jadi satu baris. Jadi setelah `SELECT` cuma ada tempat untuk dua hal: kolom yang dipakai untuk mengelompokkan, dan sesuatu tentang seluruh kelompok, misalnya `COUNT(*)` atau harga tertingginya, `MAX(price)`.",
         },
         {
           title: "Kelebihan satu",
           question: "Kebanyakan database menolak query ini. Masalahnya apa?",
           options: [
-            "Ada dua judul karya Austen, padahal tumpukannya cuma punya satu baris untuk menampilkannya",
-            "`COUNT(*)` harus jadi kolom pertama",
-            "Teks dan angka tidak bisa diminta dalam satu query",
-            "`GROUP BY` harus diikuti `ORDER BY`",
+            "Ada dua judul karya Austen, padahal tumpukan Austen cuma jadi satu baris di hasilnya",
+            "`COUNT(*)` menghitung semua buku, jadi tidak bisa ditaruh di sebelah satu penulis dan satu judul",
+            "`GROUP BY` butuh angka, sedangkan nama penulis itu teks",
+            "Kelompoknya tidak punya urutan, jadi database tidak tahu baris mana yang duluan",
           ],
-          why: "Satu tumpukan jadi satu baris. Dari dua judul itu, mana yang harus ditampilkan? SQLite, database di balik pelajaran ini, asal pilih satu. Kelas menolaknya, sama seperti Postgres.",
+          why: "Satu tumpukan jadi satu baris. Dari dua judul itu, mana yang harus ditampilkan? SQLite, database di balik pelajaran ini, asal pilih satu. Aplikasi Kelas menolaknya, sama seperti Postgres.",
         },
         {
           title: "Per pelanggan",
           prompt:
-            "Tampilkan setiap `customer_id` yang ada di pesanan, berapa kali dia memesan, dan berapa jumlah totalnya",
-          cases: ["pelanggan 4 memesan untuk pertama kalinya"],
+            "Tampilkan setiap `customer_id` yang ada di pesanan, berapa kali dia memesan, dan berapa total belanjanya",
+          cases: ["pelanggan 4 memesan dua kali di hari yang sama"],
           hints: [
             "Satu tumpukan di sini isinya apa, dan apa yang mau kamu tahu tentangnya?",
-            "Tiga kolom: dasar pengelompokannya, sebuah hitungan, dan sebuah jumlah",
+            "Tiga kolom: yang dipakai untuk mengelompokkan, sebuah hitungan, dan sebuah total",
             "GROUP BY customer_id, dan setelah SELECT tulis kolom yang sama, COUNT(*) dan SUM(total)",
           ],
         },
         {
           title: "Siapa yang membayar",
           prompt:
-            "Untuk setiap `customer_id`, tampilkan berapa kali dia memesan dan berapa yang sudah dibayar, dengan urutan itu",
-          cases: ["ada yang belum membayar satu pun"],
+            "Untuk setiap `customer_id`, tampilkan berapa kali dia memesan, dan di sebelahnya berapa pesanannya yang sudah dibayar",
+          cases: [
+            "ada yang belum membayar satu pun, dan ada yang membayar dua kali di hari yang sama",
+          ],
           hints: [
             "Dengan WHERE, pesanan yang belum dibayar hilang, padahal kamu butuh itu untuk angka pertama",
             "Ada dua cara menghitung. Salah satunya melewati baris yang kolomnya kosong",
@@ -347,7 +349,7 @@ export const sql: PathText<typeof english> = {
       blocks: [
         {
           title: "Baris dulu, baru tumpukan",
-          body: "Penulis mana yang punya lebih dari satu judul di toko ini? `WHERE COUNT(*) > 1` tidak bisa. `WHERE` melihat satu baris setiap kalinya, sebelum ada tumpukan, jadi belum ada yang bisa dihitung. `HAVING` bekerja setelah tumpukannya jadi, dan membuang tumpukan utuh. Jadi urutannya: `WHERE` memilih baris, `GROUP BY` membuat tumpukan, `HAVING` memilih tumpukan.",
+          body: "Penulis mana yang punya lebih dari satu judul di toko ini? `WHERE COUNT(*) > 1` tidak bisa. `WHERE` melihat baris satu per satu, sebelum ada tumpukan, jadi belum ada yang bisa dihitung. `HAVING` bekerja setelah tumpukannya jadi, dan membuang tumpukan utuh. Jadi urutannya: `WHERE` memilih baris, `GROUP BY` membuat tumpukan, `HAVING` memilih tumpukan.",
         },
         {
           title: "Baris atau tumpukan",
@@ -408,7 +410,9 @@ export const sql: PathText<typeof english> = {
           title: "Pengingat yang sopan",
           prompt:
             "Ada pelanggan yang pesanannya belum dibayar. Yang utangnya lebih dari 12 kalau dijumlahkan dikirimi pengingat. Tampilkan `customer_id`-nya dan berapa utangnya",
-          cases: ["pelanggan 1 punya dua pesanan kecil yang belum dibayar"],
+          cases: [
+            "pelanggan 1 punya dua pesanan kecil yang belum dibayar, dan pelanggan 4 berutang 13",
+          ],
           hints: [
             "Syaratnya ada dua. Satu tentang sebuah pesanan, satu lagi tentang seluruh utang seseorang",
             "Pesanan yang sudah dibayar tidak boleh ikut dijumlahkan, jadi harus dibuang sebelum tumpukannya dibuat",
@@ -437,22 +441,24 @@ export const sql: PathText<typeof english> = {
           ],
         },
         {
-          title: "Jalan, berarti benar",
+          title: "Tidak error berarti benar",
           question:
             "Query ini tidak error, dan hasilnya daftar nama yang rapi. Apa yang salah?",
           options: [
-            "Tidak ada, kedua sisi ON sama-sama id",
+            "Tidak ada. Kedua sisi `ON` sama-sama id, jadi setiap pesanan ketemu pelanggannya",
             "Pesanan 1 dipasangkan dengan pelanggan 1, pesanan 2 dengan pelanggan 2. Itu tidak ada hubungannya dengan siapa yang memesan",
-            "`FROM` harusnya berisi pelanggan, karena namanya ada di sana",
-            "Kotanya tidak disebut, jadi barisnya tidak bisa dicocokkan",
+            "Namanya ada di customers, jadi tabel itu harus di `FROM` dan orders di `JOIN`",
+            "Pesanannya lebih banyak dari pelanggannya, jadi pesanan terakhir dapat nama yang salah",
           ],
-          why: "Database menuruti isi `ON`, walaupun tidak masuk akal. Pesanan 2 dibuat pelanggan 3, Citra, tapi di sini tertulis Budi. Cek satu baris dengan tangan sebelum kamu percaya sebuah join.",
+          why: "Database menuruti isi `ON`, walaupun tidak masuk akal. Pesanan 2 dibuat pelanggan 3, Citra, tapi di sini tertulis Budi. Pesanan 6 dan 7 hilang, karena tidak ada pelanggan bernomor itu. Cek satu baris dengan tangan sebelum kamu percaya sebuah join.",
         },
         {
           title: "Siapa yang ditelepon",
           prompt:
             "Tampilkan nama pelanggan dan `total` untuk setiap pesanan yang belum dibayar",
-          cases: ["Ana membayar pesanan 3"],
+          cases: [
+            "Ana membayar pesanan 3, dan Dewi punya pesanan kecil yang belum dibayar",
+          ],
           hints: [
             "Buat join-nya dulu dan lihat hasilnya. Setelah itu simpan baris yang perlu saja",
             "Setelah di-join semuanya jadi satu tabel besar, dan WHERE bekerja di situ seperti biasa",
@@ -462,8 +468,8 @@ export const sql: PathText<typeof english> = {
         {
           title: "Kota demi kota",
           prompt:
-            "Pemilik toko mau tahu uangnya datang dari mana. Tampilkan setiap kota, dan jumlah semua pesanan dari sana",
-          cases: ["Dewi dari Makassar ikut memesan"],
+            "Pemilik toko mau tahu uangnya datang dari mana. Tampilkan setiap kota yang punya pesanan, dan total semua pesanan dari sana",
+          cases: ["Dewi dari Makassar memesan hal yang sama dua kali"],
           hints: [
             "Uangnya ada di satu tabel dan kotanya di tabel lain, jadi sandingkan dulu",
             "Setelah itu ini soal tumpukan. Satu tumpukan di sini isinya apa?",
@@ -479,7 +485,7 @@ export const sql: PathText<typeof english> = {
       blocks: [
         {
           title: "Satu baris per pasangan",
-          body: "Gampang mengira join cuma menempelkan kolom tambahan di samping tabel. Ternyata tidak: join membuat satu baris untuk setiap pasangan. Ana punya tiga pesanan, jadi ada tiga baris berisi Ana. Dewi dan Eko belum pernah memesan. Mereka tidak punya pasangan, jadi tidak muncul sama sekali di jawabannya.",
+          body: "Gampang mengira join cuma menempelkan kolom tambahan di samping tabel. Ternyata tidak: join membuat satu baris untuk setiap pasangan. Ana punya tiga pesanan, jadi ada tiga baris berisi Ana. Dewi dan Eko belum pernah memesan. Mereka tidak punya pasangan, jadi tidak muncul sama sekali di hasilnya. Tabel mana yang disebut duluan tidak berpengaruh di sini.",
         },
         {
           title: "Hitung sebelum dijalankan",
@@ -498,20 +504,20 @@ export const sql: PathText<typeof english> = {
           body: "Jadi menghitung baris setelah join itu menghitung pasangan, bukan orang. `DISTINCT` membuang baris yang sama persis. Di dalam hitungan juga bisa: `COUNT(DISTINCT customers.id)` menghitung setiap pelanggan sekali saja. Pakai `id` untuk itu, karena dua orang bisa punya nama yang sama.",
         },
         {
-          title: "Kartu ucapan terima kasih",
+          title: "Pesanan per nama",
           prompt:
-            "Semua yang pernah memesan di atas 10 dapat satu kartu, berapa pun jumlah pesanannya. Tampilkan `id` dan `name` setiap pelanggan, sekali saja",
+            "Tampilkan `id` dan `name` semua pelanggan yang pernah memesan, dan berapa kali dia memesan. Dua pelanggan bisa punya nama yang sama, jadi kelompokkan dengan dua-duanya, dipisah koma",
           cases: ["ada Ana lain yang memesan"],
           hints: [
-            "Buat join dengan syaratnya dulu. Siapa yang muncul lebih dari sekali?",
-            "Baris yang sama persis cukup muncul sekali. Satu kata tepat setelah SELECT mengurus itu",
-            "SELECT DISTINCT dengan id dan nama pelanggan, lalu join dan WHERE",
+            "Buat join-nya dulu. Hasilnya satu baris per pesanan, dan justru itu yang mau dihitung",
+            "Satu tumpukan per pelanggan. Kalau cuma pakai nama, dua orang bernama Ana jadi satu tumpukan",
+            "GROUP BY dengan id dan nama, dan setelah SELECT tulis keduanya plus COUNT(*)",
           ],
         },
         {
           title: "Pembeli per kota",
           prompt:
-            "Tampilkan setiap kota dan jumlah pelanggan di sana yang pernah memesan. Orang dengan tiga pesanan tetap dihitung satu pelanggan",
+            "Untuk setiap kota yang punya pesanan, tampilkan berapa pelanggan di sana yang pernah memesan. Orang dengan tiga pesanan tetap dihitung satu pelanggan",
           cases: ["Dewi dan Budi lain dari Medan ikut memesan"],
           hints: [
             "Bandung punya lima pesanan, tapi yang memesan bukan lima pelanggan",
@@ -527,7 +533,7 @@ export const sql: PathText<typeof english> = {
       blocks: [
         {
           title: "Semua baris yang cocok",
-          body: "Sejauh ini kamu cuma bertanya. `UPDATE` mengubah baris: `SET` menyebut jadinya apa, dan `WHERE` menyebut baris yang mana. Semua baris yang cocok akan berubah. Kalau `WHERE` tidak ditulis, semua baris cocok, jadi seluruh tabel berubah sekaligus tanpa ditanya dulu. Makanya orang menjalankan `SELECT` dengan `WHERE` yang sama sebelum mengubah apa pun.",
+          body: "`UPDATE` mengubah baris: `SET` menyebut jadinya apa, dan boleh memakai nilai lamanya. `WHERE` menyebut baris yang mana. Semua baris yang cocok berubah, jadi tanpa `WHERE` seluruh tabel ikut, dan tidak ada yang bertanya apakah kamu yakin. Makanya orang menjalankan `SELECT` dulu dengan `WHERE` yang sama. Contoh ini menaikkan harga buku 3 sebanyak 1.",
         },
         {
           title: "Harga baru",
@@ -543,20 +549,20 @@ export const sql: PathText<typeof english> = {
         {
           title: "Semuanya jadi 9",
           question:
-            "Seseorang tidak sengaja menjalankan ini di toko sungguhan. Sekarang semua buku harganya 9. Bagaimana cara mengembalikan harga yang lama?",
+            "Seseorang tidak sengaja menjalankan ini di database toko yang asli. Sekarang semua buku harganya 9. Bagaimana cara mengembalikan harga yang lama?",
           options: [
             "Jalankan lagi, kali ini pakai `WHERE`",
             "Minta database membatalkan query terakhir",
             "Dari backup, atau dari tempat lain yang mencatat harganya",
             "Nyalakan ulang database, karena baris lamanya masih disimpan sampai saat itu",
           ],
-          why: "Harga lamanya sudah tertimpa, dan perubahannya langsung permanen. Nanti kamu akan kenal transaksi, yang membuat perubahan bisa ditarik kembali, tapi cuma kalau kamu memulainya sebelum mengubah.",
+          why: "Harga lamanya sudah tertimpa, dan perubahannya langsung permanen. Nanti kamu akan kenal transaction, yang membuat perubahan bisa ditarik kembali, tapi cuma kalau kamu memulainya sebelum mengubah.",
         },
         {
           title: "Satu eksemplar terjual",
           prompt:
             "Ada yang membeli satu eksemplar Moby Dick, buku nomor 4. Kurangi stoknya satu, berapa pun angkanya sekarang",
-          cases: ["baru datang kiriman, dan stoknya jadi 13"],
+          cases: ["stoknya sekarang 13, dan ada edisi lain dari Moby Dick"],
           hints: [
             "Menulis angka 2 berhasil hari ini. Bagaimana kalau stoknya bukan 3?",
             "Sisi kanan SET boleh memakai kolom itu sendiri, dengan isinya yang sekarang",
@@ -570,8 +576,10 @@ export const sql: PathText<typeof english> = {
         {
           title: "Bersih-bersih",
           prompt:
-            "Pesanan dari sebelum 8 Maret yang masih belum dibayar dianggap batal. Buang dari tabelnya",
-          cases: ["ada pesanan tanggal 8 Maret yang belum dibayar"],
+            "Seseorang mencoba website yang baru dan membuat pesanan bohongan: semua yang dari sebelum 8 Maret dan belum dibayar. Buang pesanan itu dari tabelnya",
+          cases: [
+            "ada pesanan tanggal 8 Maret yang belum dibayar, dan ada pesanan lama yang telat dicatat",
+          ],
           hints: [
             "Tulis dulu sebagai SELECT di kepalamu. Baris mana yang mau kamu buang?",
             "Dua hal harus terpenuhi: belum ada pembayaran, dan tanggalnya cukup lama",
@@ -586,13 +594,13 @@ export const sql: PathText<typeof english> = {
       blocks: [
         {
           title: "Pemilik toko butuh jawaban",
-          body: "Hari ini Senin, dan pemilik sebuah toko buku kecil punya banyak pertanyaan. Dia tidak bisa menulis SQL, kamu bisa. Ada tabel berisi buku, tabel pelanggan, dan tabel pesanan. Pesanan menyimpan nomor pelanggannya, dan `paid_on` isinya `NULL` kalau belum dibayar. Jawabanmu langsung dipakai, jadi harus tetap benar besok, dengan baris yang berbeda.",
+          body: "Hari ini Senin, dan pemilik sebuah toko buku kecil punya banyak pertanyaan. Dia tidak bisa menulis SQL, kamu bisa. Ada tabel berisi buku, tabel pelanggan, dan tabel pesanan. Pesanan menyimpan nomor pelanggannya, dan `paid_on` isinya `NULL` kalau belum dibayar. Jawabanmu langsung dipakai, jadi harus tetap benar besok, walaupun isi tabelnya sudah berubah.",
         },
         {
           title: "Yang harus dibeli",
           prompt:
             '"Buku apa yang hampir habis? Maksudku sisanya dua atau kurang. Yang harganya di atas 12 tidak usah, lakunya lama." Tampilkan judul dan stoknya, yang paling sedikit di atas. Kalau stoknya sama, urutkan menurut abjad',
-          cases: ["stoknya berbeda"],
+          cases: ["buku lain yang hampir habis"],
           hints: [
             "Pecah kalimatnya: buku mana yang masuk, dan bagaimana urutannya?",
             "Dua syarat yang harus terpenuhi dua-duanya, dan dua kolom untuk mengurutkan",
@@ -615,8 +623,10 @@ export const sql: PathText<typeof english> = {
         {
           title: "Buka cabang di mana",
           prompt:
-            '"Di kota mana orang memesan lebih dari 30 kalau dijumlahkan?" Tampilkan kota dan jumlahnya',
-          cases: ["Medan dan Makassar memesan lebih banyak"],
+            '"Kota mana yang total pesanannya lebih dari 30?" Tampilkan kota dan jumlahnya',
+          cases: [
+            "Medan punya tiga pesanan kecil dan Makassar satu yang besar",
+          ],
           hints: [
             "Dapatkan dulu satu baris per kota dengan jumlahnya. Setelah itu lihat baris mana yang disimpan",
             "Angka 30 itu tentang seluruh kota, bukan tentang satu pesanan",
