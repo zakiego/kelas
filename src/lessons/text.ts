@@ -4,6 +4,8 @@ import type { FigureName } from "@/components/lesson/figures/names"
 import type { Lang } from "@/i18n/lang"
 import { setPython } from "@/lib/python"
 import type { pythonKit } from "@/lib/python-kit"
+import { setSql } from "@/lib/sql"
+import type { sqlKit } from "@/lib/sql-kit"
 import type { Block } from "./types"
 
 // The steps of one path in one language, with the figures it uses.
@@ -12,6 +14,8 @@ export type PathSteps = {
   figures: Partial<Record<FigureName, ComponentType>>
   // Only in a path with Python in it.
   pythonKit?: typeof pythonKit
+  // The same for SQL.
+  sqlKit?: typeof sqlKit
 }
 
 const loaded = new Map<string, PathSteps["steps"]>()
@@ -27,6 +31,7 @@ export function loadSteps(lang: Lang, path: string): Promise<void> | undefined {
     loaded.set(key, got.steps)
     Object.assign(figures, got.figures)
     if (got.pythonKit) setPython(got.pythonKit)
+    if (got.sqlKit) setSql(got.sqlKit)
   })
 }
 
