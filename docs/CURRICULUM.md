@@ -93,6 +93,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic |
 | ui-sdk | React Basic |
 | Hashing Intermediate, Hash tables Basic, Algorithms Basic | JavaScript Basic |
+| Algorithms Intermediate | Algorithms Basic |
 | Hash tables Intermediate | Hashing Intermediate |
 | JWTs | JavaScript Basic, Hashing Basic |
 | Auth Basic | JavaScript Basic, JWTs, Hash tables Basic |
@@ -501,17 +502,28 @@ What writing it showed, all the agent's picks:
 - The slow examples have to be really slow. One walk past 100,000 names takes less than a millisecond, so nobody waits for that. A loop in a loop, on every key or every scan, is what people feel.
 - It stays with four names. O(n log n) comes with sorting, in Intermediate.
 
-**Intermediate.** After this you can solve a problem by picking the right shape for the data.
+**Intermediate, live.** After this you can solve a problem by picking the right shape for the data.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Last in, first out | A stack remembers where you were | Check that brackets match |
-| First in, first out | A queue is fair | Handle orders in turn |
-| A function that calls itself | Recursion needs an end | Add up a nested list |
-| Merge two sorted lists | Sorting well is merging | Write the merge step |
-| Trees | Everything has one parent | Find the size of a folder |
-| Graphs | Things connect any way they like | Find the shortest path by steps |
-| Checkpoint: the maze | | Find the way out |
+| Last in, first out | A stack remembers where you were | Build undo, and check that brackets match |
+| First in, first out | A queue is fair, and nobody has to move | Serve orders in turn |
+| Find it by its name | A `Map` leads from a name to anything | Count, group, and put two lists together |
+| A function that calls itself | Recursion needs an end | Count comments in comments |
+| Merge two sorted lists | Only the two in front can be next | Show two feeds as one |
+| What sorting costs | Rounds of merging: O(n log n) | Sort with a compare function, and know when not to sort |
+| Trees | Everything has one parent | Find the way to a folder |
+| Graphs | Things connect any way they like, so remember where you've been | Find everyone you can reach |
+| Ring by ring | A queue finds the way with the fewest steps | Find the shortest path by steps |
+| Checkpoint: the museum map | | Go from a list of doors to the way to the cafe |
+
+What writing it showed, all the agent's picks:
+
+- `Map` has a lesson of its own. Counting, grouping and matching up is what people need most when they choose a shape, and Basic only has `Set`. It repeats a bit of How hash tables work Basic on purpose, because this level only needs Algorithms Basic.
+- Sorting became two lessons: merging, and what it costs. The second one ends in the built-in `sort`, because that's what people use, and in the mistake of leaving out the compare function.
+- A stack and a queue give the same answer on small graphs. The lesson and the check use one with a long way around, or "a pile is fine too" looks true.
+- `shift` really is quick up to tens of thousands of items in Chrome, and then it isn't. The lesson says so, and counts steps to show what a long line costs.
+- The checkpoint is a museum and not a maze. A maze is a puzzle, and a map app is something people build.
 
 **Advanced.** After this you can see when a problem is one you already know.
 
