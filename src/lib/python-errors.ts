@@ -10,64 +10,155 @@ type Rule = [kind: string, text: RegExp, say: Say]
 
 const both = (en: string, id: string) => ({ en, id })
 
-// What people who know JavaScript write out of habit. Python only calls most of them
-// "invalid syntax". Looked up in the line without its text and comments.
-const HABITS: [RegExp, Record<Lang, string>][] = [
-  [
-    /^(?:const|let|var)\s/,
-    both(
+type Habit = {
+  // Looked up in the line without its text and comments.
+  match: RegExp
+  say: Record<Lang, string>
+  // Also when Python knows better what's wrong, like a missing colon.
+  always?: true
+}
+
+// What people write out of habit, from JavaScript or from daily life. Python only calls
+// most of it "invalid syntax".
+const HABITS: Habit[] = [
+  {
+    match: /^(?:const|let|var)\s/,
+    say: both(
       "Python has no const or let. A name and an = is enough",
       "Python tidak punya const atau let. Cukup nama lalu ="
     ),
-  ],
-  [
-    /^function\s/,
-    both(
+  },
+  {
+    match: /^function\s/,
+    say: both(
       "a function starts with def, not function",
       "function diawali def, bukan function"
     ),
-  ],
-  [
-    /\belse\s+if\b/,
-    both("Python writes else if as elif", "di Python, else if ditulis elif"),
-  ],
-  [/&&/, both("Python writes && as and", "di Python, && ditulis and")],
-  [/\|\|/, both("Python writes || as or", "di Python, || ditulis or")],
-  [
-    /===|!==/,
-    both(
-      "Python compares with == and !=, two signs instead of three",
-      "Python membandingkan dengan == dan !=, dua tanda, bukan tiga"
+  },
+  {
+    match: /^for\s*\(?\s*(?:const |let |var )?\w+\s+of\b/,
+    say: both(
+      "Python writes a loop as for item in items:, with in and without ( )",
+      "di Python, loop ditulis for item in items:, pakai in dan tanpa ( )"
     ),
-  ],
-  [/!(?!=)/, both("Python writes ! as not", "di Python, ! ditulis not")],
-  [
-    /\+\+|--$/,
-    both(
-      "Python has no ++ or --. Add with += 1",
-      "Python tidak punya ++ atau --. Tambah dengan += 1"
-    ),
-  ],
-  [
-    /^\/\/|\s\/\/\s*[a-z]+\s+[a-z]/i,
-    both("a comment starts with #, not //", "komentar diawali #, bukan //"),
-  ],
-  [
-    /`/,
-    both(
-      'Python has no backticks. Text with blanks is written f"..."',
-      'Python tidak punya backtick. Teks dengan isian ditulis f"..."'
-    ),
-  ],
-  [
-    /\{$/,
-    both(
+    always: true,
+  },
+  {
+    match: /^(?:(?:if|for|while|else|elif|def)\b|\}).*\{$/,
+    say: both(
       "Python uses a : and spaces here, not { }",
       "di sini Python pakai : dan spasi, bukan { }"
     ),
-  ],
-  [/=>/, both("Python has no =>", "Python tidak punya =>")],
+    always: true,
+  },
+  {
+    match: /\belse\s+if\b/,
+    say: both(
+      "Python writes else if as elif",
+      "di Python, else if ditulis elif"
+    ),
+    always: true,
+  },
+  {
+    match: /^else\s+[^:\s]/,
+    say: both(
+      "else has no check of its own. Use elif for another check",
+      "else tidak punya syarat sendiri. Pakai elif untuk syarat lain"
+    ),
+    always: true,
+  },
+  {
+    match: /^(?:If|Elif|Else|For|While|Def|Return|Import|From)\b/,
+    say: both(
+      "Python's own words are lowercase",
+      "kata bawaan Python selalu huruf kecil"
+    ),
+    always: true,
+  },
+  {
+    match: /^(?:if|elif|while)\b.*=[<>!]/,
+    say: both(
+      "the = comes last: >=, <= or !=",
+      "tanda = ditulis di belakang: >=, <=, atau !="
+    ),
+  },
+  {
+    match: /&&/,
+    say: both("Python writes && as and", "di Python, && ditulis and"),
+  },
+  {
+    match: /\|\|/,
+    say: both("Python writes || as or", "di Python, || ditulis or"),
+  },
+  {
+    match: /===|!==/,
+    say: both(
+      "Python compares with == and !=, two signs instead of three",
+      "Python membandingkan dengan == dan !=, dua tanda, bukan tiga"
+    ),
+  },
+  {
+    match: /\b(?:and|or)\s*(?:[<>]=?|==|!=)/,
+    say: both(
+      "both sides of and and or need a whole check, with the name in it",
+      "kedua sisi and dan or butuh syarat yang utuh, dengan namanya"
+    ),
+  },
+  {
+    match: /(?:^|[\s(])!(?!=)/,
+    say: both("Python writes ! as not", "di Python, ! ditulis not"),
+  },
+  {
+    match: /\+\+|--$/,
+    say: both(
+      "Python has no ++ or --. Add with += 1",
+      "Python tidak punya ++ atau --. Tambah dengan += 1"
+    ),
+  },
+  {
+    match: /^\/\//,
+    say: both(
+      "a comment starts with #, not //",
+      "komentar diawali #, bukan //"
+    ),
+    always: true,
+  },
+  {
+    match: /\s\/\/\s*[a-z]+\s+[a-z]/i,
+    say: both(
+      "a comment starts with #, not //",
+      "komentar diawali #, bukan //"
+    ),
+  },
+  {
+    match: /`/,
+    say: both(
+      'Python has no backticks. Text with blanks is written f"..."',
+      'Python tidak punya backtick. Teks dengan isian ditulis f"..."'
+    ),
+    always: true,
+  },
+  {
+    match: /\?.*:/,
+    say: both(
+      "Python has no ? and :. Use an if",
+      "Python tidak punya ? dan :. Pakai if"
+    ),
+  },
+  {
+    match: /=>/,
+    say: both(
+      "Python has no =>. Use a for loop, or def for a function",
+      "Python tidak punya =>. Pakai loop for, atau def untuk function"
+    ),
+  },
+  {
+    match: /\d\s*x\s*\d/i,
+    say: both("times is written as *", "kali ditulis *"),
+  },
 ]
+// Python is sure about these, so only a few habits explain them better.
+const SURE = /^(?:unterminated|expected ':'|'.' was never closed)/
 
 const NAMES: Record<string, string> = {
   true: "True",
@@ -79,7 +170,7 @@ const NAMES: Record<string, string> = {
 // Kinds of values, as Python names them in errors.
 const KINDS: Record<string, [en: string, id: string]> = {
   int: ["a number", "angka"],
-  float: ["a number", "angka"],
+  float: ["a number with a point", "angka desimal"],
   str: ["text", "teks"],
   list: ["a list", "list"],
   dict: ["a dictionary", "dictionary"],
@@ -101,21 +192,26 @@ const RULES: Rule[] = [
   // --- Spaces at the start of a line ---
   [
     "IndentationError",
-    /^expected an indented block after .*? on line (\d+)$/,
-    ([, at]) =>
+    /^expected an indented block after/,
+    (_, e) =>
       both(
-        `line ${at} ends with a :, so the line after it has to start with 4 spaces`,
-        `baris ${at} diakhiri :, jadi baris setelahnya harus diawali 4 spasi`
+        `after ${e.opener ?? "a line with a :"} the next line has to start 4 spaces further in`,
+        `setelah ${e.opener ?? "baris dengan :"} baris berikutnya harus masuk 4 spasi lagi`
       ),
   ],
   [
     "IndentationError",
     /^unexpected indent$/,
     (_, e) =>
-      both(
-        `this line starts with ${spaces(e.indent)}, and the line above it doesn't call for that. Start it below the line above`,
-        `baris ini diawali ${e.indent} spasi, padahal baris di atasnya tidak memintanya. Sejajarkan dengan baris di atasnya`
-      ),
+      e.first
+        ? both(
+            `the first line starts at the left edge, and this one has ${spaces(e.indent)} in front`,
+            `baris pertama mulai dari tepi kiri, dan yang ini diawali ${e.indent} spasi`
+          )
+        : both(
+            `this line starts with ${spaces(e.indent)}, further in than the line above it, and nothing asks for that. Start them at the same place`,
+            `baris ini diawali ${e.indent} spasi, lebih masuk dari baris di atasnya, padahal harusnya sejajar`
+          ),
   ],
   [
     "IndentationError",
@@ -140,7 +236,41 @@ const RULES: Rule[] = [
   [
     "SyntaxError",
     /^expected ':'$/,
-    () => both("a : is missing", "ada : yang belum ditulis"),
+    () =>
+      both("a : is missing at the end", "ada : yang belum ditulis di akhirnya"),
+  ],
+  [
+    "SyntaxError",
+    /^expected '(.+)'$/,
+    ([, sign]) =>
+      both(`a ${sign} is missing here`, `di sini kurang tanda ${sign}`),
+  ],
+  [
+    "SyntaxError",
+    /^':' expected after dictionary key$/,
+    () =>
+      both(
+        "every key in a dictionary needs a : and a value after it",
+        "tiap key di dictionary butuh : dan nilai setelahnya"
+      ),
+  ],
+  [
+    "SyntaxError",
+    /^'elif' block follows an 'else' block$/,
+    () =>
+      both(
+        "else comes last, after every elif",
+        "else ditulis paling akhir, setelah semua elif"
+      ),
+  ],
+  [
+    "SyntaxError",
+    /^"is(?: not)?" with /,
+    () =>
+      both(
+        "is doesn't compare values. Use == for that",
+        "is tidak membandingkan nilai. Pakai == untuk itu"
+      ),
   ],
   [
     "SyntaxError",
@@ -171,8 +301,8 @@ const RULES: Rule[] = [
     /^unterminated (?:f-)?string literal/,
     () =>
       both(
-        "a piece of text is missing its closing quote",
-        "ada teks yang belum ditutup kutipnya"
+        "a piece of text is missing its closing quote, or has the same quote inside it",
+        "ada teks yang belum ditutup kutipnya, atau ada kutip yang sama di dalamnya"
       ),
   ],
   [
@@ -195,20 +325,20 @@ const RULES: Rule[] = [
   ],
   [
     "SyntaxError",
+    /^cannot assign to/,
+    () =>
+      both(
+        "the name goes on the left of = and its value on the right. A name has no spaces or - in it",
+        "nama ditulis di kiri = dan nilainya di kanan. Nama tidak boleh berisi spasi atau -"
+      ),
+  ],
+  [
+    "SyntaxError",
     /Maybe you meant '==' /,
     () =>
       both(
         "one = gives a name a value. To compare, use ==",
         "satu = memberi nilai ke sebuah nama. Untuk membandingkan, pakai =="
-      ),
-  ],
-  [
-    "SyntaxError",
-    /^cannot assign to/,
-    () =>
-      both(
-        "the left side of = has to be a name",
-        "sisi kiri = harus berupa nama"
       ),
   ],
   [
@@ -258,7 +388,16 @@ const RULES: Rule[] = [
   ],
   [
     "SyntaxError",
-    /^invalid (?:non-printable )?character '?(.+?)'? ?\(?U\+/,
+    /^invalid non-printable character/,
+    () =>
+      both(
+        "there's a character here you can't see, maybe from pasting. Type this line again",
+        "ada karakter yang tidak kelihatan di sini, mungkin dari hasil tempel. Ketik ulang baris ini"
+      ),
+  ],
+  [
+    "SyntaxError",
+    /^invalid character '(.+?)'/,
     ([, sign]) =>
       both(
         `Python can't read the character ${sign}`,
@@ -296,7 +435,7 @@ const RULES: Rule[] = [
     "SyntaxError",
     /^invalid syntax$/,
     (_, e) =>
-      /^(?:else|elif)\b/.test(e.code)
+      /^(?:else|elif)\b/.test(e.code) && e.at === e.indent + 1
         ? both(
             `${/^\w+/.exec(e.code)![0]} has to start at the same place as its if, right after the lines inside it`,
             `${/^\w+/.exec(e.code)![0]} harus sejajar dengan if-nya, tepat setelah baris-baris di dalamnya`
@@ -311,20 +450,28 @@ const RULES: Rule[] = [
   [
     "NameError",
     /^name '(\w+)' is not defined/,
-    ([, name]) => {
+    ([, name], e) => {
       const python = NAMES[name]
       if (python)
         return both(
           `Python writes ${name} as ${python}`,
           `di Python, ${name} ditulis ${python}`
         )
+      if (name === "console")
+        return both(
+          "Python prints with print()",
+          "Python mencetak dengan print()"
+        )
+      if (/forget to import/.test(e.text))
+        return both(
+          `${name} has to be imported first`,
+          `${name} harus di-import dulu`
+        )
+      // A word without quotes looks like a name to Python.
+      const word = !/Did you mean/.test(e.text) && !e.code.includes(`${name}(`)
       return both(
-        name === "console"
-          ? "Python prints with print()"
-          : `there's no ${name} yet`,
-        name === "console"
-          ? "Python mencetak dengan print()"
-          : `${name} belum dibuat`
+        `there's no ${name} yet${word ? ". If it's text, it needs quotes" : ""}`,
+        `${name} belum dibuat${word ? ". Kalau itu teks, pakai kutip" : ""}`
       )
     },
   ],
@@ -351,10 +498,15 @@ const RULES: Rule[] = [
               "there's no .length in Python. Use len() around it",
               "tidak ada .length di Python. Pakai len() di sekitarnya"
             )
-          : both(
-              `${en(kind)} has no ${name}`,
-              `${id(kind)} tidak punya ${name}`
-            ),
+          : kind === "dict"
+            ? both(
+                `a dictionary has no .${name}. Read a key with ["${name}"]`,
+                `dictionary tidak punya .${name}. Baca key dengan ["${name}"]`
+              )
+            : both(
+                `${en(kind)} has no ${name}`,
+                `${id(kind)} tidak punya ${name}`
+              ),
   ],
   [
     "AttributeError",
@@ -422,11 +574,16 @@ const RULES: Rule[] = [
   [
     "TypeError",
     /^'(\w+)' object is not iterable$/,
-    ([, kind]) =>
-      both(
-        `a loop can't go over ${en(kind)}`,
-        `loop tidak bisa menelusuri ${id(kind)}`
-      ),
+    ([, kind], e) =>
+      /^for\b/.test(e.code)
+        ? both(
+            `for needs a list or a range(), not ${en(kind)}`,
+            `for butuh list atau range(), bukan ${id(kind)}`
+          )
+        : both(
+            `${en(kind)} has no items to go over`,
+            `${id(kind)} tidak punya isi yang bisa diambil satu per satu`
+          ),
   ],
   [
     "TypeError",
@@ -450,10 +607,15 @@ const RULES: Rule[] = [
     "TypeError",
     /^'(\w+)' object does not support item assignment$/,
     ([, kind]) =>
-      both(
-        `one part of ${en(kind)} can't be changed. Make a new one`,
-        `satu bagian dari ${id(kind)} tidak bisa diganti. Buat yang baru`
-      ),
+      kind === "str" || kind === "tuple"
+        ? both(
+            `one part of ${en(kind)} can't be changed. Make a new one`,
+            `satu bagian dari ${id(kind)} tidak bisa diganti. Buat yang baru`
+          )
+        : both(
+            `[ ] can change a list or a dictionary, not ${en(kind)}`,
+            `[ ] bisa mengganti isi list atau dictionary, bukan ${id(kind)}`
+          ),
   ],
   [
     "TypeError",
@@ -479,6 +641,33 @@ const RULES: Rule[] = [
       both(
         `${name} takes ${want === "1" ? "1 value" : `${want} values`}, and got ${got}`,
         `${name} menerima ${want} nilai, tapi diberi ${got}`
+      ),
+  ],
+  [
+    "TypeError",
+    /^(?:\w+\.)?(\w+)\(\) takes (?:(?:exactly|at most|at least) )?(\w+) (?:positional )?arguments? \((\d+) given\)$/,
+    ([, name, want, got]) =>
+      both(
+        `${name} takes ${want} ${want === "one" || want === "1" ? "value" : "values"}, and got ${got}`,
+        `${name} menerima ${want === "one" ? "1" : want} nilai, tapi diberi ${got}`
+      ),
+  ],
+  [
+    "TypeError",
+    /^'(\w+)' object cannot be interpreted as an integer$/,
+    ([, kind]) =>
+      both(
+        `this needs a whole number, not ${en(kind)}`,
+        `ini butuh bilangan bulat, bukan ${id(kind)}`
+      ),
+  ],
+  [
+    "TypeError",
+    /^cannot unpack non-iterable (\w+) object$/,
+    ([, kind]) =>
+      both(
+        `there are several names on the left, but only ${en(kind)} on the right`,
+        `ada beberapa nama di sebelah kiri, tapi cuma ${id(kind)} di sebelah kanan`
       ),
   ],
   [
@@ -538,8 +727,8 @@ const RULES: Rule[] = [
     /^(list|string|tuple)(?: assignment)? index out of range$/,
     ([, kind]) =>
       both(
-        `the ${kind === "string" ? "text" : kind} has no slot with that number. The first one is 0`,
-        `${kind === "string" ? "teks" : kind}-nya tidak punya slot nomor itu. Yang pertama nomor 0`
+        `the ${kind === "string" ? "text" : kind} has no slot with that number. The first one is 0, and an empty one has none`,
+        `${kind === "string" ? "teks" : kind}-nya tidak punya slot nomor itu. Yang pertama nomor 0, dan yang kosong tidak punya sama sekali`
       ),
   ],
   [
@@ -561,8 +750,8 @@ const RULES: Rule[] = [
     /./,
     () =>
       both(
-        "this function keeps calling itself and never stops",
-        "function ini memanggil dirinya sendiri tanpa henti"
+        "this function calls itself too many times. Does it ever stop?",
+        "function ini memanggil dirinya sendiri terlalu sering. Apa dia pernah berhenti?"
       ),
   ],
   [
@@ -592,18 +781,18 @@ const bare = (code: string) =>
     .trimEnd()
 
 function sentence(e: PythonError): Record<Lang, string> {
-  // Some habits are read as something else, like `else if` as a missing colon.
   if (e.kind === "SyntaxError") {
     const code = bare(e.code)
-    const habit = HABITS.find(([match]) => match.test(code))
-    if (habit) return habit[1]
+    const sure = SURE.test(e.text)
+    const habit = HABITS.find((h) => (h.always || !sure) && h.match.test(code))
+    if (habit) return habit.say
   }
   for (const [kind, text, say] of RULES) {
     const m = kind === e.kind && text.exec(e.text)
     if (m) {
       const said = say(m, e)
       const near = / Did you mean:? '(\w+)'\?$/.exec(e.text)?.[1]
-      const known = near && !said.en.includes(near)
+      const known = near && !new RegExp(`\\b${near}\\b`).test(said.en)
       return known
         ? {
             en: `${said.en}. Did you mean ${near}?`,
@@ -625,5 +814,8 @@ export function explainPython(lang: Lang, e: PythonError) {
   const at = e.line ? `${LINE[lang]} ${e.line}` : ""
   const head = [at, kind].filter(Boolean).join(", ")
   const said = sentence(e)[lang]
-  return `${head ? `${head}: ` : ""}${said}${at && e.code ? `\n${e.code}` : ""}`
+  // Spaces at the start don't show, so they're dots when they're what's wrong.
+  const code =
+    e.kind === "IndentationError" ? "·".repeat(e.indent) + e.code : e.code
+  return `${head ? `${head}: ` : ""}${said}${at && code ? `\n${code}` : ""}`
 }
