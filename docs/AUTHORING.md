@@ -38,7 +38,7 @@ Swapping a `write` step for a choice never makes it easier. The options have to 
 
 ## Questions
 
-- Use a typed question only when writing the code is what teaches the idea. When the answer is a decision or a prediction, use a quiz. Nobody should have to type a label or copy a value. Zaki, about a step that wanted an array of "rule" and "examples": "Ini aneh deh soalnya, mestinya pilihan aja".
+- Use a typed question only when writing the code is what teaches the idea, see [Pick the step type](#pick-the-step-type). Nobody should have to type a label or copy a value. Zaki, about a step that wanted an array of "rule" and "examples": "Ini aneh deh soalnya, mestinya pilihan aja".
 - Typed questions start from an empty editor. The prompt says what the result should do, never which word to type.
 - Ask about a situation the text didn't show. If copying the example passes, it's not a question.
 - Every sign and method a solution needs has to be shown before it: in an earlier step, in JavaScript Basic, or in the prompt. The check does this for `js` ✓. For the other languages, look yourself.
