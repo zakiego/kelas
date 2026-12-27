@@ -288,10 +288,19 @@ for (const [p, path] of english.paths.entries()) {
       for (const { before } of [block, ...(block.cases ?? [])])
         if (block.fold && before && !before.startsWith(block.fold))
           bad(where, "folds code that isn't at the start")
+      if (
+        block.web !== undefined &&
+        (block.files || !["http", "js"].includes(block.lang))
+      )
+        bad(
+          where,
+          "has a web, and that's only for http and js steps without files"
+        )
       // Names in backticks have to be real: from the code or the output.
       const known = [block.before, block.after, block.solution, block.expected]
         .concat(
           block.sim,
+          block.web,
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5") for...in any { handle(event: T): void }',
