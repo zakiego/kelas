@@ -1,4 +1,4 @@
-import type { LessonTexts } from "@/lessons"
+import type { LessonTexts } from "@/lessons/all"
 
 export const jwt: LessonTexts["paths"]["jwt"] = {
   title: "Cara kerja JWT",

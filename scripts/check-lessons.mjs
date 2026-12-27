@@ -2,8 +2,10 @@
 // step, no English is left in it, and every write step accepts its own solution.
 // Run it with `pnpm check:lessons` after changing a lesson or a translation.
 import { resolveObjectURL } from "node:buffer"
+import { readdir } from "node:fs/promises"
 import { Worker as Thread } from "node:worker_threads"
 import { createServer } from "vite"
+import { lessonFiles } from "./lessons/plugin.ts"
 
 const problems = []
 const bad = (where, what) => problems.push(`${where}: ${what}`)
@@ -81,16 +83,18 @@ const vite = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
   optimizeDeps: { noDiscovery: true },
   resolve: { tsconfigPaths: true },
-  plugins: [typeCheck, failImports],
+  plugins: [typeCheck, failImports, lessonFiles()],
 })
 const load = (path) => vite.ssrLoadModule(path)
 
-const { english, buildCatalog } = await load("/src/lessons/index.ts")
+const { buildLessons } = await load("/src/lessons/all.ts")
+const english = buildLessons()
 const { en } = await load("/src/i18n/en.ts")
 const { gradeWrite, noteText } = await load("/src/lib/grade-write.ts")
 const { faultText } = await load("/src/lib/fault.ts")
-const { lessons, ui } = await load("/src/i18n/id/index.ts")
-const indonesian = buildCatalog(lessons)
+const { ui } = await load("/src/i18n/id/ui.ts")
+const { lessons } = await load("/src/i18n/id/lessons/index.ts")
+const indonesian = buildLessons(lessons)
 
 // --- Words ---
 
@@ -155,6 +159,13 @@ walk(
 for (const [key, say] of Object.entries(en.faults)) {
   const args = Array.from({ length: say.length }, (_, i) => String(i + 3))
   words(`ui.faults.${key}`, say(...args), ui.faults[key](...args))
+}
+
+for (const file of await readdir("src/components/lesson/figures/words")) {
+  const { words: said } = await load(
+    `/src/components/lesson/figures/words/${file}`
+  )
+  walk(`figures.${file}`, said.en, said.id)
 }
 
 // --- Lessons ---
@@ -269,6 +280,22 @@ for (const [p, path] of english.paths.entries()) {
     }
   }
 }
+
+// --- Progress ---
+
+const cookie = await load("/src/lib/progress-cookie.ts")
+const ids = new Map()
+for (const path of english.paths)
+  for (const lesson of path.lessons) {
+    const key = `${path.slug}/${lesson.slug}`
+    const id = cookie.lessonId(key)
+    if (ids.has(id))
+      bad(
+        key,
+        `shares its cookie id with ${ids.get(id)}, so rename the new one`
+      )
+    ids.set(id, key)
+  }
 
 // --- A failed download ---
 

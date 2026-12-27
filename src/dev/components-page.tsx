@@ -3,7 +3,8 @@ import { useSearch } from "@tanstack/react-router"
 import { ChevronDownIcon, PlusIcon } from "lucide-react"
 import { BlockView } from "@/components/lesson/block-view"
 import { EssayBlock } from "@/components/lesson/essay-block"
-import { Figure } from "@/components/lesson/figures"
+import { figures as auth } from "@/components/lesson/figures/auth"
+import { figures as basics } from "@/components/lesson/figures/basics"
 import { LessonFooter } from "@/components/lesson/focus-player"
 import { Quiz } from "@/components/lesson/quiz"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -42,12 +43,12 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { en } from "@/i18n/en"
-import { english } from "@/lessons"
+import { buildLessons } from "@/lessons/all"
 import type { Block } from "@/lessons/types"
 import { cn } from "@/lib/utils"
 
 const kindLabel = en.player.kinds
-const allBlocks = english.paths.flatMap((p) =>
+const allBlocks = buildLessons().paths.flatMap((p) =>
   p.lessons.flatMap((l) => l.blocks)
 )
 const firstOfKind = Object.keys(kindLabel).flatMap((kind) => {
@@ -173,7 +174,7 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
     title: "Box figure",
     body: (
       <div className="max-w-2xl">
-        <Figure name="box" />
+        <basics.box />
       </div>
     ),
   },
@@ -182,11 +183,9 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
     title: "Auth figures",
     body: (
       <div className="flex max-w-2xl flex-col gap-6">
-        {(["storage", "steal", "http-only", "csrf", "refresh"] as const).map(
-          (name) => (
-            <Figure key={name} name={name} />
-          )
-        )}
+        {Object.entries(auth).map(([name, Figure]) => (
+          <Figure key={name} />
+        ))}
       </div>
     ),
   },

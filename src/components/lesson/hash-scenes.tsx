@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react"
-import { useUi } from "@/i18n"
+import { useWords } from "@/i18n"
+import { words } from "./figures/words/hashing"
 import { sha256 } from "@/lib/sha256"
 import { cn } from "@/lib/utils"
 import {
@@ -32,7 +33,7 @@ const letterInk = [ink.coral, ink.sun, ink.mint]
 
 // What: a tiny note, a page and a huge book each press a finger on the same card.
 function WhatScene({ at, wide }: SceneProps) {
-  const t = useUi().figures.fingerprint
+  const t = useWords(words).fingerprint
   const floor = wide ? 134 : 140
   const spots = wide ? [120, 320, 520] : [54, 160, 266]
   const bodies = [
@@ -626,7 +627,7 @@ const STAGES = 5
 // Build: a letter from the post hops along the boxes, one hop per number in its sum.
 // After the last box it's back at the first, so the hops left over pick its box.
 function BucketsScene({ at, wide }: SceneProps) {
-  const t = useUi().figures.buckets
+  const t = useWords(words).buckets
   const wordAt = Math.floor(at / STAGES)
   const stage = at % STAGES
   const word = WORDS[wordAt]
@@ -859,15 +860,15 @@ function Hashing({
 }
 
 export const Fingerprint = () => (
-  <Hashing scene={WhatScene} text={useUi().figures.fingerprint} />
+  <Hashing scene={WhatScene} text={useWords(words).fingerprint} />
 )
 
 export const Same = () => (
-  <Hashing scene={SameScene} text={useUi().figures.same} />
+  <Hashing scene={SameScene} text={useWords(words).same} />
 )
 
 export function Change() {
-  const t = useUi().figures.change
+  const t = useWords(words).change
   return (
     <Hashing
       scene={ChangeScene}
@@ -878,19 +879,19 @@ export function Change() {
 }
 
 export const OneWay = () => (
-  <Hashing scene={OneWayScene} text={useUi().figures.oneWay} />
+  <Hashing scene={OneWayScene} text={useWords(words).oneWay} />
 )
 
 export const Letters = () => (
   <Hashing
     scene={LettersScene}
-    text={useUi().figures.letters}
+    text={useWords(words).letters}
     narrow={[320, 272]}
   />
 )
 
 export function Buckets() {
-  const t = useUi().figures.buckets
+  const t = useWords(words).buckets
   const steps = WORDS.map((word, i) => {
     const sum = sumOf(word)
     const args = [word, sum, Math.floor(sum / BOXES), sum % BOXES] as const

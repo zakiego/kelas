@@ -99,7 +99,7 @@ function Now({ stats, fresh }: { stats: PathStats; fresh: boolean }) {
           </Button>
           <span className="text-[0.8125rem] text-muted-foreground">
             {nextSteps
-              ? t.home.stepsLeft(lesson.blocks.length - nextSteps)
+              ? t.home.stepsLeft(lesson.steps - nextSteps)
               : t.common.minutes(lesson.minutes)}
           </span>
           {fresh && (

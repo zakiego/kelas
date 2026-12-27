@@ -14,12 +14,12 @@ import { LessonSettings } from "./lesson-settings"
 import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
 import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
-import type { Lesson } from "@/lessons/types"
+import type { Block } from "@/lessons/types"
 import { takePlace, usePlace } from "@/lib/release"
 import { cn } from "@/lib/utils"
 
 type Props = {
-  lesson: Lesson
+  blocks: Block[]
   progressKey: string
   // Steps already done, from the route's snapshot, so the server renders the right step.
   initialDone?: number[]
@@ -31,7 +31,7 @@ type Props = {
 
 // One step per screen. Check inside the step, Continue in the bar at the bottom.
 export function FocusPlayer({
-  lesson,
+  blocks,
   progressKey,
   initialDone,
   onExit,
@@ -39,14 +39,14 @@ export function FocusPlayer({
   finishTitle,
 }: Props) {
   const t = useUi()
-  const total = lesson.blocks.length
+  const total = blocks.length
   const { done, ready, loaded, complete } = useProgress(
     progressKey,
     initialDone
   )
   // Resume at the first unfinished step. A finished lesson opens on step 1 for review.
   const resume = (steps: number[]) => {
-    const first = lesson.blocks.findIndex((_, i) => !steps.includes(i))
+    const first = blocks.findIndex((_, i) => !steps.includes(i))
     return first === -1 ? 0 : first
   }
   const [index, setIndex] = useState(() => resume(done))
@@ -61,7 +61,7 @@ export function FocusPlayer({
   const [finishedHere, setFinishedHere] = useState(false)
   const [kept] = useState(() => new Map<number, Kept>())
   const isFinished = (steps: number[]) =>
-    lesson.blocks.every((_, i) => steps.includes(i))
+    blocks.every((_, i) => steps.includes(i))
   const review = isFinished(done) && !finishedHere
 
   const finishStep = (i: number) => {
@@ -84,7 +84,7 @@ export function FocusPlayer({
   usePlace(progressKey, index)
 
   const finished = index >= total
-  const block = lesson.blocks[Math.min(index, total - 1)]
+  const block = blocks[Math.min(index, total - 1)]
   const isRead = block.kind === "read"
   const stepDone = (review ? answered : done).includes(index)
   const canGo = isRead || stepDone || review

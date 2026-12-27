@@ -38,7 +38,7 @@ function PathPage() {
     (l) => progress[progressKey(path.slug, l.slug)]?.length ?? 0
   )
 
-  const isDone = (i: number) => done[i] >= path.lessons[i].blocks.length
+  const isDone = (i: number) => done[i] >= path.lessons[i].steps
   const finished = path.lessons.filter((_, i) => isDone(i)).length
   const nextIndex = path.lessons.findIndex((_, i) => !isDone(i))
   const minutes = path.lessons.reduce((m, l) => m + l.minutes, 0)

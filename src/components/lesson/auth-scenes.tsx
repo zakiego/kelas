@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react"
-import { useUi } from "@/i18n"
+import { useWords } from "@/i18n"
+import { words } from "./figures/words/auth"
 import { cn } from "@/lib/utils"
 import {
   Ana,
@@ -43,7 +44,7 @@ function AnasHalf({
   storage: ReactNode
   children?: ReactNode
 }) {
-  const t = useUi().figures.world
+  const t = useWords(words).world
   return (
     <>
       <rect width={PANEL.w} height={PANEL.top} fill={ink.day} />
@@ -85,8 +86,8 @@ function Reach({ to, delay = 0 }: { to: number | null; delay?: number }) {
 
 // Theft: a comment brings a burglar in, he copies the key, the attacker becomes Ana.
 function StealScene({ at, wide }: SceneProps) {
-  const w = useUi().figures.world
-  const t = useUi().figures.steal
+  const w = useWords(words).world
+  const t = useWords(words).steal
   const low = (x: number, y: number) => lower(wide, [x, y])
   const hook = [STORAGE[0], STORAGE[1] - 18] as const
   const caught = low(278, 4)
@@ -210,8 +211,8 @@ const SERVER = { x: 22, y: 38, w: 176, h: 112 }
 // HttpOnly: the same burglar and a locked box. He can't copy the key, only use the
 // box while the page is open.
 function HttpOnlyScene({ at, wide }: SceneProps) {
-  const w = useUi().figures.world
-  const t = useUi().figures.httpOnly
+  const w = useWords(words).world
+  const t = useWords(words).httpOnly
   const low = (x: number, y: number) => lower(wide, [x, y])
   const closed = at >= 4
   // The request waits outside the page, then slips into the server.
@@ -448,9 +449,9 @@ const Server = ({
 )
 
 export const Steal = () => (
-  <SceneFigure scene={StealScene} text={useUi().figures.steal} />
+  <SceneFigure scene={StealScene} text={useWords(words).steal} />
 )
 
 export const HttpOnly = () => (
-  <SceneFigure scene={HttpOnlyScene} text={useUi().figures.httpOnly} />
+  <SceneFigure scene={HttpOnlyScene} text={useWords(words).httpOnly} />
 )

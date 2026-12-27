@@ -1,4 +1,5 @@
-import { useUi } from "@/i18n"
+import { useWords } from "@/i18n"
+import { words } from "./figures/words/auth"
 import {
   AnaHead,
   AnaStanding,
@@ -63,8 +64,8 @@ const narrowSpots = {
 } as const
 
 function RefreshScene({ at, wide }: SceneProps) {
-  const w = useUi().figures.world
-  const t = useUi().figures.refresh
+  const w = useWords(words).world
+  const t = useWords(words).refresh
   const s = wide ? wideSpots : narrowSpots
   const swapped = at >= 3
   const caught = at === 5
@@ -555,6 +556,6 @@ export const Refresh = () => (
   <SceneFigure
     scene={RefreshScene}
     size={SIZE}
-    text={useUi().figures.refresh}
+    text={useWords(words).refresh}
   />
 )

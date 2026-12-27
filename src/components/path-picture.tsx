@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react"
-import type { LessonTexts } from "@/lessons"
+import type { LessonTexts } from "@/lessons/all"
 import { sha256 } from "@/lib/sha256"
 import { cn } from "@/lib/utils"
 

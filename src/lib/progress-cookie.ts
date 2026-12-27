@@ -1,3 +1,5 @@
+import { english, progressKey } from "@/lessons"
+
 // Progress lives in localStorage, which the server can't read. A copy in this
 // cookie lets the server render the layout the browser is about to render, so
 // pages don't rebuild themselves once the scripts load.
@@ -9,19 +11,90 @@ export type Snapshot = {
   last: Last | null
 }
 
+// How many steps each lesson has, by its progress key.
+export type Known = Map<string, number>
+
 export const emptySnapshot = (): Snapshot => ({ progress: {}, last: null })
 
-// "hashing/what:0.1.2|hashing/change:0|>hashing/change". Slugs are [a-z0-9-],
-// so every character here is valid in a cookie value without escaping.
-export function encodeSnapshot({ progress, last }: Snapshot) {
-  const parts = Object.entries(progress).flatMap(([key, steps]) =>
-    steps?.length ? [`${key}:${steps.join(".")}`] : []
+const known: Known = new Map(
+  english.paths.flatMap((p) =>
+    p.lessons.map((l) => [progressKey(p.slug, l.slug), l.steps] as const)
   )
-  if (last) parts.push(`>${last.path}/${last.lesson}`)
-  return parts.join("|")
+)
+
+// Browsers drop a cookie over 4096 bytes, so with hundreds of lessons their names
+// don't fit. Four characters stand for a lesson, worked out from its key, so they
+// stay the same when lessons move around. `pnpm check:lessons` makes sure no two
+// lessons share them.
+const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+const ID = 4
+const SIX = [0, 1, 2, 3, 4, 5]
+
+export function lessonId(key: string) {
+  let h = 0x811c9dc5
+  for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193)
+  h ^= h >>> 15
+  return [0, 6, 12, 18].map((at) => CHARS[(h >>> at) & 63]).join("")
 }
 
-export function decodeSnapshot(raw: string | undefined): Snapshot {
+// "2|AbCdEfGh|IjKlD.MnOpDB|AbCd": the finished lessons in one run, then the ones in
+// progress with their done steps (six to a character), then the last one opened.
+// Every character is valid in a cookie value without escaping.
+export function encodeSnapshot({ progress, last }: Snapshot, lessons = known) {
+  let finished = ""
+  const started: string[] = []
+  for (const [key, count] of lessons) {
+    const steps = new Set(progress[key]?.filter((n) => n < count))
+    if (!steps.size) continue
+    if (steps.size === count) {
+      finished += lessonId(key)
+      continue
+    }
+    let bits = ""
+    for (let from = 0; from <= Math.max(...steps); from += 6)
+      bits += CHARS[SIX.reduce((n, i) => n | (+steps.has(from + i) << i), 0)]
+    started.push(lessonId(key) + bits)
+  }
+  const lastKey = last && progressKey(last.path, last.lesson)
+  return [
+    "2",
+    finished,
+    started.join("."),
+    lastKey && lessons.has(lastKey) ? lessonId(lastKey) : "",
+  ].join("|")
+}
+
+export function decodeSnapshot(
+  raw: string | undefined,
+  lessons = known
+): Snapshot {
+  if (!raw?.startsWith("2|")) return decodeFirst(raw)
+  const snap = emptySnapshot()
+  const [, finished = "", started = "", last = ""] = raw.split("|")
+  const keys = new Map([...lessons.keys()].map((k) => [lessonId(k), k]))
+
+  for (let at = 0; at < finished.length; at += ID) {
+    const key = keys.get(finished.slice(at, at + ID))
+    if (key) snap.progress[key] = [...Array(lessons.get(key)).keys()]
+  }
+  for (const part of started.split(".")) {
+    const key = keys.get(part.slice(0, ID))
+    if (!key) continue
+    snap.progress[key] = [...part.slice(ID)].flatMap((c, at) =>
+      SIX.filter((i) => CHARS.indexOf(c) & (1 << i)).map((i) => at * 6 + i)
+    )
+  }
+  const lastKey = keys.get(last)
+  if (lastKey) {
+    const [path, lesson] = lastKey.split("/")
+    snap.last = { path, lesson }
+  }
+  return snap
+}
+
+// The first format, "hashing/what:0.1.2|hashing/change:0|>hashing/change", in the
+// cookies of people who haven't opened the app since. The next page load rewrites it.
+function decodeFirst(raw: string | undefined): Snapshot {
   const snap = emptySnapshot()
   if (!raw) return snap
   for (const part of raw.split("|")) {

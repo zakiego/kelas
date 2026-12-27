@@ -8,11 +8,15 @@ import {
 import { LockIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FinishLink, FocusPlayer } from "@/components/lesson/focus-player"
-import { lessonsIn, useLessons, useUi } from "@/i18n"
+import { lessonsIn, useLang, useLessons, useUi } from "@/i18n"
 import { english, progressKey } from "@/lessons"
+import { loadSteps, stepsOf } from "@/lessons/text"
 import { readSnapshot, saveLast, useSnapshot } from "@/hooks/use-progress"
 
 export const Route = createFileRoute("/paths/$path/$lesson")({
+  // Before every render, also when going back after a change of language. Nothing to
+  // wait for once the path's steps are here.
+  beforeLoad: ({ params, context }) => loadSteps(context.lang, params.path),
   loader: ({ params }) => {
     if (!english.getPathLesson(params.path, params.lesson)) throw notFound()
     return {
@@ -42,6 +46,7 @@ function PathLessonPage() {
   const params = Route.useLoaderData()
   const navigate = useNavigate()
   const t = useUi().path
+  const lang = useLang()
   const { getPathLesson } = useLessons()
   const { path, lesson, index, prev } = getPathLesson(
     params.path,
@@ -55,14 +60,13 @@ function PathLessonPage() {
   // to what's left. With nothing left, it goes on to the following lesson, so a
   // finished path can be reviewed in order.
   const later = path.lessons.slice(index + 1)
-  const next =
-    later.find((l) => steps(l.slug).length < l.blocks.length) ?? later.at(0)
+  const next = later.find((l) => steps(l.slug).length < l.steps) ?? later.at(0)
 
   // A lesson opens once the one before it is passed.
   const locked =
     !!prev &&
-    steps(prev.slug).length < prev.blocks.length &&
-    steps(lesson.slug).length < lesson.blocks.length
+    steps(prev.slug).length < prev.steps &&
+    steps(lesson.slug).length < lesson.steps
 
   useEffect(() => {
     saveLast(path.slug, lesson.slug)
@@ -107,7 +111,7 @@ function PathLessonPage() {
   return (
     <FocusPlayer
       key={lesson.slug}
-      lesson={lesson}
+      blocks={stepsOf(lang, path.slug, lesson.slug)!}
       progressKey={progressKey(path.slug, lesson.slug)}
       initialDone={steps(lesson.slug)}
       onExit={toPath}

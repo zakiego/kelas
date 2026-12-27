@@ -1,4 +1,4 @@
-import type { LessonTexts } from "@/lessons"
+import type { LessonTexts } from "@/lessons/all"
 
 // The security claims here have to say exactly what the English ones say. Check
 // both files together before changing one.

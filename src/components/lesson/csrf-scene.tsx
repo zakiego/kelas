@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react"
-import { useUi } from "@/i18n"
+import { useWords } from "@/i18n"
+import { words } from "./figures/words/auth"
 import {
   AnaSitting,
   Attacker,
@@ -61,8 +62,8 @@ const narrowSpots = {
 } as const
 
 function CsrfScene({ at, wide }: SceneProps) {
-  const w = useUi().figures.world
-  const t = useUi().figures.csrf
+  const w = useWords(words).world
+  const t = useWords(words).csrf
   const s = wide ? wideSpots : narrowSpots
   const { way } = s
   const lit = at >= 1
@@ -677,5 +678,5 @@ function FormLetter({
 }
 
 export const Csrf = () => (
-  <SceneFigure scene={CsrfScene} size={SIZE} text={useUi().figures.csrf} />
+  <SceneFigure scene={CsrfScene} size={SIZE} text={useWords(words).csrf} />
 )
