@@ -165,8 +165,8 @@ const Photo = ({ i }: { i: number }) => (
 function FloorsScene({ at, wide }: SceneProps) {
   const t = useWords(words).floors
   const [w, h] = wide ? [640, 292] : [320, 300]
-  const [cw, ch] = wide ? [46, 27] : [27, 26]
-  const left = wide ? 226 : 92
+  const [cw, ch] = wide ? [44, 27] : [25, 26]
+  const left = wide ? 214 : 84
   const top = wide ? 62 : 78
   const n = at === 3 ? 8 : 4
   const done = [0, 1, 4, 8][at]
@@ -186,7 +186,7 @@ function FloorsScene({ at, wide }: SceneProps) {
           <rect
             x={left - 52}
             y={1}
-            width={cw * n + 60}
+            width={cw * n + 84}
             height={ch - 4}
             rx={9}
             fill={ink.back}
@@ -194,7 +194,7 @@ function FloorsScene({ at, wide }: SceneProps) {
           <rect
             x={left - 46}
             y={ch - 6}
-            width={cw * n + 48}
+            width={cw * n + 72}
             height={3}
             rx={1.5}
             fill={ink.floor}
@@ -240,15 +240,16 @@ function FloorsScene({ at, wide }: SceneProps) {
             )
           })}
           <Move
-            to={[left - 30, floorY(r) + ch - 5]}
+            to={[r < done ? left + cw * n + 15 : left - 28, floorY(r) + ch - 5]}
             show={r < n}
             scale={0.46}
-            delay={at === 3 ? 60 * r : 0}
+            ms={r < done ? 700 : 500}
+            delay={at === 3 ? 60 * r : at === 2 ? (r - 1) * 180 : 0}
           >
             <Ant color={r % 2 ? ink.shell : ink.ant} />
           </Move>
           <Move
-            to={[left - 68, floorY(r) + ch / 2 - 1]}
+            to={[left - 65, floorY(r) + ch / 2 - 1]}
             show={r < n}
             delay={at === 3 ? 60 * r : 0}
           >
@@ -280,7 +281,9 @@ function FloorsScene({ at, wide }: SceneProps) {
 const GUESTS = ["ana", "cici", "eka", "budi"]
 
 // Guard: a new one says a name. First the guard walks past everybody inside. Then she
-// has a board with a hook for every name, and one look is enough.
+// has a board with a hook for every letter, so she knows where to look, and one look is
+// enough.
+const LETTERS = ["a", "b", "c", "d", "e", "f"]
 function GuardScene({ at, wide }: SceneProps) {
   const t = useWords(words).guard
   const [w, h] = wide ? [640, 262] : [320, 316]
@@ -290,9 +293,12 @@ function GuardScene({ at, wide }: SceneProps) {
   // They sit on a ledge, so the guard can walk past in front of them.
   const ledge = floor - (wide ? 26 : 24)
   const edge = guestX(0) - (wide ? 46 : 28)
-  const board: Point = wide ? [214, 74] : [92, 70]
+  const board: Point = wide ? [214, 70] : [92, 66]
   const found = GUESTS.indexOf("budi")
   const home: Point = wide ? [196, floor + 8] : [92, floor + 8]
+  // Where each hook is on the board.
+  const hook = (i: number): Point =>
+    wide ? [34 + i * 60, 22] : [38 + (i % 3) * 67, i < 3 ? 20 : 66]
   const walking = at === 1
   const known = at === 3
 
@@ -301,43 +307,42 @@ function GuardScene({ at, wide }: SceneProps) {
       <Soil w={w} h={h} />
       <Room x={8} y={56} w={w - 16} h={h - 68} floor={24} />
       {/* The wall with the door in it, between outside and in. */}
-      <rect
-        x={wide ? 128 : 62}
-        y={56}
-        width={9}
-        height={wide ? 86 : 128}
-        fill={ink.deep}
+      <path
+        d={`M${wide ? 122 : 58} 52h${wide ? 20 : 16}v${wide ? 92 : 140}q${wide ? -10 : -8} 8 ${wide ? -20 : -16} 0Z`}
+        fill={ink.soil}
       />
       <Move to={board} show={at > 1} delay={at === 2 ? 150 : 0}>
         <rect
-          width={wide ? 330 : 210}
-          height={wide ? 58 : 92}
+          width={wide ? 366 : 210}
+          height={wide ? 64 : 104}
           rx={6}
           fill={ink.clay}
           stroke={ink.dark}
           strokeWidth={2}
         />
-        {GUESTS.map((name, i) => {
-          const spot: Point = wide
-            ? [48 + i * 78, 14]
-            : [56 + (i % 2) * 98, i < 2 ? 12 : 52]
+        {LETTERS.map((letter, i) => {
+          const name = GUESTS.find((g) => g.startsWith(letter))
           return (
-            <Move
-              key={name}
-              to={spot}
-              show={at > 1}
-              delay={at === 2 ? 350 + i * 120 : 0}
-            >
-              <path
-                d="M0-3V5L-5 10M0 5 5 10"
-                fill="none"
-                stroke={ink.dark}
-                strokeWidth={1.6}
-              />
-              <g transform="translate(0 9)">
-                <Tag name={name} on={known && i === found} />
-              </g>
-            </Move>
+            <g key={letter} transform={at0(hook(i))}>
+              <Label at={[0, 0]} size={14} fill={ink.dark} mono>
+                {letter}
+              </Label>
+              <circle cy={8} r={2.4} fill={ink.dark} />
+              {name && (
+                <Move
+                  to={[0, at > 1 ? 14 : 4]}
+                  show={at > 1}
+                  delay={at === 2 ? 350 + GUESTS.indexOf(name) * 140 : 0}
+                >
+                  <path
+                    d="M0-6-6 0M0-6 6 0"
+                    stroke={ink.dark}
+                    strokeWidth={1.6}
+                  />
+                  <Tag name={name} on={known && name === "budi"} />
+                </Move>
+              )}
+            </g>
           )
         })}
       </Move>
@@ -369,6 +374,16 @@ function GuardScene({ at, wide }: SceneProps) {
           </Move>
         </g>
       ))}
+      {/* Where she looks. */}
+      <Move to={[0, 0]} show={known} delay={200}>
+        <path
+          d={`M${home[0] - (wide ? 16 : 12)} ${home[1] - (wide ? 32 : 26)}L${board[0] + hook(1)[0] - (wide ? 6 : 22)} ${board[1] + hook(1)[1] + (wide ? 36 : 25)}`}
+          stroke={ink.dark}
+          strokeWidth={2.4}
+          strokeDasharray="1 6"
+          strokeLinecap="round"
+        />
+      </Move>
       <Move
         to={walking ? [guestX(found) - (wide ? 6 : 4), floor + 8] : home}
         ms={walking ? 1100 : 600}
@@ -437,8 +452,8 @@ function HalvesScene({ at, wide }: SceneProps) {
         <path
           d={
             side === "low"
-              ? `M-${w} 58H-2Q4 90-2 118T-1 160 0 ${floor}H-${w}Z`
-              : `M${w} 58H2Q-4 90 2 118T1 160 0 ${floor}H${w}Z`
+              ? `M-${w} 58H1L-2 84 2 112-1 142 2 168 0 ${floor}H-${w}Z`
+              : `M${w} 58H-1L2 84-2 112 1 142-2 168 0 ${floor}H${w}Z`
           }
           fill={ink.soil}
         />
@@ -491,7 +506,7 @@ function HalvesScene({ at, wide }: SceneProps) {
       ))}
       <Move to={[at ? x(now.mid) : wide ? 44 : 36, floor + 48]} ms={600}>
         <g transform={`scale(${wide ? 0.84 : 0.78})`}>
-          <Ant helmet mood={over ? "happy" : "calm"} left={at === 3} />
+          <Ant helmet mood={over ? "happy" : "calm"} />
         </g>
       </Move>
       <g transform={at0(wide ? [104, 12] : [82, 12])}>
@@ -518,9 +533,9 @@ const GROWS: { name: string; steps: (n: number) => number }[] = [
 // gone out of the picture.
 function ShaftsScene({ at, wide }: SceneProps) {
   const t = useWords(words).shafts
-  const [w, h] = wide ? [640, 312] : [320, 312]
+  const [w, h] = wide ? [640, 322] : [320, 322]
   const rung = 9
-  const ground = 104
+  const ground = 114
   const col = w / 4
   const wide1 = wide ? 58 : 44
   const n = SIZES[at]
@@ -577,7 +592,7 @@ function ShaftsScene({ at, wide }: SceneProps) {
                   fill={ink.soil}
                 />
                 <g transform={`translate(8 0) scale(${wide ? 0.62 : 0.5})`}>
-                  <Ant helmet={i === 1} color={i % 2 ? ink.shell : ink.ant} />
+                  <Ant color={i % 2 ? ink.shell : ink.ant} />
                 </g>
               </Move>
             </g>
@@ -620,8 +635,8 @@ function ShaftsScene({ at, wide }: SceneProps) {
           </g>
         )
       })}
-      <g transform={at0([wide ? 92 : 78, 12])}>
-        <Sign w={wide ? 150 : 128}>
+      <g transform={at0([wide ? 96 : 94, 10])}>
+        <Sign w={160} small={t.unit}>
           <Turns at={at} of={t.counts} />
         </Sign>
       </g>
@@ -649,4 +664,4 @@ export const Pots = figure(PotsScene, [320, 250], [640, 250], "pots")
 export const Floors = figure(FloorsScene, [320, 300], [640, 292], "floors")
 export const Guard = figure(GuardScene, [320, 316], [640, 262], "guard")
 export const Halves = figure(HalvesScene, [320, 262], [640, 262], "halves")
-export const Shafts = figure(ShaftsScene, [320, 312], [640, 312], "shafts")
+export const Shafts = figure(ShaftsScene, [320, 322], [640, 322], "shafts")

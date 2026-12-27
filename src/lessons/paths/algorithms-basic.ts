@@ -19,7 +19,7 @@ export const basic = defineLevel({
         {
           kind: "read",
           title: "It was quick last year",
-          body: "Finding a customer was instant with 10 names. With 100,000, people wait. How much more work is it? A clock can't tell you, because a phone and a laptop each say something else. So count steps. An ant looking for honey opens pot after pot, and every pot she opens is one step.",
+          body: "For every order, a shop goes through its list of customers to find the right one. With 10 customers nobody noticed. With 100,000, the page crawls. How much more work is it? A clock can't tell you, because a phone and a laptop each say something else. So count steps. An ant looking for honey opens pot after pot, and every pot is one step.",
           figure: "pots",
         },
         {
@@ -76,7 +76,7 @@ export const basic = defineLevel({
           options: [
             "Both took the same number of steps",
             "Budi's phone took more steps",
-            "One of them made a mistake in the code",
+            "Ana's laptop can skip some of the names",
           ],
           answer: 0,
           why: "Same code, same list, so the same steps. Only the time for one step is different, and that's about the device and not about your code",
@@ -126,8 +126,8 @@ export const basic = defineLevel({
       blocks: [
         {
           kind: "read",
-          title: "A floor for every name",
-          body: "Which photos did you save twice? The first idea: take one photo, hold it next to all of them, then take the next one. Picture an ant hill where every ant gets a floor of her own and walks past the whole list there. One more photo makes every floor longer, and adds a floor.",
+          title: "A floor for every photo",
+          body: "Which photos did you save twice? The first idea: take one photo, walk past all of them with it, then take the next one. Picture an ant hill where every ant gets a floor of her own to do that. One more photo makes every floor longer, and adds a floor. (Real code skips the photo you're holding, but that hardly saves anything.)",
           figure: "floors",
           code: {
             lang: "js",
@@ -161,7 +161,7 @@ export const basic = defineLevel({
             },
           ],
           hints: [
-            "Take one name of yours and hold it next to every name on the other list. Then the next one",
+            "Take one name from mine and hold it next to every name in yours. Then the next one",
             "That's a loop with another loop inside it. Both names are only there in the inner one",
             "Loop over mine, and inside that over yours. When the two names are the same, push one of them to shared",
           ],
@@ -171,7 +171,7 @@ export const basic = defineLevel({
           title: "A longer list of friends",
           question:
             "Now you have 300 friends and the other person has 200. How often does the inside of your two loops run?",
-          options: ["500 times", "60,000 times", "300 times"],
+          options: ["500 times", "60,000 times", "90,000 times"],
           answer: 1,
           why: "Each of the 300 names goes past all 200 others, so it's 300 times 200. A loop in a loop multiplies",
         },
@@ -238,7 +238,7 @@ export const basic = defineLevel({
           title: "Guess the next one",
           question:
             "You don't see the code, only its counts: 5,000 steps for 100 orders and 20,000 steps for 200. How many for 400?",
-          options: ["40,000", "80,000", "35,000"],
+          options: ["40,000", "80,000", "320,000"],
           answer: 1,
           why: "The orders doubled and the steps became four times as many. Double the orders again, and it's four times 20,000",
         },
@@ -247,7 +247,7 @@ export const basic = defineLevel({
           title: "When the list doubles",
           question:
             "Every list here gets twice as long. What happens to the steps?",
-          groups: ["The same", "Twice", "Four times"],
+          groups: ["The same", "Twice", "About 4 times"],
           items: [
             {
               text: "Go through all orders for the total, then through all of them again for the highest",
@@ -287,7 +287,7 @@ export const basic = defineLevel({
           title: "A faster computer",
           question:
             "Your page holds every name next to every name. With 10,000 names that takes one second. You buy a computer that's 100 times as fast. How many names can it do in one second?",
-          options: ["100,000", "1,000,000", "About 10,100"],
+          options: ["100,000", "1,000,000", "Still 10,000"],
           answer: 0,
           why: "It does 100 times the steps, but 10 times the names already need 100 times the steps. So a computer that's 100 times as fast only buys 10 times the names",
         },
@@ -295,13 +295,13 @@ export const basic = defineLevel({
           kind: "write",
           title: "Will it still work",
           prompt:
-            "Someone counted a program on 100 items and on 200. Write the inside of `next`: it gets both counts, and gives back the count you expect for 400. The steps grow by the same factor again",
+            "Someone counted the steps of a program twice: `first` for 100 items and `second` for 200. In this program, every doubling multiplies the steps by the same number. Write the inside of `next`: how many steps for 400 items?",
           lang: "js",
           before: "function next(first, second) {",
           after:
-            "}\n\nconsole.log(next(100, 200))\nconsole.log(next(10000, 40000))",
+            "}\n\nconsole.log(next(300, 600))\nconsole.log(next(10000, 40000))",
           solution: "  return second * (second / first)",
-          expected: "400\n160000",
+          expected: "1200\n160000",
           cases: [
             {
               when: "the count stayed at 3",
@@ -402,7 +402,7 @@ export const basic = defineLevel({
             lang: "js",
             src: "for (const email of emails) {\n  if (blocked.includes(email)) {\n    console.log(email)\n  }\n}",
           },
-          options: ["5,000,000", "6,000", "1,000"],
+          options: ["5,000,000", "6,000", "25,000,000"],
           answer: 0,
           why: "None is found, so every includes goes all the way to the end: 5,000 steps, a thousand times",
         },
@@ -410,27 +410,27 @@ export const basic = defineLevel({
           kind: "quiz",
           title: "The feed that gets slower",
           question:
-            "A feed adds 20 posts each time you scroll, and uses `includes` to skip posts it already shows. At the top it's smooth. After ten minutes of scrolling, every new batch hangs. Why?",
+            "A feed adds 20 posts each time you scroll. Then it goes through the whole feed and keeps every post once, with `includes`, like you just did. At the top it's smooth. After a long time, every scroll hangs. Why?",
           options: [
             "push needs more time when the array gets longer",
-            "20 posts is too many to add at once",
-            "Each new post is held next to all the posts already shown, and there are more of them every time",
+            "includes can only handle a short array",
+            "Twice the posts means four times the looks",
           ],
           answer: 2,
-          why: "The number of new posts stays 20, but the walk through the old ones gets longer with every batch. push only fills the next slot",
+          why: "Every post is looked up among the posts before it. With 100 posts that's about 5,000 looks, with 10,000 it's 50 million, on every scroll. push only fills the next slot",
         },
       ],
     },
     {
       slug: "remember",
       title: "Remember what you saw",
-      summary: "Use a little memory to skip most of the steps",
+      summary: "Know in one step if you've seen it before",
       minutes: 9,
       blocks: [
         {
           kind: "read",
           title: "A guard who knows everyone",
-          body: "Who's inside already? One way is to walk past everybody and check. The other is a guard at the door who keeps a board with a hook for each name. She looks at one hook and knows. In JavaScript that's a `Set`: `add` puts something in, and `has` says if it's there, in about one step, however much is in it.",
+          body: "Who's inside already? One way is to walk past everybody. The other is a guard with a board, where every name has its own hook. She looks at that hook and knows. In JavaScript that's a `Set`. `new Set()` makes an empty one, `add` puts something in, and `has` says if it's there, in about one step, however much is in it.",
           figure: "guard",
           code: {
             lang: "js",
@@ -441,7 +441,7 @@ export const basic = defineLevel({
           kind: "write",
           title: "The first one to come back",
           prompt:
-            "`firstTwice` gives back the first name that comes by a second time. Write the inside of the loop. One walk through `names` has to be enough, so ask `seen`. It also runs with 1,000 names, and we count",
+            "`firstTwice` gives back the first name that comes by a second time. Write the inside of the loop. One walk through `names` has to be enough, so ask `seen`. It also runs with 1,000 names, and we count the rounds",
           lang: "js",
           before:
             "function firstTwice(names) {\n  const seen = new Set()\n  for (const name of names) {",
@@ -514,20 +514,20 @@ export const basic = defineLevel({
           kind: "quiz",
           title: "What it costs",
           question:
-            "The `Set` made it 500 times quicker. What did you pay for that?",
+            "The `Set` took 500 times fewer steps. What did you pay for that?",
           options: [
-            "Nothing, a Set is always the better choice",
+            "Nothing, it only gets better",
             "Memory, because every name is now kept in a second place",
             "The order, because the names come out mixed up",
           ],
           answer: 1,
-          why: "You trade memory for steps. That's nearly always a good deal, but it's not free: with a hundred million names, the second copy can be the problem",
+          why: "You trade memory for steps. With millions of names, that second copy can be the problem. And one step with a Set is a bit heavier than one look at an array, so on a tiny list you gain nothing",
         },
         {
           kind: "write",
           title: "Shared friends, big accounts",
           prompt:
-            "Two people with 1,000 friends each: a loop in a loop takes a million steps. Write the inside of `sharedFriends` so it takes a few thousand. `new Set(yours)` makes a Set of a whole array at once",
+            "Two people with 1,000 friends each: a loop in a loop takes a million steps. Write the inside of `sharedFriends` so it takes a few thousand, with the names in the order of `mine`. `new Set(yours)` makes a Set of a whole array at once",
           lang: "js",
           before: "function sharedFriends(mine, yours) {\n  const shared = []",
           after:
@@ -589,7 +589,7 @@ export const basic = defineLevel({
             "It prints 3 and never stops",
           ],
           answer: 2,
-          why: "Nothing in the loop changes left, so the question always gets the same answer. A for...of loop can't do that, a while loop can",
+          why: "Nothing in the loop changes left, so the question always gets the same answer. A for...of loop ends when the list does. A while loop only ends if you make it",
         },
         {
           kind: "write",
@@ -598,10 +598,11 @@ export const basic = defineLevel({
             "Write the inside of `halvings`: how often can you cut `n` in half until it's 1 or less?",
           lang: "js",
           before: "function halvings(n) {\n  let count = 0",
-          after: "  return count\n}\n\nconsole.log(halvings(8))",
+          after:
+            "  return count\n}\n\nconsole.log(halvings(8))\nconsole.log(halvings(1000))",
           solution:
             "  while (n > 1) {\n    n = n / 2\n    count = count + 1\n  }",
-          expected: "3",
+          expected: "3\n10",
           cases: [
             {
               when: "n is 1",
@@ -609,9 +610,9 @@ export const basic = defineLevel({
               expected: "0",
             },
             {
-              when: "n is 1,000",
-              after: "  return count\n}\n\nconsole.log(halvings(1000))",
-              expected: "10",
+              when: "n is 100",
+              after: "  return count\n}\n\nconsole.log(halvings(100))",
+              expected: "7",
             },
           ],
           hints: [
@@ -633,7 +634,7 @@ export const basic = defineLevel({
           kind: "write",
           title: "Until the room is full",
           prompt:
-            "A new app has `users` people, and that doubles every month. Its server can take `limit` people. Write the inside of `monthsLeft`: after how many months are there more than that?",
+            "A new app has `users` people, and that doubles every month. Its server can take `limit` people. Write the inside of `monthsLeft`: after how many months are there more than that? `<=` means at most",
           lang: "js",
           before: "function monthsLeft(users, limit) {\n  let months = 0",
           after: "  return months\n}\n\nconsole.log(monthsLeft(100, 10000))",
@@ -669,7 +670,7 @@ export const basic = defineLevel({
         {
           kind: "read",
           title: "Open the one in the middle",
-          body: "When the pots stand from light to heavy, the ant doesn't start at the first. She opens the one in the middle. Too light? Then everything before it is too light as well, and half the row is out after one look. She does the same with what's left. This is binary search, and it only works when the list is sorted.",
+          body: "When the pots stand from light to heavy, the ant doesn't start at the first. She opens the one in the middle. Too light? Then everything before it is too light as well, and half the row is out after one look. She searches what's left the same way. This is binary search, and it only works when the list is sorted.",
           figure: "halves",
         },
         {
@@ -688,7 +689,7 @@ export const basic = defineLevel({
           kind: "write",
           title: "Find the middle",
           prompt:
-            "`low` and `high` are the first and the last slot that are still in the game. Put the slot in the middle in `mid`. Between 0 and 5 that's 2.5, and there is no such slot. `Math.floor(2.5)` gives 2",
+            "`low` and `high` are the first and the last slot that are still in the game. Make a const `mid` with the slot in the middle. Between 0 and 5 that's 2.5, and there is no such slot. `Math.floor(2.5)` gives 2",
           lang: "js",
           before: "function middle(low, high) {",
           after:
@@ -717,7 +718,7 @@ export const basic = defineLevel({
           kind: "write",
           title: "Which half goes",
           prompt:
-            'The name in the middle isn\'t the one. Move `low` or `high`, so only the half where `wanted` can be is left. `<` works on text too: `"ana" < "budi"` is true. We count the looks with 1,000 names',
+            'The name in the middle isn\'t the one. Move `low` or `high`, so only the half where `wanted` can be is left. All names are in small letters, so `<` follows the alphabet: `"ana" < "budi"` is true. We count the looks with 1,000 names',
           lang: "js",
           before:
             "function find(names, wanted) {\n  let low = 0\n  let high = names.length - 1\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2)\n    if (names[mid] === wanted) return mid",
@@ -744,9 +745,9 @@ export const basic = defineLevel({
             when: "1,000 names",
             data: `const many = ${SORTED}`,
             after:
-              '  }\n  return "not found"\n}\n\nconsole.log(find(many, "name 1998"))',
-            expected: "998",
-            enough: 9,
+              '  }\n  return "not found"\n}\n\nconsole.log(find(many, "name 1998"), find(many, "name 1000"))',
+            expected: "998 0",
+            enough: 18,
             most: 30,
           },
           hints: [
@@ -766,13 +767,13 @@ export const basic = defineLevel({
             "Walk past them from the start",
           ],
           answer: 2,
-          why: "To sort them, you have to look at all of them at least once, and that's already as much as the walk. Sorting pays off when you search the same list again and again",
+          why: "To sort them, you have to look at all of them at least once, and that's already as much as the walk. Sorting pays off when you search the same list again and again, and a Set does too. A sorted list also tells you the place, and what's next to it",
         },
         {
           kind: "write",
           title: "Which release broke it",
           prompt:
-            "Your app is broken, and it worked in release 1. Trying a release takes ten minutes. After the first broken one, all of them are broken. `isBroken` says if a release is. Finish `firstBroken`: move `low` or `high`, so they end on the first broken release",
+            "Your app is broken, and it worked in release 1. Trying a release takes ten minutes. After the first broken one, all of them are broken. Call `isBroken` with a number, and it gives back `true` when that release is broken. Finish `firstBroken`: move `low` or `high`, so they end on the first broken release",
           lang: "js",
           before:
             "function firstBroken(last, isBroken) {\n  let low = 1\n  let high = last\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2)",
@@ -820,7 +821,7 @@ export const basic = defineLevel({
         {
           kind: "read",
           title: "Names for what you know",
-          body: "You've seen four ways to grow, and they have names. `n` is how many items there are. O(1) stays the same. O(log n) adds one step each time the list doubles, like cutting in half. O(n) walks past everything. O(n²) is everything next to everything. Together that's Big O, said as \"O of n\".",
+          body: "You've seen four ways to grow, and they have names. `n` is how many items there are. O(1) stays the same. O(log n) is how often you can cut n in half, so twice the list is one step more. O(n) walks past everything. O(n²) is everything next to everything. Together that's Big O, said as \"O of n\".",
           figure: "shafts",
         },
         {
@@ -840,7 +841,7 @@ export const basic = defineLevel({
               why: "One word, but it walks past the addresses one by one",
             },
             {
-              text: "For each guest, use `includes` to see if they're on the list of guests twice",
+              text: "For each guest, use `includes` on an equally long list, to see if they paid",
               group: 2,
               why: "The loop goes past every guest, and each time there's a second walk inside it",
             },
@@ -873,7 +874,7 @@ export const basic = defineLevel({
           options: [
             "O(n²), because it's a loop in a loop",
             "O(n), because the inner loop is always 7 rounds",
-            "O(1), because a week is always as long",
+            "O(1), because a week always has 7 days",
           ],
           answer: 1,
           why: "Don't count loops, ask what happens when the orders double. A week doesn't get longer, so it's 7 rounds for each order, and the 7 drops out",
@@ -884,7 +885,7 @@ export const basic = defineLevel({
           question:
             "Program A is O(n) and program B is O(n²). You run both on a list of 5 names. Which one is done first?",
           options: [
-            "A, because O(n) is always faster",
+            "A, because O(n) is the faster one",
             "They're the same, 5 is too few to matter",
             "You can't tell from this",
           ],
@@ -892,16 +893,29 @@ export const basic = defineLevel({
           why: "Big O says how the work grows, not how long it takes. A could do something slow for every name. But with enough names, A always wins",
         },
         {
+          kind: "quiz",
+          title: "Ask the board",
+          question:
+            "You ask a `Set` with `n` names if it `has` one of them. What's that called?",
+          options: [
+            "O(n), it has to look through the names",
+            "O(1), it goes straight to where that name would be",
+            "O(log n), it cuts the names in half",
+          ],
+          answer: 1,
+          why: "Twice the names, and it's still about one step. Building the Set is something else: every name has to go in once, so that's O(n)",
+        },
+        {
           kind: "essay",
           title: "It's fast on my laptop",
           question:
-            'A teammate wrote a page that holds every customer next to every customer. They say: "It\'s fine, it took a tenth of a second on my laptop." They tried it with 100 customers, and the shop has 10,000. What do you tell them?',
+            'A teammate wrote a page that holds every customer next to every customer. They say: "It\'s fine, it took a tenth of a second on my laptop." They tried it with 3,000 customers, and the shop has 300,000. What do you tell them?',
           points: [
             "The work grows with the square: 100 times the customers is about 10,000 times the steps, so it takes far longer with the real list",
             "A time measured on one laptop with a small list says little. What counts is how the steps grow when there's more data",
           ],
           sample:
-            "Your test only shows that 100 customers are fine. You hold everyone next to everyone, so that's O(n²): 10 times the customers means 100 times the steps. The shop has 100 times as many as your test, so it's about 10,000 times the work, and a tenth of a second turns into a quarter of an hour. A faster laptop only moves the problem a little. Let's try it with 10,000, or remember what we saw in a Set.",
+            "Your test only shows that 3,000 customers are fine. You hold everyone next to everyone, so that's O(n²): 10 times the customers means 100 times the steps. The shop has 100 times as many as your test, so it's about 10,000 times the work, and a tenth of a second turns into a quarter of an hour. A faster laptop only moves the problem a little. Let's remember what we saw in a Set, so we only walk past them once.",
         },
       ],
     },
@@ -923,14 +937,14 @@ export const basic = defineLevel({
           groups: ["Leave it", "Speed it up"],
           items: [
             {
-              text: "Every dish on a menu of 12 is held next to every other dish, when the cafe opens",
+              text: "Every dish on a menu of 12 is held next to every dish, when the cafe opens",
               group: 0,
               why: "144 steps, once a day. A menu never gets long enough to matter",
             },
             {
-              text: "At every key someone types, the search walks past 300,000 products",
+              text: "At every key someone types, each of 20,000 products is held next to all the others",
               group: 1,
-              why: "300,000 steps while someone waits, and all of them again at the next letter",
+              why: "That's 400 million steps while someone waits, and all of them again at the next letter",
             },
             {
               text: "A script you run one time tonight takes four minutes, and then you delete it",
@@ -938,9 +952,9 @@ export const basic = defineLevel({
               why: "Four minutes of a computer cost less than an hour of yours",
             },
             {
-              text: "Each new sign-up is held next to all sign-ups so far, and there are more every day",
+              text: "When a page opens, every order is held next to every order, and new ones come daily",
               group: 1,
-              why: "It's fine this week. But the list keeps getting longer, and people wait at the form",
+              why: "It's fine this week. But the list keeps getting longer, and people wait for the page",
             },
             {
               text: "A calendar has a loop over 7 days inside a loop over 24 hours",
@@ -958,7 +972,7 @@ export const basic = defineLevel({
           options: [
             "A loop in a loop over 40 menu items",
             "One walk past 200,000 orders",
-            "Every one of 5,000 customers next to all 5,000",
+            "Every one of 5,000 customers next to 5,000 orders",
           ],
           answer: 2,
           why: "Fill in the numbers: 1,600 steps, 200,000 steps and 25,000,000 steps. The name says how it grows, but you still need to know how long the list is",
@@ -989,7 +1003,7 @@ export const basic = defineLevel({
             after: "  return result\n}\n\nconsole.log(quiet(all, some).length)",
             expected: "10",
             enough: 2000,
-            most: 6000,
+            most: 40000,
           },
           hints: [
             "For every customer you ask the same question. How do you make that a cheap one?",
@@ -1001,13 +1015,13 @@ export const basic = defineLevel({
           kind: "essay",
           title: "The clever rewrite",
           question:
-            'The settings page has a search box for its 20 settings. It walks past all of them. A teammate wants to keep the settings sorted and search by halves, "because O(log n) is better than O(n)". What do you say?',
+            'An app has 20 settings and finds one by its name, by walking past all of them. A teammate wants to keep the settings sorted and search by halves, "because O(log n) is better than O(n)". What do you say?',
           points: [
             "With 20 settings the walk is at most 20 steps, so nobody can notice the difference",
             "The clever way has a cost: more code, a chance of mistakes, or a list that has to stay sorted. It pays off when the list can get long",
           ],
           sample:
-            "You're right that O(log n) grows slower, but there's nothing here that grows. There are 20 settings and next year maybe 25. That's 20 quick looks against about 5, and nobody can feel that. For it we'd have to keep the list sorted and look after code that's easy to get wrong. I'd keep the simple loop here and use your idea where the list gets long, like the search through all orders.",
+            "You're right that O(log n) grows slower, but there's nothing here that grows. There are 20 settings and next year maybe 25. That's 20 quick looks against about 5, and nobody can feel that. For it we'd have to keep the list sorted and look after code that's easy to get wrong. I'd keep the simple loop here and use your idea where the list gets long, like finding one of all our orders.",
         },
       ],
     },
@@ -1021,56 +1035,63 @@ export const basic = defineLevel({
         {
           kind: "read",
           title: "The line at the gate",
-          body: "Budi built the door app for a festival. Last year 500 guests came, and it worked. This year there are 20,000, and at the rehearsal the line didn't move. The app cleans up the sign-ups, finds every guest at the gate, and tells the crew who's still missing. All of it was written the simple way. You go through it piece by piece.",
+          body: "Budi built the door app for a festival. Every time a ticket is scanned, it finds the guest's seat and works out again which seats are still empty. Last year 500 guests came, and it worked. This year there are 20,000, and at the rehearsal the line didn't move. All of it was written the simple way. You go through it piece by piece.",
         },
         {
           kind: "quiz",
-          title: "What the gate does",
+          title: "What one scan does",
           question:
-            "Every guest who arrives is looked up like this. All 20,000 come. About how many steps does the gate take that day, at worst?",
+            "This runs at every single scan. It's late, and nearly all 20,000 guests are in. About how many steps does one scan take?",
           code: {
             lang: "js",
-            src: "for (const guest of arriving) {\n  if (list.includes(guest)) open()\n}",
+            src: "for (const guest of guests) {\n  if (!arrived.includes(guest.name)) {\n    empty.push(guest.seat)\n  }\n}",
           },
           options: [
             "20,000, one for each guest",
-            "40,000, the arriving guests and then the list",
-            "400,000,000, each guest can go past the whole list",
+            "40,000, the guests and then the ones who arrived",
+            "200,000,000, each guest is looked up among the ones who arrived",
           ],
           answer: 2,
-          why: "includes walks too, so it's a loop in a loop: 20,000 times 20,000. Last year that was 250,000, so 40 times the guests is 1,600 times the work",
+          why: "includes walks too, so it's a loop in a loop. A guest who's in is found halfway on average: 20,000 times 10,000. Last year that was 500 times 250, so 40 times the guests is 1,600 times the work",
         },
         {
           kind: "write",
-          title: "Clean up the sign-ups",
+          title: "The empty seats",
           prompt:
-            "Some people signed up twice. Write the inside of `cleanUp`: every name once, in the order they came. It has to stay quick when the list is long",
+            "Write the inside of `emptySeats`: the `seat` of every guest whose name isn't in `arrived` yet, in the order of `guests`. It has to stay quick when the lists are long",
           lang: "js",
-          before: "function cleanUp(signups) {",
+          before: "function emptySeats(guests, arrived) {",
           after:
-            '}\n\nconsole.log(cleanUp(["ana", "budi", "ana", "eka", "budi"]))',
+            '}\n\nconst guests = [\n  { name: "ana", seat: 41 },\n  { name: "budi", seat: 7 },\n  { name: "eka", seat: 18 },\n]\nconsole.log(emptySeats(guests, ["eka"]))',
           solution:
-            "  const seen = new Set()\n  const result = []\n  for (const name of signups) {\n    if (!seen.has(name)) result.push(name)\n    seen.add(name)\n  }\n  return result",
-          expected: '["ana","budi","eka"]',
+            "  const inside = new Set(arrived)\n  const empty = []\n  for (const guest of guests) {\n    if (!inside.has(guest.name)) empty.push(guest.seat)\n  }\n  return empty",
+          expected: "[41,7]",
           cases: [
             {
-              when: "nobody signed up",
-              after: "}\n\nconsole.log(cleanUp([]))",
+              when: "everyone is in",
+              after:
+                '}\n\nconst guests = [{ name: "ana", seat: 41 }]\nconsole.log(emptySeats(guests, ["ana"]))',
               expected: "[]",
+            },
+            {
+              when: "the gate just opened",
+              after:
+                '}\n\nconst guests = [\n  { name: "dodi", seat: 3 },\n  { name: "cici", seat: 9 },\n]\nconsole.log(emptySeats(guests, []))',
+              expected: "[3,9]",
             },
           ],
           work: {
-            when: "2,000 sign-ups",
-            data: "const many = Array.from({ length: 2000 }, (_, i) => `name ${i % 1500}`)",
-            after: "}\n\nconsole.log(cleanUp(many).length)",
-            expected: "1500",
-            enough: 2000,
-            most: 8000,
+            when: "1,000 guests and 900 of them inside",
+            data: "const all = Array.from({ length: 1000 }, (_, i) => ({ name: `name ${i}`, seat: i }))\nconst some = Array.from({ length: 900 }, (_, i) => `name ${i}`)",
+            after: "}\n\nconsole.log(emptySeats(all, some).length)",
+            expected: "100",
+            enough: 1900,
+            most: 40000,
           },
           hints: [
-            "Walk through the list once, and remember who you've seen",
-            "You need two things: something that answers quickly if you know a name, and an array for the answer",
-            "For each name: when the Set doesn't have it, push it to the result. Then add it to the Set, and give back the result at the end",
+            "For every guest there's one question: are you in?",
+            "Make that question cheap before you start asking it. And what goes in the result, the guest or the seat?",
+            "Make a Set of arrived. Loop over guests, push guest.seat when the Set doesn't have guest.name, and give back the result",
           ],
         },
         {
@@ -1098,10 +1119,10 @@ export const basic = defineLevel({
             when: "1,000 guests",
             data: "const all = Array.from({ length: 1000 }, (_, i) => ({ name: `name ${1000 + i}`, seat: i }))",
             after:
-              '  }\n  return "not on the list"\n}\n\nconsole.log(seatOf(all, "name 1998"))',
-            expected: "998",
-            enough: 9,
-            most: 30,
+              '  }\n  return "not on the list"\n}\n\nconsole.log(seatOf(all, "name 1998"), seatOf(all, "name 1000"))',
+            expected: "998 0",
+            enough: 18,
+            most: 60,
           },
           hints: [
             "Three things can be true: this is the guest, the guest comes later, or the guest comes earlier",
@@ -1111,48 +1132,46 @@ export const basic = defineLevel({
         },
         {
           kind: "write",
-          title: "Who's still missing",
+          title: "How many looks",
           prompt:
-            "Before the show starts, the crew wants to know who isn't in yet. Write the inside of `missing`: the names from `list` that aren't in `arrived`. Quick with long lists, like the rest",
+            "The organizer asks how many looks your new gate needs at most. Every look leaves half of the guests, rounded down, and it's over when nobody is left. Write the inside of `looksFor`, for `n` guests",
           lang: "js",
-          before: "function missing(list, arrived) {",
+          before: "function looksFor(n) {",
           after:
-            '}\n\nconst list = ["ana", "budi", "eka"]\nconst arrived = ["eka", "ana"]\nconsole.log(missing(list, arrived))',
+            "}\n\nconsole.log(looksFor(500))\nconsole.log(looksFor(20000))",
           solution:
-            "  const inside = new Set(arrived)\n  const result = []\n  for (const name of list) {\n    if (!inside.has(name)) result.push(name)\n  }\n  return result",
-          expected: '["budi"]',
+            "  let looks = 0\n  while (n > 0) {\n    n = Math.floor(n / 2)\n    looks = looks + 1\n  }\n  return looks",
+          expected: "9\n15",
           cases: [
             {
-              when: "the gate just opened",
-              after: '}\n\nconsole.log(missing(["ana", "budi"], []))',
-              expected: '["ana","budi"]',
+              when: "there's one guest",
+              after: "}\n\nconsole.log(looksFor(1))",
+              expected: "1",
+            },
+            {
+              when: "40,000 guests come",
+              after: "}\n\nconsole.log(looksFor(40000))",
+              expected: "16",
             },
           ],
-          work: {
-            when: "1,000 guests and 900 of them inside",
-            data: `const all = ${PEOPLE}\nconst some = Array.from({ length: 900 }, (_, i) => \`name \${i}\`)`,
-            after: "}\n\nconsole.log(missing(all, some).length)",
-            expected: "100",
-            enough: 1900,
-            most: 6000,
-          },
           hints: [
-            "For everyone on the list there's one question: are you in?",
-            "Make that question cheap before you start asking it",
-            "Make a Set of arrived. Loop over list, push the names it doesn't have, and give back the result",
+            "You don't know up front how many rounds it takes. Which loop is for that?",
+            "Each round, n becomes half of itself, and Math.floor rounds it down. When is nobody left?",
+            "Start a counter at 0. While n is over 0: make n Math.floor(n / 2), and count one. Give back the counter",
           ],
         },
         {
           kind: "essay",
           title: "Tell the organizer",
           question:
-            "The organizer still has the old app and wants to rent computers that are 10 times as fast. Next year 40,000 guests come, twice as many. The old gate walks past the list for every guest. Is that a good plan? And the crew has a list of 15 food stalls that's searched the same simple way. Should you change that too?",
+            "Next year 40,000 guests come, twice as many. The organizer wants to keep the old app and rent computers that are twice as fast. The old app looked up every guest with `includes` to find the empty seats, and you changed that. Is renting a good plan? Say how the old way and the new way grow. And the list of 15 food stalls is searched the simple way too. Would you change that?",
           points: [
-            "Twice the guests means about four times the steps in the old gate, so faster computers get used up as it grows. Changing how the search works is what helps",
+            "Looking up every guest with includes is O(n²): twice the guests is about four times the work, so computers that are twice as fast don't keep up",
+            "The new way with a Set is O(n), it only grows along with the guests: twice the guests is twice the work",
             "The list of 15 stalls can stay simple, because it's short and won't grow much",
           ],
           sample:
-            "I wouldn't rent them. For every guest the old gate walks past the whole list, so twice the guests is four times the work. This year is already 1,600 times the work of last year, and a computer that's 10 times as fast doesn't come near that. The new gate finds someone in about 16 looks, also with 40,000 guests, on the computers we have. The food stalls I'd leave alone. Fifteen quick looks is nothing, and simple code is easier to change on the day itself.",
+            "I wouldn't rent them. The old app goes past the arrived guests again for every guest, so it's O(n²). Twice the guests is four times the work, and a computer that's twice as fast still takes twice as long. The new one puts everyone who's in into a Set and asks it once for every guest. That's O(n), so twice the guests is twice the work, and it starts from something tiny. The food stalls I'd leave alone. Fifteen quick looks is nothing, and simple code is easier to change on the day itself.",
         },
       ],
     },

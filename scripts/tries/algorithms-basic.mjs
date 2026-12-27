@@ -179,6 +179,7 @@ export default {
     ],
     slow: [
       "if (names[low] === wanted) return low\nlow = low + 1",
+      "if (names[mid] < wanted) low = mid + 1\nelse high = high - 1",
       'return names.includes(wanted) ? names.indexOf(wanted) : "not found"',
     ],
   },
@@ -197,6 +198,7 @@ export default {
   [`${p}/fast-enough step 4`]: {
     right: [
       "const s = new Set(ordered)\nreturn customers.filter((c) => !s.has(c))",
+      "const sorted = [...ordered].sort()\nfor (const c of customers) {\n  let low = 0\n  let high = sorted.length - 1\n  let found = false\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2)\n    if (sorted[mid] === c) found = true\n    if (sorted[mid] < c) low = mid + 1\n    else high = mid - 1\n  }\n  if (!found) result.push(c)\n}",
       "const s = new Set()\nfor (const o of ordered) s.add(o)\nfor (const c of customers) {\n  if (s.has(c) === false) result.push(c)\n}",
     ],
     wrong: [
@@ -210,16 +212,17 @@ export default {
   },
   [`${p}/checkpoint-basic step 3`]: {
     right: [
-      "return [...new Set(signups)]",
-      "return Array.from(new Set(signups))",
+      "const s = new Set(arrived)\nreturn guests.filter((g) => !s.has(g.name)).map((g) => g.seat)",
+      "const inside = {}\nfor (const n of arrived) inside[n] = true\nconst out = []\nfor (const g of guests) {\n  if (!inside[g.name]) out.push(g.seat)\n}\nreturn out",
     ],
     wrong: [
-      "return new Set(signups)",
-      "const seen = new Set()\nfor (const n of signups) seen.add(n)\nreturn seen",
-      "return signups",
+      "const s = new Set(arrived)\nconst out = []\nfor (const g of guests) {\n  if (!s.has(g)) out.push(g.seat)\n}\nreturn out",
+      "const s = new Set(arrived)\nconst out = []\nfor (const g of guests) {\n  if (!s.has(g.name)) out.push(g)\n}\nreturn out",
+      "const s = new Set(arrived)\nconst out = []\nfor (const g of guests) {\n  if (s.has(g.name)) out.push(g.seat)\n}\nreturn out",
     ],
     slow: [
-      "const result = []\nfor (const n of signups) {\n  if (!result.includes(n)) result.push(n)\n}\nreturn result",
+      "const out = []\nfor (const g of guests) {\n  if (!arrived.includes(g.name)) out.push(g.seat)\n}\nreturn out",
+      "const out = []\nfor (const g of guests) {\n  if (!arrived?.includes(g.name)) out.push(g.seat)\n}\nreturn out",
     ],
   },
   [`${p}/checkpoint-basic step 4`]: {
@@ -234,20 +237,21 @@ export default {
       "if (guest.name < name) low = mid + 1\nelse high = mid - 1",
     ],
     slow: [
+      "if (guest.name === name) return guest.seat\nif (guest.name < name) low = mid + 1\nelse high = high - 1",
       "for (const g of guests) {\n  if (g.name === name) return g.seat\n}\nlow = high + 1",
     ],
   },
   [`${p}/checkpoint-basic step 5`]: {
     right: [
-      "const s = new Set(arrived)\nreturn list.filter((n) => !s.has(n))",
-      "const left = new Set(list)\nfor (const n of arrived) left.delete(n)\nreturn [...left]",
+      "let c = 0\nfor (let i = n; i >= 1; i = i / 2) c++\nreturn c",
+      "let looks = 1\nwhile (n > 1) {\n  n = Math.floor(n / 2)\n  looks++\n}\nreturn looks",
+      "return Math.floor(Math.log2(n)) + 1",
     ],
     wrong: [
-      "const s = new Set(list)\nconst r = []\nfor (const n of arrived) {\n  if (!s.has(n)) r.push(n)\n}\nreturn r",
-      "const s = new Set(arrived)\nfor (const n of list) {\n  if (!s.has(n)) return n\n}",
-    ],
-    slow: [
-      "const r = []\nfor (const n of list) {\n  if (!arrived.includes(n)) r.push(n)\n}\nreturn r",
+      "let c = 0\nwhile (n > 1) {\n  n = n / 2\n  c = c + 1\n}\nreturn c - 1",
+      "let c = 0\nwhile (n > 0) {\n  c = c + 1\n}\nreturn c",
+      "let c = 0\nwhile (n > 1) {\n  n = Math.floor(n / 2)\n  c = c + 1\n}\nreturn c",
+      "return n / 2",
     ],
   },
 }

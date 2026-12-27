@@ -19,7 +19,7 @@ const en = {
     ],
   },
   floors: {
-    counts: ["4 photos", "4 steps", "16 steps", "64 steps"],
+    counts: ["0 steps", "4 steps", "16 steps", "64 steps"],
     captions: [
       "Four photos. Each ant takes one, and has all four on her floor to hold it next to",
       "The first ant walks past all of them. A lamp for every step: 4",
@@ -35,19 +35,19 @@ const en = {
     ],
   },
   guard: {
-    counts: ["0 steps", "4 steps", "0 steps", "1 step"],
+    counts: ["0 steps", "4 steps", "4 names up", "1 step"],
     captions: [
       "Someone at the door says she's budi. Is budi inside already?",
       "The guard walks past everybody until she finds budi. Four steps",
-      "Now she keeps a board. Everyone who comes in hangs up their name",
-      "The same question again. She goes straight to the hook for budi: one step, however many are inside",
+      "Now she has a board with a hook for every letter. Everyone hangs up their name on the way in, one step each",
+      "The same question again. She knows which hook to look at: one step, however many are inside",
     ],
     actions: ["Check everyone", "Put up a board", "Ask again"],
     alt: [
       "An ant outside a door says budi. Inside stands a guard, and behind her four ants with name tags: ana, cici, eka and budi",
       "The guard is at the fourth ant, whose tag says budi. The ants she passed are numbered 1 to 4",
-      "The guard is back at the door. Above her hangs a board with the four names on hooks",
-      "The tag of budi on the board lights up. The guard didn't leave her place",
+      "The guard is back at the door. Above her hangs a board with hooks from a to f. Each of the four names hangs under its first letter",
+      "The guard looks at the hook for b, and the tag of budi lights up. She didn't leave her place",
     ],
   },
   halves: {
@@ -75,11 +75,12 @@ const en = {
     ],
   },
   shafts: {
+    unit: "1 rung = 1 step",
     counts: ["n = 4", "n = 8", "n = 16"],
     captions: [
       "One rung on the ladder is one step. Four ants, four ways to grow, and a list of 4",
       "The list doubles. O(1) stays, O(log n) digs one more, O(n) twice as deep. O(n²) is out of the picture",
-      "Doubled once more. The first two hardly moved",
+      "Doubled once more. The first two hardly moved, and the last one is four times as deep again",
     ],
     actions: ["Double the list", "Double it again"],
     alt: [
@@ -109,7 +110,7 @@ const id: typeof en = {
     ],
   },
   floors: {
-    counts: ["4 foto", "4 langkah", "16 langkah", "64 langkah"],
+    counts: ["0 langkah", "4 langkah", "16 langkah", "64 langkah"],
     captions: [
       "Empat foto. Tiap semut memegang satu, dan di lantainya dia bandingkan dengan keempatnya",
       "Semut pertama berjalan melewati semuanya. Satu lampu untuk tiap langkah: 4",
@@ -125,19 +126,19 @@ const id: typeof en = {
     ],
   },
   guard: {
-    counts: ["0 langkah", "4 langkah", "0 langkah", "1 langkah"],
+    counts: ["0 langkah", "4 langkah", "4 nama", "1 langkah"],
     captions: [
       "Ada yang datang dan bilang namanya budi. Apa budi sudah di dalam?",
       "Penjaganya berjalan melewati semua orang sampai ketemu budi. Empat langkah",
-      "Sekarang dia punya papan. Semua yang masuk menggantungkan namanya",
-      "Pertanyaannya sama. Dia langsung ke gantungan budi: satu langkah, sebanyak apa pun yang di dalam",
+      "Sekarang dia punya papan dengan satu gantungan untuk tiap huruf. Semua yang masuk menggantungkan namanya, satu langkah per orang",
+      "Pertanyaannya sama. Dia tahu gantungan mana yang harus dilihat: satu langkah, sebanyak apa pun yang di dalam",
     ],
     actions: ["Cek semuanya", "Pasang papan", "Tanya lagi"],
     alt: [
       "Seekor semut di luar pintu bilang budi. Di dalam ada penjaga, dan di belakangnya empat semut dengan tanda nama: ana, cici, eka, dan budi",
       "Penjaganya ada di sebelah semut keempat, yang tanda namanya budi. Semut yang sudah dilewati diberi nomor 1 sampai 4",
-      "Penjaganya kembali ke pintu. Di atasnya ada papan berisi empat nama di gantungan",
-      "Tanda nama budi di papan menyala. Penjaganya tidak beranjak dari tempatnya",
+      "Penjaganya kembali ke pintu. Di atasnya ada papan dengan gantungan dari a sampai f. Keempat nama tergantung di bawah huruf pertamanya",
+      "Penjaganya melihat gantungan b, dan tanda nama budi menyala. Dia tidak beranjak dari tempatnya",
     ],
   },
   halves: {
@@ -171,11 +172,12 @@ const id: typeof en = {
     ],
   },
   shafts: {
+    unit: "1 anak tangga = 1 langkah",
     counts: ["n = 4", "n = 8", "n = 16"],
     captions: [
       "Satu anak tangga itu satu langkah. Empat semut, empat cara bertumbuh, dan daftar berisi 4",
       "Daftarnya dobel. O(1) tetap, O(log n) nambah satu, O(n) dua kali lebih dalam. O(n²) sudah keluar dari gambar",
-      "Dobel sekali lagi. Dua yang pertama hampir tidak bergerak",
+      "Dobel sekali lagi. Dua yang pertama hampir tidak bergerak, dan yang terakhir jadi empat kali lebih dalam lagi",
     ],
     actions: ["Gandakan daftarnya", "Gandakan lagi"],
     alt: [

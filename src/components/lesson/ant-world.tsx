@@ -8,6 +8,7 @@ export const ink = {
   soil: "oklch(0.36 0.075 272)",
   deep: "oklch(0.3 0.07 274)",
   stone: "oklch(0.44 0.07 272)",
+  gray: "oklch(0.7 0.02 260)",
   room: "oklch(0.93 0.04 88)",
   back: "oklch(0.87 0.055 84)",
   floor: "oklch(0.74 0.075 70)",
@@ -183,7 +184,7 @@ export const Thing = ({ is }: { is: Inside }) => {
       return (
         <path
           d="M-9 5Q-10-4-2-7T9-1 8 5Z"
-          fill={ink.stone}
+          fill={ink.gray}
           stroke={ink.dark}
           strokeWidth={1.2}
         />
@@ -243,8 +244,8 @@ export const Pot = ({
     />
     <rect x={-12} y={-28} width={24} height={5} rx={2.5} fill={ink.rim} />
     <Move
-      to={open ? [15, -5] : [0, -30]}
-      turn={open ? 68 : 0}
+      to={open ? [17, -31] : [0, -30]}
+      turn={open ? 58 : 0}
       delay={delay}
       ms={350}
     >
