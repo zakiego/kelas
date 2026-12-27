@@ -67,6 +67,8 @@ function toCode(value: unknown): string {
   return JSON.stringify(value)
 }
 
+const hasPython = (b: Block) => b.kind === "write" && b.lang === "py"
+
 // One file per path and language: its steps, and an import for each figure file they
 // need, so the browser gets both at once.
 function pathFile(path: Path) {
@@ -87,6 +89,9 @@ function pathFile(path: Path) {
       (g, i) =>
         `import { figures as f${i} } from "/src/components/lesson/figures/${g}.tsx"`
     ),
+    ...(lessons.some((l) => l.blocks.some(hasPython))
+      ? [`export { pythonKit } from "/src/lib/python-kit.ts"`]
+      : []),
     `export const figures = { ${groups.map((_, i) => `...f${i}`).join(", ")} }`,
     `export const steps = ${toCode(steps)}`,
   ].join("\n")

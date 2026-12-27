@@ -2,12 +2,16 @@ import { files } from "virtual:lesson-files"
 import type { ComponentType } from "react"
 import type { FigureName } from "@/components/lesson/figures/names"
 import type { Lang } from "@/i18n/lang"
+import { setPython } from "@/lib/python"
+import type { pythonKit } from "@/lib/python-kit"
 import type { Block } from "./types"
 
 // The steps of one path in one language, with the figures it uses.
 export type PathSteps = {
   steps: Record<string, Block[]>
   figures: Partial<Record<FigureName, ComponentType>>
+  // Only in a path with Python in it.
+  pythonKit?: typeof pythonKit
 }
 
 const loaded = new Map<string, PathSteps["steps"]>()
@@ -22,6 +26,7 @@ export function loadSteps(lang: Lang, path: string): Promise<void> | undefined {
   return file().then((got) => {
     loaded.set(key, got.steps)
     Object.assign(figures, got.figures)
+    if (got.pythonKit) setPython(got.pythonKit)
   })
 }
 

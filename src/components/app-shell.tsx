@@ -40,15 +40,13 @@ export function AppShell({
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
-        <SidebarHeader>
+        {/* As tall as the page header, so the logo and the title share a line. */}
+        <SidebarHeader className="h-14 justify-center">
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton
-                size="lg"
-                render={<Link to="/home" />}
-                tooltip="Kelas"
-              >
-                <BrandMark className="size-6 text-foreground" />
+              <SidebarMenuButton render={<Link to="/home" />}>
+                {/* Bigger than the icons below, but centered on the same line. */}
+                <BrandMark className="-mx-0.5 size-5! text-foreground" />
                 <span className="font-semibold">Kelas</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -58,18 +56,21 @@ export function AppShell({
           <SidebarGroup>
             <SidebarGroupContent role="navigation" aria-label={t.main}>
               <SidebarMenu>
-                {NAV.map((item) => (
-                  <SidebarMenuItem key={item.to}>
-                    <SidebarMenuButton
-                      isActive={pathname.startsWith(item.to)}
-                      tooltip={t[item.label]}
-                      render={<Link to={item.to} />}
-                    >
-                      <item.icon />
-                      <span>{t[item.label]}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
+                {NAV.map((item) => {
+                  const active = pathname.startsWith(item.to)
+                  return (
+                    <SidebarMenuItem key={item.to}>
+                      <SidebarMenuButton
+                        isActive={active}
+                        tooltip={t[item.label]}
+                        render={<Link to={item.to} />}
+                      >
+                        <item.icon className={cn(active && "text-ok")} />
+                        <span>{t[item.label]}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )
+                })}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>

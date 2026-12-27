@@ -12,6 +12,8 @@ import {
   CheckIcon,
   ChevronRightIcon,
   FileCodeIcon,
+  IndentDecreaseIcon,
+  IndentIncreaseIcon,
   TextAlignStartIcon,
 } from "lucide-react"
 import { parse } from "sugar-high/core"
@@ -27,8 +29,10 @@ import {
 } from "@/components/ui/tooltip"
 import { useUi } from "@/i18n"
 import { canFormat, loadFormatter } from "@/lib/format-code"
+import { python } from "@/lib/python"
 import { recover } from "@/lib/release"
 import { cn } from "@/lib/utils"
+import { usePythonKeys } from "./python-keys"
 import { useSuggestions } from "./suggestions"
 import { isMac } from "./tutor/lesson-tutor"
 
@@ -126,6 +130,27 @@ const SYMBOLS = [
   "_",
 ]
 
+const PYTHON_SYMBOLS = [
+  ":",
+  "(",
+  ")",
+  '"',
+  "=",
+  "[",
+  "]",
+  "_",
+  "{",
+  "}",
+  "'",
+  "<",
+  ">",
+  "+",
+  "*",
+  "/",
+  "%",
+  "#",
+]
+
 // Phone keyboards swap in curly quotes, long dashes and one-character dots, which
 // no language can read. Straightens them in place, so the caret stays put.
 const SMART: Record<string, string> = {
@@ -158,7 +183,14 @@ export function Colored({ src, ext }: { src: string; ext?: string }) {
       // Read as code, the slash in Path=/ would start a regex.
       ext === "http"
         ? null
-        : parse(src, ext === "go" ? goLang : { tokenize }).lines,
+        : parse(
+            src,
+            ext === "go"
+              ? goLang
+              : ext === "py"
+                ? python()!.language
+                : { tokenize }
+          ).lines,
     [src, ext]
   )
   // In a span, because HTML drops a line break right after <pre>, and then the
@@ -223,6 +255,7 @@ export function CodeEditor({
     after,
     lang: ext,
   })
+  const spaces = usePythonKeys({ on: ext === "py", field, before })
   const [mac, setMac] = useState(true)
   useEffect(() => setMac(isMac()), [])
   const [formatting, setFormatting] = useState(false)
@@ -361,7 +394,9 @@ export function CodeEditor({
               value={value}
               placeholder={placeholder}
               {...names.fieldProps}
+              {...spaces.fieldProps}
               onChange={(e) => {
+                spaces.tidy(e)
                 onChange(readPlain(e))
                 // Undoing a format leaves all the text selected, and then the next
                 // key would erase it.
@@ -373,7 +408,10 @@ export function CodeEditor({
               }}
               onKeyDown={(e) => {
                 if (names.onKeyDown(e)) return
-                insertTab(e, onChange)
+                // These run the code, see run-key.tsx.
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) names.close()
+                if (ext === "py") spaces.onTab(e)
+                else insertTab(e, onChange)
                 // By code, because Option+Shift+F types a letter on a Mac.
                 if (e.code !== "KeyF" || !e.altKey || !e.shiftKey) return
                 if (e.metaKey || e.ctrlKey || !canFormat(ext)) return
@@ -412,7 +450,27 @@ export function CodeEditor({
           aria-label={t.symbols}
           className="hidden shrink-0 [scrollbar-width:none] overflow-x-auto border-t border-foreground/10 bg-background p-1 pointer-coarse:flex"
         >
-          {SYMBOLS.map((s) => (
+          {ext === "py" &&
+            ([1, -1] as const).map((by) => (
+              <button
+                key={by}
+                type="button"
+                aria-label={by > 0 ? t.indent : t.dedent}
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  field.current?.focus()
+                  spaces.shift(by)
+                }}
+                className="grid h-10 min-w-10 shrink-0 place-items-center rounded-md active:bg-muted"
+              >
+                {by > 0 ? (
+                  <IndentIncreaseIcon className="size-4.5" />
+                ) : (
+                  <IndentDecreaseIcon className="size-4.5" />
+                )}
+              </button>
+            ))}
+          {(ext === "py" ? PYTHON_SYMBOLS : SYMBOLS).map((s) => (
             <button
               key={s}
               type="button"

@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "check:lessons": "node scripts/check-lessons.mjs",
     "check:runner": "node scripts/check-runner.mjs",
+    "check:python": "node scripts/check-python.mjs",
     "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {
@@ -52,6 +53,7 @@
     "@vitejs/plugin-react": "^6",
     "eslint": "^10",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "pyodide": "314.0.8",
     "vite": "^8",
     "wrangler": "4.170.0"
   },
