@@ -206,7 +206,7 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
   lost = new Map()
   open = new Set()
   const logs = []
-  let error, waiting = false, turns = 0, settled = [], draws = 0
+  let error, waiting = false, turns = 0, settled = [], draws = 0, over = false
   const tally = most ? makeTally(most) : null
   // Too many steps isn't an error of its own. The count says it.
   const say = react ? reactMsg : msg
@@ -236,8 +236,9 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
     self.postMessage({ id, logs, error, pending: open.size > 0, ...(tally && { steps: tally.report() }), ...(react && { warnings }) })
   }
   const next = () => {
-    // Nothing more can come of a page that never stops drawing.
-    if (draws > MAX_DRAWS) return finish()
+    // Nothing more can come of a page that never stops drawing. And when the step is
+    // done with it, a clock on it would tick forever.
+    if (draws > MAX_DRAWS || over) return finish()
     if (settled.length && !timers.some((t) => t.task)) {
       const all = settled
       settled = []
@@ -268,7 +269,7 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
     // Only a script that waits at the top gives back a promise of ours.
     if (out instanceof native.Promise) {
       waiting = true
-      native.Promise.prototype.then.call(out, () => { waiting = false }, (e) => { waiting = false; fail(e) })
+      native.Promise.prototype.then.call(out, () => { waiting = false; over = !!react }, (e) => { waiting = false; fail(e) })
     }
   } catch (e) { fail(e) }
   soon(next)

@@ -39,6 +39,11 @@ Glossary, the same in every path:
 | feature, label | fitur, label |
 | guess, miss, times itself | tebakan, selisih (meleset for being off), dikuadratkan |
 | object, field | object, field (KTP dan baris-barisnya) |
+| draw, draw again (a render) | gambar, menggambar ulang |
+| snapshot | potret |
+| notebook (state) | buku catatan |
+| name tag (a `key`) | tanda pengenal |
+| the parent (of a component) | induk |
 | both, either, not | dan, atau, bukan |
 | canceled | dibatalkan |
 | copy, original | salinan, yang asli |
@@ -82,7 +87,7 @@ Glossary, the same in every path:
 | lock (what protects an account) | pengaman, because kunci is also the key |
 | reset link, spare key | link reset, kunci cadangan |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -395,3 +400,13 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Kelas is stricter than SQLite. What Postgres refuses is refused here too, with a reason, because SQLite's answer would be wrong without saying so.
   - An error is one sentence that helps: a table's real columns, the word that was probably meant, or that text goes in single quotes. No line numbers and no error codes.
   - The editor has Format here, and it writes a query a clause a line, like the lessons do. The suggestions are the tables and columns on screen and SQL's own words, in capitals or small letters, whichever the learner types.
+- 2026-12-28, a component you can use: React steps show the learner's component next to the code, and it reacts to their own finger. The orchestrator thread asked for that ("Learners should also see and use their component"). How it looks and works is the agent's pick, not Zaki's.
+  - It's a card called "Your page", under the task on a desktop and under the output on a phone, so it's in sight after Run. Its height is fixed from the start and says Press Run, so nothing moves. Restart gives the component a new life.
+  - Learners write no CSS here, so plain tags look like a finished app: blue buttons, soft rows, a thick orange ring for the focus. That's in `live-css.ts`, for every React step.
+  - What's graded is a text of what happens: "Press Add: 3 seats". Never the code, and never how it's laid out.
+  - What React says in its console shows under the output, in its own words, also when the answer is right. People have to learn to read those.
+- 2026-12-28, React scenes: three drawn scenes for Basic in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The attic of a painter (hue 170), in `studio-world.tsx`. The duck is React: it never decides anything, it only paints what the notebook says, and the painting on the wall is all that visitors see. State is the notebook. A paw presses the bell and never touches the painting.
+  - Snapshot: a slow snail carries a copy of an old painting. The copy never changes, however long the walk takes, and that's the whole idea.
+  - Keys: a balloon belongs to a place, or to a name tag. Ana looks sad when Zul has her balloon.
+  - A fresh reader saw only the pictures and got the idea of all three. After that the arm comes from outside the picture, the brush doesn't cross the beak, everybody holds their balloon with a paw, and it's clear that the snail is the one talking.

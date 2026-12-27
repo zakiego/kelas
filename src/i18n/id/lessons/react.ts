@@ -450,7 +450,7 @@ export const react: LessonTexts["paths"]["react"] = {
           hints: [
             "Ada tiga hal yang terjadi berurutan, dan salah satunya soal browser",
             "Siapa yang memegang teks kolomnya? Untuk mengosongkan kolomnya, ubah itu",
-            "Panggil e.preventDefault(), lalu onAdd dengan text, lalu setText dengan teks kosong",
+            "Panggil e.preventDefault(), lalu onAdd dengan teksnya, lalu setText dengan teks kosong",
           ],
         },
       ],
@@ -553,7 +553,7 @@ export const react: LessonTexts["paths"]["react"] = {
           prompt:
             "`Search` dan `Results` sudah jadi, tapi mereka tidak saling tahu. Taruh keduanya di halaman, Search di atas, supaya hasilnya mengikuti yang diketik",
           hints: [
-            "Page sudah memegang teksnya. Dua-duanya butuh sesuatu dari sana",
+            "Induknya sudah memegang teksnya. Dua-duanya butuh sesuatu dari sana",
             "Baca baris pertama kedua component itu: prop apa yang mereka minta? Salah satunya juga harus memberi tahu saat teksnya berubah",
             "Search menerima value={text} dan onChange={setText}. Results menerima text={text}",
           ],

@@ -29,8 +29,8 @@ function NotebookScene({ at, wide }: SceneProps) {
   const written = at > 0 ? 1 : 0
   const painted = at > 1 ? 1 : 0
   const [bell, book, duck, frame] = wide
-    ? [62, 176, 300, 392]
-    : [44, 124, 208, 190]
+    ? [70, 184, 322, 408]
+    : [48, 128, 210, 192]
   return (
     <>
       <Attic w={wide ? 540 : 320} h={wide ? 236 : 262} floor={floor} />
@@ -91,7 +91,7 @@ export function NotebookFigure() {
 // --- A snapshot: the snail left with the old picture ---
 
 const Print = ({ apples }: { apples: number }) => (
-  <g transform="translate(-26 -40) rotate(-4) scale(.54)">
+  <g transform="translate(-36 -40) rotate(-4) scale(.54)">
     <rect
       x={-6}
       y={-6}
@@ -111,7 +111,7 @@ function SnapshotScene({ at, wide }: SceneProps) {
   const w = wide ? 540 : 320
   const from = wide ? 170 : 74
   const half = wide ? 280 : 128
-  const end = wide ? 392 : 190
+  const end = wide ? 362 : 166
   return (
     <>
       <Attic w={w} h={wide ? 236 : 268} floor={floor} />
@@ -151,12 +151,12 @@ function SnapshotScene({ at, wide }: SceneProps) {
         </Snail>
       </Move>
       <Move
-        to={[end + (wide ? 74 : 70), floor - 36]}
+        to={[end + 44, floor - 26]}
         show={at === 2}
         delay={at === 2 ? 1300 : 0}
         ease="pop"
       >
-        <Says w={wide ? 92 : 92}>
+        <Says w={86} side={wide ? 16 : 12}>
           <Label at={[0, 5]} size={13} fill={ink.dark}>
             {t.says}
           </Label>
@@ -217,6 +217,7 @@ function NameTagsScene({ at, wide }: SceneProps) {
         <Sitter
           who="ana"
           tag={tag("ana")}
+          holds={at !== 1}
           mood={at === 1 ? "sad" : "happy"}
           delay={at === 1 ? 700 : 0}
         />
@@ -240,6 +241,7 @@ function NameTagsScene({ at, wide }: SceneProps) {
         <Sitter
           who="zul"
           tag={tag("zul")}
+          holds={at === 1}
           mood={at === 1 ? "happy" : "calm"}
           delay={700}
         />

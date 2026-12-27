@@ -114,6 +114,16 @@ export const Duck = ({
         d="M-30-33Q-40-44-42-48-26-46-18-42-8-52 6-50 26-46 26-28 26-7 2-7-26-7-30-33Z"
         fill={ink.duck}
       />
+      <Move to={[0, -32]} turn={-brush}>
+        <path d="M20-9 45-22" stroke={ink.wood} strokeWidth={3.4} />
+        <path
+          d="M43-26q7-5 12-3-2 6-9 8Z"
+          fill={ink.apple}
+          stroke={ink.dark}
+          strokeWidth={1}
+        />
+        <path d="M-12-8Q4-16 24-12 26-2 10 5-8 8-12-8Z" fill={ink.wing} />
+      </Move>
       <circle cx={8} cy={-64} r={20} fill={ink.duck} />
       <path
         d="M24-68q15 2 17 8-6 6-19 4Z"
@@ -132,16 +142,6 @@ export const Duck = ({
         strokeWidth={3}
         strokeLinecap="round"
       />
-      <Move to={[0, -32]} turn={-brush}>
-        <path d="M20-9 45-22" stroke={ink.wood} strokeWidth={3.4} />
-        <path
-          d="M43-26q7-5 12-3-2 6-9 8Z"
-          fill={ink.apple}
-          stroke={ink.dark}
-          strokeWidth={1}
-        />
-        <path d="M-12-8Q4-16 24-12 26-2 10 5-8 8-12-8Z" fill={ink.wing} />
-      </Move>
     </g>
   </>
 )
@@ -283,10 +283,10 @@ export const Bell = ({
     <Move to={pressed ? [0, -49] : [0, -52]} ms={140}>
       <rect x={-4} y={-4} width={8} height={7} rx={2} fill={ink.dark} />
     </Move>
-    <Move to={pressed ? [0, -56] : [26, -92]} ms={260}>
-      <path d="M9 0Q12-13 0-15L-96-190H-74L-6-198 -4 -198 -4 -190Q-60-150-62-140L-12-4Q-4 6 9 0Z" fill={ink.cat} />
+    <Move to={pressed ? [0, -56] : [-10, -88]} ms={260}>
+      <path d="M10-2Q12-15 0-17L-150-74V-46L-8 5Q6 9 10-2Z" fill={ink.cat} />
       <path
-        d="M-7-3v-5M-1-1v-6"
+        d="M4-4v5M-2-6v6"
         stroke={ink.dark}
         strokeWidth={1.6}
         strokeLinecap="round"
@@ -357,12 +357,15 @@ export const Sitter = ({
   mood = "calm",
   delay,
   tag,
+  holds,
 }: {
   who: Guest
   mood?: Mood
   delay?: number
   // A name on their chest.
   tag?: string
+  // Their paw is up, at 23,-28.
+  holds?: boolean
 }) => {
   const { color, ears } = GUESTS[who]
   return (
@@ -376,6 +379,15 @@ export const Sitter = ({
       <circle cx={8} cy={-52} r={2.6} fill={ink.dark} />
       <ellipse cy={-46} rx={3} ry={2.2} fill={ink.dark} />
       <Smile mood={mood} delay={delay} at={[0, -39]} />
+      <Move to={holds ? [19, -27] : [13, -18]} show={!!holds} ms={300}>
+        <ellipse
+          rx={7.5}
+          ry={6}
+          fill={color}
+          stroke={ink.dark}
+          strokeWidth={1.4}
+        />
+      </Move>
       {tag && (
         <>
           <path
@@ -421,15 +433,24 @@ export const Balloon = () => (
 )
 
 // What somebody says, with its point down on 0,0.
-export const Says = ({ w, children }: { w: number; children: ReactNode }) => (
+export const Says = ({
+  w,
+  side = 0,
+  children,
+}: {
+  w: number
+  // How far the bubble is to the right of its point.
+  side?: number
+  children: ReactNode
+}) => (
   <>
     <path
-      d={`M${-w / 2 + 11}-46H${w / 2 - 11}a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H7L0 0-7-12H${-w / 2 + 11}a10 10 0 0 1-10-10v-14a10 10 0 0 1 10-10Z`}
+      d={`M${side - w / 2 + 11}-46H${side + w / 2 - 11}a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H${side > 0 ? 18 : 7}L0 0${side > 0 ? " 6" : "-7"}-12H${side - w / 2 + 11}a10 10 0 0 1-10-10v-14a10 10 0 0 1 10-10Z`}
       fill={ink.white}
       stroke={ink.dark}
       strokeWidth={1.8}
       strokeLinejoin="round"
     />
-    <g transform="translate(0 -29)">{children}</g>
+    <g transform={at0([side, -29])}>{children}</g>
   </>
 )

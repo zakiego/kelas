@@ -585,7 +585,7 @@ const basic = defineLevel({
         {
           kind: "read",
           title: "A picture of one moment",
-          body: "Every draw is a picture of one moment. A function made in that draw only knows the numbers in its own picture, also when it runs much later. `setCount` doesn't change the picture, it asks for a new one. When the next number builds on the last one, give `setCount` a function. React calls it with the newest number. Only do math in there, nothing else.",
+          body: "Every draw is a picture of one moment. A function made in that draw only knows its own numbers, also when it runs much later. `setCount` doesn't change the picture, it asks for a new one. When the next number builds on the last one, give `setCount` a function. React calls it with the newest number. Only do math in there, nothing else.",
           figure: "snapshot",
           code: {
             lang: "jsx",
@@ -874,7 +874,7 @@ const basic = defineLevel({
         {
           kind: "read",
           title: "Name tags, not places",
-          body: "You make a list on the page with `map`. For the next draw, React has to know which old row is which new one. Without a name tag it goes by place: first is first, second is second. Then somebody new comes in at the top, and gets the coat of whoever was first. A `key` is the name tag. Take it from your data, like an `id`.",
+          body: "You make a list with `map`. For the next draw, React has to know which old row is which new one. Without a name tag it goes by place: first is first, second is second. Then somebody new comes in at the top, and gets the coat of whoever was first. A `key` is the name tag. Take it from your data.",
           figure: "name-tags",
           code: {
             lang: "jsx",
