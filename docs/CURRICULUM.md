@@ -105,17 +105,17 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 
 ## What the steps can teach today
 
-The step types are `read`, `quiz`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `go` or `http` in a worker with a time limit. What each path needs on top:
+The step types are `read`, `quiz`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `go` or `http` in a worker with a time limit. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
 
 | Path | Ready today? | Build first |
 | --- | --- | --- |
-| JavaScript Intermediate | Up to errors, yes. Promises, async and modules, no | The runner has to wait for promises and use a fake clock, so `setTimeout` takes no real time. Modules need more than one file in a step |
-| JavaScript Advanced | Event loop after the change above. The rest, yes | Nothing more |
+| JavaScript Intermediate | Yes | Nothing |
+| JavaScript Advanced | Yes. Tasks and microtasks run in the real order, and a busy loop makes a timer late. `AbortController` is the browser's own | Nothing |
 | TypeScript | Yes. Probes check types already | Nothing |
 | HTML and CSS | No | An `html` language: the learner's markup in an `<iframe sandbox="allow-same-origin">`, where scripts can't run, checked by asking the page what's in it and where it is. No download |
 | How the web works | Basic, yes. `http` only knows cookie headers | `http` steps for a request line, status and more headers |
 | React | No. `ui-lite.ts` fakes `useState` and ui-sdk parts, one component at a time | Try real React first, in the worker, with a small renderer of our own that prints what's on screen. That keeps keys, effects and batching honest, and a loop can still be stopped. Measure the download. Only if that fails, grow the stand-in, and then React Advanced stays parked |
-| Build an API | Yes, once the runner waits for promises: a function from `Request` to `Response` | Nothing more |
+| Build an API | Yes: a function from `Request` to `Response` | Nothing |
 | ui-sdk | Yes | Nothing |
 | SQL | No | An `sql` language on [sql.js](https://sql.js.org), which is SQLite: 360 KB gzipped, loaded only on SQL steps, in a worker. Turn on `PRAGMA foreign_keys`, because SQLite doesn't check them by itself. PGlite is real Postgres but over 5 MB, too much for a phone |
 | Git | No | A `git` language: a small stand-in that keeps commits, branches and files, and prints the graph. isomorphic-git is 69 KB, but it has no commands and needs a file system, so most of the work would be left |

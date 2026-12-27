@@ -1,9 +1,9 @@
 import { FAIL_RUNTIME, faultText, type Fault } from "./fault"
 import { PAGE_RUNTIME } from "./page-lite"
-import { runScript } from "./run-code"
+import { runFiles, runScript } from "./run-code"
 import { checkTypes } from "./type-check"
 import type { Ui } from "@/i18n/en"
-import type { WriteBlock } from "@/lessons/types"
+import type { GivenFile, WriteBlock } from "@/lessons/types"
 
 export type Grade = {
   // "offline" is when the app couldn't check the code. It says nothing about the code.
@@ -45,11 +45,33 @@ const bare = (src: string) =>
     .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""')
     .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")
 
-function run(src: string, { lang, page, sim }: WriteBlock) {
+function start(src: string, block: WriteBlock, files: GivenFile[] = []) {
+  const { lang, page, sim } = block
+  if (block.files) {
+    const given = [...block.files, ...files].map((f) => [f.name, f.src])
+    return runFiles({
+      ...Object.fromEntries(given),
+      [block.file ?? "main.js"]: src,
+    })
+  }
   if (lang !== "js") return runScript(src, lang, sim)
   const setup = page ? FAIL_RUNTIME + PAGE_RUNTIME : ""
   // Strict mode, so a variable that was never declared is an error.
   return runScript(`"use strict"\n${setup}${src}`, lang, sim)
+}
+
+async function run(
+  src: string,
+  block: WriteBlock,
+  expected: string,
+  files?: GivenFile[]
+) {
+  const { pending, ...res } = await start(src, block, files)
+  // Code can leave a promise open on purpose, so that's only worth a word when the
+  // output is wrong too.
+  if (pending && !res.error && norm(res.logs.join("\n")) !== norm(expected))
+    return { ...res, error: { key: "neverSettles", args: [] } as Fault }
+  return res
 }
 
 const oneLine = (s: string) => s.split("\n").join(", ")
@@ -90,7 +112,7 @@ export const gradeWrite = (block: WriteBlock, src: string): Promise<Grade> =>
 async function check(block: WriteBlock, src: string): Promise<Grade> {
   const { lang, before, after, expected, cases = [], types } = block
   const mine = lang === "go" || lang === "http" ? src : guard(src)
-  const main = await run(joinCode(before, mine, after), block)
+  const main = await run(joinCode(before, mine, after), block, expected)
   const grade = (status: Grade["status"], notes: Note[] = []) => ({
     ...main,
     status,
@@ -125,7 +147,9 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
   for (const [at, c] of cases.entries()) {
     const res = await run(
       joinCode(c.before ?? before, mine, c.after ?? after),
-      block
+      block,
+      c.expected,
+      c.files
     )
     const got = norm(res.logs.join("\n"))
     if (res.error || got !== norm(c.expected))

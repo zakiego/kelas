@@ -338,6 +338,16 @@ export const en = {
     line: (line: string, _code: string, text: string) =>
       `Line ${line}: ${text}`,
     stopped: (seconds: string) => `Stopped after ${seconds}s. Infinite loop?`,
+    timersForever: () =>
+      "A timer keeps repeating and nothing stops it, so the code never ends",
+    neverSettles: () =>
+      "The code ended while it was still waiting. A promise never got its answer",
+    unhandled: (reason: string) =>
+      `A promise failed and nothing caught it: ${reason}`,
+    awaitOutside: () => "await only works inside an async function",
+    noFile: (name: string) =>
+      `There's no file called ${name}. It starts with ./ and ends with .js`,
+    noExport: (name: string, file: string) => `${file} doesn't export ${name}`,
     noPart: (part: string) => `There is no ${part} in what you return`,
     noThumb: () => "The switch has no thumb inside",
     ignoresOpen: () => "The dialog ignores open",

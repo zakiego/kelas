@@ -53,6 +53,10 @@ function describe(block: Block, i: number) {
         head,
         `Task: ${block.prompt}`,
         "The learner writes this from an empty editor. Kelas runs it, so any code that behaves the same is right, not only the solution below.",
+        ...(block.files ?? []).map(
+          (f) => `Given file ${f.name}:\n${clip(f.src)}`
+        ),
+        block.files && `They write in ${block.file ?? "main.js"}.`,
         block.before && `Given code above theirs:\n${clip(block.before)}`,
         block.after && `Given code below theirs:\n${clip(block.after)}`,
         `One solution:\n${clip(block.solution)}`,
