@@ -15,7 +15,7 @@ export const auth = definePath({
     {
       id: "basic",
       goal: "tell who's asking and pick where a login lives",
-      needs: "What a JWT is",
+      needs: "What a JWT is, and how to use a Map",
       lessons: [
         {
           slug: "who",

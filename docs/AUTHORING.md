@@ -1,0 +1,91 @@
+# Writing lessons
+
+For whoever writes a path from [CURRICULUM.md](CURRICULUM.md). The words and the glossary are in [DESIGN.md](../DESIGN.md) under Languages, the file names are in the [README](../README.md) under "Add a path". This page is about teaching.
+
+A rule marked ✓ is checked by `pnpm check:lessons`.
+
+## One lesson
+
+- One idea. If the title needs "and", it's two lessons.
+- 3 to 7 steps ✓ and 2 to 10 minutes. The check stops at 15 ✓, for a checkpoint. Time it by doing it, not by guessing.
+- Start with a short reading step: the problem, the idea, an analogy from daily life in the text itself, never in a tip box. 65 words at most ✓. When an idea is too big for that (backpropagation, isolation), show one worked example in the code box instead of more words, and say where the analogy stops being true. A lesson that only practices the one before can skip it.
+- Then the learner does something. Never two reading steps in a row without a reason, and never more than two ✓.
+- One step uses something from an earlier lesson again, so old ideas don't fade.
+- End on the hardest step, usually a situation they haven't seen.
+- The first lesson of a path is gentle. Nobody should fail in the first minute.
+
+## Questions
+
+- Typed questions start from an empty editor. The prompt says what the result should do, never which word to type.
+- Ask about a situation the text didn't show. If copying the example passes, it's not a question.
+- Every sign and method a solution needs has to be shown before it: in an earlier step, in JavaScript Basic, or in the prompt. The check does this for `js` ✓. For the other languages, look yourself.
+- Check code by running it, with `cases` whose values aren't on screen ✓. A step can only go without when nothing could change, like a fixed line of text.
+- Quiz options have to be things a real beginner would believe. Each wrong one is a known mistake, not a joke.
+- Spread the right answers over the positions. In a level with four quizzes or more, no position may hold more than 60% of them ✓.
+- Quizzes can be passed by trying every option, so they never carry a level alone.
+- Use an essay when explaining is the skill: a teammate to convince, a report to answer, a choice to defend. Two or three key points, each taught before this step, never a definition. One in every level is a good number.
+- Hints go idea, where to look, nearly there. None of them is the answer.
+
+## Levels
+
+- A level is 2 to 9 lessons and a checkpoint, in that order ✓.
+- Its goal finishes "After this you can" and names something you can see someone do. No "understand", no full stop ✓.
+- `needs` says what the learner should already know, in a few words. Leave it out when that's nothing.
+- Basic: one new idea at a time, 1 to 3 lines of code. Intermediate: the new idea together with an old one, and an edge case. Advanced: trade-offs, broken code to fix, and choices without one right answer.
+- The step up between levels should feel like a new kind of question, not longer code.
+- Don't invent a level to fill the row. One good level is a finished path.
+
+## Checkpoints
+
+A checkpoint is one small, real job that needs the level's lessons together. It's the last lesson of a level, its slug is `checkpoint-basic`, `checkpoint-intermediate` or `checkpoint-advanced`, and it has `checkpoint: true` ✓.
+
+- It's open from the first day, because it's also how someone skips a level. Someone who opens it before the lessons gets no hints, no "Show answer" and no Ask AI, so passing means something. In a checkpoint, reading the sample essay never finishes the step.
+- It opens with a short reading step that sets the scene: who needs what. It teaches nothing new. Words that only make sense inside Kelas, like "day pass", don't belong here.
+- At least two steps are written code or an essay ✓. At most two quizzes ✓.
+- Every step is part of the same job, and later steps use what the earlier ones made.
+- Ask yourself for each lesson of the level: could someone pass without it? If so, change a step.
+- Name it after the job, not after the subject: "The shop receipt", not "JavaScript test".
+
+## Figures
+
+- A figure is a drawn scene that acts out the analogy in the text, not boxes with labels. The rules are in DESIGN.md under Auth scenes and Hashing scenes.
+- It only moves when the learner presses its button, one step per press, and every step is a clear still picture too.
+- Not every lesson needs one. Draw the idea people get wrong.
+- Before it ships, show someone only the pictures and ask what happens.
+- A path's figures go in their own file, so other paths don't download them. See the README.
+
+## Two languages
+
+- Write the English first. Then say the idea again in Indonesian, for an Indonesian friend. Don't translate the sentence.
+- Swap an analogy that doesn't land. The figure has to fit both.
+- Use the glossary, and add a row when a new term comes up twice.
+- Facts mean exactly the same in both.
+
+## Facts
+
+- Check every claim against the source that decides it: the spec, the RFC, the language's own docs, OWASP or NIST for security, the paper for machine learning. A blog post isn't one.
+- Write the sources in the pull request, one line each, next to the claim.
+- Run every code sample. Numbers in the text come from running it, not from memory.
+- Leave out what changes every month: prices, model names, version numbers.
+- Never let a small example look like the real thing where that's dangerous. A lesson that hashes a password with SHA-256 has to say real sites don't.
+- When the simple version isn't quite true, say so in a few words: "in this lesson", "most browsers".
+
+## Never lose progress
+
+Progress is saved as `path/lesson` with step numbers, in three places. So, once a lesson is live:
+
+- Its steps never grow and its address never disappears ✓. `src/lessons/released.json` holds every live lesson with its number of steps.
+- Swap a step in place, for one that teaches the same thing.
+- Need another step? Write another lesson.
+- Moving a lesson to another path, or renaming its slug, is fine: give it `was: ["old-path/old-lesson"]` ✓. The old link redirects and saved progress stays, because it's still saved under the old address.
+- New lessons go right before the checkpoint, or into a new level. Then nothing that's open today locks.
+- After adding a lesson, run `pnpm check:lessons --save` and commit `released.json`.
+
+## Before the pull request
+
+1. `pnpm typecheck` finds a missing translation, step, option or hint.
+2. `pnpm check:lessons` runs every solution in both languages and checks the rules marked ✓.
+3. Do the whole path yourself in both languages, at 320px and on a desktop. Type the answers, don't paste them.
+4. Do the checkpoint first, before the lessons, the way someone skipping would.
+5. Give it to a fresh reader as a beginner: where did they stop, and what did they believe was true that isn't?
+6. Change the path's status in CURRICULUM.md.
