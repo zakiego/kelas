@@ -22,6 +22,8 @@ type Props = {
   onDone: () => void
   // Players with their own Continue button hide the one inside reading steps.
   hideReadButton?: boolean
+  solo?: boolean
+  mustPass?: boolean
 }
 
 export function BlockView({
@@ -34,6 +36,8 @@ export function BlockView({
   onKeep,
   onDone,
   hideReadButton,
+  solo,
+  mustPass,
 }: Props) {
   const lang = useLang()
   const draftKey = stepDraftKey(lessonKey, index, block)
@@ -56,6 +60,7 @@ export function BlockView({
           draftKey={draftKey}
           done={done}
           rerun={rerun}
+          solo={solo}
           kept={kept}
           onKeep={onKeep}
           onDone={onDone}
@@ -90,6 +95,8 @@ export function BlockView({
         <EssayBlock
           question={block.question}
           sample={block.sample}
+          solo={solo}
+          mustPass={mustPass}
           draftKey={draftKey}
           kept={kept}
           onKeep={onKeep}

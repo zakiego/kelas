@@ -13,6 +13,9 @@ Glossary, the same in every path:
 | path | materi |
 | lesson, step | pelajaran, langkah |
 | roadmap | roadmap |
+| track | jalur belajar |
+| level (Basic, Intermediate, Advanced) | level (Dasar, Menengah, Lanjutan) |
+| checkpoint | checkpoint |
 | hint | petunjuk |
 | reading step | langkah bacaan |
 | value, number, text | nilai, angka, teks |
@@ -179,3 +182,15 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Every page has an outline (titles, minutes, step counts). The steps, the code colors and the figures of a path come as one file, in one language. It starts loading when someone points at a lesson, and Home gets the current path's file as soon as the browser is idle, so opening a lesson is still instant.
   - The words in a figure live next to the figure, not with the buttons, so they load with it too.
   - The progress cookie names a lesson with four characters worked out from its key. The key never changes, so moving lessons around doesn't mix them up. It's only a copy for the server: the browser's own storage and the account are what counts, and the old cookie is still read.
+- 2026-12-27, levels and tracks: every path has levels, and there are several tracks. Zaki: "Tambah dong learning path machine learning. Dan tambah learning path lainnya. Bikin pakai level semuanya, supaya kita bisa bahas dari basic sampai advance. You are trainer yang experience. Lo boleh rombak semua current path kita supaya bisa jadi lebih baik. Lakukan hal yang baik mesikpun tidak aku pinta". The orchestrator thread asked for levels, a checkpoint per level, a way past what you know, and tracks. How they work is the agent's pick, not Zaki's. It replaces the single roadmap of 2026-12-05.
+  - Levels are Basic, Intermediate and Advanced, and only the ones with lessons show. No "Soon". Each has one goal that finishes "After this you can", and it's on Home and on the path page.
+  - Any level can be started right away. Only lessons inside a level lock, and the first one and the checkpoint never do.
+  - Skipping is one thing, not two: the checkpoint is the test. A check made of the level's own quizzes was the other option, but a quiz can be passed by pressing every option. Someone who opens a checkpoint before the lessons gets no hints, no "Show answer" and no Ask AI. When the AI check is down they can't pass its essay, but the lessons are still there.
+  - Passing a checkpoint passes the level and never marks its lessons done. They stay open, the count stays honest ("1 of 58 lessons · 7 skipped"), and Home moves on to the next level.
+  - In every checkpoint, seeing the sample essay doesn't finish the step. The learner still writes their own.
+  - Home goes by the level someone is in. So a checkpoint they never did, in a level below, doesn't pull them back.
+  - Levels have one sign: a staircase of three steps, filled up to the level, next to its name. It comes from the Kelas mark. Home shows it at the line of lessons, which is one level long now. Paths shows how far a path goes. The roadmap shows each level's state in words, because that page is about how far you are.
+  - The roadmap's tracks are line tabs that are links, so a track can be shared. The last one picked is in the `kelas_track` cookie, and Home and the finish screens use it to say what comes next.
+  - On the path page the level someone is in is open and the others are closed, because a path can get 27 lessons long. Opening one slides, but nothing moves when the page loads.
+  - Sorted: hashing is ideas first (Basic) and building one second (Intermediate). In hash tables, using `Map` moved before building a table, and storing a value with a key became its own lesson. Auth goes from who's asking (Basic) to attacks (Intermediate) to expiry and logging out (Advanced). Everything else is Basic. "Pick the storage" stays a lesson, because its cases cover the whole path but not logging out.
+  - Fixed on the way, after a review by a fresh reader as a teacher: the password lesson says real sites use a slow hash with something random mixed in, JWTs say base64url, the right answer is no longer the first option in every hashing quiz, and signs like `%`, `!` and `&&` are explained before a step needs them.

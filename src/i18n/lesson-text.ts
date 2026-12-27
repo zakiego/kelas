@@ -1,4 +1,4 @@
-import type { Block, Path } from "@/lessons/types"
+import type { Block, LevelId, Path } from "@/lessons/types"
 
 // The words of a lesson, without its code. The types below read the English path,
 // so a translation with a missing step, option, hint or case doesn't typecheck.
@@ -43,19 +43,32 @@ type LessonText<TLesson> = TLesson extends { blocks: infer B }
     }
   : never
 
+type LevelText<TLevel> = { goal: string } & (TLevel extends { needs: string }
+  ? { needs: string }
+  : unknown)
+
+// The lessons aren't grouped by level here, so moving one doesn't touch the
+// translation.
 export type PathText<TPath extends Path> = {
   title: string
   summary: string
-  lang: string
+  levels: {
+    [L in TPath["levels"][number] as L["id"]]: LevelText<L>
+  }
   lessons: {
-    [L in TPath["lessons"][number] as L["slug"]]: LessonText<L>
+    [
+      L in TPath["levels"][number]["lessons"][number] as L["slug"]
+    ]: LessonText<L>
   }
 }
 
-export type RoadmapText<TRoadmap extends { stages: unknown }> = {
-  title: string
-  summary: string
-  stages: Each<TRoadmap["stages"]>
+type AnyTracks = readonly { slug: string; stages: unknown }[]
+export type TrackTexts<TTracks extends AnyTracks> = {
+  [T in TTracks[number] as T["slug"]]: {
+    title: string
+    summary: string
+    stages: Each<T["stages"]>
+  }
 }
 
 type AnyBlockText = {
@@ -72,7 +85,8 @@ type AnyBlockText = {
   probes?: string[]
   needs?: string
 }
-export type AnyPathText = Omit<PathText<Path>, "lessons"> & {
+export type AnyPathText = Omit<PathText<Path>, "levels" | "lessons"> & {
+  levels: Partial<Record<LevelId, { goal: string; needs?: string }>>
   lessons: Record<
     string,
     { title: string; summary: string; blocks: AnyBlockText[] }
@@ -104,15 +118,18 @@ export function translatePath(path: Path, text: AnyPathText): Path {
     ...path,
     title: text.title,
     summary: text.summary,
-    lang: text.lang,
-    lessons: path.lessons.map((lesson) => {
-      const { title, summary, blocks } = text.lessons[lesson.slug]
-      return {
-        ...lesson,
-        title,
-        summary,
-        blocks: lesson.blocks.map((b, i) => translateBlock(b, blocks[i])),
-      }
-    }),
+    levels: path.levels.map((level) => ({
+      ...level,
+      ...text.levels[level.id],
+      lessons: level.lessons.map((lesson) => {
+        const { title, summary, blocks } = text.lessons[lesson.slug]
+        return {
+          ...lesson,
+          title,
+          summary,
+          blocks: lesson.blocks.map((b, i) => translateBlock(b, blocks[i])),
+        }
+      }),
+    })),
   }
 }

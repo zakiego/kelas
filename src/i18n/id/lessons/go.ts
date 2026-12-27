@@ -3,7 +3,9 @@ import type { LessonTexts } from "@/lessons/all"
 export const go: LessonTexts["paths"]["go"] = {
   title: "Belajar Go",
   summary: "Dari program pertamamu sampai loop, selangkah demi selangkah",
-  lang: "Go",
+  levels: {
+    basic: { goal: "menulis program Go kecil dengan variabel dan loop" },
+  },
   lessons: {
     hello: {
       title: "Halo, Go",
@@ -36,8 +38,8 @@ export const go: LessonTexts["paths"]["go"] = {
       blocks: [
         {
           title: "Dua cara mendeklarasikan",
-          body: "Variabel itu kotak berlabel. `var` membuat kotak dengan type tertentu. Di dalam function, `:=` membuat kotak baru dan menebak type-nya sekaligus. Tanda `=` biasa cuma mengganti isi kotak yang sudah ada.",
-          code: 'var age int = 30\nname := "Gopher" // string\nage = 31          // ganti isi saja',
+          body: "Variabel itu kotak berlabel. `var` membuat kotak dengan type tertentu. Di dalam function, `:=` membuat kotak baru dan menebak type-nya sekaligus. Tanda `=` biasa cuma mengganti isi kotak yang sudah ada. `var` tanpa nilai mulai dari nol versi type-nya, misalnya 0 atau teks kosong.",
+          code: 'var limit = 100 // di luar function juga boleh\n\nfunc main() {\n\tvar age int = 30\n\tname := "Gopher" // cuma di dalam function\n\tage = 31\n}',
         },
         {
           title: "Buat dua variabel",
@@ -52,9 +54,9 @@ export const go: LessonTexts["paths"]["go"] = {
         },
         {
           title: "Nilai nol",
-          question: "Berapa isi n di sini?",
-          options: ["0", "nil", "undefined"],
-          why: "Tiap type punya nilai nol (zero value). Untuk int, nilainya 0",
+          question: "Belum ada yang mencetak gol. Apa yang tercetak?",
+          options: ["Error, goals masih kosong", "1", "0"],
+          why: "int mulai dari 0, jadi kamu langsung bisa menambahnya",
         },
         {
           title: "Di luar function",
@@ -76,7 +78,7 @@ export const go: LessonTexts["paths"]["go"] = {
         {
           title: "Tebak output-nya",
           question: "Apa yang dicetak kode ini?",
-          options: ["012", "123", "0123"],
+          options: ["0123", "123", "012"],
           why: "Mulai dari 0 dan berhenti sebelum 3. Print tidak menambah baris baru",
         },
         {
@@ -89,6 +91,49 @@ export const go: LessonTexts["paths"]["go"] = {
             "range memberimu dua hal setiap putaran: posisi dan nilainya. Mana yang mau kamu jumlahkan?",
             "Loop dengan for _, n := range nums, dan tambahkan n ke total di dalam kurung kurawal",
           ],
+        },
+      ],
+    },
+    "checkpoint-basic": {
+      title: "Penghitung langkah",
+      summary: "Jumlahkan seminggu dan cetak per hari",
+      blocks: [
+        {
+          title: "Jam tanpa layar",
+          body: "Sebuah penghitung langkah murah cuma menyimpan angka, satu untuk tiap hari. Pemiliknya mau membacanya di komputer. Tulis program Go yang mengubah angka itu jadi sesuatu yang bisa dipakai orang.",
+        },
+        {
+          title: "Hari demi hari",
+          prompt:
+            "Cetak satu baris untuk tiap angka di `steps`: kata `Day`, hari ke berapa, dan jumlah langkahnya. Orang menghitung hari dari 1",
+          cases: ["cuma ada dua hari"],
+          hints: [
+            "Kamu butuh dua-duanya dari range: posisinya dan isinya",
+            "range mulai menghitung dari 0. Apa yang kamu cetak supaya hari pertama jadi 1?",
+            'Loop dengan for i, n := range steps, lalu cetak "Day", i+1, dan n',
+          ],
+        },
+        {
+          title: "Seminggu penuh",
+          prompt:
+            "Cetak kata `Total` dan jumlah semua langkah, dalam satu baris. Kali ini tidak ada yang disiapkan selain `steps`",
+          cases: ["jamnya mati seminggu penuh", "cuma ada satu hari"],
+          hints: [
+            "Ada yang harus mulai dari 0, bertambah di dalam loop, dan dicetak sekali",
+            "Variabel baru butuh :=. Mengubahnya nanti tidak. Lalu cetaknya di dalam kurung kurawal atau setelahnya?",
+            'Buat total := 0, loop dengan for _, n := range steps dan tambahkan n ke total, lalu cetak "Total" dan total setelah loop',
+          ],
+        },
+        {
+          title: "Beda satu tanda",
+          question:
+            "Seorang teman menulis total = 0 di baris pertama main, bukan total := 0. Apa kata Go?",
+          options: [
+            "Tidak apa-apa, hasilnya sama",
+            "undefined: total",
+            "total jadi teks",
+          ],
+          why: "= cuma mengganti isi kotak yang sudah ada. := yang membuat kotaknya",
         },
       ],
     },

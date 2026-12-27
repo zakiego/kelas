@@ -1,0 +1,99 @@
+import type { Track } from "./types"
+
+// Goals, each a list of stages. Only put in what exists: the whole plan is in
+// docs/CURRICULUM.md. `levels` picks some of a path's levels, without it a stage has
+// all of them.
+export const tracks = [
+  {
+    slug: "web",
+    title: "Web developer",
+    summary: "From your first line of JavaScript to how logins stay safe",
+    stages: [
+      { title: "Write code", parts: [{ path: "javascript" }] },
+      { title: "Add types", parts: [{ path: "typescript" }] },
+      { title: "Build UI", parts: [{ path: "ui-sdk" }] },
+      {
+        title: "How the web keeps data",
+        parts: [{ path: "hashing" }, { path: "hash-tables" }],
+      },
+      {
+        title: "Log people in",
+        parts: [{ path: "jwt" }, { path: "auth" }],
+      },
+    ],
+  },
+  {
+    slug: "cs",
+    title: "Computer science",
+    summary: "Why some code stays fast when there's more data",
+    stages: [
+      {
+        title: "Write code",
+        parts: [{ path: "javascript", levels: ["basic"] }],
+      },
+      { title: "Turn anything into a number", parts: [{ path: "hashing" }] },
+      { title: "Find things fast", parts: [{ path: "hash-tables" }] },
+    ],
+  },
+  {
+    slug: "security",
+    title: "Security",
+    summary: "How logins get broken, and how to build ones that hold",
+    stages: [
+      {
+        title: "Write code",
+        parts: [{ path: "javascript", levels: ["basic"] }],
+      },
+      {
+        title: "The pieces",
+        parts: [
+          { path: "hashing", levels: ["basic"] },
+          { path: "hash-tables", levels: ["basic"] },
+          { path: "jwt" },
+        ],
+      },
+      {
+        title: "Break it, then fix it",
+        parts: [{ path: "auth", levels: ["basic", "intermediate"] }],
+      },
+      {
+        title: "Defend your choices",
+        parts: [{ path: "auth", levels: ["advanced"] }],
+      },
+    ],
+  },
+  {
+    slug: "backend",
+    title: "Backend",
+    summary: "Build the part users never see",
+    stages: [
+      {
+        title: "Write code",
+        parts: [{ path: "javascript", levels: ["basic"] }, { path: "go" }],
+      },
+      {
+        title: "Find data fast",
+        parts: [
+          { path: "hashing", levels: ["basic"] },
+          { path: "hash-tables" },
+        ],
+      },
+      {
+        title: "Log people in",
+        parts: [{ path: "jwt" }, { path: "auth" }],
+      },
+    ],
+  },
+] as const satisfies Tracks
+
+type Tracks = readonly (Omit<Track, "stages"> & {
+  stages: readonly {
+    title: string
+    parts: readonly {
+      path: string
+      levels?: readonly NonNullable<
+        Track["stages"][number]["parts"][number]["levels"]
+      >[number][]
+    }[]
+  }[]
+})[]

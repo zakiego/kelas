@@ -61,8 +61,9 @@ function toCode(value: unknown): string {
 // One file per path and language: its steps, and an import for each figure file they
 // need, so the browser gets both at once.
 function pathFile(path: Path) {
+  const lessons = path.levels.flatMap((l) => l.lessons)
   const used = new Set<string>(
-    path.lessons.flatMap((l) =>
+    lessons.flatMap((l) =>
       l.blocks.flatMap((b) => (b.kind === "read" && b.figure) || [])
     )
   )
@@ -70,7 +71,7 @@ function pathFile(path: Path) {
     .filter(([, names]) => names.some((n) => used.has(n)))
     .map(([group]) => group)
   const steps = Object.fromEntries(
-    path.lessons.map((l) => [l.slug, l.blocks.map(colored)])
+    lessons.map((l) => [l.slug, l.blocks.map(colored)])
   )
   return [
     ...groups.map(

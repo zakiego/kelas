@@ -5,6 +5,7 @@ import {
   PROGRESS_COOKIE,
   decodeSnapshot,
   encodeSnapshot,
+  lastAt,
   type Last,
   type Snapshot,
 } from "@/lib/progress-cookie"
@@ -62,7 +63,8 @@ export function saveLast(path: string, lesson: string) {
 export function readLast(): Last | null {
   try {
     const raw = localStorage.getItem(LAST)
-    return raw ? JSON.parse(raw) : null
+    const last = JSON.parse(raw ?? "null") as Last | null
+    return last && lastAt(`${last.path}/${last.lesson}`)
   } catch {
     return null
   }

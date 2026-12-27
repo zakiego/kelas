@@ -1,4 +1,4 @@
-import { english, progressKey } from "@/lessons"
+import { english } from "@/lessons"
 
 // Progress lives in localStorage, which the server can't read. A copy in this
 // cookie lets the server render the layout the browser is about to render, so
@@ -14,11 +14,17 @@ export type Snapshot = {
 // How many steps each lesson has, by its progress key.
 export type Known = Map<string, number>
 
+// Where a lesson lives now, from any address it had. Null when it's gone.
+export function lastAt(address: string): Last | null {
+  const hit = english.findLesson(address)
+  return hit ? { path: hit.path.slug, lesson: hit.lesson.slug } : null
+}
+
 export const emptySnapshot = (): Snapshot => ({ progress: {}, last: null })
 
 const known: Known = new Map(
   english.paths.flatMap((p) =>
-    p.lessons.map((l) => [progressKey(p.slug, l.slug), l.steps] as const)
+    p.levels.flatMap((v) => v.lessons.map((l) => [l.key, l.steps] as const))
   )
 )
 
@@ -55,7 +61,7 @@ export function encodeSnapshot({ progress, last }: Snapshot, lessons = known) {
       bits += CHARS[SIX.reduce((n, i) => n | (+steps.has(from + i) << i), 0)]
     started.push(lessonId(key) + bits)
   }
-  const lastKey = last && progressKey(last.path, last.lesson)
+  const lastKey = last && english.getLesson(last.path, last.lesson)?.lesson.key
   return [
     "2",
     finished,
@@ -85,10 +91,7 @@ export function decodeSnapshot(
     )
   }
   const lastKey = keys.get(last)
-  if (lastKey) {
-    const [path, lesson] = lastKey.split("/")
-    snap.last = { path, lesson }
-  }
+  if (lastKey) snap.last = lastAt(lastKey)
   return snap
 }
 
@@ -99,8 +102,7 @@ function decodeFirst(raw: string | undefined): Snapshot {
   if (!raw) return snap
   for (const part of raw.split("|")) {
     if (part.startsWith(">")) {
-      const [path, lesson] = part.slice(1).split("/")
-      if (path && lesson) snap.last = { path, lesson }
+      snap.last = lastAt(part.slice(1))
       continue
     }
     const at = part.lastIndexOf(":")

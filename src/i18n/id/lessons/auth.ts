@@ -6,7 +6,14 @@ export const auth: LessonTexts["paths"]["auth"] = {
   title: "Cara kerja auth",
   summary:
     "Di mana menyimpan JWT, bagaimana token dicuri, dan cara logout yang benar",
-  lang: "Pemula",
+  levels: {
+    basic: {
+      goal: "mengenali siapa yang meminta dan memilih tempat menyimpan login",
+      needs: "Apa itu JWT",
+    },
+    intermediate: { goal: "melindungi login dari script jahat dan situs lain" },
+    advanced: { goal: "merancang login dan menjelaskan alasan tiap pilihan" },
+  },
   lessons: {
     who: {
       title: "Siapa kamu, dan kamu boleh apa",
@@ -31,7 +38,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
         {
           title: "Bukan pintumu",
           prompt:
-            "Halaman ini untuk admin. Budi punya akun di sini, tapi tetap tidak boleh masuk. Tulis pengecekan yang belum ada",
+            "Halaman ini untuk admin. Budi punya akun di sini, tapi tetap tidak boleh masuk. Tulis pengecekan yang belum ada. Tanda `!` di depan sebuah nilai artinya bukan",
           cases: ["Siti bukan admin dan Budi admin"],
           hints: [
             "Server tahu persis siapa Budi, jadi login ulang tidak akan membantu",
@@ -66,7 +73,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
         {
           title: "Tiket penitipan atau gelang",
           body: "Session id itu tiket penitipan barang: isinya cuma nomor, dan server mencari sendiri siapa pemiliknya. JWT itu gelang konser dari materi sebelumnya: namamu tertulis di situ, jadi server cukup memeriksa segelnya.",
-          code: '// session id: server mencari pemiliknya\nsessions.get("s_81f3") // "Ana"\n\n// JWT: datanya ada di dalam token\n{ "name": "Ana", "exp": 1767225600 }',
+          code: '// session id: server mencari pemiliknya\nsessions.get("s_81f3") // "Ana"\nsessions.has("s_0000") // false\n\n// JWT: datanya ada di dalam token\n{ "name": "Ana", "exp": 1767225600 }',
         },
         {
           title: "Cari pemilik tiketnya",
@@ -111,7 +118,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
       blocks: [
         {
           title: "Tiga tempat untuk kunci",
-          body: "Token itu kunci rumah. `localStorage` itu gantungan di dekat pintu, script mana pun di halaman bisa mengambilnya. Variabel itu tanganmu, kosong lagi setelah reload. Cookie `HttpOnly` itu kotak terkunci yang dibawakan browser untukmu, dan untuk kebanyakan aplikasi web, di situlah JWT seharusnya disimpan.",
+          body: "Token itu kunci rumah. `localStorage` itu gantungan di dekat pintu, script mana pun di halaman bisa mengambilnya dengan `getItem`. Variabel itu tanganmu, kosong lagi setelah reload. Cookie `HttpOnly` itu kotak terkunci yang dibawakan browser untukmu, dan untuk kebanyakan aplikasi web, di situlah JWT seharusnya disimpan.",
         },
         {
           title: "Script mana pun bisa",
@@ -414,7 +421,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
         {
           title: "Logout perangkat lain",
           prompt:
-            "Seseorang mau logout dari semua perangkatnya yang lain. `here` itu token perangkat yang sedang dipakai, jadi jangan dihapus, dan token milik orang lain juga jangan. `tokens.delete(id)` membatalkan satu token",
+            "Seseorang mau logout dari semua perangkatnya yang lain. `here` itu token perangkat yang sedang dipakai, jadi jangan dihapus, dan token milik orang lain juga jangan. `tokens.delete(id)` membatalkan satu token, `!==` artinya tidak sama, dan `&&` di antara dua pengecekan artinya dua-duanya",
           cases: [
             "Ana melakukannya dari perangkat dengan r_52c9",
             "Budi cuma login di satu perangkat",
@@ -501,13 +508,143 @@ export const auth: LessonTexts["paths"]["auth"] = {
         {
           title: "Kasus 5: pemeriksaan",
           prompt:
-            "Ini semua cookie login. Cetak nama tiap cookie yang belum terkunci dengan benar, dan jangan cetak nama yang sama dua kali",
+            "Ini semua cookie login. Cetak nama tiap cookie yang belum terkunci dengan benar, dan jangan cetak nama yang sama dua kali. `||` di antara dua pengecekan artinya minimal satu",
           cases: ["yang bermasalah cuma cookie bernama login"],
           hints: [
             "Cookie login butuh kedua flag. Berapa yang harus hilang sampai jadi masalah?",
             "Satu flag hilang saja sudah cukup, dan remember kehilangan dua tapi cuma boleh tercetak sekali. || di antara dua pengecekan artinya minimal salah satu",
             "Kalau !cookie.httpOnly || !cookie.secure, cetak cookie.name",
           ],
+        },
+      ],
+    },
+    "checkpoint-basic": {
+      title: "Situs perpustakaan",
+      summary: "Putuskan siapa yang masuk, dan di mana login disimpan",
+      blocks: [
+        {
+          title: "Anggota dan petugas",
+          body: "Sebuah perpustakaan menaruh katalognya di internet. Anggota bisa melihat pinjamannya sendiri, dan petugas bisa mengubah pinjaman semua orang. Kamu yang membuat login-nya. Perpustakaan memilih session id, dan daftarnya disimpan di server.",
+        },
+        {
+          title: "Halaman petugas",
+          prompt:
+            "Cuma petugas yang boleh membuka halaman ini. Tulis isi `openStaffPage`, supaya mengembalikan angka yang tepat untuk id yang tidak dikenal, untuk anggota, dan untuk petugas",
+          cases: ["Siti petugas dan Ana sudah bukan"],
+          hints: [
+            "Dua pertanyaan, berurutan: siapa ini, dan bolehkah dia?",
+            "Jawaban pertama ada di daftar server. Bagaimana kalau id-nya tidak ada di sana? Dan apa kata daftar itu soal staff?",
+            "Kalau !sessions.has(id), return 401. Kalau !sessions.get(id).staff, return 403. Setelah itu, return 200",
+          ],
+        },
+        {
+          title: "Laptop yang dicuri",
+          question:
+            "Laptop seorang petugas dicuri, dan perpustakaan mau login itu berhenti berlaku menit ini juga. Kenapa di sini session id jadi pilihan yang pas?",
+          options: [
+            "Server menghapusnya dari daftar, dan id itu tidak berarti apa-apa lagi",
+            "Session id lebih cepat kedaluwarsa daripada JWT",
+            "Pencuri tidak bisa membaca session id",
+          ],
+          why: "Server mencari id itu di tiap request. JWT membawa datanya sendiri, jadi tetap berlaku sampai kedaluwarsa",
+        },
+        {
+          title: "Tombol chat",
+          question:
+            "Perpustakaan menambah tombol chat dari perusahaan lain, yaitu sebuah script di tiap halaman. Session id-nya ada di localStorage. Apa yang bisa dilakukan script itu kalau perusahaannya diretas, dan di mana kamu akan menyimpan id-nya?",
+          sample:
+            "Semua script di halaman bisa membaca localStorage, termasuk yang dari perusahaan lain. Tombol chat yang diretas bisa mengirim semua session id ke seseorang, dan dengan salinannya orang itu login sebagai anggota tersebut. Aku akan menaruh id-nya di cookie HttpOnly. Browser tetap mengirimnya di tiap request, tapi tidak ada script yang bisa membacanya.",
+        },
+      ],
+    },
+    "checkpoint-intermediate": {
+      title: "Pemeriksaan keamanan",
+      summary: "Tutup tiga lubang sebelum tokonya buka",
+      blocks: [
+        {
+          title: "Besok hari pertama buka",
+          body: "Sebuah toko kecil memintamu memeriksa situsnya sebelum buka. Kamu menemukan tiga lubang: halaman pencarian, cookie login, dan form yang mengirim pesanan. Kalau situsnya dipakai biasa, tidak ada yang kelihatan. Tutup satu per satu.",
+        },
+        {
+          title: "Lubang 1: halaman pencarian",
+          prompt:
+            "Halaman ini mengulang apa yang dicari orang, dan siapa pun bisa mengirim link yang sudah berisi pencarian. Tampilkan `Results for:` dan kata pencariannya di `title`, supaya terlihat persis seperti yang diketik dan tidak ada yang jalan di dalamnya",
+          cases: ["ada yang mencari tea"],
+          hints: [
+            "Kata itu datang dari orang asing, jadi browser tidak boleh membacanya sebagai HTML",
+            "Ada dua cara mengisi elemen. Salah satunya cuma pernah menampilkan teks",
+            "Isi textContent dari title dengan template string yang memuat katanya",
+          ],
+        },
+        {
+          title: "Lubang 2: cookie login",
+          prompt:
+            "Sekarang jawaban login-nya `Set-Cookie: shop=a91c; Path=/`. Tulis yang lebih baik dengan nama dan nilai yang sama: tidak ada script yang bisa membacanya, HTTP biasa tidak pernah membawanya, dan form di situs lain tidak menyertakannya",
+          hints: [
+            "Ada tiga hal yang tidak boleh terjadi, dan masing-masing punya flag sendiri",
+            "Biarkan yang sudah ada lalu tambahkan, dengan ; sebelum tiap flag. Satu dari tiga flag itu butuh nilai",
+            "Tambahkan HttpOnly, Secure, dan SameSite=Lax setelah Path=/",
+          ],
+        },
+        {
+          title: "Lubang 3: form pesanan",
+          prompt:
+            "GET cuma menampilkan halaman, jadi boleh dari mana saja. Yang lain mengubah sesuatu, jadi harus datang dari `site` milik toko. Tulis isi `allow`, supaya mengembalikan ok atau blocked",
+          cases: [
+            "situs lain mengirim DELETE",
+            "alamatnya cuma awalnya yang mirip toko",
+          ],
+          hints: [
+            "Ada dua cara untuk lolos, dan sisanya diblokir",
+            "Lihat method dulu. Origin baru penting kalau bukan GET, dan harus persis sama dengan milik toko",
+            'Kalau method === "GET", return "ok". Kalau origin === site, return "ok". Setelah itu, return "blocked"',
+          ],
+        },
+        {
+          title: "Boleh dilewati satu?",
+          question:
+            "Pemiliknya buru-buru dan bertanya: bisakah sekarang cukup menambah HttpOnly di cookie yang lama, dan sisanya bulan depan? Ceritakan satu serangan yang tetap jalan, dan kenapa server tertipu.",
+          sample:
+            "HttpOnly cuma mencegah script membaca cookie. Script yang masuk lewat halaman pencarian tetap bisa mengirim pesanan selama halamannya terbuka, dan browser menambahkan cookie-nya sendiri. Server melihat request biasa dari pelanggan yang sudah login, jadi dia menurut. Makanya ketiganya harus beres sebelum buka.",
+        },
+      ],
+    },
+    "checkpoint-advanced": {
+      title: "Login milik bank",
+      summary: "Tangkap kartu salinan, dan hentikan seseorang saat itu juga",
+      blocks: [
+        {
+          title: "Rancang supaya tahan dicuri",
+          body: "Sebuah bank kecil menyerahkan login-nya kepadamu. Login itu memakai access token yang cepat kedaluwarsa dan refresh token yang berlaku lebih lama, dan keduanya ada di cookie yang aman. Suatu hari, salah satunya tetap tersalin. Tugasmu yang terjadi setelah itu: menyadarinya, menghentikannya, dan menjelaskan untung ruginya ke pemiliknya.",
+        },
+        {
+          title: "Tukar kartu",
+          prompt:
+            "Tiap refresh token cuma berlaku sekali. Tulis isi `refresh`. Token yang tidak dikenal mengembalikan `log in`. Yang masih baru ditandai sudah dipakai lalu mengembalikan `new pass`. Yang pernah dipakai berarti ada salinannya, jadi isi `cancelled` dengan true untuk login itu dan kembalikan `log in`",
+          cases: ["token itu tidak dikenal"],
+          hints: [
+            "Ada tiga jenis token: tidak dikenal, baru, dan sudah dipakai. Mana yang bisa kamu singkirkan duluan?",
+            "Ambil kartunya dari map setelah kamu tahu dia ada di sana. Field used membedakan dua sisanya, dan salah satunya harus mengubahnya",
+            'Kalau !cards.has(id), return "log in". Kalau kartunya sudah used, isi cancelled dengan true dan return "log in". Kalau tidak, isi used dengan true dan return "new pass"',
+          ],
+        },
+        {
+          title: "Keluar, sekarang juga",
+          prompt:
+            "Tim bantuan harus bisa menghentikan login curian dalam sedetik. `blocked` berisi login yang sudah mereka hentikan. Tulis isi `check`, yang jalan di tiap request: kembalikan 401 kalau pass-nya kedaluwarsa atau login-nya diblokir, selain itu 200",
+          cases: ["pass-nya habis tepat di detik ini"],
+          hints: [
+            "Dua alasan yang beda berujung di angka yang sama",
+            "Satu alasan soal waktu, yang lain soal daftar. Pass itu menyebutkan dia milik login yang mana",
+            "Kalau pass.exp <= now, return 401. Kalau blocked.has(pass.login), return 401. Setelah itu, return 200",
+          ],
+        },
+        {
+          title: "Apa untung ruginya",
+          question:
+            "Kata pemiliknya: mengecek daftar blokir di tiap request bikin situsnya lebih lambat. Buang saja, dan buat pass-nya berlaku 5 menit. Apa untungnya buat bank, apa yang masih bisa salah, dan apa pilihanmu untuk sebuah bank?",
+          sample:
+            "Tanpa daftar itu, tiap request hemat satu pencarian, dan memang itu gunanya token yang membawa datanya sendiri. Tapi tidak ada yang bisa menghentikan pass curian, jadi pencuri punya waktu sampai 5 menit untuk memindahkan uang. Untuk bank aku tetap memakai daftarnya, paling tidak untuk kirim uang, karena satu pencarian kecil lebih murah daripada satu transfer yang dicuri. Untuk halaman yang cuma menampilkan berita, 5 menit tidak apa-apa.",
         },
       ],
     },

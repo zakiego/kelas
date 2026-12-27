@@ -3,7 +3,12 @@ import type { LessonTexts } from "@/lessons/all"
 export const typescript: LessonTexts["paths"]["typescript"] = {
   title: "Belajar TypeScript",
   summary: "Tambahkan type ke JavaScript dan jalankan tiap contohnya di sini",
-  lang: "TypeScript",
+  levels: {
+    basic: {
+      goal: "memberi type pada data dan function, dan menangani nilai yang bisa dua jenis",
+      needs: "JavaScript sampai function",
+    },
+  },
   lessons: {
     types: {
       title: "Type yang kamu tulis",
@@ -297,6 +302,72 @@ export const typescript: LessonTexts["paths"]["typescript"] = {
             "Dikali dua cuma masuk akal untuk satu jenis, dan huruf besar cuma untuk jenis yang lain",
             "Pisahkan kedua jenis itu dengan typeof. Langkah bacaan juga memperlihatkan cara membuat teks jadi huruf besar",
             'Untuk number, return x * 2. Untuk teks, return x.toUpperCase() ditambah "!" di belakangnya',
+          ],
+        },
+      ],
+    },
+    "checkpoint-basic": {
+      title: "Label pengiriman",
+      summary: "Beri type pada paket dan tangani semua jenisnya",
+      blocks: [
+        {
+          title: "Paket tanpa kota",
+          body: "Sebuah kurir mencetak label untuk tiap paket. Minggu lalu ada paket tanpa kota, dan ada yang kecepatannya tidak pernah ditawarkan. Programnya tetap mencetak keduanya. Beri paket itu type, supaya data yang salah tidak pernah sampai sejauh itu.",
+        },
+        {
+          title: "Tulis bentuknya",
+          prompt:
+            "Tulis type `Parcel`. Tiap paket punya city, weight dalam kilo, dan speed yang isinya normal atau fast, tidak ada yang lain. Isian note boleh tidak ada",
+          probes: [
+            "Paket tanpa city masih bisa masuk",
+            "Paket tanpa weight masih bisa masuk",
+            "weight masih menerima teks",
+            "speed masih menerima slow",
+            "note masih menerima angka",
+            "city masih menerima angka",
+          ],
+          hints: [
+            "Ada empat field, dan dua di antaranya istimewa: satu cuma punya dua nilai, satu lagi boleh dikosongkan",
+            "Pilihan kata yang terbatas ditulis dengan |, dan field yang boleh kosong punya tanda setelah namanya",
+            'speed itu "normal" | "fast", dan note dapat ? sebelum titik duanya. city dan weight type biasa',
+          ],
+        },
+        {
+          title: "Timbang mobilnya",
+          prompt:
+            "Tulis seluruh function `loadWeight`. Dia menerima daftar paket dan mengembalikan berapa kilo berat semuanya",
+          probes: [
+            "loadWeight harus mengembalikan angka",
+            "loadWeight harus mengembalikan angka, bukan yang lain",
+            "loadWeight masih menerima yang bukan paket",
+          ],
+          cases: ["mobilnya kosong"],
+          hints: [
+            "Baris pertama butuh dua type: yang masuk dan yang keluar",
+            "Satu paket type-nya Parcel. Apa yang ditambahkan untuk daftar paket?",
+            "Awalnya function loadWeight(parcels: Parcel[]): number {. Di dalamnya, loop dan jumlahkan tiap parcel.weight",
+          ],
+        },
+        {
+          title: "Pesanan lama",
+          prompt:
+            "Pesanan lama menyimpan berat sebagai teks, seperti `2 kg`, dan yang baru sebagai angka. Tulis isi `showWeight`, supaya hasil keduanya sama bentuknya",
+          cases: ["pesanan lama beratnya 12 kg", "paketnya setengah kilo"],
+          hints: [
+            "Satu dari dua jenis itu sudah benar. Yang mana yang masih perlu diolah?",
+            "Cari tahu dulu jenisnya sebelum mengubah apa pun",
+            'Kalau typeof weight itu "number", return di template string dengan kg di belakangnya. Setelah if, return weight',
+          ],
+        },
+        {
+          title: "Cetak labelnya",
+          prompt:
+            "Tulis isi `label`. Dia mengembalikan kota dan catatannya, atau `No note` kalau paketnya tidak punya catatan",
+          cases: ["catatannya Keep cold", "ada paket ke Malang tanpa catatan"],
+          hints: [
+            "Kotanya selalu ada. Apa isi parcel.note kalau tidak ada yang menulisnya?",
+            "Ada tanda yang artinya pakai ini, atau kalau tidak ada, pakai itu",
+            'Return template string berisi parcel.city, titik dua, dan parcel.note ?? "No note"',
           ],
         },
       ],

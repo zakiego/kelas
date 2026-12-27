@@ -28,6 +28,8 @@ type Props = {
   kept?: Kept
   onKeep?: (kept: Kept) => void
   onDone: () => void
+  // No hints and no answer, see FocusPlayer.
+  solo?: boolean
 }
 
 // `split:contents` is only on when the two columns are.
@@ -43,6 +45,7 @@ export function WriteBlock({
   kept,
   onKeep,
   onDone,
+  solo,
 }: Props) {
   const { lang, before, after, solution, hints, visual } = block
   const ui = useUi()
@@ -284,7 +287,8 @@ export function WriteBlock({
                     {noteText(ui, block, note)}
                   </p>
                 ))}
-              {hints.slice(0, wrongs.length).map((hint, i) => (
+              {solo && <p>{t.noHints}</p>}
+              {hints.slice(0, solo ? 0 : wrongs.length).map((hint, i) => (
                 <p key={i}>
                   <span className="font-semibold text-foreground">
                     {t.hint(i + 1)}
@@ -292,7 +296,8 @@ export function WriteBlock({
                   {hint}
                 </p>
               ))}
-              {wrongs.length > hints.length &&
+              {!solo &&
+                wrongs.length > hints.length &&
                 (answer ? (
                   <div className="flex w-full flex-col gap-2">
                     <p>{t.oneWay}</p>

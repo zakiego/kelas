@@ -1,31 +1,40 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
 import type { CSSProperties } from "react"
-import { ArrowRightIcon, CheckIcon, ChevronRightIcon } from "lucide-react"
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  ChevronRightIcon,
+  FlagIcon,
+} from "lucide-react"
 import { AppShell } from "@/components/app-shell"
+import { LevelMark } from "@/components/level"
 import { PathMark, PathPicture, pathHue } from "@/components/path-picture"
 import { Button } from "@/components/ui/button"
 import { readSnapshot, useSnapshot } from "@/hooks/use-progress"
 import { uiIn, useLessons, useUi } from "@/i18n"
 import { homeStats, type PathStats } from "@/lib/learner"
+import { readTrack } from "@/lib/track"
 import { cn } from "@/lib/utils"
 
 export const Route = createFileRoute("/home")({
-  loader: () => ({ snapshot: readSnapshot() }),
+  loader: () => ({ snapshot: readSnapshot(), track: readTrack() }),
   head: ({ match }) => ({
     meta: [{ title: `${uiIn(match.context.lang).meta.home} · Kelas` }],
   }),
   component: Home,
 })
 
-// Three parts, each with its own job: the lesson to do now, the path it belongs
+// Three parts, each with its own job: the lesson to do now, the level it belongs
 // to, and the other paths left open. Nothing is said twice.
 function Home() {
-  const snap = useSnapshot(Route.useLoaderData().snapshot)
+  const { snapshot, track } = Route.useLoaderData()
+  const snap = useSnapshot(snapshot)
   const t = useUi()
-  const { paths, roadmap } = useLessons()
-  const { stats, current, justFinished, after, others } = homeStats(
+  const { paths, tracks } = useLessons()
+  const { stats, current, justPassed, after, others } = homeStats(
     paths,
-    roadmap,
+    tracks,
+    track,
     snap
   )
 
@@ -34,17 +43,22 @@ function Home() {
       {current ? (
         <div className="flex flex-col gap-9 md:gap-11">
           <div className="flex flex-col gap-4">
-            {justFinished && (
+            {justPassed && (
               <p className="flex items-center gap-2 text-[0.9375rem]">
                 <CheckIcon
                   className="size-4 shrink-0 text-ok"
                   strokeWidth={3}
                   aria-hidden="true"
                 />
-                {t.home.finished(justFinished.path.title)}
+                {justPassed.finished
+                  ? t.home.finished(justPassed.path.title)
+                  : t.home.passed(
+                      justPassed.path.title,
+                      t.levels.names[justPassed.level.level.id]
+                    )}
               </p>
             )}
-            <Now stats={current} fresh={!stats.some((s) => s.steps > 0)} />
+            <Now stats={current} fresh={!stats.some((s) => s.started)} />
           </div>
           <Track stats={current} after={after} />
           {others.length > 0 && <Others list={others} />}
@@ -58,8 +72,8 @@ function Home() {
 
 // The one thing to do next, with the picture of its path.
 function Now({ stats, fresh }: { stats: PathStats; fresh: boolean }) {
-  const { path, nextIndex, nextSteps } = stats
-  const lesson = path.lessons[nextIndex]
+  const { path, next } = stats
+  const { lesson, steps } = next!
   const t = useUi()
 
   return (
@@ -94,12 +108,12 @@ function Now({ stats, fresh }: { stats: PathStats; fresh: boolean }) {
               />
             }
           >
-            {stats.steps ? t.common.continue : t.common.start}
+            {stats.started ? t.common.continue : t.common.start}
             <ArrowRightIcon data-icon="inline-end" />
           </Button>
           <span className="text-[0.8125rem] text-muted-foreground">
-            {nextSteps
-              ? t.home.stepsLeft(lesson.steps - nextSteps)
+            {steps
+              ? t.home.stepsLeft(lesson.steps - steps)
               : t.common.minutes(lesson.minutes)}
           </span>
           {fresh && (
@@ -117,41 +131,55 @@ function Now({ stats, fresh }: { stats: PathStats; fresh: boolean }) {
   )
 }
 
-// The whole path as a line of lessons: what's done, where the learner is, and
-// which path follows. Down the page on phones, across it from sm up.
+// The level as a line of lessons: what's done, where the learner is, and what
+// follows, the next level or another path. Down the page on phones, across it from
+// sm up.
 function Track({ stats, after }: { stats: PathStats; after?: PathStats }) {
-  const { path, finished, nextIndex } = stats
+  const { path, levels, next } = stats
+  const at = stats.at!
   const t = useUi()
-  const stops = path.lessons.length + (after ? 1 : 0)
+  const up = levels.slice(levels.indexOf(at) + 1).find((l) => !l.passed)
+  const stops = at.lessons.length + (up || after ? 1 : 0)
   // One row when it fits, else two even ones.
   const columns = stops > 8 ? Math.ceil(stops / 2) : stops
+  const link =
+    "rounded-sm underline-offset-4 outline-none after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:ring-foreground/50"
 
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="font-semibold">
-        <Link
-          to="/paths/$path"
-          params={{ path: path.slug }}
-          className="group inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-foreground/50"
-        >
-          {path.title}
-          <ChevronRightIcon
-            className="size-4 text-muted-foreground"
-            aria-hidden="true"
-          />
-        </Link>
-      </h2>
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-col gap-1">
+        <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
+          <Link
+            to="/paths/$path"
+            params={{ path: path.slug }}
+            className="group inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-foreground/50"
+          >
+            {path.title}
+            <ChevronRightIcon
+              className="size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </Link>
+          <span className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-ok">
+            <LevelMark level={at.level.id} />
+            {t.levels.names[at.level.id]}
+          </span>
+        </h2>
+        <p className="text-[0.8125rem] text-pretty text-muted-foreground">
+          {t.levels.goal(at.level.goal)}
+        </p>
+      </div>
       <ol
         style={{ "--stops": columns } as CSSProperties}
         className="grid text-[0.8125rem] sm:grid-cols-4 sm:gap-y-5 xl:grid-cols-[repeat(var(--stops),minmax(0,1fr))]"
       >
-        {path.lessons.map((l, i) => {
-          const done = finished[i]
-          const now = i === nextIndex
+        {at.lessons.map((l, i) => {
+          const { lesson, finished: done } = l
+          const now = l === next
           const last = i === stops - 1
           return (
             <li
-              key={l.slug}
+              key={lesson.slug}
               aria-current={now ? "step" : undefined}
               className="relative flex items-center gap-3 pb-3 last:pb-0 sm:flex-col sm:items-start sm:gap-2 sm:pr-3 sm:pb-0"
             >
@@ -177,35 +205,46 @@ function Track({ stats, after }: { stats: PathStats; after?: PathStats }) {
                     strokeWidth={3}
                     aria-label={t.common.done}
                   />
+                ) : lesson.checkpoint ? (
+                  <FlagIcon
+                    className="size-3.5"
+                    aria-label={t.levels.checkpoint}
+                  />
                 ) : (
                   i + 1
                 )}
               </span>
               {now ? (
                 <span className="font-semibold">{t.home.now}</span>
-              ) : done ? (
+              ) : done || lesson.checkpoint ? (
                 <Link
                   to="/paths/$path/$lesson"
-                  params={{ path: path.slug, lesson: l.slug }}
-                  className="rounded-sm underline-offset-4 outline-none after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:ring-foreground/50"
+                  params={{ path: path.slug, lesson: lesson.slug }}
+                  className={cn(link, !done && "text-muted-foreground")}
                 >
-                  {l.title}
+                  {lesson.title}
                 </Link>
               ) : (
-                <span className="text-muted-foreground">{l.title}</span>
+                <span className="text-muted-foreground">{lesson.title}</span>
               )}
             </li>
           )
         })}
-        {after && (
+        {(up || after) && (
           <li className="relative flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
-            <PathMark slug={after.path.slug} className="size-7 rounded-lg" />
+            {up ? (
+              <span className="grid size-7 place-items-center rounded-lg bg-muted text-muted-foreground">
+                <LevelMark level={up.level.id} className="size-3.5" />
+              </span>
+            ) : (
+              <PathMark slug={after!.path.slug} className="size-7 rounded-lg" />
+            )}
             <Link
               to="/paths/$path"
-              params={{ path: after.path.slug }}
-              className="rounded-sm text-muted-foreground underline-offset-4 outline-none after:absolute after:inset-0 hover:underline focus-visible:ring-3 focus-visible:ring-foreground/50"
+              params={{ path: up ? path.slug : after!.path.slug }}
+              className={cn(link, "text-muted-foreground")}
             >
-              {after.path.title}
+              {up ? t.levels.names[up.level.id] : after!.path.title}
             </Link>
           </li>
         )}
@@ -221,7 +260,7 @@ function Others({ list }: { list: PathStats[] }) {
     <section className="flex flex-col gap-2">
       <h2 className="font-semibold">{t.alsoStarted}</h2>
       <ul className="-mx-2 grid gap-1 sm:grid-cols-2 xl:grid-cols-3">
-        {list.map(({ path, nextIndex }) => (
+        {list.map(({ path, next }) => (
           <li
             key={path.slug}
             className="relative flex items-center gap-3 rounded-xl p-2 focus-within:bg-muted hover:bg-muted"
@@ -232,11 +271,11 @@ function Others({ list }: { list: PathStats[] }) {
                 to="/paths/$path/$lesson"
                 params={{
                   path: path.slug,
-                  lesson: path.lessons[nextIndex].slug,
+                  lesson: next!.lesson.slug,
                 }}
                 className="font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-foreground/50"
               >
-                {path.lessons[nextIndex].title}
+                {next!.lesson.title}
               </Link>
               <span className="text-[0.8125rem] text-muted-foreground">
                 {path.title}

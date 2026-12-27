@@ -1,8 +1,10 @@
 // Checks the lessons in every language: the translation covers every lesson and
 // step, no English is left in it, and every write step accepts its own solution.
-// Run it with `pnpm check:lessons` after changing a lesson or a translation.
+// It also checks the rules marked with a check mark in docs/AUTHORING.md.
+// Run it with `pnpm check:lessons` after changing a lesson or a translation, and with
+// `--save` after adding a lesson.
 import { resolveObjectURL } from "node:buffer"
-import { readdir } from "node:fs/promises"
+import { readFile, readdir, writeFile } from "node:fs/promises"
 import { Worker as Thread } from "node:worker_threads"
 import { createServer } from "vite"
 import { lessonFiles } from "./lessons/plugin.ts"
@@ -117,7 +119,7 @@ const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:cat|hi|3)|Header, payload, signature|Push "hat"|Sidebar)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar)$/
 
 function words(where, english, other) {
   if (/[\u2013\u2014]|--(?!\w)/.test(other))
@@ -199,6 +201,10 @@ const logic = (b) =>
     options: b.options?.length,
     hints: b.hints?.length,
   })
+const keyOf = (path, lesson) => lesson.was?.[0] ?? `${path.slug}/${lesson.slug}`
+// Code without what's inside quotes and comments.
+const bareText = (src) =>
+  src.replace(/"(?:\\.|[^"\\])*"/g, '""').replace(/\/\/.*/g, "")
 const defined = (o) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined))
 const bareCode = (src) =>
@@ -209,11 +215,32 @@ const bareCode = (src) =>
 const comments = (src) =>
   src.split("\n").flatMap((l) => /(?:^|\s)\/\/ (.*)/.exec(l)?.[1] ?? [])
 
-walk(
-  "roadmap",
-  { t: english.roadmap.title, s: english.roadmap.summary },
-  { t: indonesian.roadmap.title, s: indonesian.roadmap.summary }
-)
+const lessonsOf = (path) => path.levels.flatMap((l) => l.lessons)
+
+for (const [i, track] of english.tracks.entries()) {
+  const mine = indonesian.tracks[i]
+  const at = `track ${track.slug}`
+  walk(
+    at,
+    [track.title, track.summary, track.stages.map((x) => x.title)],
+    [mine.title, mine.summary, mine.stages.map((x) => x.title)]
+  )
+  for (const { path, levels = [] } of track.stages.flatMap((x) => x.parts)) {
+    const real = english.paths.find((p) => p.slug === path)
+    if (!real) bad(at, `there is no path ${path}`)
+    for (const id of levels)
+      if (!real?.levels.some((l) => l.id === id))
+        bad(at, `${path} has no ${id} level`)
+  }
+}
+for (const { slug } of english.paths)
+  if (
+    !english.tracks.some((t) =>
+      t.stages.some((x) => x.parts.some((p) => p.path === slug))
+    )
+  )
+    bad(slug, "isn't in any track, so nobody finds it on the roadmap")
+
 let steps = 0
 let graded = 0
 for (const [p, path] of english.paths.entries()) {
@@ -221,15 +248,24 @@ for (const [p, path] of english.paths.entries()) {
   if (path.slug !== other.slug) bad(path.slug, "paths are in another order")
   walk(
     path.slug,
-    [path.title, path.summary, path.lang],
-    [other.title, other.summary, other.lang]
+    [
+      path.title,
+      path.summary,
+      path.levels.map((l) => [l.goal, l.needs ?? "1"]),
+    ],
+    [
+      other.title,
+      other.summary,
+      other.levels.map((l) => [l.goal, l.needs ?? "1"]),
+    ]
   )
   if (
-    path.lessons.length !== Object.keys(lessons.paths[path.slug].lessons).length
+    lessonsOf(path).length !==
+    Object.keys(lessons.paths[path.slug].lessons).length
   )
     bad(path.slug, "has another number of lessons")
-  for (const [l, lesson] of path.lessons.entries()) {
-    const twin = other.lessons[l]
+  for (const [l, lesson] of lessonsOf(path).entries()) {
+    const twin = lessonsOf(other)[l]
     const at = `${path.slug}/${lesson.slug}`
     walk(at, [lesson.title, lesson.summary], [twin.title, twin.summary])
     const said = lessons.paths[path.slug].lessons[lesson.slug].blocks
@@ -256,7 +292,7 @@ for (const [p, path] of english.paths.entries()) {
       const known = [block.before, block.after, block.solution, block.expected]
         .concat(
           block.sim,
-          "break split atob Date.now() exp $ true false name=value tokens.delete(id)"
+          "break split atob Date.now() exp $ true false name=value tokens.delete(id) Map"
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))
@@ -281,21 +317,144 @@ for (const [p, path] of english.paths.entries()) {
   }
 }
 
+// --- Teaching rules, see docs/AUTHORING.md ---
+
+const LEVELS = ["basic", "intermediate", "advanced"]
+const count = (text) => text.split(/\s+/).filter(Boolean).length
+const own = (b) => b.kind === "write" || b.kind === "essay" || b.kind === "code"
+
+for (const path of english.paths) {
+  const ids = path.levels.map((l) => LEVELS.indexOf(l.id))
+  if (ids.some((n, i) => i > 0 && n <= ids[i - 1]))
+    bad(path.slug, "levels are in the wrong order")
+
+  for (const level of path.levels) {
+    const at = `${path.slug} ${level.id}`
+    if (/[.!]$/.test(level.goal) || /^[A-Z]/.test(level.goal))
+      bad(at, 'the goal finishes "After this you can", without a full stop')
+    if (/^(?:understand|know|learn)\b/.test(level.goal))
+      bad(at, "the goal has to be something you can see someone do")
+    if (level.lessons.length < 3 || level.lessons.length > 10)
+      bad(
+        at,
+        `has ${level.lessons.length} lessons, not 2 to 9 and a checkpoint`
+      )
+
+    const last = level.lessons.at(-1)
+    if (
+      level.lessons.filter((l) => l.checkpoint).length !== 1 ||
+      !last.checkpoint
+    )
+      bad(at, "has to end with its one checkpoint")
+    if (last.slug !== `checkpoint-${level.id}` && !last.was)
+      bad(at, `the checkpoint's slug has to be checkpoint-${level.id}`)
+    if (last.blocks[0].kind !== "read" || last.blocks[0].code)
+      bad(at, "the checkpoint opens with a scene, in words only")
+    if (last.blocks.filter(own).length < 2)
+      bad(
+        at,
+        "the checkpoint needs two steps in the learner's own code or words"
+      )
+    if (last.blocks.filter((b) => b.kind === "quiz").length > 2)
+      bad(at, "the checkpoint has more than two quizzes")
+
+    const places = level.lessons.flatMap((l) =>
+      l.blocks.flatMap((b) => (b.kind === "quiz" ? [b.answer] : []))
+    )
+    for (const place of new Set(places)) {
+      const same = places.filter((n) => n === place).length
+      if (places.length > 3 && same / places.length > 0.6)
+        bad(
+          at,
+          `the right answer is option ${place + 1} in ${same} of ${places.length} quizzes`
+        )
+    }
+
+    for (const lesson of level.lessons) {
+      const where = `${path.slug}/${lesson.slug}`
+      const { blocks, minutes } = lesson
+      if (blocks.length < 3 || blocks.length > 7)
+        bad(where, `has ${blocks.length} steps, not 3 to 7`)
+      if (minutes < 2 || minutes > 15) bad(where, `takes ${minutes} minutes`)
+      if (blocks.filter((b) => b.kind === "read").length > 2)
+        bad(where, "has more than two reading steps")
+      for (const [i, b] of blocks.entries()) {
+        if (b.kind === "read" && count(b.body) > 65)
+          bad(
+            `${where} step ${i + 1}`,
+            `has ${count(b.body)} words to read, not 65`
+          )
+        if (b.kind === "essay" && b.points.length > 3)
+          bad(`${where} step ${i + 1}`, "asks for more than three ideas")
+      }
+    }
+  }
+}
+
+// A sign or method a solution needs has to be shown before it: in an earlier step of
+// the path, in JavaScript Basic, or in the step's own words and code.
+const NEEDS =
+  /(?<=[\w)\]"`])\.[a-zA-Z]+\(?|=>|===|!==|&&|\|\||\?\?|%|\*|!(?=\w)|\b(?:while|switch|class|async|await|break|continue|typeof|try|throw|new)\b/g
+const shown = (b) =>
+  [b.code?.src, b.body, b.prompt, b.before, b.after, b.solution, b.expected]
+    .filter(Boolean)
+    .join("\n")
+const basics = lessonsOf(
+  english.paths.find((p) => p.slug === "javascript")
+).flatMap((l) => l.blocks)
+for (const path of english.paths) {
+  // TypeScript, React and Go
+  // have too many names of their own for this to say anything.
+  let seen = path.slug === "javascript" ? "" : basics.map(shown).join("\n")
+  for (const lesson of lessonsOf(path))
+    for (const [i, b] of lesson.blocks.entries()) {
+      if (b.kind === "write" && b.lang === "js") {
+        const { solution, ...given } = b
+        const known = seen + shown(given)
+        for (const [sign] of bareText(solution).matchAll(NEEDS)) {
+          const name = sign.replace(/[.(]/g, "")
+          // A field like `.exp` only has to be somewhere in the data.
+          const field = /^\.\w+$/.test(sign) && known.includes(name)
+          if (known.includes(sign) || field || known.includes(`\`${name}`))
+            continue
+          bad(
+            `${path.slug}/${lesson.slug} step ${i + 1}`,
+            `needs ${sign}, which nothing before it shows`
+          )
+        }
+      }
+      seen += "\n" + shown(b)
+    }
+}
+
 // --- Progress ---
 
-const cookie = await load("/src/lib/progress-cookie.ts")
-const ids = new Map()
-for (const path of english.paths)
-  for (const lesson of path.lessons) {
-    const key = `${path.slug}/${lesson.slug}`
-    const id = cookie.lessonId(key)
-    if (ids.has(id))
+// Progress is saved by address and step number. So a lesson that's live never loses
+// its address and never gains a step, or people lose what they finished.
+const RELEASED = "src/lessons/released.json"
+const released = JSON.parse(await readFile(RELEASED, "utf8").catch(() => "{}"))
+const now = Object.fromEntries(
+  english.paths
+    .flatMap((p) => lessonsOf(p).map((l) => [keyOf(p, l), l.blocks.length]))
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+)
+for (const [key, had] of Object.entries(released)) {
+  if (!(key in now))
+    bad(key, `is gone. Give the lesson \`was: ["${key}"]\` when it moved`)
+  else if (now[key] > had)
+    bad(
+      key,
+      `went from ${had} to ${now[key]} steps, so it isn't finished anymore for people who did it. Add a lesson instead`
+    )
+}
+const saving = process.argv.includes("--save")
+if (!saving)
+  for (const key of Object.keys(now))
+    if (!(key in released))
       bad(
         key,
-        `shares its cookie id with ${ids.get(id)}, so rename the new one`
+        "is new. Run `pnpm check:lessons --save` and commit released.json"
       )
-    ids.set(id, key)
-  }
 
 // --- A failed download ---
 
@@ -304,7 +463,7 @@ offline = true
 vite.environments.ssr.moduleGraph.invalidateAll()
 const broken = await load("/src/lib/grade-write.ts")
 for (const path of english.paths) {
-  for (const lesson of path.lessons) {
+  for (const lesson of lessonsOf(path)) {
     for (const [i, block] of lesson.blocks.entries()) {
       if (block.kind !== "write") continue
       const where = `${path.slug}/${lesson.slug} step ${i + 1}, offline`
@@ -327,6 +486,12 @@ if (problems.length) {
   console.error(`\n${problems.length} problems`)
   process.exit(1)
 }
+// Only when all is well, or it would hide a lesson that lost its progress.
+if (saving)
+  await writeFile(
+    RELEASED,
+    `${JSON.stringify({ ...released, ...now }, null, 2)}\n`
+  )
 console.log(
   `${steps} steps are complete in both languages, ${graded} solutions graded right`
 )

@@ -3,7 +3,12 @@ import type { LessonTexts } from "@/lessons/all"
 export const uiSdk: LessonTexts["paths"]["ui-sdk"] = {
   title: "Belajar ui-sdk",
   summary: "Bangun UI yang aksesibel dari perilaku yang kamu beri gaya sendiri",
-  lang: "React",
+  levels: {
+    basic: {
+      goal: "membuat kontrol yang bisa dipakai lewat keyboard dan screen reader",
+      needs: "Komponen dan state di React",
+    },
+  },
   lessons: {
     intro: {
       title: "Apa itu ui-sdk",
@@ -11,7 +16,7 @@ export const uiSdk: LessonTexts["paths"]["ui-sdk"] = {
       blocks: [
         {
           title: "Perilaku tanpa tampilan",
-          body: "Komponen ui-sdk itu seperti mobil yang mesinnya sudah jalan tapi belum dicat. Dia mengurus keyboard, focus, pilihan, cara menutup, dan ARIA (penanda untuk screen reader) yang dibutuhkan. Dia tidak membawa style sama sekali, jadi tampilannya terserah kamu.",
+          body: "Komponen ui-sdk itu seperti mobil yang mesinnya sudah jalan tapi belum dicat. Dia mengurus keyboard, focus, pilihan, cara menutup, dan ARIA (penanda untuk screen reader) yang dibutuhkan. Dia tidak membawa style sama sekali, jadi tampilannya terserah kamu. Tiap komponen punya alamat import sendiri, seperti `@ui-sdk/react/select`.",
         },
         {
           title: "Cek pemahamanmu",
@@ -25,11 +30,11 @@ export const uiSdk: LessonTexts["paths"]["ui-sdk"] = {
         },
         {
           title: "Import",
-          question: "Select di-import dari mana?",
+          question: "Dialog di-import dari mana?",
           options: [
             "@ui-sdk/react",
-            "@ui-sdk/react/select",
-            "@ui-sdk/core/internal/select",
+            "@ui-sdk/react/dialog",
+            "@ui-sdk/core/internal/dialog",
           ],
           why: "Tiap komponen punya alamat import sendiri. Jangan pernah import dari path internal",
         },
@@ -98,18 +103,18 @@ export const uiSdk: LessonTexts["paths"]["ui-sdk"] = {
       blocks: [
         {
           title: "Ruangan dengan satu pintu",
-          body: "Dialog itu seperti kamar pas: kamu masuk, tokonya menunggu di luar, dan kamu keluar lewat pintu yang sama. `DialogTrigger` membukanya, `DialogContent` membungkus isinya, dan `DialogTitle` memberinya nama.",
+          body: "Dialog itu seperti kamar pas: kamu masuk, tokonya menunggu di luar, dan kamu keluar lewat pintu yang sama. `DialogTrigger` membukanya, `DialogContent` membungkus isinya, dan `DialogTitle` memberinya nama. Setelah ditutup, focus kembali ke trigger. `onOpenChange` mendengar tiap perubahan, lengkap dengan `reason`-nya.",
         },
         {
           title: "Keluar ruangan",
           question:
-            "Seseorang menekan Escape untuk menutup dialog. Focus pindah ke mana?",
+            "Seseorang cuma memakai keyboard. Tombol kesepuluh di halaman membuka dialog, lalu dia menutupnya dengan Escape. Tab berikutnya membawanya ke mana?",
           options: [
-            "Ke bagian atas halaman",
+            "Ke link pertama di halaman",
             "Tidak ke mana-mana, focus-nya hilang",
-            "Kembali ke trigger",
+            "Ke tombol kesebelas",
           ],
-          why: "Focus kembali ke tombol yang membukanya, jadi pengguna keyboard tidak kehilangan posisi",
+          why: "Focus sudah kembali ke tombol kesepuluh, jadi dia lanjut dari sana dan tidak kehilangan posisi",
         },
         {
           title: "Kendalikan dialog",
@@ -163,7 +168,7 @@ export const uiSdk: LessonTexts["paths"]["ui-sdk"] = {
       blocks: [
         {
           title: "Label di sakelar",
-          body: "Sederet sakelar lampu tanpa label bikin orang main tebak-tebakan. Screen reader dan agent menemukan kontrol dari namanya, jadi beri label di tiap kontrol: `FieldLabel` di dalam `Field`, atau `aria-label` kalau tidak ada teks yang terlihat.",
+          body: "Sederet sakelar lampu tanpa label bikin orang main tebak-tebakan. Screen reader dan agent menemukan kontrol dari namanya, jadi beri label di tiap kontrol: `FieldLabel` di dalam `Field`, atau `aria-label` kalau tidak ada teks yang terlihat. Tombol keyboard sudah disediakan: Tab pindah ke sebuah kontrol, dan Space menekannya.",
         },
         {
           title: "Beri nama tombol ikon",
@@ -181,6 +186,53 @@ export const uiSdk: LessonTexts["paths"]["ui-sdk"] = {
             "Sebuah Switch sedang mendapat focus. Tombol apa yang menyalakan atau mematikannya?",
           options: ["Space", "Tab", "Escape"],
           why: "Space membalik keadaannya. Handler-nya sudah ditulis ui-sdk, bukan kamu",
+        },
+      ],
+    },
+    "checkpoint-basic": {
+      title: "Dialog pengaturan",
+      summary: "Dialog yang bisa dipakai tanpa mouse dan tanpa melihat layar",
+      blocks: [
+        {
+          title: "Pengaturan untuk semua orang",
+          body: "Sebuah aplikasi butuh dialog pengaturan pertamanya: satu tombol membukanya, satu switch menyalakan email, dan satu ikon menutupnya. Sebagian penggunanya tidak pernah memegang mouse, dan sebagian tidak pernah melihat layarnya. Buat bagian demi bagian, supaya mereka juga bisa memakainya.",
+        },
+        {
+          title: "Switch-nya",
+          prompt:
+            "Return sebuah Switch, dengan thumb di dalamnya, yang selalu sama dengan `on` dan mengubahnya saat ditekan. Tidak ada teks di sebelahnya, dan screen reader harus menyebutnya `Email me`",
+          hints: [
+            "Dia butuh tiga hal: apa yang ditampilkan, apa yang dilakukan saat ditekan, dan nama",
+            "Di sini kamu yang memegang state, jadi switch minta kamu yang mengubahnya. Dan tanpa teks di layar, namanya ditaruh di atribut",
+            "Beri Switch checked, onCheckedChange, dan aria-label, lalu taruh SwitchThumb di antara tag-nya",
+          ],
+        },
+        {
+          title: "Jalan masuk",
+          prompt:
+            "Tulis tag pembuka Dialog yang dikendalikan `open`, dan trigger bertuliskan `Settings`. Trigger-nya punya class `bg-white`, dan `bg-gray-100` selama dialognya terbuka",
+          hints: [
+            "Dua tag: satu memegang state, dan satu di dalamnya yang ditekan orang",
+            "Aturan dialog sama dengan switch, cuma nilainya bernama open. Warna trigger bisa membaca tanda yang sudah ada di part itu",
+            "Dialog dapat open dan onOpenChange. DialogTrigger dapat satu className berisi bg-white dan data-open:bg-gray-100",
+          ],
+        },
+        {
+          title: "Jalan keluar",
+          prompt:
+            "Tulis isi DialogContent: judul bertuliskan `Settings`, dan tombol tutup yang cuma menampilkan XIcon. Screen reader harus menyebutnya `Close settings`",
+          hints: [
+            "Dua part, berurutan. Nama keduanya sudah ada di import",
+            "Yang satu berisi kata. Yang lain cuma ikon, jadi namanya dari mana?",
+            "DialogTitle berisi kata Settings. DialogClose dapat aria-label dan berisi XIcon",
+          ],
+        },
+        {
+          title: "Kelihatannya sama",
+          question:
+            "Seorang rekan setim mau mengganti Switch dengan div yang punya click handler, karena kelihatannya persis sama. Siapa yang jadi tidak bisa memakai pengaturannya, dan apa yang tadinya dikerjakan Switch untuk mereka?",
+          sample:
+            "Orang yang memakai keyboard jadi tidak bisa apa-apa: div tidak dapat focus waktu mereka menekan Tab, dan Space tidak melakukan apa-apa. Orang yang memakai screen reader tidak mendengar bahwa ada switch, atau apakah switch itu menyala. Semua itu dikerjakan Switch sendiri, jadi dengan div kita harus membuatnya lagi dari awal.",
         },
       ],
     },

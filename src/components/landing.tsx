@@ -5,6 +5,7 @@ import { AccountButton, useAccount } from "@/components/account"
 import { Brand } from "@/components/brand"
 import { HashLab } from "@/components/lesson/hash-lab"
 import { LanguageButton } from "@/components/language"
+import { LevelMark, useLevelRange } from "@/components/level"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -18,6 +19,7 @@ import { Separator } from "@/components/ui/separator"
 import { useLessons, useUi } from "@/i18n"
 import { useSnapshot } from "@/hooks/use-progress"
 import { currentStats } from "@/lib/learner"
+import type { CatalogPath } from "@/lessons"
 import { cn } from "@/lib/utils"
 
 type StartLink = {
@@ -34,13 +36,13 @@ function useStartLink(): StartLink {
   const { paths } = useLessons()
   const snap = useSnapshot(useLoaderData({ from: "/" }).snapshot)
   const { stats, current } = currentStats(paths, snap)
-  if (!current || !stats.some((s) => s.steps > 0))
+  if (!current || !stats.some((s) => s.started))
     return { label: t.startHashing, path: "hashing", lesson: "what" }
   return {
     label: t.continueLearning,
     returning: true,
     path: current.path.slug,
-    lesson: current.path.lessons[current.nextIndex].slug,
+    lesson: (current.next ?? current.levels[0].lessons[0]).lesson.slug,
   }
 }
 
@@ -141,31 +143,7 @@ export function Landing() {
           <h2 className="text-2xl font-semibold tracking-tight">{t.pick}</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {paths.map((p) => (
-              <Card
-                key={p.slug}
-                className="group relative rounded-2xl transition-shadow hover:ring-foreground/25"
-              >
-                <CardHeader>
-                  <CardTitle>
-                    <Link
-                      to="/paths/$path"
-                      params={{ path: p.slug }}
-                      className="after:absolute after:inset-0"
-                    >
-                      {p.title}
-                    </Link>
-                  </CardTitle>
-                  <CardDescription>{p.summary}</CardDescription>
-                </CardHeader>
-                <CardFooter className="mt-auto gap-3 text-xs text-muted-foreground">
-                  <span>{p.lang}</span>
-                  <span>{ui.common.lessons(p.lessons.length)}</span>
-                  <ArrowRightIcon
-                    className="ml-auto size-3.5 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 group-hover:text-foreground"
-                    aria-hidden="true"
-                  />
-                </CardFooter>
-              </Card>
+              <PathCard key={p.slug} path={p} />
             ))}
           </div>
         </section>
@@ -183,10 +161,42 @@ export function Landing() {
   )
 }
 
+function PathCard({ path }: { path: CatalogPath }) {
+  const range = useLevelRange(path.levels)
+  const t = useUi().common
+  return (
+    <Card className="group relative rounded-2xl transition-shadow hover:ring-foreground/25">
+      <CardHeader>
+        <CardTitle>
+          <Link
+            to="/paths/$path"
+            params={{ path: path.slug }}
+            className="after:absolute after:inset-0"
+          >
+            {path.title}
+          </Link>
+        </CardTitle>
+        <CardDescription>{path.summary}</CardDescription>
+      </CardHeader>
+      <CardFooter className="mt-auto gap-3 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <LevelMark level={path.levels.at(-1)!.id} className="size-3.5" />
+          {range}
+        </span>
+        <span>{t.minutes(path.minutes)}</span>
+        <ArrowRightIcon
+          className="ml-auto size-3.5 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 group-hover:text-foreground"
+          aria-hidden="true"
+        />
+      </CardFooter>
+    </Card>
+  )
+}
+
 function TryCard() {
   const [done, setDone] = useState(false)
   const hashing = useLessons().getPath("hashing")!
-  const first = hashing.lessons[0]
+  const first = hashing.levels[0].lessons[0]
   const ui = useUi()
   const t = ui.landing
 

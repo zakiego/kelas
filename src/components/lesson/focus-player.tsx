@@ -27,6 +27,13 @@ type Props = {
   // The finish screen's only action.
   next: ReactNode
   finishTitle: string
+  // One quiet line under it.
+  finishNote?: string
+  // A checkpoint opened before its lessons. No hints, no answers and no tutor, so
+  // passing it means something.
+  solo?: boolean
+  // In a checkpoint, seeing the sample essay doesn't finish the step.
+  mustPass?: boolean
 }
 
 // One step per screen. Check inside the step, Continue in the bar at the bottom.
@@ -37,6 +44,9 @@ export function FocusPlayer({
   onExit,
   next,
   finishTitle,
+  finishNote,
+  solo = false,
+  mustPass = false,
 }: Props) {
   const t = useUi()
   const total = blocks.length
@@ -59,6 +69,9 @@ export function FocusPlayer({
   // screen. What's typed and not right yet comes back either way, see drafts.ts.
   const [answered, setAnswered] = useState<number[]>([])
   const [finishedHere, setFinishedHere] = useState(false)
+  // The last right answer ends `solo`, but the step it's on doesn't change for it.
+  const [endedSolo, setEndedSolo] = useState(false)
+  const alone = solo || endedSolo
   const [kept] = useState(() => new Map<number, Kept>())
   const isFinished = (steps: number[]) =>
     blocks.every((_, i) => steps.includes(i))
@@ -66,7 +79,10 @@ export function FocusPlayer({
 
   const finishStep = (i: number) => {
     setAnswered((prev) => [...prev, i])
-    if (!isFinished(done) && isFinished([...done, i])) setFinishedHere(true)
+    if (!isFinished(done) && isFinished([...done, i])) {
+      setFinishedHere(true)
+      setEndedSolo(solo)
+    }
     complete(i)
   }
 
@@ -96,7 +112,7 @@ export function FocusPlayer({
     isRead,
     stepDone,
     content: contentRef,
-    enabled: loaded && !finished,
+    enabled: loaded && !finished && !alone,
   })
   const tutorOn = tutor.open
   const [mac, setMac] = useState(true)
@@ -145,7 +161,7 @@ export function FocusPlayer({
             {Math.min(index + 1, total)}/{total}
           </span>
           {ready && !finished && <LessonSettings />}
-          {ready && !finished && (
+          {ready && !finished && !alone && (
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -174,9 +190,14 @@ export function FocusPlayer({
             <span className="grid size-20 animate-rise place-items-center rounded-full bg-ok text-white">
               <CheckIcon className="size-9" strokeWidth={3} />
             </span>
-            <h1 className="animate-rise text-2xl font-semibold tracking-tight">
-              {finishTitle}
-            </h1>
+            <div className="flex animate-rise flex-col gap-1.5">
+              <h1 className="text-2xl font-semibold tracking-tight">
+                {finishTitle}
+              </h1>
+              {finishNote && (
+                <p className="text-muted-foreground">{finishNote}</p>
+              )}
+            </div>
             <div className="flex w-full animate-rise flex-col gap-2">
               {next}
               <Button
@@ -214,6 +235,11 @@ export function FocusPlayer({
                 <h1 className="text-2xl leading-tight font-semibold tracking-tight">
                   {block.title}
                 </h1>
+                {alone && index === 0 && (
+                  <p className="text-[0.8125rem] text-muted-foreground">
+                    {t.player.noHelp}
+                  </p>
+                )}
               </div>
               <div
                 className={cn(
@@ -230,6 +256,8 @@ export function FocusPlayer({
                   kept={review ? kept.get(index) : undefined}
                   onKeep={(k) => kept.set(index, k)}
                   onDone={() => finishStep(index)}
+                  solo={alone}
+                  mustPass={mustPass}
                   hideReadButton
                 />
               </div>

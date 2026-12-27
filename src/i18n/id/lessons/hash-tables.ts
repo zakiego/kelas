@@ -3,7 +3,16 @@ import type { LessonTexts } from "@/lessons/all"
 export const hashTables: LessonTexts["paths"]["hash-tables"] = {
   title: "Cara kerja hash table",
   summary: "Pakai hash untuk menemukan apa pun dalam satu langkah",
-  lang: "Pemula",
+  levels: {
+    basic: {
+      goal: "menemukan apa pun lewat namanya dalam satu langkah",
+      needs: "Loop dan function di JavaScript",
+    },
+    intermediate: {
+      goal: "membuat hash table sendiri, dengan tempat untuk key yang bentrok",
+      needs: "Apa itu hash",
+    },
+  },
   lessons: {
     why: {
       title: "Kenapa pakai table",
@@ -40,7 +49,7 @@ export const hashTables: LessonTexts["paths"]["hash-tables"] = {
         {
           title: "Ubah huruf jadi angka",
           prompt:
-            "Semua key ada di bucket 0 karena `sum` tidak pernah bertambah. Tambahkan angka tiap huruf di `key` ke situ",
+            "Semua key ada di bucket 0 karena `sum` tidak pernah bertambah. Tambahkan angka tiap huruf di `key` ke situ. `charCodeAt(0)` memberi angka dari sebuah huruf",
           cases: ["key-nya dog", "bucket-nya ada 1000"],
           hints: [
             "Jumlah huruf di sebuah key bisa berapa saja, jadi kamu harus mendatanginya satu per satu",
@@ -193,8 +202,147 @@ export const hashTables: LessonTexts["paths"]["hash-tables"] = {
           title: "Cek pemahamanmu",
           question:
             'Kamu memanggil ages.get("zoe") padahal zoe tidak pernah di-set. Apa yang kembali?',
-          options: ["0", "Error", "undefined"],
+          options: ["undefined", "Error", "0"],
           why: "Key yang tidak ada tidak punya nilai, jadi get mengembalikan undefined",
+        },
+      ],
+    },
+    pairs: {
+      title: "Simpan nilainya juga",
+      summary: "Harga atau angka untuk tiap key",
+      blocks: [
+        {
+          title: "Label dan isi kotaknya",
+          body: "Table-mu bisa bilang apakah sebuah key ada, tapi `Map` yang asli juga menyimpan sesuatu bersamanya, misalnya harga. Seperti tempat penitipan yang mengikat tiketmu ke tasmu, jadi keduanya selalu bersama. Bucket-nya menyimpan daftar kecil berisi dua: key dulu, lalu nilainya.",
+          code: 'const pair = ["tea", 2]\npair[0] // key\npair[1] // nilainya\npair[1] = 3 // mengganti nilainya',
+        },
+        {
+          title: "Simpan sepasang",
+          prompt:
+            "Tulis isi `set`. Dia menaruh key dan nilainya, sebagai satu pasangan, di bucket milik key itu",
+          cases: ["dua key berbagi satu bucket"],
+          hints: [
+            "Gerakannya sama dengan menyimpan key. Yang beda cuma isinya",
+            "Pasangan itu daftar dengan dua slot. Bagaimana menulisnya dengan key dan value di dalamnya?",
+            "Push [key, value] ke daftar di table[bucket(key, 5)]",
+          ],
+        },
+        {
+          title: "Ambil lagi",
+          prompt:
+            "Tulis isi `get`. Dia cuma membuka bucket milik key itu dan mengembalikan nilai yang jadi pasangannya",
+          cases: [
+            "kamu mencari cat",
+            "a ada di bucket yang salah, karena kamu cuma membuka satu",
+          ],
+          hints: [
+            "cat dan a tinggal di bucket yang sama, jadi membukanya saja belum cukup",
+            "Lihat pasangan di bucket itu satu per satu. Kapan sebuah pasangan itu yang kamu cari?",
+            "Loop table[bucket(key, 5)]. Kalau pair[0] itu key-nya, return pair[1]",
+          ],
+        },
+        {
+          title: "Tanpa key",
+          question:
+            "Supaya hemat tempat, seorang teman cuma menyimpan nilainya: isi bucket jadi [3, 1], bukan pasangan. Apa yang rusak?",
+          options: [
+            "Tidak ketahuan nilai mana milik key mana",
+            "Table-nya jadi lebih lambat",
+            "Tidak ada, hash-nya tetap menemukan yang benar",
+          ],
+          why: "cat dan a berbagi bucket, jadi tanpa key tidak ada yang tahu 3 itu milik siapa",
+        },
+      ],
+    },
+    "checkpoint-basic": {
+      title: "Barang hilang",
+      summary: "Ganti pencarian yang lambat dengan map",
+      blocks: [
+        {
+          title: "Payung nomor 48.211",
+          body: "Sebuah stasiun besar menyimpan semua barang yang tertinggal. Tiap barang dapat label bernomor, lalu masuk ke daftar panjang. Kalau ada yang datang membawa nomor, petugas membaca daftarnya dari atas. Antreannya makin panjang, jadi buat lebih cepat.",
+        },
+        {
+          title: "Dari daftar ke map",
+          prompt:
+            "Tiap item di `found` itu daftar kecil: labelnya dulu, lalu barangnya. Masukkan semuanya ke `byTag`, supaya sebuah label langsung menunjuk ke barangnya",
+          cases: ["ada yang mencari T7", "ada tiga barang yang ditemukan"],
+          hints: [
+            "Tiap item di daftar jadi satu isi map",
+            "Yang kamu pakai untuk mencari itu key-nya. Ada di slot yang mana?",
+            "Loop found, lalu set item[1] di key item[0]",
+          ],
+        },
+        {
+          title: "Hitung tiap jenis",
+          prompt:
+            "Kepala stasiun mau tahu berapa banyak barang dari tiap jenis. Isi `counts`, supaya tiap jenis menunjuk ke jumlahnya",
+          cases: ["yang ditemukan dua buku dan satu ponsel"],
+          hints: [
+            "Ponsel pertama dan ponsel kedua butuh perlakuan yang beda",
+            "Pertama kali, map belum punya jenis itu. Setelahnya, angkanya naik 1",
+            "Di dalam loop: kalau counts sudah punya kind, set ke angka lamanya tambah 1. Kalau belum, set ke 1",
+          ],
+        },
+        {
+          title: "Tanpa nomor",
+          question:
+            "Seseorang kehilangan labelnya. Dia cuma tahu barangnya payung hitam. Seberapa membantu map-nya?",
+          options: [
+            "Sangat, payungnya ketemu dalam satu langkah",
+            "Tidak sama sekali, semua barang harus dicek",
+            "Setengahnya, yang bukan payung dilewati",
+          ],
+          why: "Map cuma bisa langsung menuju key, dan di sini key-nya label. Untuk yang lain, kamu harus melihat semua barang lagi",
+        },
+        {
+          title: "Jelaskan ke atasan",
+          question:
+            "Stasiun itu punya 200.000 barang hilang. Kata kepala stasiun, map pasti juga melihat semuanya, cuma lebih cepat. Jelaskan apa yang dikerjakan petugas dengan daftarnya, dan apa yang dikerjakan map.",
+          sample:
+            "Dengan daftar, kita membaca dari atas sampai labelnya cocok. Untuk barang yang ada di akhir, itu 200.000 kali melihat. Map tidak mencari. Dia mengubah label jadi sebuah tempat dan langsung ke sana, jadi tidak ada bedanya mau ada 200 barang atau 200.000.",
+        },
+      ],
+    },
+    "checkpoint-intermediate": {
+      title: "Map buatanmu",
+      summary: "Ganti nilai, hitung key, rusak hash-nya",
+      blocks: [
+        {
+          title: "Buka tutupnya",
+          body: "Semua bagiannya sudah kamu punya: hash yang memilih bucket, bucket yang dipakai bersama, dan pasangan yang menyimpan nilai bersama key-nya. Sekarang gabungkan dengan cara `Map` yang asli, dan tidak ada lagi rahasia di dalamnya.",
+        },
+        {
+          title: "Set dua kali",
+          prompt:
+            "Di `Map` yang asli, set key yang sama lagi akan mengganti nilainya. Tulis bagian `set` yang belum ada, yang jalan sebelum pasangan baru ditambahkan",
+          cases: [
+            "key kedua di sebuah bucket di-set lagi",
+            "ada key baru yang masuk",
+          ],
+          hints: [
+            "Sebelum menambah pasangan, cari tahu apakah key-nya sudah punya",
+            "Kalau pasangannya ketemu, ganti slot keduanya. Apa yang harus terjadi supaya baris terakhir tidak menambah satu lagi?",
+            "Lewati pasangan di bucket itu satu per satu. Kalau pair[0] itu key-nya, isi pair[1] dengan value lalu return",
+          ],
+        },
+        {
+          title: "Ada berapa isinya",
+          prompt:
+            "`Map` tahu jumlah isinya. Tulis isi `size`, supaya mengembalikan berapa key yang ada di seluruh table",
+          cases: ["table-nya kosong", "satu bucket berisi tiga"],
+          hints: [
+            "table.length memberi tahu jumlah bucket, dan bukan itu yang dicari",
+            "Tiap bucket tahu jumlah pasangannya. Lewati semuanya",
+            "Mulai sum dari 0, loop table, tambahkan length dari tiap bucket, lalu return sum",
+          ],
+        },
+        {
+          title: "Hash yang parah",
+          question:
+            "Seseorang mengubah `bucket` supaya selalu mengembalikan 0. Semua test tetap lolos, tapi dengan sejuta key aplikasinya selambat daftar biasa. Kenapa jawabannya tetap benar, dan kenapa lambat?",
+          sample:
+            "Jawabannya benar karena get tetap membandingkan key di tiap pasangan, jadi dia tidak pernah salah ambil. Lambat karena sejuta pasangan itu semuanya ada di bucket 0. Tugas hash itu menyebar isinya, dan tanpa itu kita kembali mengecek satu per satu.",
         },
       ],
     },
