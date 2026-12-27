@@ -11,6 +11,8 @@ export type Snippet = {
 }
 export type ColorRun = [length: number, color: string]
 
+export type GivenFile = { name: string; src: string; seen?: true }
+
 export type WriteLang = "js" | "ts" | "tsx" | "go" | "http"
 
 // A step where the learner writes the code from an empty editor. It's checked by
@@ -27,12 +29,25 @@ export type WriteBlock = {
   // The first part of `before`, when the learner has already seen or written it. It's
   // folded away until they open it, so a phone doesn't start with a page of old code.
   fold?: string
+  // The other files of a js step, shown read-only next to the editor. The code starts
+  // with main.js. `seen` folds away one the learner knows already.
+  files?: GivenFile[]
+  // The learner's own file, when it isn't main.js. Then `files` has a main.js that
+  // imports from it.
+  file?: string
   // One right way to write the learner's part.
   solution: string
   expected: string
   // The same code again with other given code, so an answer that only fits the
   // values on screen doesn't pass. `when` finishes "It should also work when".
-  cases?: { when: string; before?: string; after?: string; expected: string }[]
+  cases?: {
+    when: string
+    before?: string
+    after?: string
+    // Take the place of the files with the same name.
+    files?: GivenFile[]
+    expected: string
+  }[]
   // TypeScript is stripped before it runs, so ts steps check the types here.
   types?: {
     // Names that need a written type.

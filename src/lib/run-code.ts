@@ -2,34 +2,21 @@ import type { WriteLang } from "@/lessons/types"
 import { headersToJs } from "./cookie-lite"
 import { FAIL_RUNTIME, faultOf, type Fault } from "./fault"
 import { goToJs } from "./go-lite"
+import { SCRIPT_RUNNER } from "./script-runner"
 import { UI_RUNTIME } from "./ui-lite"
 
 export type CallResult = { value?: unknown; error?: Fault }
 export type RunResult =
   { ok: true; values: CallResult[] } | { ok: false; error: Fault }
-type ScriptResult = { logs: string[]; error?: Fault }
-
-const WORKER_SRC = `
-const safe = (v) => { try { structuredClone(v); return v } catch { return String(v) } }
-const msg = (e) => (e && e.fault) || { text: String((e && e.message) || e) }
-const fmt = (v) => typeof v === "string" ? v : (() => { try { return JSON.stringify(v) ?? String(v) } catch { return String(v) } })()
-self.onmessage = (e) => {
-  const { id, mode, src, name, calls } = e.data
-  if (mode === "script") {
-    const logs = []
-    const log = (...args) => logs.push(args.map(fmt).join(" "))
-    const console = { log, info: log, warn: log, error: log }
-    try { new Function("console", src)(console); self.postMessage({ id, logs }) }
-    catch (err) { self.postMessage({ id, logs, error: msg(err) }) }
-    return
-  }
-  let fn
-  try { fn = new Function(src + "\\nreturn typeof " + name + " === 'function' ? " + name + " : undefined")() }
-  catch (err) { self.postMessage({ id, ok: false, error: msg(err) }); return }
-  if (typeof fn !== "function") { self.postMessage({ id, ok: false, error: { text: name + " is not defined" } }); return }
-  const values = calls.map((args) => { try { return { value: safe(fn(...args)) } } catch (err) { return { error: msg(err) } } })
-  self.postMessage({ id, ok: true, values })
-}`
+type ScriptResult = {
+  logs: string[]
+  error?: Fault
+  // A promise was made that nothing resolved. That's only a mistake when the output
+  // is wrong too.
+  pending?: boolean
+}
+// The files of a step by name. It starts with main.js.
+export type Files = Record<string, string>
 
 let worker: Worker | null = null
 let seq = 0
@@ -37,7 +24,7 @@ let seq = 0
 function getWorker() {
   if (!worker) {
     const url = URL.createObjectURL(
-      new Blob([WORKER_SRC], { type: "text/javascript" })
+      new Blob([SCRIPT_RUNNER], { type: "text/javascript" })
     )
     worker = new Worker(url)
   }
@@ -84,7 +71,7 @@ export function runFunction(
 }
 
 // Sucrase is the only part of the runner that isn't in the lesson's own file, because
-// it's 45 KB and only TypeScript steps need it.
+// it's 45 KB and only TypeScript steps and steps with more than one file need it.
 const SLOWEST = 30_000
 const loadSucrase = () =>
   Promise.race([
@@ -98,8 +85,8 @@ type Sucrase = Awaited<ReturnType<typeof loadSucrase>>
 const usesSucrase = (lang: WriteLang) => lang === "ts" || lang === "tsx"
 
 // Starts the download when a step opens, so Run doesn't wait for it.
-export function warmRunner(lang: WriteLang) {
-  if (usesSucrase(lang)) void loadSucrase().catch(() => {})
+export function warmRunner(lang: WriteLang, files = false) {
+  if (files || usesSucrase(lang)) void loadSucrase().catch(() => {})
 }
 
 function toJs(src: string, lang: WriteLang, sucrase?: Sucrase) {
@@ -139,4 +126,42 @@ export async function runScript(
       error: stopped(timeoutMs),
     }
   )
+}
+
+const IMPORT =
+  /\bimport\s+(?:([\w$]+)\s*,?\s*)?(?:\{([^}]*)\}\s*)?from\s*["']([^"']+)["']/g
+
+// Which names a file asks for from which other file. The worker checks them before
+// the file runs, like a browser does.
+const importsOf = (src: string) =>
+  [...src.matchAll(IMPORT)].map(([, whole, list = "", from]) => ({
+    from,
+    names: [
+      ...(whole ? ["default"] : []),
+      ...list
+        .split(",")
+        .map((n) => n.trim().split(/\s+as\s+/)[0])
+        .filter(Boolean),
+    ],
+  }))
+
+// Runs main.js, which can import from the other files.
+export async function runFiles(files: Files, timeoutMs = 2000) {
+  const { transform } = await loadSucrase()
+  const ready: Record<string, object> = {}
+  for (const [name, src] of Object.entries(files)) {
+    try {
+      const { code } = transform(src, {
+        transforms: ["imports"],
+        disableESTransforms: true,
+      })
+      ready[name] = { src: code, imports: importsOf(src) }
+    } catch (err) {
+      return { logs: [], error: faultOf(err) } satisfies ScriptResult
+    }
+  }
+  return post<ScriptResult>({ mode: "script", files: ready }, timeoutMs, {
+    logs: [],
+    error: stopped(timeoutMs),
+  })
 }

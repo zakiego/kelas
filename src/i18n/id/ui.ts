@@ -327,6 +327,16 @@ export const ui: Ui = {
     line: (line, code, text) => `Baris ${line}: ${explainType(code, text)}`,
     stopped: (seconds) =>
       `Dihentikan setelah ${seconds} detik. Loop-nya tidak pernah selesai?`,
+    timersForever: () =>
+      "Ada timer yang terus berulang dan tidak ada yang menghentikannya, jadi kodenya tidak pernah selesai",
+    neverSettles: () =>
+      "Kodenya berakhir saat masih menunggu. Ada promise yang tidak pernah dapat jawaban",
+    unhandled: (reason) =>
+      `Ada promise yang gagal dan tidak ada yang menangkapnya: ${reason}`,
+    awaitOutside: () => "await cuma bisa dipakai di dalam function async",
+    noFile: (name) =>
+      `Tidak ada file bernama ${name}. Awali dengan ./ dan akhiri dengan .js`,
+    noExport: (name, file) => `${file} tidak meng-export ${name}`,
     noPart: (part) => `Tidak ada ${part} di yang kamu return`,
     noThumb: () => "Switch-nya belum punya thumb di dalam",
     ignoresOpen: () => "Dialog-nya tidak mengikuti open",

@@ -137,7 +137,19 @@ const ENGINE: Rule[] = [
     "Nilainya $1$2, jadi tidak ada isinya yang bisa diambil",
   ],
   [/^(\S+) is not a function(?:\..*)?$/, "$1 bukan function"],
-  [/^(\S+) is not iterable$/, "$1 tidak bisa di-loop"],
+  [
+    /^(?:Cannot destructure property '\S+' .*|Right side of assignment cannot be destructured)$/,
+    "Tidak ada object yang bisa dibongkar di sini",
+  ],
+  [
+    /^(?:Cannot assign to read only property '(.+?)' of .*|"(.+?)" is read-only)$/,
+    "$1$2 tidak bisa diganti",
+  ],
+  [/^(\S+) is not iterable.*$/, "$1 tidak bisa di-loop atau disebar"],
+  [
+    /^(?:.* is not valid JSON|.* in JSON at position .*|Unexpected end of JSON input|JSON Parse error: .*|JSON\.parse: .*)$/,
+    "Teks ini bukan JSON yang utuh",
+  ],
   [
     /^missing \) after argument list$/,
     "Kurung tutup ) belum ada di akhir pemanggilan function",
