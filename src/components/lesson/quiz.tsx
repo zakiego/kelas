@@ -42,8 +42,14 @@ export function Quiz({
   const last = picked.at(-1)
 
   return (
-    <div className="flex flex-col gap-2.5" role="group" aria-label={question}>
-      <p className="mb-1 text-[0.9375rem] font-semibold">{question}</p>
+    <div
+      className="flex flex-col gap-2.5"
+      role="group"
+      aria-label={question.replaceAll("`", "")}
+    >
+      <p className="mb-1 text-[0.9375rem] font-semibold">
+        <RichText text={question} />
+      </p>
       <GivenTables tables={tables} />
       {code && (
         <div className="mb-1.5">

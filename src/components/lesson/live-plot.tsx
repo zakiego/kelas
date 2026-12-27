@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useLang, useUi } from "@/i18n"
-import type { Plot, WriteLang } from "@/lessons/types"
+import type { Plot, WriteBlock } from "@/lessons/types"
 import { reduceMotion } from "@/lib/motion"
-import { python } from "@/lib/python"
+import { python, usesNumpy } from "@/lib/python"
 import { runFunction } from "@/lib/run-code"
 import { cn } from "@/lib/utils"
 
@@ -25,10 +25,18 @@ function drawing(spots) {
   return { line: spots.map((x) => (${line})), walk: ${walk ?? "null"} }
 }`
 
-async function draw(plot: Plot, src: string, spots: number[], lang: WriteLang) {
-  if (lang === "py")
+async function draw(
+  plot: Plot,
+  src: string,
+  spots: number[],
+  block: WriteBlock
+) {
+  if (block.lang === "py")
     return python()!
-      .draw(src, plot, spots)
+      .draw(src, plot, spots, {
+        files: block.files,
+        numpy: usesNumpy(block),
+      })
       .catch(() => undefined)
   const res = await runFunction(drawingCode(plot, src), "drawing", [[spots]])
   return res.ok ? (res.values[0].value as Drawing | undefined) : undefined
@@ -61,13 +69,13 @@ function useSlide(to: number[] | null) {
 // points is what their code returned.
 export function LivePlot({
   plot,
-  lang,
+  block,
   src,
   onDrawn,
 }: {
   plot: Plot
-  // What the step's code is written in.
-  lang: WriteLang
+  // The step it belongs to.
+  block: WriteBlock
   // The step's whole code, or nothing before the first run.
   src?: string
   onDrawn?: () => void
@@ -87,7 +95,7 @@ export function LivePlot({
     )
     // The points come last, to know how far the line is from each one.
     const all = [...spots, ...points.map((p) => p[0])]
-    void draw(plot, src, all, lang).then((got) => {
+    void draw(plot, src, all, block).then((got) => {
       if (!live) return
       setRuns(([was]) => [got || { line: [], walk: null }, was])
     })

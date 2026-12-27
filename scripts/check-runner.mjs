@@ -482,6 +482,8 @@ for (const path of buildLessons().paths)
   for (const lesson of path.levels.flatMap((l) => l.lessons))
     for (const [i, b] of lesson.blocks.entries()) {
       if (b.kind !== "write" || b.lang !== "js" || b.files || b.page) continue
+      // These need the servers around them, and check:web is about those.
+      if (b.web !== undefined) continue
       const src = joinCode(b.before, b.solution, b.after)
       same(
         `marked: ${path.slug}/${lesson.slug} step ${i + 1}`,

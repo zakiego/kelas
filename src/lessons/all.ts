@@ -16,9 +16,11 @@ import { howLlmsWork } from "./paths/how-llms-work"
 import { howTheWebWorks } from "./paths/how-the-web-works"
 import { javascript } from "./paths/javascript"
 import { jwt } from "./paths/jwt"
+import { logInWithAnotherSite } from "./paths/log-in-with-another-site"
 import { machineLearning } from "./paths/machine-learning"
 import { passwords } from "./paths/passwords"
 import { python } from "./paths/python"
+import { sql } from "./paths/sql"
 import { typescript } from "./paths/typescript"
 import { uiSdk } from "./paths/ui-sdk"
 import { tracks } from "./tracks"
@@ -29,6 +31,7 @@ const paths = [
   javascript,
   python,
   howTheWebWorks,
+  sql,
   typescript,
   uiSdk,
   hashing,
@@ -37,6 +40,7 @@ const paths = [
   passwords,
   jwt,
   auth,
+  logInWithAnotherSite,
   go,
   howLlmsWork,
   machineLearning,
