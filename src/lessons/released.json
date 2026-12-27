@@ -222,5 +222,17 @@
   "sql/once": 6,
   "sql/placeholder": 6,
   "sql/transaction": 5,
-  "sql/unique": 6
+  "sql/unique": 6,
+  "python/checkpoint-intermediate": 6,
+  "python/classes": 6,
+  "python/list-in-one-line": 5,
+  "python/named-arguments": 5,
+  "python/numbers-in-bulk": 7,
+  "python/read-a-file": 5,
+  "python/rows-and-columns": 6,
+  "python/shapes-that-fit": 6,
+  "python/two-at-once": 5,
+  "python/two-tags": 5,
+  "python/use-whats-there": 5,
+  "python/when-it-goes-wrong": 6
 }

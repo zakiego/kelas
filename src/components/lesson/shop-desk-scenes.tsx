@@ -127,12 +127,12 @@ const Card = ({
 // Drawer: without an index every book is looked at. The drawer has a card for each one,
 // by the alphabet, and a card says where to walk. A new book needs a new card too.
 function DrawerScene({ at, wide }: SceneProps) {
-  const [w, h] = wide ? [640, 330] : [320, 520]
-  const floor = wide ? 268 : 236
+  const [w, h] = wide ? [640, 336] : [320, 540]
+  const floor = wide ? 272 : 250
   const across = 6
   const spot = (i: number): Point => [
-    (wide ? 44 : 34) + (i % across) * (wide ? 47 : 42) + (i >= 12 ? 0 : 0),
-    104 + Math.floor(i / across) * 102,
+    (wide ? 44 : 34) + (i % across) * (wide ? 47 : 42),
+    104 + Math.floor(i / across) * 114,
   ]
   const added = at === 4
   const cards = [
@@ -140,13 +140,13 @@ function DrawerScene({ at, wide }: SceneProps) {
   ]
   if (added) cards.push({ writer: NEW, place: 13 })
   cards.sort((a, b) => (a.writer < b.writer ? -1 : 1))
-  const cabinet: Point = wide ? [470, 32] : [92, 262]
+  const cabinet: Point = wide ? [470, 30] : [92, 280]
   const target = spot(WANTED)
-  const beside: Point = [target[0] + (wide ? 34 : 34), floor + (wide ? 36 : 0)]
+  const beside = target[0] + 34
   const clerk: Point = wide
-    ? [at === 1 ? 300 : at === 3 ? beside[0] : 366, 306]
-    : [at === 1 ? 286 : 226, 506]
-  const ask: Point = wide ? [590, 312] : [284, 506]
+    ? [at === 1 ? 300 : at === 3 ? beside : 366, 312]
+    : [at === 1 ? 206 : 226, 526]
+  const ask: Point = wide ? [590, 318] : [286, 526]
 
   return (
     <>
@@ -191,7 +191,7 @@ function DrawerScene({ at, wide }: SceneProps) {
           x={-70}
           y={-14}
           width={140}
-          height={wide ? 244 : 236}
+          height={249}
           rx={5}
           fill={ink.wood}
           stroke={ink.plank}
@@ -263,8 +263,8 @@ export function DrawerFigure() {
   return (
     <SceneFigure
       scene={DrawerScene}
-      narrow={[320, 520]}
-      wide={[640, 330]}
+      narrow={[320, 540]}
+      wide={[640, 336]}
       text={useWords(words).drawer}
     />
   )
@@ -291,7 +291,7 @@ const Coin = () => (
 )
 
 // A jar on 0,0 with room for seven coins of 10.
-const Jar = ({ name, amount }: { name: string; amount: number }) => (
+const Jar = () => (
   <>
     <rect
       x={-25}
@@ -313,12 +313,6 @@ const Jar = ({ name, amount }: { name: string; amount: number }) => (
       strokeWidth={2.4}
     />
     <rect x={-20} y={-90} width={40} height={9} rx={3} fill={ink.soft} />
-    <Label at={[0, 20]} size={13} fill={ink.dark}>
-      {name}
-    </Label>
-    <Label at={[0, 37]} size={14} fill={ink.dark} mono>
-      {amount}
-    </Label>
   </>
 )
 
@@ -327,9 +321,9 @@ const Jar = ({ name, amount }: { name: string; amount: number }) => (
 function HalfwayScene({ at, wide }: SceneProps) {
   const [w, h] = wide ? [640, 324] : [320, 440]
   const floor = wide ? 252 : 330
-  const shelf = wide ? 226 : 300
+  const shelf = wide ? 196 : 268
   const jars: Record<"ana" | "budi", Point> = wide
-    ? { ana: [196, shelf], budi: [444, shelf] }
+    ? { ana: [180, shelf], budi: [460, shelf] }
     : { ana: [84, shelf], budi: [236, shelf] }
   const lost = at === 2
   const dark = at === 1 || at === 4
@@ -358,14 +352,14 @@ function HalfwayScene({ at, wide }: SceneProps) {
             strokeWidth={6}
           />
           {["BEGIN", "Ana -20", "Budi +20", "COMMIT"].map((line, i) => {
-            const shown =
-              at === 3 ? i < 3 : at === 5 ? true : at === 4 ? i < 2 : false
+            const shown = at === 5 || (at === 3 && i < 3)
             return (
               <Move
                 key={line}
                 to={[-90, 14 + i * 19]}
                 show={shown}
-                delay={at === 3 || at === 5 ? i * 260 : 0}
+                // The dark comes first, and then what was written is gone.
+                delay={at === 4 ? 900 : shown ? i * 260 : 0}
               >
                 <Label
                   at={[0, 0]}
@@ -398,7 +392,7 @@ function HalfwayScene({ at, wide }: SceneProps) {
           </Move>
         </Move>
       </g>
-      <Plank from={[wide ? 130 : 34, shelf]} to={wide ? 510 : 286} />
+      <Plank from={[wide ? 118 : 34, shelf]} to={wide ? 522 : 286} />
       {(["ana", "budi"] as const).map((who) => {
         const count = who === "ana" ? ana : budi
         return (
@@ -413,14 +407,7 @@ function HalfwayScene({ at, wide }: SceneProps) {
                 <Coin />
               </Move>
             ))}
-            <g transform="translate(0 12)">
-              <g transform="translate(0 -12)">
-                <Jar
-                  name={who === "ana" ? "Ana" : "Budi"}
-                  amount={count * 10}
-                />
-              </g>
-            </g>
+            <Jar />
           </g>
         )
       })}
@@ -464,17 +451,27 @@ function HalfwayScene({ at, wide }: SceneProps) {
           mood={lost ? "sad" : dark ? "oh" : moved ? "happy" : "calm"}
         />
       </g>
-      {/* The power fails. Eyes and jars can still be seen. */}
+      {/* The power fails. What's in the jars can still be read. */}
       <rect
         width={w}
         height={h}
         fill="oklch(0.16 0.03 280)"
         style={{
-          opacity: dark ? 0.72 : 0,
+          opacity: dark ? 0.62 : 0,
           transition: `opacity 160ms ease ${dark ? 700 : 0}ms`,
         }}
         className="motion-reduce:delay-0!"
       />
+      {(["ana", "budi"] as const).map((who) => (
+        <g key={who} transform={`translate(${jars[who].join()})`}>
+          <Label at={[0, 28]} size={13} fill={ink.paper}>
+            {who === "ana" ? "Ana" : "Budi"}
+          </Label>
+          <Label at={[0, 47]} size={16} fill={ink.paper} mono>
+            {(who === "ana" ? ana : budi) * 10}
+          </Label>
+        </g>
+      ))}
       <Move
         to={[w - (wide ? 74 : 36), wide ? 62 : 172]}
         show={dark}
