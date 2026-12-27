@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { useWords } from "@/i18n"
-import { words } from "./figures/words/program"
+import { words } from "./figures/words/engine"
 import {
   ANA,
   Bowl,

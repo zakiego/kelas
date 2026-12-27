@@ -184,7 +184,6 @@ function HashGrid({
         return (
           <span
             key={flipped ? `${hash}-${i}` : i}
-            data-changed={compare && compare[i] !== c ? "" : undefined}
             className={cn(
               "grid h-6.5 place-items-center rounded transition-colors",
               tone === "muted" && "text-muted-foreground",

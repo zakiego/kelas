@@ -135,7 +135,8 @@ function check({ src, typed = [], probes = [] }: TypeRequest): TypeResult {
     main += `;{\n${p}\n}\n`
     return [from, main.length]
   })
-  const p = program(main)
+  // Makes it a module, so `await` works at the top like it does when it runs.
+  const p = program(`${main}export {}\n`)
   const file = p.getSourceFile("/main.ts")!
   const found = [
     ...p.getSyntacticDiagnostics(file),

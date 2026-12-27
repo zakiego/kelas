@@ -1,26 +1,32 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Link, useLoaderData } from "@tanstack/react-router"
-import { ArrowRightIcon, CheckIcon } from "lucide-react"
+import advanced from "@/assets/landing/advanced.webp"
+import advancedWide from "@/assets/landing/advanced-wide.webp"
+import basic from "@/assets/landing/basic.webp"
+import basicWide from "@/assets/landing/basic-wide.webp"
+import firstStep from "@/assets/landing/first-step-wide.webp"
+import intermediate from "@/assets/landing/intermediate.webp"
+import intermediateWide from "@/assets/landing/intermediate-wide.webp"
 import { AccountButton, useAccount } from "@/components/account"
 import { Brand } from "@/components/brand"
-import { HashLab } from "@/components/lesson/hash-lab"
 import { LanguageButton } from "@/components/language"
-import { LevelMark, useLevelRange } from "@/components/level"
+import { LevelMark } from "@/components/level"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import { useLessons, useUi } from "@/i18n"
+import { Input } from "@/components/ui/input"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useSnapshot } from "@/hooks/use-progress"
-import { currentStats } from "@/lib/learner"
-import type { CatalogPath } from "@/lessons"
+import { useLessons, useUi } from "@/i18n"
+import { LEVELS, type LevelId } from "@/lessons/types"
+import { homeStats } from "@/lib/learner"
+import { sha256 } from "@/lib/sha256"
 import { cn } from "@/lib/utils"
+
+// The Kelas mark as a place: three steps and a ball that stands on the picked one.
+const PICTURES: Record<LevelId, { wide: string; narrow: string }> = {
+  basic: { wide: basicWide, narrow: basic },
+  intermediate: { wide: intermediateWide, narrow: intermediate },
+  advanced: { wide: advancedWide, narrow: advanced },
+}
 
 type StartLink = {
   label: string
@@ -29,28 +35,34 @@ type StartLink = {
   returning?: boolean
 }
 
-// A new visitor starts the hashing path. Someone with progress goes back to
-// the lesson they left, the same rule the app home uses.
+// A new visitor starts at the very first lesson. Someone with progress goes to the
+// lesson Home would offer, or back into their last path when all of them are finished.
 function useStartLink(): StartLink {
   const t = useUi().landing
-  const { paths } = useLessons()
-  const snap = useSnapshot(useLoaderData({ from: "/" }).snapshot)
-  const { stats, current } = currentStats(paths, snap)
-  if (!current || !stats.some((s) => s.started))
-    return { label: t.startHashing, path: "hashing", lesson: "what" }
+  const { paths, tracks } = useLessons()
+  const { snapshot, track } = useLoaderData({ from: "/" })
+  const snap = useSnapshot(snapshot)
+  const { stats, current } = homeStats(paths, tracks, track, snap)
+  if (!stats.some((s) => s.started))
+    return {
+      label: t.start,
+      path: paths[0].slug,
+      lesson: paths[0].levels[0].lessons[0].slug,
+    }
+  const at =
+    current ?? stats.find((s) => s.path.slug === snap.last?.path) ?? stats[0]
   return {
     label: t.continueLearning,
     returning: true,
-    path: current.path.slug,
-    lesson: (current.next ?? current.levels[0].lessons[0]).lesson.slug,
+    path: at.path.slug,
+    lesson: (at.next ?? at.levels[0].lessons[0]).lesson.slug,
   }
 }
 
 function StartButton({ link }: { link: StartLink }) {
   return (
     <Button
-      size="lg"
-      className="h-11 px-5 text-[0.9375rem]"
+      className="h-10 rounded-full px-5 text-[0.9375rem] lg:h-8 lg:px-4 lg:text-[0.8125rem] xl:text-xs"
       render={
         <Link
           to="/paths/$path/$lesson"
@@ -59,7 +71,6 @@ function StartButton({ link }: { link: StartLink }) {
       }
     >
       {link.label}
-      <ArrowRightIcon data-icon="inline-end" />
     </Button>
   )
 }
@@ -67,198 +78,222 @@ function StartButton({ link }: { link: StartLink }) {
 export function Landing() {
   const start = useStartLink()
   const { user } = useAccount()
-  const { paths } = useLessons()
+  const { tracks } = useLessons()
   const ui = useUi()
   const t = ui.landing
 
   return (
-    <div className="landing min-h-svh bg-background text-foreground">
-      <header className="sticky top-0 z-10 border-b bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6">
-          <Brand />
+    <div className="landing relative min-h-svh bg-background text-foreground">
+      <header className="absolute inset-x-0 top-0 z-10 flex h-16 items-center px-(--pad) lg:h-14">
+        <Brand />
+        {(user || start.returning) && (
           <Button
             variant="ghost"
             size="sm"
-            className="ml-3 text-muted-foreground"
-            render={<Link to="/paths" />}
+            className="ml-3"
+            render={<Link to="/home" />}
           >
-            {ui.nav.paths}
+            {ui.nav.home}
           </Button>
-          {(user || start.returning) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground"
-              render={<Link to="/home" />}
-            >
-              {ui.nav.home}
-            </Button>
-          )}
-          <div className="ml-auto flex items-center gap-1">
-            <LanguageButton />
-            <AccountButton />
-          </div>
+        )}
+        <div className="ml-auto flex items-center gap-1">
+          <LanguageButton />
+          <AccountButton />
         </div>
       </header>
 
       <main>
-        <section className="relative overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] mask-[radial-gradient(ellipse_70%_60%_at_70%_40%,#000_10%,transparent_75%)] bg-size-[32px_32px] opacity-70"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_45%_at_72%_42%,color-mix(in_oklch,var(--ok)_10%,transparent),transparent)]"
-          />
+        <Hero start={start} />
 
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 md:pt-20 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-16 lg:pt-24 lg:pb-28">
-            <div className="flex flex-col items-start gap-5">
-              <h1 className="max-w-[14ch] text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-                {t.title}
-              </h1>
-              <p className="max-w-md text-base text-muted-foreground sm:text-lg">
-                {t.subtitle}
-              </p>
-              <div className="flex flex-wrap items-center gap-2 pt-2">
-                <StartButton link={start} />
-                <Button
-                  size="lg"
-                  variant="ghost"
-                  className="h-11 px-4 text-[0.9375rem]"
-                  render={<Link to="/paths" />}
-                >
-                  {t.seeAll}
-                </Button>
-              </div>
-            </div>
-
-            <TryCard />
-          </div>
+        <section className="px-(--pad) py-[clamp(6rem,14vw,10.5rem)]">
+          <h2 className="max-w-[9.6em] text-[clamp(2.4rem,6.4vw,5.2rem)] leading-[1.04] font-medium tracking-[-0.044em]">
+            {t.tools}{" "}
+            <span className="text-[oklch(0.58_0.025_240)]">{t.ideas}</span>
+          </h2>
         </section>
 
-        <Separator />
+        <TryHash />
 
-        <section className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-16 sm:px-6 md:py-20">
-          <h2 className="text-2xl font-semibold tracking-tight">{t.pick}</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {paths.map((p) => (
-              <PathCard key={p.slug} path={p} />
+        <section className="px-(--pad) py-[clamp(6rem,14vw,10.5rem)]">
+          <h2 className="font-medium text-muted-foreground lg:text-sm">
+            {t.goals}
+          </h2>
+          <ul className="mt-5 lg:mt-4">
+            {tracks.map((track) => (
+              <li key={track.slug}>
+                <Link
+                  to="/roadmap"
+                  search={{ track: track.slug }}
+                  className="inline-block rounded-sm py-[0.08em] text-[clamp(2.1rem,6vw,4.8rem)] leading-[1.12] font-medium tracking-[-0.044em] outline-none hover:text-brand focus-visible:text-brand focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-[0.14em]"
+                >
+                  {track.title}
+                </Link>
+              </li>
             ))}
+          </ul>
+        </section>
+
+        <section className="relative flex min-h-[40rem] flex-col items-start gap-7 overflow-hidden bg-(--scene) px-(--pad) py-20 md:min-h-[min(80svh,35rem)] md:justify-center lg:gap-6 lg:py-16">
+          <img
+            src={firstStep}
+            alt=""
+            width={2400}
+            height={1350}
+            loading="lazy"
+            className="absolute inset-x-0 bottom-0 h-96 w-full mask-[linear-gradient(transparent,#000_25%)] object-cover object-[78%_50%] md:h-full md:mask-none md:object-right"
+          />
+          <h2 className="relative max-w-[5.2em] text-[clamp(2.4rem,5.6vw,4.5rem)] leading-[1.04] font-medium tracking-[-0.044em]">
+            {t.end}
+          </h2>
+          <div className="relative">
+            <StartButton link={start} />
           </div>
         </section>
       </main>
 
-      <footer className="border-t">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-6 text-[0.8125rem] text-muted-foreground sm:px-6">
+      <footer className="flex items-center justify-between px-(--pad) py-6 text-sm text-muted-foreground lg:py-5 lg:text-xs">
+        <span className="text-foreground">
           <Brand />
-          <a href="https://zakiego.com" className="hover:text-foreground">
-            {t.madeBy}
-          </a>
-        </div>
+        </span>
+        <a href="https://zakiego.com" className="hover:text-foreground">
+          {t.madeBy}
+        </a>
       </footer>
     </div>
   )
 }
 
-function PathCard({ path }: { path: CatalogPath }) {
-  const range = useLevelRange(path.levels)
-  const t = useUi().common
-  return (
-    <Card className="group relative rounded-2xl transition-shadow hover:ring-foreground/25">
-      <CardHeader>
-        <CardTitle>
-          <Link
-            to="/paths/$path"
-            params={{ path: path.slug }}
-            className="after:absolute after:inset-0"
-          >
-            {path.title}
-          </Link>
-        </CardTitle>
-        <CardDescription>{path.summary}</CardDescription>
-      </CardHeader>
-      <CardFooter className="mt-auto gap-3 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <LevelMark level={path.levels.at(-1)!.id} className="size-3.5" />
-          {range}
-        </span>
-        <span>{t.minutes(path.minutes)}</span>
-        <ArrowRightIcon
-          className="ml-auto size-3.5 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 group-hover:text-foreground"
-          aria-hidden="true"
-        />
-      </CardFooter>
-    </Card>
-  )
-}
-
-function TryCard() {
-  const [done, setDone] = useState(false)
-  const hashing = useLessons().getPath("hashing")!
-  const first = hashing.levels[0].lessons[0]
+function Hero({ start }: { start: StartLink }) {
+  const [level, setLevel] = useState<LevelId>("basic")
   const ui = useUi()
   const t = ui.landing
 
   return (
-    <div className="relative lg:pt-6">
+    <section className="relative flex min-h-[max(100svh,44rem)] flex-col overflow-hidden bg-(--scene) pt-16 md:min-h-[min(100svh,54rem)] lg:pt-14">
       <div
-        aria-hidden="true"
-        className="absolute inset-x-6 -top-3 hidden h-24 rotate-[-2deg] rounded-2xl bg-card/70 ring-1 ring-foreground/10 lg:block"
+        role="img"
+        aria-label={t.art}
+        className="absolute inset-x-0 bottom-23 md:inset-0"
       >
-        <p className="px-5 pt-4 text-[0.8125rem] font-medium text-muted-foreground">
-          {t.firstLesson(first.title)}
-        </p>
-      </div>
-      <Card className="relative gap-0 rounded-2xl py-0 shadow-[0_24px_48px_-24px_color-mix(in_oklch,var(--foreground)_25%,transparent)]">
-        <CardHeader className="pt-5">
-          <CardTitle className="text-[0.8125rem] font-medium text-ok">
-            {hashing.title}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-3 pb-5">
-          <HashLab goal="change" word="hello" onDone={() => setDone(true)} />
-        </CardContent>
-        <CardFooter
-          className={cn(
-            "gap-3 transition-colors duration-200",
-            done && "border-ok/30 bg-ok-soft"
-          )}
-        >
-          <p
+        {LEVELS.map((id) => (
+          <picture
+            key={id}
             className={cn(
-              "flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-muted-foreground",
-              done && "text-ok"
+              "block transition-opacity duration-500 ease-in-out not-first:absolute not-first:inset-0 md:absolute md:inset-0",
+              id !== level && "opacity-0"
             )}
           >
-            {done ? (
-              <span className="flex animate-rise items-center gap-2 [animation-duration:220ms]">
-                <CheckIcon className="size-4 shrink-0" aria-hidden="true" />
-                {ui.common.niceWork}
-              </span>
-            ) : (
-              t.finishStep
-            )}
-          </p>
-          {done ? (
-            <Button
-              className="h-10 px-4"
-              render={
-                <Link
-                  to="/paths/$path/$lesson"
-                  params={{ path: "hashing", lesson: first.slug }}
-                />
-              }
+            <source media="(width >= 48rem)" srcSet={PICTURES[id].wide} />
+            <img
+              src={PICTURES[id].narrow}
+              alt=""
+              width={1000}
+              height={1000}
+              fetchPriority={id === "basic" ? "high" : "low"}
+              className="aspect-square w-full mask-[linear-gradient(transparent,#000_22%,#000_82%,transparent)] object-cover object-right md:aspect-auto md:h-full md:mask-none"
+            />
+          </picture>
+        ))}
+      </div>
+
+      <div className="relative mt-8 mb-auto px-(--pad) md:my-auto">
+        <h1 className="-ml-[0.04em] max-w-[6.4em] text-[clamp(2.9rem,7vw,5.8rem)] leading-[0.98] font-medium tracking-[-0.048em]">
+          {t.title}
+        </h1>
+        <p className="mt-3.5 mb-5 max-w-[22em] text-[1.0625rem] leading-[1.45] text-balance text-foreground/85 md:mt-5 md:mb-7 lg:text-[clamp(0.875rem,1.35vw,1.1rem)] xl:mt-4 xl:mb-6">
+          {t.subtitle}
+        </p>
+        <StartButton link={start} />
+      </div>
+
+      <Tabs
+        value={level}
+        onValueChange={(next) => next && setLevel(next as LevelId)}
+        className="relative w-full gap-0 px-(--pad) pb-7 md:max-w-[44rem] lg:max-w-[35rem] lg:pb-6"
+      >
+        <TabsList
+          variant="line"
+          aria-label={t.levels}
+          className="w-full justify-start gap-5 p-0 text-foreground/75 shadow-[inset_0_-1px_color-mix(in_oklch,var(--foreground)_16%,transparent)] group-data-horizontal/tabs:h-11 max-[22.4375rem]:gap-4 lg:group-data-horizontal/tabs:h-9"
+        >
+          {LEVELS.map((id) => (
+            <TabsTrigger
+              key={id}
+              value={id}
+              className="h-full flex-none rounded-none border-0 px-0 text-[0.9375rem] text-foreground/75 group-data-horizontal/tabs:after:bottom-0 focus-visible:text-brand focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-transparent focus-visible:after:h-1 focus-visible:after:bg-brand lg:text-xs"
             >
-              {t.startLesson}
-            </Button>
-          ) : (
-            <Button className="h-10 px-4" variant="outline" disabled>
-              {t.startLesson}
-            </Button>
-          )}
-        </CardFooter>
-      </Card>
-    </div>
+              <LevelMark level={id} className="size-[1em]!" />
+              {ui.levels.names[id]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {LEVELS.map((id) => (
+          <TabsContent
+            key={id}
+            value={id}
+            className="flex-none pt-3 text-[1.0625rem] lg:text-[0.8438rem]"
+          >
+            {t.steps[id]}
+          </TabsContent>
+        ))}
+      </Tabs>
+    </section>
+  )
+}
+
+const HELLO = sha256("hello")
+
+// One idea to try without an account. The hash is a real one.
+function TryHash() {
+  const [text, setText] = useState("hello")
+  const hash = useMemo(() => sha256(text), [text])
+  const ui = useUi()
+  const t = ui.landing
+  const changed = [...hash].filter((c, i) => c !== HELLO[i]).length
+
+  return (
+    <section className="grid items-center gap-10 px-(--pad) lg:grid-cols-[1fr_1.25fr] lg:gap-20">
+      <div>
+        <h2 className="max-w-[8.2em] text-[clamp(2rem,4.4vw,3.2rem)] leading-[1.04] font-medium tracking-[-0.036em]">
+          {t.tryTitle}
+        </h2>
+        <p className="mt-4 text-[1.0625rem] text-balance text-muted-foreground lg:mt-3 lg:text-sm">
+          {t.trySubtitle}
+        </p>
+      </div>
+      <div>
+        <Input
+          aria-label={ui.hashLab.input}
+          value={text}
+          onValueChange={setText}
+          maxLength={18}
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          className="h-auto rounded-none border-0 border-b border-foreground/60 px-0 pt-1 pb-2.5 text-[clamp(2rem,4.4vw,3.2rem)] leading-[1.3] font-medium tracking-[-0.036em] caret-brand focus-visible:border-brand focus-visible:shadow-[0_1px_var(--brand)] focus-visible:ring-0 md:text-[clamp(2rem,4.4vw,3.2rem)]"
+        />
+        <div
+          role="img"
+          aria-label={ui.hashLab.label(hash)}
+          className="mt-7 grid grid-cols-16 gap-y-2 font-mono text-[clamp(0.95rem,1.7vw,1.3rem)] leading-[1.3] lg:mt-6"
+        >
+          {[...hash].map((c, i) => (
+            <span
+              key={i}
+              className={cn(c !== HELLO[i] && "font-semibold text-brand")}
+            >
+              {c}
+            </span>
+          ))}
+        </div>
+        <p
+          className="mt-7 text-muted-foreground tabular-nums lg:mt-6 lg:text-sm"
+          aria-live="polite"
+        >
+          {changed ? t.changed(changed) : t.unchanged}
+        </p>
+      </div>
+    </section>
   )
 }

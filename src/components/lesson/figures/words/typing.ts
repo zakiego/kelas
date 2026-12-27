@@ -66,6 +66,66 @@ const en = {
     there: "a name",
     text: "it's text",
   },
+  gate: {
+    captions: [
+      "A union arrives at a gate that asks: does it fit in string?",
+      "They go one at a time. string says yes, and drops into never",
+      "number says no, and goes on",
+      "boolean says no too",
+      "What came through is a union again. What fell into never is gone",
+    ],
+    actions: ["Send the first", "Next one", "Next one", "Tie them up"],
+    alt: [
+      "Three crates labeled string, number and boolean are piled up in front of a gate with the sign string?",
+      "The gate says yes. The floor under it is open and the crate labeled string lies in the hole, marked never",
+      "The gate says no, and the crate labeled number stands on the other side",
+      "The gate says no, and the crate labeled boolean stands on top of number",
+      "The two crates are tied together with a ribbon, with the label number | boolean. The crate in the hole is left out",
+    ],
+    yes: "yes",
+    no: "no",
+  },
+  vet: {
+    captions: [
+      "This desk needs a vet for any animal. Budi only knows cats, and the first one is a cat",
+      "Then a dog walks in, and he has no idea what to do. So he doesn't fit here",
+      "This desk needs a vet for cats. Citra knows all animals",
+      "Only cats come in, and she can help every one. She fits",
+    ],
+    actions: ["Next patient", "Go to the other desk", "Let her help"],
+    alt: [
+      "A sign over the desk says Vet<Animal>. Behind it stands Budi, and the desk says cats only. A cat sits in front",
+      "A big dog stands in front of the desk. Budi throws up his hands, and there's a red cross",
+      "The sign says Vet<Cat>. Behind the desk stands Citra, and it says any animal. A cat sits in front",
+      "Citra helped the cat, which has a bandage and smiles. There's a green check",
+    ],
+    wanted: "Wanted",
+    cats: "cats only",
+    all: "any animal",
+  },
+  tags: {
+    captions: [
+      "Two keys on the board. One is for a user, one for an order, but they look the same",
+      "Ana takes the user's key by mistake. It opens the order's locker, and the wrong order is canceled",
+      "Now each key gets a tag of its own",
+      "The same mistake again. The tag doesn't match, so the locker stays closed",
+      "Only the key with the order's tag opens it",
+    ],
+    actions: [
+      "Take the wrong one",
+      "Put tags on them",
+      "Take the wrong one again",
+      "Take the right one",
+    ],
+    alt: [
+      "Two gold keys hang under the words user and order. Next to Ana is a locker that says OrderId",
+      "The user's key is in the locker, which is open. The parcel in it has a red cross. Ana looks sad",
+      "The user's key has a round blue tag and the order's key a square orange one. The locker has a square orange plate",
+      "Ana holds the key with the round tag in front of the closed locker. There's a red cross",
+      "The key with the square tag is in the locker, which is open. There's a green check and Ana is happy",
+    ],
+    canceled: "Order canceled",
+  },
 }
 
 const id: typeof en = {
@@ -134,6 +194,71 @@ const id: typeof en = {
     ],
     there: "ada name",
     text: "isinya teks",
+  },
+  gate: {
+    captions: [
+      "Sebuah union sampai di gerbang yang bertanya: cocok dengan string?",
+      "Mereka lewat satu per satu. string menjawab ya, dan jatuh ke never",
+      "number menjawab tidak, dan jalan terus",
+      "boolean juga menjawab tidak",
+      "Yang lolos jadi union lagi. Yang jatuh ke never hilang",
+    ],
+    actions: [
+      "Kirim yang pertama",
+      "Berikutnya",
+      "Berikutnya",
+      "Ikat jadi satu",
+    ],
+    alt: [
+      "Tiga peti berlabel string, number, dan boolean ditumpuk di depan gerbang bertanda string?",
+      "Gerbangnya menjawab ya. Lantai di bawahnya terbuka dan peti string ada di lubang bertanda never",
+      "Gerbangnya menjawab tidak, dan peti number sudah di sisi lain",
+      "Gerbangnya menjawab tidak, dan peti boolean ada di atas number",
+      "Kedua peti diikat dengan pita, dengan label number | boolean. Peti di lubang tidak ikut",
+    ],
+    yes: "ya",
+    no: "tidak",
+  },
+  vet: {
+    captions: [
+      "Meja ini butuh dokter untuk semua hewan. Budi cuma paham kucing, dan yang pertama datang kucing",
+      "Lalu seekor anjing masuk, dan dia tidak tahu harus apa. Jadi dia tidak cocok di sini",
+      "Meja ini butuh dokter kucing. Citra paham semua hewan",
+      "Yang datang cuma kucing, dan dia bisa menolong semuanya. Dia cocok",
+    ],
+    actions: ["Pasien berikutnya", "Ke meja sebelah", "Biar dia menolong"],
+    alt: [
+      "Papan di atas meja bertuliskan Vet<Animal>. Di belakangnya ada Budi, dan di mejanya tertulis cuma kucing. Seekor kucing duduk di depan",
+      "Seekor anjing besar berdiri di depan meja. Budi mengangkat kedua tangannya, dan ada silang merah",
+      "Papannya bertuliskan Vet<Cat>. Di belakang meja ada Citra, dan di mejanya tertulis semua hewan. Seekor kucing duduk di depan",
+      "Citra sudah menolong kucingnya, yang memakai perban dan tersenyum. Ada centang hijau",
+    ],
+    wanted: "Dicari",
+    cats: "cuma kucing",
+    all: "semua hewan",
+  },
+  tags: {
+    captions: [
+      "Dua kunci di papan. Satu untuk user, satu untuk pesanan, tapi bentuknya sama",
+      "Ana salah ambil kunci user. Kunci itu bisa membuka loker pesanan, dan pesanan yang salah dibatalkan",
+      "Sekarang tiap kunci dapat gantungan sendiri",
+      "Kesalahan yang sama lagi. Gantungannya tidak cocok, jadi lokernya tetap tertutup",
+      "Cuma kunci dengan gantungan pesanan yang bisa membukanya",
+    ],
+    actions: [
+      "Ambil yang salah",
+      "Beri gantungan",
+      "Ambil yang salah lagi",
+      "Ambil yang benar",
+    ],
+    alt: [
+      "Dua kunci emas tergantung di bawah kata user dan order. Di sebelah Ana ada loker bertuliskan OrderId",
+      "Kunci user ada di loker, yang sekarang terbuka. Paket di dalamnya diberi silang merah. Ana kelihatan sedih",
+      "Kunci user punya gantungan bulat biru dan kunci order gantungan kotak oranye. Lokernya punya pelat kotak oranye",
+      "Ana memegang kunci dengan gantungan bulat di depan loker yang tertutup. Ada silang merah",
+      "Kunci dengan gantungan kotak ada di loker, yang sekarang terbuka. Ada centang hijau dan Ana senang",
+    ],
+    canceled: "Pesanan batal",
   },
 }
 

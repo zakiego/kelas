@@ -9,6 +9,7 @@ import {
   type Steps,
 } from "./run-code"
 import { checkTypes } from "./type-check"
+import { WEB_RUNTIME } from "./web-lite"
 import type { Ui } from "@/i18n/en"
 import type { GivenFile, WriteBlock } from "@/lessons/types"
 
@@ -57,17 +58,29 @@ export const guard = (src: string, lang: WriteBlock["lang"] = "js") =>
 
 // Drops comments and what's inside quotes, so `needs` only sees code.
 const bare = (src: string, lang: WriteBlock["lang"]) => {
+  // In one pass, or a quote in a comment would open a string. The blanks of an
+  // f-string are code.
   if (lang === "py")
-    return src
-      .replace(/"""[\s\S]*?"""|'''[\s\S]*?'''/g, '""')
-      .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""')
-      .replace(/#.*/g, "")
+    return src.replace(
+      /([a-z]*)("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|#.*/gi,
+      (_, kind: string | undefined, text: string | undefined) =>
+        kind && text && /f/i.test(kind)
+          ? (text.match(/\{[^{}]*\}/g) ?? []).join(" ")
+          : text
+            ? '""'
+            : ""
+    )
   return src
     .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""')
     .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")
 }
 
-function start(src: string, block: WriteBlock, files: GivenFile[] = []) {
+function start(
+  src: string,
+  block: WriteBlock,
+  files: GivenFile[] = [],
+  web = block.web
+) {
   const { lang, page, sim } = block
   if (block.files) {
     const given = [...block.files, ...files].map((f) => [f.name, f.src])
@@ -76,8 +89,11 @@ function start(src: string, block: WriteBlock, files: GivenFile[] = []) {
       [block.file ?? "main.js"]: src,
     })
   }
-  if (lang !== "js") return runScript(src, lang, sim)
-  const setup = page ? FAIL_RUNTIME + PAGE_RUNTIME : ""
+  if (lang !== "js") return runScript(src, lang, sim, undefined, web)
+  const setup =
+    (page || web !== undefined ? FAIL_RUNTIME : "") +
+    (web === undefined ? "" : `${WEB_RUNTIME}\n${web}\n`) +
+    (page ? PAGE_RUNTIME : "")
   // Strict mode, so a variable that was never declared is an error.
   return runScript(`"use strict"\n${setup}${src}`, lang, sim)
 }
@@ -116,10 +132,11 @@ async function run(
   src: string,
   block: WriteBlock,
   expected: string,
-  files?: GivenFile[]
+  files?: GivenFile[],
+  web?: string
 ) {
   if (block.lang === "py") return runPython(src, block.sim)
-  const { pending, ...res } = await start(src, block, files)
+  const { pending, ...res } = await start(src, block, files, web)
   // Code can leave a promise open on purpose, so that's only worth a word when the
   // output is wrong too.
   if (pending && !res.error && norm(res.logs.join("\n")) !== norm(expected))
@@ -243,7 +260,8 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
       joinCode(c.before ?? before, mine, c.after ?? after),
       block,
       c.expected,
-      c.files
+      c.files,
+      c.web
     )
     const got = norm(res.logs.join("\n"))
     if (res.error || got !== norm(c.expected))

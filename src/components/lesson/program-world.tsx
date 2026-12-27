@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { Label, Move } from "./scene-kit"
+import { Label, Mouth, Move } from "./scene-kit"
 
 // The world the JavaScript scenes play in: Ana's street on a sunny day, in the path's
 // own yellow. People stand on 0,0 and are about 80 tall.
@@ -73,6 +73,7 @@ export const BUDI: Look = {
 export function Person({
   look: { shirt, skin, hair, cut },
   mood = "calm",
+  moodDelay,
   eyes = 0,
   left = 8,
   right = -8,
@@ -83,6 +84,7 @@ export function Person({
 }: {
   look: Look
   mood?: Mood
+  moodDelay?: number
   // Where they look, from -1 to 1.
   eyes?: number
   left?: number
@@ -127,13 +129,13 @@ export function Person({
         <circle cx={-4.5} r={1.7} fill={ink.dark} />
         <circle cx={4.5} r={1.7} fill={ink.dark} />
         <g transform="translate(0 5.500)">
-          <path
-            d={MOUTHS[mood]}
-            fill={mood === "happy" || mood === "oh" ? ink.dark : "none"}
-            stroke={ink.dark}
-            strokeWidth={1.5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
+          <Mouth
+            shapes={MOUTHS}
+            filled={["happy", "oh"]}
+            mood={mood}
+            delay={moodDelay}
+            line={ink.dark}
+            width={1.5}
           />
         </g>
       </g>
