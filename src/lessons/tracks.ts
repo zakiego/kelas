@@ -167,6 +167,10 @@ export const tracks = [
         title: "Build with LLMs",
         parts: [{ path: "how-llms-work", levels: ["intermediate"] }],
       },
+      {
+        title: "Write Python for data",
+        parts: [{ path: "python", levels: ["intermediate"] }],
+      },
     ],
   },
 ] as const satisfies Tracks

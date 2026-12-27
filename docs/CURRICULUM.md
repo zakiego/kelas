@@ -221,7 +221,7 @@ What writing it showed, all the agent's picks:
 - Two right answers in the first version still had the bug they were about: a search that was only stopped after the pause could show an old result in between, and a cache kept a failed promise forever. A reviewer found both. The checkpoint has a run for each now.
 - The search in the checkpoint goes through two names per turn, so it fits on a screen. The prompt says a real page takes thousands, because browsers make timers that start timers wait about 4 ms.
 
-**Intermediate, blocked by NumPy and given files.** After this you can clean up a messy file and work out what's in it, without a loop for every number.
+**Intermediate, live.** After this you can clean up a messy file and work out what's in it, without a loop for every number.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
@@ -229,15 +229,27 @@ What writing it showed, all the agent's picks:
 | Two at once | A tuple holds a few values, and names can unpack it | Loop over names and prices with `zip` and `.items()` |
 | Say which is which | Arguments can have a name and a default | Call a function so a reader knows what `True` means |
 | Two tags on one list | `b = a` doesn't copy, and a default list is shared | Fix a list that grows by itself |
+| Read a file | `with open` gives you lines, `csv` splits them, and all of it is text | Add up a column |
 | When it goes wrong | `try` and `except` catch one kind of error, `raise` makes one | Skip one bad row, and let real mistakes through |
-| Read a file | `with open` gives you lines, and `csv` splits them | Read a file with a header |
-| Use what's there | `import` brings in a module | Pick the right thing out of `collections`, `statistics` and `datetime` |
+| Use what's there | `import` brings in a module, also your own file | Pick the right thing out of `collections`, `statistics` and `datetime` |
 | Your own kind of thing | A class keeps data with the functions that use it | Write a small one, and say when a dictionary is enough |
 | Numbers in bulk | A NumPy array does one thing to every number at once | Replace a loop with one line |
 | Rows and columns | A shape, and which way a sum goes (`axis`) | Get a column, and the average of each |
+| Shapes that fit | Cut out `X` and `y`, and sizes that stretch without an error | Find out why a loss is wrong when the guesses are right |
 | Checkpoint: the messy sales file | | Read it, survive the bad rows, and report per month |
 
-NumPy comes last on purpose: nothing before it needs the download, so only two lessons and the checkpoint wait for it. Scaling in machine learning Basic is a good example to do again in one line.
+NumPy comes last on purpose: nothing before it needs the download, so only three lessons and the checkpoint wait for it.
+
+What writing it showed, all the agent's picks:
+
+- Reading a file comes before errors. `except` only makes sense once a row has a price that says "n/a".
+- An engineer who reviewed it missed three things that every machine learning script has: cutting a table into `X` and `y`, shapes that stretch, and `nan`. The first two are a lesson of their own now, Shapes that fit, and `nan` is a question in Numbers in bulk. Guesses of shape `(3, 1)` against prices of `(3,)` give a loss of 1.33 for perfect guesses, without an error.
+- "Machine learning tools look like this" is a class with `fit` and `predict` that gets a table, because scikit-learn refuses a plain list of sizes.
+- A net without a name is refused in the step about `except`, although it prints the right numbers. That's the point of the lesson.
+- The learner writes one whole class before the checkpoint asks for one.
+- Leave out numbers that change with a version, like how many settings a scikit-learn model has.
+
+Machine learning Intermediate can use: `X` and `y`, masks, `axis`, `argmax`, `np.mean` of a check, `fit` and `predict` on a class, reading a line of scikit-learn, and a named argument.
 
 An Advanced level isn't planned. Generators, decorators and types are worth it once people ask for more than machine learning needs.
 
@@ -1002,6 +1014,8 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
 3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
+5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Next to that: Build an API, Testing Basic, and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
+6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
 5. **On top of that.** NumPy and given files in the Python runner, then Python Intermediate, then Machine learning Intermediate. Next to that: Build an API, Testing Basic, and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React Basic too. Next: React Intermediate and Advanced. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
