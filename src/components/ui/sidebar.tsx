@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import { createIsomorphicFn } from "@tanstack/react-start"
+import { getCookie } from "@tanstack/react-start/server"
 import {
   mergeProps,
   renderElement,
@@ -36,6 +38,14 @@ const SIDEBAR_WIDTH_MOBILE = "18rem"
 const SIDEBAR_WIDTH_ICON = "3rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
 
+// Every page mounts its own sidebar, so each one starts the way the last was left.
+// The server reads the same cookie, so nothing moves after load.
+const savedOpen = createIsomorphicFn()
+  .server(() => getCookie(SIDEBAR_COOKIE_NAME) !== "false")
+  .client(
+    () => !document.cookie.split("; ").includes(`${SIDEBAR_COOKIE_NAME}=false`)
+  )
+
 type SidebarContextProps = {
   state: "expanded" | "collapsed"
   open: boolean
@@ -58,7 +68,7 @@ function useSidebar() {
 }
 
 function SidebarProvider({
-  defaultOpen = true,
+  defaultOpen,
   open: openProp,
   onOpenChange: setOpenProp,
   className,
@@ -75,7 +85,7 @@ function SidebarProvider({
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
-  const [_open, _setOpen] = React.useState(defaultOpen)
+  const [_open, _setOpen] = React.useState(() => defaultOpen ?? savedOpen())
   const open = openProp ?? _open
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
