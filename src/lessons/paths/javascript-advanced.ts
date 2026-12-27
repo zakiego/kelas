@@ -781,7 +781,7 @@ console.log(Object.hasOwn(ana, "total"))`,
           body: "An array is a buffet: everything is cooked before anyone eats. A generator cooks to order. `function*` writes one. It runs until a `yield`, hands out that value and pauses right there. `for...of` asks for the next, and it goes on from the same spot. Stop asking, and the rest is never made.",
           code: {
             lang: "js",
-            src: 'function* menu() {\n  console.log("cooking soup")\n  yield "soup"\n  console.log("cooking rice")\n  yield "rice"\n}\n\nfor (const dish of menu()) {\n  console.log(`eating ${dish}`)\n  break\n}\n\n// Prints cooking soup, then eating soup',
+            src: 'function* menu() {\n  console.log("cooking soup")\n  yield "soup"\n  console.log("cooking rice")\n  yield "rice"\n}\n\nfor (const dish of menu()) {\n  console.log(`eating ${dish}`)\n  break\n}\n\n// Prints cooking soup,\n// then eating soup',
           },
         },
         {
