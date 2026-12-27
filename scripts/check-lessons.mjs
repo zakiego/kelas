@@ -41,6 +41,9 @@ const ENGLISH =
 
 // Names and output that stay in English inside a sentence, by what they are.
 const KEPT = [
+  // Whole lines. They come before the rest, which would take them apart.
+  /\bHTTP\/1\.1 \d+ .*/g,
+  /\bblocked by CORS policy\b/g,
   /`[^`]*`/g, // code
   /\b[A-Z][A-Z]+\b/g, // SQL's own words
   /"[^"]*"/g, // strings from the code
@@ -59,6 +62,7 @@ const KEPT = [
   /\bEnjoy the show\b/g,
   /\bNot enough cash\b/g,
   /\blist\[0\]/g,
+  /\bphotos\.\w+/g, // scopes
   /\bPage</g,
   /https?:\/\/\S+/g, // addresses, what's after their ?, and types of content
   /\b[\w-]+=[\w&=-]+/g,
@@ -72,7 +76,7 @@ let inPython = false
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|Stack|Queue|Trees?|Graphs?|[()[\]a]+|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|[a-d](?: [a-d])+)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|Stack|Queue|Trees?|Graphs?|[()[\]a]+|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|\{.*\}|[a-d](?: [a-d])+)$/
 
 // The same for what a program prints, as the options of a quiz.
 const PRINTS = /^I'm \w+$|^(?:[a-e]|\d|timer|end)(?: (?:[a-e]|\d|timer|end))+$/
@@ -349,7 +353,7 @@ for (const [p, path] of english.paths.entries()) {
       walk(where, defined(text(block)), defined(text(mine)))
       if (logic(block) !== logic(mine)) bad(where, "the logic differs")
       if (block.code) {
-        const prose = block.code.lang === "text"
+        const prose = ["text", "http"].includes(block.code.lang)
         if (!prose && bareCode(block.code.src) !== bareCode(mine.code.src))
           bad(where, "the code differs, not only its comments")
         const read = prose ? [mine.code.src] : comments(mine.code.src)
@@ -385,7 +389,7 @@ for (const [p, path] of english.paths.entries()) {
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5") for...in any { handle(event: T): void }',
-          'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
+          'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))

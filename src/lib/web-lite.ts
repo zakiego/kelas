@@ -117,10 +117,9 @@ export function messagesToJs(src: string, setup = "") {
 //   $web.offline(true)               cuts the connection
 //
 // `from` is where the answer came from: "copy" is the browser's own without asking,
-// "checked" its own after a 304, "cdn" the shared one, "server" a fresh one.
-//
-// A browser may keep a page without any caching header and guess for how long. That
-// guess is different everywhere, so it counts as not kept (RFC 9111, section 4.2.2).
+// "checked" its own after a 304, "cdn" the shared one, "server" a fresh one. "guess" is
+// when the answer has a Last-Modified and doesn't say how long it's good: then many
+// browsers use their copy for a while without asking (RFC 9111, section 4.2.2).
 export const WEB_RUNTIME = String.raw`
 const $web = (() => {
   const HOME = "https://shop.example"
@@ -185,14 +184,15 @@ const $web = (() => {
     const fresh = (e) => !("no-cache" in rules(e.res.headers.get("cache-control"))) && now() - e.at < (lifetime(e.res.headers, shared) ?? 0)
     return {
       find, fresh,
+      // A copy from the CDN isn't new, and says how old it is.
       put(req, res) {
         drop(req)
-        if (allowed(req, res)) kept.get(req.url).push({ res, at: now(), vary: varies(res).map((n) => [n, req.headers.get(n)]) })
+        if (allowed(req, res)) kept.get(req.url).push({ res, at: now() - (res.age ?? 0), vary: varies(res).map((n) => [n, req.headers.get(n)]) })
       },
       // A 304 says the copy is still good, and its headers take the place of the old ones.
       renew(e, res) {
         res.headers.forEach((v, k) => e.res.headers.set(k, v))
-        e.at = now()
+        e.at = now() - (res.age ?? 0)
       },
       // Something at this address changed.
       forget: (req) => kept.delete(req.url),
@@ -203,21 +203,32 @@ const $web = (() => {
   // Asks through a cache. "next" is who's behind it.
   const through = (cache, req, next, { reload, mine }) => {
     const e = req.method === "GET" && !("no-store" in rules(req.headers.get("cache-control"))) ? cache.find(req) : undefined
-    const still = "immutable" in rules(e?.res.headers.get("cache-control"))
-    if (e && cache.fresh(e) && !(reload && !still)) return { ...e.res, from: mine, ms: 0 }
-    const ask = { ...req, headers: new Headers(req.headers) }
-    if (e && !req.headers.has("if-none-match")) {
-      if (e.res.headers.has("etag")) ask.headers.set("if-none-match", e.res.headers.get("etag"))
-      else if (e.res.headers.has("last-modified")) ask.headers.set("if-modified-since", e.res.headers.get("last-modified"))
+    const cc = rules(e?.res.headers.get("cache-control"))
+    const own = e && { ...e.res, from: mine, ms: 0, age: now() - e.at }
+    if (e && cache.fresh(e) && !(reload && !("immutable" in cc))) return own
+    if (e && !reload && mine === "copy" && lifetime(e.res.headers) === undefined && !("no-cache" in cc) && e.res.headers.has("last-modified")) return { ...own, from: "guess" }
+    const ask = () => {
+      const again = { ...req, headers: new Headers(req.headers) }
+      if (e && !req.headers.has("if-none-match")) {
+        if (e.res.headers.has("etag")) again.headers.set("if-none-match", e.res.headers.get("etag"))
+        else if (e.res.headers.has("last-modified")) again.headers.set("if-modified-since", e.res.headers.get("last-modified"))
+      }
+      const res = next(again)
+      if (res.status === 304 && e && !req.headers.has("if-none-match")) {
+        cache.renew(e, res)
+        return { ...e.res, from: mine === "copy" ? "checked" : mine, ms: res.ms, asked: res.asked }
+      }
+      if (req.method === "GET" || req.method === "HEAD") cache.put(req, res)
+      else if (res.status < 400) cache.forget(req)
+      return res
     }
-    const res = next(ask)
-    if (res.status === 304 && e && !req.headers.has("if-none-match")) {
-      cache.renew(e, res)
-      return { ...e.res, from: mine === "copy" ? "checked" : mine, ms: res.ms, asked: res.asked }
+    // Hands out the old one for a while and looks for a new one afterwards (RFC 5861).
+    const late = Number(cc["stale-while-revalidate"]) || 0
+    if (e && !reload && !("no-cache" in cc) && !("must-revalidate" in cc) && own.age < (lifetime(e.res.headers, mine === "cdn") ?? 0) + late) {
+      ask()
+      return own
     }
-    if (req.method === "GET" || req.method === "HEAD") cache.put(req, res)
-    else if (res.status < 400) cache.forget(req)
-    return res
+    return ask()
   }
 
   // --- Servers ---
@@ -356,8 +367,9 @@ const $web = (() => {
 
   // --- fetch for the learner's own code ---
 
-  // Not self.fetch, because a step with a page has a self of its own.
-  fetch = (url, init = {}) => new Promise((yes, no) => {
+  // Not self.fetch, because a step with a page has a self of its own. And not only fetch,
+  // because Chrome refuses that in strict code: a worker inherits its fetch.
+  new Function("return this")().fetch = (url, init = {}) => new Promise((yes, no) => {
     let res
     try {
       own ??= browser()

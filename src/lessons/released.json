@@ -194,5 +194,22 @@
   "algorithms/merge": 5,
   "algorithms/ring-by-ring": 5,
   "algorithms/sort-cost": 5,
-  "algorithms/trees": 5
+  "algorithms/trees": 5,
+  "how-the-web-works/ask-first": 5,
+  "how-the-web-works/checkpoint-intermediate": 7,
+  "how-the-web-works/close-to-you": 6,
+  "how-the-web-works/dont-ask-twice": 5,
+  "how-the-web-works/fetch": 6,
+  "how-the-web-works/has-it-changed": 5,
+  "how-the-web-works/other-sites": 7,
+  "how-the-web-works/safe-to-repeat": 5,
+  "how-the-web-works/sending-data": 5,
+  "how-the-web-works/where-time-goes": 5,
+  "log-in-with-another-site/ask-for-less": 5,
+  "log-in-with-another-site/checkpoint-intermediate": 5,
+  "log-in-with-another-site/id-token": 6,
+  "log-in-with-another-site/own-key": 4,
+  "log-in-with-another-site/round-trip": 4,
+  "log-in-with-another-site/state": 5,
+  "log-in-with-another-site/stolen-code": 5
 }
