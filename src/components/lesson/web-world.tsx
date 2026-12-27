@@ -535,29 +535,41 @@ export const Mast = ({ tall }: { tall: number }) => (
   </>
 )
 
-// Hangs on the cable at 0,0. What it carries is drawn around 0,0 in a space of 34 by 24.
+// Hangs on the cable at 0,0. What it carries is drawn around 0,0 in a space 10 smaller
+// than the car.
 export const Car = ({
   color = ink.yellow,
+  w = 44,
+  h = 36,
   children,
 }: {
   color?: string
+  w?: number
+  h?: number
   children?: ReactNode
 }) => (
   <>
     <circle r={3.6} fill={ink.dark} />
     <path d="M0 0V13" stroke={ink.dark} strokeWidth={2.6} />
     <rect
-      x={-22}
+      x={-w / 2}
       y={12}
-      width={44}
-      height={36}
+      width={w}
+      height={h}
       rx={8}
       fill={color}
       stroke={ink.dark}
       strokeWidth={2.2}
     />
-    <rect x={-18} y={17} width={36} height={25} rx={4} fill={ink.sky} />
-    <g transform="translate(0 29.500)">{children}</g>
+    <rect
+      x={4 - w / 2}
+      y={17}
+      width={w - 8}
+      height={h - 11}
+      rx={4}
+      fill={ink.sky}
+    />
+    <g transform={at0([0, 11.5 + h / 2])}>{children}</g>
   </>
 )
 
