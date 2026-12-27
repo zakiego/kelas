@@ -103,5 +103,16 @@
   "how-llms-work/sure-and-wrong": 6,
   "how-llms-work/the-desk": 6,
   "how-llms-work/tokens": 6,
-  "how-llms-work/what-comes-next": 6
+  "how-llms-work/what-comes-next": 6,
+  "javascript/cache": 5,
+  "javascript/cancel": 6,
+  "javascript/checkpoint-advanced": 7,
+  "javascript/debounce": 6,
+  "javascript/generators": 6,
+  "javascript/memory": 6,
+  "javascript/microtasks": 5,
+  "javascript/new-promise": 5,
+  "javascript/one-at-a-time": 5,
+  "javascript/prototypes": 6,
+  "javascript/this": 5
 }
