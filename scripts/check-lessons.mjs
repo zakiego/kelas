@@ -4,7 +4,14 @@
 // Run it with `pnpm check:lessons` after changing a lesson or a translation, and with
 // `--save` after adding a lesson.
 import { readFile, readdir, writeFile } from "node:fs/promises"
-import { dropConnection, load, loadPython, vite } from "./app.mjs"
+import {
+  dropConnection,
+  load,
+  loadPython,
+  loadReact,
+  loadSql,
+  vite,
+} from "./app.mjs"
 
 const problems = []
 const bad = (where, what) => problems.push(`${where}: ${what}`)
@@ -17,6 +24,8 @@ const { faultText } = await load("/src/lib/fault.ts")
 const { ui } = await load("/src/i18n/id/ui.ts")
 const { CODES, inBoth, inCode } = await load("/src/lessons/in-code.ts")
 await loadPython()
+await loadReact()
+await loadSql()
 const { lessons } = await load("/src/i18n/id/lessons/index.ts")
 const indonesian = buildLessons(lessons)
 
@@ -30,6 +39,7 @@ const ENGLISH =
 // Names and output that stay in English inside a sentence, by what they are.
 const KEPT = [
   /`[^`]*`/g, // code
+  /\b[A-Z][A-Z]+\b/g, // SQL's own words
   /"[^"]*"/g, // strings from the code
   /I <3 your cats/g,
   /for\.\.\.of/g,
@@ -169,17 +179,19 @@ const keyOf = (path, lesson) => lesson.was?.[0] ?? `${path.slug}/${lesson.slug}`
 // Code without what's inside quotes and comments.
 const bareText = (src, lang) =>
   src
-    .replace(/"(?:\\.|[^"\\])*"/g, '""')
-    .replace(lang === "py" ? /#.*/g : /\/\/.*/g, "")
+    .replace(lang === "sql" ? /'[^']*'/g : /"(?:\\.|[^"\\])*"/g, '""')
+    .replace({ py: /#.*/g, sql: /--.*/g }[lang] ?? /\/\/.*/g, "")
 const defined = (o) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined))
 const bareCode = (src) =>
   src
     .split("\n")
-    .map((l) => l.replace(/(^|\s)(?:\/\/|#) .*/, "").trimEnd())
+    .map((l) => l.replace(/(^|\s)(?:\/\/|#|--) .*/, "").trimEnd())
     .join("\n")
 const comments = (src) =>
-  src.split("\n").flatMap((l) => /(?:^|\s)(?:\/\/|#) (.*)/.exec(l)?.[1] ?? [])
+  src
+    .split("\n")
+    .flatMap((l) => /(?:^|\s)(?:\/\/|#|--) (.*)/.exec(l)?.[1] ?? [])
 
 // A sorting step has to fit a phone and can't give itself away.
 function checkSort(where, { groups, items, hint }) {
@@ -210,6 +222,27 @@ function checkSort(where, { groups, items, hint }) {
     if (names(why)) bad(card, "its reason names a group")
   }
   if (names(hint)) bad(where, "the hint names a group")
+}
+
+// The SQL a step shows has to run, and its tables have to exist.
+const { runSql } = await load("/src/lib/sql-runner.ts")
+const { compareTables, readTable } = await load("/src/lib/sql-table.ts")
+async function checkRows(where, block) {
+  const { db, add, show = [], folded = [], code } = block
+  const setup = [db, add].filter(Boolean).join(";\n")
+  const queries = [...show, ...folded].map((name) => `SELECT * FROM ${name}`)
+  if (code?.run) queries.push(code.src)
+  if (queries.length && !db) bad(where, "shows tables without a `db`")
+  for (const src of queries) {
+    const { error, table } = await runSql({ setup, src })
+    if (error || !table?.rows.length)
+      bad(where, `${src} gives ${error ? faultText(en, error) : "no rows"}`)
+  }
+  if (block.kind !== "write" || block.lang !== "sql") return
+  // A case with the same rows doesn't catch an answer that's typed in by hand.
+  for (const c of block.cases ?? [])
+    if (!compareTables(readTable(block.expected), readTable(c.expected), true))
+      bad(where, `the case "${c.when}" gives the same rows as the step`)
 }
 
 const lessonsOf = (path) => path.levels.flatMap((l) => l.lessons)
@@ -317,6 +350,7 @@ for (const [p, path] of english.paths.entries()) {
           if (left) bad(where, `English word "${left[0]}" in code: ${line}`)
         }
       }
+      await checkRows(where, block)
       if (block.kind === "sort")
         for (const b of [block, mine]) checkSort(where, b)
       if (block.kind !== "write") continue
@@ -369,7 +403,7 @@ for (const [p, path] of english.paths.entries()) {
         if (b.work.most < b.work.enough) bad(where, "leaves no room")
       }
       const tries = TRIES[where]
-      if (!tries && (block.work || block.lang === "py" || code))
+      if (!tries && (block.work || ["py", "sql"].includes(block.lang) || code))
         bad(where, "has no other answers in scripts/tries")
       if (!tries) continue
       tried.add(where)
@@ -490,10 +524,15 @@ const NEEDS =
   /(?<=[\w)\]"`])\.[a-zA-Z]+\(?|=>|===|!==|&&|\|\||\?\?|%|\*|!(?=\w)|\b(?:while|switch|class|async|await|break|continue|typeof|try|throw|new)\b/g
 const PYTHON_NEEDS =
   /(?<=[\w)\]"])\.[a-z_]+\(|==|!=|<=|>=|\/\/|\*\*|[-+*/%]=?|\b(?:and|or|not|in|elif|while|def|return|break|continue|import|None|True|False|try|raise|class|lambda|range|len|str|int|float|round|sum|min|max|sorted|enumerate|zip|abs)\b/g
+// The words of SQL, and its signs.
+const SQL_NEEDS =
+  /\b(?:select|from|where|and|or|not|in|between|like|is|null|as|order|desc|limit|offset|group|having|count|sum|avg|min|max|distinct|join|left|on|insert|values|update|set|delete|create|table|index|unique|primary|references|check|default|begin|commit|rollback|case|when|with|over|partition|rank|row_number|lag|exists|coalesce|substr|union|alter|add|column|rename|drop|explain|integer|text|real|strict|conflict|recursive)\b|<>|<=|>=|[<>*/%+-]/gi
 const shown = (b) =>
   [
     b.code?.src,
     b.body,
+    // In SQL a word like OR can be explained in a quiz or with a card.
+    b.why,
     b.prompt,
     b.before,
     b.after,
@@ -518,12 +557,11 @@ for (const [path, code] of english.paths.flatMap((p) =>
 )) {
   // TypeScript, React and Go
   // have too many names of their own for this to say anything.
-  let seen =
-    path.slug === "javascript" || path.slug === "python"
-      ? ""
-      : code === "py"
-        ? pythonBasics
-        : basics
+  let seen = ["javascript", "python", "sql"].includes(path.slug)
+    ? ""
+    : code === "py"
+      ? pythonBasics
+      : basics
   for (const lesson of lessonsOf(path)) {
     const level = path.levels.find((l) => l.lessons.includes(lesson))
     if (
@@ -533,12 +571,15 @@ for (const [path, code] of english.paths.flatMap((p) =>
       seen += more
     for (const [i, raw] of lesson.blocks.entries()) {
       const b = stepIn(raw, code)
-      if (b.kind === "write" && ["js", "py"].includes(b.lang)) {
+      if (b.kind === "write" && ["js", "py", "sql"].includes(b.lang)) {
         const { solution, ...given } = b
         const known = seen + shown(given)
         for (const [sign] of bareText(solution, b.lang).matchAll(
-          b.lang === "py" ? PYTHON_NEEDS : NEEDS
+          { py: PYTHON_NEEDS, sql: SQL_NEEDS }[b.lang] ?? NEEDS
         )) {
+          // Text says "and" and "in" all the time, so SQL's own words count only
+          // in capitals.
+          if (b.lang === "sql" && known.includes(sign.toUpperCase())) continue
           const name = sign.replace(/[.(]/g, "")
           // A field like `.exp` only has to be somewhere in the data.
           // And a name the solution makes itself needs no showing.
@@ -593,6 +634,8 @@ if (!saving)
 dropConnection()
 const broken = await load("/src/lib/grade-write.ts")
 await loadPython()
+await loadReact()
+await loadSql()
 for (const [path, code] of english.paths.flatMap((p) =>
   codesOf(p).map((c) => [p, c])
 )) {
@@ -602,7 +645,7 @@ for (const [path, code] of english.paths.flatMap((p) =>
       if (block.kind !== "write") continue
       const where = `${place(path, lesson, i, code)}, offline`
       const lazy =
-        ["ts", "tsx", "py"].includes(block.lang) ||
+        ["ts", "tsx", "jsx", "py", "sql"].includes(block.lang) ||
         !!block.files ||
         !!block.work
       const { status, logs, error } = await broken

@@ -1,3 +1,4 @@
+import startSqlite from "@sqlite.org/sqlite-wasm"
 import { createHighlighterCoreSync } from "shiki/core"
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 import bash from "shiki/dist/langs/bash.mjs"
@@ -5,16 +6,26 @@ import go from "shiki/dist/langs/go.mjs"
 import javascript from "shiki/dist/langs/javascript.mjs"
 import python from "shiki/dist/langs/python.mjs"
 import rust from "shiki/dist/langs/rust.mjs"
+import sql from "shiki/dist/langs/sql.mjs"
 import tsx from "shiki/dist/langs/tsx.mjs"
 import vitesseLight from "shiki/dist/themes/vitesse-light.mjs"
 import { FIGURES } from "@/components/lesson/figures/names"
 import { lessons as indonesian } from "@/i18n/id/lessons"
 import { buildLessons, outlineOf } from "@/lessons/all"
-import type { Block, ColorRun, Level, Snippet } from "@/lessons/types"
+import type {
+  Block,
+  ColorRun,
+  GivenTable,
+  Level,
+  OnDatabase,
+  Snippet,
+} from "@/lessons/types"
+import { makeEngine } from "@/lib/sql-engine"
+import { writeTable } from "@/lib/sql-table"
 
 const highlighter = createHighlighterCoreSync({
   themes: [vitesseLight],
-  langs: [bash, go, javascript, python, rust, tsx],
+  langs: [bash, go, javascript, python, rust, sql, tsx],
   engine: createJavaScriptRegexEngine(),
 })
 
@@ -25,6 +36,8 @@ const LANGS = new Set([
   "js",
   "python",
   "rust",
+  "jsx",
+  "sql",
   "tsx",
 ])
 
@@ -33,7 +46,7 @@ function withColors(code: Snippet): Snippet {
   const { src, lang } = code
   if (!LANGS.has(lang)) return code
   const { tokens } = highlighter.codeToTokens(src, {
-    lang: lang === "js" ? "javascript" : lang,
+    lang: lang === "js" ? "javascript" : lang === "jsx" ? "tsx" : lang,
     theme: "vitesse-light",
   })
   const colors: ColorRun[] = []
@@ -63,6 +76,56 @@ function colored(block: Block): Block {
     : block
 }
 
+const sqlite = makeEngine(await startSqlite())
+const pieces = ({ db, add }: OnDatabase) =>
+  [db, add].filter(Boolean).join(";\n")
+
+function rowsOf(on: OnDatabase, src: string) {
+  const { table, error } = sqlite({ setup: pieces(on), src }, 10_000)
+  if (error || !table)
+    throw new Error(
+      `This SQL in a lesson gives no rows: ${error?.text ?? error?.lint?.rule}\n${src}`
+    )
+  return table
+}
+
+// More rows than this don't fit a phone next to a question.
+const MOST = 10
+const SOME = 6
+
+function givenTable(on: OnDatabase, name: string): GivenTable {
+  const all = rowsOf(on, `SELECT * FROM ${name}`)
+  const [[count]] = rowsOf(on, `SELECT COUNT(*) FROM ${name}`).rows
+  const long = Number(count) > MOST
+  const rows = long ? all.rows.slice(0, SOME) : all.rows
+  return {
+    name,
+    rows: writeTable({ ...all, rows }),
+    ...(long && { more: Number(count) - SOME }),
+  }
+}
+
+// The rows a lesson shows come from running its SQL, so they can't be wrong. Only a
+// step the learner writes needs the database in the browser too.
+function withRows(block: Block): Block {
+  if (!("db" in block) || !block.db) return block
+  const { show = [], folded = [], ...rest } = block
+  const { db: _, add: _add, ...words } = rest
+  const tables = [
+    ...show.map((name) => givenTable(block, name)),
+    ...folded.map((name) => ({
+      ...givenTable(block, name),
+      folded: true as const,
+    })),
+  ]
+  const out = (rest.kind === "write" ? rest : words) as Block
+  if ("code" in out && out.code?.run) {
+    const { run: _run, ...code } = out.code
+    out.code = { ...code, gives: writeTable(rowsOf(block, code.src)) }
+  }
+  return tables.length ? ({ ...out, tables } as Block) : out
+}
+
 // JSON, plus the patterns in `needs`, which JSON doesn't have.
 function toCode(value: unknown): string {
   if (value instanceof RegExp) return String(value)
@@ -77,6 +140,8 @@ function toCode(value: unknown): string {
 
 const hasPython = (b: Block) =>
   b.kind === "write" && (b.lang === "py" || !!b.python)
+const hasReact = (b: Block) => b.kind === "write" && b.lang === "jsx"
+const hasSql = (b: Block) => b.kind === "write" && b.lang === "sql"
 
 // One file per level and language: its steps, and an import for each figure file they
 // need, so the browser gets both at once.
@@ -90,7 +155,7 @@ function levelFile({ lessons }: Level) {
     .filter(([, names]) => names.some((n) => used.has(n)))
     .map(([group]) => group)
   const steps = Object.fromEntries(
-    lessons.map((l) => [l.slug, l.blocks.map(colored)])
+    lessons.map((l) => [l.slug, l.blocks.map(withRows).map(colored)])
   )
   return [
     ...groups.map(
@@ -99,6 +164,12 @@ function levelFile({ lessons }: Level) {
     ),
     ...(lessons.some((l) => l.blocks.some(hasPython))
       ? [`export { pythonKit } from "/src/lib/python-kit.ts"`]
+      : []),
+    ...(lessons.some((l) => l.blocks.some(hasReact))
+      ? [`export { reactKit } from "/src/lib/react-kit.ts"`]
+      : []),
+    ...(lessons.some((l) => l.blocks.some(hasSql))
+      ? [`export { sqlKit } from "/src/lib/sql-kit.ts"`]
       : []),
     `export const figures = { ${groups.map((_, i) => `...f${i}`).join(", ")} }`,
     `export const steps = ${toCode(steps)}`,

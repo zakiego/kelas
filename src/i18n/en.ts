@@ -259,6 +259,30 @@ export const en = {
       `Getting Python, ${percent}%. It's 5 MB, and only the first time`,
     pythonStarting: "Starting Python",
     power: "^ isn't a power in Python. That's **, like 3 ** 2",
+    sqlLoading: "Getting the database. It's 0.4 MB, and only the first time",
+    // In front of what a ? in the query stands for.
+    boundOne: "What the ? is",
+    boundMany: "What each ? is, in order",
+    // Above the rows of an sql step, and above a table that was changed.
+    rowsYours: "Yours gives",
+    rowsShould: "Should give",
+    afterYours: "With yours",
+    afterShould: "Should be",
+    rows: (n: number): string =>
+      n === 1 ? "1 row" : `${n.toLocaleString("en")} rows`,
+    noRows: "No rows",
+    moreRows: (n: number) => `and ${n.toLocaleString("en")} more`,
+    columnsOff: (got: number, want: number) =>
+      got === 1
+        ? `Yours has 1 column, and it should have ${want}`
+        : `Yours has ${got} columns, and it should have ${want}`,
+    rowOrder: "The right rows, but in another order",
+    unfinished:
+      "BEGIN never got a COMMIT, so the database threw the changes away",
+    // `when` comes from the lesson, like "a book has no price".
+    alsoRows: (when: string) => `Right with these rows, but not when ${when}`,
+    alsoRowsError: (when: string, error: string) =>
+      `Right with these rows, but when ${when} it's an error: ${error}`,
     oneWay: "One way to write it. Now type it in yourself",
     untyped: (name: string) => `${name} has no type written on it`,
     // `when` comes from the lesson. The outputs are what the code prints, and an
@@ -284,6 +308,16 @@ export const en = {
       `It works here, but not with ${when}. Then it should print ${want}, and yours prints ${got || "nothing"}`,
     workError: (when: string, error: string) =>
       `It works here, but with ${when} it's an error: ${error}`,
+  },
+
+  // A component someone can use, next to the code.
+  live: {
+    title: "Your page",
+    first: "Press Run to use your component here",
+    restart: "Restart",
+    offline: "This part didn't load. Check your connection and press Run again",
+    says: "React says",
+    crashed: "It crashed, and React took it off the page",
   },
 
   essay: {
@@ -433,6 +467,24 @@ export const en = {
     noExport: (name: string, file: string) => `${file} doesn't export ${name}`,
     noPart: (part: string) => `There is no ${part} in what you return`,
     noThumb: () => "The switch has no thumb inside",
+    // A tag without a name is a fragment.
+    tagMismatch: (open: string, close: string) =>
+      `<${open}> ends with </${close}>, and it needs </${open}>`,
+    tagsTogether: () =>
+      "Two tags next to each other need something around them, like <> and </>",
+    tagOpen: (name: string) => `<${name}> never ends. It needs </${name}>`,
+    tagExtra: (name: string) => `</${name}> has no <${name}> before it`,
+    pageLeft: () =>
+      "The browser sent the form itself and loaded a new page, so everything typed is gone",
+    drawsForever: () =>
+      "It never stops drawing. Something changes state on every draw, and that asks for the next one",
+    noButton: (name: string) =>
+      `There's no button or box called ${name} on the screen`,
+    notAButton: (name: string) =>
+      `${name} is on the screen, but it isn't a button, so a keyboard can't press it`,
+    noField: (name: string) =>
+      `There's no field called ${name}. A field gets its name from a label`,
+    notOnScreen: (name: string) => `There's no ${name} on the screen`,
     ignoresOpen: () => "The dialog ignores open",
     appendText: () => "appendChild needs an element, not text",
     insecureNone: () => "Browsers refuse a SameSite=None cookie without Secure",
@@ -452,6 +504,8 @@ export const en = {
       `"${line}" is below an empty line, so it's content now. Headers have to be above it`,
     etagQuotes: (value: string) =>
       `An ETag has double quotes around it, like "${value.replace(/"/g, "")}"`,
+    sqlStopped: (seconds: string) =>
+      `Stopped after ${seconds}s. It goes through far too many rows`,
     goQuotes: () => "Go text goes in double quotes",
     goOpenText: () => "A piece of text is missing its closing quote",
     goHasNo: (word: string) => `Go has no ${word}`,

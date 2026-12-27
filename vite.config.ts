@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite"
 import { keepFiles } from "./scripts/keep-files"
 import { lessonFiles } from "./scripts/lessons/plugin"
 import { pythonAssets } from "./scripts/python/plugin"
+import { reactAsset } from "./scripts/react/plugin"
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -13,6 +14,7 @@ export default defineConfig({
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     lessonFiles(),
     pythonAssets(),
+    reactAsset(),
     tailwindcss(),
     tanstackStart(),
     viteReact(),

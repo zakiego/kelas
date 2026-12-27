@@ -1,0 +1,105 @@
+import { lex } from "./code-tokens"
+import { fail, FAIL_RUNTIME, faultOf } from "./fault"
+import { runReact } from "./react-runner"
+import {
+  importsOf,
+  loadSucrase,
+  ownNames,
+  type Files,
+  type ReadyFile,
+  type ScriptResult,
+} from "./run-code"
+import { WEB_RUNTIME } from "./web-lite"
+import type { WriteBlock } from "@/lessons/types"
+
+const APP = "App.jsx"
+
+// Sucrase doesn't mind a <p> that ends with </div>. React's own tools do.
+function checkTags(src: string) {
+  const open: string[] = []
+  const toks = lex(src, "jsx").filter((t) => t.t !== "com")
+  let ended = false
+  toks.forEach((t, i) => {
+    if (t.t !== "op") return
+    if (t.v === "/>") {
+      open.pop()
+      ended = true
+    }
+    if (t.v !== "<" && t.v !== "</") return
+    const next = toks.at(i + 1)
+    // `<>` and `</>` have no name, and `a < b` isn't a tag.
+    const name = next?.t === "tag" ? next.v : ""
+    if (!name && !(next?.v === ">" && next.s === t.e)) return
+    if (t.v === "<") {
+      // Right behind another one that just ended, with nothing around the two.
+      const last = toks.at(i - 1)
+      if (i && !open.length && last?.v === ">" && ended) fail("tagsTogether")
+      return void open.push(name)
+    }
+    const was = open.pop()
+    ended = true
+    if (was === undefined) fail("tagExtra", name)
+    if (was !== name) fail("tagMismatch", was, name)
+  })
+  const left = open.pop()
+  if (left !== undefined) fail("tagOpen", left)
+}
+
+type Program = {
+  // The given code and the learner's, together.
+  src: string
+  block: Pick<WriteBlock, "app" | "sim">
+  // The other files of the step.
+  files: Files
+  web?: string
+}
+
+// The files as the worker takes them. Shows the component of the step, and `sim` is the
+// step's own JavaScript that uses it. A mistake in the code comes back as a fault.
+export async function readyReact(
+  { src, block, files, web }: Program,
+  sim = ""
+) {
+  const { transform } = await loadSucrase()
+  const change = (text: string) =>
+    transform(text, {
+      transforms: ["jsx", "imports"],
+      jsxRuntime: "automatic",
+      production: true,
+      disableESTransforms: true,
+    }).code
+  const show = block.app ? `\nconst app = await $mount(${block.app})` : ""
+  const ready: Record<string, ReadyFile> = {}
+  try {
+    checkTags(src)
+    for (const [name, text] of Object.entries(files))
+      ready[name] = { src: change(text), imports: importsOf(text) }
+    // Its own lines first, so a mistake is reported where the learner wrote it.
+    change(src)
+    ready[APP] = {
+      src: [
+        FAIL_RUNTIME,
+        // The same small web that http steps have, so `fetch` gets an answer.
+        web === undefined ? "" : `${WEB_RUNTIME}\n${web}`,
+        change([src + show, sim].join("\n")),
+      ].join("\n"),
+      imports: importsOf(src),
+    }
+  } catch (err) {
+    return { error: faultOf(err) }
+  }
+  return { files: ready, main: APP }
+}
+
+// Rejects only when the app itself failed.
+export async function runComponent(
+  program: Program,
+  limit = 2000
+): Promise<ScriptResult> {
+  const made = await readyReact(program, program.block.sim)
+  if (made.error) return { logs: [], error: made.error }
+  const res = await runReact(made.files, made.main, limit)
+  if (res.error && "text" in res.error)
+    res.error.text = ownNames(res.error.text)
+  return res
+}

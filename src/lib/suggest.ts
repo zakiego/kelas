@@ -1,6 +1,8 @@
 import { readCode, type CodeType } from "./code-names"
 import { lastIndex, lex, type Token } from "./code-tokens"
+import type { GivenTable } from "@/lessons/types"
 import { python } from "./python"
+import { sql } from "./sql"
 import {
   GO_FMT,
   GO_WORDS,
@@ -17,20 +19,24 @@ type Part = {
   before?: string
   after?: string
   lang?: string
+  // The tables on screen, for sql.
+  tables?: readonly GivenTable[]
 }
 // `from` to `to` is the piece of `src` a pick replaces.
 export type Found = { from: number; to: number; names: string[] }
 
-const LANGS = ["js", "ts", "tsx", "go"]
+const LANGS = ["js", "ts", "tsx", "jsx", "go"]
 const SHORT = 6
 // The name after one of these is the learner's own to make up.
 const NAMING = /^(?:const|let|var|function|class|type|interface)$/
 
 // Names for the word being typed, one name at a time. It only reads code the learner
 // can see, so never pass it a step's solution, hints or cases.
-export function suggest({ src, caret, before, after, lang }: Part) {
+export function suggest({ src, caret, before, after, lang, tables }: Part) {
   if (lang === "py")
     return python()?.suggest({ src, caret, before, after }) ?? null
+  if (lang === "sql")
+    return sql()?.suggest({ src, caret, before, after, tables }) ?? null
   if (!lang || !LANGS.includes(lang)) return null
   const head = before ? `${before}\n` : ""
   const code = head + src + (after ? `\n${after}` : "")
@@ -122,7 +128,7 @@ function scriptNames({ toks, i, dot, lang, given }: Spot): string[] {
     return propsOf(toks[tag]?.v).filter((p) => !used.includes(p))
   }
 
-  const typed = lang !== "js"
+  const typed = lang !== "js" && lang !== "jsx"
   if (typed && code.isTypeSpot(i)) return [...code.typeNames(), ...TS_TYPES]
   if (prev?.t === "id" && NAMING.test(prev.v)) return []
   // A new name in `const [a` or `function f(a`.

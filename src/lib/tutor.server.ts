@@ -40,6 +40,10 @@ function clip(s: string) {
   return s.length > MAX_CHARS ? `${s.slice(0, MAX_CHARS)}…` : s
 }
 
+const tablesIn = (block: Block) =>
+  "tables" in block &&
+  block.tables?.map((t) => `Table ${t.name}:\n${clip(t.rows)}`).join("\n")
+
 function describe(block: Block, i: number) {
   const head = `Step ${i + 1} (${block.kind}): ${block.title}`
   switch (block.kind) {
@@ -47,7 +51,9 @@ function describe(block: Block, i: number) {
       return [
         head,
         `Text: ${block.body}`,
+        tablesIn(block),
         block.code && `Code:\n${clip(block.code.src)}`,
+        block.code?.gives && `It gives:\n${clip(block.code.gives)}`,
         "No answer to hide: explain freely.",
       ]
     case "write":
@@ -55,6 +61,14 @@ function describe(block: Block, i: number) {
         head,
         `Task: ${block.prompt}`,
         block.lang === "py" && "The code is Python.",
+        block.lang === "sql" &&
+          "The code is SQL, run by SQLite. Kelas also refuses what SQLite lets pass and Postgres doesn't, like a column that isn't in GROUP BY.",
+        tablesIn(block),
+        block.values &&
+          `The ? in their query stand for: ${block.values.join(" | ")}`,
+        block.lang === "sql" &&
+          block.sim &&
+          `What's checked afterwards:\n${clip(block.sim)}`,
         "The learner writes this from an empty editor. Kelas runs it, so any code that behaves the same is right, not only the solution below.",
         ...(block.files ?? []).map(
           (f) => `Given file ${f.name}:\n${clip(f.src)}`
@@ -90,7 +104,9 @@ function describe(block: Block, i: number) {
       return [
         head,
         `Question: ${block.question}`,
+        tablesIn(block),
         block.code && `Code:\n${clip(block.code.src)}`,
+        block.code?.gives && `It gives:\n${clip(block.code.gives)}`,
         `Options: ${block.options.map((o, j) => `${j + 1}) ${o}`).join("  ")}`,
         `Right option: ${block.answer + 1}) ${block.options[block.answer]}`,
         `Why: ${block.why}`,
@@ -99,6 +115,7 @@ function describe(block: Block, i: number) {
       return [
         head,
         `Question: ${block.question}`,
+        tablesIn(block),
         block.code && `Code:\n${clip(block.code.src)}`,
         `The learner puts each card in a group: ${block.groups.join(" / ")}. A wrong try only says how many are right. From the third one, each card is marked.`,
         ...block.items.map(
@@ -111,6 +128,7 @@ function describe(block: Block, i: number) {
       return [
         head,
         `The learner explains this in their own words: ${block.question}`,
+        tablesIn(block),
         block.code && `Code:\n${clip(block.code.src)}`,
         `Ideas a good answer covers (part of the answer, so keep them to yourself): ${block.points.join(" | ")}`,
         `Sample answer: ${block.sample}`,
