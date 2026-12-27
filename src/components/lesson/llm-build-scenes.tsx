@@ -68,26 +68,26 @@ function NotesMapScene({ at, wide }: SceneProps) {
     : { x: 10, y: 12, w: 300, h: 196 }
   const spots: Point[] = wide
     ? [
-        [112, 54],
-        [138, 86],
+        [92, 54],
+        [212, 58],
         [356, 60],
         [388, 92],
         [330, 142],
         [356, 172],
       ]
     : [
-        [72, 40],
-        [88, 72],
-        [232, 60],
-        [242, 92],
-        [98, 158],
-        [122, 190],
+        [66, 42],
+        [170, 46],
+        [246, 80],
+        [252, 108],
+        [98, 164],
+        [128, 191],
       ]
   const pile: Point[] = [5, 2, 0, 4, 1, 3].map((n) => [
     (wide ? 96 : 64) + (n % 3) * (wide ? 134 : 96),
     bench + 2 + Math.floor(n / 3) * 20,
   ])
-  const asked: Point = wide ? [150, 124] : [116, 104]
+  const asked: Point = wide ? [152, 122] : [110, 112]
   const from: Point = wide ? [560, 60] : [w / 2, bench + 16]
 
   return (
@@ -170,13 +170,11 @@ function FetchScene({ at, wide }: SceneProps) {
     wall.y + r * wall.ch + wall.ch / 2,
   ]
   const desk = (i: number): Point =>
-    wide
-      ? [printer + 74, bench + 2 + i * 22]
-      : [printer - 50 + i * 88, bench + 14]
+    wide ? [printer + 106, bench + 3 + i * 23] : [112, bench + 13 + i * 23]
   const mouse: Point =
     at === 1
       ? [wall.x + (wide ? 60 : 32), bench + 22]
-      : [wide ? 350 : 206, bench + (wide ? 22 : 40)]
+      : [wide ? 446 : 238, bench + (wide ? 22 : 40)]
 
   return (
     <>
@@ -433,8 +431,8 @@ function ForgedScene({ at, wide }: SceneProps) {
         <Note text={t.order} fill={ink.shirt} />
       </Move>
       <Move
-        to={wide ? [printer + 74, bench - 104] : [printer - 12, bench - 112]}
-        show={at > 1}
+        to={wide ? [printer + 44, bench - 106] : [printer - 12, bench - 112]}
+        show={at === 2}
         ease="pop"
       >
         <Bubble w={noteWidth(t.slip, 13)} tail={wide ? -34 : 10}>
@@ -444,12 +442,16 @@ function ForgedScene({ at, wide }: SceneProps) {
         </Bubble>
       </Move>
       <Move
-        to={[box[0] + 32, box[1] - 26]}
+        to={wide ? [448, bench - 74] : [146, bench - 112]}
         show={at === 3}
-        delay={at === 3 ? 450 : 0}
+        delay={at === 3 ? 300 : 0}
         ease="pop"
       >
-        <Verdict ok={false} />
+        <Bubble w={noteWidth(t.askFirst, 13)} tail={wide ? 44 : 58}>
+          <Label at={[0, -11]} size={13} fill={ink.dark}>
+            {t.askFirst}
+          </Label>
+        </Bubble>
       </Move>
     </>
   )
@@ -523,6 +525,13 @@ function InspectScene({ at, wide }: SceneProps) {
           </Fragment>
         )
       })}
+      <Move
+        to={wide ? [566, bench + 16] : [250, bench + 16]}
+        show={at > 0}
+        ease="pop"
+      >
+        <Note text={t.rule} fill={ink.lime} />
+      </Move>
       {MARKS.map((_, step) => (
         <Move key={step} to={sign} show={at === step}>
           <Label at={[0, 0]} size={wide ? 19 : 17} fill={ink.lime}>
