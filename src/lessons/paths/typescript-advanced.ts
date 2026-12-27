@@ -1012,7 +1012,10 @@ export const advanced = defineLevel({
 
 type Vet<T> = (patient: T) => void
 
-function hire(cats: Vet<Cat>, all: Vet<Animal>) {
+function hire(
+  cats: Vet<Cat>,
+  all: Vet<Animal>
+) {
   const a: Vet<Cat> = all // fine
   const b: Vet<Animal> = cats // error
 }`,
