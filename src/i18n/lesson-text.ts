@@ -21,6 +21,10 @@ type WriteText<TBlock> = {
   // Finishes "Dengan", like "1.000 nama".
   (TBlock extends { work: object } ? { work: string } : unknown) &
   (TBlock extends { copies: infer C } ? { copies: Each<C> } : unknown) &
+  // What's wrong with the page, one for every check of an html step.
+  (TBlock extends { look: { checks: infer C } }
+    ? { checks: Each<C> }
+    : unknown) &
   (TBlock extends { visual: { axes: unknown } }
     ? { axes: [x: string, y: string] }
     : unknown)
@@ -109,6 +113,7 @@ type AnyBlockText = {
   needs?: string
   work?: string
   copies?: string[]
+  checks?: string[]
   axes?: [x: string, y: string]
 }
 export type AnyPathText = Omit<PathText<Path>, "levels" | "lessons"> & {
@@ -133,10 +138,17 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
     code,
     python,
     items,
+    checks,
     ...words
   } = text
   const out = { ...block, ...words } as Block
-  if (out.kind === "write") {
+  if (out.kind === "write" && out.lang === "html") {
+    if (checks)
+      out.look = {
+        ...out.look,
+        checks: out.look.checks.map((c, i) => ({ ...c, say: checks[i] })),
+      }
+  } else if (out.kind === "write") {
     if (out.cases && cases)
       out.cases = out.cases.map((c, i) => ({ ...c, when: cases[i] }))
     if (out.types?.probes && probes)

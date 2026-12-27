@@ -8,6 +8,7 @@ import { howLlmsWork } from "./how-llms-work"
 import { howTheWebWorks } from "./how-the-web-works"
 import { javascript } from "./javascript"
 import { jwt } from "./jwt"
+import { logInWithAnotherSite } from "./log-in-with-another-site"
 import { machineLearning } from "./machine-learning"
 import { passwords } from "./passwords"
 import { python } from "./python"
@@ -26,6 +27,7 @@ export const lessons: LessonTexts = {
         "Tulis program sungguhan",
         "Tambahkan type",
         "Bangun UI",
+        "Bicara dengan server",
         "Cara web menyimpan data",
         "Buat orang bisa login",
         "Siap dirilis",
@@ -92,6 +94,7 @@ export const lessons: LessonTexts = {
     passwords,
     jwt,
     auth,
+    "log-in-with-another-site": logInWithAnotherSite,
     go,
     "how-llms-work": howLlmsWork,
     "machine-learning": machineLearning,
