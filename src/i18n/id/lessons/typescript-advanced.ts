@@ -392,7 +392,7 @@ export const advanced: Pick<
       {
         title: "Siapa yang mengisi bagian kosong",
         body: "Library yang bagus tahu type-nya dari apa yang kamu berikan. Itu cuma jalan kalau bagian kosongnya menghubungkan sesuatu: yang masuk dengan yang keluar, atau dua input satu sama lain. Jadi hitung: bagian kosong yang cuma muncul sekali tidak menghubungkan apa-apa. Berarti type biasa hasilnya sama, atau ada yang sedang disembunyikan.",
-        code: "// T menghubungkan daftar dengan hasilnya\nfunction last<T>(\n  list: T[]\n): T | undefined {\n  return list.at(-1)\n}\n\n// T muncul sekali, tidak menghubungkan apa pun\nfunction count<T>(list: T[]): number {\n  return list.length\n}\n\n// Sama saja, dan lebih gampang dibaca\nfunction size(list: unknown[]): number {\n  return list.length\n}",
+        code: "// T menghubungkan daftar dan hasil\nfunction last<T>(\n  list: T[]\n): T | undefined {\n  return list.at(-1)\n}\n\n// T muncul sekali, tidak ada gunanya\nfunction count<T>(list: T[]): number {\n  return list.length\n}\n\n// Sama saja, dan lebih gampang dibaca\nfunction size(list: unknown[]): number {\n  return list.length\n}",
       },
       {
         title: "Kelihatannya rapi",
@@ -733,7 +733,7 @@ export const advanced: Pick<
       {
         title: "Menu di dinding",
         body: "Begitu orang memesan dari sebuah menu, kamu boleh menambah masakan, tapi tidak boleh diam-diam menghapusnya. Type yang kamu rilis juga begitu: kode orang lain bergantung padanya. Minta lebih sedikit dan beri lebih banyak, tidak ada yang terganggu. Minta lebih banyak atau janjikan lebih sedikit, dan kode mereka error, walaupun sebenarnya masih jalan. Jadi mengubah type bisa berarti versi major baru.",
-        code: "type Order = {\n  id: string\n  total: number\n}\n\n// Versi 1\ntype Load1 = (id: string) => Order\n\n// Versi 2 memberi lebih, tidak ada yang terganggu\ntype Paid = Order & { paid: boolean }\ntype Load2 = (id: string) => Paid",
+        code: "type Order = {\n  id: string\n  total: number\n}\n\n// Versi 1\ntype Load1 = (id: string) => Order\n\n// Versi 2 memberi lebih, semua aman\ntype Paid = Order & { paid: boolean }\ntype Load2 = (id: string) => Paid",
       },
       {
         title: "Kode siapa yang rusak",

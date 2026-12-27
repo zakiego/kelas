@@ -239,7 +239,7 @@ export const advanced = defineLevel({
           figure: "gate",
           code: {
             lang: "tsx",
-            src: 'type Kind<T> = T extends string\n  ? "text"\n  : "other"\n\ntype A = Kind<"Ana"> // "text"\ntype B = Kind<5> // "other"\ntype C = Kind<"Ana" | 5> // "text" | "other"\n\ntype Item<T> = T extends unknown[]\n  ? T[number]\n  : T\ntype D = Item<number[]> // number',
+            src: 'type Kind<T> = T extends string\n  ? "text"\n  : "other"\n\ntype A = Kind<"Ana"> // "text"\ntype B = Kind<5> // "other"\ntype C = Kind<"Ana" | 5>\n// "text" | "other"\n\ntype Item<T> = T extends unknown[]\n  ? T[number]\n  : T\ntype D = Item<number[]> // number',
           },
         },
         {
@@ -1604,9 +1604,9 @@ console.log(cats[0].indoor)`,
           prompt:
             "`Api` says what each address answers. Write the first line of `get`, up to its `{`. It takes a `path` from Api, and `params`, an object with text for each name in that path. It gives back the answer for that path",
           lang: "ts",
-          before: `${API}\n\n${PARAMS}\n\n${SERVER}`,
-          fold: `${API}\n\n${PARAMS}\n\n${SERVER}`,
-          after: `${BODY}\n\n${ONE_ORDER}\nconst all = get("/orders", {})\nconsole.log(all.length)`,
+          before: `${PARAMS}\n\n${API}`,
+          fold: PARAMS,
+          after: `${BODY}\n\n${SERVER}\n\n${ONE_ORDER}\nconst all = get("/orders", {})\nconsole.log(all.length)`,
           solution:
             "function get<P extends keyof Api>(\n  path: P,\n  params: Record<Params<P>, string>\n): Api[P] {",
           expected: "40\n1",
@@ -1649,8 +1649,8 @@ console.log(cats[0].indoor)`,
             ],
             again: [
               {
-                before: `${api('\n  "/cities": string[]')}\n\n${PARAMS}\n\n${SERVER}`,
-                after: `${BODY}\n\nget("/cities", {})[0].toUpperCase()`,
+                before: `${PARAMS}\n\n${api('\n  "/cities": string[]')}`,
+                after: `${BODY}\n\n${SERVER}\n\nget("/cities", {})[0].toUpperCase()`,
                 say: "The API got a new address, and get doesn't know it",
               },
             ],
@@ -1658,7 +1658,7 @@ console.log(cats[0].indoor)`,
           cases: [
             {
               when: "there are two names in the address",
-              after: `${BODY}\n\nconst path = "/users/:user/orders/:id"\nconsole.log(get(path, { user: "u-1", id: "o-7" }).total)`,
+              after: `${BODY}\n\n${SERVER}\n\nconst path = "/users/:user/orders/:id"\nconsole.log(get(path, { user: "u-1", id: "o-7" }).total)`,
               expected: "40",
             },
           ],
