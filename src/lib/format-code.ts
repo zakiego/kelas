@@ -2,7 +2,7 @@ import { createIsomorphicFn } from "@tanstack/react-start"
 import { guard, joinCode } from "./grade-write"
 import { sql } from "./sql"
 
-const SCRIPTS = ["js", "ts", "tsx"] as const
+const SCRIPTS = ["js", "ts", "tsx", "jsx"] as const
 type ScriptLang = (typeof SCRIPTS)[number]
 const LANGS = [...SCRIPTS, "sql"] as const
 type FormatLang = (typeof LANGS)[number]

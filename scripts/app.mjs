@@ -7,16 +7,19 @@ import { createServer } from "vite"
 import { loadPyodide } from "pyodide"
 import { lessonFiles } from "./lessons/plugin.ts"
 import { pythonFiles } from "./python/build-lib.ts"
+import { reactFile } from "./react/build.ts"
 
 // Runs the app's worker source in a Node thread.
 globalThis.Worker = class extends EventTarget {
   constructor(url) {
     super()
-    this.ready = resolveObjectURL(url)
-      .text()
-      .then((src) => {
-        const thread = new Thread(
-          `const { parentPort } = require("node:worker_threads")
+    this.ready = Promise.resolve(
+      url.startsWith("data:")
+        ? decodeURIComponent(url.slice(url.indexOf(",") + 1))
+        : resolveObjectURL(url).text()
+    ).then((src) => {
+      const thread = new Thread(
+        `const { parentPort } = require("node:worker_threads")
            const self = globalThis
            // The two events the runner listens to have other names in Node.
            const NODE = { unhandledrejection: "unhandledRejection", rejectionhandled: "rejectionHandled" }
@@ -27,13 +30,13 @@ globalThis.Worker = class extends EventTarget {
            self.postMessage = (m) => parentPort.postMessage(m)
            parentPort.on("message", (data) => self.onmessage({ data }))
            ;{${src}}`,
-          { eval: true }
-        )
-        thread.on("message", (data) => {
-          this.dispatchEvent(Object.assign(new Event("message"), { data }))
-        })
-        return thread
+        { eval: true }
+      )
+      thread.on("message", (data) => {
+        this.dispatchEvent(Object.assign(new Event("message"), { data }))
       })
+      return thread
+    })
   }
   postMessage(m) {
     void this.ready.then((t) => t.postMessage(m))
@@ -88,6 +91,21 @@ const pythonBoot = {
       : undefined,
 }
 
+// React comes straight from the build instead of over the network.
+globalThis.reactHere = async () => {
+  if (offline) throw new Error("Failed to fetch")
+  return reactFile()
+}
+const reactHere = {
+  name: "react-here",
+  enforce: "pre",
+  resolveId: (id) => (id === "./react-file" ? "\0react-file" : undefined),
+  load: (id) =>
+    id === "\0react-file"
+      ? "export const fetchReact = () => reactHere()"
+      : undefined,
+}
+
 // SQLite too. It logs every mistake it meets, and here those are made on purpose.
 globalThis.sqlite3ApiConfig = { warn: () => {} }
 globalThis.sqliteHere = async () => {
@@ -130,7 +148,14 @@ export const vite = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
   optimizeDeps: { noDiscovery: true },
   resolve: { tsconfigPaths: true },
-  plugins: [typeCheck, pythonBoot, sqlBoot, failImports, lessonFiles()],
+  plugins: [
+    typeCheck,
+    pythonBoot,
+    reactHere,
+    sqlBoot,
+    failImports,
+    lessonFiles(),
+  ],
 })
 export const load = (path) => vite.ssrLoadModule(path)
 // The app gets this with the steps of a path that has Python.
@@ -139,6 +164,12 @@ export async function loadPython() {
   const { setPython } = await load("/src/lib/python.ts")
   setPython(pythonKit)
   return pythonKit
+}
+// The same for a path that has React.
+export async function loadReact() {
+  const { reactKit } = await load("/src/lib/react-kit.ts")
+  const { setReact } = await load("/src/lib/react.ts")
+  setReact(reactKit)
 }
 export async function loadSql() {
   const { sqlKit } = await load("/src/lib/sql-kit.ts")

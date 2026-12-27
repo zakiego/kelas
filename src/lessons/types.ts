@@ -17,7 +17,8 @@ export type ColorRun = [length: number, color: string]
 
 export type GivenFile = { name: string; src: string; folded?: true }
 
-export type WriteLang = "js" | "ts" | "tsx" | "go" | "http" | "py" | "sql"
+export type WriteLang =
+  "js" | "ts" | "tsx" | "jsx" | "go" | "http" | "py" | "sql"
 
 // The database a step is about. Every run starts with a new one.
 export type OnDatabase = {
@@ -77,8 +78,9 @@ export type WriteBlock = OnDatabase & {
     after?: string
     // Take the place of the files with the same name.
     files?: GivenFile[]
-    // Takes the place of the step's own `web`.
+    // Take the place of the step's own `web` and `app`.
     web?: string
+    app?: string
     // SQL that changes the rows, after the step's own `db` and `add`.
     add?: string
     values?: readonly (string | number)[]
@@ -105,6 +107,11 @@ export type WriteBlock = OnDatabase & {
   // read as whole messages then, and a js step gets a `fetch` that asks those servers.
   // Leave it empty when `sim` does it all. Not for steps with files.
   web?: string
+  // The component a jsx step shows, as JSX: "<Counter start={3} />". The learner can use
+  // it after every Run, and `sim` gets it as `app`, see src/lib/react/engine.ts.
+  app?: string
+  // More room for what it shows.
+  tall?: true
   // Hidden code that runs last and prints what the learner's code did: what a
   // component shows, what's on the page, or where a cookie goes. It's JavaScript, and
   // Python in a py step. In an sql step it's SQL: its last rows are the answer then,

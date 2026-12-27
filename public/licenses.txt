@@ -13,6 +13,12 @@ Source code: https://github.com/python/cpython
 Change: the standard library holds only some of its modules, compiled and without
 docstrings.
 
+React 19, with React DOM and Scheduler
+https://react.dev
+Copyright (c) Meta Platforms, Inc. and affiliates.
+MIT License, https://github.com/facebook/react/blob/main/LICENSE
+Change: bundled into one file with a small page for it to draw on.
+
 SQLite 3.55
 https://sqlite.org
 In the public domain, https://sqlite.org/copyright.html

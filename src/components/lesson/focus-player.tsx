@@ -19,6 +19,7 @@ import { useProgress } from "@/hooks/use-progress"
 import type { CodeLang } from "@/lessons/in-code"
 import type { Block } from "@/lessons/types"
 import { python } from "@/lib/python"
+import { react } from "@/lib/react"
 import { takePlace, usePlace } from "@/lib/release"
 import { sql } from "@/lib/sql"
 import { cn } from "@/lib/utils"
@@ -115,10 +116,12 @@ export function FocusPlayer({
     blocks.some((b) => b.kind === "write" && b.lang === lang)
   const hasPython = writes("py")
   const hasSql = writes("sql")
+  const hasReact = writes("jsx")
   useEffect(() => {
     if (hasPython) python()?.warm()
     if (hasSql) sql()?.warm()
-  }, [hasPython, hasSql])
+    if (hasReact) react()?.warm()
+  }, [hasPython, hasSql, hasReact])
 
   const finished = index >= total
   const block = blocks[Math.min(index, total - 1)]

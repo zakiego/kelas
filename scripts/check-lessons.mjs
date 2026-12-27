@@ -4,7 +4,14 @@
 // Run it with `pnpm check:lessons` after changing a lesson or a translation, and with
 // `--save` after adding a lesson.
 import { readFile, readdir, writeFile } from "node:fs/promises"
-import { dropConnection, load, loadPython, loadSql, vite } from "./app.mjs"
+import {
+  dropConnection,
+  load,
+  loadPython,
+  loadReact,
+  loadSql,
+  vite,
+} from "./app.mjs"
 
 const problems = []
 const bad = (where, what) => problems.push(`${where}: ${what}`)
@@ -17,6 +24,7 @@ const { faultText } = await load("/src/lib/fault.ts")
 const { ui } = await load("/src/i18n/id/ui.ts")
 const { CODES, inBoth, inCode } = await load("/src/lessons/in-code.ts")
 await loadPython()
+await loadReact()
 await loadSql()
 const { lessons } = await load("/src/i18n/id/lessons/index.ts")
 const indonesian = buildLessons(lessons)
@@ -629,6 +637,7 @@ if (!saving)
 dropConnection()
 const broken = await load("/src/lib/grade-write.ts")
 await loadPython()
+await loadReact()
 await loadSql()
 for (const [path, code] of english.paths.flatMap((p) =>
   codesOf(p).map((c) => [p, c])
@@ -639,7 +648,7 @@ for (const [path, code] of english.paths.flatMap((p) =>
       if (block.kind !== "write") continue
       const where = `${place(path, lesson, i, code)}, offline`
       const lazy =
-        ["ts", "tsx", "py", "sql"].includes(block.lang) ||
+        ["ts", "tsx", "jsx", "py", "sql"].includes(block.lang) ||
         !!block.files ||
         !!block.work
       const { status, logs, error } = await broken
