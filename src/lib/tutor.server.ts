@@ -50,6 +50,21 @@ function describe(block: Block, i: number) {
         "No answer to hide: explain freely.",
       ]
     case "write":
+      if (block.lang === "html")
+        return [
+          head,
+          `Task: ${block.prompt}`,
+          "The learner writes this from an empty editor, and sees their page and what a screen reader says about it while they type. Kelas asks the page what's in it, so any markup or styles that end up the same are right, not only the solution below.",
+          ...(block.files ?? []).map(
+            (f) => `Given file ${f.name}:\n${clip(f.src)}`
+          ),
+          `They write in ${block.file ?? "index.html"}.`,
+          block.before && `Given code above theirs:\n${clip(block.before)}`,
+          block.after && `Given code below theirs:\n${clip(block.after)}`,
+          `One solution:\n${clip(block.solution)}`,
+          `What a wrong page gets told: ${block.look.checks.map((c) => c.say).join(" | ")}`,
+          `Hints shown in the lesson, one per wrong try: ${block.hints.join(" | ")}`,
+        ]
       return [
         head,
         `Task: ${block.prompt}`,

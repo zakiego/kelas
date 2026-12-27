@@ -2,6 +2,8 @@ import { files } from "virtual:lesson-files"
 import type { ComponentType } from "react"
 import type { FigureName } from "@/components/lesson/figures/names"
 import type { Lang } from "@/i18n/lang"
+import { setPageKit } from "@/lib/page"
+import type { pageKit } from "@/lib/page-kit"
 import { setPython } from "@/lib/python"
 import type { pythonKit } from "@/lib/python-kit"
 import type { Block } from "./types"
@@ -12,6 +14,8 @@ export type PathSteps = {
   figures: Partial<Record<FigureName, ComponentType>>
   // Only in a path with Python in it.
   pythonKit?: typeof pythonKit
+  // Only in a path with html steps.
+  pageKit?: typeof pageKit
 }
 
 const loaded = new Map<string, PathSteps["steps"]>()
@@ -27,6 +31,7 @@ export function loadSteps(lang: Lang, path: string): Promise<void> | undefined {
     loaded.set(key, got.steps)
     Object.assign(figures, got.figures)
     if (got.pythonKit) setPython(got.pythonKit)
+    if (got.pageKit) setPageKit(got.pageKit)
   })
 }
 

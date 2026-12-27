@@ -1,4 +1,5 @@
 import type { FigureName } from "@/components/lesson/figures/names"
+import type { Page } from "@/lib/page-check"
 
 export type CodeTest = { args: unknown[]; want: unknown }
 
@@ -13,16 +14,16 @@ export type ColorRun = [length: number, color: string]
 
 export type GivenFile = { name: string; src: string; folded?: true }
 
-export type WriteLang = "js" | "ts" | "tsx" | "go" | "http" | "py"
+export type WriteLang = "js" | "ts" | "tsx" | "go" | "http" | "py" | "html"
 
-// A step where the learner writes the code from an empty editor. It's checked by
-// running it, never by comparing text, so every correct way to write it passes.
-export type WriteBlock = {
+// What every step has where the learner writes the code from an empty editor. It's
+// checked by running it, never by comparing text, so every correct way to write it
+// passes.
+type WriteStep = {
   kind: "write"
   title: string
   // Says what the result should do, not what to type.
   prompt: string
-  lang: WriteLang
   // Given code, shown read-only above and below the empty editor.
   before?: string
   after?: string
@@ -30,13 +31,51 @@ export type WriteBlock = {
   // folded away until they open it, so a phone doesn't start with a page of old code.
   fold?: string
   // The other files of a js step, shown read-only next to the editor. The code starts
-  // with main.js. `folded` shows only the name of one they don't have to read.
+  // with main.js. `folded` shows only the name of one they don't have to read. An html
+  // step has at most the other one of index.html and style.css.
   files?: GivenFile[]
   // The learner's own file, when it isn't main.js. Then `files` has a main.js that
-  // imports from it.
+  // imports from it. An html step is about index.html, unless this says style.css.
   file?: string
   // One right way to write the learner's part.
   solution: string
+  // Shown one per wrong try: the idea, then where to look, then nearly there.
+  hints: [string, string, string]
+}
+
+// A step where the learner writes a page, or how it looks. The page is live next to the
+// editor, and it's checked by asking it what's in it and where that is.
+export type PageBlock = WriteStep & { lang: "html"; look: Look }
+
+export type Look = {
+  // What has to be true, most basic first. The first one that isn't gets told, so
+  // `say` is what's wrong with the page now. `ok` can only use `page`: the build writes
+  // it down as text.
+  checks: PageCheck[]
+  // Screens to look at, narrow to wide. The learner can drag between them, and every
+  // check without its own `at` has to hold on each.
+  widths?: number[]
+  // The step is about the whole file, so a phone treats it like a real one: without the
+  // viewport line it shows a tiny desktop page.
+  whole?: true
+  // For when hearing the page says nothing new.
+  quiet?: true
+}
+
+export type PageCheck = {
+  say: string
+  ok: (page: Page) => boolean
+  // Only on a screen this wide.
+  at?: number
+  // For somebody who set their browser's text this many times bigger.
+  text?: number
+  // The same page with other words in it, like a much longer name.
+  swap?: [from: string, to: string][]
+}
+
+// A step where the learner's code runs and prints something.
+export type WriteBlock = WriteStep & {
+  lang: Exclude<WriteLang, "html">
   expected: string
   // The same code again with other given code, so an answer that only fits the
   // values on screen doesn't pass. `when` finishes "It should also work when".
@@ -81,8 +120,6 @@ export type WriteBlock = {
   work?: Work
   // Draws where keys land. `start` is what to draw before the first run.
   visual?: { kind: "buckets"; fn: string; start: string } | Plot
-  // Shown one per wrong try: the idea, then where to look, then nearly there.
-  hints: [string, string, string]
 }
 
 // What counts as a step is in src/lib/count-steps.ts.
@@ -144,6 +181,7 @@ export type SortBlock = {
 
 export type Block =
   | WriteBlock
+  | PageBlock
   | SortBlock
   | {
       kind: "read"

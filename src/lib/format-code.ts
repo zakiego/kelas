@@ -1,7 +1,7 @@
 import { createIsomorphicFn } from "@tanstack/react-start"
 import { guard, joinCode } from "./grade-write"
 
-const LANGS = ["js", "ts", "tsx"] as const
+const LANGS = ["js", "ts", "tsx", "html", "css"] as const
 type FormatLang = (typeof LANGS)[number]
 
 // Prettier doesn't read Go or cookie headers.
@@ -28,6 +28,20 @@ const loadPrettier = createIsomorphicFn()
   .client((lang: FormatLang) => fetchPrettier(lang))
 
 async function fetchPrettier(lang: FormatLang) {
+  if (lang === "html" || lang === "css") {
+    const [{ formatWithCursor }, css, html] = await Promise.all([
+      import("prettier/standalone"),
+      import("prettier/plugins/postcss"),
+      lang === "html" ? import("prettier/plugins/html") : undefined,
+    ])
+    return (code: string) =>
+      formatWithCursor(code, {
+        ...STYLE,
+        parser: lang,
+        plugins: html ? [css, html] : [css],
+        cursorOffset: 0,
+      })
+  }
   const [{ formatWithCursor }, estree, parser] = await Promise.all([
     import("prettier/standalone"),
     import("prettier/plugins/estree"),
@@ -50,6 +64,7 @@ type Part = { src: string; caret: number; before?: string; after?: string }
 // can't be read, or can't be split from the given code again.
 export async function loadFormatter(lang: FormatLang) {
   const print = await loadPrettier(lang)
+  if (lang === "html" || lang === "css") return formatPart(print)
 
   return async ({ src, caret, before, after }: Part) => {
     const lead = /^(?:[ \t]*\n)*/.exec(src)![0].length
@@ -81,5 +96,22 @@ export async function loadFormatter(lang: FormatLang) {
       // Prettier can't read it: a typo, or code that isn't finished.
     }
     return null
+  }
+}
+
+// A piece of a page or a style sheet can be read without what's around it. The caret
+// stays behind the same letter, because only the space between them changes.
+function formatPart(print: Awaited<ReturnType<typeof fetchPrettier>>) {
+  return async ({ src, caret }: Part) => {
+    try {
+      const code = (await print(src)).formatted.trimEnd()
+      const before = src.slice(0, caret).replace(/\s/g, "").length
+      let at = 0
+      for (let seen = 0; seen < before && at < code.length; at++)
+        if (/\S/.test(code.charAt(at))) seen++
+      return { code, caret: at }
+    } catch {
+      return null
+    }
   }
 }

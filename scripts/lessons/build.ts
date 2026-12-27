@@ -1,7 +1,9 @@
 import { createHighlighterCoreSync } from "shiki/core"
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 import bash from "shiki/dist/langs/bash.mjs"
+import css from "shiki/dist/langs/css.mjs"
 import go from "shiki/dist/langs/go.mjs"
+import html from "shiki/dist/langs/html.mjs"
 import javascript from "shiki/dist/langs/javascript.mjs"
 import python from "shiki/dist/langs/python.mjs"
 import rust from "shiki/dist/langs/rust.mjs"
@@ -14,13 +16,15 @@ import type { Block, ColorRun, Path, Snippet } from "@/lessons/types"
 
 const highlighter = createHighlighterCoreSync({
   themes: [vitesseLight],
-  langs: [bash, go, javascript, python, rust, tsx],
+  langs: [bash, css, go, html, javascript, python, rust, tsx],
   engine: createJavaScriptRegexEngine(),
 })
 
 const LANGS = new Set([
   "bash",
+  "css",
   "go",
+  "html",
   "javascript",
   "js",
   "python",
@@ -55,8 +59,11 @@ const colored = (block: Block): Block =>
     ? { ...block, code: withColors(block.code) }
     : block
 
-// JSON, plus the patterns in `needs`, which JSON doesn't have.
+// JSON, plus what JSON doesn't have: the patterns in `needs`, and the questions an html
+// step asks its page. Those are written down as text, so they can't use anything from
+// around them.
 function toCode(value: unknown): string {
+  if (typeof value === "function") return `(${value})`
   if (value instanceof RegExp) return String(value)
   if (Array.isArray(value)) return `[${value.map(toCode).join()}]`
   if (value && typeof value === "object")
@@ -68,6 +75,7 @@ function toCode(value: unknown): string {
 }
 
 const hasPython = (b: Block) => b.kind === "write" && b.lang === "py"
+const hasPage = (b: Block) => b.kind === "write" && b.lang === "html"
 
 // One file per path and language: its steps, and an import for each figure file they
 // need, so the browser gets both at once.
@@ -91,6 +99,9 @@ function pathFile(path: Path) {
     ),
     ...(lessons.some((l) => l.blocks.some(hasPython))
       ? [`export { pythonKit } from "/src/lib/python-kit.ts"`]
+      : []),
+    ...(lessons.some((l) => l.blocks.some(hasPage))
+      ? [`export { pageKit } from "/src/lib/page-kit.ts"`]
       : []),
     `export const figures = { ${groups.map((_, i) => `...f${i}`).join(", ")} }`,
     `export const steps = ${toCode(steps)}`,

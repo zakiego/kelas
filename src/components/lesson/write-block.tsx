@@ -12,6 +12,7 @@ import { LiveBuckets } from "./bucket-board"
 import { CodeEditor } from "./code-editor"
 import { GivenFile } from "./given-file"
 import type { Kept } from "./kept"
+import type { Seen } from "./live-page"
 import { LivePlot } from "./live-plot"
 import { RunKeyTip, useRunKey } from "./run-key"
 import { CodeSnippet, RichText } from "./snippet"
@@ -28,15 +29,16 @@ import {
   type Grade,
 } from "@/lib/grade-write"
 import { reduceMotion } from "@/lib/motion"
+import { pages } from "@/lib/page"
 import { python } from "@/lib/python"
 import { recover } from "@/lib/release"
 import { warmCounter, warmRunner } from "@/lib/run-code"
 import { warmTypes } from "@/lib/type-check"
-import type { WriteBlock as Block } from "@/lessons/types"
+import type { PageBlock, WriteBlock as CodeBlock } from "@/lessons/types"
 import { cn } from "@/lib/utils"
 
 type Props = {
-  block: Block
+  block: CodeBlock | PageBlock
   draftKey: string
   done: boolean
   // The app reloaded the page in the middle of a Run, so it runs again by itself.
@@ -57,6 +59,14 @@ const SEE_RESULT = 500
 const sideBySide = (el: HTMLElement | null) =>
   !!el && getComputedStyle(el).display === "contents"
 
+// Which screen and whose settings a page went wrong on, to show it like that.
+function seenIn({ look }: PageBlock, { notes }: Grade): Seen | undefined {
+  const note = notes.find((n) => n.kind === "look")
+  if (!note) return undefined
+  const { text, swap } = look.checks[note.at]
+  return { width: note.width, text, swap }
+}
+
 // The learner writes the code from an empty editor, and running it is the check.
 export function WriteBlock({
   block,
@@ -69,7 +79,11 @@ export function WriteBlock({
   onNext,
   solo,
 }: Props) {
-  const { lang, before, after, solution, hints, visual } = block
+  const { lang, before, after, solution, hints } = block
+  // A page is live while they type, everything else shows up when it runs.
+  const [page, program] =
+    block.lang === "html" ? [block, undefined] : [undefined, block]
+  const visual = program?.visual
   const ui = useUi()
   const t = ui.write
   const root = useRef<HTMLDivElement>(null)
@@ -102,6 +116,8 @@ export function WriteBlock({
     done ? whole(src) : visual?.kind === "buckets" ? visual.start : undefined
   )
 
+  const [shown, setShown] = useState<{ doc: Document }>()
+
   const help = useRef<HTMLDivElement>(null)
 
   // What's in the editor right now, because they can type on while a run is going.
@@ -120,11 +136,12 @@ export function WriteBlock({
   }
 
   useEffect(() => {
+    if (lang === "html") return
     warmRunner(lang, !!block.files)
-    if (block.work) warmCounter()
+    if (program?.work) warmCounter()
     if (lang === "ts") warmTypes()
     if (lang === "py") python()?.warm()
-  }, [lang, block.files, block.work])
+  }, [lang, block.files, program?.work])
 
   // Side by side, long code scrolls inside its frame, and a longer output takes
   // room from it. The learner's own lines stay in sight next to the result.
@@ -164,6 +181,8 @@ export function WriteBlock({
     drawing.current = false
   }
 
+  const [seen, setSeen] = useState<Seen>()
+
   const run = async (pressed = true) => {
     setRunning(true)
     const res = await gradeWrite(block, src)
@@ -173,6 +192,7 @@ export function WriteBlock({
     }
     setRunning(false)
     setGrade(res)
+    if (page) setSeen(seenIn(page, res))
     if (visual && !res.error && res.status !== "offline") {
       const next = whole(src)
       drawing.current = next !== drawn
@@ -206,7 +226,27 @@ export function WriteBlock({
   const helping = wrongs.length > 0 && !solved
   const offline = grade?.status === "offline"
 
-  const output = (
+  const { LivePage, PageHeard } = (page && pages()) ?? {}
+  const look = page && (
+    <div
+      className={cn(
+        "shrink-0 border-t border-foreground/10 bg-background px-3 py-3 sm:px-4",
+        right && "border-ok/30 bg-ok-soft"
+      )}
+    >
+      {right && (
+        <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <CheckIcon className="size-3.5 text-ok" aria-hidden="true" />
+          {ui.common.correct}
+        </p>
+      )}
+      {!page.look.quiet && PageHeard && <PageHeard shown={shown} />}
+      {page.look.quiet && !right && (
+        <p className="text-xs text-muted-foreground">{ui.page.liveNote}</p>
+      )}
+    </div>
+  )
+  const output = program && (
     <div
       className={cn(
         // Never squeezed by long code. At half the frame, what the learner printed
@@ -245,11 +285,11 @@ export function WriteBlock({
         className="[overflow-wrap:anywhere] whitespace-pre-wrap"
         aria-live="polite"
       >
-        {block.expected}
+        {program.expected}
       </p>
       {right && grade?.steps && (
         <p className="mt-2 font-sans text-[0.8125rem] text-foreground/80 tabular-nums">
-          {workText(ui, block, grade.steps)}
+          {workText(ui, program, grade.steps)}
         </p>
       )}
     </div>
@@ -266,12 +306,25 @@ export function WriteBlock({
         {visual?.kind === "buckets" && drawn && (
           <LiveBuckets fn={visual.fn} src={drawn} onDrawn={onDrawn} />
         )}
-        {visual?.kind === "plot" && (
-          <LivePlot plot={visual} lang={lang} src={drawn} onDrawn={onDrawn} />
+        {program && visual?.kind === "plot" && (
+          <LivePlot
+            plot={visual}
+            lang={program.lang}
+            src={drawn}
+            onDrawn={onDrawn}
+          />
         )}
         {block.files?.map((file) => (
           <GivenFile key={file.name} file={file} />
         ))}
+        {page && LivePage && (
+          <LivePage
+            block={page}
+            src={src}
+            seen={seen}
+            onShown={(doc) => setShown({ doc })}
+          />
+        )}
       </div>
       <CodeEditor
         // As tall as the space between the header and the Continue bar at most, so
@@ -286,7 +339,8 @@ export function WriteBlock({
           keep({ text: to })
         }}
         label={t.label}
-        fileName={block.file ?? `main.${lang}`}
+        fileName={block.file ?? (page ? "index.html" : `main.${lang}`)}
+        other={page && block.files?.map((f) => f.src).join("\n")}
         live={false}
         before={before}
         fold={block.fold}
@@ -308,11 +362,11 @@ export function WriteBlock({
               ) : (
                 <PlayIcon data-icon="inline-start" />
               )}
-              {ui.common.run}
+              {page ? ui.common.check : ui.common.run}
             </Button>
           </RunKeyTip>
         }
-        footer={output}
+        footer={output ?? look}
       />
       {draft.early}
       {(offline || helping) && (

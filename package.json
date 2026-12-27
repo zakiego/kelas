@@ -14,6 +14,7 @@
     "check:lessons": "node scripts/check-lessons.mjs",
     "check:runner": "node scripts/check-runner.mjs",
     "check:web": "node scripts/check-web.mjs",
+    "check:html": "node scripts/check-html.mjs",
     "check:python": "node scripts/check-python.mjs",
     "deploy": "vite build && wrangler deploy"
   },
@@ -33,6 +34,7 @@
     "better-auth": "^1.7.29",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "dom-accessibility-api": "^0.7.1",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.87.0",
     "prettier": "^3.10.1",
