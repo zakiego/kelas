@@ -104,9 +104,9 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
       blocks: [
         {
           title: "Segel yang cuma bisa dibuat server",
-          body: "Server meng-hash header dan payload bersama sebuah secret, yaitu kunci rahasia yang cuma dia yang tahu. Itulah segelnya: siapa pun bisa membaca suratnya, tapi cuma server yang punya capnya, dan perubahan apa pun di surat merusak segelnya.",
+          body: "Server meng-hash header dan payload bersama sebuah secret, yaitu kunci rahasia yang cuma dia yang tahu. Itulah segelnya: siapa pun bisa membaca suratnya, tapi cuma server yang punya capnya, dan kalau suratnya diubah sedikit saja, segelnya tidak cocok lagi.",
         },
-        { title: "Rusak segelnya" },
+        { title: "Ubah suratnya" },
         {
           title: "Akal-akalan Ana",
           question:

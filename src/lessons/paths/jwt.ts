@@ -157,12 +157,12 @@ export const jwt = definePath({
             {
               kind: "read",
               title: "A seal only the server can make",
-              body: "The server hashes the header and payload together with a secret only it knows. That's the wax seal: anyone can read the letter, but only the server owns the stamp, and any change to the letter breaks the seal.",
+              body: "The server hashes the header and payload together with a secret only it knows. That's the wax seal: anyone can read the letter, but only the server owns the stamp, and after any change to the letter the seal no longer matches.",
               figure: "change",
             },
             {
               kind: "hash-lab",
-              title: "Break the seal",
+              title: "Change the letter",
               goal: "change",
               word: "admin:false",
             },
