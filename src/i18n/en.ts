@@ -496,7 +496,7 @@ export const en = {
         "The page is closed and the burglar is gone. The photo was deleted, but the box is still locked in Ana's browser and the attacker has no copy",
       ],
       cookie: ["HttpOnly", "cookie"],
-      request: ["request:", "delete photo"],
+      request: ["request", "delete photo"],
       server: "Server",
       yes: "Done, Ana",
       browser: "browser",

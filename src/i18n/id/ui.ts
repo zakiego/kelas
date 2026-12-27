@@ -481,7 +481,7 @@ export const ui: Ui = {
         "Halamannya ditutup dan pencurinya hilang. Fotonya sudah terhapus, tapi kotaknya masih terkunci di browser Ana dan penyerang tidak punya salinan",
       ],
       cookie: ["Cookie", "HttpOnly"],
-      request: ["request:", "hapus foto"],
+      request: ["request", "hapus foto"],
       server: "Server",
       yes: "Beres, Ana",
       browser: "browser",
