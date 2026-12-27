@@ -88,8 +88,30 @@ export type Plot = {
   score?: "off" | "loss"
 }
 
+// A step where the answer is a decision about each thing on a list. All the cards are on
+// screen, and the learner puts each one in a named group.
+export type SortBlock = {
+  kind: "sort"
+  title: string
+  question: string
+  // Two or three, named in one to three words.
+  groups: [string, string] | [string, string, string]
+  items: {
+    // A real situation, so the answer needs the idea and not a word it shares with
+    // the group's name.
+    text: string
+    // Which group it belongs in, from 0.
+    group: number
+    // Shows once the card is marked. It says what to look at, never the group's name.
+    why: string
+  }[]
+  // The question to ask about every card. Shows on the second wrong try.
+  hint: string
+}
+
 export type Block =
   | WriteBlock
+  | SortBlock
   | {
       kind: "read"
       title: string
