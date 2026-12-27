@@ -1,4 +1,5 @@
 import { definePath } from "../types"
+import { intermediate } from "./python-intermediate"
 
 // What the learner wrote in the first step of the checkpoint.
 const PRICE = `def price(kilos, express):
@@ -1232,5 +1233,6 @@ export const python = definePath({
         },
       ],
     },
+    intermediate,
   ],
 })
