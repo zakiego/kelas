@@ -52,6 +52,7 @@ Glossary, the same in every path:
 | lock (https) | gembok |
 | envelope, postcard, box | amplop, kartu pos, kotak |
 | slope (of the loss) | kemiringan |
+| scaling, baseline | scaling, baseline |
 | valley, hill | lembah, bukit |
 | piece (of a word) | potongan |
 | chance, slice (of a wheel) | peluang, irisan |
@@ -321,6 +322,13 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A slow answer still counts as a try and earns hints, but the message starts with "Your answer is right" and isn't red, because nothing in it is wrong. It gives both numbers, and says so when most steps hide inside something like `includes`, because that looks like one step.
   - A quick answer shows its number too, under Correct.
   - Code that never ends is stopped at a million steps instead of after two seconds, so that's the same everywhere too.
+- 2026-12-28, machine learning in Python: every step of Machine learning Basic can be done in Python or JavaScript. Zaki: "Kita perlu menambahkan python deh, karena ML ini kan bahasa commonnya pakai python". The orchestrator thread asked for Python as the default and JavaScript as a choice, because Zaki had started this path in JavaScript. How it works is the agent's pick, not Zaki's.
+  - The switch sits at the top of the step, not behind the gear, because it changes what the step asks for. It's on every step, also on reading ones, so it's always in the same place.
+  - Switching keeps everything: the step you're on, what's typed in either language, and what's done. A step that's done in one language is done, but it can be done again in the other, and it doesn't show the answer there.
+  - The explanations are the same text. Only names and a few words differ, like list and array.
+  - Someone who picks JavaScript never downloads Python.
+  - Python prints `325.0` where JavaScript prints `325`. The lessons show what Python really prints, but 750 and 750.0 both count, because that isn't what a step is about.
+  - scikit-learn is only shown to read. It would be another 21.6 MB to download, for two lines.
 - 2026-12-28, web scenes: six drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is a snowy valley at dawn (hue 325), in `web-world.tsx`. A browser is a window on legs with its eyes in the bar on top, and what it shows is the page. The server is a bear behind a bakery's counter. What travels between them hangs in a cable car, so distance and "on the way" are something you see.
   - One role each, the same in every scene: the owl with the book is DNS and only has the number, the fox is whoever reads along. A request is an envelope or a slip, an answer is the page itself. Ana's browser is blue and Budi's is green, with their names next to them.

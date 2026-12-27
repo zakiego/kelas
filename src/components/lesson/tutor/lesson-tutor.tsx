@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { AskPill, readSelection } from "./ask-pill"
 import { TutorPanel, type TutorPanelHandle } from "./tutor-panel"
 import { useTutor, type Quote } from "./use-tutor"
+import type { CodeLang } from "@/lessons/in-code"
 
 type Options = {
   lessonKey: string
@@ -9,6 +10,8 @@ type Options = {
   stepTitle: string
   isRead: boolean
   stepDone: boolean
+  // What they write in, where the lesson has two.
+  code?: CodeLang
   content: RefObject<HTMLElement | null>
   // Off on the loading and finish screens, where there's no step to ask about.
   enabled: boolean
@@ -28,6 +31,7 @@ export function useLessonTutor({
   stepTitle,
   isRead,
   stepDone,
+  code,
   content,
   enabled,
 }: Options) {
@@ -46,6 +50,7 @@ export function useLessonTutor({
     stepTitle,
     solved,
     canUnlock: !isRead,
+    code,
   })
 
   const show = useCallback((next?: Quote | null, fromKey = false) => {
