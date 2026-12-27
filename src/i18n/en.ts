@@ -183,6 +183,7 @@ export const en = {
     progress: "Lesson progress",
     noHelp: "You're here before the lessons, so there are no hints",
     selectToAsk: "Select text to ask about it",
+    codeLang: "Programming language",
     kinds: {
       read: "Learn",
       "hash-lab": "Try it",
@@ -257,6 +258,7 @@ export const en = {
     pythonLoading: (percent: string) =>
       `Getting Python, ${percent}%. It's 5 MB, and only the first time`,
     pythonStarting: "Starting Python",
+    power: "^ isn't a power in Python. That's **, like 3 ** 2",
     oneWay: "One way to write it. Now type it in yourself",
     untyped: (name: string) => `${name} has no type written on it`,
     // `when` comes from the lesson. The outputs are what the code prints, and an
@@ -432,6 +434,20 @@ export const en = {
     insecureNone: () => "Browsers refuse a SameSite=None cookie without Secure",
     notHeader: (line: string) =>
       `"${line}" isn't a header. A header is one line: its name, a colon, then its value`,
+    noFirstLine: () =>
+      "The first line is missing. A request starts like GET /menu, an answer like HTTP/1.1 200 OK",
+    badFirstLine: (line: string) =>
+      `"${line}" can't be a first line. A request starts like GET /menu, an answer like HTTP/1.1 200 OK`,
+    noRequest: () => "There's no request yet. It starts like GET /menu",
+    noAnswer: () => "There's no answer yet. It starts like HTTP/1.1 200 OK",
+    methodCase: (method: string) =>
+      `${method} isn't a method servers know. Methods are in capitals, like GET`,
+    spaceBeforeColon: (name: string) =>
+      `There's a space between ${name} and the colon. Servers refuse that`,
+    headerInBody: (line: string) =>
+      `"${line}" is below an empty line, so it's content now. Headers have to be above it`,
+    etagQuotes: (value: string) =>
+      `An ETag has double quotes around it, like "${value.replace(/"/g, "")}"`,
     goQuotes: () => "Go text goes in double quotes",
     goOpenText: () => "A piece of text is missing its closing quote",
     goHasNo: (word: string) => `Go has no ${word}`,

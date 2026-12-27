@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import type Anthropic from "@anthropic-ai/sdk"
 import { isLang, type Lang } from "@/i18n/lang"
+import { isCode, type CodeLang } from "@/lessons/in-code"
 import { aiClient } from "@/lib/ai.server"
 import { checkSession } from "@/lib/session.server"
 import {
@@ -16,6 +17,8 @@ type Body = {
   step: number
   solved: boolean
   lang: Lang
+  // What they write in, where a lesson has two.
+  code: CodeLang
   messages: Turn[]
 }
 
@@ -52,6 +55,7 @@ function parse(raw: unknown): Body | null {
     step: b.step,
     solved: !!b.solved,
     lang: isLang(b.lang) ? b.lang : "en",
+    code: isCode(b.code) ? b.code : "py",
     messages,
   }
 }
@@ -65,7 +69,7 @@ async function handle(request: Request) {
   }
 
   const body = parse(await request.json().catch(() => null))
-  const hit = body && (await findLesson(body.lesson, body.lang))
+  const hit = body && (await findLesson(body.lesson, body.lang, body.code))
   if (!body || !hit || !hit.lesson.blocks[body.step]) {
     return new Response("Bad request", { status: 400 })
   }

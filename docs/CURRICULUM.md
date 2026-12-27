@@ -85,6 +85,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Python Basic | Nothing |
 | JavaScript Intermediate, Go Basic, LLMs Basic | JavaScript Basic |
 | TypeScript Basic | JavaScript Basic |
+| TypeScript Advanced | TypeScript Intermediate |
 | TypeScript Intermediate | TypeScript Basic, JavaScript Intermediate |
 | HTML and CSS Basic, How the web works Basic, Hashing Basic, SQL Basic, Git Basic | Nothing |
 | React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic |
@@ -116,7 +117,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | JavaScript Advanced | Yes. Tasks and microtasks run in the real order, and a busy loop makes a timer late. `AbortController` is the browser's own | Nothing |
 | TypeScript | Yes. Probes check types, and `again` checks them once more after the given code changed | Nothing |
 | HTML and CSS | No | An `html` language: the learner's markup in an `<iframe sandbox="allow-same-origin">`, where scripts can't run, checked by asking the page what's in it and where it is. No download |
-| How the web works | Basic is live. For the rest, `http` only knows cookie headers | `http` steps for a request line, status and more headers |
+| How the web works | Yes. `http` steps read whole messages, and a small browser, CDN and server act on them. `js` steps have a `fetch` | Nothing |
 | React | No. `ui-lite.ts` fakes `useState` and ui-sdk parts, one component at a time | Try real React first, in the worker, with a small renderer of our own that prints what's on screen. That keeps keys, effects and batching honest, and a loop can still be stopped. Measure the download. Only if that fails, grow the stand-in, and then React Advanced stays parked |
 | Build an API | Yes: a function from `Request` to `Response` | Nothing |
 | ui-sdk | Yes | Nothing |
@@ -126,7 +127,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | Testing | Mostly | `write` cases where the learner's test has to fail on broken code |
 | System design | Yes, with small simulations in `js` and essays | Nothing |
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
-| Passwords, Web attacks, Log in with another site, Passkeys | Yes, with `js`, `http` and essays | More headers in `http` (the same work as above) |
+| Passwords, Web attacks, Log in with another site, Passkeys | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
 | Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
 | Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
 | Machine learning | Basic, yes: the `plot` drawing shows the points, the learner's line and how far off it is | For Intermediate: two kinds of points and the border between them, in the same drawing |
@@ -268,17 +269,30 @@ What writing it showed, all the agent's picks:
 - An `id` that comes along inside a variable passes any type, so the update steps check it by running too.
 - A bank answer nobody can read stays "waiting" and isn't "failed", or people pay twice.
 
-**Advanced.** After this you can type a library so its users never write a type.
+**Advanced, live.** After this you can type a library so the people who use it never have to write a type.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A type with an if | Conditional types pick one of two | Write `NonEmpty<T>` |
-| Pull a type out | `infer` names a part of a type | Get the value inside a promise |
-| Every field at once | Mapped types change a whole shape | Make every field read-only |
+| Every field at once | Mapped types make one shape follow another | Type the errors of any form |
+| A type with an if | Conditional types pick one of two, one union member at a time | Give a listener the right event, and say when two functions are better |
+| Pull a type out | `infer` names a part of a type | Get a type a library forgot to export |
 | Names made of names | Template literal types build strings | Turn `name` into `onNameChange` |
+| A type inside itself | A type can use its own name, as long as every round gets smaller | Split a key at its dots, and stop in time |
+| Let them write less | A blank has to link two things | Write a `parse` that doesn't lie |
 | When it fits, when it doesn't | A function's input goes the other way (variance) | Say why a handler is refused |
-| Types that aren't shapes | Branding keeps a user id from being an order id | Stop two ids from being swapped |
-| Checkpoint: a typed API client | | Type `get("/users/:id")` so the id and the answer are known |
+| Two ids that look the same | Branding keeps a user id from being an order id | Stop two ids from being swapped |
+| Test what they see | A line that must be an error | Notice when a type turns into `any` |
+| Types are a promise | Asking for more or promising less breaks other people's builds | Add an option without breaking old calls |
+| Checkpoint: the typed API client | | Type `get("/orders/:id")` so the id and the answer are known |
+
+What writing it showed, all the agent's picks:
+
+- Four lessons more than planned. A type that calls itself is what the checkpoint needs. Inference, type tests and types as part of the API are what people who write libraries miss most, says a reviewer who writes them.
+- Mapped types come first, because they only need `keyof` and `T[K]` from Intermediate.
+- Every lesson says what the trick costs and when plain types are better: a conditional return type leaves the body unchecked, a generated name can't be found by searching, five digits are too many for a template, a recursive type stops at about 50 or 1,000 rounds, a brand needs someone to hand it out. Three of them end by sorting cases into "worth it" and "keep it plain".
+- The wrong ideas it aims at, each with its own step: `readonly` goes all the way down, a union always goes through whole, `infer` where a blank would do, `parse<Order>(text)` checks something, a `Cat[]` is safe where an `Animal[]` is asked, a second name makes a new type, a passing test proves a type works, and more fields in a type are always harmless.
+- Type tests are checked by breaking the thing they test: `again` compiles the learner's tests next to a function that gives back `any`, and they have to fail.
+- Left out: declaration merging, `this` types, decorators, and publishing itself. The first three are rare, and the last one is a path of its own.
 
 ### HTML and CSS (new)
 
@@ -331,7 +345,7 @@ What writing it showed, all the agent's picks:
 
 Intermediate can use: a page is many requests, GET and POST, status codes, headers with `Content-Type`, `Host` and the cookie, and that a browser sometimes shows a copy it kept. It still has to say how long a copy may be kept, and that parts can come from other sites.
 
-**Intermediate, blocked by more `http` headers.** After this you can make a site fast and call its API right.
+**Intermediate, next.** After this you can make a site fast and call its API right.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
@@ -433,19 +447,31 @@ The lesson on `Map` moved up. Use one first, then open it and see how it works.
 | Room to grow (next) | A full table gets slow, so it doubles and moves everything | Say when one insert is slow |
 | Checkpoint: your own Map | | Swap a value, count the keys, and explain a terrible hash |
 
-### Algorithms and Big O (new)
+### Algorithms and Big O
 
-**Basic, next.** After this you can say how code slows down when the data grows.
+**Basic, live.** After this you can say how code slows down when the data grows, and fix the slow part.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Count the steps | Steps matter, seconds don't | Count what a loop does |
+| Count the steps | Steps matter, seconds don't | Count what a loop does, also when nothing is found |
+| A loop in a loop | Inside multiplies, one after the other adds | Say how many rounds a report takes |
 | Twice the data | Ask what happens when it doubles | Tell steady, growing and exploding apart |
-| Big O | Keep the part that grows, drop the rest | Name the cost of a loop in a loop |
+| Loops you don't see | `includes` is a walk too | Spot a loop in a loop with one `for` in it |
+| Remember what you saw | Trade memory for steps, with a `Set` | Find a duplicate in one pass |
 | Repeat until | `while` goes on until something is true | Halve a number until it's 1 |
-| Cut it in half | Binary search needs a sorted list | Find a word in 20 steps out of a million |
-| Remember what you saw | Trade memory for time | Find a duplicate in one pass |
-| Checkpoint: the guest list | | Pick the faster of two programs and rewrite the slow one |
+| Cut it in half | Binary search needs a sorted list | Find the release that broke an app in 10 tries |
+| Big O | Names for growth. Keep the part that grows, drop the rest | Name the cost of a loop in a loop |
+| Fast enough | The simple way is often the right one | Say what not to speed up |
+| Checkpoint: the guest list | | Make a slow gate quick, and defend it |
+
+What writing it showed, all the agent's picks:
+
+- The names come eighth, not third. By then the learner has felt, counted and fixed all four kinds of growth, so O(n²) is only a short name for something they know.
+- A loop in a loop and hidden loops became their own lessons. Someone who only knows JavaScript Basic hasn't seen `includes`, and it's how most slow code really looks.
+- Fast enough is new, because "the clever one is always right" is the wrong idea people leave an algorithms course with.
+- Binary search is for finding a place in something sorted. For one yes or no, a `Set` is quicker, and the lesson says so.
+- The slow examples have to be really slow. One walk past 100,000 names takes less than a millisecond, so nobody waits for that. A loop in a loop, on every key or every scan, is what people feel.
+- It stays with four names. O(n log n) comes with sorting, in Intermediate.
 
 **Intermediate.** After this you can solve a problem by picking the right shape for the data.
 
@@ -830,18 +856,32 @@ What writing it showed, all the agent's picks:
 
 Intermediate can use: `tokens`, `room` and `used`, `desk`, a list of objects with `times`, and Nadia's shop with a 14-day return rule.
 
-**Intermediate.** After this you can build a feature on an LLM that you'd trust.
+**Intermediate, live.** After this you can write the code around an LLM that keeps it in check.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | Multiply and add | A dot product is a match score | Compute one |
 | Meaning as a place | An embedding puts similar things close | Find the nearest sentence |
 | Look it up first | Retrieval puts the right pages on the desk (RAG) | Build a prompt from the best matches |
+| Test the search | A wrong answer starts in the search or after it | Say which one to fix, and what a question costs |
 | Answers code can read | Ask for a fixed shape, then check it | Handle an answer that doesn't fit |
-| Let it use tools | It asks, your code acts | Write the loop, with a stop |
+| Let it use tools | It asks, your code acts | Write the loop, with a stop, and say which tools need a person's yes |
 | Text that gives orders | Prompt injection can't be fully filtered, so limit the harm | Decide what a tool may do |
 | Is it any good | Evals are tests with examples | Write three that would catch a bad change |
-| Checkpoint: ask the handbook | | Design it, test it, and estimate a month of tokens |
+| Checkpoint: ask the handbook | | Pick the pages, check the answer, test a new prompt, and estimate a month of tokens |
+
+What writing it showed, all the agent's picks:
+
+- The goal is about the code around a model, because no lesson calls a real one. `model.js` stands in with answers we wrote, and says so in its first line.
+- The embeddings are real: all-MiniLM-L6-v2 (2021, Apache 2.0), run once on the guide pages and questions. The 384 numbers are squeezed to 6 by fitting, so that every score between two texts stays within 0.01. Four numbers can't hold them. Change a text and the numbers have to be made again.
+- "I hate the pool" scores 0.83 against "I love the pool", more than "The swimming pool is great" with 0.82. Keep that quiz, it surprises everyone.
+- Every score limit (0.3 in the lesson, 0.4 in the checkpoint) says it was found by trying, because other models need other numbers.
+- Looking things up was too much for one lesson. Finding the pages and finding out what went wrong are two.
+- An essay's question has to ask for every key point. Two didn't, and good answers failed.
+- Security claims follow OWASP LLM01 and the paper that broke 12 defenses (arXiv 2510.09023). Never write that a filter, a prompt or one missing ability makes a bot safe.
+- Costs leave out cheaper repeated text and say so. Prices are made up.
+
+Advanced can use: `dot`, `size` and `fit` (attention is a dot product), and the desk.
 
 **Advanced.** After this you can explain the inside of a transformer.
 
@@ -871,15 +911,15 @@ Prices and model names change every month, so lessons use made-up ones and say s
 Each wave makes at least one track better on its own. One thread per path. Two threads never work on the same path or the same runner at once. Everything below wave 5 is a direction, not a promise: look at what people finish before going on.
 
 1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
-2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic, live.
-3. **New with today's steps.** How the web works Basic and Passwords are live. Next: Algorithms Basic, Web attacks Basic.
+2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic and Intermediate, live.
+3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, Build an API, Testing Basic. TypeScript Intermediate is live.
+5. **On top of that.** Machine learning Intermediate, Build an API, Testing Basic. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
-8. **More `http` headers.** Then How the web works Intermediate, Web attacks Intermediate, Log in with another site, Passkeys.
+8. **More `http` headers.** Live. Then How the web works Intermediate, Web attacks Intermediate, Log in with another site, Passkeys.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
-10. **Going deep.** Machine learning Advanced, How LLMs work Advanced, JavaScript Advanced, TypeScript Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
+10. **Going deep.** Machine learning Advanced, How LLMs work Advanced, JavaScript Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
 
 Left for later, until someone needs them: System design Advanced, SQL Advanced, Testing Intermediate.
 

@@ -5,16 +5,29 @@ import type { ComponentType } from "react"
 export const FIGURES = {
   basics: ["box", "shelf"],
   hashing: ["fingerprint", "same", "change", "one-way", "letters", "buckets"],
-  tables: ["collide", "look-up"],
+  tables: ["pile", "collide", "look-up"],
   jwt: ["token", "check-token"],
   auth: ["storage", "steal", "http-only", "csrf", "refresh"],
   passwords: ["same-print", "salted", "slow-lock", "spare-key"],
   program: ["links", "backpack", "ticket"],
   python: ["hallway"],
-  typing: ["blank", "dial", "sealed"],
+  typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
-  llms: ["blocks", "next-block", "wheel", "desk", "print", "order"],
+  llms: [
+    "blocks",
+    "next-block",
+    "wheel",
+    "desk",
+    "print",
+    "order",
+    "notes-map",
+    "fetch",
+    "slips",
+    "forged",
+    "inspect",
+  ],
   web: ["cable", "parts", "moved", "twice", "signs", "postcard"],
+  steps: ["pots", "floors", "guard", "halves", "shafts"],
 } as const
 
 type Groups = typeof FIGURES

@@ -180,6 +180,7 @@ export const ui: Ui = {
     progress: "Progres pelajaran",
     noHelp: "Kamu langsung ke checkpoint, jadi tidak ada petunjuk",
     selectToAsk: "Pilih teks untuk menanyakannya",
+    codeLang: "Bahasa pemrograman",
     kinds: {
       read: "Pelajari",
       "hash-lab": "Coba",
@@ -252,6 +253,7 @@ export const ui: Ui = {
     pythonLoading: (percent) =>
       `Mengambil Python, ${percent}%. Ukurannya 5 MB, dan cuma sekali ini`,
     pythonStarting: "Menyalakan Python",
+    power: "^ bukan pangkat di Python. Pangkat ditulis **, misalnya 3 ** 2",
     oneWay: "Ini salah satu cara menulisnya. Sekarang ketik sendiri",
     untyped: (name) => `${name} belum punya type`,
     alsoWhen: (when, want, got) =>
@@ -414,6 +416,20 @@ export const ui: Ui = {
     insecureNone: () => "Browser menolak cookie SameSite=None tanpa Secure",
     notHeader: (line) =>
       `"${line}" bukan header. Header itu satu baris: namanya, titik dua, lalu isinya`,
+    noFirstLine: () =>
+      "Baris pertamanya belum ada. Request diawali seperti GET /menu, jawaban seperti HTTP/1.1 200 OK",
+    badFirstLine: (line) =>
+      `"${line}" tidak bisa jadi baris pertama. Request diawali seperti GET /menu, jawaban seperti HTTP/1.1 200 OK`,
+    noRequest: () => "Request-nya belum ada. Awalnya seperti GET /menu",
+    noAnswer: () => "Jawabannya belum ada. Awalnya seperti HTTP/1.1 200 OK",
+    methodCase: (method) =>
+      `Server tidak mengenal method ${method}. Method ditulis huruf besar, seperti GET`,
+    spaceBeforeColon: (name) =>
+      `Ada spasi di antara ${name} dan titik duanya. Server menolak yang seperti itu`,
+    headerInBody: (line) =>
+      `"${line}" ada di bawah baris kosong, jadi sekarang dia isi. Header harus di atasnya`,
+    etagQuotes: (value) =>
+      `ETag diapit kutip ganda, seperti "${value.replace(/"/g, "")}"`,
     goQuotes: () => "Teks di Go pakai kutip ganda",
     goOpenText: () => "Ada teks yang belum ditutup kutipnya",
     goHasNo: (word) => `Go tidak punya ${word}`,

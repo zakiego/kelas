@@ -28,7 +28,7 @@ type BlockText<TBlock> = TBlock extends { kind: "write" }
   ? WriteText<TBlock>
   : TBlock extends { kind: "read" }
     ? // `code` is only for a snippet with words in it, like comments.
-      { title: string; body: string; code?: string }
+      { title: string; body: string; code?: string; python?: string }
     : TBlock extends { kind: "quiz"; options: infer O }
       ? {
           title: string
@@ -96,6 +96,7 @@ type AnyBlockText = {
   why?: string
   sample?: string
   code?: string
+  python?: string
   options?: string[]
   groups?: string[]
   items?: { text: string; why: string }[]
@@ -119,8 +120,18 @@ export type AnyPathText = Omit<PathText<Path>, "levels" | "lessons"> & {
 // Puts translated words on a block. Everything that decides an answer (code,
 // expected output, answer index, checks) comes from the English block.
 function translateBlock(block: Block, text: AnyBlockText): Block {
-  const { cases, probes, again, needs, work, axes, code, items, ...words } =
-    text
+  const {
+    cases,
+    probes,
+    again,
+    needs,
+    work,
+    axes,
+    code,
+    python,
+    items,
+    ...words
+  } = text
   const out = { ...block, ...words } as Block
   if (out.kind === "write") {
     if (out.cases && cases)
@@ -143,6 +154,8 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
   if (out.kind === "sort" && items)
     out.items = out.items.map((item, i) => ({ ...item, ...items[i] }))
   if ("code" in out && out.code && code) out.code = { ...out.code, src: code }
+  if (out.kind === "read" && out.python && python)
+    out.python = { ...out.python, src: python }
   return out
 }
 

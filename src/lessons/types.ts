@@ -46,6 +46,8 @@ export type WriteBlock = {
     after?: string
     // Take the place of the files with the same name.
     files?: GivenFile[]
+    // Takes the place of the step's own `web`.
+    web?: string
     expected: string
   }[]
   // TypeScript is stripped before it runs, so ts steps check the types here.
@@ -64,6 +66,11 @@ export type WriteBlock = {
   needs?: { match: RegExp; say: string }
   // Gives a js step a stand-in web page, with document and localStorage.
   page?: true
+  // Gives an http or js step a small web of its own: hidden code that sets up servers,
+  // caches and browsers with `$web`, see src/lib/web-lite.ts. An http step's text is
+  // read as whole messages then, and a js step gets a `fetch` that asks those servers.
+  // Leave it empty when `sim` does it all. Not for steps with files.
+  web?: string
   // Hidden code that runs last and prints what the learner's code did: what a
   // component shows, what's on the page, or where a cookie goes. It's JavaScript, and
   // Python in a py step.
@@ -76,6 +83,22 @@ export type WriteBlock = {
   visual?: { kind: "buckets"; fn: string; start: string } | Plot
   // Shown one per wrong try: the idea, then where to look, then nearly there.
   hints: [string, string, string]
+  // The same step in Python, for a lesson that can be done in both. See in-code.ts.
+  python?: PythonVersion
+}
+
+// Everything about a step that's code. Its words come from the step itself, and so do
+// the `when` of the cases, in the same order.
+export type PythonVersion = {
+  before?: string
+  after?: string
+  fold?: string
+  solution: string
+  expected: string
+  cases?: { before?: string; after?: string; expected: string }[]
+  sim?: string
+  // What to draw, when the names in it differ.
+  plot?: { line: string; walk?: string }
 }
 
 // What counts as a step is in src/lib/count-steps.ts.
@@ -144,6 +167,8 @@ export type Block =
       body: string
       figure?: FigureName
       code?: Snippet
+      // The same sample in Python.
+      python?: Snippet
     }
   | {
       kind: "hash-lab"
@@ -163,6 +188,7 @@ export type Block =
       title: string
       question: string
       code?: Snippet
+      python?: Snippet
       options: string[]
       answer: number
       why: string

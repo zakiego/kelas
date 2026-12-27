@@ -15,6 +15,7 @@ const { en } = await load("/src/i18n/en.ts")
 const { gradeWrite, noteText } = await load("/src/lib/grade-write.ts")
 const { faultText } = await load("/src/lib/fault.ts")
 const { ui } = await load("/src/i18n/id/ui.ts")
+const { CODES, inBoth, inCode } = await load("/src/lessons/in-code.ts")
 await loadPython()
 const { lessons } = await load("/src/i18n/id/lessons/index.ts")
 const indonesian = buildLessons(lessons)
@@ -51,7 +52,7 @@ let inPython = false
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|Age: \w+|\[.*\]|[a-d](?: [a-d])+)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|[a-d](?: [a-d])+)$/
 
 function words(where, english, other) {
   if (/[\u2013\u2014]|--(?!\w)/.test(other))
@@ -197,6 +198,13 @@ function checkSort(where, { groups, items, hint }) {
 }
 
 const lessonsOf = (path) => path.levels.flatMap((l) => l.lessons)
+// A path that can be done in Python and in JavaScript is checked in both, as two lists
+// of steps. `code` is empty for every other path.
+const codesOf = (path) =>
+  lessonsOf(path).some((l) => inBoth(l.blocks)) ? CODES : [""]
+const stepIn = (block, code) => (code ? inCode(block, code) : block)
+const place = (path, lesson, i, code) =>
+  `${path.slug}/${lesson.slug} step ${i + 1}${code ? `, ${code}` : ""}`
 
 for (const [i, track] of english.tracks.entries()) {
   const mine = indonesian.tracks[i]
@@ -265,10 +273,19 @@ for (const [p, path] of english.paths.entries()) {
     const said = lessons.paths[path.slug].lessons[lesson.slug].blocks
     if (said.length !== lesson.blocks.length)
       bad(at, `has ${said.length} steps, not ${lesson.blocks.length}`)
-    for (const [i, block] of lesson.blocks.entries()) {
-      steps++
-      const mine = twin.blocks[i]
-      const where = `${at} step ${i + 1}`
+    steps += lesson.blocks.length
+    const versions = codesOf(path).flatMap((code) =>
+      lesson.blocks.map((block, i) => ({ block, i, code }))
+    )
+    for (const { block: raw, i, code } of versions) {
+      const block = stepIn(raw, code)
+      const mine = stepIn(twin.blocks[i], code)
+      const where = place(path, lesson, i, code)
+      inPython = path.slug === "python" || code === "py"
+      if (code && raw.kind === "write" && !raw.python)
+        bad(where, "has no Python")
+      if (code && /\{\{|\}\}/.test(JSON.stringify([text(block), text(mine)])))
+        bad(where, "has a {{Python|JavaScript}} that isn't closed")
       walk(where, defined(text(block)), defined(text(mine)))
       if (logic(block) !== logic(mine)) bad(where, "the logic differs")
       if (block.code) {
@@ -277,25 +294,37 @@ for (const [p, path] of english.paths.entries()) {
           bad(where, "the code differs, not only its comments")
         const read = prose ? [mine.code.src] : comments(mine.code.src)
         for (const line of read) {
-          const left = ENGLISH.exec(strip(line))
+          const left = ENGLISH.exec(
+            strip(
+              block.code.lang === "python" ? line.replace(PYTHON, " ") : line
+            )
+          )
           if (left) bad(where, `English word "${left[0]}" in code: ${line}`)
         }
       }
       if (block.kind === "sort")
         for (const b of [block, mine]) checkSort(where, b)
       if (block.kind !== "write") continue
-      // Folded code is only hidden, so it has to be the start of what runs.
-      for (const { before } of [block, ...(block.cases ?? [])])
-        if (block.fold && before && !before.startsWith(block.fold))
-          bad(where, "folds code that isn't at the start")
+      // Folded code is only hidden, so it has to be the start of what's on screen.
+      if (block.fold && !block.before?.startsWith(block.fold))
+        bad(where, "folds code that isn't at the start")
+      if (
+        block.web !== undefined &&
+        (block.files || !["http", "js"].includes(block.lang))
+      )
+        bad(
+          where,
+          "has a web, and that's only for http and js steps without files"
+        )
       // Names in backticks have to be real: from the code or the output.
       const known = [block.before, block.after, block.solution, block.expected]
         .concat(
           block.sim,
+          block.web,
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
           block.types?.probes?.map((p) => p.code).join("\n"),
-          'String(5) Number("5")',
-          "break split atob Date.now() exp $ true false name=value tokens.delete(id) Map"
+          'String(5) Number("5") for...in any { handle(event: T): void }',
+          'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map includes Math.floor(2.5) "ana" < "budi"'
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))
@@ -325,7 +354,7 @@ for (const [p, path] of english.paths.entries()) {
         if (b.work.most < b.work.enough) bad(where, "leaves no room")
       }
       const tries = TRIES[where]
-      if (!tries && (block.work || block.lang === "py"))
+      if (!tries && (block.work || block.lang === "py" || code))
         bad(where, "has no other answers in scripts/tries")
       if (!tries) continue
       tried.add(where)
@@ -424,11 +453,14 @@ for (const path of english.paths) {
       if (blocks.filter((b) => b.kind === "read").length > 2)
         bad(where, "has more than two reading steps")
       for (const [i, b] of blocks.entries()) {
-        if (b.kind === "read" && count(b.body) > 65)
-          bad(
-            `${where} step ${i + 1}`,
-            `has ${count(b.body)} words to read, not 65`
-          )
+        for (const code of b.kind === "read" ? codesOf(path) : []) {
+          const { body } = stepIn(b, code)
+          if (count(body) > 65)
+            bad(
+              place(path, lesson, i, code),
+              `has ${count(body)} words to read, not 65`
+            )
+        }
         if (b.kind === "essay" && b.points.length > 3)
           bad(`${where} step ${i + 1}`, "asks for more than three ideas")
       }
@@ -437,7 +469,8 @@ for (const path of english.paths) {
 }
 
 // A sign or method a solution needs has to be shown before it: in an earlier step of
-// the path, in JavaScript Basic, or in the step's own words and code.
+// the path, in JavaScript Basic, in a JavaScript level the level says it needs, or in
+// the step's own words and code.
 const NEEDS =
   /(?<=[\w)\]"`])\.[a-zA-Z]+\(?|=>|===|!==|&&|\|\||\?\?|%|\*|!(?=\w)|\b(?:while|switch|class|async|await|break|continue|typeof|try|throw|new)\b/g
 const PYTHON_NEEDS =
@@ -455,19 +488,36 @@ const shown = (b) =>
   ]
     .filter(Boolean)
     .join("\n")
-const basicsOf = (slug) =>
+const taughtIn = (slug, id = "basic") =>
   english.paths
     .find((p) => p.slug === slug)
-    .levels[0].lessons.flatMap((l) => l.blocks)
+    .levels.find((l) => l.id === id)
+    .lessons.flatMap((l) => l.blocks)
     .map(shown)
     .join("\n")
-const basics = basicsOf("javascript")
-for (const path of english.paths) {
+const basics = taughtIn("javascript")
+const more = taughtIn("javascript", "intermediate")
+const pythonBasics = taughtIn("python")
+for (const [path, code] of english.paths.flatMap((p) =>
+  codesOf(p).map((c) => [p, c])
+)) {
   // TypeScript, React and Go
   // have too many names of their own for this to say anything.
-  let seen = path.slug === "javascript" || path.slug === "python" ? "" : basics
-  for (const lesson of lessonsOf(path))
-    for (const [i, b] of lesson.blocks.entries()) {
+  let seen =
+    path.slug === "javascript" || path.slug === "python"
+      ? ""
+      : code === "py"
+        ? pythonBasics
+        : basics
+  for (const lesson of lessonsOf(path)) {
+    const level = path.levels.find((l) => l.lessons.includes(lesson))
+    if (
+      lesson === level.lessons[0] &&
+      /JavaScript Intermediate/.test(level.needs)
+    )
+      seen += more
+    for (const [i, raw] of lesson.blocks.entries()) {
+      const b = stepIn(raw, code)
       if (b.kind === "write" && ["js", "py"].includes(b.lang)) {
         const { solution, ...given } = b
         const known = seen + shown(given)
@@ -480,13 +530,14 @@ for (const path of english.paths) {
           if (known.includes(sign) || field || known.includes(`\`${name}`))
             continue
           bad(
-            `${path.slug}/${lesson.slug} step ${i + 1}`,
+            place(path, lesson, i, code),
             `needs ${sign}, which nothing before it shows`
           )
         }
       }
       seen += "\n" + shown(b)
     }
+  }
 }
 
 // --- Progress ---
@@ -524,11 +575,14 @@ if (!saving)
 dropConnection()
 const broken = await load("/src/lib/grade-write.ts")
 await loadPython()
-for (const path of english.paths) {
+for (const [path, code] of english.paths.flatMap((p) =>
+  codesOf(p).map((c) => [p, c])
+)) {
   for (const lesson of lessonsOf(path)) {
-    for (const [i, block] of lesson.blocks.entries()) {
+    for (const [i, raw] of lesson.blocks.entries()) {
+      const block = stepIn(raw, code)
       if (block.kind !== "write") continue
-      const where = `${path.slug}/${lesson.slug} step ${i + 1}, offline`
+      const where = `${place(path, lesson, i, code)}, offline`
       const lazy =
         ["ts", "tsx", "py"].includes(block.lang) ||
         !!block.files ||

@@ -4,6 +4,7 @@ import type { FigureName } from "@/components/lesson/figures/names"
 import type { Lang } from "@/i18n/lang"
 import { setPython } from "@/lib/python"
 import type { pythonKit } from "@/lib/python-kit"
+import { inBoth, inCode, type CodeLang } from "./in-code"
 import type { Block } from "./types"
 
 // The steps of one path in one language, with the figures it uses.
@@ -36,8 +37,26 @@ export function loadStepsAt(lang: Lang, pathname: string) {
   return path ? loadSteps(lang, path) : undefined
 }
 
-// Undefined until `loadSteps` is done.
-export const stepsOf = (lang: Lang, path: string, lesson: string) =>
-  loaded.get(`${lang}/${path}`)?.[lesson]
+// Undefined until `loadSteps` is done. A path that can be done in two languages gives
+// the steps in one of them, always the same objects.
+const picked = new Map<string, Block[]>()
+export function stepsOf(
+  lang: Lang,
+  path: string,
+  lesson: string,
+  code: CodeLang
+) {
+  const steps = loaded.get(`${lang}/${path}`)
+  if (!steps?.[lesson] || !hasBoth(lang, path)) return steps?.[lesson]
+  const key = [lang, path, lesson, code].join("/")
+  const mine =
+    picked.get(key) ?? steps[lesson].map((block) => inCode(block, code))
+  picked.set(key, mine)
+  return mine
+}
+
+// Whether the learner can choose what to write in.
+export const hasBoth = (lang: Lang, path: string) =>
+  Object.values(loaded.get(`${lang}/${path}`) ?? {}).some(inBoth)
 
 export const figureOf = (name: FigureName) => figures[name]

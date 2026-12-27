@@ -9,6 +9,7 @@ import {
   type Steps,
 } from "./run-code"
 import { checkTypes } from "./type-check"
+import { WEB_RUNTIME } from "./web-lite"
 import type { Ui } from "@/i18n/en"
 import type { GivenFile, WriteBlock } from "@/lessons/types"
 
@@ -34,6 +35,8 @@ export type Note =
   | { kind: "again"; at: number }
   | { kind: "case"; at: number; got: string; error?: Fault }
   | { kind: "needs" }
+  // Python takes ^ for something else and says nothing.
+  | { kind: "power" }
   | { kind: "slow"; steps: Steps }
   // Wrong or broken with a lot of data, though it worked with a little.
   | { kind: "work"; got: string; error?: Fault }
@@ -44,6 +47,16 @@ const norm = (s: string) =>
     .map((l) => l.trimEnd())
     .join("\n")
     .trim()
+
+// Python prints 750.0 where someone wrote 450 / 3 * 5, and that's the same amount. A
+// step can't ask for one of the two without giving the answer away.
+const amounts = (s: string) =>
+  s
+    .replace(/(?<![\w.])(-?\d+)\.0(?![\w.])/g, "$1")
+    .replace(/(?<![\w.])-0(?![\w.])/g, "0")
+const matches = (got: string, want: string, lang: WriteBlock["lang"]) =>
+  norm(got) === norm(want) ||
+  (lang === "py" && amounts(norm(got)) === amounts(norm(want)))
 
 export const joinCode = (before = "", src = "", after = "") =>
   [before, src, after].filter(Boolean).join("\n")
@@ -74,7 +87,12 @@ const bare = (src: string, lang: WriteBlock["lang"]) => {
     .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")
 }
 
-function start(src: string, block: WriteBlock, files: GivenFile[] = []) {
+function start(
+  src: string,
+  block: WriteBlock,
+  files: GivenFile[] = [],
+  web = block.web
+) {
   const { lang, page, sim } = block
   if (block.files) {
     const given = [...block.files, ...files].map((f) => [f.name, f.src])
@@ -83,8 +101,11 @@ function start(src: string, block: WriteBlock, files: GivenFile[] = []) {
       [block.file ?? "main.js"]: src,
     })
   }
-  if (lang !== "js") return runScript(src, lang, sim)
-  const setup = page ? FAIL_RUNTIME + PAGE_RUNTIME : ""
+  if (lang !== "js") return runScript(src, lang, sim, undefined, web)
+  const setup =
+    (page || web !== undefined ? FAIL_RUNTIME : "") +
+    (web === undefined ? "" : `${WEB_RUNTIME}\n${web}\n`) +
+    (page ? PAGE_RUNTIME : "")
   // Strict mode, so a variable that was never declared is an error.
   return runScript(`"use strict"\n${setup}${src}`, lang, sim)
 }
@@ -123,10 +144,11 @@ async function run(
   src: string,
   block: WriteBlock,
   expected: string,
-  files?: GivenFile[]
+  files?: GivenFile[],
+  web?: string
 ) {
   if (block.lang === "py") return runPython(src, block.sim)
-  const { pending, ...res } = await start(src, block, files)
+  const { pending, ...res } = await start(src, block, files, web)
   // Code can leave a promise open on purpose, so that's only worth a word when the
   // output is wrong too.
   if (pending && !res.error && norm(res.logs.join("\n")) !== norm(expected))
@@ -155,6 +177,8 @@ export function noteText(t: Ui, block: WriteBlock, note: Note) {
       return block.types?.again?.[note.at].say ?? ""
     case "needs":
       return block.needs?.say ?? ""
+    case "power":
+      return t.write.power
     case "slow": {
       const { mostly } = note.steps
       const slow = t.write.slow(
@@ -242,18 +266,24 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
     }
   }
 
-  if (main.error || norm(main.logs.join("\n")) !== norm(expected))
-    return grade("wrong")
+  if (main.error || !matches(main.logs.join("\n"), expected, lang))
+    return grade(
+      "wrong",
+      lang === "py" && !main.error && /[\w)]\s*\^\s*\d/.test(bare(src, lang))
+        ? [{ kind: "power" }]
+        : []
+    )
 
   for (const [at, c] of cases.entries()) {
     const res = await run(
       joinCode(c.before ?? before, mine, c.after ?? after),
       block,
       c.expected,
-      c.files
+      c.files,
+      c.web
     )
     const got = norm(res.logs.join("\n"))
-    if (res.error || got !== norm(c.expected))
+    if (res.error || !matches(got, c.expected, lang))
       return grade("wrong", [
         {
           kind: "case",

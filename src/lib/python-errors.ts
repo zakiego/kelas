@@ -83,6 +83,14 @@ const HABITS: Habit[] = [
     ),
   },
   {
+    match: /=\s*-?\d+,\d+$/,
+    say: both(
+      "a number has a point in it, not a comma, like 0.02",
+      "angka desimal pakai titik, bukan koma, misalnya 0.02"
+    ),
+    always: true,
+  },
+  {
     match: /&&/,
     say: both("Python writes && as and", "di Python, && ditulis and"),
   },
@@ -457,6 +465,11 @@ const RULES: Rule[] = [
           `Python writes ${name} as ${python}`,
           `di Python, ${name} ditulis ${python}`
         )
+      if (new RegExp(`^${name}\\s*==`).test(e.code))
+        return both(
+          `there's no ${name} yet. One = gives a name a value, and == compares`,
+          `${name} belum dibuat. Satu = memberi nilai ke sebuah nama, dan == membandingkan`
+        )
       if (name === "console")
         return both(
           "Python prints with print()",
@@ -480,8 +493,8 @@ const RULES: Rule[] = [
     /^cannot access local variable '(\w+)'/,
     ([, name]) =>
       both(
-        `this function makes its own ${name}, and reads it before it has a value`,
-        `function ini membuat ${name} sendiri, dan membacanya sebelum ada isinya`
+        `this function makes its own ${name}, and reads it before it has a value. Use another name inside the function`,
+        `function ini membuat ${name} sendiri, dan membacanya sebelum ada isinya. Pakai nama lain di dalam function`
       ),
   ],
   [
@@ -532,6 +545,15 @@ const RULES: Rule[] = [
     "TypeError",
     /^can only concatenate (\w+) \(not "(\w+)"\) to \w+$/,
     ([, a, b]) => sum(a, b),
+  ],
+  [
+    "TypeError",
+    /^unsupported operand type\(s\) for \^/,
+    () =>
+      both(
+        "^ isn't a power in Python. That's **, like miss ** 2",
+        "^ bukan pangkat di Python. Pangkat ditulis **, misalnya miss ** 2"
+      ),
   ],
   [
     "TypeError",
@@ -741,6 +763,24 @@ const RULES: Rule[] = [
       ),
   ],
   [
+    "OverflowError",
+    /./,
+    () =>
+      both(
+        "a number got too big to work with",
+        "ada angka yang jadi terlalu besar untuk dihitung"
+      ),
+  ],
+  [
+    "ValueError",
+    /^cannot convert float NaN/,
+    () =>
+      both(
+        "a number got so big that there's nothing left to calculate with",
+        "ada angka yang jadi terlalu besar sampai tidak bisa dihitung lagi"
+      ),
+  ],
+  [
     "ZeroDivisionError",
     /./,
     () => both("it divides by zero", "ada pembagian dengan nol"),
@@ -780,7 +820,29 @@ const bare = (code: string) =>
     .replace(/#.*/, "")
     .trimEnd()
 
+const CAUSES: Record<
+  NonNullable<PythonError["cause"]>,
+  (name: string) => Record<Lang, string>
+> = {
+  comma: () =>
+    both(
+      "a number has a point in it, not a comma, like 0.5",
+      "angka desimal pakai titik, bukan koma, misalnya 0.5"
+    ),
+  renamed: (name) =>
+    both(
+      `this gives the name ${name} to a value, so the function ${name} is gone after it. Use another name`,
+      `ini memberi nama ${name} ke sebuah nilai, jadi function ${name} hilang setelahnya. Pakai nama lain`
+    ),
+  lost: (name) =>
+    both(
+      `append changes the list and gives back None. Leave out the ${name} = in front`,
+      `append mengubah list-nya dan mengembalikan None. Hapus ${name} = di depannya`
+    ),
+}
+
 function sentence(e: PythonError): Record<Lang, string> {
+  if (e.cause) return CAUSES[e.cause](e.name ?? "")
   if (e.kind === "SyntaxError") {
     const code = bare(e.code)
     const sure = SURE.test(e.text)
