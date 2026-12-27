@@ -65,6 +65,8 @@ function describe(block: Block, i: number) {
         `Expected output: ${block.expected}`,
         block.cases &&
           `It also has to work when: ${block.cases.map((c) => c.when).join("; ")}`,
+        block.work &&
+          `It also has to be quick enough. With ${block.work.when} the solution takes ${block.work.enough} steps, and more than ${block.work.most} is refused. A step is one round of a loop, one call of a function to itself, or one item that a built-in like includes, slice or sort goes through.`,
         `Hints shown in the lesson, one per wrong try: ${block.hints.join(" | ")}`,
       ]
     case "hash-lab":
