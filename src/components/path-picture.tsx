@@ -375,6 +375,9 @@ const ART: Record<Slug, Art> = {
           className="fill-none stroke-(--pic-ink)"
         />
       </g>
+    ),
+  },
+
   // A table, and the one row a question picks out of it.
   sql: {
     hue: 38,
