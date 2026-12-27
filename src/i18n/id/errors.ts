@@ -129,7 +129,7 @@ const ENGINE: Rule[] = [
     "$1 sudah dibuat sebelumnya",
   ],
   [
-    /^(?:Missing initializer in const declaration|missing = in const declaration)$/,
+    /^(?:Missing initializer in (?:const|destructuring) declaration|missing = in (?:const|destructuring) declaration)$/,
     "const harus langsung diberi nilai",
   ],
   [
@@ -144,6 +144,10 @@ const ENGINE: Rule[] = [
   [
     /^(?:Cannot assign to read only property '(.+?)' of .*|"(.+?)" is read-only)$/,
     "$1$2 tidak bisa diganti",
+  ],
+  [
+    /^(\S+) is not a function or its return value is not iterable$/,
+    "$1 tidak mengembalikan daftar. Cek return-nya",
   ],
   [/^(\S+) is not iterable.*$/, "$1 tidak bisa di-loop atau disebar"],
   [
@@ -169,6 +173,10 @@ const ENGINE: Rule[] = [
   [
     /^Unexpected (?:string|number|identifier)$/,
     "Ada bagian yang tidak cocok di sini",
+  ],
+  [
+    /^Invalid shorthand property initializer$/,
+    "Di dalam object, antara nama dan nilainya pakai titik dua",
   ],
   [/^Illegal return statement$/, "return cuma bisa dipakai di dalam function"],
   // Sucrase, which strips the types before the code runs.

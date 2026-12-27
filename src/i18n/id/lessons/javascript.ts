@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { intermediate } from "./javascript-intermediate"
 
 export const javascript: LessonTexts["paths"]["javascript"] = {
   title: "Belajar JavaScript",
@@ -6,6 +7,10 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
   levels: {
     basic: {
       goal: "menulis program kecil yang bisa memilih, mengulang, dan memakai ulang kode",
+    },
+    intermediate: {
+      goal: "mengubah data berantakan dari server yang lambat jadi yang dibutuhkan halaman, juga saat sebagian gagal",
+      needs: "JavaScript Dasar",
     },
   },
   lessons: {
@@ -447,5 +452,6 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
         },
       ],
     },
+    ...intermediate,
   },
 }

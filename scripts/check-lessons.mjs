@@ -31,15 +31,17 @@ const KEPT = [
   /"[^"]*"/g, // strings from the code
   /I <3 your cats/g,
   /for\.\.\.of/g,
+  /\.then\b/g,
   /\bhi dan you\b/g,
   /\bnot sold\b/gi,
+  /\bNot enough cash\b/g,
 ]
 const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar|\[.*\]|[a-d](?: [a-d])+)$/
 
 function words(where, english, other) {
   if (/[\u2013\u2014]|--(?!\w)/.test(other))
@@ -303,10 +305,10 @@ for (const path of english.paths) {
       bad(at, 'the goal finishes "After this you can", without a full stop')
     if (/^(?:understand|know|learn)\b/.test(level.goal))
       bad(at, "the goal has to be something you can see someone do")
-    if (level.lessons.length < 3 || level.lessons.length > 10)
+    if (level.lessons.length < 3 || level.lessons.length > 12)
       bad(
         at,
-        `has ${level.lessons.length} lessons, not 2 to 9 and a checkpoint`
+        `has ${level.lessons.length} lessons, not 2 to 11 and a checkpoint`
       )
 
     const last = level.lessons.at(-1)

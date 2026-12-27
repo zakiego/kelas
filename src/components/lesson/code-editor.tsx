@@ -264,8 +264,14 @@ export function CodeEditor({
       )}
     >
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-foreground/10 pr-1.5 pl-3 text-[0.8125rem] text-code-muted sm:pl-4">
-        <FileCodeIcon className="size-4" aria-hidden="true" />
-        <span className="font-mono text-foreground/80">{fileName}</span>
+        {/* Out of the way on the smallest phones, where a long name needs the room. */}
+        <FileCodeIcon
+          className="size-4 shrink-0 max-[22.5rem]:hidden"
+          aria-hidden="true"
+        />
+        <span className="min-w-0 truncate font-mono text-foreground/80">
+          {fileName}
+        </span>
         {live && (
           <span className="ml-1 inline-flex items-center gap-1.5 text-xs">
             <span className="size-1.5 rounded-full bg-ok" aria-hidden="true" />
