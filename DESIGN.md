@@ -39,10 +39,15 @@ Glossary, the same in every path:
 | object, field | object, field (KTP dan baris-barisnya) |
 | both, either, not | dan, atau, bukan |
 | canceled | dibatalkan |
+| copy, original | salinan, yang asli |
+| ticket (a promise) | struk |
+| counter (of a shop, for `export`) | etalase |
+| backpack (a closure) | ransel |
+| load (from a server) | muat, memuat |
 | slope (of the loss) | kemiringan |
 | valley, hill | lembah, bukit |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, promise, closure, export, import, method, destructuring. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -213,8 +218,14 @@ Code and what it prints stay in English, comments in code are translated. When a
 - 2026-12-27, code that waits and more than one file: the orchestrator thread asked for both, for JavaScript Intermediate. How they work is the agent's pick, not Zaki's.
   - Waiting takes no time. A learner presses Run many times, and a lesson about a slow server shouldn't be slow. The code still sees the time pass.
   - Every way to get stuck has its own sentence: an endless loop, a timer nobody stops, a promise that never got its answer, a failure nobody caught, `await` in the wrong function, a wrong file name, a missing `export`.
-  - The given files are cards with their name on top, under the task and next to the editor, so it looks like two open files. On a phone they come before the editor, so keep them under 10 short lines, or fold one they've seen with `seen`.
+  - The given files are cards with their name on top, under the task and next to the editor, so it looks like two open files. On a phone they come before the editor, so keep them under 10 short lines, or show only the name with `folded`.
   - No tabs. The learner reads one file while writing the other, and a tab hides one of the two.
+- 2026-12-27, JavaScript scenes: three drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is Ana's street on a sunny day, in the path's own yellow (hue 88), in `program-world.tsx`. Ana and Budi look the same in every scene. A name from the code stands on what it names, in the code font.
+  - Links: a variable is a note with a house number, and a dotted path runs from it to the door. Copying the note gives a second path to the same house. `{ ...a }` builds house 6. The door that was painted first stays blue at the end, because that's the point.
+  - Backpack: makeCounter is a workshop that closes when it's done, and the function is a courier who leaves with `count` in a backpack. Someone else calls and the courier answers, or it looks like he calls himself.
+  - Ticket: the ticket isn't the food, and Ana doesn't stand there waiting. The order that fails is another number on a rainy day, or it looks like the food was taken away again.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. The last two points come from that reader's first look, and the scenes were drawn again after it.
 - 2026-12-27, machine learning scenes: six drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is a small town on violet hills in the evening (hue 300, the furthest from the other paths), in `learning-world.tsx`. The model is always the same mint robot with its knob on its belly. A room is a lit window, a real price is a square white tag, a guess is a round mint tag with a dashed edge.
   - One idea each: three prices become a line in the robot's head, a rope over the roofs that follows a knob, misses that become squares of tiles, a robot in fog, three walks with different steps, and two houses under a sheet while the robot learns.

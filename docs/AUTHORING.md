@@ -16,6 +16,7 @@ A rule marked ✓ is checked by `pnpm check:lessons`.
 
 ## Questions
 
+- Use a typed question only when writing the code is what teaches the idea. When the answer is a decision or a prediction, use a quiz. Nobody should have to type a label or copy a value. Zaki, about a step that wanted an array of "rule" and "examples": "Ini aneh deh soalnya, mestinya pilihan aja".
 - Typed questions start from an empty editor. The prompt says what the result should do, never which word to type.
 - Ask about a situation the text didn't show. If copying the example passes, it's not a question.
 - Every sign and method a solution needs has to be shown before it: in an earlier step, in JavaScript Basic, or in the prompt. The check does this for `js` ✓. For the other languages, look yourself.
@@ -28,7 +29,7 @@ A rule marked ✓ is checked by `pnpm check:lessons`.
 
 ## Levels
 
-- A level is 2 to 9 lessons and a checkpoint, in that order ✓.
+- A level is 2 to 11 lessons and a checkpoint, in that order ✓. Past 9, ask first if it isn't two levels.
 - Its goal finishes "After this you can" and names something you can see someone do. No "understand", no full stop ✓.
 - `needs` says what the learner should already know, in a few words. Leave it out when that's nothing.
 - Basic: one new idea at a time, 1 to 3 lines of code. Intermediate: the new idea together with an old one, and an edge case. Advanced: trade-offs, broken code to fix, and choices without one right answer.
