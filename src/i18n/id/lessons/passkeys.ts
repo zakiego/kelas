@@ -8,8 +8,8 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
     "Login yang tidak bisa dicuri halaman palsu, dan cara mengajak orang pindah",
   levels: {
     intermediate: {
-      goal: "menjelaskan kenapa passkey tahan phishing, dan merencanakan pindahnya",
-      needs: "Auth Menengah",
+      goal: "menjelaskan kenapa passkey tahan phishing dan merencanakan pindahnya",
+      needs: "Password, dan Auth Menengah",
     },
   },
   lessons: {
@@ -19,7 +19,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
       blocks: [
         {
           title: "Cap dan gambarnya",
-          body: "Dengan password, kamu dan situsnya berbagi satu rahasia, dan dua-duanya bisa kecolongan. Passkey adalah sepasang kunci. Private key itu seperti cap yang tetap dipegang Ana, di HP atau password manager-nya. Public key itu gambar dari bekas cap tadi, dan cuma itu yang didapat situsnya. Dengan gambar itu kamu bisa mengecek bekas cap, tapi tidak bisa membuatnya.",
+          body: "Dengan password, kamu dan situsnya berbagi satu rahasia, dan dua-duanya bisa kecolongan. Passkey adalah sepasang kunci. Private key itu seperti cap yang tetap dipegang Ana, di HP atau password manager-nya. Bekas capnya adalah tanda tangan. Situsnya cuma mendapat public key, yaitu gambar dari bekas cap itu: cukup untuk mengecek, tidak cukup untuk membuatnya.",
         },
         {
           title: "Siapa pegang apa",
@@ -44,7 +44,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
               why: "PIN itu membuka kunci di HP-nya, sama seperti jarinya. Tidak pernah keluar dari HP",
             },
             {
-              text: "Public key mana milik pelanggan yang mana",
+              text: "Daftar bekas cap mana milik pelanggan yang mana",
               why: "Tanpa daftar itu tidak ada yang tahu ini login siapa. Isinya siapa yang dicek, bukan cara menandatangani",
             },
           ],
@@ -57,7 +57,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
           options: [
             "Tidak di mana-mana, toko tidak pernah melihatnya",
             "Di tabel sendiri, di-hash dengan salt",
-            "Di sebelah public key, tapi dienkripsi",
+            "Tidak di mana-mana, sudah ada di dalam public key-nya",
           ],
           why: "Jari, wajah, atau PIN cuma membuka kunci di perangkat Ana sendiri. Yang sampai ke toko adalah sebuah tanda tangan",
         },
@@ -68,7 +68,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
           options: [
             "Dia bisa menebak private key-nya, cuma lebih lama",
             "Dia bisa langsung login, public key tidak terkunci",
-            "Dia tidak punya apa-apa untuk login, dan tidak ada yang layak ditebak",
+            "Dia bisa tahu siapa yang punya akun, dan cuma itu",
           ],
           why: "Password itu karangan orang, jadi banyak yang ketemu dengan sebuah daftar. Kunci ini bukan karangan siapa pun: panjang dan acak, sampai percuma dicoba",
         },
@@ -81,12 +81,12 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
         {
           title: "Angka hari ini",
           body: "Kalau HP Ana selalu menandatangani hal yang sama, satu salinan jawabannya bisa membuka akunnya selamanya. Jadi di setiap login situsnya membuat angka acak yang panjang, namanya challenge. HP menandatangani angka itu, lalu situsnya mengecek dua hal: ini tanda tangan Ana atau bukan, dan apakah untuk angka yang barusan kuberikan? Setelah itu angkanya hangus.",
-          code: '// di browser\nnavigator.credentials.get({\n  publicKey: {\n    challenge, // dari server\n    rpId: "bank.example",\n  },\n})',
+          code: '// di browser\nnavigator.credentials.get({\n  publicKey: {\n    // dari server\n    challenge,\n    // untuk situs mana\n    rpId: "bank.example",\n    // minta jari, wajah, atau PIN\n    userVerification: "required",\n  },\n})',
         },
         {
           title: "Ini angka hari ini atau bukan",
           prompt:
-            "`session.challenge` adalah angka yang barusan diberikan bank ke browser ini. `answer.challenge` adalah angka yang ditandatangani, dan `answer.valid` bilang apakah tanda tangannya milik Ana. Tulis isi `check`: kembalikan `welcome` atau `no`. Tiap angka berlaku sekali, dan tanpa angka tidak pernah berlaku",
+            "`session.challenge` adalah angka yang barusan diberikan bank ke browser ini. `answer.challenge` adalah angka yang ditandatangani, dan `answer.valid` bilang apakah tanda tangannya milik Ana. Tulis isi `check`: kembalikan `welcome` atau `no`. Tiap angka berlaku sekali, dan kalau tidak ada angka, jawabannya selalu `no`",
           cases: [
             "tanda tangannya benar, tapi untuk angka kemarin",
             "angkanya benar, tapi tanda tangannya milik orang lain",
@@ -103,7 +103,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
           question:
             "Rekan setimmu ingin melewati angkanya: HP cukup menandatangani nama Ana dan bank mengeceknya. Apa masalahnya?",
           options: [
-            "Yang menyalin satu jawaban bisa memakainya sejak itu",
+            "Yang menyalin satu jawaban bisa memakainya terus",
             "Bank tidak bisa mengecek tanda tangan tanpa angka",
             "Private key-nya ikut terkirim bersama namanya",
           ],
@@ -112,7 +112,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
         {
           title: "Selalu baru",
           question:
-            "Enam angka dari aplikasi di HP Ana juga berganti tiap 30 detik. Database bank dicuri. Kenapa enam angka itu lebih rugi daripada passkey?",
+            "Enam angka dari aplikasi di HP Ana juga berganti tiap 30 detik. Database bank dicuri. Kenapa pencurian ini lebih berbahaya untuk enam angka itu daripada untuk passkey?",
           options: [
             "Enam angka lebih cepat kedaluwarsa daripada tanda tangan",
             "Aplikasinya perlu koneksi ke bank, passkey tidak",
@@ -124,16 +124,16 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
     },
     "only-this-site": {
       title: "Cuma untuk situs ini",
-      summary: "Ana bisa tertipu, browser-nya tidak",
+      summary: "Ana bisa tertipu tampilan, browser-nya tidak",
       blocks: [
         {
           title: "Tiruan bank",
-          body: "Halaman palsu bisa persis sama dengan halaman bank, dan memang ada yang tertipu. Tapi sebuah passkey terikat ke satu nama, misalnya `bank.example`. Browser melihat alamatnya, bukan halamannya, dan cuma menawarkan kunci untuk alamat itu. Di `bank-login.example` tidak ada satu pun. Jadi tidak ada yang bisa Ana serahkan, bahkan kalau dia mau.",
+          body: "Halaman palsu bisa persis sama dengan halaman bank. Tapi sebuah passkey terikat ke satu nama, misalnya `bank.example`. Browser melihat alamatnya, bukan halamannya, dan cuma menawarkan kunci untuk alamat itu. Di `bank-login.example` tidak ada satu pun. Jadi tidak ada passkey yang bisa Ana serahkan, bahkan kalau dia mau. Alamatnya juga ikut ditandatangani, jadi bank bisa mengeceknya juga.",
         },
         {
           title: "Aturan browser",
           prompt:
-            "Passkey untuk `bank.example` berlaku di sana, dan di alamat yang berakhir dengan nama itu setelah sebuah titik, seperti `login.bank.example`. Tulis isi `works`: kembalikan `yes` atau `no`. `host` adalah tempat Ana sekarang, `name` adalah nama pemilik kuncinya",
+            "Passkey untuk `bank.example` berlaku di sana, dan di alamat yang berakhir dengan nama itu setelah sebuah titik, seperti `login.bank.example`. Tulis isi `works`: kembalikan `yes` atau `no`. `host` adalah tempat Ana sekarang, `name` adalah nama pemilik kuncinya. Sebuah situs juga bisa mendaftarkan beberapa alamat lain miliknya, tapi itu tidak dibahas di sini",
           cases: [
             "Ana ada di mybank.example",
             "dia ada di bank.example.help.example",
@@ -148,13 +148,13 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
         {
           title: "Halaman di tengah",
           question:
-            "Halaman palsunya gesit: dia meminta angka ke bank yang asli lalu langsung menunjukkannya ke browser Ana. Dengan kode dari aplikasi, trik ini berhasil. Bagaimana dengan passkey-nya?",
+            "Halaman palsunya cepat: dia meminta angka ke bank yang asli lalu langsung menunjukkannya ke browser Ana. Dengan kode dari aplikasi, trik ini berhasil. Bagaimana dengan passkey-nya?",
           options: [
             "Berhasil juga, karena angkanya memang dari bank",
             "Gagal, karena browser tidak menandatangani apa pun untuk alamat itu",
             "Gagal, karena angkanya sudah kedaluwarsa setelah satu detik",
           ],
-          why: "Angkanya asli, alamatnya tidak. Kode bisa diketik di mana saja, passkey tidak. Alamatnya juga ikut ditandatangani, jadi bank bisa mengeceknya sekali lagi",
+          why: "Angkanya asli, alamatnya tidak. Kode bisa diketik di mana saja, passkey tidak. Alamatnya juga ikut ditandatangani, dan bank harus mengeceknya juga",
         },
         {
           title: "Apa gunanya",
@@ -167,7 +167,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
               why: "Alamatnya lain, jadi browser tidak punya kunci untuk ditawarkan di sana",
             },
             {
-              text: "Halaman tiruan itu meminta password saja",
+              text: "Tiruan halaman login meminta password saja",
               why: "Penyerang memilih pintu yang paling lemah. Selama password membuka akunnya, password itu bisa diketik di halaman mana pun",
             },
             {
@@ -175,7 +175,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
               why: "Public key cuma untuk mengecek. Tidak ada yang bisa menandatangani dengannya",
             },
             {
-              text: "Script jahat di halaman bank sendiri mengirim uang saat Ana sedang login",
+              text: "Script jahat di halaman bank sendiri mengirim uang saat Ana sudah login",
               why: "Alamatnya benar, dan Ana sudah di dalam. Passkey menjaga pintunya, bukan yang terjadi di baliknya",
             },
             {
@@ -196,9 +196,9 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
           options: [
             "Login dengan password, sekali ini saja",
             "Membuat passkey baru di halaman ini",
-            "Melihat alamatnya, huruf demi huruf",
+            "Menutupnya, lalu membuka bank dari bookmark-nya sendiri",
           ],
-          why: "Bisa jadi ini laptop baru, tapi bisa juga halaman ini bukan milik bank. Browser yang tidak bisa ditipu, jadi dengarkan dia",
+          why: "Bisa jadi halaman ini bukan milik bank, dan huruf yang mirip gampang terlewat. Kalau ini cuma laptop baru, dia bisa memindai kode QR di sana dengan HP di dekatnya",
         },
       ],
     },
@@ -213,7 +213,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
         {
           title: "Di tukang kunci",
           prompt:
-            "`minutes` adalah berapa menit yang lalu Ana terakhir membuktikan dirinya. Kalau lebih dari 5, kembalikan `prove it first` dan jangan ubah apa pun. Kalau tidak, masukkan `key` ke `account.keys`, masukkan `a passkey was added` ke `account.mails`, lalu kembalikan `added`",
+            "`minutes` adalah berapa menit yang lalu Ana terakhir membuktikan dirinya. Server yang mencatatnya. Kalau lebih dari 5, kembalikan `prove it first` dan jangan ubah apa pun. Kalau tidak, masukkan `key` ke `account.keys`, masukkan `a passkey was added` ke `account.mails`, lalu kembalikan `added`",
           cases: ["tepat 5 menit yang lalu, dan Budi belum punya passkey"],
           hints: [
             "Putuskan dulu apakah kamu menolak. Penolakan tidak boleh meninggalkan apa pun",
@@ -228,18 +228,18 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
           options: [
             "Ya, password baru mengeluarkan semua orang",
             "Tidak, passkey orang asing itu masih membuka akunnya",
-            "Ya, passkey itu cuma berlaku di laptop Ana",
+            "Tidak, orang asing itu sekarang tahu password barunya juga",
           ],
-          why: "Passkey adalah jalan login tersendiri, di samping password. Ana harus menghapusnya dari daftar kunci di akunnya, dan dia baru akan melihat ke sana kalau ada email yang memberi tahu",
+          why: "Passkey adalah jalan login tersendiri, di samping password. Ana harus menghapusnya dari daftar kuncinya dan mengeluarkan semua perangkat. Dan dia baru akan melihat ke sana kalau ada email yang memberi tahu",
         },
         {
           title: "Dua orang, satu halaman",
           question:
-            "Daftar passkey Ana berisi: passkey 1, passkey 2, passkey 3. Salah satunya bukan miliknya. Apa yang paling menolong dia?",
+            "Daftar passkey Ana berisi: passkey 1, passkey 2, passkey 3. Salah satunya bukan miliknya. Apa yang seharusnya ditampilkan supaya dia tahu yang mana?",
           options: [
             "Nama, tanggal ditambahkan, dan kapan terakhir dipakai",
-            "Public key-nya, supaya bisa dia bandingkan",
-            "Batas satu passkey untuk tiap akun",
+            "Seluruh public key dari tiap passkey, supaya bisa dia bandingkan",
+            "Batas satu passkey untuk tiap akun, jadi tidak perlu ada daftar",
           ],
           why: "HP, Maret, dipakai hari ini: yang itu dia kenal. Public key tidak berarti apa-apa buatnya, dan dengan satu kunci saja dia tidak bisa masuk begitu kuncinya hilang",
         },
@@ -258,11 +258,11 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
           question:
             "HP Ana jatuh ke laut. Passkey-nya disinkronkan oleh pembuat HP itu. Dia membeli HP baru. Apa yang harus dia lakukan untuk 30 akunnya?",
           options: [
-            "Meminta reset ke 30 situs itu satu per satu",
-            "Login lagi ke akunnya di pembuat HP itu",
-            "Menempelkan jari di HP baru, kuncinya berasal dari situ",
+            "Meminta reset ke 30 situs itu, satu per satu sampai selesai",
+            "Masuk lagi ke akunnya di pembuat HP itu dan membuka salinannya",
+            "Menempelkan jari di HP baru, karena kuncinya berasal dari situ",
           ],
-          why: "Kuncinya kembali bersama akun itu. Jadi sekarang itulah akunnya yang paling penting, dan perlu pengaman yang kuat juga",
+          why: "Salinannya terkunci, sering kali dengan PIN HP lamanya, jadi PIN itu juga diperlukan. Sekarang itulah akunnya yang paling penting, dan perlu pengaman yang kuat",
         },
         {
           title: "Jalan masuk cadangan",
@@ -271,8 +271,8 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
           groups: ["Cadangan baik", "Titik lemah"],
           items: [
             {
-              text: "Sepuluh kode acak di kertas, diberikan saat mendaftar, masing-masing berlaku sekali",
-              why: "Tidak ada yang bisa menebaknya, dan kertasnya ada di laci rumah. Dia cuma perlu ingat tempatnya",
+              text: "Sepuluh kode acak di kertas. Masing-masing berlaku sekali, dan Ana dapat email kalau ada yang dipakai",
+              why: "Tidak ada yang bisa menebaknya, dan Ana akan tahu. Halaman palsu tetap bisa memintanya, jadi ini cuma untuk keadaan darurat",
             },
             {
               text: "Customer service membuka akunnya untuk siapa pun yang tahu tanggal lahir Ana",
@@ -287,7 +287,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
               why: "Halaman palsu tinggal meminta itu. Seolah passkey-nya tidak pernah ada",
             },
             {
-              text: "Email berisi link yang berlaku tiga hari, dan cuma itu",
+              text: "Link lewat email yang berlaku tiga hari, tanpa pengecekan lain",
               why: "Siapa pun yang membaca email-nya selama itu bisa masuk, dan tidak ada yang memperingatkan Ana",
             },
             {
@@ -295,12 +295,12 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
               why: "Memang makan waktu, tapi yang diminta itu sesuatu yang tidak dimiliki penyerang dari jauh",
             },
           ],
-          hint: "Tanyakan ini untuk tiap kartu: bisakah orang asing dari jauh melakukannya, dengan yang bisa dia temukan atau dia tipu dari Ana?",
+          hint: "Tanyakan ini untuk tiap kartu: bisakah orang asing dari jauh masuk, tanpa Ana sadari?",
         },
         {
           title: "Jangan sampai dia terkunci",
           prompt:
-            "Ana ingin menghapus salah satu passkey-nya. `account.keys` adalah daftarnya, dan `account.codes` adalah sisa kode pemulihannya. Tulis isi `remove`: kalau itu kunci terakhirnya dan dia tidak punya kode, kembalikan `add another way first`. Kalau tidak, keluarkan `key` dari daftar dan kembalikan `removed`",
+            "Ana ingin menghapus salah satu passkey-nya. `account.keys` adalah daftarnya, dan `account.codes` adalah sisa kode di kertasnya. Dia barusan membuktikan dirinya. Tulis isi `remove`: kalau itu satu-satunya kunci dan dia tidak punya kode, kembalikan `add another way first`. Kalau tidak, keluarkan `key` dari daftar dan kembalikan `removed`",
           cases: [
             "Budi punya satu kunci dan sisa 8 kode",
             "Siti punya tiga kunci dan menghapus yang di tengah",
@@ -319,12 +319,12 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
       blocks: [
         {
           title: "Setelah halaman palsu itu",
-          body: "Bulan lalu 40 pasien sebuah klinik mengetik password mereka di halaman palsu, dan orang asing membaca berkas mereka. Klinik itu punya 8.000 pasien, ada yang umurnya di atas 80, ada yang cuma punya satu HP tua. Mereka ingin memakai passkey, dan memintamu mengecek login barunya dan merencanakan pindahnya. Situs aslinya clinic.example.",
+          body: "Bulan lalu 40 pasien sebuah klinik mengetik password mereka di halaman palsu, dan orang asing membaca berkas mereka. Password 40 pasien itu sudah diganti, dan login lamanya sudah diputus. Klinik itu punya 8.000 pasien, ada yang umurnya di atas 80, ada yang cuma punya satu HP tua. Mereka ingin memakai passkey, dan memintamu mengecek login barunya dan merencanakan pindahnya. Situs aslinya clinic.example.",
         },
         {
           title: "Login yang baru",
           prompt:
-            "`answer.valid` bilang apakah tanda tangannya benar, dan `answer.origin` adalah alamat yang ditandatangani browser. Tulis isi `login`: kembalikan `welcome` cuma untuk tanda tangan yang benar, untuk `site` itu sendiri, dengan angka yang diberikan ke browser ini, dan cuma sekali per angka. Selain itu `no`",
+            "`answer.valid` bilang apakah tanda tangannya benar dan perangkatnya sudah mengecek jari, wajah, atau PIN. `answer.origin` adalah alamat yang ditandatangani browser. Tulis isi `login`: kembalikan `welcome` cuma untuk tanda tangan yang benar, untuk `site` itu sendiri, dengan angka yang diberikan ke browser ini, dan cuma sekali per angka. Selain itu `no`, juga kalau tidak ada angka yang diberikan",
           cases: [
             "tanda tangannya milik orang lain",
             "jawabannya dari minggu lalu",
@@ -333,7 +333,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
           hints: [
             "Empat hal harus benar, dan satu hal harus berubah",
             "Tanda tangannya, alamatnya, angkanya memang ada, dan angkanya sama. Lalu angka yang sudah dipakai harus hilang",
-            'Return "no" kalau !answer.valid, kalau answer.origin !== site, kalau tidak ada session.challenge, atau kalau answer.challenge berbeda. Lalu kosongkan session.challenge dan return "welcome"',
+            'Simpan session.challenge di sebuah variabel lalu kosongkan. Lalu return "no" kalau !answer.valid, kalau answer.origin !== site, kalau tadi tidak ada angka, atau kalau answer.challenge berbeda. Setelah itu, return "welcome"',
           ],
         },
         {
@@ -355,11 +355,11 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
               why: "Satu HP hilang tidak lagi membuat mereka terkunci, dan kunci yang tidak mereka kenal langsung terlihat",
             },
             {
-              text: "Lupa passkey? Customer service langsung membuatkannya lewat telepon",
+              text: "Passkey hilang? Customer service menambahkan yang baru lewat telepon",
               why: "Orang asing dengan cerita meyakinkan juga bisa menelepon. Halaman palsu berikutnya tinggal menampilkan nomor telepon",
             },
             {
-              text: "Yang tidak punya HP mendapat sepuluh kode di kertas, atau security key",
+              text: "Yang tidak punya HP mendapat security key dengan PIN, dan dibantu di loket",
               why: "Tidak semua orang punya HP baru, dan mereka juga perlu melihat berkasnya",
             },
             {
@@ -372,7 +372,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
         {
           title: "Kapan password boleh hilang",
           prompt:
-            "Untuk tiap pasien, password dimatikan begitu itu aman: dia sudah pernah login dengan passkey, dan punya dua jalan masuk. Tiap passkey adalah satu jalan, dan punya kode pemulihan menambah satu lagi, berapa pun jumlah kodenya. Tulis isi `ready` supaya mengembalikan `true` atau `false`",
+            "Untuk tiap pasien, password dimatikan begitu itu aman: dia sudah pernah login dengan passkey, dan punya dua jalan masuk. `keys` menghitung passkey di perangkat yang berbeda, dan masing-masing adalah satu jalan. Punya kode di kertas menambah satu lagi, berapa pun jumlahnya. Tulis isi `ready` supaya mengembalikan `true` atau `false`",
           cases: [
             "seseorang cuma punya kode, sepuluh buah",
             "seseorang punya tiga passkey dan tidak punya kode",
@@ -386,9 +386,9 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
         {
           title: "Password jangan dihapus, buat jaga-jaga",
           question:
-            "Semuanya jalan. Direkturnya bilang: bagus, semua orang sudah punya passkey, tapi biarkan password tetap menyala untuk semuanya, buat jaga-jaga. Dan mulai Senin, yang belum punya passkey tidak bisa login lagi. Jelaskan apa yang salah dari kedua hal itu, dan apa yang akan kamu lakukan.",
+            "Semuanya jalan. Direkturnya bilang: bagus, hampir semua orang sudah punya passkey, tapi biarkan password tetap menyala untuk semuanya, buat jaga-jaga. Dan mulai Senin, yang belum punya passkey tidak bisa login lagi. Jelaskan apa yang salah dari kedua hal itu, dan apa yang akan kamu lakukan.",
           sample:
-            "Kalau password masih berlaku, halaman palsu bulan lalu tinggal meminta password lagi, dan passkey-nya jadi tidak ada artinya. Jadi password memang harus hilang, tapi tidak serentak untuk semua orang. Ada pasien yang HP-nya tua atau tidak punya HP, dan hari Senin mereka tidak bisa melihat berkasnya. Aku akan melakukannya per orang: begitu seseorang sudah login dengan passkey dan punya passkey kedua atau kode di kertas, password-nya dimatikan. Yang lain dibantu di loket, dan diberi security key atau kode.",
+            "Kalau password masih berlaku, halaman palsu bulan lalu tinggal meminta password lagi, dan passkey-nya jadi tidak ada artinya. Jadi password memang harus hilang, tapi tidak serentak untuk semua orang. Ada pasien yang HP-nya tua atau tidak punya HP, dan hari Senin mereka tidak bisa melihat berkasnya. Aku akan melakukannya per orang: begitu seseorang sudah login dengan passkey dan punya passkey kedua atau kode di kertas, password-nya dimatikan. Yang lain diberi security key, dan dibantu di loket sampai bisa.",
         },
       ],
     },

@@ -11,7 +11,7 @@ const en = {
   },
   stamp: {
     captions: [
-      "Ana's phone makes a stamp for the shop. It never leaves the phone",
+      "Ana's phone makes a stamp for the shop. The shop never gets it",
       "The shop only gets a picture of the mark it makes",
       "To log in, Ana unlocks her phone and it stamps. The shop compares the mark with the picture",
       "A thief who steals the picture still has no stamp. Anything they make looks different",
@@ -43,7 +43,7 @@ const en = {
   },
   otherName: {
     captions: [
-      "Ana's browser keeps each key in a drawer with the name of its site",
+      "Ana's passkeys are in drawers, each with the name of its site. Her browser picks the drawer",
       "Next to the bank stands a perfect copy. Ana thinks it's her bank",
       "The copy even passes on a real number from the real bank",
       "But the browser looks at the name, and there's no drawer for that one. So nothing gets signed",
@@ -72,7 +72,7 @@ const id: typeof en = {
   },
   stamp: {
     captions: [
-      "HP Ana membuat cap untuk toko itu. Cap itu tidak pernah keluar dari HP",
+      "HP Ana membuat cap untuk toko itu. Toko tidak pernah mendapatkannya",
       "Toko cuma mendapat gambar dari bekas cap itu",
       "Untuk login, Ana membuka HP-nya dan HP itu yang mengecap. Toko membandingkannya dengan gambar",
       "Pencuri yang mengambil gambarnya tetap tidak punya cap. Apa pun yang dia buat terlihat berbeda",
@@ -104,7 +104,7 @@ const id: typeof en = {
   },
   otherName: {
     captions: [
-      "Browser Ana menyimpan tiap kunci di laci dengan nama situsnya",
+      "Passkey Ana ada di laci, masing-masing dengan nama situsnya. Browser-nya yang memilih laci",
       "Di sebelah bank berdiri tiruan yang sempurna. Ana mengira itu bank-nya",
       "Tiruan itu bahkan meneruskan angka asli dari bank yang asli",
       "Tapi browser melihat namanya, dan tidak ada laci untuk nama itu. Jadi tidak ada yang ditandatangani",

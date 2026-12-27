@@ -126,10 +126,10 @@ const Signed = ({
       stroke={ink.dark}
       strokeWidth={1.7}
     />
-    <Label at={[wax ? -13 : 0, 5]} size={15} mono>
+    <Label at={[wax ? -17 : 0, 5]} size={15} mono>
       {text}
     </Label>
-    <Move to={[17, 6]} show={wax} scale={wax ? 0.78 : 1.2} ease="pop" ms={320}>
+    <Move to={[17, 3]} show={wax} scale={wax ? 0.94 : 1.3} ease="pop" ms={320}>
       <Wax mine={mine} />
     </Move>
   </>
@@ -416,9 +416,9 @@ function FreshNumberScene({ at, wide }: SceneProps) {
         fill={ink.teal}
       />
       <Trail
-        from={wide ? [290, 196] : [150, 272]}
-        to={wide ? [420, 226] : [106, 204]}
-        bend={wide ? -14 : 14}
+        from={wide ? [222, 196] : [150, 272]}
+        to={wide ? [420, 222] : [106, 204]}
+        bend={wide ? -34 : 14}
         show={at === 2}
         delay={150}
         fill={ink.gold}
@@ -684,16 +684,16 @@ function OtherNameScene({ at, wide }: SceneProps) {
 
       {/* The real bank's number, passed on. */}
       <Trail
-        from={wide ? [590, 214] : [214, 246]}
-        to={wide ? [508, 232] : [112, 250]}
-        bend={wide ? 20 : 16}
+        from={wide ? [628, 262] : [226, 244]}
+        to={wide ? [462, 262] : [96, 244]}
+        bend={wide ? -22 : -16}
         show={at === 2}
         fill={ink.teal}
       />
       <Trail
-        from={wide ? [392, 262] : [92, 276]}
-        to={wide ? [214, 176] : [150, 326]}
-        bend={wide ? 26 : -8}
+        from={wide ? [368, 176] : [52, 246]}
+        to={wide ? [186, 190] : [98, 336]}
+        bend={wide ? 44 : 20}
         show={at === 2}
         delay={500}
         fill={ink.red}
@@ -704,9 +704,9 @@ function OtherNameScene({ at, wide }: SceneProps) {
             ? add(real, -30, 10)
             : wide
               ? at === 2
-                ? [330, 176]
+                ? [280, 126]
                 : [330, 250]
-              : [168, 300]
+              : [160, 300]
         }
         show={at === 2}
         ms={1100}

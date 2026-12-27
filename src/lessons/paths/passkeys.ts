@@ -10,8 +10,8 @@ export const passkeys = definePath({
   levels: [
     {
       id: "intermediate",
-      goal: "explain why a passkey can't be phished, and plan the switch",
-      needs: "Auth Intermediate",
+      goal: "explain why a passkey resists phishing and plan the switch",
+      needs: "Passwords, and Auth Intermediate",
       lessons: [
         {
           slug: "two-keys",
@@ -22,7 +22,7 @@ export const passkeys = definePath({
             {
               kind: "read",
               title: "A stamp and its picture",
-              body: "With a password, you and the site share a secret, and both can lose it. A passkey is a pair of keys. The private key is like a stamp that stays with Ana, in her phone or password manager. The public key is a picture of its mark, and that's all the site gets. With a picture you can check a mark, but not make one.",
+              body: "With a password, you and the site share a secret, and both can lose it. A passkey is a pair of keys. The private key is like a stamp that stays with Ana, in her phone or password manager. Its mark is a signature. The site only gets the public key, a picture of that mark: enough to check one, not to make one.",
               figure: "stamp",
             },
             {
@@ -53,7 +53,7 @@ export const passkeys = definePath({
                   why: "It opens the key on her phone, the same as her finger does. It never leaves the phone",
                 },
                 {
-                  text: "Which public key belongs to which customer",
+                  text: "The list of which mark belongs to which customer",
                   group: 1,
                   why: "Without that list nobody knows whose login it is. It says who to check, not how to sign",
                 },
@@ -68,7 +68,7 @@ export const passkeys = definePath({
               options: [
                 "Nowhere, the shop never gets to see one",
                 "In a table of their own, hashed with a salt",
-                "Next to the public key, but encrypted",
+                "Nowhere, they're inside the public keys already",
               ],
               answer: 0,
               why: "The finger, the face or the PIN only unlocks the key on Ana's own device. What goes to the shop is a signature",
@@ -81,7 +81,7 @@ export const passkeys = definePath({
               options: [
                 "They can guess the private keys, it only takes longer",
                 "They can log in at once, a public key has no lock",
-                "They have nothing to log in with, and nothing worth guessing",
+                "They can see who has an account, and that's about it",
               ],
               answer: 2,
               why: "People make up passwords, so a list finds many. Nobody made up this key: it's so long and random that trying makes no sense",
@@ -101,7 +101,7 @@ export const passkeys = definePath({
               figure: "fresh-number",
               code: {
                 lang: "js",
-                src: '// in the browser\nnavigator.credentials.get({\n  publicKey: {\n    challenge, // from the server\n    rpId: "bank.example",\n  },\n})',
+                src: '// in the browser\nnavigator.credentials.get({\n  publicKey: {\n    // from the server\n    challenge,\n    // for which site\n    rpId: "bank.example",\n    // ask for a finger, face or PIN\n    userVerification: "required",\n  },\n})',
               },
             },
             {
@@ -173,20 +173,20 @@ export const passkeys = definePath({
         {
           slug: "only-this-site",
           title: "Only for this site",
-          summary: "Ana can be fooled, her browser can't",
+          summary: "Ana can be fooled by looks, her browser isn't",
           minutes: 8,
           blocks: [
             {
               kind: "read",
               title: "A copy of the bank",
-              body: "A fake page can look exactly like the bank, and people do fall for that. But a passkey belongs to a name, like `bank.example`. The browser looks at the address, not at the page, and only offers the keys for that address. On `bank-login.example` there aren't any. So there's nothing for Ana to hand over, even if she wants to.",
+              body: "A fake page can look exactly like the bank. But a passkey belongs to a name, like `bank.example`. The browser looks at the address, not at the page, and only offers the keys for that address. On `bank-login.example` there aren't any. So there's no passkey for Ana to hand over, even if she wants to. The address gets signed too, so the bank can check it as well.",
               figure: "other-name",
             },
             {
               kind: "write",
               title: "The browser's rule",
               prompt:
-                "A passkey for `bank.example` works there, and on addresses that end in it after a dot, like `login.bank.example`. Write the inside of `works`: give back `yes` or `no`. `host` is where Ana is now, `name` is what the key belongs to",
+                "A passkey for `bank.example` works there, and on addresses that end in it after a dot, like `login.bank.example`. Write the inside of `works`: give back `yes` or `no`. `host` is where Ana is now, `name` is what the key belongs to. A site can also list a few other addresses of its own, but that's left out here",
               lang: "js",
               before:
                 '// "photo.png".endsWith(".png") is true\n\nfunction works(host, name) {',
@@ -232,7 +232,7 @@ export const passkeys = definePath({
                 "It fails, because a number runs out after one second",
               ],
               answer: 1,
-              why: "The number is real, the address isn't. A code can be typed anywhere, a passkey can't. The address is also in what gets signed, so the bank can check it once more",
+              why: "The number is real, the address isn't. A code can be typed anywhere, a passkey can't. The address is also in what gets signed, and the bank has to check that too",
             },
             {
               kind: "sort",
@@ -247,7 +247,7 @@ export const passkeys = definePath({
                   why: "It's on another address, so the browser has no key to offer there",
                 },
                 {
-                  text: "The copy of the page asks for the password instead",
+                  text: "A copy of the login page asks for the password instead",
                   group: 1,
                   why: "Attackers take the weakest door. As long as the password opens the account, it can be typed on any page",
                 },
@@ -282,10 +282,10 @@ export const passkeys = definePath({
               options: [
                 "Log in with her password this once",
                 "Make a new passkey on this page",
-                "Look at the address, letter by letter",
+                "Close it, and open the bank from her own bookmark",
               ],
               answer: 2,
-              why: "It can be a new laptop, but it can also be a page that isn't the bank's. The browser is the one who can't be fooled, so take the hint",
+              why: "It can be a page that isn't the bank's, and lookalike letters are easy to miss. If it's just a new laptop, she can scan a QR code there with her phone nearby",
             },
           ],
         },
@@ -304,7 +304,7 @@ export const passkeys = definePath({
               kind: "write",
               title: "At the locksmith",
               prompt:
-                "`minutes` is how long ago Ana last proved it's her. When that's more than 5, give back `prove it first` and change nothing. Otherwise put `key` in `account.keys`, put `a passkey was added` in `account.mails`, and give back `added`",
+                "`minutes` is how long ago Ana last proved it's her. The server keeps track of that. When that's more than 5, give back `prove it first` and change nothing. Otherwise put `key` in `account.keys`, put `a passkey was added` in `account.mails`, and give back `added`",
               lang: "js",
               before: "function add(account, key, minutes) {",
               after:
@@ -335,10 +335,10 @@ export const passkeys = definePath({
               options: [
                 "Yes, a new password throws everyone out",
                 "No, the stranger's passkey still opens her account",
-                "Yes, their passkey only works on her laptop",
+                "No, the stranger now knows her new password too",
               ],
               answer: 1,
-              why: "A passkey is a login of its own, next to the password. She has to delete it from the list of keys in her account, and she'd only look there if a mail told her",
+              why: "A passkey is a login of its own, next to the password. She has to delete it from her list of keys and log out every device. And she'd only look there if a mail told her",
             },
             {
               kind: "quiz",
@@ -347,8 +347,8 @@ export const passkeys = definePath({
                 "Ana's passkey list says: passkey 1, passkey 2, passkey 3. One of them isn't hers. What would have helped her most?",
               options: [
                 "A name, the date it was added and when it was last used",
-                "The public key itself, so she can compare it",
-                "A limit of one passkey for each account",
+                "The whole public key of each one, so that she can compare them",
+                "A limit of one passkey for each account, so there's no list",
               ],
               answer: 0,
               why: "Phone, March, used today: that one she knows. A public key tells her nothing, and with only one key she'd be locked out when she loses it",
@@ -372,12 +372,12 @@ export const passkeys = definePath({
               question:
                 "Ana's phone falls in the sea. Her passkeys were synced by the maker of the phone. She buys a new one. What does she have to do for her 30 accounts?",
               options: [
-                "Ask each of the 30 sites for a reset",
-                "Log in to her account with the phone's maker again",
-                "Put her finger on the new phone, the keys come from that",
+                "Ask each of the 30 sites for a reset, one after another",
+                "Get back into her account with the maker and unlock the copy",
+                "Put her finger on the new phone, because the keys come from that",
               ],
               answer: 1,
-              why: "The keys come back with that account. So it's now the most important one she has, and it needs a strong lock of its own",
+              why: "The copy is locked, often with the PIN of her old phone, so she needs that too. That account is now the most important one she has, and needs a strong lock",
             },
             {
               kind: "sort",
@@ -387,9 +387,9 @@ export const passkeys = definePath({
               groups: ["Good way back", "Weak spot"],
               items: [
                 {
-                  text: "Ten random codes on paper, given at sign-up, and each one works once",
+                  text: "Ten random codes on paper. Each works once, and she gets a mail when one is used",
                   group: 0,
-                  why: "Nobody can guess them, and they're at home in a drawer. She only has to know where",
+                  why: "Nobody can guess them, and she'd hear about it. A fake page can still ask for one, so they're only for emergencies",
                 },
                 {
                   text: "The help desk opens the account for whoever knows Ana's birthday",
@@ -417,13 +417,13 @@ export const passkeys = definePath({
                   why: "It takes time, but it asks for something an attacker far away doesn't have",
                 },
               ],
-              hint: "Ask this about each one: could a stranger far away do it, with what they can find or trick out of her?",
+              hint: "Ask this about each one: could a stranger far away get in, without Ana noticing?",
             },
             {
               kind: "write",
               title: "Don't lock her out",
               prompt:
-                "Ana wants to delete one of her passkeys. `account.keys` is the list, and `account.codes` is how many recovery codes she has left. Write the inside of `remove`: when it's her last key and she has no codes, give back `add another way first`. Otherwise take `key` out of the list and give back `removed`",
+                "Ana wants to delete one of her passkeys. `account.keys` is the list, and `account.codes` is how many of the codes on paper she has left. She has just proved it's her. Write the inside of `remove`: when it's her only key and she has no codes, give back `add another way first`. Otherwise take `key` out of the list and give back `removed`",
               lang: "js",
               before:
                 '// ["a", "b"].filter((x) => x !== "a") gives ["b"]\n\nfunction remove(account, key) {',
@@ -464,13 +464,13 @@ export const passkeys = definePath({
             {
               kind: "read",
               title: "After the fake page",
-              body: "Last month 40 patients of a clinic typed their password on a fake page, and strangers read their files. The clinic has 8,000 patients, some of them over 80, some with one old phone. It wants passkeys, and asks you to check the new login and to plan the switch. The real site is clinic.example.",
+              body: "Last month 40 patients of a clinic typed their password on a fake page, and strangers read their files. Those 40 have a new password, and their old logins are closed. The clinic has 8,000 patients, some over 80, some with one old phone. It wants passkeys, and asks you to check the new login and to plan the switch. The real site is clinic.example.",
             },
             {
               kind: "write",
               title: "The new login",
               prompt:
-                "`answer.valid` says if the signature is good, and `answer.origin` is the address the browser signed for. Write the inside of `login`: give back `welcome` only for a good signature, for `site` itself, under the number this browser was given, and only once per number. Otherwise `no`",
+                "`answer.valid` says if the signature is good and the device checked a finger, face or PIN. `answer.origin` is the address the browser signed for. Write the inside of `login`: give back `welcome` only for a good signature, for `site` itself, under the number this browser was given, and only once per number. Otherwise `no`, also when no number was given",
               lang: "js",
               before:
                 'const site = "https://clinic.example"\n\nfunction login(answer, session) {',
@@ -502,7 +502,7 @@ export const passkeys = definePath({
               hints: [
                 "Four things have to be right, and one thing has to change",
                 "The signature, the address, that there is a number, and that it's the same one. And a used number has to go",
-                'Return "no" when !answer.valid, when answer.origin !== site, when there\'s no session.challenge, or when answer.challenge is another one. Then clear session.challenge and return "welcome"',
+                'Put session.challenge in a variable and clear it. Then return "no" when !answer.valid, when answer.origin !== site, when there was no number, or when answer.challenge is another one. After that, return "welcome"',
               ],
             },
             {
@@ -528,12 +528,12 @@ export const passkeys = definePath({
                   why: "One lost phone then doesn't lock them out, and a key they don't know stands out",
                 },
                 {
-                  text: "Forgot your passkey? The help desk makes it right after a phone call",
+                  text: "Lost your passkey? The help desk adds a new one over the phone",
                   group: 1,
                   why: "A stranger with a good story calls too. The next fake page would just show a phone number",
                 },
                 {
-                  text: "Anyone without a phone gets ten codes on paper, or a security key",
+                  text: "Anyone without a phone gets a security key with a PIN, and help at the counter",
                   group: 0,
                   why: "Not everybody has a new phone, and they need their files as well",
                 },
@@ -549,7 +549,7 @@ export const passkeys = definePath({
               kind: "write",
               title: "When the password can go",
               prompt:
-                "For each patient the password is switched off as soon as that's safe: they've logged in with a passkey at least once, and they have two ways in. Every passkey is one way, and having recovery codes is one more, however many codes there are. Write the inside of `ready`, so it gives back `true` or `false`",
+                "For each patient the password is switched off as soon as that's safe: they've logged in with a passkey at least once, and they have two ways in. `keys` counts passkeys on different devices, and each one is a way in. Having codes on paper is one more way, however many there are. Write the inside of `ready`, so it gives back `true` or `false`",
               lang: "js",
               before: "function ready(patient) {",
               after:
@@ -581,14 +581,14 @@ export const passkeys = definePath({
               kind: "essay",
               title: "Keep the password, just in case",
               question:
-                "Everything works. The director says: great, everyone has a passkey, but let's leave the password on for all of them, just in case. And from Monday, whoever has no passkey can't log in anymore. Explain what's wrong with both halves of that, and what you'd do instead.",
+                "Everything works. The director says: great, almost everyone has a passkey, but let's leave the password on for all of them, just in case. And from Monday, whoever has no passkey can't log in anymore. Explain what's wrong with both halves of that, and what you'd do instead.",
               points: [
                 "As long as the password still opens the account, a fake page can ask for that, so the passkey protects nobody from phishing",
-                "People without a passkey would be locked out of their own files, so they need help or another way in, like codes on paper or a security key",
+                "People without a passkey would be locked out of their own files, so they need help first, like a security key and someone at the counter who explains it",
                 "Switch the password off person by person, once they have used a passkey and have a second way in",
               ],
               sample:
-                "If the password still works, the fake page from last month just asks for the password again, and the passkey doesn't matter. So it has to go, but not on one day for everybody. Some patients have an old phone or none, and they'd lose access to their files on Monday. I'd do it per person: as soon as someone has logged in with a passkey and has a second one or codes on paper, their password is switched off. The others get help at the counter, and a security key or codes.",
+                "If the password still works, the fake page from last month just asks for the password again, and the passkey doesn't matter. So it has to go, but not on one day for everybody. Some patients have an old phone or none, and they'd lose access to their files on Monday. I'd do it per person: as soon as someone has logged in with a passkey and has a second one or codes on paper, their password is switched off. The others get a security key, and help at the counter until it works.",
             },
           ],
         },
