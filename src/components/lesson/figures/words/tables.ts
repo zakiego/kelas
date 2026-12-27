@@ -1,5 +1,28 @@
 // The words in the hash table drawings. They load with the lessons that use them.
 const en = {
+  pile: {
+    captions: (few: number, many: number, locker: number, looks: number) => [
+      `The same ${few} bags, in a pile and in a coat check. Ana wants hers`,
+      `In the pile she looks at bag after bag. Hers is at the bottom, so that's ${few}`,
+      `Her ticket number is worked out from her name: ${locker}. One locker, one bag`,
+      `Now there are ${many} bags. The pile gets bigger, the coat check gets more lockers`,
+      `Hers is at the bottom again, so the pile takes ${many} looks. The ticket still takes ${looks}`,
+    ],
+    actions: (more: number) => [
+      "Search the pile",
+      "Use the ticket",
+      `Bring ${more} more bags`,
+      "Look again",
+    ],
+    alt: (few: number, many: number, locker: number, looks: number) => [
+      `Two rooms. In one, Ana stands next to a pile of ${few} bags. In the other, she stands at a coat check with ${few} shut lockers, an octopus and a ticket without a number. Both counters say 0`,
+      `The bags lie on another pile now, and Ana has hers. The counter says ${few}`,
+      `The ticket says ${locker}. The octopus opened locker ${locker}, and Ana has her bag. The counter says 1`,
+      `The pile has ${many} bags now, and the coat check ${many} lockers. Both counters are back at 0`,
+      `All the bags went to another pile before Ana had hers, and that counter says ${many}. At the coat check only locker ${locker} is open, and the counter says ${looks}`,
+    ],
+    looks: (n: number): string => (n === 1 ? "look" : "looks"),
+  },
   collide: {
     captions: (cat: number, dog: number, act: number) => [
       `cat is in locker ${cat}, dog in locker ${dog}. Here comes act`,
@@ -31,6 +54,29 @@ const en = {
 }
 
 const id: typeof en = {
+  pile: {
+    captions: (few, many, locker, looks) => [
+      `${few} tas yang sama, di tumpukan dan di penitipan. Ana mencari tasnya`,
+      `Di tumpukan dia melihat tas satu per satu. Tasnya paling bawah, jadi ${few} kali lihat`,
+      `Nomor tiketnya dihitung dari namanya: ${locker}. Satu loker, satu tas`,
+      `Sekarang ada ${many} tas. Tumpukannya makin besar, lokernya makin banyak`,
+      `Tasnya paling bawah lagi, jadi di tumpukan ${many} kali lihat. Dengan tiket tetap ${looks} kali`,
+    ],
+    actions: (more) => [
+      "Cari di tumpukan",
+      "Pakai tiketnya",
+      `Tambah ${more} tas`,
+      "Cari lagi",
+    ],
+    alt: (few, many, locker, looks) => [
+      `Dua ruangan. Di satu ruangan Ana berdiri di samping tumpukan ${few} tas. Di ruangan lain dia berdiri di penitipan barang dengan ${few} loker tertutup, seekor gurita, dan tiket tanpa nomor. Kedua penghitung menunjukkan 0`,
+      `Tas-tasnya sekarang ada di tumpukan lain, dan Ana sudah memegang tasnya. Penghitungnya menunjukkan ${few}`,
+      `Tiketnya bertuliskan ${locker}. Gurita membuka loker ${locker}, dan Ana sudah dapat tasnya. Penghitungnya menunjukkan 1`,
+      `Tumpukannya sekarang berisi ${many} tas, dan penitipannya punya ${many} loker. Kedua penghitung kembali ke 0`,
+      `Semua tas pindah ke tumpukan lain sebelum Ana menemukan tasnya, dan penghitungnya menunjukkan ${many}. Di penitipan cuma loker ${locker} yang terbuka, dan penghitungnya menunjukkan ${looks}`,
+    ],
+    looks: () => "kali lihat",
+  },
   collide: {
     captions: (cat, dog, act) => [
       `cat ada di loker ${cat} dan dog di loker ${dog}. Sekarang act datang`,
