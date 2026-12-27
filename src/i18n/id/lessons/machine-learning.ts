@@ -85,15 +85,37 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
           code: "const house = [3, 620]\nconsole.log(house[0]) // 3 kamar\nconsole.log(house[1]) // harga 620\n\nconst houses = [[1, 220], [2, 380]]\nconsole.log(houses[1]) // [2,380]",
         },
         {
-          title: "Satu lagi terjual",
-          prompt:
-            "Baru saja ada rumah laku 1010 juta. Kamarnya 5. Tambahkan ke `houses`",
-          cases: ["rumah itu jadi yang kedua di daftar"],
-          hints: [
-            "Rumah baru bentuknya harus sama dengan yang lain. Tiap rumah isinya apa?",
-            "Tiap rumah itu array berisi dua angka, dan tempatnya di ujung array yang besar",
-            "Push satu hal saja: kurung siku berisi jumlah kamar, koma, lalu harga",
+          title: "Angka sama, tugas beda",
+          question:
+            "Tiap aplikasi di sini harus menebak sesuatu. Bagi aplikasinya, ini termasuk apa?",
+          groups: ["Fitur", "Label"],
+          items: [
+            {
+              text: "Harga rumah, untuk situs yang memberi saran harga ke penjual",
+              why: "Situsnya belum tahu harganya. Justru itu yang harus dicari",
+            },
+            {
+              text: "Harga rumah, untuk bank yang menebak kamu sanggup melunasi atau tidak",
+              why: "Bank sudah tahu harganya. Yang mau dicari tahu adalah uangnya bakal kembali atau tidak",
+            },
+            {
+              text: "Suhu hari ini, untuk toko yang menebak penjualan es krim besok",
+              why: "Toko bisa melihatnya di termometer sebelum menebak. Yang belum ada itu penjualannya",
+            },
+            {
+              text: "Suhu besok, untuk aplikasi cuaca",
+              why: "Belum ada yang bisa mengukur suhu besok, jadi itu yang harus dicari aplikasinya",
+            },
+            {
+              text: "Nilai dari guru untuk esai lama, untuk aplikasi yang menilai esai baru",
+              why: "Esai lama sudah punya nilai, tapi untuk esai baru justru nilainya yang belum ada",
+            },
+            {
+              text: "Jumlah kata di sebuah esai, untuk aplikasi yang menilai esai",
+              why: "Aplikasi bisa menghitungnya begitu esainya masuk",
+            },
           ],
+          hint: "Tanya ini untuk tiap kartu: waktu harus menebak, aplikasinya sudah tahu ini belum?",
         },
         {
           title: "Labelnya saja",
