@@ -222,14 +222,14 @@ export const auth: LessonTexts["paths"]["auth"] = {
           items: [
             {
               text: "Token login di cookie HttpOnly, selagi Ana membuka halamannya",
-              why: "Halaman yang terbuka tidak membuka kuncinya. Cookie itu dipegang browser dan tidak pernah diperlihatkan ke script",
+              why: "Halaman yang terbuka tidak membuka gemboknya. Cookie itu dipegang browser dan tidak pernah diperlihatkan ke script",
             },
             {
               text: "Isi keranjang, di cookie yang dibuat rekan setim tanpa HttpOnly",
-              why: "Cookie saja belum jadi kunci. Tanpa flag itu, semua script di halaman bisa membacanya",
+              why: "Cookie saja bukan gembok. Tanpa HttpOnly, semua script di halaman bisa membacanya",
             },
             {
-              text: "Nomor kartu yang lagi diketik Ana di halaman",
+              text: "Nomor kartu yang sedang diketik Ana di form milik situs itu sendiri",
               why: "HttpOnly cuma untuk cookie. Isi halaman terbuka untuk semua script yang jalan di situ",
             },
             {
@@ -238,10 +238,14 @@ export const auth: LessonTexts["paths"]["auth"] = {
             },
             {
               text: "Pilihan mode gelap di localStorage",
-              why: "Di sana tidak ada kuncinya sama sekali. Untuk warna tema, itu tidak masalah",
+              why: "Di sana tidak ada gemboknya sama sekali. Untuk warna tema, itu tidak masalah",
+            },
+            {
+              text: "Alamat Ana, yang tampil di halaman setelah server mengenali cookie HttpOnly miliknya",
+              why: "Gemboknya ada di cookie, bukan di jawaban server. Begitu tampil di halaman, semua script bisa membacanya",
             },
           ],
-          hint: "Tanya ini untuk tiap kartu: siapa yang memegangnya, browser atau halamannya?",
+          hint: "Tanya ini untuk tiap kartu: script milik situsnya sendiri bisa membacanya tidak?",
         },
         {
           title: "Selama halamannya terbuka",
@@ -526,7 +530,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
         {
           title: "Kasus 5: pemeriksaan",
           question:
-            "Kamu memeriksa cara sebuah situs mengurus login, dan apa saja yang disimpannya di browser. Mana yang tidak bisa menunggu?",
+            "Kamu memeriksa cara sebuah situs mengurus login, dan apa saja yang disimpannya di browser. Mana yang tidak bisa ditunda?",
           groups: ["Perbaiki hari ini", "Biarkan saja"],
           items: [
             {
@@ -539,7 +543,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
             },
             {
               text: "Cookie login tanpa HttpOnly, karena halamannya membaca nama dari token",
-              why: "Alasan yang bagus tidak membuatnya terkunci. Server bisa mengirim nama secara terpisah, dan token tetap tidak terjangkau",
+              why: "Alasan yang bagus tidak membuatnya terkunci. Server bisa mengirim nama secara terpisah, dan script tetap tidak bisa mengambil token-nya",
             },
             {
               text: "Logout menghapus cookie-nya, tapi refresh token masih berlaku di server",
@@ -547,14 +551,14 @@ export const auth: LessonTexts["paths"]["auth"] = {
             },
             {
               text: "Access token 15 menit dan refresh token yang bisa dibatalkan server, di cookie dengan semua flag",
-              why: "Script, HTTP biasa, dan form di situs lain sudah tercegah, dan salinan curian tidak bertahan lama",
+              why: "Script tidak bisa membacanya dan HTTP biasa tidak membawanya. Yang pendek habis sendiri, yang panjang bisa dibatalkan",
             },
             {
               text: "Cookie yang mengingat banner sudah ditutup, tanpa flag sama sekali",
-              why: "Isinya tidak menunjukkan siapa kamu. Flag itu untuk hal yang bisa dipakai orang untuk menyamar jadi kamu",
+              why: "Isinya cuma tanda bahwa banner sudah ditutup. Tidak ada yang bisa menyamar jadi kamu dengan itu, jadi kalau bocor pun tidak rugi",
             },
           ],
-          hint: "Tanya ini untuk tiap kartu: kalau ada yang punya salinannya, dia bisa apa, dan sampai kapan?",
+          hint: "Tanya ini untuk tiap kartu: salinannya gampang didapat atau susah dihentikan, dan bisa dipakai login tidak?",
         },
       ],
     },

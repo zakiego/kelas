@@ -443,10 +443,10 @@ export const auth = definePath({
                 {
                   text: "The cart, in a cookie a teammate made without HttpOnly",
                   group: 0,
-                  why: "A cookie alone isn't a lock. Without that flag, every script on the page can read it",
+                  why: "A cookie alone isn't a lock. Without HttpOnly, every script on the page can read it",
                 },
                 {
-                  text: "The card number Ana is typing on the page",
+                  text: "The card number Ana is typing in the site's own form",
                   group: 0,
                   why: "HttpOnly is only for cookies. What's on the page is open to every script that runs there",
                 },
@@ -460,8 +460,13 @@ export const auth = definePath({
                   group: 0,
                   why: "Nothing in there has a lock. For a color theme that's fine",
                 },
+                {
+                  text: "Ana's address, shown on the page after the server recognized her HttpOnly cookie",
+                  group: 0,
+                  why: "The lock is on the cookie, not on what the server sends back. Once it's on the page, every script can read it",
+                },
               ],
-              hint: "Ask this about each one: who holds it, the browser or the page?",
+              hint: "Ask this about each one: could the site's own script read it?",
             },
             {
               kind: "quiz",
@@ -1039,15 +1044,15 @@ export const auth = definePath({
                 {
                   text: "A 15 minute access token and a refresh token the server can cancel, in cookies with every flag",
                   group: 1,
-                  why: "Scripts, plain HTTP and forms on other sites are covered, and a stolen copy doesn't last",
+                  why: "No script can read them and plain HTTP never carries them. The short one runs out by itself, the long one can be cancelled",
                 },
                 {
                   text: "The cookie that remembers a closed banner has no flags at all",
                   group: 1,
-                  why: "It doesn't say who you are. Flags are for what someone could use to act as you",
+                  why: "It only knows a banner was closed. Nobody can act as you with that, so a leak costs nothing",
                 },
               ],
-              hint: "Ask this about each one: if someone gets a copy, what can they do with it, and for how long?",
+              hint: "Ask this about each one: is a copy easy to get or hard to stop, and could someone log in with it?",
             },
           ],
         },

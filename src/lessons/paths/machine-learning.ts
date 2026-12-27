@@ -315,12 +315,12 @@ export const machineLearning = definePath({
               groups: ["Feature", "Label"],
               items: [
                 {
-                  text: "The price of a house, for a site that tells sellers what to ask",
+                  text: "The price of a house, for a site that suggests a price to sellers",
                   group: 1,
                   why: "The site doesn't know the price yet. Finding it is the whole job",
                 },
                 {
-                  text: "The price of a house, for a bank that guesses if you can pay it back",
+                  text: "The price of a house, for a bank that guesses if you'll pay back the loan",
                   group: 0,
                   why: "The bank already knows the price. It wants to find out if the money comes back",
                 },
@@ -335,9 +335,9 @@ export const machineLearning = definePath({
                   why: "Nobody can measure tomorrow yet, so that's what the app has to find",
                 },
                 {
-                  text: "The grades a teacher gave old essays, for an app that grades new ones",
+                  text: "How many rooms a house has, for an app that works it out from the size",
                   group: 1,
-                  why: "They come with the old essays, but for a new essay the grade is exactly what's missing",
+                  why: "You often know the rooms, but this app only gets the size. The rooms are what it has to find",
                 },
                 {
                   text: "How many words an essay has, for an app that grades essays",

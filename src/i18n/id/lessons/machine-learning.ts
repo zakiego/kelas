@@ -95,7 +95,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
               why: "Situsnya belum tahu harganya. Justru itu yang harus dicari",
             },
             {
-              text: "Harga rumah, untuk bank yang menebak kamu sanggup melunasi atau tidak",
+              text: "Harga rumah, untuk bank yang menebak pinjamannya bakal kamu lunasi atau tidak",
               why: "Bank sudah tahu harganya. Yang mau dicari tahu adalah uangnya bakal kembali atau tidak",
             },
             {
@@ -107,8 +107,8 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
               why: "Belum ada yang bisa mengukur suhu besok, jadi itu yang harus dicari aplikasinya",
             },
             {
-              text: "Nilai dari guru untuk esai lama, untuk aplikasi yang menilai esai baru",
-              why: "Esai lama sudah punya nilai, tapi untuk esai baru justru nilainya yang belum ada",
+              text: "Jumlah kamar sebuah rumah, untuk aplikasi yang menebaknya dari luas rumah",
+              why: "Biasanya jumlah kamar sudah diketahui, tapi aplikasi ini cuma dapat luasnya. Jumlah kamarnya yang harus dicari",
             },
             {
               text: "Jumlah kata di sebuah esai, untuk aplikasi yang menilai esai",
