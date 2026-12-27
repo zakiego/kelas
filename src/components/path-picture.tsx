@@ -292,7 +292,6 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
-<<<<<<< HEAD
   // A painting on an easel: a card with a tick, and the brush that just made it.
   react: {
     hue: 170,
@@ -376,7 +375,6 @@ const ART: Record<Slug, Art> = {
           className="fill-none stroke-(--pic-ink)"
         />
       </g>
-=======
   // A table, and the one row a question picks out of it.
   sql: {
     hue: 38,
@@ -449,7 +447,6 @@ const ART: Record<Slug, Art> = {
         <rect x={7} y={20} width={34} height={9} rx={3} className={ink} />
         <rect x={7} y={33} width={34} height={8} rx={3} className={mid} />
       </>
->>>>>>> origin/main
     ),
   },
 

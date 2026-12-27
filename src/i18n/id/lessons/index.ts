@@ -12,11 +12,8 @@ import { logInWithAnotherSite } from "./log-in-with-another-site"
 import { machineLearning } from "./machine-learning"
 import { passwords } from "./passwords"
 import { python } from "./python"
-<<<<<<< HEAD
 import { react } from "./react"
-=======
 import { sql } from "./sql"
->>>>>>> origin/main
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
 
