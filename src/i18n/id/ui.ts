@@ -304,6 +304,28 @@ export const ui: Ui = {
       `Di sini jalan, tapi dengan ${when} tidak. Harusnya tercetak ${want}, tapi punyamu ${got ? `mencetak ${got}` : "tidak mencetak apa-apa"}`,
     workError: (when, error) =>
       `Di sini jalan, tapi dengan ${when} jadi error: ${error}`,
+    tests: {
+      yours: "Test buatanmu",
+      given: "Test-nya",
+      none: "Belum ada test yang jalan",
+      have: "Test-mu harus",
+      pass: "Lolos di kode yang benar",
+      red: "Gagal di kode ini, karena bug-nya ada di sini",
+      still: "Lolos kalau kodenya ditulis dengan cara lain",
+      catch: (n) =>
+        n === 1
+          ? "Gagal di satu salinan yang rusak"
+          : `Gagal di ${n} salinan yang rusak`,
+      caught: (say) => `Tertangkap: ${say}`,
+      slipped: (say) => `Tidak ketahuan: ${say}`,
+      kept: (say) => `Tetap lolos: ${say}`,
+      broke: (say) => `Gagal, padahal salinan ini benar: ${say}`,
+      hidden: (when, fault = "") =>
+        `Test ini lolos, tapi harusnya juga jalan kalau ${when}${fault && `. ${fault}`}`,
+      passed: "Lolos.",
+      failed: "Gagal.",
+      waiting: "Belum dicek.",
+    },
   },
 
   live: {
@@ -451,6 +473,26 @@ export const ui: Ui = {
     noFile: (name) =>
       `Tidak ada file bernama ${name}. Awali dengan ./ dan akhiri dengan .js`,
     noExport: (name, file) => `${file} tidak meng-export ${name}`,
+    testWants: (want, got) => `Harusnya ${want}, dapatnya ${got}`,
+    testWantsNot: (want) => `Harusnya apa saja selain ${want}`,
+    testIn: (want, got) => `Harusnya ada ${want} di ${got}`,
+    testTwins: (want) =>
+      `Dua-duanya ${want}, tapi itu dua hal yang berbeda. toEqual membandingkan isinya`,
+    testNoError: () => "Harusnya ada error, tapi tidak ada yang salah",
+    testError: (message) => `Harusnya tidak ada error, dapatnya: ${message}`,
+    testThrew: (message) => `Berhenti karena error: ${message}`,
+    testNeedsFunction: () =>
+      "toThrow butuh function untuk dipanggil, seperti expect(() => pay(0))",
+    testNoCheck: (name) => `expect tidak punya ${name}`,
+    testLate: () =>
+      "Ada expect yang gagal setelah test-nya selesai. Apakah ada await yang kurang?",
+    testNotPromise: (got) =>
+      `resolves dan rejects butuh promise, dapatnya ${got}`,
+    testInTest: () => "Test tidak bisa ada di dalam test lain",
+    testEmpty: () =>
+      "Test ini tidak punya function, jadi tidak mengecek apa-apa",
+    testSlow: (seconds) =>
+      `Lebih dari ${seconds} detik, dan kalau begitu test dianggap gagal`,
     noPart: (part) => `Tidak ada ${part} di yang kamu return`,
     noThumb: () => "Switch-nya belum punya thumb di dalam",
     tagMismatch: (open, close) =>

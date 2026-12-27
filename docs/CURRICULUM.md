@@ -128,7 +128,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | SQL | Yes. `sql` steps run on real SQLite, 0.4 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
 | Git | No | A `git` language: a small stand-in that keeps commits, branches and files, and prints the graph. isomorphic-git is 69 KB, but it has no commands and needs a file system, so most of the work would be left |
 | Algorithms | Yes. `work` on a `write` step counts steps, so "it gives the right answer but takes too many steps" can be told | Nothing |
-| Testing | Mostly | `write` cases where the learner's test has to fail on broken code |
+| Testing | Basic, yes. `tests` on a `write` step runs a learner's tests on the code and on other copies of it, see the README | For Intermediate: a fake clock and stand-ins (`vi`) in `src/lib/test-lite.ts` |
 | System design | Yes, with small simulations in `js` and essays | Nothing |
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
 | Passwords, Web attacks, Log in with another site, Passkeys | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
@@ -638,15 +638,26 @@ That's three more than planned (the agent's pick). `AND` with `OR`, `HAVING`, an
 
 ### Testing (new)
 
-**Basic, next.** After this you can write tests that catch real mistakes.
+**Basic, live.** After this you can write tests that catch real mistakes, and tell which ones never will.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Code that checks code | A test says what should happen | Write one |
-| See it fail first | A test that can't fail proves nothing | Spot a useless test |
-| The edges | Bugs live at zero, one, empty and the limit | Pick five inputs |
+| Code that checks code | A test says what should happen | Write one, and name it after what should be true |
+| See it fail first | A test that can't fail proves nothing | Spot a useless test, and choose numbers that show the mistake |
+| Compare what's inside | Two lists that look alike aren't the same list | Pick `toBe` or `toEqual`, and check that nothing else changed |
+| Test what goes wrong | Code that should stop is easy to break without noticing | Test an error, and see why an `expect` in a `catch` may never run |
+| Look at the edges | Mistakes live at nothing, one and the limit | Pick the values that find them |
+| Every line ran | Coverage counts what ran, not what was checked | Read a coverage report without believing it |
 | Test what it does | Not how it's built | Keep a test that survives a rewrite |
-| Checkpoint: the discount bug | | Write the test that catches a bug, then fix it |
+| Checkpoint: the discount bug | | Catch a bug with a red test, fix it and keep it out |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons more than the plan had. Comparing lists and testing errors both need a lesson before a test of real code is possible, and coverage is where people put their trust in the wrong number.
+- A learner's test is checked by running it on other copies of the code: ones with a mistake, where it has to fail, and ones written another way, where it has to pass. The learner sees which copy slipped through, by name. That says more than any hint.
+- The names of the copies are part of the lesson. They come after the first run, so nobody is told what to test for up front, and the prompt has to promise everything a copy breaks.
+- The wrong ideas it aims at, each with its own step: a red test means the code is wrong, `expect` without a matcher checks something, 100 is a good number to test 10 percent with, two equal lists are the same, `expect(ship())` can catch an error, no error in a `try` is noticed, the middle of a range finds bugs, 100% coverage means no bugs, a red test after a rewrite means the rewrite is wrong.
+- The tests look like Vitest, because that's what a new project uses today and Jest reads the same. What they learn runs in a real project as it is.
 
 **Intermediate.** After this you can test code that talks to the world.
 
@@ -999,7 +1010,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
 3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Next to that: Build an API, Testing Basic, and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
+5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic is live. Next to that: Build an API and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Next: Web attacks Intermediate, Log in with another site, Passkeys.
