@@ -356,7 +356,7 @@ export function LessonFooter({
       // The tutor's window opens above this bar.
       data-lesson-bar
       className={cn(
-        "sticky bottom-0 border-t bg-background/95 backdrop-blur-md",
+        "sticky bottom-0 z-2 border-t bg-background/95 backdrop-blur-md",
         hidden && "hidden"
       )}
     >

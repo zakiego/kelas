@@ -293,7 +293,7 @@ async function look(block: PageBlock, src: string): Promise<Grade> {
     logs: [],
     notes: [
       ...faults.map((fault) => ({ kind: "slip" as const, fault })),
-      { kind: "look", at, width },
+      ...(at === undefined ? [] : [{ kind: "look" as const, at, width }]),
     ],
   }
 }

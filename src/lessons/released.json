@@ -183,5 +183,17 @@
   "algorithms/merge": 5,
   "algorithms/ring-by-ring": 5,
   "algorithms/sort-cost": 5,
-  "algorithms/trees": 5
+  "algorithms/trees": 5,
+  "html/areas": 5,
+  "html/boxes": 5,
+  "html/checkpoint-basic": 5,
+  "html/forms": 6,
+  "html/headings": 5,
+  "html/in-a-row": 5,
+  "html/link-or-button": 6,
+  "html/pick-and-paint": 6,
+  "html/pictures": 5,
+  "html/sizes": 5,
+  "html/tree": 6,
+  "html/whole-page": 5
 }

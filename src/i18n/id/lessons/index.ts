@@ -4,6 +4,7 @@ import { auth } from "./auth"
 import { go } from "./go"
 import { hashTables } from "./hash-tables"
 import { hashing } from "./hashing"
+import { html } from "./html"
 import { howLlmsWork } from "./how-llms-work"
 import { howTheWebWorks } from "./how-the-web-works"
 import { javascript } from "./javascript"
@@ -21,7 +22,7 @@ export const lessons: LessonTexts = {
       summary: "Dari baris JavaScript pertamamu sampai cara login tetap aman",
       stages: [
         "Tulis kode",
-        "Lihat cara kerja web",
+        "Buat halaman web",
         "Tulis program sungguhan",
         "Tambahkan type",
         "Bangun UI",
@@ -79,6 +80,7 @@ export const lessons: LessonTexts = {
   paths: {
     javascript,
     python,
+    html,
     "how-the-web-works": howTheWebWorks,
     typescript,
     "ui-sdk": uiSdk,

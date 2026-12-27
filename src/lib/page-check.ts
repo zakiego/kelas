@@ -1,7 +1,7 @@
 import type { PageBlock, PageCheck } from "@/lessons/types"
 import { joinCode } from "./grade-write"
 import { EMPTY_PAGE, hrefOf, readPage, showPage, titleOf } from "./page-dom"
-import { findFaults, type PageFault } from "./page-lint"
+import { findFaults, isBroken, lostRule, type PageFault } from "./page-lint"
 import { PICS } from "./page-pics"
 import { clean, isHidden, levelOf, nameOf, roleOf } from "./page-reader"
 
@@ -66,8 +66,9 @@ export type Page = {
 
 export type LookGrade =
   | { ok: true }
-  // `width` is the screen it went wrong on.
-  | { ok: false; at: number; width: number; faults: PageFault[] }
+  // `at` is the check that said no, `width` the screen it went wrong on,
+  // and there's no `at` when only the markup is broken.
+  | { ok: false; at?: number; width: number; faults: PageFault[] }
 
 const SCREEN = 360
 // What a phone pretends to be for a page that doesn't say it fits phones.
@@ -92,10 +93,46 @@ export function filesOf(block: PageBlock, mine: string) {
 export const swapped = (html: string, swap: PageCheck["swap"] = []) =>
   swap.reduce((all, [from, to]) => all.split(from).join(to), html)
 
-// Somebody with bigger text has it as the browser's own size, so a page that sets its
-// own size on <html> in px doesn't follow. Nothing here moves while it's measured.
-export const settings = (text: number) =>
+// Somebody with bigger text has it as the browser's own size, so a page that sets its own
+// size on <html> in px doesn't follow. Nothing here moves while it's measured.
+const settings = (text: number) =>
   `@layer kelas-settings { html { font-size: ${text * 100}% } }`
+
+// The browser's own size is what a % or a word like "large" on <html> starts from, and
+// that can't be set from here. So those are worked out.
+const WORD_SIZES: Record<string, number> = {
+  "xx-small": 0.5625,
+  "x-small": 0.625,
+  small: 0.8125,
+  medium: 1,
+  large: 1.125,
+  "x-large": 1.5,
+  "xx-large": 2,
+}
+function rootSizes(css: string, text: number) {
+  const sheet = new CSSStyleSheet()
+  sheet.replaceSync(css)
+  const walk = (rules: CSSRuleList) => {
+    for (const rule of rules) {
+      if ("cssRules" in rule) walk(rule.cssRules as CSSRuleList)
+      if (!("selectorText" in rule)) continue
+      const { selectorText, style } = rule as CSSStyleRule
+      const size = style.fontSize
+      if (!size || !/(?:^|,)\s*(?:html|:root)\s*(?:,|$)/.test(selectorText))
+        continue
+      if (size in WORD_SIZES)
+        style.fontSize = `${WORD_SIZES[size] * text * 100}%`
+      else if (/%|em/.test(size)) style.fontSize = `calc((${size}) * ${text})`
+    }
+  }
+  walk(sheet.cssRules)
+  return [...sheet.cssRules].map((r) => r.cssText).join("\n")
+}
+
+// The page's styles for somebody with text this many times bigger.
+export const withText = (css: string, text: number) =>
+  text === 1 ? css : `${settings(text)}\n${rootSizes(css, text)}`
+
 const STILL =
   "*, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important }"
 
@@ -106,9 +143,8 @@ const mark = (state: string) => `data-kelas-${state}`
 const listen = (css: string) =>
   css.replace(STATES, (all, state: string) => `:is(${all}, [${mark(state)}])`)
 
-// Layers come first, so the settings lose from anything the page says.
 const styled = (css: string, text: number) =>
-  `${settings(text)}\n${listen(css)}\n${STILL}`
+  `${listen(withText(css, text))}\n${STILL}`
 
 // --- Frames to measure in ---
 
@@ -241,7 +277,7 @@ function askPage(frame: HTMLIFrameElement, source: Document): Page {
     lang: clean(root.getAttribute("lang")),
     fitsPhones: usesPhoneWidth(source),
     canZoom:
-      !/user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*[01](?:\.\d+)?\s*(?:[,;]|$)/i.test(
+      !/user-scalable\s*=\s*(?:no|0|false)|maximum-scale\s*=\s*[01](?:\.\d+)?\s*(?:[,;]|$)/i.test(
         viewportOf(source)
       ),
     all,
@@ -279,7 +315,11 @@ function askPage(frame: HTMLIFrameElement, source: Document): Page {
     px: (el, property) => parseFloat(style(el).getPropertyValue(property)) || 0,
     contrast: (el) => {
       const under = behindOf(el)
-      return ratio(over(rgb(style(el).color), under), under)
+      const [r, g, b, a] = rgb(style(el).color)
+      let seen = a
+      for (let at: Element | null = el; at; at = at.parentElement)
+        seen *= Number(style(at).opacity)
+      return ratio(over([r, g, b, seen], under), under)
     },
     between: (a, b) => ratio(rgb(a), rgb(b)),
     behind: (el) => {
@@ -382,15 +422,8 @@ export function checkPage(block: PageBlock, mine: string): Promise<LookGrade> {
 async function check(block: PageBlock, mine: string): Promise<LookGrade> {
   const { checks, widths = [SCREEN], whole } = block.look
   const files = filesOf(block, mine)
-  const wrong = (at: number, width: number): LookGrade => ({
-    ok: false,
-    at,
-    width,
-    faults: findFaults(mine, writesCss(block) ? "css" : "html", {
-      before: block.before,
-      after: block.after,
-    }),
-  })
+  const lang = writesCss(block) ? "css" : "html"
+  const faults = findFaults(mine, lang, block)
   // Opening a page costs more than asking it something, so one that's the same as
   // before stays open.
   let open: { key: string; page: Page } | undefined
@@ -410,8 +443,29 @@ async function check(block: PageBlock, mine: string): Promise<LookGrade> {
       try {
         ok = one.ok(open.page)
       } catch {}
-      if (!ok) return wrong(at, width)
+      if (ok) continue
+      const { page } = open
+      const finds = (selector: string) => {
+        try {
+          return (
+            page.all(`:is(${selector})`).length ||
+            +/^(?:html|body)/.test(selector)
+          )
+        } catch {
+          return 0
+        }
+      }
+      return {
+        ok: false,
+        at,
+        width,
+        faults:
+          faults.length || lang === "html" ? faults : lostRule(mine, finds),
+      }
     }
   }
-  return { ok: true }
+  const broken = lang === "html" ? faults.filter(isBroken) : []
+  return broken.length
+    ? { ok: false, width: widths[0], faults: broken }
+    : { ok: true }
 }

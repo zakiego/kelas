@@ -4,10 +4,10 @@ import { Button } from "@/components/ui/button"
 import { useWords } from "@/i18n"
 import {
   filesOf,
-  settings,
   swapped,
   TINY_DESKTOP,
   usesPhoneWidth,
+  withText,
 } from "@/lib/page-check"
 import { readPage, showPage, titleOf } from "@/lib/page-dom"
 import { PICS } from "@/lib/page-pics"
@@ -52,6 +52,8 @@ export function LivePage({
     return readPage(swapped(html, swap))
   }, [html, swap])
 
+  const styles = useMemo(() => withText(css, text), [css, text])
+
   const show = () => {
     if (!doc.current || !page) return
     showPage(doc.current, page, PICS)
@@ -73,7 +75,7 @@ export function LivePage({
   return (
     <section
       aria-label={t.yourPage}
-      className="sticky top-0 z-10 flex flex-col overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10 split:static split:z-auto split:col-start-1 split:row-start-3 split:self-start"
+      className="sticky top-0 z-1 flex flex-col overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10 split:static split:z-auto split:col-start-1 split:row-start-3 split:self-start"
     >
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-foreground/10 pr-1 pl-3 text-xs text-muted-foreground">
         <span className="min-w-0 truncate">
