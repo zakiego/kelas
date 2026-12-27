@@ -68,7 +68,7 @@ export const hashing = definePath({
         {
           kind: "read",
           title: "No hints",
-          body: "Changing one letter is like shaking a snow globe: one small nudge and everything lands somewhere new. So a hash never tells you how close two texts are.",
+          body: "Even twins have different fingerprints. `hello` and `hellp` are as alike as twins, but change that one letter and you get a whole new hash. So a hash never tells you how close two texts are.",
           figure: "change",
         },
         { kind: "hash-lab", title: "Try it", goal: "change", word: "hello" },

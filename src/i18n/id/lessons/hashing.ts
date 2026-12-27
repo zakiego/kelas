@@ -50,7 +50,7 @@ export const hashing: LessonTexts["paths"]["hashing"] = {
       blocks: [
         {
           title: "Tidak ada bocoran",
-          body: "Mengganti satu huruf itu seperti mengocok ulang setumpuk kartu: gerakannya kecil, tapi semua kartu pindah tempat. Jadi hash tidak pernah memberi tahu seberapa mirip dua teks.",
+          body: "Anak kembar pun sidik jarinya beda. `hello` dan `hellp` mirip seperti anak kembar, tapi ganti satu huruf itu saja dan hash-nya baru sama sekali. Jadi hash tidak pernah memberi tahu seberapa mirip dua teks.",
         },
         { title: "Coba" },
         {
