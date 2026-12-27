@@ -13,16 +13,24 @@ type Options = {
   draftKey?: string
   // A step that's already right has no draft.
   done: boolean
-  // Around the step's one text field and `early`.
+  // Around `early`, and the step's one text field if it has one.
   root: RefObject<HTMLElement | null>
   // Puts a draft in the step after a page load.
   restore: (draft: Draft) => void
+  // Shows the draft before React is here. The usual one fills the text field.
+  early?: (key: string) => string
 }
 
 // Keeps what the learner types on a step until it's right. The server can't see the
 // draft, so after a page load the step first renders empty like the server did, and
 // `restore` fills it before the next paint. `early` has it on screen until then.
-export function useDraft({ draftKey, done, root, restore }: Options) {
+export function useDraft({
+  draftKey,
+  done,
+  root,
+  restore,
+  early = earlyDraft,
+}: Options) {
   const hydrated = useHydrated()
   const [first] = useState(() =>
     draftKey && hydrated && !done ? readDraft(draftKey) : null
@@ -36,10 +44,10 @@ export function useDraft({ draftKey, done, root, restore }: Options) {
     const field = root.current?.querySelector<
       HTMLTextAreaElement | HTMLInputElement
     >("textarea, input")
-    if (!field) return
+    const draft = readDraft(draftKey)
+    if (!field) return draft ? restore(draft) : undefined
     field.oninput = null
     field.previousElementSibling?.removeAttribute("data-early")
-    const draft = readDraft(draftKey)
     // What's in the field wins, because they can type before the page is ready.
     const typed = field.value !== field.defaultValue
     const text = typed ? field.value : draft?.text
@@ -54,6 +62,6 @@ export function useDraft({ draftKey, done, root, restore }: Options) {
     first,
     save: (draft: Draft) => draftKey && saveDraft(draftKey, draft),
     drop: () => draftKey && dropDraft(draftKey),
-    early: draftKey && <ScriptOnce>{earlyDraft(draftKey)}</ScriptOnce>,
+    early: draftKey && <ScriptOnce>{early(draftKey)}</ScriptOnce>,
   }
 }

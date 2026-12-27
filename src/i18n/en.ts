@@ -169,6 +169,7 @@ export const en = {
       read: "Learn",
       "hash-lab": "Try it",
       quiz: "Check",
+      sort: "Sort it",
       essay: "Explain it",
       code: "Write code",
       write: "Write it yourself",
@@ -178,6 +179,25 @@ export const en = {
   read: { gotIt: "Got it" },
 
   quiz: { tryAnother: "Try another" },
+
+  sort: {
+    pick: "Pick a group for the raised card",
+    move: "Press a card to move it",
+    count: (right: number, total: number) => `${right} of ${total} are right.`,
+    doubt: "Move the ones you doubt",
+    again: "Sort the others again",
+    all: (total: number) => `All ${total} are right`,
+    // Only spoken by screen readers.
+    put: (group: string) => `Put in ${group}.`,
+    next: (card: string) => `Next: ${card}`,
+    allSorted: "All sorted, now check",
+    sameAgain: "The same as your last check, so move another one",
+    waiting: "not sorted yet",
+    inGroup: (group: string) => `in ${group}`,
+    raised: "raised",
+    isRight: "right",
+    isWrong: "wrong",
+  },
 
   editor: {
     live: "live",

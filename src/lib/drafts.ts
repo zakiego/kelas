@@ -1,11 +1,11 @@
 import { sha256 } from "@/lib/sha256"
-import type { Block } from "@/lessons/types"
+import type { Block, SortBlock } from "@/lessons/types"
 
 // What the learner typed on a step that isn't right yet. It stays in this browser
 // until the answer is right, and never goes in a cookie or to the account.
 export type Draft = {
   text: string
-  // Code steps: the wrong answers so far, because each one earned a hint.
+  // Code and sorting steps: the wrong answers so far, because each one earned help.
   wrongs?: string[]
   // Code steps: the wrong answer this text was formatted from.
   from?: string
@@ -67,6 +67,10 @@ function question(block: Block) {
       return block.solution
     case "essay":
       return block.points.join("\n")
+    // Swapping a card for another in the same group keeps the key. Change the order
+    // of the cards too, and the old draft is gone.
+    case "sort":
+      return `${block.groups.length} ${block.items.map((i) => i.group).join("")}`
     case "hash-lab":
       return `${block.goal} ${block.word}`
     default:
@@ -93,5 +97,33 @@ export const earlyDraft = (key: string) => `(() => {
       field.value = text
       show()
     }
+  } catch {}
+})()`
+
+// Which group each card is in, or null while it waits. Saved as one character a card,
+// like "01-1-".
+export type Sorted = (number | null)[]
+export const writeSort = (sorted: Sorted) =>
+  sorted.map((group) => group ?? "-").join("")
+export function readSort(text: string, block: SortBlock): Sorted | null {
+  const sorted = [...text].map((c) => (c === "-" ? null : Number(c)))
+  return sorted.length === block.items.length &&
+    sorted.every((g) => g === null || g in block.groups)
+    ? sorted
+    : null
+}
+
+// The same as `earlyDraft`, for a sorting step: puts the cards in their groups and
+// raises the first one that waits.
+export const earlySort = (key: string) => `(() => {
+  try {
+    const { text } = JSON.parse(localStorage.getItem(${JSON.stringify(PREFIX + key)}))
+    const cards = document.currentScript.parentElement.querySelectorAll("[data-card]")
+    if (text.length !== cards.length || /[^0-2-]/.test(text)) return
+    cards.forEach((card, i) => {
+      if (text[i] !== "-") card.dataset.group = text[i]
+      if (i === text.indexOf("-")) card.dataset.held = "true"
+      else delete card.dataset.held
+    })
   } catch {}
 })()`
