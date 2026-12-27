@@ -84,7 +84,7 @@ export const intermediate = defineLevel({
           body: "A function can take another function, and that one needs a type too. Think of a job ad: it says what you get and what you hand in, never how to work. `(price: number) => number` is one. Whoever doesn't need everything they get can still do the job. When nobody looks at what's handed in, it says `void`.",
           code: {
             lang: "tsx",
-            src: "type Change = (price: number) => number\n\n// price is a number, Change already says so\nconst half: Change = (price) => price / 2\n\nfunction show(price: number, change: Change) {\n  return `Now ${change(price)}`\n}\nconsole.log(show(20, half)) // Now 10",
+            src: "type Change = (price: number) => number\n\n// price is a number, says Change\nconst half: Change = (price) =>\n  price / 2\n\nfunction show(\n  price: number,\n  change: Change\n) {\n  return `Now ${change(price)}`\n}\nconsole.log(show(20, half)) // Now 10",
           },
         },
         {
@@ -200,7 +200,7 @@ export const intermediate = defineLevel({
           question: "Which of these can be a `Show`?",
           code: {
             lang: "tsx",
-            src: "type Show = (name: string, at: number) => string",
+            src: "type Show = (\n  name: string,\n  at: number\n) => string",
           },
           groups: ["Fits", "Error"],
           items: [
@@ -317,7 +317,7 @@ export const intermediate = defineLevel({
             "TypeScript marks title in the last line and asks: \"Did you mean to write 'titel'?\" What do you fix?",
           code: {
             lang: "tsx",
-            src: 'type Book = {\n  titel: string\n  pages: number\n}\n\nconst dune: Book = { title: "Dune", pages: 412 }',
+            src: 'type Book = {\n  titel: string\n  pages: number\n}\n\nconst dune: Book = {\n  title: "Dune",\n  pages: 412,\n}',
           },
           options: [
             "The last line, because that's where the error is",
@@ -382,7 +382,7 @@ export const intermediate = defineLevel({
           figure: "blank",
           code: {
             lang: "tsx",
-            src: 'function last<T>(list: T[]): T {\n  return list[list.length - 1]\n}\nconst name = last(["Ana", "Budi"]) // string\nconst score = last([90, 75]) // number\n\n// A type can have a blank too\ntype Jar<T> = { content: T }\nconst jam: Jar<string> = { content: "jam" }',
+            src: 'function last<T>(list: T[]): T {\n  return list[list.length - 1]\n}\nconst name = last(["Ana", "Bo"]) // string\nconst score = last([90, 75]) // number\n\n// A type can have a blank too\ntype Jar<T> = { content: T }\nconst jam: Jar<string> = {\n  content: "jam",\n}',
           },
         },
         {
@@ -567,12 +567,12 @@ export const intermediate = defineLevel({
             "An async function gives back a promise, and Promise has a blank for what's in it. What does TypeScript say about the last line?",
           code: {
             lang: "tsx",
-            src: 'async function loadName(): Promise<string> {\n  return "Ana"\n}\n\nconst name = loadName()\nconsole.log(name.toUpperCase())',
+            src: 'async function load(): Promise<string> {\n  return "Ana"\n}\n\nconst name = load()\nconsole.log(name.toUpperCase())',
           },
           options: [
             "Nothing, name is text",
             "Error: a Promise<string> has no toUpperCase",
-            "Error: loadName gives back text, not a promise",
+            "Error: load gives back text, not a promise",
           ],
           answer: 1,
           why: "The await is missing, so name is still the promise. In JavaScript you'd find out when it runs. Here the type says it: Promise<string> is a promise with text in it, not the text itself. await opens it",
@@ -591,7 +591,7 @@ export const intermediate = defineLevel({
           body: "T can be anything, so inside the function you can do almost nothing with it. TypeScript won't read `length` from something that may not have one. `extends` puts a rule at the gate, like the height check at a ride: whoever has a `length` gets in. And they come out as who they were, with everything they had.",
           code: {
             lang: "tsx",
-            src: 'function longest<T extends { length: number }>(\n  a: T,\n  b: T\n): T {\n  if (a.length > b.length) return a\n  return b\n}\n\nlongest("Ana", "Budi").toUpperCase() // text\nlongest([1, 2], [3]).push(4) // a list',
+            src: 'function longest<\n  T extends { length: number },\n>(a: T, b: T): T {\n  if (a.length > b.length) return a\n  return b\n}\n\nlongest("Ana", "Bo").toUpperCase() // text\nlongest([1, 2], [3]).push(4) // a list',
           },
         },
         {
@@ -661,7 +661,7 @@ export const intermediate = defineLevel({
             "TypeScript refuses { price: 0 } here: \"Type '{ price: number; }' is not assignable to type 'T'\". What does it mean?",
           code: {
             lang: "tsx",
-            src: "function cheapest<T extends { price: number }>(\n  list: T[]\n): T {\n  if (list.length === 0) return { price: 0 }\n  return list[0]\n}",
+            src: "function cheapest<\n  T extends { price: number },\n>(list: T[]): T {\n  if (list.length === 0)\n    return { price: 0 }\n  return list[0]\n}",
           },
           options: [
             "T can have more fields, and this object doesn't",
@@ -736,7 +736,7 @@ export const intermediate = defineLevel({
           body: "Write a shape twice, and one day someone changes the first and forgets the second. So cut the new one out of the old one. `Pick` keeps the fields you name, `Omit` leaves them out, and `Partial` makes every field optional. Change the first shape, and the others change with it. Watch your spelling with `Omit`: it doesn't notice a field that isn't there.",
           code: {
             lang: "tsx",
-            src: 'type Book = {\n  id: number\n  title: string\n  pages: number\n}\n\ntype Cover = Pick<Book, "title">\ntype Size = Omit<Book, "id" | "title">\ntype Changes = Partial<Book>\n\nconst fix: Changes = { pages: 412 } // fine',
+            src: 'type Book = {\n  id: number\n  title: string\n  pages: number\n}\n\ntype Cover = Pick<Book, "title">\ntype Size = Omit<Book, "id" | "title">\ntype Changes = Partial<Book>\n\nconst fix: Changes = { pages: 9 } // fine',
           },
         },
         {
@@ -875,7 +875,7 @@ export const intermediate = defineLevel({
           question: "What does this print?",
           code: {
             lang: "tsx",
-            src: 'type User = { name: string; city: string }\n\nfunction update(u: User, changes: Partial<User>) {\n  return { ...u, ...changes }\n}\n\nconst ana = { name: "Ana", city: "Bogor" }\nconst next = update(ana, { city: undefined })\nconsole.log(next.city)',
+            src: 'type User = {\n  name: string\n  city: string\n}\n\nfunction update(\n  u: User,\n  changes: Partial<User>\n) {\n  return { ...u, ...changes }\n}\n\nconst ana = {\n  name: "Ana",\n  city: "Bogor",\n}\nconst next = update(ana, {\n  city: undefined,\n})\nconsole.log(next.city)',
           },
           options: [
             "Bogor, because no city was given",
@@ -1082,7 +1082,7 @@ export const intermediate = defineLevel({
           body: '`Record` starts from the names and makes a shape. `keyof` starts from a shape and gives you the names. `keyof Order` is `"name" | "total"`, and it stays right when Order changes. `Order["total"]` is the type of what\'s in that one field.',
           code: {
             lang: "tsx",
-            src: 'type Order = { name: string; total: number }\n\ntype Field = keyof Order // "name" | "total"\ntype Total = Order["total"] // number\n\nconst sortBy: Field = "total" // fine\nconst oops: Field = "totl" // error',
+            src: 'type Order = {\n  name: string\n  total: number\n}\n\n// "name" | "total"\ntype Field = keyof Order\n\ntype Total = Order["total"] // number\n\nconst sortBy: Field = "total" // fine\nconst oops: Field = "totl" // error',
           },
         },
         {
@@ -1138,7 +1138,7 @@ export const intermediate = defineLevel({
           question: "What does TypeScript say about the last line?",
           code: {
             lang: "tsx",
-            src: 'type Order = { name: string; total: number }\n\nfunction read(order: Order, field: keyof Order) {\n  return order[field]\n}\n\nconst total = read({ name: "Ana", total: 40 }, "total")\nconsole.log(total.toFixed(2))',
+            src: 'type Order = {\n  name: string\n  total: number\n}\n\nfunction read(\n  order: Order,\n  field: keyof Order\n) {\n  return order[field]\n}\n\nconst total = read(\n  { name: "Ana", total: 40 },\n  "total"\n)\nconsole.log(total.toFixed(2))',
           },
           options: [
             "Nothing, the total is a number",
@@ -1154,7 +1154,7 @@ export const intermediate = defineLevel({
           body: "A blank remembers what goes in. So give the name one of its own: `K extends keyof Order` is one of the names, and the call fills in which. Now TypeScript knows what's behind it. Do the same for the thing itself, and it works for any shape: T is the thing, and K is one of the names of T.",
           code: {
             lang: "tsx",
-            src: 'function read<T, K extends keyof T>(\n  thing: T,\n  field: K\n) {\n  return thing[field]\n}\n\nconst order = { name: "Ana", total: 40 }\nread(order, "total").toFixed(2) // a number\nread(order, "name").toUpperCase() // text\nread(order, "totl") // error',
+            src: 'function read<T, K extends keyof T>(\n  thing: T,\n  field: K\n) {\n  return thing[field]\n}\n\nconst order = { name: "Ana", total: 40 }\nread(order, "total").toFixed(2) // number\nread(order, "name").length // text\nread(order, "totl") // error',
           },
         },
         {
@@ -1207,7 +1207,7 @@ export const intermediate = defineLevel({
             "Object.keys lists the names in an object, so this would print 8 and 15. Why does TypeScript refuse prices[name]?",
           code: {
             lang: "tsx",
-            src: "const prices = { tea: 8, cake: 15 }\n\nfor (const name of Object.keys(prices)) {\n  console.log(prices[name])\n}",
+            src: "const prices = { tea: 8, cake: 15 }\n\nfor (const name of Object.keys(\n  prices\n)) {\n  console.log(prices[name])\n}",
           },
           options: [
             "name can be any text, not only tea and cake",
@@ -1235,8 +1235,12 @@ export const intermediate = defineLevel({
             src: `${PAGE}
 
 function show(page: Page): string {
-  if (page.state === "failed") return page.reason
-  if (page.state === "done") return page.names.join(", ")
+  if (page.state === "failed") {
+    return page.reason
+  }
+  if (page.state === "done") {
+    return page.names.join(", ")
+  }
   return "Loading"
 }`,
           },
@@ -1417,7 +1421,7 @@ function show(page: Page): string {
             "Last week refunded was added to Status, and nobody touched label. What does someone who got their money back see?",
           code: {
             lang: "tsx",
-            src: 'type Status = "new" | "paid" | "refunded"\n\nfunction label(status: Status): string {\n  if (status === "new") return "Waiting"\n  return "Paid"\n}',
+            src: 'type Status =\n  "new" | "paid" | "refunded"\n\nfunction label(status: Status): string {\n  if (status === "new") return "Waiting"\n  return "Paid"\n}',
           },
           options: [
             "Nothing, TypeScript stops it",
@@ -1521,7 +1525,7 @@ function show(page: Page): string {
           figure: "sealed",
           code: {
             lang: "tsx",
-            src: 'const data: unknown = JSON.parse(\'{"name":"Ana"}\')\n\nif (\n  typeof data === "object" &&\n  data !== null &&\n  "name" in data &&\n  typeof data.name === "string"\n) {\n  console.log(data.name.length) // 3\n}',
+            src: 'const data: unknown = JSON.parse(\n  \'{"name":"Ana"}\'\n)\n\nif (\n  typeof data === "object" &&\n  data !== null &&\n  "name" in data &&\n  typeof data.name === "string"\n) {\n  console.log(data.name.length) // 3\n}',
           },
         },
         {
@@ -1573,7 +1577,7 @@ function show(page: Page): string {
           body: "You don't want these checks on every page. Put them in one function that gives back `data is User`, a type guard. After a `true`, TypeScript treats it as a User. It believes you, like with `as`: a guard that forgets a field lets the wrong thing in. So check every field. For big shapes, people use a library that does it.",
           code: {
             lang: "tsx",
-            src: 'type User = { name: string }\n\nfunction isUser(data: unknown): data is User {\n  return (\n    typeof data === "object" &&\n    data !== null &&\n    "name" in data &&\n    typeof data.name === "string"\n  )\n}\n\nconst data: unknown = JSON.parse("5")\nif (isUser(data)) console.log(data.name)',
+            src: 'type User = { name: string }\n\nfunction isUser(\n  data: unknown\n): data is User {\n  return (\n    typeof data === "object" &&\n    data !== null &&\n    "name" in data &&\n    typeof data.name === "string"\n  )\n}\n\nconst data: unknown = JSON.parse("5")\nif (isUser(data)) console.log(data.name)',
           },
         },
         {

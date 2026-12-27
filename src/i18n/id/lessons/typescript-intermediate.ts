@@ -18,7 +18,7 @@ export const intermediate: Pick<
       {
         title: "Lowongan kerja",
         body: "Function bisa menerima function lain, dan yang diterima itu juga butuh type. Bayangkan lowongan kerja: di situ tertulis apa yang kamu dapat dan apa yang harus diserahkan, bukan cara kerjanya. `(price: number) => number` itu salah satunya. Yang tidak butuh semua yang didapat tetap bisa mengerjakannya. Kalau hasilnya tidak dipakai siapa pun, tulis `void`.",
-        code: "type Change = (price: number) => number\n\n// price itu number, sudah tertulis di Change\nconst half: Change = (price) => price / 2\n\nfunction show(price: number, change: Change) {\n  return `Now ${change(price)}`\n}\nconsole.log(show(20, half)) // Now 10",
+        code: "type Change = (price: number) => number\n\n// price itu number, kata Change\nconst half: Change = (price) =>\n  price / 2\n\nfunction show(\n  price: number,\n  change: Change\n) {\n  return `Now ${change(price)}`\n}\nconsole.log(show(20, half)) // Now 10",
       },
       {
         title: "Kecepatan lagi",
@@ -185,7 +185,7 @@ export const intermediate: Pick<
       {
         title: "Bagian kosong di label",
         body: "`any` menyobek labelnya: apa pun yang masuk, tidak ada yang tahu apa yang keluar. Generic menjaganya. `<T>` itu bagian kosong di label, dan tiap pemanggilan mengisinya. Beri `last` daftar teks, dan untuk pemanggilan itu T adalah `string`, jadi yang keluar teks. Kamu tidak perlu menulisnya, TypeScript membacanya dari apa yang kamu berikan.",
-        code: 'function last<T>(list: T[]): T {\n  return list[list.length - 1]\n}\nconst name = last(["Ana", "Budi"]) // string\nconst score = last([90, 75]) // number\n\n// Type juga bisa punya bagian kosong\ntype Jar<T> = { content: T }\nconst jam: Jar<string> = { content: "jam" }',
+        code: 'function last<T>(list: T[]): T {\n  return list[list.length - 1]\n}\nconst name = last(["Ana", "Bo"]) // string\nconst score = last([90, 75]) // number\n\n// Type juga bisa punya bagian kosong\ntype Jar<T> = { content: T }\nconst jam: Jar<string> = {\n  content: "jam",\n}',
       },
       {
         title: "Tanpa label",
@@ -265,7 +265,7 @@ export const intermediate: Pick<
         options: [
           "Tidak ada masalah, name itu teks",
           "Error: Promise<string> tidak punya toUpperCase",
-          "Error: loadName mengembalikan teks, bukan promise",
+          "Error: load mengembalikan teks, bukan promise",
         ],
         why: "await-nya belum ada, jadi name masih berupa promise. Di JavaScript kamu baru tahu saat kodenya jalan. Di sini type-nya sudah bilang: Promise<string> itu promise yang isinya teks, bukan teksnya. await yang membukanya",
       },
@@ -278,7 +278,7 @@ export const intermediate: Pick<
       {
         title: "Tinggi minimal",
         body: "T bisa apa saja, jadi di dalam function kamu hampir tidak bisa berbuat apa-apa dengannya. TypeScript tidak mau membaca `length` dari sesuatu yang mungkin tidak punya. `extends` memasang syarat di gerbang, seperti tinggi minimal di wahana: siapa pun yang punya `length` boleh masuk. Dan mereka keluar sebagai diri mereka sendiri, dengan semua yang mereka punya.",
-        code: 'function longest<T extends { length: number }>(\n  a: T,\n  b: T\n): T {\n  if (a.length > b.length) return a\n  return b\n}\n\nlongest("Ana", "Budi").toUpperCase() // teks\nlongest([1, 2], [3]).push(4) // daftar',
+        code: 'function longest<\n  T extends { length: number },\n>(a: T, b: T): T {\n  if (a.length > b.length) return a\n  return b\n}\n\nlongest("Ana", "Bo").toUpperCase() // teks\nlongest([1, 2], [3]).push(4) // daftar',
       },
       {
         title: "Di gerbang",
@@ -347,7 +347,7 @@ export const intermediate: Pick<
       {
         title: "Satu cetakan",
         body: "Kalau sebuah bentuk ditulis dua kali, suatu hari ada yang mengubah yang pertama dan lupa yang kedua. Jadi potong yang baru dari yang lama. `Pick` menyimpan field yang kamu sebut, `Omit` membuangnya, dan `Partial` membuat semua field opsional. Ubah bentuk pertamanya, dan yang lain ikut berubah. Hati-hati salah ketik di `Omit`: dia tidak sadar kalau field-nya tidak ada.",
-        code: 'type Book = {\n  id: number\n  title: string\n  pages: number\n}\n\ntype Cover = Pick<Book, "title">\ntype Size = Omit<Book, "id" | "title">\ntype Changes = Partial<Book>\n\nconst fix: Changes = { pages: 412 } // aman',
+        code: 'type Book = {\n  id: number\n  title: string\n  pages: number\n}\n\ntype Cover = Pick<Book, "title">\ntype Size = Omit<Book, "id" | "title">\ntype Changes = Partial<Book>\n\nconst fix: Changes = { pages: 9 } // aman',
       },
       {
         title: "Dua salinan",
@@ -531,7 +531,7 @@ export const intermediate: Pick<
       {
         title: "Tulisan di laci",
         body: '`Record` mulai dari nama-nama dan membuat sebuah bentuk. `keyof` mulai dari sebuah bentuk dan memberimu nama-namanya. `keyof Order` itu `"name" | "total"`, dan tetap benar saat Order berubah. `Order["total"]` itu type dari isi satu field tersebut.',
-        code: 'type Order = { name: string; total: number }\n\ntype Field = keyof Order // "name" | "total"\ntype Total = Order["total"] // number\n\nconst sortBy: Field = "total" // aman\nconst oops: Field = "totl" // error',
+        code: 'type Order = {\n  name: string\n  total: number\n}\n\n// "name" | "total"\ntype Field = keyof Order\n\ntype Total = Order["total"] // number\n\nconst sortBy: Field = "total" // aman\nconst oops: Field = "totl" // error',
       },
       {
         title: "Pilih field yang tampil",
@@ -564,7 +564,7 @@ export const intermediate: Pick<
       {
         title: "Ingat yang mana",
         body: "Bagian kosong mengingat apa yang masuk. Jadi beri namanya satu bagian sendiri: `K extends keyof Order` itu salah satu namanya, dan pemanggilannya mengisi yang mana. Sekarang TypeScript tahu apa isinya. Lakukan juga untuk bendanya, dan itu jalan untuk bentuk apa pun: T bendanya, dan K salah satu nama di T.",
-        code: 'function read<T, K extends keyof T>(\n  thing: T,\n  field: K\n) {\n  return thing[field]\n}\n\nconst order = { name: "Ana", total: 40 }\nread(order, "total").toFixed(2) // angka\nread(order, "name").toUpperCase() // teks\nread(order, "totl") // error',
+        code: 'function read<T, K extends keyof T>(\n  thing: T,\n  field: K\n) {\n  return thing[field]\n}\n\nconst order = { name: "Ana", total: 40 }\nread(order, "total").toFixed(2) // angka\nread(order, "name").length // teks\nread(order, "totl") // error',
       },
       {
         title: "Satu kolom",
