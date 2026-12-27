@@ -48,7 +48,10 @@ function PotsScene({ at, wide }: SceneProps) {
   const looks = [0, 1, HONEY + 1, IN_POTS.length][at]
   const before = [0, 0, 1, 0][at]
   const size = wide ? 1.22 : 0.92
-  const ant: Point = [potX(Math.max(looks - 1, 0)) + (wide ? 0 : 4), 226]
+  const ant: Point = [
+    Math.min(Math.max(potX(Math.max(looks - 1, 0)) + 2, 48), w - 42),
+    226,
+  ]
 
   return (
     <>
@@ -434,8 +437,8 @@ function HalvesScene({ at, wide }: SceneProps) {
         <path
           d={
             side === "low"
-              ? `M-${w} 66H-2Q4 90-2 118T-1 160 0 ${floor}H-${w}Z`
-              : `M${w} 66H2Q-4 90 2 118T1 160 0 ${floor}H${w}Z`
+              ? `M-${w} 58H-2Q4 90-2 118T-1 160 0 ${floor}H-${w}Z`
+              : `M${w} 58H2Q-4 90 2 118T1 160 0 ${floor}H${w}Z`
           }
           fill={ink.soil}
         />
