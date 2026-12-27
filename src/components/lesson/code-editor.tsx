@@ -8,7 +8,12 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react"
-import { CheckIcon, FileCodeIcon, TextAlignStartIcon } from "lucide-react"
+import {
+  CheckIcon,
+  ChevronRightIcon,
+  FileCodeIcon,
+  TextAlignStartIcon,
+} from "lucide-react"
 import { parse } from "sugar-high/core"
 import * as goLang from "sugar-high/lang/go"
 import { tokenize } from "sugar-high/lang/typescript"
@@ -38,6 +43,8 @@ type Props = {
   // Given code around the learner's part. It can't be edited.
   before?: string
   after?: string
+  // The first part of `before`, folded away until it's opened.
+  fold?: string
   // Keeps an empty editor tall enough to tap.
   minRows?: number
   placeholder?: string
@@ -190,6 +197,7 @@ export function CodeEditor({
   fileName,
   live = true,
   before,
+  fold = "",
   after,
   minRows = 1,
   placeholder,
@@ -200,6 +208,8 @@ export function CodeEditor({
 }: Props) {
   const t = useUi().editor
   const rows = value.split("\n")
+  // What's left of the given code when the start of it is folded away.
+  const shown = before?.slice(fold.length).replace(/^\n+/, "")
   const given = [before, after].flatMap((s) => s?.split("\n") ?? [])
   const widest = Math.max(...[...rows, ...given].map((r) => r.length), 1)
   const ext = fileName.split(".").pop()
@@ -308,9 +318,23 @@ export function CodeEditor({
             { "--code-w": `calc(${widest + 2}ch + 2rem)` } as CSSProperties
           }
         >
-          {before && (
+          {before && fold && (
+            <details className="group border-b border-foreground/10 bg-muted/60">
+              <summary className="sticky left-0 flex w-fit cursor-pointer list-none items-center gap-1.5 px-3 py-2.5 font-sans text-[0.8125rem] text-muted-foreground outline-none hover:text-foreground focus-visible:underline sm:px-4 [&::-webkit-details-marker]:hidden">
+                <ChevronRightIcon
+                  className="size-3.5 transition-transform group-open:rotate-90"
+                  aria-hidden="true"
+                />
+                {t.earlier(fold.split("\n").length)}
+              </summary>
+              <pre className={cn(GIVEN, "pt-0")}>
+                <Colored src={fold} ext={ext} />
+              </pre>
+            </details>
+          )}
+          {shown && (
             <pre className={cn(GIVEN, "border-b")}>
-              <Colored src={before} ext={ext} />
+              <Colored src={shown} ext={ext} />
             </pre>
           )}
           <div className="relative">

@@ -189,6 +189,7 @@ export const en = {
       `${n} ${n === 1 ? "suggestion" : "suggestions"}, Down arrow to choose`,
     format: "Format",
     formatAbout: "Line breaks and spacing",
+    earlier: (lines: number) => `Code you've seen, ${lines} lines`,
     notes: {
       tidy: "Formatted",
       unread: "Can't format this yet. It isn't finished or has a typo",

@@ -253,6 +253,7 @@ export function WriteBlock({
         fileName={`main.${lang}`}
         live={false}
         before={before}
+        fold={block.fold}
         after={after}
         minRows={3}
         placeholder={t.placeholder}

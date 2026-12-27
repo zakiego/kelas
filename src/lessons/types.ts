@@ -24,6 +24,9 @@ export type WriteBlock = {
   // Given code, shown read-only above and below the empty editor.
   before?: string
   after?: string
+  // The first part of `before`, when the learner has already seen or written it. It's
+  // folded away until they open it, so a phone doesn't start with a page of old code.
+  fold?: string
   // One right way to write the learner's part.
   solution: string
   expected: string

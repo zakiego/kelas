@@ -187,6 +187,7 @@ export const ui: Ui = {
     suggestedKeys: (n) => `${n} saran, panah bawah untuk memilih`,
     format: "Rapikan",
     formatAbout: "Baris baru dan spasi",
+    earlier: (lines) => `Kode yang sudah kamu lihat, ${lines} baris`,
     notes: {
       tidy: "Sudah rapi",
       unread:
