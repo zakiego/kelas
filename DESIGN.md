@@ -332,3 +332,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Vet: the sign says who's needed, the desk says what they know. The second sign has another color, or nobody sees that the question changed. The dog is much bigger than the cat, so it's clear why a cat vet gives up.
   - Tags: two gold keys that look the same. The wrong one opens the locker and does harm, and with tags the same mistake stops at the door. Round and blue against square and orange, so it doesn't rest on color.
   - A fresh reader saw only the pictures, without captions, and named the idea of all three.
+- 2026-12-28, a small web for `http` and `fetch` steps: the learner writes a header or a request, and a browser, a CDN or another site's page then acts on it. The orchestrator thread asked for it. How it works is the agent's pick, not Zaki's.
+  - The output is a story, not a grade: "Budi sees: Hi Ana". A wrong header isn't refused, it does what it would do on the real web. A misspelled rule is skipped without a word, because that's what a browser does.
+  - Only what never works says so right away: no first line, a space before the colon, a small-letter method, an ETag without quotes, a header under an empty line.
+  - It has no guesses. Where browsers differ, like how long to keep a page that says nothing, it takes the careful side: not kept.
+  - Cookie steps still run on the old, smaller reader, so nothing that was right before can turn wrong.
