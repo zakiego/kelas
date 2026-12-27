@@ -14,11 +14,14 @@ import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
 import type { Draft } from "@/lib/drafts"
 import { MAX_ESSAY_CHARS, type EssayReply } from "@/lib/essay"
+import type { Snippet } from "@/lessons/types"
 import { cn } from "@/lib/utils"
 import type { Kept } from "./kept"
+import { CodeSnippet } from "./snippet"
 
 type Props = {
   question: string
+  code?: Snippet
   sample: string
   draftKey?: string
   // The finished answer from earlier in a review.
@@ -61,6 +64,7 @@ function saveAnswer(key: string, text: string) {
 
 export function EssayBlock({
   question,
+  code,
   sample,
   draftKey,
   kept,
@@ -148,6 +152,7 @@ export function EssayBlock({
       <p id={id} className="font-medium">
         {question}
       </p>
+      {code && <CodeSnippet code={code} />}
 
       {finished ? (
         answer && <Written label={t.yours}>{answer}</Written>

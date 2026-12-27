@@ -3,15 +3,18 @@
 export default {
   "python/values step 2": {
     right: [
-      "print('Coffee')\nprint(3 * 4)",
-      'print("Coffee")\nprint(4 + 4 + 4)',
-      'print("Coffee")\ncups = 3\nprint(cups * 4)',
+      "print('Coffee')\nprint(6 * 5)",
+      'print("Coffee")\nprint(5 + 5 + 5 + 5 + 5 + 5)',
+      'print("Coffee")\ncups = 6\nprint(cups * 5)',
+      "print(\"Coffee\") # it's text\nprint(5 * 6) # it's a sum",
+      'print("Coffee")\nprint(f"{5 * 6}")',
     ],
     wrong: [
-      'print("Coffee")\nprint(12)',
-      "print(Coffee)\nprint(4 * 3)",
-      'print("Coffee", 4 * 3)',
-      'print("Coffee")\nprint("4 * 3")',
+      'print("Coffee")\nprint(30)',
+      "print(Coffee)\nprint(5 * 6)",
+      'print("Coffee", 5 * 6)',
+      'print("Coffee")\nprint("5 * 6")',
+      'print("Coffee") # 5 * 6\nprint(30)',
     ],
   },
   "python/values step 4": {
@@ -114,16 +117,17 @@ export default {
   },
   "python/indentation step 4": {
     right: [
-      '    over = weight - limit\n    print("Too heavy")\n    print(over)',
-      '  print("Too heavy")\n  print(weight - limit)',
-      '    print(f"Too heavy\\n{weight - limit}")',
+      '    print("Too heavy")\n    if weight >= 31:\n        print("Needs two people")',
+      '  print("Too heavy")\n  if weight > 30:\n    print("Needs two people")',
+      '    if weight > 30:\n        print("Too heavy")\n        print("Needs two people")\n    else:\n        print("Too heavy")',
     ],
     wrong: [
-      '    print("Too heavy")\nprint(weight - limit)',
-      'print("Too heavy")\nprint(weight - limit)',
-      '    print("Too heavy")\n    print(5)',
-      '    print("Too heavy")\n    print(limit - weight)',
-      '    print("Too heavy")\n  print(weight - limit)',
+      '    print("Too heavy")\nif weight > 30:\n    print("Need two people")',
+      '    print("Too heavy")\n    print("Needs two people")',
+      '    print("Too heavy")\n    if weight > 30:\n    print("Needs two people")',
+      '    print("Too heavy")\n    if weight >= 30:\n        print("Needs two people")',
+      '    if weight > 30:\n        print("Too heavy")\n        print("Needs two people")',
+      'print("Too heavy")\nif weight > 30:\n    print("Needs two people")',
     ],
   },
   "python/both-either-not step 2": {
@@ -142,15 +146,16 @@ export default {
   },
   "python/both-either-not step 3": {
     right: [
-      'if teacher_ill or holiday:\n    print("No lesson")',
-      'if holiday == True or teacher_ill == True:\n    print("No lesson")',
-      'if holiday:\n    print("No lesson")\nelif teacher_ill:\n    print("No lesson")',
+      'if not (holiday or teacher_ill):\n    print("Lesson today")',
+      'if holiday == False and teacher_ill == False:\n    print("Lesson today")',
+      'if holiday or teacher_ill:\n    pass\nelse:\n    print("Lesson today")',
     ],
     wrong: [
-      'if holiday and teacher_ill:\n    print("No lesson")',
-      'if holiday || teacher_ill:\n    print("No lesson")',
-      'if holiday:\n    print("No lesson")\nif teacher_ill:\n    print("no lesson")',
-      'if teacher_ill:\n    print("No lesson")',
+      'if not holiday or not teacher_ill:\n    print("Lesson today")',
+      'if not holiday and teacher_ill:\n    print("Lesson today")',
+      'if !holiday and !teacher_ill:\n    print("Lesson today")',
+      'if not holiday:\n    print("Lesson today")',
+      'if holiday == teacher_ill:\n    print("Lesson today")',
     ],
   },
   "python/lists step 3": {
@@ -276,6 +281,7 @@ export default {
     ],
     wrong: [
       "    if age <= 12 or age >= 65:\n        return 20\n    return 50",
+      "    if age < 10 or age == 65:\n        return 20\n    return 50",
       "    if age < 12 or age > 65:\n        return 20\n    return 50",
       "    if age < 12 and age >= 65:\n        return 20\n    return 50",
       "    if age < 12 or age >= 65:\n        print(20)\n    else:\n        print(50)",
@@ -297,16 +303,17 @@ export default {
   },
   "python/dictionaries step 2": {
     right: [
-      'book["copies"] -= 1',
-      "book['copies'] = book['copies'] - 1",
-      'left = book["copies"] - 1\nbook["copies"] = left',
+      "book['shelf'] = 12",
+      'book.update({"shelf": 12})',
+      'place = "shelf"\nbook[place] = 12',
     ],
     wrong: [
-      'book["copies"] = 4',
-      'book["copies"] - 1',
-      "book.copies = book.copies - 1",
-      "book[copies] = book[copies] - 1",
-      'copies = book["copies"] - 1',
+      "book[shelf] = 12",
+      "book.shelf = 12",
+      'book["shelf"] = "12"',
+      'book.append("shelf", 12)',
+      'book = {"shelf": 12}',
+      'book["shelf"] == 12',
     ],
   },
   "python/dictionaries step 3": {
@@ -348,6 +355,7 @@ export default {
       "    cost = kilos * 3\n    if express:\n        cost = cost + 5\n    return cost",
       "    if kilos < 2:\n        kilos = 2\n        cost = kilos * 3\n    if express:\n        cost = cost + 5\n    return cost",
       "    if kilos < 2:\n        kilos = 2\n    cost = kilos * 3\n    if express:\n        cost = cost + 5\n    print(cost)",
+      "    if kilos == 1:\n        kilos = 2\n    cost = kilos * 3\n    if express:\n        cost = cost + 5\n    return cost",
       "    if kilos < 2:\n        return 6\n    cost = kilos * 3\n    if express:\n        cost = cost + 5\n    return cost",
     ],
   },

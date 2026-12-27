@@ -109,6 +109,7 @@ export function BlockView({
       return (
         <EssayBlock
           question={block.question}
+          code={block.code}
           sample={block.sample}
           solo={solo}
           mustPass={mustPass}
