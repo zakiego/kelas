@@ -12,7 +12,6 @@ import {
   BookOpenIcon,
   CheckIcon,
   FileTextIcon,
-  KeyRoundIcon,
   RotateCcwIcon,
   TypeIcon,
   XIcon,
@@ -24,6 +23,8 @@ import { reduceMotion, useCountUp, useFlip, useScramble } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { HttpOnly, Steal } from "./auth-scenes"
 import { Csrf } from "./csrf-scene"
+import { Refresh } from "./refresh-scene"
+import { Storage } from "./storage-scene"
 
 export type FigureName =
   | "fingerprint"
@@ -1161,160 +1162,6 @@ function Token() {
           )}
         </div>
       ))}
-    </Frame>
-  )
-}
-
-type Tone = "ok" | "bad" | "plain"
-
-// A short result with a mark, used by the auth figures.
-function Verdict({ tone, children }: { tone: Tone; children: ReactNode }) {
-  return (
-    <span
-      className={cn(
-        "flex animate-rise items-center gap-1 text-xs",
-        tone === "ok" && "text-ok",
-        tone === "bad" && "text-bad",
-        tone === "plain" && "text-muted-foreground"
-      )}
-    >
-      {tone === "ok" && <CheckIcon className="size-3.5 shrink-0" aria-hidden />}
-      {tone === "bad" && <XIcon className="size-3.5 shrink-0" aria-hidden />}
-      {children}
-    </span>
-  )
-}
-
-function TokenChip({
-  label = "token",
-  flip,
-  tone = "brand",
-}: {
-  label?: string
-  flip?: string
-  tone?: "brand" | "bad" | "off"
-}) {
-  return (
-    <span
-      data-flip={flip}
-      className={cn(
-        "inline-flex w-fit items-center gap-1 rounded-md bg-background px-1.5 py-0.5 font-mono text-[0.75rem] whitespace-nowrap ring-1",
-        tone === "brand" && "text-brand ring-brand/30",
-        tone === "bad" && "text-bad ring-bad/40",
-        tone === "off" &&
-          "text-muted-foreground line-through ring-foreground/10"
-      )}
-    >
-      <KeyRoundIcon className="size-3 shrink-0" aria-hidden="true" />
-      {label}
-    </span>
-  )
-}
-
-// One place in a figure: a name on the left, what it holds or says on the right.
-function Place({
-  name,
-  hot,
-  bad,
-  children,
-}: {
-  name: string
-  hot?: boolean
-  bad?: boolean
-  children?: ReactNode
-}) {
-  return (
-    <div
-      className={cn(
-        "flex min-h-11 items-center justify-between gap-3 px-3 py-2",
-        tile,
-        move,
-        hot && "ring-2 ring-brand/60",
-        bad && "ring-2 ring-bad/50"
-      )}
-    >
-      <span className="text-[0.8125rem]">{name}</span>
-      <span className="flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
-        {children}
-      </span>
-    </div>
-  )
-}
-
-function Storage() {
-  const d = useDemo(2)
-  const t = useUi().figures.storage
-  const places: {
-    name: string
-    script: [Tone, string]
-    reload: [Tone, string]
-  }[] = [
-    {
-      name: "localStorage",
-      script: ["bad", t.easy],
-      reload: ["ok", t.still],
-    },
-    {
-      name: t.variable,
-      script: ["plain", t.harder],
-      reload: ["plain", t.gone],
-    },
-    {
-      name: t.cookie,
-      script: ["ok", t.cantRead],
-      reload: ["ok", t.still],
-    },
-  ]
-
-  return (
-    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
-      {places.map((p, i) => {
-        const gone = d.at === 2 && p.reload[0] === "plain"
-        const [tone, text] = d.at === 2 ? p.reload : p.script
-        return (
-          <Place
-            key={i}
-            name={p.name}
-            bad={d.at === 1 && p.script[0] === "bad"}
-          >
-            {d.at > 0 && (
-              <Verdict key={d.at} tone={tone}>
-                {text}
-              </Verdict>
-            )}
-            {!gone && <TokenChip />}
-          </Place>
-        )
-      })}
-    </Frame>
-  )
-}
-
-function Refresh() {
-  const d = useDemo(3)
-  const t = useUi().figures.refresh
-  const pair = d.at >= 2 ? 2 : 1
-
-  return (
-    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
-      <Place name={t.access} hot={d.at === 2}>
-        {d.at === 0 && <Verdict tone="ok">{t.left}</Verdict>}
-        {d.at === 1 && <Verdict tone="bad">{t.expired}</Verdict>}
-        {d.at === 2 && <Verdict tone="ok">{t.left}</Verdict>}
-        {d.at === 3 && <Verdict tone="plain">{t.soon}</Verdict>}
-        <TokenChip label={t.pass(pair)} tone={d.at === 1 ? "off" : "brand"} />
-      </Place>
-      <Place name={t.refresh} hot={d.at === 2}>
-        {d.at === 3 && <Verdict tone="bad">{t.cancelled}</Verdict>}
-        <TokenChip label={t.card(pair)} tone={d.at === 3 ? "off" : "brand"} />
-      </Place>
-      <Place name={t.old} bad={d.at === 3}>
-        {d.at < 2 && (
-          <span className="text-xs text-muted-foreground">{t.none}</span>
-        )}
-        {d.at === 3 && <Verdict tone="bad">{t.twice}</Verdict>}
-        {d.at >= 2 && <TokenChip label={t.card(1)} tone="off" />}
-      </Place>
     </Frame>
   )
 }
