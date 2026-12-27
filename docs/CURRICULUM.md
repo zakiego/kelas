@@ -364,7 +364,7 @@ Intermediate can use: a page is many requests, GET and POST, status codes, heade
 What writing it showed, all the agent's picks:
 
 - Three lessons more than planned. Where the time goes comes first, because caching, a CDN and a smaller photo each fix another wait. Sending data came out of Asking for data, and the preflight out of CORS. Those are two ideas each.
-- It's really two halves, a fast site and an API. They stay one level, because the checkpoint needs both, and 9 lessons is still one row on Home. If a tenth is ever needed, split it after Close to you.
+- It's really two halves, a fast site and an API. They stay one level, because the checkpoint needs both. If a tenth is ever needed, split it after Close to you.
 - A header is only typed where something acts on it, see `web` in the README. Every typed step prints a story, like "Budi sees: Hi Ana".
 - `s-maxage` always comes with a `max-age` for browsers. Alone it lets them guess, and people think it means they don't keep the page.
 - CORS is told as a permission. The browser forbids reading, and the answer allows it. The other way round is the usual mistake, also in many articles.
