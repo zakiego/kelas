@@ -160,6 +160,17 @@ for (const [header, waits, want] of [
   ],
   ["Expires: 0", ["1 second"], "server,server"],
   ["Cache-Control: s-maxage=60", ["1 second"], "server,server"],
+  // The old one once more, then a new one.
+  [
+    "Cache-Control: max-age=60, stale-while-revalidate=60",
+    ["90 seconds", "1 second", "3 minutes"],
+    "server,copy,copy,server",
+  ],
+  [
+    "Cache-Control: no-cache, stale-while-revalidate=60",
+    ["1 second"],
+    "server,server",
+  ],
   ["Cache-Control: private, max-age=60", ["1 second"], "server,copy"],
   ["Cache-Control: max-age=60\nVary: *", ["1 second"], "server,server"],
 ])

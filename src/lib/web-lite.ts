@@ -203,22 +203,32 @@ const $web = (() => {
   // Asks through a cache. "next" is who's behind it.
   const through = (cache, req, next, { reload, mine }) => {
     const e = req.method === "GET" && !("no-store" in rules(req.headers.get("cache-control"))) ? cache.find(req) : undefined
-    const still = "immutable" in rules(e?.res.headers.get("cache-control"))
-    if (e && cache.fresh(e) && !(reload && !still)) return { ...e.res, from: mine, ms: 0, age: now() - e.at }
-    if (e && !reload && mine === "copy" && lifetime(e.res.headers) === undefined && !("no-cache" in rules(e.res.headers.get("cache-control"))) && e.res.headers.has("last-modified")) return { ...e.res, from: "guess", ms: 0 }
-    const ask = { ...req, headers: new Headers(req.headers) }
-    if (e && !req.headers.has("if-none-match")) {
-      if (e.res.headers.has("etag")) ask.headers.set("if-none-match", e.res.headers.get("etag"))
-      else if (e.res.headers.has("last-modified")) ask.headers.set("if-modified-since", e.res.headers.get("last-modified"))
+    const cc = rules(e?.res.headers.get("cache-control"))
+    const own = e && { ...e.res, from: mine, ms: 0, age: now() - e.at }
+    if (e && cache.fresh(e) && !(reload && !("immutable" in cc))) return own
+    if (e && !reload && mine === "copy" && lifetime(e.res.headers) === undefined && !("no-cache" in cc) && e.res.headers.has("last-modified")) return { ...own, from: "guess" }
+    const ask = () => {
+      const again = { ...req, headers: new Headers(req.headers) }
+      if (e && !req.headers.has("if-none-match")) {
+        if (e.res.headers.has("etag")) again.headers.set("if-none-match", e.res.headers.get("etag"))
+        else if (e.res.headers.has("last-modified")) again.headers.set("if-modified-since", e.res.headers.get("last-modified"))
+      }
+      const res = next(again)
+      if (res.status === 304 && e && !req.headers.has("if-none-match")) {
+        cache.renew(e, res)
+        return { ...e.res, from: mine === "copy" ? "checked" : mine, ms: res.ms, asked: res.asked }
+      }
+      if (req.method === "GET" || req.method === "HEAD") cache.put(req, res)
+      else if (res.status < 400) cache.forget(req)
+      return res
     }
-    const res = next(ask)
-    if (res.status === 304 && e && !req.headers.has("if-none-match")) {
-      cache.renew(e, res)
-      return { ...e.res, from: mine === "copy" ? "checked" : mine, ms: res.ms, asked: res.asked }
+    // Hands out the old one for a while and looks for a new one afterwards (RFC 5861).
+    const late = Number(cc["stale-while-revalidate"]) || 0
+    if (e && !reload && !("no-cache" in cc) && !("must-revalidate" in cc) && own.age < (lifetime(e.res.headers, mine === "cdn") ?? 0) + late) {
+      ask()
+      return own
     }
-    if (req.method === "GET" || req.method === "HEAD") cache.put(req, res)
-    else if (res.status < 400) cache.forget(req)
-    return res
+    return ask()
   }
 
   // --- Servers ---

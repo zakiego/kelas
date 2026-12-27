@@ -12,6 +12,20 @@ const TOLD = `const told = {
 const APP = "https://app.example"
 const API = "https://api.example"
 
+// Takes the money, and loses the answer to the very first request. Without a real key
+// every request is a new payment.
+const REAL_KEY = `const real = (key) => !!key && !/^(undefined|null|key)$|=>|function|object|native/.test(key)
+`
+const LOSSY = `${REAL_KEY}let taken = 0, calls = 0
+const seen = new Set()
+$web.server().on("POST /payments", (request) => {
+  const key = request.headers.get("Idempotency-Key")
+  if (!real(key) || !seen.has(key)) taken += JSON.parse(request.body).amount
+  seen.add(key)
+  if (++calls === 1) throw new TypeError("Failed to fetch")
+  return $web.json({ ok: true }, 201)
+})`
+
 export const intermediate = defineLevel({
   id: "intermediate",
   goal: "make a site quick for people far away, and call its API so nothing gets lost or done twice",
@@ -44,7 +58,7 @@ export const intermediate = defineLevel({
         {
           kind: "sort",
           title: "What would help",
-          question: "Six slow pages. Which part is the slow one?",
+          question: "Six slow things. Which part is the slow one?",
           groups: ["The trip", "The server", "Download"],
           items: [
             {
@@ -63,7 +77,7 @@ export const intermediate = defineLevel({
               why: "There's no distance here, and nothing is coming in yet. Somebody is still working it out",
             },
             {
-              text: "The first page on a new site feels slow, the second one doesn't",
+              text: "The first page on a new site feels slow. The second, with just as many new files, doesn't",
               group: 0,
               why: "Saying hello and agreeing on the seal happens once. After that the connection stays open",
             },
@@ -84,7 +98,7 @@ export const intermediate = defineLevel({
           kind: "quiz",
           title: "One after the other",
           question:
-            "The page loads style.css, and only inside style.css does it say which font to load. Each file is tiny, each trip takes 200 ms, and the connection is open. When can the browser ask for the font at the earliest?",
+            "The page loads style.css, and only inside style.css does it say which font to load. Each file is tiny, each trip takes 200 ms, and the connection is open. Counted from your tap, when can the browser ask for the font at the earliest?",
           options: [
             "Right away, with the page",
             "After about 200 ms",
@@ -92,6 +106,19 @@ export const intermediate = defineLevel({
           ],
           answer: 2,
           why: "It can't ask for something it hasn't heard of. First the page, then style.css, then the font: a chain of trips. Naming the font in the page itself takes one link out",
+        },
+        {
+          kind: "quiz",
+          title: "Six megabytes of cake",
+          question:
+            "The shop's photo is 4000 pixels wide and 6 MB. On a phone it's shown 400 pixels wide. Someone opens the shop on a phone for the first time. What makes that photo appear soonest?",
+          options: [
+            "A server closer to the phone",
+            "A smaller version of the photo for phones",
+            "A note that the browser may keep it for a year",
+          ],
+          answer: 1,
+          why: "It's a first visit, so there's nothing kept yet, and one trip is short next to 6 MB. Send fewer bytes: the size that's shown, a newer image format, and text files packed together (compression)",
         },
       ],
     },
@@ -104,7 +131,7 @@ export const intermediate = defineLevel({
         {
           kind: "read",
           title: "Bread with a date on the bag",
-          body: "The quickest request is the one you never send. With `Cache-Control: max-age=600` the server says: this answer is good for 600 seconds. Until then the browser takes its own copy and asks nobody, like bread with a date on the bag. That's also the catch. Once the bag is sold, the bakery can't change the date anymore.",
+          body: "The quickest request is the one you never send. With `Cache-Control: max-age=600` the server says: this is good for 600 seconds. Until then the browser takes its own copy and asks nobody, like bread with a date on the bag. That's also the catch: once it's sold, the bakery can't change the date. For things nobody may keep there's `no-store`.",
           figure: "kept-page",
           code: {
             lang: "text",
@@ -119,7 +146,7 @@ export const intermediate = defineLevel({
           lang: "http",
           web: "",
           before: "HTTP/1.1 200 OK\nContent-Type: image/png",
-          solution: "Cache-Control: max-age=31536000, immutable",
+          solution: "Cache-Control: max-age=31536000",
           sim: `${TOLD}$web.server().on("GET /logo.png", $web.answer())
 const ana = $web.browser()
 ana.open("/logo.png")
@@ -146,7 +173,7 @@ console.log("Eleven months later: " + told[ana.open("/logo.png").from])`,
             "No logo, because the old file is gone",
           ],
           answer: 1,
-          why: "Her copy is good for another eleven months. So a file that's kept for long gets a new address when it changes, like /logo-2.png. The page asks for that one, and nobody has it yet",
+          why: "Her copy is good for almost another year. So a file that's kept for long gets a new address when it changes, like /logo-2.png. The page asks for that one, and nobody has it yet",
         },
         {
           kind: "write",
@@ -231,7 +258,7 @@ look("After 5 minutes")`,
           body: 'Some pages have to be right every time, and rarely change. So the server names each version, the `ETag`. Next time the browser asks: I have `"v7"`, is that still the one? If so, the answer is a `304` with nothing in it. It\'s calling the bakery to ask if the menu is the same. The trip stays, the download is gone.',
           code: {
             lang: "text",
-            src: 'HTTP/1.1 200 OK\nETag: "v7"\nCache-Control: no-cache\n\nthe next time:\n\nGET /menu HTTP/1.1\nIf-None-Match: "v7"\n\nHTTP/1.1 304 Not Modified',
+            src: 'HTTP/1.1 200 OK\nETag: "v7"\nCache-Control: no-cache\n\nthe next time:\n\nGET /menu HTTP/1.1\nIf-None-Match: "v7"\n\nHTTP/1.1 304 Not Modified\nETag: "v7"\nCache-Control: no-cache',
           },
         },
         {
@@ -305,17 +332,25 @@ console.log("A new menu: " + ask('"91aa"'))`,
           ],
         },
         {
-          kind: "quiz",
+          kind: "write",
           title: "The shared computer",
-          question:
-            "Someone looks at a test result from a hospital on a computer in a library. The page has Cache-Control: no-cache. What's left on that computer?",
-          options: [
-            "Nothing, that's what no-cache is for",
-            "A copy of the page, for whoever finds the browser's files",
-            "Only the ETag, without the page",
+          prompt:
+            "Someone looks at a test result from a hospital, on a computer in a library. The answer used to end with `Cache-Control: no-cache`, and a copy of the page stayed behind. Write that line again, so nothing does",
+          lang: "http",
+          web: "",
+          before: 'HTTP/1.1 200 OK\nContent-Type: text/html\nETag: "r31"',
+          solution: "Cache-Control: no-store",
+          sim: `$web.server().on("GET /result", $web.answer())
+const library = $web.browser()
+console.log("The visitor sees the result: " + (library.open("/result").status === 200 ? "yes" : "no"))
+console.log("Left behind on the computer: " + (library.keeps("/result") ? "a copy" : "nothing"))`,
+          expected:
+            "The visitor sees the result: yes\nLeft behind on the computer: nothing",
+          hints: [
+            "The line said no-cache. Does a browser with no-cache still have a copy?",
+            "no-cache only makes it ask before it uses the copy. The lesson about max-age had a word for things that nobody may keep",
+            "Write Cache-Control, a colon, and no-store",
           ],
-          answer: 1,
-          why: "no-cache still keeps a copy. The word for don't write this down anywhere is no-store, and pages like this one need it",
         },
       ],
     },
@@ -328,25 +363,26 @@ console.log("A new menu: " + ask('"91aa"'))`,
         {
           kind: "read",
           title: "A stand around the corner",
-          body: "A CDN has small stands in many cities. The first visitor in Jakarta waits for Frankfurt, the stand keeps the answer, and the next one gets it from around the corner. `s-maxage` is a date only for the stand. And because a stand hands everybody the same thing, a page for one person needs `private`: only that person's browser may keep it.",
+          body: "A CDN has small stands in many cities. The first visitor in Jakarta waits for Frankfurt, the stand keeps the answer, and the next one gets it from around the corner. `max-age` counts for stands and browsers, `s-maxage` only for stands. And because a stand hands everybody the same thing, a page for one person needs `private`: only their browser may keep it.",
           figure: "stand",
           code: {
             lang: "text",
-            src: "Cache-Control: s-maxage=600\n\nCache-Control: private, max-age=60",
+            src: "the stand keeps it, browsers ask:\nCache-Control: s-maxage=600, max-age=0\n\nonly this visitor's browser:\nCache-Control: private, max-age=60",
           },
         },
         {
           kind: "write",
           title: "First Ana, then Budi",
           prompt:
-            "The menu is the same for everyone. Write the line, so the stand in Jakarta keeps it for ten minutes, and browsers don't keep it themselves",
+            "The menu is the same for everyone, and it may be ten minutes old. Write the line, so the stand in Jakarta does the work: browsers ask it each time, and Frankfurt only hears from it once in ten minutes",
           lang: "http",
           web: "",
-          before: "HTTP/1.1 200 OK\nContent-Type: text/html",
-          solution: "Cache-Control: s-maxage=600",
-          sim: `${TOLD}$web.server().on("GET /menu", $web.answer())
+          before:
+            "HTTP/1.1 200 OK\nContent-Type: text/html\nLast-Modified: Mon, 02 Nov 2026 08:00:00 GMT",
+          solution: "Cache-Control: s-maxage=600, max-age=0",
+          sim: `${TOLD}const server = $web.server().on("GET /menu", $web.answer())
 const cdn = $web.cdn()
-const ana = $web.browser({ cdn }), budi = $web.browser({ cdn })
+const ana = $web.browser({ cdn }), budi = $web.browser({ cdn }), citra = $web.browser({ cdn })
 const look = (who, someone) => {
   const { from, ms } = someone.open("/menu")
   console.log(who + ": " + told[from] + (ms ? ", " + ms + " ms" : ""))
@@ -354,20 +390,23 @@ const look = (who, someone) => {
 look("Ana", ana)
 look("Budi", budi)
 $web.wait("9 minutes")
-look("Ana again", ana)`,
+look("Ana again", ana)
+$web.wait("2 minutes")
+citra.open("/menu")
+console.log("Questions to Frankfurt in 11 minutes: " + server.log.length)`,
           expected:
-            "Ana: all the way from Frankfurt, 320 ms\nBudi: from Jakarta, 20 ms\nAna again: from Jakarta, 20 ms",
+            "Ana: all the way from Frankfurt, 320 ms\nBudi: from Jakarta, 20 ms\nAna again: from Jakarta, 20 ms\nQuestions to Frankfurt in 11 minutes: 2",
           hints: [
             "Two kinds of places can keep an answer, and here only one of them should",
-            "One of the two lines in the reading step talks only to the stand",
-            "Write Cache-Control: s-maxage= and ten minutes in seconds",
+            "Say something to both: a time that's only for the stand, and for browsers a time that's over right away. If you say nothing to browsers, they guess",
+            "Write Cache-Control: s-maxage= with ten minutes in seconds, a comma, and max-age=0",
           ],
         },
         {
           kind: "write",
           title: "Hi Ana",
           prompt:
-            "This page starts with the visitor's name. Write the line, so Ana's own browser keeps it for five minutes, and Budi never gets to see her page",
+            "This page starts with the visitor's name. Write the line, so Ana's own browser keeps it for five minutes, and the stand doesn't keep it at all",
           lang: "http",
           web: "",
           before: "HTTP/1.1 200 OK\nContent-Type: text/html",
@@ -375,11 +414,16 @@ look("Ana again", ana)`,
           sim: `$web.server().on("GET /me", (request) => ({ ...$web.answer(), body: "Hi " + request.headers.get("Cookie").split("=")[1] }))
 const cdn = $web.cdn()
 const ana = $web.browser({ cdn, cookie: "user=Ana" }), budi = $web.browser({ cdn, cookie: "user=Budi" })
+const again = (when) => console.log("Ana, " + when + ": " + (ana.open("/me").from === "copy" ? "own copy" : "has to ask again"))
 ana.open("/me")
+console.log("On the stand: " + (cdn.has("/me") ? "Ana's page" : "nothing"))
 console.log("Budi sees: " + budi.open("/me").body)
 $web.wait("4 minutes")
-console.log("Ana, 4 minutes later: " + (ana.open("/me").from === "copy" ? "own copy" : "has to ask again"))`,
-          expected: "Budi sees: Hi Budi\nAna, 4 minutes later: own copy",
+again("after 4 minutes")
+$web.wait("2 minutes")
+again("after 6 minutes")`,
+          expected:
+            "On the stand: nothing\nBudi sees: Hi Budi\nAna, after 4 minutes: own copy\nAna, after 6 minutes: has to ask again",
           hints: [
             "Think of who hands out the page. The stand can't tell Ana from Budi",
             "You need two things in one line, with a comma between them: who may keep it, and for how long",
@@ -397,7 +441,7 @@ console.log("Ana, 4 minutes later: " + (ana.open("/me").from === "copy" ? "own c
             "Her browser forgets the header when a CDN is in between",
           ],
           answer: 1,
-          why: "To the CDN it's one address, so one page. The answer has to say what it depends on, with Vary: Accept-Language. Then the CDN keeps a copy per language",
+          why: "To the CDN it's one address, so one page. The answer has to say what it depends on, with Vary: Accept-Language. Some CDNs need a setting for that too, and an address per language always works",
         },
         {
           kind: "sort",
@@ -423,7 +467,7 @@ console.log("Ana, 4 minutes later: " + (ana.open("/me").from === "copy" ? "own c
             {
               text: "The price list, which changes twice a day",
               group: 0,
-              why: "It changes, but it's the same for everyone. Give it a few minutes and it's fine",
+              why: "It's the same for everyone, so a few minutes is fine. Many CDNs only keep pages after you turn that on",
             },
             {
               text: "The shop's code, in a file called app.7c1e.js",
@@ -442,14 +486,14 @@ console.log("Ana, 4 minutes later: " + (ana.open("/me").from === "copy" ? "own c
           kind: "quiz",
           title: "A zero too few",
           question:
-            "At nine, a cake goes online for 2 instead of 20. The page has s-maxage=86400, so the CDN keeps it for a day, and browsers don't keep it. You fix it on the server at ten past nine. What now?",
+            "At nine, a cake goes online for 2 instead of 20. The page has s-maxage=86400 and max-age=0: a day for the CDN, and browsers always ask. You fix it on the server at ten past nine. What now?",
           options: [
             "Tell the CDN to drop its copy",
             "Wait, nobody can reach a copy that's out there",
-            "Ask customers to empty their browser",
+            "Send a 404 for a minute, so everyone asks again",
           ],
           answer: 0,
-          why: "The CDN works for you, so you can tell it to throw something away (a purge). A browser you can't reach. That's why a long s-maxage is a smaller risk than a long max-age",
+          why: "The CDN works for you, so you can tell it to throw something away (a purge). You can't reach a browser. So a long s-maxage is a smaller risk than a long max-age",
         },
       ],
     },
@@ -495,7 +539,7 @@ console.log("Ana, 4 minutes later: " + (ana.open("/me").from === "copy" ? "own c
         },
         {
           kind: "quiz",
-          title: "Half a wait",
+          title: "How many cakes",
           question:
             "The server answers with a list of 3. What does this print?",
           code: {
@@ -542,16 +586,16 @@ console.log("Ana, 4 minutes later: " + (ana.open("/me").from === "copy" ? "own c
         },
         {
           kind: "quiz",
-          title: "In a tunnel",
+          title: "In a plane",
           question:
-            "Your page calls fetch, and at that moment the phone loses its connection. What happens?",
+            "Your page calls fetch on a phone in flight mode. What happens?",
           options: [
             "You get a response, with ok set to false",
             "The promise fails, like after a throw",
-            "It waits until the connection is back",
+            "It waits until flight mode is off",
           ],
           answer: 1,
-          why: "Nobody answered, so there's no response to look at. That's the one time fetch itself fails, and it needs a catch. An answer with a bad status needs a look at ok",
+          why: "fetch itself fails when there's no answer your page may read, so that needs a catch. It has no time limit either: with { signal: AbortSignal.timeout(5000) } as the second thing you give it, it gives up after five seconds",
         },
         {
           kind: "write",
@@ -559,7 +603,7 @@ console.log("Ana, 4 minutes later: " + (ana.open("/me").from === "copy" ? "own c
           prompt:
             "Write the inside of `screen`. It loads a list and gives back what the page should say: how many cakes there are, `No such page` for a 404, and `Try again later` for any other trouble, also when nobody answers",
           lang: "js",
-          web: '$web.server().on("GET /cakes", $web.json(["Lemon", "Mango", "Carrot"])).on("GET /pies", { status: 503, body: "Too busy" })',
+          web: '$web.server().on("GET /cakes", $web.json(["Lemon", "Mango", "Carrot"])).on("GET /pies", $web.json({ error: "Too busy" }, 503))',
           before: "async function screen(url) {",
           after:
             '}\n\nconsole.log(await screen("/cakes"))\nconsole.log(await screen("/old-cakes"))\nconsole.log(await screen("/pies"))\nconsole.log(await screen("https://down.example/cakes"))',
@@ -591,7 +635,7 @@ console.log("Ana, 4 minutes later: " + (ana.open("/me").from === "copy" ? "own c
         {
           kind: "read",
           title: "Now you write the envelope",
-          body: "To change something, you send a `POST` with the data in it. An object can't travel, only text can, so `JSON.stringify` writes it down. And the server has to know what kind of text it gets, so you put the note on the envelope yourself: `Content-Type`. The answer is often a `201`: made it, and here's what I made.",
+          body: "To change something, you send a `POST` with the data in it. An object can't travel as it is, so `JSON.stringify` writes it down as text. And the server has to know what kind of text it gets, so you put the note on the envelope yourself: `Content-Type`. The answer is often a `201`: made it, and here's what I made.",
           code: {
             lang: "js",
             src: 'const response = await fetch("/orders", {\n  method: "POST",\n  headers: {\n    "Content-Type": "application/json",\n  },\n  body: JSON.stringify({ cake: "Lemon" }),\n})\nconst order = await response.json()\nconsole.log(order.id) // 71',
@@ -607,8 +651,7 @@ console.log("Ana, 4 minutes later: " + (ana.open("/me").from === "copy" ? "own c
 $web.server().on("POST /reviews", (request) => {
   if (!/^application\\/json/.test(request.headers.get("Content-Type"))) return $web.json({ error: "I only read application/json" }, 415)
   try {
-    const { stars } = JSON.parse(request.body)
-    return $web.json({ id: ++id, stars }, 201)
+    return $web.json({ id: ++id, ...JSON.parse(request.body) }, 201)
   } catch {
     return $web.json({ error: "This isn't JSON" }, 400)
   }
@@ -618,12 +661,12 @@ $web.server().on("POST /reviews", (request) => {
             "const saved = await response.json()\nconsole.log(response.status, saved)",
           solution:
             'const response = await fetch("/reviews", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify(review),\n})',
-          expected: '201 {"id":12,"stars":5}',
+          expected: '201 {"id":12,"cake":"Mango","stars":5}',
           cases: [
             {
               when: "it's a bad review",
               before: 'const review = { cake: "Carrot", stars: 1 }',
-              expected: '201 {"id":12,"stars":1}',
+              expected: '201 {"id":12,"cake":"Carrot","stars":1}',
             },
           ],
           hints: [
@@ -643,7 +686,7 @@ $web.server().on("POST /reviews", (request) => {
             "Nothing, fetch refuses to send it",
           ],
           answer: 1,
-          why: "fetch turns whatever you give it into text, and that's what an object looks like as text. There's no error on your side, only a server that answers 400",
+          why: "fetch turns a plain object into text, and this is what that looks like. There's no error on your side, only a server that answers 400",
         },
         {
           kind: "quiz",
@@ -651,12 +694,12 @@ $web.server().on("POST /reviews", (request) => {
           question:
             'A customer orders -1 cakes. The server answers 400 with { "error": "count has to be 1 or more" }. What should the page do?',
           options: [
-            "Send the same order again after a second",
-            "Say that the shop is down",
+            "Send the same order again after a second, in case the server was busy",
+            "Say that something went wrong, and start with an empty form",
             "Show what's wrong with the order, and leave the form filled in",
           ],
           answer: 2,
-          why: "A 4 at the start means: change the request. The same one gets the same answer. The content of a bad answer often says what to change, so read it",
+          why: "A 400 means: change the request. The same one gets the same answer. The content of a bad answer often says what to change, so read it. A 503 or a 429 is different: those mean later",
         },
         {
           kind: "write",
@@ -697,7 +740,7 @@ $web.server().on("POST /reviews", (request) => {
         {
           kind: "read",
           title: "Did it arrive or not",
-          body: "You press Pay, and the connection drops. Did the request get lost, or only the answer? You can't tell. Sending it again is fine when twice does the same as once. That's called idempotent. `GET`, `PUT` (put this in that place) and `DELETE` are meant to be. A `POST` isn't. The way out is a number of your own: same number, same order.",
+          body: "You press Pay, and the connection drops. Did the request get lost, or only the answer? You can't tell. Sending it again is fine when twice does the same as once. That's called idempotent. `GET`, `PUT` (put this in that place) and `DELETE` are meant to be. A `POST` isn't. The way out is a key you make yourself: same key, same payment.",
           figure: "receipt",
           code: {
             lang: "text",
@@ -775,37 +818,29 @@ $web.server().on("POST /reviews", (request) => {
           kind: "write",
           title: "Try once more",
           prompt:
-            "`send(amount, key)` sends the payment. Here the money gets taken, but the first answer gets lost, so `send` fails. Write the inside of `pay`: when sending fails, send it once more, and the customer still pays only once. `newKey()` makes a key",
+            "`send(amount, key)` sends the payment. Here the money gets taken, but the first answer gets lost, so `send` fails. Write the inside of `pay`: when sending fails, send it once more, and the customer still pays only once. `crypto.randomUUID()` makes a key that nobody else has",
           lang: "js",
-          web: `let taken = 0, calls = 0
-const seen = new Set()
-$web.server().on("POST /payments", (request) => {
-  const key = request.headers.get("Idempotency-Key")
-  if (!/^k\\d+$/.test(key) || !seen.has(key)) taken += JSON.parse(request.body).amount
-  seen.add(key)
-  if (++calls === 1) throw new TypeError("Failed to fetch")
-  return $web.json({ ok: true }, 201)
-})`,
+          web: LOSSY,
           before:
-            'let last = 0\nconst newKey = () => `k${(last += 1)}`\n\nconst send = (amount, key) =>\n  fetch("/payments", {\n    method: "POST",\n    headers: {\n      "Content-Type": "application/json",\n      "Idempotency-Key": key,\n    },\n    body: JSON.stringify({ amount }),\n  })\n\nasync function pay(amount) {',
+            'const send = (amount, key) =>\n  fetch("/payments", {\n    method: "POST",\n    headers: {\n      "Content-Type": "application/json",\n      "Idempotency-Key": key,\n    },\n    body: JSON.stringify({ amount }),\n  })\n\nasync function pay(amount) {',
           after:
             "}\n\nconst response = await pay(30)\nconsole.log(response.status)",
           solution:
-            "  const key = newKey()\n  try {\n    return await send(amount, key)\n  } catch {\n    return await send(amount, key)\n  }",
+            "  const key = crypto.randomUUID()\n  try {\n    return await send(amount, key)\n  } catch {\n    return await send(amount, key)\n  }",
           sim: 'console.log("Money taken: " + taken)',
           expected: "201\nMoney taken: 30",
           cases: [
             {
-              when: "nothing gets lost",
-              web: `let taken = 0
-$web.server().on("POST /payments", (request) => { taken += JSON.parse(request.body).amount; return $web.json({ ok: true }, 201) })`,
-              expected: "201\nMoney taken: 30",
+              when: "the customer pays for two things",
+              after:
+                "}\n\nawait pay(30)\nconst response = await pay(30)\nconsole.log(response.status)",
+              expected: "201\nMoney taken: 60",
             },
           ],
           hints: [
             "To the server, a new key is a new payment. How many keys does one payment need?",
             "Make the key before the first try, and use that same one after a failure. And a promise that fails is only caught here when you wait for it here",
-            "Put newKey() in a const, then in a try return await send with the amount and the key, and do exactly the same in the catch",
+            "Put crypto.randomUUID() in a const, then in a try return await send with the amount and the key, and do exactly the same in the catch",
           ],
         },
         {
@@ -816,10 +851,10 @@ $web.server().on("POST /payments", (request) => { taken += JSON.parse(request.bo
           points: [
             "A button can't help when the connection drops or the page is reloaded: the customer or the code sends it again without knowing if the first one arrived",
             "The server has to recognize a payment it already did and give back the first answer instead of taking the money again",
-            "The page sends a key it makes once per payment and uses again for every retry of that payment",
+            "Every try of the same payment has to send the same key. So the key belongs to the order and has to survive a reload, for example because the server puts it in the page or the page stores it",
           ],
           sample:
-            "The button stops impatient fingers, but not a bad connection. If the money was taken and only the answer got lost, the customer sees an error, reloads the page and pays again. The page can't know what happened, only the server can. So for each payment we make one key and send it along, and a retry uses that same key. The server keeps the keys it has seen. When one comes back, it takes nothing and sends the same answer as the first time.",
+            "The button stops impatient fingers, but not a bad connection. If the money was taken and only the answer got lost, the customer sees an error, reloads the page and pays again. The page can't know what happened, only the server can. So each order gets one key, and every try sends that same one. It has to survive a reload, so we keep it with the order and don't make a new one each time the page opens. The server keeps the keys it has seen. When one comes back, it takes nothing and sends the same answer as the first time.",
         },
       ],
     },
@@ -827,12 +862,12 @@ $web.server().on("POST /payments", (request) => { taken += JSON.parse(request.bo
       slug: "other-sites",
       title: "Another site's data",
       summary: "Fix a CORS error in the right place",
-      minutes: 10,
+      minutes: 12,
       blocks: [
         {
           kind: "read",
           title: "It arrives, but you may not read it",
-          body: "A page on `app.example` can send a request to `api.example`, and it arrives. But the browser only lets that page read the answer when the answer says so, with `Access-Control-Allow-Origin`. That's CORS. It's there for the visitor: without it, any site you open could read your mail with your login. It isn't there for the server. Outside a browser, nobody checks it.",
+          body: "Browsers don't let a page read another site's answers. Otherwise any site you open could read your mail with your login. A page on `app.example` can send a request to `api.example`, and it arrives. But it may only read the answer when that says so, with `Access-Control-Allow-Origin`. This permission is called CORS. It protects the visitor, not the server: outside a browser, nobody checks.",
           figure: "permission",
           code: {
             lang: "text",
@@ -880,34 +915,38 @@ ask("https://evil.example")`,
           kind: "write",
           title: "Two friends",
           prompt:
-            "Only one site fits in the header, but two of your apps need it. So the API looks at who's asking. Write the inside of `headersFor`: an `origin` from `friends` gets an object with the header `Access-Control-Allow-Origin` and that origin, every other one gets an empty object",
+            "Only one site fits in the header, but two of your apps need it. So the API looks at who's asking. Write the inside of `headersFor`. An `origin` from `friends` gets an object with `Access-Control-Allow-Origin` and that origin. And because the answer depends on who asks, everyone's object has `Vary` with `Origin`, or a cache mixes them up",
           lang: "js",
+          web: `const api = $web.server("${API}")
+const askers = ["https://evil.example", "${APP}", "https://admin.example"]`,
           before:
             'const friends = [\n  "https://app.example",\n  "https://admin.example",\n]\n\nfunction headersFor(origin) {',
-          after:
-            '}\n\nconsole.log(headersFor("https://admin.example"))\nconsole.log(headersFor("https://evil.example"))',
+          after: "}",
           solution:
-            '  for (const friend of friends) {\n    if (friend === origin) return { "Access-Control-Allow-Origin": origin }\n  }\n  return {}',
+            '  for (const friend of friends) {\n    if (friend === origin) {\n      return { "Access-Control-Allow-Origin": origin, Vary: "Origin" }\n    }\n  }\n  return { Vary: "Origin" }',
+          sim: `api.on("GET /orders", (request) => ({
+  headers: { "Cache-Control": "max-age=60", ...headersFor(request.headers.get("Origin")) },
+}))
+const cdn = $web.cdn()
+for (const site of askers) {
+  const { blocked } = $web.browser({ cdn }).page(site).fetch("${API}/orders")
+  console.log(site + (blocked ? " can't read it" : " reads it"))
+}`,
           expected:
-            '{"Access-Control-Allow-Origin":"https://admin.example"}\n{}',
+            "https://evil.example can't read it\nhttps://app.example reads it\nhttps://admin.example reads it",
           cases: [
             {
               when: "a stranger's address has a friend's name in it",
-              after:
-                '}\n\nconsole.log(headersFor("https://app.example.evil.example"))\nconsole.log(headersFor("https://evil-app.example"))\nconsole.log(headersFor("https://app.example"))',
+              web: `const api = $web.server("${API}")
+const askers = ["https://app.example.evil.example", "https://evil-app.example", "http://app.example"]`,
               expected:
-                '{}\n{}\n{"Access-Control-Allow-Origin":"https://app.example"}',
-            },
-            {
-              when: "it comes over http",
-              after: '}\n\nconsole.log(headersFor("http://app.example"))',
-              expected: "{}",
+                "https://app.example.evil.example can't read it\nhttps://evil-app.example can't read it\nhttp://app.example can't read it",
             },
           ],
           hints: [
             "Which of your friends is exactly this one?",
-            "Look through the list for one that's the same from the first letter to the last. A part of the name isn't enough, because anyone can buy a longer one",
-            "Loop over friends. When one is === origin, return an object with the header. After the loop, return {}",
+            "Look through the list for one that's the same from the first letter to the last. A part of the name isn't enough, because anyone can buy a longer one. A name with dashes needs quotes in an object",
+            "Loop over friends. When one is === origin, return an object with both headers. After the loop, return one with only Vary",
           ],
         },
         {
@@ -922,6 +961,19 @@ ask("https://evil.example")`,
           ],
           answer: 1,
           why: 'It means: I know I may not read it, send it anyway. The status is 0 and the content is empty. It\'s useful for a "count this visit", never for loading data',
+        },
+        {
+          kind: "quiz",
+          title: "With the login",
+          question:
+            'The API needs to know who\'s asking, so the page sends the cookie along with fetch(url, { credentials: "include" }). The API answers with Access-Control-Allow-Origin: *. What happens?',
+          options: [
+            "The page may not read it: with a login, the answer has to name the site",
+            "It works, because * means everybody",
+            "It works, but the browser leaves out the cookie",
+          ],
+          answer: 0,
+          why: "A star would let any site read your data with your login. So the answer needs the exact site and Access-Control-Allow-Credentials: true. Browsers may still hold back cookies from other sites",
         },
         {
           kind: "quiz",
@@ -965,12 +1017,12 @@ ask("https://evil.example")`,
               why: "Pages have shown pictures from anywhere since the beginning",
             },
             {
-              text: "It sends a POST with JSON to api.example",
+              text: "It sends a POST with JSON to api.app.example",
               group: 0,
-              why: "A form could never write application/json on its envelope",
+              why: "Another word in front of the name already counts as another site here, and a form could never send JSON",
             },
             {
-              text: "It sends a DELETE to app.example",
+              text: "It sends a DELETE to app.example/orders/7",
               group: 1,
               why: "It's a DELETE, but to its own site. No other site is involved",
             },
@@ -989,9 +1041,9 @@ ask("https://evil.example")`,
         },
         {
           kind: "write",
-          title: "May it delete",
+          title: "Change and delete",
           prompt:
-            "The page on app.example wants to delete order 7 at the API. The browser knocked, and this is the API's answer. The order is still there. Write the line that's missing",
+            "The page on app.example wants to change orders with `PUT` and delete them with `DELETE`. The browser knocks before each one, and this is what the API answers. Nothing changes. Write the line that's missing, one that works for both",
           lang: "http",
           web: "",
           before: `OPTIONS /orders/7 HTTP/1.1
@@ -1001,27 +1053,29 @@ Access-Control-Request-Method: DELETE
 
 HTTP/1.1 204 No Content
 Access-Control-Allow-Origin: ${APP}`,
-          solution: "Access-Control-Allow-Methods: DELETE",
-          sim: `let there = true
-const api = $web.server("${API}").on("OPTIONS /orders/7", $web.answer()).on("DELETE /orders/7", () => {
-  there = false
+          solution: "Access-Control-Allow-Methods: PUT, DELETE",
+          sim: `const done = []
+const act = (method) => () => {
+  done.push(method)
   return { status: 204, headers: [["Access-Control-Allow-Origin", "${APP}"]] }
-})
-$web.browser().page("${APP}").fetch("${API}/orders/7", { method: "DELETE" })
-console.log("The browser sent: " + api.log.map((line) => line.split(" ")[0]).join(", then "))
-console.log("Order 7: " + (there ? "still there" : "gone"))`,
-          expected: "The browser sent: OPTIONS, then DELETE\nOrder 7: gone",
+}
+const api = $web.server("${API}").on("OPTIONS /orders/7", $web.answer()).on("PUT /orders/7", act("changed")).on("DELETE /orders/7", act("deleted"))
+for (const method of ["PUT", "DELETE"]) $web.browser().page("${APP}").fetch("${API}/orders/7", { method })
+console.log("The browser sent: " + api.log.map((line) => line.split(" ")[0]).join(", "))
+console.log("Order 7: " + (done.join(", then ") || "nothing happened"))`,
+          expected:
+            "The browser sent: OPTIONS, PUT, OPTIONS, DELETE\nOrder 7: changed, then deleted",
           hints: [
             "The question names a site and a method. The answer only says something about the site",
-            "In the reading step the answer has three lines, and here there are two",
-            "Write Access-Control-Allow-Methods, a colon, and DELETE",
+            "In the reading step the answer has one line more. It takes a list, with commas",
+            "Write Access-Control-Allow-Methods, a colon, and PUT, DELETE",
           ],
         },
         {
           kind: "write",
           title: "The whole answer",
           prompt:
-            "Now a `POST` with JSON and a login. This time the browser asks about the headers. Write the API's whole answer, starting with its first line. `Access-Control-Allow-Headers` takes a list, with commas",
+            "Now a `POST` with JSON, and with a login in a header, `Authorization`, instead of a cookie. The browser asks about both headers. Write the API's whole answer, starting with its first line. `Access-Control-Allow-Headers` takes a list, and `POST` itself needs no permission",
           lang: "http",
           web: "",
           before: `OPTIONS /orders HTTP/1.1
@@ -1055,14 +1109,14 @@ console.log("New orders: " + orders)`,
           kind: "quiz",
           title: "Twice as slow",
           question:
-            "Your page asks an API on another site for JSON, with an Authorization header. Each call takes 400 ms, though a trip is only 200. What makes all calls after the first one quicker?",
+            "Your page asks an API on another site for JSON, with an Authorization header. Each call takes 400 ms, though a trip is only 200. What makes later calls to the same address quicker?",
           options: [
             "The API's yes says how long it's good, with Access-Control-Max-Age",
             "The page sends the OPTIONS request itself, a bit earlier",
             "The page leaves out the Origin header, so nothing gets checked",
           ],
           answer: 0,
-          why: "Half of the time is the knock. With a max age the browser remembers the yes for a while and goes straight in. Another way is to put the API on the page's own site, like app.example/api. Then nobody knocks",
+          why: "Half of the time is the knock. With a max age the browser remembers the yes for a while and goes straight in. The real answer still needs its own Access-Control-Allow-Origin. Another way is to put the API on the page's own site, like app.example/api. Then nobody knocks",
         },
       ],
     },
@@ -1076,7 +1130,7 @@ console.log("New orders: " + orders)`,
         {
           kind: "read",
           title: "From Frankfurt to Jakarta",
-          body: "Sari's cake shop did well. She moved to Jakarta and now sells there too, but her server is still in Frankfurt. There's a CDN in between, and nobody ever told it what it may keep. Customers say that pages crawl, and last week someone paid twice. Go through her answers one by one.",
+          body: "Sari's cake shop did well. She moved to Jakarta and now sells there too, but her server is still in Frankfurt. There's a CDN in between, but it was told all the wrong things: keep people's orders for an hour, and no photos. Pages crawl, and last week someone paid twice. Go through her answers one by one.",
         },
         {
           kind: "write",
@@ -1086,7 +1140,7 @@ console.log("New orders: " + orders)`,
           lang: "http",
           web: "",
           before: "HTTP/1.1 200 OK\nContent-Type: image/jpeg",
-          solution: "Cache-Control: public, max-age=31536000, immutable",
+          solution: "Cache-Control: max-age=31536000",
           sim: `${TOLD}$web.server().on("GET /lemon.4f2c.jpg", $web.answer())
 const cdn = $web.cdn()
 const ana = $web.browser({ cdn }), budi = $web.browser({ cdn })
@@ -1138,50 +1192,56 @@ console.log("She opens it again: " + (people[0].open("/prices").ms ? "asks the C
           kind: "write",
           title: "My orders",
           prompt:
-            "This page lists the orders of whoever is logged in. Last week a customer saw someone else's. Write the line, so that can't happen again, and pressing the link twice in the same minute doesn't go to Frankfurt twice",
+            "This page lists the orders of whoever is logged in, and last week the CDN showed someone else's. It's 60 KB and rarely changes, but it always has to be right. Write the line, so only the customer's own browser keeps it, and asks each time",
           lang: "http",
           web: "",
-          before: "HTTP/1.1 200 OK\nContent-Type: text/html",
-          solution: "Cache-Control: private, max-age=60",
-          sim: `const server = $web.server().on("GET /my-orders", (request) => ({ ...$web.answer(), body: "orders of " + request.headers.get("Cookie").split("=")[1] }))
+          before:
+            "HTTP/1.1 200 OK\nContent-Type: text/html\nLast-Modified: Mon, 02 Nov 2026 08:00:00 GMT",
+          solution: "Cache-Control: private, no-cache",
+          sim: `const orders = { Ana: 1, Budi: 4 }
+$web.server().on("GET /my-orders", (request) => {
+  const who = request.headers.get("Cookie").split("=")[1]
+  return { ...$web.answer(), headers: [...$web.answer().headers, ["ETag", '"' + who + orders[who] + '"']], body: who + ", " + orders[who], kb: 60 }
+})
 const cdn = $web.cdn()
-const ana = $web.browser({ cdn, cookie: "user=Ana" }), budi = $web.browser({ cdn, cookie: "user=Budi" })
+const ana = $web.browser({ cdn, cookie: "user=Ana" })
+const told = { copy: "asked nobody", guess: "maybe asked nobody", checked: "asked, 304, 0 KB", server: "asked, 200, 60 KB", cdn: "from the CDN" }
 ana.open("/my-orders")
-$web.wait("50 seconds")
-ana.open("/my-orders")
-console.log("Ana pressed twice, questions to Frankfurt: " + server.log.length)
-console.log("Budi sees: " + budi.open("/my-orders").body)`,
+console.log("At the CDN: " + (cdn.has("/my-orders") ? "Ana's orders" : "nothing"))
+console.log("Ana again: " + told[ana.open("/my-orders").from])
+orders.Ana = 2
+const { from, body } = ana.open("/my-orders")
+console.log("After a new order: " + told[from] + ", " + body.split(", ")[1] + " orders")`,
           expected:
-            "Ana pressed twice, questions to Frankfurt: 1\nBudi sees: orders of Budi",
+            "At the CDN: nothing\nAna again: asked, 304, 0 KB\nAfter a new order: asked, 200, 60 KB, 2 orders",
           hints: [
-            "The CDN can't tell customers apart",
-            "Say who may keep it, and for how long",
-            "Cache-Control with private and a max-age of a minute",
+            "Two questions, one line: who may keep it, and may they use it without asking?",
+            "One word keeps the CDN out. The other one makes a browser check its copy, like with the menu that may never be old",
+            "Cache-Control with private and no-cache, and a comma between them",
           ],
         },
         {
           kind: "write",
           title: "The order that got lost",
           prompt:
-            "Write the inside of `order`. It sends `cake` as JSON to `/orders`, with a header `Idempotency-Key`, because Sari's server knows those. When nobody answers, it tries once more. It gives back `Ordered`, or `Try again later` when the last answer isn't okay or doesn't come. `newKey()` makes a key",
+            "Write the inside of `order`. It sends `cake` as JSON to `/orders`, with a header `Idempotency-Key`, because Sari's server knows those. When nobody answers, it tries once more. It gives back `Ordered`, or `Try again later` when the last answer isn't okay or doesn't come",
           lang: "js",
-          web: `let calls = 0
+          web: `${REAL_KEY}let calls = 0
 const made = new Map()
 $web.server().on("POST /orders", (request) => {
   const key = request.headers.get("Idempotency-Key")
   if (!/^application\\/json/.test(request.headers.get("Content-Type"))) return { status: 415 }
   const cake = JSON.parse(request.body)
   if (typeof cake.name !== "string") return { status: 400 }
-  if (!/^k\\d+$/.test(key)) made.set(Symbol(), cake.name)
+  if (!real(key)) made.set(Symbol(), cake.name)
   else made.set(key, cake.name)
   if (++calls === 1) throw new TypeError("Failed to fetch")
   return $web.json({ ok: true }, 201)
 })`,
-          before:
-            "let last = 0\nconst newKey = () => `k${(last += 1)}`\n\nasync function order(cake) {",
+          before: "async function order(cake) {",
           after: '}\n\nconsole.log(await order({ name: "Lemon" }))',
           solution:
-            '  const key = newKey()\n  const send = () =>\n    fetch("/orders", {\n      method: "POST",\n      headers: {\n        "Content-Type": "application/json",\n        "Idempotency-Key": key,\n      },\n      body: JSON.stringify(cake),\n    })\n  try {\n    let response\n    try {\n      response = await send()\n    } catch {\n      response = await send()\n    }\n    return response.ok ? "Ordered" : "Try again later"\n  } catch {\n    return "Try again later"\n  }',
+            '  const key = crypto.randomUUID()\n  const send = () =>\n    fetch("/orders", {\n      method: "POST",\n      headers: {\n        "Content-Type": "application/json",\n        "Idempotency-Key": key,\n      },\n      body: JSON.stringify(cake),\n    })\n  try {\n    let response\n    try {\n      response = await send()\n    } catch {\n      response = await send()\n    }\n    return response.ok ? "Ordered" : "Try again later"\n  } catch {\n    return "Try again later"\n  }',
           sim: 'console.log("Cakes in the oven: " + [...made.values()].join())',
           expected: "Ordered\nCakes in the oven: Lemon",
           cases: [
@@ -1196,6 +1256,12 @@ $web.server().on("POST /orders", (request) => {
               expected: "Try again later\nCakes in the oven:",
             },
             {
+              when: "someone orders the same cake twice",
+              after:
+                '}\n\nconsole.log(await order({ name: "Lemon" }))\nconsole.log(await order({ name: "Lemon" }))',
+              expected: "Ordered\nOrdered\nCakes in the oven: Lemon,Lemon",
+            },
+            {
               when: "it works the first time",
               web: 'const made = new Map()\n$web.server().on("POST /orders", (request) => { made.set(request.headers.get("Idempotency-Key"), JSON.parse(request.body).name); return $web.json({}, 201) })',
               after: '}\n\nconsole.log(await order({ name: "Mango" }))',
@@ -1203,7 +1269,7 @@ $web.server().on("POST /orders", (request) => {
             },
           ],
           hints: [
-            "Two different things can go wrong: no answer, and a bad one. Only the first is worth sending again",
+            "Two different things can go wrong: no answer, and a bad one. The prompt only wants a second try for the first",
             "Make the key once, before the first try. Put the sending in a small function, so the second try is the same request",
             "Try to send, catch and send again with the same key. If that fails too, give back Try again later. When there's a response, look at ok",
           ],
@@ -1212,7 +1278,7 @@ $web.server().on("POST /orders", (request) => {
           kind: "write",
           title: "The new app",
           prompt:
-            "Sari's new app at https://app.sari.example sends orders to her server too, as JSON and with a key. The browser knocks first. Write the server's whole answer",
+            "Sari's new app at https://app.sari.example sends orders to her server too, as JSON and with a key. The browser knocks first. Write the server's whole answer, for that app and nobody else",
           lang: "http",
           web: "",
           before: `OPTIONS /orders HTTP/1.1
@@ -1255,10 +1321,10 @@ console.log("Orders from another site: " + orders)`,
           points: [
             "The price: at most a minute old for anyone, because the CDN keeps the list for 60 seconds and browsers always ask the CDN",
             "The photo: a changed photo has a new name, so the page asks for an address nobody has a copy of yet",
-            "The orders: the page is private, so the CDN never keeps it, and only the customer's own browser does",
+            "The orders: the page is private, so the CDN never keeps it. Only the customer's own browser does, and it asks before it uses its copy",
           ],
           sample:
-            "After a minute nobody sees the old price. The CDN in Jakarta keeps the list for 60 seconds, and browsers ask it every time. The new photo has a new name. The price page points to that name, and nobody has a copy of it, so everyone downloads it once. The old one may lie around for a year, but no page asks for it. And orders are private now: the CDN isn't allowed to keep them, so it can't hand yours to someone else. Only your own browser has them, for a minute.",
+            "After a minute nobody sees the old price. The CDN in Jakarta keeps the list for 60 seconds, and browsers ask it every time. The new photo has a new name. The price page points to that name, and nobody has a copy of it, so everyone downloads it once. The old one may lie around for a year, but no page asks for it. And orders are private now: the CDN isn't allowed to keep them, so it can't hand yours to someone else. Only your own browser has a copy, and it asks the server each time before it shows it.",
         },
       ],
     },

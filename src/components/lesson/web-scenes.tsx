@@ -925,6 +925,69 @@ const Card = () => (
   </>
 )
 
+// Says what the cable car did in this step, so a still picture tells it too: there and
+// back, or asleep because nothing was sent.
+function Trip({
+  from,
+  to,
+  sag,
+  went,
+  delay = 0,
+}: {
+  from: Point
+  to: Point
+  sag: number
+  went: boolean
+  delay?: number
+}) {
+  const steep = Math.abs(to[1] - from[1]) > 80
+  const [a, b]: Point[] = steep
+    ? [
+        [from[0] + 6, from[1] - 40],
+        [to[0] - 36, to[1] - 4],
+      ]
+    : [
+        [from[0] + 34, from[1] - 14],
+        [to[0] - 26, to[1] - 14],
+      ]
+  const mid: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + (steep ? 0 : sag)]
+  const turn = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
+  return (
+    <>
+      <Move to={[0, 0]} show={went} delay={went ? delay : 0}>
+        <path
+          d={`M${a.join(" ")}Q${mid.join(" ")} ${b.join(" ")}`}
+          fill="none"
+          stroke={ink.dark}
+          strokeWidth={2.6}
+          strokeLinecap="round"
+          strokeDasharray="7 6"
+        />
+        {[
+          { at: a, turn: turn + 180 },
+          { at: b, turn },
+        ].map((end, k) => (
+          <g key={k} transform={`${at0(end.at)} rotate(${end.turn})`}>
+            <path d="M-3-6L8 0L-3 6Z" fill={ink.dark} />
+          </g>
+        ))}
+      </Move>
+      <Move to={from} show={!went}>
+        {[0, 1, 2].map((k) => (
+          <Label
+            key={k}
+            at={[14 + k * 11, -10 - k * 11]}
+            size={12 + k * 3}
+            fill={ink.dark}
+          >
+            z
+          </Label>
+        ))}
+      </Move>
+    </>
+  )
+}
+
 // Shelf: the page comes with a date. Until then the browser opens its own copy, also
 // when the bakery already has a new one.
 function ShelfScene({ at, wide }: SceneProps) {
@@ -982,7 +1045,8 @@ function ShelfScene({ at, wide }: SceneProps) {
           </g>
         </Move>
       )}
-      <Clock at={wide ? [324, 34] : [62, 34]} times={times} now={at} />
+      <Trip {...p} went={comes} delay={at === 3 ? 1400 : 0} />
+      <Clock at={wide ? [324, 34] : [48, 34]} times={times} now={at} />
     </Across>
   )
 }
@@ -1042,9 +1106,9 @@ function StandScene({ at, wide }: SceneProps) {
   const from: Point = wide ? [286, 104] : [18, 250]
   const to = far.to
   const left: Point = wide ? [312, 198] : [330, 356]
-  const stand: Point = wide ? [226, 206] : [82, 366]
-  const ana: Point = wide ? [48, 208] : [172, 370]
-  const budi: Point = wide ? [134, 208] : [268, 370]
+  const stand: Point = wide ? [216, 206] : [82, 366]
+  const ana: Point = wide ? [44, 208] : [172, 370]
+  const budi: Point = wide ? [128, 208] : [268, 370]
   const way = along(from, to, far.sag)
   const back = [...way].reverse()
   const trip = at === 1 || at === 3 || at === 4
@@ -1080,6 +1144,13 @@ function StandScene({ at, wide }: SceneProps) {
       >
         <Car />
       </Move>
+      <Trip
+        from={from}
+        to={to}
+        sag={far.sag}
+        went={trip}
+        delay={trip ? 1300 : 0}
+      />
       <g transform={at0(stand)}>
         <Stand
           eyes={wide ? -1 : 1}
@@ -1159,7 +1230,10 @@ function ReceiptScene({ at, wide }: SceneProps) {
   const back = [...way].reverse()
   const middle = way[5]
   const coins = at === 2 ? 2 : 1
-  const number = at === 3
+  // Another day, with a key: it gets lost once more, and then it's found again.
+  const keyed = at > 2
+  const lost = at === 1 || at === 3
+  const paid = at === 4
   const says = (
     show: boolean,
     children: ReactNode,
@@ -1200,7 +1274,7 @@ function ReceiptScene({ at, wide }: SceneProps) {
                   </Move>
                 ))}
               </g>
-              <Move to={[38, -84]} show={number}>
+              <Move to={[38, -84]} show={keyed} delay={at === 3 ? 500 : 0}>
                 <Slip w={34}>#7</Slip>
               </Move>
             </>
@@ -1210,9 +1284,9 @@ function ReceiptScene({ at, wide }: SceneProps) {
             <Bear
               eyes={-1}
               mood={at === 1 ? "calm" : "happy"}
-              left={at === 1 ? 14 : 80}
-              right={number ? -150 : -14}
-              delay={number ? 500 : 0}
+              left={at === 1 || paid ? 14 : 80}
+              right={paid ? -150 : -14}
+              delay={paid ? 500 : 0}
             />
           </g>
         </Hut>
@@ -1220,46 +1294,46 @@ function ReceiptScene({ at, wide }: SceneProps) {
       front={
         <>
           <Browser
-            eyes={at === 1 ? 0 : 1}
+            eyes={lost ? 0 : 1}
             mood={
               at === 1 ? "oh" : at === 2 ? "sad" : at === 3 ? "happy" : "calm"
             }
-            left={at === 1 ? 55 : 14}
-            right={at === 1 ? -55 : at === 0 || at === 2 ? -120 : -14}
+            left={lost ? 55 : 14}
+            right={lost ? -55 : at === 0 || at === 2 ? -120 : -14}
           >
             <Move to={[0, 0]} show={at === 0 || at === 2}>
               <Label at={[0, 6]} size={17} fill={ink.gap} mono>
                 ...
               </Label>
             </Move>
-            <Move to={[0, 0]} show={at === 1}>
+            <Move to={[0, 0]} show={lost}>
               <Label at={[0, 9]} size={26} fill={ink.red}>
                 ?
               </Label>
             </Move>
-            <Move to={[0, 0]} show={number} delay={number ? 1500 : 0}>
+            <Move to={[0, 0]} show={paid} delay={paid ? 1500 : 0}>
               <Receipt s={1.4} />
             </Move>
           </Browser>
           {says(at === 0, "POST /payments", 118, ink.red)}
           {says(at === 2, "POST /payments", 118, ink.red)}
-          {says(number, "POST /payments #7", 142, ink.red)}
+          {says(keyed, "POST /payments #7", 142, ink.red)}
         </>
       }
     >
       <Move
-        to={at === 1 ? middle : at === 3 ? p.from : p.to}
+        to={lost ? middle : paid ? p.from : p.to}
         via={
           at === 1
             ? back.slice(0, 6)
             : at === 3
-              ? [...way, ...back]
-              : at === 2
-                ? way
+              ? [...way, ...back.slice(0, 6)]
+              : paid
+                ? [...way, ...back]
                 : way
         }
-        turn={at === 1 ? 24 : 0}
-        ms={at === 3 ? 1600 : 800}
+        turn={lost ? 24 : 0}
+        ms={at > 2 ? 1500 : 800}
       >
         <Car>
           <Move to={[0, 0]} show={at === 0 || at === 2}>
@@ -1274,9 +1348,9 @@ function ReceiptScene({ at, wide }: SceneProps) {
             ? [middle[0] + (wide ? 14 : 92), middle[1] + (wide ? 108 : 112)]
             : [middle[0], middle[1] + 26]
         }
-        turn={at === 1 ? 50 : 0}
-        show={at === 1}
-        delay={at === 1 ? 600 : 0}
+        turn={lost ? 50 : 0}
+        show={lost}
+        delay={at === 1 ? 600 : at === 3 ? 1300 : 0}
         ms={700}
       >
         <Receipt />
