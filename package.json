@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "check:lessons": "node scripts/check-lessons.mjs",
     "check:runner": "node scripts/check-runner.mjs",
+    "check:react": "node scripts/check-react.mjs",
     "check:web": "node scripts/check-web.mjs",
     "check:python": "node scripts/check-python.mjs",
     "check:sql": "node scripts/check-sql.mjs",

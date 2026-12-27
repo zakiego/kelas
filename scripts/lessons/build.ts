@@ -36,6 +36,7 @@ const LANGS = new Set([
   "js",
   "python",
   "rust",
+  "jsx",
   "sql",
   "tsx",
 ])
@@ -45,7 +46,7 @@ function withColors(code: Snippet): Snippet {
   const { src, lang } = code
   if (!LANGS.has(lang)) return code
   const { tokens } = highlighter.codeToTokens(src, {
-    lang: lang === "js" ? "javascript" : lang,
+    lang: lang === "js" ? "javascript" : lang === "jsx" ? "tsx" : lang,
     theme: "vitesse-light",
   })
   const colors: ColorRun[] = []
@@ -139,6 +140,7 @@ function toCode(value: unknown): string {
 
 const hasPython = (b: Block) =>
   b.kind === "write" && (b.lang === "py" || !!b.python)
+const hasReact = (b: Block) => b.kind === "write" && b.lang === "jsx"
 const hasSql = (b: Block) => b.kind === "write" && b.lang === "sql"
 
 // One file per level and language: its steps, and an import for each figure file they
@@ -162,6 +164,9 @@ function levelFile({ lessons }: Level) {
     ),
     ...(lessons.some((l) => l.blocks.some(hasPython))
       ? [`export { pythonKit } from "/src/lib/python-kit.ts"`]
+      : []),
+    ...(lessons.some((l) => l.blocks.some(hasReact))
+      ? [`export { reactKit } from "/src/lib/react-kit.ts"`]
       : []),
     ...(lessons.some((l) => l.blocks.some(hasSql))
       ? [`export { sqlKit } from "/src/lib/sql-kit.ts"`]
