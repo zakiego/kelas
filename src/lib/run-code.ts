@@ -14,6 +14,16 @@ type ScriptResult = {
   // A promise was made that nothing resolved. That's only a mistake when the output
   // is wrong too.
   pending?: boolean
+  // Only when they were counted.
+  steps?: Steps
+}
+export type Steps = {
+  count: number
+  // It took more than MOST_STEPS and was stopped there.
+  over: boolean
+  // The built-in that more than half of them were in. "copy" is for three dots and
+  // for making a new Set, Map or array out of a list.
+  mostly?: { name: string; count: number }
 }
 // The files of a step by name. It starts with main.js.
 export type Files = Record<string, string>
@@ -126,6 +136,35 @@ export async function runScript(
       logs: [],
       error: stopped(timeoutMs),
     }
+  )
+}
+
+// Steps are counted on a program where taking too many is the point, so it needs an
+// end that's the same on every device. A phone gets here well within the two seconds.
+export const MOST_STEPS = 1_000_000
+
+const loadCounter = () =>
+  Promise.race([
+    Promise.all([import("acorn"), import("./count-steps")]),
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("The counter took too long")), SLOWEST)
+    ),
+  ])
+export const warmCounter = () => void loadCounter().catch(() => {})
+
+// Runs a js program and counts its steps. What `data` does is free.
+export async function runCounted(data: string, src: string, timeoutMs = 2000) {
+  const [acorn, { markSteps }] = await loadCounter()
+  const start = `"use strict"\n${data}\n`
+  const whole = start + src
+  return post<ScriptResult>(
+    {
+      mode: "script",
+      src: markSteps(acorn, whole, start.length) ?? whole,
+      most: MOST_STEPS,
+    },
+    timeoutMs,
+    { logs: [], error: stopped(timeoutMs) }
   )
 }
 
