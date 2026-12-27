@@ -28,7 +28,7 @@ import {
   type Grade,
 } from "@/lib/grade-write"
 import { reduceMotion } from "@/lib/motion"
-import { python } from "@/lib/python"
+import { python, usesNumpy } from "@/lib/python"
 import { recover } from "@/lib/release"
 import { warmCounter, warmRunner } from "@/lib/run-code"
 import { warmTypes } from "@/lib/type-check"
@@ -120,11 +120,11 @@ export function WriteBlock({
   }
 
   useEffect(() => {
-    warmRunner(lang, !!block.files)
+    warmRunner(lang, !!block.files && lang !== "py")
     if (block.work) warmCounter()
     if (lang === "ts") warmTypes()
-    if (lang === "py") python()?.warm()
-  }, [lang, block.files, block.work])
+    if (lang === "py") python()?.warm(usesNumpy(block))
+  }, [lang, block])
 
   // Side by side, long code scrolls inside its frame, and a longer output takes
   // room from it. The learner's own lines stay in sight next to the result.
@@ -267,7 +267,7 @@ export function WriteBlock({
           <LiveBuckets fn={visual.fn} src={drawn} onDrawn={onDrawn} />
         )}
         {visual?.kind === "plot" && (
-          <LivePlot plot={visual} lang={lang} src={drawn} onDrawn={onDrawn} />
+          <LivePlot plot={visual} block={block} src={drawn} onDrawn={onDrawn} />
         )}
         {block.files?.map((file) => (
           <GivenFile key={file.name} file={file} />
@@ -378,11 +378,12 @@ function PythonWait() {
   const { watch, state } = python()!
   const now = useSyncExternalStore(watch, state, state)
   if (now.is !== "loading") return null
+  const { what, part } = now
   return (
     <p className="mb-3 font-sans text-[0.8125rem] text-muted-foreground tabular-nums">
-      {now.part < 1
-        ? t.pythonLoading(String(Math.floor(now.part * 100)))
-        : t.pythonStarting}
+      {part < 1
+        ? t.pythonLoading[what](String(Math.floor(part * 100)))
+        : t.pythonStarting[what]}
     </p>
   )
 }

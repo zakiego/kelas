@@ -1,6 +1,7 @@
 // Loads the app's own modules in Node, with stand-ins for what only a browser has.
 // The scripts that check the lessons and the code runner share it.
 import { resolveObjectURL } from "node:buffer"
+import { readFile } from "node:fs/promises"
 import { Worker as Thread } from "node:worker_threads"
 import { createServer } from "vite"
 import { loadPyodide } from "pyodide"
@@ -73,6 +74,16 @@ globalThis.pythonHere = async () => {
     stderr: () => {},
   })
 }
+globalThis.numpyHere = async () => {
+  if (offline || lost.numpy) throw new Error("Failed to fetch")
+  const { numpy } = await pythonFiles()
+  return new Uint8Array(await readFile(numpy))
+}
+const lost = { numpy: false }
+// Only NumPy can't be downloaded, and Python is here already.
+export const loseNumpy = (gone) => {
+  lost.numpy = gone
+}
 const pythonBoot = {
   name: "python-here",
   enforce: "pre",
@@ -80,9 +91,18 @@ const pythonBoot = {
   load: (id) =>
     id === "\0python-boot"
       ? `import { makeEngine } from "/src/lib/python-engine.ts"
-         export const startPython = async () => {
-           const engine = makeEngine(await pythonHere())
-           return async (ask, limit) => engine(ask, limit)
+         export const SIZES = { python: 5, numpy: 2 }
+         export const startPython = () => {
+           const made = pythonHere().then(makeEngine)
+           return {
+             python: made.then((engine) => ({
+               ask: async (request, limit) => engine.run(request, limit),
+             })),
+             addNumpy: async () => {
+               const zip = await numpyHere()
+               ;(await made).addNumpy(zip)
+             },
+           }
          }`
       : undefined,
 }

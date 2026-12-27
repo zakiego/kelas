@@ -1,6 +1,6 @@
 import { FAIL_RUNTIME, faultText, type Fault } from "./fault"
 import { PAGE_RUNTIME } from "./page-lite"
-import { python } from "./python"
+import { python, usesNumpy } from "./python"
 import {
   MOST_STEPS,
   runCounted,
@@ -54,6 +54,8 @@ const amounts = (s: string) =>
   s
     .replace(/(?<![\w.])(-?\d+)\.0(?![\w.])/g, "$1")
     .replace(/(?<![\w.])-0(?![\w.])/g, "0")
+    // NumPy prints [10. 20.] where whole numbers give [10 20].
+    .replace(/(?<=[[\s]-?\d+)\.(?=[\s\]])(?=[^[\n]*\])/g, "")
 const matches = (got: string, want: string, lang: WriteBlock["lang"]) =>
   norm(got) === norm(want) ||
   (lang === "py" && amounts(norm(got)) === amounts(norm(want)))
@@ -87,6 +89,13 @@ const bare = (src: string, lang: WriteBlock["lang"]) => {
     .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")
 }
 
+// The step's files, with those of a case in place of the ones with the same name.
+export const filesFor = (block: WriteBlock, others: GivenFile[] = []) =>
+  (block.files ?? []).map(({ name, src }) => ({
+    name,
+    src: others.find((f) => f.name === name)?.src ?? src,
+  }))
+
 function start(
   src: string,
   block: WriteBlock,
@@ -113,8 +122,11 @@ function start(
 const lineCount = (src?: string) => (src ? src.split("\n").length : 0)
 
 // A mistake in the step's own hidden code has no line the learner can look at.
-async function runPython(src: string, sim?: string) {
-  const res = await python()!.run([src, sim].filter(Boolean).join("\n"))
+async function runPython(src: string, block: WriteBlock, files?: GivenFile[]) {
+  const res = await python()!.run([src, block.sim].filter(Boolean).join("\n"), {
+    files: filesFor(block, files),
+    numpy: usesNumpy(block),
+  })
   const { error } = res
   if (!error || !("python" in error) || error.python.line <= lineCount(src))
     return res
@@ -147,7 +159,7 @@ async function run(
   files?: GivenFile[],
   web?: string
 ) {
-  if (block.lang === "py") return runPython(src, block.sim)
+  if (block.lang === "py") return runPython(src, block, files)
   const { pending, ...res } = await start(src, block, files, web)
   // Code can leave a promise open on purpose, so that's only worth a word when the
   // output is wrong too.

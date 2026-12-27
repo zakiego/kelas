@@ -4,17 +4,27 @@ import type { PyodideInterface } from "pyodide"
 // does this in a worker (python.worker.ts) and the lesson check in Node, so both
 // grade with the same code.
 
-export type PythonRequest =
-  | { mode: "run"; src: string }
+export type PythonFileText = { name: string; src: string }
+
+export type PythonRequest = {
+  src: string
+  // Other files the code can open, or import when they end in .py.
+  files?: PythonFileText[]
+} & (
+  | { mode: "run" }
   | {
       mode: "draw"
-      src: string
       // Code like "guess(x)", worked out for each of the spots, and the places the
       // code has been.
-      line: string
+      line?: string
       walk?: string
-      spots: number[]
+      // Code like "chance(x, y)", when a spot is a place on the chart.
+      side?: string
+      // Code that gives a list of curves, each one a list of places.
+      curves?: string
+      spots: number[] | number[][]
     }
+)
 
 // What Python said, in its own words. `python-errors.ts` turns it into a sentence.
 export type PythonError = {
@@ -43,14 +53,18 @@ export type PythonReply = {
   error?: PythonError
   // It ran out of time.
   stopped?: boolean
-  drawing?: { line: (number | null)[]; walk: (number | null)[][] | null }
+  drawing?: {
+    line: (number | null)[]
+    walk: (number | null)[][] | null
+    curves: (number | null)[][][] | null
+  }
 }
 
 // Enough for any lesson. Past it, a loop prints forever.
 const MOST = 20_000
 
 const HARNESS = String.raw`
-import builtins, io, json, math, re, sys, time, traceback, warnings
+import builtins, io, json, math, os, re, shutil, sys, time, traceback, warnings
 
 warnings.simplefilter("ignore")
 # Python runs this one and only warns, but it never does what a beginner means.
@@ -95,6 +109,44 @@ def with_sleep(clock):
 time.sleep = sleep
 for name in ("time", "monotonic", "perf_counter"):
     setattr(time, name, with_sleep(getattr(time, name)))
+
+# Where a step's files are, and where the code can write its own.
+HOME = "/home/kelas"
+sys.path.insert(0, HOME)
+
+def put(files):
+    # Nothing is left over from the run before, also no module it imported.
+    os.chdir("/")
+    shutil.rmtree(HOME, ignore_errors=True)
+    os.makedirs(HOME)
+    os.chdir(HOME)
+    for name, module in list(sys.modules.items()):
+        if (getattr(module, "__file__", None) or "").startswith(HOME):
+            del sys.modules[name]
+    for file in files:
+        with open(file["name"], "w", encoding="utf-8", newline="") as f:
+            f.write(file["src"])
+    # Python remembers which files a folder had.
+    sys.path_importer_cache.pop(HOME, None)
+
+sys.dont_write_bytecode = True
+
+# NumPy, once a lesson needs it. It's imported before a learner's code asks for it,
+# because that takes a second on a phone.
+numpy = None
+
+def add_numpy():
+    global numpy
+    sys.path.append("/numpy")
+    import numpy as np
+    np.random.seed(0)
+    numpy = (np, dict(vars(np)), np.get_printoptions(), np.geterr())
+
+def reset_numpy():
+    np, names, printing, errors = numpy
+    vars(np).update(names)
+    np.set_printoptions(**printing)
+    np.seterr(**errors)
 
 LIMIT = sys.getrecursionlimit()
 BUILTINS = dict(vars(builtins))
@@ -149,7 +201,10 @@ def describe(e, src):
     bare = code.lstrip()
     return {"kind": kind, "text": text, "line": line, "code": bare.rstrip(), "indent": len(code) - len(bare), **more}
 
-def execute(src):
+def execute(src, files=()):
+    put(files)
+    if numpy:
+        reset_numpy()
     screen, was = Screen(), (sys.stdout, sys.stderr)
     # A fresh set of names, so nothing is left over from the run before.
     names = {"__name__": "__main__", "__builtins__": builtins}
@@ -176,20 +231,32 @@ def execute(src):
     return out, names
 
 def number(v):
+    # NumPy has numbers of its own, and a yes or no counts as 1 or 0.
+    if not isinstance(v, (int, float)) and not (numpy and isinstance(v, numpy[0].generic)):
+        return None
     try:
-        return float(v) if isinstance(v, (int, float)) and math.isfinite(v) else None
-    except OverflowError:
+        return float(v) if math.isfinite(v) else None
+    except (OverflowError, TypeError):
         return None
 
-def draw(src, line, walk, spots):
-    out, names = execute(src)
-    drawing = {"line": [], "walk": None}
+def draw(ask):
+    out, names = execute(ask["src"], ask.get("files") or ())
+    drawing = {"line": [], "walk": None, "curves": None}
     if "error" not in out and "stopped" not in out:
+        def places(spots):
+            return [[number(v) for v in spot] for spot in spots]
         try:
-            at = eval("lambda x: (" + line + ")", names)
-            drawing["line"] = [number(at(x)) for x in spots]
-            if walk:
-                drawing["walk"] = [[number(v) for v in spot] for spot in eval(walk, names)]
+            spots = ask["spots"]
+            if ask.get("line"):
+                at = eval("lambda x: (" + ask["line"] + ")", names)
+                drawing["line"] = [number(at(x)) for x in spots]
+            if ask.get("side"):
+                at = eval("lambda x, y: (" + ask["side"] + ")", names)
+                drawing["line"] = [number(at(x, y)) for x, y in spots]
+            if ask.get("walk"):
+                drawing["walk"] = places(eval(ask["walk"], names))
+            if ask.get("curves"):
+                drawing["curves"] = [places(curve) for curve in eval(ask["curves"], names)]
         except Exception:
             pass
     out["drawing"] = drawing
@@ -198,9 +265,9 @@ def draw(src, line, walk, spots):
 def answer(message):
     ask = json.loads(message)
     if ask["mode"] == "draw":
-        out = draw(ask["src"], ask["line"], ask.get("walk"), ask["spots"])
+        out = draw(ask)
     else:
-        out, _ = execute(ask["src"])
+        out, _ = execute(ask["src"], ask.get("files") or ())
     return json.dumps(out)
 `
 
@@ -226,7 +293,13 @@ export function makeEngine(py: PyodideInterface) {
   }
   py.setInterruptBuffer(signal as unknown as Uint8Array)
 
-  return (ask: PythonRequest, limit: number): PythonReply => {
+  // The zip from scripts/python/build-lib.ts.
+  const addNumpy = (zip: ArrayBuffer | Uint8Array) => {
+    py.unpackArchive(zip, "zip", { extractDir: "/numpy" })
+    names.get("add_numpy")()
+  }
+
+  const run = (ask: PythonRequest, limit: number): PythonReply => {
     const before = stops
     end = Date.now() + limit
     try {
@@ -241,4 +314,6 @@ export function makeEngine(py: PyodideInterface) {
       end = Infinity
     }
   }
+
+  return { run, addNumpy }
 }

@@ -18,7 +18,7 @@ import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
 import type { CodeLang } from "@/lessons/in-code"
 import type { Block } from "@/lessons/types"
-import { python } from "@/lib/python"
+import { python, usesNumpy } from "@/lib/python"
 import { takePlace, usePlace } from "@/lib/release"
 import { cn } from "@/lib/utils"
 
@@ -111,9 +111,10 @@ export function FocusPlayer({
 
   // Python is the one big download. It starts while they read the first step.
   const hasPython = blocks.some((b) => b.kind === "write" && b.lang === "py")
+  const hasNumpy = blocks.some(usesNumpy)
   useEffect(() => {
-    if (hasPython) python()?.warm()
-  }, [hasPython])
+    if (hasPython) python()?.warm(hasNumpy)
+  }, [hasPython, hasNumpy])
 
   const finished = index >= total
   const block = blocks[Math.min(index, total - 1)]

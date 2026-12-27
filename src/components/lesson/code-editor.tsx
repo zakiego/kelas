@@ -181,7 +181,7 @@ export function Colored({ src, ext }: { src: string; ext?: string }) {
   const lines = useMemo(
     () =>
       // Read as code, the slash in Path=/ would start a regex.
-      ext === "http"
+      ext && ["http", "csv", "txt"].includes(ext)
         ? null
         : parse(
             src,

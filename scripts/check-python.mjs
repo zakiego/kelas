@@ -48,13 +48,14 @@ const PROGRAMS = {
 }
 
 const dir = await mkdtemp(join(tmpdir(), "kelas-python-"))
-const real = (file) =>
+const real = (file, needs) =>
   new Promise((done) => {
     const args = [
       "run",
       "--no-project",
       "--python",
       "3.14",
+      ...(needs ? ["--with", needs] : []),
       "python",
       "-I",
       file,
@@ -71,7 +72,6 @@ await Promise.all(
     same(name, error ?? logs.join("\n"), (await real(file)).replace(/\n$/, ""))
   })
 )
-await rm(dir, { recursive: true })
 
 // --- Nothing is left over from the run before ---
 
@@ -84,8 +84,8 @@ same(
 
 // --- Mistakes ---
 
-const say = async (src) => {
-  const { error } = await python.run(src)
+const say = async (src, options) => {
+  const { error } = await python.run(src, options)
   if (!error) return ["no error", "no error"]
   if (!("python" in error)) return [error.key, error.key]
   return ["en", "id"].map(
@@ -94,6 +94,39 @@ const say = async (src) => {
 }
 // The code, the line it's about, and a word from each sentence.
 const MISTAKES = [
+  ["def f(a=1, b):\n    pass", 1, "come last", "paling belakang"],
+  ["def f(a, b):\n    pass\nf(a=1, 2)", 3, "come first", "ditulis dulu"],
+  ["def f(a):\n    pass\nf(b=2)", 3, "called b", "bernama b"],
+  ["def f(a):\n    pass\nf(1, a=2)", 3, "a twice", "dua kali"],
+  ["try:\n    x = 1\nprint(x)", 3, "an except below", "butuh except"],
+  ["raise 'no'", 1, "raise needs", "raise butuh"],
+  ["print(open('a.csv'))", 1, "called a.csv", "bernama a.csv"],
+  [
+    "class Dog:\n    def __init__(self, name):\n        self.name = name\nDog()",
+    4,
+    "Dog also needs name",
+    "Dog masih butuh name",
+  ],
+  [
+    "class Dog:\n    def __init__(self, name):\n        self.name = name\nDog('a', 2)",
+    4,
+    "Dog takes 1 value, and got 2",
+    "Dog menerima 1 nilai",
+  ],
+  [
+    "class Dog:\n    def bark():\n        pass\nDog().bark()",
+    4,
+    "has to be self",
+    "harus self",
+  ],
+  [
+    "class Dog:\n    pass\nprint(Dog().name)",
+    3,
+    "Dog has no name",
+    "Dog tidak punya name",
+  ],
+  ["t = (1, 2)\nt.append(3)", 2, "can't change", "tidak bisa diubah"],
+  ["print(min([]))", 1, "list is empty", "kosong"],
   ["if 3 > 2:\nprint('yes')", 2, "4 spaces", "4 spasi"],
   ["def f():\n\nprint(1)", 3, "after def f():", "setelah def f():"],
   ["x = 1\n  y = 2", 2, "2 spaces", "2 spasi"],
@@ -279,6 +312,101 @@ for (const [src, line, en, id] of MISTAKES) {
   if (process.argv.includes("--print")) console.log(`${a}\n${b}\n`)
 }
 
+// --- NumPy ---
+
+const ARRAYS = {
+  printing:
+    "print(np.array([1, 2, 3]), np.array([1.0, 2.5]), np.arange(4.0), np.array([[1, 20], [3, 4]]), [np.float64(1.5)], np.mean([1, 2]))",
+  "one thing to all":
+    "a = np.array([50, 100, 200])\nprint(a / 200, a + a, a[a > 60], a > 60, (a > 60).mean(), np.exp(a / 100))",
+  columns:
+    "m = np.array([[1, 220], [2, 380], [3, 620]])\nprint(m.shape, m[:, 1], m[0], m.mean(axis=0), m.sum(axis=1), m[m[:, 0] > 1])",
+  "the same dice":
+    "r = np.random.default_rng(7)\nprint(r.normal(size=3), r.integers(0, 9, 5), r.permutation(5))\nnp.random.seed(1)\nprint(np.random.rand(2))",
+  "sorting and counting":
+    "print(np.argsort([3, 1, 2]), np.unique(['b', 'a', 'b'], return_counts=True), np.median([3, 1, 2]), np.corrcoef([1, 2, 3], [1, 2, 4]))",
+  matrices:
+    "print(np.array([[1, 2], [3, 4]]) @ np.array([1, 1]), np.linalg.inv([[1, 2], [3, 4.0]]).round(2))",
+}
+await Promise.all(
+  Object.entries(ARRAYS).map(async ([name, body], i) => {
+    const src = `import numpy as np\n${body}`
+    const file = join(dir, `numpy-${i}.py`)
+    await writeFile(file, src)
+    const { logs, error } = await python.run(src, { numpy: true })
+    same(
+      `NumPy, ${name}`,
+      error ?? logs.join("\n"),
+      (await real(file, "numpy==2.4.6")).replace(/\n$/, "")
+    )
+  })
+)
+for (const [body, en, id] of [
+  ["np.array([1, 2, 3]) + np.array([1, 2])", "one is (3,)", "yang satu (3,)"],
+  ["np.array([[1, 2], [3]])", "equally long", "sama panjang"],
+  ["if np.array([1, 2]) > 1:\n    pass", "for every item", "untuk tiap isi"],
+  ["np.array([1, 2])[5]", "no number 5", "nomor 5 tidak ada"],
+  ["np.array([[1, 2]])[:, 5]", "2 columns", "2 kolom"],
+  ["np.array([1, 2])[0, 1]", "one row of numbers", "satu deret"],
+  ["np.array([[1, 2]]) @ np.array([1, 2, 3])", "2 and 3", "2 dan 3"],
+  ["np.array([1]).append(2)", "no append", "tidak punya append"],
+  ["np.zeros(2, 3)", "own parentheses", "kurung sendiri"],
+  ["np.array(['a']).mean()", "holds text", "berisi teks"],
+  ["np.array([1, 2]).sum(axis=2)", "no axis 2", "axis 2"],
+  ["np.aray([1])", "numpy has no aray", "numpy tidak punya aray"],
+  ["np.array(['a']).astype(float)", "of 'a'", "dari 'a'"],
+]) {
+  const [a, b] = await say(`import numpy as np\n${body}`, { numpy: true })
+  if (!a.startsWith("Line 2,") || !a.includes(en))
+    problems.push(`${body}\n  says: ${a}`)
+  if (!b.startsWith("Baris 2,") || !b.includes(id))
+    problems.push(`${body}\n  bilang: ${b}`)
+}
+await python.run(
+  "import numpy as np\nnp.mean = 3\nnp.set_printoptions(precision=1)",
+  { numpy: true }
+)
+same(
+  "the next run has its own NumPy",
+  (
+    await python.run(
+      "import numpy as np\nprint(np.mean([1, 2]), np.array([0.123]))",
+      { numpy: true }
+    )
+  ).logs,
+  ["1.5 [0.123]"]
+)
+await rm(dir, { recursive: true })
+
+// --- Files ---
+
+const FILES = [
+  { name: "sales.csv", src: "item,price\ntea,3\ncake,5\n" },
+  { name: "shop.py", src: "TAX = 2\ndef total(n):\n    return n + TAX" },
+]
+same(
+  "a file and a module",
+  (
+    await python.run(
+      "import csv, shop\nwith open('sales.csv') as f:\n    for row in csv.DictReader(f):\n        print(row['item'], shop.total(int(row['price'])))\nwith open('new.txt', 'w') as f:\n    f.write('hi')\nprint(open('new.txt').read())",
+      { files: FILES }
+    )
+  ).logs,
+  ["tea 5", "cake 7", "hi"]
+)
+same(
+  "a module with the same name and other code",
+  (
+    await python.run("import shop\nprint(shop.TAX)", {
+      files: [{ name: "shop.py", src: "TAX = 9" }],
+    })
+  ).logs,
+  ["9"]
+)
+for (const src of ["import shop", "open('new.txt')"])
+  if (!(await python.run(src)).error)
+    problems.push(`left over from the run before: ${src}`)
+
 // --- Nothing runs forever ---
 
 for (const src of [
@@ -287,7 +415,7 @@ for (const src of [
   "x = 0\nwhile True:\n    try:\n        x = x + 1\n    except Exception:\n        pass",
 ]) {
   const began = performance.now()
-  const { error, logs } = await python.run(src, 300)
+  const { error, logs } = await python.run(src, { limit: 300 })
   same(`stops: ${src}`, error, { key: "stopped", args: ["0.3"] })
   if (performance.now() - began > 1500) problems.push(`too late: ${src}`)
   if (logs.length > 50) problems.push(`prints ${logs.length} lines: ${src}`)
@@ -297,7 +425,7 @@ same(
   (
     await python.run(
       "try:\n    while True:\n        pass\nexcept:\n    print('done')",
-      300
+      { limit: 300 }
     )
   ).error?.key,
   "stopped"
@@ -337,12 +465,26 @@ same(
       [1, 2.5],
       [2, 5],
     ],
+    curves: null,
   }
 )
 same(
   "nothing to draw",
   await python.draw("def guess(x):\n    pass", { line: "guess(x)" }, [1]),
-  { line: [null], walk: null }
+  { line: [null], walk: null, curves: null }
+)
+same(
+  "a border and two curves",
+  await python.draw(
+    "import numpy as np\ndef chance(x, y):\n    return np.float64(x > y)",
+    { side: "chance(x, y)", curves: "[[[1, 2]], [[3, np.int64(4)]]]" },
+    [
+      [0, 1],
+      [2, 1],
+    ],
+    { numpy: true }
+  ),
+  { line: [0, 1], walk: null, curves: [[[1, 2]], [[3, 4]]] }
 )
 
 // --- Spaces ---
@@ -407,6 +549,20 @@ same("what a method gives", names('w = "a b".split()\nw.ap'), ["append"])
 same("text", names('name = "ana"\nname.up'), ["upper"])
 same("a dictionary", names('ages = {"ana": 3}\nages.i'), ["items"])
 same("a name from the given code", names("pr", "price = 3"), ["price", "print"])
+same("an array", names("import numpy as np\na = np.array([1])\na.me"), ["mean"])
+same("a module's functions", names("import numpy as np\nnp.me"), [
+  "mean",
+  "median",
+])
+const DOG =
+  "class Dog:\n    def __init__(self, name):\n        self.name = name\n    def bark(self):\n        return 1\n"
+same("a class's own fields", names("self.n", `${DOG}    def f(self):`), [
+  "name",
+])
+same("what an object has", names('rex = Dog("Rex")\nrex.', DOG), [
+  "name",
+  "bark",
+])
 same("nothing for a value it can't follow", names("x = f()\nx."), [])
 same("nothing in text", names('x = "pri'), [])
 same("nothing in a comment", names("# pri"), [])

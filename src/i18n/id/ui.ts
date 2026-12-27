@@ -250,9 +250,19 @@ export const ui: Ui = {
       "Ada bagian aplikasi yang gagal dimuat, jadi percobaan ini tidak dihitung. Cek koneksimu, lalu tekan Jalankan lagi",
     hint: (n) => `Petunjuk ${n}.`,
     noHints: "Bingung? Caranya ada di pelajaran sebelum ini",
-    pythonLoading: (percent) =>
-      `Mengambil Python, ${percent}%. Ukurannya 5 MB, dan cuma sekali ini`,
-    pythonStarting: "Menyalakan Python",
+    pythonLoading: {
+      python: (percent) =>
+        `Mengambil Python, ${percent}%. Ukurannya 5 MB, dan cuma sekali ini`,
+      numpy: (percent) =>
+        `Mengambil NumPy, ${percent}%. Ukurannya 2 MB, dan cuma sekali ini`,
+      both: (percent) =>
+        `Mengambil Python dan NumPy, ${percent}%. Ukurannya 7 MB, dan cuma sekali ini`,
+    },
+    pythonStarting: {
+      python: "Menyalakan Python",
+      numpy: "Menyalakan NumPy",
+      both: "Menyalakan Python dan NumPy",
+    },
     power: "^ bukan pangkat di Python. Pangkat ditulis **, misalnya 3 ** 2",
     oneWay: "Ini salah satu cara menulisnya. Sekarang ketik sendiri",
     untyped: (name) => `${name} belum punya type`,

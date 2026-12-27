@@ -255,9 +255,20 @@ export const en = {
       "Part of the app didn't load, so this try doesn't count. Check your connection and press Run again",
     hint: (n: number) => `Hint ${n}.`,
     noHints: "Stuck? The lessons before this one teach it",
-    pythonLoading: (percent: string) =>
-      `Getting Python, ${percent}%. It's 5 MB, and only the first time`,
-    pythonStarting: "Starting Python",
+    // NumPy is a part that only some lessons need.
+    pythonLoading: {
+      python: (percent: string) =>
+        `Getting Python, ${percent}%. It's 5 MB, and only the first time`,
+      numpy: (percent: string) =>
+        `Getting NumPy, ${percent}%. It's 2 MB, and only the first time`,
+      both: (percent: string) =>
+        `Getting Python and NumPy, ${percent}%. It's 7 MB, and only the first time`,
+    },
+    pythonStarting: {
+      python: "Starting Python",
+      numpy: "Starting NumPy",
+      both: "Starting Python and NumPy",
+    },
     power: "^ isn't a power in Python. That's **, like 3 ** 2",
     oneWay: "One way to write it. Now type it in yourself",
     untyped: (name: string) => `${name} has no type written on it`,
