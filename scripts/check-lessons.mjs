@@ -36,6 +36,8 @@ const KEPT = [
   /\bhi dan you\b/g,
   /\bnot sold\b/gi,
   /\bNot enough cash\b/g,
+  /\blist\[0\]/g,
+  /\bPage</g,
 ]
 const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 
@@ -54,7 +56,8 @@ function words(where, english, other) {
   if (!other.trim()) bad(where, "is empty")
   const left = ENGLISH.exec(strip(other))
   if (left) bad(where, `English word "${left[0]}": ${other}`)
-  if (english === other && !SAME_OK.test(other))
+  // A card can be nothing but code.
+  if (english === other && strip(other).trim() && !SAME_OK.test(other))
     bad(where, `not translated: ${other}`)
 }
 
@@ -113,6 +116,7 @@ function text(b) {
     hints: b.hints,
     cases: b.cases?.map((c) => c.when),
     probes: b.types?.probes?.map((p) => p.say),
+    again: b.types?.again?.map((a) => a.say),
     needs: b.needs?.say,
     axes: b.visual?.axes,
   }
@@ -125,6 +129,7 @@ const logic = (b) =>
     code: b.code && b.code.lang,
     cases: b.cases?.map((c) => ({ ...c, when: 0 })),
     probes: b.types?.probes?.map((p) => ({ ...p, say: 0 })),
+    again: b.types?.again?.map((a) => ({ ...a, say: 0 })),
     types: b.types?.typed,
     needs: String(b.needs?.match),
     visual: b.visual && { ...b.visual, axes: 0 },
@@ -262,6 +267,8 @@ for (const [p, path] of english.paths.entries()) {
         .concat(
           block.sim,
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
+          block.types?.probes?.map((p) => p.code).join("\n"),
+          'String(5) Number("5")',
           "break split atob Date.now() exp $ true false name=value tokens.delete(id) Map"
         )
         .join("\n")

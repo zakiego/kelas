@@ -96,6 +96,7 @@ function describe(block: Block, i: number) {
       return [
         head,
         `Question: ${block.question}`,
+        block.code && `Code:\n${clip(block.code.src)}`,
         `The learner puts each card in a group: ${block.groups.join(" / ")}. A wrong try only says how many are right. From the third one, each card is marked.`,
         ...block.items.map(
           (item, j) =>
