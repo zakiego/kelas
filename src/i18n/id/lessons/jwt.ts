@@ -7,7 +7,7 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
   levels: {
     basic: {
       goal: "membaca token, mengeceknya, dan menjelaskan kenapa token tidak bisa dipalsukan",
-      needs: "Function di JavaScript, dan apa itu hash",
+      needs: "JavaScript Dasar, dan apa itu hash",
     },
   },
   lessons: {
@@ -181,7 +181,7 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
         {
           title: "Buka atau tidak",
           prompt:
-            "Pemindai menyegel ulang token itu dan mendapat `seal`. Tulis isi `gate`: kembalikan `fake` kalau signature di token berbeda, `expired` kalau waktunya sudah lewat, dan `come in` untuk sisanya. `!==` artinya tidak sama",
+            "Pemindai menyegel ulang token itu dan mendapat `seal`. Tulis isi `gate`: kembalikan `fake` kalau signature di token berbeda, `expired` kalau waktunya sudah lewat, dan `come in` untuk sisanya",
           cases: [
             "token palsu yang juga sudah kedaluwarsa",
             "berakhir tepat di detik ini",

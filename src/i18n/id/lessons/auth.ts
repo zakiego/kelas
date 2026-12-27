@@ -9,7 +9,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
   levels: {
     basic: {
       goal: "mengenali siapa yang meminta dan memilih tempat menyimpan login",
-      needs: "Apa itu JWT, dan cara memakai Map",
+      needs: "JavaScript Dasar, apa itu JWT, dan cara memakai Map",
     },
     intermediate: { goal: "melindungi login dari script jahat dan situs lain" },
     advanced: { goal: "merancang login dan menjelaskan alasan tiap pilihan" },
@@ -38,7 +38,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
         {
           title: "Bukan pintumu",
           prompt:
-            "Halaman ini untuk admin. Budi punya akun di sini, tapi tetap tidak boleh masuk. Tulis pengecekan yang belum ada. Tanda `!` di depan sebuah nilai artinya bukan",
+            "Halaman ini untuk admin. Budi punya akun di sini, tapi tetap tidak boleh masuk. Tulis pengecekan yang belum ada",
           cases: ["Siti bukan admin dan Budi admin"],
           hints: [
             "Server tahu persis siapa Budi, jadi login ulang tidak akan membantu",
@@ -421,7 +421,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
         {
           title: "Logout perangkat lain",
           prompt:
-            "Seseorang mau logout dari semua perangkatnya yang lain. `here` itu token perangkat yang sedang dipakai, jadi jangan dihapus, dan token milik orang lain juga jangan. `tokens.delete(id)` membatalkan satu token, `!==` artinya tidak sama, dan `&&` di antara dua pengecekan artinya dua-duanya",
+            "Seseorang mau logout dari semua perangkatnya yang lain. `here` itu token perangkat yang sedang dipakai, jadi jangan dihapus, dan token milik orang lain juga jangan. `tokens.delete(id)` membatalkan satu token",
           cases: [
             "Ana melakukannya dari perangkat dengan r_52c9",
             "Budi cuma login di satu perangkat",
@@ -508,7 +508,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
         {
           title: "Kasus 5: pemeriksaan",
           prompt:
-            "Ini semua cookie login. Cetak nama tiap cookie yang belum terkunci dengan benar, dan jangan cetak nama yang sama dua kali. `||` di antara dua pengecekan artinya minimal satu",
+            "Ini semua cookie login. Cetak nama tiap cookie yang belum terkunci dengan benar, dan jangan cetak nama yang sama dua kali",
           cases: ["yang bermasalah cuma cookie bernama login"],
           hints: [
             "Cookie login butuh kedua flag. Berapa yang harus hilang sampai jadi masalah?",

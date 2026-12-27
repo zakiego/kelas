@@ -15,7 +15,7 @@ export const auth = definePath({
     {
       id: "basic",
       goal: "tell who's asking and pick where a login lives",
-      needs: "What a JWT is, and how to use a Map",
+      needs: "JavaScript Basic, what a JWT is, and how to use a Map",
       lessons: [
         {
           slug: "who",
@@ -61,7 +61,7 @@ export const auth = definePath({
               kind: "write",
               title: "Not your door",
               prompt:
-                "This page is for admins. Budi has an account here, but still shouldn't get in. Write the check that's missing. A `!` in front of a value means not",
+                "This page is for admins. Budi has an account here, but still shouldn't get in. Write the check that's missing",
               lang: "js",
               before:
                 "function openAdminPage(user) {\n  if (user === null) return 401",
@@ -875,7 +875,7 @@ export const auth = definePath({
               kind: "write",
               title: "Log out the other devices",
               prompt:
-                "Someone logs out all their other devices. `here` is the token of the one they're using now, so it stays, and so do other people's tokens. `tokens.delete(id)` cancels one, `!==` means not the same, and `&&` between two checks means both",
+                "Someone logs out all their other devices. `here` is the token of the one they're using now, so it stays, and so do other people's tokens. `tokens.delete(id)` cancels one",
               lang: "js",
               before:
                 TOKENS +
@@ -1004,7 +1004,7 @@ export const auth = definePath({
               kind: "write",
               title: "Case 5: the audit",
               prompt:
-                "These are all login cookies. Print the name of each one that isn't locked down yet, and never print a name twice. `||` between two checks means at least one",
+                "These are all login cookies. Print the name of each one that isn't locked down yet, and never print a name twice",
               lang: "js",
               before:
                 'const cookies = [\n  { name: "token", httpOnly: true, secure: true },\n  { name: "session", httpOnly: true, secure: false },\n  { name: "refresh", httpOnly: false, secure: true },\n  { name: "remember", httpOnly: false, secure: false },\n]\n\nfor (const cookie of cookies) {',
