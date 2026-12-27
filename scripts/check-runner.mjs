@@ -139,6 +139,15 @@ same(
   "1970-01-01T00:00:00.000Z 1577836800000 true"
 )
 same(
+  "a timer calls with the window as this, not with our timer",
+  await run(
+    `"use strict"
+    const box = { id: 1, show() { console.log(this === globalThis, this.at, this.fn) } }
+    setTimeout(box.show, 5)`
+  ),
+  "true undefined undefined"
+)
+same(
   "a run doesn't leave timers for the next one",
   (await run(
     `setTimeout(() => console.log("late"), 9); throw new Error("x")`
@@ -154,6 +163,11 @@ same(
     `console.log([undefined, NaN, 1], { a: undefined }, undefined, NaN, new Error("no"), [new TypeError('a "b"')], Promise.resolve(), [(async () => {})()], null, [null])`
   ),
   `[undefined,NaN,1] {"a":undefined} undefined NaN Error: no [TypeError: a "b"] Promise [Promise] null [null]`
+)
+same(
+  "sets and maps",
+  await run(`console.log(new Set(["a", "b"]), [new Map([["a", 1]])])`),
+  `Set(2) ["a","b"] [Map(1) [["a",1]]]`
 )
 same(
   "our own names stay ours",
@@ -408,6 +422,11 @@ const STEPS = {
     "",
     `class Q { shift() { return 1 } }\nnew Q().shift()`,
     0,
+  ],
+  "with a question mark": [
+    five,
+    `const none = null\nconsole.log(list?.includes(1), none?.includes(1), none?.map((n) => n).length)`,
+    3,
   ],
   "splitting text": ["", `"a,b".split(",")`, 3],
   "work after a wait": [five, `await 0\nfor (const n of list) await n`, 5],

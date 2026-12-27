@@ -180,6 +180,7 @@ export const ui: Ui = {
     progress: "Progres pelajaran",
     noHelp: "Kamu langsung ke checkpoint, jadi tidak ada petunjuk",
     selectToAsk: "Pilih teks untuk menanyakannya",
+    codeLang: "Bahasa pemrograman",
     kinds: {
       read: "Pelajari",
       "hash-lab": "Coba",
@@ -252,6 +253,7 @@ export const ui: Ui = {
     pythonLoading: (percent) =>
       `Mengambil Python, ${percent}%. Ukurannya 5 MB, dan cuma sekali ini`,
     pythonStarting: "Menyalakan Python",
+    power: "^ bukan pangkat di Python. Pangkat ditulis **, misalnya 3 ** 2",
     sqlLoading: "Mengambil database. Ukurannya 0,4 MB, dan cuma sekali ini",
     boundOne: "Isi tanda ?",
     boundMany: "Isi setiap tanda ?, sesuai urutan",

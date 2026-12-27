@@ -7,6 +7,7 @@ import {
   type PathText,
   type TrackTexts,
 } from "@/i18n/lesson-text"
+import { algorithms } from "./paths/algorithms"
 import { auth } from "./paths/auth"
 import { go } from "./paths/go"
 import { hashTables } from "./paths/hash-tables"
@@ -16,6 +17,7 @@ import { howTheWebWorks } from "./paths/how-the-web-works"
 import { javascript } from "./paths/javascript"
 import { jwt } from "./paths/jwt"
 import { machineLearning } from "./paths/machine-learning"
+import { passwords } from "./paths/passwords"
 import { python } from "./paths/python"
 import { sql } from "./paths/sql"
 import { typescript } from "./paths/typescript"
@@ -33,6 +35,8 @@ const paths = [
   uiSdk,
   hashing,
   hashTables,
+  algorithms,
+  passwords,
   jwt,
   auth,
   go,

@@ -34,7 +34,7 @@ const makeTally = (most) => {
   const STOPS = new Set(["find", "findIndex", "findLast", "findLastIndex", "some", "every"])
   // These cost what they make, not what they're called on.
   const MAKES = new Set(["slice", "concat", "flat"])
-  return {
+    const tally = {
     round: () => add(1),
     call: () => add(1),
     all: (v) => { add(sizeOf(v), "copy"); return v },
@@ -52,6 +52,7 @@ const makeTally = (most) => {
       add(COST[name] ? COST[name](on, n, args) : n, name)
       return on[name](...args)
     },
+        maybe: (on, ...rest) => (on === null || on === undefined ? undefined : tally.use(on, ...rest)),
     // What the page gets: how many, and the built-in most of them were in.
     report: () => {
       const [name, count] = [...inside].reduce((a, b) => (b[1] > a[1] ? b : a), ["", 0])
@@ -59,5 +60,6 @@ const makeTally = (most) => {
     },
     stopped: (e) => e === TOO_MANY,
   }
+  return tally
 }
 `

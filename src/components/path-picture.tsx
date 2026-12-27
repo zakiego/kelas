@@ -112,6 +112,13 @@ const seal = (cx: number, cy: number, r: number) =>
     )
   })
 
+// Which of 16 slots are left after each look for the one in slot 10, all the way down
+// to that one.
+const HALVES = [16, 8, 4, 2, 1].map((n) => {
+  const from = Math.floor(10 / n) * n
+  return Array.from({ length: n }, (_, i) => from + i)
+})
+
 const ART: Record<Slug, Art> = {
   // A list: values in numbered slots, one more on its way in.
   javascript: {
@@ -523,6 +530,74 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A password as dots, and the salt that goes in with it.
+  passwords: {
+    hue: 285,
+    scene: (
+      <>
+        <rect
+          x={48}
+          y={150}
+          width={304}
+          height={70}
+          rx={20}
+          strokeWidth={1.5}
+          className={card}
+        />
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <circle key={i} cx={86 + i * 34} cy={185} r={9} className={ink} />
+        ))}
+        <path
+          d="M290 168v34"
+          strokeWidth={4}
+          strokeLinecap="round"
+          className="stroke-(--pic-mid)"
+        />
+        <g transform="translate(262 78) rotate(-128)">
+          <path
+            d="M-26 40-32-16H32L26 40Q26 46 20 46H-20Q-26 46-26 40Z"
+            strokeWidth={1.5}
+            className={card}
+          />
+          <path d="M-30.500 2H30.500L27.500 26H-27.500Z" className={mid} />
+          <path d="M-32-16Q-32-44 0-44T32-16Z" className={ink} />
+        </g>
+        {[
+          [208, 112],
+          [190, 126],
+          [214, 132],
+          [178, 108],
+          [198, 142],
+          [172, 134],
+        ].map(([x, y]) => (
+          <rect
+            key={x}
+            x={x}
+            y={y}
+            width={7}
+            height={7}
+            rx={1.5}
+            className={ink}
+          />
+        ))}
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={4} y={14} width={40} height={20} rx={7} className={mid} />
+        {[13, 22, 31].map((x) => (
+          <circle key={x} cx={x} cy={24} r={3.2} className={ink} />
+        ))}
+        <path
+          d="M38 19v10"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          className={line}
+        />
+      </>
+    ),
+  },
+
   // A ticket in three parts, the last one sealed.
   jwt: {
     hue: 55,
@@ -746,6 +821,52 @@ const ART: Record<Slug, Art> = {
           strokeDasharray="3 3"
           className={line}
         />
+      </>
+    ),
+  },
+
+  // Cutting a list in half until one is left.
+  algorithms: {
+    hue: 272,
+    scene: HALVES.map((left, row) =>
+      left.map((slot) => (
+        <rect
+          key={`${row}-${slot}`}
+          x={33 + slot * 21}
+          y={42 + row * 38}
+          width={18}
+          height={28}
+          rx={5}
+          strokeWidth={1.5}
+          className={slot === 10 ? ink : row % 2 ? soft : card}
+        />
+      ))
+    ),
+    mark: (
+      <>
+        {[0, 1, 2, 3].map((i) => (
+          <rect
+            key={i}
+            x={6 + i * 9.5}
+            y={7}
+            width={7.5}
+            height={9}
+            rx={2}
+            className={i === 2 ? ink : mid}
+          />
+        ))}
+        {[2, 3].map((i) => (
+          <rect
+            key={i}
+            x={6 + i * 9.5}
+            y={20}
+            width={7.5}
+            height={9}
+            rx={2}
+            className={i === 2 ? ink : mid}
+          />
+        ))}
+        <rect x={25} y={33} width={7.5} height={9} rx={2} className={ink} />
       </>
     ),
   },

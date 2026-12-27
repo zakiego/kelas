@@ -41,7 +41,7 @@ Swapping a `write` step for a choice never makes it easier. The options have to 
 - Use a typed question only when writing the code is what teaches the idea, see [Pick the step type](#pick-the-step-type). Nobody should have to type a label or copy a value. Zaki, about a step that wanted an array of "rule" and "examples": "Ini aneh deh soalnya, mestinya pilihan aja".
 - Typed questions start from an empty editor. The prompt says what the result should do, never which word to type.
 - Ask about a situation the text didn't show. If copying the example passes, it's not a question.
-- Every sign and method a solution needs has to be shown before it: in an earlier step, in JavaScript Basic, or in the prompt. The check does this for `js`, `py` and `sql` ✓. For the other languages, look yourself.
+- Every sign and method a solution needs has to be shown before it: in an earlier step, in JavaScript Basic, in JavaScript Intermediate when the level's `needs` says so, or in the prompt. The check does this for `js`, `py` and `sql` ✓. For the other languages, look yourself.
 - An `http` step prints what happens in a sentence: who asked the server again, what Budi sees, which page may read the answer. Never print the header back. Several headers can be right, and the learner has to see what a wrong one does.
 - Check code by running it, with `cases` whose values aren't on screen ✓. A step can only go without when nothing could change, like a fixed line of text.
 - A `ts` step checks the types too, not only the output. Write `probes` for what should fit and what shouldn't, with `any` in mind. When the answer has to keep up with a change, like a new status, add `again`: the same answer with other given code. Use `needs` to refuse `any` only where it would dodge the point.
@@ -89,6 +89,13 @@ A checkpoint is one small, real job that needs the level's lessons together. It'
 - Swap an analogy that doesn't land. The figure has to fit both.
 - Use the glossary, and add a row when a new term comes up twice.
 - Facts mean exactly the same in both.
+
+## Python and JavaScript in one lesson
+
+- Only where the idea has nothing to do with the language, like machine learning Basic. CURRICULUM.md says which levels.
+- The words fit both. Write "keep it in a variable", not "keep it in a const". What has to differ is `{{Python|JavaScript}}`, and names change by themselves. See the README.
+- Each language is written the way its people write it: `snake_case`, `for row in rows`, and no `sum` as a name in Python.
+- What a step prints comes from running it in that language. 325.0 and 325 are both fine as an answer.
 
 ## Facts
 

@@ -183,6 +183,7 @@ export const en = {
     progress: "Lesson progress",
     noHelp: "You're here before the lessons, so there are no hints",
     selectToAsk: "Select text to ask about it",
+    codeLang: "Programming language",
     kinds: {
       read: "Learn",
       "hash-lab": "Try it",
@@ -257,6 +258,7 @@ export const en = {
     pythonLoading: (percent: string) =>
       `Getting Python, ${percent}%. It's 5 MB, and only the first time`,
     pythonStarting: "Starting Python",
+    power: "^ isn't a power in Python. That's **, like 3 ** 2",
     sqlLoading: "Getting the database. It's 0.4 MB, and only the first time",
     // In front of what a ? in the query stands for.
     boundOne: "What the ? is",

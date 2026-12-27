@@ -45,6 +45,10 @@ Glossary, the same in every path:
 | ticket (a promise) | struk |
 | counter (of a shop, for `export`) | etalase |
 | backpack (a closure) | ransel |
+| cook, line (of tasks) | juru masak, antrean |
+| notes on his board (microtasks) | catatan di papannya |
+| string (of a balloon, a reference) | tali |
+| leak | kebocoran memori |
 | load (from a server) | muat, memuat |
 | address (of a page) | alamat |
 | answer (of a server) | jawaban |
@@ -52,12 +56,16 @@ Glossary, the same in every path:
 | lock (https) | gembok |
 | envelope, postcard, box | amplop, kartu pos, kotak |
 | slope (of the loss) | kemiringan |
+| scaling, baseline | scaling, baseline |
 | valley, hill | lembah, bukit |
 | piece (of a word) | potongan |
 | chance, slice (of a wheel) | peluang, irisan |
 | likely | peluangnya besar, paling mungkin (never "mungkin" alone, that's maybe) |
 | the desk | meja |
 | hallucination | halusinasi |
+| tool, slip (what a model fills in) | alat, formulir |
+| booking (of a room) | reservasi (pesanan is for a shop or food) |
+| guide, handbook | buku panduan, buku pegangan |
 | job ad (a function type) | lowongan kerja |
 | blank, label (of a generic) | bagian kosong, label |
 | drawer (of a `Record`) | laci |
@@ -66,8 +74,15 @@ Glossary, the same in every path:
 | gate, mold (a conditional type, `infer`) | gerbang, cetakan |
 | tag on a key (a brand) | gantungan kunci |
 | vet for cats (variance) | dokter kucing |
+| step (of work) | langkah |
+| round (of a loop) | putaran |
+| look (at one item) | kali lihat |
+| sorted | terurut, diurutkan |
+| print (a hash as a fingerprint) | sidik jari |
+| lock (what protects an account) | pengaman, because kunci is also the key |
+| reset link, spare key | link reset, kunci cadangan |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -277,6 +292,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Facts the drawings must keep: 301, 1831 and 8396 are GPT-2's real numbers for st, raw and berry. The slices are the same chances (60, 30, 10) to the power of 1 / temperature, at 1, 0.5 and 2, and the ten spins are the rounded average. The needle stands on the name of the last spin. The oldest note goes first, and saying it again is a new note.
   - Two fresh readers saw only the pictures. After the first one the characters got arms that touch things, the dial and the wheel are connected, the names on the wheel have nothing to do with heat, the blocks only turn lime once they're placed, and the right answers stand under the posters. The second one missed a person in the desk scene, so the customer hands over the notes on a wide screen. On a phone there's no room for that.
   - `token-lab` is a step where the learner types and sees real tokens, each with its number. It isn't a chart or a demo in a figure, because trying your own name is the point. When the list can't load, it says so with a button and nothing counts as wrong.
+  - Intermediate has five more scenes in `llm-build-scenes.tsx`, with a second character: a mouse with a red scarf who is your code. The mole only ever reads and writes, and the mouse fetches, looks, checks and opens the box. Never let the mole touch the keys, the drawers or the money, because that's the point of the level. In Indonesian the mole is tikus tanah, so the mouse is always "tikus bersyal merah".
+  - In the injection scene the mole falls for the order. What stops the harm is the mouse asking a person, never the mole getting wiser.
 - 2026-12-28, TypeScript scenes: three drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is a parcel depot at night, in the path's own blue (hue 245), in `typing-world.tsx`. Ana and Budi come from `program-world.tsx`, so they look the same as on Ana's street.
   - Blank: a machine passes pots on. `any` drops the label, so Ana finds out by tasting. `<T>` shows the label it read and puts the same one back. The pot isn't see-through, because the label is all you know.
@@ -312,6 +329,13 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A slow answer still counts as a try and earns hints, but the message starts with "Your answer is right" and isn't red, because nothing in it is wrong. It gives both numbers, and says so when most steps hide inside something like `includes`, because that looks like one step.
   - A quick answer shows its number too, under Correct.
   - Code that never ends is stopped at a million steps instead of after two seconds, so that's the same everywhere too.
+- 2026-12-28, machine learning in Python: every step of Machine learning Basic can be done in Python or JavaScript. Zaki: "Kita perlu menambahkan python deh, karena ML ini kan bahasa commonnya pakai python". The orchestrator thread asked for Python as the default and JavaScript as a choice, because Zaki had started this path in JavaScript. How it works is the agent's pick, not Zaki's.
+  - The switch sits at the top of the step, not behind the gear, because it changes what the step asks for. It's on every step, also on reading ones, so it's always in the same place.
+  - Switching keeps everything: the step you're on, what's typed in either language, and what's done. A step that's done in one language is done, but it can be done again in the other, and it doesn't show the answer there.
+  - The explanations are the same text. Only names and a few words differ, like list and array.
+  - Someone who picks JavaScript never downloads Python.
+  - Python prints `325.0` where JavaScript prints `325`. The lessons show what Python really prints, but 750 and 750.0 both count, because that isn't what a step is about.
+  - scikit-learn is only shown to read. It would be another 21.6 MB to download, for two lines.
 - 2026-12-28, web scenes: six drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is a snowy valley at dawn (hue 325), in `web-world.tsx`. A browser is a window on legs with its eyes in the bar on top, and what it shows is the page. The server is a bear behind a bakery's counter. What travels between them hangs in a cable car, so distance and "on the way" are something you see.
   - One role each, the same in every scene: the owl with the book is DNS and only has the number, the fox is whoever reads along. A request is an envelope or a slip, an answer is the page itself. Ana's browser is blue and Budi's is green, with their names next to them.
@@ -337,6 +361,33 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Only what never works says so right away: no first line, a space before the colon, a small-letter method, an ETag without quotes, a header under an empty line.
   - It has no guesses. Where browsers differ, like how long to keep a page that says nothing, it takes the careful side: not kept.
   - Cookie steps still run on the old, smaller reader, so nothing that was right before can turn wrong.
+- 2026-12-28, box and shelf: the last two figures with labeled boxes are drawn scenes now, under Zaki's "ILUSTRASI BENERAN ILUSTRASI" and "Semua sih harus diredesign". The rest of this entry is the agent's pick, not Zaki's.
+  - They play in Ana's room, in `home-world.tsx`, in the same colors as her street. JavaScript, TypeScript and Go share the box, so it's nobody's own world.
+  - Box: what the learner does didn't change. They drag a value into a box, or pick it and then the box, with a finger, a mouse or the keyboard. New is that the shape already says what fits: text is a strip of paper and its box has a slot, a number is a wooden block and its box has a square hole. A value in a box sticks out of the hole, so it can be read and taken out again.
+  - Everything the learner can grab is a real button in rem, and only the room behind it is a stretched drawing. So nothing has to line up with the background, whatever the width.
+  - Ana stands behind the table, and only her face reacts. The check and the cross sit on the outside of the boxes, or they cover it.
+  - Shelf: the fourth slot isn't there until `push`, because an array has no empty slot waiting. A board says `items.length` from the start, so the learner sees 3 become 4. The slot she asks for lights up and its number turns red and bigger.
+  - A fresh reader saw only the pictures, without captions, and got both ideas. After that the shelf got its name, `items`, on a plate.
+- 2026-12-28, algorithm scenes: five drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is an ant hill at night, cut open, in the path's own indigo (hue 272), in `ant-world.tsx`. Ants walk, look and dig, so a step is something you see someone do. The one the story is about wears a yellow helmet. A sign keeps the count.
+  - One idea each: opening pots until there's honey, a floor for every photo so the lamps make a square, a guard with a hook for every letter, soil that comes down on the half that's out, and four shafts that get deeper when the list doubles.
+  - Facts the drawings must keep: every number is counted. The pots she looks at are what a real binary search looks at, worked out in the code. A rung is one step, and O(n²) leaves the picture instead of being drawn smaller.
+  - The guard's board has letters, or it looks like she reads all the names there too. It's a small hash table, and How hash tables work opens it up.
+  - A fresh reader saw only the pictures. Pots, floors, halves and shafts were clear. The board wasn't, so it got its letters and a line for where she looks. The ants on the floors really walk now, lids stay with their pots, and nobody wears a helmet in the shafts, because that looked like a favorite.
+- 2026-12-28, password scenes: four drawn scenes in the auth world, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - Ana, the clerk and the attacker are the ones from the auth scenes, and a hash is the fingerprint from the hashing scenes. He's called the thief here, because the text is about a stolen database. They're in `password-scenes.tsx`, in the path's own hue only for the picture (285).
+  - One idea each: a cork board where red thread ties equal prints together, the same board with a salt shaker per person, a light door next to a vault with cogwheels, and a spare key in a mailbox.
+  - The first two have the same rooms, so the only thing that's different is the salt.
+  - Facts the drawings must keep: every print is the real SHA-256 of what the picture says went in, `sunflower` alone and `k3v9sunflower` with salt. The thief's copy has the salts too. The site's own cards never leave the wall. The slow lock lets Ana in as well, and it only makes every try cost more. The thief can ask for a reset, but it only works because he can open Ana's mail.
+  - A fresh reader saw only the pictures and got the idea of all four. After that Siti hangs next to Ana, the piles show a guess with the salt on it, the thief moves from one door to the other instead of standing at both, and he says "I'm Ana" when he asks for a new key.
+- 2026-12-28, JavaScript Advanced scenes: five drawn scenes on Ana's street, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - They're in `engine-scenes.tsx` with words of their own, and use the people, the stall and the houses of `program-world.tsx`. The cook is the one from the ticket scene.
+  - One cook: he fills plate after plate while a timer and a click wait in line. Notes: the same stall with a cork board. What's printed is on a chalkboard called console, so the order can be read from the last picture.
+  - Play: one page on a stand says "I'm ___". Whoever stands behind it is the I. Nobody there is a loudspeaker, and `bind` glues Ana's picture on the page. The page never moves, because there's only one function.
+  - Balloons: an object is a balloon, and whatever can reach it holds a string. The listener's string is on a post called resize. All balloons are the same blue, because they're the same rows. They float away by themselves once the strings are cut, nobody pops them.
+  - Late answer: two couriers, and the slow one comes back last with a tent for te. The last step is another evening with an `abort()` sign, or it looks like the next moment.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all five. After that the loudspeaker stopped looking like a camera, the chalkboard got its name, the last courier step became an evening, and people in line look at the stall.
+- 2026-12-28, one file per level: a lesson page downloads the steps and the drawings of its own level, not of the whole path. The agent's pick, not Zaki's. With three levels, JavaScript had grown to 43 KB compressed for someone on their first lesson, and now that's 12. The next level loads as soon as someone is on the last lesson before it.
 - 2026-12-28, SQL steps: learners write SQL and run it on a real database. The orchestrator thread asked for it, for Zaki's "Bikin pakai level semuanya, supaya kita bisa bahas dari basic sampai advance". How it works is the agent's pick, not Zaki's.
   - The tables a question is about are on screen as real tables, under the task and next to the editor. A table from an earlier step can come closed, with only its columns, so a phone doesn't start with a page of old rows.
   - "Yours gives" and "Should give" are tables too, right under each other. When only a test with other rows fails, both tables of that test show under the message, because "not when a book is sold out" alone doesn't say what went wrong.
