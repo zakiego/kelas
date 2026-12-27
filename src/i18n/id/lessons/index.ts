@@ -6,6 +6,7 @@ import { hashing } from "./hashing"
 import { javascript } from "./javascript"
 import { jwt } from "./jwt"
 import { machineLearning } from "./machine-learning"
+import { python } from "./python"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
 
@@ -47,11 +48,12 @@ export const lessons: LessonTexts = {
       title: "AI dan machine learning",
       summary:
         "Dari baris kode pertamamu sampai model yang belajar dari contoh",
-      stages: ["Tulis kode", "Belajar dari contoh", "Tulis program sungguhan"],
+      stages: ["Tulis kode", "Belajar dari contoh", "Tambah JavaScript"],
     },
   },
   paths: {
     javascript,
+    python,
     typescript,
     "ui-sdk": uiSdk,
     hashing,

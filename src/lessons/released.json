@@ -84,5 +84,17 @@
   "javascript/modules": 5,
   "javascript/promises": 5,
   "javascript/take-apart": 6,
-  "javascript/together": 6
+  "javascript/together": 6,
+  "python/both-either-not": 4,
+  "python/checkpoint-basic": 5,
+  "python/decisions": 5,
+  "python/dictionaries": 6,
+  "python/functions": 5,
+  "python/indentation": 5,
+  "python/lists": 4,
+  "python/loops": 6,
+  "python/range": 4,
+  "python/strings": 4,
+  "python/values": 5,
+  "python/variables": 4
 }

@@ -102,15 +102,15 @@ export const tracks = [
     stages: [
       {
         title: "Write code",
-        parts: [{ path: "javascript", levels: ["basic"] }],
+        parts: [{ path: "python", levels: ["basic"] }],
       },
       {
         title: "Learn from examples",
         parts: [{ path: "machine-learning" }],
       },
       {
-        title: "Write real programs",
-        parts: [{ path: "javascript", levels: ["intermediate"] }],
+        title: "Add JavaScript",
+        parts: [{ path: "javascript", levels: ["basic", "intermediate"] }],
       },
     ],
   },
