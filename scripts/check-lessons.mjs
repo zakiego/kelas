@@ -3,91 +3,11 @@
 // It also checks the rules marked with a check mark in docs/AUTHORING.md.
 // Run it with `pnpm check:lessons` after changing a lesson or a translation, and with
 // `--save` after adding a lesson.
-import { resolveObjectURL } from "node:buffer"
 import { readFile, readdir, writeFile } from "node:fs/promises"
-import { Worker as Thread } from "node:worker_threads"
-import { createServer } from "vite"
-import { lessonFiles } from "./lessons/plugin.ts"
+import { dropConnection, load, vite } from "./app.mjs"
 
 const problems = []
 const bad = (where, what) => problems.push(`${where}: ${what}`)
-
-// --- Load the app's own modules, with stand-ins for what only a browser has ---
-
-// Runs the app's worker source in a Node thread.
-globalThis.Worker = class extends EventTarget {
-  constructor(url) {
-    super()
-    this.ready = resolveObjectURL(url)
-      .text()
-      .then((src) => {
-        const thread = new Thread(
-          `const { parentPort } = require("node:worker_threads")
-           const self = globalThis
-           self.postMessage = (m) => parentPort.postMessage(m)
-           parentPort.on("message", (data) => self.onmessage({ data }))
-           ;{${src}}`,
-          { eval: true }
-        )
-        thread.on("message", (data) => {
-          this.dispatchEvent(Object.assign(new Event("message"), { data }))
-        })
-        return thread
-      })
-  }
-  postMessage(m) {
-    void this.ready.then((t) => t.postMessage(m))
-  }
-  terminate() {
-    void this.ready.then((t) => t.terminate())
-  }
-}
-
-// The type checker is called directly instead of through its worker.
-const typeCheck = {
-  name: "check-types-here",
-  enforce: "pre",
-  resolveId: (id) => (id === "./type-check" ? "\0type-check" : undefined),
-  load: (id) =>
-    id === "\0type-check"
-      ? `let n = 0
-         globalThis.self = globalThis
-         const waiting = new Map()
-         globalThis.postMessage = (m) => waiting.get(m.id)?.(m)
-         await import("/src/lib/type-check.worker.ts")
-         export const checkTypes = (request) => new Promise((done) => {
-           const id = ++n
-           waiting.set(id, done)
-           self.onmessage({ data: { id, ...request } })
-         })`
-      : undefined,
-}
-
-// Makes every lazy import in src/lib fail, like on a dropped connection or after a
-// release took the file away.
-let offline = false
-globalThis.failedImport = async () => {
-  throw new Error("Importing a module script failed.")
-}
-const failImports = {
-  name: "fail-imports",
-  enforce: "pre",
-  transform: (code, id) =>
-    offline && /\/src\/lib\/[\w-]+\.ts$/.test(id)
-      ? code.replace(/\bimport\(/g, "failedImport(")
-      : undefined,
-}
-
-const vite = await createServer({
-  configFile: false,
-  logLevel: "error",
-  appType: "custom",
-  server: { middlewareMode: true, hmr: false, ws: false },
-  optimizeDeps: { noDiscovery: true },
-  resolve: { tsconfigPaths: true },
-  plugins: [typeCheck, failImports, lessonFiles()],
-})
-const load = (path) => vite.ssrLoadModule(path)
 
 const { buildLessons } = await load("/src/lessons/all.ts")
 const english = buildLessons()
@@ -298,6 +218,7 @@ for (const [p, path] of english.paths.entries()) {
       const known = [block.before, block.after, block.solution, block.expected]
         .concat(
           block.sim,
+          block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
           "break split atob Date.now() exp $ true false name=value tokens.delete(id) Map"
         )
         .join("\n")
@@ -402,7 +323,16 @@ for (const path of english.paths) {
 const NEEDS =
   /(?<=[\w)\]"`])\.[a-zA-Z]+\(?|=>|===|!==|&&|\|\||\?\?|%|\*|!(?=\w)|\b(?:while|switch|class|async|await|break|continue|typeof|try|throw|new)\b/g
 const shown = (b) =>
-  [b.code?.src, b.body, b.prompt, b.before, b.after, b.solution, b.expected]
+  [
+    b.code?.src,
+    b.body,
+    b.prompt,
+    b.before,
+    b.after,
+    b.solution,
+    b.expected,
+    ...(b.files ?? []).map((f) => f.src),
+  ]
     .filter(Boolean)
     .join("\n")
 const basics = lessonsOf(
@@ -465,15 +395,14 @@ if (!saving)
 // --- A failed download ---
 
 // The app's own failure must never count against the learner, see README.md.
-offline = true
-vite.environments.ssr.moduleGraph.invalidateAll()
+dropConnection()
 const broken = await load("/src/lib/grade-write.ts")
 for (const path of english.paths) {
   for (const lesson of lessonsOf(path)) {
     for (const [i, block] of lesson.blocks.entries()) {
       if (block.kind !== "write") continue
       const where = `${path.slug}/${lesson.slug} step ${i + 1}, offline`
-      const lazy = block.lang === "ts" || block.lang === "tsx"
+      const lazy = block.lang === "ts" || block.lang === "tsx" || !!block.files
       const { status, logs, error } = await broken
         .gradeWrite(block, block.solution)
         .catch(() => ({ status: "an error nobody catches", logs: [] }))
