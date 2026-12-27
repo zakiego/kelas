@@ -190,6 +190,13 @@ const KINDS: Record<string, [en: string, id: string]> = {
   builtin_function_or_method: ["a function", "function"],
   method: ["a function", "function"],
   range: ["a range", "range"],
+  type: ["a class", "class"],
+  generator: ["a generator", "generator"],
+  zip: ["a zip", "zip"],
+  "numpy.ndarray": ["an array", "array"],
+  "numpy.float64": ["a number", "angka"],
+  "numpy.int64": ["a number", "angka"],
+  "datetime.date": ["a date", "tanggal"],
 }
 const en = (kind: string) => (KINDS[kind] ?? [kind])[0]
 const id = (kind: string) => (KINDS[kind] ?? [kind, kind])[1]
@@ -499,7 +506,7 @@ const RULES: Rule[] = [
   ],
   [
     "AttributeError",
-    /^'(\w+)' object has no attribute '(\w+)'/,
+    /^'([\w.]+)' object has no attribute '(\w+)'/,
     ([, kind, name]) =>
       kind === "list" && name === "push"
         ? both(
@@ -511,15 +518,25 @@ const RULES: Rule[] = [
               "there's no .length in Python. Use len() around it",
               "tidak ada .length di Python. Pakai len() di sekitarnya"
             )
-          : kind === "dict"
+          : kind === "numpy.ndarray" && name === "append"
             ? both(
-                `a dictionary has no .${name}. Read a key with ["${name}"]`,
-                `dictionary tidak punya .${name}. Baca key dengan ["${name}"]`
+                "an array has no append, because its length is fixed. Fill a list first, then make an array of it",
+                "array tidak punya append, karena panjangnya tetap. Isi list dulu, lalu jadikan array"
               )
-            : both(
-                `${en(kind)} has no ${name}`,
-                `${id(kind)} tidak punya ${name}`
-              ),
+            : kind === "tuple"
+              ? both(
+                  `a tuple can't change, so it has no ${name}. Use a list for that`,
+                  `tuple tidak bisa diubah, jadi dia tidak punya ${name}. Pakai list untuk itu`
+                )
+              : kind === "dict"
+                ? both(
+                    `a dictionary has no .${name}. Read a key with ["${name}"]`,
+                    `dictionary tidak punya .${name}. Baca key dengan ["${name}"]`
+                  )
+                : both(
+                    `${en(kind)} has no ${name}`,
+                    `${id(kind)} tidak punya ${name}`
+                  ),
   ],
   [
     "AttributeError",
@@ -540,6 +557,221 @@ const RULES: Rule[] = [
       both(`${module} has no ${name}`, `${module} tidak punya ${name}`),
   ],
 
+  // --- Classes, files and arguments with a name ---
+  [
+    "TypeError",
+    /^(\w+)\.(\w+)\(\) takes (\d+) positional arguments? but (\d+) (?:was|were) given$/,
+    ([, owner, name, want, got]) => {
+      // self is one of them, and nobody counts it.
+      const [n, m] = [Number(want) - 1, Number(got) - 1]
+      if (n < 0)
+        return both(
+          `${name} is called on a ${owner}, so its first name in the parentheses has to be self`,
+          `${name} dipanggil dari sebuah ${owner}, jadi nama pertama di dalam kurungnya harus self`
+        )
+      const what = name === "__init__" ? owner : name
+      return both(
+        `${what} takes ${n === 1 ? "1 value" : `${n} values`}, and got ${m}`,
+        `${what} menerima ${n} nilai, tapi diberi ${m}`
+      )
+    },
+  ],
+  [
+    "TypeError",
+    /^(?:\w+\.)?(\w+)\(\) got an unexpected keyword argument '(\w+)'/,
+    ([, a, b]) =>
+      both(
+        `${a} has no argument called ${b}`,
+        `${a} tidak punya argumen bernama ${b}`
+      ),
+  ],
+  [
+    "TypeError",
+    /^(?:\w+\.)?(\w+)\(\) got multiple values for argument '(\w+)'/,
+    ([, a, b]) =>
+      both(
+        `${a} gets ${b} twice: once by its place and once by its name`,
+        `${a} menerima ${b} dua kali: lewat urutannya dan lewat namanya`
+      ),
+  ],
+  [
+    "TypeError",
+    /^exceptions must derive from BaseException$/,
+    () =>
+      both(
+        'raise needs an error, like ValueError("what went wrong")',
+        'raise butuh sebuah error, misalnya ValueError("apa yang salah")'
+      ),
+  ],
+  [
+    "SyntaxError",
+    /^parameter without a default follows parameter with a default$/,
+    () =>
+      both(
+        "arguments with a default come last",
+        "argumen yang punya nilai bawaan ditulis paling belakang"
+      ),
+  ],
+  [
+    "SyntaxError",
+    /^positional argument follows keyword argument$/,
+    () =>
+      both(
+        "values without a name come first, the ones with a name after them",
+        "nilai tanpa nama ditulis dulu, yang pakai nama setelahnya"
+      ),
+  ],
+  [
+    "SyntaxError",
+    /^expected 'except' or 'finally' block$/,
+    () =>
+      both(
+        "a try needs an except below it, at the same place",
+        "try butuh except di bawahnya, sejajar"
+      ),
+  ],
+  [
+    "FileNotFoundError",
+    /: '(.+)'$/,
+    ([, a]) =>
+      both(`there's no file called ${a}`, `tidak ada file bernama ${a}`),
+  ],
+  [
+    "ValueError",
+    /^I\/O operation on closed file/,
+    () =>
+      both(
+        "the file is closed already. Read it inside the with",
+        "file-nya sudah ditutup. Baca di dalam with"
+      ),
+  ],
+  [
+    "ValueError",
+    /^(?:max|min)\(\) iterable argument is empty$/,
+    () => both("the list is empty", "list-nya kosong"),
+  ],
+
+  // --- NumPy ---
+  [
+    "ValueError",
+    /^operands could not be broadcast together with shapes (\(.*?\)) (\(.*?\))/,
+    ([, a, b]) =>
+      both(
+        `these two arrays don't fit together: one is ${a} and the other ${b}`,
+        `ukuran dua array ini tidak cocok: yang satu ${a} dan yang lain ${b}`
+      ),
+  ],
+  [
+    "ValueError",
+    /^shapes (\(.*?\)) and (\(.*?\)) not aligned/,
+    ([, a, b]) =>
+      both(
+        `these two arrays don't fit together: one is ${a} and the other ${b}`,
+        `ukuran dua array ini tidak cocok: yang satu ${a} dan yang lain ${b}`
+      ),
+  ],
+  [
+    "ValueError",
+    /^matmul: .*\(size (\d+) is different from (\d+)\)$/,
+    ([, b, a]) =>
+      both(
+        `@ needs as many numbers on both sides, and here it's ${a} and ${b}`,
+        `@ butuh jumlah angka yang sama di kedua sisi, dan di sini ${a} dan ${b}`
+      ),
+  ],
+  [
+    "ValueError",
+    /inhomogeneous shape/,
+    () =>
+      both(
+        "the rows of an array have to be equally long",
+        "baris-baris di array harus sama panjang"
+      ),
+  ],
+  [
+    "ValueError",
+    /^The truth value of an array/,
+    () =>
+      both(
+        "this gives a yes or no for every item, and if, and, or and not want one. Between arrays, write & and |, with parentheses around each check",
+        "ini memberi ya atau tidak untuk tiap isi, padahal if, and, or, dan not butuh satu saja. Untuk array, tulis & dan |, dengan kurung di tiap syarat"
+      ),
+  ],
+  [
+    "ValueError",
+    /^cannot reshape array of size (\d+) into shape (\(.*\))$/,
+    ([, a, b]) =>
+      both(
+        `${a} numbers don't fill a shape of ${b}`,
+        `${a} angka tidak pas untuk ukuran ${b}`
+      ),
+  ],
+  [
+    "IndexError",
+    /^index (-?\d+) is out of bounds for axis (\d) with size (\d+)$/,
+    ([, slot, axis, size]) => {
+      const [a, b] =
+        axis === "0"
+          ? ["rows or slots", "baris atau slot"]
+          : ["columns", "kolom"]
+      return both(
+        `there's no number ${slot}: the array has ${size} ${a}, counted from 0`,
+        `nomor ${slot} tidak ada: array-nya punya ${size} ${b}, dihitung dari 0`
+      )
+    },
+  ],
+  [
+    "IndexError",
+    /^too many indices for array: array is 1-dimensional/,
+    () =>
+      both(
+        "this array is one row of numbers, so it takes one slot, not a row and a column",
+        "array ini cuma satu deret angka, jadi cukup satu nomor, bukan baris dan kolom"
+      ),
+  ],
+  [
+    "IndexError",
+    /^only integers, slices/,
+    () =>
+      both(
+        "a slot in an array is a whole number, a : or a check",
+        "nomor slot di array itu bilangan bulat, tanda :, atau sebuah syarat"
+      ),
+  ],
+  [
+    "IndexError",
+    /^boolean index did not match .* is (\d+) but .* is (\d+)$/,
+    ([, a, b]) =>
+      both(
+        `the check has ${b} answers and the array has ${a} rows`,
+        `syaratnya punya ${b} jawaban, sedangkan array-nya punya ${a} baris`
+      ),
+  ],
+  [
+    "AxisError",
+    /^axis (-?\d+) is out of bounds/,
+    ([, a]) =>
+      both(`this array has no axis ${a}`, `array ini tidak punya axis ${a}`),
+  ],
+  [
+    "TypeError",
+    /^Cannot interpret '.+' as a data type$/,
+    () =>
+      both(
+        "a shape goes in its own parentheses, like np.zeros((2, 3))",
+        "ukurannya ditulis di dalam kurung sendiri, misalnya np.zeros((2, 3))"
+      ),
+  ],
+  [
+    "TypeError",
+    /^(?:the resolved dtypes are not compatible|The 'out' kwarg is necessary)/,
+    () =>
+      both(
+        "this array holds text, and you can't calculate with that",
+        "array ini berisi teks, dan teks tidak bisa dihitung"
+      ),
+  ],
+
   // --- Values that don't fit ---
   [
     "TypeError",
@@ -557,7 +789,7 @@ const RULES: Rule[] = [
   ],
   [
     "TypeError",
-    /^unsupported operand type\(s\) for (\S+?):? '(\w+)' and '(\w+)'$/,
+    /^unsupported operand type\(s\) for (\S+?):? '([\w.]+)' and '([\w.]+)'$/,
     ([, sign, a, b]) =>
       sign === "+" || sign === "+="
         ? sum(a, b)
@@ -568,7 +800,7 @@ const RULES: Rule[] = [
   ],
   [
     "TypeError",
-    /^'(\S+)' not supported between instances of '(\w+)' and '(\w+)'$/,
+    /^'(\S+)' not supported between instances of '([\w.]+)' and '([\w.]+)'$/,
     ([, sign, a, b]) =>
       both(
         `${sign} can't compare ${en(a)} with ${en(b)}`,
@@ -586,7 +818,7 @@ const RULES: Rule[] = [
   ],
   [
     "TypeError",
-    /^'(\w+)' object is not callable/,
+    /^'([\w.]+)' object is not callable/,
     ([, kind]) =>
       both(
         `there are parentheses after ${en(kind)}, and only a function can be called`,
@@ -641,14 +873,15 @@ const RULES: Rule[] = [
   ],
   [
     "TypeError",
-    /^object of type '(\w+)' has no len\(\)$/,
+    /^object of type '([\w.]+)' has no len\(\)$/,
     ([, kind]) =>
       both(`${en(kind)} has no length`, `${id(kind)} tidak punya panjang`),
   ],
   [
     "TypeError",
-    /^(\w+)\(\) missing \d+ required positional arguments?: (.+)$/,
-    ([, name, left]) => {
+    /^(?:(\w+)\.__init__|(?:\w+\.)?(\w+))\(\) missing \d+ required positional arguments?: (.+)$/,
+    ([, made, plain, left]) => {
+      const name = made || plain
       const names = left.replace(/'/g, "")
       return both(
         `${name} also needs ${names}`,
@@ -709,7 +942,7 @@ const RULES: Rule[] = [
   ],
   [
     "ValueError",
-    /^could not convert string to float: (.+)$/,
+    /^could not convert string to float: (?:np\.str_\()?('.*?'|".*?")\)?$/,
     ([, text]) =>
       both(
         `float can't make a number of ${text}`,
