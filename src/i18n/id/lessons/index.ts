@@ -3,6 +3,7 @@ import { auth } from "./auth"
 import { go } from "./go"
 import { hashTables } from "./hash-tables"
 import { hashing } from "./hashing"
+import { howLlmsWork } from "./how-llms-work"
 import { javascript } from "./javascript"
 import { jwt } from "./jwt"
 import { machineLearning } from "./machine-learning"
@@ -47,7 +48,12 @@ export const lessons: LessonTexts = {
       title: "AI dan machine learning",
       summary:
         "Dari baris kode pertamamu sampai model yang belajar dari contoh",
-      stages: ["Tulis kode", "Belajar dari contoh", "Tulis program sungguhan"],
+      stages: [
+        "Tulis kode",
+        "Pakai dengan paham",
+        "Belajar dari contoh",
+        "Tulis program sungguhan",
+      ],
     },
   },
   paths: {
@@ -59,6 +65,7 @@ export const lessons: LessonTexts = {
     jwt,
     auth,
     go,
+    "how-llms-work": howLlmsWork,
     "machine-learning": machineLearning,
   },
 }
