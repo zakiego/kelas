@@ -1,5 +1,6 @@
 import type { Snippet } from "@/lessons/types"
 import { cn } from "@/lib/utils"
+import { RowsTable } from "./rows-table"
 
 export function CodeSnippet({
   code,
@@ -12,10 +13,12 @@ export function CodeSnippet({
   // learner copies by hand.
   wrap?: boolean
 }) {
-  return (
+  const { gives } = code
+  const sample = (
     <pre
       className={cn(
-        "overflow-x-auto rounded-xl bg-code px-3 py-3 font-mono code-text [tab-size:4] text-code-foreground ring-1 ring-foreground/10 sm:px-4",
+        "overflow-x-auto px-3 py-3 font-mono code-text [tab-size:4] text-code-foreground sm:px-4",
+        gives === undefined && FRAME,
         wrap && "[overflow-wrap:anywhere] whitespace-pre-wrap",
         wrap &&
           code.lang !== "error" &&
@@ -31,7 +34,20 @@ export function CodeSnippet({
       </code>
     </pre>
   )
+  if (gives === undefined) return sample
+  // A query and the rows it gives, in one frame.
+  return (
+    <div className={cn("min-w-0 overflow-hidden", FRAME)}>
+      {sample}
+      <RowsTable
+        rows={gives}
+        className="border-t border-foreground/10 bg-background"
+      />
+    </div>
+  )
 }
+
+const FRAME = "rounded-xl bg-code ring-1 ring-foreground/10"
 
 // The colors come with the lesson. Code that isn't a lesson's sample has none.
 function colored({ src, colors }: Snippet) {

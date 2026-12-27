@@ -112,7 +112,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 
 ## What the steps can teach today
 
-The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `go`, `http` or `py` in a worker with a time limit. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
+The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `py`, `sql`, `go` or `http` in a worker with a time limit. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
 
 | Path | Ready today? | Build first |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | React | No. `ui-lite.ts` fakes `useState` and ui-sdk parts, one component at a time | Try real React first, in the worker, with a small renderer of our own that prints what's on screen. That keeps keys, effects and batching honest, and a loop can still be stopped. Measure the download. Only if that fails, grow the stand-in, and then React Advanced stays parked |
 | Build an API | Yes: a function from `Request` to `Response` | Nothing |
 | ui-sdk | Yes | Nothing |
-| SQL | No | An `sql` language on [sql.js](https://sql.js.org), which is SQLite: 360 KB gzipped, loaded only on SQL steps, in a worker. Turn on `PRAGMA foreign_keys`, because SQLite doesn't check them by itself. PGlite is real Postgres but over 5 MB, too much for a phone |
+| SQL | Yes. `sql` steps run on real SQLite, 0.4 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
 | Git | No | A `git` language: a small stand-in that keeps commits, branches and files, and prints the graph. isomorphic-git is 69 KB, but it has no commands and needs a file system, so most of the work would be left |
 | Algorithms | Yes. `work` on a `write` step counts steps, so "it gives the right answer but takes too many steps" can be told | Nothing |
 | Testing | Mostly | `write` cases where the learner's test has to fail on broken code |
