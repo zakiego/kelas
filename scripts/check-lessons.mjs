@@ -446,7 +446,8 @@ for (const path of english.paths) {
 }
 
 // A sign or method a solution needs has to be shown before it: in an earlier step of
-// the path, in JavaScript Basic, or in the step's own words and code.
+// the path, in JavaScript Basic, in a JavaScript level the level says it needs, or in
+// the step's own words and code.
 const NEEDS =
   /(?<=[\w)\]"`])\.[a-zA-Z]+\(?|=>|===|!==|&&|\|\||\?\?|%|\*|!(?=\w)|\b(?:while|switch|class|async|await|break|continue|typeof|try|throw|new)\b/g
 const PYTHON_NEEDS =
@@ -464,18 +465,26 @@ const shown = (b) =>
   ]
     .filter(Boolean)
     .join("\n")
-const basicsOf = (slug) =>
+const taughtIn = (slug, id = "basic") =>
   english.paths
     .find((p) => p.slug === slug)
-    .levels[0].lessons.flatMap((l) => l.blocks)
+    .levels.find((l) => l.id === id)
+    .lessons.flatMap((l) => l.blocks)
     .map(shown)
     .join("\n")
-const basics = basicsOf("javascript")
+const basics = taughtIn("javascript")
+const more = taughtIn("javascript", "intermediate")
 for (const path of english.paths) {
   // TypeScript, React and Go
   // have too many names of their own for this to say anything.
   let seen = path.slug === "javascript" || path.slug === "python" ? "" : basics
-  for (const lesson of lessonsOf(path))
+  for (const lesson of lessonsOf(path)) {
+    const level = path.levels.find((l) => l.lessons.includes(lesson))
+    if (
+      lesson === level.lessons[0] &&
+      /JavaScript Intermediate/.test(level.needs)
+    )
+      seen += more
     for (const [i, b] of lesson.blocks.entries()) {
       if (b.kind === "write" && ["js", "py"].includes(b.lang)) {
         const { solution, ...given } = b
@@ -496,6 +505,7 @@ for (const path of english.paths) {
       }
       seen += "\n" + shown(b)
     }
+  }
 }
 
 // --- Progress ---
