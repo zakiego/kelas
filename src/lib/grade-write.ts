@@ -57,11 +57,18 @@ export const guard = (src: string, lang: WriteBlock["lang"] = "js") =>
 
 // Drops comments and what's inside quotes, so `needs` only sees code.
 const bare = (src: string, lang: WriteBlock["lang"]) => {
+  // In one pass, or a quote in a comment would open a string. The blanks of an
+  // f-string are code.
   if (lang === "py")
-    return src
-      .replace(/"""[\s\S]*?"""|'''[\s\S]*?'''/g, '""')
-      .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""')
-      .replace(/#.*/g, "")
+    return src.replace(
+      /([a-z]*)("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|#.*/gi,
+      (_, kind: string | undefined, text: string | undefined) =>
+        kind && text && /f/i.test(kind)
+          ? (text.match(/\{[^{}]*\}/g) ?? []).join(" ")
+          : text
+            ? '""'
+            : ""
+    )
   return src
     .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""')
     .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")

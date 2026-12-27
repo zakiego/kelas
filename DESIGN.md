@@ -279,6 +279,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - When an account can't be checked, one line under the buttons says so, with Try again next to it. No error page and no banner, because most people who see it just need a minute.
   - Pressing a sign-in button during an outage gives one line within seconds. The button goes back to normal, so it's also the way to try again.
   - Someone who is signed in notices nothing. The account picture stays, lessons work, and progress catches up by itself.
+- 2026-12-28, Learn Python: a path from the very first line, and the first stage of the AI track. For Zaki's "Kita perlu menambahkan python deh, karena ML ini kan bahasa commonnya pakai python". What's in it is the agent's pick, not Zaki's.
+  - The AI track is now Python, machine learning, JavaScript Basic, How LLMs work, JavaScript Intermediate. LLMs would be better second, but its steps are in JavaScript. The other tracks don't have Python, because none of their paths use it.
+  - A variable is a name tag here, not a box. In Python two names can hang on one list, and with a box that has to be unlearned.
+  - The hallway scene shows what spaces mean: the code is a hallway, an `if` is a door, and the lines further in are in the room behind it. The snake walks the lines in the order Python runs them. Its facts: a shut door never opens for one of the two lines, and the hallway always goes on.
+  - A beginner and a Python engineer reviewed it, and real Python printed the same for all 196 snippets.
 - 2026-12-28, counted steps: a `write` step can run the answer again with a lot of data and count its steps. The orchestrator thread asked for it, for the algorithms path. How it works is the agent's pick, not Zaki's.
   - It counts work, never time, so a slow phone and a fast laptop get the same number. A step is something a learner can count by hand: one round of a loop, one call of a function to itself, or one item a built-in goes through. Making the big list is free.
   - A slow answer still counts as a try and earns hints, but the message starts with "Your answer is right" and isn't red, because nothing in it is wrong. It gives both numbers, and says so when most steps hide inside something like `includes`, because that looks like one step.
