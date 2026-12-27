@@ -72,11 +72,11 @@ export const ui: Ui = {
     title: "Kelas: belajar web sambil diutak-atik",
     description:
       "Pelajaran interaktif tentang cara kerja web, lengkap dengan animasi, kuis, dan kode yang bisa langsung dijalankan",
-    landingTitle: "Kelas: paham cara kerja kode dengan mencobanya",
+    landingTitle: "Kelas: kembali ke fundamental",
     landingDescription:
-      "Pelajaran singkat soal hashing, TypeScript, dan Go yang bisa kamu mainkan di browser",
+      "Semua orang bisa bikin software sekarang. Kelas mengajarkan cara kerjanya, lewat pelajaran singkat di browser",
     imageAlt:
-      "Kartu pelajaran Kelas: hello diganti jadi hellp dan hash-nya ikut berubah",
+      "Go back to fundamentals, di sebelah tiga anak tangga putih dan bola biru",
     home: "Beranda",
     paths: "Materi",
     signIn: "Masuk",
@@ -114,16 +114,27 @@ export const ui: Ui = {
   },
 
   landing: {
-    title: "Paham cara kerja kode dengan mencobanya",
-    subtitle: "Pelajaran singkat langsung di browser",
-    startHashing: "Mulai dari hashing",
+    title: "Kembali ke fundamental",
+    subtitle:
+      "Semua orang bisa bikin software sekarang dan Kelas mengajarkan cara kerjanya",
+    start: "Mulai belajar",
     continueLearning: "Lanjut belajar",
-    seeAll: "Lihat semua materi",
-    pick: "Pilih materi",
+    levels: "Level",
+    steps: {
+      basic: "Pahami idenya",
+      intermediate: "Bangun sendiri",
+      advanced: "Jelaskan alasan pilihanmu",
+    },
+    art: "Tiga anak tangga putih dengan bola biru di salah satunya",
+    tools: "Alatnya ganti tiap tahun",
+    ideas: "tapi ide di baliknya tetap",
+    tryTitle: "Ubah satu huruf dan lihat apa yang terjadi",
+    trySubtitle: "Hash itu sidik jari untuk teks",
+    changed: (n) => `${n} dari 64 karakter berubah`,
+    unchanged: "Ini hash dari hello",
+    goals: "Pilih arah yang kamu mau",
+    end: "Mulai dari langkah pertama",
     madeBy: "Dibuat oleh Zakiego",
-    firstLesson: (title) => `Pelajaran 1 · ${title}`,
-    finishStep: "Selesaikan ini dulu",
-    startLesson: "Mulai pelajaran 1",
   },
 
   home: {
