@@ -69,6 +69,8 @@ function question(block: Block) {
       return block.points.join("\n")
     case "hash-lab":
       return `${block.goal} ${block.word}`
+    case "token-lab":
+      return String(block.pieces)
     default:
       return ""
   }

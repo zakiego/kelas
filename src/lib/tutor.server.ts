@@ -76,6 +76,11 @@ function describe(block: Block, i: number) {
               : "hash anything"
         }.`,
       ]
+    case "token-lab":
+      return [
+        head,
+        `Hands-on: the learner types text and sees how GPT-2's real list cuts it into tokens. Goal: find one word that takes ${block.pieces} tokens or more. Long, rare or made-up words and names do.`,
+      ]
     case "quiz":
       return [
         head,

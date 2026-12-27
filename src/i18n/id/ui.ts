@@ -168,6 +168,7 @@ export const ui: Ui = {
     kinds: {
       read: "Pelajari",
       "hash-lab": "Coba",
+      "token-lab": "Coba",
       quiz: "Kuis",
       essay: "Jelaskan",
       code: "Tulis kode",
@@ -249,6 +250,20 @@ export const ui: Ui = {
     progress: "Karakter yang berubah",
     count: (n) => `${n} dari 64 berubah`,
     label: (hash) => `Hash ${hash}`,
+  },
+
+  tokenLab: {
+    find: (n) => `Cari satu kata yang terpotong jadi ${n} bagian atau lebih`,
+    found: "Kata itu jadi beberapa bagian, bukan satu",
+    input: "Teks yang mau dipotong",
+    placeholder: "Ketik di sini",
+    count: (n) => `${n} token`,
+    ideas: "Coba namamu, kata yang panjang, kata karangan, atau emoji",
+    space: "Tanda · itu spasi. Yang diterima model cuma nomornya",
+    label: (pieces) => `Bagian: ${pieces}`,
+    source: "Ini daftar asli milik GPT-2, model dari tahun 2019",
+    failed: "Daftarnya gagal dimuat. Cek koneksimu lalu coba lagi",
+    again: "Coba lagi",
   },
 
   board: {
