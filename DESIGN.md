@@ -77,6 +77,8 @@ Glossary, the same in every path:
 | print (a hash as a fingerprint) | sidik jari |
 | lock (what protects an account) | pengaman, because kunci is also the key |
 | reset link, spare key | link reset, kunci cadangan |
+| Continue with (the button) | Lanjutkan dengan |
+| half of a ticket (`state`) | potongan karcis |
 
 Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager. Explain one in plain Indonesian where the lesson introduces it.
 
@@ -376,3 +378,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The first two have the same rooms, so the only thing that's different is the salt.
   - Facts the drawings must keep: every print is the real SHA-256 of what the picture says went in, `sunflower` alone and `k3v9sunflower` with salt. The thief's copy has the salts too. The site's own cards never leave the wall. The slow lock lets Ana in as well, and it only makes every try cost more. The thief can ask for a reset, but it only works because he can open Ana's mail.
   - A fresh reader saw only the pictures and got the idea of all four. After that Siti hangs next to Ana, the piles show a guess with the salt on it, the thief moves from one door to the other instead of standing at both, and he says "I'm Ana" when he asks for a new key.
+- 2026-12-28, scenes for logging in with another site: four drawn scenes in the auth world, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - They're in `oauth-scenes.tsx`. The print shop has an orange awning, the photo site a teal one, and a pipe under the street is what their servers tell each other. Ana's browser is the helper from CSRF, on his feet now: whatever goes through an address, he carries.
+  - One idea each: a house where one key opens every room or only one, a trip there and back, two halves of a torn ticket, and a secret that stays home while its fingerprint travels.
+  - Facts the drawings must keep: the token is the gold key and never touches the browser. The password is the big dark key and stays with Ana. In the ticket scene nobody breaks into Ana's account, she ends up in the attacker's drawer. The print is the real SHA-256 of the example secret in RFC 7636.
+  - Three marks: red dots are what an attacker does, teal is the shop, gold is the photo site handing something out.
+  - A fresh reader saw only the pictures and got the idea of all four. After that the browser holds the print up himself, the code visibly comes from the photo site, and the key in the last scene has a step of its own, because it looked like it came before the check.
