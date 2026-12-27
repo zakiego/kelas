@@ -109,14 +109,14 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 
 ## What the steps can teach today
 
-The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `go` or `http` in a worker with a time limit. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
+The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `go`, `http` or `py` in a worker with a time limit, or shows an `html` page in a frame. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
 
 | Path | Ready today? | Build first |
 | --- | --- | --- |
 | JavaScript Intermediate | Yes | Nothing |
 | JavaScript Advanced | Yes. Tasks and microtasks run in the real order, and a busy loop makes a timer late. `AbortController` is the browser's own | Nothing |
 | TypeScript | Yes. Probes check types, and `again` checks them once more after the given code changed | Nothing |
-| HTML and CSS | No | An `html` language: the learner's markup in an `<iframe sandbox="allow-same-origin">`, where scripts can't run, checked by asking the page what's in it and where it is. No download |
+| HTML and CSS | Yes. An `html` step shows the page live, at any width, and what a screen reader says about it. It's checked by asking the page what's in it and where it is | Nothing |
 | How the web works | Yes. `http` steps read whole messages, and a small browser, CDN and server act on them. `js` steps have a `fetch` | Nothing |
 | React | No. `ui-lite.ts` fakes `useState` and ui-sdk parts, one component at a time | Try real React first, in the worker, with a small renderer of our own that prints what's on screen. That keeps keys, effects and batching honest, and a loop can still be stopped. Measure the download. Only if that fails, grow the stand-in, and then React Advanced stays parked |
 | Build an API | Yes: a function from `Request` to `Response` | Nothing |
@@ -296,7 +296,7 @@ What writing it showed, all the agent's picks:
 
 ### HTML and CSS (new)
 
-**Basic, blocked by `html` steps.** After this you can build a page that reads well on a phone and with a screen reader.
+**Basic, next.** After this you can build a page that reads well on a phone and with a screen reader.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
@@ -308,7 +308,7 @@ What writing it showed, all the agent's picks:
 | In a row | Flexbox shares out a line | Put a logo left and a menu right |
 | Checkpoint: the profile card | | Build a card from a drawing |
 
-**Intermediate.** After this you can lay out a real page at any width.
+**Intermediate, next.** After this you can lay out a real page at any width.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |

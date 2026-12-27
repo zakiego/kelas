@@ -231,6 +231,10 @@ export function FocusPlayer({
                 // step aside so WriteBlock can place its parts in this grid.
                 block.kind === "write" &&
                   "split:grid split:max-w-6xl split:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] split:grid-rows-[auto_auto_1fr] split:gap-x-12 split:pb-5",
+                // The page, the help and the other file each get a row.
+                block.kind === "write" &&
+                  block.lang === "html" &&
+                  "split:grid-rows-[auto_auto_auto_auto_1fr]",
                 // Wide enough for the cards of a sorting step to take one or two lines.
                 block.kind === "sort" && "split:max-w-4xl",
                 // The tutor's card can't be moved on a phone, so this leaves room

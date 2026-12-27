@@ -129,6 +129,7 @@ function text(b) {
     needs: b.needs?.say,
     work: b.work?.when,
     axes: b.visual?.axes,
+    checks: b.look?.checks.map((c) => c.say),
   }
 }
 // What decides an answer. It has to be the same in every language.
@@ -148,6 +149,10 @@ const logic = (b) =>
     groups: b.groups?.length,
     items: b.items?.map((i) => i.group),
     hints: b.hints?.length,
+    look: b.look && {
+      ...b.look,
+      checks: b.look.checks.map((c) => ({ ...c, say: 0, ok: String(c.ok) })),
+    },
   })
 const keyOf = (path, lesson) => lesson.was?.[0] ?? `${path.slug}/${lesson.slug}`
 // Code without what's inside quotes and comments.
@@ -309,6 +314,17 @@ for (const [p, path] of english.paths.entries()) {
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))
         if (!known.includes(name)) bad(where, `\`${name}\` isn't in the step`)
+      // A page needs a browser to say where things are, so `pnpm check:html` grades these.
+      if (block.lang === "html") {
+        const { right = [], wrong = [] } = TRIES[where] ?? {}
+        if (right.length < 2 || wrong.length < 2)
+          bad(
+            where,
+            "needs two other right answers and two wrong ones in scripts/tries/html.mjs"
+          )
+        tried.add(where)
+        continue
+      }
       // Every step in every language takes its own solution.
       for (const [t, b] of [
         [en, block],
@@ -536,7 +552,8 @@ await loadPython()
 for (const path of english.paths) {
   for (const lesson of lessonsOf(path)) {
     for (const [i, block] of lesson.blocks.entries()) {
-      if (block.kind !== "write") continue
+      // What an html step needs comes with the lesson.
+      if (block.kind !== "write" || block.lang === "html") continue
       const where = `${path.slug}/${lesson.slug} step ${i + 1}, offline`
       const lazy =
         ["ts", "tsx", "py"].includes(block.lang) ||
@@ -565,6 +582,10 @@ if (saving)
   await writeFile(
     RELEASED,
     `${JSON.stringify({ ...released, ...now }, null, 2)}\n`
+  )
+if (Object.keys(TRIES).some((k) => /^html\//.test(k)))
+  console.log(
+    "Run `pnpm check:html` too. It grades the html steps in a browser"
   )
 console.log(
   `${steps} steps are complete in both languages, ${graded} solutions graded right`

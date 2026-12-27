@@ -314,22 +314,33 @@ export function WriteBlock({
             onDrawn={onDrawn}
           />
         )}
-        {block.files?.map((file) => (
-          <GivenFile key={file.name} file={file} />
-        ))}
-        {page && LivePage && (
-          <LivePage
-            block={page}
-            src={src}
-            seen={seen}
-            onShown={(doc) => setShown({ doc })}
-          />
-        )}
+        {!page &&
+          block.files?.map((file) => <GivenFile key={file.name} file={file} />)}
       </div>
+      {page && LivePage && (
+        // Its own part of the step, so on a phone it can stay in sight above the code.
+        <LivePage
+          block={page}
+          src={src}
+          seen={seen}
+          onShown={(doc) => setShown({ doc })}
+        />
+      )}
+      {page && block.files && (
+        // Below the page and the help, because the page is what they look at.
+        <div className="split:col-start-1 split:row-start-5">
+          {block.files.map((file) => (
+            <GivenFile key={file.name} file={file} />
+          ))}
+        </div>
+      )}
       <CodeEditor
         // As tall as the space between the header and the Continue bar at most, so
         // the output is always in view. It stays there when the left side scrolls.
-        className="split:sticky split:top-6 split:col-start-2 split:row-span-3 split:row-start-1 split:max-h-(--pane) split:self-start split:[--pane:calc(100svh-10.5rem)]"
+        className={cn(
+          "split:sticky split:top-6 split:col-start-2 split:row-span-3 split:row-start-1 split:max-h-(--pane) split:self-start split:[--pane:calc(100svh-10.5rem)]",
+          page && "split:row-span-5"
+        )}
         value={src}
         onChange={(text) => keep({ text })}
         onFormat={(from, to) => {
@@ -372,7 +383,10 @@ export function WriteBlock({
       {(offline || helping) && (
         <div
           ref={help}
-          className="flex scroll-mb-28 flex-col gap-4 split:col-start-1"
+          className={cn(
+            "flex scroll-mb-28 flex-col gap-4 split:col-start-1",
+            page && "split:row-start-4"
+          )}
         >
           {offline && (
             <p className="text-[0.8125rem] text-bad" aria-live="polite">

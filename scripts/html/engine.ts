@@ -211,7 +211,7 @@ async function pages() {
       "",
       (p) => p.all("img").map((i) => (i as HTMLImageElement).naturalWidth)
     ),
-    [800, 0]
+    [320, 0]
   )
   same(
     "other words in the same page",

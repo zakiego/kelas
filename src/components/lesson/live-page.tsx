@@ -72,7 +72,7 @@ export function LivePage({
   return (
     <section
       aria-label={t.yourPage}
-      className="max-split:sticky max-split:top-0 max-split:z-10 flex flex-col overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10"
+      className="sticky top-0 z-10 flex flex-col overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10 split:static split:z-auto split:col-start-1 split:row-start-3 split:self-start"
     >
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-foreground/10 pr-1 pl-3 text-xs text-muted-foreground">
         <span className="min-w-0 truncate">
@@ -82,7 +82,7 @@ export function LivePage({
         <div className="ml-auto flex shrink-0 items-center gap-1">
           {biggest > 1 && (
             <Button
-              variant={text > 1 ? "secondary" : "ghost"}
+              variant={text > 1 ? "outline" : "ghost"}
               size="sm"
               className="h-7 px-2 text-xs"
               aria-pressed={text > 1}

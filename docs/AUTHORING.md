@@ -45,6 +45,8 @@ Swapping a `write` step for a choice never makes it easier. The options have to 
 - An `http` step prints what happens in a sentence: who asked the server again, what Budi sees, which page may read the answer. Never print the header back. Several headers can be right, and the learner has to see what a wrong one does.
 - Check code by running it, with `cases` whose values aren't on screen ✓. A step can only go without when nothing could change, like a fixed line of text.
 - A `ts` step checks the types too, not only the output. Write `probes` for what should fit and what shouldn't, with `any` in mind. When the answer has to keep up with a change, like a new status, add `again`: the same answer with other given code. Use `needs` to refuse `any` only where it would dodge the point.
+- An `html` step asks the page, never the code. Ask in the words of someone using it: is there a heading called this, can they read it, does it stick out at 320px. `say` tells what's wrong with the page now, never which tag to type. Put the most basic question first, because only the first no is told.
+- An `html` step needs other answers in `scripts/tries/html.mjs`: at least two right in another way, and two wrong ones ✓. Think of `<header>` and `role="banner"`, `gap` and `margin`, grid where the lesson says flexbox. Run `pnpm check:html`, because `pnpm check:lessons` can't lay out a page.
 - A Python step needs other answers in `scripts/tries`: at least two that are right in another way, and two wrong ones beginners really write ✓. The check grades them all. It finds cases that are missing better than reading does.
 - When being quick is the point, give the step `work`: the answer runs again with a lot of data, and its steps are counted, see the README. Say in the prompt that it has to be quick, or a right answer that fails feels like a trick. Put a slow answer, other right ones and wrong ones in `scripts/tries` ✓, and leave room in `most` for every good way to write it.
 - Quiz options have to be things a real beginner would believe. Each wrong one is a known mistake, not a joke.
@@ -112,7 +114,8 @@ Progress is saved as `path/lesson` with step numbers, in three places. So, once 
 
 1. `pnpm typecheck` finds a missing translation, step, option or hint.
 2. `pnpm check:lessons` runs every solution in both languages and checks the rules marked ✓.
-3. Do the whole path yourself in both languages, at 320px and on a desktop. Type the answers, don't paste them.
-4. Do the checkpoint first, before the lessons, the way someone skipping would.
-5. Give it to a fresh reader as a beginner: where did they stop, and what did they believe was true that isn't?
-6. Change the path's status in CURRICULUM.md.
+3. `pnpm check:html` grades html steps in two browsers. Only needed when you changed one.
+4. Do the whole path yourself in both languages, at 320px and on a desktop. Type the answers, don't paste them.
+5. Do the checkpoint first, before the lessons, the way someone skipping would.
+6. Give it to a fresh reader as a beginner: where did they stop, and what did they believe was true that isn't?
+7. Change the path's status in CURRICULUM.md.

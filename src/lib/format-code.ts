@@ -37,6 +37,10 @@ async function fetchPrettier(lang: FormatLang) {
     return (code: string) =>
       formatWithCursor(code, {
         ...STYLE,
+        // Breaking a line inside a sentence takes odd turns to keep its spaces, so
+        // only long ones break.
+        printWidth: lang === "html" ? 80 : STYLE.printWidth,
+        bracketSameLine: true,
         parser: lang,
         plugins: html ? [css, html] : [css],
         cursorOffset: 0,
@@ -104,7 +108,13 @@ export async function loadFormatter(lang: FormatLang) {
 function formatPart(print: Awaited<ReturnType<typeof fetchPrettier>>) {
   return async ({ src, caret }: Part) => {
     try {
-      const code = (await print(src)).formatted.trimEnd()
+      const code = (await print(src)).formatted
+        .trimEnd()
+        // The slash in <img /> does nothing in HTML, and no lesson has it.
+        .replace(
+          /<[a-z](?:"[^"]*"|'[^']*'|[^'">])*?\s*\/>/g,
+          (tag) => `${tag.slice(0, -2).trimEnd()}>`
+        )
       const before = src.slice(0, caret).replace(/\s/g, "").length
       let at = 0
       for (let seen = 0; seen < before && at < code.length; at++)

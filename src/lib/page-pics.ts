@@ -2,10 +2,13 @@
 // and go in as part of the page. A page asks for them by file name, like for a real one.
 
 const SKY = "#bfe3f2"
-const photo = (w: number, h: number, inside: string) =>
+const drawing = (w: number, h: number, box: string, inside: string) =>
   `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inside}</svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${box}">${inside}</svg>`
   )}`
+// The size a photo has by itself, before any CSS.
+const photo = (inside: string, width = 320) =>
+  drawing(width, width * 0.75, "800 600", inside)
 
 const sky = (color = SKY) =>
   `<rect width="800" height="600" fill="${color}"/><g fill="#fff" opacity=".8"><ellipse cx="150" cy="470" rx="120" ry="34"/><ellipse cx="220" cy="450" rx="80" ry="38"/><ellipse cx="650" cy="110" rx="110" ry="28"/><ellipse cx="590" cy="95" rx="60" ry="32"/></g>`
@@ -36,15 +39,17 @@ const workshop = `<rect width="800" height="600" fill="#e9d3b0"/><rect y="430" w
 
 const cloud = `<rect width="800" height="60" fill="none"/><path d="M0 40q50-40 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0" fill="none" stroke="#7fb7cf" stroke-width="8"/>`
 
-const wide = (inside: string, color?: string) =>
-  photo(800, 600, sky(color) + inside)
+const outside = (inside: string, color?: string, width?: number) =>
+  photo(sky(color) + inside, width)
 
 export const PICS: Record<string, string> = {
-  "red-kite.jpg": wide(diamond("#d8452f", "#f5c542")),
-  "green-kite.jpg": wide(diamond("#3f9b6c", "#f3e2a0"), "#cfe6f5"),
-  "bird-kite.jpg": wide(bird, "#dcedf4"),
-  "fish-kite.jpg": wide(fish),
-  "dragon-kite.jpg": wide(dragon, "#d5e9ee"),
-  "pak-tarno.jpg": photo(800, 600, workshop),
-  "wave.svg": photo(800, 60, cloud),
+  "red-kite.jpg": outside(diamond("#d8452f", "#f5c542")),
+  "green-kite.jpg": outside(diamond("#3f9b6c", "#f3e2a0"), "#cfe6f5"),
+  "bird-kite.jpg": outside(bird, "#dcedf4"),
+  "fish-kite.jpg": outside(fish),
+  "dragon-kite.jpg": outside(dragon, "#d5e9ee"),
+  "pak-tarno.jpg": photo(workshop),
+  "wave.svg": drawing(400, 30, "800 60", cloud),
+  // Straight from a camera, so far too wide for a page.
+  "red-kite-large.jpg": outside(diamond("#d8452f", "#f5c542"), SKY, 1600),
 }
