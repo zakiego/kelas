@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useId, type ReactNode } from "react"
 import { useWords } from "@/i18n"
 import { words } from "./figures/words/jwt"
 import {
@@ -46,7 +46,7 @@ function TokenScene({ at, wide }: SceneProps) {
   const open = at >= 2
   const changed = at === 3
   const seal: Point = [left + width - 58, top + 145]
-  const note = [...ANAS.text.split("Ana")]
+  const note = ANAS.text.split("Ana")
   const size = 14
   const unit = size * 0.6
   const name = left + 16 + note[0].length * unit
@@ -65,6 +65,7 @@ function TokenScene({ at, wide }: SceneProps) {
         <Person
           look={ANA}
           mood={changed ? "oh" : "calm"}
+          moodDelay={changed ? 560 : 0}
           left={wide ? 8 : 152}
           right={wide ? -118 : -152}
           delay={changed ? 500 : 0}
@@ -221,6 +222,7 @@ function TokenScene({ at, wide }: SceneProps) {
           look={BUDI}
           eyes={-1}
           mood={open ? "happy" : "calm"}
+          moodDelay={at === 2 ? 620 : 0}
           left={changed ? 146 : 8}
           inLeft={
             <Move to={[0, 0]} show={changed}>
@@ -282,6 +284,7 @@ function HeldLetter({ name, fake }: { name: string; fake?: boolean }) {
 // to each other. Only then the time counts.
 function CheckScene({ at, wide }: SceneProps) {
   const t = useWords(words).check
+  const gateId = useId()
   const [w, h, floor] = wide ? [640, 284, 236] : [320, 312, 264]
   const feet = floor + 32
   const holder = wide ? 128 : 78
@@ -312,11 +315,12 @@ function CheckScene({ at, wide }: SceneProps) {
     {
       name: "Ana",
       here: !fake,
-      away: [gate, feet - 8],
+      away: [holder, feet],
       body: (
         <Person
           look={ANA}
           mood={at === 2 ? "happy" : late ? "sad" : "calm"}
+          moodDelay={at === 2 ? 620 : late ? 1340 : 0}
           left={152}
           right={-152}
         />
@@ -326,7 +330,15 @@ function CheckScene({ at, wide }: SceneProps) {
       name: "Budi",
       here: fake,
       away: [-90, feet],
-      body: <Person look={BUDI} mood="oh" left={152} right={-152} />,
+      body: (
+        <Person
+          look={BUDI}
+          mood={fake ? "oh" : "calm"}
+          moodDelay={fake ? 1200 : 0}
+          left={152}
+          right={-152}
+        />
+      ),
     },
   ]
 
@@ -343,10 +355,10 @@ function CheckScene({ at, wide }: SceneProps) {
 
       <g transform={`translate(${gate} ${feet - 8})`}>
         <Castle top={wall} name="server">
-          <clipPath id={`gate-${wide}`}>
+          <clipPath id={gateId}>
             <path d="M-33 0V-54Q0-92 33-54V0Z" />
           </clipPath>
-          <g clipPath={`url(#gate-${wide})`}>
+          <g clipPath={`url(#${gateId})`}>
             <Move to={[0, at === 2 ? -58 : 0]} delay={at === 2 ? 620 : 0}>
               <Grid />
             </Move>
@@ -468,20 +480,24 @@ function CheckScene({ at, wide }: SceneProps) {
           strokeLinejoin="round"
         />
       </Move>
-      {/* The two seals next to each other. */}
-      <Move
-        to={[0, 0]}
-        show={at >= 2}
-        delay={at >= 2 ? walk + (walk ? 640 : 100) : 0}
-      >
-        <path
-          d={`M${old[0] + 33} ${old[1] - 7}L${fresh[0] - 34} ${fresh[1] + 9}`}
-          stroke={ink.dark}
-          strokeWidth={3}
-          strokeLinecap="round"
-          strokeDasharray="0.1 7"
-        />
-      </Move>
+      {/* The two seals next to each other. One line per step, because the next letter
+          needs time to arrive. */}
+      {[2, 3, 4].map((step) => (
+        <Move
+          key={step}
+          to={[0, 0]}
+          show={at === step}
+          delay={at === step ? walk + (walk ? 640 : 100) : 0}
+        >
+          <path
+            d={`M${old[0] + 33} ${old[1] - 7}L${fresh[0] - 34} ${fresh[1] + 9}`}
+            stroke={ink.dark}
+            strokeWidth={3}
+            strokeLinecap="round"
+            strokeDasharray="0.1 7"
+          />
+        </Move>
+      ))}
       {(["same", "different"] as const).map((kind) => {
         const show = kind === "same" ? same : fake
         return (
@@ -512,6 +528,7 @@ function CheckScene({ at, wide }: SceneProps) {
           }}
           eyes={-1}
           mood={at === 2 ? "happy" : "calm"}
+          moodDelay={at === 2 ? 620 : 0}
           left={at === 1 ? 104 : 62}
           inLeft={<Stamp name="secret" />}
         />

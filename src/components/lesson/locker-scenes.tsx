@@ -60,19 +60,28 @@ function CollideScene({ at, wide }: SceneProps) {
   const wait: Point = [x(1) - (wide ? 20 : 27), FLOOR]
   const ask: Point = [x(act) - 36, FLOOR]
   const inside: Point = [x(act), FEET + SHELF]
+  // First the sum, then the number, then the locker, and only then a surprise.
+  const react = at === 1 ? 800 : shared ? 640 : 0
 
   return (
     <>
       <Hall w={size[0]} h={size[1]} floor={FLOOR} />
       {BOXES.map((b) => (
         <g key={b} transform={`translate(${x(b)} ${FEET})`}>
-          <Locker n={b} w={w} h={HEIGHT} hot={at > 0 && b === act}>
+          <Locker
+            n={b}
+            w={w}
+            h={HEIGHT}
+            hot={at > 0 && b === act}
+            delay={at === 1 ? 420 : 0}
+          >
             {b === lockerOf("dog") && <Bag name="dog" />}
             {b === cat && (
               <>
                 <Bag
                   name="cat"
                   mood={at === 1 ? "oh" : shared ? "happy" : "calm"}
+                  moodDelay={react}
                 />
                 <Move to={[shared ? 0 : -14, SHELF]} show={shared} ms={320}>
                   <rect x={-w / 2} width={w} height={5} fill={ink.sun} />
@@ -86,6 +95,8 @@ function CollideScene({ at, wide }: SceneProps) {
         <Octopus
           look={at === 0 ? [-1, 0.3] : [-1, -0.8]}
           mood={shared ? "happy" : "calm"}
+          moodDelay={react}
+          delay={at === 1 ? 420 : 0}
         />
       </g>
       <Reach d={arm(act)} show={at === 1} delay={at === 1 ? 420 : 0} />
@@ -99,9 +110,13 @@ function CollideScene({ at, wide }: SceneProps) {
               : undefined
         }
         ms={at === 1 ? 420 : 520}
-        delay={shared ? 280 : 0}
+        delay={at === 1 ? 420 : shared ? 280 : 0}
       >
-        <Bag name="act" mood={shared ? "happy" : at === 1 ? "oh" : "calm"} />
+        <Bag
+          name="act"
+          mood={shared ? "happy" : at === 1 ? "oh" : "calm"}
+          moodDelay={react}
+        />
       </Move>
       <Move to={[wait[0], FLOOR + 40]}>
         <Ticket
@@ -161,7 +176,11 @@ function LookUpScene({ at, wide }: SceneProps) {
                 const delay = read ? (at === 3 ? 1150 : i * 420) : 0
                 return (
                   <g key={name} transform={`translate(0 ${up})`}>
-                    <Bag name={name} mood={found && read ? "happy" : "calm"} />
+                    <Bag
+                      name={name}
+                      mood={found && read ? "happy" : "calm"}
+                      moodDelay={delay}
+                    />
                     <Move
                       to={[wide ? 31 : 16, -40]}
                       show={read}
@@ -188,6 +207,7 @@ function LookUpScene({ at, wide }: SceneProps) {
         <Octopus
           look={at === 0 ? [-1, 0.5] : at === 3 ? [1, -0.8] : [-1, -0.8]}
           mood={at === 2 ? "happy" : "calm"}
+          moodDelay={at === 2 ? 560 : 0}
           delay={at === 3 ? 260 : 0}
         />
       </g>
@@ -207,6 +227,7 @@ function LookUpScene({ at, wide }: SceneProps) {
           look={ANA}
           eyes={1}
           mood={at === 2 ? "happy" : at === 3 ? "sad" : "calm"}
+          moodDelay={at === 2 ? 560 : at === 3 ? 1300 : 0}
         />
       </g>
       {["act", "zoe"].map((key) => (
@@ -231,7 +252,7 @@ function LookUpScene({ at, wide }: SceneProps) {
             <Ticket
               word={key}
               number={lockerOf(key)}
-              known={now && at > 0}
+              known={key === "act" ? at > 0 : now}
               delay={at === 1 ? 200 : at === 3 ? 320 : 0}
             />
           </Move>

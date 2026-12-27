@@ -30,7 +30,7 @@ export const ink = {
 
 const encode = (json: string) =>
   btoa(json).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")
-// The 64 characters a signature is made of, for its print.
+// A signature's 32 bytes as 64 characters, like the hashes, for its print.
 const hexOf = (signature: string) =>
   [...atob(signature.replace(/-/g, "+").replace(/_/g, "/"))]
     .map((c) => c.charCodeAt(0).toString(16).padStart(2, "0"))
@@ -134,7 +134,6 @@ export const Pencil = () => (
 
 // The castle, 150 wide, its gate around 0,0 on the ground. The gate is a grid that
 // goes up when someone may come in.
-export const CASTLE = { left: -52, right: 104 }
 export const Castle = ({
   top,
   name,
@@ -152,11 +151,7 @@ export const Castle = ({
   ).join("")
   return (
     <>
-      <path
-        d={`M${CASTLE.left} 0${teeth}V0Z`}
-        fill={ink.stone}
-        strokeLinejoin="round"
-      />
+      <path d={`M-52 0${teeth}V0Z`} fill={ink.stone} />
       <path
         d={`M-42 ${-top + 78}h20M72 ${-top + 78}h20M-40 ${-top + 126}h16M74 ${-top + 146}h18`}
         stroke={ink.stoneDark}

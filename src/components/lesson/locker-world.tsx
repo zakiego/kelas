@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react"
 import { EASE } from "@/lib/motion"
-import { Label, Move } from "./scene-kit"
+import { Label, Mouth, Move } from "./scene-kit"
 
 // The world the hash table scenes play in: a green coat check with five lockers and an
 // octopus behind the counter. A key is a bag with its name on it.
@@ -23,24 +23,23 @@ export const ink = {
   green: "oklch(0.5 0.12 155)",
 }
 
-export type Mood = "calm" | "happy" | "oh"
+type Mood = "calm" | "happy" | "oh"
 const MOUTHS: Record<Mood, string> = {
   calm: "M-3.500 5Q0 7.500 3.500 5",
   happy: "M-4.500 4Q0 10 4.500 4Z",
   oh: "M-2.200 6.500A2.200 2.600 0 1 0 2.200 6.500A2.200 2.600 0 1 0-2.200 6.500Z",
 }
 
-const Face = ({ mood }: { mood: Mood }) => (
+const Face = ({ mood, delay }: { mood: Mood; delay?: number }) => (
   <>
     <circle cx={-6.5} r={2.3} fill={ink.dark} />
     <circle cx={6.5} r={2.3} fill={ink.dark} />
-    <path
-      d={MOUTHS[mood]}
-      fill={mood === "calm" ? "none" : ink.dark}
-      stroke={ink.dark}
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <Mouth
+      shapes={MOUTHS}
+      filled={["happy", "oh"]}
+      mood={mood}
+      line={ink.dark}
+      delay={delay}
     />
   </>
 )
@@ -62,7 +61,15 @@ const EARS: Record<string, { fill: string; ears: ReactNode }> = {
 }
 
 // A bag that stands on 0,0. 46 wide and 38 tall, without what sticks out on top.
-export function Bag({ name, mood = "calm" }: { name: string; mood?: Mood }) {
+export function Bag({
+  name,
+  mood = "calm",
+  moodDelay,
+}: {
+  name: string
+  mood?: Mood
+  moodDelay?: number
+}) {
   const { fill, ears } = EARS[name]
   return (
     <>
@@ -83,7 +90,7 @@ export function Bag({ name, mood = "calm" }: { name: string; mood?: Mood }) {
         />
       )}
       <g transform="translate(0 -29)">
-        <Face mood={mood} />
+        <Face mood={mood} delay={moodDelay} />
       </g>
       <Label at={[0, -6.5]} size={13.5} fill={ink.dark} mono>
         {name}
@@ -95,10 +102,12 @@ export function Bag({ name, mood = "calm" }: { name: string; mood?: Mood }) {
 // The clerk, from the counter at 0,0 up. About 80 wide and 74 tall.
 export const Octopus = ({
   mood = "calm",
+  moodDelay,
   look = [0, 0],
   delay = 0,
 }: {
   mood?: Mood
+  moodDelay?: number
   look?: readonly [number, number]
   delay?: number
 }) => (
@@ -126,13 +135,13 @@ export const Octopus = ({
       ))}
     </Move>
     <g transform="translate(0 -26)">
-      <path
-        d={MOUTHS[mood]}
-        fill={mood === "calm" ? "none" : ink.dark}
-        stroke={ink.dark}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      <Mouth
+        shapes={MOUTHS}
+        filled={["happy", "oh"]}
+        mood={mood}
+        line={ink.dark}
+        delay={moodDelay}
+        width={2}
       />
     </g>
   </>
