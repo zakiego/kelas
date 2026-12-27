@@ -16,25 +16,38 @@ const show = (v) => {
   return v === undefined || typeof v === "number" || typeof v === "bigint" ? String(v) : JSON.stringify(v)
 }
 
-// Alike on the inside. A field that's undefined is as good as one that isn't there.
-const same = (a, b) => {
+// Alike on the inside. A field that's undefined is as good as one that isn't there,
+// unless it has to be strict.
+const same = (a, b, strict = false) => {
   if (Object.is(a, b)) return true
   if (!a || !b || typeof a !== "object" || typeof b !== "object") return false
   if (Array.isArray(a) !== Array.isArray(b)) return false
+  if (strict && a.constructor !== b.constructor) return false
   if (a instanceof Date || b instanceof Date) return a instanceof Date && b instanceof Date && +a === +b
-  if (a instanceof Error || b instanceof Error) return a.message === b.message
-  if (a instanceof Map || a instanceof Set) return b.constructor === a.constructor && same([...a], [...b])
-  const keys = (o) => Object.keys(o).filter((k) => o[k] !== undefined)
+  if (a instanceof RegExp || b instanceof RegExp) return String(a) === String(b)
+  if (a instanceof Error || b instanceof Error) return a.name === b.name && a.message === b.message
+  if (a instanceof Map || a instanceof Set) {
+    const other = b.constructor === a.constructor ? [...b] : []
+    return other.length === a.size && [...a].every((x) => other.some((y) => same(x, y, strict)))
+  }
+  const keys = (o) => Object.keys(o).filter((k) => strict || o[k] !== undefined)
   const mine = keys(a)
   if (Array.isArray(a) && a.length !== b.length) return false
-  return mine.length === keys(b).length && mine.every((k) => same(a[k], b[k]))
+  return mine.length === keys(b).length && mine.every((k) => k in b && same(a[k], b[k], strict))
 }
+const partly = (got, want) => !!want && typeof want === "object" && !Array.isArray(want)
+  ? !!got && Object.keys(want).every((k) => partly(got[k], want[k]))
+  : same(got, want)
+const at = (got, path) => (Array.isArray(path) ? path : String(path).split(".")).reduce((v, k) => v?.[k], got)
 
 // Each one says whether it fits, and what to call what it wanted.
 const CHECKS = {
   toBe: [(got, want) => Object.is(got, want)],
   toEqual: [same],
-  toStrictEqual: [same],
+  toStrictEqual: [(got, want) => same(got, want, true)],
+  toMatchObject: [partly],
+  toBeInstanceOf: [(got, T) => got instanceof T],
+  toHaveProperty: [(got, path, ...want) => (want.length ? same(at(got, path), want[0]) : at(got, path) !== undefined), null, "testIn"],
   toContain: [(got, want) => (typeof got === "string" ? got.includes(want) : [...got].includes(want)), null, "testIn"],
   toContainEqual: [(got, want) => [...got].some((x) => same(x, want)), null, "testIn"],
   toHaveLength: [(got, n) => got?.length === n, (n) => "length " + n],
@@ -52,19 +65,22 @@ const CHECKS = {
   toBeCloseTo: [(got, want, digits = 2) => Math.abs(got - want) < 10 ** -digits / 2],
 }
 
+// These only take numbers, also behind .not.
+const NUMBERS = /^toBe(?:Greater|Less|Close)/
+
 const fits = (error, want) => {
   const message = String(error?.message ?? error)
   if (want === undefined) return true
   if (want instanceof RegExp) return want.test(message)
   if (typeof want === "function") return error instanceof want
-  return want instanceof Error ? message === want.message : message.includes(want)
+  return want instanceof Error ? same(error, want) : message.includes(want)
 }
 const threw = (not, thrown, want) => {
   if (!thrown) { if (!not) throw told("testNoError"); return }
   const [error] = thrown
   if (fits(error, want) === not)
     throw not ? told("testError", String(error?.message ?? error))
-      : told("testWants", show(want instanceof Error ? want.message : want), show(String(error?.message ?? error)))
+      : told("testWants", show(want), show(want instanceof Error ? error : String(error?.message ?? error)))
 }
 
 const checks = (got, not) => new Proxy({}, {
@@ -82,6 +98,8 @@ const checks = (got, not) => new Proxy({}, {
     if (!Object.hasOwn(CHECKS, name)) throw told("testNoCheck", name)
     const [ok, word, key] = CHECKS[name]
     return (...args) => {
+      if (NUMBERS.test(name) && !["number", "bigint"].includes(typeof got)) throw told("testWants", "a number", show(got))
+      if (name === "toHaveLength" && typeof got?.length !== "number") throw told("testWants", "length " + args[0], show(got))
       if (!!ok(got, ...args) !== not) return
       const want = word ? word(...args) : show(args[0])
       if (not) throw told("testWantsNot", want)
@@ -94,6 +112,7 @@ const checks = (got, not) => new Proxy({}, {
 const later = (got, kind, not) => new Proxy({}, {
   get: (_, name) => async (...args) => {
     let end
+    if (typeof got !== "function" && typeof got?.then !== "function") throw told("testNotPromise", show(got))
     try { end = [await (typeof got === "function" ? got() : got)] } catch (e) { end = [undefined, e] }
     if (kind === "resolves") {
       if (end.length > 1) throw told("testError", String(end[1]?.message ?? end[1]))
@@ -107,15 +126,26 @@ const later = (got, kind, not) => new Proxy({}, {
 const expect = (got) => checks(got, false)
 
 const tests = [], begin = [], end = [], groups = []
-const test = (name, fn) => { tests.push({ name: [...groups, String(name)].join(" > "), fn }) }
-test.skip = () => {}
+let running = false
+// Also with options or a time limit between or behind the two.
+const test = (name, a, b) => {
+  if (running) throw told("testInTest")
+  tests.push({ name: [...groups, String(name)].join(" > "), group: [...groups], fn: typeof a === "function" ? a : b })
+}
+test.skip = test.todo = () => {}
+test.only = (...args) => { test(...args); tests.at(-1).only = true }
 test.each = (rows) => (name, fn) => {
   for (const row of rows) {
     const args = Array.isArray(row) ? row : [row]
-    let at = 0
+    let next = 0
     const own = String(name)
-      .replace(/%[sdijo]/g, () => (typeof args[at] === "string" ? args[at++] : show(args[at++])))
-      .replace(/\$(\w+)/g, (all, key) => (row && Object.hasOwn(row, key) ? show(row[key]) : all))
+      .replace(/%%|%#|%[sdijfo]/g, (sign) => {
+        if (sign === "%%") return "%"
+        if (sign === "%#") return String(rows.indexOf(row))
+        const v = args[next++]
+        return sign === "%i" ? String(Math.trunc(v)) : typeof v === "string" ? v : show(v)
+      })
+      .replace(/\$(\w+(?:\.\w+)*)/g, (all, path) => (at(row, path) === undefined ? all : show(at(row, path))))
     test(own, () => fn(...args))
   }
 }
@@ -126,20 +156,24 @@ const describe = (name, fn) => { groups.push(String(name)); try { fn() } finally
 const LIMIT = 5000
 const run = async () => {
   const out = []
-  for (const { name, fn } of tests) {
+  const chosen = tests.some((t) => t.only) ? tests.filter((t) => t.only) : tests
+  // A beforeEach inside a describe is only for the tests in there.
+  const hooks = (all, group) => all.filter((h) => h.group.every((g, i) => g === group[i]))
+  running = true
+  for (const { name, fn, group } of chosen) {
     const start = Date.now()
     let fault
     try {
       if (typeof fn !== "function") throw told("testEmpty")
-      for (const f of begin) await f()
+      for (const h of hooks(begin, group)) await h.f()
       await fn()
     } catch (e) { fault = e?.fault ?? { key: "testThrew", args: [String(e?.message ?? e)] } }
-    for (const f of end) try { await f() } catch (e) { fault ??= { key: "testThrew", args: [String(e?.message ?? e)] } }
+    for (const h of hooks(end, group)) try { await h.f() } catch (e) { fault ??= { key: "testThrew", args: [String(e?.message ?? e)] } }
     const ms = Date.now() - start
     if (!fault && ms > LIMIT) fault = { key: "testSlow", args: [String(LIMIT / 1000)] }
     out.push({ name, fault })
   }
   return out
 }
-Object.assign(exports, { test, it: test, describe, expect, beforeEach: (f) => { begin.push(f) }, afterEach: (f) => { end.push(f) }, $run: run })
+Object.assign(exports, { test, it: test, describe, expect, beforeEach: (f) => { begin.push({ f, group: [...groups] }) }, afterEach: (f) => { end.push({ f, group: [...groups] }) }, $run: run })
 `

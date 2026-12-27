@@ -518,6 +518,24 @@ const VITEST = [
   ["expect(() => {}).toThrow()", en.faults.testNoError()],
   ["expect(() => {}).not.toThrow()", "ok"],
   ["expect(3).toThrow()", en.faults.testNeedsFunction()],
+  ['expect("3").toBeGreaterThan(2)', en.faults.testWants("a number", '"3"')],
+  [
+    "expect(undefined).not.toHaveLength(3)",
+    en.faults.testWants("length 3", "undefined"),
+  ],
+  [
+    "expect({ a: undefined }).toStrictEqual({})",
+    en.faults.testWants("{  }", "{ a: undefined }"),
+  ],
+  ["expect(new Set([1, 2])).toEqual(new Set([2, 1]))", "ok"],
+  ["expect({ a: 1, b: 2 }).toMatchObject({ a: 1 })", "ok"],
+  ['expect({ a: { b: 2 } }).toHaveProperty("a.b", 2)', "ok"],
+  [
+    'expect(() => { throw new TypeError("a") }).toThrow(new Error("a"))',
+    en.faults.testWants("Error: a", "TypeError: a"),
+  ],
+  ["await expect(3).resolves.toBe(3)", en.faults.testNotPromise("3")],
+  ['test("b", () => {})', en.faults.testInTest()],
   ["expect(3).toBeThree()", en.faults.testNoCheck("toBeThree")],
   ['throw new Error("Oops")', en.faults.testThrew("Oops")],
   ["await expect(Promise.resolve(3)).resolves.toBe(3)", "ok"],
@@ -538,6 +556,14 @@ same(
     describe("group", () => { test("a", () => { expect(n).toBe(10) }) })
     test.each([[20, "x"], [21, "y"]])("%i is %s", (want) => { expect(n).toBe(want); n = 11 })`),
   "group > a: ok | 20 is x: ok | 21 is y: ok"
+)
+same(
+  "a beforeEach in a group is only for that group",
+  await inTests(`let n = 0
+    describe("one", () => { beforeEach(() => { n = n + 1 }); test("a", () => { expect(n).toBe(1) }) })
+    test("b", { timeout: 9 }, () => { expect(n).toBe(1) })
+    test.each([[4.5, 4.5]])("%i or %s", () => {})`),
+  "one > a: ok | b: ok | 4 or 4.5: ok"
 )
 same(
   "an expect after its test is over",

@@ -444,6 +444,9 @@ export const ui: Ui = {
     testNoCheck: (name) => `expect tidak punya ${name}`,
     testLate: () =>
       "Ada expect yang gagal setelah test-nya selesai. Apakah ada await yang kurang?",
+    testNotPromise: (got) =>
+      `resolves dan rejects butuh promise, dapatnya ${got}`,
+    testInTest: () => "Test tidak bisa ada di dalam test lain",
     testEmpty: () =>
       "Test ini tidak punya function, jadi tidak mengecek apa-apa",
     testSlow: (seconds) =>

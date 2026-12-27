@@ -465,6 +465,9 @@ export const en = {
     testNoCheck: (name: string) => `expect has no ${name}`,
     testLate: () =>
       "An expect failed after its test was already over. Is there an await missing?",
+    testNotPromise: (got: string) =>
+      `resolves and rejects need a promise, got ${got}`,
+    testInTest: () => "A test can't be inside another test",
     testEmpty: () => "This test has no function, so it checks nothing",
     testSlow: (seconds: string) =>
       `Took over ${seconds} seconds, and then a test counts as failed`,
