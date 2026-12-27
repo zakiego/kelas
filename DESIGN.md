@@ -279,3 +279,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - When an account can't be checked, one line under the buttons says so, with Try again next to it. No error page and no banner, because most people who see it just need a minute.
   - Pressing a sign-in button during an outage gives one line within seconds. The button goes back to normal, so it's also the way to try again.
   - Someone who is signed in notices nothing. The account picture stays, lessons work, and progress catches up by itself.
+- 2026-12-28, counted steps: a `write` step can run the answer again with a lot of data and count its steps. The orchestrator thread asked for it, for the algorithms path. How it works is the agent's pick, not Zaki's.
+  - It counts work, never time, so a slow phone and a fast laptop get the same number. A step is something a learner can count by hand: one round of a loop, one call of a function to itself, or one item a built-in goes through. Making the big list is free.
+  - A slow answer still counts as a try and earns hints, but the message starts with "Your answer is right" and isn't red, because nothing in it is wrong. It gives both numbers, and says so when most steps hide inside something like `includes`, because that looks like one step.
+  - A quick answer shows its number too, under Correct.
+  - Code that never ends is stopped at a million steps instead of after two seconds, so that's the same everywhere too.

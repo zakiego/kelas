@@ -3,7 +3,9 @@
 // Run it with `pnpm check:runner` after changing src/lib/script-runner.ts.
 import { load, vite } from "./app.mjs"
 
-const { runScript, runFiles } = await load("/src/lib/run-code.ts")
+const { runScript, runFiles, runCounted, MOST_STEPS } = await load(
+  "/src/lib/run-code.ts"
+)
 const { faultText } = await load("/src/lib/fault.ts")
 const { en } = await load("/src/i18n/en.ts")
 
@@ -286,6 +288,178 @@ same(
   }),
   "tea"
 )
+
+// --- Counting steps ---
+
+const five = "const list = [5, 3, 1, 4, 2]"
+const thousand = "const list = Array.from({ length: 1000 }, (_, i) => i)"
+// A program, and its steps counted by hand. `data` is free.
+const STEPS = {
+  "nothing repeats": [five, `console.log(list[0], list.length)`, 0],
+  "making the data is free": [thousand, `console.log(list[999])`, 0],
+  "a round of a loop": [five, `for (const n of list) console.log(n)`, 5],
+  "a loop that stops early": [
+    five,
+    `for (const n of list) { if (n === 1) break }`,
+    3,
+  ],
+  "every kind of loop": [
+    five,
+    `for (let i = 0; i < 5; i++);\nfor (const k in list) { k }\nlet n = 0\nwhile (n < 4) n++\ndo n--; while (n > 0)`,
+    5 + 5 + 4 + 4,
+  ],
+  "a loop in a loop": [
+    five,
+    `for (const a of list) for (const b of list) a + b`,
+    5 + 25,
+  ],
+  "a loop after a loop": [
+    five,
+    `for (const a of list) { a }\nfor (const b of list) { b }`,
+    10,
+  ],
+  "a loop without braces in an arrow": [
+    five,
+    `const f = () => { for (const a of list) if (a) a; else a }\nf()`,
+    5,
+  ],
+  "a search that finds it": [
+    five,
+    `console.log(list.includes(1), list.indexOf(3), list.find((n) => n === 4))`,
+    3 + 2 + 4,
+  ],
+  "a search that doesn't": [
+    five,
+    `console.log(list.includes(9), list.some((n) => n > 9), list.lastIndexOf(9))`,
+    15,
+  ],
+  "a search from the back": [five, `console.log(list.lastIndexOf(4))`, 2],
+  "a search in a loop": [
+    "const names = [1, 2, 3, 4]",
+    `const seen = []\nfor (const n of names) { if (!seen.includes(n)) seen.push(n) }`,
+    4 + (0 + 1 + 2 + 3),
+  ],
+  "map and filter in a row": [
+    five,
+    `console.log(list.filter((n) => n > 2).map((n) => n * 2))`,
+    5 + 3,
+  ],
+  "spreading, slicing and joining": [
+    five,
+    `const a = [...list, 6]\nconst b = a.slice(1)\nconsole.log(a.concat(b).length, Math.max(...b))`,
+    5 + 5 + 11 + 5,
+  ],
+  "the rest of a list": [
+    five,
+    `const [first, ...rest] = list\nconsole.log(first, rest)`,
+    5,
+  ],
+  "from the front and from the back": [
+    five,
+    `list.shift(); list.pop(); list.push(1); list.unshift(0)`,
+    5 + 4,
+  ],
+  "taking one out of the middle": [
+    five,
+    `list.splice(3, 1); list.splice(-1, 1)`,
+    2 + 1,
+  ],
+  "a sort is n times its halvings": [
+    thousand,
+    `list.sort((a, b) => a - b)`,
+    1000 * 10,
+  ],
+  "a set and a map": [
+    five,
+    `const s = new Set(list)\ns.has(3); s.add(9); s.delete(1)\nconst m = new Map(); m.set(1, 2); m.get(1)\nfor (const x of s) x`,
+    5 + 5,
+  ],
+  "keys of an object": [
+    "const o = { a: 1, b: 2 }",
+    `Object.keys(o); Object.entries(o).length; ({ ...o })`,
+    6,
+  ],
+  "a function that calls itself": [
+    "",
+    `const f = (n) => (n === 0 ? 0 : 1 + f(n - 1))\nconsole.log(f(10))`,
+    11,
+  ],
+  "two that call each other": [
+    "",
+    `function even(n) { return n === 0 || odd(n - 1) }\nfunction odd(n) { return n !== 0 && even(n - 1) }\neven(6)`,
+    7,
+  ],
+  "a function that doesn't is free": [
+    five,
+    `const twice = (n) => n * 2\nfor (const n of list) twice(n)`,
+    5,
+  ],
+  "an arrow that gives back an object": [
+    "",
+    `const f = (n) => ({ n, next: n ? f(n - 1) : null })\nf(3)`,
+    4,
+  ],
+  "a method that calls itself": [
+    "",
+    `class T { size(n) { return n ? 1 + this.size(n - 1) : 0 } }\nnew T().size(4)`,
+    5,
+  ],
+  "your own shift isn't the list's": [
+    "",
+    `class Q { shift() { return 1 } }\nnew Q().shift()`,
+    0,
+  ],
+  "splitting text": ["", `"a,b".split(",")`, 3],
+  "work after a wait": [five, `await 0\nfor (const n of list) await n`, 5],
+}
+for (const [name, [data, src, want]] of Object.entries(STEPS)) {
+  const { steps, error } = await runCounted(data, src)
+  same(`steps: ${name}`, error ? faultText(en, error) : steps.count, want)
+}
+
+const over = await runCounted("", `while (true) {}`)
+same(
+  "too many steps stop at the same place everywhere",
+  `${over.steps.over} ${over.steps.count} ${over.error}`,
+  `true ${MOST_STEPS + 1} undefined`
+)
+const swallowed = await runCounted(
+  "",
+  `while (true) { try { while (true); } catch {} }`
+)
+same("catching everything doesn't help", swallowed.steps.over, true)
+const most = await runCounted(five, `for (const n of list) list.includes(9)`)
+same(
+  "says where most of them were",
+  JSON.stringify(most.steps.mostly),
+  `{"name":"includes","count":25}`
+)
+same(
+  "an error keeps its words",
+  said(await runCounted("const list = null", `list.includes(1)`)),
+  said(await runScript("null.includes(1)", "js"))
+)
+same(
+  "code that doesn't parse says so",
+  said(await runCounted("", `for (`)),
+  said(await runScript("for (", "js"))
+)
+
+// The marks never change what a program does: every js answer in the lessons prints the
+// same with them.
+const { buildLessons } = await load("/src/lessons/all.ts")
+const { joinCode } = await load("/src/lib/grade-write.ts")
+for (const path of buildLessons().paths)
+  for (const lesson of path.levels.flatMap((l) => l.lessons))
+    for (const [i, b] of lesson.blocks.entries()) {
+      if (b.kind !== "write" || b.lang !== "js" || b.files || b.page) continue
+      const src = joinCode(b.before, b.solution, b.after)
+      same(
+        `marked: ${path.slug}/${lesson.slug} step ${i + 1}`,
+        said(await runCounted("", `${src}\n${b.sim ?? ""}`)),
+        said(await runScript(`"use strict"\n${src}`, "js", b.sim))
+      )
+    }
 
 await vite.close()
 if (problems.length) {
