@@ -103,5 +103,15 @@
   "how-llms-work/sure-and-wrong": 6,
   "how-llms-work/the-desk": 6,
   "how-llms-work/tokens": 6,
-  "how-llms-work/what-comes-next": 6
+  "how-llms-work/what-comes-next": 6,
+  "algorithms/big-o": 6,
+  "algorithms/checkpoint-basic": 6,
+  "algorithms/count-the-steps": 5,
+  "algorithms/cut-in-half": 6,
+  "algorithms/fast-enough": 5,
+  "algorithms/hidden-loops": 5,
+  "algorithms/loop-in-a-loop": 5,
+  "algorithms/remember": 5,
+  "algorithms/repeat-until": 5,
+  "algorithms/twice-the-data": 5
 }

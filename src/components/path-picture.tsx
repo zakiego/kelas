@@ -112,6 +112,13 @@ const seal = (cx: number, cy: number, r: number) =>
     )
   })
 
+// Which of 16 slots are left after each look for the one in slot 10, all the way down
+// to that one.
+const HALVES = [16, 8, 4, 2, 1].map((n) => {
+  const from = Math.floor(10 / n) * n
+  return Array.from({ length: n }, (_, i) => from + i)
+})
+
 const ART: Record<Slug, Art> = {
   // A list: values in numbered slots, one more on its way in.
   javascript: {
@@ -603,6 +610,52 @@ const ART: Record<Slug, Art> = {
           strokeDasharray="3 3"
           className={line}
         />
+      </>
+    ),
+  },
+
+  // Cutting a list in half until one is left.
+  algorithms: {
+    hue: 272,
+    scene: HALVES.map((left, row) =>
+      left.map((slot) => (
+        <rect
+          key={`${row}-${slot}`}
+          x={33 + slot * 21}
+          y={42 + row * 38}
+          width={18}
+          height={28}
+          rx={5}
+          strokeWidth={1.5}
+          className={slot === 10 ? ink : row % 2 ? soft : card}
+        />
+      ))
+    ),
+    mark: (
+      <>
+        {[0, 1, 2, 3].map((i) => (
+          <rect
+            key={i}
+            x={6 + i * 9.5}
+            y={7}
+            width={7.5}
+            height={9}
+            rx={2}
+            className={i === 2 ? ink : mid}
+          />
+        ))}
+        {[2, 3].map((i) => (
+          <rect
+            key={i}
+            x={6 + i * 9.5}
+            y={20}
+            width={7.5}
+            height={9}
+            rx={2}
+            className={i === 2 ? ink : mid}
+          />
+        ))}
+        <rect x={25} y={33} width={7.5} height={9} rx={2} className={ink} />
       </>
     ),
   },

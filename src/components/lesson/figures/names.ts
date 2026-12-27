@@ -10,6 +10,7 @@ export const FIGURES = {
   typing: ["blank", "dial", "sealed"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
   llms: ["blocks", "next-block", "wheel", "desk", "print", "order"],
+  steps: ["pots", "floors", "guard", "halves", "shafts"],
 } as const
 
 type Groups = typeof FIGURES

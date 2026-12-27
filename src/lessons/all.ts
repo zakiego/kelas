@@ -7,6 +7,7 @@ import {
   type PathText,
   type TrackTexts,
 } from "@/i18n/lesson-text"
+import { algorithms } from "./paths/algorithms"
 import { auth } from "./paths/auth"
 import { go } from "./paths/go"
 import { hashTables } from "./paths/hash-tables"
@@ -27,6 +28,7 @@ const paths = [
   uiSdk,
   hashing,
   hashTables,
+  algorithms,
   jwt,
   auth,
   go,

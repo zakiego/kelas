@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { algorithms } from "./algorithms"
 import { auth } from "./auth"
 import { go } from "./go"
 import { hashTables } from "./hash-tables"
@@ -28,7 +29,12 @@ export const lessons: LessonTexts = {
     cs: {
       title: "Ilmu komputer",
       summary: "Kenapa ada kode yang tetap cepat walau datanya bertambah",
-      stages: ["Tulis kode", "Ubah apa pun jadi angka", "Temukan dengan cepat"],
+      stages: [
+        "Tulis kode",
+        "Hitung kerjanya",
+        "Ubah apa pun jadi angka",
+        "Temukan dengan cepat",
+      ],
     },
     security: {
       title: "Keamanan",
@@ -63,6 +69,7 @@ export const lessons: LessonTexts = {
     "ui-sdk": uiSdk,
     hashing,
     "hash-tables": hashTables,
+    algorithms,
     jwt,
     auth,
     go,
