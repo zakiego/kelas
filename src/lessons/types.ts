@@ -140,6 +140,8 @@ export type Block =
       kind: "essay"
       title: string
       question: string
+      // What the question is about, like code with a mistake in it.
+      code?: Snippet
       // Every idea a good answer has to cover. Teach them all before this step.
       points: string[]
       sample: string

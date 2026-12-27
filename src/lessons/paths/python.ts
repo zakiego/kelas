@@ -27,7 +27,7 @@ export const python = definePath({
             {
               kind: "read",
               title: "Numbers and text",
-              body: "Python works with values, like a calculator works with numbers. `print` shows a value, each one on its own line. Text goes inside quotes and is called a string. Double and single quotes both work, as long as both ends match. Anything after a `#` is a note for people, and Python skips it.",
+              body: "Python works with values, like a calculator works with numbers. `print` shows one, and every `print` starts a new line. Text goes inside quotes and is called a string. Double and single quotes both work, as long as both ends match. `*` means times. Anything after a `#` is a note for people, and Python skips it.",
               code: {
                 lang: "python",
                 src: 'print(42)\nprint("hello")\nprint(2 + 3) # 5\nprint(4 * 3) # 12',
@@ -37,13 +37,13 @@ export const python = definePath({
               kind: "write",
               title: "Coffee for the office",
               prompt:
-                "A cup of coffee costs 4 and you buy 3. Print the text `Coffee`, then what they cost together on its own line. Let the code work it out",
+                "A cup of coffee costs 5 and you buy 6. Print the text `Coffee`, then what they cost together on its own line. Let the code work it out",
               lang: "py",
-              solution: 'print("Coffee")\nprint(4 * 3)',
-              expected: "Coffee\n12",
+              solution: 'print("Coffee")\nprint(5 * 6)',
+              expected: "Coffee\n30",
               needs: {
                 match: /[-+*/]/,
-                say: "12 is right, but let the code work it out from the price and the cups",
+                say: "30 is right, but let the code work it out from the price and the cups",
               },
               hints: [
                 "Text and numbers are written differently. Only one of these two lines is text",
@@ -97,11 +97,11 @@ export const python = definePath({
           blocks: [
             {
               kind: "read",
-              title: "A labeled box",
-              body: "A variable is a box with a label on it. You make one with a name, an equals sign and a value, and you can put something else in later. Names are lowercase, with a `_` between words. Coming from JavaScript? There's no `const` or `let` here.",
+              title: "A name tag",
+              body: "A variable is a name tag you hang on a value: the name, an equals sign, then the value. Later you can move the tag to another value. Names are lowercase, with a `_` between words. With a comma, `print` puts two values next to each other. Coming from JavaScript? There's no `const` or `let` here.",
               code: {
                 lang: "python",
-                src: 'user_name = "Ana"\nscore = 0\nscore = 10\nprint(user_name, score) # Ana 10\nscore = score + 5\nprint(score) # 15',
+                src: 'user_name = "Ana"\nscore = 0\nscore = 10\nprint(user_name, score) # Ana 10\nscore = score + 5\nprint(score) # 15\nscore += 1 # the short way\nprint(score) # 16',
               },
             },
             {
@@ -121,8 +121,8 @@ export const python = definePath({
                 },
               ],
               hints: [
-                "The next line reads a box that isn't there yet",
-                "In the reading step, a box starts with its name. What comes after the name?",
+                "The next line uses a name that isn't there yet",
+                "In the reading step, the name comes first. What comes after it?",
                 "Write the name, one equals sign and the number",
               ],
             },
@@ -144,9 +144,9 @@ export const python = definePath({
                 },
               ],
               hints: [
-                "The box is already there. You only change what's in it",
+                "The name is already there. You only give it another value",
                 "The new value depends on the old one, so visitors can be on both sides of the equals sign",
-                "Put visitors plus 10 back into visitors",
+                "Give visitors the value of visitors plus 10",
               ],
             },
             {
@@ -159,7 +159,7 @@ export const python = definePath({
               },
               options: ["5", "8", "It's an error"],
               answer: 0,
-              why: "A capital letter makes it another name, so these are two boxes. One holds 5 and the other holds 8",
+              why: "A capital letter makes it another name, so there are two of them. One stands for 5 and the other for 8",
             },
           ],
         },
@@ -250,10 +250,10 @@ export const python = definePath({
             {
               kind: "read",
               title: "If this, do that",
-              body: "`if` is a fork in the road: when the check is true, the code goes one way, and `else` takes the other way. The line ends with a `:`, and what belongs to it goes on the next line, after 4 spaces. `==` checks if two values are the same, because one `=` already means fill the box.",
+              body: "`if` is a fork in the road: when the check is true, the code goes one way, and `else` takes the other way. The line ends with a `:`, and what belongs to it goes on the next line, after 4 spaces. The editor puts them there when you press Enter.",
               code: {
                 lang: "python",
-                src: 'age = 20\nif age >= 18:\n    print("Welcome")\nelse:\n    print("Too young")',
+                src: 'age = 20\nif age > 17:\n    print("Welcome")\nelse:\n    print("Too young")',
               },
             },
             {
@@ -272,6 +272,11 @@ export const python = definePath({
                   expected: "",
                 },
                 { when: "it's dry", before: "rain = 0\n", expected: "" },
+                {
+                  when: "there's 6 mm",
+                  before: "rain = 6\n",
+                  expected: "Take an umbrella",
+                },
               ],
               hints: [
                 "This line should only run some of the time. What decides that?",
@@ -282,7 +287,7 @@ export const python = definePath({
             {
               kind: "read",
               title: "More than two roads",
-              body: "`elif` is short for else if: another check, for when the ones above it weren't true. Python goes from top to bottom, takes the first road that fits and skips all the others. `>=` means this much or more, and `<=` this much or less.",
+              body: "`elif` is short for else if: another check, for when the ones above it weren't true. The first road that fits wins, and the rest is skipped. `elif` and `else` start right below their `if`, so take the editor's spaces away first. `>=` means this much or more, `<=` this much or less, and `==` exactly the same.",
               code: {
                 lang: "python",
                 src: 'temp = 25\nif temp > 30:\n    print("Hot")\nelif temp > 20:\n    print("Nice")\nelse:\n    print("Cold")',
@@ -310,8 +315,13 @@ export const python = definePath({
                   expected: "Medium",
                 },
                 {
-                  when: "it weighs 12 kg",
-                  before: "weight = 12\n",
+                  when: "it weighs 2 kg",
+                  before: "weight = 2\n",
+                  expected: "Medium",
+                },
+                {
+                  when: "it weighs 6 kg",
+                  before: "weight = 6\n",
                   expected: "Large",
                 },
               ],
@@ -344,10 +354,10 @@ export const python = definePath({
             {
               kind: "read",
               title: "The space in front",
-              body: "Many languages put lines that belong together between `{` and `}`. Python looks at the spaces in front, which is called indentation. Every line with 4 spaces under an `if` is inside it, like the items under a heading. The first line back at the left edge is outside again, so it always runs.",
+              body: "Many languages put lines that belong together between `{` and `}`. Python looks at the spaces in front, which is called indentation. Every line further in than its `if` is inside it, like the items under a heading. The first line back in line with the `if` is outside again, so it runs either way. Any number of spaces works, but everyone uses 4.",
               code: {
                 lang: "python",
-                src: 'stock = 0\nif stock == 0:\n    print("Sold out") # inside\n    print("Try Monday") # inside\nprint("Bye") # always',
+                src: 'stock = 0\nif stock == 0:\n    print("Sold out") # inside\n    print("Try Monday") # inside\nprint("Bye") # either way',
               },
             },
             {
@@ -387,14 +397,15 @@ export const python = definePath({
             },
             {
               kind: "write",
-              title: "Too heavy",
+              title: "One further in",
               prompt:
-                "You're inside the `if`. Print `Too heavy`, and below it how many kilos the suitcase is over the limit. A light suitcase only hears the last line",
+                "You're inside the `if`. Print `Too heavy`. When the suitcase weighs more than 30, also print `Needs two people`. That takes an `if` inside the `if`, and its own line goes another 4 spaces in",
               lang: "py",
-              before: "weight = 25\nlimit = 20\nif weight > limit:",
+              before: "weight = 35\nlimit = 20\nif weight > limit:",
               after: 'print("Next, please")',
-              solution: '    print("Too heavy")\n    print(weight - limit)',
-              expected: "Too heavy\n5\nNext, please",
+              solution:
+                '    print("Too heavy")\n    if weight > 30:\n        print("Needs two people")',
+              expected: "Too heavy\nNeeds two people\nNext, please",
               cases: [
                 {
                   when: "the suitcase weighs 18",
@@ -402,33 +413,33 @@ export const python = definePath({
                   expected: "Next, please",
                 },
                 {
-                  when: "it weighs 32 and the limit is 30",
-                  before: "weight = 32\nlimit = 30\nif weight > limit:",
-                  expected: "Too heavy\n2\nNext, please",
+                  when: "it weighs 25",
+                  before: "weight = 25\nlimit = 20\nif weight > limit:",
+                  expected: "Too heavy\nNext, please",
+                },
+                {
+                  when: "it weighs exactly 30",
+                  before: "weight = 30\nlimit = 20\nif weight > limit:",
+                  expected: "Too heavy\nNext, please",
                 },
               ],
               hints: [
-                "You write two lines, and both only count for a heavy suitcase",
-                "Both lines start at the same place, 4 spaces in. The second one prints a calculation",
-                "Print the text in quotes, and below it weight minus limit, both with 4 spaces in front",
+                "Every heavy suitcase hears the first text, and only some of them the second",
+                "Your first print and your own if both start 4 spaces in. What's inside your if starts at 8",
+                "Print Too heavy, below it if weight > 30 with a colon, and on the next line, 8 spaces in, print the other text",
               ],
             },
             {
               kind: "quiz",
-              title: "Python complains",
-              question:
-                "Python stops with an IndentationError here. What does it want?",
+              title: "No error, still wrong",
+              question: "Every visitor should hear Bye. What does this print?",
               code: {
                 lang: "python",
-                src: 'age = 20\nif age >= 18:\nprint("Welcome")',
+                src: 'stock = 3\nif stock == 0:\n    print("Sold out")\n    print("Bye")',
               },
-              options: [
-                "A { and a } around the last line",
-                "4 spaces in front of print",
-                "An else at the end",
-              ],
+              options: ["Bye", "Nothing", "It's an error"],
               answer: 1,
-              why: "After a line with a colon, Python expects at least one line that's further in. Otherwise the if has nothing inside",
+              why: "The spaces put Bye inside the if as well. Python can't know you meant something else, so there's no error, only a line that's missing",
             },
           ],
         },
@@ -441,10 +452,10 @@ export const python = definePath({
             {
               kind: "read",
               title: "Two locks or two doors",
-              body: "A check gives `True` or `False`, and you can join two of them. `and` is one door with two locks: both have to open. `or` is a room with two doors: one is enough. `not` turns an answer around, and `!=` means not the same. In JavaScript these are `&&`, `||` and `!`.",
+              body: "A check gives `True` or `False`, and you can join two of them. `and` is one door with two locks: both have to open. `or` is a room with two doors: one is enough. `not` turns an answer around, and `!=` means not the same. JavaScript writes these as `&&`, `||`, `!` and `!==`.",
               code: {
                 lang: "python",
-                src: "adult = 20 >= 18 # True\npaid = False\nprint(adult and paid) # False\nprint(adult or paid) # True\nprint(not paid) # True\nprint(20 != 18) # True",
+                src: 'adult = 20 >= 18 # True\npaid = False\nprint(adult and paid) # False\nprint(adult or paid) # True\nprint(20 != 18) # True\nif adult and not paid:\n    print("Pay first") # Pay first',
               },
             },
             {
@@ -482,29 +493,35 @@ export const python = definePath({
             },
             {
               kind: "write",
-              title: "No lesson today",
+              title: "Is there a lesson",
               prompt:
-                "There's no lesson on a holiday, and none when the teacher is ill. Print `No lesson` on those days, and nothing on all the others",
+                "There's a lesson when it isn't a holiday and the teacher isn't ill. Print `Lesson today` on those days, and nothing on all the others",
               lang: "py",
-              before: "holiday = False\nteacher_ill = True\n",
-              solution: 'if holiday or teacher_ill:\n    print("No lesson")',
-              expected: "No lesson",
+              before: "holiday = False\nteacher_ill = False\n",
+              solution:
+                'if not holiday and not teacher_ill:\n    print("Lesson today")',
+              expected: "Lesson today",
               cases: [
                 {
                   when: "it's a holiday and the teacher is fine",
                   before: "holiday = True\nteacher_ill = False\n",
-                  expected: "No lesson",
+                  expected: "",
                 },
                 {
-                  when: "it's a normal day",
-                  before: "holiday = False\nteacher_ill = False\n",
+                  when: "the teacher is ill",
+                  before: "holiday = False\nteacher_ill = True\n",
+                  expected: "",
+                },
+                {
+                  when: "both are true",
+                  before: "holiday = True\nteacher_ill = True\n",
                   expected: "",
                 },
               ],
               hints: [
-                "Does it take both reasons, or is one enough?",
-                "It's the room with two doors. Both variables already hold True or False, so there's nothing to compare",
-                "Write an if with holiday, the word for either, and teacher_ill",
+                "Say the rule out loud first. What has to be not true today?",
+                "Both variables already hold True or False. One word turns an answer around, another one joins two checks",
+                "Write an if with not in front of holiday, and, and not in front of teacher_ill",
               ],
             },
             {
@@ -531,7 +548,7 @@ export const python = definePath({
             {
               kind: "read",
               title: "A shelf of values",
-              body: "A list is a shelf with numbered slots, and the first slot is 0, not 1. Slot -1 is always the last one. `.append` puts a new value at the end, and `len` tells you how many there are. When Python prints a list, it puts single quotes around text.",
+              body: "A list is a shelf with numbered slots, and the first slot is 0, not 1. Slot -1 is always the last one. `.append` puts a new value at the end, and `len` tells you how many there are. When Python prints a list, text usually gets single quotes.",
               code: {
                 lang: "python",
                 src: "fruits = [\"apple\", \"banana\"]\nprint(fruits[0]) # apple\nfruits.append(\"mango\")\nprint(len(fruits)) # 3\nprint(fruits[-1]) # mango\nprint(fruits)\n# ['apple', 'banana', 'mango']",
@@ -569,7 +586,7 @@ export const python = definePath({
               hints: [
                 "A list can grow after you made it",
                 "The reading step puts a mango at the end of the shelf. Same move here",
-                "Write playlist, a dot, append, and the song as text between the parentheses",
+                "Write playlist, a dot, append, and the song as text between the parentheses. It changes the list itself, so there's no = on this line",
               ],
             },
             {
@@ -613,7 +630,7 @@ export const python = definePath({
               body: "A loop is a cashier scanning a cart: pick up the next item, do the same thing, repeat until the cart is empty. `for` hands you each item of a list in turn, under a name you pick. The lines with 4 spaces run for every item. The line after them runs once, at the end.",
               code: {
                 lang: "python",
-                src: 'for fruit in ["apple", "banana"]:\n    print(fruit)\nprint("That\'s all")',
+                src: 'for fruit in ["apple", "banana"]:\n    print(fruit)\nprint("That\'s all")\n\nfor n in [3, 8]:\n    if n > 5:\n        print(n) # 8',
               },
             },
             {
@@ -732,14 +749,14 @@ export const python = definePath({
               ],
               hints: [
                 "You're counting days, not adding up steps. When should the count grow?",
-                "Put a decision inside the loop. What's inside the if goes 8 spaces in, because it's inside both",
+                "Put a decision inside the loop, like the second loop in the reading step. What's inside the if goes 8 spaces in, because it's inside both",
                 "Loop over steps. If the day you hold is over 5000, busy goes up by 1",
               ],
             },
             {
               kind: "quiz",
               title: "One line further in",
-              question: "The last line is inside the loop. What does it print?",
+              question: "What does this print?",
               code: {
                 lang: "python",
                 src: "total = 0\nfor n in [1, 2, 3]:\n    total = total + n\n    print(total)",
@@ -759,10 +776,10 @@ export const python = definePath({
             {
               kind: "read",
               title: "It stops right before",
-              body: "Sometimes there's no list, only a number of times. `range(3)` hands out 0, 1 and 2: three numbers, starting at 0. Give it two numbers and it starts at the first one. Either way it stops right before the last one, like a shop that's open until 5 and closed at 5.",
+              body: "Sometimes there's no list, only a number of times. `range(3)` hands out 0, 1 and 2: three numbers, starting at 0. Give it two numbers and it starts at the first one. Either way it stops right before the number at the end, like a shop that's open until 5 and closed at 5.",
               code: {
                 lang: "python",
-                src: "for n in range(3):\n    print(n) # 0, 1, 2\n\nfor n in range(1, 4):\n    print(n) # 1, 2, 3",
+                src: "for n in range(3):\n    print(n) # 0, then 1, then 2\n\nfor n in range(1, 4):\n    print(n) # 1, then 2, then 3",
               },
             },
             {
@@ -771,11 +788,11 @@ export const python = definePath({
               question: "Which numbers does this print?",
               code: {
                 lang: "python",
-                src: "for n in range(2, 5):\n    print(n)",
+                src: "for n in range(4):\n    print(n)",
               },
-              options: ["2, 3 and 4", "2, 3, 4 and 5", "2 and 5"],
-              answer: 0,
-              why: "It starts at 2 and stops right before 5",
+              options: ["1 up to 4", "0 up to 4", "0 up to 3"],
+              answer: 2,
+              why: "It starts at 0 and stops right before 4. That's still four numbers",
             },
             {
               kind: "write",
@@ -846,7 +863,7 @@ export const python = definePath({
               body: "A function is a recipe: write the steps once, then cook it with different ingredients. `def` starts one, and the ingredients between the parentheses are its parameters. `return` hands back the dish and ends the recipe right there. A function without a `return` hands back `None`, Python's word for nothing.",
               code: {
                 lang: "python",
-                src: "def add(a, b):\n    return a + b\n\nprint(add(2, 3)) # 5\nprint(add(10, 1)) # 11",
+                src: "def add(a, b):\n    return a + b\n\nprint(add(2, 3)) # 5\ntotal = add(10, 1)\nprint(total) # 11",
               },
             },
             {
@@ -893,6 +910,11 @@ export const python = definePath({
                   when: "someone is 64",
                   after: "\nprint(ticket(64))",
                   expected: "50",
+                },
+                {
+                  when: "someone is 11 and someone else is 80",
+                  after: "\nprint(ticket(11))\nprint(ticket(80))",
+                  expected: "20\n20",
                 },
               ],
               hints: [
@@ -945,8 +967,8 @@ export const python = definePath({
           blocks: [
             {
               kind: "read",
-              title: "Contacts in your phone",
-              body: "In a list you have to remember what slot 1 is for. A dictionary is like the contacts in your phone: look up a name and you get what belongs to it. The name is the key. Square brackets with a key read its value, and with an equals sign after them they change it, or add it.",
+              title: "A card with labels",
+              body: "In a list you have to remember what slot 1 is for. A dictionary is like one contact card in your phone: every line has a label and a value. The label is the key. Put a key in square brackets to read its value. With an equals sign after it, you change that line, or add a new one.",
               code: {
                 lang: "python",
                 src: 'user = {"name": "Ana", "age": 30}\nprint(user["name"]) # Ana\nuser["age"] = 31\nuser["city"] = "Solo"\nprint(user)\n# {\'name\': \'Ana\', \'age\': 31, \'city\': \'Solo\'}',
@@ -954,25 +976,25 @@ export const python = definePath({
             },
             {
               kind: "write",
-              title: "One goes out",
+              title: "On which shelf",
               prompt:
-                "Someone borrows a copy. Change the book, so `copies` is right however many there were",
+                "The library wants to know where every book stands. Add a line to this one: the key is `shelf` and the value is 12",
               lang: "py",
               before: 'book = {"title": "Emma", "copies": 5}',
-              after: 'print(book["copies"])',
-              solution: 'book["copies"] = book["copies"] - 1',
-              expected: "4",
+              after: "print(book)",
+              solution: 'book["shelf"] = 12',
+              expected: "{'title': 'Emma', 'copies': 5, 'shelf': 12}",
               cases: [
                 {
-                  when: "there were 12",
-                  before: 'book = {"title": "Dune", "copies": 12}',
-                  expected: "11",
+                  when: "it's another book",
+                  before: 'book = {"title": "Dune", "copies": 1}',
+                  expected: "{'title': 'Dune', 'copies': 1, 'shelf': 12}",
                 },
               ],
               hints: [
-                "It stays the same book. Only one of its values changes",
-                "It's like adding to a score: the new value starts from the old one",
-                'Put book["copies"] minus 1 back into book["copies"]',
+                "It stays the same card, and it gets one more line",
+                "The reading step gives Ana a city that wasn't there before",
+                'Write book["shelf"], an equals sign and the number. The key is text, so it needs its quotes',
               ],
             },
             {
@@ -1111,6 +1133,11 @@ export const python = definePath({
                   expected: "6",
                 },
                 {
+                  when: "it's 1.5 kilos without express",
+                  after: "\nprint(price(1.5, False))",
+                  expected: "6",
+                },
+                {
                   when: "it's 6 kilos with express",
                   after: "\nprint(price(6, True))",
                   expected: "23",
@@ -1191,7 +1218,11 @@ export const python = definePath({
               kind: "essay",
               title: "Only the first order",
               question:
-                "Rina's nephew wrote a function of his own for the total of the day. His loop adds the cost of an order to the total, and right below that, with the same number of spaces, it says return total. Every evening he gets the price of the first order only. Explain to him what goes wrong and what he has to change",
+                "Rina's nephew wrote this function for the total of the day. Every evening it gives back the price of the first order only. Explain to him what goes wrong and what he has to change",
+              code: {
+                lang: "python",
+                src: 'def day_total(orders):\n    total = 0\n    for order in orders:\n        total = total + order["cost"]\n        return total',
+              },
               points: [
                 "A return ends the function at once, so nothing after it runs anymore",
                 "His return is inside the loop because of the spaces in front of it, so it already happens in the first round, after one order",

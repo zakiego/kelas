@@ -15,14 +15,14 @@ export const python: LessonTexts["paths"]["python"] = {
       blocks: [
         {
           title: "Angka dan teks",
-          body: "Python bekerja dengan nilai, seperti kalkulator bekerja dengan angka. `print` menampilkan sebuah nilai, masing-masing di barisnya sendiri. Teks ditulis di dalam tanda kutip dan disebut string. Kutip dua dan kutip satu sama-sama boleh, asal kedua ujungnya sama. Tulisan setelah `#` itu catatan untuk manusia, dan Python melewatinya.",
+          body: "Python bekerja dengan nilai, seperti kalkulator bekerja dengan angka. `print` menampilkan sebuah nilai, dan tiap `print` mulai di baris baru. Teks ditulis di dalam tanda kutip dan disebut string. Kutip dua dan kutip satu sama-sama boleh, asal kedua ujungnya sama. `*` artinya kali. Tulisan setelah `#` itu catatan untuk manusia, dan Python melewatinya.",
         },
         {
           title: "Kopi untuk sekantor",
           prompt:
-            "Harga secangkir kopi 4 dan kamu beli 3. Cetak teks `Coffee`, lalu total harganya di baris berikutnya. Biarkan kode yang menghitung",
+            "Harga secangkir kopi 5 dan kamu beli 6. Cetak teks `Coffee`, lalu total harganya di baris berikutnya. Biarkan kode yang menghitung",
           needs:
-            "12 memang benar, tapi biarkan kode yang menghitung dari harga dan jumlah cangkirnya",
+            "30 memang benar, tapi biarkan kode yang menghitung dari harga dan jumlah cangkirnya",
           hints: [
             "Teks dan angka ditulis dengan cara berbeda. Dari dua baris ini, cuma satu yang teks",
             "Lihat lagi langkah bacaan tadi. Satu baris mencetak teks, baris lain mencetak hasil hitungan",
@@ -57,8 +57,9 @@ export const python: LessonTexts["paths"]["python"] = {
       summary: "Beri nama untuk sebuah nilai",
       blocks: [
         {
-          title: "Kotak berlabel",
-          body: "Variabel itu kotak yang ditempeli label. Bikinnya cukup dengan nama, tanda sama dengan, dan nilai. Nanti isinya boleh kamu ganti. Namanya pakai huruf kecil, dengan `_` di antara kata. Sudah bisa JavaScript? Di sini tidak ada `const` atau `let`.",
+          title: "Label nama",
+          body: "Variabel itu label nama yang kamu tempel di sebuah nilai: tulis namanya, tanda sama dengan, lalu nilainya. Nanti labelnya boleh dipindah ke nilai lain. Namanya pakai huruf kecil, dengan `_` di antara kata. Dengan koma, `print` menaruh dua nilai bersebelahan. Sudah bisa JavaScript? Di sini tidak ada `const` atau `let`.",
+          code: 'user_name = "Ana"\nscore = 0\nscore = 10\nprint(user_name, score) # Ana 10\nscore = score + 5\nprint(score) # 15\nscore += 1 # cara singkatnya\nprint(score) # 16',
         },
         {
           title: "Jam parkir",
@@ -66,8 +67,8 @@ export const python: LessonTexts["paths"]["python"] = {
             "Baris berikutnya mengurangi waktu parkir 15 menit. Sebelum itu, beri `minutes` nilai awal 60",
           cases: ["waktunya berkurang 20 menit"],
           hints: [
-            "Baris berikutnya membaca kotak yang belum ada",
-            "Di langkah bacaan, kotak diawali namanya. Setelah nama, apa?",
+            "Baris berikutnya memakai nama yang belum ada",
+            "Di bacaan tadi, namanya ditulis duluan. Setelah nama, apa?",
             "Tulis namanya, satu tanda sama dengan, lalu angkanya",
           ],
         },
@@ -77,16 +78,16 @@ export const python: LessonTexts["paths"]["python"] = {
             "Sepuluh orang lagi masuk ke museum. Tambahkan ke `visitors`, berapa pun isinya sekarang",
           cases: ["tadinya ada 40 pengunjung"],
           hints: [
-            "Kotaknya sudah ada. Kamu cuma mengubah isinya",
+            "Namanya sudah ada. Kamu cuma memberinya nilai lain",
             "Nilai barunya bergantung pada nilai lama, jadi visitors boleh ada di kedua sisi tanda sama dengan",
-            "Masukkan visitors ditambah 10 kembali ke visitors",
+            "Isi visitors dengan visitors ditambah 10",
           ],
         },
         {
           title: "Cek pemahamanmu",
           question: "Apa yang dicetak kode ini?",
           options: ["5", "8", "Error"],
-          why: "Huruf besar membuatnya jadi nama lain, jadi ini dua kotak. Yang satu berisi 5, yang satu lagi 8",
+          why: "Huruf besar membuatnya jadi nama lain, jadi ini dua nama. Yang satu untuk 5, yang satu lagi untuk 8",
         },
       ],
     },
@@ -96,23 +97,23 @@ export const python: LessonTexts["paths"]["python"] = {
       blocks: [
         {
           title: "Isi titik-titiknya",
-          body: "Taruh `f` tepat di depan tanda kutip, dan teksnya boleh punya bagian kosong, seperti formulir. Apa pun yang ada di antara `{` dan `}` dihitung dulu, lalu diisikan. Namanya f-string. `len` menghitung jumlah karakter sebuah teks, dan spasi ikut dihitung.",
+          body: "Taruh `f` tepat di depan tanda kutip, dan teksnya bisa punya bagian kosong, seperti formulir. Apa pun yang ada di antara `{` dan `}` dihitung dulu, lalu diisikan. Namanya f-string. `len` menghitung jumlah karakter sebuah teks, dan spasi ikut dihitung.",
         },
         {
           title: "Label harga",
           prompt:
-            "Cetak kalimat di label dari kedua variabel itu. Kalimatnya harus tetap benar kalau barang atau harganya berubah",
+            "Cetak kalimat di label harga, pakai isi kedua variabel itu. Kalimatnya harus tetap benar kalau barang atau harganya berubah",
           cases: ["barangnya susu seharga 2"],
           hints: [
             "Yang berubah cuma barang dan angkanya. Kata-kata di sekitarnya tetap",
-            "Langkah bacaan memasukkan nilai ke teks lewat bagian kosong. Kalimat ini butuh dua",
+            "Di bacaan tadi, nilai masuk ke teks lewat bagian kosong. Kalimat ini butuh dua",
             "Awali teksnya dengan f dan kutip, lalu apit tiap nama variabel dengan { }",
           ],
         },
         {
           title: "Masih muat berapa",
           prompt:
-            "Sebuah papan muat 20 karakter. Cetak berapa yang masih kosong setelah `message`",
+            "Sebuah papan muat 20 karakter. Setelah diisi `message`, sisa berapa? Cetak angkanya",
           cases: ["pesannya Running late, sorry", "pesannya masih kosong"],
           hints: [
             "Cari tahu dulu berapa tempat yang dipakai pesannya",
@@ -124,7 +125,7 @@ export const python: LessonTexts["paths"]["python"] = {
           title: "Teks dan angka",
           question: "Apa yang dicetak kode ini?",
           options: ["Age: 30", "Error", "Age: age"],
-          why: "+ cuma menggabungkan teks dengan teks, sedangkan 30 itu angka. Pakai f-string, atau str(age) supaya jadi teks. JavaScript mau menggabungkannya, Python tidak",
+          why: "+ cuma menggabungkan teks dengan teks, sedangkan 30 itu angka. Pakai f-string, atau str(age) supaya jadi teks. Di JavaScript ini bisa digabung, di Python tidak",
         },
       ],
     },
@@ -134,13 +135,13 @@ export const python: LessonTexts["paths"]["python"] = {
       blocks: [
         {
           title: "Kalau ini, lakukan itu",
-          body: "`if` itu seperti pertigaan: kalau syaratnya benar, kode lewat jalan yang satu, kalau tidak, `else` lewat jalan yang lain. Barisnya diakhiri `:`, dan isinya ditulis di baris berikutnya setelah 4 spasi. `==` mengecek apakah dua nilai sama, karena satu `=` sudah berarti isi kotaknya.",
+          body: "`if` itu seperti pertigaan: kalau syaratnya benar, kode lewat jalan yang satu, kalau tidak, `else` lewat jalan yang lain. Barisnya diakhiri `:`, dan isinya ditulis di baris berikutnya setelah 4 spasi. Editor menaruh spasinya saat kamu tekan Enter.",
         },
         {
           title: "Cuma saat hujan",
           prompt:
             "Cetak `Take an umbrella` kalau hujannya lebih dari 5 mm. Kalau tidak, jangan cetak apa-apa",
-          cases: ["hujannya pas 5 mm", "tidak ada hujan"],
+          cases: ["hujannya pas 5 mm", "tidak ada hujan", "hujannya 6 mm"],
           hints: [
             "Baris ini tidak selalu jalan. Apa yang menentukannya?",
             "Bandingkan rain dengan sebuah angka. Pas 5 itu belum lebih dari 5",
@@ -149,13 +150,18 @@ export const python: LessonTexts["paths"]["python"] = {
         },
         {
           title: "Lebih dari dua jalan",
-          body: "`elif` itu singkatan dari else if: syarat berikutnya, untuk saat syarat di atasnya tidak terpenuhi. Python membaca dari atas ke bawah, masuk ke jalan pertama yang cocok, lalu melewati semua yang lain. `>=` artinya segini atau lebih, dan `<=` segini atau kurang.",
+          body: "`elif` itu singkatan dari else if: syarat berikutnya, untuk saat syarat di atasnya tidak terpenuhi. Jalan pertama yang cocok yang menang, sisanya dilewati. `elif` dan `else` sejajar dengan `if`-nya, jadi hapus dulu spasi dari editor. `>=` artinya segini atau lebih, `<=` segini atau kurang, dan `==` persis sama.",
         },
         {
           title: "Kotak yang mana",
           prompt:
             "Paket sampai 1 kg itu `Small`, sampai 5 kg `Medium`, dan yang lebih berat `Large`. Cetak kata yang tepat",
-          cases: ["beratnya pas 1 kg", "beratnya pas 5 kg", "beratnya 12 kg"],
+          cases: [
+            "beratnya pas 1 kg",
+            "beratnya pas 5 kg",
+            "beratnya 2 kg",
+            "beratnya 6 kg",
+          ],
           hints: [
             "Ada tiga jalan. Mana yang dicek duluan supaya sisanya tetap gampang?",
             "Mulai dari yang paling kecil. Kalau syarat itu tidak terpenuhi, kamu sudah tahu beratnya di atas 1. Kalau pas 1, masih kecil tidak?",
@@ -176,8 +182,8 @@ export const python: LessonTexts["paths"]["python"] = {
       blocks: [
         {
           title: "Spasi di depan baris",
-          body: "Banyak bahasa mengapit baris yang satu kelompok dengan `{` dan `}`. Python melihat spasi di depannya, yang disebut indentasi. Semua baris dengan 4 spasi di bawah `if` ada di dalamnya, seperti isi di bawah sebuah judul. Baris pertama yang kembali ke tepi kiri sudah di luar, jadi selalu jalan.",
-          code: 'stock = 0\nif stock == 0:\n    print("Sold out") # di dalam\n    print("Try Monday") # di dalam\nprint("Bye") # selalu',
+          body: "Banyak bahasa pemrograman mengapit baris yang satu kelompok dengan `{` dan `}`. Python melihat spasi di depannya, yang disebut indentasi. Semua baris yang lebih masuk dari `if`-nya ada di dalamnya, seperti isi di bawah sebuah judul. Begitu sejajar lagi dengan `if`, barisnya di luar dan tetap jalan. Jumlah spasinya bebas, tapi semua orang pakai 4.",
+          code: 'stock = 0\nif stock == 0:\n    print("Sold out") # di dalam\n    print("Try Monday") # di dalam\nprint("Bye") # tetap jalan',
         },
         {
           title: "Baris mana yang jalan",
@@ -192,31 +198,27 @@ export const python: LessonTexts["paths"]["python"] = {
           cases: ["tamunya belum pesan tempat"],
           hints: [
             "Satu dari dua kalimat ini bergantung pada sesuatu, yang satu lagi tidak",
-            "Letak awal baris menentukan apakah dia di dalam if. Setelah Enter, editor mempertahankan spasinya, jadi hapus sendiri",
+            "Letak awal baris menentukan apakah dia di dalam if. Setelah Enter, spasinya ikut ke baris baru, jadi hapus sendiri",
             'Bandingkan booked dengan "yes". print pertama masuk 4 spasi, dan yang kedua kembali ke tepi kiri. Di HP, pakai tombol panah di bawah kode',
           ],
         },
         {
-          title: "Kelebihan berat",
+          title: "Masuk satu tingkat lagi",
           prompt:
-            "Kamu ada di dalam `if`. Cetak `Too heavy`, dan di bawahnya berapa kilo koper itu melebihi batas. Untuk koper yang ringan, cuma baris terakhir yang tercetak",
-          cases: ["berat kopernya 18", "beratnya 32 dan batasnya 30"],
+            "Kamu ada di dalam `if`. Cetak `Too heavy`. Kalau kopernya lebih dari 30, cetak juga `Needs two people`. Untuk itu perlu `if` di dalam `if`, dan isinya masuk 4 spasi lagi",
+          cases: ["berat kopernya 18", "beratnya 25", "beratnya pas 30"],
           hints: [
-            "Kamu menulis dua baris, dan keduanya cuma berlaku untuk koper yang berat",
-            "Kedua baris mulai dari tempat yang sama, masuk 4 spasi. Yang kedua mencetak hasil hitungan",
-            "Cetak teksnya dalam kutip, dan di bawahnya weight dikurangi limit, dua-duanya dengan 4 spasi di depan",
+            "Semua koper yang berat dapat teks pertama, dan cuma sebagian yang dapat teks kedua",
+            "print pertamamu dan if buatanmu sama-sama masuk 4 spasi. Isi if buatanmu mulai dari 8",
+            "Cetak Too heavy, di bawahnya if weight > 30 dengan titik dua, dan di baris berikutnya, masuk 8 spasi, cetak teks satunya",
           ],
         },
         {
-          title: "Python protes",
+          title: "Tidak error, tapi salah",
           question:
-            "Di sini Python berhenti dengan IndentationError. Apa yang dia minta?",
-          options: [
-            "{ dan } di sekitar baris terakhir",
-            "4 spasi di depan print",
-            "else di akhir",
-          ],
-          why: "Setelah baris yang diakhiri titik dua, Python menunggu paling tidak satu baris yang lebih masuk. Kalau tidak, if-nya tidak punya isi",
+            "Semua pengunjung harusnya dapat Bye. Apa yang dicetak kode ini?",
+          options: ["Bye", "Tidak ada", "Error"],
+          why: "Spasinya membuat Bye ikut masuk ke dalam if. Python tidak tahu maksudmu lain, jadi tidak ada error, cuma ada baris yang hilang",
         },
       ],
     },
@@ -226,7 +228,7 @@ export const python: LessonTexts["paths"]["python"] = {
       blocks: [
         {
           title: "Dua gembok atau dua pintu",
-          body: "Sebuah syarat memberi `True` atau `False`, dan dua syarat bisa digabung. `and` itu satu pintu dengan dua gembok: dua-duanya harus terbuka. `or` itu ruangan dengan dua pintu: satu saja cukup. `not` membalik jawabannya, dan `!=` artinya tidak sama. Di JavaScript, ini `&&`, `||`, dan `!`.",
+          body: "Hasil sebuah syarat itu `True` atau `False`, dan dua syarat bisa digabung. `and` itu satu pintu dengan dua gembok: dua-duanya harus terbuka. `or` itu ruangan dengan dua pintu: satu saja cukup. `not` membalik jawabannya, dan `!=` artinya tidak sama. Di JavaScript, ini `&&`, `||`, `!`, dan `!==`.",
         },
         {
           title: "Parkir gratis",
@@ -244,14 +246,18 @@ export const python: LessonTexts["paths"]["python"] = {
           ],
         },
         {
-          title: "Hari ini tidak ada kelas",
+          title: "Ada kelas tidak",
           prompt:
-            "Tidak ada kelas saat hari libur, dan juga saat gurunya sakit. Cetak `No lesson` di hari seperti itu, dan jangan cetak apa-apa di hari lain",
-          cases: ["hari libur dan gurunya sehat", "hari biasa"],
+            "Kelas ada kalau bukan hari libur dan gurunya tidak sakit. Cetak `Lesson today` di hari seperti itu, dan jangan cetak apa-apa di hari lain",
+          cases: [
+            "hari libur dan gurunya sehat",
+            "gurunya sakit",
+            "dua-duanya True",
+          ],
           hints: [
-            "Perlu dua-duanya, atau satu alasan saja sudah cukup?",
-            "Ini ruangan dengan dua pintu. Kedua variabelnya sudah berisi True atau False, jadi tidak ada yang perlu dibandingkan",
-            "Tulis if dengan holiday, kata untuk salah satu, dan teacher_ill",
+            "Ucapkan dulu aturannya. Apa saja yang hari ini harus tidak terjadi?",
+            "Kedua variabelnya sudah berisi True atau False. Ada satu kata yang membalik jawaban, dan satu kata yang menggabungkan dua syarat",
+            "Tulis if dengan not di depan holiday, and, dan not di depan teacher_ill",
           ],
         },
         {
@@ -264,11 +270,11 @@ export const python: LessonTexts["paths"]["python"] = {
     },
     lists: {
       title: "List",
-      summary: "Simpan banyak nilai berderet",
+      summary: "Simpan banyak nilai sekaligus",
       blocks: [
         {
           title: "Rak berisi nilai",
-          body: "List itu rak dengan slot bernomor, dan slot pertamanya 0, bukan 1. Slot -1 selalu yang terakhir. `.append` menaruh nilai baru di ujung, dan `len` memberi tahu jumlahnya. Saat mencetak list, Python mengapit teks dengan kutip satu.",
+          body: "List itu rak dengan slot bernomor, dan slot pertamanya 0, bukan 1. Slot -1 selalu yang terakhir. `.append` menaruh nilai baru di ujung, dan `len` memberi tahu jumlahnya. Saat list dicetak, teksnya biasanya pakai kutip satu.",
         },
         {
           title: "Cari slotnya",
@@ -283,8 +289,8 @@ export const python: LessonTexts["paths"]["python"] = {
           cases: ["playlist-nya masih kosong"],
           hints: [
             "List bisa bertambah setelah dibuat",
-            "Langkah bacaan menaruh mango di ujung rak. Caranya sama di sini",
-            "Tulis playlist, titik, append, lalu judul lagunya sebagai teks di dalam kurung",
+            "Di bacaan tadi, mango ditaruh di ujung rak. Caranya sama di sini",
+            "Tulis playlist, titik, append, lalu judul lagunya sebagai teks di dalam kurung. Yang berubah list-nya sendiri, jadi tidak ada = di baris ini",
           ],
         },
         {
@@ -306,7 +312,7 @@ export const python: LessonTexts["paths"]["python"] = {
       blocks: [
         {
           title: "Satu per satu",
-          body: "Loop itu seperti kasir yang memindai belanjaan: ambil barang berikutnya, lakukan hal yang sama, ulangi sampai keranjangnya kosong. `for` memberimu isi list satu per satu, dengan nama yang kamu pilih. Baris dengan 4 spasi jalan untuk tiap item. Baris setelahnya jalan sekali, di akhir.",
+          body: "Loop itu seperti kasir yang men-scan belanjaan: ambil barang berikutnya, lakukan hal yang sama, ulangi sampai keranjangnya kosong. `for` mengambil isi list satu per satu dan menaruhnya di nama yang kamu pilih. Baris dengan 4 spasi jalan untuk tiap item. Baris setelahnya jalan sekali, di akhir.",
         },
         {
           title: "Ruang tunggu",
@@ -315,8 +321,8 @@ export const python: LessonTexts["paths"]["python"] = {
           cases: ["yang menunggu Citra, Dodi, dan Eka"],
           hints: [
             "Kamu mau baris yang sama jalan sekali untuk tiap pasien",
-            "Loop for memberimu satu pasien setiap putaran, dengan nama yang kamu pilih",
-            "Loop patients, akhiri barisnya dengan titik dua, lalu cetak f-string-nya dengan 4 spasi di depan",
+            "Loop for mengambil satu pasien tiap putaran, dan kamu yang memilih namanya",
+            "Buat loop untuk patients, akhiri barisnya dengan titik dua, lalu cetak f-string-nya dengan 4 spasi di depan",
           ],
         },
         {
@@ -326,8 +332,8 @@ export const python: LessonTexts["paths"]["python"] = {
           cases: ["ada dua hari, 800 dan 200", "belum ada yang jalan kaki"],
           hints: [
             "total mulai dari 0 dan harus bertambah di tiap hari",
-            "Datangi tiap hari dengan loop, dan ubah total di dalam loop",
-            "Di dalam loop, masukkan total ditambah hari ini kembali ke total",
+            "Ambil langkah tiap hari satu per satu dengan loop, dan ubah total di dalamnya",
+            "Di dalam loop, tambahkan langkah hari itu ke total, lalu simpan lagi di total",
           ],
         },
         {
@@ -370,13 +376,13 @@ export const python: LessonTexts["paths"]["python"] = {
           cases: ["semua harinya sibuk", "tidak ada hari yang sibuk"],
           hints: [
             "Kamu menghitung jumlah hari, bukan menjumlahkan langkahnya. Kapan hitungannya bertambah?",
-            "Taruh keputusan di dalam loop. Isi if-nya masuk 8 spasi, karena dia ada di dalam dua-duanya",
-            "Loop steps. Kalau hari yang kamu pegang di atas 5000, busy bertambah 1",
+            "Taruh keputusan di dalam loop, seperti loop kedua di bacaan tadi. Isi if-nya masuk 8 spasi, karena dia ada di dalam dua-duanya",
+            "Buat loop untuk steps. Kalau langkah hari itu di atas 5000, busy bertambah 1",
           ],
         },
         {
           title: "Masuk satu tingkat",
-          question: "Baris terakhir ada di dalam loop. Apa yang dicetak?",
+          question: "Apa yang dicetak kode ini?",
           options: ["6", "1, 2, dan 3", "1, 3, dan 6"],
           why: "Dia mencetak setelah tiap putaran, jadi kamu melihat total bertambah. Kalau di tepi kiri, yang tercetak cuma 6",
         },
@@ -388,23 +394,24 @@ export const python: LessonTexts["paths"]["python"] = {
       blocks: [
         {
           title: "Berhenti tepat sebelumnya",
-          body: "Kadang tidak ada list, cuma ada jumlah pengulangan. `range(3)` memberi 0, 1, dan 2: tiga angka, mulai dari 0. Kalau diberi dua angka, dia mulai dari yang pertama. Dua-duanya berhenti tepat sebelum angka terakhir, seperti toko yang buka sampai jam 5 dan jam 5 sudah tutup.",
+          body: "Kadang tidak ada list, cuma ada jumlah pengulangan. `range(3)` memberi 0, 1, dan 2: tiga angka, mulai dari 0. Kalau diberi dua angka, dia mulai dari yang pertama. Dua-duanya berhenti tepat sebelum angka batasnya, seperti toko yang buka sampai jam 5 dan jam 5 sudah tutup.",
+          code: "for n in range(3):\n    print(n) # 0, lalu 1, lalu 2\n\nfor n in range(1, 4):\n    print(n) # 1, lalu 2, lalu 3",
         },
         {
           title: "Berhenti di mana",
           question: "Angka mana saja yang dicetak?",
-          options: ["2, 3, dan 4", "2, 3, 4, dan 5", "2 dan 5"],
-          why: "Mulai dari 2 dan berhenti tepat sebelum 5",
+          options: ["1 sampai 4", "0 sampai 4", "0 sampai 3"],
+          why: "Mulai dari 0 dan berhenti tepat sebelum 4. Jumlahnya tetap empat angka",
         },
         {
           title: "Nomor baris kursi",
           prompt:
-            "Cetak tanda untuk tiap baris kursi, dari `Row 1` sampai yang terakhir. Variabel `rows` memberi tahu ada berapa baris",
+            "Cetak papan nomor untuk tiap baris kursi, dari `Row 1` sampai yang terakhir. Variabel `rows` memberi tahu ada berapa baris",
           cases: ["ada 5 baris", "cuma ada 1 baris"],
           hints: [
             "Orang menghitung baris dari 1. Kalau diberi satu angka, range mulai dari mana?",
             "Beri dua angka. Dia berhenti tepat sebelum angka kedua, jadi untuk baris terakhir perlu ditambah sedikit",
-            "Loop range(1, rows + 1), lalu cetak Row dan nomornya dalam f-string",
+            "Buat loop untuk range(1, rows + 1), lalu cetak Row dan nomornya dalam f-string",
           ],
         },
         {
@@ -418,7 +425,7 @@ export const python: LessonTexts["paths"]["python"] = {
           hints: [
             "Dua hal yang sama terjadi tiap bulan",
             "range cuma dipakai untuk mengulang, jadi angka yang dia berikan tidak penting. Satu angka di dalam kurung sudah cukup",
-            "Loop range(months). Di dalamnya, tambah saved dengan 50 dan cetak di baris berikutnya",
+            "Buat loop untuk range(months). Di dalamnya, tambah saved dengan 50 dan cetak di baris berikutnya",
           ],
         },
       ],
@@ -429,7 +436,7 @@ export const python: LessonTexts["paths"]["python"] = {
       blocks: [
         {
           title: "Resep yang bisa dipakai lagi",
-          body: "Function itu resep: tulis langkahnya sekali, lalu masak dengan bahan yang berbeda-beda. `def` memulainya, dan bahan di dalam kurung disebut parameter. `return` menyerahkan masakan jadinya, dan resepnya langsung selesai di situ. Function tanpa `return` mengembalikan `None`, kata Python untuk tidak ada isinya.",
+          body: "Function itu resep: tulis langkahnya sekali, lalu masak dengan bahan yang berbeda-beda. `def` memulainya, dan bahan di dalam kurung disebut parameter. `return` menyajikan masakannya, dan resepnya langsung selesai di situ. Function tanpa `return` mengembalikan `None`, cara Python bilang kosong.",
         },
         {
           title: "Serahkan hasilnya",
@@ -437,7 +444,7 @@ export const python: LessonTexts["paths"]["python"] = {
             "Tulis isi `to_minutes`, supaya dia mengembalikan total menit sebuah perjalanan",
           cases: ["perjalanannya 0 jam 40 menit"],
           hints: [
-            "Mencetak cuma menampilkan nilai. Resep harus menyerahkannya ke yang memanggil",
+            "Mencetak cuma menampilkan nilai. Function harus mengembalikannya ke yang memanggil",
             "Satu jam itu 60 menit. Nama bahannya sudah ada di baris atas",
             "Mulai dengan kata yang menyerahkan nilai, lalu hours dikali 60 ditambah minutes",
           ],
@@ -446,7 +453,11 @@ export const python: LessonTexts["paths"]["python"] = {
           title: "Resep yang memilih",
           prompt:
             "Anak di bawah 12 tahun dan orang berumur 65 ke atas membayar 20. Yang lain membayar 50. Tulis isi `ticket`, supaya dia mengembalikan harganya",
-          cases: ["umurnya pas 12", "umurnya 64"],
+          cases: [
+            "umurnya pas 12",
+            "umurnya 64",
+            "yang satu berumur 11 dan yang lain 80",
+          ],
           hints: [
             "Ada dua kelompok yang dapat harga murah. Salah satu alasan saja sudah cukup",
             "Function boleh punya lebih dari satu return. Dia berhenti di return pertama yang ditemui, jadi baris terakhir cuma jalan untuk yang lain",
@@ -456,7 +467,7 @@ export const python: LessonTexts["paths"]["python"] = {
         {
           title: "Resep utuh",
           prompt:
-            "Baris terakhir memanggil function yang belum ada. Tulis semuanya, supaya nama siapa pun mendapat sapaan ini",
+            "Baris terakhir memanggil function yang belum ada. Tulis semuanya, supaya siapa pun bisa disapa seperti ini",
           cases: ["dipanggil dengan Citra"],
           hints: [
             "Function butuh baris pertama yang berisi nama dan bahannya",
@@ -477,24 +488,24 @@ export const python: LessonTexts["paths"]["python"] = {
       summary: "Cari nilai lewat namanya",
       blocks: [
         {
-          title: "Kontak di HP",
-          body: "Di list, kamu harus ingat slot 1 itu untuk apa. Dictionary itu seperti kontak di HP: cari namanya, dan kamu dapat isinya. Nama itu disebut key. Kurung siku berisi key membaca nilainya, dan kalau diikuti tanda sama dengan, nilainya diganti atau ditambahkan.",
+          title: "Kartu berlabel",
+          body: "Di list, kamu harus ingat slot 1 itu untuk apa. Dictionary itu seperti satu kartu kontak di HP: tiap baris punya label dan isi. Label itu disebut key. Tulis key di dalam kurung siku untuk membaca isinya. Tambahkan tanda sama dengan untuk mengganti isinya, atau menambah baris baru.",
         },
         {
-          title: "Satu dipinjam",
+          title: "Di rak nomor berapa",
           prompt:
-            "Ada yang meminjam satu buku. Ubah datanya, supaya `copies` benar berapa pun jumlah sebelumnya",
-          cases: ["tadinya ada 12"],
+            "Perpustakaan mau tahu letak tiap buku. Tambahkan satu baris ke buku ini: key-nya `shelf` dan nilainya 12",
+          cases: ["bukunya lain"],
           hints: [
-            "Bukunya tetap buku yang sama. Cuma satu nilainya yang berubah",
-            "Ini seperti menambah skor: nilai barunya dihitung dari yang lama",
-            'Masukkan book["copies"] dikurangi 1 kembali ke book["copies"]',
+            "Kartunya tetap sama, cuma bertambah satu baris",
+            "Di bacaan tadi, Ana mendapat kota yang sebelumnya tidak ada",
+            'Tulis book["shelf"], tanda sama dengan, lalu angkanya. Key-nya teks, jadi tetap pakai kutip',
           ],
         },
         {
           title: "Laporan cuaca",
           prompt:
-            "Cetak laporan untuk kota mana pun yang masuk, dengan kalimat yang sama seperti di bawah",
+            "Cetak laporannya dengan kalimat seperti di bawah. Kota dan suhunya bisa berubah",
           cases: ["di Medan suhunya 33 derajat"],
           hints: [
             "Dua kata di kalimat itu berubah mengikuti laporannya. Dua-duanya punya key",
@@ -521,14 +532,14 @@ export const python: LessonTexts["paths"]["python"] = {
             },
             {
               text: "Suhu jam 12 siang selama tiga puluh hari berturut-turut",
-              why: "Isinya tiga puluh kali jenis nilai yang sama, berurutan. Nomor slotnya sudah memberi tahu harinya",
+              why: "Isinya tiga puluh nilai yang sejenis, berurutan. Nomor slotnya sudah memberi tahu harinya",
             },
             {
               text: "Berapa poin tiap pemain sejauh ini",
-              why: "Begitu ada yang mencetak poin, kamu langsung butuh angka pemain itu, lewat namanya",
+              why: "Begitu ada yang dapat poin, kamu langsung butuh angka pemain itu, lewat namanya",
             },
           ],
-          hint: "Kalau mau menemukan satu nilai lagi, kamu mencarinya lewat urutan atau lewat nama?",
+          hint: "Kalau nanti mau mencari satu nilai, kamu mencarinya lewat urutan atau lewat nama?",
         },
         {
           title: "Key yang tidak ada",
@@ -545,9 +556,9 @@ export const python: LessonTexts["paths"]["python"] = {
             "semua tanaman baru disiram hari ini",
           ],
           hints: [
-            "Ini list berisi dictionary. Kamu sudah pernah mendatangi tiap isi list",
+            "Ini list berisi dictionary. Kamu sudah pernah mengambil isi list satu per satu",
             "Loop memberimu satu tanaman utuh setiap putaran. Satu key menentukan, key lain yang dicetak",
-            'Loop plants. Kalau plant["days"] di atas 3, cetak plant["name"]',
+            'Buat loop untuk plants. Kalau plant["days"] di atas 3, cetak plant["name"]',
           ],
         },
       ],
@@ -564,10 +575,11 @@ export const python: LessonTexts["paths"]["python"] = {
         {
           title: "Harga satu pesanan",
           prompt:
-            "Satu kilo harganya 3. Pesanan di bawah 2 kilo dihitung 2 kilo, dan ekspres menambah 5 untuk pesanan apa pun. `express` isinya `True` atau `False`. Tulis isi `price`, supaya dia mengembalikan harga pesanannya",
+            "Satu kilo harganya 3. Pesanan di bawah 2 kilo dihitung 2 kilo, dan pesanan ekspres ditambah 5, berapa pun beratnya. `express` isinya `True` atau `False`. Tulis isi `price`, supaya dia mengembalikan harga pesanannya",
           cases: [
             "beratnya 2 kilo tanpa ekspres",
             "beratnya 1 kilo tanpa ekspres",
+            "beratnya 1.5 kilo tanpa ekspres",
             "beratnya 6 kilo dengan ekspres",
           ],
           hints: [
@@ -579,14 +591,14 @@ export const python: LessonTexts["paths"]["python"] = {
         {
           title: "Siapa yang bisa datang membayar",
           prompt:
-            "Telusuri pesanannya, dan masukkan ke `waiting` nama semua orang yang cuciannya sudah siap tapi belum bayar",
+            "Cek semua pesanan. Kalau cuciannya sudah siap tapi belum dibayar, masukkan nama orangnya ke `waiting`",
           cases: [
             "belum ada yang siap",
             "cuma cucian Gita yang siap, dan dia belum bayar",
           ],
           hints: [
-            "Datangi tiap pesanan. Dua hal menentukan apakah namanya masuk ke daftar",
-            "ready harus benar dan paid harus tidak. Ada satu kata yang mengubah False jadi True",
+            "Cek pesanannya satu per satu. Dua hal menentukan apakah namanya masuk ke daftar",
+            "ready harus True dan paid harus False. Ada satu kata yang mengubah False jadi True",
             'Di dalam loop: kalau order["ready"] and not order["paid"], append order["name"] ke waiting',
           ],
         },
@@ -604,9 +616,9 @@ export const python: LessonTexts["paths"]["python"] = {
         {
           title: "Cuma pesanan pertama",
           question:
-            "Keponakan Rina menulis function sendiri untuk pemasukan sehari. Loop-nya menambahkan harga pesanan ke total, dan tepat di bawahnya, dengan jumlah spasi yang sama, tertulis return total. Tiap malam yang keluar cuma harga pesanan pertama. Jelaskan ke dia apa yang salah dan apa yang harus dia ubah",
+            "Keponakan Rina menulis function ini untuk pemasukan sehari. Tiap malam yang keluar cuma harga pesanan pertama. Jelaskan ke dia apa yang salah dan apa yang harus dia ubah",
           sample:
-            "return-mu punya spasi yang sama di depannya dengan baris yang menjumlahkan, jadi Python menganggapnya bagian dari loop. Di putaran pertama dia menambahkan satu pesanan, lalu return langsung mengakhiri seluruh function. Pesanan lain tidak pernah kebagian giliran. Hapus spasinya sampai return sejajar dengan for. Dengan begitu dia ada di luar loop, dan jalan sekali, setelah semua pesanan masuk ke total.",
+            "Spasi di depan return-mu sama dengan baris yang menjumlahkan, jadi Python menganggapnya bagian dari loop. Di putaran pertama dia menambahkan satu pesanan, lalu return langsung mengakhiri seluruh function. Pesanan lain tidak pernah kebagian giliran. Hapus spasinya sampai return sejajar dengan for. Dengan begitu dia ada di luar loop, dan jalan sekali, setelah semua pesanan masuk ke total.",
         },
       ],
     },
