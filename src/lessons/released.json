@@ -70,5 +70,7 @@
   "machine-learning/same-scale": 5,
   "machine-learning/step-size": 4,
   "machine-learning/two-knobs": 6,
-  "machine-learning/which-way-is-down": 6
+  "machine-learning/which-way-is-down": 6,
+  "javascript/both-either-not": 5,
+  "javascript/objects": 6
 }

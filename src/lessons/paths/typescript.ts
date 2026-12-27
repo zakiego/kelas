@@ -8,7 +8,7 @@ export const typescript = definePath({
     {
       id: "basic",
       goal: "put types on data and functions, and handle a value that can be two things",
-      needs: "JavaScript up to functions",
+      needs: "JavaScript Basic",
       lessons: [
         {
           slug: "types",

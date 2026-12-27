@@ -1,5 +1,20 @@
 import { definePath } from "../types"
 
+// What the learner wrote in the first two steps of the checkpoint.
+const RECEIPT = `function total(items) {
+  let sum = 0
+  for (const item of items) {
+    sum = sum + item.price * item.count
+  }
+  return sum
+}
+
+function toPay(items, member) {
+  const sum = total(items)
+  if (member && sum >= 50) return sum - 10
+  return sum
+}`
+
 export const javascript = definePath({
   slug: "javascript",
   title: "Learn JavaScript",
@@ -529,33 +544,286 @@ export const javascript = definePath({
           ],
         },
         {
+          slug: "objects",
+          title: "Objects",
+          summary: "Keep facts that belong together under names",
+          minutes: 6,
+          blocks: [
+            {
+              kind: "read",
+              title: "A card with named lines",
+              body: "In an array you have to remember what slot 1 is for. An object is like an ID card: every line has a name, so you ask for what you want. Each line is a field. A dot reads it, and an equals sign after it writes a new value. `const` seals the name, not what's on the card.",
+              code: {
+                lang: "js",
+                src: 'const user = {\n  name: "Ana",\n  age: 30,\n}\nconsole.log(user.name) // Ana\nuser.age = 31\nconsole.log(user.age) // 31',
+              },
+            },
+            {
+              kind: "write",
+              title: "The price tag",
+              prompt:
+                "Print a price tag for whatever product comes in, in the same words as the one below",
+              lang: "js",
+              before: 'const product = { name: "Tea", price: 8 }',
+              solution: "console.log(`${product.name} costs ${product.price}`)",
+              expected: "Tea costs 8",
+              cases: [
+                {
+                  when: "the product is cake for 15",
+                  before: 'const product = { name: "Cake", price: 15 }',
+                  expected: "Cake costs 15",
+                },
+              ],
+              hints: [
+                "Two words on the tag change with the product. Both are on its card",
+                "The reading step gets a name off a card with a dot. The price works the same way",
+                "Use a template string, with product.name in one blank and product.price in the other",
+              ],
+            },
+            {
+              kind: "write",
+              title: "Make the card",
+              prompt:
+                "The last line needs a `book` that isn't there yet. Make it: the title is Emma, and it has 474 pages",
+              lang: "js",
+              after: "console.log(`${book.title}, ${book.pages} pages`)",
+              solution: 'const book = { title: "Emma", pages: 474 }',
+              expected: "Emma, 474 pages",
+              cases: [
+                {
+                  when: "someone adds a page",
+                  after: "book.pages = book.pages + 1\nconsole.log(book.pages)",
+                  expected: "475",
+                },
+              ],
+              hints: [
+                "One variable holds both facts. What does the last line call them?",
+                "Curly braces around the card, a comma between the lines, and a colon between each name and its value",
+                "Start with const book = { and give it a title in quotes and pages as a number",
+              ],
+            },
+            {
+              kind: "write",
+              title: "One sold",
+              prompt:
+                "Someone buys one. Change the product, so its stock is right however many there were",
+              lang: "js",
+              before: 'const product = { name: "Tea", stock: 5 }',
+              after: "console.log(product.stock)",
+              solution: "product.stock = product.stock - 1",
+              expected: "4",
+              cases: [
+                {
+                  when: "there were 12",
+                  before: 'const product = { name: "Cake", stock: 12 }',
+                  expected: "11",
+                },
+              ],
+              hints: [
+                "The card stays the same card. Only one line on it changes",
+                "It's like adding to a score: the new value starts from the old one",
+                "Put product.stock minus 1 back into product.stock",
+              ],
+            },
+            {
+              kind: "quiz",
+              title: "One letter off",
+              question: "The field name has a typo. What does this print?",
+              code: {
+                lang: "js",
+                src: 'const user = { name: "Ana", age: 30 }\nconsole.log(user.nmae)',
+              },
+              options: ["Ana", "It's an error", "undefined"],
+              answer: 2,
+              why: "There's no line called nmae on the card, so you get undefined, which means nothing here. No error, so a typo like this is easy to miss",
+            },
+            {
+              kind: "write",
+              title: "What ran out",
+              prompt:
+                "Print the name of every product that has run out, each on its own line",
+              lang: "js",
+              before:
+                'const products = [\n  { name: "Tea", stock: 0 },\n  { name: "Cake", stock: 3 },\n  { name: "Juice", stock: 0 },\n]',
+              solution:
+                "for (const product of products) {\n  if (product.stock === 0) {\n    console.log(product.name)\n  }\n}",
+              expected: "Tea\nJuice",
+              cases: [
+                {
+                  when: "only the coffee is gone",
+                  before:
+                    'const products = [\n  { name: "Coffee", stock: 0 },\n  { name: "Milk", stock: 1 },\n]',
+                  expected: "Coffee",
+                },
+                {
+                  when: "everything is in stock",
+                  before: 'const products = [{ name: "Tea", stock: 9 }]',
+                  expected: "",
+                },
+              ],
+              hints: [
+                "It's an array of cards. You've visited every item of an array before",
+                "The loop hands you one whole card at a time. One field decides, another one gets printed",
+                "Loop over products. If the stock of the one you hold is 0, print its name",
+              ],
+            },
+          ],
+        },
+        {
+          slug: "both-either-not",
+          title: "Both, either, not",
+          summary: "Join two checks into one rule",
+          minutes: 6,
+          blocks: [
+            {
+              kind: "read",
+              title: "Two locks or two doors",
+              body: "A check gives `true` or `false`, and you can join two of them. `&&` is one door with two locks: both have to open. `||` is a room with two doors: one is enough. `!` turns an answer around, and `!==` means not the same.",
+              code: {
+                lang: "js",
+                src: "const adult = 20 >= 18 // true\nconst paid = false\nconsole.log(adult && paid) // false\nconsole.log(adult || paid) // true\nconsole.log(!paid) // true\nconsole.log(20 !== 18) // true",
+              },
+            },
+            {
+              kind: "write",
+              title: "Free delivery",
+              prompt:
+                "Members who spend 50 or more get free delivery. Print Free delivery for them, and nothing for anyone else",
+              lang: "js",
+              before: "const order = { total: 60, member: true }",
+              solution:
+                'if (order.member && order.total >= 50) {\n  console.log("Free delivery")\n}',
+              expected: "Free delivery",
+              cases: [
+                {
+                  when: "a member spends 49",
+                  before: "const order = { total: 49, member: true }",
+                  expected: "",
+                },
+                {
+                  when: "someone who isn't a member spends 200",
+                  before: "const order = { total: 200, member: false }",
+                  expected: "",
+                },
+                {
+                  when: "a member spends exactly 50",
+                  before: "const order = { total: 50, member: true }",
+                  expected: "Free delivery",
+                },
+              ],
+              hints: [
+                "How many things have to be true before delivery is free?",
+                "It's the door with two locks. One lock is a field that already holds true or false",
+                "Use if with order.member on one side of && and order.total >= 50 on the other",
+              ],
+            },
+            {
+              kind: "write",
+              title: "Closed at the weekend",
+              prompt:
+                "The shop is closed on Saturday and on Sunday. Print Closed on those days, and Open on any other day",
+              lang: "js",
+              before: 'const day = "Sunday"',
+              solution:
+                'if (day === "Saturday" || day === "Sunday") {\n  console.log("Closed")\n} else {\n  console.log("Open")\n}',
+              expected: "Closed",
+              cases: [
+                {
+                  when: "it's Monday",
+                  before: 'const day = "Monday"',
+                  expected: "Open",
+                },
+                {
+                  when: "it's Saturday",
+                  before: 'const day = "Saturday"',
+                  expected: "Closed",
+                },
+              ],
+              hints: [
+                "Can a day be Saturday and Sunday at the same time? Then which of the two signs fits?",
+                "Each side of the sign has to be a whole check of its own, with day in it. A word alone counts as true",
+                'Compare day with "Saturday", then ||, then compare day with "Sunday". Print Closed in the if and Open in the else',
+              ],
+            },
+            {
+              kind: "quiz",
+              title: "At the door",
+              question: "Who gets to hear Sorry?",
+              code: {
+                lang: "js",
+                src: 'if (!guest.ticket && !guest.onList) {\n  console.log("Sorry")\n}',
+              },
+              options: [
+                "Someone without a ticket, on the list or not",
+                "Someone with no ticket who isn't on the list either",
+                "Someone with a ticket who isn't on the list",
+              ],
+              answer: 1,
+              why: "Both locks are a not: no ticket, and not on the list. One of the two is enough to get in",
+            },
+            {
+              kind: "write",
+              title: "Who gets a reminder",
+              prompt:
+                "Print the name on every order that still has to be paid. Leave out the canceled ones, because nobody has to pay for those",
+              lang: "js",
+              before:
+                'const orders = [\n  { name: "Ana", paid: true, canceled: false },\n  { name: "Budi", paid: false, canceled: false },\n  { name: "Citra", paid: false, canceled: true },\n]',
+              solution:
+                "for (const order of orders) {\n  if (!order.paid && !order.canceled) {\n    console.log(order.name)\n  }\n}",
+              expected: "Budi",
+              cases: [
+                {
+                  when: "Dodi and Eka haven't paid",
+                  before:
+                    'const orders = [\n  { name: "Dodi", paid: false, canceled: false },\n  { name: "Eka", paid: false, canceled: false },\n]',
+                  expected: "Dodi\nEka",
+                },
+                {
+                  when: "Fani paid and then canceled",
+                  before:
+                    'const orders = [{ name: "Fani", paid: true, canceled: true }]',
+                  expected: "",
+                },
+              ],
+              hints: [
+                "Say the rule out loud first. What has to be not true about an order?",
+                "Two fields decide, and both have to be false. One sign turns false into true",
+                "Loop over orders. If !order.paid && !order.canceled, print order.name",
+              ],
+            },
+          ],
+        },
+        {
           slug: "checkpoint-basic",
           title: "The shop receipt",
           summary: "Total a cart, take off a discount and print it",
-          minutes: 9,
+          minutes: 10,
           checkpoint: true,
           blocks: [
             {
               kind: "read",
               title: "Ana's snack kiosk",
-              body: "Ana adds up every order by hand, and in a rush she gets it wrong. She wants a receipt that does it for her: add up the prices, take the discount off big orders, then print every line. You'll build it one piece at a time.",
+              body: "Ana adds up every order by hand, and in a rush she gets it wrong. She wants a receipt that does it for her: add up what's in the cart, take the discount off for members with a big order, then print every line. You'll build it one piece at a time.",
             },
             {
               kind: "write",
               title: "Add it up",
               prompt:
-                "Write the inside of `total`, so it gives back the sum of any order",
+                "`price` is for one, and `count` is how many they take. Write the inside of `total`, so it gives back what any cart costs",
               lang: "js",
-              before: "function total(prices) {",
-              after: "}\n\nconsole.log(total([12, 8, 5]))",
+              before: "function total(items) {",
+              after:
+                '}\n\nconst cart = [\n  { name: "Tea", price: 8, count: 2 },\n  { name: "Cake", price: 15, count: 1 },\n]\nconsole.log(total(cart))',
               solution:
-                "  let sum = 0\n  for (const price of prices) {\n    sum = sum + price\n  }\n  return sum",
-              expected: "25",
+                "  let sum = 0\n  for (const item of items) {\n    sum = sum + item.price * item.count\n  }\n  return sum",
+              expected: "31",
               cases: [
                 {
-                  when: "the order has one thing in it",
-                  after: "}\n\nconsole.log(total([7]))",
-                  expected: "7",
+                  when: "someone takes 3 juices for 7 each",
+                  after:
+                    '}\n\nconst cart = [{ name: "Juice", price: 7, count: 3 }]\nconsole.log(total(cart))',
+                  expected: "21",
                 },
                 {
                   when: "nobody ordered anything yet",
@@ -564,79 +832,83 @@ export const javascript = definePath({
                 },
               ],
               hints: [
-                "You need something that starts at nothing and grows with every price",
-                "That's a variable, a loop that changes it, and one last line that hands it back",
-                "Start a sum at 0 before the loop, add each price inside it, and return the sum after it",
+                "You need something that starts at nothing and grows with every item",
+                "That's a variable, a loop that changes it, and one last line that hands it back. What does one item cost when they take two?",
+                "Start a sum at 0 before the loop, add item.price * item.count inside it, and return the sum after it",
               ],
             },
             {
               kind: "write",
               title: "The discount",
               prompt:
-                "An order of 50 or more gets 10 off. Write the inside of `toPay`, and let `total` do the adding",
+                "Members get 10 off when their cart costs 50 or more. Write the inside of `toPay`, and let `total` do the adding. `member` is true or false",
               lang: "js",
               before:
-                "function total(prices) {\n  let sum = 0\n  for (const price of prices) sum = sum + price\n  return sum\n}\n\nfunction toPay(prices) {",
+                "function total(items) {\n  let sum = 0\n  for (const item of items) {\n    sum = sum + item.price * item.count\n  }\n  return sum\n}\n\nfunction toPay(items, member) {",
               after:
-                "}\n\nconsole.log(toPay([30, 20]))\nconsole.log(toPay([30, 19]))",
+                '}\n\nconst cart = [{ name: "Cake", price: 25, count: 2 }]\nconsole.log(toPay(cart, true))\nconsole.log(toPay(cart, false))',
               solution:
-                "  const sum = total(prices)\n  if (sum >= 50) {\n    return sum - 10\n  }\n  return sum",
-              expected: "40\n49",
+                "  const sum = total(items)\n  if (member && sum >= 50) {\n    return sum - 10\n  }\n  return sum",
+              expected: "40\n50",
               cases: [
                 {
-                  when: "someone buys one thing for 100",
-                  after: "}\n\nconsole.log(toPay([100]))",
-                  expected: "90",
+                  when: "a member buys one thing for 49",
+                  after:
+                    '}\n\nconst cart = [{ name: "Pie", price: 49, count: 1 }]\nconsole.log(toPay(cart, true))',
+                  expected: "49",
                 },
                 {
-                  when: "the order is empty",
-                  after: "}\n\nconsole.log(toPay([]))",
+                  when: "a member's cart is empty",
+                  after: "}\n\nconsole.log(toPay([], true))",
                   expected: "0",
                 },
               ],
               hints: [
-                "First find out what the order costs, then decide",
-                "You can call total inside toPay and keep its answer in a variable. Does exactly 50 get the discount?",
-                "Put total(prices) in a const. If it's 50 or more, return it minus 10. After the if, return it as it is",
+                "First find out what the cart costs, then decide",
+                "You can call total inside toPay and keep its answer in a variable. Two things have to be true for the discount. Does exactly 50 count?",
+                "Put total(items) in a const. If member && that is 50 or more, return it minus 10. After the if, return it as it is",
               ],
             },
             {
               kind: "write",
               title: "Print the receipt",
               prompt:
-                "Print one line for each price, numbered from 1, then a last line with what to pay",
+                "Print one line for each item: how many, its name and what they cost together. Then a last line with what this member has to pay",
               lang: "js",
               before:
-                "function toPay(prices) {\n  let sum = 0\n  for (const price of prices) sum = sum + price\n  if (sum >= 50) return sum - 10\n  return sum\n}\n\nconst prices = [30, 20]",
+                RECEIPT +
+                '\nconst cart = [\n  { name: "Tea", price: 8, count: 2 },\n  { name: "Cake", price: 20, count: 2 },\n]',
+              fold: RECEIPT,
               solution:
-                "let line = 1\nfor (const price of prices) {\n  console.log(`${line}. ${price}`)\n  line = line + 1\n}\nconsole.log(`To pay: ${toPay(prices)}`)",
-              expected: "1. 30\n2. 20\nTo pay: 40",
+                "for (const item of cart) {\n  console.log(`${item.count} ${item.name}: ${item.price * item.count}`)\n}\nconsole.log(`To pay: ${toPay(cart, true)}`)",
+              expected: "2 Tea: 16\n2 Cake: 40\nTo pay: 46",
               cases: [
                 {
-                  when: "the order is 5, 12 and 3",
+                  when: "the cart has 1 pie for 12 and 3 juices for 7",
                   before:
-                    "function toPay(prices) {\n  let sum = 0\n  for (const price of prices) sum = sum + price\n  if (sum >= 50) return sum - 10\n  return sum\n}\n\nconst prices = [5, 12, 3]",
-                  expected: "1. 5\n2. 12\n3. 3\nTo pay: 20",
+                    RECEIPT +
+                    '\nconst cart = [\n  { name: "Pie", price: 12, count: 1 },\n  { name: "Juice", price: 7, count: 3 },\n]',
+                  expected: "1 Pie: 12\n3 Juice: 21\nTo pay: 33",
                 },
               ],
               hints: [
-                "The loop gives you the price, but not its number. Who keeps count?",
-                "Keep a variable for the line number next to the loop. The last line only prints once, so where does it go?",
-                "Start line at 1, print it with the price in a template string, and make it 1 bigger. After the loop, print To pay: and toPay(prices)",
+                "One kind of line repeats and one prints once. Where does each go?",
+                "The loop hands you an item with three fields. The amount on its line is a small sum. toPay is ready to use, and it wants to know if they're a member",
+                "Loop over cart and print count, name, a colon and price times count in a template string. After the loop, print To pay: and toPay(cart, true)",
               ],
             },
             {
               kind: "quiz",
               title: "A friend changes it",
               question:
-                "A friend starts the sum in `total` with const instead of let. What happens to the order 12, 8, 5?",
+                "A friend starts the sum in `total` with const instead of let. What happens to a cart with one tea in it?",
               options: [
-                "It still gives 25",
+                "It still gives the right total",
                 "It gives 0",
                 "It stops with an error",
               ],
               answer: 2,
-              why: "The first price already tries to put a new value in a sealed box",
+              why: "The first item already tries to put a new value in a sealed box",
             },
           ],
         },

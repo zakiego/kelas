@@ -36,6 +36,9 @@ Glossary, the same in every path:
 | knob (of a model) | kenop |
 | feature, label | fitur, label |
 | guess, miss, times itself | tebakan, selisih (meleset for being off), dikuadratkan |
+| object, field | object, field (KTP dan baris-barisnya) |
+| both, either, not | dan, atau, bukan |
+| canceled | dibatalkan |
 | slope (of the loss) | kemiringan |
 | valley, hill | lembah, bukit |
 

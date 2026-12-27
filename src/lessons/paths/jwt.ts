@@ -13,7 +13,7 @@ export const jwt = definePath({
     {
       id: "basic",
       goal: "read a token, check it and say why it can't be faked",
-      needs: "Functions in JavaScript, and what a hash is",
+      needs: "JavaScript Basic, and what a hash is",
       lessons: [
         {
           slug: "what",
@@ -288,7 +288,7 @@ export const jwt = definePath({
               kind: "write",
               title: "Open or stay shut",
               prompt:
-                "The scanner sealed the token again and got `seal`. Write the inside of `gate`: give back fake when the token's own signature is another one, expired when its time has passed, and come in for the rest. `!==` means not the same",
+                "The scanner sealed the token again and got `seal`. Write the inside of `gate`: give back fake when the token's own signature is another one, expired when its time has passed, and come in for the rest",
               lang: "js",
               before: "function gate(token, seal, exp, now) {",
               after:

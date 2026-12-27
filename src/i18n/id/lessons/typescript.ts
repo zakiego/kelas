@@ -6,7 +6,7 @@ export const typescript: LessonTexts["paths"]["typescript"] = {
   levels: {
     basic: {
       goal: "memberi type pada data dan function, dan menangani nilai yang bisa dua jenis",
-      needs: "JavaScript sampai function",
+      needs: "JavaScript Dasar",
     },
   },
   lessons: {

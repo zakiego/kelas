@@ -81,7 +81,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Level | Needs |
 | --- | --- |
 | JavaScript Intermediate, Go Basic, LLMs Basic | JavaScript Basic |
-| TypeScript Basic | JavaScript Basic, with objects |
+| TypeScript Basic | JavaScript Basic |
 | TypeScript Intermediate | JavaScript Intermediate |
 | HTML and CSS Basic, How the web works Basic, Hashing Basic, SQL Basic, Git Basic | Nothing |
 | React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic |
@@ -89,7 +89,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Hashing Intermediate, Hash tables Basic, Algorithms Basic | JavaScript Basic |
 | Hash tables Intermediate | Hashing Intermediate |
 | JWTs | JavaScript Basic, Hashing Basic |
-| Auth Basic | JWTs, Hash tables Basic |
+| Auth Basic | JavaScript Basic, JWTs, Hash tables Basic |
 | Build an API | JavaScript Intermediate, How the web works Basic |
 | Passwords | JavaScript Basic, Hashing Basic |
 | Web attacks | How the web works Basic, Auth Basic |
@@ -146,11 +146,17 @@ Status is `live`, `next` (nothing in the way) or `blocked` (needs something from
 | Arrays | A list has numbered slots from 0 | Add to a list and take its last item |
 | Loops | Do the same thing for every item | Add up or count a list |
 | Functions | Name some steps and hand back a result | Write a function that decides |
-| Objects (next) | Facts that belong together get names | Read and change a field, and loop over a list of objects |
-| Both, either, not (next) | `&&`, `\|\|` and `!` join checks | Write one rule with two conditions |
+| Objects | Facts that belong together get names | Read and change a field, and loop over a list of objects |
+| Both, either, not | `&&`, `\|\|` and `!` join checks | Write one rule with two conditions |
 | Checkpoint: the shop receipt | | Total a cart with a discount rule |
 
-These two are the biggest holes today. TypeScript, JWTs and Auth use objects, and Auth uses all three signs, and until these lessons exist each step explains them in its own prompt. Write them first.
+What writing Objects and Both, either, not showed, the agent's picks:
+
+- They sit last, right before the checkpoint, so nothing that was open locks. Both, either, not comes after Objects because its rules read better with fields: `!order.paid && !order.canceled`.
+- `true` and `false` get their names in Both, either, not. Before it, a check only "is true".
+- The checkpoint's cart is a list of objects now, and the discount needs two things to be true. Same number of steps, so whoever passed it still has.
+- TypeScript, JWT and Auth steps don't explain `!`, `!==`, `&&` and `||` in their prompts anymore, and their `needs` line says JavaScript Basic. Their hints still say what the sign does.
+- Machine learning keeps its rows as arrays. That fits what a row of numbers is, and its lessons loop over the columns.
 
 **Intermediate.** After this you can turn messy data from a server into what a page needs.
 
@@ -688,7 +694,7 @@ What writing it showed, all the agent's picks:
 - The slope is half the difference between the loss one turn higher and one turn lower. For a squared loss that's exact, so the numbers are round and a learner can check them. Advanced has to say that this costs two runs per knob, and that's why backpropagation exists.
 - "Slope" is only for the loss. The line has a `start` and a `perSize`, never a slope, or the same word means two things.
 - The word is loss, not error, because an error in this app is code that stops.
-- A row is an array, `[size, price]`, because JavaScript Basic has no objects. A counting `for` loop is always given and explained in the prompt, never asked for.
+- A row is an array, `[size, price]`, because JavaScript Basic had no objects then. A counting `for` loop is always given and explained in the prompt, never asked for.
 - The best line is a round number in every set of houses (200 a room, or 100 + 800 for the biggest size), and most houses miss it by 10 to 30. Change a price and that's gone, so run the numbers again.
 - The learner's `if` answers print "turn up" and "turn down", because walking downhill can mean turning the knob up.
 
@@ -780,7 +786,7 @@ Prices and model names change every month, so lessons use made-up ones and say s
 
 Each wave makes at least one track better on its own. One thread per path. Two threads never work on the same path or the same runner at once. Everything below wave 5 is a direction, not a promise: look at what people finish before going on.
 
-1. **Holes in what's live.** JavaScript Objects and Both, either, not. Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
+1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic is next, and needs nothing.
 3. **New with today's steps.** Passwords, How the web works Basic, Algorithms Basic, Web attacks Basic.
 4. **The runner waits for promises.** Then JavaScript Intermediate, because most of what follows leans on it.
