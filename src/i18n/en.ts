@@ -1,10 +1,13 @@
 import type { Corner, Size } from "@/components/lesson/tutor/use-window"
 import type { Block, LevelId } from "@/lessons/types"
 import type { CodeSize } from "@/lib/code-size"
+import type { Lang } from "./lang"
 
 // Every word of the app outside the lessons. `Ui` is the shape a translation has
 // to fill, so a missing or extra string fails the typecheck.
 export const en = {
+  // Which language this is, for words that come with something else.
+  lang: "en" as Lang,
   settings: {
     title: "Settings",
     language: "Language",
@@ -168,6 +171,7 @@ export const en = {
     kinds: {
       read: "Learn",
       "hash-lab": "Try it",
+      "token-lab": "Try it",
       quiz: "Check",
       sort: "Sort it",
       essay: "Explain it",
@@ -202,6 +206,8 @@ export const en = {
   editor: {
     live: "live",
     symbols: "Code symbols",
+    indent: "Move line right",
+    dedent: "Move line left",
     suggestions: "Suggestions",
     // Only spoken by screen readers.
     suggested: (n: number) => `${n} ${n === 1 ? "suggestion" : "suggestions"}`,
@@ -233,6 +239,9 @@ export const en = {
       "Part of the app didn't load, so this try doesn't count. Check your connection and press Run again",
     hint: (n: number) => `Hint ${n}.`,
     noHints: "Stuck? The lessons before this one teach it",
+    pythonLoading: (percent: string) =>
+      `Getting Python, ${percent}%. It's 5 MB, and only the first time`,
+    pythonStarting: "Starting Python",
     oneWay: "One way to write it. Now type it in yourself",
     untyped: (name: string) => `${name} has no type written on it`,
     // `when` comes from the lesson. The outputs are what the code prints, and an
@@ -272,6 +281,22 @@ export const en = {
     progress: "Characters changed",
     count: (n: number) => `${n} of 64 changed`,
     label: (hash: string) => `Hash ${hash}`,
+  },
+
+  tokenLab: {
+    find: (n: number) => `Find one word that gets cut into ${n} pieces or more`,
+    found: "That word is a few pieces, not one",
+    input: "Text to cut",
+    placeholder: "Type here",
+    count: (n: number): string => (n === 1 ? "1 token" : `${n} tokens`),
+    ideas:
+      "Try your name, a long word or an emoji. A space in front counts too",
+    // Under the pieces. The dot is what a space looks like there.
+    space: "A · is a space. The number is all the model gets",
+    label: (pieces: string) => `Pieces: ${pieces}`,
+    source: "This is the real list of GPT-2, a model from 2019",
+    failed: "The list didn't load. Check your connection and try again",
+    again: "Try again",
   },
 
   // Text in backticks shows as code.

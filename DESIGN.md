@@ -48,8 +48,18 @@ Glossary, the same in every path:
 | load (from a server) | muat, memuat |
 | slope (of the loss) | kemiringan |
 | valley, hill | lembah, bukit |
+| piece (of a word) | potongan |
+| chance, slice (of a wheel) | peluang, irisan |
+| likely | peluangnya besar, paling mungkin (never "mungkin" alone, that's maybe) |
+| the desk | meja |
+| hallucination | halusinasi |
+| job ad (a function type) | lowongan kerja |
+| blank, label (of a generic) | bagian kosong, label |
+| drawer (of a `Record`) | laci |
+| switch, dial (states) | sakelar, kenop |
+| sealed parcel, inspector (`unknown`, `satisfies`) | paket tersegel, petugas pemeriksa |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, promise, closure, export, import, method, destructuring. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -243,7 +253,29 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Once all are right, every card shows its reason. A reason never names a group, because with three groups a wrong card still has to be thought about.
   - Someone who opens a checkpoint before its lessons only ever gets the count, and the reasons once it's passed.
   - Unfinished sorts follow the rules under unfinished answers: the cards and the tries come back after a refresh, before the first paint, and the last result doesn't. A review starts with an empty table.
+  - All 158 typed steps were read once for the same problem. Three more were a choice in disguise and became sorting steps: what a bad script can copy (`auth/http-only`), the audit at the end of `auth/pick`, and the house that had to be copied into an array (`machine-learning/features-and-labels`). Each has cards where the obvious word points to the wrong group.
+  - The rest stays typed, because there the code is the lesson. That goes for steps that end in a word too, like 401 or 403, "refresh" or "log in", and "turn up": the learner writes the check a real server or model runs, and later steps use it. Finding the knob and the learning rate stays typed because the chart answers every try.
   - Ask AI may talk about the idea, but never says where a card goes and doesn't answer "is this one right?" either.
+- 2026-12-27, Python: learners write and run Python. Zaki: "Kita perlu menambahkan python deh, karena ML ini kan bahasa commonnya pakai python". That overrules the curriculum plan, which had cut it because of its size. How it works is the agent's pick, not Zaki's.
+  - It's real CPython (Pyodide), for every lesson. MicroPython was the other option, at 0.2 MB instead of 5. But its dictionaries lose their order, `f"{2.25:.1f}"` gives 2.3 where Python gives 2.2, `title()` and `match` are missing, and a missing colon is only "invalid syntax". A lesson on dictionaries would have taught something wrong.
+  - On a phone profile at 9 Mbps, Python is ready about 5 seconds after the page. On slow 4G (1.6 Mbps) it's about 27. It starts loading on the first step, which is always one to read. A Run that comes too early says how far the download is, how big, and that it's only the first time.
+  - An error keeps Python's own name for it, with the line number, a plain sentence and the line of code itself. The editor has no line numbers, and counting to line 12 on a phone is no fun.
+  - Someone who types `&&`, `const` or `else if` is told how Python writes it. Python itself only says "invalid syntax".
+  - The editor does what every Python editor does with spaces. Enter keeps them and adds 4 after a colon, Backspace takes 4 at once, Tab and Shift+Tab move lines, and an empty editor under a line with a colon starts 4 spaces in. On phones the row of symbols starts with two buttons to move a line right and left, because there's no Tab key.
+  - No Format button. Prettier can't read Python, and the tools that can are bigger than Python itself. The spaces have to be right to run at all.
+- 2026-12-28, LLM scenes and the token step: under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a small print shop in green (hue 125), in `llm-world.tsx`. The model is always the same printer, a mole in a lime cap who works with ready-made blocks and reads the number on the back. A token is a wooden block, and everything that goes in or comes out is paper. The big press, the drawers and the drying line stay dark, so they never compete with the scene.
+  - One idea each: a word cut into blocks, a line that gets one block at a time, a wheel with a temperature dial, notes that fall off a full desk, three posters in the same neat letters, and the same order with a bare and a full note.
+  - Facts the drawings must keep: 301, 1831 and 8396 are GPT-2's real numbers for st, raw and berry. The slices are the same chances (60, 30, 10) to the power of 1 / temperature, at 1, 0.5 and 2, and the ten spins are the rounded average. The needle stands on the name of the last spin. The oldest note goes first, and saying it again is a new note.
+  - Two fresh readers saw only the pictures. After the first one the characters got arms that touch things, the dial and the wheel are connected, the names on the wheel have nothing to do with heat, the blocks only turn lime once they're placed, and the right answers stand under the posters. The second one missed a person in the desk scene, so the customer hands over the notes on a wide screen. On a phone there's no room for that.
+  - `token-lab` is a step where the learner types and sees real tokens, each with its number. It isn't a chart or a demo in a figure, because trying your own name is the point. When the list can't load, it says so with a button and nothing counts as wrong.
+- 2026-12-28, TypeScript scenes: three drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a parcel depot at night, in the path's own blue (hue 245), in `typing-world.tsx`. Ana and Budi come from `program-world.tsx`, so they look the same as on Ana's street.
+  - Blank: a machine passes pots on. `any` drops the label, so Ana finds out by tasting. `<T>` shows the label it read and puts the same one back. The pot isn't see-through, because the label is all you know.
+  - Dial: three switches can all be on, and the page shows a spinner, an error and a list on top of each other. A dial can't. The screen is the same size in every step, so only what's on it changes.
+  - Sealed: `as User` is a label on a closed parcel, and it's still empty. The next parcel gets opened and checked before it gets the same label. The first one stays in view under the table, or it looks like the same parcel filled itself.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that a faded pot shows where each one came from, the needle got bigger, the spinner stands out in the mess, and the second parcel has another tape.
+- 2026-12-28, errors from TypeScript: feedback on a step shows the whole message, not only its first line, because the reason is often in the last one. A lesson teaches to read them from the end. A long one keeps its first two and last two lines. The agent's pick, not Zaki's.
 - 2026-12-28, hash table and JWT scenes: four drawn scenes, the last old figures in these two paths, under Zaki's "ILUSTRASI BENERAN ILUSTRASI" and "Semua sih harus diredesign". The orchestrator thread asked for `collide` and `token`. The rest of this entry is the agent's pick, not Zaki's.
   - Six concepts were sketched with real motion. Hash tables: an octopus at a coat check, a hotel where the number is the floor, a clerk with guests. The octopus won, because one arm to one locker shows "straight there" even in a still. JWT: an open letter, a train with a glass wagon, a castle gate. The letter took the parts and the castle took the check, because the train made three loose things out of one sealed thing.
   - Two reading steps without a picture got one: "Straight to the bucket" (look a key up) and "How the server checks". The other steps of these paths are fine without.

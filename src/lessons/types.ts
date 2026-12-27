@@ -13,7 +13,7 @@ export type ColorRun = [length: number, color: string]
 
 export type GivenFile = { name: string; src: string; folded?: true }
 
-export type WriteLang = "js" | "ts" | "tsx" | "go" | "http"
+export type WriteLang = "js" | "ts" | "tsx" | "go" | "http" | "py"
 
 // A step where the learner writes the code from an empty editor. It's checked by
 // running it, never by comparing text, so every correct way to write it passes.
@@ -54,6 +54,10 @@ export type WriteBlock = {
     typed?: string[]
     // Lines TypeScript should accept, or refuse when `bad`. `say` is for the learner.
     probes?: { code: string; bad?: boolean; say: string }[]
+    // The same code with other given code, for an answer that has to keep up with a
+    // change, like one more state in a union. TypeScript should accept it, or refuse
+    // it when `bad`.
+    again?: { before?: string; after?: string; bad?: boolean; say: string }[]
   }
   // For the rare rule that running can't check, like "let the code do the math".
   // Tested against the learner's code without its text and comments.
@@ -61,7 +65,8 @@ export type WriteBlock = {
   // Gives a js step a stand-in web page, with document and localStorage.
   page?: true
   // Hidden code that runs last and prints what the learner's code did: what a
-  // component shows, what's on the page, or where a cookie goes.
+  // component shows, what's on the page, or where a cookie goes. It's JavaScript, and
+  // Python in a py step.
   sim?: string
   // Draws where keys land. `start` is what to draw before the first run.
   visual?: { kind: "buckets"; fn: string; start: string } | Plot
@@ -94,6 +99,7 @@ export type SortBlock = {
   kind: "sort"
   title: string
   question: string
+  code?: Snippet
   // Two or three, named in one to three words.
   groups: [string, string] | [string, string, string]
   items: {
@@ -124,6 +130,13 @@ export type Block =
       title: string
       goal: "any" | "repeat" | "change"
       word?: string
+    }
+  | {
+      // The learner types a word and sees the real tokens it's cut into.
+      kind: "token-lab"
+      title: string
+      // One word that takes at least this many tokens finishes the step.
+      pieces: number
     }
   | {
       kind: "quiz"

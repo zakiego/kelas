@@ -17,7 +17,10 @@ export const tracks = [
         title: "Write real programs",
         parts: [{ path: "javascript", levels: ["intermediate"] }],
       },
-      { title: "Add types", parts: [{ path: "typescript" }] },
+      {
+        title: "Add types",
+        parts: [{ path: "typescript", levels: ["basic"] }],
+      },
       { title: "Build UI", parts: [{ path: "ui-sdk" }] },
       {
         title: "How the web keeps data",
@@ -26,6 +29,10 @@ export const tracks = [
       {
         title: "Log people in",
         parts: [{ path: "jwt" }, { path: "auth" }],
+      },
+      {
+        title: "Go deeper",
+        parts: [{ path: "typescript", levels: ["intermediate"] }],
       },
     ],
   },
@@ -103,6 +110,10 @@ export const tracks = [
       {
         title: "Write code",
         parts: [{ path: "javascript", levels: ["basic"] }],
+      },
+      {
+        title: "Use it well",
+        parts: [{ path: "how-llms-work", levels: ["basic"] }],
       },
       {
         title: "Learn from examples",

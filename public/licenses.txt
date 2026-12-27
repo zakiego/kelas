@@ -1,0 +1,14 @@
+Kelas serves these programs from its own address, unchanged unless it says so.
+
+Pyodide 314
+https://pyodide.org
+Mozilla Public License 2.0, https://www.mozilla.org/MPL/2.0/
+Source code: https://github.com/pyodide/pyodide
+
+Python 3.14
+https://www.python.org
+Copyright (c) 2001 Python Software Foundation. All rights reserved.
+PSF License Agreement, https://docs.python.org/3/license.html
+Source code: https://github.com/python/cpython
+Change: the standard library holds only some of its modules, compiled and without
+docstrings.

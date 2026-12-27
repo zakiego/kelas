@@ -16,6 +16,7 @@ import type { Draft } from "@/lib/drafts"
 import { MAX_ESSAY_CHARS, type EssayReply } from "@/lib/essay"
 import { cn } from "@/lib/utils"
 import type { Kept } from "./kept"
+import { RichText } from "./snippet"
 
 type Props = {
   question: string
@@ -146,7 +147,7 @@ export function EssayBlock({
   return (
     <form ref={root} className="flex flex-col gap-4" onSubmit={submit}>
       <p id={id} className="font-medium">
-        {question}
+        <RichText text={question} />
       </p>
 
       {finished ? (

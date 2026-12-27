@@ -89,6 +89,7 @@ export function warmRunner(lang: WriteLang, files = false) {
   if (files || usesSucrase(lang)) void loadSucrase().catch(() => {})
 }
 
+// Python doesn't come through here, see python-runner.ts.
 function toJs(src: string, lang: WriteLang, sucrase?: Sucrase) {
   if (lang === "go") return goToJs(src)
   if (lang === "http") return headersToJs(src)

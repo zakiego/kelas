@@ -532,6 +532,81 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A line of blocks, one more to come, and what the model gets: their numbers.
+  "how-llms-work": {
+    hue: 125,
+    scene: (
+      <>
+        {[
+          { x: 76, w: 72, text: "st", id: "301" },
+          { x: 162, w: 84, text: "raw", id: "1831" },
+          { x: 262, w: 100, text: "berry", id: "8396" },
+        ].map(({ x, w, text, id }) => (
+          <g key={id}>
+            <rect
+              x={x - w / 2}
+              y={82}
+              width={w}
+              height={64}
+              rx={12}
+              strokeWidth={1.5}
+              className={card}
+            />
+            <Text x={x} y={114} size={22}>
+              {text}
+            </Text>
+            <path
+              d={`M${x} 154v14`}
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              className="fill-none stroke-(--pic-mid)"
+            />
+            <rect
+              x={x - 28}
+              y={176}
+              width={56}
+              height={28}
+              rx={8}
+              className={mid}
+            />
+            <Text x={x} y={190.5} size={14}>
+              {id}
+            </Text>
+          </g>
+        ))}
+        <rect
+          x={322}
+          y={82}
+          width={48}
+          height={64}
+          rx={12}
+          strokeWidth={2}
+          strokeDasharray="6 6"
+          className="fill-none stroke-(--pic-ink)"
+        />
+        <Text x={346} y={114} size={24}>
+          ?
+        </Text>
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={5} y={15} width={16} height={18} rx={4} className={ink} />
+        <rect x={24} y={15} width={9} height={18} rx={3.5} className={mid} />
+        <rect
+          x={36.5}
+          y={16.5}
+          width={7}
+          height={15}
+          rx={3}
+          strokeWidth={2.5}
+          strokeDasharray="3 3"
+          className={line}
+        />
+      </>
+    ),
+  },
+
   // Houses that sold, and the line that comes closest to all of them.
   "machine-learning": {
     hue: 300,

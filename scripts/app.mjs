@@ -3,7 +3,9 @@
 import { resolveObjectURL } from "node:buffer"
 import { Worker as Thread } from "node:worker_threads"
 import { createServer } from "vite"
+import { loadPyodide } from "pyodide"
 import { lessonFiles } from "./lessons/plugin.ts"
+import { pythonFiles } from "./python/build-lib.ts"
 
 // Runs the app's worker source in a Node thread.
 globalThis.Worker = class extends EventTarget {
@@ -60,6 +62,31 @@ const typeCheck = {
       : undefined,
 }
 
+// Python runs right here instead of in a worker, from the same files the browser gets.
+globalThis.pythonHere = async () => {
+  if (offline) throw new Error("Failed to fetch")
+  const { dir, lib } = await pythonFiles()
+  return loadPyodide({
+    indexURL: `${dir}/`,
+    stdLibURL: lib,
+    stdout: () => {},
+    stderr: () => {},
+  })
+}
+const pythonBoot = {
+  name: "python-here",
+  enforce: "pre",
+  resolveId: (id) => (id === "./python-boot" ? "\0python-boot" : undefined),
+  load: (id) =>
+    id === "\0python-boot"
+      ? `import { makeEngine } from "/src/lib/python-engine.ts"
+         export const startPython = async () => {
+           const engine = makeEngine(await pythonHere())
+           return async (ask, limit) => engine(ask, limit)
+         }`
+      : undefined,
+}
+
 // Makes every lazy import in src/lib fail, like on a dropped connection or after a
 // release took the file away.
 let offline = false
@@ -82,9 +109,16 @@ export const vite = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
   optimizeDeps: { noDiscovery: true },
   resolve: { tsconfigPaths: true },
-  plugins: [typeCheck, failImports, lessonFiles()],
+  plugins: [typeCheck, pythonBoot, failImports, lessonFiles()],
 })
 export const load = (path) => vite.ssrLoadModule(path)
+// The app gets this with the steps of a path that has Python.
+export async function loadPython() {
+  const { pythonKit } = await load("/src/lib/python-kit.ts")
+  const { setPython } = await load("/src/lib/python.ts")
+  setPython(pythonKit)
+  return pythonKit
+}
 export const dropConnection = () => {
   offline = true
   vite.environments.ssr.moduleGraph.invalidateAll()
