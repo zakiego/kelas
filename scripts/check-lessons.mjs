@@ -281,6 +281,22 @@ for (const [p, path] of english.paths.entries()) {
   }
 }
 
+// --- Progress ---
+
+const cookie = await load("/src/lib/progress-cookie.ts")
+const ids = new Map()
+for (const path of english.paths)
+  for (const lesson of path.lessons) {
+    const key = `${path.slug}/${lesson.slug}`
+    const id = cookie.lessonId(key)
+    if (ids.has(id))
+      bad(
+        key,
+        `shares its cookie id with ${ids.get(id)}, so rename the new one`
+      )
+    ids.set(id, key)
+  }
+
 // --- A failed download ---
 
 // The app's own failure must never count against the learner, see README.md.

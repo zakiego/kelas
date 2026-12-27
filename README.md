@@ -44,6 +44,8 @@ Never import `src/lessons/all.ts` in the app, because it holds every lesson. `sc
 
 A figure lives in a file in `src/components/lesson/figures/`, with its name in `names.ts` and its words in `words/`, in both languages. Give a new path a file of its own, so other paths don't download it.
 
+Progress is mirrored in the `kelas_progress` cookie, so the server can render it. A cookie can't be over 4 KB, so a lesson is four characters in it, worked out from its key. 300 lessons take about 2 KB. `pnpm check:lessons` fails when two lessons get the same four.
+
 ### Step types
 
 Step types live in `src/lessons/types.ts`: `read`, `quiz`, `write`, `hash-lab`, `code` and `essay`. For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, and `page: true` gives a js step a stand-in `document` and `localStorage`.
