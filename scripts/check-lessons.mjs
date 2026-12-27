@@ -124,6 +124,7 @@ function text(b) {
     probes: b.types?.probes?.map((p) => p.say),
     again: b.types?.again?.map((a) => a.say),
     needs: b.needs?.say,
+    work: b.work?.when,
     axes: b.visual?.axes,
   }
 }
@@ -138,6 +139,7 @@ const logic = (b) =>
     again: b.types?.again?.map((a) => ({ ...a, say: 0 })),
     types: b.types?.typed,
     needs: String(b.needs?.match),
+    work: b.work && { ...b.work, when: 0 },
     visual: b.visual && { ...b.visual, axes: 0 },
     options: b.options?.length,
     groups: b.groups?.length,
@@ -217,11 +219,12 @@ for (const { slug } of english.paths)
   )
     bad(slug, "isn't in any track, so nobody finds it on the roadmap")
 
-// Other right answers, and wrong ones that beginners write. Python steps need both.
+// Other right answers, and wrong ones that beginners write. Python steps need both, and
+// so do steps that count their work.
 const TRIES = Object.assign(
   {},
   ...(await Promise.all(
-    (await readdir("scripts/tries")).map(
+    (await readdir("scripts/tries").catch(() => [])).map(
       async (file) => (await import(`./tries/${file}`)).default
     )
   ))
@@ -309,15 +312,29 @@ for (const [p, path] of english.paths.entries()) {
         const empty = await gradeWrite(b, "")
         if (empty.status === "right") bad(where, "accepts an empty answer")
         graded++
+        if (!b.work) continue
+        const { count } = grade.steps ?? {}
+        if (count !== b.work.enough)
+          bad(
+            where,
+            `says ${b.work.enough} steps, and the solution takes ${count}`
+          )
+        if (b.work.most < b.work.enough) bad(where, "leaves no room")
       }
       const tries = TRIES[where]
-      if (!tries && block.lang === "py")
+      if (!tries && (block.work || block.lang === "py"))
         bad(where, "has no other answers in scripts/tries")
       if (!tries) continue
       tried.add(where)
-      if (tries.right.length < 2 || tries.wrong.length < 2)
+      const { right, wrong, slow = [] } = tries
+      if (right.length < 2 || wrong.length < 2)
         bad(where, "needs two other right answers and two wrong ones at least")
-      for (const src of tries.right) {
+      if (block.work && !slow.length)
+        bad(
+          where,
+          "counts its work, so it needs a slow answer in scripts/tries"
+        )
+      for (const src of right) {
         const { status, error, notes } = await gradeWrite(block, src)
         if (status !== "right")
           bad(
@@ -325,9 +342,14 @@ for (const [p, path] of english.paths.entries()) {
             `refuses a right answer:\n${src}\n  ${error ? faultText(en, error) : notes.map((n) => noteText(en, block, n))}`
           )
       }
-      for (const src of tries.wrong)
+      for (const src of wrong)
         if ((await gradeWrite(block, src)).status !== "wrong")
           bad(where, `accepts a wrong answer:\n${src}`)
+      for (const src of slow) {
+        const { status, notes } = await gradeWrite(block, src)
+        if (status !== "wrong" || notes[0]?.kind !== "slow")
+          bad(where, `doesn't call this slow:\n${src}`)
+      }
     }
   }
 }
@@ -504,7 +526,10 @@ for (const path of english.paths) {
     for (const [i, block] of lesson.blocks.entries()) {
       if (block.kind !== "write") continue
       const where = `${path.slug}/${lesson.slug} step ${i + 1}, offline`
-      const lazy = ["ts", "tsx", "py"].includes(block.lang) || !!block.files
+      const lazy =
+        ["ts", "tsx", "py"].includes(block.lang) ||
+        !!block.files ||
+        !!block.work
       const { status, logs, error } = await broken
         .gradeWrite(block, block.solution)
         .catch(() => ({ status: "an error nobody catches", logs: [] }))

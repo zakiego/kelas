@@ -122,7 +122,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | ui-sdk | Yes | Nothing |
 | SQL | No | An `sql` language on [sql.js](https://sql.js.org), which is SQLite: 360 KB gzipped, loaded only on SQL steps, in a worker. Turn on `PRAGMA foreign_keys`, because SQLite doesn't check them by itself. PGlite is real Postgres but over 5 MB, too much for a phone |
 | Git | No | A `git` language: a small stand-in that keeps commits, branches and files, and prints the graph. isomorphic-git is 69 KB, but it has no commands and needs a file system, so most of the work would be left |
-| Algorithms | Yes | A step counter for `write`, so "it gives the right answer but takes too many steps" can be told |
+| Algorithms | Yes. `work` on a `write` step counts steps, so "it gives the right answer but takes too many steps" can be told | Nothing |
 | Testing | Mostly | `write` cases where the learner's test has to fail on broken code |
 | System design | Yes, with small simulations in `js` and essays | Nothing |
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |

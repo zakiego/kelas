@@ -45,6 +45,7 @@ Swapping a `write` step for a choice never makes it easier. The options have to 
 - Check code by running it, with `cases` whose values aren't on screen ✓. A step can only go without when nothing could change, like a fixed line of text.
 - A `ts` step checks the types too, not only the output. Write `probes` for what should fit and what shouldn't, with `any` in mind. When the answer has to keep up with a change, like a new status, add `again`: the same answer with other given code. Use `needs` to refuse `any` only where it would dodge the point.
 - A Python step needs other answers in `scripts/tries`: at least two that are right in another way, and two wrong ones beginners really write ✓. The check grades them all. It finds cases that are missing better than reading does.
+- When being quick is the point, give the step `work`: the answer runs again with a lot of data, and its steps are counted, see the README. Say in the prompt that it has to be quick, or a right answer that fails feels like a trick. Put a slow answer, other right ones and wrong ones in `scripts/tries` ✓, and leave room in `most` for every good way to write it.
 - Quiz options have to be things a real beginner would believe. Each wrong one is a known mistake, not a joke.
 - Spread the right answers over the positions. In a level with four quizzes or more, no position may hold more than 60% of them ✓.
 - Quizzes and sorting steps can be passed by trying, so they never carry a level alone.
