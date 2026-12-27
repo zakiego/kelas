@@ -2,6 +2,7 @@
 // The scripts that check the lessons and the code runner share it.
 import { resolveObjectURL } from "node:buffer"
 import { Worker as Thread } from "node:worker_threads"
+import startSqlite from "@sqlite.org/sqlite-wasm"
 import { createServer } from "vite"
 import { loadPyodide } from "pyodide"
 import { lessonFiles } from "./lessons/plugin.ts"
@@ -87,6 +88,26 @@ const pythonBoot = {
       : undefined,
 }
 
+// SQLite too. It logs every mistake it meets, and here those are made on purpose.
+globalThis.sqlite3ApiConfig = { warn: () => {} }
+globalThis.sqliteHere = async () => {
+  if (offline) throw new Error("Failed to fetch")
+  return startSqlite()
+}
+const sqlBoot = {
+  name: "sql-here",
+  enforce: "pre",
+  resolveId: (id) => (id === "./sql-boot" ? "\0sql-boot" : undefined),
+  load: (id) =>
+    id === "\0sql-boot"
+      ? `import { makeEngine } from "/src/lib/sql-engine.ts"
+         export const startSql = async () => {
+           const engine = makeEngine(await sqliteHere())
+           return async (ask, limit) => engine(ask, limit)
+         }`
+      : undefined,
+}
+
 // Makes every lazy import in src/lib fail, like on a dropped connection or after a
 // release took the file away.
 let offline = false
@@ -109,7 +130,7 @@ export const vite = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
   optimizeDeps: { noDiscovery: true },
   resolve: { tsconfigPaths: true },
-  plugins: [typeCheck, pythonBoot, failImports, lessonFiles()],
+  plugins: [typeCheck, pythonBoot, sqlBoot, failImports, lessonFiles()],
 })
 export const load = (path) => vite.ssrLoadModule(path)
 // The app gets this with the steps of a path that has Python.
@@ -118,6 +139,12 @@ export async function loadPython() {
   const { setPython } = await load("/src/lib/python.ts")
   setPython(pythonKit)
   return pythonKit
+}
+export async function loadSql() {
+  const { sqlKit } = await load("/src/lib/sql-kit.ts")
+  const { setSql } = await load("/src/lib/sql.ts")
+  setSql(sqlKit)
+  return sqlKit
 }
 export const dropConnection = () => {
   offline = true

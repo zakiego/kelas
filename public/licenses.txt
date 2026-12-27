@@ -12,3 +12,9 @@ PSF License Agreement, https://docs.python.org/3/license.html
 Source code: https://github.com/python/cpython
 Change: the standard library holds only some of its modules, compiled and without
 docstrings.
+
+SQLite 3.55
+https://sqlite.org
+In the public domain, https://sqlite.org/copyright.html
+The WebAssembly build is from https://github.com/sqlite/sqlite-wasm
+Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0

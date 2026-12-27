@@ -53,6 +53,7 @@ export function BlockView({
           body={block.body}
           figure={block.figure}
           code={block.code}
+          tables={block.tables}
           done={done}
           hideButton={hideReadButton}
           onDone={onDone}
@@ -100,6 +101,7 @@ export function BlockView({
         <Quiz
           question={block.question}
           code={block.code}
+          tables={block.tables}
           options={block.options}
           answer={block.answer}
           why={block.why}
@@ -122,6 +124,7 @@ export function BlockView({
         <EssayBlock
           question={block.question}
           code={block.code}
+          tables={block.tables}
           sample={block.sample}
           solo={solo}
           mustPass={mustPass}

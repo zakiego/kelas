@@ -1,9 +1,11 @@
 import {
+  Fragment,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentProps,
 } from "react"
 import { CheckIcon, PlayIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -14,6 +16,7 @@ import { GivenFile } from "./given-file"
 import type { Kept } from "./kept"
 import { LivePlot } from "./live-plot"
 import { RunKeyTip, useRunKey } from "./run-key"
+import { GivenTables, RowsTable } from "./rows-table"
 import { CodeSnippet, RichText } from "./snippet"
 import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
@@ -31,6 +34,7 @@ import { reduceMotion } from "@/lib/motion"
 import { python } from "@/lib/python"
 import { recover } from "@/lib/release"
 import { warmCounter, warmRunner } from "@/lib/run-code"
+import { sql } from "@/lib/sql"
 import { warmTypes } from "@/lib/type-check"
 import type { WriteBlock as Block } from "@/lessons/types"
 import { cn } from "@/lib/utils"
@@ -124,6 +128,7 @@ export function WriteBlock({
     if (block.work) warmCounter()
     if (lang === "ts") warmTypes()
     if (lang === "py") python()?.warm()
+    if (lang === "sql") sql()?.warm()
   }, [lang, block.files, block.work])
 
   // Side by side, long code scrolls inside its frame, and a longer output takes
@@ -212,24 +217,42 @@ export function WriteBlock({
         // Never squeezed by long code. At half the frame, what the learner printed
         // scrolls and what it should print stays in sight.
         "shrink-0 border-t border-foreground/10 bg-background px-3 py-3 font-mono code-text sm:px-4 split:flex split:max-h-[calc(var(--pane)/2)] split:flex-col split:overflow-y-auto",
+        // Rows take more room than a line of text, and they're read side by side.
+        lang === "sql" && "split:max-h-[calc(var(--pane)*0.7)]",
         right && "border-ok/30 bg-ok-soft"
       )}
     >
       {lang === "py" && running && <PythonWait />}
+      {lang === "sql" && running && <SqlWait />}
       {grade && !right && !offline && (
         <div
           className="mb-3 split:min-h-10 split:overflow-y-auto"
           aria-live="polite"
         >
-          <Label>{t.yours}</Label>
-          {grade.logs.map((l, i) => (
-            <p key={i} className="[overflow-wrap:anywhere] whitespace-pre-wrap">
-              {l}
-            </p>
-          ))}
+          <Label>
+            {lang !== "sql" ? t.yours : block.sim ? t.afterYours : t.rowsYours}
+          </Label>
+          {grade.table ? (
+            <Rows rows={grade.table} />
+          ) : (
+            grade.logs.map((l, i) => (
+              <p
+                key={i}
+                className="[overflow-wrap:anywhere] whitespace-pre-wrap"
+              >
+                {l}
+              </p>
+            ))
+          )}
           {grade.error && (
-            <p className="whitespace-pre-wrap text-bad">
-              {faultText(ui, grade.error)}
+            <p
+              className={cn(
+                "whitespace-pre-wrap text-bad",
+                // A sentence of ours, not something SQLite printed.
+                lang === "sql" && "font-sans text-[0.8125rem]"
+              )}
+            >
+              <RichText text={faultText(ui, grade.error)} />
             </p>
           )}
           {!grade.logs.join("") && !grade.error && (
@@ -239,14 +262,26 @@ export function WriteBlock({
       )}
       <Label>
         {right && <CheckIcon className="size-3.5 text-ok" aria-hidden="true" />}
-        {right ? ui.common.correct : t.shouldPrint}
+        {right
+          ? ui.common.correct
+          : lang !== "sql"
+            ? t.shouldPrint
+            : block.sim
+              ? t.afterShould
+              : t.rowsShould}
       </Label>
-      <p
-        className="[overflow-wrap:anywhere] whitespace-pre-wrap"
-        aria-live="polite"
-      >
-        {block.expected}
-      </p>
+      {lang === "sql" ? (
+        <div aria-live="polite">
+          <Rows rows={block.expected} />
+        </div>
+      ) : (
+        <p
+          className="[overflow-wrap:anywhere] whitespace-pre-wrap"
+          aria-live="polite"
+        >
+          {block.expected}
+        </p>
+      )}
       {right && grade?.steps && (
         <p className="mt-2 font-sans text-[0.8125rem] text-foreground/80 tabular-nums">
           {workText(ui, block, grade.steps)}
@@ -269,6 +304,8 @@ export function WriteBlock({
         {visual?.kind === "plot" && (
           <LivePlot plot={visual} lang={lang} src={drawn} onDrawn={onDrawn} />
         )}
+        <GivenTables tables={block.tables} />
+        {block.values && <Values values={block.values} />}
         {block.files?.map((file) => (
           <GivenFile key={file.name} file={file} />
         ))}
@@ -291,6 +328,7 @@ export function WriteBlock({
         before={before}
         fold={block.fold}
         after={after}
+        tables={block.tables}
         minRows={3}
         placeholder={t.placeholder}
         symbols
@@ -332,16 +370,28 @@ export function WriteBlock({
             >
               {grade?.status === "wrong" &&
                 grade.notes.map((note, i) => (
-                  // Red is for wrong, and a slow answer is right.
-                  <p
-                    key={i}
-                    className={cn(
-                      "[overflow-wrap:anywhere] whitespace-pre-wrap",
-                      note.kind === "slow" ? "text-foreground" : "text-bad"
+                  <Fragment key={i}>
+                    {/* Red is for wrong, and a slow answer is right. */}
+                    <p
+                      className={cn(
+                        "[overflow-wrap:anywhere] whitespace-pre-wrap",
+                        note.kind === "slow" ? "text-foreground" : "text-bad"
+                      )}
+                    >
+                      <RichText text={noteText(ui, block, note)} />
+                    </p>
+                    {note.kind === "case" && note.table && (
+                      <div className="flex w-full min-w-0 flex-col text-foreground">
+                        <Label>{block.sim ? t.afterYours : t.rowsYours}</Label>
+                        <Rows rows={note.table} />
+                        <div className="h-3" />
+                        <Label>
+                          {block.sim ? t.afterShould : t.rowsShould}
+                        </Label>
+                        <Rows rows={block.cases![note.at].expected} />
+                      </div>
                     )}
-                  >
-                    {noteText(ui, block, note)}
-                  </p>
+                  </Fragment>
                 ))}
               {solo && <p>{t.noHints}</p>}
               {hints.slice(0, solo ? 0 : wrongs.length).map((hint, i) => (
@@ -369,6 +419,45 @@ export function WriteBlock({
         </div>
       )}
     </div>
+  )
+}
+
+// Rows in a frame of their own, so it's clear where a wide table is cut off.
+const Rows = ({ rows }: Pick<ComponentProps<typeof RowsTable>, "rows">) => (
+  <RowsTable
+    rows={rows}
+    className="rounded-lg bg-card ring-1 ring-foreground/10"
+  />
+)
+
+// What the learner's `?` stand for, like a text someone typed in a search box.
+function Values({ values }: { values: readonly (string | number)[] }) {
+  const t = useUi().write
+  return (
+    <div className="flex flex-col gap-1.5 rounded-xl bg-muted/70 px-3 py-2.5 ring-1 ring-foreground/10 sm:px-4">
+      <p className="text-[0.8125rem] text-muted-foreground">
+        {values.length > 1 ? t.boundMany : t.boundOne}
+      </p>
+      {values.map((v, i) => (
+        <p key={i} className="font-mono code-text [overflow-wrap:anywhere]">
+          {v}
+        </p>
+      ))}
+    </div>
+  )
+}
+
+// Only when it takes long enough to wonder. SQLite is usually here before the first
+// Run.
+function SqlWait() {
+  const t = useUi().write
+  const { watch, state } = sql()!
+  const now = useSyncExternalStore(watch, state, state)
+  if (now !== "loading") return null
+  return (
+    <p className="mb-3 font-sans text-[0.8125rem] text-muted-foreground">
+      {t.sqlLoading}
+    </p>
   )
 }
 
