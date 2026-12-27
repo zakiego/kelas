@@ -264,6 +264,27 @@ export const ui: Ui = {
     none: "Tanpa bucket",
   },
 
+  plot: {
+    drawn: "Ini hasil dari kodemu",
+    first: "Tekan Jalankan untuk melihat hasil kodemu",
+    off: (n) => `Rata-rata meleset ${n}`,
+    loss: (n) => `Loss ${n}`,
+    closer: "lebih baik dari tadi",
+    further: "lebih buruk dari tadi",
+    same: "sama seperti tadi",
+    walked: (from, to) => `Loss berubah dari ${from} jadi ${to}`,
+    away: "Lompatannya keluar dari grafik",
+    outside: "Garismu ada di luar grafik",
+    none: "Belum ada angka untuk digambar",
+    real: "Asli",
+    line: "Garismu",
+    before: "Tadi",
+    steps: "Langkahmu",
+    point: (axis, x, real, yours) =>
+      `${axis} ${x}: aslinya ${real}, garismu ${yours}`,
+    thousand: (n) => `${n} rb`,
+  },
+
   tutor: {
     ask: "Tanya AI",
     title: "Tutor AI",

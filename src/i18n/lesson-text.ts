@@ -14,7 +14,10 @@ type WriteText<TBlock> = {
   (TBlock extends { types: { probes: infer P } }
     ? { probes: Each<P> }
     : unknown) &
-  (TBlock extends { needs: object } ? { needs: string } : unknown)
+  (TBlock extends { needs: object } ? { needs: string } : unknown) &
+  (TBlock extends { visual: { axes: unknown } }
+    ? { axes: [x: string, y: string] }
+    : unknown)
 
 type BlockText<TBlock> = TBlock extends { kind: "write" }
   ? WriteText<TBlock>
@@ -84,6 +87,7 @@ type AnyBlockText = {
   cases?: string[]
   probes?: string[]
   needs?: string
+  axes?: [x: string, y: string]
 }
 export type AnyPathText = Omit<PathText<Path>, "levels" | "lessons"> & {
   levels: Partial<Record<LevelId, { goal: string; needs?: string }>>
@@ -96,7 +100,7 @@ export type AnyPathText = Omit<PathText<Path>, "levels" | "lessons"> & {
 // Puts translated words on a block. Everything that decides an answer (code,
 // expected output, answer index, checks) comes from the English block.
 function translateBlock(block: Block, text: AnyBlockText): Block {
-  const { cases, probes, needs, code, ...words } = text
+  const { cases, probes, needs, axes, code, ...words } = text
   const out = { ...block, ...words } as Block
   if (out.kind === "write") {
     if (out.cases && cases)
@@ -107,6 +111,8 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
         probes: out.types.probes.map((p, i) => ({ ...p, say: probes[i] })),
       }
     if (out.needs && needs) out.needs = { ...out.needs, say: needs }
+    if (out.visual?.kind === "plot" && axes)
+      out.visual = { ...out.visual, axes }
   }
   if ((out.kind === "read" || out.kind === "quiz") && out.code && code)
     out.code = { ...out.code, src: code }

@@ -119,7 +119,7 @@ const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar)$/
 
 function words(where, english, other) {
   if (/[\u2013\u2014]|--(?!\w)/.test(other))
@@ -186,6 +186,7 @@ function text(b) {
     cases: b.cases?.map((c) => c.when),
     probes: b.types?.probes?.map((p) => p.say),
     needs: b.needs?.say,
+    axes: b.visual?.axes,
   }
 }
 // What decides an answer. It has to be the same in every language.
@@ -198,6 +199,7 @@ const logic = (b) =>
     probes: b.types?.probes?.map((p) => ({ ...p, say: 0 })),
     types: b.types?.typed,
     needs: String(b.needs?.match),
+    visual: b.visual && { ...b.visual, axes: 0 },
     options: b.options?.length,
     hints: b.hints?.length,
   })

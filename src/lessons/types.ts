@@ -46,9 +46,28 @@ export type WriteBlock = {
   // component shows, what's on the page, or where a cookie goes.
   sim?: string
   // Draws where keys land. `start` is what to draw before the first run.
-  visual?: { kind: "buckets"; fn: string; start: string }
+  visual?: { kind: "buckets"; fn: string; start: string } | Plot
   // Shown one per wrong try: the idea, then where to look, then nearly there.
   hints: [string, string, string]
+}
+
+// A chart next to the code. The points are there from the start, everything else
+// comes from running the learner's code, so it changes when they press Run.
+export type Plot = {
+  kind: "plot"
+  // What's along the bottom and up the side, in one or two words.
+  axes: readonly [x: string, y: string]
+  // The part that shows, from left to right and from bottom to top.
+  x: readonly [from: number, to: number]
+  y: readonly [from: number, to: number]
+  points?: readonly (readonly [x: number, y: number])[]
+  // What to draw at each `x`, as code that runs after the step's own: "guess(x)".
+  line: string
+  // The places the code has been, as code that gives a list of [x, y].
+  walk?: string
+  // One number for how far the line is from the points: the average miss, or the
+  // loss (the average of every miss times itself).
+  score?: "off" | "loss"
 }
 
 export type Block =
