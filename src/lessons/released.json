@@ -124,5 +124,13 @@
   "how-the-web-works/headers": 6,
   "how-the-web-works/https": 5,
   "how-the-web-works/many-asks": 5,
-  "how-the-web-works/status-codes": 5
+  "how-the-web-works/status-codes": 5,
+  "passwords/checkpoint-basic": 5,
+  "passwords/plain-hash": 4,
+  "passwords/reset": 5,
+  "passwords/salt": 5,
+  "passwords/second-lock": 4,
+  "passwords/slow": 6,
+  "passwords/strong": 5,
+  "passwords/tries": 5
 }

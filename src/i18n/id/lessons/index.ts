@@ -8,6 +8,7 @@ import { howTheWebWorks } from "./how-the-web-works"
 import { javascript } from "./javascript"
 import { jwt } from "./jwt"
 import { machineLearning } from "./machine-learning"
+import { passwords } from "./passwords"
 import { python } from "./python"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
@@ -39,8 +40,9 @@ export const lessons: LessonTexts = {
       stages: [
         "Tulis kode",
         "Bahan dasarnya",
+        "Buktikan siapa kamu",
         "Bobol, lalu perbaiki",
-        "Jelaskan alasan pilihanmu",
+        "Login dengan risiko lebih kecil",
       ],
     },
     backend: {
@@ -74,6 +76,7 @@ export const lessons: LessonTexts = {
     "ui-sdk": uiSdk,
     hashing,
     "hash-tables": hashTables,
+    passwords,
     jwt,
     auth,
     go,
