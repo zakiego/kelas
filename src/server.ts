@@ -28,6 +28,14 @@ export default {
     if (url.hostname === "kelas.zakiego.com" && !isOwn(url.pathname)) {
       return Response.redirect(`${OLD_HOME}${url.pathname}${url.search}`, 301)
     }
+    // Files that exist are served before this runs. The app would answer with the login
+    // page, and a browser can't import that.
+    if (url.pathname.startsWith("/assets/")) {
+      return new Response("Not found", {
+        status: 404,
+        headers: { "cache-control": "no-store" },
+      })
+    }
     return handler.fetch(request)
   },
 }

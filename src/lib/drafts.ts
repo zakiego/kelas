@@ -49,6 +49,9 @@ export function saveDraft(key: string, draft: Draft) {
   }
 }
 
+// False while something typed would be gone after a reload.
+export const draftsSaved = () => unsaved.size === 0
+
 export function dropDraft(key: string) {
   unsaved.delete(key)
   try {

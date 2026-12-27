@@ -12,6 +12,8 @@ import type { Draft } from "@/lib/drafts"
 import { faultText } from "@/lib/fault"
 import { gradeWrite, joinCode, noteText, type Grade } from "@/lib/grade-write"
 import { reduceMotion } from "@/lib/motion"
+import { recover } from "@/lib/release"
+import { warmRunner } from "@/lib/run-code"
 import { warmTypes } from "@/lib/type-check"
 import type { WriteBlock as Block } from "@/lessons/types"
 import { cn } from "@/lib/utils"
@@ -20,6 +22,8 @@ type Props = {
   block: Block
   draftKey: string
   done: boolean
+  // The app reloaded the page in the middle of a Run, so it runs again by itself.
+  rerun?: boolean
   // Their own right answer from earlier in a review.
   kept?: Kept
   onKeep?: (kept: Kept) => void
@@ -35,6 +39,7 @@ export function WriteBlock({
   block,
   draftKey,
   done,
+  rerun,
   kept,
   onKeep,
   onDone,
@@ -87,6 +92,7 @@ export function WriteBlock({
   }
 
   useEffect(() => {
+    warmRunner(lang)
     if (lang === "ts") warmTypes()
   }, [lang])
 
@@ -123,9 +129,13 @@ export function WriteBlock({
     if ((grade || answer) && !drawing.current) showHelp()
   }, [grade, answer])
 
-  const run = async () => {
+  const run = async (pressed = true) => {
     setRunning(true)
     const res = await gradeWrite(block, src)
+    // The run after the reload never reloads again, so this can't loop.
+    if (res.status === "offline" && pressed) {
+      if (await recover({ onlyIfNew: !res.stuck, rerun: true })) return
+    }
     setRunning(false)
     setGrade(res)
     if (visual && !res.error) {
@@ -144,6 +154,11 @@ export function WriteBlock({
       keep({ wrongs: [...wrongs, code] })
   }
 
+  useEffect(() => {
+    if (rerun && src.trim()) void run(false)
+    // Only when `rerun` turns on, with the draft back in place.
+  }, [rerun])
+
   const right = grade ? grade.status === "right" : solved
   const helping = wrongs.length > 0 && !solved
   const offline = grade?.status === "offline"
@@ -157,7 +172,7 @@ export function WriteBlock({
         right && "border-ok/30 bg-ok-soft"
       )}
     >
-      {grade && !right && (
+      {grade && !right && !offline && (
         <div
           className="mb-3 split:min-h-10 split:overflow-y-auto"
           aria-live="polite"
@@ -234,7 +249,7 @@ export function WriteBlock({
           <Button
             size="sm"
             className="h-8 bg-ok px-3 text-white hover:bg-ok/90"
-            onClick={run}
+            onClick={() => run()}
             disabled={running || !src.trim()}
           >
             {running ? (

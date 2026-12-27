@@ -3,6 +3,7 @@ import { rootRouteId, useRouter } from "@tanstack/react-router"
 import { buildCatalog, english, type Catalog } from "@/lessons"
 import { en, type Ui } from "./en"
 import { readLang, saveLang, type Lang } from "./lang"
+import { recover } from "@/lib/release"
 
 type Pack = { ui: Ui; lessons: Catalog }
 
@@ -55,7 +56,13 @@ export function useSetLang() {
   const router = useRouter()
   return useCallback(
     async (lang: Lang) => {
-      await loadLang(lang)
+      try {
+        await loadLang(lang)
+      } catch (err) {
+        // A reload gets the words when only this page's copy can't.
+        if (await recover({ onReload: () => saveLang(lang) })) return
+        throw err
+      }
       saveLang(lang)
       await router.invalidate({ filter: (m) => m.routeId === rootRouteId })
     },

@@ -16,6 +16,7 @@ type Props = {
   // Like "hashing/what". Essay steps need it to ask the server for a check.
   lessonKey: string
   done: boolean
+  rerun?: boolean
   kept?: Kept
   onKeep?: (kept: Kept) => void
   onDone: () => void
@@ -28,6 +29,7 @@ export function BlockView({
   index,
   lessonKey,
   done,
+  rerun,
   kept,
   onKeep,
   onDone,
@@ -53,6 +55,7 @@ export function BlockView({
           block={block}
           draftKey={draftKey}
           done={done}
+          rerun={rerun}
           kept={kept}
           onKeep={onKeep}
           onDone={onDone}

@@ -69,6 +69,11 @@ export const en = {
     back: "Back to lessons",
   },
 
+  loadFailed: {
+    title: "This page didn't load",
+    body: "Check your connection and try again",
+  },
+
   account: {
     label: "Account",
     signIn: "Sign in",
@@ -178,7 +183,7 @@ export const en = {
     shouldPrint: "Should print",
     nothing: "Nothing",
     offline:
-      "The type checker didn't load. Check your connection and press Run again",
+      "Part of the app didn't load, so this try doesn't count. Check your connection and press Run again",
     hint: (n: number) => `Hint ${n}.`,
     oneWay: "One way to write it. Now type it in yourself",
     untyped: (name: string) => `${name} has no type written on it`,

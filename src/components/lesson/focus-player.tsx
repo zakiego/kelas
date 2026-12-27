@@ -15,6 +15,7 @@ import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
 import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
 import type { Lesson } from "@/lessons/types"
+import { takePlace, usePlace } from "@/lib/release"
 import { cn } from "@/lib/utils"
 
 type Props = {
@@ -49,6 +50,7 @@ export function FocusPlayer({
     return first === -1 ? 0 : first
   }
   const [index, setIndex] = useState(() => resume(done))
+  const [rerun, setRerun] = useState<boolean>()
   const typing = useTyping()
 
   // A lesson that was already finished is a review: no step shows an old right
@@ -71,10 +73,15 @@ export function FocusPlayer({
   // localStorage is the source of truth; it only disagrees with the snapshot
   // when the cookie copy was missing or stale.
   useEffect(() => {
-    if (loaded) setIndex(resume(done))
+    if (!loaded) return
+    const place = takePlace(progressKey)
+    setIndex(place?.step ?? resume(done))
+    setRerun(place?.rerun)
     // Only on load: later completions move the index through Continue.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded])
+
+  usePlace(progressKey, index)
 
   const finished = index >= total
   const block = lesson.blocks[Math.min(index, total - 1)]
@@ -101,6 +108,7 @@ export function FocusPlayer({
 
   const go = () => {
     setMoved(true)
+    setRerun(false)
     if (isRead) finishStep(index)
     setIndex((i) => i + 1)
     window.scrollTo({ top: 0 })
@@ -108,6 +116,7 @@ export function FocusPlayer({
 
   const back = () => {
     setMoved(true)
+    setRerun(false)
     setIndex((i) => Math.max(0, Math.min(i, total) - 1))
     window.scrollTo({ top: 0 })
   }
@@ -217,6 +226,7 @@ export function FocusPlayer({
                   index={index}
                   lessonKey={progressKey}
                   done={stepDone}
+                  rerun={rerun}
                   kept={review ? kept.get(index) : undefined}
                   onKeep={(k) => kept.set(index, k)}
                   onDone={() => finishStep(index)}

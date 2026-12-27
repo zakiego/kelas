@@ -1,11 +1,15 @@
 import { FAIL_RUNTIME, faultText, type Fault } from "./fault"
+import { PAGE_RUNTIME } from "./page-lite"
 import { runScript } from "./run-code"
 import { checkTypes } from "./type-check"
 import type { Ui } from "@/i18n/en"
 import type { WriteBlock } from "@/lessons/types"
 
 export type Grade = {
+  // "offline" is when the app couldn't check the code. It says nothing about the code.
   status: "right" | "wrong" | "offline"
+  // Only a reload can fix it, because Safari doesn't try a failed import again.
+  stuck?: boolean
   logs: string[]
   error?: Fault
   // Why it's wrong, when the output alone doesn't show it.
@@ -41,11 +45,9 @@ const bare = (src: string) =>
     .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""')
     .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")
 
-async function run(src: string, { lang, page, sim }: WriteBlock) {
+function run(src: string, { lang, page, sim }: WriteBlock) {
   if (lang !== "js") return runScript(src, lang, sim)
-  const setup = page
-    ? FAIL_RUNTIME + (await import("./page-lite")).PAGE_RUNTIME
-    : ""
+  const setup = page ? FAIL_RUNTIME + PAGE_RUNTIME : ""
   // Strict mode, so a variable that was never declared is an error.
   return runScript(`"use strict"\n${setup}${src}`, lang, sim)
 }
@@ -75,10 +77,17 @@ export function noteText(t: Ui, block: WriteBlock, note: Note) {
   }
 }
 
-export async function gradeWrite(
-  block: WriteBlock,
-  src: string
-): Promise<Grade> {
+// The learner's mistakes come back as values, so anything thrown here is the app's own
+// failure and never counts as a wrong answer.
+export const gradeWrite = (block: WriteBlock, src: string): Promise<Grade> =>
+  check(block, src).catch(() => ({
+    status: "offline",
+    stuck: true,
+    logs: [],
+    notes: [],
+  }))
+
+async function check(block: WriteBlock, src: string): Promise<Grade> {
   const { lang, before, after, expected, cases = [], types } = block
   const mine = lang === "go" || lang === "http" ? src : guard(src)
   const main = await run(joinCode(before, mine, after), block)
