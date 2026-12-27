@@ -272,14 +272,15 @@ export const ui: Ui = {
   },
 
   tokenLab: {
-    find: (n) => `Cari satu kata yang terpotong jadi ${n} bagian atau lebih`,
-    found: "Kata itu jadi beberapa bagian, bukan satu",
+    find: (n) => `Cari satu kata yang terpotong jadi ${n} potongan atau lebih`,
+    found: "Kata itu jadi beberapa potongan, bukan satu",
     input: "Teks yang mau dipotong",
     placeholder: "Ketik di sini",
     count: (n) => `${n} token`,
-    ideas: "Coba namamu, kata yang panjang, kata karangan, atau emoji",
+    ideas:
+      "Coba namamu, kata yang panjang, atau emoji. Spasi di depannya juga berpengaruh",
     space: "Tanda · itu spasi. Yang diterima model cuma nomornya",
-    label: (pieces) => `Bagian: ${pieces}`,
+    label: (pieces) => `Potongan: ${pieces}`,
     source: "Ini daftar asli milik GPT-2, model dari tahun 2019",
     failed: "Daftarnya gagal dimuat. Cek koneksimu lalu coba lagi",
     again: "Coba lagi",

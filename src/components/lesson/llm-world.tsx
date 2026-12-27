@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { Label, Move } from "./scene-kit"
+import { Label, Move, type Point } from "./scene-kit"
 
 // The world the LLM scenes play in: a small print shop. The model is always the same
 // printer, a mole who works with ready-made blocks and reads the number on the back.
@@ -128,7 +128,7 @@ export function Shop({
           )
         })}
       <rect y={bench} width={w} height={h - bench} fill={ink.plank} />
-      <rect y={bench} width={w} height={9} fill={ink.wood} />
+      <rect y={bench} width={w} height={26} fill={ink.wood} />
     </>
   )
 }
@@ -174,23 +174,50 @@ export function TokenBlock({
   )
 }
 
+// An arm from the shoulder to whatever the hand is on. Both in the body's own space.
+const Arm = ({
+  from,
+  to,
+  sleeve,
+  hand,
+}: {
+  from: Point
+  to: Point
+  sleeve: string
+  hand: string
+}) => (
+  <>
+    <path
+      d={`M${from.join(" ")}Q${(from[0] + to[0]) / 2} ${Math.max(from[1], to[1]) + 9} ${to.join(" ")}`}
+      fill="none"
+      stroke={sleeve}
+      strokeWidth={10}
+      strokeLinecap="round"
+    />
+    <circle cx={to[0]} cy={to[1]} r={6} fill={hand} />
+  </>
+)
+
 type Mood = "calm" | "happy" | "puzzled"
 
 // The model. Its feet are on 0,0 and it's 88 tall.
 export function Printer({
   mood = "calm",
   look = -1,
+  reach,
 }: {
   mood?: Mood
   // Where it looks, from -1 to 1.
   look?: number
+  // Where its hand is, from its feet.
+  reach?: Point
 }) {
   const face = look * 5
   return (
     <>
       <path d="M-27 0V-44A27 30 0 0 1 27-44V0Z" fill={ink.fur} />
       <path d="M-15-28H15L19 0H-19Z" fill={ink.paper} />
-      <path d="M-15-28-22-40M15-28 22-40" stroke={ink.paper} strokeWidth={3} />
+      <path d="M-13-28-17-38M13-28 17-38" stroke={ink.paper} strokeWidth={3} />
       <path d="M-6-14H9M-6-8H4" stroke={ink.crease} strokeWidth={2.5} />
       <g transform={`translate(${face} 0)`}>
         <ellipse cx={face * 0.8} cy={-42} rx={13} ry={8} fill={ink.snout} />
@@ -247,12 +274,26 @@ export function Printer({
         stroke={ink.dark}
         strokeWidth={1.4}
       />
+      {reach && (
+        <Arm
+          from={[reach[0] < 0 ? -20 : 20, -30]}
+          to={reach}
+          sleeve={ink.fur}
+          hand={ink.snout}
+        />
+      )}
     </>
   )
 }
 
 // Someone who wants something printed. Cut off by the bench, 84 tall.
-export const Customer = ({ happy }: { happy?: boolean }) => (
+export const Customer = ({
+  mood = "calm",
+  reach,
+}: {
+  mood?: "calm" | "happy" | "sad"
+  reach?: Point
+}) => (
   <>
     <path d="M-25 0V-22A20 18 0 0 1 25-22V0Z" fill={ink.shirt} />
     <rect x={-6} y={-46} width={12} height={14} fill={ink.skin} />
@@ -265,12 +306,19 @@ export const Customer = ({ happy }: { happy?: boolean }) => (
     <circle cx={-4} cy={-56} r={1.9} fill={ink.dark} />
     <circle cx={7} cy={-56} r={1.9} fill={ink.dark} />
     <path
-      d={happy ? "M-3-49q5 5 9 0" : "M-2-48h7"}
+      d={
+        { calm: "M-2-48h7", happy: "M-3-49q5 5 9 0", sad: "M-3-46q5-5 9 0" }[
+          mood
+        ]
+      }
       fill="none"
       stroke={ink.dark}
       strokeWidth={2}
       strokeLinecap="round"
     />
+    {reach && (
+      <Arm from={[18, -18]} to={reach} sleeve={ink.shirt} hand={ink.skin} />
+    )}
   </>
 )
 
@@ -381,15 +429,18 @@ export const Clock = () => (
 )
 export const Cake = ({ nuts }: { nuts?: boolean }) => (
   <>
-    <rect x={-15} y={-3} width={30} height={14} rx={2} fill={ink.shirt} />
+    <rect x={-19} y={12} width={38} height={3.5} rx={1.7} fill={ink.side} />
+    <rect x={-15} y={-3} width={30} height={15} rx={1.5} fill={ink.shirt} />
+    <path d="M-15 4.500H15" stroke={ink.paper} strokeWidth={2.4} />
     <path
-      d="M-15-3Q-15-9-9-9H9Q15-9 15-3V1Q11 5 7 1 3 5 0 1-4 5-7 1-11 5-15 1Z"
-      fill={ink.paper}
-      stroke={ink.crease}
+      d="M-15-1V-4Q-15-7-12-7H12Q15-7 15-4V-1Q11 3 7-1 3 3 0-1-4 3-7-1-11 3-15-1Z"
+      fill={ink.crease}
     />
+    <path d="M0-7V-15" stroke={ink.red} strokeWidth={2.6} />
+    <path d="M0-21Q4-16 0-15-4-16 0-21Z" fill={ink.side} />
     {nuts &&
-      [-9, 0, 9].map((x) => (
-        <g key={x} transform={`translate(${x} -13) scale(0.45)`}>
+      [-9, 9].map((x) => (
+        <g key={x} transform={`translate(${x} -12) scale(0.5)`}>
           <Nut />
         </g>
       ))}

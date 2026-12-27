@@ -281,7 +281,8 @@ export const en = {
     input: "Text to cut",
     placeholder: "Type here",
     count: (n: number): string => (n === 1 ? "1 token" : `${n} tokens`),
-    ideas: "Try your name, a long word, a made-up one or an emoji",
+    ideas:
+      "Try your name, a long word or an emoji. A space in front counts too",
     // Under the pieces. The dot is what a space looks like there.
     space: "A · is a space. The number is all the model gets",
     label: (pieces: string) => `Pieces: ${pieces}`,

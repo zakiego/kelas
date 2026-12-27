@@ -52,21 +52,27 @@ const PIECES = [
 function BlocksScene({ at, wide }: SceneProps) {
   const t = useWords(words).blocks
   const [w, h, bench] = wide ? [640, 250, 184] : [320, 276, 212]
-  const [who, printer, middle] = wide ? [84, 548, 316] : [38, 276, 160]
+  const [who, printer, middle] = wide ? [170, 470, 316] : [38, 276, 160]
   const widths = PIECES.map((p) => blockWidth(p.id.length > 3 ? p.id : "0000"))
   const spots = row(widths, middle)
   const top = bench - (wide ? 104 : 118)
+  const paper = middle - 62
 
   return (
     <>
       <Shop w={w} h={h} bench={bench} />
       <g transform={`translate(${who} ${bench})`}>
-        <Customer />
+        <Customer reach={at === 0 ? [paper - who + 4, 2] : undefined} />
       </g>
       <g transform={`translate(${printer} ${bench})`}>
-        <Printer mood={at === 3 ? "puzzled" : "calm"} />
+        <Printer
+          mood={at === 3 ? "puzzled" : "calm"}
+          reach={
+            at > 0 ? [spots[2] + widths[2] / 2 - printer + 6, 6] : undefined
+          }
+        />
       </g>
-      <Move to={[middle - 62, bench - 34]} show={at === 0}>
+      <Move to={[paper, bench - 22]} show={at === 0}>
         <Sheet w={124} h={42}>
           <Label at={[62, 27]} size={17} fill={ink.dark} mono>
             strawberry
@@ -93,30 +99,30 @@ function BlocksScene({ at, wide }: SceneProps) {
         </Fragment>
       ))}
       <Move
-        to={wide ? [468, top + 10] : [232, top + 6]}
+        to={wide ? [452, top - 14] : [232, top - 16]}
         show={at > 1}
         delay={at === 2 ? 700 : 0}
         ease="pop"
       >
-        <Bubble w={wide ? 158 : 148} tail={wide ? 60 : 36} thought>
+        <Bubble w={wide ? 158 : 148} tail={wide ? 8 : 36} thought>
           <Label at={[0, -11]} size={14} fill={ink.dark} mono>
             {PIECES.map((p) => p.id).join(" ")}
           </Label>
         </Bubble>
       </Move>
       <Move
-        to={wide ? [150, top - 2] : [86, top - 40]}
+        to={wide ? [196, top - 14] : [86, top - 52]}
         show={at === 3}
         ease="pop"
       >
-        <Bubble w={wide ? 176 : 156} tail={wide ? -54 : -46}>
+        <Bubble w={wide ? 176 : 156} tail={wide ? -26 : -46}>
           <Label at={[0, -11]} size={13.5} fill={ink.dark}>
             {t.question}
           </Label>
         </Bubble>
       </Move>
       <Move
-        to={[printer + (wide ? 44 : 30), bench - 84]}
+        to={[printer + (wide ? 36 : 28), bench - 92]}
         show={at === 3}
         delay={at === 3 ? 500 : 0}
         ease="pop"
@@ -138,8 +144,10 @@ function NextBlockScene({ at, wide }: SceneProps) {
   const line = bench + 22
   const rounds = [t.first, t.second]
   const wins = rounds.map((r) => r[0].text)
-  const widths = [...t.line, ...wins].map((s) =>
-    Math.max(24, s.length * 7.6 + 9)
+  const printer = wide ? 486 : 276
+  // The last one is the start of whatever comes after.
+  const widths = [...t.line, ...wins, "…"].map((s) =>
+    s === "…" ? 16 : Math.max(24, s.length * 7.6 + 9)
   )
   const spots = row(widths, w / 2, 4)
   const placed = at < 2 ? 0 : at < 4 ? 1 : 2
@@ -150,16 +158,20 @@ function NextBlockScene({ at, wide }: SceneProps) {
 
   return (
     <>
-      <Shop
-        w={w}
-        h={h}
-        bench={bench}
-        drawers={false}
-        drying={false}
-        press={wide ? 92 : undefined}
-      />
-      <g transform={`translate(${wide ? 548 : 276} ${bench})`}>
-        <Printer look={-1} mood={at === 4 ? "happy" : "calm"} />
+      <Shop w={w} h={h} bench={bench} drawers={false} drying={false} />
+      <g transform={`translate(${printer} ${bench})`}>
+        <Printer
+          reach={
+            placed > 0 && at % 2 === 0
+              ? [
+                  spots[t.line.length + placed - 1] +
+                    widths[t.line.length + placed - 1] / 2 -
+                    printer,
+                  4,
+                ]
+              : undefined
+          }
+        />
       </g>
       <rect
         x={stands[0] - 40}
@@ -188,7 +200,8 @@ function NextBlockScene({ at, wide }: SceneProps) {
                   y={-chance * HIGH}
                   width={30}
                   height={chance * HIGH}
-                  fill={ink.panel}
+                  fill={ink.crease}
+                  opacity={0.75}
                 />
                 <Label at={[0, 24]} size={12.5} fill={ink.paper}>
                   {t.outOf(chance)}
@@ -204,7 +217,7 @@ function NextBlockScene({ at, wide }: SceneProps) {
                 <TokenBlock
                   text={text}
                   w={Math.max(24, text.length * 7.6 + 9)}
-                  fill={i === 0 ? ink.lime : ink.block}
+                  fill={gone ? ink.lime : ink.block}
                 />
               </Move>
             </Fragment>
@@ -216,7 +229,7 @@ function NextBlockScene({ at, wide }: SceneProps) {
           <TokenBlock text={text} w={widths[i]} />
         </g>
       ))}
-      {wins.map((text, r) => (
+      {[...wins, "…"].map((text, r) => (
         <Move
           key={text}
           to={[spots[t.line.length + r], line]}
@@ -241,6 +254,7 @@ function NextBlockScene({ at, wide }: SceneProps) {
 
 // Every wheel is the first one at another temperature: each chance to the power of
 // 1 / temperature. The ten spins below it are what you'd get on average.
+const NAMES = ["Luna", "Milo", "Kevin"]
 const CHANCES = [60, 30, 10]
 const at10 = (temperature: number) => {
   const raw = CHANCES.map((c) => c ** (1 / temperature))
@@ -249,45 +263,67 @@ const at10 = (temperature: number) => {
 }
 const WHEELS = [
   { chances: at10(1), turn: 0, spins: "" },
-  { chances: at10(1), turn: 810, spins: "0010120010" },
+  { chances: at10(1), turn: 810, spins: "0010120001" },
   { chances: at10(0.5), turn: 600, spins: "0000100010" },
-  { chances: at10(2), turn: 780, spins: "0120102021" },
+  { chances: at10(2), turn: 780, spins: "0120101022" },
 ]
 
 function WheelScene({ at, wide }: SceneProps) {
   const t = useWords(words).wheel
-  const [w, h, bench] = wide ? [640, 262, 214] : [320, 336, 288]
-  const [cx, cy, r] = wide ? [250, 108, 78] : [128, 104, 76]
-  const heat = at === 2 ? 0.2 : at === 3 ? 0.9 : 0.5
-  const gauge: Point = wide ? [66, 40] : [22, 44]
+  const [w, h, bench] = wide ? [640, 262, 214] : [320, 356, 310]
+  const [cx, cy, r] = wide ? [286, 108, 78] : [184, 128, 76]
+  const heat = [1, 1, 0, 2][at]
+  const dial: Point = wide ? [96, 142] : [44, 176]
   const cell = 26
-  const strip: Point = wide ? [370, 76] : [64, 222]
+  const strip: Point = wide ? [398, 92] : [16, 254]
+  const printer: Point = wide ? [588, bench] : [276, bench]
 
   return (
     <>
-      <Shop
-        w={w}
-        h={h}
-        bench={bench}
-        drawers={false}
-        drying={false}
-        press={wide ? 450 : undefined}
+      <Shop w={w} h={h} bench={bench} drawers={false} drying={false} />
+      {/* The dial's wire runs to the wheel. */}
+      <path
+        d={
+          wide
+            ? `M${dial[0]} ${dial[1]}Q150 214 ${cx} ${cy}`
+            : `M${dial[0]} ${dial[1]}Q70 230 ${cx} ${cy}`
+        }
+        fill="none"
+        stroke={ink.deep}
+        strokeWidth={5}
       />
-      <g transform={`translate(${gauge.join(" ")})`}>
-        <rect x={-8} width={16} height={122} rx={8} fill={ink.paper} />
-        <circle cy={126} r={14} fill={ink.paper} />
-        <circle cy={126} r={9.5} fill={ink.red} />
-        <Move to={[0, 118 - heat * 112]} ms={700}>
-          <rect x={-3.5} width={7} height={heat * 112 + 6} fill={ink.red} />
+      <rect
+        x={cx - 7}
+        y={cy}
+        width={14}
+        height={bench - cy + 4}
+        fill={ink.deep}
+      />
+      <Label
+        at={[wide ? 398 : 14, wide ? 44 : 26]}
+        size={15}
+        fill={ink.paper}
+        anchor="start"
+      >
+        {t.start}
+      </Label>
+      <g transform={`translate(${dial.join(" ")})`}>
+        <circle r={wide ? 30 : 25} fill={ink.deep} />
+        <circle r={wide ? 24 : 20} fill={ink.paper} />
+        <Move to={[0, 0]} turn={(heat - 1) * 70} ms={700}>
+          <path
+            d={wide ? "M0-3V-17" : "M0-3V-14"}
+            stroke={ink.red}
+            strokeWidth={6}
+            strokeLinecap="round"
+          />
         </Move>
-        <rect x={-3.5} y={112} width={7} height={12} fill={ink.red} />
+        <Label at={[0, wide ? -40 : -34]} size={12.5} fill={ink.paper}>
+          temperature
+        </Label>
         {t.heat.map((word, i) => (
-          <Move
-            key={word}
-            to={wide ? [18, 122 - [0.5, 0.2, 0.9][i] * 112] : [-12, -14]}
-            show={i === (at < 2 ? 0 : at - 1)}
-          >
-            <Label at={[0, 0]} size={13} fill={ink.paper} anchor="start">
+          <Move key={word} to={[0, wide ? 50 : 44]} show={i === heat}>
+            <Label at={[0, 0]} size={15} fill={ink.lime}>
               {word}
             </Label>
           </Move>
@@ -300,14 +336,14 @@ function WheelScene({ at, wide }: SceneProps) {
             <Wheel
               r={r}
               chances={chances}
-              names={t.names}
-              turn={at >= i ? turn : 0}
+              names={NAMES}
+              turn={at >= i ? turn : -40}
             />
           </Move>
         )
       )}
-      <g transform={`translate(${wide ? 548 : 276} ${bench})`}>
-        <Printer look={-1} mood={at === 3 ? "puzzled" : "calm"} />
+      <g transform={`translate(${printer.join(" ")})`}>
+        <Printer mood={at === 3 ? "puzzled" : at === 2 ? "happy" : "calm"} />
       </g>
       {WHEELS.map(({ spins }, i) => (
         <Move
@@ -336,7 +372,7 @@ function WheelScene({ at, wide }: SceneProps) {
                   size={12}
                   fill={ink.dark}
                 >
-                  {t.short[+n]}
+                  {NAMES[+n][0]}
                 </Label>
               </g>
             )
@@ -401,7 +437,7 @@ function DeskScene({ at, wide }: SceneProps) {
         const slot = i - Math.max(0, count - 4)
         const fell = here && slot < 0
         const spot: Point = fell
-          ? [end - (wide ? 40 : -2) + i * 18, floor - size + 8]
+          ? [end - (wide ? 52 : 4) + i * (wide ? 66 : 52), floor - size + 8]
           : [first + (here ? slot : 4) * step - size / 2, desk - size]
         const drops = fell && (at === 2 || at === 4) && slot === -1
         return (
@@ -452,8 +488,8 @@ function DeskScene({ at, wide }: SceneProps) {
 
 // Print: three posters in the same neat letters, whatever the printer had to go on.
 const READ = [
-  [6, 0],
-  [4, 3],
+  [7, 0],
+  [5, 2],
   [0, 0],
 ]
 function PrintScene({ at, wide }: SceneProps) {
@@ -495,7 +531,10 @@ function PrintScene({ at, wide }: SceneProps) {
               strokeDasharray="5 4"
               opacity={0.6}
             />
-            <Label at={[pw / 2, ph / 2 + 4]} size={13.5} fill={ink.paper}>
+            <Label at={[pw / 2, ph / 2 - 6]} size={12.5} fill={ink.paper}>
+              {t.capital}
+            </Label>
+            <Label at={[pw / 2, ph / 2 + 12]} size={13.5} fill={ink.paper}>
               {t.places[i]}?
             </Label>
           </Move>
@@ -567,6 +606,15 @@ function PrintScene({ at, wide }: SceneProps) {
           >
             <Verdict ok={i === 0} />
           </Move>
+          <Move
+            to={[x, top + ph + 24]}
+            show={at === 2}
+            delay={at === 2 ? 300 + i * 300 : 0}
+          >
+            <Label at={[0, 0]} size={wide ? 13.5 : 12} fill={ink.lime}>
+              {t.truth[i]}
+            </Label>
+          </Move>
         </Fragment>
       ))}
     </>
@@ -579,9 +627,13 @@ function OrderScene({ at, wide }: SceneProps) {
   const [w, h, bench] = wide ? [640, 262, 214] : [320, 326, 286]
   const full = at > 1
   const [who, printer] = wide ? [70, 420] : [42, 270]
-  const note: Point = wide ? [128, 60] : [16, 18]
+  const note: Point = wide ? [112, full ? 60 : 118] : [16, full ? 18 : 128]
   const poster: Point = wide ? [482, 34] : [178, 18]
   const [pw, ph] = wide ? [132, 148] : [126, 148]
+  // Where the hands are: hers on her note, the printer's on the poster.
+  const under = note[1] + (full ? (wide ? 116 : 172) : 42)
+  const hold: Point = [note[0] + (wide ? 14 : 60) - who, under - 4 - bench]
+  const show: Point = [poster[0] + 4 - printer, poster[1] + ph - 40 - bench]
 
   return (
     <>
@@ -594,10 +646,17 @@ function OrderScene({ at, wide }: SceneProps) {
         press={wide ? 300 : undefined}
       />
       <g transform={`translate(${who} ${bench})`}>
-        <Customer happy={at === 3} />
+        <Customer
+          mood={at === 1 ? "sad" : at === 3 ? "happy" : "calm"}
+          reach={at % 2 ? undefined : hold}
+        />
       </g>
       <g transform={`translate(${printer} ${bench})`}>
-        <Printer look={at % 2 ? 1 : -1} mood={at === 3 ? "happy" : "calm"} />
+        <Printer
+          look={at % 2 ? 1 : -1}
+          mood={at === 3 ? "happy" : "calm"}
+          reach={wide && at % 2 ? show : undefined}
+        />
       </g>
       <Move to={note} show={!full}>
         <Sheet w={wide ? 150 : 140} h={42}>
@@ -607,7 +666,7 @@ function OrderScene({ at, wide }: SceneProps) {
         </Sheet>
       </Move>
       <Move to={note} show={full} delay={at === 2 ? 120 : 0}>
-        <Sheet w={wide ? 212 : 150} h={wide ? 116 : 172}>
+        <Sheet w={wide ? 212 : 150} h={wide ? 118 : 174}>
           {t.lines.map(({ part, says }, i) => (
             <g
               key={part}
@@ -688,7 +747,7 @@ export const NextBlock = () => (
 export const SpinWheel = () => (
   <SceneFigure
     scene={WheelScene}
-    narrow={[320, 336]}
+    narrow={[320, 356]}
     wide={[640, 262]}
     text={useWords(words).wheel}
   />
