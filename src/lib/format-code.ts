@@ -1,7 +1,7 @@
 import { createIsomorphicFn } from "@tanstack/react-start"
 import { guard, joinCode } from "./grade-write"
 
-const LANGS = ["js", "ts", "tsx"] as const
+const LANGS = ["js", "ts", "tsx", "jsx"] as const
 type FormatLang = (typeof LANGS)[number]
 
 // Prettier doesn't read Go or cookie headers.

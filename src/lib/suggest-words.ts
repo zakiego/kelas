@@ -36,7 +36,7 @@ export const MEMBERS: Partial<Record<string, Map<string, string>>> = {
   number: members("toFixed:string toString:string toLocaleString:string"),
   boolean: members("toString:string"),
   array: members(
-    "length:number push:number pop:T map:[] filter:T[] forEach find:T includes:boolean join:string slice:T[] indexOf:number at:T some:boolean every:boolean reduce concat:T[] sort:T[] reverse:T[] shift:T unshift:number splice:T[] findIndex:number keys values:T[] entries flat fill:T[]"
+    "length:number push:number pop:T map:[] filter:T[] forEach find:T includes:boolean join:string slice:T[] indexOf:number at:T some:boolean every:boolean reduce concat:T[] sort:T[] toSorted:T[] reverse:T[] shift:T unshift:number splice:T[] findIndex:number keys values:T[] entries flat fill:T[]"
   ),
   map: members(
     "get:V set has:boolean delete:boolean size:number clear keys:K[] values:V[] entries forEach"
@@ -75,6 +75,19 @@ export const PROPS: Partial<Record<string, string>> = {
   Input: `${COMMON} defaultValue disabled name onValueChange placeholder type value`,
   Switch: `${COMMON} checked defaultChecked disabled name onCheckedChange`,
   Dialog: "defaultOpen onOpenChange open",
+  // Plain tags in a React step.
+  button: `${COMMON} aria-expanded aria-pressed disabled key type`,
+  input: `${COMMON} checked defaultChecked defaultValue disabled key name onChange placeholder ref type value`,
+  textarea: `${COMMON} defaultValue disabled name onChange placeholder ref value`,
+  select: `${COMMON} defaultValue disabled name onChange value`,
+  option: "key value",
+  form: `${COMMON} action onSubmit`,
+  label: `${COMMON} htmlFor key`,
+  a: `${COMMON} href key`,
+  img: "alt className height key src width",
+  li: `${COMMON} key`,
+  p: `${COMMON} key role`,
+  div: `${COMMON} key role`,
 }
 export const propsOf = (tag: string) =>
   words(PROPS[tag] ?? COMMON).sort((a, b) => a.localeCompare(b))

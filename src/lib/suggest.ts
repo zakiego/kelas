@@ -21,7 +21,7 @@ type Part = {
 // `from` to `to` is the piece of `src` a pick replaces.
 export type Found = { from: number; to: number; names: string[] }
 
-const LANGS = ["js", "ts", "tsx", "go"]
+const LANGS = ["js", "ts", "tsx", "jsx", "go"]
 const SHORT = 6
 // The name after one of these is the learner's own to make up.
 const NAMING = /^(?:const|let|var|function|class|type|interface)$/
@@ -122,7 +122,7 @@ function scriptNames({ toks, i, dot, lang, given }: Spot): string[] {
     return propsOf(toks[tag]?.v).filter((p) => !used.includes(p))
   }
 
-  const typed = lang !== "js"
+  const typed = lang !== "js" && lang !== "jsx"
   if (typed && code.isTypeSpot(i)) return [...code.typeNames(), ...TS_TYPES]
   if (prev?.t === "id" && NAMING.test(prev.v)) return []
   // A new name in `const [a` or `function f(a`.
