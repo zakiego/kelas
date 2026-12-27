@@ -274,3 +274,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Sealed: `as User` is a label on a closed parcel, and it's still empty. The next parcel gets opened and checked before it gets the same label. The first one stays in view under the table, or it looks like the same parcel filled itself.
   - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that a faded pot shows where each one came from, the needle got bigger, the spinner stands out in the mess, and the second parcel has another tape.
 - 2026-12-28, errors from TypeScript: feedback on a step shows the whole message, not only its first line, because the reason is often in the last one. A lesson teaches to read them from the end. A long one keeps its first two and last two lines. The agent's pick, not Zaki's.
+- 2026-12-28, when the database is away: the login page said "Sign-in opens soon" without a button, because a failed session check looked the same as sign-in not being set up. Zaki: "Bikin bisa login". The rest of this entry is the agent's pick, not Zaki's.
+  - "Sign-in opens soon" only shows when no provider is set up. The sign-in buttons are always there otherwise.
+  - When an account can't be checked, one line under the buttons says so, with Try again next to it. No error page and no banner, because most people who see it just need a minute.
+  - Pressing a sign-in button during an outage gives one line within seconds. The button goes back to normal, so it's also the way to try again.
+  - Someone who is signed in notices nothing. The account picture stays, lessons work, and progress catches up by itself.
