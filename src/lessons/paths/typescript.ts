@@ -1,4 +1,5 @@
 import { definePath } from "../types"
+import { advanced } from "./typescript-advanced"
 import { intermediate } from "./typescript-intermediate"
 
 export const typescript = definePath({
@@ -804,5 +805,6 @@ export const typescript = definePath({
       ],
     },
     intermediate,
+    advanced,
   ],
 })
