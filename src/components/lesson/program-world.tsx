@@ -24,6 +24,7 @@ export const ink = {
   glass: "oklch(0.86 0.06 220)",
   gray: "oklch(0.8 0.02 240)",
   cloud: "oklch(0.62 0.025 250)",
+  dusk: "oklch(0.72 0.075 300)",
   skin: "oklch(0.78 0.07 60)",
   tan: "oklch(0.68 0.08 55)",
 }
@@ -44,6 +45,8 @@ const HAIR = {
     "M-13-68C-14-84-7-88 1-88S15-83 13-68Q9-72 8-76-2-74-9-77-11-73-13-68Z",
   // A cap with its peak to the right.
   cap: "M-13-71C-13-83-7-88 0-88S13-83 13-73H24Q25-69 21-69H-13Z",
+  // The same one, looking the other way.
+  "cap-left": "M13-71C13-83 7-88 0-88S-13-83-13-73H-24Q-25-69-21-69H13Z",
 }
 
 type Look = {

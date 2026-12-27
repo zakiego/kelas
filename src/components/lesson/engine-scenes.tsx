@@ -25,6 +25,12 @@ import {
 // The JavaScript Advanced scenes: what happens inside while code runs. They play on
 // the same street as the ones in program-scenes.tsx.
 
+// Someone in line looks at the stall.
+const facing = (left: boolean) => ({
+  ...COURIER,
+  cut: left ? ("cap-left" as const) : COURIER.cut,
+})
+
 const at0 = ([x, y]: Point) => `translate(${x} ${y})`
 
 // --- One cook ---
@@ -175,7 +181,7 @@ function OneCookScene({ at, wide }: SceneProps) {
         delay={at === 3 ? 500 : 0}
       >
         <Person
-          look={COURIER}
+          look={facing(at < 3)}
           eyes={at > 2 ? 0.5 : -1}
           mood={at === 2 ? "sad" : at > 2 ? "happy" : "calm"}
           left={at > 2 ? 8 : 95}
@@ -246,18 +252,22 @@ const Printed = ({ lines, shown }: { lines: string[]; shown: number }) => (
     />
     <rect
       x={-42}
-      y={-98}
+      y={-116}
       width={84}
-      height={86}
+      height={106}
       rx={5}
       fill={ink.dark}
       stroke={ink.roof}
       strokeWidth={4}
     />
+    <path d="M-42-94H42" stroke={ink.roof} strokeWidth={2} />
+    <Label at={[0, -101]} size={13} fill={ink.yellow} mono>
+      console
+    </Label>
     {lines.map((line, i) => (
       <Move
         key={line}
-        to={[0, -77 + i * 18.5]}
+        to={[0, -77 + i * 18]}
         show={i < shown}
         delay={i === shown - 1 ? 700 : 0}
       >
@@ -271,9 +281,9 @@ const Printed = ({ lines, shown }: { lines: string[]; shown: number }) => (
 
 function NotesScene({ at, wide }: SceneProps) {
   const floor = wide ? 190 : 172
-  const near = wide ? 222 : 268
+  const near = wide ? 222 : 276
   const stall: Point = wide ? [236, floor + 8] : [96, floor + 6]
-  const chalk: Point = wide ? [68, near + 8] : [54, near + 16]
+  const chalk: Point = wide ? [68, near + 10] : [54, near + 27]
   const front: Point = wide ? [400, near] : [170, near]
   const gone: Point = wide ? [560, near] : [250, near]
   // Where a note hangs, and where he works on it.
@@ -285,7 +295,7 @@ function NotesScene({ at, wide }: SceneProps) {
     <>
       <Street
         w={wide ? 640 : 320}
-        h={wide ? 252 : 296}
+        h={wide ? 252 : 310}
         floor={floor}
         sun={0.82}
       />
@@ -323,7 +333,7 @@ function NotesScene({ at, wide }: SceneProps) {
           shown={[0, 0, 1, 2, 3, 4][at]}
         />
       </g>
-      <Move to={hands} show={at < 3}>
+      <Move to={hands} show={at < 2}>
         <Tag>now</Tag>
       </Move>
       <Move
@@ -343,7 +353,7 @@ function NotesScene({ at, wide }: SceneProps) {
       </Move>
       <Move to={done ? gone : front} ms={900} delay={done ? 300 : 0}>
         <Person
-          look={COURIER}
+          look={facing(!done)}
           eyes={done ? 0.5 : -1}
           mood={done ? "happy" : at > 2 ? "sad" : "calm"}
           left={done ? 8 : 95}
@@ -392,18 +402,18 @@ const Script = ({ glued }: { glued: boolean }) => (
       I'm ___
     </Label>
     {/* Her picture, glued on the empty spot. */}
-    <Move to={[25, -39]} show={glued} scale={glued ? 1 : 1.8}>
+    <Move to={[20, -36]} show={glued} scale={glued ? 1 : 1.8}>
       <rect
-        x={-14}
-        y={-16}
-        width={28}
-        height={30}
+        x={-15}
+        y={-13}
+        width={30}
+        height={26}
         rx={2}
         fill={ink.sky}
         stroke={ink.dark}
         strokeWidth={1.8}
       />
-      <g transform="translate(0 37) scale(0.56)">
+      <g transform="translate(0 34) scale(0.5)">
         <circle cy={-68} r={12.5} fill={ANA.skin} />
         <path
           d="M-15-58C-17-82-8-88 1-88S18-81 15-58Q15-50 11-50V-66Q3-68-2-76-6-68-11-66V-50Q-15-50-15-58Z"
@@ -416,22 +426,33 @@ const Script = ({ glued }: { glued: boolean }) => (
   </>
 )
 
-// Reads the line when nobody stands there.
+// A loudspeaker that reads the line when nobody stands there.
 const Speaker = () => (
   <>
-    <path d="M0 26V8" stroke={ink.dark} strokeWidth={5} />
-    <rect
-      x={-17}
-      y={-19}
-      width={34}
-      height={30}
-      rx={5}
+    <path d="M0 30V6" stroke={ink.dark} strokeWidth={5} />
+    <path
+      d="M-24-9H-12L16-24V16L-12 1H-24Z"
+      fill={ink.gray}
+      stroke={ink.dark}
+      strokeWidth={2.2}
+      strokeLinejoin="round"
+    />
+    <ellipse
+      cx={16}
+      cy={-4}
+      rx={6}
+      ry={20}
       fill={ink.cloud}
       stroke={ink.dark}
       strokeWidth={2.2}
     />
-    <circle r={9} cy={-4} fill={ink.dark} />
-    <circle r={3.5} cy={-4} fill={ink.gray} />
+    <path
+      d="M31-14Q36-4 31 6M39-20Q47-4 39 12"
+      fill="none"
+      stroke={ink.sun}
+      strokeWidth={3}
+      strokeLinecap="round"
+    />
   </>
 )
 
@@ -441,7 +462,7 @@ function PlayScene({ at, wide }: SceneProps) {
   const mid: Point = [w / 2, floor + 8]
   const left: Point = wide ? [150, floor + 6] : [58, floor + 6]
   const right: Point = wide ? [490, floor + 6] : [262, floor + 6]
-  const back: Point = [mid[0], floor - 2]
+  const back: Point = [mid[0], floor - 14]
   const alone = at > 1
 
   return (
@@ -511,20 +532,20 @@ function PlayScene({ at, wide }: SceneProps) {
       <g transform={at0(mid)}>
         <Script glued={at === 3} />
       </g>
-      <Move to={[mid[0], floor - 112]} show={at === 0}>
+      <Move to={[mid[0], floor - 124]} show={at === 0}>
         <Says w={82} answer>
           I'm Ana
         </Says>
       </Move>
-      <Move to={[mid[0], floor - 112]} show={at === 1} delay={600}>
+      <Move to={[mid[0], floor - 124]} show={at === 1} delay={600}>
         <Says w={90} answer>
           I'm Budi
         </Says>
       </Move>
-      <Move to={[mid[0], floor - 104]} show={at === 2} delay={900}>
+      <Move to={[mid[0], floor - 108]} show={at === 2} delay={900}>
         <Says w={82}>I'm ???</Says>
       </Move>
-      <Move to={[mid[0], floor - 104]} show={at === 3} delay={600}>
+      <Move to={[mid[0], floor - 108]} show={at === 3} delay={600}>
         <Says w={82} answer>
           I'm Ana
         </Says>
@@ -535,12 +556,12 @@ function PlayScene({ at, wide }: SceneProps) {
 
 // --- Balloons ---
 
-const Balloon = ({ color }: { color: string }) => (
+const Balloon = () => (
   <>
-    <path d="M-5 34L0 26L5 34Z" fill={color} />
+    <path d="M-5 34L0 26L5 34Z" fill={ink.blue} />
     <path
       d="M0 29C-18 24-27 10-27-5A27 27 0 0 1 27-5C27 10 18 24 0 29Z"
-      fill={color}
+      fill={ink.blue}
     />
     <path
       d="M-16-10Q-14-21-4-23"
@@ -557,10 +578,10 @@ const Balloon = ({ color }: { color: string }) => (
 )
 
 const Scissors = () => (
-  <g transform="rotate(20) translate(0 -8)">
+  <g transform="rotate(20) translate(0 -8) scale(1.35)">
     <path
       d="M-3 0L7-20M3 0L-7-20"
-      stroke={ink.gray}
+      stroke={ink.dark}
       strokeWidth={3.4}
       strokeLinecap="round"
     />
@@ -589,20 +610,20 @@ function BalloonsScene({ at, wide }: SceneProps) {
   const post: Point = wide ? [430, near - 4] : [222, near - 4]
   const top: Point = [post[0], post[1] - 78]
   const ana: Point = wide ? [150, near] : [52, near]
-  const cutting: Point = [post[0] - (wide ? 62 : 58), near + 4]
+  const cutting: Point = [post[0] - (wide ? 84 : 78), near + 4]
   // Ana's own, and the ones that closed panels leave behind.
-  const all: { to: Point; color: string }[] = wide
+  const all: Point[] = wide
     ? [
-        { to: [290, 78], color: ink.blue },
-        { to: [366, 46], color: ink.red },
-        { to: [446, 58], color: ink.green },
-        { to: [520, 84], color: ink.plum },
+        [290, 78],
+        [366, 46],
+        [446, 58],
+        [520, 84],
       ]
     : [
-        { to: [118, 112], color: ink.blue },
-        { to: [160, 46], color: ink.red },
-        { to: [224, 60], color: ink.green },
-        { to: [284, 92], color: ink.plum },
+        [118, 112],
+        [160, 46],
+        [224, 60],
+        [284, 92],
       ]
   const [mine] = all
   const hand: Point = [ana[0] + 33, ana[1] - 60]
@@ -623,19 +644,19 @@ function BalloonsScene({ at, wide }: SceneProps) {
         sun={wide ? 0.1 : 0.14}
       />
       {all.map((b, i) =>
-        i ? <g key={i}>{line(thread(top, b.to), at === 3, i * 200)}</g> : null
+        i ? <g key={i}>{line(thread(top, b), at === 3, i * 200)}</g> : null
       )}
-      {line(thread(hand, mine.to), at < 2)}
-      {line(thread(top, mine.to), at > 0 && at < 4, at === 1 ? 300 : 0)}
+      {line(thread(hand, mine), at < 2)}
+      {line(thread(top, mine), at > 0 && at < 4, at === 1 ? 300 : 0)}
       {all.map((b, i) => (
         <Move
           key={i}
-          to={at === 4 ? [b.to[0] + 14, b.to[1] / 3 - 8] : b.to}
+          to={at === 4 ? [b[0] + (wide ? 14 : 4), b[1] / 3 + 4] : b}
           show={i === 0 ? at < 5 : at > 2}
           ms={at === 4 ? 1500 : 500}
           delay={at === 3 ? i * 200 : at === 4 ? 400 + i * 120 : 0}
         >
-          <Balloon color={b.color} />
+          <Balloon />
           {/* The end of a cut string. */}
           <Move to={[0, 0]} show={at === 4}>
             <path
@@ -658,6 +679,15 @@ function BalloonsScene({ at, wide }: SceneProps) {
           strokeLinecap="round"
         />
         <circle cy={-78} r={7} fill={ink.dark} />
+        <Move to={[0, -78]} show={at === 4} delay={at === 4 ? 400 : 0}>
+          <path
+            d="M0 0Q-10-6-16 4M0 0Q-4-14-13-13M0 0Q6-14 14-9M0 0Q12-2 16 9"
+            fill="none"
+            stroke={ink.dark}
+            strokeWidth={2.2}
+            strokeLinecap="round"
+          />
+        </Move>
         <rect
           x={-34}
           y={-56}
@@ -856,6 +886,19 @@ const StopSign = () => (
       stroke={ink.paper}
       strokeWidth={3}
     />
+    <rect
+      x={-33}
+      y={-24}
+      width={66}
+      height={22}
+      rx={3}
+      fill={ink.paper}
+      stroke={ink.dark}
+      strokeWidth={2}
+    />
+    <Label at={[0, -8.5]} size={13} fill={ink.dark} mono>
+      abort()
+    </Label>
     <path
       d="M-8-49H8"
       stroke={ink.paper}
@@ -865,8 +908,6 @@ const StopSign = () => (
   </>
 )
 
-const WALKER = { ...COURIER, shirt: ink.green, skin: ink.tan }
-
 function LateScene({ at, wide }: SceneProps) {
   const floor = wide ? 172 : 158
   const [far, close] = wide
@@ -875,7 +916,7 @@ function LateScene({ at, wide }: SceneProps) {
   const page: Point = wide ? [146, floor + 14] : [68, floor + 8]
   const ana: Point = wide ? [52, floor + 34] : [146, floor + 14]
   const shop: Point = wide ? [576, floor + 6] : [254, floor + 4]
-  const x = wide ? [262, 390, 500, 252, 372] : [70, 198, 262, 70, 198]
+  const x = wide ? [262, 390, 500, 252, 372] : [70, 198, 262, 70, 172]
   const home = wide ? 252 : 70
   const walker: Point = [x[at], far]
   const rider: Point = [[home, home, home, wide ? 400 : 200, home][at], close]
@@ -889,6 +930,14 @@ function LateScene({ at, wide }: SceneProps) {
         floor={floor}
         sun={0.5}
       />
+      {/* The last step is another evening, or it looks like the next moment. */}
+      <Move to={[0, 0]} show={at === 4}>
+        <rect width={wide ? 640 : 320} height={floor} fill={ink.dusk} />
+        <path
+          d={`M${wide ? 330 : 176} 22A17 17 0 1 0 ${wide ? 346 : 192} 50A20 20 0 0 1 ${wide ? 330 : 176} 22Z`}
+          fill={ink.sun}
+        />
+      </Move>
       <g transform={at0(shop)}>
         <House number={1} door={ink.yellow} />
         <rect x={-22} y={-74} width={60} height={25} rx={4} fill={ink.dark} />
@@ -925,7 +974,7 @@ function LateScene({ at, wide }: SceneProps) {
         }
       >
         <Person
-          look={WALKER}
+          look={{ ...facing(wrong), shirt: ink.green, skin: ink.tan }}
           eyes={wrong ? -1 : 1}
           mood={at === 4 ? "oh" : "calm"}
           right={-85}
@@ -943,7 +992,11 @@ function LateScene({ at, wide }: SceneProps) {
           }
         />
       </Move>
-      <Move to={[walker[0] + 74, far + 3]} show={at === 4} delay={400}>
+      <Move
+        to={[walker[0] + (wide ? 96 : 84), far + 3]}
+        show={at === 4}
+        delay={400}
+      >
         <StopSign />
       </Move>
       <Move
@@ -962,11 +1015,11 @@ function LateScene({ at, wide }: SceneProps) {
       >
         <g transform="translate(0 -9)">
           <Person
-            look={COURIER}
+            look={facing(at !== 1)}
             eyes={at === 1 ? 1 : -1}
             mood={at === 2 || at === 4 ? "happy" : "calm"}
             left={8}
-            right={-85}
+            right={at === 3 ? -40 : -85}
             inRight={
               <>
                 <Move to={[0, 0]} show={at === 1}>
@@ -1002,7 +1055,7 @@ export function Notes() {
   return (
     <SceneFigure
       scene={NotesScene}
-      narrow={[320, 296]}
+      narrow={[320, 310]}
       wide={[640, 252]}
       text={useWords(words).notes}
     />

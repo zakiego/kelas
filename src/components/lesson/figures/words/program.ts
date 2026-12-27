@@ -141,8 +141,8 @@ const en = {
       "Ana holds a blue balloon that says rows by its string",
       "A second string runs from the balloon to a post with a sign that says resize",
       "Ana's hand is empty. The balloon still hangs in the air, tied to the post",
-      "Four balloons that all say rows are tied to the post now, and Ana looks surprised",
-      "Ana stands at the post with scissors. The balloons float up out of the picture, with loose strings",
+      "Four of the same balloons are tied to the post now, and Ana looks surprised",
+      "Ana stands at the post with scissors. The balloons float up and away with loose strings, and only short ends are left on the post",
     ],
   },
   lateAnswer: {
@@ -151,7 +151,7 @@ const en = {
       "She types on: tea. The second question is a lot faster",
       "tea is back first. The page shows tea, as it should",
       "Then te comes back after all, and replaces the right result",
-      "With abort(), te is stopped as soon as tea leaves. The page stays right",
+      "The next evening, with abort(): te is stopped as soon as Ana types on, and the page stays right",
     ],
     actions: [
       "Type one more letter",
@@ -164,7 +164,7 @@ const en = {
       "The search box says tea. A courier on a scooter follows, with a card that says tea",
       "The scooter is back with a picture of a cup of tea, and the page shows it with a green check mark. The one on foot is only now at the shop, and gets a picture of a tent",
       "The one on foot is back too. The search box still says tea, but the page shows the tent, with a red cross. Ana looks surprised",
-      "A stop sign stands in front of the courier with te. The page shows the cup of tea with a green check mark",
+      "It's evening. A stop sign that says abort() stands in front of the courier with te. The page shows the cup of tea with a green check mark",
     ],
   },
 }
@@ -311,8 +311,8 @@ const id: typeof en = {
       "Ana memegang tali balon biru bertuliskan rows",
       "Tali kedua menghubungkan balon itu ke tiang dengan papan bertuliskan resize",
       "Tangan Ana kosong. Balonnya masih di udara, terikat ke tiang",
-      "Sekarang ada empat balon bertuliskan rows yang terikat ke tiang, dan Ana terkejut",
-      "Ana berdiri di dekat tiang membawa gunting. Balon-balonnya terbang ke atas sampai keluar gambar, dengan tali yang lepas",
+      "Sekarang ada empat balon yang sama terikat ke tiang, dan Ana terkejut",
+      "Ana berdiri di dekat tiang membawa gunting. Balon-balonnya terbang ke atas dengan tali yang lepas, dan di tiang cuma tersisa ujung talinya",
     ],
   },
   lateAnswer: {
@@ -321,7 +321,7 @@ const id: typeof en = {
       "Dia lanjut mengetik: tea. Pertanyaan kedua jauh lebih cepat",
       "tea pulang duluan. Halamannya menampilkan tea, dan itu benar",
       "Lalu te ternyata pulang juga, dan menimpa hasil yang benar",
-      "Dengan abort(), te dihentikan begitu tea berangkat. Halamannya tetap benar",
+      "Malam berikutnya, dengan abort(): te dihentikan begitu Ana lanjut mengetik, dan halamannya tetap benar",
     ],
     actions: [
       "Ketik satu huruf lagi",
@@ -334,7 +334,7 @@ const id: typeof en = {
       "Kotak pencariannya bertuliskan tea. Kurir naik skuter menyusul, membawa kartu bertuliskan tea",
       "Skuternya sudah kembali membawa gambar secangkir teh, dan halamannya menampilkan itu dengan tanda centang hijau. Yang berjalan kaki baru sampai di toko, dan menerima gambar tenda",
       "Yang berjalan kaki juga sudah kembali. Kotak pencariannya masih bertuliskan tea, tapi halamannya menampilkan tenda, dengan tanda silang merah. Ana terkejut",
-      "Ada rambu stop di depan kurir yang membawa te. Halamannya menampilkan secangkir teh dengan tanda centang hijau",
+      "Hari sudah malam. Ada rambu stop bertuliskan abort() di depan kurir yang membawa te. Halamannya menampilkan secangkir teh dengan tanda centang hijau",
     ],
   },
 }
