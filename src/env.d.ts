@@ -28,6 +28,14 @@ declare module "virtual:outline/id" {
   const outline: Outline
   export default outline
 }
+declare module "virtual:python-files" {
+  // Python's own files by name, see scripts/python/plugin.ts.
+  export type PythonFiles = Record<
+    string,
+    { url: string; size: number; type: string }
+  >
+  export const files: PythonFiles
+}
 declare module "virtual:lesson-files" {
   import type { PathSteps } from "@/lessons/text"
 
