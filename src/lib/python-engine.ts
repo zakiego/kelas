@@ -160,13 +160,13 @@ export function makeEngine(py: PyodideInterface) {
   // Python looks at this between instructions, and a 2 stops it like Ctrl+C does.
   // So the clock is read here, and an endless loop ends without killing the worker.
   let end = Infinity
-  let stopped = false
+  let stops = 0
   const signal = {
     get 0() {
       if (Date.now() < end) return 0
       // Code that catches everything gets asked again.
       end = Date.now() + 200
-      stopped = true
+      stops++
       return 2
     },
     // Python clears it after every look.
@@ -175,13 +175,13 @@ export function makeEngine(py: PyodideInterface) {
   py.setInterruptBuffer(signal as unknown as Uint8Array)
 
   return (ask: PythonRequest, limit: number): PythonReply => {
-    stopped = false
+    const before = stops
     end = Date.now() + limit
     try {
       return JSON.parse(answer(JSON.stringify(ask))) as PythonReply
     } catch (err) {
       // The signal came while our own code was busy with the result.
-      if (stopped) return { logs: [], stopped }
+      if (stops > before) return { logs: [], stopped: true }
       throw err
     } finally {
       end = Infinity

@@ -50,7 +50,10 @@ export function shiftLines(
   by: 1 | -1
 ): Edit | undefined {
   const start = src.lastIndexOf("\n", from - 1) + 1
-  const lines = src.slice(start, to).split("\n")
+  // Whole lines, or a caret inside the spaces would leave some of them behind.
+  const cut = src.indexOf("\n", to)
+  const end = cut < 0 ? src.length : cut
+  const lines = src.slice(start, end).split("\n")
   const many = lines.length > 1
   // Tab in the middle of a line only adds spaces there.
   if (by > 0 && !many && src.slice(start, from).trim()) {
@@ -68,14 +71,14 @@ export function shiftLines(
   })
   const text = moved.join("\n")
   if (text === lines.join("\n")) return
-  const first = moved[0].length - lines[0].length
+  const place = (at: number, n: number) => Math.max(start, at + n)
   return {
     from: start,
-    to,
+    to: end,
     text,
     caret: [
-      Math.max(start, from + first),
-      Math.max(start, start + text.length),
+      place(from, moved[0].length - lines[0].length),
+      place(to, text.length - (end - start)),
     ],
   }
 }

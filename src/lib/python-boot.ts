@@ -1,4 +1,4 @@
-import { files } from "virtual:python-files"
+import { files, info } from "virtual:python-files"
 import type { PythonReply, PythonRequest } from "./python-engine"
 import type { FromWorker, ToWorker } from "./python.worker"
 
@@ -65,6 +65,6 @@ export function startPython(tell: (part: number) => void) {
       })
 
     patience()
-    send({ start: files, kept })
+    send({ start: files, info, kept })
   })
 }

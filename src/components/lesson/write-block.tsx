@@ -163,7 +163,7 @@ export function WriteBlock({
     }
     setRunning(false)
     setGrade(res)
-    if (visual && !res.error) {
+    if (visual && !res.error && res.status !== "offline") {
       const next = whole(src)
       drawing.current = next !== drawn
       setDrawn(next)

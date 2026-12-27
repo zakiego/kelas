@@ -30,8 +30,7 @@ const NAMING = /^(?:const|let|var|function|class|type|interface)$/
 // can see, so never pass it a step's solution, hints or cases.
 export function suggest({ src, caret, before, after, lang }: Part) {
   if (lang === "py")
-    return (python()?.suggest({ src, caret, before, after }) ??
-      null) as Found | null
+    return python()?.suggest({ src, caret, before, after }) ?? null
   if (!lang || !LANGS.includes(lang)) return null
   const head = before ? `${before}\n` : ""
   const code = head + src + (after ? `\n${after}` : "")

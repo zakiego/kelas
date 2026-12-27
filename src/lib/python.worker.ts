@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import type { loadPyodide } from "pyodide"
+import type { loadPyodide, Lockfile } from "pyodide"
 import {
   makeEngine,
   type PythonReply,
@@ -8,8 +8,9 @@ import {
 import type { PythonFiles } from "virtual:python-files"
 
 export type ToWorker =
-  | { start: PythonFiles; kept?: Record<string, Blob> }
+  | { start: PythonFiles; info: Lockfile["info"]; kept?: Record<string, Blob> }
   | { id: number; ask: PythonRequest; limit: number }
+type Start = Extract<ToWorker, { start: PythonFiles }>
 export type FromWorker =
   // How much is here, from 0 to 1.
   | { part: number }
@@ -51,7 +52,7 @@ async function download(files: PythonFiles, kept?: Record<string, Blob>) {
   return Object.fromEntries(got)
 }
 
-async function start(files: PythonFiles, kept?: Record<string, Blob>) {
+async function start({ start: files, info, kept }: Start) {
   const blobs = await download(files, kept)
   // From a blob, because Safari never tries a failed import() of an address again.
   const code = async (name: string) => {
@@ -76,16 +77,7 @@ async function start(files: PythonFiles, kept?: Record<string, Blob>) {
       indexURL: "/python/",
       createPyodideModule: glue.default,
       // No packages. A lesson that needs one brings its own.
-      lockFileContents: {
-        info: {
-          abi_version: "",
-          arch: "wasm32",
-          platform: "",
-          python: "",
-          version: "",
-        },
-        packages: {},
-      },
+      lockFileContents: { info, packages: {} },
       packageBaseUrl: "/python/",
       stdout: () => {},
       stderr: () => {},
@@ -101,7 +93,7 @@ let engine: ReturnType<typeof makeEngine> | undefined
 self.onmessage = async ({ data }: MessageEvent<ToWorker>) => {
   if ("start" in data) {
     try {
-      const made = await start(data.start, data.kept)
+      const made = await start(data)
       engine = made.engine
       tell({ ready: made.blobs })
     } catch (err) {

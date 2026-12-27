@@ -61,6 +61,8 @@ export function usePythonKeys({ on, field, before }: Options) {
         put(from - n, from, "")
       }
     }
+    // Tapped before the page was ready.
+    if (document.activeElement === el) pad()
     el.addEventListener("beforeinput", onBefore)
     return () => el.removeEventListener("beforeinput", onBefore)
   }, [on])

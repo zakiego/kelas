@@ -231,11 +231,11 @@ const RULES: Rule[] = [
   ],
   [
     "SyntaxError",
-    /^(?:'(break|continue)' outside loop|'(continue)' not properly in loop)$/,
-    ([, a, b]) =>
+    /^'(break|continue)' (?:outside loop|not properly in loop)$/,
+    ([, word]) =>
       both(
-        `${a ?? b} only works inside a loop`,
-        `${a ?? b} cuma bisa dipakai di dalam loop`
+        `${word} only works inside a loop`,
+        `${word} cuma bisa dipakai di dalam loop`
       ),
   ],
   [

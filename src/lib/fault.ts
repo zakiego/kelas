@@ -9,9 +9,7 @@ export type FaultKey = keyof Faults
 // language is set right now. `text` is from the browser's JavaScript engine, and
 // `python` from Python.
 export type Fault =
-  | { key: FaultKey; args: string[] }
-  | { text: string }
-  | { python: PythonError }
+  { key: FaultKey; args: string[] } | { text: string } | { python: PythonError }
 
 class LearnerError extends Error {
   fault: Fault

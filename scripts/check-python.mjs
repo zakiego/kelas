@@ -255,6 +255,11 @@ same(
   "    a\n\n    b"
 )
 same("back", typed("      a", shiftLines("      a", 7, 7, -1)), "    a")
+same(
+  "back from inside the spaces",
+  typed("    a", shiftLines("    a", 3, 3, -1)),
+  "a"
+)
 same("nothing to go back", shiftLines("a", 1, 1, -1), undefined)
 same(
   "Backspace",

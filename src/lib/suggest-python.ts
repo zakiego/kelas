@@ -30,7 +30,7 @@ const members = (s: string) =>
       return [name, type] as const
     })
   )
-const MEMBERS: Record<string, Map<string, string>> = {
+const MEMBERS: Partial<Record<string, Map<string, string>>> = {
   str: members(
     "upper:str lower:str strip:str split:list replace:str join:str startswith:bool endswith:bool find:int count:int title:str capitalize:str isdigit:bool index:int format:str lstrip:str rstrip:str isalpha:bool isupper:bool islower:bool zfill:str splitlines:list center:str ljust:str rjust:str"
   ),

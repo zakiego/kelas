@@ -66,6 +66,7 @@ export async function pythonFiles() {
   }
   return {
     dir: DIR,
+    lock: join(DIR, "pyodide-lock.json"),
     loader: join(DIR, "pyodide.mjs"),
     glue: join(DIR, "pyodide.asm.mjs"),
     wasm: join(DIR, "pyodide.asm.wasm"),
