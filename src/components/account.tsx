@@ -23,7 +23,12 @@ import { LanguageItems } from "@/components/language"
 import { syncProgress } from "@/hooks/use-progress"
 import { useUi } from "@/i18n"
 import { authClient } from "@/lib/auth-client"
-import { resetSignIn } from "@/lib/auth-gate"
+import {
+  lockOtherTabs,
+  resetSignIn,
+  signInGate,
+  watchSignOut,
+} from "@/lib/auth-gate"
 import { getAuthState } from "@/lib/sync"
 
 type AccountUser = { name: string; email: string; image: string | null }
@@ -49,7 +54,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   })
 
   const load = useCallback(async () => {
+    const answer = signInGate()
     const res = await getAuthState().catch(() => null)
+    // Without an answer, like offline, the gate stays as it was.
+    if (res) answer(!!res.user)
     const next = {
       ready: true,
       user: res?.user ?? null,
@@ -63,10 +71,13 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     load()
   }, [load])
 
+  useEffect(() => watchSignOut(load), [load])
+
   // Every page needs an account, so signing out goes straight to the sign-in page.
   const signOut = useCallback(async () => {
     await authClient.signOut()
     resetSignIn()
+    lockOtherTabs()
     window.location.assign("/login")
   }, [])
 

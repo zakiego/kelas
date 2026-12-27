@@ -16,11 +16,11 @@ import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.w
 
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
-    const [context] = await Promise.all([
+    const [context, signedIn] = await Promise.all([
       langContext(),
       requireSignIn(location),
     ])
-    return context
+    return { ...context, signedIn }
   },
   loader: () => loadCodeSize(),
   // Later changes go straight to <html>, so there's nothing to load again.
