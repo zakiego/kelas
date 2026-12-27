@@ -777,19 +777,28 @@ Sources, checked on 2026-12-28: NIST SP 800-63B-4 (sections 3.1.1, 3.1.2, 3.2.2,
 
 ### Log in with another site (new)
 
-**Intermediate, next.** After this you can add a "Continue with" button and know what every redirect does. The provider is made up, because GitHub gives no ID token to web apps and would teach the wrong thing in the lesson about them.
+**Intermediate, live.** After this you can add a Continue with button and explain each redirect. The provider is made up, because GitHub gives no ID token to web apps and would teach the wrong thing in the lesson about them.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Don't share the password | A valet key opens less (OAuth) | Say what each side learns |
-| The round trip | A code comes back, then becomes a token | Put the steps in order |
-| Whose login is this | `state` ties the answer to the one who asked | Refuse a login someone else started |
-| A stolen code | PKCE makes the code useless without its secret half | Check the pair |
-| Logging in isn't access | An ID token says who (OpenID Connect) | Pick the right token |
+| Don't share the password | A key for one room opens less (OAuth) | Say what each side learns, and where to take the key back |
+| The round trip | A code comes back through the browser, then the servers trade it for a token | Say who carries what, and read what comes back |
+| Whose login is this | `state` ties the answer to the browser that asked | Refuse a login someone else started |
+| A stolen code | PKCE makes the code useless without its secret half | Check the pair, and say why a server needs it too |
+| Logging in isn't access | An ID token says who, and for which app (OpenID Connect) | Read one, and recognize someone by `iss` and `sub` |
 | Ask for less | Scopes | Choose the smallest one |
-| Checkpoint: the broken callback | | Find what's missing in a callback |
+| Checkpoint: the library's new button | | Find what's missing in a callback that works |
 
-Sources: RFC 9700, RFC 7636 and OpenID Connect Core.
+What writing it showed, all the agent's picks:
+
+- The valet key became a key for one room, because few people outside the US ever handed one over. The password is a big dark key, so the gold key is still the token, like in the auth scenes.
+- The addresses are shown in full twice: once with only the basics, and once in Logging in isn't access with `state`, the PKCE print and `openid` in them. Before that second time a learner knew the parts but not where they go.
+- `state` and PKCE overlap, and the text says so: PKCE also stops a login someone else started, if the other site supports it.
+- With SameSite=Strict the cookie is missing on the way back, but some browsers send it when nobody had to click at the other site. So the lesson says "logins break" and not "never works".
+- Wrong ideas it aims at: the button gives the site your password, the code is the token, a constant `state` is enough, a client secret makes PKCE pointless, an access token proves who someone is, the same email address is the same person.
+- Left out: mix-up attacks (RFC 9207), refresh tokens, DPoP and native apps. They only matter with more than one provider, or after this.
+
+Sources, checked on 2026-12-28: RFC 6749, RFC 6750 (section 3.1), RFC 7636, RFC 9700 (sections 2.1, 2.3, 2.4, 4.5 and 4.7) and OpenID Connect Core 1.0 (sections 2, 3.1.3.7 and 5.7).
 
 ### Passkeys (new)
 

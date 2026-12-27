@@ -125,7 +125,7 @@ export function Label({
   )
 }
 
-type Mood = "smile" | "flat" | "sad" | "oh"
+export type Mood = "smile" | "flat" | "sad" | "oh"
 const mouths: Record<Mood, string> = {
   smile: "M-6 0Q0 6 6 0",
   flat: "M-5 2H5",
@@ -133,7 +133,7 @@ const mouths: Record<Mood, string> = {
   oh: "M-3 2A3 3 0 1 0 3 2A3 3 0 1 0-3 2",
 }
 // `delay` holds a face back until the thing it reacts to has happened.
-const Mouth = ({
+export const Mouth = ({
   mood,
   x = 0,
   y,

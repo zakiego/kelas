@@ -85,6 +85,8 @@ Glossary, the same in every path:
 | print (a hash as a fingerprint) | sidik jari |
 | lock (what protects an account) | pengaman, because kunci is also the key |
 | reset link, spare key | link reset, kunci cadangan |
+| Continue with (the button) | Lanjutkan dengan |
+| half of a ticket (`state`) | potongan karcis |
 | pile (a stack), line (a queue) | tumpukan, antrean |
 | recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
 | ring (of a search) | lingkaran |
@@ -416,3 +418,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A phone shows the page on top while the keyboard is open. It sticks there and stays small, so the code below it still fits.
   - Listen only uses a voice that's on the device, because some browsers send the words for the other ones to a server. Without one the button isn't there, and the words still are. The thing being read gets an outline in the page.
   - A slip that browsers forgive without a word, like a tag that isn't closed, is only told when the answer is wrong. A right page is right.
+- 2026-12-28, scenes for logging in with another site: four drawn scenes in the auth world, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - They're in `oauth-scenes.tsx`. The print shop has an orange awning, the photo site a teal one, and a pipe under the street is what their servers tell each other. Ana's browser is the helper from CSRF, on his feet now: whatever goes through an address, he carries.
+  - One idea each: a house where one key opens every room or only one, a trip there and back, two halves of a torn ticket, and a secret that stays home while its fingerprint travels.
+  - Facts the drawings must keep: the token is the gold key and never touches the browser. The password is the big dark key and stays with Ana. In the ticket scene nobody breaks into Ana's account, she ends up in the attacker's drawer. The two prints are real SHA-256 hashes of two different texts. Don't put a real-looking secret in the code for them, the secret scan stops the pull request.
+  - Three marks: red dots are what an attacker does, teal is the shop, gold is the photo site handing something out.
+  - A fresh reader saw only the pictures and got the idea of all four. After that the browser holds the print up himself, the code visibly comes from the photo site, and the key in the last scene has a step of its own, because it looked like it came before the check.
