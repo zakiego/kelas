@@ -26,6 +26,8 @@ pnpm install
 pnpm dev
 ```
 
+`pnpm check:lessons` checks the lessons and `pnpm check:runner` the worker that runs a learner's code.
+
 ## Add a path
 
 1. Write it in English in `src/lessons/paths/`. Copy `go.ts` and change the lessons.
@@ -56,6 +58,17 @@ Progress is mirrored in the `kelas_progress` cookie, so the server can render it
 ### Step types
 
 Step types live in `src/lessons/types.ts`: `read`, `quiz`, `write`, `hash-lab`, `code` and `essay`. For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, and `page: true` gives a js step a stand-in `document` and `localStorage`. `visual: { kind: "plot" }` draws points and what the learner's code returns next to it, and `fold` hides the start of the given code when they've seen it before.
+
+A js step can have more than one file. `files` holds the given ones, and the learner writes `main.js`, or the one named in `file`. The code starts with `main.js`. Those steps load Sucrase, like TypeScript steps do.
+
+### How code runs
+
+`src/lib/script-runner.ts` is the worker. Promises and `await` are the browser's own, so everything runs in the real order. Only the clock is ours: a timer runs as soon as everything before it is done, and `Date.now()` says the time has passed. So a step can wait an hour and still answer at once.
+
+- `await` works at the top of a js step, like in a module.
+- Code that never ends stops after 2 seconds, and a timer that repeats forever after 10,000 turns. A promise that failed and wasn't caught is an error. One that never settles is only mentioned when the output is wrong too.
+- `console.log` shows objects as JSON, plus what JSON leaves out: `undefined`, `NaN`, an error, a promise.
+- After changing the worker, run `pnpm check:runner`. It runs the same programs in Node on the real clock and compares the order. Try it in a browser too, because Node lets some things pass that a browser refuses.
 
 The editor suggests names from the given code and from the lists in `src/lib/suggest-words.ts`. When a lesson needs a method or a component that isn't listed there, add it.
 
