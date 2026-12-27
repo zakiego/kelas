@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { sha256 } from "@/lib/sha256"
-import { Label, Move, type Point } from "./scene-kit"
+import { Badge, Label, Move, type Point } from "./scene-kit"
 
 // The world the hashing scenes play in: a teal room with a cream counter, where
 // texts are paper creatures and a hash is the print of their finger.
@@ -300,22 +300,12 @@ export function Arrow({
   )
 }
 
-const signs = {
-  same: "M-5-3.500H5M-5 3.500H5",
-  different: "M-5-3.500H5M-5 3.500H5M3.500-8-3.500 8",
-  no: "M-4.500-4.500 4.500 4.500M4.500-4.500-4.500 4.500",
-}
-export const Sign = ({ kind }: { kind: keyof typeof signs }) => (
-  <>
-    <circle r={13} fill={kind === "same" ? ink.dark : ink.rust} />
-    <path
-      d={signs[kind]}
-      fill="none"
-      stroke={ink.paper}
-      strokeWidth={2.6}
-      strokeLinecap="round"
-    />
-  </>
+export const Sign = ({ kind }: { kind: "same" | "different" | "no" }) => (
+  <Badge
+    kind={kind}
+    fill={kind === "same" ? ink.dark : ink.rust}
+    line={ink.paper}
+  />
 )
 
 // The room: a wall and a counter from `floor` down.

@@ -121,6 +121,35 @@ export function Label({
   )
 }
 
+const badges = {
+  same: "M-5-3.500H5M-5 3.500H5",
+  different: "M-5-3.500H5M-5 3.500H5M3.500-8-3.500 8",
+  yes: "M-5.500 .5-1.500 4.500 6-4",
+  no: "M-4.500-4.500 4.500 4.500M4.500-4.500-4.500 4.500",
+}
+// A round sign of 26 wide.
+export const Badge = ({
+  kind,
+  fill,
+  line,
+}: {
+  kind: keyof typeof badges
+  fill: string
+  line: string
+}) => (
+  <>
+    <circle r={13} fill={fill} />
+    <path
+      d={badges[kind]}
+      fill="none"
+      stroke={line}
+      strokeWidth={2.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </>
+)
+
 export type SceneProps = { at: number; wide: boolean }
 type Size = readonly [w: number, h: number]
 
