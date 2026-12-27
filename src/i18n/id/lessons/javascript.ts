@@ -3,7 +3,11 @@ import type { LessonTexts } from "@/lessons/all"
 export const javascript: LessonTexts["paths"]["javascript"] = {
   title: "Belajar JavaScript",
   summary: "Tulis baris kode pertamamu dan jalankan langsung di sini",
-  lang: "JavaScript",
+  levels: {
+    basic: {
+      goal: "menulis program kecil yang bisa memilih, mengulang, dan memakai ulang kode",
+    },
+  },
   lessons: {
     values: {
       title: "Nilai",
@@ -153,7 +157,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
       blocks: [
         {
           title: "Rak berisi nilai",
-          body: "Array itu rak dengan slot bernomor, dan slot pertamanya 0, bukan 1. `.push` menaruh item baru di ujung, dan `.length` memberi tahu jumlah itemnya.",
+          body: "Array itu rak dengan slot bernomor, dan slot pertamanya 0, bukan 1. `.push` menaruh item baru di ujung, dan `.length` memberi tahu jumlah itemnya. `const` menyegel nama raknya, bukan isinya, jadi kamu tetap bisa menambah.",
         },
         {
           title: "Cari slotnya",
@@ -263,6 +267,56 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
           question: "Apa yang dicetak kode ini?",
           options: ["Hi, name", "Hi, Budi", "greet"],
           why: '"Budi" masuk sebagai name, jadi bagian kosongnya terisi Budi',
+        },
+      ],
+    },
+    "checkpoint-basic": {
+      title: "Struk warung",
+      summary: "Jumlahkan belanjaan, potong diskon, lalu cetak",
+      blocks: [
+        {
+          title: "Warung camilan Ana",
+          body: "Ana menghitung tiap pesanan dengan tangan, dan kalau lagi ramai sering salah. Dia mau struk yang menghitung sendiri: jumlahkan harganya, potong diskon untuk pesanan besar, lalu cetak tiap barisnya. Kamu membuatnya bagian demi bagian.",
+        },
+        {
+          title: "Jumlahkan",
+          prompt:
+            "Tulis isi `total`, supaya mengembalikan jumlah harga dari pesanan apa pun",
+          cases: ["pesanannya cuma satu barang", "belum ada yang dipesan"],
+          hints: [
+            "Kamu butuh sesuatu yang mulai dari nol dan bertambah di tiap harga",
+            "Itu berarti satu variabel, loop yang mengubahnya, dan satu baris terakhir yang mengembalikannya",
+            "Mulai sum dari 0 sebelum loop, tambahkan tiap harga di dalamnya, lalu return sum setelahnya",
+          ],
+        },
+        {
+          title: "Diskon",
+          prompt:
+            "Pesanan 50 ke atas dapat potongan 10. Tulis isi `toPay`, dan biarkan `total` yang menjumlahkan",
+          cases: ["ada yang beli satu barang seharga 100", "pesanannya kosong"],
+          hints: [
+            "Cari tahu dulu berapa harga pesanannya, baru putuskan",
+            "Kamu bisa memanggil total di dalam toPay dan menyimpan jawabannya di variabel. Kalau pas 50, dapat diskon atau tidak?",
+            "Simpan total(prices) di const. Kalau 50 atau lebih, return nilainya dikurangi 10. Setelah if, return apa adanya",
+          ],
+        },
+        {
+          title: "Cetak struknya",
+          prompt:
+            "Cetak satu baris untuk tiap harga, bernomor mulai dari 1, lalu baris terakhir berisi yang harus dibayar. Tulisan di struknya `To pay`",
+          cases: ["pesanannya 5, 12, dan 3"],
+          hints: [
+            "Loop memberimu harganya, tapi bukan nomornya. Siapa yang menghitung?",
+            "Simpan nomor baris di variabel. Baris terakhir cuma dicetak sekali, jadi letaknya di mana?",
+            "Mulai line dari 1, cetak bersama harganya di template string, lalu tambah 1. Setelah loop, cetak To pay: dan toPay(prices)",
+          ],
+        },
+        {
+          title: "Diubah teman",
+          question:
+            "Seorang teman membuat sum di `total` dengan const, bukan let. Apa yang terjadi pada pesanan 12, 8, 5?",
+          options: ["Hasilnya tetap 25", "Hasilnya 0", "Berhenti dengan error"],
+          why: "Harga pertama saja sudah mencoba mengisi ulang kotak yang disegel",
         },
       ],
     },

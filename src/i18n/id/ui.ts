@@ -51,6 +51,22 @@ export const ui: Ui = {
     roadmapProgress: "Progres roadmap",
   },
 
+  levels: {
+    names: {
+      basic: "Dasar",
+      intermediate: "Menengah",
+      advanced: "Lanjutan",
+    },
+    range: (first, last) =>
+      `${ui.levels.names[first]} sampai ${ui.levels.names[last]}`,
+    goal: (goal) => `Setelah ini kamu bisa ${goal}`,
+    needs: (needs) => `Sebaiknya sudah tahu: ${needs}`,
+    checkpoint: "Checkpoint",
+    passed: "Lulus",
+    skip: "Langsung ke checkpoint",
+    doneOf: (n, total) => `${n} dari ${total}`,
+  },
+
   meta: {
     title: "Kelas: belajar web sambil diutak-atik",
     description:
@@ -112,12 +128,15 @@ export const ui: Ui = {
     alsoStarted: "Materi lain yang sudah dimulai",
     pickAnother: "Pilih materi lain",
     finished: (path) => `Materi ${path} selesai`,
+    passed: (path, level) => `Kamu lulus ${path}, level ${level}`,
     allFinished: "Semua materi sudah selesai",
     review: "Ulangi materi",
   },
 
   roadmap: {
     doneOf: (n, total) => `${n} dari ${total} pelajaran`,
+    skipped: (n) => `${n} dilewati`,
+    tracks: "Jalur belajar",
     stages: "Tahapan",
     here: "Kamu di sini",
   },
@@ -132,7 +151,11 @@ export const ui: Ui = {
     finishFirst: (title) => `Selesaikan ${title} dulu`,
     lessonComplete: "Pelajaran selesai",
     pathComplete: "Materi selesai",
+    levelPassed: (level) => `Lulus level ${level}`,
+    lessonsStay: "Pelajaran yang kamu lewati tetap terbuka",
     next: "Berikutnya",
+    startLevel: (level) => `Mulai level ${level}`,
+    startPath: (path) => `Berikutnya: ${path}`,
     findAnother: "Cari materi lain",
   },
 
@@ -140,6 +163,7 @@ export const ui: Ui = {
     replay: "Ulangi",
     leave: "Keluar dari pelajaran",
     progress: "Progres pelajaran",
+    noHelp: "Kamu langsung ke checkpoint, jadi tidak ada petunjuk",
     selectToAsk: "Pilih teks untuk menanyakannya",
     kinds: {
       read: "Pelajari",
@@ -186,6 +210,7 @@ export const ui: Ui = {
     offline:
       "Ada bagian aplikasi yang gagal dimuat, jadi percobaan ini tidak dihitung. Cek koneksimu, lalu tekan Jalankan lagi",
     hint: (n) => `Petunjuk ${n}.`,
+    noHints: "Bingung? Caranya ada di pelajaran sebelum ini",
     oneWay: "Ini salah satu cara menulisnya. Sekarang ketik sendiri",
     untyped: (name) => `${name} belum punya type`,
     alsoWhen: (when, want, got) =>
@@ -199,6 +224,7 @@ export const ui: Ui = {
     left: (n) => `sisa ${n}`,
     yours: "Jawabanmu",
     sample: "Contoh jawaban",
+    sampleThenYou: "Contoh jawaban. Sekarang tulis dengan caramu sendiri",
     notYet: "Belum.",
     busy: "Kamu sudah memeriksa berkali-kali. Tunggu semenit, lalu coba lagi.",
     down: "Pemeriksaannya lagi bermasalah. Jawabanmu masih ada di sini, jadi coba lagi.",

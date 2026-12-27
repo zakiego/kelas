@@ -9,15 +9,38 @@ import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
 
 export const lessons: LessonTexts = {
-  roadmap: {
-    title: "Web developer",
-    summary: "Dari baris JavaScript pertamamu sampai cara login tetap aman",
-    stages: [
-      "Tulis kode",
-      "Tambahkan type",
-      "Bangun UI",
-      "Cara web menyimpan data",
-    ],
+  tracks: {
+    web: {
+      title: "Web developer",
+      summary: "Dari baris JavaScript pertamamu sampai cara login tetap aman",
+      stages: [
+        "Tulis kode",
+        "Tambahkan type",
+        "Bangun UI",
+        "Cara web menyimpan data",
+        "Buat orang bisa login",
+      ],
+    },
+    cs: {
+      title: "Ilmu komputer",
+      summary: "Kenapa ada kode yang tetap cepat walau datanya bertambah",
+      stages: ["Tulis kode", "Ubah apa pun jadi angka", "Temukan dengan cepat"],
+    },
+    security: {
+      title: "Keamanan",
+      summary: "Bagaimana login dibobol, dan cara membuat yang tahan",
+      stages: [
+        "Tulis kode",
+        "Bahan dasarnya",
+        "Bobol, lalu perbaiki",
+        "Jelaskan alasan pilihanmu",
+      ],
+    },
+    backend: {
+      title: "Backend",
+      summary: "Bangun bagian yang tidak pernah dilihat pengguna",
+      stages: ["Tulis kode", "Cari data dengan cepat", "Buat orang bisa login"],
+    },
   },
   paths: {
     javascript,

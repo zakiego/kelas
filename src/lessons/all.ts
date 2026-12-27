@@ -5,7 +5,7 @@ import {
   translatePath,
   type AnyPathText,
   type PathText,
-  type RoadmapText,
+  type TrackTexts,
 } from "@/i18n/lesson-text"
 import { auth } from "./paths/auth"
 import { go } from "./paths/go"
@@ -15,32 +15,27 @@ import { javascript } from "./paths/javascript"
 import { jwt } from "./paths/jwt"
 import { typescript } from "./paths/typescript"
 import { uiSdk } from "./paths/ui-sdk"
-import { defineRoadmap, type Outline, type Path } from "./types"
+import { tracks } from "./tracks"
+import type { LevelOutline, Outline, Path } from "./types"
 
-const roadmap = defineRoadmap({
-  slug: "web",
-  title: "Web developer",
-  summary: "From your first line of JavaScript to how logins stay safe",
-  stages: [
-    { title: "Write code", paths: [javascript] },
-    { title: "Add types", paths: [typescript] },
-    { title: "Build UI", paths: [uiSdk] },
-    {
-      title: "How the web keeps data",
-      paths: [hashing, hashTables, jwt, auth],
-    },
-  ],
-})
+// The order they're listed in on the Paths page.
+const paths = [
+  javascript,
+  typescript,
+  uiSdk,
+  hashing,
+  hashTables,
+  jwt,
+  auth,
+  go,
+] as const
 
-// Paths outside the roadmap. They're listed after it.
-const others = [go] as const
-
-type AnyPath =
-  (typeof roadmap)["stages"][number]["paths"][number] | (typeof others)[number]
+type AnyPath = (typeof paths)[number]
+export type PathSlug = AnyPath["slug"]
 
 // Everything a translation has to cover, checked by the compiler.
 export type LessonTexts = {
-  roadmap: RoadmapText<typeof roadmap>
+  tracks: TrackTexts<typeof tracks>
   paths: { [P in AnyPath as P["slug"]]: PathText<P> }
 }
 
@@ -48,37 +43,35 @@ export type LessonTexts = {
 // written in.
 export function buildLessons(texts?: LessonTexts) {
   const words = texts?.paths as Record<string, AnyPathText> | undefined
-  const inLang = (path: Path) =>
-    words ? translatePath(path, words[path.slug]) : path
-
-  const stages = roadmap.stages.map((s, i) => ({
-    title: texts?.roadmap.stages[i] ?? s.title,
-    paths: s.paths.map((p) => p.slug as string),
-  }))
   return {
-    // Roadmap paths first, in roadmap order, then the ones outside it.
-    paths: [...roadmap.stages.flatMap((s) => [...s.paths]), ...others].map(
-      inLang
+    paths: paths.map((path: Path) =>
+      words ? translatePath(path, words[path.slug]) : path
     ),
-    roadmap: {
-      slug: roadmap.slug,
-      title: texts?.roadmap.title ?? roadmap.title,
-      summary: texts?.roadmap.summary ?? roadmap.summary,
-      stages,
-    },
+    tracks: tracks.map((track) => {
+      const text = texts?.tracks[track.slug] ?? track
+      return {
+        slug: track.slug,
+        title: text.title,
+        summary: text.summary,
+        stages: track.stages.map((stage, i) => ({
+          title: texts?.tracks[track.slug].stages[i] ?? stage.title,
+          parts: stage.parts.map((part) => ({ ...part })),
+        })),
+      }
+    }) as unknown as Outline["tracks"],
   }
 }
 
-export const outlineOf = ({
-  paths,
-  roadmap: road,
-}: ReturnType<typeof buildLessons>): Outline => ({
-  paths: paths.map((p) => ({
+export const outlineOf = (all: ReturnType<typeof buildLessons>): Outline => ({
+  paths: all.paths.map((p) => ({
     ...p,
-    lessons: p.lessons.map(({ blocks, ...l }) => ({
-      ...l,
-      steps: blocks.length,
+    levels: p.levels.map((level): LevelOutline => ({
+      ...level,
+      lessons: level.lessons.map(({ blocks, ...l }) => ({
+        ...l,
+        steps: blocks.length,
+      })),
     })),
   })),
-  roadmap: road,
+  tracks: all.tracks,
 })

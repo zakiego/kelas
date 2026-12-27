@@ -3,30 +3,42 @@ import {
   Link,
   createFileRoute,
   notFound,
+  redirect,
   useNavigate,
 } from "@tanstack/react-router"
 import { LockIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FinishLink, FocusPlayer } from "@/components/lesson/focus-player"
 import { lessonsIn, useLang, useLessons, useUi } from "@/i18n"
-import { english, progressKey } from "@/lessons"
+import { english } from "@/lessons"
 import { loadSteps, stepsOf } from "@/lessons/text"
 import { readSnapshot, saveLast, useSnapshot } from "@/hooks/use-progress"
+import { allStats, nextLesson, pathAfter, trackFor } from "@/lib/learner"
+import { readTrack } from "@/lib/track"
 
 export const Route = createFileRoute("/paths/$path/$lesson")({
   // Before every render, also when going back after a change of language. Nothing to
   // wait for once the path's steps are here.
-  beforeLoad: ({ params, context }) => loadSteps(context.lang, params.path),
-  loader: ({ params }) => {
-    if (!english.getPathLesson(params.path, params.lesson)) throw notFound()
-    return {
-      path: params.path,
-      lesson: params.lesson,
-      snapshot: readSnapshot(),
+  beforeLoad: ({ params, context }) => {
+    if (!english.getLesson(params.path, params.lesson)) {
+      // A lesson that moved keeps its old links.
+      const now = english.findLesson(`${params.path}/${params.lesson}`)
+      if (!now) throw notFound()
+      throw redirect({
+        to: "/paths/$path/$lesson",
+        params: { path: now.path.slug, lesson: now.lesson.slug },
+      })
     }
+    return loadSteps(context.lang, params.path)
   },
+  loader: ({ params }) => ({
+    path: params.path,
+    lesson: params.lesson,
+    snapshot: readSnapshot(),
+    track: readTrack(),
+  }),
   head: ({ params, match }) => {
-    const hit = lessonsIn(match.context.lang).getPathLesson(
+    const hit = lessonsIn(match.context.lang).getLesson(
       params.path,
       params.lesson
     )
@@ -42,37 +54,51 @@ export const Route = createFileRoute("/paths/$path/$lesson")({
   component: PathLessonPage,
 })
 
+// Each lesson starts fresh, so nothing on it is carried over to the next one.
 function PathLessonPage() {
+  const { path, lesson } = Route.useLoaderData()
+  return <PathLesson key={`${path}/${lesson}`} />
+}
+
+function PathLesson() {
   const params = Route.useLoaderData()
   const navigate = useNavigate()
-  const t = useUi().path
+  const ui = useUi()
+  const t = ui.path
   const lang = useLang()
-  const { getPathLesson } = useLessons()
-  const { path, lesson, index, prev } = getPathLesson(
-    params.path,
-    params.lesson
-  )!
-  const { progress } = useSnapshot(params.snapshot)
+  const { paths, tracks, getLesson } = useLessons()
+  const { path, lesson } = getLesson(params.path, params.lesson)!
+  const all = allStats(paths, useSnapshot(params.snapshot))
+  const stats = all.find((s) => s.path === path)!
+  const level = stats.levels.find((l) => l.level.lessons.includes(lesson))!
+  const at = level.lessons.findIndex((l) => l.lesson === lesson)
+  const mine = level.lessons[at]
+  const prev = level.lessons.at(at - 1)!.lesson
   const toPath = () =>
     navigate({ to: "/paths/$path", params: { path: path.slug } })
-  const steps = (slug: string) => progress[progressKey(path.slug, slug)] ?? []
-  // Next skips lessons already finished, so a learner coming back goes straight
-  // to what's left. With nothing left, it goes on to the following lesson, so a
-  // finished path can be reviewed in order.
-  const later = path.lessons.slice(index + 1)
-  const next = later.find((l) => steps(l.slug).length < l.steps) ?? later.at(0)
 
-  // A lesson opens once the one before it is passed.
-  const locked =
-    !!prev &&
-    steps(prev.slug).length < prev.steps &&
-    steps(lesson.slug).length < lesson.steps
+  const next = nextLesson(stats, lesson.slug)
+  // The next lesson starts another level.
+  const up = stats.levels.find(
+    (l) => l !== level && next && l.level.lessons.includes(next)
+  )
+  const after = pathAfter(
+    trackFor(tracks, params.track, path.slug),
+    all,
+    path.slug,
+    true
+  )
+  const name = ui.levels.names[level.level.id]
+  const skipped = level.lessons.some((l) => !l.finished && l !== mine)
+
+  // Someone skipping ahead gets no help, see FocusPlayer.
+  const solo = !!lesson.checkpoint && !mine.finished && skipped
 
   useEffect(() => {
     saveLast(path.slug, lesson.slug)
   }, [path.slug, lesson.slug])
 
-  if (locked && prev) {
+  if (!mine.open) {
     return (
       <div className="flex min-h-svh flex-col">
         <header className="px-3 pt-3">
@@ -110,12 +136,26 @@ function PathLessonPage() {
 
   return (
     <FocusPlayer
-      key={lesson.slug}
       blocks={stepsOf(lang, path.slug, lesson.slug)!}
-      progressKey={progressKey(path.slug, lesson.slug)}
-      initialDone={steps(lesson.slug)}
+      progressKey={lesson.key}
+      initialDone={params.snapshot.progress[lesson.key] ?? []}
+      solo={solo}
+      mustPass={lesson.checkpoint}
       onExit={toPath}
-      finishTitle={next ? t.lessonComplete : t.pathComplete}
+      finishTitle={
+        !lesson.checkpoint
+          ? t.lessonComplete
+          : stats.finished
+            ? t.pathComplete
+            : t.levelPassed(name)
+      }
+      finishNote={
+        lesson.checkpoint
+          ? skipped
+            ? t.lessonsStay
+            : undefined
+          : `${path.title} · ${name} · ${ui.levels.doneOf(level.done, level.lessons.length)}`
+      }
       next={
         next ? (
           <FinishLink
@@ -126,7 +166,17 @@ function PathLessonPage() {
               />
             }
           >
-            {t.next}
+            {up && !up.started
+              ? t.startLevel(ui.levels.names[up.level.id])
+              : t.next}
+          </FinishLink>
+        ) : after ? (
+          <FinishLink
+            render={
+              <Link to="/paths/$path" params={{ path: after.path.slug }} />
+            }
+          >
+            {t.startPath(after.path.title)}
           </FinishLink>
         ) : (
           <FinishLink render={<Link to="/paths" />}>{t.findAnother}</FinishLink>

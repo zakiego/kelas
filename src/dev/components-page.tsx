@@ -49,7 +49,7 @@ import { cn } from "@/lib/utils"
 
 const kindLabel = en.player.kinds
 const allBlocks = buildLessons().paths.flatMap((p) =>
-  p.lessons.flatMap((l) => l.blocks)
+  p.levels.flatMap((v) => v.lessons.flatMap((l) => l.blocks))
 )
 const firstOfKind = Object.keys(kindLabel).flatMap((kind) => {
   const block = allBlocks.find((b) => b.kind === kind)

@@ -27,6 +27,11 @@ type Props = {
   check: (answer: string, signal: AbortSignal) => Promise<EssayReply>
   done?: boolean
   onDone: () => void
+  // Never offers the sample answer.
+  solo?: boolean
+  // The sample can be read after some tries, but the learner still has to write
+  // their own.
+  mustPass?: boolean
 }
 
 // Real tries before the sample answer is on offer, so nobody stays stuck.
@@ -63,6 +68,8 @@ export function EssayBlock({
   check,
   done = false,
   onDone,
+  solo = false,
+  mustPass = false,
 }: Props) {
   const ui = useUi()
   const t = ui.essay
@@ -83,6 +90,7 @@ export function EssayBlock({
   // The last answer that got a grade. Checking the same words again is pointless.
   const [graded, setGraded] = useState("")
   const [finished, setFinished] = useState(done)
+  const [peeked, setPeeked] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
   const request = useRef<AbortController | null>(null)
   const id = useId()
@@ -188,6 +196,9 @@ export function EssayBlock({
         ) : null}
       </div>
 
+      {peeked && !finished && (
+        <Written label={t.sampleThenYou}>{sample}</Written>
+      )}
       {finished ? (
         <Written label={t.sample}>{sample}</Written>
       ) : (
@@ -200,10 +211,25 @@ export function EssayBlock({
                 ? ui.common.tryAgain
                 : ui.common.check}
           </Button>
-          {!checking && (tries >= TRIES || fails >= FAILS) && (
+          {/* When the check itself is down, comparing finishes the step, so it never
+ holds anyone up. Someone skipping ahead still has the lessons. */}
+          {!checking && fails >= FAILS && !solo ? (
             <Button variant="ghost" type="button" onClick={finish}>
-              {fails >= FAILS ? t.compare : t.showSample}
+              {t.compare}
             </Button>
+          ) : (
+            !checking &&
+            tries >= TRIES &&
+            !solo &&
+            !peeked && (
+              <Button
+                variant="ghost"
+                type="button"
+                onClick={mustPass ? () => setPeeked(true) : finish}
+              >
+                {t.showSample}
+              </Button>
+            )
           )}
         </div>
       )}

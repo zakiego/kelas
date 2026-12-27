@@ -94,45 +94,57 @@ export type Block =
       visual?: "buckets"
     }
 
+export const LEVELS = ["basic", "intermediate", "advanced"] as const
+export type LevelId = (typeof LEVELS)[number]
+
 export type Lesson = {
   slug: string
   title: string
   summary: string
   minutes: number
+  // The task at the end of a level. It's open from the start, and passing it passes
+  // the level.
+  checkpoint?: true
+  // Every address this lesson had before, the first one first, like
+  // "hashing/build". Old links go to the new address, and progress stays saved
+  // under the first one, so nobody loses it.
+  was?: readonly [string, ...string[]]
   blocks: Block[]
+}
+
+export type Level = {
+  id: LevelId
+  // Finishes "After this you can".
+  goal: string
+  // What to know first, when that isn't nothing.
+  needs?: string
+  lessons: Lesson[]
 }
 
 export type Path = {
   slug: string
   title: string
   summary: string
-  lang: string
-  lessons: Lesson[]
+  // Only the levels that exist, in order.
+  levels: Level[]
 }
 
-// A roadmap is a goal made of stages, each stage one or more paths, taken in order.
-export type Roadmap = {
+// A track is a goal made of stages, taken in order. A path can be in many tracks, or
+// only some of its levels.
+export type Track = {
   slug: string
   title: string
   summary: string
-  stages: { title: string; paths: Path[] }[]
+  stages: { title: string; parts: { path: string; levels?: LevelId[] }[] }[]
 }
 
 // What every page has: each path and lesson, with how many steps a lesson has instead
 // of the steps.
 export type LessonOutline = Omit<Lesson, "blocks"> & { steps: number }
-export type PathOutline = Omit<Path, "lessons"> & { lessons: LessonOutline[] }
-export type Outline = {
-  paths: PathOutline[]
-  // Paths by slug.
-  roadmap: Omit<Roadmap, "stages"> & {
-    stages: { title: string; paths: string[] }[]
-  }
-}
+export type LevelOutline = Omit<Level, "lessons"> & { lessons: LessonOutline[] }
+export type PathOutline = Omit<Path, "levels"> & { levels: LevelOutline[] }
+export type Outline = { paths: PathOutline[]; tracks: Track[] }
 
-// These keep the exact slugs and step counts in the type, so the compiler can tell
+// This keeps the exact slugs and step counts in the type, so the compiler can tell
 // when a translation misses something.
 export const definePath = <const TPath extends Path>(path: TPath) => path
-export const defineRoadmap = <const TRoadmap extends Roadmap>(
-  roadmap: TRoadmap
-) => roadmap

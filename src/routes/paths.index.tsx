@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { CheckIcon } from "lucide-react"
 import { AppShell } from "@/components/app-shell"
+import { LevelMark, useLevelRange } from "@/components/level"
 import { PathPicture, pathHue } from "@/components/path-picture"
 import { uiIn, useLessons, useUi } from "@/i18n"
 import { readSnapshot, useSnapshot } from "@/hooks/use-progress"
@@ -14,16 +15,17 @@ export const Route = createFileRoute("/paths/")({
   component: PathsPage,
 })
 
-// The place to browse: what each path is about and how long it takes. How far
+// The place to browse: what each path is about, how deep it goes and how long it
+// takes. How far
 // the learner is lives on Home and the roadmap, so here only finished paths say so.
 function PathsPage() {
   const { paths } = useLessons()
-  const { progress } = useSnapshot(Route.useLoaderData().snapshot)
+  const snap = useSnapshot(Route.useLoaderData().snapshot)
 
   return (
     <AppShell title={useUi().nav.paths}>
       <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
-        {allStats(paths, progress).map((s) => (
+        {allStats(paths, snap).map((s) => (
           <PathTile key={s.path.slug} stats={s} />
         ))}
       </ul>
@@ -31,9 +33,9 @@ function PathsPage() {
   )
 }
 
-function PathTile({ stats: { path, done, total } }: { stats: PathStats }) {
+function PathTile({ stats: { path, finished } }: { stats: PathStats }) {
   const t = useUi().common
-  const minutes = path.lessons.reduce((m, l) => m + l.minutes, 0)
+  const range = useLevelRange(path.levels)
   return (
     <li
       style={pathHue(path.slug)}
@@ -53,18 +55,22 @@ function PathTile({ stats: { path, done, total } }: { stats: PathStats }) {
         <p className="hidden text-[0.8125rem] text-pretty text-(--pic-ink) sm:block">
           {path.summary}
         </p>
-        <p className="mt-auto flex items-center gap-1.5 pt-1 text-[0.8125rem] text-(--pic-ink)">
-          {done === total ? (
-            <>
+        <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[0.8125rem] text-(--pic-ink)">
+          <span className="flex items-center gap-1.5">
+            <LevelMark level={path.levels.at(-1)!.id} />
+            {range}
+          </span>
+          {finished ? (
+            <span className="flex items-center gap-1.5">
               <CheckIcon
                 className="size-4"
                 strokeWidth={3}
                 aria-hidden="true"
               />
               {t.done}
-            </>
+            </span>
           ) : (
-            t.minutes(minutes)
+            t.minutes(path.minutes)
           )}
         </p>
       </div>

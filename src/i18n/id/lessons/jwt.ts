@@ -4,7 +4,12 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
   title: "Cara kerja JWT",
   summary:
     "Bagaimana situs mengingat kamu sudah login, dan kenapa tidak bisa dipalsukan",
-  lang: "Pemula",
+  levels: {
+    basic: {
+      goal: "membaca token, mengeceknya, dan menjelaskan kenapa token tidak bisa dipalsukan",
+      needs: "Function di JavaScript, dan apa itu hash",
+    },
+  },
   lessons: {
     what: {
       title: "Apa itu token",
@@ -69,7 +74,7 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
       blocks: [
         {
           title: "Di-encode, bukan disembunyikan",
-          body: "Payload ditulis dalam base64. Itu seperti menulis catatan dengan sandi yang kuncinya dipegang semua orang. `atob` mengubahnya kembali jadi teks, jadi siapa pun yang memegang token bisa membacanya.",
+          body: "Payload ditulis dalam base64url. Itu seperti menulis catatan dengan sandi yang kuncinya dipegang semua orang. `atob` mengubah yang sederhana seperti ini kembali jadi teks, jadi siapa pun yang memegang token bisa membacanya.",
         },
         {
           title: "Baca siapa orangnya",
@@ -89,7 +94,7 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
             "Jangan, siapa pun yang punya token bisa membacanya",
             "Boleh kalau password-nya pendek",
           ],
-          why: "base64 bukan gembok. Sekali panggil atob, isinya terbaca",
+          why: "base64url bukan gembok. Satu baris kode sudah bisa membacanya",
         },
       ],
     },
@@ -151,6 +156,56 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
             "Siapa pun yang membaca token",
           ],
           why: "Kalau user punya secret-nya, mereka bisa menyegel token palsu sendiri",
+        },
+      ],
+    },
+    "checkpoint-basic": {
+      title: "Gerbang festival",
+      summary: "Pindai token dan putuskan siapa yang masuk",
+      blocks: [
+        {
+          title: "Kamu yang jaga gerbang",
+          body: "Sebuah festival mengganti gelangnya dengan token di ponsel. Tiap token itu JWT yang berisi siapa pemiliknya, area mana yang boleh dia masuki, dan kapan berakhir. Kamu menulis pemindai di gerbang, dan pasti ada yang coba-coba.",
+        },
+        {
+          title: "Baca tiketnya",
+          prompt:
+            "Tulis isi `read`. Dia menerima token dan mengembalikan payload-nya sebagai teks yang bisa dibaca orang",
+          cases: ["Budi punya tiket untuk panggung"],
+          hints: [
+            "Dua langkah: ambil bagian yang tepat, lalu buat bisa dibaca",
+            "Bagian-bagiannya ada di antara titik, dan slot mulai dari 0. Lalu ada satu function yang mengubah base64url kembali jadi teks",
+            "Return atob dari slot 1 token yang di-split di titiknya",
+          ],
+        },
+        {
+          title: "Buka atau tidak",
+          prompt:
+            "Pemindai menyegel ulang token itu dan mendapat `seal`. Tulis isi `gate`: kembalikan `fake` kalau signature di token berbeda, `expired` kalau waktunya sudah lewat, dan `come in` untuk sisanya. `!==` artinya tidak sama",
+          cases: [
+            "token palsu yang juga sudah kedaluwarsa",
+            "berakhir tepat di detik ini",
+            "berakhir satu detik lagi",
+          ],
+          hints: [
+            "Ada tiga jawaban, dan segel dicek paling dulu. Bisakah kamu percaya waktu yang tertulis di token palsu?",
+            "Signature itu bagian ketiga dari token",
+            'Kalau slot 2 dari token yang di-split !== seal, return "fake". Kalau exp <= now, return "expired". Setelah itu, return "come in"',
+          ],
+        },
+        {
+          title: "Dari kemah ke panggung",
+          question:
+            "Seorang tamu mengganti camp jadi stage di payload tokennya sendiri, dan signature-nya dibiarkan. Apa kata pemindainya?",
+          options: ["Palsu", "Silakan masuk, ke panggung", "Kedaluwarsa"],
+          why: "Segelnya dibuat dari payload yang lama. Kalau yang sudah diubah disegel ulang, signature-nya jadi beda",
+        },
+        {
+          title: "Nomor kartu",
+          question:
+            "Panitia mau menaruh nomor kartu bank semua orang di token, supaya bisa dipakai bayar makanan. Katanya token itu disegel, jadi aman. Apa yang kamu katakan ke mereka?",
+          sample:
+            "Segel cuma menunjukkan kalau ada yang mengubah token. Segel tidak menyembunyikan apa pun, karena payload itu base64url dan siapa pun bisa mengubahnya kembali jadi teks. Jadi siapa pun yang mendapat tokennya bisa membaca nomor kartunya. Simpan nomor itu di server, dan di token cukup nama atau nomor tamunya.",
         },
       ],
     },

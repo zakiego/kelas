@@ -1,5 +1,5 @@
 import type { Corner, Size } from "@/components/lesson/tutor/use-window"
-import type { Block } from "@/lessons/types"
+import type { Block, LevelId } from "@/lessons/types"
 import type { CodeSize } from "@/lib/code-size"
 
 // Every word of the app outside the lessons. `Ui` is the shape a translation has
@@ -48,6 +48,23 @@ export const en = {
     lessons: (n: number) => `${n} ${n === 1 ? "lesson" : "lessons"}`,
     pathProgress: "Path progress",
     roadmapProgress: "Roadmap progress",
+  },
+
+  levels: {
+    names: {
+      basic: "Basic",
+      intermediate: "Intermediate",
+      advanced: "Advanced",
+    } satisfies Record<LevelId, string> as Record<LevelId, string>,
+    range: (first: LevelId, last: LevelId): string =>
+      `${en.levels.names[first]} to ${en.levels.names[last]}`,
+    // `goal` comes from the lessons.
+    goal: (goal: string) => `After this you can ${goal}`,
+    needs: (needs: string) => `Good to know first: ${needs}`,
+    checkpoint: "Checkpoint",
+    passed: "Passed",
+    skip: "Skip to the checkpoint",
+    doneOf: (n: number, total: number) => `${n} of ${total}`,
   },
 
   meta: {
@@ -110,12 +127,15 @@ export const en = {
     alsoStarted: "Also started",
     pickAnother: "Pick another path",
     finished: (path: string) => `You finished ${path}`,
+    passed: (path: string, level: string) => `You passed ${path}, ${level}`,
     allFinished: "You finished every path",
     review: "Review a path",
   },
 
   roadmap: {
     doneOf: (n: number, total: number) => `${n} of ${total} lessons`,
+    skipped: (n: number) => `${n} skipped`,
+    tracks: "Tracks",
     stages: "Stages",
     here: "You're here",
   },
@@ -130,7 +150,12 @@ export const en = {
     finishFirst: (title: string) => `Finish ${title} first`,
     lessonComplete: "Lesson complete",
     pathComplete: "Path complete",
+    levelPassed: (level: string) => `${level} passed`,
+    // For someone who passed the checkpoint without the lessons.
+    lessonsStay: "The lessons you skipped stay open",
     next: "Next",
+    startLevel: (level: string) => `Start ${level}`,
+    startPath: (path: string) => `Next: ${path}`,
     findAnother: "Find another path",
   },
 
@@ -138,6 +163,7 @@ export const en = {
     replay: "Replay",
     leave: "Leave lesson",
     progress: "Lesson progress",
+    noHelp: "You're here before the lessons, so there are no hints",
     selectToAsk: "Select text to ask about it",
     kinds: {
       read: "Learn",
@@ -185,6 +211,7 @@ export const en = {
     offline:
       "Part of the app didn't load, so this try doesn't count. Check your connection and press Run again",
     hint: (n: number) => `Hint ${n}.`,
+    noHints: "Stuck? The lessons before this one teach it",
     oneWay: "One way to write it. Now type it in yourself",
     untyped: (name: string) => `${name} has no type written on it`,
     // `when` comes from the lesson. The outputs are what the code prints, and an
@@ -200,6 +227,7 @@ export const en = {
     left: (n: number) => `${n} left`,
     yours: "Your answer",
     sample: "Sample answer",
+    sampleThenYou: "Sample answer. Now say it your own way",
     notYet: "Not yet.",
     busy: "That's a lot of checks in a row. Wait a minute, then try again.",
     down: "The check isn't working right now. Your answer is still here, so try again.",
