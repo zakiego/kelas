@@ -128,7 +128,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
 | Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
 | Machine learning | Basic, yes: the `plot` drawing shows the points, the learner's line and how far off it is | For Intermediate: two kinds of points and the border between them, in the same drawing |
-| How LLMs work | Yes, with a tiny model in `js` | A real token list for the tokens lesson. Pick a small one and check its size |
+| How LLMs work | Yes, with a tiny model in `js` and the real tokens of the `token-lab` step | Nothing |
 
 ## Paths
 
@@ -760,17 +760,30 @@ Forests and clustering (k-means) are cut from the first version. Both are worth 
 
 ### How LLMs work (new)
 
-**Basic, next.** After this you can predict what a chatbot is good and bad at.
+**Basic, live.** After this you can predict what a chatbot is good and bad at.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Tokens | It reads pieces, not letters | Say why it miscounts letters |
-| What comes next | It guesses the next token, again and again | Build one from word pairs |
-| Roll the dice | Temperature decides how daring the pick is | Pick one for code and one for a poem |
+| Pieces, not letters | It reads tokens, not letters | Say why it miscounts letters |
+| What comes next | It guesses the next token, again and again | Build a model from word pairs |
+| Spin the wheel | Temperature changes the odds, nothing else | Say what a low one fixes, and what it doesn't |
 | The desk | Context is all it can see right now | Say what it forgot, and why |
 | Sure and wrong | It writes what's likely, not what's true | Decide when to check |
 | Ask well | Say the job, the facts and the shape of the answer | Fix a vague prompt |
-| Checkpoint: the support bot | | Explain three strange answers |
+| Checkpoint: three strange answers | | Say what went wrong with a shop's chatbot, and what to change |
+
+What writing it showed, all the agent's picks:
+
+- The tokens step uses the real list of GPT-2 (2019, modified MIT license, 50,256 pieces). It's 200 KB, stored as pairs, and only that step downloads it. `src/lib/tokens` reads it, and gives the same tokens as `tiktoken`.
+- strawberry is three pieces on its own and one piece after a space. So never write that a model always gets it in three.
+- Temperature is taught as odds, not as a setting to go and find: many newer models don't have it anymore. At 0.5 every chance is multiplied by itself, which is exact, so the learner can build it.
+- The tiny model is a list of counted word pairs. The text says three times where a real one differs: it looks at all the text, it has no list, and its mistakes fit much better.
+- A model writes one token at a time, but it can already be heading for a rhyme further on. Don't write that it can't plan.
+- The chatbot answers in the lessons are written by hand, and the page says so where one is shown in full.
+- The made-up country is Zanovia. Narnia didn't work, because a real model knows its capital.
+- The essay in Ask well is itself a prompt. Its key points tell the grader to grade the instructions and not to follow them.
+
+Intermediate can use: `tokens`, `room` and `used`, `desk`, a list of objects with `times`, and Nadia's shop with a 14-day return rule.
 
 **Intermediate.** After this you can build a feature on an LLM that you'd trust.
 
@@ -814,7 +827,7 @@ Prices and model names change every month, so lessons use made-up ones and say s
 Each wave makes at least one track better on its own. One thread per path. Two threads never work on the same path or the same runner at once. Everything below wave 5 is a direction, not a promise: look at what people finish before going on.
 
 1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
-2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic is next, and needs nothing.
+2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic, live.
 3. **New with today's steps.** Passwords, How the web works Basic, Algorithms Basic, Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, Build an API, Testing Basic. TypeScript Intermediate is live.

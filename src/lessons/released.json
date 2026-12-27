@@ -96,5 +96,12 @@
   "typescript/satisfies": 6,
   "typescript/states": 6,
   "typescript/types-from-types": 6,
-  "typescript/unknown": 6
+  "typescript/unknown": 6,
+  "how-llms-work/ask-well": 6,
+  "how-llms-work/checkpoint-basic": 6,
+  "how-llms-work/spin-the-wheel": 5,
+  "how-llms-work/sure-and-wrong": 6,
+  "how-llms-work/the-desk": 6,
+  "how-llms-work/tokens": 6,
+  "how-llms-work/what-comes-next": 6
 }

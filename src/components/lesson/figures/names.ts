@@ -9,6 +9,7 @@ export const FIGURES = {
   program: ["links", "backpack", "ticket"],
   typing: ["blank", "dial", "sealed"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
+  llms: ["blocks", "next-block", "wheel", "desk", "print", "order"],
 } as const
 
 type Groups = typeof FIGURES

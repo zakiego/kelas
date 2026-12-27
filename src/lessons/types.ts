@@ -132,6 +132,13 @@ export type Block =
       word?: string
     }
   | {
+      // The learner types a word and sees the real tokens it's cut into.
+      kind: "token-lab"
+      title: string
+      // One word that takes at least this many tokens finishes the step.
+      pieces: number
+    }
+  | {
       kind: "quiz"
       title: string
       question: string
