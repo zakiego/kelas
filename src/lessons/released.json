@@ -72,5 +72,17 @@
   "machine-learning/two-knobs": 6,
   "machine-learning/which-way-is-down": 6,
   "javascript/both-either-not": 5,
-  "javascript/objects": 6
+  "javascript/objects": 6,
+  "javascript/await": 5,
+  "javascript/checkpoint-intermediate": 6,
+  "javascript/closures": 6,
+  "javascript/copies": 7,
+  "javascript/errors": 5,
+  "javascript/filter": 6,
+  "javascript/function-values": 5,
+  "javascript/map": 6,
+  "javascript/modules": 5,
+  "javascript/promises": 5,
+  "javascript/take-apart": 6,
+  "javascript/together": 6
 }

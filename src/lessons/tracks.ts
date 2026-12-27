@@ -9,7 +9,14 @@ export const tracks = [
     title: "Web developer",
     summary: "From your first line of JavaScript to how logins stay safe",
     stages: [
-      { title: "Write code", parts: [{ path: "javascript" }] },
+      {
+        title: "Write code",
+        parts: [{ path: "javascript", levels: ["basic"] }],
+      },
+      {
+        title: "Write real programs",
+        parts: [{ path: "javascript", levels: ["intermediate"] }],
+      },
       { title: "Add types", parts: [{ path: "typescript" }] },
       { title: "Build UI", parts: [{ path: "ui-sdk" }] },
       {
@@ -69,7 +76,10 @@ export const tracks = [
     stages: [
       {
         title: "Write code",
-        parts: [{ path: "javascript", levels: ["basic"] }, { path: "go" }],
+        parts: [
+          { path: "javascript", levels: ["basic", "intermediate"] },
+          { path: "go" },
+        ],
       },
       {
         title: "Find data fast",
@@ -97,6 +107,10 @@ export const tracks = [
       {
         title: "Learn from examples",
         parts: [{ path: "machine-learning" }],
+      },
+      {
+        title: "Write real programs",
+        parts: [{ path: "javascript", levels: ["intermediate"] }],
       },
     ],
   },
