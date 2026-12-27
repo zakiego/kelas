@@ -8,7 +8,7 @@ Zaki, 2026-12-27: "Tambah dong learning path machine learning. Dan tambah learni
 
 - A track is a goal, like Web developer. It's an ordered list of stages, and a stage points at paths, or at some levels of a path. JavaScript Basic starts every track, and nobody does it twice.
 - A path is one subject, like Learn JavaScript. It has up to three levels, and only the ones that exist are shown.
-- A level is 2 to 9 lessons and a checkpoint. It has one goal that finishes "After this you can".
+- A level is 2 to 11 lessons and a checkpoint. It has one goal that finishes "After this you can".
 - A checkpoint is one small, real task that needs the level's lessons together. It's open from the start, so it's also the way to skip a level.
 
 What the levels mean, the same in every path:
@@ -65,14 +65,15 @@ Written as path and level. A path without a level means all of it. Parts that do
 
 **AI and machine learning.** From fitting a line to knowing what a chatbot really does.
 
-1. Write code: JavaScript Basic, JavaScript Intermediate
+1. Write code: JavaScript Basic
 2. Use it well: How LLMs work Basic
 3. Learn from examples: Machine learning Basic
-4. Trust the numbers: Machine learning Intermediate
-5. Build with LLMs: How LLMs work Intermediate
-6. Look inside: Machine learning Advanced, How LLMs work Advanced
+4. Write real programs: JavaScript Intermediate
+5. Trust the numbers: Machine learning Intermediate
+6. Build with LLMs: How LLMs work Intermediate
+7. Look inside: Machine learning Advanced, How LLMs work Advanced
 
-LLMs Basic comes before machine learning on purpose. Everyone has used a chatbot, so it's the shortest way to "it learned this from examples", and it needs no math.
+LLMs Basic comes before machine learning on purpose. Everyone has used a chatbot, so it's the shortest way to "it learned this from examples", and it needs no math. JavaScript Intermediate comes after both, because neither needs it and the levels after them do.
 
 ## What comes before what
 
@@ -105,7 +106,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 
 ## What the steps can teach today
 
-The step types are `read`, `quiz`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `go` or `http` in a worker with a time limit. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
+The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `go` or `http` in a worker with a time limit. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
 
 | Path | Ready today? | Build first |
 | --- | --- | --- |
@@ -158,22 +159,35 @@ What writing Objects and Both, either, not showed, the agent's picks:
 - TypeScript, JWT and Auth steps don't explain `!`, `!==`, `&&` and `||` in their prompts anymore, and their `needs` line says JavaScript Basic. Their hints still say what the sign does.
 - Machine learning keeps its rows as arrays. That fits what a row of numbers is, and its lessons loop over the columns.
 
-**Intermediate.** After this you can turn messy data from a server into what a page needs.
+**Intermediate, live.** After this you can turn messy data from a slow server into what a page needs, also when some of it fails.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | A function is a value | You can hand a function to another one, and `=>` writes a short one | Pass a check to a function |
 | Change every item | `map` makes a new list of the same length | Turn users into names |
 | Keep some items | `filter` keeps what passes | List what's in stock |
-| Copies and links | Two names can point at the same object | Change a copy without changing the original |
-| Take it apart | Destructuring and spread pick and join fields | Update one field the safe way |
+| Copies and links | Two names can point at the same object, and `...` makes a second one | Change a copy without changing the original |
+| Take it apart | Destructuring picks fields out, and the last value of a field wins | Update one field, or one item in a list, the safe way |
 | Functions that remember | A function keeps the variables around it (closure) | Make a counter with its own count |
 | When it goes wrong | `throw` stops, `try` catches | Handle bad input without crashing |
+| One job per file | `export` shares a name, `import` picks it up | Split a program over two files |
 | Later, not now | A promise is a value that isn't here yet | Say what prints first |
-| Wait for it | `await` pauses this function, not the page | Load two things, one after the other or together |
+| Wait for it | `await` pauses this function, not the page | Load one thing, then what depends on it |
+| Together, not in a row | Start everything first, then wait once (`Promise.all`) | Load a list as fast as its slowest item |
 | Checkpoint: the order report | | Load orders, survive a failed one, and report the totals |
 
-`reduce` is left out, because a loop from Basic does the same and reads easier. Modules are left out as a lesson of their own. One line in Wait for it covers `import`, because a step has one file.
+`reduce` is left out, because a loop from Basic does the same and reads easier.
+
+What writing it showed, all the agent's picks:
+
+- Wait for it was two ideas, so it's two lessons now. What people get wrong is `await` in a loop, and that needs a clock that says 3000 ms before `Promise.all` means anything.
+- One job per file became a lesson, because a step can have more than one file now. It comes before promises, so the slow server can live in `shop.js` with only its name on screen. Nobody has to read `new Promise` to use one. Writing one is for Advanced.
+- That makes 11 lessons and a checkpoint, two more than any other level. Splitting it would leave a level without a job at the end: the report needs arrays, copies, errors and waiting together.
+- The wrong ideas it aims at, each with its own step: a backup that's only a second name, a copy that shares its inner list, `map` for printing, a forgotten `return` (also inside `map`), `save()` instead of `save`, an empty `catch`, `await` left out, `await` in a loop, and `return` without `await` in a `try`.
+- `console.log` shows `[undefined,undefined]` and `Promise` in this app, not `null` and `{}`. The lessons lean on that.
+- Learners may use anything that works: a loop where the text shows `map`, `.then` where it shows `await`.
+
+Advanced can use: closures, promises, modules and the clock. It still has to say what a task and a microtask are, that a finished promise still waits its turn, and what `new Promise` does.
 
 **Advanced.** After this you can explain why code is slow, leaks memory or runs in a strange order.
 
@@ -789,7 +803,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic is next, and needs nothing.
 3. **New with today's steps.** Passwords, How the web works Basic, Algorithms Basic, Web attacks Basic.
-4. **The runner waits for promises.** Then JavaScript Intermediate, because most of what follows leans on it.
+4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, TypeScript Intermediate, Build an API, Testing Basic.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.

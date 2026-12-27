@@ -7,6 +7,7 @@ import { figures as auth } from "@/components/lesson/figures/auth"
 import { figures as basics } from "@/components/lesson/figures/basics"
 import { LessonFooter } from "@/components/lesson/focus-player"
 import { Quiz } from "@/components/lesson/quiz"
+import { SortBlock } from "@/components/lesson/sort-block"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -44,7 +45,7 @@ import {
 } from "@/components/ui/tooltip"
 import { en } from "@/i18n/en"
 import { buildLessons } from "@/lessons/all"
-import type { Block } from "@/lessons/types"
+import type { Block, SortBlock as Sort } from "@/lessons/types"
 import { cn } from "@/lib/utils"
 
 const kindLabel = en.player.kinds
@@ -62,6 +63,28 @@ const quiz = allBlocks.find(
 const essay = allBlocks.find(
   (b): b is Extract<Block, { kind: "essay" }> => b.kind === "essay"
 )
+
+const sort = allBlocks.find((b): b is Sort => b.kind === "sort")
+// Long words and three groups, the most a phone has to fit.
+const longSort: Sort = {
+  kind: "sort",
+  title: "Three groups",
+  question: "Where does each one belong?",
+  groups: ["Browser", "Only in the database", "Neither"],
+  items: [
+    {
+      text: "supercalifragilisticexpialidocious@example-company.co.id",
+      group: 0,
+    },
+    { text: "A", group: 1 },
+    {
+      text: "A receptionist checks the photo on your card before the lift opens for you and your two guests",
+      group: 2,
+    },
+    { text: "Internationalization of authentication", group: 0 },
+  ].map((item) => ({ ...item, why: "Look at what it knows about you" })),
+  hint: "Who has to know it?",
+}
 
 const noop = () => {}
 
@@ -96,6 +119,26 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
         </State>
         <State label="Solved">
           <Quiz {...quiz} done onDone={noop} />
+        </State>
+      </div>
+    ),
+  },
+  {
+    id: "sort",
+    title: "Sort",
+    body: sort && (
+      <div className="flex flex-col gap-6">
+        <State label="Open">
+          <SortBlock block={sort} onDone={noop} />
+        </State>
+        <State label="Three groups, long words">
+          <SortBlock block={longSort} onDone={noop} />
+        </State>
+        <State label="Before the lessons, only a count">
+          <SortBlock block={sort} solo onDone={noop} />
+        </State>
+        <State label="Solved">
+          <SortBlock block={sort} done onDone={noop} />
         </State>
       </div>
     ),

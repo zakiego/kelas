@@ -14,21 +14,44 @@ A rule marked ✓ is checked by `pnpm check:lessons`.
 - End on the hardest step, usually a situation they haven't seen.
 - The first lesson of a path is gentle. Nobody should fail in the first minute.
 
+## Pick the step type
+
+Ask what the learner does in their head. The step should ask for that and nothing else.
+
+- `write` when writing the code teaches something: a new sign, an order that matters, a piece they'll need again. It starts from an empty editor, and it's allowed to be hard.
+- `sort` when the answer is the same decision about several things: which of these is a label, which cookie comes along, which needs examples.
+- `quiz` when the answer is one decision with three or four believable options.
+- `essay` when explaining it is the point.
+
+If the code is only a way to hand in the answer, it's not a `write` step. Typing `"rule"` and `"examples"` in an array in the right order is a chore, and so is a value copied from the text. A prediction ("what does this print?") is a quiz.
+
+Swapping a `write` step for a choice never makes it easier. The options have to catch someone who half understands.
+
+## Sorting steps
+
+- 4 to 7 cards and two or three groups ✓. Every group gets at least one card ✓, and the order has no pattern.
+- A card is a real situation of at most 18 words ✓, never the name of a thing. It never has a group's name in it ✓, and nobody should be able to sort it by one word.
+- At least two cards look like they belong in the other group. That's where the idea gets tested: a long rule that's still a rule, a simple question nobody can write steps for.
+- A group's name is at most 20 letters ✓, and with three groups no word is over 11 ✓, so they fit next to each other on a phone. Keep it to one to three words.
+- The reason is one or two short sentences, 25 words at most ✓. It says what to look at and never names a group ✓, because a wrong card shows its reason too before it's tried again.
+- The hint is the question to ask about every card, not a clue about one of them.
+
 ## Questions
 
+- Use a typed question only when writing the code is what teaches the idea, see [Pick the step type](#pick-the-step-type). Nobody should have to type a label or copy a value. Zaki, about a step that wanted an array of "rule" and "examples": "Ini aneh deh soalnya, mestinya pilihan aja".
 - Typed questions start from an empty editor. The prompt says what the result should do, never which word to type.
 - Ask about a situation the text didn't show. If copying the example passes, it's not a question.
 - Every sign and method a solution needs has to be shown before it: in an earlier step, in JavaScript Basic, or in the prompt. The check does this for `js` ✓. For the other languages, look yourself.
 - Check code by running it, with `cases` whose values aren't on screen ✓. A step can only go without when nothing could change, like a fixed line of text.
 - Quiz options have to be things a real beginner would believe. Each wrong one is a known mistake, not a joke.
 - Spread the right answers over the positions. In a level with four quizzes or more, no position may hold more than 60% of them ✓.
-- Quizzes can be passed by trying every option, so they never carry a level alone.
+- Quizzes and sorting steps can be passed by trying, so they never carry a level alone.
 - Use an essay when explaining is the skill: a teammate to convince, a report to answer, a choice to defend. Two or three key points, each taught before this step, never a definition. One in every level is a good number.
 - Hints go idea, where to look, nearly there. None of them is the answer.
 
 ## Levels
 
-- A level is 2 to 9 lessons and a checkpoint, in that order ✓.
+- A level is 2 to 11 lessons and a checkpoint, in that order ✓. Past 9, ask first if it isn't two levels.
 - Its goal finishes "After this you can" and names something you can see someone do. No "understand", no full stop ✓.
 - `needs` says what the learner should already know, in a few words. Leave it out when that's nothing.
 - Basic: one new idea at a time, 1 to 3 lines of code. Intermediate: the new idea together with an old one, and an edge case. Advanced: trade-offs, broken code to fix, and choices without one right answer.
@@ -41,7 +64,7 @@ A checkpoint is one small, real job that needs the level's lessons together. It'
 
 - It's open from the first day, because it's also how someone skips a level. Someone who opens it before the lessons gets no hints, no "Show answer" and no Ask AI, so passing means something. In a checkpoint, reading the sample essay never finishes the step.
 - It opens with a short reading step that sets the scene: who needs what. It teaches nothing new. Words that only make sense inside Kelas, like "day pass", don't belong here.
-- At least two steps are written code or an essay ✓. At most two quizzes ✓.
+- At least two steps are written code or an essay ✓. At most two quizzes and sorting steps together ✓.
 - Every step is part of the same job, and later steps use what the earlier ones made.
 - Ask yourself for each lesson of the level: could someone pass without it? If so, change a step.
 - Name it after the job, not after the subject: "The shop receipt", not "JavaScript test".

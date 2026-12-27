@@ -5,6 +5,7 @@ import { HashLab } from "./hash-lab"
 import type { Kept } from "./kept"
 import { Quiz } from "./quiz"
 import { ReadBlock } from "./read-block"
+import { SortBlock } from "./sort-block"
 import { WriteBlock } from "./write-block"
 import { useLang } from "@/i18n"
 import { stepDraftKey } from "@/lib/drafts"
@@ -87,6 +88,16 @@ export function BlockView({
           answer={block.answer}
           why={block.why}
           done={done}
+          onDone={onDone}
+        />
+      )
+    case "sort":
+      return (
+        <SortBlock
+          block={block}
+          draftKey={draftKey}
+          done={done}
+          solo={solo}
           onDone={onDone}
         />
       )

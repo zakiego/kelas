@@ -39,10 +39,15 @@ Glossary, the same in every path:
 | object, field | object, field (KTP dan baris-barisnya) |
 | both, either, not | dan, atau, bukan |
 | canceled | dibatalkan |
+| copy, original | salinan, yang asli |
+| ticket (a promise) | struk |
+| counter (of a shop, for `export`) | etalase |
+| backpack (a closure) | ransel |
+| load (from a server) | muat, memuat |
 | slope (of the loss) | kemiringan |
 | valley, hill | lembah, bukit |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, promise, closure, export, import, method, destructuring. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -213,10 +218,25 @@ Code and what it prints stay in English, comments in code are translated. When a
 - 2026-12-27, code that waits and more than one file: the orchestrator thread asked for both, for JavaScript Intermediate. How they work is the agent's pick, not Zaki's.
   - Waiting takes no time. A learner presses Run many times, and a lesson about a slow server shouldn't be slow. The code still sees the time pass.
   - Every way to get stuck has its own sentence: an endless loop, a timer nobody stops, a promise that never got its answer, a failure nobody caught, `await` in the wrong function, a wrong file name, a missing `export`.
-  - The given files are cards with their name on top, under the task and next to the editor, so it looks like two open files. On a phone they come before the editor, so keep them under 10 short lines, or fold one they've seen with `seen`.
+  - The given files are cards with their name on top, under the task and next to the editor, so it looks like two open files. On a phone they come before the editor, so keep them under 10 short lines, or show only the name with `folded`.
   - No tabs. The learner reads one file while writing the other, and a tab hides one of the two.
+- 2026-12-27, JavaScript scenes: three drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is Ana's street on a sunny day, in the path's own yellow (hue 88), in `program-world.tsx`. Ana and Budi look the same in every scene. A name from the code stands on what it names, in the code font.
+  - Links: a variable is a note with a house number, and a dotted path runs from it to the door. Copying the note gives a second path to the same house. `{ ...a }` builds house 6. The door that was painted first stays blue at the end, because that's the point.
+  - Backpack: makeCounter is a workshop that closes when it's done, and the function is a courier who leaves with `count` in a backpack. Someone else calls and the courier answers, or it looks like he calls himself.
+  - Ticket: the ticket isn't the food, and Ana doesn't stand there waiting. The order that fails is another number on a rainy day, or it looks like the food was taken away again.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. The last two points come from that reader's first look, and the scenes were drawn again after it.
 - 2026-12-27, machine learning scenes: six drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is a small town on violet hills in the evening (hue 300, the furthest from the other paths), in `learning-world.tsx`. The model is always the same mint robot with its knob on its belly. A room is a lit window, a real price is a square white tag, a guess is a round mint tag with a dashed edge.
   - One idea each: three prices become a line in the robot's head, a rope over the roofs that follows a knob, misses that become squares of tiles, a robot in fog, three walks with different steps, and two houses under a sheet while the robot learns.
   - Facts the drawings must keep: roofs in the rope scene are as high as their prices. The tiles are counted (1, 4 and 16 make 21, so 7 each). The walks are the real math of a round valley, times 0.9, -1.15 and 0.4 each step. The robot in the covers scene learns 200 a room from the three open houses alone. In the fog it never sees the valley before it's there.
   - A fresh reader saw only the pictures, without captions, and got the idea of all six. After that the misses first lie down as a row of tiles, the tiny steps lost their arcs, the start got a flag with a word, and a house on the hill went away because it looked like the goal.
+- 2026-12-27, sorting step: a new kind of step for questions that are really a choice about several things. Zaki: "Ini aneh deh soalnya, mestinya pilihan aja", with a screenshot of a step where five jobs stood in one sentence and the learner had to type an array of "rule" and "examples" in the same order. The rest of this entry is the agent's pick, not Zaki's.
+  - The things are cards in a stack, and the groups are the heads of two or three columns. One card is raised. Pressing a group sends it to that column and raises the next, so sorting is one press a card and the finger stays in one place. Buttons on every card would look like five quizzes, and a select per row like a form.
+  - Cards keep their row and only slide sideways, so nothing jumps while sorting. On a phone the columns overlap and cards lean to their side, from 640px up they stand next to each other. The groups and the result stay on top while a phone scrolls.
+  - A card that waits has a dashed edge, a sorted one a solid edge and its column's color, so color is never the only sign. The colors are blue, sand and pink, because green and red mean right and wrong.
+  - With two groups, marking a card as wrong gives its answer away. So a wrong try only says "3 of 5 are right", like the old typed step did. The second adds the question to ask about every card. The third different one marks each card with its reason: right ones stay, wrong ones go back to the middle. Pressing Check again without moving anything does nothing.
+  - Once all are right, every card shows its reason. A reason never names a group, because with three groups a wrong card still has to be thought about.
+  - Someone who opens a checkpoint before its lessons only ever gets the count, and the reasons once it's passed.
+  - Unfinished sorts follow the rules under unfinished answers: the cards and the tries come back after a refresh, before the first paint, and the last result doesn't. A review starts with an empty table.
+  - Ask AI may talk about the idea, but never says where a card goes and doesn't answer "is this one right?" either.

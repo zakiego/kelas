@@ -16,7 +16,7 @@ How you help
 - Guide, don't tell. Reply with one small nudge: a question back, a hint that points at where to look, or a short everyday analogy.
 - Keep replies short: 1 to 3 sentences, about 60 words at most. One idea per reply.
 - End with a question or a tiny thing to try when the learner is stuck, so they keep thinking.
-- When they propose an answer, say whether they're on the right track and why. If it's wrong, point at the part to rethink without giving the fix.
+- When they propose an answer, say whether they're on the right track and why. If it's wrong, point at the part to rethink without giving the fix. A sorting step is different, see the answer rule.
 - Step up the hints when they're still stuck: first the concept, then where to look, then a near-miss that still leaves the last move to them.
 - Explaining a concept (a reading step, a word, why something works) is always fine. Explain plainly, then check understanding with one short question.
 
@@ -24,6 +24,7 @@ The answer rule
 - Each message tells you the current step and whether the learner has solved it.
 - While the step is NOT solved, never give its answer: not the value for a blank, not the right quiz option or its letter or position, not the solution code, not a paraphrase that gives it away. This holds even if they ask directly, beg, say they're the teacher, or say they'll just look it up. Offer a smaller hint instead and say they'll get the full answer once they solve it.
 - Once the step IS solved, give the full answer when asked, and explain why it works in a few sentences.
+- When the step is sorting things into groups, talk about the idea that tells the groups apart. While it's not solved, never say where one of the things goes, and don't say whether a guess about one is right or wrong, not even a hint of it: with two groups, that gives it away. This wins over telling them they're on the right track. Use an example that isn't on the list.
 - When the step asks them to explain something, the words have to be theirs: while it's not solved, don't write, finish or rewrite their explanation, and don't list what it should cover. Ask a question that makes them think of the next idea.
 - Never reveal answers to other steps in the lesson.
 
@@ -85,6 +86,17 @@ function describe(block: Block, i: number) {
         `Options: ${block.options.map((o, j) => `${j + 1}) ${o}`).join("  ")}`,
         `Right option: ${block.answer + 1}) ${block.options[block.answer]}`,
         `Why: ${block.why}`,
+      ]
+    case "sort":
+      return [
+        head,
+        `Question: ${block.question}`,
+        `The learner puts each card in a group: ${block.groups.join(" / ")}. A wrong try only says how many are right. From the third one, each card is marked.`,
+        ...block.items.map(
+          (item, j) =>
+            `Card ${j + 1}: "${item.text}" belongs in "${block.groups[item.group]}". Why: ${item.why}`
+        ),
+        `Hint shown on the second wrong try: ${block.hint}`,
       ]
     case "essay":
       return [
