@@ -186,16 +186,19 @@ function StealScene({ at, wide }: SceneProps) {
         ease="inOut"
       >
         <TokenKey />
-        <Label
-          at={[-15, 24]}
-          size={11.5}
-          anchor="end"
-          fill={at >= 4 ? ink.goldDark : ink.goldLight}
-          recolorAfter={at === 4 ? 420 : 0}
-          mono
-        >
-          {t.copy}
-        </Label>
+        {/* Named once it's out, so the word never lies on the burglar's arm. */}
+        <Move to={[0, 0]} show={at >= 3} delay={at === 3 ? 1000 : 0}>
+          <Label
+            at={[-15, 24]}
+            size={11.5}
+            anchor="end"
+            fill={at >= 4 ? ink.goldDark : ink.goldLight}
+            recolorAfter={at === 4 ? 420 : 0}
+            mono
+          >
+            {t.copy}
+          </Label>
+        </Move>
       </Move>
     </>
   )
@@ -364,8 +367,8 @@ function HttpOnlyScene({ at, wide }: SceneProps) {
         ease="inOut"
       >
         <Envelope />
-        {at === 2 &&
-          t.request.map((line, i) => (
+        <Move to={[0, 0]} show={at === 2} delay={at === 2 ? 480 : 0}>
+          {t.request.map((line, i) => (
             <Label
               key={line}
               at={[wide ? 50 : -31, i * 14]}
@@ -376,6 +379,7 @@ function HttpOnlyScene({ at, wide }: SceneProps) {
               {line}
             </Label>
           ))}
+        </Move>
       </Move>
       <Move
         to={
