@@ -409,7 +409,7 @@ export const intermediate: Pick<
       {
         title: "Taruh di etalase",
         prompt:
-          "Kali ini kamu menulis file yang satunya. `main.js` meminta `forMembers` dari `discount.js`. Function itu menerima harga dan mengembalikan harga yang 10 lebih murah",
+          "Kali ini kamu menulis file yang satunya. `main.js` meminta `forMembers` dari `offers.js`. Function itu menerima harga dan mengembalikan harga yang 10 lebih murah",
         cases: ["harganya 99"],
         needs:
           "Di sini memang jalan, tapi browser cuma melihat yang kamu taruh di etalase dengan export",

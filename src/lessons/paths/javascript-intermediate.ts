@@ -985,13 +985,13 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "Put it on the counter",
           prompt:
-            "This time you write the other file. `main.js` asks `discount.js` for `forMembers`, which takes a price and gives back 10 less",
+            "This time you write the other file. `main.js` asks `offers.js` for `forMembers`, which takes a price and gives back 10 less",
           lang: "js",
-          file: "discount.js",
+          file: "offers.js",
           files: [
             {
               name: "main.js",
-              src: 'import { forMembers } from "./discount.js"\n\nconsole.log(forMembers(50))',
+              src: 'import { forMembers } from "./offers.js"\n\nconsole.log(forMembers(50))',
             },
           ],
           solution: "export const forMembers = (price) => price - 10",
@@ -1006,7 +1006,7 @@ export const intermediate = defineLevel({
               files: [
                 {
                   name: "main.js",
-                  src: 'import { forMembers } from "./discount.js"\n\nconsole.log(forMembers(99))',
+                  src: 'import { forMembers } from "./offers.js"\n\nconsole.log(forMembers(99))',
                 },
               ],
               expected: "89",
