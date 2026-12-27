@@ -254,6 +254,6 @@ export function nextLesson(stats: PathStats, slug: string) {
       ? undefined
       : here.lessons.find((x, n) => n !== i && !x.finished)) ??
     stats.levels.slice(at + 1).find((l) => !l.passed)?.next ??
-    all[all.indexOf(here.lessons[i]) + 1]
+    all.at(all.indexOf(here.lessons[i]) + 1)
   )?.lesson
 }
