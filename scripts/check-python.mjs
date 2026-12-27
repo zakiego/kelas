@@ -95,7 +95,7 @@ const say = async (src) => {
 // The code, the line it's about, and a word from each sentence.
 const MISTAKES = [
   ["if 3 > 2:\nprint('yes')", 2, "4 spaces", "4 spasi"],
-  ["def f():\n\nprint(1)", 3, "line 1 ends with a :", "baris 1"],
+  ["def f():\n\nprint(1)", 3, "after def f():", "setelah def f():"],
   ["x = 1\n  y = 2", 2, "2 spaces", "2 spasi"],
   ["if True:\n    x = 1\n  y = 2", 3, "2 spaces", "2 spasi"],
   ["x = 1\nif x > 0\n    print(x)", 2, "a : is missing", "belum ditulis"],
@@ -146,13 +146,13 @@ const MISTAKES = [
     "menerima 1 nilai",
   ],
   ["x = 5\nx()", 2, "called", "dipanggil"],
-  ["for n in 5:\n    print(n)", 1, "go over a number", "menelusuri angka"],
+  ["for n in 5:\n    print(n)", 1, "for needs a list", "for butuh list"],
   ["print(int('abc'))", 1, "'abc'", "'abc'"],
   ["a, b = 1, 2, 3", 1, "2 names", "2 nama"],
   ["print(1 / 0)", 1, "zero", "nol"],
   ["import numpy", 1, "numpy", "numpy"],
   ["name = input()", 1, "input()", "input()"],
-  ["def f():\n    return f()\n\nf()", 2, "calling itself", "memanggil dirinya"],
+  ["def f():\n    return f()\n\nf()", 2, "calls itself", "memanggil dirinya"],
   ["print('5' < 3)", 1, "compare text with a number", "teks dengan angka"],
   [
     "total = 0\ndef f():\n    total = total + 1\n\nf()",
@@ -161,10 +161,100 @@ const MISTAKES = [
     "membuat total sendiri",
   ],
   ["2nd = 5", 1, "start with a digit", "diawali angka"],
+  // From a review by a beginner and a Python engineer.
+  ['print("Hi, Ana!)', 1, "closing quote", "kutip"],
+  ["print('Let's go!')", 1, "same quote inside", "kutip yang sama"],
+  [
+    "if True:\n    if True:\n    print(1)",
+    3,
+    "4 spaces further in",
+    "masuk 4 spasi lagi",
+  ],
+  [
+    "w = 3\nif w > 5:\n    pass\nelif w =< 5:\n    pass",
+    4,
+    "= comes last",
+    "di belakang",
+  ],
+  [
+    "w = 3\nif w > 5:\n    pass\nelif:\n    pass",
+    4,
+    "can't read",
+    "tidak bisa membaca",
+  ],
+  [
+    "w = 3\nif w > 5:\n    pass\nelse w < 5:\n    pass",
+    4,
+    "else has no check",
+    "else tidak punya syarat",
+  ],
+  [
+    'user = {\n    "name": "Ana"\nprint(user)',
+    1,
+    "never closed",
+    "belum ditutup",
+  ],
+  ["n = 3\nn + 10 = n", 2, "left of =", "kiri ="],
+  ['user-name = "Ana"', 1, "no spaces or -", "spasi atau -"],
+  ['user = {"name": "Ana"}\nprint(user.name)', 2, '["name"]', '["name"]'],
+  ["stop = 1\nprint(stops)", 2, "Did you mean stop?", "Maksudmu stop?"],
+  ["age = 20\nif age => 18:\n    pass", 2, "= comes last", "di belakang"],
+  ["  print(42)", 1, "first line starts at the left", "baris pertama"],
+  ["a = [1, 2]\nprint(a[len(a) / 2])", 2, "with a point", "angka desimal"],
+  ["print(max(5))", 1, "has no items", "tidak punya isi"],
+  ["print([][0])", 1, "empty one has none", "kosong"],
+  ["n = 5\nn[0] = 1", 2, "list or a dictionary", "list atau dictionary"],
+  [
+    "a = b = 4\nif a // b and a\n    pass",
+    2,
+    "a : is missing",
+    "belum ditulis",
+  ],
+  ["print(random.randint(1, 3))", 1, "imported", "di-import"],
+  ["for n in range(90 / 4):\n    pass", 1, "whole number", "bilangan bulat"],
+  ["p = []\np.append(2, 3)", 2, "takes one value", "menerima 1 nilai"],
+  ["def greet:\n    pass", 1, "( is missing", "tanda ("],
+  [
+    "if 1:\n    pass\nelse:\n    pass\nelif 2:\n    pass",
+    5,
+    "else comes last",
+    "paling akhir",
+  ],
+  ["a, b = 5", 1, "several names", "beberapa nama"],
+  ['d = {"a" 1}', 1, "", ""],
+  ["x =\u00a05", 1, "can't see", "tidak kelihatan"],
+  ["k = 1\nif (k < 2) {\n    k = 2\n}", 2, "not { }", "bukan { }"],
+  ["print(Coffee)", 1, "needs quotes", "pakai kutip"],
+  [
+    "a = []\nfor (const n of a):\n    pass",
+    2,
+    "for item in items",
+    "for item in items",
+  ],
+  [
+    "a = []\nfor n of a:\n    pass",
+    2,
+    "for item in items",
+    "for item in items",
+  ],
+  ["print(4 x 3)", 1, "times is written", "kali ditulis"],
+  [
+    "age = 5\nif age < 12 or >= 65:\n    pass",
+    2,
+    "whole check",
+    "syarat yang utuh",
+  ],
+  ["x = 1\ny = (x ? 5 : 0)", 2, "no ? and :", "? dan :"],
+  ["a = []\na.each(n => n)", 2, "for loop", "loop for"],
+  ['a = "yes"\nif a is "yes":\n    pass', 2, "Use ==", "Pakai =="],
+  ["If 3 > 2:\n    pass", 1, "lowercase", "huruf kecil"],
 ]
 for (const [src, line, en, id] of MISTAKES) {
   const [a, b] = await say(src)
-  if (!a.startsWith(`Line ${line}`) || !a.includes(en))
+  if (
+    !a.startsWith(`Line ${line}${/input/.test(src) ? ":" : ","}`) ||
+    !a.includes(en)
+  )
     problems.push(`${JSON.stringify(src)}\n  says: ${a}`)
   if (!b.startsWith(`Baris ${line}`) || !b.includes(id))
     problems.push(`${JSON.stringify(src)}\n  bilang: ${b}`)
@@ -184,6 +274,24 @@ for (const src of [
   if (performance.now() - began > 1500) problems.push(`too late: ${src}`)
   if (logs.length > 50) problems.push(`prints ${logs.length} lines: ${src}`)
 }
+same(
+  "code that catches the signal is still stopped",
+  (
+    await python.run(
+      "try:\n    while True:\n        pass\nexcept:\n    print('done')",
+      300
+    )
+  ).error?.key,
+  "stopped"
+)
+const long = await python.run("for n in range(5000):\n    print(n)")
+same("long output says it's cut", long.logs.at(-1), "[...]")
+await python.run("import builtins\nbuiltins.len = 3")
+same(
+  "the next run has its own len",
+  (await python.run("print(len('ab'))")).logs,
+  ["2"]
+)
 same("runs again after that", (await python.run("print(1)")).logs, ["1"])
 
 same(

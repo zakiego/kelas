@@ -41,7 +41,8 @@ const FORMAT = {
 
 function rubric(step: EssayStep) {
   const points = step.points.map((p, i) => `${i + 1}. ${p}`).join("\n")
-  return `Question: ${step.question}\n\nKey points:\n${points}\n\nSample answer (one of many good ones): ${step.sample}`
+  const code = step.code ? `\n\nThe code it's about:\n${step.code.src}` : ""
+  return `Question: ${step.question}${code}\n\nKey points:\n${points}\n\nSample answer (one of many good ones): ${step.sample}`
 }
 
 // Null when the reply can't be used. The verdict is worked out here from the

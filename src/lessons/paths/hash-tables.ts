@@ -22,8 +22,8 @@ export const hashTables = definePath({
             {
               kind: "read",
               title: "Looking without a table",
-              body: "Finding a name in a plain list is like hunting for your coat in a pile: you check every coat until you find it. A hash table is a coat check, where your ticket number sends you straight to one hook.",
-              figure: "buckets",
+              body: "Finding a name in a plain list is like hunting for your bag in a pile: you check every bag until you find it. A hash table is a coat check, where your ticket number sends you straight to one locker.",
+              figure: "pile",
             },
             {
               kind: "write",
@@ -70,7 +70,7 @@ export const hashTables = definePath({
             {
               kind: "read",
               title: "Built in",
-              body: "You don't have to build the coat check yourself. JavaScript ships one called `Map`: `set` hangs a value on a key, `get` hands it back, and `has` says if the key is there.",
+              body: "You don't have to build the coat check yourself. JavaScript ships one called `Map`: `set` puts a value under a key, `get` hands it back, and `has` says if the key is there.",
               code: {
                 lang: "js",
                 src: 'const ages = new Map()\nages.set("ana", 30)\nages.get("ana") // 30\nages.has("budi") // false',
@@ -335,7 +335,7 @@ export const hashTables = definePath({
             {
               kind: "read",
               title: "Sharing a bucket",
-              body: "With only 5 buckets, some keys will land in the same one. It's like two guests with the same locker number: the locker gets a small shelf, and both bags sit on it. That shared bucket is called a collision.",
+              body: "With only 5 buckets, some keys will land in the same one. It's like two guests with the same locker number: the locker gets a small shelf, and both bags sit on it. Two keys in one bucket is called a collision.",
               figure: "collide",
             },
             {
@@ -422,7 +422,8 @@ export const hashTables = definePath({
             {
               kind: "read",
               title: "Straight to the bucket",
-              body: "Finding a key is like picking up your coat: show the ticket, go to that one hook, done. Hash the key, open that bucket, and only check the few keys in its list.",
+              body: "Finding a key is like picking up your bag: show the ticket, go to that one locker, done. Hash the key, open that bucket, and only check the few keys in its list.",
+              figure: "look-up",
               code: {
                 lang: "js",
                 src: "function has(key) {\n  const list = table[bucket(key, 5)]\n  return list.includes(key)\n}",
@@ -513,7 +514,7 @@ export const hashTables = definePath({
             {
               kind: "read",
               title: "A label and what's in the box",
-              body: "Your table can say if a key is there, but a real `Map` also keeps something with it, like a price. It's like a coat check that ties your ticket to your coat, so they always travel together. The bucket keeps small lists of two: the key first, its value second.",
+              body: "Your table can say if a key is there, but a real `Map` also keeps something with it, like a price. It's like a coat check that ties your ticket to your bag, so they always travel together. The bucket keeps small lists of two: the key first, its value second.",
               code: {
                 lang: "js",
                 src: 'const pair = ["tea", 2]\npair[0] // the key\npair[1] // its value\npair[1] = 3 // swaps the value',

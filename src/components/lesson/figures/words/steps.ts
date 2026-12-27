@@ -21,7 +21,7 @@ const en = {
   floors: {
     counts: ["0 steps", "4 steps", "16 steps", "64 steps"],
     captions: [
-      "Four photos. Each ant takes one, and has all four on her floor to hold it next to",
+      "Four photos. Each ant carries one past all four, on a floor of her own",
       "The first ant walks past all of them. A lamp for every step: 4",
       "The others do the same on their own floors. 4 times 4 is 16",
       "Twice the photos: the floors get longer, and there are more of them. The red part is what you had",
@@ -112,7 +112,7 @@ const id: typeof en = {
   floors: {
     counts: ["0 langkah", "4 langkah", "16 langkah", "64 langkah"],
     captions: [
-      "Empat foto. Tiap semut memegang satu, dan di lantainya dia bandingkan dengan keempatnya",
+      "Empat foto. Tiap semut membawa satu foto melewati keempatnya, di lantainya sendiri",
       "Semut pertama berjalan melewati semuanya. Satu lampu untuk tiap langkah: 4",
       "Yang lain melakukan hal yang sama di lantainya sendiri. 4 kali 4 jadi 16",
       "Fotonya dua kali lipat: lantainya makin panjang, dan jumlahnya juga nambah. Kotak merah itu yang tadi",

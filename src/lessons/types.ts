@@ -46,6 +46,8 @@ export type WriteBlock = {
     after?: string
     // Take the place of the files with the same name.
     files?: GivenFile[]
+    // Takes the place of the step's own `web`.
+    web?: string
     expected: string
   }[]
   // TypeScript is stripped before it runs, so ts steps check the types here.
@@ -64,6 +66,11 @@ export type WriteBlock = {
   needs?: { match: RegExp; say: string }
   // Gives a js step a stand-in web page, with document and localStorage.
   page?: true
+  // Gives an http or js step a small web of its own: hidden code that sets up servers,
+  // caches and browsers with `$web`, see src/lib/web-lite.ts. An http step's text is
+  // read as whole messages then, and a js step gets a `fetch` that asks those servers.
+  // Leave it empty when `sim` does it all. Not for steps with files.
+  web?: string
   // Hidden code that runs last and prints what the learner's code did: what a
   // component shows, what's on the page, or where a cookie goes. It's JavaScript, and
   // Python in a py step.
@@ -172,6 +179,8 @@ export type Block =
       kind: "essay"
       title: string
       question: string
+      // What the question is about, like code with a mistake in it.
+      code?: Snippet
       // Every idea a good answer has to cover. Teach them all before this step.
       points: string[]
       sample: string

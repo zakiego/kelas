@@ -5,9 +5,11 @@ import { go } from "./go"
 import { hashTables } from "./hash-tables"
 import { hashing } from "./hashing"
 import { howLlmsWork } from "./how-llms-work"
+import { howTheWebWorks } from "./how-the-web-works"
 import { javascript } from "./javascript"
 import { jwt } from "./jwt"
 import { machineLearning } from "./machine-learning"
+import { python } from "./python"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
 
@@ -18,6 +20,7 @@ export const lessons: LessonTexts = {
       summary: "Dari baris JavaScript pertamamu sampai cara login tetap aman",
       stages: [
         "Tulis kode",
+        "Lihat cara kerja web",
         "Tulis program sungguhan",
         "Tambahkan type",
         "Bangun UI",
@@ -49,7 +52,12 @@ export const lessons: LessonTexts = {
     backend: {
       title: "Backend",
       summary: "Bangun bagian yang tidak pernah dilihat pengguna",
-      stages: ["Tulis kode", "Cari data dengan cepat", "Buat orang bisa login"],
+      stages: [
+        "Tulis kode",
+        "Jawab request",
+        "Cari data dengan cepat",
+        "Buat orang bisa login",
+      ],
     },
     ai: {
       title: "AI dan machine learning",
@@ -57,14 +65,17 @@ export const lessons: LessonTexts = {
         "Dari baris kode pertamamu sampai model yang belajar dari contoh",
       stages: [
         "Tulis kode",
-        "Pakai dengan paham",
         "Belajar dari contoh",
+        "Tambah JavaScript",
+        "Pakai dengan paham",
         "Tulis program sungguhan",
       ],
     },
   },
   paths: {
     javascript,
+    python,
+    "how-the-web-works": howTheWebWorks,
     typescript,
     "ui-sdk": uiSdk,
     hashing,

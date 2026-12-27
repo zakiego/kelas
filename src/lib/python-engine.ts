@@ -26,6 +26,12 @@ export type PythonError = {
   // That line without the spaces in front, and how many there were.
   code: string
   indent: number
+  // Where in the line, from 1, for code that can't be read. 0 when it isn't known.
+  at: number
+  // The line that opened the block, when what's inside it is missing.
+  opener?: string
+  // There's no code above that line.
+  first?: boolean
 }
 
 export type PythonReply = {
@@ -40,9 +46,11 @@ export type PythonReply = {
 const MOST = 20_000
 
 const HARNESS = String.raw`
-import builtins, io, json, math, sys, time, traceback, warnings
+import builtins, io, json, math, re, sys, time, traceback, warnings
 
 warnings.simplefilter("ignore")
+# Python runs this one and only warns, but it never does what a beginner means.
+warnings.filterwarnings("error", message='"is', category=SyntaxWarning)
 FILE = "main.py"
 
 class Screen(io.TextIOBase):
@@ -54,8 +62,10 @@ class Screen(io.TextIOBase):
         if not isinstance(text, str):
             raise TypeError(f"write() argument must be str, not {type(text).__name__}")
         if self.size < ${MOST}:
-            self.text.append(text)
+            self.text.append(text[: ${MOST} - self.size])
             self.size += len(text)
+            if self.size >= ${MOST}:
+                self.text.append("\n[...]")
         return len(text)
 
 class NoInput(Exception):
@@ -82,10 +92,26 @@ time.sleep = sleep
 for name in ("time", "monotonic", "perf_counter"):
     setattr(time, name, with_sleep(getattr(time, name)))
 
+LIMIT = sys.getrecursionlimit()
+BUILTINS = dict(vars(builtins))
+
+# How a block starts in JavaScript. Python only stumbles over what comes after it.
+BRACE = re.compile(r"\s*(?:(?:if|for|while|else|elif|def|function)\b|\}).*\{\s*$")
+
 def describe(e, src):
     kind = type(e).__name__
+    more = {"at": 0}
     if isinstance(e, SyntaxError) and e.filename == FILE:
         line, text = e.lineno or 0, e.msg or ""
+        more["at"] = e.offset or 0
+        above = src.split("\n")[:line]
+        opened = re.search(r"on line (\d+)$", text)
+        if kind == "IndentationError" and opened:
+            more["opener"] = above[int(opened[1]) - 1].strip()
+        more["first"] = not any(l.strip() for l in above[:-1])
+        brace = next((n for n, l in enumerate(above) if BRACE.match(l)), None)
+        if kind == "SyntaxError" and brace is not None:
+            line, text = brace + 1, "invalid syntax"
     else:
         line = 0
         for frame, at in traceback.walk_tb(e.__traceback__):
@@ -99,7 +125,7 @@ def describe(e, src):
     lines = src.split("\n")
     code = lines[line - 1] if 0 < line <= len(lines) else ""
     bare = code.lstrip()
-    return {"kind": kind, "text": text, "line": line, "code": bare.rstrip(), "indent": len(code) - len(bare)}
+    return {"kind": kind, "text": text, "line": line, "code": bare.rstrip(), "indent": len(code) - len(bare), **more}
 
 def execute(src):
     screen, was = Screen(), (sys.stdout, sys.stderr)
@@ -111,12 +137,16 @@ def execute(src):
         exec(compile(src, FILE, "exec", dont_inherit=True), names)
     except KeyboardInterrupt:
         out["stopped"] = True
-    except SystemExit:
-        pass
+    except SystemExit as e:
+        if isinstance(e.code, str):
+            print(e.code)
     except BaseException as e:
         out["error"] = describe(e, src)
     finally:
         sys.stdout, sys.stderr = was
+        # What a program did to Python itself is gone for the next one.
+        vars(builtins).update(BUILTINS)
+        sys.setrecursionlimit(LIMIT)
     lines = "".join(screen.text).split("\n")
     if lines[-1] == "":
         lines.pop()
@@ -178,7 +208,9 @@ export function makeEngine(py: PyodideInterface) {
     const before = stops
     end = Date.now() + limit
     try {
-      return JSON.parse(answer(JSON.stringify(ask))) as PythonReply
+      const reply = JSON.parse(answer(JSON.stringify(ask))) as PythonReply
+      // Code can catch the signal and end as if nothing happened.
+      return stops > before ? { ...reply, stopped: true } : reply
     } catch (err) {
       // The signal came while our own code was busy with the result.
       if (stops > before) return { logs: [], stopped: true }

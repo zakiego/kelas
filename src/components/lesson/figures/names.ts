@@ -3,14 +3,18 @@ import type { ComponentType } from "react"
 // Which file in this folder draws which figure. A lesson only downloads the files
 // its path uses, so put a new path's figures in a file of their own.
 export const FIGURES = {
-  basics: ["box", "shelf", "collide", "token"],
+  basics: ["box", "shelf"],
   hashing: ["fingerprint", "same", "change", "one-way", "letters", "buckets"],
+  tables: ["pile", "collide", "look-up"],
+  jwt: ["token", "check-token"],
   auth: ["storage", "steal", "http-only", "csrf", "refresh"],
   program: ["links", "backpack", "ticket"],
-  typing: ["blank", "dial", "sealed"],
+  python: ["hallway"],
+  typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
   llms: ["blocks", "next-block", "wheel", "desk", "print", "order"],
   steps: ["pots", "floors", "guard", "halves", "shafts"],
+  web: ["cable", "parts", "moved", "twice", "signs", "postcard"],
 } as const
 
 type Groups = typeof FIGURES

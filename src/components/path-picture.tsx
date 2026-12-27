@@ -174,6 +174,74 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A program: how far in a line starts says what it belongs to.
+  python: {
+    hue: 270,
+    scene: (
+      <>
+        <rect
+          x={44}
+          y={30}
+          width={312}
+          height={200}
+          rx={20}
+          strokeWidth={1.5}
+          className={card}
+        />
+        {[
+          { in: 0, w: 128, tone: ink },
+          { in: 1, w: 176, tone: mid },
+          { in: 1, w: 120, tone: mid },
+          { in: 2, w: 132, tone: soft },
+          { in: 0, w: 96, tone: ink },
+        ].map((l, i) => (
+          <g key={i}>
+            {Array.from({ length: l.in * 4 }, (_, n) => (
+              <circle
+                key={n}
+                cx={76 + n * 12}
+                cy={62 + i * 34}
+                r={2.5}
+                className={ink}
+              />
+            ))}
+            <rect
+              x={70 + l.in * 48}
+              y={53 + i * 34}
+              width={l.w}
+              height={18}
+              rx={9}
+              className={l.tone}
+            />
+          </g>
+        ))}
+        {[
+          [212, 62],
+          [252, 130],
+        ].map(([x, y]) => (
+          <g key={y} className={ink}>
+            <circle cx={x} cy={y - 5} r={3} />
+            <circle cx={x} cy={y + 5} r={3} />
+          </g>
+        ))}
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={6} y={8} width={24} height={8} rx={4} className={ink} />
+        <rect x={16} y={20} width={26} height={8} rx={4} className={mid} />
+        <rect x={16} y={32} width={18} height={8} rx={4} className={mid} />
+        <path
+          d="M8 22v16"
+          strokeWidth={3}
+          strokeLinecap="round"
+          strokeDasharray="0.1 6"
+          className={line}
+        />
+      </>
+    ),
+  },
+
   // Each value only fits the hole of its own type.
   typescript: {
     hue: 245,
@@ -707,6 +775,68 @@ const ART: Record<Slug, Art> = {
         <circle cx={14} cy={23} r={4.5} className={mid} />
         <circle cx={26} cy={36} r={4.5} className={mid} />
         <circle cx={38} cy={27} r={4.5} className={mid} />
+      </>
+    ),
+  },
+
+  // Two mountains, a cable between them and an envelope on its way.
+  "how-the-web-works": {
+    hue: 325,
+    scene: (
+      <>
+        <path d="M0 260V150l52-26 44 18 44 118Z" className={soft} />
+        <path d="M400 260V122l-58-24-46 22-46 140Z" className={soft} />
+        <path
+          d="M0 150l52-26 44 18 7 19-26-9-22 13-27-14-28 15Z"
+          className="fill-card"
+        />
+        <path
+          d="M400 122l-58-24-46 22-7 21 26-10 24 13 28-14 33 13Z"
+          className="fill-card"
+        />
+        <path d="M58 92Q200 124 336 62" strokeWidth={3} className={line} />
+        <path
+          d="M58 90v42m278-72v46"
+          strokeWidth={6}
+          strokeLinecap="round"
+          className={line}
+        />
+        <path d="M196 104v18" strokeWidth={3} className={line} />
+        <rect x={152} y={122} width={88} height={66} rx={15} className={ink} />
+        <rect
+          x={168}
+          y={136}
+          width={56}
+          height={38}
+          rx={5}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <path
+          d="M171 140l25 19 25-19"
+          strokeWidth={3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M5 11Q24 18 43 8M24 15v6"
+          strokeWidth={3}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <rect x={8} y={20} width={32} height={22} rx={5} className={ink} />
+        <path
+          d="M14 27l10 7 10-7"
+          strokeWidth={2.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="fill-none stroke-card"
+        />
       </>
     ),
   },
