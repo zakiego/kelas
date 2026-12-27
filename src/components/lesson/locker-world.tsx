@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react"
 import { EASE } from "@/lib/motion"
 import { Label, Mouth, Move } from "./scene-kit"
 
-// The world the hash table scenes play in: a green coat check with five lockers and an
+// The world the hash table scenes play in: a green coat check with lockers and an
 // octopus behind the counter. A key is a bag with its name on it.
 
 export const ink = {

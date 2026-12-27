@@ -188,13 +188,16 @@ function PileScene({ at, wide }: SceneProps) {
             const own = name === MINE
             const out = here && searched
             const delay = out && searching ? 120 + i * every : 0
-            const target = own ? from[i] : out ? to[i] : from[i]
+            // The new pile grows from the floor up.
+            const target = own ? from[i] : out ? to[to.length - 1 - i] : from[i]
             return (
               <Move
                 key={`${s}-${name}`}
                 to={here ? target : [from[i][0], from[i][1] - 60]}
                 via={
-                  out && searching && !own ? hop(from[i], to[i], 26) : undefined
+                  out && searching && !own
+                    ? hop(from[i], to[to.length - 1 - i], 26)
+                    : undefined
                 }
                 show={here && !(own && out)}
                 delay={at === 3 && here ? (bags.length - i) * 14 : delay}
@@ -273,6 +276,7 @@ function PileScene({ at, wide }: SceneProps) {
           <g transform={`translate(272 ${FLOOR + 2}) scale(.9)`}>
             <Octopus
               look={opened ? [-1, -0.8] : [-1, 0.4]}
+              delay={opened ? 320 : 0}
               mood={opened ? "happy" : "calm"}
               moodDelay={opened ? 900 : 0}
             />
@@ -351,19 +355,19 @@ const SmallLocker = ({
 
 export function Pile() {
   const t = useWords(words).pile
-  const args = [
-    FEW.length,
-    MANY.length,
-    lockerOf(MINE, FEW),
-    looksInLocker(MANY),
-  ] as const
+  const [few, many] = [FEW, MANY].map((bags) => ({
+    bags: bags.length,
+    inPile: looksInPile(bags),
+    locker: lockerOf(MINE, bags),
+    inLocker: looksInLocker(bags),
+  }))
   return (
     <SceneFigure
       scene={PileScene}
       text={{
-        captions: t.captions(...args),
-        actions: t.actions(MANY.length - FEW.length),
-        alt: t.alt(...args),
+        captions: t.captions(few, many),
+        actions: t.actions(many.bags - few.bags),
+        alt: t.alt(few, many),
       }}
       narrow={[W, H * 2]}
       wide={[W * 2, H]}
