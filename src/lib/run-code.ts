@@ -160,8 +160,16 @@ export async function runFiles(files: Files, timeoutMs = 2000) {
       return { logs: [], error: faultOf(err) } satisfies ScriptResult
     }
   }
-  return post<ScriptResult>({ mode: "script", files: ready }, timeoutMs, {
-    logs: [],
-    error: stopped(timeoutMs),
-  })
+  const res = await post<ScriptResult>(
+    { mode: "script", files: ready },
+    timeoutMs,
+    { logs: [], error: stopped(timeoutMs) }
+  )
+  if (res.error && "text" in res.error)
+    res.error.text = ownNames(res.error.text)
+  return res
 }
+
+// Sucrase calls an imported `total` `_pricesjs.total`, and errors say that name.
+const ownNames = (text: string) =>
+  text.replace(/\b_\w+js\d*\.(\w+)(?:\.call\b)?/g, "$1")
