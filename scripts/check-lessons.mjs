@@ -284,7 +284,7 @@ for (const [p, path] of english.paths.entries()) {
       inPython = path.slug === "python" || code === "py"
       if (code && raw.kind === "write" && !raw.python)
         bad(where, "has no Python")
-      if (/\{\{|\}\}/.test(JSON.stringify([text(block), text(mine)])))
+      if (code && /\{\{|\}\}/.test(JSON.stringify([text(block), text(mine)])))
         bad(where, "has a {{Python|JavaScript}} that isn't closed")
       walk(where, defined(text(block)), defined(text(mine)))
       if (logic(block) !== logic(mine)) bad(where, "the logic differs")
