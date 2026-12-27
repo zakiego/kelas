@@ -1,3 +1,5 @@
+import { TALLY } from "./tally"
+
 // The worker that runs a learner's code. Promises and `await` are the browser's own,
 // so microtasks run in the real order. Only the clock is ours: a timer's turn comes
 // when everything before it is done, and the wait in between takes no time.
@@ -98,6 +100,8 @@ self.Promise = new Proxy(native.Promise, {
   },
 })
 
+// --- Counting steps ---
+${TALLY}
 // --- Running a script ---
 
 let fail = () => {}
@@ -154,13 +158,16 @@ const linker = (files, console) => {
   return (name) => run(name, {}, true)
 }
 
-const runScript = ({ id, src, files }) => {
+// With a "most", the steps are counted, and the code stops when it takes more of them.
+const runScript = ({ id, src, files, most }) => {
   resetClock()
   lost = new Map()
   open = new Set()
   const logs = []
   let error, waiting = false, turns = 0
-  fail = (e) => { error ??= msg(e) }
+  const tally = most ? makeTally(most) : null
+  // Too many steps isn't an error of its own. The count says it.
+  fail = (e) => { if (!tally?.stopped(e)) error ??= msg(e) }
   const log = (...args) => { logs.push(args.map(fmt).join(" ")) }
   const console = { log, info: log, warn: log, error: log }
 
@@ -170,7 +177,7 @@ const runScript = ({ id, src, files }) => {
       error = { key: "unhandled", args: [String(reason?.message ?? reason)] }
     }
     if (!error && waiting) error = { key: "neverSettles", args: [] }
-    self.postMessage({ id, logs, error, pending: open.size > 0 })
+    self.postMessage({ id, logs, error, pending: open.size > 0, ...(tally && { steps: tally.report() }) })
   }
   const next = () => {
     const t = due()
@@ -191,7 +198,7 @@ const runScript = ({ id, src, files }) => {
   }
 
   try {
-    const out = files ? linker(files, console)("main.js") : compile(src, ["console"])(console)
+    const out = files ? linker(files, console)("main.js") : compile(src, ["console", ...(tally ? ["$steps"] : [])])(console, tally)
     // Only a script that waits at the top gives back a promise of ours.
     if (out instanceof native.Promise) {
       waiting = true
