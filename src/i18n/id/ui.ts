@@ -97,6 +97,7 @@ export const ui: Ui = {
     label: "Akun",
     signIn: "Masuk",
     signOut: "Keluar",
+    signOutFailed: "Gagal keluar. Coba lagi",
   },
 
   login: {
@@ -108,6 +109,8 @@ export const ui: Ui = {
     google: "Lanjut dengan Google",
     notAllowed: "Akun ini tidak bisa masuk",
     failed: "Gagal masuk. Coba lagi",
+    down: "Fitur masuk sedang bermasalah. Coba lagi sebentar lagi",
+    unchecked: "Akunmu belum bisa dicek sekarang",
   },
 
   landing: {
@@ -244,6 +247,21 @@ export const ui: Ui = {
       `Kodemu juga harus benar kalau ${when}. Harusnya ${want ? `tercetak ${want}` : "tidak ada yang tercetak"}, tapi punyamu ${got ? `mencetak ${got}` : "tidak mencetak apa-apa"}`,
     alsoWhenError: (when, want, error) =>
       `Kodemu juga harus benar kalau ${when}. Harusnya ${want ? `tercetak ${want}` : "tidak ada yang tercetak"}, tapi punyamu error: ${error}`,
+    steps: (n) => `${n.toLocaleString("id")} langkah`,
+    stepsOver: (n) => `lebih dari ${n.toLocaleString("id")} langkah`,
+    took: (when, steps) => `Dengan ${when}: ${steps}`,
+    slow: (when, steps, enough) =>
+      `Jawabanmu benar, tapi kerjanya terlalu banyak. Dengan ${when} butuh ${steps}, padahal ${enough} bisa cukup`,
+    slowIn: (name) =>
+      `Kebanyakan ada di dalam ${name}, karena dia juga memeriksa isinya satu per satu`,
+    slowSort: () =>
+      "Kebanyakan untuk mengurutkan, karena sort memeriksa isinya berkali-kali",
+    slowCopy: () =>
+      "Kebanyakan untuk menyalin daftar, karena salinan dibuat satu per satu",
+    workWrong: (when, want, got) =>
+      `Di sini jalan, tapi dengan ${when} tidak. Harusnya tercetak ${want}, tapi punyamu ${got ? `mencetak ${got}` : "tidak mencetak apa-apa"}`,
+    workError: (when, error) =>
+      `Di sini jalan, tapi dengan ${when} jadi error: ${error}`,
   },
 
   essay: {

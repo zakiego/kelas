@@ -1,7 +1,13 @@
 import { FAIL_RUNTIME, faultText, type Fault } from "./fault"
 import { PAGE_RUNTIME } from "./page-lite"
 import { python } from "./python"
-import { runFiles, runScript } from "./run-code"
+import {
+  MOST_STEPS,
+  runCounted,
+  runFiles,
+  runScript,
+  type Steps,
+} from "./run-code"
 import { checkTypes } from "./type-check"
 import type { Ui } from "@/i18n/en"
 import type { GivenFile, WriteBlock } from "@/lessons/types"
@@ -15,6 +21,8 @@ export type Grade = {
   error?: Fault
   // Why it's wrong, when the output alone doesn't show it.
   notes: Note[]
+  // How much work it was, for a step that counts it and an answer that's right.
+  steps?: Steps
 }
 
 // Points at the message instead of holding it, so a note already on screen follows
@@ -26,6 +34,9 @@ export type Note =
   | { kind: "again"; at: number }
   | { kind: "case"; at: number; got: string; error?: Fault }
   | { kind: "needs" }
+  | { kind: "slow"; steps: Steps }
+  // Wrong or broken with a lot of data, though it worked with a little.
+  | { kind: "work"; got: string; error?: Fault }
 
 const norm = (s: string) =>
   s
@@ -116,6 +127,13 @@ async function run(
   return res
 }
 
+const stepCount = (t: Ui, { count, over }: Steps) =>
+  over ? t.write.stepsOver(MOST_STEPS) : t.write.steps(count)
+
+// How much work a right answer was.
+export const workText = (t: Ui, block: WriteBlock, steps: Steps) =>
+  t.write.took(block.work!.when, stepCount(t, steps))
+
 const oneLine = (s: string) => s.split("\n").join(", ")
 
 export function noteText(t: Ui, block: WriteBlock, note: Note) {
@@ -130,6 +148,29 @@ export function noteText(t: Ui, block: WriteBlock, note: Note) {
       return block.types?.again?.[note.at].say ?? ""
     case "needs":
       return block.needs?.say ?? ""
+    case "slow": {
+      const { mostly } = note.steps
+      const slow = t.write.slow(
+        block.work!.when,
+        stepCount(t, note.steps),
+        t.write.steps(block.work!.enough)
+      )
+      if (!mostly) return slow
+      const { name } = mostly
+      const why =
+        name === "copy"
+          ? t.write.slowCopy()
+          : /sort/i.test(name)
+            ? t.write.slowSort()
+            : t.write.slowIn(name)
+      return `${slow}. ${why}`
+    }
+    case "work": {
+      const { when, expected } = block.work!
+      return note.error
+        ? t.write.workError(when, faultText(t, note.error))
+        : t.write.workWrong(when, oneLine(expected), oneLine(note.got))
+    }
     case "case": {
       const { when, expected } = block.cases![note.at]
       return note.error
@@ -218,5 +259,17 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
 
   if (block.needs && !block.needs.match.test(bare(src, lang)))
     return grade("wrong", [{ kind: "needs" }])
-  return grade("right")
+
+  if (!block.work) return grade("right")
+  const { work } = block
+  const { steps, logs, error } = await runCounted(
+    work.data ?? "",
+    joinCode(work.before ?? before, mine, work.after ?? after)
+  )
+  if (steps && (steps.over || steps.count > work.most))
+    return grade("wrong", [{ kind: "slow", steps }])
+  const got = norm(logs.join("\n"))
+  if (error || got !== norm(work.expected))
+    return grade("wrong", [{ kind: "work", got, error }])
+  return { ...grade("right"), steps }
 }

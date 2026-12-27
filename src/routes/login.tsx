@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { uiIn, useUi } from "@/i18n"
+import type { Ui } from "@/i18n/en"
 import { authClient } from "@/lib/auth-client"
 import { getAuthState } from "@/lib/sync"
 
@@ -37,15 +38,61 @@ const ICONS = {
   google: GoogleIcon,
 } as const
 
+type Provider = keyof typeof ICONS
+
+// Better Auth's codes for a failed sign-in. These two kinds are the database being away.
+const problemOf = (t: Ui["login"], error: string) =>
+  error === "not_allowed"
+    ? t.notAllowed
+    : /^(internal_server_error|unable_to_)/.test(error)
+      ? t.down
+      : t.failed
+
 function Login() {
   const { next, error } = Route.useSearch()
   const auth = Route.useLoaderData()
   const account = useAccount()
-  const { ready, user, providers } =
-    account.ready || !auth ? account : { ...auth, ready: true }
+  // The page's own answer, until the browser has one that knows as much.
+  const { user, providers, checked } =
+    auth && (!account.providers || (auth.checked && !account.checked))
+      ? auth
+      : account
   const ui = useUi()
   const t = ui.login
-  const [pending, setPending] = useState<string | null>(null)
+  const [pending, setPending] = useState<Provider | "retry" | null>(null)
+  const [down, setDown] = useState(false)
+
+  const signIn = async (provider: Provider) => {
+    setPending(provider)
+    setDown(false)
+    const { error: failed } = await authClient.signIn
+      .social({
+        provider,
+        callbackURL: next,
+        errorCallbackURL: `/login?next=${encodeURIComponent(next)}`,
+        fetchOptions: { signal: AbortSignal.timeout(10_000) },
+      })
+      .catch(() => ({ error: true }))
+    // Without an error the browser is already on its way to the provider.
+    if (!failed) return
+    setPending(null)
+    setDown(true)
+  }
+
+  const retry = async () => {
+    setPending("retry")
+    await account.reload()
+    setPending(null)
+  }
+
+  const unchecked = !checked && (!!auth || account.ready)
+  const problem = user
+    ? undefined
+    : down
+      ? t.down
+      : unchecked
+        ? t.unchecked
+        : error && problemOf(t, error)
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -74,9 +121,7 @@ function Login() {
         </div>
 
         <div className="flex w-full flex-col gap-2">
-          {!ready ? (
-            <Skeleton className="h-12 w-full rounded-lg" />
-          ) : user ? (
+          {user ? (
             <Button
               size="lg"
               className="h-12 text-base"
@@ -84,6 +129,8 @@ function Login() {
             >
               {t.keepLearning}
             </Button>
+          ) : !providers ? (
+            !account.ready && <Skeleton className="h-12 w-full rounded-lg" />
           ) : providers.length === 0 ? (
             <p className="text-center text-sm text-muted-foreground">
               {t.soon}
@@ -98,14 +145,7 @@ function Login() {
                   variant={p === providers[0] ? "default" : "outline"}
                   className="h-12 text-base"
                   disabled={!!pending}
-                  onClick={async () => {
-                    setPending(p)
-                    await authClient.signIn.social({
-                      provider: p,
-                      callbackURL: next,
-                      errorCallbackURL: `/login?next=${encodeURIComponent(next)}`,
-                    })
-                  }}
+                  onClick={() => signIn(p)}
                 >
                   {pending === p ? (
                     <Spinner data-icon="inline-start" />
@@ -117,13 +157,24 @@ function Login() {
               )
             })
           )}
-          {!user && error && (
+          {problem && (
             <p
               role="alert"
               className="pt-2 text-center text-sm text-muted-foreground"
             >
-              {error === "not_allowed" ? t.notAllowed : t.failed}
+              {problem}
             </p>
+          )}
+          {!user && unchecked && (
+            <Button
+              variant="ghost"
+              className="self-center pointer-coarse:h-11"
+              disabled={!!pending}
+              onClick={retry}
+            >
+              {pending === "retry" && <Spinner data-icon="inline-start" />}
+              {ui.common.tryAgain}
+            </Button>
           )}
         </div>
       </main>

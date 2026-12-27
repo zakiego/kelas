@@ -286,3 +286,13 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The server is a castle, and the secret is the only stamp. It never looks a seal up: it makes a new one from the heading and the note, and hangs it next to the old one.
   - Facts the drawings must keep: the seal proves that whoever has the secret made it and that nothing changed since. It hides nothing and doesn't prove who is holding the letter. Changing the note never changes or breaks the old seal, it only stops matching, so the sign between them is "not equal". A good seal isn't enough: `exp` counts too, after the seal.
   - Fresh readers without any project context saw only the pictures, in three rounds, and got the idea of all four from the first. After that the sum went on the counter, the bags got light handles, and a bracket shows that the new seal is made from the heading and the note, not only the last line.
+- 2026-12-28, when the database is away: the login page said "Sign-in opens soon" without a button, because a failed session check looked the same as sign-in not being set up. Zaki: "Bikin bisa login". The rest of this entry is the agent's pick, not Zaki's.
+  - "Sign-in opens soon" only shows when no provider is set up. The sign-in buttons are always there otherwise.
+  - When an account can't be checked, one line under the buttons says so, with Try again next to it. No error page and no banner, because most people who see it just need a minute.
+  - Pressing a sign-in button during an outage gives one line within seconds. The button goes back to normal, so it's also the way to try again.
+  - Someone who is signed in notices nothing. The account picture stays, lessons work, and progress catches up by itself.
+- 2026-12-28, counted steps: a `write` step can run the answer again with a lot of data and count its steps. The orchestrator thread asked for it, for the algorithms path. How it works is the agent's pick, not Zaki's.
+  - It counts work, never time, so a slow phone and a fast laptop get the same number. A step is something a learner can count by hand: one round of a loop, one call of a function to itself, or one item a built-in goes through. Making the big list is free.
+  - A slow answer still counts as a try and earns hints, but the message starts with "Your answer is right" and isn't red, because nothing in it is wrong. It gives both numbers, and says so when most steps hide inside something like `includes`, because that looks like one step.
+  - A quick answer shows its number too, under Correct.
+  - Code that never ends is stopped at a million steps instead of after two seconds, so that's the same everywhere too.

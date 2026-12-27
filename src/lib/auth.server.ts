@@ -4,6 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { tanstackStartCookies } from "better-auth/tanstack-start"
 import { db } from "@/db/client"
 import * as schema from "@/db/schema"
+import { firstLine, reasonOf } from "./reason"
 
 // Each provider turns on once its keys are set as Worker secrets.
 const socialProviders = {
@@ -35,6 +36,7 @@ const allowed = new Set(
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean)
 )
+export const isAllowed = (email: string) => allowed.has(email.toLowerCase())
 
 export const auth = betterAuth({
   appName: "Kelas",
@@ -46,13 +48,27 @@ export const auth = betterAuth({
     // Runs on every provider sign-in, account link and new account, with the
     // email the provider just sent, so an address that leaves the list is out.
     validateUserInfo: ({ user }) =>
-      user.email && allowed.has(user.email.toLowerCase())
+      user.email && isAllowed(user.email)
         ? undefined
         : { error: "not_allowed", message: "This account can't sign in" },
   },
   session: {
     expiresIn: 60 * 60 * 24 * 30,
     cookieCache: { enabled: true, maxAge: 60 * 5 },
+  },
+  onAPIError: {
+    // Instead of Better Auth's own bare error page.
+    errorURL: `${env.BETTER_AUTH_URL}/login`,
+    // The route catches it, because it's printed as a whole otherwise.
+    throw: true,
+  },
+  // Whole errors can hold session tokens and emails, so only the reason is logged.
+  logger: {
+    log: (level, message, ...args: unknown[]) =>
+      console[level](
+        `[auth] ${firstLine(message)}`,
+        ...args.filter((a) => a instanceof Error).map(reasonOf)
+      ),
   },
   plugins: [tanstackStartCookies()],
 })

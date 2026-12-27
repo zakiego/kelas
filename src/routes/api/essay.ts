@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router"
 import { env } from "cloudflare:workers"
 import { isLang } from "@/i18n/lang"
 import { aiClient } from "@/lib/ai.server"
-import { auth } from "@/lib/auth.server"
 import { MAX_ESSAY_CHARS, type EssayRequest } from "@/lib/essay"
 import { gradeEssay } from "@/lib/essay.server"
+import { checkSession } from "@/lib/session.server"
 import { findLesson } from "@/lib/tutor.server"
 
 function parse(raw: unknown): EssayRequest | null {
@@ -18,8 +18,12 @@ function parse(raw: unknown): EssayRequest | null {
 }
 
 async function handle(request: Request) {
-  const session = await auth.api.getSession({ headers: request.headers })
-  if (!session) return new Response("Sign in first", { status: 401 })
+  const { user, checked } = await checkSession()
+  if (!user) {
+    return checked
+      ? new Response("Sign in first", { status: 401 })
+      : new Response("Couldn't check the session", { status: 503 })
+  }
 
   // The browser only says which step it's on. The question, the key points and
   // the sample answer come from the lesson here, always the English one, so every
@@ -31,7 +35,7 @@ async function handle(request: Request) {
     return new Response("Bad request", { status: 400 })
   }
 
-  const { success } = await env.ESSAY_LIMIT.limit({ key: session.user.id })
+  const { success } = await env.ESSAY_LIMIT.limit({ key: user.id })
   if (!success) return new Response("Too many checks", { status: 429 })
 
   try {

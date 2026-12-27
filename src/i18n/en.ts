@@ -98,6 +98,7 @@ export const en = {
     label: "Account",
     signIn: "Sign in",
     signOut: "Sign out",
+    signOutFailed: "Couldn't sign out. Try again",
   },
 
   login: {
@@ -109,6 +110,8 @@ export const en = {
     google: "Continue with Google",
     notAllowed: "This account can't sign in",
     failed: "Couldn't sign in. Try again",
+    down: "Sign-in isn't working right now. Try again in a minute",
+    unchecked: "We can't check your account right now",
   },
 
   landing: {
@@ -250,6 +253,23 @@ export const en = {
       `It should also work when ${when}. Then it should print ${want || "nothing"}, and yours prints ${got || "nothing"}`,
     alsoWhenError: (when: string, want: string, error: string) =>
       `It should also work when ${when}. Then it should print ${want || "nothing"}, and yours prints an error: ${error}`,
+    // How much work the code does. `when` comes from the lesson, like "1,000 names".
+    steps: (n: number) =>
+      n === 1 ? "1 step" : `${n.toLocaleString("en")} steps`,
+    stepsOver: (n: number) => `more than ${n.toLocaleString("en")} steps`,
+    took: (when: string, steps: string) => `With ${when}: ${steps}`,
+    slow: (when: string, steps: string, enough: string) =>
+      `Your answer is right, but it does too much work. With ${when} it takes ${steps}, and ${enough} can be enough`,
+    slowIn: (name: string) =>
+      `Most of them are inside ${name}, because it goes through the items one by one too`,
+    slowSort: () =>
+      "Most of them are for sorting, because a sort goes through the items many times",
+    slowCopy: () =>
+      "Most of them are for copying a list, because a copy is made item by item",
+    workWrong: (when: string, want: string, got: string) =>
+      `It works here, but not with ${when}. Then it should print ${want}, and yours prints ${got || "nothing"}`,
+    workError: (when: string, error: string) =>
+      `It works here, but with ${when} it's an error: ${error}`,
   },
 
   essay: {

@@ -88,6 +88,27 @@ const longSort: Sort = {
   hint: "Who has to know it?",
 }
 
+// The learner's answer is right either way, so try a quick one and a slow one.
+const counted: Block = {
+  kind: "write",
+  title: "Counted steps",
+  prompt: "Print the first name that's in `names` twice",
+  lang: "js",
+  before: 'const names = ["ana", "budi", "eka", "budi"]',
+  solution:
+    "const seen = new Set()\nfor (const name of names) {\n  if (seen.has(name)) {\n    console.log(name)\n    break\n  }\n  seen.add(name)\n}",
+  expected: "budi",
+  work: {
+    when: "1,000 names",
+    data: "const names = Array.from({ length: 1000 }, (_, i) => `guest ${i}`)\nnames[999] = names[998]",
+    before: "",
+    expected: "guest 998",
+    enough: 1000,
+    most: 4000,
+  },
+  hints: ["One", "Two", "Three"],
+}
+
 const noop = () => {}
 
 const sections: { id: string; title: string; body: ReactNode }[] = [
@@ -143,6 +164,19 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
           <SortBlock block={sort} done onDone={noop} />
         </State>
       </div>
+    ),
+  },
+  {
+    id: "counted",
+    title: "Counted steps",
+    body: (
+      <BlockView
+        block={counted}
+        index={0}
+        lessonKey="dev/counted"
+        done={false}
+        onDone={noop}
+      />
     ),
   },
   {
