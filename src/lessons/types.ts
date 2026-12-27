@@ -8,16 +8,42 @@ export type Snippet = {
   // Worked out while building, never written by hand: how many characters, and the
   // color they have.
   colors?: ColorRun[]
+  // Only for SQL: run it on the step's `db` while building and show the rows that come
+  // back under it, in `gives`.
+  run?: true
+  gives?: string
 }
 export type ColorRun = [length: number, color: string]
 
 export type GivenFile = { name: string; src: string; folded?: true }
 
-export type WriteLang = "js" | "ts" | "tsx" | "jsx" | "go" | "http" | "py"
+export type WriteLang =
+  "js" | "ts" | "tsx" | "jsx" | "go" | "http" | "py" | "sql"
+
+// The database a step is about. Every run starts with a new one.
+export type OnDatabase = {
+  // Hidden SQL that makes the tables and fills them.
+  db?: string
+  // More SQL after it, for what's different in this step.
+  add?: string
+  // The tables to show, and the ones to show folded, with only their columns.
+  show?: readonly string[]
+  folded?: readonly string[]
+  // Worked out from those while building, never written by hand.
+  tables?: readonly GivenTable[]
+}
+// `rows` is the text form in src/lib/sql-table.ts. `more` is how many rows it leaves
+// out.
+export type GivenTable = {
+  name: string
+  rows: string
+  more?: number
+  folded?: true
+}
 
 // A step where the learner writes the code from an empty editor. It's checked by
 // running it, never by comparing text, so every correct way to write it passes.
-export type WriteBlock = {
+export type WriteBlock = OnDatabase & {
   kind: "write"
   title: string
   // Says what the result should do, not what to type.
@@ -37,7 +63,13 @@ export type WriteBlock = {
   file?: string
   // One right way to write the learner's part.
   solution: string
+  // What it prints. In an sql step these are the rows, as a table in text:
+  // "title | price\nDune | 12".
   expected: string
+  // The order of the rows counts too, because the task asks for one. Only for sql.
+  ordered?: true
+  // What each `?` in the learner's SQL stands for, in order. It's on screen too.
+  values?: readonly (string | number)[]
   // The same code again with other given code, so an answer that only fits the
   // values on screen doesn't pass. `when` finishes "It should also work when".
   cases?: {
@@ -46,9 +78,12 @@ export type WriteBlock = {
     after?: string
     // Take the place of the files with the same name.
     files?: GivenFile[]
-    // Take the place of the step's own `web` and `show`.
+    // Take the place of the step's own `web` and `app`.
     web?: string
-    show?: string
+    app?: string
+    // SQL that changes the rows, after the step's own `db` and `add`.
+    add?: string
+    values?: readonly (string | number)[]
     expected: string
   }[]
   // TypeScript is stripped before it runs, so ts steps check the types here.
@@ -74,12 +109,13 @@ export type WriteBlock = {
   web?: string
   // The component a jsx step shows, as JSX: "<Counter start={3} />". The learner can use
   // it after every Run, and `sim` gets it as `app`, see src/lib/react/engine.ts.
-  show?: string
+  app?: string
   // More room for what it shows.
   tall?: true
   // Hidden code that runs last and prints what the learner's code did: what a
   // component shows, what's on the page, or where a cookie goes. It's JavaScript, and
-  // Python in a py step.
+  // Python in a py step. In an sql step it's SQL: its last rows are the answer then,
+  // and a statement under a comment gives a row that says if it worked.
   sim?: string
   // The same code once more with a lot of data, where the steps are counted. So an
   // answer that's right but takes too much work can be told apart. For js steps
@@ -111,7 +147,7 @@ export type PythonVersion = {
 export type Work = {
   // How much data, to finish "With": "1,000 names".
   when: string
-  // Makes the data, as code that runs first and isn't counted.
+  // Makes the data, as code that runs first and isn't counted. SQL in an sql step.
   data?: string
   // Take the place of the step's own given code.
   before?: string
@@ -144,7 +180,7 @@ export type Plot = {
 
 // A step where the answer is a decision about each thing on a list. All the cards are on
 // screen, and the learner puts each one in a named group.
-export type SortBlock = {
+export type SortBlock = OnDatabase & {
   kind: "sort"
   title: string
   question: string
@@ -167,7 +203,7 @@ export type SortBlock = {
 export type Block =
   | WriteBlock
   | SortBlock
-  | {
+  | (OnDatabase & {
       kind: "read"
       title: string
       body: string
@@ -175,7 +211,7 @@ export type Block =
       code?: Snippet
       // The same sample in Python.
       python?: Snippet
-    }
+    })
   | {
       kind: "hash-lab"
       title: string
@@ -189,7 +225,7 @@ export type Block =
       // One word that takes at least this many tokens finishes the step.
       pieces: number
     }
-  | {
+  | (OnDatabase & {
       kind: "quiz"
       title: string
       question: string
@@ -198,8 +234,8 @@ export type Block =
       options: string[]
       answer: number
       why: string
-    }
-  | {
+    })
+  | (OnDatabase & {
       // The learner explains something in their own words and the AI checks it.
       kind: "essay"
       title: string
@@ -209,7 +245,7 @@ export type Block =
       // Every idea a good answer has to cover. Teach them all before this step.
       points: string[]
       sample: string
-    }
+    })
   | {
       kind: "code"
       title: string

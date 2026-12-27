@@ -197,11 +197,11 @@ const RUNS = {
 const only = process.argv[2]
 const problems = []
 let checked = 0
-for (const [name, [src, sim, want, show = "<App />"]] of Object.entries(RUNS)) {
+for (const [name, [src, sim, want, app = "<App />"]] of Object.entries(RUNS)) {
   if (only && !name.includes(only)) continue
   checked++
   const res = await runComponent(
-    { src: ALL + src, block: { show, sim }, files: {} },
+    { src: ALL + src, block: { app, sim }, files: {} },
     1000
   )
   const got = [

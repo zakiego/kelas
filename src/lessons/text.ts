@@ -6,6 +6,8 @@ import { setPython } from "@/lib/python"
 import type { pythonKit } from "@/lib/python-kit"
 import { setReact } from "@/lib/react"
 import type { reactKit } from "@/lib/react-kit"
+import { setSql } from "@/lib/sql"
+import type { sqlKit } from "@/lib/sql-kit"
 import { english } from "./index"
 import { inBoth, inCode, type CodeLang } from "./in-code"
 import type { Block } from "./types"
@@ -18,6 +20,8 @@ export type LevelSteps = {
   pythonKit?: typeof pythonKit
   // The same for React.
   reactKit?: typeof reactKit
+  // The same for SQL.
+  sqlKit?: typeof sqlKit
 }
 
 const loaded = new Map<string, LevelSteps["steps"]>()
@@ -44,6 +48,7 @@ export function loadSteps(
     Object.assign(figures, got.figures)
     if (got.pythonKit) setPython(got.pythonKit)
     if (got.reactKit) setReact(got.reactKit)
+    if (got.sqlKit) setSql(got.sqlKit)
   })
 }
 

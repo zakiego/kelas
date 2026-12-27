@@ -48,7 +48,7 @@ function checkTags(src: string) {
 type Program = {
   // The given code and the learner's, together.
   src: string
-  block: Pick<WriteBlock, "show" | "sim">
+  block: Pick<WriteBlock, "app" | "sim">
   // The other files of the step.
   files: Files
   web?: string
@@ -68,7 +68,7 @@ export async function readyReact(
       production: true,
       disableESTransforms: true,
     }).code
-  const show = block.show ? `\nconst app = await $mount(${block.show})` : ""
+  const show = block.show ? `\nconst app = await $mount(${block.app})` : ""
   const ready: Record<string, ReadyFile> = {}
   try {
     checkTags(src)

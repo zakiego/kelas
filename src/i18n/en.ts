@@ -259,6 +259,30 @@ export const en = {
       `Getting Python, ${percent}%. It's 5 MB, and only the first time`,
     pythonStarting: "Starting Python",
     power: "^ isn't a power in Python. That's **, like 3 ** 2",
+    sqlLoading: "Getting the database. It's 0.4 MB, and only the first time",
+    // In front of what a ? in the query stands for.
+    boundOne: "What the ? is",
+    boundMany: "What each ? is, in order",
+    // Above the rows of an sql step, and above a table that was changed.
+    rowsYours: "Yours gives",
+    rowsShould: "Should give",
+    afterYours: "With yours",
+    afterShould: "Should be",
+    rows: (n: number): string =>
+      n === 1 ? "1 row" : `${n.toLocaleString("en")} rows`,
+    noRows: "No rows",
+    moreRows: (n: number) => `and ${n.toLocaleString("en")} more`,
+    columnsOff: (got: number, want: number) =>
+      got === 1
+        ? `Yours has 1 column, and it should have ${want}`
+        : `Yours has ${got} columns, and it should have ${want}`,
+    rowOrder: "The right rows, but in another order",
+    unfinished:
+      "BEGIN never got a COMMIT, so the database threw the changes away",
+    // `when` comes from the lesson, like "a book has no price".
+    alsoRows: (when: string) => `Right with these rows, but not when ${when}`,
+    alsoRowsError: (when: string, error: string) =>
+      `Right with these rows, but when ${when} it's an error: ${error}`,
     oneWay: "One way to write it. Now type it in yourself",
     untyped: (name: string) => `${name} has no type written on it`,
     // `when` comes from the lesson. The outputs are what the code prints, and an
@@ -476,6 +500,8 @@ export const en = {
       `"${line}" is below an empty line, so it's content now. Headers have to be above it`,
     etagQuotes: (value: string) =>
       `An ETag has double quotes around it, like "${value.replace(/"/g, "")}"`,
+    sqlStopped: (seconds: string) =>
+      `Stopped after ${seconds}s. It goes through far too many rows`,
     goQuotes: () => "Go text goes in double quotes",
     goOpenText: () => "A piece of text is missing its closing quote",
     goHasNo: (word: string) => `Go has no ${word}`,

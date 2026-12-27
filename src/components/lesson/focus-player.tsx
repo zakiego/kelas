@@ -21,6 +21,7 @@ import type { Block } from "@/lessons/types"
 import { python } from "@/lib/python"
 import { react } from "@/lib/react"
 import { takePlace, usePlace } from "@/lib/release"
+import { sql } from "@/lib/sql"
 import { cn } from "@/lib/utils"
 
 type Props = {
@@ -110,15 +111,17 @@ export function FocusPlayer({
 
   usePlace(progressKey, index)
 
-  // Python is the one big download. It starts while they read the first step.
-  const hasPython = blocks.some((b) => b.kind === "write" && b.lang === "py")
+  // Python and SQLite are big downloads. They start while they read the first step.
+  const writes = (lang: string) =>
+    blocks.some((b) => b.kind === "write" && b.lang === lang)
+  const hasPython = writes("py")
+  const hasSql = writes("sql")
+  const hasReact = writes("jsx")
   useEffect(() => {
     if (hasPython) python()?.warm()
-  }, [hasPython])
-  const hasReact = blocks.some((b) => b.kind === "write" && b.lang === "jsx")
-  useEffect(() => {
+    if (hasSql) sql()?.warm()
     if (hasReact) react()?.warm()
-  }, [hasReact])
+  }, [hasPython, hasSql, hasReact])
 
   const finished = index >= total
   const block = blocks[Math.min(index, total - 1)]

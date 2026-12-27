@@ -254,6 +254,25 @@ export const ui: Ui = {
       `Mengambil Python, ${percent}%. Ukurannya 5 MB, dan cuma sekali ini`,
     pythonStarting: "Menyalakan Python",
     power: "^ bukan pangkat di Python. Pangkat ditulis **, misalnya 3 ** 2",
+    sqlLoading: "Mengambil database. Ukurannya 0,4 MB, dan cuma sekali ini",
+    boundOne: "Isi tanda ?",
+    boundMany: "Isi setiap tanda ?, sesuai urutan",
+    rowsYours: "Hasil punyamu",
+    rowsShould: "Harusnya",
+    afterYours: "Dengan kodemu",
+    afterShould: "Harusnya",
+    rows: (n) => `${n.toLocaleString("id")} baris`,
+    noRows: "Tidak ada baris",
+    moreRows: (n) => `dan ${n.toLocaleString("id")} lagi`,
+    columnsOff: (got, want) =>
+      `Punyamu ada ${got} kolom, padahal harusnya ${want}`,
+    rowOrder: "Barisnya sudah benar, tapi urutannya beda",
+    unfinished:
+      "BEGIN-nya tidak pernah diikuti COMMIT, jadi database membuang semua perubahannya",
+    alsoRows: (when) =>
+      `Dengan baris ini sudah benar, tapi tidak kalau ${when}`,
+    alsoRowsError: (when, error) =>
+      `Dengan baris ini sudah benar, tapi kalau ${when} jadi error: ${error}`,
     oneWay: "Ini salah satu cara menulisnya. Sekarang ketik sendiri",
     untyped: (name) => `${name} belum punya type`,
     alsoWhen: (when, want, got) =>
@@ -455,6 +474,8 @@ export const ui: Ui = {
       `"${line}" ada di bawah baris kosong, jadi sekarang dia isi. Header harus di atasnya`,
     etagQuotes: (value) =>
       `ETag diapit kutip ganda, seperti "${value.replace(/"/g, "")}"`,
+    sqlStopped: (seconds) =>
+      `Dihentikan setelah ${seconds} detik. Baris yang dilewati terlalu banyak`,
     goQuotes: () => "Teks di Go pakai kutip ganda",
     goOpenText: () => "Ada teks yang belum ditutup kutipnya",
     goHasNo: (word) => `Go tidak punya ${word}`,
