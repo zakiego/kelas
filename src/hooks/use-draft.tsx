@@ -9,7 +9,7 @@ import {
 } from "@/lib/drafts"
 
 type Options = {
-  // Left out where nothing is kept, like the demo on the landing page.
+  // Left out where nothing is kept.
   draftKey?: string
   // A step that's already right has no draft.
   done: boolean

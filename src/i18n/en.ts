@@ -74,10 +74,11 @@ export const en = {
     title: "Kelas: learn the web by poking at it",
     description:
       "Interactive lessons on how the web works, with animations, quizzes and live code",
-    landingTitle: "Kelas: learn how code works by trying it",
+    landingTitle: "Kelas: go back to fundamentals",
     landingDescription:
-      "Short lessons on hashing, TypeScript and Go that you play in the browser",
-    imageAlt: "Kelas lesson card: hello changed to hellp and its hash changed",
+      "Anyone can make software now. Kelas teaches how it works, in short lessons you do in the browser",
+    imageAlt:
+      "Go back to fundamentals, next to three white steps and a blue ball",
     home: "Home",
     paths: "Paths",
     signIn: "Sign in",
@@ -115,16 +116,27 @@ export const en = {
   },
 
   landing: {
-    title: "Learn how code works by trying it",
-    subtitle: "Short lessons you play in the browser",
-    startHashing: "Start with hashing",
+    title: "Go back to fundamentals",
+    subtitle: "Anyone can make software now and Kelas teaches how it works",
+    start: "Start learning",
     continueLearning: "Continue learning",
-    seeAll: "See all paths",
-    pick: "Pick a path",
+    levels: "Levels",
+    steps: {
+      basic: "Understand the idea",
+      intermediate: "Build it yourself",
+      advanced: "Defend your choices",
+    } satisfies Record<LevelId, string> as Record<LevelId, string>,
+    art: "Three white steps with a blue ball on one of them",
+    // One headline in two tones.
+    tools: "The tools change every year",
+    ideas: "and the ideas under them stay",
+    tryTitle: "Change one letter and see what happens",
+    trySubtitle: "A hash is a fingerprint for text",
+    changed: (n: number) => `${n} of 64 characters changed`,
+    unchanged: "This is the hash of hello",
+    goals: "Go where you want to go",
+    end: "Take the first step",
     madeBy: "Made by Zakiego",
-    firstLesson: (title: string) => `Lesson 1 · ${title}`,
-    finishStep: "Finish the step to continue",
-    startLesson: "Start lesson 1",
   },
 
   home: {
