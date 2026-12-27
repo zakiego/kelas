@@ -54,9 +54,10 @@ export function FocusPlayer({
   const [index, setIndex] = useState(() => resume(done))
   const typing = useTyping()
 
-  // A lesson that was already finished is a review: every step starts empty and
-  // only what's answered now counts. Saved progress never changes. Finishing it
-  // here for the first time isn't a review, so the answers stay on screen.
+  // A lesson that was already finished is a review: no step shows an old right
+  // answer and only what's answered now counts. Saved progress never changes.
+  // Finishing it here for the first time isn't a review, so the answers stay on
+  // screen. What's typed and not right yet comes back either way, see drafts.ts.
   const [answered, setAnswered] = useState<number[]>([])
   const [finishedHere, setFinishedHere] = useState(false)
   const [kept] = useState(() => new Map<number, Kept>())
@@ -213,7 +214,6 @@ export function FocusPlayer({
                   lessonKey={progressKey}
                   tokens={tokens}
                   done={stepDone}
-                  review={review}
                   kept={review ? kept.get(index) : undefined}
                   onKeep={(k) => kept.set(index, k)}
                   onDone={() => finishStep(index)}

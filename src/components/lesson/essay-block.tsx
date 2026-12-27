@@ -10,7 +10,9 @@ import {
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
+import type { Draft } from "@/lib/drafts"
 import { MAX_ESSAY_CHARS, type EssayReply } from "@/lib/essay"
 import { cn } from "@/lib/utils"
 import type { Kept } from "./kept"
@@ -18,9 +20,8 @@ import type { Kept } from "./kept"
 type Props = {
   question: string
   sample: string
-  // Where the answer is kept, so going back to reread a step doesn't lose it.
-  // Left out in a review, where only `kept` brings an answer back.
   draftKey?: string
+  // The finished answer from earlier in a review.
   kept?: Kept
   onKeep?: (kept: Kept) => void
   check: (answer: string, signal: AbortSignal) => Promise<EssayReply>
@@ -33,22 +34,23 @@ const TRIES = 3
 // Failed checks in a row before the learner can compare with the sample instead.
 const FAILS = 2
 
-type Draft = { text: string; tries: number }
-
+// A finished answer, next to the sample when the learner comes back to the step.
+// Only for this visit, and a review never reads it.
 const storageKey = (key: string) => `kelas:essay:${key}`
 
-function readDraft(key: string): Draft | null {
+function readAnswer(key?: string) {
+  if (!key) return ""
   try {
     const raw = sessionStorage.getItem(storageKey(key))
-    return raw ? (JSON.parse(raw) as Draft) : null
+    return raw ? (JSON.parse(raw) as { text: string }).text : ""
   } catch {
-    return null
+    return ""
   }
 }
 
-function saveDraft(key: string, draft: Draft) {
+function saveAnswer(key: string, text: string) {
   try {
-    sessionStorage.setItem(storageKey(key), JSON.stringify(draft))
+    sessionStorage.setItem(storageKey(key), JSON.stringify({ text }))
   } catch {}
 }
 
@@ -64,8 +66,17 @@ export function EssayBlock({
 }: Props) {
   const ui = useUi()
   const t = ui.essay
-  const [text, setText] = useState(kept?.text ?? "")
-  const [tries, setTries] = useState(kept?.tries ?? 0)
+  const root = useRef<HTMLFormElement>(null)
+  const draft = useDraft({
+    draftKey,
+    done,
+    root,
+    restore: (old) => show(old),
+  })
+  const [text, setText] = useState(() =>
+    done ? (kept?.text ?? readAnswer(draftKey)) : (draft.first?.text ?? "")
+  )
+  const [tries, setTries] = useState(draft.first?.tries ?? 0)
   const [fails, setFails] = useState(0)
   const [checking, setChecking] = useState(false)
   const [reply, setReply] = useState<EssayReply | null>(null)
@@ -76,28 +87,24 @@ export function EssayBlock({
   const request = useRef<AbortController | null>(null)
   const id = useId()
 
-  useEffect(() => {
-    const draft = draftKey ? readDraft(draftKey) : null
-    if (draft) {
-      setText(draft.text)
-      setTries(draft.tries)
-    }
-  }, [draftKey])
-
-  // On its own, because the draft key can go away while a check is running.
   useEffect(() => () => request.current?.abort(), [])
 
-  const keep = (next: Draft) => {
+  const show = (next: Draft) => {
     setText(next.text)
-    setTries(next.tries)
-    onKeep?.(next)
-    if (draftKey) saveDraft(draftKey, next)
+    setTries(next.tries ?? 0)
+  }
+  const keep = (next: Draft) => {
+    show(next)
+    draft.save(next)
   }
 
   const finish = () => {
     // The field goes away. Leaving it first brings the Continue bar back on phones.
     field.current?.blur()
     setFinished(true)
+    draft.drop()
+    if (draftKey) saveAnswer(draftKey, text)
+    onKeep?.({ text })
     onDone()
   }
 
@@ -129,7 +136,7 @@ export function EssayBlock({
   const left = MAX_ESSAY_CHARS - text.length
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={submit}>
+    <form ref={root} className="flex flex-col gap-4" onSubmit={submit}>
       <p id={id} className="font-medium">
         {question}
       </p>
@@ -148,6 +155,8 @@ export function EssayBlock({
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void submit(e)
             }}
+            // Browsers put old text back after a reload, maybe from another step.
+            autoComplete="off"
             readOnly={checking}
             maxLength={MAX_ESSAY_CHARS}
             // 16px or more at every width, so iOS never zooms in on focus.
@@ -198,6 +207,7 @@ export function EssayBlock({
           )}
         </div>
       )}
+      {draft.early}
     </form>
   )
 }

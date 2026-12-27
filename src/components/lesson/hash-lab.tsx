@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
+import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
 import { sha256 } from "@/lib/sha256"
 import { cn } from "@/lib/utils"
@@ -11,18 +12,39 @@ export type HashGoal = "any" | "repeat" | "change"
 type Props = {
   goal: HashGoal
   word?: string
+  draftKey?: string
+  done?: boolean
   kept?: Kept
   onKeep?: (kept: Kept) => void
   onDone: () => void
 }
 
-export function HashLab({ goal, word = "hello", kept, onKeep, onDone }: Props) {
+export function HashLab({
+  goal,
+  word = "hello",
+  draftKey,
+  done = false,
+  kept,
+  onKeep,
+  onDone,
+}: Props) {
   const t = useUi().hashLab
+  const root = useRef<HTMLDivElement>(null)
+  const draft = useDraft({
+    draftKey,
+    done,
+    root,
+    restore: ({ text }) => {
+      onChange(text)
+      // Nothing changed for the learner, so the letters don't flip.
+      setBefore(null)
+    },
+  })
   const [value, setValue] = useState(
-    kept?.text ?? (goal === "change" ? word : "")
+    kept?.text ?? draft.first?.text ?? (goal === "change" ? word : "")
   )
   const [before, setBefore] = useState<string | null>(null)
-  const fired = useRef(false)
+  const fired = useRef(done)
   const hash = useMemo(() => sha256(value), [value])
   const target = useMemo(() => sha256(word), [word])
 
@@ -51,20 +73,24 @@ export function HashLab({ goal, word = "hello", kept, onKeep, onDone }: Props) {
     setBefore(hash)
     setValue(next)
     onKeep?.({ text: next })
-    const done =
+    const right =
       goal === "any"
         ? next.length > 0
         : goal === "repeat"
           ? next === word
           : next !== word
-    if (done && !fired.current) {
-      fired.current = true
-      onDone()
+    if (fired.current) return
+    if (!right) {
+      draft.save({ text: next })
+      return
     }
+    fired.current = true
+    draft.drop()
+    onDone()
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={root} className="flex flex-col gap-4">
       <p
         className={cn(
           "flex items-center gap-2 font-medium",
@@ -102,6 +128,7 @@ export function HashLab({ goal, word = "hello", kept, onKeep, onDone }: Props) {
         spellCheck={false}
         className="h-11 font-mono"
       />
+      {draft.early}
 
       <div className="flex flex-col gap-1.5">
         <span className="text-xs text-muted-foreground">
