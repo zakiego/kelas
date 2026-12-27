@@ -54,6 +54,10 @@ export type WriteBlock = {
     typed?: string[]
     // Lines TypeScript should accept, or refuse when `bad`. `say` is for the learner.
     probes?: { code: string; bad?: boolean; say: string }[]
+    // The same code with other given code, for an answer that has to keep up with a
+    // change, like one more state in a union. TypeScript should accept it, or refuse
+    // it when `bad`.
+    again?: { before?: string; after?: string; bad?: boolean; say: string }[]
   }
   // For the rare rule that running can't check, like "let the code do the math".
   // Tested against the learner's code without its text and comments.
@@ -94,6 +98,7 @@ export type SortBlock = {
   kind: "sort"
   title: string
   question: string
+  code?: Snippet
   // Two or three, named in one to three words.
   groups: [string, string] | [string, string, string]
   items: {

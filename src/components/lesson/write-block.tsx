@@ -297,7 +297,10 @@ export function WriteBlock({
             >
               {grade?.status === "wrong" &&
                 grade.notes.map((note, i) => (
-                  <p key={i} className="text-bad">
+                  <p
+                    key={i}
+                    className="[overflow-wrap:anywhere] whitespace-pre-wrap text-bad"
+                  >
                     {noteText(ui, block, note)}
                   </p>
                 ))}

@@ -3,6 +3,7 @@ import { CheckIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
+import { CodeSnippet, RichText } from "./snippet"
 import type { SortBlock as Block } from "@/lessons/types"
 import { earlySort, readSort, writeSort, type Sorted } from "@/lib/drafts"
 import { reduceMotion } from "@/lib/motion"
@@ -112,7 +113,7 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
     setHeld(up)
     const then =
       up >= 0
-        ? t.next(items[up].text)
+        ? t.next(items[up].text.replaceAll("`", ""))
         : writeSort(next) === last?.sort
           ? t.sameAgain
           : t.allSorted
@@ -162,8 +163,13 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
       className="flex flex-col"
     >
       <p id={`${id}-question`} className="font-medium">
-        {block.question}
+        <RichText text={block.question} />
       </p>
+      {block.code && (
+        <div className="mt-3">
+          <CodeSnippet code={block.code} />
+        </div>
+      )}
       {/* The groups and what the last check said stay in view while a phone scrolls
           through the cards. */}
       <div className="top-0 z-10 -mx-1 mt-1 bg-background px-1 pt-2 pb-2 [@media(height>=32rem)]:sticky">
@@ -239,7 +245,7 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
                   : ""
           const text = (
             <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-              {item.text}
+              <RichText text={item.text} />
               <span className="sr-only">
                 {`, ${group === null ? t.waiting : t.inGroup(groups[group])}${state && `, ${state}`}`}
               </span>
@@ -308,7 +314,7 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
                       "px-3 pb-2.5 text-[0.8125rem] text-foreground/70"
                     )}
                   >
-                    {item.why}
+                    <RichText text={item.why} />
                   </p>
                 )}
               </div>

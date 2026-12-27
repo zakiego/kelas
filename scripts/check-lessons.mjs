@@ -112,6 +112,7 @@ function text(b) {
     hints: b.hints,
     cases: b.cases?.map((c) => c.when),
     probes: b.types?.probes?.map((p) => p.say),
+    again: b.types?.again?.map((a) => a.say),
     needs: b.needs?.say,
     axes: b.visual?.axes,
   }
@@ -124,6 +125,7 @@ const logic = (b) =>
     code: b.code && b.code.lang,
     cases: b.cases?.map((c) => ({ ...c, when: 0 })),
     probes: b.types?.probes?.map((p) => ({ ...p, say: 0 })),
+    again: b.types?.again?.map((a) => ({ ...a, say: 0 })),
     types: b.types?.typed,
     needs: String(b.needs?.match),
     visual: b.visual && { ...b.visual, axes: 0 },
