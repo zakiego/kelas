@@ -749,7 +749,7 @@ Sources, checked on 2026-12-28: NIST SP 800-63B-4 (sections 3.1.1, 3.1.2, 3.2.2,
 
 ### Log in with another site (new)
 
-**Intermediate, live.** After this you can add a Continue with button and say what each redirect is for. The provider is made up, because GitHub gives no ID token to web apps and would teach the wrong thing in the lesson about them.
+**Intermediate, live.** After this you can add a Continue with button and explain each redirect. The provider is made up, because GitHub gives no ID token to web apps and would teach the wrong thing in the lesson about them.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |

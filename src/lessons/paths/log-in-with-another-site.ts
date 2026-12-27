@@ -14,8 +14,8 @@ export const logInWithAnotherSite = definePath({
   levels: [
     {
       id: "intermediate",
-      goal: "add a Continue with button and say what each redirect is for",
-      needs: "Auth Intermediate: cookies, SameSite and what's in a JWT",
+      goal: "add a Continue with button and explain each redirect",
+      needs: "Auth Intermediate, and what's in a JWT",
       lessons: [
         {
           slug: "own-key",
@@ -106,7 +106,7 @@ export const logInWithAnotherSite = definePath({
               figure: "round-trip",
               code: {
                 lang: "text",
-                src: "https://photos.example/authorize\n?response_type=code\n  Send her back with a code\n&client_id=prints\n  Who's asking\n&redirect_uri=https://prints.example/back\n  Where to send her back. The shop gave\n  the photo site this address beforehand\n&scope=photos.read\n  What for\n\nAnd back:\nhttps://prints.example/back?code=c_71d0\n\nNot finished yet: the next two lessons\nadd state and PKCE",
+                src: "https://photos.example/authorize\n?response_type=code\n  Send her back with a code\n&client_id=prints\n  Who's asking\n&redirect_uri=\n https://prints.example/back\n  Where to send her back, an\n  address the shop gave before\n&scope=photos.read\n  What for\n\nAnd back:\nhttps://prints.example/back\n?code=c_71d0\n\nNot finished yet: the next two\nlessons add state and PKCE",
               },
             },
             {
@@ -184,7 +184,7 @@ export const logInWithAnotherSite = definePath({
                 "The photo site gets a request in the shop's name, with this redirect_uri. What should it do?",
               code: {
                 lang: "text",
-                src: "https://prints.example.photo-help.example/back",
+                src: "https://prints.example.q.example",
               },
               options: [
                 "Go on, because the address starts with the shop's",
@@ -205,7 +205,7 @@ export const logInWithAnotherSite = definePath({
             {
               kind: "read",
               title: "Two halves of a ticket",
-              body: "An attacker starts a login, stops right before the end, and sends Ana the last link, with their code in it. If she clicks it, she's in the shop, but in the attacker's account. So when a login starts, the shop tears a ticket in two: half stays in the browser as a cookie, half travels along as `state`. Back at the shop, they have to fit.",
+              body: "An attacker starts a login, stops right before the end, and sends Ana the last link, with their code in it. If she clicks it, she's logged in to the attacker's account. So when a login starts, the shop tears a ticket in two: half stays in the browser as a cookie, half travels along as `state`. Back at the shop, they have to fit.",
               figure: "half-ticket",
             },
             {
@@ -392,7 +392,7 @@ export const logInWithAnotherSite = definePath({
               body: "Someone with a hotel key can open a room. That doesn't tell you who they are, or if the key was made for them. An access token is that key. The standard way to log someone in is an ID token, from OpenID Connect: a JWT like a letter with the shop's name on it, that says who just logged in at the photo site.",
               code: {
                 lang: "js",
-                src: '{\n  "iss": "https://photos.example", // who says it\n  "aud": "prints", // which app it\'s for\n  "sub": "u_2482", // who logged in\n  "exp": 1900 // when it runs out\n}',
+                src: '{\n  // who says it\n  "iss": "https://photos.example",\n  // which app it\'s for\n  "aud": "prints",\n  // who logged in\n  "sub": "u_2482",\n  // when it runs out\n  "exp": 1900\n}',
               },
             },
             {
@@ -434,7 +434,7 @@ export const logInWithAnotherSite = definePath({
               body: "The shop gets an ID token by adding the scope `openid` to its list. Then it comes along when the shop trades the code, next to the access token. These are both addresses and the answer again, now with everything from the last lessons in them.",
               code: {
                 lang: "text",
-                src: "https://photos.example/authorize\n?response_type=code\n&client_id=prints\n&redirect_uri=https://prints.example/back\n&scope=openid photos.read\n&state=x81m\n  Half of the ticket\n&code_challenge=E9Mel…\n&code_challenge_method=S256\n  The print of the secret\n\nBack in the browser:\nhttps://prints.example/back\n?code=c_71d0\n&state=x81m\n\nServer to server, for the code:\naccess_token  opens the photos\nid_token      says who it is",
+                src: "https://photos.example/authorize\n?response_type=code\n&client_id=prints\n&redirect_uri=\n https://prints.example/back\n&scope=openid photos.read\n&state=x81m\n  Half of the ticket\n&code_challenge=E9Mel…\n&code_challenge_method=S256\n  The print of the secret\n\nBack in the browser:\nhttps://prints.example/back\n?code=c_71d0\n&state=x81m\n\nServer to server, for the code:\naccess_token  opens the photos\nid_token      says who it is",
               },
             },
             {

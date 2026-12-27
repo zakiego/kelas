@@ -9,8 +9,8 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
       "Apa yang terjadi di balik tombol Lanjutkan dengan, dan apa saja yang bisa salah",
     levels: {
       intermediate: {
-        goal: "memasang tombol Lanjutkan dengan dan menjelaskan guna tiap redirect-nya",
-        needs: "Auth Menengah: cookie, SameSite, dan isi sebuah JWT",
+        goal: "memasang Lanjutkan dengan dan menjelaskan tiap redirect",
+        needs: "Auth Menengah, dan isi sebuah JWT",
       },
     },
     lessons: {
@@ -82,7 +82,7 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
           {
             title: "Pergi, lalu kembali",
             body: "Toko mengirim browser Ana ke situs foto dengan sebuah catatan: siapa yang minta, dan minta apa. Di sana dia login dan setuju. Browser-nya kembali membawa kode, seperti tiket penitipan barang. Lalu server toko sendiri yang menyerahkan tiket itu, bersama secret yang cuma dimiliki toko, dan mendapat token-nya.",
-            code: "https://photos.example/authorize\n?response_type=code\n  Kirim dia kembali dengan kode\n&client_id=prints\n  Siapa yang meminta\n&redirect_uri=https://prints.example/back\n  Ke mana dia dikirim kembali. Alamat ini\n  sudah didaftarkan toko ke situs foto\n&scope=photos.read\n  Untuk apa\n\nLalu kembali:\nhttps://prints.example/back?code=c_71d0\n\nBelum selesai: dua pelajaran berikutnya\nmenambahkan state dan PKCE",
+            code: "https://photos.example/authorize\n?response_type=code\n  Kirim dia kembali dengan kode\n&client_id=prints\n  Siapa yang meminta\n&redirect_uri=\n https://prints.example/back\n  Alamat kembalinya, yang sudah\n  didaftarkan toko sebelumnya\n&scope=photos.read\n  Untuk apa\n\nLalu kembali:\nhttps://prints.example/back\n?code=c_71d0\n\nBelum selesai: dua pelajaran\nlagi untuk state dan PKCE",
           },
           {
             title: "Siapa yang membawanya",
@@ -131,7 +131,7 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
             title: "Alamat yang hampir benar",
             question:
               "Situs foto menerima permintaan atas nama toko itu, dengan redirect_uri ini. Apa yang harus dilakukannya?",
-            code: "https://prints.example.photo-help.example/back",
+            code: "https://prints.example.q.example",
             options: [
               "Lanjut, karena awal alamatnya sama dengan alamat toko",
               "Berhenti, karena alamat tidak boleh punya titik sebanyak itu",
@@ -279,7 +279,7 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
           {
             title: "Di kunci tidak ada namanya",
             body: "Orang yang memegang kunci hotel bisa membuka kamar. Tapi kamu tidak tahu dia siapa, atau apakah kunci itu dibuat untuk dia. Access token adalah kunci itu. Cara standar untuk login adalah ID token, dari OpenID Connect: sebuah JWT, seperti surat yang ditujukan ke toko itu, yang bilang siapa yang barusan login di situs foto.",
-            code: '{\n  "iss": "https://photos.example", // siapa yang bilang\n  "aud": "prints", // untuk aplikasi mana\n  "sub": "u_2482", // siapa yang login\n  "exp": 1900 // kapan habisnya\n}',
+            code: '{\n  // siapa yang bilang\n  "iss": "https://photos.example",\n  // untuk aplikasi mana\n  "aud": "prints",\n  // siapa yang login\n  "sub": "u_2482",\n  // kapan habisnya\n  "exp": 1900\n}',
           },
           {
             title: "Baca suratnya",
@@ -295,7 +295,7 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
           {
             title: "Dari mana datangnya",
             body: "Toko mendapat ID token dengan menambahkan scope `openid` ke daftarnya. Token itu ikut datang saat toko menukar kode, bersama access token. Ini kedua alamatnya dan jawabannya sekali lagi, sekarang dengan semua isi dari pelajaran sebelumnya.",
-            code: "https://photos.example/authorize\n?response_type=code\n&client_id=prints\n&redirect_uri=https://prints.example/back\n&scope=openid photos.read\n&state=x81m\n  Setengah karcisnya\n&code_challenge=E9Mel…\n&code_challenge_method=S256\n  Sidik jari rahasianya\n\nKembali lewat browser:\nhttps://prints.example/back\n?code=c_71d0\n&state=x81m\n\nAntar server, ditukar dengan kode:\naccess_token  membuka fotonya\nid_token      bilang ini siapa",
+            code: "https://photos.example/authorize\n?response_type=code\n&client_id=prints\n&redirect_uri=\n https://prints.example/back\n&scope=openid photos.read\n&state=x81m\n  Setengah karcisnya\n&code_challenge=E9Mel…\n&code_challenge_method=S256\n  Sidik jari rahasianya\n\nKembali lewat browser:\nhttps://prints.example/back\n?code=c_71d0\n&state=x81m\n\nAntar server, ganti kodenya:\naccess_token  membuka fotonya\nid_token      bilang ini siapa",
           },
           {
             title: "Token pinjaman",
