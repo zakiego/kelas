@@ -43,10 +43,21 @@ The editor suggests names from the given code and from the lists in `src/lib/sug
 
 An `essay` step has a question, the key points a good answer must cover and a sample answer. The server grades it in `src/lib/essay.server.ts`. Ask about a situation, not a definition, and only list key points the lesson has already taught. Progress is saved by step number, so swap a step in place or add a new lesson at the end of a path. Don't insert a step into an existing lesson.
 
+## Lazy imports
+
+A release renames the files in `/assets/`, and Safari never tries a failed `import()` again until the page reloads. So every lazy import in the browser can fail, and that failure is the app's, never the learner's:
+
+- Import it statically if it's small. The Go, cookie, page and ui-sdk runners are 7 KB together, so they ship with the lesson.
+- If it's big, start the download when the step opens, like `warmRunner` and `warmTypes`, not when the learner presses the button.
+- Never catch a failed import in the same place as an error in the learner's code. In the grader, let it throw: `gradeWrite` turns it into "offline", which shows no output, costs no try and gives no hint. `pnpm check:lessons` makes every lazy import in `src/lib` fail and checks this.
+- Call `recover()` from `src/lib/release.ts` when something the learner pressed couldn't load. It reloads the page only when the server answers and what they typed is saved. Code that runs by itself uses `recoverOnce()`, so it can't loop. Never reload from `vite:preloadError`: it also fires for downloads nobody waits for.
+
 ## Deploy
 
 ```bash
 pnpm deploy
 ```
 
-`src/server.ts` sends any path the app doesn't own to the same path on belajar.zakiego.com, so old links keep working.
+`src/server.ts` sends any path the app doesn't own to the same path on belajar.zakiego.com, so old links keep working. A missing file under `/assets/` is a 404, never the login page.
+
+A deploy also carries the files of earlier releases for two days after they were replaced (`scripts/keep-files.ts`), so a page that was open before it keeps working. The list is in `/release.json`.
