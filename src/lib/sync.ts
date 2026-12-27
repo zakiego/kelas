@@ -54,32 +54,37 @@ export const pushProgress = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const u = await currentUser()
     if (!u) return { ok: false }
-    const [{ db }, { progress }, { and, eq }] = await Promise.all([
-      import("@/db/client"),
-      import("@/db/schema"),
-      import("drizzle-orm"),
-    ])
-    for (const e of data.entries) {
-      const [row] = await db
-        .select()
-        .from(progress)
-        .where(and(eq(progress.userId, u.id), eq(progress.key, e.key)))
-      const stored = row ? (JSON.parse(row.steps) as number[]) : []
-      const merged = JSON.stringify(
-        [...new Set([...stored, ...e.steps])].sort((a, b) => a - b)
-      )
-      await db
-        .insert(progress)
-        .values({
-          userId: u.id,
-          key: e.key,
-          steps: merged,
-          updatedAt: new Date(),
-        })
-        .onConflictDoUpdate({
-          target: [progress.userId, progress.key],
-          set: { steps: merged, updatedAt: new Date() },
-        })
-    }
+    if (!data.entries.length) return { ok: true }
+    const [{ db }, { progress }, { and, eq, inArray, sql }] = await Promise.all(
+      [import("@/db/client"), import("@/db/schema"), import("drizzle-orm")]
+    )
+    // One read and one write for all of them, because a Worker may only make so many
+    // requests.
+    const keys = data.entries.map((e) => e.key)
+    const rows = await db
+      .select()
+      .from(progress)
+      .where(and(eq(progress.userId, u.id), inArray(progress.key, keys)))
+    const stored = new Map(
+      rows.map((r) => [r.key, JSON.parse(r.steps) as number[]])
+    )
+    const updatedAt = new Date()
+    const values = data.entries.map((e) => ({
+      userId: u.id,
+      key: e.key,
+      steps: JSON.stringify(
+        [...new Set([...(stored.get(e.key) ?? []), ...e.steps])].sort(
+          (x, y) => x - y
+        )
+      ),
+      updatedAt,
+    }))
+    await db
+      .insert(progress)
+      .values(values)
+      .onConflictDoUpdate({
+        target: [progress.userId, progress.key],
+        set: { steps: sql`excluded.steps`, updatedAt },
+      })
     return { ok: true }
   })

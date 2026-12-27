@@ -104,9 +104,15 @@ export function useSnapshot(initial: Snapshot) {
 
 const notify = () => window.dispatchEvent(new Event(EVENT))
 
+// A first sign-in can bring every lesson at once, and the server takes 200 at most.
+const PUSH = 100
+
 function push(entries: { key: string; steps: number[] }[]) {
-  if (!signedIn || !entries.length) return
-  pushProgress({ data: { entries } }).catch(() => {})
+  if (!signedIn) return
+  for (let at = 0; at < entries.length; at += PUSH)
+    pushProgress({ data: { entries: entries.slice(at, at + PUSH) } }).catch(
+      () => {}
+    )
 }
 
 export async function syncProgress(isSignedIn: boolean) {
