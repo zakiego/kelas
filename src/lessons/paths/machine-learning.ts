@@ -244,20 +244,38 @@ export const machineLearning = definePath({
               ],
             },
             {
-              kind: "write",
+              kind: "sort",
               title: "Which one needs examples",
-              prompt:
-                'Five jobs, in this order: add tax to a price, spot a spam message, tell if a year is a leap year, read a handwritten number, guess what a house sells for. Make an array called `answers` with "rule" or "examples" for each',
-              lang: "js",
-              solution:
-                'const answers = ["rule", "examples", "rule", "examples", "examples"]',
-              expected: "5 of 5 are right",
-              sim: 'const key = ["rule", "examples", "rule", "examples", "examples"]\nlet good = 0\nfor (let i = 0; i < 5; i++) if (answers[i] === key[i]) good++\nconsole.log(`${answers.length > 5 ? "Too many answers. " : ""}${good} of 5 are right`)',
-              hints: [
-                "For each job, ask yourself: could you write down every step so a stranger gets it right each time?",
-                "Tax and leap years are fixed, someone wrote those rules down long ago. Can you say the same about handwriting?",
-                "Two of the five are a rule: the first and the third. Put five strings between square brackets",
+              question: "How would you get a computer to do each of these?",
+              groups: ["Write the rule", "Show examples"],
+              items: [
+                {
+                  text: "A till adds 11% tax to everything except rice and vegetables",
+                  group: 0,
+                  why: "The exceptions make it longer, but every step is written down and always gives the same price",
+                },
+                {
+                  text: "The post office reads house numbers that people wrote on envelopes by hand",
+                  group: 1,
+                  why: "You read a 7 without thinking, but nobody can list every way people write one",
+                },
+                {
+                  text: "A mail app spots messages that try to trick people",
+                  group: 1,
+                  why: "Tricks keep changing, so a list of bad words is always behind. Messages people marked before show what tricks look like",
+                },
+                {
+                  text: "A calendar has to know if February 2100 gets 29 days",
+                  group: 0,
+                  why: "It sounds like a guess about the future, but the same few steps work for any year",
+                },
+                {
+                  text: "A shop works out how many umbrellas it will sell next week",
+                  group: 1,
+                  why: "It ends in one number, like the tax, but nobody knows the exact steps. Past weeks and what they sold show the way",
+                },
               ],
+              hint: "Ask this about each one: could you write down every step, so a stranger gets it right each time?",
             },
             {
               kind: "quiz",

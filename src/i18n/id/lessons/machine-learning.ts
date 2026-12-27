@@ -36,13 +36,31 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         },
         {
           title: "Mana yang butuh contoh",
-          prompt:
-            'Ada lima pekerjaan, urutannya: menambah pajak ke harga, mengenali pesan spam, menentukan tahun kabisat, membaca angka tulisan tangan, menebak harga jual rumah. Buat array bernama `answers` yang isinya "rule" (aturan) atau "examples" (contoh) untuk tiap pekerjaan',
-          hints: [
-            "Untuk tiap pekerjaan, tanya dirimu: bisa tidak semua langkahnya ditulis, sampai orang asing pun selalu benar?",
-            "Pajak dan tahun kabisat aturannya pasti, sudah lama ada yang menulisnya. Kalau tulisan tangan, bisa begitu juga?",
-            "Dua dari lima itu rule: yang pertama dan ketiga. Tulis lima string di dalam kurung siku",
+          question: "Gimana caranya supaya komputer bisa mengerjakan ini?",
+          groups: ["Tulis aturannya", "Beri contoh"],
+          items: [
+            {
+              text: "Kasir menambah pajak 11% ke semua barang, kecuali beras dan sayur",
+              why: "Pengecualiannya bikin panjang, tapi semua langkahnya tertulis dan hasilnya selalu sama",
+            },
+            {
+              text: "Kantor pos membaca nomor rumah yang ditulis tangan di amplop",
+              why: "Kamu langsung tahu itu angka 7, tapi tidak ada yang bisa mendaftar semua cara orang menulisnya",
+            },
+            {
+              text: "Aplikasi email mengenali pesan yang mau menipu orang",
+              why: "Cara menipu terus berubah, jadi daftar kata terlarang selalu ketinggalan. Pesan yang dulu ditandai orang memperlihatkan polanya",
+            },
+            {
+              text: "Kalender harus tahu apakah Februari 2100 punya 29 hari",
+              why: "Kedengarannya seperti menebak masa depan, padahal langkahnya sama untuk tahun berapa pun",
+            },
+            {
+              text: "Toko menghitung berapa payung yang bakal terjual minggu depan",
+              why: "Hasilnya satu angka, mirip pajak, tapi tidak ada yang tahu langkah pastinya. Penjualan minggu-minggu lalu jadi petunjuknya",
+            },
           ],
+          hint: "Tanya ini untuk tiap kartu: bisa tidak semua langkahnya ditulis, sampai orang asing pun selalu benar?",
         },
         {
           title: "Ulasan palsu",
