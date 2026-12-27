@@ -13,3 +13,10 @@ declare namespace Cloudflare {
     SIMPANG_API_KEY: string
   }
 }
+
+// Written by scripts/code-colors while building. Each sample is a flat list of
+// length, color, length, color.
+declare module "virtual:code-colors" {
+  export const colors: string[]
+  export const samples: Partial<Record<string, number[]>>
+}

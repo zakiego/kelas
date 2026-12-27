@@ -8,14 +8,12 @@ import { ReadBlock } from "./read-block"
 import { WriteBlock } from "./write-block"
 import { useLang } from "@/i18n"
 import type { Block } from "@/lessons/types"
-import type { LessonTokens } from "@/lib/highlight"
 
 type Props = {
   block: Block
   index: number
   // Like "hashing/what". Essay steps need it to ask the server for a check.
   lessonKey: string
-  tokens?: LessonTokens
   done: boolean
   // A finished lesson opened again. Nothing from the first time shows up.
   review?: boolean
@@ -30,7 +28,6 @@ export function BlockView({
   block,
   index,
   lessonKey,
-  tokens = {},
   done,
   review,
   kept,
@@ -46,7 +43,6 @@ export function BlockView({
           body={block.body}
           figure={block.figure}
           code={block.code}
-          lines={tokens[`${index}:code`]}
           done={done}
           hideButton={hideReadButton}
           onDone={onDone}
@@ -77,7 +73,6 @@ export function BlockView({
         <Quiz
           question={block.question}
           code={block.code}
-          lines={tokens[`${index}:code`]}
           options={block.options}
           answer={block.answer}
           why={block.why}

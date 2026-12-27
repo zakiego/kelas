@@ -1,32 +1,12 @@
-import type { CodeLines } from "@/lib/highlight"
 import type { Snippet } from "@/lessons/types"
+import { colored } from "@/lib/code-colors"
 import { cn } from "@/lib/utils"
-
-function Tokens({ lines, fallback }: { lines?: CodeLines; fallback: string }) {
-  if (!lines) return <>{fallback}</>
-  return (
-    <>
-      {lines.map((line, i) => (
-        <span key={i}>
-          {i > 0 && "\n"}
-          {line.map(([text, color], j) => (
-            <span key={j} style={color ? { color } : undefined}>
-              {text}
-            </span>
-          ))}
-        </span>
-      ))}
-    </>
-  )
-}
 
 export function CodeSnippet({
   code,
-  lines,
   wrap,
 }: {
   code: Snippet
-  lines?: CodeLines
   // Wraps long lines on phones and in the left column of a code step, for code the
   // learner copies by hand.
   wrap?: boolean
@@ -40,7 +20,11 @@ export function CodeSnippet({
       )}
     >
       <code>
-        <Tokens lines={lines} fallback={code.src} />
+        {colored(code)?.map(([text, color], i) => (
+          <span key={i} style={color ? { color } : undefined}>
+            {text}
+          </span>
+        )) ?? code.src}
       </code>
     </pre>
   )
