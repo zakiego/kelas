@@ -43,8 +43,9 @@ export type PythonError = {
   // There's no code above that line.
   first?: boolean
   // The mistake was made on an earlier line: `rate = 0,5`, a function that lost its
-  // name to a number, or a list that lost its name to append.
-  cause?: "comma" | "renamed" | "lost"
+  // name to a number, a list that lost its name to
+  // append, or a csv reader that got the name of a file.
+  cause?: "comma" | "renamed" | "lost" | "unopened"
   name?: string
 }
 
@@ -158,6 +159,7 @@ BRACE = re.compile(r"\s*(?:(?:if|for|while|else|elif|def|function)\b|\}).*\{\s*$
 CAUSES = [
     ("comma", re.compile(r"\s*(\w+)\s*=\s*-?\d+,\d+\s*(?:#.*)?$")),
     ("renamed", re.compile(r"\s*(\w+)\s*=(?!=).*\b\1\(")),
+    ("unopened", re.compile(r".*\b((?:Dict)?[rR]eader)\(\s*[\"']")),
     ("lost", re.compile(r"\s*(\w+)\s*=\s*\1\.append\(")),
 ]
 
@@ -186,7 +188,9 @@ def describe(e, src):
         head, colon, rest = text.partition(": ")
         text = rest if colon and head.split(".")[-1] == kind else str(e)
         for cause, blame in CAUSES:
-            if kind not in ("TypeError", "AttributeError"):
+            if (kind == "KeyError") != (cause == "unopened"):
+                continue
+            if kind not in ("TypeError", "AttributeError", "KeyError"):
                 break
             for n, l in enumerate(src.split("\n"), 1):
                 found = blame.match(l)

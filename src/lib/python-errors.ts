@@ -1067,6 +1067,11 @@ const CAUSES: Record<
       `this gives the name ${name} to a value, so the function ${name} is gone after it. Use another name`,
       `ini memberi nama ${name} ke sebuah nilai, jadi function ${name} hilang setelahnya. Pakai nama lain`
     ),
+  unopened: (name) =>
+    both(
+      `${name} needs the open file, and this is only its name. Open it with with open(...) as f, and give it f`,
+      `${name} butuh file yang sudah dibuka, dan ini cuma namanya. Buka dulu dengan with open(...) as f, lalu beri f`
+    ),
   lost: (name) =>
     both(
       `append changes the list and gives back None. Leave out the ${name} = in front`,

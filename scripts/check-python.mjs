@@ -126,6 +126,12 @@ const MISTAKES = [
     "Dog tidak punya name",
   ],
   ["t = (1, 2)\nt.append(3)", 2, "can't change", "tidak bisa diubah"],
+  [
+    "import csv\nfor row in csv.DictReader('menu.csv'):\n    print(row['drink'])",
+    2,
+    "needs the open file",
+    "file yang sudah dibuka",
+  ],
   ["print(min([]))", 1, "list is empty", "kosong"],
   ["if 3 > 2:\nprint('yes')", 2, "4 spaces", "4 spasi"],
   ["def f():\n\nprint(1)", 3, "after def f():", "setelah def f():"],

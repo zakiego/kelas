@@ -91,9 +91,11 @@ export function warmPython(numpy = false) {
 
 async function ask(request: PythonRequest, limit: number, numpy: boolean) {
   const mine = get(numpy)
+  // Held on to, because a download that fails is dropped so the next Run tries again.
+  const { numpy: added } = mine
   const { ask: run } = await mine.python
   // Before the clock of the run starts, so a slow download is never the code's fault.
-  if (numpy) await mine.numpy
+  if (numpy) await added
   const reply = await run(request, limit)
   if (reply) return reply
   // It had to be killed. A new one is ready by the next Run.

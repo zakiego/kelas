@@ -388,3 +388,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Late answer: two couriers, and the slow one comes back last with a tent for te. The last step is another evening with an `abort()` sign, or it looks like the next moment.
   - A fresh reader saw only the pictures, without captions, and got the idea of all five. After that the loudspeaker stopped looking like a camera, the chalkboard got its name, the last courier step became an evening, and people in line look at the stall.
 - 2026-12-28, one file per level: a lesson page downloads the steps and the drawings of its own level, not of the whole path. The agent's pick, not Zaki's. With three levels, JavaScript had grown to 43 KB compressed for someone on their first lesson, and now that's 12. The next level loads as soon as someone is on the last lesson before it.
+- 2026-12-28, NumPy: the lessons that calculate with a lot of numbers use the real NumPy, next to the real Python. The orchestrator thread asked for it. How it works is the agent's pick, not Zaki's.
+  - It's 2.1 MB instead of the 2.9 it has for everyone, because its tests, its tools for C and Fortran and a few parts no lesson uses are left out. Only a lesson that imports it downloads it, so nobody waits for it in Python Basic.
+  - It starts together with Python on the first step, which is one to read. The line under Run says what's still coming and how big it is: Python, NumPy or both. The percentage never goes back.
+  - When only NumPy doesn't come, the learner gets the same line as for any part of the app that didn't load, and Run tries again.
+  - Every run starts with a fresh NumPy: print settings and a name someone overwrote are gone.
+  - Its errors are said in one sentence like Python's own. "Operands could not be broadcast together" became "these two arrays don't fit together: one is (3,) and the other (2,)".

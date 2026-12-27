@@ -49,19 +49,20 @@ const KEPT = [
   /\bNot enough cash\b/g,
   /\blist\[0\]/g,
   /\bPage</g,
+  /\bfor \w+(?:, \w+)* in \w+/g,
   /https?:\/\/\S+/g, // addresses, what's after their ?, and types of content
   /\b[\w-]+=[\w&=-]+/g,
   /\btext\/\w+/g,
 ]
 const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 // In Python these are the names of things, like array and && are in JavaScript.
-const PYTHON = /\b(?:list|and|or|not)\b/gi
+const PYTHON = /\b(?:list|and|or|not|with)\b/gi
 let inPython = false
 
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|[a-d](?: [a-d])+)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|[\w.]+\(.*\)|[a-d](?: [a-d])+)$/
 
 // The same for what a program prints, as the options of a quiz.
 const PRINTS = /^I'm \w+$|^(?:[a-e]|\d|timer|end)(?: (?:[a-e]|\d|timer|end))+$/
@@ -117,6 +118,7 @@ for (const [key, say] of Object.entries(en.faults)) {
 }
 
 for (const file of await readdir("src/components/lesson/figures/words")) {
+  inPython = ["python.ts", "snakes.ts"].includes(file)
   const { words: said } = await load(
     `/src/components/lesson/figures/words/${file}`
   )
@@ -342,6 +344,7 @@ for (const [p, path] of english.paths.entries()) {
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5") for...in any { handle(event: T): void }',
+          'a[a > 4] DRINKS.index("latte")',
           'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes Math.floor(2.5) "ana" < "budi"'
         )
         .join("\n")
@@ -549,7 +552,13 @@ for (const [path, code] of english.paths.flatMap((p) =>
           const field =
             /^\.\w+$/.test(sign) &&
             (known.includes(name) || solution.includes(`${name} = `))
-          if (known.includes(sign) || field || known.includes(`\`${name}`))
+          const given = known.includes(`def ${name}(`)
+          if (
+            known.includes(sign) ||
+            field ||
+            given ||
+            known.includes(`\`${name}`)
+          )
             continue
           bad(
             place(path, lesson, i, code),

@@ -29,8 +29,8 @@ export type WriteBlock = {
   // The first part of `before`, when the learner has already seen or written it. It's
   // folded away until they open it, so a phone doesn't start with a page of old code.
   fold?: string
-  // The other files of a js step, shown read-only next to the editor. The code starts
-  // with main.js. `folded` shows only the name of one they don't have to read.
+  // The other files of a js or py step, shown read-only next to the editor. The code
+  // starts with main.js. `folded` shows only the name of one they don't have to read.
   files?: GivenFile[]
   // The learner's own file, when it isn't main.js. Then `files` has a main.js that
   // imports from it.
