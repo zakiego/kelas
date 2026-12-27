@@ -291,7 +291,7 @@ for (const [p, path] of english.paths.entries()) {
       walk(where, defined(text(block)), defined(text(mine)))
       if (logic(block) !== logic(mine)) bad(where, "the logic differs")
       if (block.code) {
-        const prose = block.code.lang === "text"
+        const prose = ["text", "http"].includes(block.code.lang)
         if (!prose && bareCode(block.code.src) !== bareCode(mine.code.src))
           bad(where, "the code differs, not only its comments")
         const read = prose ? [mine.code.src] : comments(mine.code.src)

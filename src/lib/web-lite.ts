@@ -367,8 +367,9 @@ const $web = (() => {
 
   // --- fetch for the learner's own code ---
 
-  // Not self.fetch, because a step with a page has a self of its own.
-  fetch = (url, init = {}) => new Promise((yes, no) => {
+  // Not self.fetch, because a step with a page has a self of its own. And not only fetch,
+  // because Chrome refuses that in strict code: a worker inherits its fetch.
+  new Function("return this")().fetch = (url, init = {}) => new Promise((yes, no) => {
     let res
     try {
       own ??= browser()

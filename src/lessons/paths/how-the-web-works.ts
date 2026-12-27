@@ -356,7 +356,7 @@ export const howTheWebWorks = definePath({
               body: "Every request starts with a word that says what you want. `GET` means: show me, and change nothing. `POST` means: take this and do something with it. It's the difference between looking in the bakery's window and handing over an order. You can look ten times. Order ten times, and you get ten cakes.",
               figure: "twice",
               code: {
-                lang: "text",
+                lang: "http",
                 src: "GET /cakes?sort=price\n\nPOST /orders\n\ncake=lemon&count=1",
               },
             },
@@ -542,7 +542,7 @@ export const howTheWebWorks = definePath({
               title: "Outside and inside",
               body: "Around every request and every answer are a few lines you never see: the headers. They're the notes on an envelope. Which site you want, which language you read. And on the answer: what's inside. For a page, the browser goes by that note, not by a look inside: `text/html` is a page, `text/plain` only letters. After an empty line comes the content.",
               code: {
-                lang: "text",
+                lang: "http",
                 src: "REQUEST\nGET /menu HTTP/1.1\nHost: bakery.example\nAccept-Language: id\n\nRESPONSE\nHTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Our menu</h1>",
               },
             },

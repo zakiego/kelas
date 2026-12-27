@@ -3,8 +3,9 @@ import { cn } from "@/lib/utils"
 
 export function CodeSnippet({
   code,
-  // A message from the compiler is prose, so it always wraps.
-  wrap = code.lang === "error",
+  // A message from the compiler is prose, so it always wraps. A header is one long line
+  // with what matters at its end, so on a phone it wraps too.
+  wrap = code.lang === "error" || code.lang === "http",
 }: {
   code: Snippet
   // Wraps long lines on phones and in the left column of a code step, for code the

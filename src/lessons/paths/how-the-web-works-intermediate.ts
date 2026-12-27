@@ -134,7 +134,7 @@ export const intermediate = defineLevel({
           body: "The quickest request is the one you never send. With `Cache-Control: max-age=600` the server says: this is good for 600 seconds. Until then the browser takes its own copy and asks nobody, like bread with a date on the bag. That's also the catch: once it's sold, the bakery can't change the date. For things nobody may keep there's `no-store`.",
           figure: "kept-page",
           code: {
-            lang: "text",
+            lang: "http",
             src: "HTTP/1.1 200 OK\nContent-Type: text/html\nCache-Control: max-age=600",
           },
         },
@@ -257,7 +257,7 @@ look("After 5 minutes")`,
           title: "Same as last time?",
           body: 'Some pages have to be right every time, and rarely change. So the server names each version, the `ETag`. Next time the browser asks: I have `"v7"`, is that still the one? If so, the answer is a `304` with nothing in it. It\'s calling the bakery to ask if the menu is the same. The trip stays, the download is gone.',
           code: {
-            lang: "text",
+            lang: "http",
             src: 'HTTP/1.1 200 OK\nETag: "v7"\nCache-Control: no-cache\n\nthe next time:\n\nGET /menu HTTP/1.1\nIf-None-Match: "v7"\n\nHTTP/1.1 304 Not Modified\nETag: "v7"\nCache-Control: no-cache',
           },
         },
@@ -366,7 +366,7 @@ console.log("Left behind on the computer: " + (library.keeps("/result") ? "a cop
           body: "A CDN has small stands in many cities. The first visitor in Jakarta waits for Frankfurt, the stand keeps the answer, and the next one gets it from around the corner. `max-age` counts for stands and browsers, `s-maxage` only for stands. And because a stand hands everybody the same thing, a page for one person needs `private`: only their browser may keep it.",
           figure: "stand",
           code: {
-            lang: "text",
+            lang: "http",
             src: "the stand keeps it, browsers ask:\nCache-Control: s-maxage=600, max-age=0\n\nonly this visitor's browser:\nCache-Control: private, max-age=60",
           },
         },
@@ -743,7 +743,7 @@ $web.server().on("POST /reviews", (request) => {
           body: "You press Pay, and the connection drops. Did the request get lost, or only the answer? You can't tell. Sending it again is fine when twice does the same as once. That's called idempotent. `GET`, `PUT` (put this in that place) and `DELETE` are meant to be. A `POST` isn't. The way out is a key you make yourself: same key, same payment.",
           figure: "receipt",
           code: {
-            lang: "text",
+            lang: "http",
             src: "POST /payments HTTP/1.1\nIdempotency-Key: 7d3f-42a1\nContent-Type: application/json",
           },
         },
@@ -870,7 +870,7 @@ $web.server().on("POST /reviews", (request) => {
           body: "Browsers don't let a page read another site's answers. Otherwise any site you open could read your mail with your login. A page on `app.example` can send a request to `api.example`, and it arrives. But it may only read the answer when that says so, with `Access-Control-Allow-Origin`. This permission is called CORS. It protects the visitor, not the server: outside a browser, nobody checks.",
           figure: "permission",
           code: {
-            lang: "text",
+            lang: "http",
             src: "GET /orders HTTP/1.1\nHost: api.example\nOrigin: https://app.example\n\nHTTP/1.1 200 OK\nAccess-Control-Allow-Origin: https://app.example",
           },
         },
@@ -1001,7 +1001,7 @@ const askers = ["https://app.example.evil.example", "https://evil-app.example", 
           title: "A knock on the door",
           body: "Forms could always send simple things to another site, but never a `DELETE`, or a `POST` with JSON. So before a page sends one of those to another site, the browser knocks, with an `OPTIONS` request: may this site send that? It's called a preflight. Only after a yes does the real request leave. That's why you sometimes see a request twice under Network.",
           code: {
-            lang: "text",
+            lang: "http",
             src: "OPTIONS /reviews HTTP/1.1\nOrigin: https://app.example\nAccess-Control-Request-Method: PUT\n\nHTTP/1.1 204 No Content\nAccess-Control-Allow-Origin: https://app.example\nAccess-Control-Allow-Methods: PUT",
           },
         },
