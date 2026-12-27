@@ -193,10 +193,12 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
       role="dialog"
       aria-labelledby={titleId}
       data-tutor
+      // A click on its text keeps the focus in here, not on the lesson behind it.
+      tabIndex={-1}
       inert={!open}
       className={cn(
         // Its place and size come from useWindow.
-        "fixed top-0 left-0 z-40 rounded-2xl border bg-card shadow-[0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-8px_rgb(0_0_0/0.2)]",
+        "fixed top-0 left-0 z-40 rounded-2xl border bg-card shadow-[0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-8px_rgb(0_0_0/0.2)] outline-none",
         "transition-[opacity,scale] ease-[cubic-bezier(0.23,1,0.32,1)]",
         open ? "duration-200" : "scale-[0.97] opacity-0 duration-[120ms]",
         instant && "duration-0"

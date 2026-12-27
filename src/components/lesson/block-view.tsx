@@ -20,6 +20,8 @@ type Props = {
   kept?: Kept
   onKeep?: (kept: Kept) => void
   onDone: () => void
+  // Continue, for the keys that also run code.
+  onNext?: () => void
   // Players with their own Continue button hide the one inside reading steps.
   hideReadButton?: boolean
   solo?: boolean
@@ -35,6 +37,7 @@ export function BlockView({
   kept,
   onKeep,
   onDone,
+  onNext,
   hideReadButton,
   solo,
   mustPass,
@@ -64,6 +67,7 @@ export function BlockView({
           kept={kept}
           onKeep={onKeep}
           onDone={onDone}
+          onNext={onNext}
         />
       )
     case "hash-lab":
