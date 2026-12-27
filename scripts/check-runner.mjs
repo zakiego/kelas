@@ -139,6 +139,15 @@ same(
   "1970-01-01T00:00:00.000Z 1577836800000 true"
 )
 same(
+  "a timer calls with the window as this, not with our timer",
+  await run(
+    `"use strict"
+    const box = { id: 1, show() { console.log(this === globalThis, this.at, this.fn) } }
+    setTimeout(box.show, 5)`
+  ),
+  "true undefined undefined"
+)
+same(
   "a run doesn't leave timers for the next one",
   (await run(
     `setTimeout(() => console.log("late"), 9); throw new Error("x")`

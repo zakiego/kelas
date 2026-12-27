@@ -40,8 +40,8 @@ declare module "virtual:python-files" {
   export const info: Lockfile["info"]
 }
 declare module "virtual:lesson-files" {
-  import type { PathSteps } from "@/lessons/text"
+  import type { LevelSteps } from "@/lessons/text"
 
-  type Load = () => Promise<PathSteps>
+  type Load = () => Promise<LevelSteps>
   export const files: Record<"en" | "id", Partial<Record<string, Load>>>
 }

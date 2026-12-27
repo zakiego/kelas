@@ -5,7 +5,7 @@
 const words = (s: string) => s.split(" ")
 
 export const JS_WORDS = words(
-  "const console let if else return for of function true false null undefined typeof new while break continue Math String Number Boolean Array Object Map Set JSON Date parseInt parseFloat isNaN atob btoa in switch case default try catch finally throw Error class async await delete import export from Promise setTimeout"
+  "const console let if else return for of function true false null undefined typeof new while break continue Math String Number Boolean Array Object Map Set JSON Date parseInt parseFloat isNaN atob btoa in switch case default try catch finally throw Error class async await delete import export from Promise setTimeout clearTimeout setInterval clearInterval queueMicrotask this yield AbortController WeakMap"
 )
 export const TS_WORDS = words(
   "type interface as keyof extends satisfies instanceof"
@@ -53,7 +53,10 @@ export const MEMBERS: Partial<Record<string, Map<string, string>>> = {
     "floor:number round:number ceil:number max:number min:number random:number abs:number pow:number sqrt:number trunc:number PI:number"
   ),
   JSON: members("stringify:string parse"),
-  Object: members("keys:string[] values:[] entries assign fromEntries freeze"),
+  Object: members(
+    "keys:string[] values:[] entries assign fromEntries freeze create hasOwn:boolean getPrototypeOf"
+  ),
+  Promise: members("all race allSettled any resolve reject"),
   Array: members("from:[] isArray:boolean of:[]"),
   String: members("fromCharCode:string"),
   Number: members("isInteger:boolean isNaN:boolean isFinite:boolean"),
