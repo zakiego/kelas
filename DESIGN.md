@@ -87,13 +87,18 @@ Glossary, the same in every path:
 | reset link, spare key | link reset, kunci cadangan |
 | Continue with (the button) | Lanjutkan dengan |
 | half of a ticket (`state`) | potongan karcis |
+| table, row, column (of a database) | tabel, baris, kolom |
+| condition (in WHERE) | syarat |
+| pile, group (of GROUP BY) | tumpukan, kelompok |
+| order, customer, stock (of the bookshop) | pesanan, pelanggan, stok |
+| rows a query gives | hasil |
 | stamp, its mark, a picture of it (a passkey) | cap, bekas cap, gambarnya |
 | way back in (recovery) | jalan masuk cadangan |
 | pile (a stack), line (a queue) | tumpukan, antrean |
 | recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
 | ring (of a search) | lingkaran |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, passkey, security key, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -353,6 +358,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Facts the drawings must keep: the first page is only lines, and its gap stays when one part fails. The old bakery is shut and Budi's note still leads there. In the 404 the bear is right there, in the last picture nobody is, and the browser writes that message itself. The fox still sees where the locked box goes. His own shop has the same lock, and only the name on the sign is different.
   - Intermediate has four more in the same valley: a page with a date on it, a stand of a CDN with a young bear, a receipt that falls out of the car, and an envelope the browser may not open. A dashed arrow shows a trip in a still picture, and the car sleeps when nothing was sent. Without those, a reader couldn't tell the two apart.
   - The payment story is told twice, without a key and with one, and the money in the jar is what to compare. The fox reads the same answer without a browser, because CORS is a rule only browsers follow.
+  - The CORS scene was redrawn on the same day, because a reader who saw only the pictures didn't get it. The browser is now as big as a shop window and the page is somebody who lives in it, so the two can want different things. The answer is a cake that rides all the way back, and the browser holds it outside the glass. What changes is the name on its board, and the bear is the one with the pencil. A new reader then said it without captions: the answer came back, the browser keeps it from its own page, and the board decides.
   - The numbers are from the ranges for examples (RFC 5737) and every site ends in `.example`, so nobody can open one by accident.
   - On a phone the bakery stands up on the mountain and the browser below it, so both stay as big as on a desktop.
   - A fresh reader saw only the pictures, without captions, and got the idea of all six. After that the page leaves the car when it arrives, Ana steps aside before Budi asks again, because his line seemed to lead to her, and the parts became a palette, a button and a photo.
@@ -426,6 +432,23 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Facts the drawings must keep: the token is the gold key and never touches the browser. The password is the big dark key and stays with Ana. In the ticket scene nobody breaks into Ana's account, she ends up in the attacker's drawer. The two prints are real SHA-256 hashes of two different texts. Don't put a real-looking secret in the code for them, the secret scan stops the pull request.
   - Three marks: red dots are what an attacker does, teal is the shop, gold is the photo site handing something out.
   - A fresh reader saw only the pictures and got the idea of all four. After that the browser holds the print up himself, the code visibly comes from the photo site, and the key in the last scene has a step of its own, because it looked like it came before the check.
+- 2026-12-28, NumPy: the lessons that calculate with a lot of numbers use the real NumPy, next to the real Python. The orchestrator thread asked for it. How it works is the agent's pick, not Zaki's.
+  - It's 2.1 MB instead of the 2.9 it has for everyone, because its tests, its tools for C and Fortran and a few parts no lesson uses are left out. Only a lesson that imports it downloads it, so nobody waits for it in Python Basic.
+  - It starts together with Python on the first step, which is one to read. The line under Run says what's still coming and how big it is: Python, NumPy or both. The percentage never goes back.
+  - When only NumPy doesn't come, the learner gets the same line as for any part of the app that didn't load, and Run tries again.
+  - Every run starts with a fresh NumPy: print settings and a name someone overwrote are gone.
+  - Its errors are said in one sentence like Python's own. "Operands could not be broadcast together" became "these two arrays don't fit together: one is (3,) and the other (2,)".
+- 2026-12-28, SQL scenes: drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a brick bookshop in terracotta (hue 38), in `shop-world.tsx`. The database is a tortoise in an apron: she does exactly what the note says and never asks if you're sure. Ana and Budi come from `program-world.tsx`. Every customer has their number on their chest.
+  - Photos: a join is a photo of every parcel with its owner. A parcel is an order and only has the customer's number. Ana has two parcels, so she's in two photos, and Dewi has none, so there's no photo of her. The parcels start on one pile, because next to the customers each one looks like it belongs to whoever stands there.
+  - Price stamp: `WHERE` is the last line of the note, and it gets torn off. All six prices change and the old ones can't be read anymore. It's a stamp and not a label gun, because that looked like a pistol.
+  - Facts the drawings must keep: the orders are the first four of the lesson's own table, so order 2 is for customer 3. The books and prices are the shop's.
+  - A fresh reader saw only the pictures, without captions, and got the idea of both. After that the photos say "order 2" and not "#2", the first caption says that a parcel is an order, and the note starts with `UPDATE books`.
+- 2026-12-28, Python scenes for Intermediate: three more in the snake's house, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - They're in `snake-scenes.tsx`, all seen from above like the hallway. A list is a nest with eggs, a variable is a luggage tag on a string, a class is a cake mold, and `axis` is the way a plank pushes a crate of limes and oranges into glasses.
+  - A strip of paper at the bottom holds the line of code the picture is about, so nobody has to guess which line did it.
+  - Facts the drawings must keep: `b = a` never makes a nest. The mold is still there and still empty at the end, and only the cake that was called gets a cherry. Limes stay with limes for `axis=0`, and with `axis=1` every glass is a mix. 12 and 60, and 13, 25 and 34, are the real sums.
+  - A fresh reader saw only the pictures, without captions, and named the idea of all three. After that the cakes got their lemon, and the snake stopped standing on the count.
 - 2026-12-28, passkey scenes: three drawn scenes on the street of the auth world, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The street, its stalls and the browser on his feet are in `auth-street.tsx` now, shared with the scenes about logging in with another site.
   - One idea each: a stamp in a phone and a picture of its mark at the shop, a number on the bank's board that's only good today, and a cabinet with a drawer for every site's name. Ana's mark is a cat, so anyone sees when a mark isn't hers.

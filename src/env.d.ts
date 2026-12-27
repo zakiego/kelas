@@ -32,11 +32,10 @@ declare module "virtual:python-files" {
   import type { Lockfile } from "pyodide"
 
   // Python's own files by name, see scripts/python/plugin.ts.
-  export type PythonFiles = Record<
-    string,
-    { url: string; size: number; type: string }
-  >
+  export type PythonFile = { url: string; size: number; type: string }
+  export type PythonFiles = Record<string, PythonFile>
   export const files: PythonFiles
+  export const numpy: PythonFile
   export const info: Lockfile["info"]
 }
 declare module "virtual:react-file" {

@@ -13,6 +13,7 @@ import { machineLearning } from "./machine-learning"
 import { passkeys } from "./passkeys"
 import { passwords } from "./passwords"
 import { python } from "./python"
+import { sql } from "./sql"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
 
@@ -61,6 +62,7 @@ export const lessons: LessonTexts = {
       stages: [
         "Tulis kode",
         "Jawab request",
+        "Simpan data",
         "Cari data dengan cepat",
         "Buat orang bisa login",
       ],
@@ -76,12 +78,14 @@ export const lessons: LessonTexts = {
         "Pakai dengan paham",
         "Tulis program sungguhan",
         "Bangun dengan LLM",
+        "Python untuk data",
       ],
     },
   },
   paths: {
     javascript,
     python,
+    sql,
     "how-the-web-works": howTheWebWorks,
     typescript,
     "ui-sdk": uiSdk,

@@ -46,6 +46,18 @@ const MEMBERS: Partial<Record<string, Map<string, string>>> = {
     "randint:int choice random:float shuffle sample:list seed uniform:float"
   ),
   json: members("dumps:str loads"),
+  csv: members("DictReader reader DictWriter writer"),
+  statistics: members("mean:float median:float mode stdev:float"),
+  date: members("today:day fromisoformat:day"),
+  day: members(
+    "year:int month:int day:int weekday:int isoformat:str strftime:str"
+  ),
+  np: members(
+    "array:array mean:float sum:float sqrt:array exp:array log:array abs:array round:array max:float min:float arange:array zeros:array ones:array where:array argsort:array argmin:int argmax:int sort:array unique:array column_stack:array linspace:array clip:array median:float std:float count_nonzero:int random linalg"
+  ),
+  array: members(
+    "shape sum:float mean:float max:float min:float std:float argmin:int argmax:int argsort:array reshape:array round:array tolist:list astype:array copy:array T:array size:int ndim:int"
+  ),
 }
 // What a call to one of these gives back.
 const MAKES: Record<string, string> = {
@@ -59,6 +71,7 @@ const MAKES: Record<string, string> = {
   dict: "dict",
   set: "set",
   input: "str",
+  date: "day",
 }
 
 export function lexPython(src: string): Token[] {
@@ -109,7 +122,13 @@ export function lexPython(src: string): Token[] {
 }
 
 // What the value that starts at a token is, when that's plain to see.
-function kindAt(toks: Token[], at: number, known: Map<string, string>): string {
+function kindAt(
+  toks: Token[],
+  at: number,
+  known: Map<string, string>,
+  // A class of the code itself is a kind too.
+  classes: Set<string>
+): string {
   const t = toks.at(at)
   const next = toks.at(at + 1)
   if (!t) return ""
@@ -122,7 +141,8 @@ function kindAt(toks: Token[], at: number, known: Map<string, string>): string {
     // {"a": 1} is a dictionary, {1, 2} a set.
     const mark = toks[at + 2]?.v
     kind = next?.v === "}" || mark === ":" ? "dict" : mark === "," ? "set" : ""
-  } else if (t.t === "id" && next?.v === "(") kind = MAKES[t.v] ?? ""
+  } else if (t.t === "id" && next?.v === "(")
+    kind = classes.has(t.v) ? t.v : (MAKES[t.v] ?? "")
   else if (t.t === "id") kind = known.get(t.v) ?? ""
   // Past what belongs to it, to see if a method follows.
   let depth = 0
@@ -190,6 +210,18 @@ export function suggestPython({
     if (!names.includes(t.v)) names.push(t.v)
     made.set(t.v, kind)
   }
+  // What each class has: its functions, and the fields it puts on self.
+  const classes = new Map<string, string[]>()
+  let own: string[] | undefined
+  toks.forEach((t, n) => {
+    const next = toks.at(n + 1)
+    if (t.v === "class" && next) classes.set(next.v, (own = []))
+    if (!own || !next || next === word || next.t !== "id") return
+    const field = (t.v === "." && toks[n - 1]?.v === "self") || t.v === "def"
+    if (field && !next.v.startsWith("__") && !own.includes(next.v))
+      own.push(next.v)
+  })
+  const kinds = new Set(classes.keys())
   toks.forEach((t, n) => {
     if (n >= here && t.s < head.length + src.length && t.s >= head.length)
       return
@@ -199,7 +231,7 @@ export function suggestPython({
       let depth = 0
       for (let j = n - 1; j >= 0 && toks[j].t !== "nl"; j--)
         depth += toks[j].v === "(" ? 1 : toks[j].v === ")" ? -1 : 0
-      if (depth === 0) add(toks[n - 1], kindAt(toks, n + 1, made))
+      if (depth === 0) add(toks[n - 1], kindAt(toks, n + 1, made, kinds))
     } else if (t.v === "def") {
       add(toks.at(n + 1))
       for (let j = n + 3; j < toks.length && toks[j].v !== ")"; j++)
@@ -211,7 +243,7 @@ export function suggestPython({
       }
     } else if (t.v === "import") {
       for (let j = n + 1; j < toks.length && toks[j].t !== "nl"; j++)
-        add(toks[j], first ? toks[j].v : "")
+        add(toks[j], first || toks[j].v === "date" ? toks[j].v : "")
     } else if (t.v === "," && toks.at(n + 1)?.t === "id" && first === false) {
       // a, b = 1, 2
       let j = n + 1
@@ -230,7 +262,11 @@ export function suggestPython({
         : owner?.t === "id" && toks.at(here - 3)?.v !== "."
           ? made.get(owner.v)
           : ""
-    pool = [...(MEMBERS[known ?? ""]?.keys() ?? [])]
+    const mine =
+      owner?.v === "self"
+        ? [...classes.values()].flat()
+        : classes.get(known ?? "")
+    pool = mine ?? [...(MEMBERS[known ?? ""]?.keys() ?? [])]
   } else {
     // The learner makes these names up.
     if (prev && /^(?:def|class|for|import|from|as|lambda)$/.test(prev.v))

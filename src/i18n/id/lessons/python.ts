@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { intermediate } from "./python-intermediate"
 
 export const python: LessonTexts["paths"]["python"] = {
   title: "Belajar Python",
@@ -6,6 +7,10 @@ export const python: LessonTexts["paths"]["python"] = {
   levels: {
     basic: {
       goal: "menulis program Python kecil yang bisa memilih, mengulang, dan mencari data",
+    },
+    intermediate: {
+      goal: "membereskan file yang berantakan dan menghitung isinya, tanpa loop untuk tiap angka",
+      needs: "Python Dasar",
     },
   },
   lessons: {
@@ -621,5 +626,6 @@ export const python: LessonTexts["paths"]["python"] = {
         },
       ],
     },
+    ...intermediate,
   },
 }
