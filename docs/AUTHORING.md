@@ -88,6 +88,13 @@ A checkpoint is one small, real job that needs the level's lessons together. It'
 - Use the glossary, and add a row when a new term comes up twice.
 - Facts mean exactly the same in both.
 
+## Python and JavaScript in one lesson
+
+- Only where the idea has nothing to do with the language, like machine learning Basic. CURRICULUM.md says which levels.
+- The words fit both. Write "keep it in a variable", not "keep it in a const". What has to differ is `{{Python|JavaScript}}`, and names change by themselves. See the README.
+- Each language is written the way its people write it: `snake_case`, `for row in rows`, and no `sum` as a name in Python.
+- What a step prints comes from running it in that language. 325.0 and 325 are both fine as an answer.
+
 ## Facts
 
 - Check every claim against the source that decides it: the spec, the RFC, the language's own docs, OWASP or NIST for security, the paper for machine learning. A blog post isn't one.
