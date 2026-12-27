@@ -16,7 +16,7 @@ import {
   IndentIncreaseIcon,
   TextAlignStartIcon,
 } from "lucide-react"
-import { parse } from "sugar-high/core"
+import { parse, type ParseOptions } from "sugar-high/core"
 import * as goLang from "sugar-high/lang/go"
 import { tokenize } from "sugar-high/lang/typescript"
 import { Button } from "@/components/ui/button"
@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/tooltip"
 import { useUi } from "@/i18n"
 import { canFormat, loadFormatter } from "@/lib/format-code"
+import { pages } from "@/lib/page"
 import { python } from "@/lib/python"
 import { recover } from "@/lib/release"
 import { sql } from "@/lib/sql"
@@ -51,6 +52,8 @@ type Props = {
   after?: string
   // The first part of `before`, folded away until it's opened.
   fold?: string
+  // The step's other file, for the names in it.
+  other?: string
   // The tables on screen, so their names can be suggested.
   tables?: readonly GivenTable[]
   // Keeps an empty editor tall enough to tap.
@@ -114,6 +117,8 @@ function swapText(el: HTMLTextAreaElement, text: string, caret: number) {
   window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" })
 }
 
+const words = (s: string) => s.split(" ")
+
 const SYMBOLS = [
   "(",
   ")",
@@ -174,6 +179,18 @@ const SQL_SYMBOLS = [
   "%",
   "?",
 ]
+const HTML_SYMBOLS = words('< > / = " - . # ! ( ) & : ;')
+const CSS_SYMBOLS = words("{ } : ; . - ( ) # % , @ * > / =")
+const symbolsOf = (ext?: string) =>
+  ext === "py"
+    ? PYTHON_SYMBOLS
+    : ext === "html"
+      ? HTML_SYMBOLS
+      : ext === "css"
+        ? CSS_SYMBOLS
+        : ext === "sql"
+          ? SQL_SYMBOLS
+          : SYMBOLS
 
 // Phone keyboards swap in curly quotes, long dashes and one-character dots, which
 // no language can read. Straightens them in place, so the caret stays put.
@@ -213,9 +230,11 @@ export function Colored({ src, ext }: { src: string; ext?: string }) {
               ? goLang
               : ext === "py"
                 ? python()!.language
-                : ext === "sql"
-                  ? sql()!.language
-                  : { tokenize }
+                : ext === "html" || ext === "css"
+                  ? (pages()!.languages[ext] as ParseOptions)
+                  : ext === "sql"
+                    ? sql()!.language
+                    : { tokenize }
           ).lines,
     [src, ext]
   )
@@ -257,6 +276,7 @@ export function CodeEditor({
   before,
   fold = "",
   after,
+  other,
   tables,
   minRows = 1,
   placeholder,
@@ -281,6 +301,7 @@ export function CodeEditor({
     before,
     after,
     lang: ext,
+    other,
     tables,
   })
   const spaces = usePythonKeys({ on: ext === "py", field, before })
@@ -498,12 +519,7 @@ export function CodeEditor({
                 )}
               </button>
             ))}
-          {(ext === "py"
-            ? PYTHON_SYMBOLS
-            : ext === "sql"
-              ? SQL_SYMBOLS
-              : SYMBOLS
-          ).map((s) => (
+          {symbolsOf(ext).map((s) => (
             <button
               key={s}
               type="button"

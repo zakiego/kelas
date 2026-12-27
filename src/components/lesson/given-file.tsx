@@ -26,7 +26,7 @@ export function GivenFile({ file }: { file: File }) {
           "font-mono code-text text-code-foreground max-sm:[--code-base-line:1.5rem] max-sm:[--code-base:1rem] split:[overflow-wrap:anywhere] split:whitespace-pre-wrap"
         )}
       >
-        <Colored src={file.src} ext={/[^.]*$/.exec(file.name)![0]} />
+        <Colored src={file.src} ext={file.name.split(".").pop()} />
       </pre>
     </details>
   )

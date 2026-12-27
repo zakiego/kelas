@@ -464,6 +464,10 @@ export const en = {
     stopped: (seconds: string) => `Stopped after ${seconds}s. Infinite loop?`,
     timersForever: () =>
       "A timer keeps repeating and nothing stops it, so the code never ends",
+    tooDeep: () =>
+      "A function keeps calling itself and never gets to its end, so too many calls are waiting",
+    tooLong: () =>
+      "The array got too long to keep. Does the loop that fills it ever end?",
     neverSettles: () =>
       "The code ended while it was still waiting. A promise never got its answer",
     unhandled: (reason: string) =>

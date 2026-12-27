@@ -25,6 +25,7 @@ export const lessons: LessonTexts = {
         "Tulis program sungguhan",
         "Tambahkan type",
         "Bangun UI",
+        "Bicara dengan server",
         "Cara web menyimpan data",
         "Buat orang bisa login",
         "Belajar lebih dalam",
@@ -38,6 +39,7 @@ export const lessons: LessonTexts = {
         "Hitung kerjanya",
         "Ubah apa pun jadi angka",
         "Temukan dengan cepat",
+        "Selesaikan masalah yang lebih besar",
       ],
     },
     security: {

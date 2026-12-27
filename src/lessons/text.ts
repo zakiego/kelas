@@ -2,6 +2,8 @@ import { files } from "virtual:lesson-files"
 import type { ComponentType } from "react"
 import type { FigureName } from "@/components/lesson/figures/names"
 import type { Lang } from "@/i18n/lang"
+import { setPageKit } from "@/lib/page"
+import type { pageKit } from "@/lib/page-kit"
 import { setPython } from "@/lib/python"
 import type { pythonKit } from "@/lib/python-kit"
 import { setReact } from "@/lib/react"
@@ -22,6 +24,8 @@ export type LevelSteps = {
   reactKit?: typeof reactKit
   // The same for SQL.
   sqlKit?: typeof sqlKit
+  // Only in a level with html steps.
+  pageKit?: typeof pageKit
 }
 
 const loaded = new Map<string, LevelSteps["steps"]>()
@@ -49,6 +53,7 @@ export function loadSteps(
     if (got.pythonKit) setPython(got.pythonKit)
     if (got.reactKit) setReact(got.reactKit)
     if (got.sqlKit) setSql(got.sqlKit)
+    if (got.pageKit) setPageKit(got.pageKit)
   })
 }
 

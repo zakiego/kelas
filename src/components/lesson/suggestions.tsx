@@ -23,6 +23,7 @@ type Options = {
   before?: string
   after?: string
   lang?: string
+  other?: string
   tables?: readonly GivenTable[]
 }
 
@@ -33,7 +34,7 @@ const EDGE = 8
 // the learner taps one, presses Tab, or moves into the list with the arrow keys, so
 // Enter on its own always makes a new line.
 export function useSuggestions(options: Options) {
-  const { field, text, value, before, after, lang, tables } = options
+  const { field, text, value, before, after, lang, other, tables } = options
   const t = useUi().editor
   const id = useId()
   const box = useRef<HTMLDivElement>(null)
@@ -55,13 +56,14 @@ export function useSuggestions(options: Options) {
         before,
         after,
         lang,
+        other,
         tables,
       })
     } catch {
       // Half-written code comes in every shape. Typing goes on without a list.
       return null
     }
-  }, [spot, value, before, after, lang, tables])
+  }, [spot, value, before, after, lang, other, tables])
   const open = !!found
   const touch = !!spot?.touch
   const count = found?.names.length

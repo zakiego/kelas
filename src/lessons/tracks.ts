@@ -27,6 +27,10 @@ export const tracks = [
       },
       { title: "Build UI", parts: [{ path: "ui-sdk" }] },
       {
+        title: "Talk to a server",
+        parts: [{ path: "how-the-web-works", levels: ["intermediate"] }],
+      },
+      {
         title: "How the web keeps data",
         parts: [{ path: "hashing" }, { path: "hash-tables" }],
       },
@@ -58,6 +62,10 @@ export const tracks = [
       },
       { title: "Turn anything into a number", parts: [{ path: "hashing" }] },
       { title: "Find things fast", parts: [{ path: "hash-tables" }] },
+      {
+        title: "Solve bigger problems",
+        parts: [{ path: "algorithms", levels: ["intermediate"] }],
+      },
     ],
   },
   {

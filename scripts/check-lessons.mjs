@@ -41,6 +41,9 @@ const ENGLISH =
 
 // Names and output that stay in English inside a sentence, by what they are.
 const KEPT = [
+  // Whole lines. They come before the rest, which would take them apart.
+  /\bHTTP\/1\.1 \d+ .*/g,
+  /\bblocked by CORS policy\b/g,
   /`[^`]*`/g, // code
   /\b[A-Z][A-Z]+\b/g, // SQL's own words
   /"[^"]*"/g, // strings from the code
@@ -73,7 +76,7 @@ let inPython = false
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|[\w.]+\(.*\)|[a-d](?: [a-d])+)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|Stack|Queue|Trees?|Graphs?|[()[\]a]+|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|\{.*\}|[\w.]+\(.*\)|[a-d](?: [a-d])+)$/
 
 // The same for what a program prints, as the options of a quiz.
 const PRINTS = /^I'm \w+$|^(?:[a-e]|\d|timer|end)(?: (?:[a-e]|\d|timer|end))+$/
@@ -136,6 +139,9 @@ for (const file of await readdir("src/components/lesson/figures/words")) {
   walk(`figures.${file}`, said.en, said.id)
 }
 
+const page = await load("/src/components/lesson/page-words.ts")
+walk("page-words", page.words.en, page.words.id)
+
 // --- Lessons ---
 
 const count = (text) => text.split(/\s+/).filter(Boolean).length
@@ -160,6 +166,7 @@ function text(b) {
     needs: b.needs?.say,
     work: b.work?.when,
     axes: b.visual?.axes,
+    checks: b.look?.checks.map((c) => c.say),
   }
 }
 // What decides an answer. It has to be the same in every language.
@@ -179,6 +186,10 @@ const logic = (b) =>
     groups: b.groups?.length,
     items: b.items?.map((i) => i.group),
     hints: b.hints?.length,
+    look: b.look && {
+      ...b.look,
+      checks: b.look.checks.map((c) => ({ ...c, say: 0, ok: String(c.ok) })),
+    },
   })
 const keyOf = (path, lesson) => lesson.was?.[0] ?? `${path.slug}/${lesson.slug}`
 // Code without what's inside quotes and comments.
@@ -343,7 +354,7 @@ for (const [p, path] of english.paths.entries()) {
       walk(where, defined(text(block)), defined(text(mine)))
       if (logic(block) !== logic(mine)) bad(where, "the logic differs")
       if (block.code) {
-        const prose = block.code.lang === "text"
+        const prose = ["text", "http"].includes(block.code.lang)
         if (!prose && bareCode(block.code.src) !== bareCode(mine.code.src))
           bad(where, "the code differs, not only its comments")
         const read = prose ? [mine.code.src] : comments(mine.code.src)
@@ -380,11 +391,22 @@ for (const [p, path] of english.paths.entries()) {
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5") for...in any { handle(event: T): void }',
           'a[a > 4] DRINKS.index("latte")',
-          'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes Math.floor(2.5) "ana" < "budi"'
+          'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))
         if (!known.includes(name)) bad(where, `\`${name}\` isn't in the step`)
+      // A page needs a browser to say where things are, so `pnpm check:html` grades these.
+      if (block.lang === "html") {
+        const { right = [], wrong = [] } = TRIES[where] ?? {}
+        if (right.length < 2 || wrong.length < 2)
+          bad(
+            where,
+            "needs two other right answers and two wrong ones in scripts/tries/html.mjs"
+          )
+        tried.add(where)
+        continue
+      }
       // Every step in every language takes its own solution.
       for (const [t, b] of [
         [en, block],
@@ -679,7 +701,8 @@ for (const [path, code] of english.paths.flatMap((p) =>
   for (const lesson of lessonsOf(path)) {
     for (const [i, raw] of lesson.blocks.entries()) {
       const block = stepIn(raw, code)
-      if (block.kind !== "write") continue
+      // What an html step needs comes with the lesson.
+      if (block.kind !== "write" || block.lang === "html") continue
       const where = `${place(path, lesson, i, code)}, offline`
       const lazy =
         ["ts", "tsx", "jsx", "py", "sql"].includes(block.lang) ||
@@ -708,6 +731,10 @@ if (saving)
   await writeFile(
     RELEASED,
     `${JSON.stringify({ ...released, ...now }, null, 2)}\n`
+  )
+if (Object.keys(TRIES).some((k) => /^html\//.test(k)))
+  console.log(
+    "Run `pnpm check:html` too. It grades the html steps in a browser"
   )
 console.log(
   `${steps} steps are complete in both languages, ${graded} solutions graded right`

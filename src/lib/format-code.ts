@@ -4,7 +4,8 @@ import { sql } from "./sql"
 
 const SCRIPTS = ["js", "ts", "tsx", "jsx"] as const
 type ScriptLang = (typeof SCRIPTS)[number]
-const LANGS = [...SCRIPTS, "sql"] as const
+type PrettierLang = ScriptLang | "html" | "css"
+const LANGS = [...SCRIPTS, "html", "css", "sql"] as const
 type FormatLang = (typeof LANGS)[number]
 
 // Prettier doesn't read Go or cookie headers.
@@ -25,12 +26,30 @@ const MINE =
 // Client only, or the build would copy Prettier into the server too. Acorn is half
 // the size of Babel and as strict as the browser, but it can't read types.
 const loadPrettier = createIsomorphicFn()
-  .server((_: ScriptLang): ReturnType<typeof fetchPrettier> => {
+  .server((_: PrettierLang): ReturnType<typeof fetchPrettier> => {
     throw new Error("Code is formatted in the browser")
   })
-  .client((lang: ScriptLang) => fetchPrettier(lang))
+  .client((lang: PrettierLang) => fetchPrettier(lang))
 
-async function fetchPrettier(lang: ScriptLang) {
+async function fetchPrettier(lang: PrettierLang) {
+  if (lang === "html" || lang === "css") {
+    const [{ formatWithCursor }, css, html] = await Promise.all([
+      import("prettier/standalone"),
+      import("prettier/plugins/postcss"),
+      lang === "html" ? import("prettier/plugins/html") : undefined,
+    ])
+    return (code: string) =>
+      formatWithCursor(code, {
+        ...STYLE,
+        // Breaking a line inside a sentence takes odd turns to keep its spaces, so
+        // only long ones break.
+        printWidth: lang === "html" ? 80 : STYLE.printWidth,
+        bracketSameLine: true,
+        parser: lang,
+        plugins: html ? [css, html] : [css],
+        cursorOffset: 0,
+      })
+  }
   const [{ formatWithCursor }, estree, parser] = await Promise.all([
     import("prettier/standalone"),
     import("prettier/plugins/estree"),
@@ -65,6 +84,7 @@ function tidySql({ src, caret, before = "" }: Part) {
 export async function loadFormatter(lang: FormatLang) {
   if (lang === "sql") return async (part: Part) => tidySql(part)
   const print = await loadPrettier(lang)
+  if (lang === "html" || lang === "css") return formatPart(print)
 
   return async ({ src, caret, before, after }: Part) => {
     const lead = /^(?:[ \t]*\n)*/.exec(src)![0].length
@@ -96,5 +116,28 @@ export async function loadFormatter(lang: FormatLang) {
       // Prettier can't read it: a typo, or code that isn't finished.
     }
     return null
+  }
+}
+
+// A piece of a page or a style sheet can be read without what's around it. The caret
+// stays behind the same letter, because only the space between them changes.
+function formatPart(print: Awaited<ReturnType<typeof fetchPrettier>>) {
+  return async ({ src, caret }: Part) => {
+    try {
+      const code = (await print(src)).formatted
+        .trimEnd()
+        // The slash in <img /> does nothing in HTML, and no lesson has it.
+        .replace(
+          /<[a-z](?:"[^"]*"|'[^']*'|[^'">])*?\s*\/>/g,
+          (tag) => `${tag.slice(0, -2).trimEnd()}>`
+        )
+      const before = src.slice(0, caret).replace(/\s/g, "").length
+      let at = 0
+      for (let seen = 0; seen < before && at < code.length; at++)
+        if (/\S/.test(code.charAt(at))) seen++
+      return { code, caret: at }
+    } catch {
+      return null
+    }
   }
 }

@@ -210,6 +210,16 @@ same(
 )
 same("it runs again after that", await run(`console.log("ok")`), "ok")
 same(
+  "a function that never stops calling itself",
+  await run(`const f = (n) => 1 + f(n + 1)\nf(0)`),
+  `! ${en.faults.tooDeep()}`
+)
+same(
+  "an array that can't be that long",
+  await run(`new Array(-1)`),
+  `! ${en.faults.tooLong()}`
+)
+same(
   "an interval nobody stops",
   await run(`setInterval(() => {}, 1000)`),
   `! ${en.faults.timersForever()}`
@@ -472,6 +482,8 @@ for (const path of buildLessons().paths)
   for (const lesson of path.levels.flatMap((l) => l.lessons))
     for (const [i, b] of lesson.blocks.entries()) {
       if (b.kind !== "write" || b.lang !== "js" || b.files || b.page) continue
+      // These need the servers around them, and check:web is about those.
+      if (b.web !== undefined) continue
       const src = joinCode(b.before, b.solution, b.after)
       same(
         `marked: ${path.slug}/${lesson.slug} step ${i + 1}`,

@@ -14,7 +14,15 @@ const AsyncFunction = (async () => {}).constructor
 // A React step brings a file of its own, see src/lib/react.
 let kit
 const fault = (key, ...args) => Object.assign(new Error(key), { fault: { key, args } })
-const msg = (e) => (e && e.fault) || { text: String((e && e.message) || e) }
+// Two ways a loop or a function without an end shows itself. Every browser words them
+// in its own way.
+const ENDLESS = [[/call stack|too much recursion/i, "tooDeep"], [/invalid array length|array buffer allocation|out of memory/i, "tooLong"]]
+const msg = (e) => {
+  if (e && e.fault) return e.fault
+  const text = String((e && e.message) || e)
+  const [, key] = ENDLESS.find(([re]) => re.test(text)) || []
+  return key ? { key, args: [] } : { text }
+}
 
 // --- What console.log shows ---
 
