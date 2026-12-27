@@ -1,4 +1,5 @@
 import { definePath } from "../types"
+import { advanced } from "./javascript-advanced"
 import { intermediate } from "./javascript-intermediate"
 
 // What the learner wrote in the first two steps of the checkpoint.
@@ -916,5 +917,6 @@ export const javascript = definePath({
       ],
     },
     intermediate,
+    advanced,
   ],
 })

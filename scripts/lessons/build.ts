@@ -16,8 +16,8 @@ import type {
   Block,
   ColorRun,
   GivenTable,
+  Level,
   OnDatabase,
-  Path,
   Snippet,
 } from "@/lessons/types"
 import { makeEngine } from "@/lib/sql-engine"
@@ -62,10 +62,18 @@ function withColors(code: Snippet): Snippet {
   return { ...code, colors }
 }
 
-const colored = (block: Block): Block =>
-  "code" in block && block.code
+function colored(block: Block): Block {
+  // A write step has its code and its Python in the editor, which colors them itself.
+  if (block.kind === "read" || block.kind === "quiz")
+    return {
+      ...block,
+      code: block.code && withColors(block.code),
+      python: block.python && withColors(block.python),
+    }
+  return "code" in block && block.code
     ? { ...block, code: withColors(block.code) }
     : block
+}
 
 const sqlite = makeEngine(await startSqlite())
 const pieces = ({ db, add }: OnDatabase) =>
@@ -129,13 +137,13 @@ function toCode(value: unknown): string {
   return JSON.stringify(value)
 }
 
-const writes = (lang: string) => (b: Block) =>
-  b.kind === "write" && b.lang === lang
+const hasPython = (b: Block) =>
+  b.kind === "write" && (b.lang === "py" || !!b.python)
+const hasSql = (b: Block) => b.kind === "write" && b.lang === "sql"
 
-// One file per path and language: its steps, and an import for each figure file they
+// One file per level and language: its steps, and an import for each figure file they
 // need, so the browser gets both at once.
-function pathFile(path: Path) {
-  const lessons = path.levels.flatMap((l) => l.lessons)
+function levelFile({ lessons }: Level) {
   const used = new Set<string>(
     lessons.flatMap((l) =>
       l.blocks.flatMap((b) => (b.kind === "read" && b.figure) || [])
@@ -152,10 +160,10 @@ function pathFile(path: Path) {
       (g, i) =>
         `import { figures as f${i} } from "/src/components/lesson/figures/${g}.tsx"`
     ),
-    ...(lessons.some((l) => l.blocks.some(writes("py")))
+    ...(lessons.some((l) => l.blocks.some(hasPython))
       ? [`export { pythonKit } from "/src/lib/python-kit.ts"`]
       : []),
-    ...(lessons.some((l) => l.blocks.some(writes("sql")))
+    ...(lessons.some((l) => l.blocks.some(hasSql))
       ? [`export { sqlKit } from "/src/lib/sql-kit.ts"`]
       : []),
     `export const figures = { ${groups.map((_, i) => `...f${i}`).join(", ")} }`,
@@ -170,11 +178,14 @@ export function buildFiles() {
   for (const [lang, all] of Object.entries(langs)) {
     modules[`outline/${lang}`] =
       `export default ${JSON.stringify(outlineOf(all))}`
-    const loaders = all.paths.map((path) => {
-      const name = `lesson-steps/${lang}/${path.slug}`
-      modules[name] = pathFile(path)
-      return `${JSON.stringify(path.slug)}: () => import("virtual:${name}")`
-    })
+    const loaders = all.paths.flatMap((path) =>
+      path.levels.map((level) => {
+        const key = `${path.slug}/${level.id}`
+        const name = `lesson-steps/${lang}/${key}`
+        modules[name] = levelFile(level)
+        return `${JSON.stringify(key)}: () => import("virtual:${name}")`
+      })
+    )
     files.push(`${lang}: { ${loaders.join(", ")} }`)
   }
   modules["lesson-files"] = `export const files = { ${files.join(", ")} }`

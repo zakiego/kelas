@@ -23,6 +23,7 @@ export const ink = {
   red: "oklch(0.6 0.18 28)",
   skin: "oklch(0.78 0.075 60)",
   hair: "oklch(0.3 0.04 35)",
+  mouse: "oklch(0.72 0.03 235)",
   shirt: "oklch(0.74 0.13 45)",
 }
 
@@ -555,3 +556,70 @@ export function Wheel({
     </>
   )
 }
+
+// Your code: the one who fetches, checks and does the work. Its feet are on 0,0 and
+// it's 50 tall.
+export const Runner = ({ look = 1 }: { look?: number }) => (
+  <g transform={`scale(${look < 0 ? -1 : 1} 1)`}>
+    <path
+      d="M-14-6Q-34-4-30-22"
+      fill="none"
+      stroke={ink.nose}
+      strokeWidth={3}
+      strokeLinecap="round"
+    />
+    <path d="M-15 0V-14A15 16 0 0 1 15-14V0Z" fill={ink.mouse} />
+    <circle cx={-9} cy={-44} r={8.5} fill={ink.mouse} />
+    <circle cx={-9} cy={-44} r={4.8} fill={ink.nose} />
+    <circle cx={8} cy={-46} r={8.5} fill={ink.mouse} />
+    <circle cx={8} cy={-46} r={4.8} fill={ink.nose} />
+    <path
+      d="M-13-32A13 12 0 0 1 12-36L23-27Q18-20 6-20-13-20-13-32Z"
+      fill={ink.mouse}
+    />
+    <circle cx={23} cy={-27} r={2.8} fill={ink.nose} />
+    <circle cx={7} cy={-31} r={2.6} fill={ink.dark} />
+    <path d="M-13-20Q0-13 13-20L12-13Q0-7-13-13Z" fill={ink.red} />
+    <path d="M-9-14-17-3-9-5Z" fill={ink.red} />
+  </g>
+)
+
+// Someone who leaves a paper and goes. Their face is hidden.
+export const Stranger = () => (
+  <>
+    <path
+      d="M-27 0V-30Q-26-50-14-56-10-80 4-80T20-56Q28-48 28-30V0Z"
+      fill={ink.deep}
+    />
+    <ellipse cx={4} cy={-58} rx={12} ry={13} fill={ink.dark} />
+    <circle cx={1} cy={-58} r={2} fill={ink.paper} />
+    <circle cx={10} cy={-58} r={2} fill={ink.paper} />
+  </>
+)
+
+// Hangs from 0,0.
+export const Key = ({ fill = ink.block }: { fill?: string }) => (
+  <>
+    <circle cy={6} r={6} fill="none" stroke={fill} strokeWidth={4} />
+    <path
+      d="M0 12V32M0 24H6M0 30H7"
+      stroke={fill}
+      strokeWidth={4}
+      strokeLinecap="round"
+    />
+  </>
+)
+
+export const Lock = () => (
+  <>
+    <path
+      d="M-9-4V-10A9 9 0 0 1 9-10V-4"
+      fill="none"
+      stroke={ink.block}
+      strokeWidth={4.5}
+    />
+    <rect x={-14} y={-5} width={28} height={21} rx={4} fill={ink.block} />
+    <circle cy={4} r={3} fill={ink.dark} />
+    <path d="M0 4V10" stroke={ink.dark} strokeWidth={3} strokeLinecap="round" />
+  </>
+)

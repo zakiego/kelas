@@ -9,12 +9,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { BlockView } from "./block-view"
+import { CodeSwitch } from "./code-switch"
 import type { Kept } from "./kept"
 import { LessonSettings } from "./lesson-settings"
 import { RunKeyTip } from "./run-key"
 import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
 import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
+import type { CodeLang } from "@/lessons/in-code"
 import type { Block } from "@/lessons/types"
 import { python } from "@/lib/python"
 import { takePlace, usePlace } from "@/lib/release"
@@ -37,6 +39,10 @@ type Props = {
   solo?: boolean
   // In a checkpoint, seeing the sample essay doesn't finish the step.
   mustPass?: boolean
+  // What the learner writes in, where a lesson can be done in two languages. `blocks`
+  // are in this one already.
+  code?: CodeLang
+  onCode?: (code: CodeLang) => void
 }
 
 // One step per screen. Check inside the step, Continue in the bar at the bottom.
@@ -50,6 +56,8 @@ export function FocusPlayer({
   finishNote,
   solo = false,
   mustPass = false,
+  code,
+  onCode,
 }: Props) {
   const t = useUi()
   const total = blocks.length
@@ -75,7 +83,7 @@ export function FocusPlayer({
   // The last right answer ends `solo`, but the step it's on doesn't change for it.
   const [endedSolo, setEndedSolo] = useState(false)
   const alone = solo || endedSolo
-  const [kept] = useState(() => new Map<number, Kept>())
+  const [kept] = useState(() => new Map<string, Kept>())
   const isFinished = (steps: number[]) =>
     blocks.every((_, i) => steps.includes(i))
   const review = isFinished(done) && !finishedHere
@@ -117,6 +125,12 @@ export function FocusPlayer({
   const isRead = block.kind === "read"
   const stepDone = (review ? answered : done).includes(index)
   const canGo = isRead || stepDone || review
+  // After a switch the step can be done again in the other language, so it doesn't show
+  // that language's answer. It stays done, and what they wrote here comes back.
+  const [switched, setSwitched] = useState<number>()
+  const inOther = switched === index
+  const mine = kept.get(`${code}:${index}`)
+  const shown = inOther ? !!mine : stepDone
   const contentRef = useRef<HTMLElement>(null)
   const tutor = useLessonTutor({
     lessonKey: progressKey,
@@ -124,6 +138,7 @@ export function FocusPlayer({
     stepTitle: block.title,
     isRead,
     stepDone,
+    code,
     content: contentRef,
     enabled: loaded && !finished && !alone,
   })
@@ -138,6 +153,7 @@ export function FocusPlayer({
   const go = () => {
     setMoved(true)
     setRerun(false)
+    setSwitched(undefined)
     if (isRead) finishStep(index)
     setIndex((i) => i + 1)
     window.scrollTo({ top: 0 })
@@ -146,6 +162,7 @@ export function FocusPlayer({
   const back = () => {
     setMoved(true)
     setRerun(false)
+    setSwitched(undefined)
     setIndex((i) => Math.max(0, Math.min(i, total) - 1))
     window.scrollTo({ top: 0 })
   }
@@ -244,9 +261,21 @@ export function FocusPlayer({
               )}
             >
               <div className="flex flex-col gap-1.5">
-                <p className="text-[0.8125rem] font-medium text-ok">
-                  {t.player.kinds[block.kind]}
-                </p>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[0.8125rem] font-medium text-ok">
+                    {t.player.kinds[block.kind]}
+                  </p>
+                  {code && onCode && (
+                    <CodeSwitch
+                      code={code}
+                      onChange={(next) => {
+                        setSwitched(index)
+                        setRerun(false)
+                        onCode(next)
+                      }}
+                    />
+                  )}
+                </div>
                 <h1 className="text-2xl leading-tight font-semibold tracking-tight">
                   {block.title}
                 </h1>
@@ -263,13 +292,15 @@ export function FocusPlayer({
                 )}
               >
                 <BlockView
+                  // The other language is another editor, with its own draft.
+                  key={code}
                   block={block}
                   index={index}
                   lessonKey={progressKey}
-                  done={stepDone}
+                  done={shown}
                   rerun={rerun}
-                  kept={review ? kept.get(index) : undefined}
-                  onKeep={(k) => kept.set(index, k)}
+                  kept={review || inOther ? mine : undefined}
+                  onKeep={(k) => kept.set(`${code}:${index}`, k)}
                   onDone={() => finishStep(index)}
                   onNext={go}
                   solo={alone}
@@ -283,7 +314,7 @@ export function FocusPlayer({
               hidden={typing}
               praised={stepDone && !isRead}
               canGo={canGo}
-              runKey={stepDone && block.kind === "write"}
+              runKey={shown && block.kind === "write"}
               onContinue={go}
               onBack={index > 0 ? back : undefined}
             />
