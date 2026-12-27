@@ -7,6 +7,7 @@ import {
   useMatch,
 } from "@tanstack/react-router"
 import { AccountProvider } from "@/components/account"
+import { NavProgress } from "@/components/nav-progress"
 import { Button } from "@/components/ui/button"
 import { LangProvider, langContext, uiIn, useUi } from "@/i18n"
 import { requireSignIn } from "@/lib/auth-gate"
@@ -81,6 +82,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <NavProgress />
         <LangProvider lang={lang}>
           <AccountProvider>{children}</AccountProvider>
         </LangProvider>

@@ -94,13 +94,19 @@ export function FocusPlayer({
   const [mac, setMac] = useState(true)
   useEffect(() => setMac(isMac()), [])
 
+  // A step slides in when the learner moves to it, but a lesson that was just
+  // opened is there right away.
+  const [moved, setMoved] = useState(false)
+
   const go = () => {
+    setMoved(true)
     if (isRead) finishStep(index)
     setIndex((i) => i + 1)
     window.scrollTo({ top: 0 })
   }
 
   const back = () => {
+    setMoved(true)
     setIndex((i) => Math.max(0, Math.min(i, total) - 1))
     window.scrollTo({ top: 0 })
   }
@@ -180,7 +186,8 @@ export function FocusPlayer({
               ref={contentRef}
               key={index}
               className={cn(
-                "mx-auto flex w-full max-w-2xl flex-1 animate-rise flex-col gap-5 px-4 pt-6 pb-10",
+                "mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 pt-6 pb-10",
+                moved && "animate-rise",
                 // The task on the left, the code on the right. The boxes in between
                 // step aside so WriteBlock can place its parts in this grid.
                 block.kind === "write" &&
