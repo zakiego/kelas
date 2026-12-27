@@ -36,7 +36,10 @@ export const tracks = [
       },
       {
         title: "Go deeper",
-        parts: [{ path: "typescript", levels: ["intermediate", "advanced"] }],
+        parts: [
+          { path: "typescript", levels: ["intermediate", "advanced"] },
+          { path: "javascript", levels: ["advanced"] },
+        ],
       },
     ],
   },

@@ -45,6 +45,10 @@ Glossary, the same in every path:
 | ticket (a promise) | struk |
 | counter (of a shop, for `export`) | etalase |
 | backpack (a closure) | ransel |
+| cook, line (of tasks) | juru masak, antrean |
+| notes on his board (microtasks) | catatan di papannya |
+| string (of a balloon, a reference) | tali |
+| leak | kebocoran memori |
 | load (from a server) | muat, memuat |
 | address (of a page) | alamat |
 | answer (of a server) | jawaban |
@@ -378,6 +382,14 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The first two have the same rooms, so the only thing that's different is the salt.
   - Facts the drawings must keep: every print is the real SHA-256 of what the picture says went in, `sunflower` alone and `k3v9sunflower` with salt. The thief's copy has the salts too. The site's own cards never leave the wall. The slow lock lets Ana in as well, and it only makes every try cost more. The thief can ask for a reset, but it only works because he can open Ana's mail.
   - A fresh reader saw only the pictures and got the idea of all four. After that Siti hangs next to Ana, the piles show a guess with the salt on it, the thief moves from one door to the other instead of standing at both, and he says "I'm Ana" when he asks for a new key.
+- 2026-12-28, JavaScript Advanced scenes: five drawn scenes on Ana's street, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - They're in `engine-scenes.tsx` with words of their own, and use the people, the stall and the houses of `program-world.tsx`. The cook is the one from the ticket scene.
+  - One cook: he fills plate after plate while a timer and a click wait in line. Notes: the same stall with a cork board. What's printed is on a chalkboard called console, so the order can be read from the last picture.
+  - Play: one page on a stand says "I'm ___". Whoever stands behind it is the I. Nobody there is a loudspeaker, and `bind` glues Ana's picture on the page. The page never moves, because there's only one function.
+  - Balloons: an object is a balloon, and whatever can reach it holds a string. The listener's string is on a post called resize. All balloons are the same blue, because they're the same rows. They float away by themselves once the strings are cut, nobody pops them.
+  - Late answer: two couriers, and the slow one comes back last with a tent for te. The last step is another evening with an `abort()` sign, or it looks like the next moment.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all five. After that the loudspeaker stopped looking like a camera, the chalkboard got its name, the last courier step became an evening, and people in line look at the stall.
+- 2026-12-28, one file per level: a lesson page downloads the steps and the drawings of its own level, not of the whole path. The agent's pick, not Zaki's. With three levels, JavaScript had grown to 43 KB compressed for someone on their first lesson, and now that's 12. The next level loads as soon as someone is on the last lesson before it.
 - 2026-12-28, scenes for logging in with another site: four drawn scenes in the auth world, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - They're in `oauth-scenes.tsx`. The print shop has an orange awning, the photo site a teal one, and a pipe under the street is what their servers tell each other. Ana's browser is the helper from CSRF, on his feet now: whatever goes through an address, he carries.
   - One idea each: a house where one key opens every room or only one, a trip there and back, two halves of a torn ticket, and a secret that stays home while its fingerprint travels.

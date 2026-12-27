@@ -116,7 +116,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | Path | Ready today? | Build first |
 | --- | --- | --- |
 | JavaScript Intermediate | Yes | Nothing |
-| JavaScript Advanced | Yes. Tasks and microtasks run in the real order, and a busy loop makes a timer late. `AbortController` is the browser's own | Nothing |
+| JavaScript Advanced | Yes. Tasks and microtasks run in the real order, and a busy loop makes a timer late. `AbortController` is the browser's own. A page with listeners is a given file, `page.js` | Nothing |
 | TypeScript | Yes. Probes check types, and `again` checks them once more after the given code changed | Nothing |
 | HTML and CSS | No | An `html` language: the learner's markup in an `<iframe sandbox="allow-same-origin">`, where scripts can't run, checked by asking the page what's in it and where it is. No download |
 | How the web works | Yes. `http` steps read whole messages, and a small browser, CDN and server act on them. `js` steps have a `fetch` | Nothing |
@@ -193,42 +193,31 @@ What writing it showed, all the agent's picks:
 - `console.log` shows `[undefined,undefined]` and `Promise` in this app, not `null` and `{}`. The lessons lean on that.
 - Learners may use anything that works: a loop where the text shows `map`, `.then` where it shows `await`.
 
-Advanced can use: closures, promises, modules and the clock. It still has to say what a task and a microtask are, that a finished promise still waits its turn, and what `new Promise` does.
-
-**Advanced.** After this you can explain why code is slow, leaks memory or runs in a strange order.
+**Advanced, live.** After this you can explain why code is slow, leaks memory or runs in a strange order, and fix it.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Who runs next | One thread, a task queue and a faster queue for promises | Predict the order of any mix of `await` and `setTimeout` |
-| What `this` is | It depends on how a function is called | Fix a method that lost its object |
-| Where methods come from | An object looks things up in its prototype | Say why every array has `map` |
-| Make your own loop | An iterator hands out one value at a time | Write a generator for pages of results |
-| What stays in memory | Something is kept as long as it can be reached | Find the listener or cache that leaks |
+| One thing at a time | Everything waits until the running code is done | Say what freezes a page, and cut work in pieces |
+| Ready promises go before timers | What waited for a promise has a faster line | Predict the order of any mix of `await` and `setTimeout` |
+| Make your own promise | `resolve` or `reject`, once | Turn a callback into something you can await, and give up in time |
+| What this points at | It depends on how a function is called | Fix a method that lost its object |
+| Where methods come from | An object asks one step up, at its prototype | Say why every array has `map`, and write a class |
+| One value when you ask | A generator makes a value when someone asks | Load pages of results only as far as needed |
 | Wait for a pause | A debounce runs once, after the last call | Write one, and say when it's wrong |
-| Remember the answer | A cache is only right while nothing changed | Cache a slow function and clear it in time |
-| Cancel it | An `AbortController` stops work nobody needs | Ignore a late answer in a search box |
-| Checkpoint: the search box | | Fix a search that's slow, leaks and shows old results |
+| Remember the answer | A cache is only right while nothing changed | Share one question, forget a failure and an old price |
+| What stays in memory | Something is kept as long as it can be reached | Find the listener or cache that leaks |
+| Stop what nobody needs | An old answer can land last | Ignore it, or stop it with an `AbortController` |
+| Checkpoint: the search box | | Fix a search that hangs, leaks and shows old results |
 
-### Learn Python
+What writing it showed, all the agent's picks:
 
-**Basic, live.** After this you can write a small Python program that decides, repeats and looks things up.
-
-| Lesson | The one idea | After it you can |
-| --- | --- | --- |
-| Values | Dividing gives a number with a point | Print a result the code worked out |
-| Variables | A name tag you can move, with no `const` or `let` | Update a number |
-| Strings | An f-string has blanks for values | Build a sentence, and measure a text |
-| Decisions | The first road that fits wins | Pick one of three |
-| Spaces that count | Where a line starts says what it belongs to | Put a line inside or outside an `if` |
-| Both, either, not | `and`, `or` and `not` join checks | Write one rule with two conditions |
-| Lists | Slots from 0, and -1 is the last | Add to a list and read both ends |
-| Loops | Do the same thing for every item | Add up or count a list |
-| Count with range | It stops right before the end | Repeat something a number of times |
-| Functions | Name some steps and hand back a result | Write a whole function |
-| Dictionaries | Look a value up by its name | Go over a list of dictionaries |
-| Checkpoint: Rina's laundry | | Price the orders and print the day |
-
-It's the first path for someone who has never written code, not a copy of JavaScript Basic: other situations, and a lesson of its own for spaces, because that's where Python beginners get stuck. Someone who knows JavaScript opens the checkpoint first. Typing `&&`, `const` or `for...of` there gets told how Python writes it.
+- Who runs next was two ideas, so it's two lessons: one cook with a line, and the notes on his own board. People first have to believe that nothing interrupts running code.
+- `new Promise` got a lesson, because Intermediate left it for later and debounce, timeouts and pausing all need it.
+- Memory comes after the cache, because it needs `Map`.
+- That makes 10 lessons and a checkpoint, two more than the plan had.
+- The wrong ideas it aims at, each with its own step: `setTimeout(0)` runs right away, a timer starts counting when the loop is done, `async` moves work away, an `await` always lets a click in, `this` is where the function was written, arrows fix every `this`, a generator runs when you call it, a debounce made again for every key, a failure isn't cached, `null` deletes an object, garbage collection makes leaks impossible, `abort()` takes an order back.
+- Two right answers in the first version still had the bug they were about: a search that was only stopped after the pause could show an old result in between, and a cache kept a failed promise forever. A reviewer found both. The checkpoint has a run for each now.
+- The search in the checkpoint goes through two names per turn, so it fits on a screen. The prompt says a real page takes thousands, because browsers make timers that start timers wait about 4 ms.
 
 **Intermediate, blocked by NumPy and given files.** After this you can clean up a messy file and work out what's in it, without a loop for every number.
 
@@ -968,7 +957,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Live. Then How the web works Intermediate, Web attacks Intermediate, Log in with another site, Passkeys.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
-10. **Going deep.** Machine learning Advanced, How LLMs work Advanced, JavaScript Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
+10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
 
 Left for later, until someone needs them: System design Advanced, SQL Advanced, Testing Intermediate.
 
