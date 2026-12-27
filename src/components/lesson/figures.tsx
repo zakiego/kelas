@@ -22,6 +22,7 @@ import { useUi } from "@/i18n"
 import { sha256 } from "@/lib/sha256"
 import { reduceMotion, useCountUp, useFlip, useScramble } from "@/lib/motion"
 import { cn } from "@/lib/utils"
+import { HttpOnly, Steal } from "./auth-scenes"
 
 export type FigureName =
   | "fingerprint"
@@ -1284,69 +1285,6 @@ function Storage() {
           </Place>
         )
       })}
-    </Frame>
-  )
-}
-
-function Steal() {
-  const d = useDemo(3)
-  const t = useUi().figures.steal
-
-  return (
-    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
-      <p className="text-xs text-muted-foreground">{t.browser}</p>
-      <Place name={t.comment} bad={d.at >= 1}>
-        {d.at === 0 ? (
-          <span className="text-xs text-muted-foreground">{t.nice}</span>
-        ) : (
-          <Verdict tone="bad">{t.running}</Verdict>
-        )}
-      </Place>
-      <Place name="localStorage" hot={d.at === 2}>
-        <TokenChip flip={d.at < 2 ? "stolen" : undefined} />
-      </Place>
-      <p className="pt-1 text-xs text-muted-foreground">{t.attacker}</p>
-      <Place name={t.stolen} bad={d.at >= 2}>
-        {d.at < 2 ? (
-          <span className="text-xs text-muted-foreground">{t.nothing}</span>
-        ) : (
-          <>
-            {d.at === 3 && <Verdict tone="bad">{t.loggedIn}</Verdict>}
-            <TokenChip flip="stolen" tone="bad" />
-          </>
-        )}
-      </Place>
-    </Frame>
-  )
-}
-
-function HttpOnly() {
-  const d = useDemo(3)
-  const t = useUi().figures.httpOnly
-  const closed = d.at === 3
-
-  return (
-    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
-      <Place name={t.script} bad={d.at === 2}>
-        {d.at === 0 && <Verdict tone="plain">{t.running}</Verdict>}
-        {d.at === 1 && <Verdict tone="ok">{t.cantRead}</Verdict>}
-        {d.at === 2 && <Verdict tone="bad">{t.sends}</Verdict>}
-        {closed && <Verdict tone="ok">{t.stopped}</Verdict>}
-      </Place>
-      <Place name={t.cookie}>
-        {d.at !== 2 && <TokenChip flip="cookie" />}
-        {d.at === 2 && <Verdict tone="plain">{t.along}</Verdict>}
-      </Place>
-      <Place name={t.server} bad={d.at === 2}>
-        {d.at === 2 ? (
-          <>
-            <Verdict tone="bad">{t.yes}</Verdict>
-            <TokenChip flip="cookie" />
-          </>
-        ) : (
-          <span className="text-xs text-muted-foreground">{t.waiting}</span>
-        )}
-      </Place>
     </Frame>
   )
 }
