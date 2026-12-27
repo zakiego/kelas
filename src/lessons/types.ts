@@ -13,7 +13,7 @@ export type ColorRun = [length: number, color: string]
 
 export type GivenFile = { name: string; src: string; seen?: true }
 
-export type WriteLang = "js" | "ts" | "tsx" | "go" | "http"
+export type WriteLang = "js" | "ts" | "tsx" | "go" | "http" | "py"
 
 // A step where the learner writes the code from an empty editor. It's checked by
 // running it, never by comparing text, so every correct way to write it passes.
@@ -61,7 +61,8 @@ export type WriteBlock = {
   // Gives a js step a stand-in web page, with document and localStorage.
   page?: true
   // Hidden code that runs last and prints what the learner's code did: what a
-  // component shows, what's on the page, or where a cookie goes.
+  // component shows, what's on the page, or where a cookie goes. It's JavaScript, and
+  // Python in a py step.
   sim?: string
   // Draws where keys land. `start` is what to draw before the first run.
   visual?: { kind: "buckets"; fn: string; start: string } | Plot

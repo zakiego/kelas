@@ -52,6 +52,7 @@ function describe(block: Block, i: number) {
       return [
         head,
         `Task: ${block.prompt}`,
+        block.lang === "py" && "The code is Python.",
         "The learner writes this from an empty editor. Kelas runs it, so any code that behaves the same is right, not only the solution below.",
         ...(block.files ?? []).map(
           (f) => `Given file ${f.name}:\n${clip(f.src)}`
