@@ -1,5 +1,6 @@
 import { lessonsIn, loadLang } from "@/i18n"
 import { english } from "@/lessons"
+import type { CodeLang } from "@/lessons/in-code"
 import { loadSteps, stepsOf } from "@/lessons/text"
 import type { Block } from "@/lessons/types"
 import type { Lang } from "@/i18n/lang"
@@ -127,12 +128,12 @@ function describe(block: Block, i: number) {
 export type FullLesson = { title: string; summary: string; blocks: Block[] }
 
 // By its progress key, which is what the browser sends.
-export async function findLesson(key: string, lang: Lang) {
+export async function findLesson(key: string, lang: Lang, code: CodeLang) {
   const at = english.findLesson(key)
   if (!at) return null
   await Promise.all([loadLang(lang), loadSteps(lang, at.path.slug)])
   const { path, lesson } = lessonsIn(lang).findLesson(key)!
-  const blocks = stepsOf(lang, path.slug, lesson.slug)!
+  const blocks = stepsOf(lang, path.slug, lesson.slug, code)!
   return { lesson: { ...lesson, blocks }, course: path.title }
 }
 

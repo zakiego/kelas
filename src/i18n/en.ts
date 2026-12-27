@@ -171,6 +171,7 @@ export const en = {
     progress: "Lesson progress",
     noHelp: "You're here before the lessons, so there are no hints",
     selectToAsk: "Select text to ask about it",
+    codeLang: "Programming language",
     kinds: {
       read: "Learn",
       "hash-lab": "Try it",

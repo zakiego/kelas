@@ -169,6 +169,7 @@ export const ui: Ui = {
     progress: "Progres pelajaran",
     noHelp: "Kamu langsung ke checkpoint, jadi tidak ada petunjuk",
     selectToAsk: "Pilih teks untuk menanyakannya",
+    codeLang: "Bahasa pemrograman",
     kinds: {
       read: "Pelajari",
       "hash-lab": "Coba",
