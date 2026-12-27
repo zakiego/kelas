@@ -4,7 +4,7 @@ import { ArrowRightIcon, CheckIcon } from "lucide-react"
 import { AccountButton, useAccount } from "@/components/account"
 import { Brand } from "@/components/brand"
 import { HashLab } from "@/components/lesson/hash-lab"
-import { LanguageMenu } from "@/components/language"
+import { LanguageButton } from "@/components/language"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -93,7 +93,7 @@ export function Landing() {
             </Button>
           )}
           <div className="ml-auto flex items-center gap-1">
-            <LanguageMenu />
+            <LanguageButton />
             <AccountButton />
           </div>
         </div>

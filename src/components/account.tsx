@@ -11,15 +11,14 @@ import { LogOutIcon } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { LanguageItems } from "@/components/language"
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { LanguageSwitch } from "@/components/language"
 import { syncProgress } from "@/hooks/use-progress"
 import { useUi } from "@/i18n"
 import { authClient } from "@/lib/auth-client"
@@ -106,8 +105,8 @@ export function AccountButton() {
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
+    <Popover>
+      <PopoverTrigger
         render={
           <Button
             variant="ghost"
@@ -123,26 +122,24 @@ export function AccountButton() {
             {initials(user.name)}
           </AvatarFallback>
         </Avatar>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="flex flex-col gap-0.5">
-            <span className="truncate text-sm font-medium text-foreground">
-              {user.name}
-            </span>
-            <span className="truncate text-xs font-normal">{user.email}</span>
-          </DropdownMenuLabel>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <LanguageItems />
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem onSelect={() => signOut()}>
-            <LogOutIcon />
-            {t.signOut}
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-60 p-1.5">
+        <PopoverHeader className="px-2 pt-1">
+          <PopoverTitle className="truncate">{user.name}</PopoverTitle>
+          <PopoverDescription className="truncate text-xs">
+            {user.email}
+          </PopoverDescription>
+        </PopoverHeader>
+        <LanguageSwitch />
+        <Button
+          variant="ghost"
+          className="justify-start px-2 font-normal pointer-coarse:h-11"
+          onClick={() => signOut()}
+        >
+          <LogOutIcon data-icon="inline-start" />
+          {t.signOut}
+        </Button>
+      </PopoverContent>
+    </Popover>
   )
 }
