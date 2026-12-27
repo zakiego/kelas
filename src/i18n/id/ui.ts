@@ -97,6 +97,7 @@ export const ui: Ui = {
     label: "Akun",
     signIn: "Masuk",
     signOut: "Keluar",
+    signOutFailed: "Gagal keluar. Coba lagi",
   },
 
   login: {
@@ -108,6 +109,8 @@ export const ui: Ui = {
     google: "Lanjut dengan Google",
     notAllowed: "Akun ini tidak bisa masuk",
     failed: "Gagal masuk. Coba lagi",
+    down: "Fitur masuk sedang bermasalah. Coba lagi sebentar lagi",
+    unchecked: "Akunmu belum bisa dicek sekarang",
   },
 
   landing: {
