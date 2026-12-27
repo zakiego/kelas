@@ -35,14 +35,18 @@ const KEPT = [
   /\.then\b/g,
   /\bhi dan you\b/g,
   /\bnot sold\b/gi,
+  /\bEnjoy the show\b/g,
   /\bNot enough cash\b/g,
 ]
 const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
+// In Python these are the names of things, like array and && are in JavaScript.
+const PYTHON = /\b(?:list|and|or|not)\b/gi
+let inPython = false
 
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar|\[.*\]|[a-d](?: [a-d])+)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar|Age: \w+|\[.*\]|[a-d](?: [a-d])+)$/
 
 function words(where, english, other) {
   if (/[\u2013\u2014]|--(?!\w)/.test(other))
@@ -52,7 +56,9 @@ function words(where, english, other) {
   if (/\.$/.test(english) !== /\.$/.test(other))
     bad(where, `full stop at the end differs: ${other}`)
   if (!other.trim()) bad(where, "is empty")
-  const left = ENGLISH.exec(strip(other))
+  const left = ENGLISH.exec(
+    strip(inPython ? other.replace(PYTHON, " ") : other)
+  )
   if (left) bad(where, `English word "${left[0]}": ${other}`)
   if (english === other && !SAME_OK.test(other))
     bad(where, `not translated: ${other}`)
@@ -135,17 +141,19 @@ const logic = (b) =>
   })
 const keyOf = (path, lesson) => lesson.was?.[0] ?? `${path.slug}/${lesson.slug}`
 // Code without what's inside quotes and comments.
-const bareText = (src) =>
-  src.replace(/"(?:\\.|[^"\\])*"/g, '""').replace(/\/\/.*/g, "")
+const bareText = (src, lang) =>
+  src
+    .replace(/"(?:\\.|[^"\\])*"/g, '""')
+    .replace(lang === "py" ? /#.*/g : /\/\/.*/g, "")
 const defined = (o) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined))
 const bareCode = (src) =>
   src
     .split("\n")
-    .map((l) => l.replace(/(^|\s)\/\/ .*/, "").trimEnd())
+    .map((l) => l.replace(/(^|\s)(?:\/\/|#) .*/, "").trimEnd())
     .join("\n")
 const comments = (src) =>
-  src.split("\n").flatMap((l) => /(?:^|\s)\/\/ (.*)/.exec(l)?.[1] ?? [])
+  src.split("\n").flatMap((l) => /(?:^|\s)(?:\/\/|#) (.*)/.exec(l)?.[1] ?? [])
 
 // A sorting step has to fit a phone and can't give itself away.
 function checkSort(where, { groups, items, hint }) {
@@ -204,11 +212,23 @@ for (const { slug } of english.paths)
   )
     bad(slug, "isn't in any track, so nobody finds it on the roadmap")
 
+// Other right answers, and wrong ones that beginners write. Python steps need both.
+const TRIES = Object.assign(
+  {},
+  ...(await Promise.all(
+    (await readdir("scripts/tries")).map(
+      async (file) => (await import(`./tries/${file}`)).default
+    )
+  ))
+)
+const tried = new Set()
+
 let steps = 0
 let graded = 0
 for (const [p, path] of english.paths.entries()) {
   const other = indonesian.paths[p]
   if (path.slug !== other.slug) bad(path.slug, "paths are in another order")
+  inPython = path.slug === "python"
   walk(
     path.slug,
     [
@@ -283,9 +303,30 @@ for (const [p, path] of english.paths.entries()) {
         if (empty.status === "right") bad(where, "accepts an empty answer")
         graded++
       }
+      const tries = TRIES[where]
+      if (!tries && block.lang === "py")
+        bad(where, "has no other answers in scripts/tries")
+      if (!tries) continue
+      tried.add(where)
+      if (tries.right.length < 2 || tries.wrong.length < 2)
+        bad(where, "needs two other right answers and two wrong ones at least")
+      for (const src of tries.right) {
+        const { status, error, notes } = await gradeWrite(block, src)
+        if (status !== "right")
+          bad(
+            where,
+            `refuses a right answer:\n${src}\n  ${error ? faultText(en, error) : notes.map((n) => noteText(en, block, n))}`
+          )
+      }
+      for (const src of tries.wrong)
+        if ((await gradeWrite(block, src)).status !== "wrong")
+          bad(where, `accepts a wrong answer:\n${src}`)
     }
   }
 }
+
+for (const where of Object.keys(TRIES))
+  if (!tried.has(where)) bad(where, "is in scripts/tries, but isn't a step")
 
 // --- Teaching rules, see docs/AUTHORING.md ---
 
@@ -367,6 +408,8 @@ for (const path of english.paths) {
 // the path, in JavaScript Basic, or in the step's own words and code.
 const NEEDS =
   /(?<=[\w)\]"`])\.[a-zA-Z]+\(?|=>|===|!==|&&|\|\||\?\?|%|\*|!(?=\w)|\b(?:while|switch|class|async|await|break|continue|typeof|try|throw|new)\b/g
+const PYTHON_NEEDS =
+  /(?<=[\w)\]"])\.[a-z_]+\(|==|!=|<=|>=|\/\/|\*\*|[-+*/%]=?|\b(?:and|or|not|in|elif|while|def|return|break|continue|import|None|True|False|try|raise|class|lambda|range|len|str|int|float|round|sum|min|max|sorted|enumerate|zip|abs)\b/g
 const shown = (b) =>
   [
     b.code?.src,
@@ -380,19 +423,25 @@ const shown = (b) =>
   ]
     .filter(Boolean)
     .join("\n")
-const basics = lessonsOf(
-  english.paths.find((p) => p.slug === "javascript")
-).flatMap((l) => l.blocks)
+const basicsOf = (slug) =>
+  english.paths
+    .find((p) => p.slug === slug)
+    .levels[0].lessons.flatMap((l) => l.blocks)
+    .map(shown)
+    .join("\n")
+const basics = basicsOf("javascript")
 for (const path of english.paths) {
   // TypeScript, React and Go
   // have too many names of their own for this to say anything.
-  let seen = path.slug === "javascript" ? "" : basics.map(shown).join("\n")
+  let seen = path.slug === "javascript" || path.slug === "python" ? "" : basics
   for (const lesson of lessonsOf(path))
     for (const [i, b] of lesson.blocks.entries()) {
-      if (b.kind === "write" && b.lang === "js") {
+      if (b.kind === "write" && ["js", "py"].includes(b.lang)) {
         const { solution, ...given } = b
         const known = seen + shown(given)
-        for (const [sign] of bareText(solution).matchAll(NEEDS)) {
+        for (const [sign] of bareText(solution, b.lang).matchAll(
+          b.lang === "py" ? PYTHON_NEEDS : NEEDS
+        )) {
           const name = sign.replace(/[.(]/g, "")
           // A field like `.exp` only has to be somewhere in the data.
           const field = /^\.\w+$/.test(sign) && known.includes(name)
