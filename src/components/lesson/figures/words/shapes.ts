@@ -2,7 +2,7 @@
 // use them.
 const en = {
   brackets: {
-    which: ["This one is right", "This one is wrong"],
+    which: ["A piece of code", "Another piece of code"],
     captions: [
       "She reads the code from left to right. Next to her is an empty pile",
       "[ and ( open, so each one is a new plate on the pile. The ( is on top",
@@ -130,7 +130,7 @@ const en = {
 
 const id: typeof en = {
   brackets: {
-    which: ["Yang ini benar", "Yang ini salah"],
+    which: ["Sepotong kode", "Potongan kode lain"],
     captions: [
       "Dia membaca kodenya dari kiri ke kanan. Di sebelahnya ada tumpukan yang masih kosong",
       "[ dan ( itu kurung buka, jadi masing-masing jadi piring baru di tumpukan. Yang paling atas (",

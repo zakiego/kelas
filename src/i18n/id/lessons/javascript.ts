@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { advanced } from "./javascript-advanced"
 import { intermediate } from "./javascript-intermediate"
 
 export const javascript: LessonTexts["paths"]["javascript"] = {
@@ -11,6 +12,10 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
     intermediate: {
       goal: "mengubah data berantakan dari server yang lambat jadi yang dibutuhkan halaman, juga saat sebagian gagal",
       needs: "JavaScript Dasar",
+    },
+    advanced: {
+      goal: "menjelaskan kenapa kode lambat, bocor memorinya, atau jalan dengan urutan aneh, lalu memperbaikinya",
+      needs: "JavaScript Menengah",
     },
   },
   lessons: {
@@ -453,5 +458,6 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
       ],
     },
     ...intermediate,
+    ...advanced,
   },
 }
