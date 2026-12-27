@@ -20,6 +20,9 @@ export const ink = {
   sand: "oklch(0.76 0.09 62)",
   brown: "oklch(0.55 0.09 52)",
   sky: "oklch(0.82 0.08 230)",
+  rose: "oklch(0.8 0.11 0)",
+  light: "oklch(0.88 0.05 150)",
+  shade: "oklch(0.4 0.068 154)",
   green: "oklch(0.5 0.12 155)",
 }
 
@@ -44,7 +47,11 @@ const Face = ({ mood, delay }: { mood: Mood; delay?: number }) => (
   </>
 )
 
-const EARS: Record<string, { fill: string; ears: ReactNode }> = {
+// Bags without ears, for whoever isn't in this list.
+const PLAIN = [ink.light, ink.sand, ink.sun]
+export const bagFill = (name: string) =>
+  EARS[name]?.fill ?? PLAIN[name.charCodeAt(0) % PLAIN.length]
+const EARS: Partial<Record<string, { fill: string; ears: ReactNode }>> = {
   cat: {
     fill: ink.sun,
     ears: <path d="M-23-26V-49L-8-38M23-26V-49L8-38" />,
@@ -58,6 +65,17 @@ const EARS: Record<string, { fill: string; ears: ReactNode }> = {
     fill: ink.sky,
     ears: <path d="M-11-37 0-58 11-37Z" />,
   },
+  // With a bow, so it's easy to find again.
+  ana: {
+    fill: ink.rose,
+    ears: (
+      <path
+        d="M12-37 3-45V-30ZM12-37 21-45V-30Z"
+        fill={ink.rust}
+        stroke={ink.rust}
+      />
+    ),
+  },
 }
 
 // A bag that stands on 0,0. 46 wide and 38 tall, without what sticks out on top.
@@ -70,7 +88,7 @@ export function Bag({
   mood?: Mood
   moodDelay?: number
 }) {
-  const { fill, ears } = EARS[name]
+  const fill = bagFill(name)
   return (
     <>
       <path
@@ -80,7 +98,7 @@ export function Bag({
         strokeWidth={3.5}
       />
       <g fill={fill} stroke={fill} strokeWidth={2} strokeLinejoin="round">
-        {ears}
+        {EARS[name]?.ears}
         <rect x={-22} y={-37} width={44} height={35} rx={8} />
       </g>
       {name === "dog" && (
@@ -309,22 +327,28 @@ export const Ticket = ({
   </>
 )
 
-// Where the number comes from, the same sum as in the hashing scenes.
-export const Sum = ({
-  numbers,
-  size,
-}: {
-  // One for every letter.
-  numbers: readonly number[]
-  size: number
-}) => {
+// Where the number comes from: every letter over its own number, the same sum as in
+// the hashing scenes.
+export const Sum = ({ word, size }: { word: string; size: number }) => {
+  const numbers = [...word].map((c) => c.charCodeAt(0))
   const sum = numbers.reduce((a, b) => a + b, 0)
+  const line = `${numbers.join("+")} = ${sum}`
+  // From the middle of the line to the middle of a number, 7.8 for a character.
+  const over = (i: number) => {
+    const before = numbers.slice(0, i).join("+").length + (i ? 1 : 0)
+    return (before + `${numbers[i]}`.length / 2 - line.length / 2) * 7.8
+  }
   return (
     <>
+      {[...word].map((letter, i) => (
+        <Label key={i} at={[over(i), -15]} size={13} fill={ink.rust} mono>
+          {letter}
+        </Label>
+      ))}
       <Label at={[0, 0]} size={13} fill={ink.dark} mono>
-        {`${numbers.join("+")} = ${sum}`}
+        {line}
       </Label>
-      <Label at={[0, 20]} size={13} fill={ink.dark} mono>
+      <Label at={[0, 19]} size={13} fill={ink.dark} mono>
         {`${sum} % ${size} = `}
         <tspan fill={ink.rust}>{sum % size}</tspan>
       </Label>
