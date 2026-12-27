@@ -152,7 +152,7 @@ function readPlain(e: ChangeEvent<HTMLTextAreaElement>) {
   return el.value
 }
 
-function Colored({ src, ext }: { src: string; ext?: string }) {
+export function Colored({ src, ext }: { src: string; ext?: string }) {
   const lines = useMemo(
     () =>
       // Read as code, the slash in Path=/ would start a regex.
@@ -181,9 +181,9 @@ function Colored({ src, ext }: { src: string; ext?: string }) {
   ))
 }
 
-const TEXT =
+export const CODE_TEXT =
   "m-0 px-3 py-3 whitespace-pre-wrap [overflow-wrap:anywhere] [tab-size:2] sm:px-4 sm:whitespace-pre sm:[overflow-wrap:normal]"
-const GIVEN = `${TEXT} border-foreground/10 bg-muted/70`
+const GIVEN = `${CODE_TEXT} border-foreground/10 bg-muted/70`
 
 // No registry ships a code editor. This is a transparent textarea over colored text,
 // in the same box so they share every line break and character width.
@@ -343,7 +343,7 @@ export function CodeEditor({
               aria-hidden="true"
               // `data-early` holds typed text until the page is ready, see drafts.ts.
               suppressHydrationWarning
-              className={`${TEXT} min-h-[calc(var(--rows)*1lh+1.5rem)] data-early:*:hidden data-early:before:content-[attr(data-early)]`}
+              className={`${CODE_TEXT} min-h-[calc(var(--rows)*1lh+1.5rem)] data-early:*:hidden data-early:before:content-[attr(data-early)]`}
               style={{ "--rows": minRows } as CSSProperties}
             >
               {/* A pre leaves out its last line break, but the caret can sit after it. */}
@@ -379,7 +379,7 @@ export function CodeEditor({
               autoCorrect="off"
               // Browsers put old text back after a reload, maybe from another step.
               autoComplete="off"
-              className={`${TEXT} code-field absolute inset-0 block h-full w-full resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none selection:bg-ok/20 placeholder:text-code-muted`}
+              className={`${CODE_TEXT} code-field absolute inset-0 block h-full w-full resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none selection:bg-ok/20 placeholder:text-code-muted`}
             />
           </div>
           {names.list}

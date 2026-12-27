@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { LiveBuckets } from "./bucket-board"
 import { CodeEditor } from "./code-editor"
+import { GivenFile } from "./given-file"
 import type { Kept } from "./kept"
 import { LivePlot } from "./live-plot"
 import { CodeSnippet, RichText } from "./snippet"
@@ -103,9 +104,9 @@ export function WriteBlock({
   }
 
   useEffect(() => {
-    warmRunner(lang)
+    warmRunner(lang, !!block.files)
     if (lang === "ts") warmTypes()
-  }, [lang])
+  }, [lang, block.files])
 
   // Side by side, long code scrolls inside its frame, and a longer output takes
   // room from it. The learner's own lines stay in sight next to the result.
@@ -236,6 +237,9 @@ export function WriteBlock({
         {visual?.kind === "plot" && (
           <LivePlot plot={visual} src={drawn} onDrawn={onDrawn} />
         )}
+        {block.files?.map((file) => (
+          <GivenFile key={file.name} file={file} />
+        ))}
       </div>
       <CodeEditor
         // As tall as the space between the header and the Continue bar at most, so
@@ -250,7 +254,7 @@ export function WriteBlock({
           keep({ text: to })
         }}
         label={t.label}
-        fileName={`main.${lang}`}
+        fileName={block.file ?? `main.${lang}`}
         live={false}
         before={before}
         fold={block.fold}

@@ -5,7 +5,7 @@
 const words = (s: string) => s.split(" ")
 
 export const JS_WORDS = words(
-  "const console let if else return for of function true false null undefined typeof new while break continue Math String Number Boolean Array Object Map Set JSON Date parseInt parseFloat isNaN atob btoa in switch case default try catch finally throw Error class async await delete"
+  "const console let if else return for of function true false null undefined typeof new while break continue Math String Number Boolean Array Object Map Set JSON Date parseInt parseFloat isNaN atob btoa in switch case default try catch finally throw Error class async await delete import export from Promise setTimeout"
 )
 export const TS_WORDS = words("type interface as keyof")
 export const TS_TYPES = words(
