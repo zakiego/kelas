@@ -117,10 +117,9 @@ export function messagesToJs(src: string, setup = "") {
 //   $web.offline(true)               cuts the connection
 //
 // `from` is where the answer came from: "copy" is the browser's own without asking,
-// "checked" its own after a 304, "cdn" the shared one, "server" a fresh one.
-//
-// A browser may keep a page without any caching header and guess for how long. That
-// guess is different everywhere, so it counts as not kept (RFC 9111, section 4.2.2).
+// "checked" its own after a 304, "cdn" the shared one, "server" a fresh one. "guess" is
+// when the answer has a Last-Modified and doesn't say how long it's good: then many
+// browsers use their copy for a while without asking (RFC 9111, section 4.2.2).
 export const WEB_RUNTIME = String.raw`
 const $web = (() => {
   const HOME = "https://shop.example"
@@ -185,14 +184,15 @@ const $web = (() => {
     const fresh = (e) => !("no-cache" in rules(e.res.headers.get("cache-control"))) && now() - e.at < (lifetime(e.res.headers, shared) ?? 0)
     return {
       find, fresh,
+      // A copy from the CDN isn't new, and says how old it is.
       put(req, res) {
         drop(req)
-        if (allowed(req, res)) kept.get(req.url).push({ res, at: now(), vary: varies(res).map((n) => [n, req.headers.get(n)]) })
+        if (allowed(req, res)) kept.get(req.url).push({ res, at: now() - (res.age ?? 0), vary: varies(res).map((n) => [n, req.headers.get(n)]) })
       },
       // A 304 says the copy is still good, and its headers take the place of the old ones.
       renew(e, res) {
         res.headers.forEach((v, k) => e.res.headers.set(k, v))
-        e.at = now()
+        e.at = now() - (res.age ?? 0)
       },
       // Something at this address changed.
       forget: (req) => kept.delete(req.url),
@@ -204,7 +204,8 @@ const $web = (() => {
   const through = (cache, req, next, { reload, mine }) => {
     const e = req.method === "GET" && !("no-store" in rules(req.headers.get("cache-control"))) ? cache.find(req) : undefined
     const still = "immutable" in rules(e?.res.headers.get("cache-control"))
-    if (e && cache.fresh(e) && !(reload && !still)) return { ...e.res, from: mine, ms: 0 }
+    if (e && cache.fresh(e) && !(reload && !still)) return { ...e.res, from: mine, ms: 0, age: now() - e.at }
+    if (e && !reload && mine === "copy" && lifetime(e.res.headers) === undefined && !("no-cache" in rules(e.res.headers.get("cache-control"))) && e.res.headers.has("last-modified")) return { ...e.res, from: "guess", ms: 0 }
     const ask = { ...req, headers: new Headers(req.headers) }
     if (e && !req.headers.has("if-none-match")) {
       if (e.res.headers.has("etag")) ask.headers.set("if-none-match", e.res.headers.get("etag"))

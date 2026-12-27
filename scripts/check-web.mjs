@@ -145,6 +145,11 @@ for (const [header, waits, want] of [
   [
     "Last-Modified: Mon, 01 Jan 2024 00:00:00 GMT",
     ["1 second"],
+    "server,guess",
+  ],
+  [
+    "Last-Modified: Mon, 01 Jan 2024 00:00:00 GMT\nCache-Control: max-age=0",
+    ["1 second"],
     "server,checked",
   ],
   ["Expires: Fri, 01 Jan 2100 00:00:00 GMT", ["300 days"], "server,copy"],
@@ -226,6 +231,19 @@ for (const [header, want] of [
 ])
   // prettier-ignore
   same(`CDN, ${header}`, await http(`200 OK\n${header}`, crowd), want)
+same(
+  "a copy from the CDN keeps its age",
+  await http(
+    "200 OK\nCache-Control: max-age=60",
+    `$web.server().on("GET /a", $web.answer())
+     const cdn = $web.cdn(), budi = $web.browser({ cdn })
+     $web.browser({ cdn }).open("/a"); $web.wait("50 seconds")
+     const first = budi.open("/a").from; $web.wait("9 seconds")
+     const second = budi.open("/a").from; $web.wait("2 seconds")
+     console.log(first, second, budi.open("/a").from)`
+  ),
+  "cdn copy server"
+)
 same(
   "Vary keeps languages apart",
   await http(

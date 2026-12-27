@@ -1,4 +1,5 @@
 import { definePath } from "../types"
+import { intermediate } from "./how-the-web-works-intermediate"
 
 export const howTheWebWorks = definePath({
   slug: "how-the-web-works",
@@ -821,5 +822,6 @@ export const howTheWebWorks = definePath({
         },
       ],
     },
+    intermediate,
   ],
 })

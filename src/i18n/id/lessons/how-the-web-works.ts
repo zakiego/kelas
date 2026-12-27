@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { intermediate } from "./how-the-web-works-intermediate"
 
 export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
   title: "Cara kerja web",
@@ -6,6 +7,10 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
   levels: {
     basic: {
       goal: "mengikuti sebuah halaman dari alamatnya sampai ke layar, dan bilang langkah mana yang bermasalah",
+    },
+    intermediate: {
+      goal: "membuat situs cepat untuk orang yang jauh, dan memanggil API-nya tanpa ada yang hilang atau terjadi dua kali",
+      needs: "JavaScript Menengah",
     },
   },
   lessons: {
@@ -644,5 +649,6 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
         },
       ],
     },
+    ...intermediate,
   },
 }

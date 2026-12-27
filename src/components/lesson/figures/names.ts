@@ -13,7 +13,18 @@ export const FIGURES = {
   typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
   llms: ["blocks", "next-block", "wheel", "desk", "print", "order"],
-  web: ["cable", "parts", "moved", "twice", "signs", "postcard"],
+  web: [
+    "cable",
+    "parts",
+    "moved",
+    "twice",
+    "signs",
+    "postcard",
+    "kept-page",
+    "stand",
+    "receipt",
+    "permission",
+  ],
 } as const
 
 type Groups = typeof FIGURES
