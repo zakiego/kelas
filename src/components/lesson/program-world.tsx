@@ -243,3 +243,82 @@ export const Street = ({
     <rect y={floor} width={w} height={5} fill={ink.edge} />
   </>
 )
+
+// A food stall with a striped roof. `behind` stands behind its counter, and the ground
+// is 0,0.
+export const Stall = ({
+  behind,
+  children,
+}: {
+  behind: ReactNode
+  children?: ReactNode
+}) => (
+  <>
+    <rect x={-78} y={-128} width={156} height={128} fill={ink.shade} />
+    {behind}
+    <rect
+      x={-84}
+      y={-46}
+      width={168}
+      height={46}
+      fill={ink.wood}
+      stroke={ink.dark}
+      strokeWidth={2}
+    />
+    <path d="M-84-34H84" stroke={ink.roof} strokeWidth={2} />
+    {Array.from({ length: 6 }, (_, i) => (
+      <path
+        key={i}
+        d={`M${-90 + i * 30}-138H${-60 + i * 30}V-122A15 13 0 0 1 ${-90 + i * 30}-122Z`}
+        fill={i % 2 ? ink.paper : ink.red}
+      />
+    ))}
+    {children}
+  </>
+)
+
+export const COOK: Look = { ...BUDI, shirt: ink.paper }
+export const COURIER: Look = {
+  shirt: ink.blue,
+  skin: ink.skin,
+  hair: ink.red,
+  cut: "cap",
+}
+
+export const Bowl = () => (
+  <>
+    <path
+      d="M-5-22Q-9-28-5-33M5-22Q1-28 5-33"
+      fill="none"
+      stroke={ink.wood}
+      strokeWidth={2}
+      strokeLinecap="round"
+    />
+    <path d="M-16-14Q0-24 16-14Z" fill={ink.yellow} />
+    <path d="M-19-14H19Q18 2 6 2H-6Q-18 2-19-14Z" fill={ink.red} />
+  </>
+)
+
+// What someone says, over their head. `tail` is where the head is.
+export const Says = ({
+  w,
+  tail = 0,
+  answer,
+  children,
+}: {
+  w: number
+  tail?: number
+  answer?: boolean
+  children: ReactNode
+}) => {
+  const [back, front] = answer ? [ink.paper, ink.dark] : [ink.dark, ink.paper]
+  return (
+    <>
+      <path d={`M${tail - 7} 8L${tail} 19L${tail + 7} 8Z`} fill={back} />
+      <rect x={-w / 2} y={-14} width={w} height={26} rx={13} fill={back} />
+      <Label at={[0, 4]} size={13} fill={front} mono>
+        {children}
+      </Label>
+    </>
+  )
+}
