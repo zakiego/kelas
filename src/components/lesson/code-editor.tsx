@@ -153,7 +153,9 @@ function Colored({ src, ext }: { src: string; ext?: string }) {
         : parse(src, ext === "go" ? goLang : { tokenize }).lines,
     [src, ext]
   )
-  if (!lines) return src
+  // In a span, because HTML drops a line break right after <pre>, and then the
+  // server's page doesn't match an empty editor.
+  if (!lines) return <span>{src}</span>
   return lines.map((line, i) => (
     <span key={i}>
       {i > 0 && "\n"}
