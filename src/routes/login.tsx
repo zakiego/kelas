@@ -4,7 +4,7 @@ import { XIcon } from "lucide-react"
 import { useAccount } from "@/components/account"
 import { BrandMark } from "@/components/brand"
 import { GitHubIcon, GoogleIcon } from "@/components/brand-icons"
-import { LanguageMenu } from "@/components/language"
+import { LanguageButton } from "@/components/language"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
@@ -62,7 +62,7 @@ function Login() {
           </Button>
         )}
         <div className="ml-auto">
-          <LanguageMenu />
+          <LanguageButton />
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-8 px-6 pb-20">
