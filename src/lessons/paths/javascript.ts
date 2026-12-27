@@ -1,4 +1,5 @@
 import { definePath } from "../types"
+import { intermediate } from "./javascript-intermediate"
 
 // What the learner wrote in the first two steps of the checkpoint.
 const RECEIPT = `function total(items) {
@@ -914,5 +915,6 @@ export const javascript = definePath({
         },
       ],
     },
+    intermediate,
   ],
 })

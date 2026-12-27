@@ -8,7 +8,7 @@ import { CODE_TEXT, Colored } from "./code-editor"
 export function GivenFile({ file }: { file: File }) {
   return (
     <details
-      open={!file.seen}
+      open={!file.folded}
       className="group overflow-hidden rounded-xl bg-muted/70 ring-1 ring-foreground/10"
     >
       <summary className="flex h-11 cursor-pointer list-none items-center gap-2 px-3 text-[0.8125rem] outline-none group-open:border-b group-open:border-foreground/10 focus-visible:underline sm:px-4 [&::-webkit-details-marker]:hidden">
