@@ -2,6 +2,16 @@
 // is copied as text: every element and attribute is made again, and only the ones on
 // these lists. The frame itself can't run scripts or load anything either way.
 
+// Nothing loads, nothing runs, and no form or link leads out. The base sends every link
+// to a new tab, and the sandbox has no permission to open one.
+export const EMPTY_PAGE = `<!doctype html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<base target="_blank">
+<style>:where(html) { background: #fff; color-scheme: light }</style>
+<style id="css"></style>
+</head><body></body></html>`
+
 const words = (s: string) => new Set(s.split(" "))
 
 export const TAGS = words(
@@ -10,8 +20,18 @@ export const TAGS = words(
 const ATTRIBUTES = words(
   "id class title lang dir hidden inert tabindex role style alt width height type value placeholder required disabled checked selected readonly multiple min max step minlength maxlength pattern autocomplete inputmode enterkeyhint rows cols size for open label start reversed colspan rowspan scope headers datetime list popover popovertarget popovertargetaction"
 )
-// On a form or a picture, a name hides the document's own properties.
+// On a form or a picture, a name hides the document's own properties too.
 const NAMED = words("input select textarea button details")
+
+// A form gives its fields' names and ids as properties of its own. These are common and
+// nobody asks a form for them, and any other one would hide what we do ask.
+const FINE = words("name id title action method target length lang dir")
+const hides = (el: Element, name: string, value: string) =>
+  (name === "name" || name === "id") &&
+  !FINE.has(value) &&
+  ((NAMED.has(el.localName) && value in HTMLFormElement.prototype) ||
+    // Safari does the same for the document, with the id of a form or a picture.
+    (/^(?:form|img)$/.test(el.localName) && value in Document.prototype))
 
 // Where a link really goes. In the frame it goes nowhere.
 const links = new WeakMap<Element, string>()
@@ -28,6 +48,7 @@ export const allowed = (name: string) =>
 
 function copyAttributes(from: Element, to: Element, pics: Pics) {
   for (const { name, value } of from.attributes) {
+    if (hides(from, name, value)) continue
     if (allowed(name) || (name === "name" && NAMED.has(from.localName)))
       to.setAttribute(name, value)
   }
@@ -45,6 +66,7 @@ function copyAttributes(from: Element, to: Element, pics: Pics) {
       .getAttribute("src")!
       .trim()
       .replace(/^\.?\//, "")
+    to.setAttribute("data-file", name)
     // A picture that isn't there is broken, like on a real page.
     to.setAttribute("src", Object.hasOwn(pics, name) ? pics[name] : "data:,")
   }
@@ -86,12 +108,20 @@ function matchAttributes(from: Element, to: Element) {
 
 // Shows a page in the frame. `doc` is the frame's document, from PageFrame's onReady.
 export function showPage(doc: Document, page: Document, pics: Pics = {}) {
-  matchAttributes(page.documentElement, doc.documentElement)
-  matchAttributes(page.body, doc.body)
-  doc.title = page.title
-  const styles = page.head.querySelectorAll("style")
+  // Asked this way, because `page.body` can be a form that's called body.
+  const root = page.documentElement
+  const body = root.querySelector(":scope > body")
+  matchAttributes(root, doc.documentElement)
+  if (body) matchAttributes(body, doc.body)
+  doc.title = titleOf(page)
   doc.body.replaceChildren(
-    ...copyNodes(doc, styles),
-    ...copyNodes(doc, page.body.childNodes, pics)
+    ...copyNodes(doc, root.querySelectorAll(":scope > head style")),
+    ...copyNodes(doc, body?.childNodes ?? [], pics)
   )
 }
+
+export const titleOf = (page: Document) =>
+  page.documentElement
+    .querySelector("title")
+    ?.textContent.replace(/\s+/g, " ")
+    .trim() ?? ""
