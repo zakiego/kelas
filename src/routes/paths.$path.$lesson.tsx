@@ -10,21 +10,14 @@ import { Button } from "@/components/ui/button"
 import { FinishLink, FocusPlayer } from "@/components/lesson/focus-player"
 import { lessonsIn, useLessons, useUi } from "@/i18n"
 import { english, progressKey } from "@/lessons"
-import { highlightLesson } from "@/lib/highlight"
 import { readSnapshot, saveLast, useSnapshot } from "@/hooks/use-progress"
 
 export const Route = createFileRoute("/paths/$path/$lesson")({
-  loader: async ({ params, context }) => {
+  loader: ({ params }) => {
     if (!english.getPathLesson(params.path, params.lesson)) throw notFound()
-    // Without its colors a lesson still works, so a dropped connection here
-    // doesn't take the page down.
-    const tokens = await highlightLesson({
-      data: { path: params.path, lesson: params.lesson, lang: context.lang },
-    }).catch(() => undefined)
     return {
       path: params.path,
       lesson: params.lesson,
-      tokens,
       snapshot: readSnapshot(),
     }
   },
@@ -117,7 +110,6 @@ function PathLessonPage() {
       lesson={lesson}
       progressKey={progressKey(path.slug, lesson.slug)}
       initialDone={steps(lesson.slug)}
-      tokens={params.tokens}
       onExit={toPath}
       finishTitle={next ? t.lessonComplete : t.pathComplete}
       next={

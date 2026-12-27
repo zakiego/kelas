@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { Link, useLocation } from "@tanstack/react-router"
+import { Link, useMatch, useRouterState } from "@tanstack/react-router"
 import { CompassIcon, HouseIcon, MapIcon } from "lucide-react"
 import { AccountButton } from "@/components/account"
 import { BrandMark } from "@/components/brand"
@@ -32,7 +32,9 @@ export function AppShell({
   title: string
   children: ReactNode
 }) {
-  const { pathname } = useLocation()
+  // The page on screen, not the one being opened, so the highlighted tab and the
+  // page always change together.
+  const pathname = useMatch({ strict: false, select: (m) => m.pathname })
   const t = useUi().nav
 
   return (
@@ -86,35 +88,48 @@ export function AppShell({
         <div className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 sm:px-6 md:pt-8 md:pb-12">
           {children}
         </div>
-        <nav
-          aria-label={t.main}
-          className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
-        >
-          <ul className="grid grid-cols-3">
-            {NAV.map((item) => {
-              const active = pathname.startsWith(item.to)
-              return (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex h-14 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors",
-                      active && "text-foreground"
-                    )}
-                  >
-                    <item.icon
-                      className={cn("size-5", active && "text-ok")}
-                      aria-hidden="true"
-                    />
-                    {t[item.label]}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        </nav>
+        <TabBar pathname={pathname} />
       </SidebarInset>
     </SidebarProvider>
+  )
+}
+
+function TabBar({ pathname }: { pathname: string }) {
+  const t = useUi().nav
+  // Where a tap is going while that page isn't ready yet.
+  const opening = useRouterState({
+    select: (s) => (s.status === "pending" ? s.location.pathname : undefined),
+  })
+
+  return (
+    <nav
+      aria-label={t.main}
+      className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+    >
+      <ul className="grid grid-cols-3">
+        {NAV.map((item) => {
+          const active = pathname.startsWith(item.to)
+          return (
+            <li key={item.to}>
+              <Link
+                to={item.to}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-14 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors active:text-foreground",
+                  // A tapped tab answers at once. Only the page on screen is green.
+                  (active || opening?.startsWith(item.to)) && "text-foreground"
+                )}
+              >
+                <item.icon
+                  className={cn("size-5", active && "text-ok")}
+                  aria-hidden="true"
+                />
+                {t[item.label]}
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
   )
 }

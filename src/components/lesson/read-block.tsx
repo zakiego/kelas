@@ -5,13 +5,11 @@ import { Button } from "@/components/ui/button"
 import { useUi } from "@/i18n"
 import { CodeSnippet, RichText } from "./snippet"
 import type { Snippet } from "@/lessons/types"
-import type { CodeLines } from "@/lib/highlight"
 
 type Props = {
   body: string
   figure?: FigureName
   code?: Snippet
-  lines?: CodeLines
   done: boolean
   hideButton?: boolean
   onDone: () => void
@@ -21,7 +19,6 @@ export function ReadBlock({
   body,
   figure,
   code,
-  lines,
   done,
   hideButton = false,
   onDone,
@@ -35,7 +32,7 @@ export function ReadBlock({
         <RichText text={body} />
       </p>
       {figure && <Figure name={figure} />}
-      {code && <CodeSnippet code={code} lines={lines} />}
+      {code && <CodeSnippet code={code} />}
       {!read && !hideButton && (
         <Button
           className="self-start"

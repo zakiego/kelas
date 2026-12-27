@@ -5,13 +5,11 @@ import { Kbd } from "@/components/ui/kbd"
 import { useUi } from "@/i18n"
 import { cn } from "@/lib/utils"
 import { CodeSnippet } from "./snippet"
-import type { CodeLines } from "@/lib/highlight"
 import type { Snippet } from "@/lessons/types"
 
 type Props = {
   question: string
   code?: Snippet
-  lines?: CodeLines
   options: string[]
   answer: number
   why: string
@@ -22,7 +20,6 @@ type Props = {
 export function Quiz({
   question,
   code,
-  lines,
   options,
   answer,
   why,
@@ -46,7 +43,7 @@ export function Quiz({
       <p className="mb-1 text-[0.9375rem] font-semibold">{question}</p>
       {code && (
         <div className="mb-1.5">
-          <CodeSnippet code={code} lines={lines} />
+          <CodeSnippet code={code} />
         </div>
       )}
       {options.map((option, i) => {
