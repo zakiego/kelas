@@ -299,6 +299,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The server is a castle, and the secret is the only stamp. It never looks a seal up: it makes a new one from the heading and the note, and hangs it next to the old one.
   - Facts the drawings must keep: the seal proves that whoever has the secret made it and that nothing changed since. It hides nothing and doesn't prove who is holding the letter. Changing the note never changes or breaks the old seal, it only stops matching, so the sign between them is "not equal". A good seal isn't enough: `exp` counts too, after the seal.
   - Fresh readers without any project context saw only the pictures, in three rounds, and got the idea of all four from the first. After that the sum went on the counter, the bags got light handles, and a bracket shows that the new seal is made from the heading and the note, not only the last line.
+  - "Why a table" got its own scene later the same day, because its text is about a pile of bags and the hopping letters belong to the hashing path. The orchestrator thread asked for it. The same bags are in a pile and in the lockers, with the same counter in both rooms, first 5 and then 30. The names are the ones in the lesson's next step.
+  - The pile must keep saying that Ana's bag is at the bottom, because a search doesn't always take every look. With 30 bags there are 30 lockers, not 5, because a table only stays quick when it grows. `ana` is really number 4 in both, and really alone in there.
+  - Every number in the sum on the counter has its letter above it.
 - 2026-12-28, when the database is away: the login page said "Sign-in opens soon" without a button, because a failed session check looked the same as sign-in not being set up. Zaki: "Bikin bisa login". The rest of this entry is the agent's pick, not Zaki's.
   - "Sign-in opens soon" only shows when no provider is set up. The sign-in buttons are always there otherwise.
   - When an account can't be checked, one line under the buttons says so, with Try again next to it. No error page and no banner, because most people who see it just need a minute.
@@ -339,3 +342,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Only what never works says so right away: no first line, a space before the colon, a small-letter method, an ETag without quotes, a header under an empty line.
   - It has no guesses. Where browsers differ, like how long to keep a page that says nothing, it takes the careful side: not kept.
   - Cookie steps still run on the old, smaller reader, so nothing that was right before can turn wrong.
+- 2026-12-28, box and shelf: the last two figures with labeled boxes are drawn scenes now, under Zaki's "ILUSTRASI BENERAN ILUSTRASI" and "Semua sih harus diredesign". The rest of this entry is the agent's pick, not Zaki's.
+  - They play in Ana's room, in `home-world.tsx`, in the same colors as her street. JavaScript, TypeScript and Go share the box, so it's nobody's own world.
+  - Box: what the learner does didn't change. They drag a value into a box, or pick it and then the box, with a finger, a mouse or the keyboard. New is that the shape already says what fits: text is a strip of paper and its box has a slot, a number is a wooden block and its box has a square hole. A value in a box sticks out of the hole, so it can be read and taken out again.
+  - Everything the learner can grab is a real button in rem, and only the room behind it is a stretched drawing. So nothing has to line up with the background, whatever the width.
+  - Ana stands behind the table, and only her face reacts. The check and the cross sit on the outside of the boxes, or they cover it.
+  - Shelf: the fourth slot isn't there until `push`, because an array has no empty slot waiting. A board says `items.length` from the start, so the learner sees 3 become 4. The slot she asks for lights up and its number turns red and bigger.
+  - A fresh reader saw only the pictures, without captions, and got both ideas. After that the shelf got its name, `items`, on a plate.

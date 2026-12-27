@@ -250,10 +250,11 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
   },
   {
     id: "box-figure",
-    title: "Box figure",
+    title: "Box and shelf figures",
     body: (
-      <div className="max-w-2xl">
+      <div className="flex max-w-2xl flex-col gap-6">
         <basics.box />
+        <basics.shelf />
       </div>
     ),
   },
