@@ -15,7 +15,6 @@ import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
 import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
 import type { Lesson } from "@/lessons/types"
-import type { LessonTokens } from "@/lib/highlight"
 import { cn } from "@/lib/utils"
 
 type Props = {
@@ -23,7 +22,6 @@ type Props = {
   progressKey: string
   // Steps already done, from the route's snapshot, so the server renders the right step.
   initialDone?: number[]
-  tokens?: LessonTokens
   onExit: () => void
   // The finish screen's only action.
   next: ReactNode
@@ -35,7 +33,6 @@ export function FocusPlayer({
   lesson,
   progressKey,
   initialDone,
-  tokens,
   onExit,
   next,
   finishTitle,
@@ -211,7 +208,6 @@ export function FocusPlayer({
                   block={block}
                   index={index}
                   lessonKey={progressKey}
-                  tokens={tokens}
                   done={stepDone}
                   review={review}
                   kept={review ? kept.get(index) : undefined}
