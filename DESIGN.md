@@ -337,3 +337,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Only what never works says so right away: no first line, a space before the colon, a small-letter method, an ETag without quotes, a header under an empty line.
   - It has no guesses. Where browsers differ, like how long to keep a page that says nothing, it takes the careful side: not kept.
   - Cookie steps still run on the old, smaller reader, so nothing that was right before can turn wrong.
+- 2026-12-28, box and shelf: the last two figures with labeled boxes are drawn scenes now, under Zaki's "ILUSTRASI BENERAN ILUSTRASI" and "Semua sih harus diredesign". The rest of this entry is the agent's pick, not Zaki's.
+  - They play in Ana's room, in `home-world.tsx`, in the same colors as her street. JavaScript, TypeScript and Go share the box, so it's nobody's own world.
+  - Box: what the learner does didn't change. They drag a value into a box, or pick it and then the box, with a finger, a mouse or the keyboard. New is that the shape already says what fits: text is a strip of paper and its box has a slot, a number is a wooden block and its box has a square hole. A value in a box sticks out of the hole, so it can be read and taken out again.
+  - Everything the learner can grab is a real button in rem, and only the room behind it is a stretched drawing. So nothing has to line up with the background, whatever the width.
+  - Ana stands behind the table, and only her face reacts. The check and the cross sit on the outside of the boxes, or they cover it.
+  - Shelf: the fourth slot isn't there until `push`, because an array has no empty slot waiting. A board says `items.length` from the start, so the learner sees 3 become 4. The slot she asks for lights up and its number turns red and bigger.
+  - A fresh reader saw only the pictures, without captions, and got both ideas. After that the shelf got its name, `items`, on a plate.
