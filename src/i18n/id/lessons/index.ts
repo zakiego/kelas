@@ -21,6 +21,7 @@ export const lessons: LessonTexts = {
         "Bangun UI",
         "Cara web menyimpan data",
         "Buat orang bisa login",
+        "Belajar lebih dalam",
       ],
     },
     cs: {
