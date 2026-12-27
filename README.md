@@ -28,7 +28,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check:lessons` checks the lessons, `pnpm check:runner` the worker that runs a learner's code, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), and `pnpm check:sql` the SQL runner.
+`pnpm check:lessons` checks the lessons (`--only=sql` for one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), and `pnpm check:sql` the SQL runner.
 
 ## Add a path
 

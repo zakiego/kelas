@@ -11,6 +11,9 @@ const bad = (where, what) => problems.push(`${where}: ${what}`)
 
 const { buildLessons } = await load("/src/lessons/all.ts")
 const english = buildLessons()
+// `--only=sql` checks one path, for while you're writing it.
+const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7)
+const skips = (path) => only !== undefined && path.slug !== only
 const { en } = await load("/src/i18n/en.ts")
 const { gradeWrite, noteText } = await load("/src/lib/grade-write.ts")
 const { faultText } = await load("/src/lib/fault.ts")
@@ -285,6 +288,7 @@ const tried = new Set()
 let steps = 0
 let graded = 0
 for (const [p, path] of english.paths.entries()) {
+  if (skips(path)) continue
   const other = indonesian.paths[p]
   if (path.slug !== other.slug) bad(path.slug, "paths are in another order")
   inPython = path.slug === "python"
@@ -428,7 +432,8 @@ for (const [p, path] of english.paths.entries()) {
 }
 
 for (const where of Object.keys(TRIES))
-  if (!tried.has(where)) bad(where, "is in scripts/tries, but isn't a step")
+  if (!only && !tried.has(where))
+    bad(where, "is in scripts/tries, but isn't a step")
 
 // --- Teaching rules, see docs/AUTHORING.md ---
 
@@ -439,6 +444,7 @@ const own = (b) => b.kind === "write" || b.kind === "essay" || b.kind === "code"
 const picked = (b) => b.kind === "quiz" || b.kind === "sort"
 
 for (const path of english.paths) {
+  if (skips(path)) continue
   const ids = path.levels.map((l) => LEVELS.indexOf(l.id))
   if (ids.some((n, i) => i > 0 && n <= ids[i - 1]))
     bad(path.slug, "levels are in the wrong order")
@@ -547,6 +553,7 @@ const pythonBasics = taughtIn("python")
 for (const [path, code] of english.paths.flatMap((p) =>
   codesOf(p).map((c) => [p, c])
 )) {
+  if (skips(path)) continue
   // TypeScript, React and Go
   // have too many names of their own for this to say anything.
   let seen = ["javascript", "python", "sql"].includes(path.slug)
@@ -630,6 +637,7 @@ await loadSql()
 for (const [path, code] of english.paths.flatMap((p) =>
   codesOf(p).map((c) => [p, c])
 )) {
+  if (skips(path)) continue
   for (const lesson of lessonsOf(path)) {
     for (const [i, raw] of lesson.blocks.entries()) {
       const block = stepIn(raw, code)
