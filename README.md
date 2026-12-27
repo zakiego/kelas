@@ -98,6 +98,16 @@ A release renames the files in `/assets/`, and Safari never tries a failed `impo
 - Never catch a failed import in the same place as an error in the learner's code. In the grader, let it throw: `gradeWrite` turns it into "offline", which shows no output, costs no try and gives no hint. `pnpm check:lessons` makes every lazy import in `src/lib` fail and checks this.
 - Call `recover()` from `src/lib/release.ts` when something the learner pressed couldn't load. It reloads the page only when the server answers and what they typed is saved. Code that runs by itself uses `recoverOnce()`, so it can't loop. Never reload from `vite:preloadError`: it also fires for downloads nobody waits for.
 
+## When the database is away
+
+Accounts and progress are in a database on a computer at home, so it will be away now and then. No answer is not the same as an empty answer:
+
+- `checkSession()` in `src/lib/session.server.ts` is the only way to ask who someone is. It answers within 3 seconds and gives `checked: false` when the database didn't. Never show that as signed out, and never turn a failed server call into `null` or `[]` that the page then reads as "nothing there".
+- What the Worker's settings already say, like which sign-in buttons exist, never waits for the database.
+- Someone who was signed in stays in for a day, with a signed `kelas_pass` cookie. It's only read when a check failed, only works with the session cookie it was made for, and the allow list still counts. So with the database up, a deleted session is out within 5 minutes, as before.
+- Progress is in the browser first. When a sync fails, `src/lib/retrier.ts` tries again until it's in the account.
+- Log failures with `reasonOf()` from `src/lib/reason.ts`. A whole database error holds the values of its query, like session tokens and emails.
+
 ## Deploy
 
 ```bash

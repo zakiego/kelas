@@ -251,3 +251,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Someone who types `&&`, `const` or `else if` is told how Python writes it. Python itself only says "invalid syntax".
   - The editor does what every Python editor does with spaces. Enter keeps them and adds 4 after a colon, Backspace takes 4 at once, Tab and Shift+Tab move lines, and an empty editor under a line with a colon starts 4 spaces in. On phones the row of symbols starts with two buttons to move a line right and left, because there's no Tab key.
   - No Format button. Prettier can't read Python, and the tools that can are bigger than Python itself. The spaces have to be right to run at all.
+- 2026-12-28, when the database is away: the login page said "Sign-in opens soon" without a button, because a failed session check looked the same as sign-in not being set up. Zaki: "Bikin bisa login". The rest of this entry is the agent's pick, not Zaki's.
+  - "Sign-in opens soon" only shows when no provider is set up. The sign-in buttons are always there otherwise.
+  - When an account can't be checked, one line under the buttons says so, with Try again next to it. No error page and no banner, because most people who see it just need a minute.
+  - Pressing a sign-in button during an outage gives one line within seconds. The button goes back to normal, so it's also the way to try again.
+  - Someone who is signed in notices nothing. The account picture stays, lessons work, and progress catches up by itself.
