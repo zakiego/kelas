@@ -408,6 +408,8 @@ export function CodeEditor({
               }}
               onKeyDown={(e) => {
                 if (names.onKeyDown(e)) return
+                // These run the code, see run-key.tsx.
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) names.close()
                 if (ext === "py") spaces.onTab(e)
                 else insertTab(e, onChange)
                 // By code, because Option+Shift+F types a letter on a Mac.

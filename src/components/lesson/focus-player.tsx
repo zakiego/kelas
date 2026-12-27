@@ -11,6 +11,7 @@ import {
 import { BlockView } from "./block-view"
 import type { Kept } from "./kept"
 import { LessonSettings } from "./lesson-settings"
+import { RunKeyTip } from "./run-key"
 import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
 import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
@@ -265,6 +266,7 @@ export function FocusPlayer({
                   kept={review ? kept.get(index) : undefined}
                   onKeep={(k) => kept.set(index, k)}
                   onDone={() => finishStep(index)}
+                  onNext={go}
                   solo={alone}
                   mustPass={mustPass}
                   hideReadButton
@@ -276,6 +278,7 @@ export function FocusPlayer({
               hidden={typing}
               praised={stepDone && !isRead}
               canGo={canGo}
+              runKey={stepDone && block.kind === "write"}
               onContinue={go}
               onBack={index > 0 ? back : undefined}
             />
@@ -291,12 +294,15 @@ export function LessonFooter({
   hidden,
   praised,
   canGo,
+  runKey = false,
   onContinue,
   onBack,
 }: {
   hidden?: boolean
   praised: boolean
   canGo: boolean
+  // The keys that run code press Continue now, see WriteBlock.
+  runKey?: boolean
   onContinue: () => void
   // Left out on the first step, where there's nothing to go back to.
   onBack?: () => void
@@ -333,15 +339,17 @@ export function LessonFooter({
             </>
           )}
         </p>
-        <Button
-          size="lg"
-          // Narrower on the smallest phones, where the praise next to it needs the room.
-          className="h-11 min-w-24 text-[0.9375rem] min-[22.5rem]:min-w-32"
-          disabled={!canGo}
-          onClick={onContinue}
-        >
-          {t.continue}
-        </Button>
+        <RunKeyTip on={runKey}>
+          <Button
+            size="lg"
+            // Narrower on the smallest phones, where the praise next to it needs the room.
+            className="h-11 min-w-24 text-[0.9375rem] min-[22.5rem]:min-w-32"
+            disabled={!canGo}
+            onClick={onContinue}
+          >
+            {t.continue}
+          </Button>
+        </RunKeyTip>
       </div>
     </footer>
   )

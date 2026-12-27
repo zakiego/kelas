@@ -13,6 +13,7 @@ import { CodeEditor } from "./code-editor"
 import { GivenFile } from "./given-file"
 import type { Kept } from "./kept"
 import { LivePlot } from "./live-plot"
+import { RunKeyTip, useRunKey } from "./run-key"
 import { CodeSnippet, RichText } from "./snippet"
 import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
@@ -43,9 +44,13 @@ type Props = {
   kept?: Kept
   onKeep?: (kept: Kept) => void
   onDone: () => void
+  onNext?: () => void
   // No hints and no answer, see FocusPlayer.
   solo?: boolean
 }
+
+// Two quick presses of the keys would run the code and skip the result.
+const SEE_RESULT = 500
 
 // `split:contents` is only on when the two columns are.
 const sideBySide = (el: HTMLElement | null) =>
@@ -60,6 +65,7 @@ export function WriteBlock({
   kept,
   onKeep,
   onDone,
+  onNext,
   solo,
 }: Props) {
   const { lang, before, after, solution, hints, visual } = block
@@ -87,6 +93,8 @@ export function WriteBlock({
     new Map(draft.first?.from ? [[src.trim(), draft.first.from]] : [])
   )
   const origin = (code: string) => typed.current.get(code.trim()) ?? code.trim()
+  // The last right answer, and when it turned right.
+  const [passed, setPassed] = useState(done ? { src, at: 0 } : undefined)
   const [answer, setAnswer] = useState(false)
   const whole = (mine: string) => joinCode(before, guard(mine, lang), after)
   const [drawn, setDrawn] = useState(
@@ -168,6 +176,7 @@ export function WriteBlock({
       drawing.current = next !== drawn
       setDrawn(next)
     }
+    if (res.status === "right") setPassed({ src, at: performance.now() })
     if (res.status === "right" && !solved) {
       setSolved(true)
       draft.drop()
@@ -185,6 +194,13 @@ export function WriteBlock({
   }, [rerun])
 
   const right = grade ? grade.status === "right" : solved
+  // Until the code changes. Then the keys run it again.
+  const unchanged = right && !running && passed?.src === src && passed
+  const runButton = useRef<HTMLButtonElement>(null)
+  useRunKey((e) => {
+    if (!unchanged || !onNext) runButton.current?.click()
+    else if (e.timeStamp - unchanged.at > SEE_RESULT) onNext()
+  })
   const helping = wrongs.length > 0 && !solved
   const offline = grade?.status === "offline"
 
@@ -272,19 +288,22 @@ export function WriteBlock({
         placeholder={t.placeholder}
         symbols
         actions={
-          <Button
-            size="sm"
-            className="h-8 bg-ok px-3 text-white hover:bg-ok/90"
-            onClick={() => run()}
-            disabled={running || !src.trim()}
-          >
-            {running ? (
-              <Spinner data-icon="inline-start" />
-            ) : (
-              <PlayIcon data-icon="inline-start" />
-            )}
-            {ui.common.run}
-          </Button>
+          <RunKeyTip on={!unchanged}>
+            <Button
+              ref={runButton}
+              size="sm"
+              className="h-8 bg-ok px-3 text-white hover:bg-ok/90"
+              onClick={() => run()}
+              disabled={running || !src.trim()}
+            >
+              {running ? (
+                <Spinner data-icon="inline-start" />
+              ) : (
+                <PlayIcon data-icon="inline-start" />
+              )}
+              {ui.common.run}
+            </Button>
+          </RunKeyTip>
         }
         footer={output}
       />
