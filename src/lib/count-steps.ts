@@ -17,10 +17,10 @@ const WALKS = new Set(
   )
 )
 const COPIES = new Set(["Set", "Map"])
-const FROM: Record<string, string[]> = {
-  Array: ["from"],
-  Object: ["keys", "values", "entries", "fromEntries", "assign"],
-}
+const FROM = new Map([
+  ["Array", ["from"]],
+  ["Object", ["keys", "values", "entries", "fromEntries", "assign"]],
+])
 
 const LOOPS = new Set([
   "ForStatement",
@@ -161,8 +161,9 @@ export function markSteps(
     )
       return
     const { object, property } = node.callee
-    if (object.type === "Identifier" && FROM[object.name]) {
-      if (FROM[object.name].includes(property.name))
+    const made = object.type === "Identifier" && FROM.get(object.name)
+    if (made) {
+      if (made.includes(property.name))
         for (const arg of node.arguments)
           if (arg.type !== "SpreadElement" && !FUNCTIONS.has(arg.type))
             around(arg, "$steps.all(")

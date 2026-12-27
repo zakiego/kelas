@@ -51,7 +51,7 @@ function withColors(code: Snippet): Snippet {
 }
 
 const colored = (block: Block): Block =>
-  (block.kind === "read" || block.kind === "quiz") && block.code
+  "code" in block && block.code
     ? { ...block, code: withColors(block.code) }
     : block
 

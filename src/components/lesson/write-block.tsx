@@ -335,9 +335,10 @@ export function WriteBlock({
                   // Red is for wrong, and a slow answer is right.
                   <p
                     key={i}
-                    className={
+                    className={cn(
+                      "[overflow-wrap:anywhere] whitespace-pre-wrap",
                       note.kind === "slow" ? "text-foreground" : "text-bad"
-                    }
+                    )}
                   >
                     {noteText(ui, block, note)}
                   </p>

@@ -91,7 +91,7 @@ The editor suggests names from the given code and from the lists in `src/lib/sug
 
 An `essay` step has a question, the key points a good answer must cover and a sample answer. The server grades it in `src/lib/essay.server.ts`. Ask about a situation, not a definition, and only list key points the lesson has already taught. Swap a step in place or add a new lesson before the checkpoint. Don't insert a step into an existing lesson.
 
-A `sort` step has a question, two or three `groups`, 4 to 7 `items` and a `hint`. An item is a situation (`text`), the number of its group from 0 (`group`) and a reason (`why`). The translation holds the same groups, `text`, `why` and hint, in the same order. The first two wrong tries only say how many are right, and the second adds the hint. From the third on, each card is marked and shows its reason. So write a reason that explains the card without naming the group. The learner's cards are a draft like typed code, saved as one character a card.
+A `sort` step has a question, two or three `groups`, 4 to 7 `items` and a `hint`. `code` shows a snippet above the cards. An item is a situation (`text`, with `code` in backticks), the number of its group from 0 (`group`) and a reason (`why`). The translation holds the same groups, `text`, `why` and hint, in the same order. The first two wrong tries only say how many are right, and the second adds the hint. From the third on, each card is marked and shows its reason. So write a reason that explains the card without naming the group. The learner's cards are a draft like typed code, saved as one character a card.
 
 ## Lazy imports
 
@@ -101,6 +101,16 @@ A release renames the files in `/assets/`, and Safari never tries a failed `impo
 - If it's big, start the download when the step opens, like `warmRunner` and `warmTypes`, not when the learner presses the button.
 - Never catch a failed import in the same place as an error in the learner's code. In the grader, let it throw: `gradeWrite` turns it into "offline", which shows no output, costs no try and gives no hint. `pnpm check:lessons` makes every lazy import in `src/lib` fail and checks this.
 - Call `recover()` from `src/lib/release.ts` when something the learner pressed couldn't load. It reloads the page only when the server answers and what they typed is saved. Code that runs by itself uses `recoverOnce()`, so it can't loop. Never reload from `vite:preloadError`: it also fires for downloads nobody waits for.
+
+## When the database is away
+
+Accounts and progress are in a database on a computer at home, so it will be away now and then. No answer is not the same as an empty answer:
+
+- `checkSession()` in `src/lib/session.server.ts` is the only way to ask who someone is. It answers within 3 seconds and gives `checked: false` when the database didn't. Never show that as signed out, and never turn a failed server call into `null` or `[]` that the page then reads as "nothing there".
+- What the Worker's settings already say, like which sign-in buttons exist, never waits for the database.
+- Someone who was signed in stays in for a day, with a signed `kelas_pass` cookie. It's only read when a check failed, only works with the session cookie it was made for, and the allow list still counts. So with the database up, a deleted session is out within 5 minutes, as before.
+- Progress is in the browser first. When a sync fails, `src/lib/retrier.ts` tries again until it's in the account.
+- Log failures with `reasonOf()` from `src/lib/reason.ts`. A whole database error holds the values of its query, like session tokens and emails.
 
 ## Deploy
 

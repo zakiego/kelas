@@ -98,6 +98,7 @@ export const en = {
     label: "Account",
     signIn: "Sign in",
     signOut: "Sign out",
+    signOutFailed: "Couldn't sign out. Try again",
   },
 
   login: {
@@ -109,6 +110,8 @@ export const en = {
     google: "Continue with Google",
     notAllowed: "This account can't sign in",
     failed: "Couldn't sign in. Try again",
+    down: "Sign-in isn't working right now. Try again in a minute",
+    unchecked: "We can't check your account right now",
   },
 
   landing: {

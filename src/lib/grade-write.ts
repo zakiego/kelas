@@ -31,6 +31,7 @@ export type Note =
   | { kind: "types"; fault: Fault }
   | { kind: "untyped"; name: string }
   | { kind: "probe"; at: number }
+  | { kind: "again"; at: number }
   | { kind: "case"; at: number; got: string; error?: Fault }
   | { kind: "needs" }
   | { kind: "slow"; steps: Steps }
@@ -143,6 +144,8 @@ export function noteText(t: Ui, block: WriteBlock, note: Note) {
       return t.write.untyped(note.name)
     case "probe":
       return block.types?.probes?.[note.at].say ?? ""
+    case "again":
+      return block.types?.again?.[note.at].say ?? ""
     case "needs":
       return block.needs?.say ?? ""
     case "slow": {
@@ -222,6 +225,14 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
       ),
     ]
     if (notes.length) return grade("wrong", notes.slice(0, 1))
+    for (const [at, next] of (types?.again ?? []).entries()) {
+      const same = await checkTypes({
+        src: joinCode(next.before ?? before, mine, next.after ?? after),
+      })
+      if (!same) return grade("offline")
+      if (!!same.errors.length !== !!next.bad)
+        return grade("wrong", [{ kind: "again", at }])
+    }
   }
 
   if (main.error || norm(main.logs.join("\n")) !== norm(expected))
