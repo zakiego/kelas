@@ -354,11 +354,8 @@ export const python = definePath({
             {
               kind: "read",
               title: "The space in front",
-              body: "Many languages put lines that belong together between `{` and `}`. Python looks at the spaces in front, which is called indentation. Every line further in than its `if` is inside it, like the items under a heading. The first line back in line with the `if` is outside again, so it runs either way. Any number of spaces works, but everyone uses 4.",
-              code: {
-                lang: "python",
-                src: 'stock = 0\nif stock == 0:\n    print("Sold out") # inside\n    print("Try Monday") # inside\nprint("Bye") # either way',
-              },
+              body: "Many languages put lines that belong together between `{` and `}`. Python looks at the spaces in front, which is called indentation. Every line further in than its `if` is inside it, like a room behind a door. The first line back in line with the `if` is outside again, so it runs either way. Any number of spaces works, but everyone uses 4.",
+              figure: "hallway",
             },
             {
               kind: "quiz",

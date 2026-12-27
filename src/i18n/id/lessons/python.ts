@@ -182,8 +182,7 @@ export const python: LessonTexts["paths"]["python"] = {
       blocks: [
         {
           title: "Spasi di depan baris",
-          body: "Banyak bahasa pemrograman mengapit baris yang satu kelompok dengan `{` dan `}`. Python melihat spasi di depannya, yang disebut indentasi. Semua baris yang lebih masuk dari `if`-nya ada di dalamnya, seperti isi di bawah sebuah judul. Begitu sejajar lagi dengan `if`, barisnya di luar dan tetap jalan. Jumlah spasinya bebas, tapi semua orang pakai 4.",
-          code: 'stock = 0\nif stock == 0:\n    print("Sold out") # di dalam\n    print("Try Monday") # di dalam\nprint("Bye") # tetap jalan',
+          body: "Banyak bahasa pemrograman mengapit baris yang satu kelompok dengan `{` dan `}`. Python melihat spasi di depannya, yang disebut indentasi. Semua baris yang lebih masuk dari `if`-nya ada di dalamnya, seperti ruangan di balik pintu. Begitu sejajar lagi dengan `if`, barisnya di luar dan tetap jalan. Jumlah spasinya bebas, tapi semua orang pakai 4.",
         },
         {
           title: "Baris mana yang jalan",
