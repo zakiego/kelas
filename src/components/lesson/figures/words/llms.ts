@@ -157,13 +157,13 @@ const id: typeof en = {
     ],
     actions: ["Lihat pilihannya", "Pasang satu", "Lihat lagi", "Pasang satu"],
     alt: [
-      "Sebaris balok bertulisan kucing tidur di atas. Tempat berikutnya masih kosong",
+      "Sebaris balok bertulisan kucing itu ada di atas. Tempat berikutnya masih kosong",
       "Tiga balok berdiri di tiang yang tingginya beda: sofa paling tinggi dengan 60 dari 100, lalu meja 30 dan atap 10",
       "Balok sofa melompat ke tempat kosong, dan sesudahnya ada tempat kosong baru",
       "Tiga balok baru di atas tiang: dan dengan 50 dari 100, sambil 30, lagi 20",
-      "Kalimatnya sekarang kucing tidur di atas sofa dan, dan masih ada tempat untuk balok berikutnya",
+      "Kalimatnya sekarang kucing itu ada di atas sofa dan, dan masih ada tempat untuk balok berikutnya",
     ],
-    line: ["kucing", "tidur", "di", "atas"],
+    line: ["kucing", "itu", "ada", "di", "atas"],
     first: [
       { text: "sofa", chance: 60 },
       { text: "meja", chance: 30 },

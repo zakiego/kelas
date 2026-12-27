@@ -388,13 +388,14 @@ function WheelScene({ at, wide }: SceneProps) {
 const NOTES = [NoNuts, People, Bowl, Clock, Cake, NoNuts]
 function DeskScene({ at, wide }: SceneProps) {
   const [w, h, desk] = wide ? [640, 256, 164] : [320, 286, 186]
-  const [first, step] = wide ? [150, 76] : [48, 50]
+  const [first, step] = wide ? [196, 72] : [48, 50]
   const size = wide ? 54 : 42
   // How many notes have come in.
   const count = [1, 4, 5, 5, 6][at]
   const end = first - step / 2 - 4
   const floor = h - 16
-  const printer = wide ? 540 : 274
+  // There's only room for whoever is talking on a wide screen.
+  const [printer, who] = wide ? [74, 540] : [274, 0]
   const right = first + step * 3.5 + 4
 
   return (
@@ -428,16 +429,31 @@ function DeskScene({ at, wide }: SceneProps) {
         rx={3}
         fill={ink.wood}
       />
-      <g transform={`translate(${printer} ${h - 26})`}>
-        <Printer mood={at === 4 ? "happy" : "calm"} />
+      <g transform={`translate(${printer} ${h - 34})`}>
+        <Printer look={wide ? 1 : -1} mood={at === 4 ? "happy" : "calm"} />
       </g>
+      {wide && (
+        <g transform={`translate(${who} ${h - 34})`}>
+          <Customer
+            mood={at === 3 ? "sad" : at === 4 ? "happy" : "calm"}
+            reach={
+              at === 0 || at === 3
+                ? undefined
+                : [
+                    first + (Math.min(count, 4) - 1) * step + size / 2 - who,
+                    desk - 14 - (h - 34),
+                  ]
+            }
+          />
+        </g>
+      )}
       {NOTES.map((Icon, i) => {
         const here = i < count
         // Newer notes push it along.
         const slot = i - Math.max(0, count - 4)
         const fell = here && slot < 0
         const spot: Point = fell
-          ? [end - (wide ? 52 : 4) + i * (wide ? 66 : 52), floor - size + 8]
+          ? [end - (wide ? 30 : 4) + i * (wide ? 66 : 52), floor - size + 8]
           : [first + (here ? slot : 4) * step - size / 2, desk - size]
         const drops = fell && (at === 2 || at === 4) && slot === -1
         return (
@@ -463,19 +479,19 @@ function DeskScene({ at, wide }: SceneProps) {
         )
       })}
       <Move
-        to={[wide ? 506 : 250, wide ? 126 : 132]}
+        to={[wide ? 108 : 250, wide ? 118 : 124]}
         show={at > 2}
         delay={at > 2 ? 500 : 0}
         ease="pop"
       >
-        <Bubble w={76} h={62} tail={wide ? 22 : 18}>
+        <Bubble w={76} h={62} tail={wide ? -22 : 18}>
           <g transform="translate(0 -26) scale(1.45)">
             <Cake nuts={at === 3} />
           </g>
         </Bubble>
       </Move>
       <Move
-        to={wide ? [544, 66] : [288, 72]}
+        to={wide ? [146, 58] : [288, 64]}
         show={at > 2}
         delay={at > 2 ? 800 : 0}
         ease="pop"
@@ -511,7 +527,7 @@ function PrintScene({ at, wide }: SceneProps) {
         bench={bench}
         drawers={false}
         drying={false}
-        press={wide ? 530 : undefined}
+        press={wide ? 330 : undefined}
       />
       {wide && (
         <g transform={`translate(548 ${bench})`}>

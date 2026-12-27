@@ -317,7 +317,12 @@ export const Customer = ({
       strokeLinecap="round"
     />
     {reach && (
-      <Arm from={[18, -18]} to={reach} sleeve={ink.shirt} hand={ink.skin} />
+      <Arm
+        from={[reach[0] < 0 ? -18 : 18, -18]}
+        to={reach}
+        sleeve={ink.shirt}
+        hand={ink.skin}
+      />
     )}
   </>
 )

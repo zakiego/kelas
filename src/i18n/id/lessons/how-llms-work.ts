@@ -119,7 +119,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
             'Dia cuma melihat kata terakhir, jadi "the" selalu membawanya ke tempat yang sama',
             "Semua kata yang dia tahu sudah habis",
           ],
-          why: "LLM sungguhan melihat semua teks di depannya, jadi setelah kalimat sepanjang itu dia tahu mat lebih cocok daripada cat. Dia juga tidak punya daftar pasangan. Training mengatur miliaran angka di dalamnya, dan dengan angka itu dia juga bisa melanjutkan teks yang belum pernah ditulis siapa pun",
+          why: "LLM sungguhan melihat semua teks di depannya, jadi dengan seluruh kalimat di depannya dia tahu mat lebih cocok di sana daripada cat. Dia tetap bisa muter-muter, cuma lebih jarang. Dia juga tidak punya daftar pasangan. Training mengatur miliaran angka di dalamnya, dan dengan angka itu dia juga bisa melanjutkan teks yang belum pernah ditulis siapa pun",
         },
         {
           title: "Puisi untuk kambing",
@@ -145,7 +145,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
         {
           title: "Berhenti di mana",
           prompt:
-            "Roda ini memberi nama anak kucing. Tepinya diberi angka 0 sampai 99: 60 angka pertama untuk Luna, lalu 30 untuk Milo, lalu 10 untuk Kevin. Tiap irisan mulai di tempat irisan sebelumnya berhenti, jadi geser `edge` ke ujung irisan yang sedang kamu lihat. Kalau `spin` ada sebelum titik itu, kembalikan namanya",
+            "Roda ini memberi nama anak kucing. Di sekelilingnya ada angka 0 sampai 99: 60 angka pertama untuk Luna, lalu 30 untuk Milo, lalu 10 untuk Kevin. Tiap irisan mulai di tempat irisan sebelumnya berhenti, jadi geser `edge` ke ujung irisan yang sedang kamu lihat. Kalau `spin` ada sebelum titik itu, kembalikan namanya",
           cases: ["berhentinya di 59 dan di 60, tepat di kedua sisi batas"],
           hints: [
             "Luna berakhir di 60. Milo berakhir di mana?",
@@ -262,7 +262,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
       blocks: [
         {
           title: "Huruf yang sama rapinya",
-          body: "Yang peluangnya besar sering memang benar, tapi tidak selalu. Kesalahan yang ditulis banyak orang peluangnya juga besar. Dan soal hal yang jarang dia lihat, model tetap bisa menulis kalimat yang kelihatan benar. Semuanya keluar dengan huruf yang sama rapinya, seperti poster dari percetakan yang tidak pernah mengecek isinya. Ini disebut halusinasi.",
+          body: "Yang peluangnya besar sering memang benar, tapi tidak selalu. Kesalahan yang ditulis banyak orang peluangnya juga besar. Dan soal hal yang jarang dia lihat, model tetap bisa menulis kalimat yang kelihatan benar. Semuanya keluar dengan huruf yang sama rapinya, seperti poster dari percetakan yang tidak pernah mengecek isinya. Jawaban keliru yang kelihatan benar disebut halusinasi.",
         },
         {
           title: "Ibu kota Zanovia",
@@ -284,7 +284,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
             "Yang salah terdengar lebih ragu",
             "Dengan bertanya ke dia: kamu yakin?",
           ],
-          why: "Ketiganya memakai kata dan nada yang sama. Bertanya apa dia yakin cuma memberimu satu tebakan lagi, bukan pengecekan. Model sungguhan jarang menyebut Paris begitu saja: kesalahannya jauh lebih masuk akal, jadi lebih susah ketahuan. Banyak yang dilatih untuk bilang kalau tidak tahu, dan itu membantu, tapi tidak menangkap semuanya",
+          why: "Ketiganya memakai kata dan nada yang sama. Bertanya apa dia yakin cuma memberimu satu tebakan lagi, bukan pengecekan. Model sungguhan jarang menyebut Paris begitu saja: kesalahannya jauh lebih masuk akal, jadi lebih susah ketahuan. Banyak juga yang dilatih untuk mengaku kalau tidak tahu, dan itu membantu, tapi tidak menangkap semuanya",
         },
         {
           title: "Tiga buku",
@@ -292,7 +292,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
             "Rafi bertanya ke chatbot, ada buku apa saja soal desanya. Dia dapat tiga, lengkap dengan penulis dan nomor halaman. Apa yang bisa Rafi simpulkan dari nomor halaman itu?",
           options: [
             "Bukunya asli, tidak ada yang mengarang nomor halaman",
-            "Daftar buku biasanya ada nomor halamannya",
+            "Daftar buku sering ada nomor halamannya, asli atau tidak",
             "Dia pernah membaca buku-buku itu, walau mungkin tidak sampai habis",
           ],
           why: "Daftar buku bentuknya begitu, jadi itu yang dia tulis. Detail bikin jawabannya kelihatan sudah dicek, padahal detail sama gampangnya dikarang. Rafi harus mencari sendiri tiap bukunya",
@@ -302,16 +302,17 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
           question:
             "Chatbot lain mencari di web dulu, lalu menaruh tiga link di bawah jawabannya. Apa bedanya?",
           options: [
-            "Tidak ada, link-nya juga selalu dikarang",
+            "Tidak ada, link-nya dikarang juga seperti yang lain",
             "Jawabannya cocok dengan link-nya, karena sudah dia baca dulu",
             "Halaman webnya ada di depannya, dan isinya masih bisa salah dia tulis",
           ],
-          why: "Sekarang faktanya ada di mejanya, jadi dia lebih sering benar daripada kalau cuma mengandalkan training. Tapi dia bisa memilih halaman yang jelek, atau menulis hal yang tidak ada di halaman itu. Link-nya ada supaya kamu bisa mengecek dalam beberapa detik",
+          why: "Sekarang ada teks dari web di mejanya, jadi dia sering benar di soal yang bakal meleset kalau cuma mengandalkan training. Tapi dia bisa memilih halaman yang jelek, atau menulis hal yang tidak ada di halaman itu. Link-nya ada supaya kamu bisa mengecek dalam beberapa detik",
         },
         {
           title: "Langsung dari chat",
-          question: "Semua ini ditulis chatbot. Kamu apakan masing-masing?",
-          groups: ["Langsung pakai", "Cek dulu"],
+          question:
+            "Semua ini ditulis chatbot. Apa yang perlu dilakukan sebelum kamu pakai?",
+          groups: ["Cukup dibaca", "Cari tahu dulu"],
           items: [
             {
               text: "Kutipan dari penulis terkenal, untuk dicetak di mug buat teman",
@@ -327,11 +328,11 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
             },
             {
               text: "Versi lebih pendek dari email marah yang kamu tulis sendiri",
-              why: "Kamu tahu maksudmu, jadi sekali baca saja sudah ketahuan kalau ada yang melenceng",
+              why: "Kamu tahu maksudmu, jadi langsung ketahuan kalau ada yang melenceng",
             },
             {
               text: "Batas akhir lapor pajak tahun ini",
-              why: "Tanggal bisa berubah tiap tahun, dan training sudah lama lewat. Kalau keliru, kena denda",
+              why: "Tanggalnya bisa berubah, dan tiap negara beda. Kalau keliru, kena denda",
             },
             {
               text: "Tiga cara sopan menolak undangan nikah",
@@ -348,7 +349,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
       blocks: [
         {
           title: "Catatan untuk orang baru",
-          body: "Yang kamu ketik ke chatbot disebut prompt. Kalau ada yang tidak kamu tulis, model sering mengisinya dengan yang paling umum untuk siapa saja. Jadi tulislah seperti catatan untuk karyawan baru yang pintar, di hari pertamanya kerja. Sebutkan tugasnya: bikin apa, dan untuk siapa. Beri fakta yang cuma kamu tahu. Lalu sebutkan bentuknya: sepanjang apa, berapa banyak, nadanya bagaimana.",
+          body: "Yang kamu ketik ke chatbot disebut prompt. Kalau ada yang tidak kamu tulis, model sering mengisinya dengan yang paling umum untuk siapa saja. Jadi tulislah seperti catatan untuk karyawan baru yang pintar, di hari pertamanya kerja. Sebutkan tugasnya: bikin apa, untuk siapa, dan apa yang harus dicapai. Beri fakta yang cuma kamu tahu. Lalu sebutkan bentuknya: sepanjang apa, berapa banyak, nadanya bagaimana.",
         },
         {
           title: "Bongkar prompt yang bagus",
@@ -373,12 +374,12 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
               why: "Ada nama dan tanggal di situ, tapi isinya cuma soal letaknya",
             },
             {
-              text: "Setelah membacanya, orang harus memberi kabar sebelum Mei",
-              why: "Ada nama bulan di situ, tapi ini yang harus dicapai tulisannya",
+              text: "Setelah membacanya, orang harus memberi kabar datang atau tidak",
+              why: "Di sini tidak disebut harus menulis apa, tapi ini yang harus dicapai tulisannya",
             },
             {
-              text: "Separuh tamu belum pernah bertemu keluarga Sinta",
-              why: "Tidak ada yang diminta di sini. Ini soal tamu kalian, dan model tidak bisa menebaknya",
+              text: "Aku dan Sinta kenal gara-gara ketinggalan bus yang sama",
+              why: "Tidak ada yang diminta di sini. Ini soal kalian berdua, dan model tidak bisa menebaknya",
             },
           ],
           hint: "Tanyakan ini untuk tiap baris: isinya apa yang dibuat dan untuk apa, hal yang cuma kamu tahu, atau hasilnya harus kelihatan bagaimana?",
@@ -405,9 +406,9 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
         {
           title: "Aturan retur",
           question:
-            "Chatbot sebuah toko punya aturan retur di mejanya. Kalau ada yang bertanya soal hal yang tidak ada di sana, dia mengarang aturan. Kalimat mana yang paling membantu?",
+            "Chatbot sebuah toko punya aturan retur di mejanya. Kalau ada yang bertanya soal hal yang tidak ada di sana, dia mengarang aturan. Kalimat mana yang kamu tambahkan di bawah aturannya?",
           options: [
-            "Kalau tidak ada di aturan, bilang tidak ada dan beri nomor telepon kami",
+            "Kalau tidak ada di aturan, bilang tidak ada dan beri nomor ini: 555 0142",
             "Jangan pernah salah, jangan pernah mengarang, dan jujurlah",
             "Kamu penjaga toko terbaik di dunia, dan kamu tahu semuanya",
           ],
@@ -433,7 +434,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
         {
           title: "Dikirim ke mana",
           prompt:
-            "Yang pertama: pelanggan bertanya lampunya sudah sampai mana, dan bot menyebut alamat lama, yang ada di pesanannya. `log` berisi pesan-pesannya, dari yang terbaru. Aplikasinya memilih mulai dari yang terbaru, lalu mundur, selama masih muat dalam `room` token. Cetak tiap pesan yang tidak pernah sampai ke bot",
+            "Yang pertama: pelanggan bertanya lampunya sudah sampai mana, dan bot menjawab seolah-olah dia tidak pernah pindah rumah. `log` berisi pesan-pesannya, dari yang terbaru, dan context window bot punya tempat (`room`) untuk sekian token. Cetak tiap pesan yang tidak pernah sampai ke bot",
           cases: [
             "tempatnya 290, jadi cuma yang paling lama yang tertinggal",
             "semuanya muat",
