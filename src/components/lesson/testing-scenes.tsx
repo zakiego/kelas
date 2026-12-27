@@ -34,7 +34,7 @@ function TruckScene({ at, wide }: SceneProps) {
   const place = placeOf(wide)
   const { deck, left, right } = place
   const start: Point = [wide ? 146 : 48, deck]
-  const over: Point = [wide ? 498 : 274, deck]
+  const over: Point = [wide ? 484 : 274, deck]
   const stuck: Point = [middle(place) - 4, deck + 18]
   const fell = at === 3
 
@@ -48,7 +48,7 @@ function TruckScene({ at, wide }: SceneProps) {
         delay={700}
       />
       {/* The ones who want to cross, on the far side. */}
-      {(wide ? [568, 598, 626] : [286]).map((x, i) => (
+      {(wide ? [550, 582, 612] : [286]).map((x, i) => (
         <Move
           key={x}
           to={[at === 1 && !wide ? x + 60 : x, deck]}
@@ -103,17 +103,24 @@ function TruckScene({ at, wide }: SceneProps) {
       >
         <Badge ok={!fell} />
       </Move>
-      {/* Somebody was here with a new plank. */}
+      {/* Somebody puts in a new plank. */}
       <Move
-        to={[left + ((right - left) / 6) * 3.5, deck - (at === 2 ? 26 : 60)]}
+        to={[left + ((right - left) / 6) * (wide ? 4.7 : 5.2), deck]}
         show={at === 2}
       >
-        <path
-          d="M-9-13H9V-6H3V8H-3V-6H-9Z"
-          fill={tone.iron}
-          stroke={tone.dark}
-          strokeWidth={1.6}
-          transform="rotate(38)"
+        <Person
+          look={{ ...BUDI, shirt: ink.yellow, hair: ink.red, cut: "cap-left" }}
+          eyes={-1}
+          left={62}
+          inLeft={
+            <path
+              d="M-11-20H9V-12H3V5H-3V-12H-11Z"
+              fill={tone.iron}
+              stroke={tone.dark}
+              strokeWidth={1.8}
+              transform="rotate(-24)"
+            />
+          }
         />
       </Move>
     </>
@@ -128,9 +135,10 @@ function LampScene({ at, wide }: SceneProps) {
   const broken = at > 0 && at < 4
   const wired = at > 2
   const green = !broken || !wired
-  const pole: Point = [wide ? 516 : 262, deck]
-  const ana: Point = [wide ? 570 : 302, deck]
-  const from: Point = [pole[0] - 5, deck - 8]
+  const pole: Point = [wide ? 516 : 287, deck]
+  const ana: Point = [wide ? 570 : 46, deck]
+  const from: Point = [pole[0] - 5, deck - 6]
+  const plug: Point = [pole[0] - (wide ? 26 : 23), deck - 7]
   const socket: Point = [right + (wide ? 12 : 6), deck + 4]
 
   return (
@@ -139,39 +147,53 @@ function LampScene({ at, wide }: SceneProps) {
       <Bridge at={place} gone={broken ? [1, 2, 3, 4] : []} delay={200} />
       {/* The socket on the bridge, and the cable of the lamp. */}
       <rect
-        x={socket[0] - 7}
-        y={socket[1] - 9}
-        width={14}
-        height={15}
-        rx={3}
-        fill={tone.dark}
+        x={socket[0] - 10}
+        y={socket[1] - 17}
+        width={20}
+        height={20}
+        rx={3.5}
+        fill={tone.paper}
+        stroke={tone.dark}
+        strokeWidth={2.4}
       />
       <path
-        d={
-          wired
-            ? `M${from[0]} ${from[1]}Q${(from[0] + socket[0]) / 2} ${deck + 16} ${socket[0]} ${socket[1]}`
-            : `M${from[0]} ${from[1]}Q${from[0] - 14} ${deck + 6} ${from[0] - 8} ${deck + 26}T${from[0] - 16} ${deck + 44}`
-        }
-        fill="none"
+        d={`M${socket[0] - 4} ${socket[1] - 10}V${socket[1] - 4}M${socket[0] + 4} ${socket[1] - 10}V${socket[1] - 4}`}
         stroke={tone.dark}
-        strokeWidth={4}
+        strokeWidth={2.6}
         strokeLinecap="round"
       />
-      {!wired && (
-        <g transform={at0([from[0] - 16, deck + 46])}>
-          <rect
-            x={-6}
-            y={-2}
-            width={12}
-            height={12}
-            rx={2}
-            fill={tone.paper}
-            stroke={tone.dark}
-            strokeWidth={2}
-          />
-          <path d="M-3 10V16M3 10V16" stroke={tone.dark} strokeWidth={2.4} />
-        </g>
-      )}
+      <Move
+        to={wired ? [socket[0] + 2, socket[1] - 7] : plug}
+        delay={at === 3 ? 200 : 0}
+      >
+        <path
+          d={
+            wired
+              ? `M10 0Q${(from[0] - socket[0]) / 2} 16 ${from[0] - socket[0] - 2} ${from[1] - socket[1] + 7}`
+              : `M8 0Q${from[0] - plug[0] + 10}-16 ${from[0] - plug[0]} ${from[1] - plug[1]}`
+          }
+          fill="none"
+          stroke={tone.dark}
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
+        <path
+          d="M-15-4H-8M-15 4H-8"
+          stroke={ink.gray}
+          strokeWidth={3}
+          strokeLinecap="round"
+        />
+        <rect
+          x={-9}
+          y={-8}
+          width={18}
+          height={16}
+          rx={4}
+          fill={tone.yellow}
+          stroke={tone.dark}
+          strokeWidth={2.4}
+        />
+      </Move>
       <g transform={at0(pole)}>
         <path d="M0 0V-70" stroke={tone.iron} strokeWidth={6} />
         <circle
@@ -201,9 +223,10 @@ function LampScene({ at, wide }: SceneProps) {
       <Move to={ana} show={at !== 1}>
         <Person
           look={ANA}
-          eyes={-1}
-          mood={at === 2 ? "oh" : at === 4 ? "happy" : "calm"}
-          left={at === 2 ? 50 : 8}
+          eyes={wide ? -1 : 1}
+          mood={at === 2 || at === 3 ? "oh" : at === 4 ? "happy" : "calm"}
+          left={at === 2 && wide ? 50 : 8}
+          right={at === 2 && !wide ? -62 : -8}
         />
       </Move>
     </>
@@ -278,7 +301,10 @@ function LimitScene({ at, wide }: SceneProps) {
           ))}
         </Move>
       </g>
-      <Move to={[middle(place), deck - (wide ? 92 : 104)]} delay={500}>
+      <Move
+        to={[gate[0] + (wide ? 34 : 40), deck - (wide ? 122 : 112)]}
+        delay={500}
+      >
         <Move to={[0, 0]} show={ok}>
           <Badge ok />
         </Move>
@@ -317,22 +343,23 @@ function PlanksScene({ at, wide }: SceneProps) {
     <>
       <Canyon {...place} />
       <Bridge at={place} cracked={3} />
-      {/* A tick for every plank he stepped on. */}
+      {/* His footprints, on every plank he stepped on. */}
       {Array.from({ length: 6 }, (_, i) => (
         <Move
           key={i}
-          to={[left + step * (i + 0.5), deck + 24]}
+          to={[left + step * (i + 0.5), deck + 25]}
           show={i < done}
           delay={at < 3 ? (i % 3) * 220 : 0}
         >
-          <circle r={7.5} fill={tone.green} />
-          <path
-            d="M-3.500 0L-1 3L3.500-2.500"
-            fill="none"
-            stroke={tone.paper}
-            strokeWidth={2}
-            strokeLinecap="round"
-          />
+          {[-5, 5].map((x) => (
+            <g
+              key={x}
+              transform={`scale(${wide ? 1 : 0.68}) translate(${x} ${x > 0 ? -2 : 2})`}
+            >
+              <ellipse cy={-3} rx={3.4} ry={5} fill={tone.dark} />
+              <ellipse cy={5} rx={2.6} ry={2.4} fill={tone.dark} />
+            </g>
+          ))}
         </Move>
       ))}
       <Move to={spots[at]} ms={900}>
@@ -343,7 +370,7 @@ function PlanksScene({ at, wide }: SceneProps) {
           right={looks ? -42 : -8}
         />
         {/* The blindfold. */}
-        <Move to={[0, looks ? -50 : -68]}>
+        <Move to={[0, looks ? -47 : -68]} scale={looks ? 0.8 : 1}>
           <path
             d="M-14-4H14V4H-14ZM13-3L23-8M13 1L22 5"
             fill={tone.dark}
@@ -364,7 +391,16 @@ function PlanksScene({ at, wide }: SceneProps) {
           strokeDasharray="7 5"
         />
       )}
-      {/* His report. */}
+      {/* His report, on a post or hanging from above. */}
+      <path
+        d={
+          wide
+            ? `M${board[0]} ${deck}V${board[1]}`
+            : `M${board[0] - 20} 0V${board[1] - 20}M${board[0] + 20} 0V${board[1] - 20}`
+        }
+        stroke={tone.beam}
+        strokeWidth={wide ? 6 : 2.4}
+      />
       <g transform={`translate(${board[0]} ${board[1]}) scale(1.35)`}>
         <Clipboard>
           {["0%", "50%", "100%"].map((text, i) => (
@@ -384,12 +420,17 @@ function PlanksScene({ at, wide }: SceneProps) {
 
 function RebuildScene({ at, wide }: SceneProps) {
   const place = placeOf(wide)
-  const { deck } = place
+  const { deck, h, right } = place
   const steel = at > 0
   const start: Point = [wide ? 130 : 46, deck]
-  const over: Point = [middle(place) + 14, deck]
+  const over: Point = [middle(place) + (wide ? 14 : 0), deck]
   const drives = at !== 1
-  const man: Point = [wide ? 512 : 278, deck]
+  const man: Point = [wide ? 506 : 268, deck]
+  const thrown = at === 3
+  const held: Point = wide
+    ? [man[0] + 62, deck - 52]
+    : [man[0] + 14, deck - 118]
+  const river: Point = [right - (wide ? 52 : 34), h - 26]
 
   return (
     <>
@@ -410,42 +451,37 @@ function RebuildScene({ at, wide }: SceneProps) {
         <Person
           look={INSPECTOR}
           eyes={-1}
-          mood={at === 2 ? "sad" : at === 1 ? "oh" : "calm"}
+          mood={at === 2 ? "sad" : at === 1 ? "oh" : thrown ? "happy" : "calm"}
+          right={thrown ? -8 : wide ? -88 : -150}
+          left={thrown ? 60 : 8}
         />
       </g>
       {/* What he wrote down about the bridge. */}
-      <g
-        transform={
-          wide
-            ? `translate(${man[0] + 58} ${deck - 58}) scale(1.35)`
-            : `translate(${man[0] - 8} ${deck - 116}) scale(1.2)`
-        }
-      >
-        <Clipboard>
-          <g transform="translate(0 -4)">
+      <Move to={thrown ? river : held} turn={thrown ? -24 : 0} ms={800}>
+        <g transform={thrown ? "scale(1)" : `scale(${wide ? 1.5 : 1.3})`}>
+          <Clipboard>
             {[0, 1, 2].flatMap((x) =>
               [0, 1].map((y) => (
                 <rect
                   key={`${x}${y}`}
-                  x={-16 + x * 11.5}
-                  y={-6 + y * 7}
-                  width={9}
-                  height={4.5}
+                  x={-17 + x * 12}
+                  y={-10 + y * 7.5}
+                  width={10}
+                  height={5}
                   fill={tone.plank}
                   stroke={tone.beam}
-                  strokeWidth={1}
+                  strokeWidth={1.2}
                 />
               ))
             )}
-          </g>
-          <Label at={[0, 10.5]} size={10.5} fill={tone.dark} mono>
-            = 6
-          </Label>
-        </Clipboard>
-      </g>
+            <Label at={[0, 10]} size={11} fill={tone.dark} mono>
+              6
+            </Label>
+          </Clipboard>
+        </g>
+      </Move>
       <Move
-        to={wide ? [man[0] + 92, deck - 88] : [man[0] + 24, deck - 142]}
-        delay={at === 2 ? 1100 : 0}
+        to={wide ? [held[0] + 32, held[1] - 34] : [held[0] + 22, held[1] - 24]}
       >
         <Move to={[0, 0]} show={at === 0}>
           <Badge ok />

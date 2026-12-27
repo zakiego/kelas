@@ -123,7 +123,6 @@ export const Bridge = ({
           fill="none"
           stroke={tone.beam}
           strokeWidth={6}
-          opacity={gone.length ? 0.45 : 1}
         />
         {Array.from({ length: PLANKS }, (_, i) => {
           const fell = gone.includes(i)
@@ -133,10 +132,11 @@ export const Bridge = ({
               key={i}
               to={
                 fell
-                  ? [x + (i % 2 ? 8 : -8), h - 24 + (i % 2) * 8]
+                  ? [x + (i % 2 ? 8 : -8), h - 32 + (i % 2) * 8]
                   : [x, deck + 5]
               }
-              turn={fell ? (i % 2 ? 28 : -22) : 0}
+              // The new one doesn't quite fit.
+              turn={fell ? (i % 2 ? 28 : -22) : i === other ? -9 : 0}
               ms={700}
               delay={fell ? delay + i * 60 : 0}
             >
@@ -152,10 +152,10 @@ export const Bridge = ({
               />
               {i === cracked && (
                 <path
-                  d="M-3-5L3-1L-3 2L2 6"
+                  d="M-5-9L4-3L-5 2L3 10"
                   fill="none"
                   stroke={tone.red}
-                  strokeWidth={3}
+                  strokeWidth={4.5}
                   strokeLinejoin="round"
                 />
               )}

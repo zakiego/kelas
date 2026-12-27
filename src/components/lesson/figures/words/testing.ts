@@ -11,7 +11,7 @@ const en = {
     alt: [
       "A wooden bridge over a river. On the left a truck that says test, on the other side people who wait",
       "The truck is on the other side, and a green check mark hangs over the bridge",
-      "One plank in the bridge has another color, with a hammer over it. The truck is back on the left",
+      "A builder with a hammer stands on the bridge. One plank is yellow now, and it lies a bit crooked. The truck is back on the left",
       "The new plank lies in the river and the truck hangs in the hole, under a red cross. Nobody else is on the bridge",
     ],
   },
@@ -19,7 +19,7 @@ const en = {
     captions: [
       "The lamp is green, so the bridge is fine. Right?",
       "At night the bridge breaks. The lamp is still green",
-      "Ana looks at the cable. Nobody ever plugged it in",
+      "Ana looks at the cable. It was never connected to the bridge",
       "She plugs it in while the bridge is broken. Now it's red, so it works",
       "The bridge is repaired, and this green means something",
     ],
@@ -30,9 +30,9 @@ const en = {
       "Repair the bridge",
     ],
     alt: [
-      "A bridge with a green lamp on a pole next to it. Its cable hangs loose, but nobody looks at that",
+      "A bridge with a green lamp on a pole next to it. Its plug lies on the ground, next to the socket of the bridge, but nobody looks at that",
       "It's dark. Most of the planks lie in the river, and the lamp is green",
-      "It's day, and the bridge is still broken. Ana points at the plug that hangs loose",
+      "It's day, and the bridge is still broken. Ana points at the loose plug",
       "The cable runs from the lamp to the bridge now, and the lamp is red",
       "The planks are back, the cable is still in, and the lamp is green. Ana is happy",
     ],
@@ -55,7 +55,7 @@ const en = {
   planks: {
     captions: [
       "The inspector checks the bridge, with his eyes closed",
-      "Every plank he steps on gets a tick",
+      "He leaves footprints on every plank he steps on",
       "100%, says his report. He was on every single one",
       "Only now he looks, and sees the crack. Looking is what expect does",
     ],
@@ -66,8 +66,8 @@ const en = {
     ],
     alt: [
       "A man with a blindfold stands in front of a bridge. One of its six planks has a red crack. His report says 0%",
-      "He's in the middle. The first three planks have a green tick, and the report says 50%",
-      "He's on the other side and happy. All six planks have a tick, the cracked one too, and the report says 100%",
+      "He's in the middle. There are footprints under the first three planks, and the report says 50%",
+      "He's on the other side and happy. There are footprints under all six planks, the cracked one too, and the report says 100%",
       "He's back on the bridge, the blindfold hangs around his neck, and he points at the crack in surprise. The report still says 100%",
     ],
   },
@@ -76,12 +76,14 @@ const en = {
       "Two ways to check a bridge: drive over it, or count its planks",
       "The bridge gets rebuilt in steel. It does the same, only better",
       "The truck still crosses. The one who counted planks says it's wrong",
+      "So he throws his list away. What counts is that you get across",
     ],
-    actions: ["Rebuild the bridge", "Check it again"],
+    actions: ["Rebuild the bridge", "Check it again", "Throw the list away"],
     alt: [
       "A truck that says test drives over a wooden bridge. Next to it stands a man with a list of six planks. Both have a green check mark",
       "The bridge is made of steel now, without planks. The truck waits on the left, and the man is surprised",
       "The truck is on the steel bridge with a green check mark. The man looks sad, and his list of six planks has a red cross",
+      "The truck still has its green check mark. The list floats in the river, and the man is happy",
     ],
   },
 }
@@ -98,7 +100,7 @@ const id: typeof en = {
     alt: [
       "Jembatan kayu di atas sungai. Di kiri ada truk bertuliskan test, di seberang ada orang-orang yang menunggu",
       "Truknya sudah di seberang, dan ada tanda centang hijau di atas jembatan",
-      "Satu papan jembatan warnanya lain, dengan palu di atasnya. Truknya sudah kembali di kiri",
+      "Seorang tukang dengan palu berdiri di jembatan. Satu papannya sekarang kuning, dan letaknya agak miring. Truknya sudah kembali di kiri",
       "Papan baru itu jatuh ke sungai dan truknya tersangkut di lubangnya, di bawah tanda silang merah. Tidak ada orang lain di jembatan",
     ],
   },
@@ -106,7 +108,7 @@ const id: typeof en = {
     captions: [
       "Lampunya hijau, jadi jembatannya aman. Benar begitu?",
       "Malam-malam jembatannya rusak. Lampunya tetap hijau",
-      "Ana melihat kabelnya. Ternyata tidak pernah dicolokkan",
+      "Ana melihat kabelnya. Ternyata tidak pernah tersambung ke jembatan",
       "Dia mencolokkannya selagi jembatannya rusak. Sekarang merah, jadi lampunya bekerja",
       "Jembatannya diperbaiki, dan hijau yang ini ada artinya",
     ],
@@ -117,9 +119,9 @@ const id: typeof en = {
       "Perbaiki jembatannya",
     ],
     alt: [
-      "Sebuah jembatan dengan lampu hijau di tiang di sebelahnya. Kabelnya menggantung lepas, tapi tidak ada yang memperhatikan",
+      "Sebuah jembatan dengan lampu hijau di tiang di sebelahnya. Colokannya tergeletak di tanah, di sebelah stopkontak jembatan, tapi tidak ada yang memperhatikan",
       "Hari gelap. Sebagian besar papannya ada di sungai, dan lampunya hijau",
-      "Hari sudah siang, dan jembatannya masih rusak. Ana menunjuk colokan yang menggantung",
+      "Hari sudah siang, dan jembatannya masih rusak. Ana menunjuk colokan yang lepas",
       "Sekarang kabelnya tersambung dari lampu ke jembatan, dan lampunya merah",
       "Papannya sudah kembali, kabelnya masih tersambung, dan lampunya hijau. Ana senang",
     ],
@@ -142,15 +144,15 @@ const id: typeof en = {
   planks: {
     captions: [
       "Pengawas memeriksa jembatan, dengan mata tertutup",
-      "Tiap papan yang dia injak dapat centang",
+      "Dia meninggalkan jejak kaki di tiap papan yang dia injak",
       "100%, kata laporannya. Semua papan sudah dia injak",
       "Baru sekarang dia melihat, dan ada retakan. Melihat itu tugasnya expect",
     ],
     actions: ["Jalan ke tengah", "Jalan sampai ujung", "Buka penutup matanya"],
     alt: [
       "Seorang laki-laki dengan mata tertutup kain berdiri di depan jembatan. Satu dari enam papannya retak merah. Laporannya bertuliskan 0%",
-      "Dia di tengah. Tiga papan pertama bercentang hijau, dan laporannya bertuliskan 50%",
-      "Dia sudah di seberang dan senang. Keenam papan bercentang, yang retak juga, dan laporannya bertuliskan 100%",
+      "Dia di tengah. Ada jejak kaki di bawah tiga papan pertama, dan laporannya bertuliskan 50%",
+      "Dia sudah di seberang dan senang. Ada jejak kaki di bawah keenam papan, yang retak juga, dan laporannya bertuliskan 100%",
       "Dia kembali di jembatan, penutup matanya sudah turun ke leher, dan dia menunjuk retakan itu dengan terkejut. Laporannya tetap bertuliskan 100%",
     ],
   },
@@ -159,12 +161,14 @@ const id: typeof en = {
       "Dua cara memeriksa jembatan: dilewati truk, atau dihitung papannya",
       "Jembatannya dibangun ulang dari baja. Gunanya sama, cuma lebih bagus",
       "Truknya tetap bisa lewat. Yang menghitung papan bilang jembatannya salah",
+      "Jadi daftarnya dia buang. Yang penting orang bisa sampai ke seberang",
     ],
-    actions: ["Bangun ulang jembatannya", "Periksa lagi"],
+    actions: ["Bangun ulang jembatannya", "Periksa lagi", "Buang daftarnya"],
     alt: [
       "Truk bertuliskan test lewat di jembatan kayu. Di sebelahnya berdiri laki-laki dengan daftar enam papan. Dua-duanya dapat centang hijau",
       "Sekarang jembatannya dari baja, tanpa papan. Truknya menunggu di kiri, dan laki-laki itu terkejut",
       "Truknya ada di jembatan baja dengan centang hijau. Laki-laki itu terlihat sedih, dan daftar enam papannya dapat silang merah",
+      "Truknya tetap dapat centang hijau. Daftarnya hanyut di sungai, dan laki-laki itu senang",
     ],
   },
 }
