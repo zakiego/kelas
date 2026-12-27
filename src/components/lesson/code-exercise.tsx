@@ -3,6 +3,7 @@ import { CheckIcon, CircleIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CodeEditor } from "./code-editor"
 import { BucketBoard, BUCKET_KEYS, expectedBucket } from "./bucket-board"
+import type { Kept } from "./kept"
 import { useUi } from "@/i18n"
 import { faultText, type Fault } from "@/lib/fault"
 import { runFunction, type CallResult } from "@/lib/run-code"
@@ -15,6 +16,8 @@ type Props = {
   solution: string
   tests: CodeTest[]
   visual?: "buckets"
+  kept?: Kept
+  onKeep?: (kept: Kept) => void
   onDone: () => void
 }
 
@@ -32,12 +35,18 @@ export function CodeExercise({
   solution,
   tests,
   visual,
+  kept,
+  onKeep,
   onDone,
 }: Props) {
   const { common } = useUi()
-  const [src, setSrc] = useState(starter)
+  const [src, setSrc] = useState(kept?.text ?? starter)
   const [size, setSize] = useState(5)
   const [run, setRun] = useState<Run | null>(null)
+  const edit = (next: string) => {
+    setSrc(next)
+    onKeep?.({ text: next })
+  }
   const latest = useRef(0)
   const doneFired = useRef(false)
 
@@ -87,14 +96,14 @@ export function CodeExercise({
       )}
       <CodeEditor
         value={src}
-        onChange={setSrc}
+        onChange={edit}
         label={common.code}
         fileName={`${fn}.js`}
       />
       <TestList fn={fn} tests={tests} run={run} testOk={testOk} />
 
       <div className="flex">
-        <Button variant="ghost" onClick={() => setSrc(solution)}>
+        <Button variant="ghost" onClick={() => edit(solution)}>
           {common.showAnswer}
         </Button>
       </div>

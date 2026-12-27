@@ -4,18 +4,23 @@ import { Progress } from "@/components/ui/progress"
 import { useUi } from "@/i18n"
 import { sha256 } from "@/lib/sha256"
 import { cn } from "@/lib/utils"
+import type { Kept } from "./kept"
 
 export type HashGoal = "any" | "repeat" | "change"
 
 type Props = {
   goal: HashGoal
   word?: string
+  kept?: Kept
+  onKeep?: (kept: Kept) => void
   onDone: () => void
 }
 
-export function HashLab({ goal, word = "hello", onDone }: Props) {
+export function HashLab({ goal, word = "hello", kept, onKeep, onDone }: Props) {
   const t = useUi().hashLab
-  const [value, setValue] = useState(goal === "change" ? word : "")
+  const [value, setValue] = useState(
+    kept?.text ?? (goal === "change" ? word : "")
+  )
   const [before, setBefore] = useState<string | null>(null)
   const fired = useRef(false)
   const hash = useMemo(() => sha256(value), [value])
@@ -45,6 +50,7 @@ export function HashLab({ goal, word = "hello", onDone }: Props) {
   const onChange = (next: string) => {
     setBefore(hash)
     setValue(next)
+    onKeep?.({ text: next })
     const done =
       goal === "any"
         ? next.length > 0
