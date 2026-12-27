@@ -173,5 +173,12 @@
   "javascript/new-promise": 5,
   "javascript/one-at-a-time": 5,
   "javascript/prototypes": 6,
-  "javascript/this": 5
+  "javascript/this": 5,
+  "testing/behavior": 5,
+  "testing/checkpoint-basic": 5,
+  "testing/compare": 5,
+  "testing/covered": 5,
+  "testing/edges": 6,
+  "testing/first-test": 5,
+  "testing/see-it-fail": 5
 }

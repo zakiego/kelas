@@ -19,6 +19,7 @@ import { jwt } from "./paths/jwt"
 import { machineLearning } from "./paths/machine-learning"
 import { passwords } from "./paths/passwords"
 import { python } from "./paths/python"
+import { testing } from "./paths/testing"
 import { typescript } from "./paths/typescript"
 import { uiSdk } from "./paths/ui-sdk"
 import { tracks } from "./tracks"
@@ -31,6 +32,7 @@ const paths = [
   howTheWebWorks,
   typescript,
   uiSdk,
+  testing,
   hashing,
   hashTables,
   algorithms,
