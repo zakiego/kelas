@@ -198,20 +198,20 @@ export const howTheWebWorks = definePath({
             {
               kind: "read",
               title: "Every part has a job",
-              body: "An address, or URL, is like the one on a parcel: every part is for somebody else. How to travel, whose server, which thing there. After a `?` come extra wishes, like a search word or a page number. After a `#` comes a spot on the page, and your browser keeps that part to itself.",
+              body: "An address, or URL, is like the one on a parcel: every part is for somebody else. Take `https://bakery.example/bread?page=2#prices`: how to travel, whose server, which thing there. After a `?` come extra wishes, like a search word or a page number. After a `#` comes a spot on the page, and your browser keeps that part to itself.",
               code: {
                 lang: "text",
-                src: "https://bakery.example/bread?type=rye&page=2#prices\n\nhttps            how to travel\nbakery.example   whose server\n/bread           which thing there\ntype=rye&page=2  extra wishes\nprices           a spot on the page",
+                src: "https://         how to travel\nbakery.example   whose server\n/bread           which thing\n?page=2          an extra wish\n#prices          a spot on it",
               },
             },
             {
               kind: "quiz",
               title: "Send the link",
               question:
-                "Ana searched a shop for rye bread and is on page 3 of the results. She copies the address below and sends it to Budi, who has never been there. What does he see?",
+                "Ana looks through a shop's rye bread and is on page 3. She copies the address below and sends it to Budi, who has never been there. What does he see?",
               code: {
                 lang: "text",
-                src: "https://bakery.example/bread?type=rye&page=3",
+                src: "bakery.example/rye?page=3",
               },
               options: [
                 "The shop's front page",
@@ -266,7 +266,7 @@ export const howTheWebWorks = definePath({
               title: "Look at my cart",
               question:
                 "Ana wants Budi to see what's in her cart. She sends him the address in her address bar, below. What does he see?",
-              code: { lang: "text", src: "https://bakery.example/cart" },
+              code: { lang: "text", src: "bakery.example/cart" },
               options: [
                 "His own cart, or an empty one",
                 "Ana's cart, with her cakes in it",
@@ -642,7 +642,7 @@ export const howTheWebWorks = definePath({
             {
               kind: "read",
               title: "A postcard or a locked box",
-              body: "Your request passes through many hands, from the café's wifi to cables under the sea. With `http` it's a postcard anyone on the way can read or change. With `https` everything, headers too, goes in a box only the right server can open. First that server proves its name, and whoever owns a name can get that proof. Some browsers show a lock for it, others only warn without.",
+              body: "Your request passes through many hands, like the café's wifi. With `http` it's a postcard anyone on the way can read or change. With `https` everything, headers too, goes in a box only the right server can open. First it proves its name, and whoever owns a name can get that proof. Some browsers show a lock for it, others only warn without.",
               figure: "sealed",
             },
             {

@@ -161,14 +161,14 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
       blocks: [
         {
           title: "Tiap bagian ada tugasnya",
-          body: "Alamat web, atau URL, mirip alamat di paket: tiap bagiannya untuk orang yang beda. Lewat jalan apa, ke server siapa, minta apa di sana. Setelah `?` ada permintaan tambahan, misalnya kata pencarian atau nomor halaman. Setelah `#` ada titik tertentu di halaman itu, dan bagian ini disimpan browser-mu sendiri.",
-          code: "https://bakery.example/bread?type=rye&page=2#prices\n\nhttps            lewat jalan apa\nbakery.example   server siapa\n/bread           minta apa di sana\ntype=rye&page=2  permintaan tambahan\nprices           titik di halamannya",
+          body: "Alamat web, atau URL, mirip alamat di paket: tiap bagiannya untuk orang yang beda. Ambil `https://bakery.example/bread?page=2#prices`: lewat mana, ke server siapa, minta apa di sana. Setelah `?` ada permintaan tambahan, misalnya kata pencarian atau nomor halaman. Setelah `#` ada titik tertentu di halaman itu, dan bagian ini disimpan browser-mu sendiri.",
+          code: "https://         lewat mana\nbakery.example   server siapa\n/bread           minta apa\n?page=2          tambahannya\n#prices          titik di situ",
         },
         {
           title: "Kirim link-nya",
           question:
-            "Ana mencari roti gandum hitam (rye) di sebuah toko dan sudah sampai halaman 3. Dia menyalin alamat di bawah dan mengirimnya ke Budi, yang belum pernah ke situs itu. Apa yang Budi lihat?",
-          code: "https://bakery.example/bread?type=rye&page=3",
+            "Ana melihat-lihat roti gandum hitam (rye) di sebuah toko dan sudah sampai halaman 3. Dia menyalin alamat di bawah dan mengirimnya ke Budi, yang belum pernah ke situs itu. Apa yang Budi lihat?",
+          code: "bakery.example/rye?page=3",
           options: [
             "Halaman depan tokonya",
             "Halaman 1, karena dia baru pertama kali",
@@ -213,7 +213,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
           title: "Lihat keranjangku",
           question:
             "Ana mau Budi melihat isi keranjang belanjanya. Dia mengirim alamat di address bar-nya, yang di bawah ini. Apa yang Budi lihat?",
-          code: "https://bakery.example/cart",
+          code: "bakery.example/cart",
           options: [
             "Keranjangnya sendiri, atau keranjang kosong",
             "Keranjang Ana, lengkap dengan kuenya",
