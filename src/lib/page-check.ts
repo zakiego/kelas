@@ -20,6 +20,8 @@ export type Page = {
   lang: string
   // Whether the page asks a phone to use its own width.
   fitsPhones: boolean
+  // Whether everyone can still zoom in on it.
+  canZoom: boolean
   // Elements by CSS selector. `one` gives the first, or an element that isn't on the page.
   all: (selector: string, inside?: Element) => HTMLElement[]
   one: (selector: string, inside?: Element) => HTMLElement
@@ -49,6 +51,13 @@ export type Page = {
   column: (els: Many) => boolean
   // The space between two things, sideways or up and down, whichever is there.
   gap: (a: Element, b: Element) => number
+  // The space between something's edges and the words in it.
+  room: (el: Element) => {
+    left: number
+    right: number
+    top: number
+    bottom: number
+  }
   // Runs `ask` while the pointer or the keyboard is on something.
   during: <T>(state: State, el: Element, ask: () => T) => T
   // Runs `ask` after scrolling down this many px.
@@ -231,6 +240,10 @@ function askPage(frame: HTMLIFrameElement, source: Document): Page {
     title: titleOf(source),
     lang: clean(root.getAttribute("lang")),
     fitsPhones: usesPhoneWidth(source),
+    canZoom:
+      !/user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*[01](?:\.\d+)?\s*(?:[,;]|$)/i.test(
+        viewportOf(source)
+      ),
     all,
     one: (selector, inside) =>
       all(selector, inside).at(0) ?? doc.createElement("kelas-nothing"),
@@ -301,6 +314,25 @@ function askPage(frame: HTMLIFrameElement, source: Document): Page {
         p.top - q.bottom
       )
     },
+    room: (el) => {
+      const edge = el.getBoundingClientRect()
+      const words: DOMRect[] = []
+      const walk = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+      for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+        if (!clean(node.nodeValue)) continue
+        const range = doc.createRange()
+        range.selectNodeContents(node)
+        words.push(...range.getClientRects())
+      }
+      const least = (side: (r: DOMRect) => number) =>
+        words.length ? Math.min(...words.map(side)) : 0
+      return {
+        left: least((r) => r.left - edge.left),
+        right: least((r) => edge.right - r.right),
+        top: least((r) => r.top - edge.top),
+        bottom: least((r) => edge.bottom - r.bottom),
+      }
+    },
     during: (state, el, ask) => {
       const names =
         state === "focus-visible" || state === "focus"
@@ -328,12 +360,13 @@ function askPage(frame: HTMLIFrameElement, source: Document): Page {
   }
 }
 
+const viewportOf = (page: Document) =>
+  page.documentElement
+    .querySelector('meta[name="viewport" i]')
+    ?.getAttribute("content") ?? ""
+
 export const usesPhoneWidth = (page: Document) =>
-  /(?:^|[,;\s])width\s*=\s*device-width/i.test(
-    page.documentElement
-      .querySelector('meta[name="viewport" i]')
-      ?.getAttribute("content") ?? ""
-  )
+  /(?:^|[,;\s])width\s*=\s*device-width/i.test(viewportOf(page))
 
 // --- Grading ---
 

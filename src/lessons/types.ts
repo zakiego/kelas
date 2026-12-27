@@ -120,6 +120,22 @@ export type WriteBlock = WriteStep & {
   work?: Work
   // Draws where keys land. `start` is what to draw before the first run.
   visual?: { kind: "buckets"; fn: string; start: string } | Plot
+  // The same step in Python, for a lesson that can be done in both. See in-code.ts.
+  python?: PythonVersion
+}
+
+// Everything about a step that's code. Its words come from the step itself, and so do
+// the `when` of the cases, in the same order.
+export type PythonVersion = {
+  before?: string
+  after?: string
+  fold?: string
+  solution: string
+  expected: string
+  cases?: { before?: string; after?: string; expected: string }[]
+  sim?: string
+  // What to draw, when the names in it differ.
+  plot?: { line: string; walk?: string }
 }
 
 // What counts as a step is in src/lib/count-steps.ts.
@@ -189,6 +205,8 @@ export type Block =
       body: string
       figure?: FigureName
       code?: Snippet
+      // The same sample in Python.
+      python?: Snippet
     }
   | {
       kind: "hash-lab"
@@ -208,6 +226,7 @@ export type Block =
       title: string
       question: string
       code?: Snippet
+      python?: Snippet
       options: string[]
       answer: number
       why: string

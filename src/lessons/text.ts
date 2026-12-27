@@ -6,29 +6,41 @@ import { setPageKit } from "@/lib/page"
 import type { pageKit } from "@/lib/page-kit"
 import { setPython } from "@/lib/python"
 import type { pythonKit } from "@/lib/python-kit"
+import { english } from "./index"
+import { inBoth, inCode, type CodeLang } from "./in-code"
 import type { Block } from "./types"
 
-// The steps of one path in one language, with the figures it uses.
-export type PathSteps = {
+// The steps of one level in one language, with the figures it uses.
+export type LevelSteps = {
   steps: Record<string, Block[]>
   figures: Partial<Record<FigureName, ComponentType>>
-  // Only in a path with Python in it.
+  // Only in a level with Python in it.
   pythonKit?: typeof pythonKit
-  // Only in a path with html steps.
+  // Only in a level with html steps.
   pageKit?: typeof pageKit
 }
 
-const loaded = new Map<string, PathSteps["steps"]>()
-const figures: PathSteps["figures"] = {}
+const loaded = new Map<string, LevelSteps["steps"]>()
+const figures: LevelSteps["figures"] = {}
 
-// Gives nothing back when the path is already here, so a page that has it opens in
+// Which file has a lesson's steps, like "javascript/basic".
+const fileOf = (path: string, lesson: string) => {
+  const hit = english.getLesson(path, lesson)
+  return hit && `${path}/${hit.level.id}`
+}
+
+// Gives nothing back when the level is already here, so a page that has it opens in
 // the same frame. A failed download throws, and then the page says it didn't load.
-export function loadSteps(lang: Lang, path: string): Promise<void> | undefined {
-  const key = `${lang}/${path}`
-  const file = files[lang][path]
-  if (loaded.has(key) || !file) return
+export function loadSteps(
+  lang: Lang,
+  path: string,
+  lesson: string
+): Promise<void> | undefined {
+  const name = fileOf(path, lesson)
+  const file = name && files[lang][name]
+  if (!file || loaded.has(`${lang}/${name}`)) return
   return file().then((got) => {
-    loaded.set(key, got.steps)
+    loaded.set(`${lang}/${name}`, got.steps)
     Object.assign(figures, got.figures)
     if (got.pythonKit) setPython(got.pythonKit)
     if (got.pageKit) setPageKit(got.pageKit)
@@ -37,12 +49,32 @@ export function loadSteps(lang: Lang, path: string): Promise<void> | undefined {
 
 // The same for the lesson an address opens, or nothing when it isn't a lesson.
 export function loadStepsAt(lang: Lang, pathname: string) {
-  const path = /^\/paths\/([^/]+)\/[^/]/.exec(pathname)?.[1]
-  return path ? loadSteps(lang, path) : undefined
+  const [, path, lesson] = /^\/paths\/([^/]+)\/([^/]+)/.exec(pathname) ?? []
+  return lesson ? loadSteps(lang, path, lesson) : undefined
 }
 
-// Undefined until `loadSteps` is done.
-export const stepsOf = (lang: Lang, path: string, lesson: string) =>
-  loaded.get(`${lang}/${path}`)?.[lesson]
+// Undefined until `loadSteps` is done. A level that can be done in two languages gives
+// the steps in one of them, always the same objects.
+const picked = new Map<string, Block[]>()
+export function stepsOf(
+  lang: Lang,
+  path: string,
+  lesson: string,
+  code: CodeLang
+) {
+  const steps = loaded.get(`${lang}/${fileOf(path, lesson)}`)
+  if (!steps?.[lesson] || !hasBoth(lang, path, lesson)) return steps?.[lesson]
+  const key = [lang, path, lesson, code].join("/")
+  const mine =
+    picked.get(key) ?? steps[lesson].map((block) => inCode(block, code))
+  picked.set(key, mine)
+  return mine
+}
+
+// Whether the learner can choose what to write in, anywhere in this lesson's level.
+export const hasBoth = (lang: Lang, path: string, lesson: string) =>
+  Object.values(loaded.get(`${lang}/${fileOf(path, lesson)}`) ?? {}).some(
+    inBoth
+  )
 
 export const figureOf = (name: FigureName) => figures[name]

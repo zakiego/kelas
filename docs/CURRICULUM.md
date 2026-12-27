@@ -6,7 +6,7 @@ Zaki, 2026-12-27: "Tambah dong learning path machine learning. Dan tambah learni
 
 ## How it fits together
 
-- A track is a goal, like Web developer. It's an ordered list of stages, and a stage points at paths, or at some levels of a path. JavaScript Basic starts every track, and nobody does it twice.
+- A track is a goal, like Web developer. It's an ordered list of stages, and a stage points at paths, or at some levels of a path. JavaScript Basic starts every track but one, and nobody does it twice. The AI track starts with Python.
 - A path is one subject, like Learn JavaScript. It has up to three levels, and only the ones that exist are shown.
 - A level is 2 to 11 lessons and a checkpoint. It has one goal that finishes "After this you can".
 - A checkpoint is one small, real task that needs the level's lessons together. It's open from the start, so it's also the way to skip a level.
@@ -70,11 +70,12 @@ Written as path and level. A path without a level means all of it. Parts that do
 3. Add JavaScript: JavaScript Basic
 4. Use it well: How LLMs work Basic
 5. Write real programs: JavaScript Intermediate
-6. Trust the numbers: Machine learning Intermediate
-7. Build with LLMs: How LLMs work Intermediate
-8. Look inside: Machine learning Advanced, How LLMs work Advanced
+6. Build with LLMs: How LLMs work Intermediate
+7. Write Python for data: Python Intermediate
+8. Trust the numbers: Machine learning Intermediate
+9. Look inside: Machine learning Advanced, How LLMs work Advanced
 
-This is the one track that starts with Python, because that's the language of machine learning. LLMs Basic is a better second stage: everyone has used a chatbot, and it needs no math. But its steps are in JavaScript, so for now it waits until JavaScript Basic is done. Once its code can be written in Python too, it goes back to second place, and JavaScript Basic moves next to Intermediate.
+This is the one track that starts with Python, because that's the language of machine learning. LLMs Basic is a better second stage: everyone has used a chatbot, and it needs no math. But its steps are in JavaScript, so for now it waits until JavaScript Basic is done. Once its code can be written in Python too, it goes back to second place, and both JavaScript levels move behind it.
 
 ## What comes before what
 
@@ -83,6 +84,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Level | Needs |
 | --- | --- |
 | Python Basic | Nothing |
+| Python Intermediate | Python Basic |
 | JavaScript Intermediate, Go Basic, LLMs Basic | JavaScript Basic |
 | TypeScript Basic | JavaScript Basic |
 | TypeScript Advanced | TypeScript Intermediate |
@@ -101,10 +103,10 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Testing Basic | JavaScript Intermediate |
 | Deploys | How the web works Basic, Git Basic |
 | System design | How the web works, SQL Basic, Hash tables Basic |
-| Machine learning Basic | JavaScript Basic |
-| Machine learning Intermediate | JavaScript Intermediate |
+| Machine learning Basic | Python Basic or JavaScript Basic |
+| Machine learning Intermediate | Machine learning Basic, Python Intermediate |
 | LLMs Intermediate | JavaScript Intermediate, LLMs Basic |
-| Machine learning Advanced | Machine learning Intermediate, LLMs Intermediate |
+| Machine learning Advanced | Machine learning Intermediate |
 | LLMs Advanced | Machine learning Advanced |
 
 ## What the steps can teach today
@@ -114,7 +116,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | Path | Ready today? | Build first |
 | --- | --- | --- |
 | JavaScript Intermediate | Yes | Nothing |
-| JavaScript Advanced | Yes. Tasks and microtasks run in the real order, and a busy loop makes a timer late. `AbortController` is the browser's own | Nothing |
+| JavaScript Advanced | Yes. Tasks and microtasks run in the real order, and a busy loop makes a timer late. `AbortController` is the browser's own. A page with listeners is a given file, `page.js` | Nothing |
 | TypeScript | Yes. Probes check types, and `again` checks them once more after the given code changed | Nothing |
 | HTML and CSS | Yes. An `html` step shows the page live, at any width, and what a screen reader says about it. It's checked by asking the page what's in it and where it is | Nothing |
 | How the web works | Yes. `http` steps read whole messages, and a small browser, CDN and server act on them. `js` steps have a `fetch` | Nothing |
@@ -130,7 +132,8 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | Passwords, Web attacks, Log in with another site, Passkeys | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
 | Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
 | Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
-| Machine learning | Basic, yes: the `plot` drawing shows the points, the learner's line and how far off it is | For Intermediate: two kinds of points and the border between them, in the same drawing |
+| Python | Basic, yes, in real CPython | For Intermediate: given files in a `py` step, and NumPy on the steps that need it. That's 3 MB more, from our own site, loaded when a lesson with NumPy opens, with the same honest wait |
+| Machine learning | Basic, yes, in Python and JavaScript: the `plot` drawing shows the points, the learner's line and how far off it is | For Intermediate: NumPy, and two kinds of points and the border between them in the same drawing |
 | How LLMs work | Yes, with a tiny model in `js` and the real tokens of the `token-lab` step | Nothing |
 
 ## Paths
@@ -190,42 +193,51 @@ What writing it showed, all the agent's picks:
 - `console.log` shows `[undefined,undefined]` and `Promise` in this app, not `null` and `{}`. The lessons lean on that.
 - Learners may use anything that works: a loop where the text shows `map`, `.then` where it shows `await`.
 
-Advanced can use: closures, promises, modules and the clock. It still has to say what a task and a microtask are, that a finished promise still waits its turn, and what `new Promise` does.
-
-**Advanced.** After this you can explain why code is slow, leaks memory or runs in a strange order.
+**Advanced, live.** After this you can explain why code is slow, leaks memory or runs in a strange order, and fix it.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Who runs next | One thread, a task queue and a faster queue for promises | Predict the order of any mix of `await` and `setTimeout` |
-| What `this` is | It depends on how a function is called | Fix a method that lost its object |
-| Where methods come from | An object looks things up in its prototype | Say why every array has `map` |
-| Make your own loop | An iterator hands out one value at a time | Write a generator for pages of results |
-| What stays in memory | Something is kept as long as it can be reached | Find the listener or cache that leaks |
+| One thing at a time | Everything waits until the running code is done | Say what freezes a page, and cut work in pieces |
+| Ready promises go before timers | What waited for a promise has a faster line | Predict the order of any mix of `await` and `setTimeout` |
+| Make your own promise | `resolve` or `reject`, once | Turn a callback into something you can await, and give up in time |
+| What this points at | It depends on how a function is called | Fix a method that lost its object |
+| Where methods come from | An object asks one step up, at its prototype | Say why every array has `map`, and write a class |
+| One value when you ask | A generator makes a value when someone asks | Load pages of results only as far as needed |
 | Wait for a pause | A debounce runs once, after the last call | Write one, and say when it's wrong |
-| Remember the answer | A cache is only right while nothing changed | Cache a slow function and clear it in time |
-| Cancel it | An `AbortController` stops work nobody needs | Ignore a late answer in a search box |
-| Checkpoint: the search box | | Fix a search that's slow, leaks and shows old results |
+| Remember the answer | A cache is only right while nothing changed | Share one question, forget a failure and an old price |
+| What stays in memory | Something is kept as long as it can be reached | Find the listener or cache that leaks |
+| Stop what nobody needs | An old answer can land last | Ignore it, or stop it with an `AbortController` |
+| Checkpoint: the search box | | Fix a search that hangs, leaks and shows old results |
 
-### Learn Python
+What writing it showed, all the agent's picks:
 
-**Basic, live.** After this you can write a small Python program that decides, repeats and looks things up.
+- Who runs next was two ideas, so it's two lessons: one cook with a line, and the notes on his own board. People first have to believe that nothing interrupts running code.
+- `new Promise` got a lesson, because Intermediate left it for later and debounce, timeouts and pausing all need it.
+- Memory comes after the cache, because it needs `Map`.
+- That makes 10 lessons and a checkpoint, two more than the plan had.
+- The wrong ideas it aims at, each with its own step: `setTimeout(0)` runs right away, a timer starts counting when the loop is done, `async` moves work away, an `await` always lets a click in, `this` is where the function was written, arrows fix every `this`, a generator runs when you call it, a debounce made again for every key, a failure isn't cached, `null` deletes an object, garbage collection makes leaks impossible, `abort()` takes an order back.
+- Two right answers in the first version still had the bug they were about: a search that was only stopped after the pause could show an old result in between, and a cache kept a failed promise forever. A reviewer found both. The checkpoint has a run for each now.
+- The search in the checkpoint goes through two names per turn, so it fits on a screen. The prompt says a real page takes thousands, because browsers make timers that start timers wait about 4 ms.
+
+**Intermediate, blocked by NumPy and given files.** After this you can clean up a messy file and work out what's in it, without a loop for every number.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Values | Dividing gives a number with a point | Print a result the code worked out |
-| Variables | A name tag you can move, with no `const` or `let` | Update a number |
-| Strings | An f-string has blanks for values | Build a sentence, and measure a text |
-| Decisions | The first road that fits wins | Pick one of three |
-| Spaces that count | Where a line starts says what it belongs to | Put a line inside or outside an `if` |
-| Both, either, not | `and`, `or` and `not` join checks | Write one rule with two conditions |
-| Lists | Slots from 0, and -1 is the last | Add to a list and read both ends |
-| Loops | Do the same thing for every item | Add up or count a list |
-| Count with range | It stops right before the end | Repeat something a number of times |
-| Functions | Name some steps and hand back a result | Write a whole function |
-| Dictionaries | Look a value up by its name | Go over a list of dictionaries |
-| Checkpoint: Rina's laundry | | Price the orders and print the day |
+| A list in one line | A comprehension is a loop that makes a list | Turn 3 lines into 1, and say when not to |
+| Two at once | A tuple holds a few values, and names can unpack it | Loop over names and prices with `zip` and `.items()` |
+| Say which is which | Arguments can have a name and a default | Call a function so a reader knows what `True` means |
+| Two tags on one list | `b = a` doesn't copy, and a default list is shared | Fix a list that grows by itself |
+| When it goes wrong | `try` and `except` catch one kind of error, `raise` makes one | Skip one bad row, and let real mistakes through |
+| Read a file | `with open` gives you lines, and `csv` splits them | Read a file with a header |
+| Use what's there | `import` brings in a module | Pick the right thing out of `collections`, `statistics` and `datetime` |
+| Your own kind of thing | A class keeps data with the functions that use it | Write a small one, and say when a dictionary is enough |
+| Numbers in bulk | A NumPy array does one thing to every number at once | Replace a loop with one line |
+| Rows and columns | A shape, and which way a sum goes (`axis`) | Get a column, and the average of each |
+| Checkpoint: the messy sales file | | Read it, survive the bad rows, and report per month |
 
-It's the first path for someone who has never written code, not a copy of JavaScript Basic: other situations, and a lesson of its own for spaces, because that's where Python beginners get stuck. Someone who knows JavaScript opens the checkpoint first. Typing `&&`, `const` or `for...of` there gets told how Python writes it.
+NumPy comes last on purpose: nothing before it needs the download, so only two lessons and the checkpoint wait for it. Scaling in machine learning Basic is a good example to do again in one line.
+
+An Advanced level isn't planned. Generators, decorators and types are worth it once people ask for more than machine learning needs.
 
 ### Learn TypeScript
 
@@ -447,19 +459,31 @@ The lesson on `Map` moved up. Use one first, then open it and see how it works.
 | Room to grow (next) | A full table gets slow, so it doubles and moves everything | Say when one insert is slow |
 | Checkpoint: your own Map | | Swap a value, count the keys, and explain a terrible hash |
 
-### Algorithms and Big O (new)
+### Algorithms and Big O
 
-**Basic, next.** After this you can say how code slows down when the data grows.
+**Basic, live.** After this you can say how code slows down when the data grows, and fix the slow part.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Count the steps | Steps matter, seconds don't | Count what a loop does |
+| Count the steps | Steps matter, seconds don't | Count what a loop does, also when nothing is found |
+| A loop in a loop | Inside multiplies, one after the other adds | Say how many rounds a report takes |
 | Twice the data | Ask what happens when it doubles | Tell steady, growing and exploding apart |
-| Big O | Keep the part that grows, drop the rest | Name the cost of a loop in a loop |
+| Loops you don't see | `includes` is a walk too | Spot a loop in a loop with one `for` in it |
+| Remember what you saw | Trade memory for steps, with a `Set` | Find a duplicate in one pass |
 | Repeat until | `while` goes on until something is true | Halve a number until it's 1 |
-| Cut it in half | Binary search needs a sorted list | Find a word in 20 steps out of a million |
-| Remember what you saw | Trade memory for time | Find a duplicate in one pass |
-| Checkpoint: the guest list | | Pick the faster of two programs and rewrite the slow one |
+| Cut it in half | Binary search needs a sorted list | Find the release that broke an app in 10 tries |
+| Big O | Names for growth. Keep the part that grows, drop the rest | Name the cost of a loop in a loop |
+| Fast enough | The simple way is often the right one | Say what not to speed up |
+| Checkpoint: the guest list | | Make a slow gate quick, and defend it |
+
+What writing it showed, all the agent's picks:
+
+- The names come eighth, not third. By then the learner has felt, counted and fixed all four kinds of growth, so O(n²) is only a short name for something they know.
+- A loop in a loop and hidden loops became their own lessons. Someone who only knows JavaScript Basic hasn't seen `includes`, and it's how most slow code really looks.
+- Fast enough is new, because "the clever one is always right" is the wrong idea people leave an algorithms course with.
+- Binary search is for finding a place in something sorted. For one yes or no, a `Set` is quicker, and the lesson says so.
+- The slow examples have to be really slow. One walk past 100,000 names takes less than a millisecond, so nobody waits for that. A loop in a loop, on every key or every scan, is what people feel.
+- It stays with four names. O(n log n) comes with sorting, in Intermediate.
 
 **Intermediate.** After this you can solve a problem by picking the right shape for the data.
 
@@ -676,19 +700,30 @@ Kubernetes, cloud consoles and running containers are cut. They can't be practic
 
 ### Passwords (new)
 
-**Basic, next.** After this you can store passwords so a stolen database doesn't open accounts.
+**Basic, live.** After this you can build a password login that survives a stolen database.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A plain hash isn't enough | The same password gives the same hash | Find two people with one password |
-| Salt | A random piece per person | Break a ready-made list of hashes |
+| A plain hash isn't enough | The same password gives the same hash | Find everyone who shares a leaked password |
+| A salt for everyone | A random piece per person | Save and check a salted password, and say why the salt isn't a secret |
 | Slow on purpose | A guess has to cost something | Say why Argon2id and not SHA-256 |
-| What makes one strong | NIST asks for 15 characters when it's the only lock, a list of known bad ones, and no rules about odd signs | Write a rule that helps people |
-| Forgot it | A reset link is a password for ten minutes | Design a safe reset |
-| Too many tries | Slow down guessing without locking people out | Write the limit |
-| Checkpoint: the sign-up form | | Review a login that gets four things wrong |
+| What makes one strong | NIST asks for 15 characters when it's the only lock, 8 with a second one, a list of known bad ones, and no rules about symbols | Write a rule that helps people |
+| Forgot it | A reset link is a password for a short while | Refuse an old or used link, and say what else a reset has to do |
+| Too many tries | Slow down guessing without locking people out | Write the wait, and say what a limit never sees |
+| A second lock | Phone and site work out the same code from a secret and the time | Say what a code stops, and that a fake page can still pass it on |
+| Checkpoint: the choir's login | | Review a homemade login, fix what gets saved and the reset, and handle a leak |
 
-Sources: NIST SP 800-63B, and the OWASP cheat sheets on password storage and on forgotten passwords.
+What writing it showed, all the agent's picks:
+
+- A second lock is new. Without it the path ends on a hole it never closes: a password from another site's leak is right on the first try. It also sets up Passkeys, because a code can still be typed on a fake page.
+- The hash in the code steps is `slowHash`, which gives back `hash of k3v9sunflower`. It says that it's a stand-in, and it shows what went in, which is the lesson. A small real hash would look like something to copy.
+- Speeds are measured on one core of a laptop and rounded: 10 million SHA-256 a second, and about 50 Argon2id at the smallest setting OWASP lists.
+- A wait that grows doesn't fully stop someone from keeping Ana out, so the text says a reset by mail always has to work.
+- Wrong ideas it aims at: a hash is encryption, a salt is a secret, one long salt for everybody is fine, a hash that was never broken is good for passwords, symbols make a password strong, a long password is safe on two sites, a new password throws the thief out, locking an account is the safe choice.
+
+Passkeys can use: the second lock and the fake page that passes the code on. Not in the path: a pepper, and moving old hashes to a new kind.
+
+Sources, checked on 2026-12-28: NIST SP 800-63B-4 (sections 3.1.1, 3.1.2, 3.2.2, 4.2 and appendix A), RFC 6238, and the OWASP cheat sheets on password storage, forgotten passwords, authentication and multifactor authentication.
 
 ### Web attacks (new)
 
@@ -744,7 +779,16 @@ Source: WebAuthn Level 3 and the passkeys.dev docs.
 
 ### Machine learning (new)
 
-Everything is built from scratch in JavaScript, because that runs here and the learner knows it. Lessons marked Py also show the same thing in Python with scikit-learn or PyTorch, to read and not to write.
+Everything is built from scratch, in Python. Zaki, 2026-12-27: "Kita perlu menambahkan python deh, karena ML ini kan bahasa commonnya pakai python". Lessons marked Lib also show the same thing with scikit-learn or PyTorch, to read and not to write: scikit-learn is 21.6 MB more with what it needs, and PyTorch doesn't exist for the browser.
+
+Which levels can be done in JavaScript too, the agent's picks:
+
+| Level | Languages | Why |
+| --- | --- | --- |
+| Machine learning Basic | Python, or JavaScript by choice | It was live in JavaScript, and Zaki had started it. Plain loops and lists look alike in both, so the words fit both |
+| Machine learning Intermediate and Advanced | Python only | They need NumPy, and JavaScript has nothing like it that people use. Loops by hand would teach another subject |
+| How LLMs work Basic and Intermediate | JavaScript today, Python next to it later | The code is lists and counting, so the switch from Machine learning Basic fits. Intermediate waits for a model with `await`, and that part stays JavaScript |
+| How LLMs work Advanced | Python only | Attention is rows times columns, so it needs NumPy, like Machine learning Advanced |
 
 **Basic, live.** After this you can train a small model and say how wrong it is.
 
@@ -757,7 +801,7 @@ Everything is built from scratch in JavaScript, because that runs here and the l
 | Which way is down | Nudge the knob and see if the loss falls (the slope) | Take one step on the slope |
 | The step size | Too big jumps over, too small never arrives (gradient descent, learning rate) | Pick one that gets there |
 | Same scale | A knob for 150 square meters and one for 3 rooms need numbers of the same size | Scale a column, and watch it arrive |
-| Two knobs | The same step, for slope and start | Fit a line. Py, with a note that `LinearRegression` solves it without steps |
+| Two knobs | The same step, for slope and start | Fit a line. Lib, with a note that `LinearRegression` solves it without steps |
 | Keep some back | Test on examples it never saw | Split the data, and beat always guessing the average |
 | Checkpoint: house prices | | Fit, test and explain a model |
 
@@ -769,11 +813,17 @@ What writing it showed, all the agent's picks:
 - The slope is half the difference between the loss one turn higher and one turn lower. For a squared loss that's exact, so the numbers are round and a learner can check them. Advanced has to say that this costs two runs per knob, and that's why backpropagation exists.
 - "Slope" is only for the loss. The line has a `start` and a `perSize`, never a slope, or the same word means two things.
 - The word is loss, not error, because an error in this app is code that stops.
-- A row is an array, `[size, price]`, because JavaScript Basic had no objects then. A counting `for` loop is always given and explained in the prompt, never asked for.
+- A row is a list, `[size, price]`, because JavaScript Basic had no objects then, and because it becomes a row of an array in NumPy. A counting `for` loop is always given and explained in the prompt, never asked for.
 - The best line is a round number in every set of houses (200 a room, or 100 + 800 for the biggest size), and most houses miss it by 10 to 30. Change a price and that's gone, so run the numbers again.
 - The learner's `if` answers print "turn up" and "turn down", because walking downhill can mean turning the knob up.
 
-Intermediate can use: rows as arrays, `loss`, `start` and `perSize`, the split and the lazy guess. It still has to build: points of two kinds and a border in the `plot` drawing (see `Plot` in `types.ts`), and data where the classes overlap. It has to say that one test pile of two houses was only for practice, and that squared error isn't the only loss.
+What the Python showed, also the agent's picks:
+
+- The words are the same in both languages, and only names and a few words differ. So write a text without code words where you can.
+- Python prints 325.0 where JavaScript prints 325. The steps show what Python prints, and accept both.
+- The checkpoint accepted the answer typed in until a review by an engineer. Every step that ends in a known number needs a case with other houses.
+
+Intermediate can use: rows as lists, `loss`, `start` and `per_size`, the split, and the baseline (always guessing the average). Its first lesson does the loss again in one line of NumPy. It still has to build: points of two kinds and a border in the `plot` drawing (see `Plot` in `types.ts`), and data where the classes overlap. It has to say that one test pile of two houses was only for practice, and that squared error isn't the only loss.
 
 **Intermediate.** After this you can tell a good model from one that only looks good.
 
@@ -784,8 +834,8 @@ Intermediate can use: rows as arrays, `loss`, `start` and `perSize`, the split a
 | Precision and recall | Two ways to be wrong | Pick one for a spam filter and one for a health check |
 | Three piles | Choose with one pile, judge with another (validation) | Say why the test pile is opened once |
 | Where to cut | The threshold is your choice, not the model's | Move it, and see who pays |
-| Closest neighbors | Similar things are near, once the scales match | Write a nearest neighbor. Py |
-| Twenty questions | A tree asks the best question first | Pick the first question. Py |
+| Closest neighbors | Similar things are near, once the scales match | Write a nearest neighbor with NumPy. Lib |
+| Twenty questions | A tree asks the best question first | Pick the first question. Lib |
 | Learned by heart | Overfitting: great on old data, bad on new | Read the two curves of a tree that grew too deep |
 | The answer leaked in | A feature from the future | Find the leak |
 | Checkpoint: who will leave | | Fix a model that's too good to be true |
@@ -796,11 +846,11 @@ Forests and clustering (k-means) are cut from the first version. Both are worth 
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A neuron | A weighted sum and a bend. The sum is the match score from How LLMs work | Build AND, and see why XOR fails |
+| A neuron | A weighted sum and a bend. In NumPy the sum is one `@`, the match score from How LLMs work | Build AND, and see why XOR fails |
 | Layers | Bends stacked make harder shapes | Solve XOR with two |
 | Slopes multiply | A change passes through each step (chain rule) | Work out how a first step moves the last number |
 | Whose fault | Backpropagation hands the error back with those slopes | Follow one weight |
-| Many choices | Softmax turns scores into chances, and cross-entropy scores them | Pick between three. Py |
+| Many choices | Softmax turns scores into chances, and cross-entropy scores them | Pick between three. Lib |
 | A few at a time | Batches are noisy and quick | Read a loss curve |
 | The world moves | A model gets old (drift) | Pick two numbers to track, and when to act |
 | Who it fails | Old data keeps old unfairness (bias) | Compare the mistakes for two groups |
@@ -833,18 +883,32 @@ What writing it showed, all the agent's picks:
 
 Intermediate can use: `tokens`, `room` and `used`, `desk`, a list of objects with `times`, and Nadia's shop with a 14-day return rule.
 
-**Intermediate.** After this you can build a feature on an LLM that you'd trust.
+**Intermediate, live.** After this you can write the code around an LLM that keeps it in check.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | Multiply and add | A dot product is a match score | Compute one |
 | Meaning as a place | An embedding puts similar things close | Find the nearest sentence |
 | Look it up first | Retrieval puts the right pages on the desk (RAG) | Build a prompt from the best matches |
+| Test the search | A wrong answer starts in the search or after it | Say which one to fix, and what a question costs |
 | Answers code can read | Ask for a fixed shape, then check it | Handle an answer that doesn't fit |
-| Let it use tools | It asks, your code acts | Write the loop, with a stop |
+| Let it use tools | It asks, your code acts | Write the loop, with a stop, and say which tools need a person's yes |
 | Text that gives orders | Prompt injection can't be fully filtered, so limit the harm | Decide what a tool may do |
 | Is it any good | Evals are tests with examples | Write three that would catch a bad change |
-| Checkpoint: ask the handbook | | Design it, test it, and estimate a month of tokens |
+| Checkpoint: ask the handbook | | Pick the pages, check the answer, test a new prompt, and estimate a month of tokens |
+
+What writing it showed, all the agent's picks:
+
+- The goal is about the code around a model, because no lesson calls a real one. `model.js` stands in with answers we wrote, and says so in its first line.
+- The embeddings are real: all-MiniLM-L6-v2 (2021, Apache 2.0), run once on the guide pages and questions. The 384 numbers are squeezed to 6 by fitting, so that every score between two texts stays within 0.01. Four numbers can't hold them. Change a text and the numbers have to be made again.
+- "I hate the pool" scores 0.83 against "I love the pool", more than "The swimming pool is great" with 0.82. Keep that quiz, it surprises everyone.
+- Every score limit (0.3 in the lesson, 0.4 in the checkpoint) says it was found by trying, because other models need other numbers.
+- Looking things up was too much for one lesson. Finding the pages and finding out what went wrong are two.
+- An essay's question has to ask for every key point. Two didn't, and good answers failed.
+- Security claims follow OWASP LLM01 and the paper that broke 12 defenses (arXiv 2510.09023). Never write that a filter, a prompt or one missing ability makes a bot safe.
+- Costs leave out cheaper repeated text and say so. Prices are made up.
+
+Advanced can use: `dot`, `size` and `fit` (attention is a dot product), and the desk.
 
 **Advanced.** After this you can explain the inside of a transformer.
 
@@ -867,6 +931,8 @@ Prices and model names change every month, so lessons use made-up ones and say s
 - Kubernetes, cloud consoles, running containers: nothing to practice on here
 - Go concurrency and Go servers: parked until real Go can run
 - A second ui-sdk or JWT level: the next step is another path
+- scikit-learn and PyTorch as something to run: 21.6 MB, and not there at all. They're shown to read
+- MicroPython, to save the download: its dictionaries lose their order and it rounds differently, so lessons would teach something wrong. DESIGN.md has the numbers
 - A regex path, a terminal path and a design patterns path: small ideas that belong inside a lesson
 
 ## Build order
@@ -874,16 +940,16 @@ Prices and model names change every month, so lessons use made-up ones and say s
 Each wave makes at least one track better on its own. One thread per path. Two threads never work on the same path or the same runner at once. Everything below wave 5 is a direction, not a promise: look at what people finish before going on.
 
 1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
-2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic, live.
-3. **New with today's steps.** How the web works Basic is live. Next: Passwords, Algorithms Basic, Web attacks Basic.
+2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
+3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, Build an API, Testing Basic. TypeScript Intermediate and Advanced are live.
+5. **On top of that.** NumPy and given files in the Python runner, then Python Intermediate, then Machine learning Intermediate. Next to that: Build an API, Testing Basic, and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Live. Then How the web works Intermediate, Web attacks Intermediate, Log in with another site, Passkeys.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
-10. **Going deep.** Machine learning Advanced, How LLMs work Advanced, JavaScript Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
+10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
 
 Left for later, until someone needs them: System design Advanced, SQL Advanced, Testing Intermediate.
 
-That's 24 paths and about 340 lessons with their checkpoints.
+That's 25 paths and about 365 lessons with their checkpoints.

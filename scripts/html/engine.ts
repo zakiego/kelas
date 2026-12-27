@@ -222,6 +222,34 @@ async function pages() {
   )
 }
 
+async function zooming() {
+  const zoom = (more: string) =>
+    ask(
+      `<meta name="viewport" content="width=device-width${more}"><p>x</p>`,
+      "",
+      (p) => p.canZoom
+    )
+  same(
+    "a viewport line that stops people from zooming",
+    [
+      await zoom(""),
+      await zoom(", initial-scale=1"),
+      await zoom(", user-scalable=no"),
+      await zoom(", maximum-scale=1"),
+    ],
+    [true, true, false, false]
+  )
+  same(
+    "space inside a box, wherever it comes from",
+    await ask(
+      `<div class="a">x</div><div class="b"><p>x</p></div>`,
+      ".a { padding: 10px } .b { border: 5px solid } p { margin: 0 7px }",
+      (p) => p.all("div").map((el) => Math.round(p.room(el).left))
+    ),
+    [10, 12]
+  )
+}
+
 async function reader() {
   const frame = await open()
   const doc = frame.contentDocument!
@@ -381,6 +409,7 @@ function suggestions() {
 
 export async function engineProblems(): Promise<[number, string[]]> {
   await pages()
+  await zooming()
   await reader()
   slips()
   suggestions()

@@ -32,7 +32,7 @@ type BlockText<TBlock> = TBlock extends { kind: "write" }
   ? WriteText<TBlock>
   : TBlock extends { kind: "read" }
     ? // `code` is only for a snippet with words in it, like comments.
-      { title: string; body: string; code?: string }
+      { title: string; body: string; code?: string; python?: string }
     : TBlock extends { kind: "quiz"; options: infer O }
       ? {
           title: string
@@ -100,6 +100,7 @@ type AnyBlockText = {
   why?: string
   sample?: string
   code?: string
+  python?: string
   options?: string[]
   groups?: string[]
   items?: { text: string; why: string }[]
@@ -132,6 +133,7 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
     work,
     axes,
     code,
+    python,
     items,
     checks,
     ...words
@@ -164,6 +166,8 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
   if (out.kind === "sort" && items)
     out.items = out.items.map((item, i) => ({ ...item, ...items[i] }))
   if ("code" in out && out.code && code) out.code = { ...out.code, src: code }
+  if (out.kind === "read" && out.python && python)
+    out.python = { ...out.python, src: python }
   return out
 }
 

@@ -1,60 +1,17 @@
+import { withPython } from "../in-code"
 import { definePath } from "../types"
-
-type Rows = [x: number, y: number][]
-
-// Every number in this path comes from running this code, so change the text with it.
-// Prices are in thousands of dollars in English and in millions of rupiah in
-// Indonesian.
-const HOUSES: Rows = [
-  [1, 220],
-  [2, 380],
-  [3, 620],
-  [4, 790],
-]
-// Bigger houses, with the same best knob and a hill that's four times as steep.
-const BIG: Rows = [
-  [2, 440],
-  [4, 760],
-  [6, 1240],
-  [8, 1580],
-]
-// The same houses by size. The biggest is 200 square meters.
-const BY_SIZE: Rows = [
-  [50, 220],
-  [100, 380],
-  [150, 620],
-  [200, 790],
-]
-// The other side of town, where the best line is 100 + 800 times the shrunk size.
-const TOWN: Rows = [
-  [50, 310],
-  [100, 490],
-  [150, 690],
-  [200, 910],
-]
-// Six to learn from and two to test on, with that same best line.
-const SOLD: Rows = [
-  [100, 490],
-  [200, 910],
-  [50, 310],
-  [140, 660],
-  [110, 540],
-  [150, 690],
-  [180, 790],
-  [80, 430],
-]
-// The checkpoint's own houses. The best line is the same again.
-const SARI: Rows = [
-  [80, 390],
-  [200, 920],
-  [50, 330],
-  [120, 590],
-  [160, 720],
-  [110, 530],
-  [140, 680],
-  [90, 440],
-]
-const shrunk = (rows: Rows): Rows => rows.map(([x, y]) => [x / 200, y])
+import {
+  BIG,
+  BY_SIZE,
+  CHEAPER,
+  HOUSES,
+  SARI,
+  shrunk,
+  SOLD,
+  TOWN,
+  type Rows,
+} from "./machine-learning-data"
+import { pythonSteps } from "./machine-learning-python"
 
 // Two rows on a line, so a phone shows them without wrapping.
 const list = (name: string, rows: Rows) => {
@@ -106,13 +63,17 @@ const SIZE_SLOPE = `function sizeSlope(start, perSize) {
   const below = loss(start, perSize - 1)
   return (above - below) / 2
 }`
-const SEEN_TWO = `${list("rows", shrunk(SARI.slice(0, 6)))}
+const seenTwo = (rows: Rows) => `${list("rows", rows)}
 
 ${LOSS_TWO}
 
 ${SIZE_SLOPE}`
 const repeat = (times: number) =>
   `for (let step = 0; step < ${times}; step = step + 1) {`
+const TRAIN = list("train", SOLD.slice(0, 6))
+const SARI_ROWS = shrunk(SARI.slice(0, 6))
+const learn = (rows: Rows) =>
+  `${seenTwo(rows)}\n\nlet start = 0\nlet perSize = 0\n\n${repeat(500)}\n  const b = sizeSlope(start, perSize)`
 const WALK_TWO = (steps: number) => `${repeat(steps)}
   const a = startSlope(start, perSize)
   const b = sizeSlope(start, perSize)`
@@ -193,7 +154,7 @@ const HILL = {
   line: "loss(x)",
 } as const
 
-export const machineLearning = definePath({
+const path = definePath({
   slug: "machine-learning",
   title: "Machine learning",
   summary: "Build a model that learns house prices from examples",
@@ -201,7 +162,7 @@ export const machineLearning = definePath({
     {
       id: "basic",
       goal: "train a small model and say how wrong it is",
-      needs: "JavaScript Basic",
+      needs: "Python Basic or JavaScript Basic",
       lessons: [
         {
           slug: "rules-or-examples",
@@ -301,7 +262,7 @@ export const machineLearning = definePath({
             {
               kind: "read",
               title: "A house as a row",
-              body: "A model can't look at a house. It only gets numbers. What you know about it, like the rooms, is a feature. What you want to find out, the price, is the label. One house is one row: a small array with the features first and the label last. Prices here are in thousands of dollars, so 620 is $620,000.",
+              body: "A model can't look at a house. It only gets numbers. What you know about it, like the rooms, is a feature. What you want to find out, the price, is the label. One house is one row: a small {{list|array}} with the features first and the label last. Prices here are in thousands of dollars, so 620 is $620,000.",
               code: {
                 lang: "js",
                 src: "const house = [3, 620]\nconsole.log(house[0]) // 3 rooms\nconsole.log(house[1]) // price 620\n\nconst houses = [[1, 220], [2, 380]]\nconsole.log(houses[1]) // [2,380]",
@@ -366,7 +327,7 @@ export const machineLearning = definePath({
               ],
               hints: [
                 "Which of the two numbers is what you want to find out?",
-                "Go over the houses with a loop. The one you're holding is a small array of its own",
+                "Go over the houses with a loop. The one you're holding is a small {{list|array}} of its own",
                 "Inside the loop, print slot 1 of the house",
               ],
             },
@@ -392,7 +353,7 @@ export const machineLearning = definePath({
               hints: [
                 "The number in the middle depends on the word, so something has to decide",
                 "Start with 0, and change it to 1 only when the word is yes. A house without a garden keeps the 0",
-                'Use let for the number and an if with garden === "yes". Then print an array with the three values',
+                '{{Start a variable at 0, and use an if with garden == "yes"|Use let for the number and an if with garden === "yes"}}. Then print {{a list|an array}} with the three values',
               ],
             },
             {
@@ -455,7 +416,7 @@ export const machineLearning = definePath({
               kind: "write",
               title: "Turn the knob",
               prompt:
-                "Your line was too low. Make `perRoom` yourself, with const and a value that puts all four guesses within 30 of the real price. Try a few and watch the line",
+                "Your line was too low. Make `perRoom` yourself, with {{|const and }}a value that puts all four guesses within 30 of the real price. Try a few and watch the line",
               lang: "js",
               before: list("houses", HOUSES),
               solution: "const perRoom = 200",
@@ -520,14 +481,14 @@ export const machineLearning = definePath({
               hints: [
                 "You need the guess first. How does the model make one?",
                 "The guess is the rooms times the knob, and the rooms are in slot 0. Take slot 1 away from it",
-                "Keep the miss in a const, then print miss times miss",
+                "Keep the miss in a {{variable|const}}, then print miss times miss",
               ],
             },
             {
               kind: "write",
               title: "All of them",
               prompt:
-                "This loss is called mean squared error. Write the inside of the loop, so `sum` grows by each house's miss times itself. The chart then draws your function for every knob from 100 to 300",
+                "This loss is called mean squared error. Write the inside of the loop, so `{{total|sum}}` grows by each house's miss times itself. The chart then draws your function for every knob from 100 to 300",
               lang: "js",
               before: `${list("houses", HOUSES)}\n\n${LOSS_TOP}`,
               after: `${LOSS_END}\n\nconsole.log(loss(200))`,
@@ -552,8 +513,8 @@ export const machineLearning = definePath({
               },
               hints: [
                 "It's the step you just did, once per house, and added up instead of printed",
-                "Make the miss for the house you're holding, then put sum plus something back into sum",
-                "First a const miss with house[0], perRoom and house[1]. Then sum becomes sum plus miss times miss",
+                "Make the miss for the house you're holding, then put {{total|sum}} plus something back into {{total|sum}}",
+                "First a {{variable|const}} miss with house[0], perRoom and house[1]. Then {{total becomes total|sum becomes sum}} plus miss times miss",
               ],
             },
             {
@@ -738,14 +699,14 @@ export const machineLearning = definePath({
             {
               kind: "read",
               title: "How far to jump",
-              body: "The slope says which way. You pick how much of it to use: multiply it by a small number, the learning rate. A hundredth was one choice. Too small, and you shuffle along and barely get anywhere. Too big, and every jump over the valley lands higher than the last. This walk is called gradient descent. Gradient means slope.",
+              body: "The slope says which way. You pick how much of it to use: multiply it by a small number, the learning rate. A hundredth was one choice. Too small, and you shuffle along and barely get anywhere. Too big, and every jump over the valley lands higher than the last. This walk is called gradient descent. The gradient is every knob's slope together.",
               figure: "strides",
             },
             {
               kind: "write",
               title: "Keep walking",
               prompt:
-                "The loop counts `step` from 0 to 9, so it runs 10 times. Write what happens each time: `perRoom` takes one step downhill, as big as `rate` says. `Math.round` makes a whole number for printing",
+                "The loop counts `step` from 0 to 9, so it runs 10 times. Write what happens each time: `perRoom` takes one step downhill, as big as `rate` says. `{{round|Math.round}}` makes a whole number for printing",
               lang: "js",
               fold: SEEN,
               before: walk(100, 0.04),
@@ -818,7 +779,7 @@ export const machineLearning = definePath({
             {
               kind: "read",
               title: "A touchy tap",
-              body: "Swap rooms for square meters, and a walk that worked blows up. One turn of the knob now moves a guess by up to 200 instead of 4, so the slopes are far bigger. It's a shower tap that goes from ice to boiling with one touch. The usual fix: divide every size by the biggest one, so they all land between 0 and 1.",
+              body: "Swap rooms for square meters, and a walk that worked blows up. One turn of the knob now moves a guess by up to 200, not 4, like a shower tap that jumps from ice to boiling. A tiny rate would help here, but not with two knobs on different scales. A simple fix is scaling: divide every size by the biggest one.",
               code: {
                 lang: "js",
                 src: "// square meters, biggest is 200\nconsole.log(50 / 200) // 0.25\nconsole.log(200 / 200) // 1",
@@ -885,8 +846,8 @@ export const machineLearning = definePath({
               },
               hints: [
                 "Every house becomes a new row with the same shape: a size and a price",
-                "Loop over houses and push one small array each time. Only its first number changes",
-                "Inside the loop, push an array with house[0] / biggest and house[1]",
+                "Loop over houses and {{append one small list|push one small array}} each time. Only its first number changes",
+                "Inside the loop, {{append a list|push an array}} with house[0] / biggest and house[1]",
               ],
             },
             {
@@ -1062,11 +1023,11 @@ export const machineLearning = definePath({
             },
             {
               kind: "read",
-              title: "The same in Python",
-              body: "Most people do this in Python. `fit` finds both knobs: `intercept_` is start, and `coef_` holds perSize. It doesn't walk, because for a straight line the best knobs can be calculated directly. Bigger models, like the ones behind chatbots, can't do that. They walk downhill too, with far more knobs, called weights, and a faster way to get the slopes.",
+              title: "{{The same with a library|The same in Python}}",
+              body: "{{You'd rarely write this loop yourself at work. With scikit-learn,|Most people do this in Python.}} `fit` finds both knobs: `intercept_` is start, and `coef_` holds perSize. It doesn't walk, because for a straight line the best knobs can be calculated directly. Bigger models, like the ones behind chatbots, can't do that. They walk downhill too, with far more knobs, called weights, and a faster way to get the slopes.",
               code: {
                 lang: "python",
-                src: "from sklearn.linear_model import LinearRegression\n\nsizes = [[0.25], [0.5], [0.75], [1]]\nprices = [310, 490, 690, 910]\n\nmodel = LinearRegression()\nmodel.fit(sizes, prices)\n\nprint(round(model.intercept_)) # 100\nprint(round(model.coef_[0])) # 800",
+                src: "from sklearn.linear_model import LinearRegression\n\n# one small list of features per house\nsizes = [[0.25], [0.5], [0.75], [1]]\nprices = [310, 490, 690, 910]\n\nmodel = LinearRegression()\nmodel.fit(sizes, prices)\n\nprint(round(model.intercept_)) # 100\nprint(round(model.coef_[0])) # 800",
               },
             },
             {
@@ -1096,7 +1057,7 @@ export const machineLearning = definePath({
               kind: "write",
               title: "Split them",
               prompt:
-                "Put the first 6 houses in `train` and all the others in `test`. While you go, `train.length` tells you how full it is",
+                "Put the first 6 houses in `train` and all the others in `test`. While you go, `{{len(train)|train.length}}` tells you how full it is",
               lang: "js",
               before: `${list("houses", SOLD)}\nconst train = []\nconst test = []\n`,
               after: "\nconsole.log(train.length)\nconsole.log(test)",
@@ -1118,36 +1079,36 @@ export const machineLearning = definePath({
               hints: [
                 "Go over the houses once. For each one, decide where it goes",
                 "How many are in train already? That number tells you if there's still room",
-                "In the loop: if train.length is under 6, push the house to train, else push it to test",
+                "In the loop: if {{len(train)|train.length}} is under 6, {{append|push}} the house to train, else {{append|push}} it to test",
               ],
             },
             {
               kind: "write",
               title: "The lazy guess",
               prompt:
-                "A model should at least beat someone who says the same price for every house: the average. Write the inside of `averageOf`, so it gives back the average price of any set of houses",
+                "A model should at least beat a baseline: someone who says the same price for every house, the average. Write the inside of `averageOf`, so it gives back the average price of any set of houses",
               lang: "js",
               before: "function averageOf(rows) {",
-              after: `}\n\n${list("train", SOLD.slice(0, 6))}\nconsole.log(averageOf(train))`,
+              after: `}\n\n${TRAIN}\nconsole.log(averageOf(train))`,
               solution:
                 "  let sum = 0\n  for (const row of rows) {\n    sum = sum + row[1]\n  }\n  return sum / rows.length",
               expected: "600",
               cases: [
                 {
                   when: "there are two houses, for 300 and 500",
-                  after: "}\n\nconsole.log(averageOf([[50, 300], [100, 500]]))",
+                  after: `}\n\n${TRAIN}\nconsole.log(averageOf([[50, 300], [100, 500]]))`,
                   expected: "400",
                 },
                 {
                   when: "there's one house, for 450",
-                  after: "}\n\nconsole.log(averageOf([[90, 450]]))",
+                  after: `}\n\n${TRAIN}\nconsole.log(averageOf([[90, 450]]))`,
                   expected: "450",
                 },
               ],
               hints: [
                 "An average is the total divided by how many there are",
-                "Add up the prices with a loop, like the cart in JavaScript Basic. The price is in slot 1 of each row",
-                "Start a sum at 0, add row[1] in the loop, and after it return sum / rows.length",
+                "Add up the prices with a loop, like the {{daily steps you added up in Python|cart in JavaScript}} Basic. The price is in slot 1 of each row",
+                "Start {{a total|a sum}} at 0, add row[1] in the loop, and after it return {{total / len(rows)|sum / rows.length}}",
               ],
             },
             {
@@ -1206,7 +1167,7 @@ export const machineLearning = definePath({
               kind: "write",
               title: "Get the houses ready",
               prompt:
-                "Each house is a size and a price, in no special order. Put the first 6 in `train`, with the size divided by 200, the biggest one there. Put the rest in `test` just as Sari wrote them",
+                "Each house is a size and a price, in no special order. Put the first 6 in `train`, with the size divided by 200, the biggest of those six. Put the rest in `test` just as Sari wrote them",
               lang: "js",
               before: `${list("houses", SARI)}\nconst train = []\nconst test = []\n`,
               after: "\nconsole.log(train.length, train[0])\nconsole.log(test)",
@@ -1223,7 +1184,7 @@ export const machineLearning = definePath({
               hints: [
                 "Each house goes into one of two lists, and only in one of them its size gets smaller",
                 "Look at how full train is to know where a house goes. Only the ones for train need a new row",
-                "In a loop, while train.length is under 6, push an array with house[0] / 200 and house[1] to train. Else push the house to test",
+                "In a loop, while {{len(train)|train.length}} is under 6, {{append a list|push an array}} with house[0] / 200 and house[1] to train. Else {{append|push}} the house to test",
               ],
             },
             {
@@ -1250,7 +1211,7 @@ export const machineLearning = definePath({
               hints: [
                 "For one house: what does the line guess, and how far is that from the real price?",
                 "The guess is start plus the size times perSize. Add up every miss times itself, then divide by how many there are",
-                "Start a sum at 0, loop over train, add miss times miss, and return sum / train.length after the loop",
+                "Start {{a total|a sum}} at 0, loop over train, add miss times miss, and return {{total / len(train)|sum / train.length}} after the loop",
               ],
             },
             {
@@ -1259,25 +1220,32 @@ export const machineLearning = definePath({
               prompt:
                 "Each round, `b` is the slope for `perSize`. Work out the one for `start` yourself, then move both knobs. You also pick the learning rate. It has 500 rounds to get there",
               lang: "js",
-              fold: SEEN_TWO,
-              before: `${SEEN_TWO}\n\nlet start = 0\nlet perSize = 0\n\n${repeat(500)}\n  const b = sizeSlope(start, perSize)`,
+              fold: seenTwo(SARI_ROWS),
+              before: learn(SARI_ROWS),
               after: ROUND_TWO,
               solution:
                 "  const above = loss(start + 1, perSize)\n  const below = loss(start - 1, perSize)\n  const a = (above - below) / 2\n  start = start - 0.5 * a\n  perSize = perSize - 0.5 * b",
               expected: "100 800",
+              cases: [
+                {
+                  when: "the houses cost less",
+                  before: learn(CHEAPER),
+                  expected: "50 400",
+                },
+              ],
               visual: {
                 kind: "plot",
                 axes: ["size, from 0 to 1", "price"],
                 x: [0, 1.25],
                 y: [0, 1000],
-                points: shrunk(SARI.slice(0, 6)),
+                points: SARI_ROWS,
                 line: "start + x * perSize",
                 score: "loss",
               },
               hints: [
                 "The slope for start is half the difference between two losses: start 1 higher and start 1 lower, with perSize as it is. Then each knob goes against its own slope",
-                "Huge numbers or NaN mean your rate is too big. A line that's still off after 500 rounds means it's too small",
-                "Put (loss(start + 1, perSize) - loss(start - 1, perSize)) / 2 in a const. Then start and perSize each lose a rate between 0.2 and 0.6 times their slope",
+                "Huge numbers{{, or an error about them,| or NaN}} mean your rate is too big. A line that's still off after 500 rounds means it's too small",
+                "Put (loss(start + 1, perSize) - loss(start - 1, perSize)) / 2 in a {{variable|const}}. Then start and perSize each lose a rate between 0.2 and 0.6 times their slope",
               ],
             },
             {
@@ -1302,9 +1270,9 @@ export const machineLearning = definePath({
                 {
                   when: "one miss is much bigger than the others",
                   before: verdict([
+                    [180, 420],
                     [60, 340],
                     [80, 420],
-                    [180, 420],
                   ]),
                   expected: "average",
                 },
@@ -1334,3 +1302,5 @@ export const machineLearning = definePath({
     },
   ],
 })
+
+export const machineLearning = withPython(path, pythonSteps)

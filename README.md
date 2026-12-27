@@ -51,9 +51,9 @@ Changing the words of an existing step means changing both files. Text outside t
 Never import `src/lessons/all.ts` in the app, because it holds every lesson. `scripts/lessons` turns it into files while building:
 
 - An outline per language: titles, summaries, minutes and step counts. Every page has it, through `useLessons()`.
-- One file per path and language with the steps, the colors of the code and the figures that path uses. A lesson page loads it in `beforeLoad` with `loadSteps()`, and reads it with `stepsOf()`.
+- One file per level and language with the steps, the colors of the code and the figures that level uses. A lesson page loads it in `beforeLoad` with `loadSteps()`, and reads it with `stepsOf()`.
 
-A figure lives in a file in `src/components/lesson/figures/`, with its name in `names.ts` and its words in `words/`, in both languages. Give a new path a file of its own, so other paths don't download it.
+A figure lives in a file in `src/components/lesson/figures/`, with its name in `names.ts` and its words in `words/`, in both languages. Give a new level a file of its own, so others don't download it.
 
 Progress is mirrored in the `kelas_progress` cookie, so the server can render it. A cookie can't be over 4 KB, so a lesson is four characters in it, worked out from its key. 300 lessons take about 2 KB. `pnpm check:lessons` fails when two lessons get the same four.
 
@@ -87,6 +87,15 @@ A js step can have more than one file. `files` holds the given ones, and the lea
 - `python-errors.ts` says the mistakes beginners make in one sentence, in both languages. It matches on the texts of this Python version, so run `pnpm check:python` after an update of Pyodide. `--print` shows every sentence.
 - End `before` with an empty line when the learner's code starts at the left edge, because the editor puts the caret where the line above asks for it.
 - Pyodide is under the MPL-2.0 and Python under the PSF license, see `public/licenses.txt`.
+
+### Lessons in two languages
+
+A path can be done in Python and in JavaScript, like machine learning. The learner switches on the step. It's kept in the `kelas_code` cookie, Python when there's none, and progress counts for both. Drafts don't mix, because their key holds the solution.
+
+- The step is written in JavaScript. Its Python is a `python` field with everything that's code. For machine learning that's a file of its own, `machine-learning-python.ts`, by lesson and step number.
+- The words are written once. `{{len(train)|train.length}}` is what differs, Python first, and a name like `perRoom` becomes `per_room` by itself.
+- `src/lessons/in-code.ts` picks one of the two. `stepsOf()` calls it, so a component never sees both.
+- `pnpm check:lessons` checks both, also that each has other right and wrong answers.
 
 The editor suggests names from the given code and from the lists in `src/lib/suggest-words.ts`. When a lesson needs a method or a component that isn't listed there, add it.
 

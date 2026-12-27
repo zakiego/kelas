@@ -153,11 +153,12 @@ export function markSteps(
       node.type !== "CallExpression" ||
       node.optional ||
       node.callee.type !== "MemberExpression" ||
-      node.callee.optional ||
+      // Only a question mark in front of the last call, or the rest of the chain would
+      // run where it should have stopped.
+      node.callee.optional !== (parent?.type === "ChainExpression") ||
       node.callee.computed ||
       node.callee.property.type !== "Identifier" ||
-      node.callee.object.type === "Super" ||
-      parent?.type === "ChainExpression"
+      node.callee.object.type === "Super"
     )
       return
     const { object, property } = node.callee
@@ -175,8 +176,9 @@ export function markSteps(
     const open = src.indexOf("(", property.end)
     // A comment in between can hold a dot too. That's rare, so it isn't counted.
     if (src.slice(object.end, open).includes("/")) return
-    put(node.start, "$steps.use(")
+    put(node.start, node.callee.optional ? "$steps.maybe(" : "$steps.use(")
     put(dot, ",", dot + 1)
+    if (node.callee.optional) put(src.lastIndexOf("?", dot), "", dot)
     put(property.start, `"${property.name}"`, property.end)
     put(open, node.arguments.length ? "," : "", open + 1)
   })

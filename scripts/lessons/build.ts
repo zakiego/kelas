@@ -12,7 +12,7 @@ import vitesseLight from "shiki/dist/themes/vitesse-light.mjs"
 import { FIGURES } from "@/components/lesson/figures/names"
 import { lessons as indonesian } from "@/i18n/id/lessons"
 import { buildLessons, outlineOf } from "@/lessons/all"
-import type { Block, ColorRun, Path, Snippet } from "@/lessons/types"
+import type { Block, ColorRun, Level, Snippet } from "@/lessons/types"
 
 const highlighter = createHighlighterCoreSync({
   themes: [vitesseLight],
@@ -54,10 +54,18 @@ function withColors(code: Snippet): Snippet {
   return { ...code, colors }
 }
 
-const colored = (block: Block): Block =>
-  "code" in block && block.code
+function colored(block: Block): Block {
+  // A write step has its code and its Python in the editor, which colors them itself.
+  if (block.kind === "read" || block.kind === "quiz")
+    return {
+      ...block,
+      code: block.code && withColors(block.code),
+      python: block.python && withColors(block.python),
+    }
+  return "code" in block && block.code
     ? { ...block, code: withColors(block.code) }
     : block
+}
 
 // JSON, plus what JSON doesn't have: the patterns in `needs`, and the questions an html
 // step asks its page. Those are written down as text, so they can't use anything from
@@ -74,13 +82,14 @@ function toCode(value: unknown): string {
   return JSON.stringify(value)
 }
 
-const hasPython = (b: Block) => b.kind === "write" && b.lang === "py"
+const hasPython = (b: Block) =>
+  b.kind === "write" &&
+  (b.lang === "py" || (b.lang !== "html" && !!b.python))
 const hasPage = (b: Block) => b.kind === "write" && b.lang === "html"
 
-// One file per path and language: its steps, and an import for each figure file they
+// One file per level and language: its steps, and an import for each figure file they
 // need, so the browser gets both at once.
-function pathFile(path: Path) {
-  const lessons = path.levels.flatMap((l) => l.lessons)
+function levelFile({ lessons }: Level) {
   const used = new Set<string>(
     lessons.flatMap((l) =>
       l.blocks.flatMap((b) => (b.kind === "read" && b.figure) || [])
@@ -115,11 +124,14 @@ export function buildFiles() {
   for (const [lang, all] of Object.entries(langs)) {
     modules[`outline/${lang}`] =
       `export default ${JSON.stringify(outlineOf(all))}`
-    const loaders = all.paths.map((path) => {
-      const name = `lesson-steps/${lang}/${path.slug}`
-      modules[name] = pathFile(path)
-      return `${JSON.stringify(path.slug)}: () => import("virtual:${name}")`
-    })
+    const loaders = all.paths.flatMap((path) =>
+      path.levels.map((level) => {
+        const key = `${path.slug}/${level.id}`
+        const name = `lesson-steps/${lang}/${key}`
+        modules[name] = levelFile(level)
+        return `${JSON.stringify(key)}: () => import("virtual:${name}")`
+      })
+    )
     files.push(`${lang}: { ${loaders.join(", ")} }`)
   }
   modules["lesson-files"] = `export const files = { ${files.join(", ")} }`

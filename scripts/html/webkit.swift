@@ -1,6 +1,6 @@
 // Opens a page in Safari's engine, out of sight, and stays until it's stopped. With more
-// arguments it saves a picture once the page is called "ready":
-// webkit <url> <file.png> <width> <height>
+// arguments it waits a while, runs some JavaScript and saves a picture:
+// webkit <url> <file.png> <width> <height> <seconds> <javascript>
 import AppKit
 import WebKit
 
@@ -18,15 +18,19 @@ view.load(URLRequest(url: URL(string: args[1])!))
 // Never outlives a check that broke.
 DispatchQueue.main.asyncAfter(deadline: .now() + 120) { exit(2) }
 if args.count > 2 {
-  Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { timer in
-    view.evaluateJavaScript("document.title") { title, _ in
-      guard (title as? String) == "ready", timer.isValid else { return }
-      timer.invalidate()
-      view.takeSnapshot(with: nil) { image, _ in
-        let bitmap = NSBitmapImageRep(data: image!.tiffRepresentation!)!
-        try! bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: args[2]))
-        exit(0)
-      }
+  let wait = args.count > 5 ? Double(args[5])! : 3
+  let shoot = {
+    view.takeSnapshot(with: nil) { image, _ in
+      let bitmap = NSBitmapImageRep(data: image!.tiffRepresentation!)!
+      try! bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: args[2]))
+      exit(0)
+    }
+  }
+  DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
+    guard args.count > 6 else { return shoot() }
+    view.evaluateJavaScript(args[6]) { result, error in
+      if let told = error ?? result { print(told) }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { shoot() }
     }
   }
 }

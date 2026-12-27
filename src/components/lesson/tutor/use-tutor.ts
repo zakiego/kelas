@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useLang, useUi } from "@/i18n"
+import type { CodeLang } from "@/lessons/in-code"
 import type { TutorEvent } from "@/routes/api/tutor"
 
 export type Quote = { text: string; range: Range | null }
@@ -31,6 +32,7 @@ type Options = {
   // True once the current step is solved, or for reading steps that have nothing to hide.
   solved: boolean
   canUnlock: boolean
+  code?: CodeLang
 }
 
 const id = () => Math.random().toString(36).slice(2)
@@ -42,6 +44,7 @@ export function useTutor({
   stepTitle,
   solved,
   canUnlock,
+  code,
 }: Options) {
   const lang = useLang()
   const { aboutPart } = useUi().tutor
@@ -96,6 +99,7 @@ export function useTutor({
             step: at,
             solved: open,
             lang,
+            code,
             messages,
           }),
           signal: controller.signal,
@@ -133,7 +137,7 @@ export function useTutor({
         setBusy(false)
       }
     },
-    [lessonKey, lang, aboutPart]
+    [lessonKey, lang, code, aboutPart]
   )
 
   const send = useCallback(

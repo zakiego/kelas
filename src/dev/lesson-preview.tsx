@@ -18,8 +18,8 @@ export function LessonPreview({ at }: { at: string }) {
         setPageKit((await import("@/lib/page-kit")).pageKit)
         return DEMO
       }
-      await loadSteps(lang as Lang, path)
-      return stepsOf(lang as Lang, path, lesson)
+      await loadSteps(lang as Lang, path, lesson)
+      return stepsOf(lang as Lang, path, lesson, "js")
     }
     void load().then(setBlocks)
   }, [lang, path, lesson])

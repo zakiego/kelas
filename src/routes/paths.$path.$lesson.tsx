@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import {
   Link,
   createFileRoute,
@@ -11,14 +11,15 @@ import { Button } from "@/components/ui/button"
 import { FinishLink, FocusPlayer } from "@/components/lesson/focus-player"
 import { lessonsIn, useLang, useLessons, useUi } from "@/i18n"
 import { english } from "@/lessons"
-import { loadSteps, stepsOf } from "@/lessons/text"
+import { hasBoth, loadSteps, stepsOf } from "@/lessons/text"
 import { readSnapshot, saveLast, useSnapshot } from "@/hooks/use-progress"
 import { allStats, nextLesson, pathAfter, trackFor } from "@/lib/learner"
+import { readCode, saveCode } from "@/lib/code-lang"
 import { readTrack } from "@/lib/track"
 
 export const Route = createFileRoute("/paths/$path/$lesson")({
   // Before every render, also when going back after a change of language. Nothing to
-  // wait for once the path's steps are here.
+  // wait for once the level's steps are here.
   beforeLoad: ({ params, context }) => {
     if (!english.getLesson(params.path, params.lesson)) {
       // A lesson that moved keeps its old links.
@@ -29,13 +30,14 @@ export const Route = createFileRoute("/paths/$path/$lesson")({
         params: { path: now.path.slug, lesson: now.lesson.slug },
       })
     }
-    return loadSteps(context.lang, params.path)
+    return loadSteps(context.lang, params.path, params.lesson)
   },
   loader: ({ params }) => ({
     path: params.path,
     lesson: params.lesson,
     snapshot: readSnapshot(),
     track: readTrack(),
+    code: readCode(),
   }),
   head: ({ params, match }) => {
     const hit = lessonsIn(match.context.lang).getLesson(
@@ -66,6 +68,8 @@ function PathLesson() {
   const ui = useUi()
   const t = ui.path
   const lang = useLang()
+  const [code, setCode] = useState(params.code)
+  const both = hasBoth(lang, params.path, params.lesson)
   const { paths, tracks, getLesson } = useLessons()
   const { path, lesson } = getLesson(params.path, params.lesson)!
   const all = allStats(paths, useSnapshot(params.snapshot))
@@ -97,6 +101,12 @@ function PathLesson() {
   useEffect(() => {
     saveLast(path.slug, lesson.slug)
   }, [path.slug, lesson.slug])
+
+  // Another level has a file of its own, so it's on its way before Next is pressed.
+  const nextSlug = next?.slug
+  useEffect(() => {
+    if (nextSlug) void loadSteps(lang, path.slug, nextSlug)?.catch(() => {})
+  }, [lang, path.slug, nextSlug])
 
   if (!mine.open) {
     return (
@@ -136,7 +146,12 @@ function PathLesson() {
 
   return (
     <FocusPlayer
-      blocks={stepsOf(lang, path.slug, lesson.slug)!}
+      blocks={stepsOf(lang, path.slug, lesson.slug, code)!}
+      code={both ? code : undefined}
+      onCode={(next) => {
+        saveCode(next)
+        setCode(next)
+      }}
       progressKey={lesson.key}
       initialDone={params.snapshot.progress[lesson.key] ?? []}
       solo={solo}
