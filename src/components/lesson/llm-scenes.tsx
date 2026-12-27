@@ -527,7 +527,7 @@ function PrintScene({ at, wide }: SceneProps) {
         bench={bench}
         drawers={false}
         drying={false}
-        press={wide ? 330 : undefined}
+        press={wide ? 530 : undefined}
       />
       {wide && (
         <g transform={`translate(548 ${bench})`}>
