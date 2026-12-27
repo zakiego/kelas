@@ -1,0 +1,784 @@
+# Curriculum
+
+The plan for every track, path, level and lesson. Read this before writing a path, then [AUTHORING.md](AUTHORING.md) for how to write it. When a path ships, change its status here.
+
+Zaki, 2026-12-27: "Tambah dong learning path machine learning. Dan tambah learning path lainnya. Bikin pakai level semuanya, supaya kita bisa bahas dari basic sampai advance. You are trainer yang experience. Lo boleh rombak semua current path kita supaya bisa jadi lebih baik. Lakukan hal yang baik mesikpun tidak aku pinta". What follows is the agent's pick, not Zaki's.
+
+## How it fits together
+
+- A track is a goal, like Web developer. It's an ordered list of stages, and a stage points at paths, or at some levels of a path. JavaScript Basic starts every track, and nobody does it twice.
+- A path is one subject, like Learn JavaScript. It has up to three levels, and only the ones that exist are shown.
+- A level is 2 to 9 lessons and a checkpoint. It has one goal that finishes "After this you can".
+- A checkpoint is one small, real task that needs the level's lessons together. It's open from the start, so it's also the way to skip a level.
+
+What the levels mean, the same in every path:
+
+| | Basic | Intermediate | Advanced |
+| --- | --- | --- | --- |
+| Who it's for | Never seen this subject | Uses it, but copies patterns | Uses it daily and wants to know why |
+| New ideas in a lesson | One | One, on top of one from before | One, and what it costs |
+| Code per step | 1 to 3 lines | 2 to 6 lines, with an edge case | 3 to 8 lines, or fixing code that's wrong |
+| Questions | What happens here? | What happens when this changes? | Which one would you pick, and why? |
+| Essays | One in a level | One or two | Two or more |
+
+Zaki has five years of React and TypeScript, so for them most Basic levels are a checkpoint, not a course. That's the test for a checkpoint: someone who knows the subject passes it in under 10 minutes, and someone who doesn't can't guess through it.
+
+## Tracks
+
+Written as path and level. A path without a level means all of it. Parts that don't exist yet are left out of the app, not shown as "Soon".
+
+**Web developer.** From a first line of code to an app people can log in to.
+
+1. Write code: JavaScript Basic
+2. Make a page: HTML and CSS Basic, How the web works Basic
+3. Write real programs: JavaScript Intermediate, Git Basic
+4. Add types: TypeScript Basic
+5. Build UI: React Basic, ui-sdk, React Intermediate
+6. Talk to a server: How the web works Intermediate
+7. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth Basic and Intermediate
+8. Ship it: Testing Basic, Deploys, HTML and CSS Intermediate
+9. Go deeper: TypeScript Intermediate, JavaScript Advanced, TypeScript Advanced
+
+**Computer science basics.** Why some code stays fast when there's more data.
+
+1. Write code: JavaScript Basic
+2. Count the work: Algorithms Basic
+3. Find things fast: Hashing, Hash tables
+4. Solve bigger problems: Algorithms Intermediate, Algorithms Advanced
+
+**Security.** Think like an attacker, build like a defender.
+
+1. Write code: JavaScript Basic
+2. The pieces: Hashing Basic, Hash tables Basic, How the web works Basic
+3. Prove who you are: Passwords, JWTs, Auth Basic
+4. Break it, then fix it: Auth Intermediate, Web attacks
+5. Log in with less risk: Auth Advanced, Log in with another site, Passkeys
+
+**Backend.** Build the part users never see.
+
+1. Write code: JavaScript Basic, JavaScript Intermediate, Go Basic
+2. Answer requests: How the web works, Build an API
+3. Keep data: SQL Basic, SQL Intermediate
+4. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth
+5. Ship it: Git Basic, Testing Basic, Deploys
+6. Grow: System design, Go Intermediate, SQL Advanced
+
+**AI and machine learning.** From fitting a line to knowing what a chatbot really does.
+
+1. Write code: JavaScript Basic, JavaScript Intermediate
+2. Use it well: How LLMs work Basic
+3. Learn from examples: Machine learning Basic
+4. Trust the numbers: Machine learning Intermediate
+5. Build with LLMs: How LLMs work Intermediate
+6. Look inside: Machine learning Advanced, How LLMs work Advanced
+
+LLMs Basic comes before machine learning on purpose. Everyone has used a chatbot, so it's the shortest way to "it learned this from examples", and it needs no math.
+
+## What comes before what
+
+A level's `needs` line in the app says this to the learner. It never locks anything.
+
+| Level | Needs |
+| --- | --- |
+| JavaScript Intermediate, Go Basic, LLMs Basic | JavaScript Basic |
+| TypeScript Basic | JavaScript Basic, with objects |
+| TypeScript Intermediate | JavaScript Intermediate |
+| HTML and CSS Basic, How the web works Basic, Hashing Basic, SQL Basic, Git Basic | Nothing |
+| React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic |
+| ui-sdk | React Basic |
+| Hashing Intermediate, Hash tables Basic, Algorithms Basic | JavaScript Basic |
+| Hash tables Intermediate | Hashing Intermediate |
+| JWTs | JavaScript Basic, Hashing Basic |
+| Auth Basic | JWTs, Hash tables Basic |
+| Build an API | JavaScript Intermediate, How the web works Basic |
+| Passwords | JavaScript Basic, Hashing Basic |
+| Web attacks | How the web works Basic, Auth Basic |
+| Log in with another site, Passkeys | Auth Intermediate |
+| Testing Basic | JavaScript Intermediate |
+| Deploys | How the web works Basic, Git Basic |
+| System design | How the web works, SQL Basic, Hash tables Basic |
+| Machine learning Basic | JavaScript Basic |
+| Machine learning Intermediate | JavaScript Intermediate |
+| LLMs Intermediate | JavaScript Intermediate, LLMs Basic |
+| Machine learning Advanced | Machine learning Intermediate, LLMs Intermediate |
+| LLMs Advanced | Machine learning Advanced |
+
+## What the steps can teach today
+
+The step types are `read`, `quiz`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `go` or `http` in a worker with a time limit. What each path needs on top:
+
+| Path | Ready today? | Build first |
+| --- | --- | --- |
+| JavaScript Intermediate | Up to errors, yes. Promises, async and modules, no | The runner has to wait for promises and use a fake clock, so `setTimeout` takes no real time. Modules need more than one file in a step |
+| JavaScript Advanced | Event loop after the change above. The rest, yes | Nothing more |
+| TypeScript | Yes. Probes check types already | Nothing |
+| HTML and CSS | No | An `html` language: the learner's markup in an `<iframe sandbox="allow-same-origin">`, where scripts can't run, checked by asking the page what's in it and where it is. No download |
+| How the web works | Basic, yes. `http` only knows cookie headers | `http` steps for a request line, status and more headers |
+| React | No. `ui-lite.ts` fakes `useState` and ui-sdk parts, one component at a time | Try real React first, in the worker, with a small renderer of our own that prints what's on screen. That keeps keys, effects and batching honest, and a loop can still be stopped. Measure the download. Only if that fails, grow the stand-in, and then React Advanced stays parked |
+| Build an API | Yes, once the runner waits for promises: a function from `Request` to `Response` | Nothing more |
+| ui-sdk | Yes | Nothing |
+| SQL | No | An `sql` language on [sql.js](https://sql.js.org), which is SQLite: 360 KB gzipped, loaded only on SQL steps, in a worker. Turn on `PRAGMA foreign_keys`, because SQLite doesn't check them by itself. PGlite is real Postgres but over 5 MB, too much for a phone |
+| Git | No | A `git` language: a small stand-in that keeps commits, branches and files, and prints the graph. isomorphic-git is 69 KB, but it has no commands and needs a file system, so most of the work would be left |
+| Algorithms | Yes | A step counter for `write`, so "it gives the right answer but takes too many steps" can be told |
+| Testing | Mostly | `write` cases where the learner's test has to fail on broken code |
+| System design | Yes, with small simulations in `js` and essays | Nothing |
+| Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
+| Passwords, Web attacks, Log in with another site, Passkeys | Yes, with `js`, `http` and essays | More headers in `http` (the same work as above) |
+| Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
+| Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
+| Machine learning | Yes, in `js`, for lessons without a picture | A `plot` drawing next to a `write` step: the points, the learner's line or border, and the error. Without it the numbers mean nothing |
+| How LLMs work | Yes, with a tiny model in `js` | A real token list for the tokens lesson. Pick a small one and check its size |
+
+## Paths
+
+Status is `live`, `next` (nothing in the way) or `blocked` (needs something from the table above).
+
+### Learn JavaScript
+
+**Basic, live.** After this you can write a small program that decides, repeats and reuses code.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Values | Code works with numbers and text | Print a result the code worked out |
+| Variables | A name holds a value, and `let` may change | Update a score |
+| Strings | A template has blanks for values | Build a sentence from data |
+| Decisions | Code can take one of two roads | Print something only when it's true |
+| Arrays | A list has numbered slots from 0 | Add to a list and take its last item |
+| Loops | Do the same thing for every item | Add up or count a list |
+| Functions | Name some steps and hand back a result | Write a function that decides |
+| Objects (next) | Facts that belong together get names | Read and change a field, and loop over a list of objects |
+| Both, either, not (next) | `&&`, `\|\|` and `!` join checks | Write one rule with two conditions |
+| Checkpoint: the shop receipt | | Total a cart with a discount rule |
+
+These two are the biggest holes today. TypeScript, JWTs and Auth use objects, and Auth uses all three signs, and until these lessons exist each step explains them in its own prompt. Write them first.
+
+**Intermediate.** After this you can turn messy data from a server into what a page needs.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| A function is a value | You can hand a function to another one, and `=>` writes a short one | Pass a check to a function |
+| Change every item | `map` makes a new list of the same length | Turn users into names |
+| Keep some items | `filter` keeps what passes | List what's in stock |
+| Copies and links | Two names can point at the same object | Change a copy without changing the original |
+| Take it apart | Destructuring and spread pick and join fields | Update one field the safe way |
+| Functions that remember | A function keeps the variables around it (closure) | Make a counter with its own count |
+| When it goes wrong | `throw` stops, `try` catches | Handle bad input without crashing |
+| Later, not now | A promise is a value that isn't here yet | Say what prints first |
+| Wait for it | `await` pauses this function, not the page | Load two things, one after the other or together |
+| Checkpoint: the order report | | Load orders, survive a failed one, and report the totals |
+
+`reduce` is left out, because a loop from Basic does the same and reads easier. Modules are left out as a lesson of their own. One line in Wait for it covers `import`, because a step has one file.
+
+**Advanced.** After this you can explain why code is slow, leaks memory or runs in a strange order.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Who runs next | One thread, a task queue and a faster queue for promises | Predict the order of any mix of `await` and `setTimeout` |
+| What `this` is | It depends on how a function is called | Fix a method that lost its object |
+| Where methods come from | An object looks things up in its prototype | Say why every array has `map` |
+| Make your own loop | An iterator hands out one value at a time | Write a generator for pages of results |
+| What stays in memory | Something is kept as long as it can be reached | Find the listener or cache that leaks |
+| Wait for a pause | A debounce runs once, after the last call | Write one, and say when it's wrong |
+| Remember the answer | A cache is only right while nothing changed | Cache a slow function and clear it in time |
+| Cancel it | An `AbortController` stops work nobody needs | Ignore a late answer in a search box |
+| Checkpoint: the search box | | Fix a search that's slow, leaks and shows old results |
+
+### Learn TypeScript
+
+**Basic, live.** After this you can put types on data and functions, and read the errors.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Types you write | A type says what fits | Type a variable |
+| Typed functions | Type what goes in and what comes out | Write a function's first line |
+| Typed lists | Every item has the same type | Type a list that starts empty |
+| Shapes of objects | A `type` names a shape once | Write the shape of a book |
+| Optional fields | `?` means it can be missing | Fall back when it is |
+| One of a few | A union lists what's allowed | Type a traffic light |
+| Check before you use | A check tells TypeScript which type it is | Handle text and numbers in one function |
+| Checkpoint: the delivery label | | Type a parcel and handle every kind |
+
+**Intermediate.** After this you can write types that stop a wrong state before it runs.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Fill in the type later | A generic links the input's type to the output's | Type `first(list)` for any list |
+| Only types that have it | `extends` limits a generic | Sort anything that has a `date` |
+| Types from types | `Pick`, `Omit` and `Partial` reuse a shape | Type an update form without copying fields |
+| Lookup shapes | `Record` and `keyof` type a dictionary | Type prices by size and miss none |
+| States that can't clash | One shared field tells the shapes apart (discriminated union) | Type loading, failed and done |
+| Did I cover them all | `never` catches a case you forgot | Get an error when a new state is added |
+| Don't trust, check | `unknown` has to be checked before use | Read JSON from a server safely |
+| Check it, keep it exact | `satisfies` checks a value and keeps its own type | Type a config and still get its keys |
+| Checkpoint: the payment status | | Model a payment so a wrong state doesn't compile |
+
+**Advanced.** After this you can type a library so its users never write a type.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| A type with an if | Conditional types pick one of two | Write `NonEmpty<T>` |
+| Pull a type out | `infer` names a part of a type | Get the value inside a promise |
+| Every field at once | Mapped types change a whole shape | Make every field read-only |
+| Names made of names | Template literal types build strings | Turn `name` into `onNameChange` |
+| When it fits, when it doesn't | A function's input goes the other way (variance) | Say why a handler is refused |
+| Types that aren't shapes | Branding keeps a user id from being an order id | Stop two ids from being swapped |
+| Checkpoint: a typed API client | | Type `get("/users/:id")` so the id and the answer are known |
+
+### HTML and CSS (new)
+
+**Basic, blocked by `html` steps.** After this you can build a page that reads well on a phone and with a screen reader.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| A page is a tree | Elements sit inside elements | Write a heading, text and a list |
+| Say what it is | The right element does half the work | Pick button, link or heading |
+| Forms | A label belongs to a field | Build a sign-up form anyone can use |
+| Pick and paint | A selector finds elements, a rule styles them | Style one kind of thing |
+| Every element is a box | Space inside, a border, space outside | Fix a gap that's in the wrong place |
+| In a row | Flexbox shares out a line | Put a logo left and a menu right |
+| Checkpoint: the profile card | | Build a card from a drawing |
+
+**Intermediate.** After this you can lay out a real page at any width.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Who wins | The cascade decides between two rules | Fix a style that does nothing |
+| Rows and columns | Grid lays out both ways | Build a gallery that fits any width |
+| Smaller screens | Start narrow, add when there's room | Change a layout at one width |
+| Stay in view | `sticky` keeps its place in the flow, `fixed` leaves it | Keep a header in view without covering the text |
+| States you can see | `:focus-visible` and friends | Show where the keyboard is |
+| Checkpoint: the product page | | Fix a page that breaks at 320px |
+
+### How the web works (new)
+
+**Basic, next.** After this you can follow a page from the address bar to the screen.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Ask and answer | A browser sends a request, a server answers | Name both sides of a page load |
+| What an address says | A URL has parts, and each has a job | Pick a URL apart |
+| Finding the computer | DNS turns a name into an address | Say why a new domain takes a while |
+| What kind of ask | GET reads, POST changes | Pick the method, and say why it matters |
+| What the number means | A status code says who has to act | Tell a 404 from a 500 |
+| Notes on the envelope | Headers carry facts about the message | Read a content type |
+| Sealed on the way | HTTPS hides and proves (TLS) | Say what someone on the wifi can still see |
+| Checkpoint: the broken page | | Find which step failed from what the browser shows |
+
+**Intermediate, blocked by more `http` headers.** After this you can make a site fast and call its API right.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Don't ask twice | `Cache-Control` says how long an answer is good | Cache a logo for a year, and give it a new address when it changes |
+| Has it changed | An `ETag` asks if a copy is still good | Say when a 304 comes back |
+| Asking for data | `fetch` asks, and the answer is JSON | Load a list, and notice when it failed |
+| Safe to send again | Some requests can be repeated without harm (idempotent) | Design a payment that can't charge twice |
+| Another site's data | CORS is the server saying who may read | Fix a CORS error in the right place |
+| Close to you | A CDN keeps copies near people | Say what may live there |
+| Checkpoint: the slow shop | | Write the headers that make a slow page quick |
+
+### React (new)
+
+**Basic, blocked by a React that runs in the worker.** After this you can build a small interactive component.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| UI is a function | Same data in, same screen out | Write a component |
+| Handing things down | Props are a component's inputs | Reuse one card for ten people |
+| State | State is what React remembers and redraws for | Build a counter |
+| State is a snapshot | It doesn't change until the next draw | Add 3 in one press |
+| Fields | State holds what's typed | Build a form that checks itself |
+| Lists and keys | A key says which item is which | Show a list, and say why the index is a bad key |
+| Lift it up | Two components share state through their parent | Keep a filter and a list in step |
+| Checkpoint: the packing list | | Add, tick and filter items |
+
+**Intermediate.** After this you can load data and structure an app without fighting React.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Work it out, don't store it | Derived values don't need state | Remove state that can go wrong |
+| Talk to the outside | An effect keeps something outside React in step | Connect and disconnect |
+| You may not need it | Most effects are an event or a calculation | Delete two effects from a component |
+| Loading data | Loading, failed, empty and done are all screens | Show all four, and ignore a late answer |
+| Your own hook | A hook shares logic, not state | Pull `useSearch` out of a page |
+| Skip the middle | Context passes a value down without props | Share the theme |
+| Many ways to change | A reducer keeps the changes in one place | Turn five `useState` calls into one |
+| Checkpoint: the search page | | Build a search with every state |
+
+**Advanced, only with real React.** After this you can explain and fix a slow screen. A stand-in can't show what `memo`, transitions or hydration really do.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| What a render is | React calls you, compares, then touches the page | Say what a state change costs |
+| Render less | Move state down before you memoize | Fix a slow list without `memo` |
+| When memo helps | `memo` only works when its props stay the same | Spot a `memo` that does nothing |
+| Urgent and not | A transition lets typing win over drawing | Keep a field quick next to a big list |
+| Rendered twice | The server's HTML and the first render must match | Fix a hydration error |
+| Server or browser | Some components never reach the browser | Decide where a component runs |
+| Checkpoint: the slow dashboard | | Find the cause and fix it in the right order |
+
+### Learn ui-sdk
+
+**Basic, live.** After this you can build a control that works with a keyboard and a screen reader.
+
+What ui-sdk is, Compose a component, Default or controlled, Open a dialog, Style from state, Name every control, then Checkpoint: the settings dialog. One level is enough: the rest is in the library's own docs, and a lesson would only go stale. It needs React, so it comes after React in the track once React exists.
+
+### How hashing works
+
+**Basic, live.** After this you can say what a hash proves and what it can't. Needs no code.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| What a hash is | Anything in, the same size out | Hash a word |
+| Same in, same out | It never changes its mind | Check that two files match |
+| Tiny change, new hash | It never says how close you are | Say why |
+| One way only | You can guess, not go back | Explain why a site keeps hashes |
+| Checkpoint: the bank's app | | Decide if a file was changed, and explain it |
+
+**Intermediate, live.** After this you can build a small hash and say why it's weak.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Letters are numbers | Every letter has a char code | Add up two letters |
+| Build a tiny hash | Add up, then wrap to fit | Turn a word into a bucket |
+| Order matters (next) | Multiply by the place, so "act" and "cat" differ | Say why a plain sum clashes |
+| Checkpoint: the parcel lockers | | Fix a hash where "act" and "cat" always clash |
+
+### How hash tables work
+
+The lesson on `Map` moved up. Use one first, then open it and see how it works.
+
+**Basic, live.** After this you can find anything by its name in one step.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Why a table | A list is checked item by item | Count what a search costs |
+| JavaScript's Map | A key goes straight to its value | Update and look up a value |
+| Checkpoint: the lost and found | | Replace a slow loop with a map |
+
+**Intermediate, live.** After this you can build one yourself.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Put a key in its bucket | The hash picks the bucket | Store a key |
+| Two keys, one bucket | A bucket holds a small list | Keep both keys |
+| Look a key up | Open one bucket, not the table | Find a key, and explain why it's quick |
+| Keep a value with it | A pair keeps the value next to its key | Store a price and get it back |
+| Room to grow (next) | A full table gets slow, so it doubles and moves everything | Say when one insert is slow |
+| Checkpoint: your own Map | | Swap a value, count the keys, and explain a terrible hash |
+
+### Algorithms and Big O (new)
+
+**Basic, next.** After this you can say how code slows down when the data grows.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Count the steps | Steps matter, seconds don't | Count what a loop does |
+| Twice the data | Ask what happens when it doubles | Tell steady, growing and exploding apart |
+| Big O | Keep the part that grows, drop the rest | Name the cost of a loop in a loop |
+| Repeat until | `while` goes on until something is true | Halve a number until it's 1 |
+| Cut it in half | Binary search needs a sorted list | Find a word in 20 steps out of a million |
+| Remember what you saw | Trade memory for time | Find a duplicate in one pass |
+| Checkpoint: the guest list | | Pick the faster of two programs and rewrite the slow one |
+
+**Intermediate.** After this you can solve a problem by picking the right shape for the data.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Last in, first out | A stack remembers where you were | Check that brackets match |
+| First in, first out | A queue is fair | Handle orders in turn |
+| A function that calls itself | Recursion needs an end | Add up a nested list |
+| Merge two sorted lists | Sorting well is merging | Write the merge step |
+| Trees | Everything has one parent | Find the size of a folder |
+| Graphs | Things connect any way they like | Find the shortest path by steps |
+| Checkpoint: the maze | | Find the way out |
+
+**Advanced.** After this you can see when a problem is one you already know.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| The next cheapest | A heap keeps the smallest on top | Take the top 10 out of a stream |
+| Roads with lengths | Dijkstra always goes on from the nearest | Find the cheapest route |
+| Don't solve it twice | Save answers to smaller problems (dynamic programming) | Make change with the fewest coins |
+| Slow once, quick mostly | Spread one big cost over many small ones (amortized) | Say why `push` is cheap |
+| Good enough | Some problems have no quick exact answer | Say when to stop looking for one |
+| Checkpoint: the delivery route | | Pick an approach and defend it |
+
+### Build an API (new)
+
+In JavaScript, with nothing but a function that takes a `Request` and gives back a `Response`. That runs on servers today, and it runs here. It fills the hole that real Go servers leave.
+
+**Basic, blocked until the runner waits for promises.** After this you can write an API that answers right, also when the question is wrong.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| A request in, a response out | A server is a function | Answer hello with a 200 |
+| Which door | Method and path pick the code (a route) | Handle a list and one item |
+| Never trust the body | Check before you use it | Send back a 400 that helps |
+| Say what went wrong | Errors have a number and a shape | Give every error the same form |
+| Whose is it | Logged in isn't enough, check the owner | Refuse someone else's order |
+| A page at a time | A list needs a limit and a way to go on | Return the next 20 |
+| Checkpoint: the to-do API | | Build it, and survive five bad requests |
+
+### SQL and databases (new)
+
+**Basic, blocked by `sql` steps.** After this you can ask a database a question and get the right rows.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Rows and columns | A table is a list of things of one kind | Read a table |
+| Pick what you want | `SELECT` columns, `WHERE` rows | Find every unpaid order |
+| Nothing isn't zero | `NULL` means unknown | Find the rows that `=` misses |
+| Sort and cut | `ORDER BY` and `LIMIT` | Get the five newest |
+| Add, change, remove | `UPDATE` without `WHERE` changes everything | Change one row safely |
+| Count by group | `GROUP BY` makes one row per group | Total sales per city |
+| Two tables | A join puts matching rows side by side | Show each order with its customer |
+| Checkpoint: the bookshop | | Answer four questions the owner asks |
+
+**Intermediate.** After this you can design tables that stay right and fast.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Say it once | One fact lives in one place | Split a table that repeats itself |
+| Make the table | `CREATE TABLE` says what may be in it | Choose a type for every column |
+| Rows that must exist | A foreign key refuses an order for nobody | Add the rule |
+| Only once | `UNIQUE` lets the database refuse a second one | Stop two people taking one name |
+| Keep the ones without | `LEFT JOIN` keeps rows with no match | Find customers who never ordered |
+| Find it faster | An index is a sorted copy | Pick the column, and say what it costs |
+| All or nothing | A transaction can't stop halfway | Move money without losing any |
+| Never glue text in | A placeholder keeps input out of the query | Fix an SQL injection |
+| Checkpoint: the ticket sale | | Design tables that can't sell a seat twice |
+
+**Advanced.** After this you can find out why a query is slow and what two users do to each other.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Read the plan | `EXPLAIN` says scan or search | Tell if an index is used |
+| Two columns, one index | The order in an index matters | Order one for a real query |
+| Keep the detail | Window functions total without grouping | Rank sales inside each city |
+| At the same time | Isolation decides what others see | Spot a lost update on a timeline of two people |
+| Change it while it runs | A migration has to work with old code too | Rename a column in safe steps |
+| Checkpoint: the slow report | | Take a report from a scan to a search |
+
+### Git (new)
+
+**Basic, blocked by `git` steps.** After this you can save your work and undo a mistake without fear.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Save points | A commit is a picture of every file | Make one |
+| Choose what goes in | The staging area is a box you pack | Commit one of two changes |
+| What changed | `status`, `diff` and `log` answer three questions | Find out where you are |
+| A line of its own | A branch is a name on a commit | Try something without breaking main |
+| Take it back | `restore` brings back the last save, and what was never saved is gone | Undo a change you didn't commit |
+| Bring it back | A merge joins two lines | Merge a branch |
+| Both changed it | A conflict asks you to decide | Solve one |
+| Checkpoint: the two features | | Ship one branch while the other waits |
+
+**Intermediate.** After this you can work with a team and rescue lost work.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Another copy | `fetch` looks, then you merge yourself | Update and push without surprises |
+| Undo a commit | `revert` adds the opposite, `reset` moves the branch | Pick the safe one for shared work |
+| Move your line | A rebase copies commits onto a new start | Say why you never rebase what others have |
+| Commits are hard to lose | The reflog remembers where you were, but only what was committed | Bring back a deleted branch |
+| Checkpoint: the bad release | | Undo a release without breaking a teammate |
+
+### Testing (new)
+
+**Basic, next.** After this you can write tests that catch real mistakes.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Code that checks code | A test says what should happen | Write one |
+| See it fail first | A test that can't fail proves nothing | Spot a useless test |
+| The edges | Bugs live at zero, one, empty and the limit | Pick five inputs |
+| Test what it does | Not how it's built | Keep a test that survives a rewrite |
+| Checkpoint: the discount bug | | Write the test that catches a bug, then fix it |
+
+**Intermediate.** After this you can test code that talks to the world.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Stand-ins | Pass in the thing you can't control | Test code that sends an email |
+| Time | A fake clock makes a test certain | Test "expires after 15 minutes" |
+| How much of each | Many small tests, a few big ones | Decide where a test belongs |
+| Tests that lie | A flaky test is a bug in the test or the code | Find the shared state |
+| Checkpoint: the booking service | | Test it without a server, a clock or luck |
+
+### System design (new)
+
+**Basic, next.** After this you can draw a small app and say what breaks first.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Boxes and arrows | An app, a database and what travels between them | Draw a shop |
+| Do the numbers | Work out requests per second roughly | Say if one server is enough |
+| Remember the answer | A cache trades fresh for fast | Pick what may be old |
+| What breaks first | Every part can fail | Name the weakest one |
+| Checkpoint: the photo app | | Draw it and defend it |
+
+**Intermediate.** After this you can take a design from one server to many.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Many of the same | A load balancer needs servers that remember nothing | Move sessions out |
+| Do it later | A queue takes the wait out of a request | Decide what may be late |
+| Twice is normal | Messages arrive again, so work must be repeatable | Make a job safe to run twice |
+| Slow them down | A rate limiter protects everyone | Write a token bucket |
+| Copies of the data | A replica can be behind | Say who may read an old answer |
+| Checkpoint: the ticket sale | | Survive 50,000 people at 10:00 |
+
+**Advanced.** After this you can name what each choice costs.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Split the data | A shard key decides everything | Pick one, and say what gets hard |
+| Move as little as you can | Consistent hashing moves few keys | Add a server |
+| When the network splits | You answer or you stay right, not both | Pick per feature |
+| Try again, gently | Retries can finish off a sick server | Add backoff and a breaker |
+| Checkpoint: the outage | | Read what happened and change the design |
+
+### Docker and deploys (new)
+
+**Basic, next.** After this you can say what happens between a merge and a live site. No containers run in the browser, so this stays reading, quizzes, small files to fix and essays.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Works on my machine | A container packs the app with what it needs | Say what's in one, and what isn't |
+| Layers | A Dockerfile is a stack, and order decides what's rebuilt | Reorder one so builds are quick |
+| Settings and secrets | Config comes from outside | Keep a key out of the image |
+| The line to live | Check, build, ship, in that order | Say which step should have caught a bug |
+| Swap without a gap | New starts before old stops | Say why old and new run together |
+| Checkpoint: the failed deploy | | Find the cause and plan the way back |
+
+Kubernetes, cloud consoles and running containers are cut. They can't be practiced here, and reading about buttons doesn't teach them.
+
+### Learn Go
+
+**Basic, live, three lessons.** After this you can write a small program with loops and functions.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Hello, Go | A program starts in `main` | Print two values |
+| Variables | `:=` makes, `=` changes | Declare what a line needs |
+| Loops | One keyword, three loops | Add up a slice |
+| Decisions (next) | `if` can make its own variable | Sort a score into a grade |
+| Functions (blocked) | A function can hand back two things | Return a result and whether it worked |
+| Checkpoint: the step counter | | Count the days that hit a goal |
+
+**Intermediate, blocked by a bigger `go-lite.ts`.** After this you can model real data the way Go likes it.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Slices | A slice is a window on an array | Say when two slices share |
+| Maps | Ask with two results to know if it's there | Count words |
+| Structs | Facts that belong together | Model a book |
+| Methods and pointers | A pointer lets a method change its struct | Pick value or pointer |
+| Errors are values | Check it, add to it, hand it back | Wrap an error |
+| Interfaces | What it can do, not what it is | Take anything that can be read |
+| Checkpoint: the bank account | | Refuse a bad transfer with a clear error |
+
+**Advanced is parked.** Goroutines, channels and an HTTP server need real Go. A stand-in that fakes the scheduling would teach wrong things about the one part that matters. Come back when a real Go fits in the browser or a safe server can run it.
+
+### How JWTs work
+
+**Basic, live.** After this you can read a token and say why it can't be faked. What a token is, Three parts, Read the payload, The seal, Checking a token, then Checkpoint: the festival gate. Next to write: The server picks the algorithm, because a token that says how it was sealed can lie (RFC 8725, section 3.1). One level is enough, because what comes next is in Auth.
+
+### How auth works
+
+**Basic, live.** After this you can tell who's asking and pick where a login lives. Who you are and what you may do, Session id or JWT, Where to keep a token, then Checkpoint: the library site.
+
+**Intermediate, live.** After this you can protect a login from bad scripts and other sites. How a token gets stolen, What HttpOnly stops, Three cookie flags, The cost of a cookie, then Checkpoint: the security review.
+
+**Advanced, live.** After this you can design a login and defend every choice. Short and long tokens, Logging out, Pick the storage, then Checkpoint: the bank's login. Pick the storage was going to be the checkpoint, but its cases never touch logging out.
+
+### Passwords (new)
+
+**Basic, next.** After this you can store passwords so a stolen database doesn't open accounts.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| A plain hash isn't enough | The same password gives the same hash | Find two people with one password |
+| Salt | A random piece per person | Break a ready-made list of hashes |
+| Slow on purpose | A guess has to cost something | Say why Argon2id and not SHA-256 |
+| What makes one strong | NIST asks for 15 characters when it's the only lock, a list of known bad ones, and no rules about odd signs | Write a rule that helps people |
+| Forgot it | A reset link is a password for ten minutes | Design a safe reset |
+| Too many tries | Slow down guessing without locking people out | Write the limit |
+| Checkpoint: the sign-up form | | Review a login that gets four things wrong |
+
+Sources: NIST SP 800-63B, and the OWASP cheat sheets on password storage and on forgotten passwords.
+
+### Web attacks (new)
+
+**Basic, next.** After this you can spot the hole in a small piece of code.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Input is a stranger | Text turns into code when it's glued in | Spot all three places it happens |
+| Into the database | SQL injection. The lesson shows the one query it needs | Fix a query |
+| Into the page | XSS, and who gets hurt | Escape for the right place |
+| Someone else's things | Checking login isn't checking ownership (IDOR) | Add the missing check |
+| Checkpoint: the comment box | | Find three holes and fix the worst first |
+
+**Intermediate.** After this you can limit the damage of a hole you missed.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| A list of allowed scripts | CSP stops what slipped in | Write one for a small site |
+| Make the server fetch it | SSRF reaches inside | Say why an address check is hard |
+| Somebody else's code | A package can turn on you | Judge an update |
+| Write it down | Logs that help, and never hold secrets | Pick what to log |
+| Checkpoint: the incident | | Put five clues in order and choose the first move |
+
+### Log in with another site (new)
+
+**Intermediate, next.** After this you can add a "Continue with" button and know what every redirect does. The provider is made up, because GitHub gives no ID token to web apps and would teach the wrong thing in the lesson about them.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Don't share the password | A valet key opens less (OAuth) | Say what each side learns |
+| The round trip | A code comes back, then becomes a token | Put the steps in order |
+| Whose login is this | `state` ties the answer to the one who asked | Refuse a login someone else started |
+| A stolen code | PKCE makes the code useless without its secret half | Check the pair |
+| Logging in isn't access | An ID token says who (OpenID Connect) | Pick the right token |
+| Ask for less | Scopes | Choose the smallest one |
+| Checkpoint: the broken callback | | Find what's missing in a callback |
+
+Sources: RFC 9700, RFC 7636 and OpenID Connect Core.
+
+### Passkeys (new)
+
+**Intermediate, next.** After this you can explain why a passkey can't be phished.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Two keys | One signs, the other checks | Say which one the server keeps |
+| Sign this | A fresh challenge can't be replayed | Check a signed answer |
+| Only for this site | The browser ties a key to an address | Say why a copy of the site gets nothing |
+| Lost phone | Synced keys and a way back in. A password as backup can still be phished | Design recovery |
+| Checkpoint: the switch | | Plan the move from passwords for real users |
+
+Source: WebAuthn Level 3 and the passkeys.dev docs.
+
+### Machine learning (new)
+
+Everything is built from scratch in JavaScript, because that runs here and the learner knows it. Lessons marked Py also show the same thing in Python with scikit-learn or PyTorch, to read and not to write.
+
+**Basic, blocked by the `plot` drawing.** After this you can train a small model and say how wrong it is.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Rules or examples | Learning is finding the rule from answers | Sort five problems into "write a rule" and "learn it" |
+| Features and labels | What you know, and what you want to know | Turn a house into numbers |
+| Draw a line | A model is a guess with knobs | Predict a price from a size |
+| How wrong | One number for all the mistakes (mean squared error) | Compare two lines |
+| Which way is down | Nudge the knob and see if the error falls (gradient descent) | Take one step on the slope |
+| The step size | Too big jumps over, too small never arrives (learning rate) | Pick one that gets there |
+| Same scale | A knob for 150 square meters and one for 3 rooms need numbers of the same size | Scale a column, and watch it arrive |
+| Two knobs | The same step, for slope and start | Fit a line. Py, with a note that `LinearRegression` solves it without steps |
+| Keep some back | Test on examples it never saw | Split the data, and beat always guessing the average |
+| Checkpoint: house prices | | Fit, test and explain a model |
+
+Tried while planning: on raw sizes from 50 to 200, two knobs either blow up or crawl for 10,000 steps. Scaled, they arrive within 1,000. So the scale lesson has to come before the second knob.
+
+**Intermediate.** After this you can tell a good model from one that only looks good.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Yes or no | Squeeze a number into a chance (logistic regression) | Turn a score into a chance |
+| When 99% is bad | Rare things fool accuracy | Beat "always no" |
+| Precision and recall | Two ways to be wrong | Pick one for a spam filter and one for a health check |
+| Three piles | Choose with one pile, judge with another (validation) | Say why the test pile is opened once |
+| Where to cut | The threshold is your choice, not the model's | Move it, and see who pays |
+| Closest neighbors | Similar things are near, once the scales match | Write a nearest neighbor. Py |
+| Twenty questions | A tree asks the best question first | Pick the first question. Py |
+| Learned by heart | Overfitting: great on old data, bad on new | Read the two curves of a tree that grew too deep |
+| The answer leaked in | A feature from the future | Find the leak |
+| Checkpoint: who will leave | | Fix a model that's too good to be true |
+
+Forests and clustering (k-means) are cut from the first version. Both are worth a lesson once this level is live and people ask for more.
+
+**Advanced.** After this you can build a small neural network and say what each part does.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| A neuron | A weighted sum and a bend. The sum is the match score from How LLMs work | Build AND, and see why XOR fails |
+| Layers | Bends stacked make harder shapes | Solve XOR with two |
+| Slopes multiply | A change passes through each step (chain rule) | Work out how a first step moves the last number |
+| Whose fault | Backpropagation hands the error back with those slopes | Follow one weight |
+| Many choices | Softmax turns scores into chances, and cross-entropy scores them | Pick between three. Py |
+| A few at a time | Batches are noisy and quick | Read a loss curve |
+| The world moves | A model gets old (drift) | Pick two numbers to track, and when to act |
+| Who it fails | Old data keeps old unfairness (bias) | Compare the mistakes for two groups |
+| Checkpoint: read a digit | | Fix a small network that doesn't learn |
+
+### How LLMs work (new)
+
+**Basic, next.** After this you can predict what a chatbot is good and bad at.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Tokens | It reads pieces, not letters | Say why it miscounts letters |
+| What comes next | It guesses the next token, again and again | Build one from word pairs |
+| Roll the dice | Temperature decides how daring the pick is | Pick one for code and one for a poem |
+| The desk | Context is all it can see right now | Say what it forgot, and why |
+| Sure and wrong | It writes what's likely, not what's true | Decide when to check |
+| Ask well | Say the job, the facts and the shape of the answer | Fix a vague prompt |
+| Checkpoint: the support bot | | Explain three strange answers |
+
+**Intermediate.** After this you can build a feature on an LLM that you'd trust.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Multiply and add | A dot product is a match score | Compute one |
+| Meaning as a place | An embedding puts similar things close | Find the nearest sentence |
+| Look it up first | Retrieval puts the right pages on the desk (RAG) | Build a prompt from the best matches |
+| Answers code can read | Ask for a fixed shape, then check it | Handle an answer that doesn't fit |
+| Let it use tools | It asks, your code acts | Write the loop, with a stop |
+| Text that gives orders | Prompt injection can't be fully filtered, so limit the harm | Decide what a tool may do |
+| Is it any good | Evals are tests with examples | Write three that would catch a bad change |
+| Checkpoint: ask the handbook | | Design it, test it, and estimate a month of tokens |
+
+**Advanced.** After this you can explain the inside of a transformer.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Who to look at | Attention mixes in what matters | Compute one row by hand |
+| Ask, match, take | Query, key and value | Say what each one is for |
+| No peeking | A mask hides the words that come later | Say why it can't learn without one |
+| Many looks | Heads look for different things at once | Read two heads |
+| First or last | Positions say where a word stands | Say what gets lost without them |
+| One block, many times | Attention, then a small network, each added to what was there and kept in range | Put the parts in order |
+| From guessing to helping | First lots of text, then examples, then feedback | Say what each stage adds |
+| Why the first word is slow | Reading is parallel, writing is one by one | Explain a slow answer |
+| Checkpoint: a tiny transformer | | Fill in the missing parts of one |
+
+Prices and model names change every month, so lessons use made-up ones and say so.
+
+## What was cut
+
+- Kubernetes, cloud consoles, running containers: nothing to practice on here
+- Go concurrency and Go servers: parked until real Go can run
+- A second ui-sdk or JWT level: the next step is another path
+- A regex path, a terminal path and a design patterns path: small ideas that belong inside a lesson
+- Python as something to write: it would mean a second runner, Pyodide, at 3.6 MB for its engine alone, for the same ideas
+
+## Build order
+
+Each wave makes at least one track better on its own. One thread per path. Two threads never work on the same path or the same runner at once. Everything below wave 5 is a direction, not a promise: look at what people finish before going on.
+
+1. **Holes in what's live.** JavaScript Objects and Both, either, not. Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
+2. **What Zaki asked for first.** The `plot` drawing, then Machine learning Basic. At the same time How LLMs work Basic, which needs nothing. Together they open the AI track.
+3. **New with today's steps.** Passwords, How the web works Basic, Algorithms Basic, Web attacks Basic.
+4. **The runner waits for promises.** Then JavaScript Intermediate, because most of what follows leans on it.
+5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, TypeScript Intermediate, Build an API, Testing Basic.
+6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
+7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
+8. **More `http` headers.** Then How the web works Intermediate, Web attacks Intermediate, Log in with another site, Passkeys.
+9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
+10. **Going deep.** Machine learning Advanced, How LLMs work Advanced, JavaScript Advanced, TypeScript Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
+
+Left for later, until someone needs them: System design Advanced, SQL Advanced, Testing Intermediate.
+
+That's 24 paths and about 340 lessons with their checkpoints.
