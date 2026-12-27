@@ -422,7 +422,8 @@ export const hashTables = definePath({
             {
               kind: "read",
               title: "Straight to the bucket",
-              body: "Finding a key is like picking up your coat: show the ticket, go to that one hook, done. Hash the key, open that bucket, and only check the few keys in its list.",
+              body: "Finding a key is like picking up your bag: show the ticket, go to that one locker, done. Hash the key, open that bucket, and only check the few keys in its list.",
+              figure: "look-up",
               code: {
                 lang: "js",
                 src: "function has(key) {\n  const list = table[bucket(key, 5)]\n  return list.includes(key)\n}",

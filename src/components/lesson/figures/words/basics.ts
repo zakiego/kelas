@@ -24,15 +24,6 @@ const en = {
     actions: ["Number the slots", "Get items[1]", 'Push "hat"'],
     is: "is",
   },
-  collide: {
-    captions: (cat: number, dog: number, act: number) => [
-      `cat is in box ${cat} and dog is in box ${dog}`,
-      `act has the same letters as cat, so it lands in box ${act} too`,
-      `To find act, go to box ${act}, then check each key there`,
-    ],
-    actions: ["Add act", "Find act"],
-    found: "Found",
-  },
   token: {
     captions: [
       "A token looks like one long string",
@@ -68,15 +59,6 @@ const id: typeof en = {
     ],
     actions: ["Beri nomor slot", "Ambil items[1]", 'Push "hat"'],
     is: "itu",
-  },
-  collide: {
-    captions: (cat, dog, act) => [
-      `cat ada di kotak ${cat} dan dog di kotak ${dog}`,
-      `Huruf act sama dengan cat, jadi masuk kotak ${act} juga`,
-      `Untuk mencari act, buka kotak ${act}, lalu cek key di situ satu per satu`,
-    ],
-    actions: ["Tambah act", "Cari act"],
-    found: "Ketemu",
   },
   token: {
     captions: [

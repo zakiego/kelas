@@ -3,8 +3,9 @@ import type { ComponentType } from "react"
 // Which file in this folder draws which figure. A lesson only downloads the files
 // its path uses, so put a new path's figures in a file of their own.
 export const FIGURES = {
-  basics: ["box", "shelf", "collide", "token"],
+  basics: ["box", "shelf", "token"],
   hashing: ["fingerprint", "same", "change", "one-way", "letters", "buckets"],
+  tables: ["collide", "look-up"],
   auth: ["storage", "steal", "http-only", "csrf", "refresh"],
   program: ["links", "backpack", "ticket"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
