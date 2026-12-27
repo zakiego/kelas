@@ -23,7 +23,7 @@ export const hashTables = definePath({
               kind: "read",
               title: "Looking without a table",
               body: "Finding a name in a plain list is like hunting for your bag in a pile: you check every bag until you find it. A hash table is a coat check, where your ticket number sends you straight to one locker.",
-              figure: "buckets",
+              figure: "pile",
             },
             {
               kind: "write",
