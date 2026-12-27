@@ -9,6 +9,7 @@ export const FIGURES = {
   jwt: ["token", "check-token"],
   auth: ["storage", "steal", "http-only", "csrf", "refresh"],
   program: ["links", "backpack", "ticket"],
+  python: ["hallway"],
   typing: ["blank", "dial", "sealed"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
   llms: ["blocks", "next-block", "wheel", "desk", "print", "order"],

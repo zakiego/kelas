@@ -110,6 +110,7 @@ function describe(block: Block, i: number) {
       return [
         head,
         `The learner explains this in their own words: ${block.question}`,
+        block.code && `Code:\n${clip(block.code.src)}`,
         `Ideas a good answer covers (part of the answer, so keep them to yourself): ${block.points.join(" | ")}`,
         `Sample answer: ${block.sample}`,
       ]
