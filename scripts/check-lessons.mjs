@@ -39,6 +39,9 @@ const KEPT = [
   /\bNot enough cash\b/g,
   /\blist\[0\]/g,
   /\bPage</g,
+  /https?:\/\/\S+/g, // addresses, what's after their ?, and types of content
+  /\b[\w-]+=[\w&=-]+/g,
+  /\btext\/\w+/g,
 ]
 const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 // In Python these are the names of things, like array and && are in JavaScript.

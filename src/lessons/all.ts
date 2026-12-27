@@ -12,6 +12,7 @@ import { go } from "./paths/go"
 import { hashTables } from "./paths/hash-tables"
 import { hashing } from "./paths/hashing"
 import { howLlmsWork } from "./paths/how-llms-work"
+import { howTheWebWorks } from "./paths/how-the-web-works"
 import { javascript } from "./paths/javascript"
 import { jwt } from "./paths/jwt"
 import { machineLearning } from "./paths/machine-learning"
@@ -25,6 +26,7 @@ import type { LevelOutline, Outline, Path } from "./types"
 const paths = [
   javascript,
   python,
+  howTheWebWorks,
   typescript,
   uiSdk,
   hashing,
