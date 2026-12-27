@@ -554,18 +554,25 @@ In JavaScript, with nothing but a function that takes a `Request` and gives back
 
 ### SQL and databases (new)
 
-**Basic, blocked by `sql` steps.** After this you can ask a database a question and get the right rows.
+One bookshop for the whole path, with books, customers and orders, so tables only have to be explained once. The database is SQLite. What it lets pass and Postgres refuses is refused here too, see "How SQL runs" in the README.
+
+**Basic, live.** After this you can ask a database a question and get the right rows.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Rows and columns | A table is a list of things of one kind | Read a table |
-| Pick what you want | `SELECT` columns, `WHERE` rows | Find every unpaid order |
-| Nothing isn't zero | `NULL` means unknown | Find the rows that `=` misses |
-| Sort and cut | `ORDER BY` and `LIMIT` | Get the five newest |
-| Add, change, remove | `UPDATE` without `WHERE` changes everything | Change one row safely |
-| Count by group | `GROUP BY` makes one row per group | Total sales per city |
-| Two tables | A join puts matching rows side by side | Show each order with its customer |
-| Checkpoint: the bookshop | | Answer four questions the owner asks |
+| Rows and columns | A table is a list of things of one kind | Read a table and pick its columns |
+| Pick the rows | `WHERE` keeps the rows a condition is true for | Find what fits a voucher of exactly 12 |
+| Two conditions | `AND` goes before `OR`, and "and" in a question is often an `OR` | Put brackets where they belong |
+| Nothing isn't zero | `NULL` means unknown | Find the rows that `=` and `<>` miss |
+| Sort and cut | A table has no order until you ask for one | Get the newest three, ties included |
+| One row per group | A pile of rows becomes one row | Count and add up per customer |
+| Pick the groups | `WHERE` looks at rows, `HAVING` at groups | Say where a condition goes |
+| Two tables | A join puts matching rows side by side | Total sales per city |
+| A join makes rows | One match, one row | Count people and not matches |
+| Change one row | `UPDATE` without `WHERE` changes everything | Change and remove exactly what you mean |
+| Checkpoint: Monday at the bookshop | | Answer four questions the owner asks, and say why 7 customers is wrong |
+
+That's three more than planned (the agent's pick). `AND` with `OR`, `HAVING`, and rows that show up twice after a join are each a mistake people keep making for years. `INSERT` moved to Intermediate, next to `CREATE TABLE`, because this level is about asking.
 
 **Intermediate.** After this you can design tables that stay right and fast.
 

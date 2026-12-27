@@ -87,11 +87,16 @@ Glossary, the same in every path:
 | reset link, spare key | link reset, kunci cadangan |
 | Continue with (the button) | Lanjutkan dengan |
 | half of a ticket (`state`) | potongan karcis |
+| table, row, column (of a database) | tabel, baris, kolom |
+| condition (in WHERE) | syarat |
+| pile, group (of GROUP BY) | tumpukan, kelompok |
+| order, customer, stock (of the bookshop) | pesanan, pelanggan, stok |
+| rows a query gives | hasil |
 | pile (a stack), line (a queue) | tumpukan, antrean |
 | recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
 | ring (of a search) | lingkaran |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -430,3 +435,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - When only NumPy doesn't come, the learner gets the same line as for any part of the app that didn't load, and Run tries again.
   - Every run starts with a fresh NumPy: print settings and a name someone overwrote are gone.
   - Its errors are said in one sentence like Python's own. "Operands could not be broadcast together" became "these two arrays don't fit together: one is (3,) and the other (2,)".
+- 2026-12-28, SQL scenes: drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a brick bookshop in terracotta (hue 38), in `shop-world.tsx`. The database is a tortoise in an apron: she does exactly what the note says and never asks if you're sure. Ana and Budi come from `program-world.tsx`. Every customer has their number on their chest.
+  - Photos: a join is a photo of every parcel with its owner. A parcel is an order and only has the customer's number. Ana has two parcels, so she's in two photos, and Dewi has none, so there's no photo of her. The parcels start on one pile, because next to the customers each one looks like it belongs to whoever stands there.
+  - Price stamp: `WHERE` is the last line of the note, and it gets torn off. All six prices change and the old ones can't be read anymore. It's a stamp and not a label gun, because that looked like a pistol.
+  - Facts the drawings must keep: the orders are the first four of the lesson's own table, so order 2 is for customer 3. The books and prices are the shop's.
+  - A fresh reader saw only the pictures, without captions, and got the idea of both. After that the photos say "order 2" and not "#2", the first caption says that a parcel is an order, and the note starts with `UPDATE books`.
