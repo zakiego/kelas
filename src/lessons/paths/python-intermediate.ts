@@ -654,7 +654,7 @@ export const intermediate = defineLevel({
           lang: "py",
           before: "def price_after(price, percent):",
           after:
-            '    return price - price * percent / 100\n\nfor percent in [10, 500]:\n    try:\n        print(\"price\", price_after(50, percent))\n    except ValueError as error:\n        print("stopped:", error)',
+            '    return price - price * percent / 100\n\nfor percent in [10, 500]:\n    try:\n        print("price", price_after(50, percent))\n    except ValueError as error:\n        print("stopped:", error)',
           solution:
             '    if percent < 0 or percent > 100:\n        raise ValueError("not a discount")',
           expected: "price 45.0\nstopped: not a discount",
@@ -662,7 +662,7 @@ export const intermediate = defineLevel({
             {
               when: "it's 0, 100, -1 or 101 percent",
               after:
-                '    return price - price * percent / 100\n\nfor percent in [0, 100, -1, 101]:\n    try:\n        print(\"price\", price_after(50, percent))\n    except ValueError as error:\n        print("stopped:", error)',
+                '    return price - price * percent / 100\n\nfor percent in [0, 100, -1, 101]:\n    try:\n        print("price", price_after(50, percent))\n    except ValueError as error:\n        print("stopped:", error)',
               expected:
                 "price 50.0\nprice 0.0\nstopped: not a discount\nstopped: not a discount",
             },
