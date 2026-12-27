@@ -68,7 +68,8 @@ function copyNode(doc: Document, node: Node, pics: Pics): Node | null {
   )
     return null
   copyAttributes(from, to, pics)
-  to.append(...copyNodes(doc, from.childNodes, pics))
+  // `append` has another type here, from the Workers types.
+  to.replaceChildren(...copyNodes(doc, from.childNodes, pics))
   return to
 }
 
