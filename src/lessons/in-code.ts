@@ -69,7 +69,9 @@ export function inCode(block: Block, code: CodeLang): Block {
   return out
 }
 
-type Versions = Record<string, Partial<Record<number, PythonVersion | string>>>
+type Versions = Partial<
+  Record<string, Partial<Record<number, PythonVersion | string>>>
+>
 
 // Puts the Python of a path on its steps, by lesson and step number. A reading step
 // only has a sample.
