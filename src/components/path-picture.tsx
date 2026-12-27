@@ -531,6 +531,57 @@ const ART: Record<Slug, Art> = {
       </>
     ),
   },
+
+  // Houses that sold, and the line that comes closest to all of them.
+  "machine-learning": {
+    hue: 300,
+    scene: (
+      <>
+        <path
+          d="M52 40V214H356"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <path
+          d="M52 214 340 58"
+          strokeWidth={7}
+          strokeLinecap="round"
+          className={line}
+        />
+        {[
+          [112, 160],
+          [172, 172],
+          [232, 98],
+          [292, 104],
+        ].map(([x, y]) => (
+          <g key={x} transform={`translate(${x} ${y})`}>
+            <path
+              d="M-17-3 0-19 17-3V17H-17Z"
+              strokeWidth={1.5}
+              strokeLinejoin="round"
+              className={card}
+            />
+            <rect x={-5} y={2} width={10} height={10} rx={2} className={mid} />
+          </g>
+        ))}
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M8 39 40 12"
+          strokeWidth={5}
+          strokeLinecap="round"
+          className={line}
+        />
+        <circle cx={14} cy={23} r={4.5} className={mid} />
+        <circle cx={26} cy={36} r={4.5} className={mid} />
+        <circle cx={38} cy={27} r={4.5} className={mid} />
+      </>
+    ),
+  },
 }
 
 const artOf = (slug: string) => ART[slug as Slug]

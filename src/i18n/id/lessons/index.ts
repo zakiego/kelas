@@ -5,6 +5,7 @@ import { hashTables } from "./hash-tables"
 import { hashing } from "./hashing"
 import { javascript } from "./javascript"
 import { jwt } from "./jwt"
+import { machineLearning } from "./machine-learning"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
 
@@ -41,6 +42,12 @@ export const lessons: LessonTexts = {
       summary: "Bangun bagian yang tidak pernah dilihat pengguna",
       stages: ["Tulis kode", "Cari data dengan cepat", "Buat orang bisa login"],
     },
+    ai: {
+      title: "AI dan machine learning",
+      summary:
+        "Dari baris kode pertamamu sampai model yang belajar dari contoh",
+      stages: ["Tulis kode", "Belajar dari contoh"],
+    },
   },
   paths: {
     javascript,
@@ -51,5 +58,6 @@ export const lessons: LessonTexts = {
     jwt,
     auth,
     go,
+    "machine-learning": machineLearning,
   },
 }
