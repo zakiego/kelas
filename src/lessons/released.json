@@ -115,5 +115,14 @@
   "how-llms-work/sure-and-wrong": 6,
   "how-llms-work/the-desk": 6,
   "how-llms-work/tokens": 6,
-  "how-llms-work/what-comes-next": 6
+  "how-llms-work/what-comes-next": 6,
+  "how-the-web-works/addresses": 5,
+  "how-the-web-works/ask-and-answer": 5,
+  "how-the-web-works/checkpoint-basic": 5,
+  "how-the-web-works/dns": 5,
+  "how-the-web-works/get-and-post": 5,
+  "how-the-web-works/headers": 6,
+  "how-the-web-works/https": 5,
+  "how-the-web-works/many-asks": 5,
+  "how-the-web-works/status-codes": 5
 }

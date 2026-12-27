@@ -46,6 +46,11 @@ Glossary, the same in every path:
 | counter (of a shop, for `export`) | etalase |
 | backpack (a closure) | ransel |
 | load (from a server) | muat, memuat |
+| address (of a page) | alamat |
+| answer (of a server) | jawaban |
+| part (of a page) | bagian |
+| lock (https) | gembok |
+| envelope, postcard, box | amplop, kartu pos, kotak |
 | slope (of the loss) | kemiringan |
 | valley, hill | lembah, bukit |
 | piece (of a word) | potongan |
@@ -59,7 +64,7 @@ Glossary, the same in every path:
 | switch, dial (states) | sakelar, kenop |
 | sealed parcel, inspector (`unknown`, `satisfies`) | paket tersegel, petugas pemeriksa |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -301,6 +306,13 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A slow answer still counts as a try and earns hints, but the message starts with "Your answer is right" and isn't red, because nothing in it is wrong. It gives both numbers, and says so when most steps hide inside something like `includes`, because that looks like one step.
   - A quick answer shows its number too, under Correct.
   - Code that never ends is stopped at a million steps instead of after two seconds, so that's the same everywhere too.
+- 2026-12-28, web scenes: six drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a snowy valley at dawn (hue 325), in `web-world.tsx`. A browser is a window on legs with its eyes in the bar on top, and what it shows is the page. The server is a bear behind a bakery's counter. What travels between them hangs in a cable car, so distance and "on the way" are something you see.
+  - One role each, the same in every scene: the owl with the book is DNS and only has the number, the fox is whoever reads along. A request is an envelope or a slip, an answer is the page itself. Ana's browser is blue and Budi's is green, with their names next to them.
+  - Facts the drawings must keep: the first page is only lines, and its gap stays when one part fails. The old bakery is shut and Budi's note still leads there. In the 404 the bear is right there, in the last picture nobody is, and the browser writes that message itself. The fox still sees where the locked box goes. His own shop has the same lock, and only the name on the sign is different.
+  - The numbers are from the ranges for examples (RFC 5737) and every site ends in `.example`, so nobody can open one by accident.
+  - On a phone the bakery stands up on the mountain and the browser below it, so both stay as big as on a desktop.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all six. After that the page leaves the car when it arrives, Ana steps aside before Budi asks again, because his line seemed to lead to her, and the parts became a palette, a button and a photo.
 - 2026-12-28, landing page: a new one, for people who have never heard of Kelas. Zaki: "Redesign landing page, buat 3 desain".
   - Round 1 offered three pages built on one drawn idea: a burglar who comes for Ana's key, a station board with a train that stops at every path, and a robot whose line you drag onto the roofs. Zaki rejected all three: "Jelek. Bikin general aja design estetik modern. Intinya, when. everbody create, we go back to fundamental". So the landing page doesn't use the lessons' characters or play like a game.
   - Round 2 had that one message three ways: Foundation (a calm picture), Real lesson (a step that runs on the page, in Mist) and Underneath (a typed word, down through its numbers, bits and hash). Zaki: "Aku suka landing A, pakai warna B. Jangan terllau banyak nampilin materi kita, in general aja", then "Execute". The rest of this entry is the agent's pick, not Zaki's.
