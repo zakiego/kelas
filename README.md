@@ -29,7 +29,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check:lessons` checks the lessons (`--only=sql` for one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), and `pnpm check:sql` the SQL runner.
+`pnpm check:lessons` checks the lessons (`--only=python` runs the code of one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), and `pnpm check:sql` the SQL runner.
 
 ## Add a path
 
@@ -66,7 +66,7 @@ Step types live in `src/lessons/types.ts`: `read`, `quiz`, `sort`, `write`, `has
 
 `scripts/tries` holds other answers to a step: `right`, `wrong` and `slow` ones. The check runs them all, and a step with `work` needs all three.
 
-A js step can have more than one file. `files` holds the given ones, and the learner writes `main.js`, or the one named in `file`. The code starts with `main.js`. Those steps load Sucrase, like TypeScript steps do.
+A js or py step can have more than one file. `files` holds the given ones, and the learner writes `main.js`, or the one named in `file`. The code starts with `main.js`. Those js steps load Sucrase, like TypeScript steps do.
 
 ### How code runs
 
@@ -81,6 +81,8 @@ A js step can have more than one file. `files` holds the given ones, and the lea
 
 `lang: "py"` runs real CPython, so what a lesson prints is what Python prints. A path with Python in it gets `src/lib/python-kit.ts` with its steps: the runner, the error messages, the names to suggest and the editor's keys. Other paths download none of it.
 
+- `import numpy` works in a step whose given code or solution has it, see `usesNumpy()` in `python.ts`. It's a download of its own, 2.1 MB, that starts when such a lesson opens. `scripts/python/build-lib.ts` gets it from Pyodide's address while building, checks its hash against the one in the `pyodide` package, and keeps only what a lesson can use. A Run waits for it before the clock starts, and when it can't come, Python itself still works and the try doesn't count.
+- `files` gives a py step files it can open, or import when they end in `.py`. They're written again before every run, and what the code writes is gone after it.
 - Python itself is about 5 MB compressed: 3.4 MB for the engine, 1.4 MB for its library and 0.3 MB of JavaScript. `python-runner.ts` starts the download when a lesson with Python opens, so it's usually there before the first Run. It stays in the browser's cache, and the names only change with a new version.
 - `scripts/python/build-lib.ts` makes the library while building: only the modules a lesson may import, compiled already. A lesson that needs another one adds it to `MODULES`.
 - `python-engine.ts` is what runs a program. It's used by the worker in the browser and by the checks in Node. Code that never ends is stopped after 2 seconds from inside Python. When that isn't possible, the worker is killed and started again from the files it already has.

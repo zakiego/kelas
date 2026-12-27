@@ -134,8 +134,8 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | Passwords, Web attacks, Log in with another site, Passkeys | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
 | Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
 | Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
-| Python | Basic, yes, in real CPython | For Intermediate: given files in a `py` step, and NumPy on the steps that need it. That's 3 MB more, from our own site, loaded when a lesson with NumPy opens, with the same honest wait |
-| Machine learning | Basic, yes, in Python and JavaScript: the `plot` drawing shows the points, the learner's line and how far off it is | For Intermediate: NumPy, and two kinds of points and the border between them in the same drawing |
+| Python | Yes, in real CPython, with given files, and NumPy (2.1 MB more) on the steps that import it | Nothing |
+| Machine learning | Basic, yes, in Python and JavaScript: the `plot` drawing shows the points, the learner's line and how far off it is | For Intermediate: two kinds of points and the border between them in the same drawing |
 | How LLMs work | Yes, with a tiny model in `js` and the real tokens of the `token-lab` step | Nothing |
 
 ## Paths
