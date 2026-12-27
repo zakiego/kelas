@@ -2,10 +2,12 @@
 // step, no English is left in it, and every write step accepts its own solution.
 // It also checks the rules marked with a check mark in docs/AUTHORING.md.
 // Run it with `pnpm check:lessons` after changing a lesson or a translation, and with
-// `--save` after adding a lesson.
+// `--save` after adding a lesson. `--only=python` runs the code of one path, for while
+// you're writing it.
 import { readFile, readdir, writeFile } from "node:fs/promises"
-import { dropConnection, load, loadPython, vite } from "./app.mjs"
+import { dropConnection, load, loadPython, loseNumpy, vite } from "./app.mjs"
 
+const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7)
 const problems = []
 const bad = (where, what) => problems.push(`${where}: ${what}`)
 
@@ -247,6 +249,7 @@ let graded = 0
 for (const [p, path] of english.paths.entries()) {
   const other = indonesian.paths[p]
   if (path.slug !== other.slug) bad(path.slug, "paths are in another order")
+  if (only && path.slug !== only) continue
   inPython = path.slug === "python"
   walk(
     path.slug,
@@ -387,7 +390,8 @@ for (const [p, path] of english.paths.entries()) {
 }
 
 for (const where of Object.keys(TRIES))
-  if (!tried.has(where)) bad(where, "is in scripts/tries, but isn't a step")
+  if (!tried.has(where) && (!only || where.startsWith(`${only}/`)))
+    bad(where, "is in scripts/tries, but isn't a step")
 
 // --- Teaching rules, see docs/AUTHORING.md ---
 
@@ -560,7 +564,7 @@ for (const [key, had] of Object.entries(released)) {
       `went from ${had} to ${now[key]} steps, so it isn't finished anymore for people who did it. Add a lesson instead`
     )
 }
-const saving = process.argv.includes("--save")
+const saving = !only && process.argv.includes("--save")
 if (!saving)
   for (const key of Object.keys(now))
     if (!(key in released))
@@ -572,12 +576,35 @@ if (!saving)
 // --- A failed download ---
 
 // The app's own failure must never count against the learner, see README.md.
+const { usesNumpy } = await load("/src/lib/python.ts")
+const numpySteps = english.paths.flatMap((p) =>
+  lessonsOf(p).flatMap((l) =>
+    l.blocks.flatMap((b, i) =>
+      usesNumpy(b) ? [{ where: place(p, l, i), block: b }] : []
+    )
+  )
+)
+if (numpySteps.length) {
+  // Python is here, and only NumPy didn't come.
+  loseNumpy(true)
+  vite.environments.ssr.moduleGraph.invalidateAll()
+  const { gradeWrite: without } = await load("/src/lib/grade-write.ts")
+  await loadPython()
+  for (const { where, block } of numpySteps) {
+    const { status, logs } = await without(block, block.solution)
+    if (status !== "offline" || logs.length)
+      bad(where, "a failed download of NumPy says something about the code")
+  }
+  loseNumpy(false)
+}
+
 dropConnection()
 const broken = await load("/src/lib/grade-write.ts")
 await loadPython()
 for (const [path, code] of english.paths.flatMap((p) =>
   codesOf(p).map((c) => [p, c])
 )) {
+  if (only && path.slug !== only) continue
   for (const lesson of lessonsOf(path)) {
     for (const [i, raw] of lesson.blocks.entries()) {
       const block = stepIn(raw, code)
