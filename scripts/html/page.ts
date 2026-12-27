@@ -3,6 +3,7 @@ import { en } from "@/i18n/en"
 import { buildLessons } from "@/lessons/all"
 import type { PageBlock } from "@/lessons/types"
 import { gradeWrite, noteText, type Note } from "@/lib/grade-write"
+import { words } from "@/components/lesson/page-words"
 import { setPageKit } from "@/lib/page"
 import { checkPage } from "@/lib/page-check"
 // @ts-expect-error It has no types, like the other tries.
@@ -14,7 +15,9 @@ type Wrong = string | { src: string; say: number }
 const tries = answers as Record<string, { right: string[]; wrong: Wrong[] }>
 
 // Only the part of the kit that grades. The rest is for the screen.
-setPageKit({ check: checkPage } as unknown as Parameters<typeof setPageKit>[0])
+setPageKit({ check: checkPage, words } as unknown as Parameters<
+  typeof setPageKit
+>[0])
 
 const problems: string[] = []
 const said: string[] = []

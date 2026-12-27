@@ -189,7 +189,8 @@ export const workText = (t: Ui, block: WriteBlock, steps: Steps) =>
 const oneLine = (s: string) => s.split("\n").join(", ")
 
 function slipText(t: Ui, fault: PageFault) {
-  const say: (...args: string[]) => string = t.page.slips[fault.key]
+  const say: (...args: string[]) => string =
+    pages()!.words[t.lang].slips[fault.key]
   return say(fault.what, "value" in fault ? fault.value : "")
 }
 
@@ -199,9 +200,14 @@ export function noteText(t: Ui, block: WriteBlock | PageBlock, note: Note) {
     if (note.kind !== "look") return ""
     const { say, at } = block.look.checks[note.at]
     // Which screen it was is only news when there's more than one.
-    return block.look.widths && !at ? t.page.onScreen(note.width, say) : say
+    return block.look.widths && !at
+      ? pages()!.words[t.lang].onScreen(note.width, say)
+      : say
   }
   switch (note.kind) {
+    // Only an html step has these.
+    case "look":
+      return ""
     case "types":
       return faultText(t, note.fault)
     case "untyped":

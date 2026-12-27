@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { SquareIcon, Volume2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useLang, useUi } from "@/i18n"
-import type { Ui } from "@/i18n/en"
+import { useLang, useWords } from "@/i18n"
 import { readAloud, type Heard } from "@/lib/page-reader"
 import { cn } from "@/lib/utils"
+import { words, type PageWords } from "./page-words"
 
 const MARK = "data-kelas-heard"
 
@@ -21,8 +21,8 @@ const voiceFor = (lang: string) =>
   )
 
 // What it is, what it's called, and what else there is to know.
-function inWords(t: Ui, line: Heard) {
-  const { roles, facts, level, items } = t.page
+function inWords(t: PageWords, line: Heard) {
+  const { roles, facts, level, items } = t
   const { role, name, file, value } = line
   return {
     what:
@@ -45,8 +45,7 @@ export function PageHeard({
 }: {
   shown?: { doc: Document }
 }) {
-  const ui = useUi()
-  const t = ui.page
+  const t = useWords(words)
   const lang = useLang()
   const lines = useMemo(() => (shown ? readAloud(shown.doc.body) : []), [shown])
   const [at, setAt] = useState(-1)
@@ -89,11 +88,11 @@ export function PageHeard({
     new Promise<void>((done) => {
       const voice = voiceFor(to)
       if (!text || !voice) return done()
-      const words = new SpeechSynthesisUtterance(text)
-      words.voice = voice
-      words.lang = voice.lang
-      words.onend = words.onerror = () => done()
-      speechSynthesis.speak(words)
+      const spoken = new SpeechSynthesisUtterance(text)
+      spoken.voice = voice
+      spoken.lang = voice.lang
+      spoken.onend = spoken.onerror = () => done()
+      speechSynthesis.speak(spoken)
     })
 
   const listen = async () => {
@@ -102,7 +101,7 @@ export function PageHeard({
     for (const [i, line] of lines.entries()) {
       if (run.current !== mine) return
       setAt(i)
-      const { what, name, after } = inWords(ui, line)
+      const { what, name, after } = inWords(t, line)
       await say(what, lang)
       if (run.current === mine) await say(name, line.lang ?? PAGE_LANG)
       if (run.current === mine) await say(after, lang)
@@ -149,7 +148,7 @@ export function PageHeard({
 }
 
 function Line({ line, on }: { line: Heard; on: boolean }) {
-  const { what, name, after } = inWords(useUi(), line)
+  const { what, name, after } = inWords(useWords(words), line)
   return (
     <li
       className={cn(

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { ALargeSmallIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useUi } from "@/i18n"
+import { useWords } from "@/i18n"
 import {
   filesOf,
   settings,
@@ -14,6 +14,7 @@ import { PICS } from "@/lib/page-pics"
 import type { PageBlock, PageCheck } from "@/lessons/types"
 import { cn } from "@/lib/utils"
 import { PageFrame } from "./page-frame"
+import { words } from "./page-words"
 
 // What a wrong page looked like when it went wrong: which screen, whose settings.
 export type Seen = Pick<PageCheck, "text" | "swap"> & { width: number }
@@ -37,7 +38,7 @@ export function LivePage({
   // Told every time there's a new page in the frame.
   onShown?: (doc: Document) => void
 }) {
-  const t = useUi().page
+  const t = useWords(words)
   const { widths, whole, checks } = block.look
   const [view, setView] = useState<Seen>({ width: widths?.at(-1) ?? PHONE })
   const biggest = Math.max(...checks.map((c) => c.text ?? 1))

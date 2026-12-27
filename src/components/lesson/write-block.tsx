@@ -255,7 +255,9 @@ export function WriteBlock({
       )}
       {!page.look.quiet && PageHeard && <PageHeard shown={framed} />}
       {page.look.quiet && !right && (
-        <p className="text-xs text-muted-foreground">{ui.page.liveNote}</p>
+        <p className="text-xs text-muted-foreground">
+          {pages()?.words[ui.lang].liveNote}
+        </p>
       )}
     </div>
   )

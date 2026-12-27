@@ -2,6 +2,7 @@ import * as css from "sugar-high/lang/css"
 import * as html from "sugar-high/lang/html"
 import { LivePage } from "@/components/lesson/live-page"
 import { PageHeard } from "@/components/lesson/page-heard"
+import { words } from "@/components/lesson/page-words"
 import { checkPage } from "./page-check"
 import { suggestCss, suggestHtml } from "./suggest-page"
 
@@ -11,6 +12,7 @@ export const pageKit = {
   languages: { html, css },
   check: checkPage,
   suggest: { html: suggestHtml, css: suggestCss },
+  words,
   LivePage,
   PageHeard,
 }

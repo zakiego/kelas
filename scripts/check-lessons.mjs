@@ -131,6 +131,9 @@ for (const file of await readdir("src/components/lesson/figures/words")) {
   walk(`figures.${file}`, said.en, said.id)
 }
 
+const page = await load("/src/components/lesson/page-words.ts")
+walk("page-words", page.words.en, page.words.id)
+
 // --- Lessons ---
 
 const count = (text) => text.split(/\s+/).filter(Boolean).length
