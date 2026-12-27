@@ -249,6 +249,22 @@ const MISTAKES = [
   ['a = "yes"\nif a is "yes":\n    pass', 2, "Use ==", "Pakai =="],
   ["x = 1e300 * 1e300\nprint(round(x))", 2, "too big", "terlalu besar"],
   ["x = 1e300 * 1e300\nprint(round(x - x))", 2, "so big", "terlalu besar"],
+  ["rate = 0,02", 1, "point in it", "pakai titik"],
+  ["rate = 0,5\nx = 2.5\nprint(x * rate)", 1, "point in it", "pakai titik"],
+  [
+    "def slope(x):\n    return x\nfor n in range(2):\n    slope = slope(1.5)",
+    4,
+    "another name",
+    "nama lain",
+  ],
+  ["miss = 2.5\nprint(miss ^ 2)", 2, "**", "**"],
+  [
+    "a = []\na = a.append(1)\nprint(len(a))",
+    2,
+    "Leave out the a =",
+    "Hapus a =",
+  ],
+  ["rate == 200", 1, "One = gives", "Satu = memberi"],
   ["If 3 > 2:\n    pass", 1, "lowercase", "huruf kecil"],
 ]
 for (const [src, line, en, id] of MISTAKES) {

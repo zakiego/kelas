@@ -322,7 +322,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
       blocks: [
         {
           title: "Seberapa jauh melompat",
-          body: "Kemiringan memberi tahu arahnya. Seberapa besar langkahnya, kamu yang tentukan: kalikan dengan angka kecil yang disebut learning rate. Seperseratus tadi salah satu pilihan. Terlalu kecil, kamu maju sedikit-sedikit dan hampir tidak ke mana-mana. Terlalu besar, tiap lompatan melewati lembah, lalu mendarat lebih tinggi dari yang terakhir. Cara jalan ini disebut gradient descent. Gradient artinya kemiringan.",
+          body: "Kemiringan memberi tahu arahnya. Seberapa besar langkahnya, kamu yang tentukan: kalikan dengan angka kecil yang disebut learning rate. Seperseratus tadi salah satu pilihan. Terlalu kecil, kamu maju sedikit-sedikit dan hampir tidak ke mana-mana. Terlalu besar, tiap lompatan melewati lembah, lalu mendarat lebih tinggi dari yang terakhir. Cara jalan ini disebut gradient descent. Gradient itu kemiringan semua kenop sekaligus.",
         },
         {
           title: "Jalan terus",
@@ -366,7 +366,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
       blocks: [
         {
           title: "Keran yang terlalu sensitif",
-          body: "Ganti jumlah kamar dengan meter persegi, dan langkah yang tadinya berhasil jadi kacau. Kenop naik 1 sekarang bisa menggeser tebakan 200 (luas terbesar), bukan 4 (kamar terbanyak), jadi kemiringannya jauh lebih besar. Mirip keran air panas yang disentuh sedikit langsung mendidih. Solusi yang biasa dipakai: bagi semua luas dengan yang terbesar, supaya semuanya ada di antara 0 dan 1.",
+          body: "Ganti jumlah kamar dengan meter persegi, dan langkah yang tadinya berhasil jadi kacau. Kenop naik 1 sekarang bisa menggeser tebakan sampai 200, bukan 4, mirip keran air panas yang disentuh sedikit langsung mendidih. Rate yang kecil sekali bisa menolong di sini, tapi tidak untuk dua kenop yang skalanya beda. Cara gampangnya scaling: bagi semua luas dengan yang terbesar.",
           python:
             "# meter persegi, terbesarnya 200\nprint(50 / 200) # 0.25\nprint(200 / 200) # 1.0",
           code: "// meter persegi, terbesarnya 200\nconsole.log(50 / 200) // 0.25\nconsole.log(200 / 200) // 1",
@@ -415,7 +415,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
             "Model ini belajar dengan luas yang dibagi 200. Sekarang ada yang bertanya soal rumah 250 meter persegi. Angka berapa yang kamu masukkan?",
           options: [
             "1, jadi kali ini dibagi 250",
-            "1,25, tetap dibagi 200",
+            "1.25, tetap dibagi 200",
             "1, karena itu yang tertinggi yang dia kenal",
           ],
           why: "Kenopnya cocok dengan luas yang dibagi 200, jadi pembaginya tidak pernah berubah. Tapi di datanya tidak ada rumah sebesar ini, jadi jangan terlalu percaya tebakannya",
@@ -473,7 +473,8 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         },
         {
           title: "{{Hal yang sama dengan library|Hal yang sama di Python}}",
-          body: "{{Di pekerjaan, tidak ada yang menulis loop ini sendiri. Dengan scikit-learn,|Kebanyakan orang mengerjakan ini di Python.}} `fit` mencari kedua kenop: `intercept_` itu start, dan `coef_` berisi perSize. Dia tidak berjalan, karena untuk garis lurus kenop terbaiknya bisa dihitung langsung. Model yang lebih besar, seperti di balik chatbot, tidak bisa begitu. Dia juga menuruni bukit, dengan kenop jauh lebih banyak yang disebut weight, dan cara lebih cepat menghitung kemiringannya.",
+          body: "{{Di pekerjaan, loop ini jarang ditulis sendiri. Dengan scikit-learn,|Kebanyakan orang mengerjakan ini di Python.}} `fit` mencari kedua kenop: `intercept_` itu start, dan `coef_` berisi perSize. Dia tidak berjalan, karena untuk garis lurus kenop terbaiknya bisa dihitung langsung. Model yang lebih besar, seperti di balik chatbot, tidak bisa begitu. Dia juga menuruni bukit, dengan kenop jauh lebih banyak yang disebut weight, dan cara lebih cepat menghitung kemiringannya.",
+          code: "from sklearn.linear_model import LinearRegression\n\n# satu list kecil berisi fitur untuk tiap rumah\nsizes = [[0.25], [0.5], [0.75], [1]]\nprices = [310, 490, 690, 910]\n\nmodel = LinearRegression()\nmodel.fit(sizes, prices)\n\nprint(round(model.intercept_)) # 100\nprint(round(model.coef_[0])) # 800",
         },
         {
           title: "Rumah yang lebih luas",
@@ -506,14 +507,14 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         {
           title: "Tebakan asal",
           prompt:
-            "Minimal, model harus lebih jago dari orang yang asal menyebut harga rata-rata untuk semua rumah. Tulis isi `averageOf`, supaya mengembalikan harga rata-rata dari kumpulan rumah mana pun",
+            "Minimal, model harus lebih jago dari baseline: orang yang asal menyebut harga rata-rata untuk semua rumah. Tulis isi `averageOf`, supaya mengembalikan harga rata-rata dari kumpulan rumah mana pun",
           cases: [
             "ada dua rumah, seharga 300 dan 500",
             "ada satu rumah, seharga 450",
           ],
           hints: [
             "Rata-rata itu totalnya dibagi jumlahnya",
-            "Jumlahkan harganya dengan loop, seperti {{jumlah langkah di Python|keranjang belanja di JavaScript}} Dasar. Harganya ada di slot 1 tiap baris",
+            "Jumlahkan harganya dengan loop, seperti {{langkah kaki harian di Python|keranjang belanja di JavaScript}} Dasar. Harganya ada di slot 1 tiap baris",
             "Mulai {{total|sum}} dari 0, tambahkan row[1] di dalam loop, dan setelahnya return {{total / len(rows)|sum / rows.length}}",
           ],
         },
@@ -575,6 +576,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
           title: "Biarkan dia belajar",
           prompt:
             "Di tiap putaran, `b` adalah kemiringan untuk `perSize`. Hitung sendiri yang untuk `start`, lalu gerakkan kedua kenop. Learning rate-nya juga kamu yang pilih. Ada 500 putaran untuk sampai ke sana",
+          cases: ["harga rumahnya lebih murah"],
           axes: SHRUNK,
           hints: [
             "Kemiringan untuk start itu setengah selisih dari dua loss: start 1 lebih tinggi dan start 1 lebih rendah, dengan perSize tetap. Lalu tiap kenop melawan kemiringannya sendiri",

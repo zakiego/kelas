@@ -3,6 +3,7 @@ import { definePath } from "../types"
 import {
   BIG,
   BY_SIZE,
+  CHEAPER,
   HOUSES,
   SARI,
   shrunk,
@@ -62,13 +63,17 @@ const SIZE_SLOPE = `function sizeSlope(start, perSize) {
   const below = loss(start, perSize - 1)
   return (above - below) / 2
 }`
-const SEEN_TWO = `${list("rows", shrunk(SARI.slice(0, 6)))}
+const seenTwo = (rows: Rows) => `${list("rows", rows)}
 
 ${LOSS_TWO}
 
 ${SIZE_SLOPE}`
 const repeat = (times: number) =>
   `for (let step = 0; step < ${times}; step = step + 1) {`
+const TRAIN = list("train", SOLD.slice(0, 6))
+const SARI_ROWS = shrunk(SARI.slice(0, 6))
+const learn = (rows: Rows) =>
+  `${seenTwo(rows)}\n\nlet start = 0\nlet perSize = 0\n\n${repeat(500)}\n  const b = sizeSlope(start, perSize)`
 const WALK_TWO = (steps: number) => `${repeat(steps)}
   const a = startSlope(start, perSize)
   const b = sizeSlope(start, perSize)`
@@ -694,7 +699,7 @@ const path = definePath({
             {
               kind: "read",
               title: "How far to jump",
-              body: "The slope says which way. You pick how much of it to use: multiply it by a small number, the learning rate. A hundredth was one choice. Too small, and you shuffle along and barely get anywhere. Too big, and every jump over the valley lands higher than the last. This walk is called gradient descent. Gradient means slope.",
+              body: "The slope says which way. You pick how much of it to use: multiply it by a small number, the learning rate. A hundredth was one choice. Too small, and you shuffle along and barely get anywhere. Too big, and every jump over the valley lands higher than the last. This walk is called gradient descent. The gradient is every knob's slope together.",
               figure: "strides",
             },
             {
@@ -774,7 +779,7 @@ const path = definePath({
             {
               kind: "read",
               title: "A touchy tap",
-              body: "Swap rooms for square meters, and a walk that worked blows up. One turn of the knob now moves a guess by up to 200 instead of 4, so the slopes are far bigger. It's a shower tap that goes from ice to boiling with one touch. The usual fix: divide every size by the biggest one, so they all land between 0 and 1.",
+              body: "Swap rooms for square meters, and a walk that worked blows up. One turn of the knob now moves a guess by up to 200, not 4, like a shower tap that jumps from ice to boiling. A tiny rate would help here, but not with two knobs on different scales. A simple fix is scaling: divide every size by the biggest one.",
               code: {
                 lang: "js",
                 src: "// square meters, biggest is 200\nconsole.log(50 / 200) // 0.25\nconsole.log(200 / 200) // 1",
@@ -1019,10 +1024,10 @@ const path = definePath({
             {
               kind: "read",
               title: "{{The same with a library|The same in Python}}",
-              body: "{{At work, nobody writes this loop. With scikit-learn,|Most people do this in Python.}} `fit` finds both knobs: `intercept_` is start, and `coef_` holds perSize. It doesn't walk, because for a straight line the best knobs can be calculated directly. Bigger models, like the ones behind chatbots, can't do that. They walk downhill too, with far more knobs, called weights, and a faster way to get the slopes.",
+              body: "{{You'd rarely write this loop yourself at work. With scikit-learn,|Most people do this in Python.}} `fit` finds both knobs: `intercept_` is start, and `coef_` holds perSize. It doesn't walk, because for a straight line the best knobs can be calculated directly. Bigger models, like the ones behind chatbots, can't do that. They walk downhill too, with far more knobs, called weights, and a faster way to get the slopes.",
               code: {
                 lang: "python",
-                src: "from sklearn.linear_model import LinearRegression\n\nsizes = [[0.25], [0.5], [0.75], [1]]\nprices = [310, 490, 690, 910]\n\nmodel = LinearRegression()\nmodel.fit(sizes, prices)\n\nprint(round(model.intercept_)) # 100\nprint(round(model.coef_[0])) # 800",
+                src: "from sklearn.linear_model import LinearRegression\n\n# one small list of features per house\nsizes = [[0.25], [0.5], [0.75], [1]]\nprices = [310, 490, 690, 910]\n\nmodel = LinearRegression()\nmodel.fit(sizes, prices)\n\nprint(round(model.intercept_)) # 100\nprint(round(model.coef_[0])) # 800",
               },
             },
             {
@@ -1081,28 +1086,28 @@ const path = definePath({
               kind: "write",
               title: "The lazy guess",
               prompt:
-                "A model should at least beat someone who says the same price for every house: the average. Write the inside of `averageOf`, so it gives back the average price of any set of houses",
+                "A model should at least beat a baseline: someone who says the same price for every house, the average. Write the inside of `averageOf`, so it gives back the average price of any set of houses",
               lang: "js",
               before: "function averageOf(rows) {",
-              after: `}\n\n${list("train", SOLD.slice(0, 6))}\nconsole.log(averageOf(train))`,
+              after: `}\n\n${TRAIN}\nconsole.log(averageOf(train))`,
               solution:
                 "  let sum = 0\n  for (const row of rows) {\n    sum = sum + row[1]\n  }\n  return sum / rows.length",
               expected: "600",
               cases: [
                 {
                   when: "there are two houses, for 300 and 500",
-                  after: "}\n\nconsole.log(averageOf([[50, 300], [100, 500]]))",
+                  after: `}\n\n${TRAIN}\nconsole.log(averageOf([[50, 300], [100, 500]]))`,
                   expected: "400",
                 },
                 {
                   when: "there's one house, for 450",
-                  after: "}\n\nconsole.log(averageOf([[90, 450]]))",
+                  after: `}\n\n${TRAIN}\nconsole.log(averageOf([[90, 450]]))`,
                   expected: "450",
                 },
               ],
               hints: [
                 "An average is the total divided by how many there are",
-                "Add up the prices with a loop, like the {{steps in Python|cart in JavaScript}} Basic. The price is in slot 1 of each row",
+                "Add up the prices with a loop, like the {{daily steps you added up in Python|cart in JavaScript}} Basic. The price is in slot 1 of each row",
                 "Start {{a total|a sum}} at 0, add row[1] in the loop, and after it return {{total / len(rows)|sum / rows.length}}",
               ],
             },
@@ -1162,7 +1167,7 @@ const path = definePath({
               kind: "write",
               title: "Get the houses ready",
               prompt:
-                "Each house is a size and a price, in no special order. Put the first 6 in `train`, with the size divided by 200, the biggest one there. Put the rest in `test` just as Sari wrote them",
+                "Each house is a size and a price, in no special order. Put the first 6 in `train`, with the size divided by 200, the biggest of those six. Put the rest in `test` just as Sari wrote them",
               lang: "js",
               before: `${list("houses", SARI)}\nconst train = []\nconst test = []\n`,
               after: "\nconsole.log(train.length, train[0])\nconsole.log(test)",
@@ -1215,18 +1220,25 @@ const path = definePath({
               prompt:
                 "Each round, `b` is the slope for `perSize`. Work out the one for `start` yourself, then move both knobs. You also pick the learning rate. It has 500 rounds to get there",
               lang: "js",
-              fold: SEEN_TWO,
-              before: `${SEEN_TWO}\n\nlet start = 0\nlet perSize = 0\n\n${repeat(500)}\n  const b = sizeSlope(start, perSize)`,
+              fold: seenTwo(SARI_ROWS),
+              before: learn(SARI_ROWS),
               after: ROUND_TWO,
               solution:
                 "  const above = loss(start + 1, perSize)\n  const below = loss(start - 1, perSize)\n  const a = (above - below) / 2\n  start = start - 0.5 * a\n  perSize = perSize - 0.5 * b",
               expected: "100 800",
+              cases: [
+                {
+                  when: "the houses cost less",
+                  before: learn(CHEAPER),
+                  expected: "50 400",
+                },
+              ],
               visual: {
                 kind: "plot",
                 axes: ["size, from 0 to 1", "price"],
                 x: [0, 1.25],
                 y: [0, 1000],
-                points: shrunk(SARI.slice(0, 6)),
+                points: SARI_ROWS,
                 line: "start + x * perSize",
                 score: "loss",
               },
@@ -1258,9 +1270,9 @@ const path = definePath({
                 {
                   when: "one miss is much bigger than the others",
                   before: verdict([
+                    [180, 420],
                     [60, 340],
                     [80, 420],
-                    [180, 420],
                   ]),
                   expected: "average",
                 },

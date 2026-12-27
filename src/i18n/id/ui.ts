@@ -242,6 +242,7 @@ export const ui: Ui = {
     pythonLoading: (percent) =>
       `Mengambil Python, ${percent}%. Ukurannya 5 MB, dan cuma sekali ini`,
     pythonStarting: "Menyalakan Python",
+    power: "^ bukan pangkat di Python. Pangkat ditulis **, misalnya 3 ** 2",
     oneWay: "Ini salah satu cara menulisnya. Sekarang ketik sendiri",
     untyped: (name) => `${name} belum punya type`,
     alsoWhen: (when, want, got) =>

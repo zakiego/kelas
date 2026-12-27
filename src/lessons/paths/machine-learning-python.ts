@@ -2,6 +2,7 @@ import type { PythonVersion } from "../types"
 import {
   BIG,
   BY_SIZE,
+  CHEAPER,
   HOUSES,
   SARI,
   shrunk,
@@ -54,13 +55,16 @@ const SIZE_SLOPE = `def size_slope(start, per_size):
     above = loss(start, per_size + 1)
     below = loss(start, per_size - 1)
     return (above - below) / 2`
-const SEEN_TWO = `${list("rows", shrunk(SARI.slice(0, 6)))}
+const seenTwo = (rows: Rows) => `${list("rows", rows)}
 
 ${LOSS_TWO}
 
 ${SIZE_SLOPE}`
 
 const repeat = (times: number) => `for step in range(${times}):`
+const SARI_ROWS = shrunk(SARI.slice(0, 6))
+const learn = (rows: Rows) =>
+  `${seenTwo(rows)}\n\nstart = 0\nper_size = 0\n\n${repeat(500)}\n    b = size_slope(start, per_size)`
 const ROUND_TWO = "\nprint(round(start), round(per_size))"
 
 const walk = (start: number, rate: number) => `${SEEN}
@@ -112,6 +116,7 @@ ${repeat(steps)}
     a = start_slope(start, per_size)
     b = size_slope(start, per_size)`
 
+const TRAIN = list("train", SOLD.slice(0, 6))
 const split = (rows: Rows) => `${list("houses", rows)}\ntrain = []\ntest = []\n`
 
 const score = (test: Rows, average: number) => `${list("test", test)}
@@ -408,16 +413,19 @@ export const pythonSteps: Record<
     },
     3: {
       before: "def average_of(rows):",
-      after: `\n${list("train", SOLD.slice(0, 6))}\nprint(average_of(train))`,
+      after: `\n${TRAIN}\nprint(average_of(train))`,
       solution:
         "    total = 0\n    for row in rows:\n        total = total + row[1]\n    return total / len(rows)",
       expected: "600.0",
       cases: [
         {
-          after: "\nprint(average_of([[50, 300], [100, 500]]))",
+          after: `\n${TRAIN}\nprint(average_of([[50, 300], [100, 500]]))`,
           expected: "400.0",
         },
-        { after: "\nprint(average_of([[90, 450]]))", expected: "450.0" },
+        {
+          after: `\n${TRAIN}\nprint(average_of([[90, 450]]))`,
+          expected: "450.0",
+        },
       ],
     },
     4: {
@@ -458,12 +466,13 @@ export const pythonSteps: Record<
       ],
     },
     4: {
-      fold: SEEN_TWO,
-      before: `${SEEN_TWO}\n\nstart = 0\nper_size = 0\n\n${repeat(500)}\n    b = size_slope(start, per_size)`,
+      fold: seenTwo(SARI_ROWS),
+      before: learn(SARI_ROWS),
       after: ROUND_TWO,
       solution:
         "    above = loss(start + 1, per_size)\n    below = loss(start - 1, per_size)\n    a = (above - below) / 2\n    start = start - 0.5 * a\n    per_size = per_size - 0.5 * b",
       expected: "100 800",
+      cases: [{ before: learn(CHEAPER), expected: "50 400" }],
       plot: { line: "start + x * per_size" },
     },
     5: {
@@ -481,9 +490,9 @@ export const pythonSteps: Record<
         },
         {
           before: verdict([
+            [180, 420],
             [60, 340],
             [80, 420],
-            [180, 420],
           ]),
           expected: "average",
         },

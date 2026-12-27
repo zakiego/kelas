@@ -53,4 +53,13 @@ export const SARI: Rows = [
   [140, 680],
   [90, 440],
 ]
+// The same sizes for less money, already shrunk. The best line is 50 + 400.
+export const CHEAPER: Rows = [
+  [0.4, 180],
+  [1, 470],
+  [0.25, 180],
+  [0.6, 300],
+  [0.8, 350],
+  [0.55, 260],
+]
 export const shrunk = (rows: Rows): Rows => rows.map(([x, y]) => [x / 200, y])

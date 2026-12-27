@@ -291,17 +291,20 @@ for (const [p, path] of english.paths.entries()) {
           bad(where, "the code differs, not only its comments")
         const read = prose ? [mine.code.src] : comments(mine.code.src)
         for (const line of read) {
-          const left = ENGLISH.exec(strip(line))
+          const left = ENGLISH.exec(
+            strip(
+              block.code.lang === "python" ? line.replace(PYTHON, " ") : line
+            )
+          )
           if (left) bad(where, `English word "${left[0]}" in code: ${line}`)
         }
       }
       if (block.kind === "sort")
         for (const b of [block, mine]) checkSort(where, b)
       if (block.kind !== "write") continue
-      // Folded code is only hidden, so it has to be the start of what runs.
-      for (const { before } of [block, ...(block.cases ?? [])])
-        if (block.fold && before && !before.startsWith(block.fold))
-          bad(where, "folds code that isn't at the start")
+      // Folded code is only hidden, so it has to be the start of what's on screen.
+      if (block.fold && !block.before?.startsWith(block.fold))
+        bad(where, "folds code that isn't at the start")
       // Names in backticks have to be real: from the code or the output.
       const known = [block.before, block.after, block.solution, block.expected]
         .concat(

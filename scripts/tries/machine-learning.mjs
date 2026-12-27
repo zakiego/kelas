@@ -4,6 +4,7 @@ const at = (step) => `machine-learning/${step}`
 const python = {
   "rules-or-examples step 2": {
     right: [
+      "    return 450 / 3 * rooms",
       "    return 150 * rooms",
       "    price = 0\n    for r in range(rooms):\n        price += 150\n    return price",
     ],
@@ -72,6 +73,7 @@ const python = {
       "print((house[0] * per_room - house[1]) ** 2)",
     ],
     wrong: [
+      "miss = house[0] * per_room - house[1]\nprint(miss ^ 2)",
       "miss = house[0] * per_room - house[1]\nprint(miss)",
       "miss = house[0] * per_room - house[1]\nprint(miss * 2)",
       "miss = house[1] * per_room - house[0]\nprint(miss * miss)",
@@ -120,6 +122,7 @@ const python = {
   },
   "which-way-is-down step 4": {
     right: [
+      "    return (loss(per_room - 1) - loss(per_room + 1)) / -2",
       "    return (loss(per_room + 1) - loss(per_room - 1)) / 2",
       "    up = loss(per_room + 1)\n    down = loss(per_room - 1)\n    return 0.5 * (up - down)",
       "    return (loss(per_room + 2) - loss(per_room - 2)) / 4",
@@ -163,6 +166,7 @@ const python = {
   "step-size step 3": {
     right: ["rate = 0.01", "rate = 0.025", "rate = 1 / 50"],
     wrong: [
+      "rate = 0,02",
       "rate = 0.04",
       "rate = 0.001",
       "rate = 0.1",
@@ -201,6 +205,7 @@ const python = {
   },
   "same-scale step 4": {
     right: [
+      "    return round(size / biggest * per_size)",
       "    return size / biggest * per_size",
       "    small = size / biggest\n    return small * per_size",
       "    return per_size * (size / biggest)",
@@ -326,6 +331,7 @@ const python = {
       "    up = loss(start + 1, per_size)\n    down = loss(start - 1, per_size)\n    start = start - 0.3 * (up - down) / 2\n    per_size = per_size - 0.3 * b",
     ],
     wrong: [
+      "    start = 100\n    per_size = 800",
       "    start = start - 0.5 * b\n    per_size = per_size - 0.5 * b",
       "    a = (loss(start + 1, per_size) - loss(start - 1, per_size)) / 2\n    start = start - 0.001 * a\n    per_size = per_size - 0.001 * b",
       "    a = (loss(start + 1, per_size) - loss(start - 1, per_size)) / 2\n    start = start - 2 * a\n    per_size = per_size - 2 * b",
@@ -339,6 +345,7 @@ const python = {
       'for row in test:\n    a = row[1] - (start + (row[0] / 200) * per_size)\n    b = row[1] - average\n    model_sum = model_sum + a * a\n    average_sum = average_sum + b * b\nbest = "average"\nif model_sum / len(test) < average_sum / len(test):\n    best = "model"\nprint(best)',
     ],
     wrong: [
+      'for row in test:\n    guess = start + (row[0] / 200) * per_size\n    miss = guess - row[1]\n    model_sum = miss * miss\n    other = average - row[1]\n    average_sum = other * other\nif model_sum < average_sum:\n    print("model")\nelse:\n    print("average")',
       'print("model")',
       'for row in test:\n    guess = start + row[0] * per_size\n    miss = guess - row[1]\n    model_sum = model_sum + miss * miss\n    other = average - row[1]\n    average_sum = average_sum + other * other\nif model_sum < average_sum:\n    print("model")\nelse:\n    print("average")',
       'for row in test:\n    guess = start + (row[0] / 200) * per_size\n    model_sum = model_sum + abs(guess - row[1])\n    average_sum = average_sum + abs(average - row[1])\nif model_sum < average_sum:\n    print("model")\nelse:\n    print("average")',
@@ -627,6 +634,7 @@ const javascript = {
       `  const rate = 0.6\n  ${slopes}\n  perSize = perSize - rate * b\n  start = start - rate * a`,
     ],
     wrong: [
+      "  start = 100\n  perSize = 800",
       "  start = start - 0.5 * b\n  perSize = perSize - 0.5 * b",
       `  ${slopes}\n  start = start - 2 * a\n  perSize = perSize - 2 * b`,
       `  ${slopes}\n  start = start - 0.001 * a\n  perSize = perSize - 0.001 * b`,
@@ -638,6 +646,7 @@ const javascript = {
       'for (const row of test) {\n  const a = row[1] - (start + (row[0] / 200) * perSize)\n  const b = row[1] - average\n  modelSum = modelSum + a * a\n  averageSum = averageSum + b * b\n}\nif (averageSum > modelSum) {\n  console.log("model")\n} else {\n  console.log("average")\n}',
     ],
     wrong: [
+      'for (const row of test) {\n  modelSum = (start + (row[0] / 200) * perSize - row[1]) ** 2\n  averageSum = (average - row[1]) ** 2\n}\nconsole.log(modelSum < averageSum ? "model" : "average")',
       'console.log("model")',
       'for (const row of test) {\n  modelSum += Math.abs(start + (row[0] / 200) * perSize - row[1])\n  averageSum += Math.abs(average - row[1])\n}\nconsole.log(modelSum < averageSum ? "model" : "average")',
       'for (const row of test) {\n  modelSum += (start + row[0] * perSize - row[1]) ** 2\n  averageSum += (average - row[1]) ** 2\n}\nconsole.log(modelSum < averageSum ? "model" : "average")',
