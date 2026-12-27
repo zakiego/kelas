@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { useWords } from "@/i18n"
 import { words } from "./figures/words/web"
 import {
+  Badge as Sign,
   Label,
   Move,
   SceneFigure,
@@ -1362,104 +1363,356 @@ function ReceiptScene({ at, wide }: SceneProps) {
   )
 }
 
-// Permission: the answer arrives either way. The browser only opens it for a page when
-// it says so, and someone without a browser never gets asked.
+// Permission: the answer arrives either way, as a cake. The browser holds it outside its
+// own window until the label names the page inside. Without a browser nobody reads it.
+const placeOfPermission = (wide: boolean) =>
+  wide
+    ? {
+        browser: [120, 232] as Point,
+        hut: [548, 186] as Point,
+        from: [296, 68] as Point,
+        to: [448, 62] as Point,
+        sag: 9,
+        hand: [271, 186] as Point,
+        ledges: [
+          [330, 226],
+          [420, 180],
+        ] as [Point, Point],
+      }
+    : {
+        browser: [112, 356] as Point,
+        hut: [82, 152] as Point,
+        from: [262, 166] as Point,
+        to: [178, 48] as Point,
+        sag: 7,
+        hand: [264, 296] as Point,
+        // Seen in a mirror, see below.
+        ledges: [
+          [330, 350],
+          [130, 146],
+        ] as [Point, Point],
+      }
+
+// The page is somebody of its own, about 62 tall: a sheet with a green title.
+const PageMan = ({
+  mood,
+  reach,
+  delay = 0,
+}: {
+  mood: "calm" | "sad" | "happy"
+  // Where the hands go: resting, up against the window, or around a cake.
+  reach: "rest" | "glass" | "hold"
+  delay?: number
+}) => {
+  const arms = {
+    rest: ["M-21-30L-29-18", "M21-30L29-18"],
+    glass: ["M-21-32L-28-40", "M21-34L36-42M21-26L36-24"],
+    hold: ["M-21-28L-8-16", "M21-28L36-14"],
+  }[reach]
+  return (
+    <>
+      <path
+        d="M-9-8V0M9-8V0"
+        stroke={ink.dark}
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+      <rect
+        x={-22}
+        y={-62}
+        width={44}
+        height={56}
+        rx={4}
+        fill={ink.paper}
+        stroke={ink.dark}
+        strokeWidth={2}
+      />
+      <path d="M-21-50V-57Q-21-61-17-61H17Q21-61 21-57V-50Z" fill={ink.green} />
+      <circle cx={-4} cy={-37} r={2.4} fill={ink.dark} />
+      <circle cx={11} cy={-37} r={2.4} fill={ink.dark} />
+      <g
+        style={{ transition: `opacity 0s ${delay}ms` }}
+        transform="translate(3.500 -27)"
+      >
+        <path
+          d={
+            mood === "sad"
+              ? "M-5 4Q0-2 5 4"
+              : mood === "happy"
+                ? "M-6-1Q0 9 6-1Z"
+                : "M-4 0Q0 3 4 0"
+          }
+          fill={mood === "happy" ? ink.dark : "none"}
+          stroke={ink.dark}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+      {arms.map((d) => (
+        <path
+          key={d}
+          d={d}
+          fill="none"
+          stroke={ink.dark}
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
+      ))}
+    </>
+  )
+}
+
+// A cake on a board with a name on it. An empty board names nobody.
+const Labeled = ({ name }: { name: boolean }) => (
+  <>
+    <rect
+      x={-45}
+      y={-20}
+      width={90}
+      height={21}
+      rx={3}
+      fill={ink.paper}
+      stroke={ink.dark}
+      strokeWidth={1.8}
+    />
+    <path
+      d="M-34-9.500H34"
+      stroke={ink.gap}
+      strokeWidth={2}
+      strokeDasharray="6 4"
+      opacity={name ? 0 : 1}
+    />
+    {name && (
+      <Label at={[0, -5.3]} size={12} fill={ink.dark} mono>
+        app.example
+      </Label>
+    )}
+    <g transform="translate(0 -21) scale(1.1)">
+      <Cake />
+    </g>
+  </>
+)
+
 function PermissionScene({ at, wide }: SceneProps) {
-  const p = placeOf(wide)
+  const p = placeOfPermission(wide)
+  const [w, h] = wide ? PERMISSION.wide : PERMISSION.narrow
   const way = along(p.from, p.to, p.sag)
   const back = [...way].reverse()
-  const fox = at === 3
+  // What rides along stands on the floor of the car.
+  const ride = (points: Point[]) => points.map(([x, y]): Point => [x, y + RIDE])
+  const [bx, by] = p.browser
+  const fox = at === 4
+  const named = at > 2
+  // It's the server that writes the name.
+  const pencil = (
+    <Move to={[0, 0]} show={at === 3}>
+      <g transform={`rotate(${wide ? 35 : -35}) scale(1.2)`}>
+        <path
+          d="M-4-26H4V4L0 12-4 4Z"
+          fill={ink.yellow}
+          stroke={ink.dark}
+          strokeWidth={1.8}
+          strokeLinejoin="round"
+        />
+        <path d="M-1.500 9H1.500L0 12Z" fill={ink.dark} />
+        <path
+          d="M-4-26H4V-20H-4Z"
+          fill={ink.red}
+          stroke={ink.dark}
+          strokeWidth={1.8}
+        />
+      </g>
+    </Move>
+  )
+  const valley = (
+    <Valley w={w} h={h} left={p.ledges[0]} right={p.ledges[1]} sun={0.5} />
+  )
   return (
-    <Across
-      wide={wide}
-      hut={
+    <>
+      {/* On a phone the bakery is on the left, so there's room for the cake on the right. */}
+      {wide ? (
+        valley
+      ) : (
+        <g transform={`translate(${w} 0) scale(-1 1)`}>{valley}</g>
+      )}
+      <g transform={at0(p.to)}>
+        <Mast tall={p.ledges[1][1] - p.to[1] + 2} />
+      </g>
+      <g transform={at0(p.hut)}>
         <Hut name="api.example">
           <Bear
-            eyes={-1}
+            eyes={wide ? -1 : 1}
             mood="happy"
-            left={at === 0 ? 105 : 14}
-            delay={at === 0 ? 600 : 0}
+            left={wide && at < 4 ? 105 : 14}
+            right={!wide && at < 4 ? -105 : -14}
+            inLeft={wide && pencil}
+            inRight={!wide && pencil}
           />
         </Hut>
-      }
-      front={
-        <>
-          <Move to={fox ? [-30, 0] : [0, 0]} show={!fox}>
-            <Browser
-              eyes={at === 0 ? 1 : 0.6}
-              mood={at === 2 ? "happy" : "calm"}
-              right={at === 0 ? -14 : at === 1 ? -150 : -100}
-              inRight={
-                <Move to={[4, -8]} show={at === 1}>
-                  <Envelope s={1.15} />
-                </Move>
-              }
-            >
-              <Move to={[0, 0]} show={at < 2}>
-                <rect
-                  x={-27}
-                  y={-20}
-                  width={54}
-                  height={9}
-                  rx={2}
-                  fill={ink.green}
-                />
-                <circle cx={-7} cy={0} r={2} fill={ink.dark} />
-                <circle cx={7} cy={0} r={2} fill={ink.dark} />
-                <path
-                  d={at ? "M-5 12Q0 7 5 12" : "M-4 9Q0 12 4 9"}
-                  fill="none"
-                  stroke={ink.dark}
-                  strokeWidth={1.8}
-                  strokeLinecap="round"
-                />
-              </Move>
-              <Move to={[0, 0]} show={at === 2} delay={at === 2 ? 300 : 0}>
-                <Page accent={ink.green} />
-              </Move>
-            </Browser>
-          </Move>
-          <Move to={wide ? [54, -96] : [62, -104]} show={at === 1}>
-            <Slip w={44}>???</Slip>
-          </Move>
-          <Move to={wide ? [54, -96] : [62, -104]} show={at === 2}>
-            <Slip w={92}>app.example</Slip>
-          </Move>
-          <Move to={fox ? [0, 0] : [30, 0]} show={fox} delay={fox ? 200 : 0}>
-            <Fox
-              mood="happy"
-              eyes={1}
-              left={14}
-              right={-130}
-              inRight={
-                <Move to={[4, -4]}>
-                  <Sheet accent={ink.green} />
-                </Move>
-              }
-            />
-          </Move>
-          <Move to={[0, wide ? 34 : 17]} show={!fox}>
-            <Label at={[0, 0]} size={13} fill={ink.paper} mono>
-              app.example
-            </Label>
-          </Move>
-        </>
-      }
-    >
+      </g>
+      <Cable from={p.from} to={p.to} sag={p.sag} />
+      <g transform={at0(p.from)}>
+        <Mast tall={p.ledges[0][1] - p.from[1] + 2} />
+      </g>
       <Move
         to={at === 0 ? p.to : p.from}
-        via={
-          at === 0 ? way : at === 1 ? back : fox ? [...way, ...back] : undefined
-        }
-        ms={fox ? 1000 : 800}
+        via={at === 0 ? way : at === 1 || at === 3 ? back : undefined}
+        ms={800}
       >
-        <Car>
+        <Car w={102} h={58}>
           <Move to={[0, 0]} show={at === 0}>
-            <Envelope />
+            <Envelope s={1.4} />
           </Move>
         </Car>
       </Move>
-    </Across>
+      <Move to={fox ? [bx - 40, by] : [bx, by]} show={!fox}>
+        <Window
+          mood={at === 2 ? "calm" : at === 3 ? "happy" : "calm"}
+          eyes={at === 3 ? 0 : 1}
+          arm={at === 2 ? [p.hand[0] - bx, p.hand[1] - by] : undefined}
+        >
+          <Move
+            to={[at === 2 ? 38 : at === 3 ? -22 : -8, 0]}
+            delay={at === 2 ? 300 : 0}
+          >
+            <g transform="scale(1.25)">
+              <PageMan
+                mood={at === 2 ? "sad" : at === 3 ? "happy" : "calm"}
+                reach={at === 2 ? "glass" : at === 3 ? "hold" : "rest"}
+              />
+            </g>
+          </Move>
+        </Window>
+      </Move>
+      <Move
+        to={fox ? [bx + 14, by] : [bx + 60, by]}
+        show={fox}
+        delay={fox ? 200 : 0}
+      >
+        <g transform="scale(1.7)">
+          <Fox
+            mood="happy"
+            eyes={1}
+            left={50}
+            right={-95}
+            inLeft={<Envelope s={0.8} />}
+          />
+        </g>
+      </Move>
+      {/* The answer itself. It's the same cake all the way. */}
+      <Move
+        to={
+          at === 0
+            ? [p.to[0], p.to[1] + RIDE]
+            : at === 1
+              ? [p.from[0], p.from[1] + RIDE]
+              : at === 2
+                ? p.hand
+                : at === 3
+                  ? [bx + 38, by - 27]
+                  : [bx + 94, by - 62]
+        }
+        via={
+          at === 1 ? ride(back) : at === 3 ? [...ride(back), p.hand] : undefined
+        }
+        show={at > 0}
+        ms={at === 3 ? 1300 : 800}
+      >
+        <Labeled name={named} />
+      </Move>
+      <Move
+        to={[bx + 98, by - 78]}
+        show={at === 2}
+        scale={at === 2 ? 1 : 0.4}
+        ease="pop"
+        delay={at === 2 ? 600 : 0}
+      >
+        <Sign kind="no" fill={ink.red} line={ink.paper} />
+      </Move>
+    </>
+  )
+}
+// How far under the cable the floor of the car is.
+const RIDE = 64
+const PERMISSION = { narrow: [320, 376], wide: [640, 256] } as const
+
+// The browser as big as a shop window, 196 wide, with its eyes and the address in the
+// bar. Whoever stands on 0,0 inside is behind the glass.
+function Window({
+  mood,
+  eyes,
+  arm,
+  children,
+}: {
+  mood: "calm" | "happy"
+  eyes: number
+  // Where the hand is, when it holds something outside.
+  arm?: Point
+  children: ReactNode
+}) {
+  return (
+    <>
+      <path
+        d="M-52-16V0M52-16V0"
+        stroke={ink.dark}
+        strokeWidth={13}
+        strokeLinecap="round"
+      />
+      <rect
+        x={-98}
+        y={-172}
+        width={196}
+        height={160}
+        rx={13}
+        fill={ink.blue}
+        stroke={ink.dark}
+        strokeWidth={2.6}
+      />
+      <g transform="translate(-66 -152)">
+        {[-11, 11].map((x) => (
+          <g key={x}>
+            <circle cx={x} r={7.5} fill={ink.paper} />
+            <Move to={[x + eyes * 3, 1]}>
+              <circle r={3.8} fill={ink.dark} />
+            </Move>
+          </g>
+        ))}
+        <path
+          d={mood === "happy" ? "M-6 9Q0 16 6 9Z" : "M-4 11Q0 13 4 11"}
+          fill={mood === "happy" ? ink.dark : "none"}
+          stroke={ink.dark}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+      <rect
+        x={-34}
+        y={-162}
+        width={120}
+        height={21}
+        rx={10.5}
+        fill={ink.paper}
+      />
+      <Label at={[26, -147.5]} size={12.5} fill={ink.dark} mono>
+        app.example
+      </Label>
+      <rect x={-89} y={-133} width={178} height={112} rx={6} fill={ink.sky} />
+      <path d="M-89-36H89V-27Q89-21 83-21H-83Q-89-21-89-27Z" fill={ink.soft} />
+      <g transform="translate(0 -25)">{children}</g>
+      {arm &&
+        [ink.dark, ink.blue].map((color, i) => (
+          <path
+            key={color}
+            d={`M98-52Q${(97 + arm[0]) / 2} ${arm[1] + 24} ${arm[0]} ${arm[1] + 9}M${arm[0] - 17} ${arm[1] + 6}H${arm[0] + 17}`}
+            fill="none"
+            stroke={color}
+            strokeWidth={i ? 10 : 14.6}
+            strokeLinecap="round"
+          />
+        ))}
+    </>
   )
 }
 
@@ -1503,6 +1756,6 @@ export const ReceiptFigure = figure(
 export const Permission = figure(
   "permission",
   PermissionScene,
-  sizes.narrow,
-  sizes.wide
+  PERMISSION.narrow,
+  PERMISSION.wide
 )

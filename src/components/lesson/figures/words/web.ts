@@ -159,20 +159,23 @@ const en = {
   permission: {
     captions: [
       "A page on app.example asks api.example for something. The request arrives",
-      "The answer is back, but it doesn't say that app.example may read it. So the browser keeps it closed",
-      "Now the answer says it: app.example may read this. The page gets it",
-      "Without a browser nobody checks. A fox walks up and reads the same answer",
+      "The answer comes all the way back. Where it says who may read it, nothing is filled in",
+      "So the browser keeps it outside. The page can't see what's in it",
+      "Now the server wrote app.example on it. That's this page, so the browser hands it over",
+      "Without a browser nobody looks at the name. A fox reads the same answer",
     ],
     actions: [
       "Send the answer",
+      "Give it to the page",
       "Write down who may read it",
       "Take away the browser",
     ],
     alt: [
-      "The browser shows a small page with a face, from app.example. A cable car with an envelope reaches a bakery called api.example",
-      "The browser holds a closed envelope up high, next to a note with three question marks. The small page looks sad",
-      "The note says app.example now, and the page shows what was in the envelope",
-      "The browser is gone. In its place stands a fox with the opened page in its hand",
+      "A big browser window with app.example in its bar and a small page standing inside. A cable car with an envelope reaches a bakery called api.example",
+      "The cable car is back at the browser, with a cake on a board. The line for a name on that board is empty",
+      "The browser holds the cake outside its window with one hand. There's a red cross in between, and the page behind the glass looks sad",
+      "The board says app.example, the same as the browser's bar. The page is happy and has the cake. The bear holds a pencil",
+      "The browser is gone. A fox stands there with an envelope and the cake, and the board still says app.example",
     ],
   },
 }
@@ -341,20 +344,23 @@ const id: typeof en = {
   permission: {
     captions: [
       "Halaman di app.example meminta sesuatu ke api.example. Request-nya sampai",
-      "Jawabannya sudah kembali, tapi tidak tertulis kalau app.example boleh membacanya. Jadi browser membiarkannya tertutup",
-      "Sekarang tertulis di jawabannya: app.example boleh membaca ini. Halamannya mendapatkannya",
-      "Tanpa browser, tidak ada yang memeriksa. Seekor rubah datang dan membaca jawaban yang sama",
+      "Jawabannya sampai kembali ke browser. Tapi di bagian siapa yang boleh membacanya, belum ada nama",
+      "Jadi browser menahannya di luar. Halamannya tidak bisa melihat isinya",
+      "Sekarang server menulis app.example di situ. Itu halaman ini, jadi browser memberikannya",
+      "Tanpa browser, tidak ada yang melihat namanya. Seekor rubah membaca jawaban yang sama",
     ],
     actions: [
       "Kirim jawabannya",
+      "Berikan ke halamannya",
       "Tulis siapa yang boleh baca",
       "Singkirkan browsernya",
     ],
     alt: [
-      "Browser menampilkan halaman kecil berwajah, dari app.example. Kereta gantung berisi amplop sampai di toko bernama api.example",
-      "Browser mengangkat amplop yang masih tertutup, di sebelah catatan dengan tiga tanda tanya. Halaman kecilnya terlihat sedih",
-      "Di catatannya sekarang tertulis app.example, dan halamannya menampilkan isi amplop tadi",
-      "Browsernya tidak ada. Di tempatnya berdiri seekor rubah yang memegang halaman yang sudah terbuka",
+      "Jendela browser besar dengan app.example di bilahnya, dan halaman kecil berdiri di dalamnya. Kereta gantung berisi amplop sampai di toko bernama api.example",
+      "Kereta gantungnya sudah kembali di dekat browser, membawa kue di atas papan. Tempat nama di papan itu masih kosong",
+      "Browser menahan kue itu di luar jendelanya dengan satu tangan. Di antaranya ada tanda silang merah, dan halaman di balik kaca terlihat sedih",
+      "Di papannya tertulis app.example, sama seperti di bilah browser. Halamannya senang dan mendapat kuenya. Beruangnya memegang pensil",
+      "Browsernya tidak ada. Seekor rubah berdiri di sana memegang amplop dan kuenya, dan di papannya masih tertulis app.example",
     ],
   },
 }
