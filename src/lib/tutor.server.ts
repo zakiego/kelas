@@ -66,6 +66,10 @@ function describe(block: Block, i: number) {
         `Expected output: ${block.expected}`,
         block.cases &&
           `It also has to work when: ${block.cases.map((c) => c.when).join("; ")}`,
+        block.tests === "mine" &&
+          `This step is about tests (Vitest). The learner writes them. They have to ${block.red ? "fail on the given code, because it has the bug" : "pass on the given code"}${block.copies ? `, and are run on other copies of it that the learner can't see: ${block.copies.map((c) => `${c.bad ? "broken, so a test has to fail" : "still right, so every test has to pass"}: ${c.say}`).join("; ")}` : ""}. After a run the learner sees which copies slipped through.`,
+        block.tests === "given" &&
+          "The learner writes the code, and the given tests have to pass.",
         block.work &&
           `It also has to be quick enough. With ${block.work.when} the solution takes ${block.work.enough} steps, and more than ${block.work.most} is refused. A step is one round of a loop, one call of a function to itself, or one item that a built-in like includes, slice or sort goes through.`,
         `Hints shown in the lesson, one per wrong try: ${block.hints.join(" | ")}`,

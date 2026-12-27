@@ -37,7 +37,20 @@ export type WriteBlock = {
   file?: string
   // One right way to write the learner's part.
   solution: string
+  // What it prints. Leave it empty in a step with `tests`.
   expected: string
+  // A js step with tests, that imports from "vitest" (see src/lib/test-lite.ts). With
+  // "mine" the learner writes them, in `file`, for the code in `files`. With "given"
+  // they write the code in `file`, and the tests are the file in `files` that ends with
+  // .test.js. Each of the `cases` has other tests then.
+  tests?: "mine" | "given"
+  // The code on screen has the bug, so the learner's tests have to fail on it, and pass
+  // on a copy that's fixed.
+  red?: true
+  // Other copies of the code the learner writes tests for. Their tests have to pass on
+  // the step's own files and on every copy that still works, and one has to fail on
+  // every `bad` one. `say` is what's different, in a few words.
+  copies?: { say: string; bad?: true; files: GivenFile[] }[]
   // The same code again with other given code, so an answer that only fits the
   // values on screen doesn't pass. `when` finishes "It should also work when".
   cases?: {

@@ -138,7 +138,7 @@ const linker = (files, console) => {
   const made = new Map(), ready = new Set()
   const get = (from) => {
     const name = from.replace(/^\.\//, "")
-    if (!from.startsWith("./") || !Object.hasOwn(files, name)) throw fault("noFile", from)
+    if ((!from.startsWith("./") && from !== "vitest") || !Object.hasOwn(files, name)) throw fault("noFile", from)
     if (!made.has(name)) {
       const exports = {}
       made.set(name, exports)
@@ -157,7 +157,7 @@ const linker = (files, console) => {
     }
     return compile(src, ["require", "exports", "console"], top)((from) => get(from)[0], exports, console)
   }
-  return (name) => run(name, {}, true)
+  return { run: (name) => run(name, {}, true), tests: () => made.get("vitest")?.$run() }
 }
 
 // With a "most", the steps are counted, and the code stops when it takes more of them.
@@ -166,7 +166,7 @@ const runScript = ({ id, src, files, most }) => {
   lost = new Map()
   open = new Set()
   const logs = []
-  let error, waiting = false, turns = 0
+  let error, tests, waiting = false, turns = 0
   const tally = most ? makeTally(most) : null
   // Too many steps isn't an error of its own. The count says it.
   fail = (e) => { if (!tally?.stopped(e)) error ??= msg(e) }
@@ -176,10 +176,11 @@ const runScript = ({ id, src, files, most }) => {
   const finish = () => {
     if (!error && lost.size) {
       const [reason] = lost.values()
-      error = { key: "unhandled", args: [String(reason?.message ?? reason)] }
+      // An expect that failed after its test was over.
+      error = reason?.fault ? { key: "testLate", args: [] } : { key: "unhandled", args: [String(reason?.message ?? reason)] }
     }
     if (!error && waiting) error = { key: "neverSettles", args: [] }
-    self.postMessage({ id, logs, error, pending: open.size > 0, ...(tally && { steps: tally.report() }) })
+    self.postMessage({ id, logs, error, pending: open.size > 0, tests, ...(tally && { steps: tally.report() }) })
   }
   const next = () => {
     const t = due()
@@ -201,7 +202,11 @@ const runScript = ({ id, src, files, most }) => {
   }
 
   try {
-    const out = files ? linker(files, console)("main.js") : compile(src, ["console", ...(tally ? ["$steps"] : [])])(console, tally)
+    const linked = files && linker(files, console)
+    let out = linked ? linked.run("main.js") : compile(src, ["console", ...(tally ? ["$steps"] : [])])(console, tally)
+    // The file with the tests only says what they are. They run once it's done.
+    if (linked && Object.hasOwn(files, "vitest"))
+      out = (async (loaded) => { await loaded; tests = (await linked.tests()) ?? [] })(out)
     // Only a script that waits at the top gives back a promise of ours.
     if (out instanceof native.Promise) {
       waiting = true

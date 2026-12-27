@@ -20,6 +20,7 @@ type WriteText<TBlock> = {
   (TBlock extends { needs: object } ? { needs: string } : unknown) &
   // Finishes "Dengan", like "1.000 nama".
   (TBlock extends { work: object } ? { work: string } : unknown) &
+  (TBlock extends { copies: infer C } ? { copies: Each<C> } : unknown) &
   (TBlock extends { visual: { axes: unknown } }
     ? { axes: [x: string, y: string] }
     : unknown)
@@ -107,6 +108,7 @@ type AnyBlockText = {
   again?: string[]
   needs?: string
   work?: string
+  copies?: string[]
   axes?: [x: string, y: string]
 }
 export type AnyPathText = Omit<PathText<Path>, "levels" | "lessons"> & {
@@ -126,6 +128,7 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
     again,
     needs,
     work,
+    copies,
     axes,
     code,
     python,
@@ -148,6 +151,8 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
       }
     if (out.needs && needs) out.needs = { ...out.needs, say: needs }
     if (out.work && work) out.work = { ...out.work, when: work }
+    if (out.copies && copies)
+      out.copies = out.copies.map((c, i) => ({ ...c, say: copies[i] }))
     if (out.visual?.kind === "plot" && axes)
       out.visual = { ...out.visual, axes }
   }

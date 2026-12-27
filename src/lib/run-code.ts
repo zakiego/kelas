@@ -3,6 +3,7 @@ import { headersToJs } from "./cookie-lite"
 import { FAIL_RUNTIME, faultOf, type Fault } from "./fault"
 import { goToJs } from "./go-lite"
 import { SCRIPT_RUNNER } from "./script-runner"
+import { TEST_RUNTIME } from "./test-lite"
 import { UI_RUNTIME } from "./ui-lite"
 import { messagesToJs } from "./web-lite"
 
@@ -15,6 +16,9 @@ type ScriptResult = {
   // A promise was made that nothing resolved. That's only a mistake when the output
   // is wrong too.
   pending?: boolean
+  // What became of each test, in a step that has them. None when the file with the
+  // tests broke before they could run.
+  tests?: TestResult[]
   // Only when they were counted.
   steps?: Steps
 }
@@ -26,6 +30,7 @@ export type Steps = {
   // for making a new Set, Map or array out of a list.
   mostly?: { name: string; count: number }
 }
+export type TestResult = { name: string; fault?: Fault }
 // The files of a step by name. It starts with main.js.
 export type Files = Record<string, string>
 
@@ -191,10 +196,13 @@ const importsOf = (src: string) =>
     ],
   }))
 
-// Runs main.js, which can import from the other files.
-export async function runFiles(files: Files, timeoutMs = 2000) {
+// Runs main.js, which can import from the other files. With `tests`, it can import from
+// "vitest" too, and the tests in it run.
+export async function runFiles(files: Files, timeoutMs = 2000, tests = false) {
   const { transform } = await loadSucrase()
-  const ready: Record<string, object> = {}
+  const ready: Record<string, object> = tests
+    ? { vitest: { src: TEST_RUNTIME, imports: [] } }
+    : {}
   for (const [name, src] of Object.entries(files)) {
     try {
       const { code } = transform(src, {
@@ -213,6 +221,8 @@ export async function runFiles(files: Files, timeoutMs = 2000) {
   )
   if (res.error && "text" in res.error)
     res.error.text = ownNames(res.error.text)
+  for (const { fault } of res.tests ?? [])
+    if (fault && "key" in fault) fault.args = fault.args.map(ownNames)
   return res
 }
 

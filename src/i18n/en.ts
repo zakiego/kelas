@@ -284,6 +284,30 @@ export const en = {
       `It works here, but not with ${when}. Then it should print ${want}, and yours prints ${got || "nothing"}`,
     workError: (when: string, error: string) =>
       `It works here, but with ${when} it's an error: ${error}`,
+    // Steps with tests.
+    tests: {
+      yours: "Your tests",
+      given: "The tests",
+      none: "No test ran yet",
+      // The rows that say what the learner's tests have to do.
+      have: "Your tests have to",
+      pass: "Pass on the code that works",
+      red: "Fail on this code, because it has the bug",
+      still: "Pass when it's written another way",
+      catch: (n: number) =>
+        n === 1 ? "Fail on a broken copy" : `Fail on ${n} broken copies`,
+      // `say` comes from the lesson, like "an order of exactly 50 pays for shipping".
+      caught: (say: string) => `Caught: ${say}`,
+      slipped: (say: string) => `Slipped through: ${say}`,
+      kept: (say: string) => `Still passes: ${say}`,
+      broke: (say: string) => `Fails, but this copy works: ${say}`,
+      hidden: (when: string, fault = "") =>
+        `These tests pass, but it should also work when ${when}${fault && `. ${fault}`}`,
+      // Only for screen readers.
+      passed: "Passed.",
+      failed: "Failed.",
+      waiting: "Not checked yet.",
+    },
   },
 
   essay: {
@@ -427,6 +451,23 @@ export const en = {
     noFile: (name: string) =>
       `There's no file called ${name}. It starts with ./ and ends with .js`,
     noExport: (name: string, file: string) => `${file} doesn't export ${name}`,
+    // What a test says when it fails.
+    testWants: (want: string, got: string) => `Wanted ${want}, got ${got}`,
+    testWantsNot: (want: string) => `Wanted anything but ${want}`,
+    testIn: (want: string, got: string) => `Wanted ${want} in ${got}`,
+    testTwins: (want: string) =>
+      `Both are ${want}, but they're two different ones. toEqual compares what's inside`,
+    testNoError: () => "Wanted an error, but nothing went wrong",
+    testError: (message: string) => `Wanted no error, got: ${message}`,
+    testThrew: (message: string) => `It stopped with an error: ${message}`,
+    testNeedsFunction: () =>
+      "toThrow needs a function to call, like expect(() => pay(0))",
+    testNoCheck: (name: string) => `expect has no ${name}`,
+    testLate: () =>
+      "An expect failed after its test was already over. Is there an await missing?",
+    testEmpty: () => "This test has no function, so it checks nothing",
+    testSlow: (seconds: string) =>
+      `Took over ${seconds} seconds, and then a test counts as failed`,
     noPart: (part: string) => `There is no ${part} in what you return`,
     noThumb: () => "The switch has no thumb inside",
     ignoresOpen: () => "The dialog ignores open",

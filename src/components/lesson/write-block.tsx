@@ -15,6 +15,7 @@ import type { Kept } from "./kept"
 import { LivePlot } from "./live-plot"
 import { RunKeyTip, useRunKey } from "./run-key"
 import { CodeSnippet, RichText } from "./snippet"
+import { TestReport } from "./test-report"
 import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
 import type { Draft } from "@/lib/drafts"
@@ -216,7 +217,7 @@ export function WriteBlock({
       )}
     >
       {lang === "py" && running && <PythonWait />}
-      {grade && !right && !offline && (
+      {grade && !right && !offline && !block.tests && (
         <div
           className="mb-3 split:min-h-10 split:overflow-y-auto"
           aria-live="polite"
@@ -237,16 +238,24 @@ export function WriteBlock({
           )}
         </div>
       )}
-      <Label>
-        {right && <CheckIcon className="size-3.5 text-ok" aria-hidden="true" />}
-        {right ? ui.common.correct : t.shouldPrint}
-      </Label>
-      <p
-        className="[overflow-wrap:anywhere] whitespace-pre-wrap"
-        aria-live="polite"
-      >
-        {block.expected}
-      </p>
+      {(right || !block.tests) && (
+        <Label>
+          {right && (
+            <CheckIcon className="size-3.5 text-ok" aria-hidden="true" />
+          )}
+          {right ? ui.common.correct : t.shouldPrint}
+        </Label>
+      )}
+      {block.tests ? (
+        <TestReport block={block} grade={grade} solved={right} />
+      ) : (
+        <p
+          className="[overflow-wrap:anywhere] whitespace-pre-wrap"
+          aria-live="polite"
+        >
+          {block.expected}
+        </p>
+      )}
       {right && grade?.steps && (
         <p className="mt-2 font-sans text-[0.8125rem] text-foreground/80 tabular-nums">
           {workText(ui, block, grade.steps)}
