@@ -116,7 +116,7 @@ export function lex(src: string, lang: string): Token[] {
         modes.pop()
         template()
       } else push("op", i + 1)
-    } else if (c === "<" && lang === "tsx") {
+    } else if (c === "<" && (lang === "tsx" || lang === "jsx")) {
       const close = rest.startsWith("</")
       const tag = mode === "kids" || (/^<[\p{L}>]/u.test(rest) && starts())
       if (tag) modes.push(close ? "end-tag" : "tag")

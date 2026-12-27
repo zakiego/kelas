@@ -39,6 +39,10 @@ declare module "virtual:python-files" {
   export const files: PythonFiles
   export const info: Lockfile["info"]
 }
+declare module "virtual:react-file" {
+  // Where React for the worker is, see scripts/react.
+  export const url: string
+}
 declare module "virtual:lesson-files" {
   import type { PathSteps } from "@/lessons/text"
 

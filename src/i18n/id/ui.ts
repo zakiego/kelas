@@ -409,6 +409,18 @@ export const ui: Ui = {
     noExport: (name, file) => `${file} tidak meng-export ${name}`,
     noPart: (part) => `Tidak ada ${part} di yang kamu return`,
     noThumb: () => "Switch-nya belum punya thumb di dalam",
+    tagMismatch: (open, close) =>
+      `<${open}> ditutup dengan </${close}>, padahal harusnya </${open}>`,
+    tagOpen: (name) => `<${name}> belum ditutup. Tambahkan </${name}>`,
+    tagExtra: (name) => `</${name}> tidak punya <${name}> di depannya`,
+    drawsForever: () =>
+      "Layarnya digambar ulang tanpa henti. Ada yang mengganti state di setiap gambar, dan itu meminta gambar berikutnya",
+    noButton: (name) => `Tidak ada tombol atau kotak bernama ${name} di layar`,
+    notAButton: (name) =>
+      `${name} ada di layar, tapi bukan tombol, jadi keyboard tidak bisa menekannya`,
+    noField: (name) =>
+      `Tidak ada kolom isian bernama ${name}. Nama kolom datang dari label-nya`,
+    notOnScreen: (name) => `Tidak ada ${name} di layar`,
     ignoresOpen: () => "Dialog-nya tidak mengikuti open",
     appendText: () => "appendChild butuh elemen, bukan teks",
     insecureNone: () => "Browser menolak cookie SameSite=None tanpa Secure",

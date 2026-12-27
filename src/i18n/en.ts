@@ -427,6 +427,20 @@ export const en = {
     noExport: (name: string, file: string) => `${file} doesn't export ${name}`,
     noPart: (part: string) => `There is no ${part} in what you return`,
     noThumb: () => "The switch has no thumb inside",
+    // A tag without a name is a fragment.
+    tagMismatch: (open: string, close: string) =>
+      `<${open}> ends with </${close}>, and it needs </${open}>`,
+    tagOpen: (name: string) => `<${name}> never ends. It needs </${name}>`,
+    tagExtra: (name: string) => `</${name}> has no <${name}> before it`,
+    drawsForever: () =>
+      "It never stops drawing. Something changes state on every draw, and that asks for the next one",
+    noButton: (name: string) =>
+      `There's no button or box called ${name} on the screen`,
+    notAButton: (name: string) =>
+      `${name} is on the screen, but it isn't a button, so a keyboard can't press it`,
+    noField: (name: string) =>
+      `There's no field called ${name}. A field gets its name from a label`,
+    notOnScreen: (name: string) => `There's no ${name} on the screen`,
     ignoresOpen: () => "The dialog ignores open",
     appendText: () => "appendChild needs an element, not text",
     insecureNone: () => "Browsers refuse a SameSite=None cookie without Secure",

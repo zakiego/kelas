@@ -6,16 +6,19 @@ import { createServer } from "vite"
 import { loadPyodide } from "pyodide"
 import { lessonFiles } from "./lessons/plugin.ts"
 import { pythonFiles } from "./python/build-lib.ts"
+import { reactFile } from "./react/build.ts"
 
 // Runs the app's worker source in a Node thread.
 globalThis.Worker = class extends EventTarget {
   constructor(url) {
     super()
-    this.ready = resolveObjectURL(url)
-      .text()
-      .then((src) => {
-        const thread = new Thread(
-          `const { parentPort } = require("node:worker_threads")
+    this.ready = Promise.resolve(
+      url.startsWith("data:")
+        ? decodeURIComponent(url.slice(url.indexOf(",") + 1))
+        : resolveObjectURL(url).text()
+    ).then((src) => {
+      const thread = new Thread(
+        `const { parentPort } = require("node:worker_threads")
            const self = globalThis
            // The two events the runner listens to have other names in Node.
            const NODE = { unhandledrejection: "unhandledRejection", rejectionhandled: "rejectionHandled" }
@@ -26,13 +29,13 @@ globalThis.Worker = class extends EventTarget {
            self.postMessage = (m) => parentPort.postMessage(m)
            parentPort.on("message", (data) => self.onmessage({ data }))
            ;{${src}}`,
-          { eval: true }
-        )
-        thread.on("message", (data) => {
-          this.dispatchEvent(Object.assign(new Event("message"), { data }))
-        })
-        return thread
+        { eval: true }
+      )
+      thread.on("message", (data) => {
+        this.dispatchEvent(Object.assign(new Event("message"), { data }))
       })
+      return thread
+    })
   }
   postMessage(m) {
     void this.ready.then((t) => t.postMessage(m))
@@ -87,6 +90,21 @@ const pythonBoot = {
       : undefined,
 }
 
+// React comes straight from the build instead of over the network.
+globalThis.reactHere = async () => {
+  if (offline) throw new Error("Failed to fetch")
+  return reactFile()
+}
+const reactHere = {
+  name: "react-here",
+  enforce: "pre",
+  resolveId: (id) => (id === "./react-file" ? "\0react-file" : undefined),
+  load: (id) =>
+    id === "\0react-file"
+      ? "export const fetchReact = () => reactHere()"
+      : undefined,
+}
+
 // Makes every lazy import in src/lib fail, like on a dropped connection or after a
 // release took the file away.
 let offline = false
@@ -109,7 +127,7 @@ export const vite = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
   optimizeDeps: { noDiscovery: true },
   resolve: { tsconfigPaths: true },
-  plugins: [typeCheck, pythonBoot, failImports, lessonFiles()],
+  plugins: [typeCheck, pythonBoot, reactHere, failImports, lessonFiles()],
 })
 export const load = (path) => vite.ssrLoadModule(path)
 // The app gets this with the steps of a path that has Python.

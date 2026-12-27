@@ -13,7 +13,7 @@ export type ColorRun = [length: number, color: string]
 
 export type GivenFile = { name: string; src: string; folded?: true }
 
-export type WriteLang = "js" | "ts" | "tsx" | "go" | "http" | "py"
+export type WriteLang = "js" | "ts" | "tsx" | "jsx" | "go" | "http" | "py"
 
 // A step where the learner writes the code from an empty editor. It's checked by
 // running it, never by comparing text, so every correct way to write it passes.

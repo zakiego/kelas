@@ -3,6 +3,7 @@ import { PAGE_RUNTIME } from "./page-lite"
 import { python } from "./python"
 import {
   MOST_STEPS,
+  runComponent,
   runCounted,
   runFiles,
   runScript,
@@ -22,6 +23,8 @@ export type Grade = {
   error?: Fault
   // Why it's wrong, when the output alone doesn't show it.
   notes: Note[]
+  // What React says in the console, in its own words. The code still runs.
+  warnings?: string[]
   // How much work it was, for a step that counts it and an answer that's right.
   steps?: Steps
 }
@@ -82,8 +85,10 @@ function start(
   web = block.web
 ) {
   const { lang, page, sim } = block
+  const given = [...(block.files ?? []), ...files].map((f) => [f.name, f.src])
+  if (lang === "jsx")
+    return runComponent(src, Object.fromEntries(given), sim ?? "", web)
   if (block.files) {
-    const given = [...block.files, ...files].map((f) => [f.name, f.src])
     return runFiles({
       ...Object.fromEntries(given),
       [block.file ?? "main.js"]: src,
