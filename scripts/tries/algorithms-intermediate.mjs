@@ -43,11 +43,13 @@ export default {
   [`${p}/first-in-first-out step 5`]: {
     right: [
       "job.left--\nif (job.left) line.push(job)\nelse console.log(job.name)",
+      "if (job.left > 1) {\n  job.left = job.left - 1\n  line.push(job)\n} else {\n  console.log(job.name)\n}",
       "if (job.left === 1) {\n  console.log(job.name)\n} else {\n  line.push({ name: job.name, left: job.left - 1 })\n}",
     ],
     wrong: [
       "job.left = job.left - 1\nif (job.left > 0) line.push(job)\nconsole.log(job.name)",
       "console.log(job.name)",
+      "if (job.left > 0) {\n  job.left = job.left - 1\n  line.push(job)\n} else {\n  console.log(job.name)\n}",
       "while (job.left > 0) job.left = job.left - 1\nconsole.log(job.name)",
     ],
   },
@@ -105,7 +107,10 @@ export default {
   [`${p}/calls-itself step 4`]: {
     right: [
       "for (const r of comment.replies) deepest = Math.max(deepest, depth(r))\nreturn 1 + deepest",
-      "if (comment.replies.length === 0) return 1\nfor (const r of comment.replies) {\n  if (depth(r) > deepest) deepest = depth(r)\n}\nreturn deepest + 1",
+      "if (comment.replies.length === 0) return 1\nconst all = comment.replies.map(depth)\nreturn Math.max(...all) + 1",
+    ],
+    slow: [
+      "for (const r of comment.replies) {\n  if (depth(r) > deepest) deepest = depth(r)\n}\nreturn deepest + 1",
     ],
     wrong: [
       "for (const r of comment.replies) deepest = depth(r)\nreturn deepest + 1",
@@ -134,6 +139,7 @@ export default {
     wrong: [
       "while (i < a.length) {\n  out.push(a[i])\n  i = i + 1\n}",
       "out.push(a[i])\nout.push(b[j])",
+      "return a.concat(b).sort()",
       "for (const x of a) out.push(x)",
     ],
   },
@@ -141,7 +147,10 @@ export default {
     right: [
       "if (i < old.length && old[i] < now[j]) {\n  i++\n} else {\n  if (old[i] === now[j]) i++\n  else added.push(now[j])\n  j++\n}",
       "while (i < old.length && old[i] < now[j]) i = i + 1\nif (old[i] !== now[j]) added.push(now[j])\nj = j + 1",
+    ],
+    slow: [
       "if (!old.includes(now[j])) added.push(now[j])\nj = j + 1",
+      "if (!new Set(old).has(now[j])) added.push(now[j])\nj = j + 1",
     ],
     wrong: [
       "if (now[j] !== old[i]) added.push(now[j])\ni = i + 1\nj = j + 1",
@@ -153,9 +162,10 @@ export default {
     right: [
       "const a = mergeSort(left)\nconst b = mergeSort(right)\nreturn merge(a, b)",
       "return merge(mergeSort(right), mergeSort(left))",
-      "return list.sort((a, b) => a - b)",
     ],
     wrong: [
+      "return list.sort()",
+      "return list.sort((a, b) => a - b)",
       "return merge(left, right)",
       "merge(mergeSort(left), mergeSort(right))",
       "return mergeSort(merge(left, right))",
@@ -171,6 +181,7 @@ export default {
       "products.sort()",
       "products.sort((a, b) => a - b)",
       "products.sort((a, b) => b.price - a.price)",
+      "products.sort((a, b) => a.price < b.price)",
       "const sorted = [...products].sort((a, b) => a.price - b.price)",
     ],
   },
@@ -230,17 +241,18 @@ export default {
       "if (!steps.has(friend)) {\n  steps.set(friend, steps.get(name))\n  line.push(friend)\n}",
       "if (!steps.has(friend)) steps.set(friend, steps.get(name) + 1)",
       "steps.set(friend, steps.get(name) + 1)\nline.push(friend)",
+      "if (!steps.has(friend)) {\n  steps.set(friend, steps.get(name) + 1)\n  line.splice(turn, 0, friend)\n}",
     ],
   },
   [`${p}/ring-by-ring step 4`]: {
     right: [
-      "while (here !== start) {\n  way.push(cameFrom.get(here))\n  here = cameFrom.get(here)\n}",
-      "for (; here !== start; ) {\n  const from = cameFrom.get(here)\n  way.push(from)\n  here = from\n}",
+      "while (here) {\n  way.push(here)\n  here = cameFrom.get(here)\n}",
+      "for (; here !== null; here = cameFrom.get(here)) way.push(here)",
     ],
     wrong: [
-      "while (here !== start) {\n  way.push(here)\n  here = cameFrom.get(here)\n}",
-      "here = cameFrom.get(here)\nway.push(here)",
-      "while (here !== start) {\n  way.push(cameFrom.get(here))\n}",
+      "while (here !== null) {\n  here = cameFrom.get(here)\n  way.push(here)\n}",
+      "way.push(here)\nhere = cameFrom.get(here)",
+      "while (here !== null) {\n  way.push(here)\n}",
     ],
   },
   [`${p}/checkpoint-intermediate step 2`]: {
@@ -266,12 +278,27 @@ export default {
       "for (const other of next.get(room)) {\n  if (!cameFrom.has(other)) cameFrom.set(other, room)\n}",
     ],
   },
+  [`${p}/checkpoint-intermediate step 6`]: {
+    right: [
+      "wings.sort((a, b) => (countAll(a) < countAll(b) ? 1 : -1))",
+      "wings.sort((a, b) => countAll(a) - countAll(b)).reverse()",
+    ],
+    wrong: [
+      "wings.sort((a, b) => countAll(a) - countAll(b))",
+      "wings.sort((a, b) => b.objects - a.objects)",
+      "wings.sort(countAll)",
+      "wings.sort()",
+    ],
+  },
   [`${p}/checkpoint-intermediate step 4`]: {
     right: [
       'if (!cameFrom.has(goal)) return "no way"\nconst way = []\nfor (let r = goal; r !== null; r = cameFrom.get(r)) way.unshift(r)\nreturn way',
       'const way = [goal]\nif (cameFrom.get(goal) === undefined) return "no way"\nwhile (cameFrom.get(way[0]) !== null) way.unshift(cameFrom.get(way[0]))\nreturn way',
     ],
     wrong: [
+      'if (!cameFrom.has(goal)) return "no way"\nreturn [...cameFrom.keys()]',
+      'if (!cameFrom.has(goal)) return "no way"\nconst way = [goal]\nlet here = goal\nwhile (here !== null) {\n  here = cameFrom.get(here)\n  way.push(here)\n}\nreturn way.reverse()',
+      'if (!cameFrom.has(goal)) return "no way"\nconst way = [goal]\nlet here = goal\nwhile (here !== "hall") {\n  here = cameFrom.get(here)\n  way.push(here)\n}\nreturn way.reverse()',
       'if (!cameFrom.has(goal)) return "no way"\nconst way = []\nlet here = goal\nwhile (here !== null) {\n  way.push(here)\n  here = cameFrom.get(here)\n}\nreturn way',
       "const way = []\nlet here = goal\nwhile (here) {\n  way.push(here)\n  here = cameFrom.get(here)\n}\nreturn way.reverse()",
       'if (!cameFrom.has(goal)) return "no way"\nconst way = []\nlet here = goal\nwhile (cameFrom.get(here) !== null) {\n  way.push(here)\n  here = cameFrom.get(here)\n}\nreturn way.reverse()',

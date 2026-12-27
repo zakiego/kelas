@@ -37,6 +37,34 @@ friends.set("gita", ["fani"])
 friends.set("dodi", ["eka"])
 friends.set("eka", ["dodi"])`
 
+// What the learner writes in the checkpoint, for the step after it.
+const COUNT_ALL = `function countAll(place) {
+  let total = place.objects
+  for (const part of place.inside) {
+    total = total + countAll(part)
+  }
+  return total
+}`
+
+// Two ways from Ana to Eka: over Budi, or the long way around.
+const CIRCLE = `const friends = new Map()
+friends.set("ana", ["budi", "cici"])
+friends.set("budi", ["ana", "eka"])
+friends.set("cici", ["ana", "dodi"])
+friends.set("dodi", ["cici", "eka"])
+friends.set("eka", ["dodi", "budi"])
+
+`
+const DISTANCE = `function distance(start, goal) {
+  const steps = new Map()
+  steps.set(start, 0)
+  const line = [start]
+  let turn = 0
+  while (turn < line.length) {
+    const name = line[turn]
+    turn = turn + 1
+    for (const friend of friends.get(name)) {`
+
 export const intermediate = defineLevel({
   id: "intermediate",
   goal: "solve a problem by picking the right shape for the data",
@@ -78,8 +106,8 @@ export const intermediate = defineLevel({
             {
               when: "the old text was empty",
               after:
-                '}\n\nconst history = [""]\nconsole.log(`[${undo("H", history)}]`)',
-              expected: "[]",
+                '}\n\nconst history = [""]\nconsole.log(undo("H", history).length)',
+              expected: "0",
             },
           ],
           hints: [
@@ -95,7 +123,7 @@ export const intermediate = defineLevel({
             "Your browser keeps the pages behind you on a pile. You go from home to shoes to cart. You press back once, open sale, and press back again. Where are you?",
           options: ["Cart", "Shoes", "Home"],
           answer: 1,
-          why: "Back takes you from cart to shoes, and cart is gone from the pile. Opening sale puts shoes on it, so back brings you to shoes again",
+          why: "At cart, the pile is home and then shoes. Back takes shoes off and shows it. Opening sale puts shoes on again, so back brings you there",
         },
         {
           kind: "read",
@@ -168,7 +196,7 @@ export const intermediate = defineLevel({
         {
           kind: "read",
           title: "Whose turn is it",
-          body: "A kitchen cooks orders in the order they came: first in, first out. That's a queue. `push` lets one join at the back. `shift` takes the first one off, but then everyone behind it moves up a place. With 5 orders that's nothing. With 100,000 it's a long shuffle, for every single order. So let them stand, and only remember whose turn it is.",
+          body: "A kitchen cooks orders in the order they came: first in, first out. That's a queue. `push` lets one join at the back. `shift` takes the first one off, but then everyone behind it moves up a place. With 5 orders that's nothing. With 100,000 it's a long shuffle, for every single order. So let them stand, and remember whose turn it is.",
           figure: "line",
           code: {
             lang: "js",
@@ -179,7 +207,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "Nobody has to move",
           prompt:
-            "`line` stays as it is, and `turn` is the slot of the next order. Write the inside of `serve`: give back that order and go to the next slot, or give back `nobody` when everyone has had a turn. We count the steps with 1,000 orders",
+            "`line` stays as it is, and `turn` is the slot of the next order. Write the inside of `serve`: give back that order and go to the next slot, or give back `nobody` when everyone has had a turn. With 1,000 orders `shift` is still quick in real life, but we count the steps to see what a longer line would cost",
           lang: "js",
           before:
             'const line = ["soup", "rice"]\nlet turn = 0\n\nfunction serve() {',
@@ -220,7 +248,7 @@ export const intermediate = defineLevel({
           groups: ["Stack", "Queue"],
           items: [
             {
-              text: "Five people send something to the office printer, and each expects a fair wait",
+              text: "Five people send something to the office printer at almost the same time",
               group: 1,
               why: "Who came first is helped first",
             },
@@ -230,9 +258,9 @@ export const intermediate = defineLevel({
               why: "The page you left last is the one you want first",
             },
             {
-              text: "Messages wait for a phone that's offline, and should arrive in the order they were sent",
+              text: "Messages wait for a phone that's offline, and it's a chat, so it has to make sense",
               group: 1,
-              why: "The oldest message has to come out first, or the chat makes no sense",
+              why: "The oldest message has to come out first, or the answers come before the questions",
             },
             {
               text: "A function calls a function, which calls another one. Each has to finish before its caller goes on",
@@ -245,25 +273,25 @@ export const intermediate = defineLevel({
               why: "The newest window is on top, and has to go before you can reach the older one",
             },
             {
-              text: "A video site makes small versions of uploads, one video after the other",
+              text: "A video site makes small versions of uploads, and new ones never stop coming",
               group: 1,
-              why: "Nobody should wait forever because newer uploads keep coming in",
+              why: "If the newest went first, the old ones could wait forever",
             },
           ],
           hint: "Which one comes out first: the one that waited longest, or the newest one?",
         },
         {
           kind: "quiz",
-          title: "The newest first",
+          title: "Open all year",
           question:
-            "A help desk always answers the newest message first. On quiet days it works. What happens on a busy day?",
+            "A shop runs your `line` and `turn` for a year and never restarts. What goes wrong?",
           options: [
-            "Everyone waits a bit longer, but fairly",
-            "The newest ones wait the longest",
-            "The first ones who wrote may never get an answer",
+            "turn gets too big to use as a slot",
+            "New orders wait longer and longer for their turn",
+            "All orders of that year are still in the array",
           ],
           answer: 2,
-          why: "As long as new messages keep coming in, the old ones stay at the bottom of the pile. A queue can be slow, but everybody's turn comes",
+          why: "Nobody ever leaves, so the array only grows. That's what you pay for not moving anyone. Real queues throw away the part that's done now and then, all at once",
         },
         {
           kind: "write",
@@ -273,16 +301,16 @@ export const intermediate = defineLevel({
           lang: "js",
           before:
             'const line = [\n  { name: "music", left: 2 },\n  { name: "clock", left: 1 },\n  { name: "video", left: 3 },\n]\nlet turn = 0\nwhile (turn < line.length) {\n  const job = line[turn]\n  turn = turn + 1',
-          after: "}",
+          after: "}\nconsole.log(`${line.length} turns`)",
           solution:
             "  job.left = job.left - 1\n  if (job.left > 0) {\n    line.push(job)\n  } else {\n    console.log(job.name)\n  }",
-          expected: "clock\nmusic\nvideo",
+          expected: "clock\nmusic\nvideo\n6 turns",
           cases: [
             {
               when: "all three need the same number of turns",
               before:
                 'const line = [\n  { name: "a", left: 2 },\n  { name: "b", left: 2 },\n  { name: "c", left: 2 },\n]\nlet turn = 0\nwhile (turn < line.length) {\n  const job = line[turn]\n  turn = turn + 1',
-              expected: "a\nb\nc",
+              expected: "a\nb\nc\n6 turns",
             },
           ],
           hints: [
@@ -390,7 +418,7 @@ export const intermediate = defineLevel({
               "  return names\n}\n\nconst all = namesOn(manyOrders, manyUsers)\nconsole.log(all.length, all[0])",
             expected: "1000 name 999",
             enough: 2000,
-            most: 8000,
+            most: 30000,
           },
           hints: [
             "You ask the same thing a thousand times: who has this id? Make that one step",
@@ -431,25 +459,25 @@ export const intermediate = defineLevel({
         },
         {
           kind: "quiz",
-          title: "Without an end",
+          title: "What does it print",
           question: "What happens here?",
           code: {
             lang: "js",
             src: "function add(n) {\n  return n + add(n - 1)\n}\n\nconsole.log(add(3))",
           },
           options: [
-            "It prints 6",
-            "It stops with an error, because too many calls are waiting",
-            "It prints 3",
+            "It prints 6, because 3 + 2 + 1 is 6",
+            "It stops with an error",
+            "It prints 3, because that's the first n",
           ],
           answer: 1,
-          why: "add(3) waits for add(2), that one for add(1), then add(0), add(-1) and so on. Every call that waits sits on a pile, the call stack. That pile has a limit, and then the code breaks",
+          why: "add(3) waits for add(2), that one for add(1), then add(0), add(-1) and so on. Every call that waits sits on a pile, the call stack, and that pile has a limit. With `if (n === 0) return 0` on top, it would print 6",
         },
         {
           kind: "write",
           title: "Count the comments",
           prompt:
-            "A comment has `replies`, those can have replies too, and so on. `count` says how many there are together, with the comment itself. Write the line in the loop",
+            "A comment has `replies`, those can have replies too, and so on. `count` says how many there are together, with the comment itself. A comment without replies has nothing to loop over, so there it stops. Write the line in the loop",
           lang: "js",
           before:
             "function count(comment) {\n  let total = 1\n  for (const reply of comment.replies) {",
@@ -481,7 +509,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "How deep does it go",
           prompt:
-            "On a phone, replies that go too deep don't fit. Write the inside of `depth`: a comment without replies is 1 deep, and otherwise it's one more than its deepest reply",
+            "On a phone, replies that go too deep don't fit. Write the inside of `depth`: a comment without replies is 1 deep, and otherwise it's one more than its deepest reply. We count the steps for a long chain of replies",
           lang: "js",
           before: "function depth(comment) {\n  let deepest = 0",
           after:
@@ -497,10 +525,18 @@ export const intermediate = defineLevel({
               expected: "4",
             },
           ],
+          work: {
+            when: "a chain of 16 comments",
+            data: "let chain = { replies: [] }\nfor (let i = 1; i < 16; i++) chain = { replies: [chain] }",
+            after: "}\n\nconsole.log(depth(chain))",
+            expected: "16",
+            enough: 31,
+            most: 200,
+          },
           hints: [
             "Ask every reply how deep it goes. Which of those answers do you need?",
-            "Keep the biggest one, like the highest price in a list. And where does the comment itself come in?",
-            "Loop over the replies. When depth(reply) is over deepest, keep it. In the end, return deepest + 1",
+            "Keep the biggest one, like the highest price in a list. And ask each reply only once, because it has to ask everyone below it",
+            "Loop over the replies and keep depth(reply) in a const. When that's over deepest, it's the new deepest. In the end, return deepest + 1",
           ],
         },
         {
@@ -509,8 +545,8 @@ export const intermediate = defineLevel({
           question:
             "Someone adds up a plain list of 100,000 prices with a function that takes the first price and calls itself for the rest. What's the problem?",
           options: [
-            "Every price waits for the ones after it, and the pile of waiting calls gets too high",
-            "A function that calls itself can't add up numbers",
+            "Too many calls are waiting for the next one",
+            "The function forgets the total each time it calls itself",
             "Nothing, it's just another way to write a loop",
           ],
           answer: 0,
@@ -534,7 +570,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "The smaller one goes in",
           prompt:
-            "`i` is the front of `a` and `j` is the front of `b`. Write what happens in one round: the smaller of the two goes into `out`, and only that line moves up. The loop ends when one of the lines is empty",
+            "`i` is the front of `a` and `j` is the front of `b`. Write what happens in one round: the smaller of the two goes into `out`, and only that line moves up. The loop ends when one of the lines is empty. 4 and 9 come in the next step",
           lang: "js",
           before:
             "function merge(a, b) {\n  const out = []\n  let i = 0\n  let j = 0\n  while (i < a.length && j < b.length) {",
@@ -567,7 +603,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "The ones that are left",
           prompt:
-            "4 and 9 are still standing outside. One line is empty, and what's left of the other is already sorted. Let the rest in, whichever line it is",
+            "4 and 9 are still standing outside. One line is empty, and what's left of the other is already sorted. Let the rest in, whichever line it is, without sorting anything",
           lang: "js",
           fold: MERGE_LOOP,
           before: MERGE_LOOP,
@@ -583,6 +619,11 @@ export const intermediate = defineLevel({
                 "  return out\n}\n\nconsole.log(merge([], [1, 2]))\nconsole.log(merge([3], []))",
               expected: "[1,2]\n[3]",
             },
+            {
+              when: "the numbers are 9 and 10",
+              after: "  return out\n}\n\nconsole.log(merge([10, 11], [9]))",
+              expected: "[9,10,11]",
+            },
           ],
           hints: [
             "Nobody has to be compared anymore. They only have to go in, one after the other",
@@ -596,18 +637,18 @@ export const intermediate = defineLevel({
           question:
             "A teammate puts both lists into one array and sorts that. It's one line of code. The lists have about 20 messages each. What do you say?",
           options: [
-            "It won't work, the lists have to be merged",
-            "Change it, sorting is slower than merging",
-            "Fine here, one line beats twelve when the lists are short",
+            "It won't work, because the lists have to be merged first",
+            "Change it, because sorting takes more steps than merging",
+            "Fine, with lists this short",
           ],
           answer: 2,
-          why: "Merging takes fewer steps, but with 40 messages nobody can tell. It's worth it for long lists, for lists that don't fit in memory, and inside a sort, as you'll see in the next lesson",
+          why: "Merging takes fewer steps, but with 40 messages nobody can tell, and one line beats twenty. It's worth it for long lists, for lists that don't fit in memory, and inside a sort, as you'll see in the next lesson",
         },
         {
           kind: "write",
           title: "What's new today",
           prompt:
-            "A phone and a server compare their files, both sorted by number. `old` is what the phone has, `now` is what the server has. Walk through both once and push to `added` what's only in `now`. Write what happens in one round",
+            "A phone and a server compare their files, both sorted by number. `old` is what the phone has, `now` is what the server has. Walk through both once, without a second copy in memory, and push to `added` what's only in `now`. Write what happens in one round. We count the steps with 1,000 files on each side",
           lang: "js",
           before:
             "function newOnes(old, now) {\n  const added = []\n  let i = 0\n  let j = 0\n  while (j < now.length) {",
@@ -630,9 +671,18 @@ export const intermediate = defineLevel({
               expected: "[7]",
             },
           ],
+          work: {
+            when: "1,000 files on each side",
+            data: "const phone = Array.from({ length: 1000 }, (_, i) => i * 2)\nconst server = Array.from({ length: 1000 }, (_, i) => i * 2 + (i % 10 === 0 ? 1 : 0))",
+            after:
+              "  }\n  return added\n}\n\nconsole.log(newOnes(phone, server).length)",
+            expected: "100",
+            enough: 1100,
+            most: 6000,
+          },
           hints: [
             "Compare the two at the front. There are three things you can find: the same number, a new one, or one that's gone",
-            "When now[j] is smaller, the phone can't have it anymore further on. And when old is used up, everything that's left is new",
+            "When now[j] is smaller than old[i], the phone doesn't have it, because everything after old[i] is even bigger. And when old is used up, all that's left is new",
             "If i is old.length or now[j] < old[i]: push now[j] and move j. If they're the same, move both. If not, move only i",
           ],
         },
@@ -654,7 +704,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "Sort by merging",
           prompt:
-            "`merge` is yours from the last lesson. `slice` copies a part of an array, so `left` and `right` are the two halves. Finish `mergeSort`: sort both halves, and make one sorted list out of them",
+            "`merge` is yours from the last lesson. `slice` copies a part of an array, so `left` and `right` are the two halves. The code cuts the list until every item stands alone, and merges on the way back, like in the picture. Finish `mergeSort`: sort both halves, and make one sorted list out of them",
           lang: "js",
           fold: MERGE,
           before: `${MERGE}\n\nfunction mergeSort(list) {\n  if (list.length <= 1) return list\n  const middle = Math.floor(list.length / 2)\n  const left = list.slice(0, middle)\n  const right = list.slice(middle)`,
@@ -672,7 +722,16 @@ export const intermediate = defineLevel({
               after: "}\n\nconsole.log(mergeSort([3, 1, 3, 2, 1]))",
               expected: "[1,1,2,3,3]",
             },
+            {
+              when: "there's a 10 in it",
+              after: "}\n\nconsole.log(mergeSort([10, 9, 1]))",
+              expected: "[1,9,10]",
+            },
           ],
+          needs: {
+            match: /mergeSort\s*\(/,
+            say: "It sorts, but not by merging. Let mergeSort do the two halves",
+          },
           hints: [
             "merge only works when both lists are sorted. left and right aren't yet",
             "Who can sort a list? You're writing that function right now, and it stops at one item",
@@ -709,7 +768,7 @@ export const intermediate = defineLevel({
           ],
           hints: [
             "sort needs to know which of two products comes first",
-            "Your function gets two whole products, not two prices. You can't take one product off another",
+            "Your function gets two whole products, not two prices. And it has to give back a number, not true or false",
             "Call products.sort with a function that takes a and b and gives back a.price - b.price",
           ],
         },
@@ -719,9 +778,9 @@ export const intermediate = defineLevel({
           question:
             "Someone wants the lowest of a million prices. They sort the list and take the first one. What's better?",
           options: [
-            "One walk that remembers the lowest so far: n steps instead of n log n",
-            "Search by halves, that's only 20 steps",
-            "Nothing, you need the order to know the lowest",
+            "One walk that remembers the lowest so far",
+            "Search by halves, which takes only about 20 steps",
+            "Nothing, because you need the order to know the lowest",
           ],
           answer: 0,
           why: "Sorting puts all of them in order, and you only asked for one. A walk takes a million steps, a sort about twenty million. Halving would need a sorted list first",
@@ -737,7 +796,7 @@ export const intermediate = defineLevel({
         {
           kind: "read",
           title: "Folders in folders",
-          body: "Folders sit in folders, replies hang under a comment, a page is made of parts in parts. That shape is a tree. One thing is at the top, the root, and all others have exactly one parent. The rooms in the ant hill were one too. To do something with all of it, do it for one, and let the function call itself for the children.",
+          body: "Folders sit in folders, replies hang under a comment, a page is made of parts in parts. That shape is a tree. One thing is at the top, the root, and all others have one parent. The rooms in the ant hill were one too. To do something with all of it, do it for one, and let the function call itself for the children.",
           code: {
             lang: "js",
             src: 'const disk = {\n  name: "disk",\n  size: 1,\n  folders: [\n    { name: "music", size: 40, folders: [] },\n    { name: "photos", size: 5, folders: [] },\n  ],\n}\nconsole.log(disk.folders[0].name) // music',
@@ -747,7 +806,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "Where did I put it",
           prompt:
-            "`find` gives back the way to a folder, like `disk/photos/beach`, or `undefined` when it isn't there. The folder you're in is checked already. Write what happens for each folder in it",
+            "`find` gives back the way to a folder, like `disk/photos/beach`, or `undefined` when it isn't there. That's what a function gives when it ends without a `return`. The folder you're in is checked already. Write what happens for each folder in it",
           lang: "js",
           before:
             "function find(folder, name) {\n  if (folder.name === name) return name\n  for (const child of folder.folders) {",
@@ -802,16 +861,16 @@ export const intermediate = defineLevel({
           question:
             "In the last step the pile was yours. Where was it when the function called itself?",
           options: [
-            "There was none, a function that calls itself doesn't need one",
-            "JavaScript kept it: every call that waits sits on the call stack",
-            "In the array of folders",
+            "Nowhere, a function that calls itself doesn't need one",
+            "In the array of folders, which gets emptied one by one",
+            "JavaScript kept it, as the call stack",
           ],
-          answer: 1,
-          why: "It's the same walk. With recursion JavaScript remembers where you were, and that's easier to read. With your own pile there's no limit on how deep it goes",
+          answer: 2,
+          why: "It's the same walk. With recursion JavaScript remembers where you were, and that's easier to read. Your own pile can get much higher, until the memory is full",
         },
         {
           kind: "quiz",
-          title: "Wide and not deep",
+          title: "One in a million",
           question:
             "In a tree, every box holds 10 smaller boxes, and the boxes at the bottom hold one item each. How many levels do you go down to reach one item in a million?",
           options: ["6", "100,000", "20"],
@@ -829,7 +888,7 @@ export const intermediate = defineLevel({
         {
           kind: "read",
           title: "There is no top",
-          body: "Friends, streets, pages that link to each other. There's no top here, one thing can have many parents, and you can walk in circles. That shape is a graph: things, and connections between them. Keep a list of neighbors for each thing, in a `Map`. And when you walk through it, remember where you've been, or you never stop.",
+          body: "Friends, streets, pages that link to each other. There's no top here, one thing can have many parents, and you can walk in circles. That shape is a graph: things, and connections between them. Keep a list of neighbors for each thing, in a `Map`. And when you walk through it, remember where you've been.",
           code: {
             lang: "js",
             src: 'const friends = new Map()\nfriends.set("ana", ["budi", "cici"])\nfriends.set("budi", ["ana"])\nfriends.set("cici", ["ana"])\n\nconsole.log(friends.get("ana").length) // 2',
@@ -842,7 +901,7 @@ export const intermediate = defineLevel({
           groups: ["Tree", "Graph"],
           items: [
             {
-              text: "Files on your laptop, each one in exactly one folder",
+              text: "Files and folders on your laptop",
               group: 0,
               why: "One way up from every file, and one folder at the top",
             },
@@ -852,9 +911,9 @@ export const intermediate = defineLevel({
               why: "A page can be linked from many others, and links can bring you back to where you began",
             },
             {
-              text: "A company where everyone has one boss, up to the director",
+              text: "A cup where the winners of two matches meet in the next one, up to the final",
               group: 0,
-              why: "One boss each, and nobody is their own boss's boss",
+              why: "Every match leads to exactly one next match, and it all ends in the final",
             },
             {
               text: "Code packages that need other packages, and two of them need the same one",
@@ -862,9 +921,9 @@ export const intermediate = defineLevel({
               why: "The shared one has two that point at it, so there's more than one way to it",
             },
             {
-              text: "Flights between cities",
+              text: "A family, with the mother and the father of everyone in it",
               group: 1,
-              why: "You can reach a city from many others, and fly back",
+              why: "Everyone has two above them, and cousins who marry share a grandfather",
             },
             {
               text: "Questions in a phone menu: press 1, then press 3, then press 2",
@@ -933,9 +992,9 @@ export const intermediate = defineLevel({
           question:
             "A program that follows links from page to page has no list of pages it has seen. The home page links to the shop, and the shop links back home. What happens?",
           options: [
-            "It visits both pages once and stops",
-            "It misses the shop",
-            "It goes back and forth between them and never stops",
+            "It visits both once, and then there's nothing new",
+            "It misses the shop, because it's still busy with home",
+            "It never stops",
           ],
           answer: 2,
           why: "To the program, home is a new page every time. In a tree you can't come back to where you were. In a graph you can, so you need a Set of what you've seen",
@@ -960,8 +1019,8 @@ export const intermediate = defineLevel({
           prompt:
             "`steps` leads from a name to how far that person is from the start. Write what happens for each `friend`: someone who has no number yet gets one, one more than the person you came from, and joins the line",
           lang: "js",
-          fold: FRIENDS,
-          before: `${FRIENDS}\n\nfunction distance(start, goal) {\n  const steps = new Map()\n  steps.set(start, 0)\n  const line = [start]\n  let turn = 0\n  while (turn < line.length) {\n    const name = line[turn]\n    turn = turn + 1\n    for (const friend of friends.get(name)) {`,
+          fold: `${FRIENDS}\n`,
+          before: `${FRIENDS}\n\n${DISTANCE}`,
           after:
             '    }\n  }\n  return steps.get(goal)\n}\n\nconsole.log(distance("ana", "budi"))\nconsole.log(distance("ana", "gita"))',
           solution:
@@ -980,6 +1039,13 @@ export const intermediate = defineLevel({
                 '    }\n  }\n  return steps.get(goal)\n}\n\nconsole.log(distance("ana", "eka"))',
               expected: "undefined",
             },
+            {
+              when: "there's a long way around, and a short one",
+              before: `${CIRCLE}\n\n${DISTANCE}`,
+              after:
+                '    }\n  }\n  return steps.get(goal)\n}\n\nconsole.log(distance("ana", "eka"))',
+              expected: "2",
+            },
           ],
           hints: [
             "It's like the secret, only now you write down how far it traveled",
@@ -993,55 +1059,52 @@ export const intermediate = defineLevel({
           question:
             "Someone swaps the queue for a stack and always takes the newest one. Everything else stays the same. What goes wrong?",
           options: [
-            "Nothing, the order doesn't matter",
-            "It still reaches everyone, but the first way it finds can be a long detour",
-            "It never stops",
+            "Some people can get a number that's too high",
+            "Nothing, because it still asks every friend of every friend",
+            "It never stops, because the pile never gets empty",
           ],
-          answer: 1,
-          why: 'A stack follows one road to the end before it tries the next. So it can come to your neighbor through half the town, and that\'s the number that gets written down. For "who can I reach" a stack is fine, for "what\'s the shortest" it isn\'t',
+          answer: 0,
+          why: "A stack runs on from the one it found last, while the others wait. Your own friends still get a 1. But it can reach someone further away along a detour first, and that number gets written down. To know who you can reach, a stack is fine",
         },
         {
           kind: "write",
           title: "The way itself",
           prompt:
-            "Now you want the way, not only its length. While searching, someone kept in `cameFrom` who found whom first. Start at the `goal` and walk back until you're at the `start`, and push every name you pass to `way`. The last line turns it around",
+            "Now you want the way, not only its length. While searching, someone kept in `cameFrom` who found whom first. Ana was the start, so she came from `null`, which means nothing, on purpose. Start at the `goal`, push every name to `way`, and walk back until there's nobody before you. The last line turns it around",
           lang: "js",
           before:
-            'const cameFrom = new Map()\ncameFrom.set("budi", "ana")\ncameFrom.set("cici", "ana")\ncameFrom.set("fani", "budi")\ncameFrom.set("gita", "fani")\n\nfunction wayTo(start, goal) {\n  const way = [goal]\n  let here = goal',
-          after:
-            '  return way.reverse()\n}\n\nconsole.log(wayTo("ana", "gita"))',
+            'const cameFrom = new Map()\ncameFrom.set("ana", null)\ncameFrom.set("budi", "ana")\ncameFrom.set("cici", "ana")\ncameFrom.set("fani", "budi")\ncameFrom.set("gita", "fani")\n\nfunction wayTo(goal) {\n  const way = []\n  let here = goal',
+          after: '  return way.reverse()\n}\n\nconsole.log(wayTo("gita"))',
           solution:
-            "  while (here !== start) {\n    here = cameFrom.get(here)\n    way.push(here)\n  }",
+            "  while (here !== null) {\n    way.push(here)\n    here = cameFrom.get(here)\n  }",
           expected: '["ana","budi","fani","gita"]',
           cases: [
             {
               when: "it's one step",
-              after:
-                '  return way.reverse()\n}\n\nconsole.log(wayTo("ana", "cici"))',
+              after: '  return way.reverse()\n}\n\nconsole.log(wayTo("cici"))',
               expected: '["ana","cici"]',
             },
             {
               when: "you're already there",
-              after:
-                '  return way.reverse()\n}\n\nconsole.log(wayTo("ana", "ana"))',
+              after: '  return way.reverse()\n}\n\nconsole.log(wayTo("ana"))',
               expected: '["ana"]',
             },
           ],
           hints: [
             "You don't know how many steps back it is, only where to stop",
-            "cameFrom.get(here) is the person before this one. Go there, and write it down",
-            "While here isn't start: make here cameFrom.get(here), and push here to way",
+            "cameFrom.get(here) is the person before this one. Write down where you are before you go there",
+            "While here isn't null: push here to way, and then make here cameFrom.get(here)",
           ],
         },
         {
           kind: "quiz",
-          title: "Fewest is not shortest",
+          title: "On a road map",
           question:
             "You use this for a road map. One way goes through 2 towns and is 200 km. Another goes through 5 towns and is 60 km. Which one does it find?",
           options: [
-            "The one of 60 km, because it's shorter",
-            "The one through 2 towns, because it counts stops and not kilometers",
-            "Both, because they reach the same place",
+            "The one of 60 km, because that's the shortest",
+            "The one through 2 towns",
+            "Both, because they end in the same place",
           ],
           answer: 1,
           why: "Every connection counts as one step here, long or short. That's right for handshakes and rooms, not for roads. Roads with lengths need another way to choose who's next, and that's in the Advanced level",
@@ -1058,7 +1121,7 @@ export const intermediate = defineLevel({
         {
           kind: "read",
           title: "Lost between the paintings",
-          body: "A museum in an old palace has 60 rooms, and visitors get lost. Ana builds a map for their phones. All she has is a list of the doors, and which two rooms each one connects. The app has to show the way through the fewest rooms, and say how many objects a wing holds. You build it piece by piece.",
+          body: "A museum in an old palace has 60 rooms, and visitors get lost. Ana builds a map for their phones. All she has is a list of the doors, and which two rooms each one connects. The app has to show the way through the fewest rooms, and which wing has the most to see. You build it piece by piece.",
         },
         {
           kind: "write",
@@ -1090,7 +1153,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "Search the palace",
           prompt:
-            "Now the search, ring by ring. `cameFrom` says for every room you reached from which room you first got there. Write what happens after a room gets its turn. `next` is the map you just made",
+            "Now the search, ring by ring. `cameFrom` says for every room you reached from which room you first got there. The start came from `null`. Write what happens after a room gets its turn. `next` is the map you just made",
           lang: "js",
           before:
             "function search(next, start) {\n  const cameFrom = new Map()\n  cameFrom.set(start, null)\n  const line = [start]\n  let turn = 0\n  while (turn < line.length) {\n    const room = line[turn]\n    turn = turn + 1",
@@ -1121,16 +1184,22 @@ export const intermediate = defineLevel({
           lang: "js",
           before: "function wayTo(cameFrom, goal) {",
           after:
-            '}\n\nconst cameFrom = new Map()\ncameFrom.set("hall", null)\ncameFrom.set("gold", "hall")\ncameFrom.set("cafe", "gold")\nconsole.log(wayTo(cameFrom, "cafe").join(" "))\nconsole.log(wayTo(cameFrom, "attic"))',
+            '}\n\nconst cameFrom = new Map()\ncameFrom.set("hall", null)\ncameFrom.set("gold", "hall")\ncameFrom.set("garden", "hall")\ncameFrom.set("cafe", "gold")\ncameFrom.set("maps", "garden")\nconsole.log(wayTo(cameFrom, "cafe"))\nconsole.log(wayTo(cameFrom, "attic"))',
           solution:
             '  if (!cameFrom.has(goal)) return "no way"\n  const way = []\n  let here = goal\n  while (here !== null) {\n    way.push(here)\n    here = cameFrom.get(here)\n  }\n  return way.reverse()',
-          expected: "hall gold cafe\nno way",
+          expected: '["hall","gold","cafe"]\nno way',
           cases: [
             {
               when: "you're there already",
               after:
-                '}\n\nconst cameFrom = new Map()\ncameFrom.set("hall", null)\nconsole.log(wayTo(cameFrom, "hall").join(" "))',
-              expected: "hall",
+                '}\n\nconst cameFrom = new Map()\ncameFrom.set("hall", null)\nconsole.log(wayTo(cameFrom, "hall"))',
+              expected: '["hall"]',
+            },
+            {
+              when: "you start at the gate",
+              after:
+                '}\n\nconst cameFrom = new Map()\ncameFrom.set("gate", null)\ncameFrom.set("hall", "gate")\ncameFrom.set("gold", "hall")\nconsole.log(wayTo(cameFrom, "hall"))',
+              expected: '["gate","hall"]',
             },
           ],
           hints: [
@@ -1171,17 +1240,28 @@ export const intermediate = defineLevel({
           ],
         },
         {
-          kind: "quiz",
-          title: "The tours on the screen",
-          question:
-            "Two floors each send a list of 50,000 tour bookings, sorted by time. The screen at the entrance shows them as one sorted list, and makes it again all day long. What takes the fewest steps?",
-          options: [
-            "Put them in one array and sort it",
-            "Look at the front of both lists and take the earlier one, until both are empty",
-            "Put all bookings in a Set, which keeps them in order of time",
+          kind: "write",
+          title: "The fullest wing first",
+          prompt:
+            "The first screen shows the wings, the one with the most objects on top. `countAll` is yours. Sort `wings` that way",
+          lang: "js",
+          fold: COUNT_ALL,
+          before: `${COUNT_ALL}\n\nconst wings = [\n  { name: "east", objects: 9, inside: [] },\n  {\n    name: "west",\n    objects: 0,\n    inside: [{ objects: 100, inside: [] }],\n  },\n  { name: "north", objects: 30, inside: [] },\n]`,
+          after: "for (const wing of wings) {\n  console.log(wing.name)\n}",
+          solution: "wings.sort((a, b) => countAll(b) - countAll(a))",
+          expected: "west\nnorth\neast",
+          cases: [
+            {
+              when: "the objects are deep inside",
+              before: `${COUNT_ALL}\n\nconst box = { objects: 7, inside: [] }\nconst wings = [\n  { name: "a", objects: 12, inside: [] },\n  { name: "b", objects: 1, inside: [{ objects: 0, inside: [box, box] }] },\n]`,
+              expected: "b\na",
+            },
           ],
-          answer: 1,
-          why: "Both lists are sorted already, so merging is one walk past 100,000. Sorting them again is about 17 times as much. And a Set keeps the order in which things went in, not the order of time",
+          hints: [
+            "sort needs a function that says which of two wings comes first",
+            "It gets two whole wings. What number do you want from each? And the biggest has to come first this time",
+            "Call wings.sort with a function that takes a and b, and gives back countAll(b) - countAll(a)",
+          ],
         },
         {
           kind: "essay",
@@ -1191,10 +1271,10 @@ export const intermediate = defineLevel({
           points: [
             "pop takes the room that was found last, so the search follows one way to its end instead of going ring by ring, and the first way it finds to a room can be a detour",
             "It has to be first in, first out, so rooms that were found first go first, and then the first way to a room has the fewest rooms",
-            "To avoid the slow shift, leave the rooms in the array and remember whose turn it is with a number",
+            "Take the next room from the front again: with 60 rooms shift is quick enough, or keep a number for whose turn it is so nobody has to move",
           ],
           sample:
-            "With pop the line became a pile. It takes the room you found last, so it runs down one corridor to the end before it looks at the room next door. It gets everywhere, but it writes down the first way it finds, and that can go through half the palace. You need the room that has waited longest, because then you go ring by ring and the first way to a room is the one with the fewest rooms. You're right that shift makes everyone move up. So don't take anything out: keep a number for whose turn it is, and make it one bigger each time.",
+            "With pop the line became a pile. It takes the room you found last, so it runs down one corridor while the other rooms are still waiting. It gets everywhere, but it writes down the first way it finds, and that can go through half the palace. You need the room that has waited longest, because then you go ring by ring and the first way to a room is the one with the fewest rooms. So take from the front again. This palace has 60 rooms, and nobody notices shift there. If the line ever gets really long, leave everyone where they are and keep a number for whose turn it is.",
         },
       ],
     },

@@ -2,6 +2,7 @@
 // use them.
 const en = {
   brackets: {
+    which: ["This one is right", "This one is wrong"],
     captions: [
       "She reads the code from left to right. Next to her is an empty pile",
       "[ and ( open, so each one is a new plate on the pile. The ( is on top",
@@ -23,14 +24,14 @@ const en = {
       "5 are waiting",
       "4 moved up",
       "3 moved up",
-      "Nobody moves",
-      "Nobody moves",
+      "Another way",
+      "Nobody moved",
     ],
     captions: [
       "Five orders, and ana is first",
       "shift: ana is out of the line, and the four behind her all move up a place",
       "budi is next, and again everyone behind him moves",
-      "Now the other way: they all stay where they are, and a flag says whose turn it is",
+      "Start over, the other way: they all stay where they are, and a flag says whose turn it is",
       "ana is done, so the flag goes to budi. That's one step, however long the line is",
     ],
     actions: ["Serve ana", "Serve budi", "Use a flag", "Serve ana"],
@@ -46,16 +47,16 @@ const en = {
     captions: [
       "How many leaves are in the hill? She only sees the three in her own room",
       "She asks the rooms behind hers, and those ask the ones behind them",
-      "The deepest room has no rooms behind it. That ant knows it right away: 2",
-      "Now the others can answer. On the left 1 + 2 makes 3, on the right it's 4",
+      "Two rooms have nothing behind them. Those ants know it right away: 2 and 4",
+      "Now the one on the left can answer too: 1 of her own + 2 makes 3",
       "And she adds it up: 3 of her own, plus 3, plus 4 makes 10",
     ],
-    actions: ["Ask", "Wait for the deepest", "Go up a level", "Add it up"],
+    actions: ["Ask", "Who knows it", "Pass it up", "Add it up"],
     alt: [
       "Four rooms with an ant in each. At the top 3 leaves, under it a room with 1 and a room with 4, and under the left one a room with 2",
       "There's a question mark over the ants in the three lower rooms",
-      "The ant in the deepest room has the answer 2",
-      "The two rooms in the middle have the answers 3 and 4",
+      "The ant in the deepest room has the answer 2, and the one on the right has 4",
+      "The room on the left has the answer 3 now",
       "The ant at the top has the answer 10",
     ],
   },
@@ -129,6 +130,7 @@ const en = {
 
 const id: typeof en = {
   brackets: {
+    which: ["Yang ini benar", "Yang ini salah"],
     captions: [
       "Dia membaca kodenya dari kiri ke kanan. Di sebelahnya ada tumpukan yang masih kosong",
       "[ dan ( itu kurung buka, jadi masing-masing jadi piring baru di tumpukan. Yang paling atas (",
@@ -150,14 +152,14 @@ const id: typeof en = {
       "5 menunggu",
       "4 bergeser",
       "3 bergeser",
-      "Tidak ada geser",
-      "Tidak ada geser",
+      "Cara lain",
+      "0 bergeser",
     ],
     captions: [
       "Ada lima pesanan, dan ana paling depan",
       "shift: ana keluar dari antrean, dan empat yang di belakangnya maju satu tempat semua",
       "budi berikutnya, dan semua yang di belakangnya geser lagi",
-      "Sekarang cara satunya: semua tetap di tempatnya, dan sebuah bendera menunjukkan giliran siapa",
+      "Ulang dari awal, dengan cara lain: semua tetap di tempatnya, dan sebuah bendera menunjukkan giliran siapa",
       "ana selesai, jadi benderanya pindah ke budi. Itu satu langkah, sepanjang apa pun antreannya",
     ],
     actions: ["Layani ana", "Layani budi", "Pakai bendera", "Layani ana"],
@@ -173,21 +175,16 @@ const id: typeof en = {
     captions: [
       "Ada berapa daun di sarang ini? Dia cuma melihat tiga daun di ruangannya sendiri",
       "Dia bertanya ke ruangan di belakangnya, dan mereka bertanya ke ruangan di belakang mereka",
-      "Ruangan paling dalam tidak punya ruangan lagi di belakangnya. Semutnya langsung tahu: 2",
-      "Sekarang yang lain bisa menjawab. Yang kiri 1 + 2 jadi 3, yang kanan 4",
+      "Ada dua ruangan yang di belakangnya kosong. Semutnya langsung tahu: 2 dan 4",
+      "Sekarang yang di kiri juga bisa menjawab: 1 miliknya + 2 jadi 3",
       "Lalu dia menjumlahkannya: 3 miliknya, ditambah 3, ditambah 4 jadi 10",
     ],
-    actions: [
-      "Tanya",
-      "Tunggu yang terdalam",
-      "Naik satu tingkat",
-      "Jumlahkan",
-    ],
+    actions: ["Tanya", "Siapa yang tahu", "Teruskan ke atas", "Jumlahkan"],
     alt: [
       "Empat ruangan, masing-masing dengan seekor semut. Yang paling atas berisi 3 daun, di bawahnya ruangan berisi 1 dan ruangan berisi 4, dan di bawah yang kiri ruangan berisi 2",
       "Ada tanda tanya di atas semut di tiga ruangan bawah",
-      "Semut di ruangan paling dalam punya jawaban 2",
-      "Dua ruangan di tengah punya jawaban 3 dan 4",
+      "Semut di ruangan paling dalam punya jawaban 2, dan yang di kanan punya 4",
+      "Ruangan di kiri sekarang punya jawaban 3",
       "Semut paling atas punya jawaban 10",
     ],
   },

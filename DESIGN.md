@@ -74,8 +74,11 @@ Glossary, the same in every path:
 | round (of a loop) | putaran |
 | look (at one item) | kali lihat |
 | sorted | terurut, diurutkan |
+| pile (a stack), line (a queue) | tumpukan, antrean |
+| recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
+| ring (of a search) | lingkaran |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: stack, queue, tree, graph, call stack, array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -367,3 +370,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Facts the drawings must keep: every number is counted. The pots she looks at are what a real binary search looks at, worked out in the code. A rung is one step, and O(n²) leaves the picture instead of being drawn smaller.
   - The guard's board has letters, or it looks like she reads all the names there too. It's a small hash table, and How hash tables work opens it up.
   - A fresh reader saw only the pictures. Pots, floors, halves and shafts were clear. The board wasn't, so it got its letters and a line for where she looks. The ants on the floors really walk now, lids stay with their pots, and nobody wears a helmet in the shafts, because that looked like a favorite.
+- 2026-12-28, scenes for shapes of data: six more scenes in the ant hill, for Algorithms Intermediate. The agent's pick, not Zaki's.
+  - One idea each: brackets as plates on a pile, a line where everyone moves up or a flag that moves, rooms that ask the rooms behind them, two lines at one door, pots that merge floor by floor, and a hill that fills up ring by ring.
+  - Facts the drawings must keep: the order at the door, the rows of pots and the numbers in the rooms are worked out by the real algorithm in the code. Rooms with nothing behind them answer first, wherever they are, not the deepest level first.
+  - A fresh reader saw only the pictures and got all six. They tripped over two scenes that start over with another example, so those say it on a sign now.
+- 2026-12-28, code that never ends, in words: a function that keeps calling itself and an array that gets too long have a sentence of their own in both languages, because every browser words those errors in another way. The agent's pick, not Zaki's.

@@ -48,6 +48,7 @@ const PILE = [[], ["[", "("], ["["], [], ["[", "("]]
 // Brackets: every opening one is a plate on the pile. A closing one has to match the
 // plate on top.
 function BracketsScene({ at, wide }: SceneProps) {
+  const t = useWords(words).brackets
   const [w, h] = wide ? [640, 252] : [320, 262]
   const code = at === 4 ? BAD : GOOD
   const read = READ[at]
@@ -61,6 +62,14 @@ function BracketsScene({ at, wide }: SceneProps) {
     <>
       <Soil w={w} h={h} />
       <Room x={8} y={28} w={w - 16} h={h - 40} floor={24} />
+      <Label
+        at={[first - (wide ? 25 : 16), 56]}
+        size={14}
+        fill={ink.dark}
+        anchor="start"
+      >
+        {t.which[at === 4 ? 1 : 0]}
+      </Label>
       {code.map((sign, i) => (
         <g key={`${at === 4}-${i}`} transform={at0([stone(i), 92])}>
           <rect
@@ -164,7 +173,9 @@ function LineScene({ at, wide }: SceneProps) {
       <Room x={8} y={48} w={w - 16} h={h - 60} floor={24} />
       {/* The kitchen counter, with the cook behind it. */}
       <g transform={at0(wide ? [74, floor] : [36, floor])}>
-        <g transform={`translate(0 -26) scale(${wide ? 1 : 0.7})`}>
+        <g
+          transform={`translate(${wide ? -20 : -8} -26) scale(${wide ? 0.9 : 0.6})`}
+        >
           <Ant color={ink.shell} />
         </g>
         <rect
@@ -293,8 +304,10 @@ function RoomsScene({ at, wide }: SceneProps) {
     spots[i][0] + rw / 2,
     spots[i][1] + rh / 2,
   ]
-  // The deepest room answers first.
-  const answered = (i: number) => at >= 4 - ROOMS[i].level
+  // Whoever has nobody behind her answers first.
+  const answers = (i: number) =>
+    ROOMS.some((room) => room.up === i) ? 4 - ROOMS[i].level : 2
+  const answered = (i: number) => at >= answers(i)
 
   return (
     <>
@@ -343,7 +356,7 @@ function RoomsScene({ at, wide }: SceneProps) {
           <Move
             to={[wide ? 58 : 52, 6]}
             show={answered(i)}
-            delay={at === 4 - level ? 300 : 0}
+            delay={at === answers(i) ? 300 : 0}
             scale={answered(i) ? 1 : 0.5}
             ease="pop"
           >
@@ -472,7 +485,10 @@ function DoorScene({ at, wide }: SceneProps) {
               <Ant left color={from ? ink.shell : ink.ant} />
             </g>
             <g transform={at0([0, -52 * size(n) - 17])}>
-              <Tag name={String(n)} on={!isIn && fronts[from] === n} />
+              <Tag
+                name={String(n)}
+                on={!isIn && fronts.every(Boolean) && fronts[from] === n}
+              />
             </g>
           </Move>
         )

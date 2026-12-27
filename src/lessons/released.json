@@ -154,5 +154,15 @@
   "algorithms/loop-in-a-loop": 5,
   "algorithms/remember": 5,
   "algorithms/repeat-until": 5,
-  "algorithms/twice-the-data": 5
+  "algorithms/twice-the-data": 5,
+  "algorithms/by-name": 5,
+  "algorithms/calls-itself": 5,
+  "algorithms/checkpoint-intermediate": 7,
+  "algorithms/first-in-first-out": 5,
+  "algorithms/graphs": 5,
+  "algorithms/last-in-first-out": 6,
+  "algorithms/merge": 5,
+  "algorithms/ring-by-ring": 5,
+  "algorithms/sort-cost": 5,
+  "algorithms/trees": 5
 }

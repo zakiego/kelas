@@ -31,7 +31,7 @@ export const intermediate: Pick<
         question:
           "Browser menyimpan halaman yang sudah kamu lewati di tumpukan. Kamu dari beranda ke sepatu lalu ke keranjang. Kamu tekan kembali satu kali, buka promo, lalu tekan kembali lagi. Kamu ada di mana?",
         options: ["Keranjang", "Sepatu", "Beranda"],
-        why: "Tombol kembali membawamu dari keranjang ke sepatu, dan keranjang hilang dari tumpukan. Waktu promo dibuka, sepatu ditaruh di atas, jadi tombol kembali membawamu ke sepatu lagi",
+        why: "Di keranjang, isi tumpukannya beranda lalu sepatu. Tombol kembali mengambil sepatu dan menampilkannya. Waktu promo dibuka, sepatu ditaruh lagi di atas, jadi tombol kembali membawamu ke situ",
       },
       {
         title: "Yang masih terbuka",
@@ -73,7 +73,7 @@ export const intermediate: Pick<
       {
         title: "Tidak perlu ada yang geser",
         prompt:
-          "`line` tetap apa adanya, dan `turn` itu slot pesanan berikutnya. Tulis isi `serve`: kembalikan pesanan itu dan maju ke slot berikutnya, atau kembalikan `nobody` kalau semua sudah dapat giliran. Kami menghitung langkahnya untuk 1.000 pesanan",
+          "`line` tetap apa adanya, dan `turn` itu slot pesanan berikutnya. Tulis isi `serve`: kembalikan pesanan itu dan maju ke slot berikutnya, atau kembalikan `nobody` kalau semua sudah dapat giliran. Dengan 1.000 pesanan `shift` sebenarnya masih cepat, tapi langkahnya kami hitung supaya kelihatan berapa jadinya kalau antreannya lebih panjang",
         cases: ["belum ada yang memesan"],
         work: "1.000 pesanan",
         hints: [
@@ -88,7 +88,7 @@ export const intermediate: Pick<
         groups: ["Stack", "Queue"],
         items: [
           {
-            text: "Lima orang mengirim dokumen ke printer kantor, dan semuanya mau menunggu dengan adil",
+            text: "Lima orang mengirim dokumen ke printer kantor di waktu yang hampir sama",
             why: "Yang datang duluan dilayani duluan",
           },
           {
@@ -96,8 +96,8 @@ export const intermediate: Pick<
             why: "Halaman yang terakhir kamu tinggalkan justru yang pertama kamu mau",
           },
           {
-            text: "Pesan menunggu HP yang sedang mati, dan harus sampai sesuai urutan dikirim",
-            why: "Pesan paling lama harus keluar duluan, atau obrolannya jadi tidak nyambung",
+            text: "Pesan menunggu HP yang sedang tidak ada sinyal, dan obrolannya harus tetap nyambung",
+            why: "Pesan paling lama harus keluar duluan, atau jawabannya sampai sebelum pertanyaannya",
           },
           {
             text: "Sebuah function memanggil function lain, yang memanggil lagi. Tiap function menunggu yang dia panggil selesai",
@@ -108,22 +108,22 @@ export const intermediate: Pick<
             why: "Jendela terbaru ada di atas, dan harus ditutup dulu sebelum kamu sampai ke yang lama",
           },
           {
-            text: "Situs video membuat versi kecil dari tiap unggahan, satu video demi satu video",
-            why: "Jangan sampai ada yang menunggu selamanya karena unggahan baru terus datang",
+            text: "Situs video membuat versi kecil dari tiap unggahan, dan yang baru tidak pernah berhenti datang",
+            why: "Kalau yang terbaru selalu duluan, yang lama bisa menunggu selamanya",
           },
         ],
         hint: "Mana yang keluar duluan: yang paling lama menunggu, atau yang paling baru?",
       },
       {
-        title: "Yang terbaru duluan",
+        title: "Buka sepanjang tahun",
         question:
-          "Layanan bantuan selalu membalas pesan terbaru duluan. Waktu sepi tidak ada masalah. Waktu ramai apa yang terjadi?",
+          "Sebuah toko menjalankan `line` dan `turn` buatanmu selama setahun tanpa pernah dimulai ulang. Apa masalahnya?",
         options: [
-          "Semua menunggu sedikit lebih lama, tapi adil",
-          "Yang terbaru menunggu paling lama",
-          "Yang pertama mengirim pesan bisa tidak pernah dibalas",
+          "turn jadi terlalu besar untuk dipakai sebagai slot",
+          "Pesanan baru makin lama makin lama menunggu",
+          "Semua pesanan tahun itu masih ada di array",
         ],
-        why: "Selama pesan baru terus datang, pesan lama tetap di dasar tumpukan. Queue bisa saja lambat, tapi semua orang dapat giliran",
+        why: "Tidak ada yang pernah keluar, jadi array-nya terus membesar. Itu bayaran supaya tidak ada yang bergeser. Queue sungguhan sesekali membuang bagian yang sudah selesai, sekaligus",
       },
       {
         title: "Antre lagi",
@@ -199,22 +199,22 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Tanya ruangan sebelah",
-        body: "Ada berapa daun di sarang ini? Semut di pintu masuk menghitung daun di ruangannya, lalu bertanya hal yang sama ke semut di tiap ruangan di belakangnya. Mereka juga begitu. Semut yang di belakangnya tidak ada ruangan lagi langsung tahu jawabannya. Function bisa bekerja seperti itu dengan memanggil dirinya sendiri. Namanya rekursi, dan selalu harus ada keadaan di mana dia berhenti.",
+        body: "Ada berapa daun di sarang ini? Semut di pintu masuk menghitung daun di ruangannya, lalu bertanya hal yang sama ke semut di tiap ruangan di belakangnya. Mereka juga begitu. Kalau di belakangnya tidak ada ruangan lagi, semut itu langsung tahu jawabannya. Function bisa bekerja seperti itu dengan memanggil dirinya sendiri. Namanya rekursi, dan selalu harus ada keadaan di mana dia berhenti.",
       },
       {
-        title: "Tidak ada ujungnya",
+        title: "Apa yang tercetak",
         question: "Apa yang terjadi di sini?",
         options: [
-          "Mencetak 6",
-          "Berhenti dengan error, karena terlalu banyak panggilan yang menunggu",
-          "Mencetak 3",
+          "Mencetak 6, karena 3 + 2 + 1 itu 6",
+          "Berhenti dengan error",
+          "Mencetak 3, karena itu n yang pertama",
         ],
-        why: "add(3) menunggu add(2), itu menunggu add(1), lalu add(0), add(-1), dan seterusnya. Tiap panggilan yang menunggu ditaruh di tumpukan bernama call stack. Tumpukan itu ada batasnya, dan setelah itu kodenya rusak",
+        why: "add(3) menunggu add(2), itu menunggu add(1), lalu add(0), add(-1), dan seterusnya. Tiap panggilan yang menunggu ditaruh di tumpukan bernama call stack, dan tumpukan itu ada batasnya. Kalau di atasnya ada `if (n === 0) return 0`, hasilnya jadi 6",
       },
       {
         title: "Hitung komentarnya",
         prompt:
-          "Sebuah komentar punya `replies`, dan balasannya bisa punya balasan lagi, dan seterusnya. `count` memberi tahu totalnya, termasuk komentar itu sendiri. Tulis baris di dalam loop",
+          "Sebuah komentar punya `replies`, dan balasannya bisa punya balasan lagi, dan seterusnya. `count` memberi tahu totalnya, termasuk komentar itu sendiri. Komentar tanpa balasan tidak punya apa-apa untuk ditelusuri, jadi di situ dia berhenti. Tulis baris di dalam loop",
         cases: ["tidak ada yang membalas", "balasannya sampai empat tingkat"],
         hints: [
           "Balasan itu komentar juga. Siapa yang sudah bisa menghitung komentar beserta semua di bawahnya?",
@@ -225,12 +225,13 @@ export const intermediate: Pick<
       {
         title: "Sedalam apa",
         prompt:
-          "Di HP, balasan yang terlalu dalam tidak muat. Tulis isi `depth`: komentar tanpa balasan dalamnya 1, dan selain itu satu lebih dalam dari balasannya yang paling dalam",
+          "Di HP, balasan yang terlalu dalam tidak muat. Tulis isi `depth`: komentar tanpa balasan dalamnya 1, dan selain itu satu lebih dalam dari balasannya yang paling dalam. Kami menghitung langkahnya untuk balasan yang panjang berantai",
         cases: ["balasan pertama yang paling dalam"],
+        work: "rantai berisi 16 komentar",
         hints: [
           "Tanyakan ke tiap balasan sedalam apa dia. Dari semua jawaban itu, mana yang kamu butuhkan?",
-          "Simpan yang terbesar, seperti mencari harga tertinggi di daftar. Lalu komentarnya sendiri dihitung di mana?",
-          "Telusuri balasannya. Kalau depth(reply) lebih dari deepest, simpan. Di akhir, return deepest + 1",
+          "Simpan yang terbesar, seperti mencari harga tertinggi di daftar. Dan tanya tiap balasan satu kali saja, karena dia harus bertanya lagi ke semua di bawahnya",
+          "Telusuri balasannya dan simpan depth(reply) di sebuah const. Kalau lebih dari deepest, itu jadi deepest yang baru. Di akhir, return deepest + 1",
         ],
       },
       {
@@ -238,8 +239,8 @@ export const intermediate: Pick<
         question:
           "Ada yang menjumlahkan daftar biasa berisi 100.000 harga dengan function yang mengambil harga pertama lalu memanggil dirinya untuk sisanya. Apa masalahnya?",
         options: [
-          "Tiap harga menunggu semua yang setelahnya, dan tumpukan panggilan yang menunggu jadi terlalu tinggi",
-          "Function yang memanggil dirinya tidak bisa menjumlahkan angka",
+          "Terlalu banyak panggilan yang menunggu panggilan berikutnya",
+          "Function-nya lupa totalnya tiap kali memanggil dirinya",
           "Tidak ada, itu cuma cara lain untuk menulis loop",
         ],
         why: "Ada 100.000 panggilan yang menunggu bertumpuk, dan kebanyakan browser sudah menyerah jauh sebelum itu. Untuk daftar biasa, pakai loop. Rekursi cocok untuk data yang di dalamnya ada bentuk yang sama, seperti balasan di dalam balasan",
@@ -257,7 +258,7 @@ export const intermediate: Pick<
       {
         title: "Yang lebih kecil masuk",
         prompt:
-          "`i` itu bagian depan `a` dan `j` bagian depan `b`. Tulis yang terjadi dalam satu putaran: yang lebih kecil masuk ke `out`, dan cuma barisan itu yang maju. Loop-nya selesai kalau salah satu barisan habis",
+          "`i` itu slot paling depan di `a` dan `j` slot paling depan di `b`. Tulis yang terjadi dalam satu putaran: yang lebih kecil masuk ke `out`, dan cuma barisan itu yang maju. Loop-nya selesai kalau salah satu barisan habis. 4 dan 9 dapat giliran di langkah berikutnya",
         cases: ["semua isi b lebih kecil", "ada angka yang sama di keduanya"],
         hints: [
           "Bandingkan dua yang paling depan. Itu a[i] dan b[j]",
@@ -268,8 +269,8 @@ export const intermediate: Pick<
       {
         title: "Yang masih tersisa",
         prompt:
-          "4 dan 9 masih berdiri di luar. Satu barisan sudah habis, dan sisa barisan satunya sudah terurut. Biarkan sisanya masuk, barisan mana pun itu",
-        cases: ["salah satu barisan kosong dari awal"],
+          "4 dan 9 masih berdiri di luar. Satu barisan sudah habis, dan sisa barisan satunya sudah terurut. Biarkan sisanya masuk, barisan mana pun itu, tanpa mengurutkan apa pun",
+        cases: ["salah satu barisan kosong dari awal", "angkanya 9 dan 10"],
         hints: [
           "Sudah tidak ada yang perlu dibandingkan. Mereka tinggal masuk satu per satu",
           "Kamu tidak tahu barisan mana yang masih ada isinya. Tapi loop untuk barisan kosong tidak melakukan apa-apa, jadi tulis satu untuk masing-masing",
@@ -281,30 +282,31 @@ export const intermediate: Pick<
         question:
           "Rekan setimmu menaruh kedua daftar di satu array lalu mengurutkannya. Cuma satu baris kode. Isi daftarnya masing-masing sekitar 20 pesan. Kamu bilang apa?",
         options: [
-          "Itu tidak akan jalan, daftarnya harus digabung dengan cara tadi",
-          "Ganti, mengurutkan lebih lambat daripada menggabungkan",
-          "Di sini tidak masalah, satu baris lebih bagus dari dua belas kalau daftarnya pendek",
+          "Itu tidak akan jalan, karena daftarnya harus digabung dulu",
+          "Ganti, karena mengurutkan butuh lebih banyak langkah",
+          "Tidak masalah, daftarnya sependek ini",
         ],
-        why: "Menggabungkan butuh lebih sedikit langkah, tapi dengan 40 pesan tidak ada yang bisa merasakan bedanya. Itu baru berguna untuk daftar panjang, untuk daftar yang tidak muat di memori, dan di dalam pengurutan, seperti yang kamu lihat di pelajaran berikutnya",
+        why: "Menggabungkan butuh lebih sedikit langkah, tapi dengan 40 pesan tidak ada yang bisa merasakan bedanya, dan satu baris lebih enak dari dua puluh. Itu baru berguna untuk daftar panjang, untuk daftar yang tidak muat di memori, dan di dalam pengurutan, seperti yang kamu lihat di pelajaran berikutnya",
       },
       {
         title: "Yang baru hari ini",
         prompt:
-          "HP dan server membandingkan file mereka, dua-duanya terurut menurut nomor. `old` itu yang ada di HP, `now` yang ada di server. Telusuri keduanya satu kali dan push ke `added` yang cuma ada di `now`. Tulis yang terjadi dalam satu putaran",
+          "HP dan server membandingkan file mereka, dua-duanya terurut menurut nomor. `old` itu yang ada di HP, `now` yang ada di server. Telusuri keduanya satu kali, tanpa membuat salinan kedua di memori, dan push ke `added` yang cuma ada di `now`. Tulis yang terjadi dalam satu putaran. Kami menghitung langkahnya untuk 1.000 file di tiap sisi",
         cases: [
           "HP-nya belum punya apa-apa",
           "ada file yang dihapus di server",
         ],
+        work: "1.000 file di tiap sisi",
         hints: [
           "Bandingkan dua yang paling depan. Ada tiga kemungkinan: nomornya sama, ada yang baru, atau ada yang sudah hilang",
-          "Kalau now[j] lebih kecil, di HP sudah tidak mungkin ada lagi setelah ini. Dan kalau old sudah habis, semua sisanya baru",
+          "Kalau now[j] lebih kecil dari old[i], di HP file itu tidak ada, karena semua yang setelah old[i] lebih besar lagi. Dan kalau old sudah habis, semua sisanya baru",
           "Kalau i sama dengan old.length atau now[j] < old[i]: push now[j] dan majukan j. Kalau sama, majukan keduanya. Kalau tidak, majukan i saja",
         ],
       },
     ],
   },
   "sort-cost": {
-    title: "Harga mengurutkan",
+    title: "Biaya mengurutkan",
     summary:
       "Urutkan dengan menggabungkan, dan tahu kapan tidak perlu mengurutkan",
     blocks: [
@@ -315,8 +317,14 @@ export const intermediate: Pick<
       {
         title: "Urutkan dengan menggabungkan",
         prompt:
-          "`merge` itu buatanmu dari pelajaran tadi. `slice` menyalin sebagian array, jadi `left` dan `right` itu kedua belahannya. Lengkapi `mergeSort`: urutkan kedua belahan, lalu jadikan satu daftar yang terurut",
-        cases: ["daftarnya sudah terurut", "ada angka yang sama"],
+          "`merge` itu buatanmu dari pelajaran tadi. `slice` menyalin sebagian array, jadi `left` dan `right` itu kedua belahannya. Kodenya memotong daftar sampai tiap isinya sendirian, lalu menggabungkannya lagi, seperti di gambar. Lengkapi `mergeSort`: urutkan kedua belahan, lalu jadikan satu daftar yang terurut",
+        cases: [
+          "daftarnya sudah terurut",
+          "ada angka yang sama",
+          "ada angka 10",
+        ],
+        needs:
+          "Hasilnya terurut, tapi tidak dengan menggabungkan. Biarkan mergeSort mengurus kedua belahannya",
         hints: [
           "merge cuma bisa kalau kedua daftarnya sudah terurut. left dan right belum",
           "Siapa yang bisa mengurutkan daftar? Function itu sedang kamu tulis, dan dia berhenti kalau isinya tinggal satu",
@@ -325,7 +333,7 @@ export const intermediate: Pick<
       },
       {
         title: "Yang sudah tersedia",
-        body: 'Di kode sungguhan kamu pakai `sort`, yang harganya kira-kira sama. Dia butuh function yang membandingkan dua data: di bawah 0 berarti `a` duluan. `(a, b) => a - b` itu cara singkat menulis function yang mengembalikan a dikurangi b. Tanpa itu, `sort` membandingkan semuanya sebagai teks, dan "10" ada sebelum "9". Dia juga mengubah array-nya sendiri.',
+        body: 'Di kode sungguhan kamu pakai `sort`, yang jumlah langkahnya kira-kira sama. Dia butuh function yang membandingkan dua data: di bawah 0 berarti `a` duluan. `(a, b) => a - b` itu cara singkat menulis function yang mengembalikan a dikurangi b. Tanpa itu, `sort` membandingkan semuanya sebagai teks, dan "10" ada sebelum "9". Dia juga mengubah array-nya sendiri.',
       },
       {
         title: "Yang termurah duluan",
@@ -333,7 +341,7 @@ export const intermediate: Pick<
         cases: ["ada harga di bawah 1"],
         hints: [
           "sort perlu tahu mana dari dua produk yang duluan",
-          "Function-mu menerima dua produk utuh, bukan dua harga. Produk tidak bisa dikurangi produk",
+          "Function-mu menerima dua produk utuh, bukan dua harga. Dan yang dikembalikan harus angka, bukan true atau false",
           "Panggil products.sort dengan function yang menerima a dan b lalu mengembalikan a.price - b.price",
         ],
       },
@@ -342,9 +350,9 @@ export const intermediate: Pick<
         question:
           "Ada yang mau tahu harga termurah dari sejuta harga. Dia mengurutkan daftarnya lalu mengambil yang pertama. Apa yang lebih bagus?",
         options: [
-          "Satu kali jalan sambil mengingat yang termurah sejauh ini: n langkah, bukan n log n",
-          "Cari dengan bagi dua, cuma 20 langkah",
-          "Tidak ada, kamu butuh urutannya untuk tahu yang termurah",
+          "Satu kali jalan sambil mengingat yang termurah",
+          "Cari dengan bagi dua, yang cuma butuh sekitar 20 langkah",
+          "Tidak ada, karena kamu butuh urutannya untuk tahu yang termurah",
         ],
         why: "Mengurutkan menata semuanya, padahal kamu cuma minta satu. Sekali jalan butuh sejuta langkah, mengurutkan sekitar dua puluh juta. Bagi dua baru bisa kalau daftarnya sudah terurut",
       },
@@ -361,7 +369,7 @@ export const intermediate: Pick<
       {
         title: "Tadi kusimpan di mana",
         prompt:
-          "`find` mengembalikan jalan ke sebuah folder, seperti `disk/photos/beach`, atau `undefined` kalau tidak ada. Folder tempatmu sekarang sudah dicek. Tulis yang terjadi untuk tiap folder di dalamnya",
+          "`find` mengembalikan jalan ke sebuah folder, seperti `disk/photos/beach`, atau `undefined` kalau tidak ada. Itu yang dihasilkan function kalau selesai tanpa `return`. Folder tempatmu sekarang sudah dicek. Tulis yang terjadi untuk tiap folder di dalamnya",
         cases: ["foldernya langsung di dalam folder paling atas"],
         hints: [
           "Minta anaknya mencari, di dirinya sendiri dan semua di bawahnya",
@@ -372,7 +380,7 @@ export const intermediate: Pick<
       {
         title: "Tumpukan milikmu sendiri",
         prompt:
-          "Perjalanan yang sama bisa dibuat tanpa function yang memanggil dirinya: simpan folder yang belum dikerjakan di tumpukanmu sendiri. Tulis yang terjadi untuk satu `folder`: tambahkan `size`-nya ke `total`, dan taruh folder-folder di dalamnya ke tumpukan",
+          "Penelusuran yang sama juga bisa tanpa function yang memanggil dirinya: simpan folder yang belum dikerjakan di tumpukanmu sendiri. Tulis yang terjadi untuk satu `folder`: tambahkan `size`-nya ke `total`, dan taruh folder-folder di dalamnya ke tumpukan",
         cases: ["disknya tidak punya folder"],
         hints: [
           "Dua hal: hitung folder ini, dan jangan lupakan yang ada di dalamnya",
@@ -386,13 +394,13 @@ export const intermediate: Pick<
           "Di langkah tadi tumpukannya milikmu. Waktu function-nya memanggil dirinya sendiri, tumpukannya ada di mana?",
         options: [
           "Tidak ada, function yang memanggil dirinya tidak butuh tumpukan",
-          "Disimpan JavaScript: tiap panggilan yang menunggu ada di call stack",
-          "Di dalam array berisi folder",
+          "Di dalam array berisi folder, yang isinya habis satu per satu",
+          "Disimpan JavaScript, sebagai call stack",
         ],
-        why: "Perjalanannya sama saja. Dengan rekursi, JavaScript yang mengingat posisimu, dan kodenya lebih enak dibaca. Dengan tumpukanmu sendiri, kedalamannya tidak dibatasi",
+        why: "Cara menelusurinya sama saja. Dengan rekursi, JavaScript yang mengingat posisimu, dan kodenya lebih enak dibaca. Tumpukanmu sendiri bisa jauh lebih tinggi, sampai memorinya penuh",
       },
       {
-        title: "Lebar, bukan dalam",
+        title: "Satu dari sejuta",
         question:
           "Di sebuah tree, tiap kotak berisi 10 kotak yang lebih kecil, dan kotak paling bawah masing-masing berisi satu barang. Berapa tingkat kamu turun untuk sampai ke satu dari sejuta barang?",
         options: ["6", "100.000", "20"],
@@ -406,7 +414,7 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Tidak ada yang paling atas",
-        body: "Pertemanan, jalan, halaman yang saling menautkan. Di sini tidak ada yang paling atas, satu hal bisa punya banyak induk, dan kamu bisa berputar-putar. Bentuk itu namanya graph: sekumpulan hal, dan hubungan di antaranya. Simpan daftar tetangga untuk tiap hal, di sebuah `Map`. Dan waktu menelusurinya, ingat kamu sudah ke mana saja, atau kamu tidak akan pernah berhenti.",
+        body: "Pertemanan, jalan, halaman yang saling menautkan. Di sini tidak ada yang paling atas, satu hal bisa punya banyak induk, dan kamu bisa berputar-putar. Bentuk itu namanya graph: sekumpulan hal, dan hubungan di antaranya. Simpan daftar tetangga untuk tiap hal, di sebuah `Map`. Dan waktu menelusurinya, ingat kamu sudah ke mana saja.",
       },
       {
         title: "Satu induk atau banyak",
@@ -414,7 +422,7 @@ export const intermediate: Pick<
         groups: ["Tree", "Graph"],
         items: [
           {
-            text: "File di laptopmu, masing-masing ada di tepat satu folder",
+            text: "File dan folder di laptopmu",
             why: "Dari tiap file cuma ada satu jalan ke atas, dan di puncaknya ada satu folder",
           },
           {
@@ -422,16 +430,16 @@ export const intermediate: Pick<
             why: "Satu halaman bisa ditautkan dari banyak halaman lain, dan tautannya bisa membawamu kembali ke awal",
           },
           {
-            text: "Perusahaan di mana semua orang punya satu atasan, sampai ke direktur",
-            why: "Atasannya satu, dan tidak ada yang jadi atasan dari atasannya sendiri",
+            text: "Turnamen di mana pemenang dua pertandingan bertemu di pertandingan berikutnya, sampai final",
+            why: "Tiap pertandingan mengarah ke tepat satu pertandingan berikutnya, dan semuanya berakhir di final",
           },
           {
             text: "Paket kode yang butuh paket lain, dan dua di antaranya butuh paket yang sama",
             why: "Ada dua yang menunjuk ke paket itu, jadi jalan ke sana lebih dari satu",
           },
           {
-            text: "Penerbangan antarkota",
-            why: "Satu kota bisa dicapai dari banyak kota lain, dan kamu bisa terbang balik",
+            text: "Sebuah keluarga, dengan ibu dan ayah dari semua orang di dalamnya",
+            why: "Di atas tiap orang ada dua, dan sepupu yang menikah punya kakek yang sama",
           },
           {
             text: "Pertanyaan di menu telepon: tekan 1, lalu tekan 3, lalu tekan 2",
@@ -467,9 +475,9 @@ export const intermediate: Pick<
         question:
           "Sebuah program mengikuti tautan dari halaman ke halaman, tapi tidak mencatat halaman yang sudah dilihat. Beranda menautkan ke toko, dan toko menautkan balik ke beranda. Apa yang terjadi?",
         options: [
-          "Dia membuka keduanya satu kali lalu berhenti",
-          "Tokonya terlewat",
-          "Dia bolak-balik di antara keduanya dan tidak pernah berhenti",
+          "Dia membuka keduanya satu kali, lalu tidak ada yang baru lagi",
+          "Tokonya terlewat, karena dia masih sibuk dengan beranda",
+          "Dia tidak pernah berhenti",
         ],
         why: "Buat program itu, beranda selalu terlihat seperti halaman baru. Di tree kamu tidak bisa kembali ke tempat semula. Di graph bisa, jadi kamu butuh Set berisi yang sudah dilihat",
       },
@@ -480,14 +488,18 @@ export const intermediate: Pick<
     summary: "Temukan jalan dengan langkah paling sedikit",
     blocks: [
       {
-        title: "Seperti tetesan di air",
+        title: "Seperti tetesan air di kolam",
         body: "Jalan keluar mana yang melewati paling sedikit ruangan? Maju lingkaran demi lingkaran. Pertama semua ruangan di sebelahmu, lalu semua ruangan di sebelah ruangan itu. Queue melakukannya dengan sendirinya: ruangan yang ketemu duluan dapat giliran duluan. Jadi waktu pertama kali sampai di sebuah ruangan, itu lewat jalan terpendek. Namanya breadth-first search, atau BFS.",
       },
       {
         title: "Berapa kali jabat tangan",
         prompt:
-          "`steps` mengarah dari nama ke jarak orang itu dari titik awal. Tulis yang terjadi untuk tiap `friend`: yang belum punya angka diberi angka, satu lebih banyak dari orang sebelumnya, lalu ikut antre",
-        cases: ["orangnya sama", "tidak ada jalan ke sana"],
+          "`steps` mengarah dari nama ke jarak orang itu dari titik awal. Tulis yang terjadi untuk tiap `friend`: yang belum punya angka diberi angka, satu lebih banyak dari angka orang yang sedang dapat giliran, lalu ikut antre",
+        cases: [
+          "orangnya sama",
+          "tidak ada jalan ke sana",
+          "ada jalan memutar dan ada jalan pendek",
+        ],
         hints: [
           "Ini mirip rahasia tadi, cuma sekarang kamu mencatat sudah sejauh apa",
           "Sudah punya angka berarti sudah pernah dilihat. Dan angka barunya tergantung pada orang yang sedang dapat giliran",
@@ -499,30 +511,30 @@ export const intermediate: Pick<
         question:
           "Ada yang mengganti queue dengan stack, jadi yang diambil selalu yang terbaru. Sisanya sama. Apa yang jadi salah?",
         options: [
-          "Tidak ada, urutannya tidak penting",
-          "Semua orang tetap tercapai, tapi jalan pertama yang ketemu bisa memutar jauh",
-          "Dia tidak pernah berhenti",
+          "Ada orang yang bisa dapat angka terlalu besar",
+          "Tidak ada, karena semua teman dari semua teman tetap ditanya",
+          "Dia tidak pernah berhenti, karena tumpukannya tidak pernah kosong",
         ],
-        why: 'Stack mengikuti satu jalan sampai habis sebelum mencoba yang berikutnya. Jadi dia bisa sampai ke tetanggamu lewat separuh kota, dan angka itulah yang dicatat. Untuk "siapa saja yang bisa kucapai" stack boleh, untuk "mana yang terpendek" tidak',
+        why: "Stack jalan terus dari yang terakhir ketemu, sementara yang lain menunggu. Temanmu sendiri tetap dapat angka 1. Tapi orang yang lebih jauh bisa tercapai lewat jalan memutar duluan, dan angka itulah yang dicatat. Kalau cuma mau tahu siapa saja yang bisa dicapai, stack boleh",
       },
       {
         title: "Jalannya sendiri",
         prompt:
-          "Sekarang kamu mau jalannya, bukan cuma panjangnya. Waktu mencari, `cameFrom` mencatat siapa yang pertama menemukan siapa. Mulai dari `goal` dan berjalan mundur sampai ke `start`, dan push tiap nama yang kamu lewati ke `way`. Baris terakhir membaliknya",
+          "Sekarang kamu mau jalannya, bukan cuma panjangnya. Waktu mencari, `cameFrom` mencatat siapa yang pertama menemukan siapa. Ana itu titik awalnya, jadi dia datang dari `null`, yang artinya memang sengaja kosong. Mulai dari `goal`, push tiap nama ke `way`, dan berjalan mundur sampai tidak ada siapa-siapa lagi sebelumnya. Baris terakhir membaliknya",
         cases: ["cuma satu langkah", "kamu sudah ada di sana"],
         hints: [
           "Kamu tidak tahu harus mundur berapa langkah, cuma tahu berhentinya di mana",
-          "cameFrom.get(here) itu orang sebelum ini. Pindah ke sana, lalu catat",
-          "Selama here bukan start: ubah here jadi cameFrom.get(here), dan push here ke way",
+          "cameFrom.get(here) itu orang sebelum ini. Catat dulu posisimu sekarang, baru pindah ke sana",
+          "Selama here bukan null: push here ke way, lalu ubah here jadi cameFrom.get(here)",
         ],
       },
       {
-        title: "Paling sedikit belum tentu terpendek",
+        title: "Di peta jalan",
         question:
           "Cara ini kamu pakai untuk peta jalan. Satu jalan melewati 2 kota dan panjangnya 200 km. Jalan lain melewati 5 kota dan panjangnya 60 km. Mana yang ditemukan?",
         options: [
-          "Yang 60 km, karena lebih pendek",
-          "Yang lewat 2 kota, karena yang dihitung pemberhentian, bukan kilometer",
+          "Yang 60 km, karena itu yang terpendek",
+          "Yang lewat 2 kota",
           "Dua-duanya, karena tujuannya sama",
         ],
         why: "Di sini tiap hubungan dihitung satu langkah, panjang atau pendek. Itu pas untuk jabat tangan dan ruangan, tapi tidak untuk jalan. Jalan yang punya panjang butuh cara lain untuk memilih giliran berikutnya, dan itu ada di level Lanjutan",
@@ -535,7 +547,7 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Tersesat di antara lukisan",
-        body: "Sebuah museum di istana tua punya 60 ruangan, dan pengunjungnya sering tersesat. Ana membuat peta untuk HP yang dipinjamkan di pintu masuk. Yang dia punya cuma daftar pintu, dan dua ruangan yang dihubungkan tiap pintu. Aplikasinya harus menunjukkan jalan yang melewati paling sedikit ruangan. Dia juga harus bilang ada berapa benda di satu sayap gedung. Kamu membuatnya satu per satu.",
+        body: "Sebuah museum di istana tua punya 60 ruangan, dan pengunjungnya sering tersesat. Ana membuat peta untuk HP mereka. Yang dia punya cuma daftar pintu, dan dua ruangan yang dihubungkan tiap pintu. Aplikasinya harus menunjukkan jalan yang melewati paling sedikit ruangan, dan sayap gedung mana yang paling banyak isinya. Kamu membuatnya bagian demi bagian.",
       },
       {
         title: "Dari pintu ke ruangan",
@@ -551,7 +563,7 @@ export const intermediate: Pick<
       {
         title: "Cari di seluruh istana",
         prompt:
-          "Sekarang pencariannya, lingkaran demi lingkaran. `cameFrom` memberi tahu untuk tiap ruangan yang kamu capai, dari ruangan mana kamu pertama kali sampai ke situ. Tulis yang terjadi setelah sebuah ruangan dapat giliran. `next` itu Map yang barusan kamu buat",
+          "Sekarang pencariannya, lingkaran demi lingkaran. `cameFrom` memberi tahu untuk tiap ruangan yang kamu capai, dari ruangan mana kamu pertama kali sampai ke situ. Ruangan awal datangnya dari `null`. Tulis yang terjadi setelah sebuah ruangan dapat giliran. `next` itu Map yang barusan kamu buat",
         cases: ["ada ruangan yang tidak punya pintu"],
         hints: [
           "Sebuah ruangan dapat giliran. Dari situ kamu bisa ke mana saja?",
@@ -563,7 +575,7 @@ export const intermediate: Pick<
         title: "Tunjukkan jalannya",
         prompt:
           "Tulis isi `wayTo`: array berisi ruangan, dari awal sampai ke `goal`. Ruangan awal itu yang datangnya dari `null`. Kalau goal tidak pernah tercapai, kembalikan `no way`",
-        cases: ["kamu sudah ada di sana"],
+        cases: ["kamu sudah ada di sana", "kamu mulai dari gerbang"],
         hints: [
           "Kamu cuma bisa berjalan mundur dari goal, satu ruangan setiap kali. Cek dulu apakah kamu bisa mulai",
           "Jalan terus sampai here jadi null. Setelah itu urutannya terbalik, tapi array punya reverse",
@@ -585,22 +597,22 @@ export const intermediate: Pick<
         ],
       },
       {
-        title: "Jadwal tur di layar",
-        question:
-          "Dua lantai masing-masing mengirim 50.000 pesanan tur, terurut menurut waktu. Layar di pintu masuk menampilkannya jadi satu daftar terurut, dan membuatnya ulang sepanjang hari. Mana yang langkahnya paling sedikit?",
-        options: [
-          "Taruh semuanya di satu array lalu urutkan",
-          "Lihat yang paling depan dari kedua daftar dan ambil yang lebih awal, sampai keduanya habis",
-          "Masukkan semua pesanan ke Set, yang menjaganya tetap urut menurut waktu",
+        title: "Sayap paling penuh duluan",
+        prompt:
+          "Layar pertama menampilkan sayap-sayap gedungnya, yang isinya paling banyak di atas. `countAll` itu buatanmu. Urutkan `wings` seperti itu",
+        cases: ["bendanya ada jauh di dalam"],
+        hints: [
+          "sort butuh function yang bilang mana dari dua sayap yang duluan",
+          "Yang diterima dua sayap utuh. Angka apa yang kamu mau dari masing-masing? Dan kali ini yang terbesar harus duluan",
+          "Panggil wings.sort dengan function yang menerima a dan b, dan mengembalikan countAll(b) - countAll(a)",
         ],
-        why: "Kedua daftarnya sudah terurut, jadi menggabungkannya cukup satu kali jalan melewati 100.000 data. Mengurutkannya lagi sekitar 17 kali lebih banyak. Dan Set menyimpan urutan masuknya, bukan urutan waktunya",
       },
       {
         title: "Jalan yang memutar",
         question:
           "Rekan setimmu membaca kalau `shift` itu lambat, lalu mengubah pencarianmu: sekarang ruangan berikutnya diambil pakai `pop`, dari ujung antrean. Semua pengunjung tetap menemukan kafenya, tapi ada yang disuruh memutari separuh istana. Jelaskan apa yang terjadi, dan apa yang seharusnya dia lakukan.",
         sample:
-          "Dengan pop, antreannya jadi tumpukan. Yang diambil ruangan yang terakhir ketemu, jadi dia menyusuri satu lorong sampai ujung sebelum melihat ruangan di sebelah. Semua ruangan tetap tercapai, tapi yang dicatat itu jalan pertama yang ketemu, dan jalan itu bisa memutari separuh istana. Yang kamu butuhkan ruangan yang paling lama menunggu, karena dengan begitu kamu maju lingkaran demi lingkaran, dan jalan pertama ke sebuah ruangan itu yang melewati paling sedikit ruangan. Kamu benar kalau shift membuat semuanya bergeser. Jadi jangan keluarkan apa pun: simpan angka untuk giliran siapa sekarang, dan tambah satu setiap kali.",
+          "Dengan pop, antreannya jadi tumpukan. Yang diambil ruangan yang terakhir ketemu, jadi dia menyusuri satu lorong sementara ruangan lain masih menunggu. Semua ruangan tetap tercapai, tapi yang dicatat itu jalan pertama yang ketemu, dan jalan itu bisa memutari separuh istana. Yang kamu butuhkan ruangan yang paling lama menunggu, karena dengan begitu kamu maju lingkaran demi lingkaran, dan jalan pertama ke sebuah ruangan itu yang melewati paling sedikit ruangan. Jadi ambil dari depan lagi. Istana ini cuma punya 60 ruangan, dan di situ shift tidak terasa. Kalau nanti antreannya benar-benar panjang, biarkan semuanya di tempatnya dan simpan angka untuk giliran siapa sekarang.",
       },
     ],
   },
