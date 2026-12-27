@@ -11,7 +11,7 @@ export type Snippet = {
 }
 export type ColorRun = [length: number, color: string]
 
-export type GivenFile = { name: string; src: string; seen?: true }
+export type GivenFile = { name: string; src: string; folded?: true }
 
 export type WriteLang = "js" | "ts" | "tsx" | "go" | "http"
 
@@ -30,7 +30,7 @@ export type WriteBlock = {
   // folded away until they open it, so a phone doesn't start with a page of old code.
   fold?: string
   // The other files of a js step, shown read-only next to the editor. The code starts
-  // with main.js. `seen` folds away one the learner knows already.
+  // with main.js. `folded` shows only the name of one they don't have to read.
   files?: GivenFile[]
   // The learner's own file, when it isn't main.js. Then `files` has a main.js that
   // imports from it.
@@ -88,8 +88,30 @@ export type Plot = {
   score?: "off" | "loss"
 }
 
+// A step where the answer is a decision about each thing on a list. All the cards are on
+// screen, and the learner puts each one in a named group.
+export type SortBlock = {
+  kind: "sort"
+  title: string
+  question: string
+  // Two or three, named in one to three words.
+  groups: [string, string] | [string, string, string]
+  items: {
+    // A real situation, so the answer needs the idea and not a word it shares with
+    // the group's name.
+    text: string
+    // Which group it belongs in, from 0.
+    group: number
+    // Shows once the card is marked. It says what to look at, never the group's name.
+    why: string
+  }[]
+  // The question to ask about every card. Shows on the second wrong try.
+  hint: string
+}
+
 export type Block =
   | WriteBlock
+  | SortBlock
   | {
       kind: "read"
       title: string
@@ -192,3 +214,5 @@ export type Outline = { paths: PathOutline[]; tracks: Track[] }
 // This keeps the exact slugs and step counts in the type, so the compiler can tell
 // when a translation misses something.
 export const definePath = <const TPath extends Path>(path: TPath) => path
+// The same for one level, when a path is too long for one file.
+export const defineLevel = <const TLevel extends Level>(level: TLevel) => level

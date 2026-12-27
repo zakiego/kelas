@@ -651,16 +651,44 @@ export const howLlmsWork = definePath({
               why: "The facts are on its desk now, so it's right more often than from training alone. But it can pick a bad page, or write something the page doesn't say. The link is there so you can check in a few seconds",
             },
             {
-              kind: "quiz",
+              kind: "sort",
               title: "Straight from the chat",
-              question: "Which of these is fine to use without looking it up?",
-              options: [
-                "How much cough syrup a child can have",
-                "Ten ideas for the name of a boat",
-                "The last day to hand in a tax form",
+              question:
+                "A chatbot wrote each of these. What do you do with it?",
+              groups: ["Use it as it is", "Check it first"],
+              items: [
+                {
+                  text: "A quote from a famous writer, to print on a mug for a friend",
+                  group: 1,
+                  why: "It sounds harmless, but famous names get words they never said, and it looks the same either way",
+                },
+                {
+                  text: "Ten ideas for the name of a fishing boat",
+                  group: 0,
+                  why: "A name can be bad, but it can't be false",
+                },
+                {
+                  text: "How much cough syrup a six-year-old can have",
+                  group: 1,
+                  why: "A number that only looks right can hurt someone. The leaflet or a pharmacist knows",
+                },
+                {
+                  text: "A shorter version of an angry email you wrote yourself",
+                  group: 0,
+                  why: "You know what you meant, so reading it once is enough to see if something is off",
+                },
+                {
+                  text: "The last day you can hand in a tax form",
+                  group: 1,
+                  why: "Dates change every year, and training was a while ago. A wrong one costs money",
+                },
+                {
+                  text: "Three polite ways to turn down a wedding invitation",
+                  group: 0,
+                  why: "Nothing in it is a fact. You can hear for yourself if it sounds right",
+                },
               ],
-              answer: 1,
-              why: "A boat name can't be false. The other two can, and someone gets hurt or pays for it. Ask yourself two things: can this be wrong, and what happens then?",
+              hint: "Ask this about each one: could it be false without you noticing while you read it?",
             },
           ],
         },
@@ -668,13 +696,53 @@ export const howLlmsWork = definePath({
           slug: "ask-well",
           title: "Ask well",
           summary: "Say the job, the facts and the shape",
-          minutes: 6,
+          minutes: 8,
           blocks: [
             {
               kind: "read",
               title: "A note for a new helper",
               body: "What you type is called a prompt. Leave something out, and the model often fills the gap with what's likely for anyone. So write it like a note for a smart helper on their first day. Say the job: what to make, and who it's for. Give the facts only you have. And say the shape: how long, how many, what tone.",
               figure: "order",
+            },
+            {
+              kind: "sort",
+              title: "Take a good one apart",
+              question:
+                "These six lines are from one prompt, for a wedding invitation. What does each line give the model?",
+              groups: ["The job", "The facts", "The shape"],
+              items: [
+                {
+                  text: "It's on 12 June, in the garden behind my parents' house",
+                  group: 1,
+                  why: "Nobody outside your family could know this, and without it there's a gap",
+                },
+                {
+                  text: "Four lines, and nothing that rhymes",
+                  group: 2,
+                  why: "It says how long the text is and how it sounds, whatever the wedding is like",
+                },
+                {
+                  text: "Write an invitation we can send to our guests",
+                  group: 0,
+                  why: "This is what has to be made, and who reads it",
+                },
+                {
+                  text: "Start with our names and end with the date",
+                  group: 2,
+                  why: "It talks about names and a date, but only says where they go",
+                },
+                {
+                  text: "It should make people answer before May",
+                  group: 0,
+                  why: "There's a month in it, but this is what the text has to get done",
+                },
+                {
+                  text: "Half of the guests have never met Sinta's side of the family",
+                  group: 1,
+                  why: "It asks for nothing. It's something about your guests that the model can't guess",
+                },
+              ],
+              hint: "Ask this about each line: does it say what to make and why, something only you know, or how the result should look?",
             },
             {
               kind: "quiz",
@@ -732,15 +800,15 @@ export const howLlmsWork = definePath({
         },
         {
           slug: "checkpoint-basic",
-          title: "Four strange answers",
+          title: "Three strange answers",
           summary: "Find out what went wrong with a shop's chatbot",
-          minutes: 12,
+          minutes: 14,
           checkpoint: true,
           blocks: [
             {
               kind: "read",
               title: "Nadia's lamp shop",
-              body: "Nadia sells lamps online, and last month she put a chatbot on her site. Most of the time it helps. But this week it gave four strange answers, and one customer is angry. She sends you everything she has. Find out what happened each time, and tell her what to change before Monday.",
+              body: "Nadia sells lamps online, and last month she put a chatbot on her site. Most of the time it helps. But this week it gave three strange answers, and one customer is angry. She sends you everything she has. Find out what happened each time, and tell her what to change before Monday.",
             },
             {
               kind: "write",
@@ -813,7 +881,7 @@ export const howLlmsWork = definePath({
               kind: "quiz",
               title: "Two bulbs",
               question:
-                "The third one: two customers sent the exact same first message, which bulb fits the Moon lamp? One got E14, the other E27. Nothing was changed in between. What does that tell you?",
+                "The last one: two customers sent the exact same first message, which bulb fits the Moon lamp? One got E14, the other E27. Nothing was changed in between. What does that tell you?",
               options: [
                 "It learned something from the first customer",
                 "Both bulbs are likely to it, and each spin picks one",
@@ -823,17 +891,39 @@ export const howLlmsWork = definePath({
               why: "Same text in, different token picked. Nadia has to give it the bulb for each lamp. A lower temperature would only make it repeat one of the two",
             },
             {
-              kind: "quiz",
-              title: "Ten characters",
+              kind: "sort",
+              title: "What it can keep",
               question:
-                "The last one: a gift card code has to be 10 characters long. A customer typed GLOW-77412, which is right, and the bot said it's one short. What do you change?",
-              options: [
-                "Ask the bot to spell the code out before it counts",
-                "Lower the temperature, so it counts more precisely",
-                "Let a program on the site check the length",
+                "Nadia still likes the bot. It's only a model that gets the chat, nothing else. Which of these jobs can it do like that?",
+              groups: ["Fine for the bot", "Not on its own"],
+              items: [
+                {
+                  text: "Turn a customer's long complaint into two lines for Nadia",
+                  group: 0,
+                  why: "Everything it needs is in front of it, and Nadia can look at the full text",
+                },
+                {
+                  text: "Say if the Moon lamp is in stock today",
+                  group: 1,
+                  why: "Training was long ago, and the number isn't in the chat. It would write something likely",
+                },
+                {
+                  text: "Greet someone by name who chatted last week and is back in a new chat",
+                  group: 1,
+                  why: "A new chat starts with an empty desk, unless the shop puts the name there",
+                },
+                {
+                  text: "Answer in Spanish when a customer writes in Spanish",
+                  group: 0,
+                  why: "The question sets the language, so an answer in the same one is the likely way to go on",
+                },
+                {
+                  text: "Check that a gift card code has exactly 10 characters",
+                  group: 1,
+                  why: "It looks like the easiest job here, but it gets pieces. A program needs one line for this and is always right",
+                },
               ],
-              answer: 2,
-              why: "The bot gets GLOW-77412 in pieces, not in characters. Spelling it out can help, and it can still miscount. A program needs one line for this and is right every time",
+              hint: "Ask this about each job: is everything it needs in the chat, and is it about words or about single characters?",
             },
             {
               kind: "essay",

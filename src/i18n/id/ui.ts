@@ -170,6 +170,7 @@ export const ui: Ui = {
       "hash-lab": "Coba",
       "token-lab": "Coba",
       quiz: "Kuis",
+      sort: "Kelompokkan",
       essay: "Jelaskan",
       code: "Tulis kode",
       write: "Tulis sendiri",
@@ -179,6 +180,24 @@ export const ui: Ui = {
   read: { gotIt: "Paham" },
 
   quiz: { tryAnother: "Coba yang lain" },
+
+  sort: {
+    pick: "Pilih kelompok untuk kartu yang menonjol",
+    move: "Tekan kartu untuk memindahkannya",
+    count: (right, total) => `${right} dari ${total} benar.`,
+    doubt: "Pindahkan yang kamu ragukan",
+    again: "Kelompokkan lagi sisanya",
+    all: (total) => `Benar semua, ${total} dari ${total}`,
+    put: (group) => `Masuk ke ${group}.`,
+    next: (card) => `Berikutnya: ${card}`,
+    allSorted: "Semua sudah dikelompokkan, sekarang periksa",
+    sameAgain: "Sama seperti pemeriksaan terakhir, jadi pindahkan yang lain",
+    waiting: "belum dikelompokkan",
+    inGroup: (group) => `di ${group}`,
+    raised: "menonjol",
+    isRight: "benar",
+    isWrong: "salah",
+  },
 
   editor: {
     live: "langsung",

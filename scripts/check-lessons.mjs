@@ -31,15 +31,17 @@ const KEPT = [
   /"[^"]*"/g, // strings from the code
   /I <3 your cats/g,
   /for\.\.\.of/g,
+  /\.then\b/g,
   /\bhi dan you\b/g,
   /\bnot sold\b/gi,
+  /\bNot enough cash\b/g,
 ]
 const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar|\[.*\]|[a-d](?: [a-d])+)$/
 
 function words(where, english, other) {
   if (/[\u2013\u2014]|--(?!\w)/.test(other))
@@ -92,6 +94,8 @@ for (const file of await readdir("src/components/lesson/figures/words")) {
 
 // --- Lessons ---
 
+const count = (text) => text.split(/\s+/).filter(Boolean).length
+
 // What a learner reads in a block, without its code.
 function text(b) {
   return {
@@ -100,6 +104,9 @@ function text(b) {
     prompt: b.prompt,
     question: b.question,
     options: b.options,
+    groups: b.groups,
+    items: b.items?.map((i) => [i.text, i.why]),
+    hint: b.hint,
     why: b.why,
     sample: b.sample,
     hints: b.hints,
@@ -121,6 +128,8 @@ const logic = (b) =>
     needs: String(b.needs?.match),
     visual: b.visual && { ...b.visual, axes: 0 },
     options: b.options?.length,
+    groups: b.groups?.length,
+    items: b.items?.map((i) => i.group),
     hints: b.hints?.length,
   })
 const keyOf = (path, lesson) => lesson.was?.[0] ?? `${path.slug}/${lesson.slug}`
@@ -136,6 +145,37 @@ const bareCode = (src) =>
     .join("\n")
 const comments = (src) =>
   src.split("\n").flatMap((l) => /(?:^|\s)\/\/ (.*)/.exec(l)?.[1] ?? [])
+
+// A sorting step has to fit a phone and can't give itself away.
+function checkSort(where, { groups, items, hint }) {
+  if (groups.length < 2 || groups.length > 3)
+    bad(where, `has ${groups.length} groups, not 2 or 3`)
+  if (items.length < 4 || items.length > 7)
+    bad(where, `has ${items.length} cards, not 4 to 7`)
+  if (new Set(groups).size < groups.length)
+    bad(where, "has two groups with the same name")
+  const names = (s) =>
+    groups.some((g) => s.toLowerCase().includes(g.toLowerCase()))
+  for (const [g, name] of groups.entries()) {
+    if (name.length > 20) bad(where, `the group "${name}" is over 20 letters`)
+    // Three heads next to each other at 320px have room for 11 letters a line.
+    if (groups.length === 3 && name.split(" ").some((w) => w.length > 11))
+      bad(where, `the group "${name}" has a word over 11 letters`)
+    if (!items.some((i) => i.group === g))
+      bad(where, `nothing belongs in "${name}"`)
+  }
+  for (const [i, { text, group, why }] of items.entries()) {
+    const card = `${where} card ${i + 1}`
+    if (!(group in groups)) bad(card, `has no group ${group}`)
+    if (!text?.trim() || !why?.trim()) bad(card, "needs its words and a reason")
+    if (count(text) > 18) bad(card, `has ${count(text)} words, not 18`)
+    if (count(why) > 25) bad(card, `its reason has ${count(why)} words, not 25`)
+    if (names(text)) bad(card, "has a group's name in it")
+    // A wrong card shows its reason too, and can still be tried again.
+    if (names(why)) bad(card, "its reason names a group")
+  }
+  if (names(hint)) bad(where, "the hint names a group")
+}
 
 const lessonsOf = (path) => path.levels.flatMap((l) => l.lessons)
 
@@ -209,6 +249,8 @@ for (const [p, path] of english.paths.entries()) {
           if (left) bad(where, `English word "${left[0]}" in code: ${line}`)
         }
       }
+      if (block.kind === "sort")
+        for (const b of [block, mine]) checkSort(where, b)
       if (block.kind !== "write") continue
       // Folded code is only hidden, so it has to be the start of what runs.
       for (const { before } of [block, ...(block.cases ?? [])])
@@ -247,8 +289,10 @@ for (const [p, path] of english.paths.entries()) {
 // --- Teaching rules, see docs/AUTHORING.md ---
 
 const LEVELS = ["basic", "intermediate", "advanced"]
-const count = (text) => text.split(/\s+/).filter(Boolean).length
 const own = (b) => b.kind === "write" || b.kind === "essay" || b.kind === "code"
+
+// Passed by choosing, so it never carries a level.
+const picked = (b) => b.kind === "quiz" || b.kind === "sort"
 
 for (const path of english.paths) {
   const ids = path.levels.map((l) => LEVELS.indexOf(l.id))
@@ -261,10 +305,10 @@ for (const path of english.paths) {
       bad(at, 'the goal finishes "After this you can", without a full stop')
     if (/^(?:understand|know|learn)\b/.test(level.goal))
       bad(at, "the goal has to be something you can see someone do")
-    if (level.lessons.length < 3 || level.lessons.length > 10)
+    if (level.lessons.length < 3 || level.lessons.length > 12)
       bad(
         at,
-        `has ${level.lessons.length} lessons, not 2 to 9 and a checkpoint`
+        `has ${level.lessons.length} lessons, not 2 to 11 and a checkpoint`
       )
 
     const last = level.lessons.at(-1)
@@ -282,8 +326,8 @@ for (const path of english.paths) {
         at,
         "the checkpoint needs two steps in the learner's own code or words"
       )
-    if (last.blocks.filter((b) => b.kind === "quiz").length > 2)
-      bad(at, "the checkpoint has more than two quizzes")
+    if (last.blocks.filter(picked).length > 2)
+      bad(at, "the checkpoint has more than two quizzes and sorting steps")
 
     const places = level.lessons.flatMap((l) =>
       l.blocks.flatMap((b) => (b.kind === "quiz" ? [b.answer] : []))

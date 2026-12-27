@@ -32,11 +32,19 @@ type BlockText<TBlock> = TBlock extends { kind: "write" }
           why: string
           code?: string
         }
-      : TBlock extends { kind: "essay" }
-        ? // The key points stay in English. Only the grader reads them, so an
-          // answer is checked the same way in every language.
-          { title: string; question: string; sample: string }
-        : { title: string }
+      : TBlock extends { kind: "sort"; groups: infer G; items: infer I }
+        ? {
+            title: string
+            question: string
+            groups: Each<G>
+            items: { -readonly [K in keyof I]: { text: string; why: string } }
+            hint: string
+          }
+        : TBlock extends { kind: "essay" }
+          ? // The key points stay in English. Only the grader reads them, so an
+            // answer is checked the same way in every language.
+            { title: string; question: string; sample: string }
+          : { title: string }
 
 type LessonText<TLesson> = TLesson extends { blocks: infer B }
   ? {
@@ -83,6 +91,9 @@ type AnyBlockText = {
   sample?: string
   code?: string
   options?: string[]
+  groups?: string[]
+  items?: { text: string; why: string }[]
+  hint?: string
   hints?: [string, string, string]
   cases?: string[]
   probes?: string[]
@@ -100,7 +111,7 @@ export type AnyPathText = Omit<PathText<Path>, "levels" | "lessons"> & {
 // Puts translated words on a block. Everything that decides an answer (code,
 // expected output, answer index, checks) comes from the English block.
 function translateBlock(block: Block, text: AnyBlockText): Block {
-  const { cases, probes, needs, axes, code, ...words } = text
+  const { cases, probes, needs, axes, code, items, ...words } = text
   const out = { ...block, ...words } as Block
   if (out.kind === "write") {
     if (out.cases && cases)
@@ -114,6 +125,8 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
     if (out.visual?.kind === "plot" && axes)
       out.visual = { ...out.visual, axes }
   }
+  if (out.kind === "sort" && items)
+    out.items = out.items.map((item, i) => ({ ...item, ...items[i] }))
   if ((out.kind === "read" || out.kind === "quiz") && out.code && code)
     out.code = { ...out.code, src: code }
   return out

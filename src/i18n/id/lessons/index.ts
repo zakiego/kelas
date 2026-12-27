@@ -17,6 +17,7 @@ export const lessons: LessonTexts = {
       summary: "Dari baris JavaScript pertamamu sampai cara login tetap aman",
       stages: [
         "Tulis kode",
+        "Tulis program sungguhan",
         "Tambahkan type",
         "Bangun UI",
         "Cara web menyimpan data",
@@ -47,7 +48,12 @@ export const lessons: LessonTexts = {
       title: "AI dan machine learning",
       summary:
         "Dari baris kode pertamamu sampai model yang belajar dari contoh",
-      stages: ["Tulis kode", "Pakai dengan paham", "Belajar dari contoh"],
+      stages: [
+        "Tulis kode",
+        "Pakai dengan paham",
+        "Belajar dari contoh",
+        "Tulis program sungguhan",
+      ],
     },
   },
   paths: {
