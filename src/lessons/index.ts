@@ -20,7 +20,7 @@ export type CatalogPath = {
 const keyOf = (path: string, lesson: LessonOutline) =>
   lesson.was?.[0] ?? `${path}/${lesson.slug}`
 
-// Every path and lesson in one language, without the steps. Those come one path at
+// Every path and lesson in one language, without the steps. Those come one level at
 // a time, see `./text.ts`.
 export function buildCatalog({ paths: all, tracks: goals }: Outline) {
   const paths = all.map((path): CatalogPath => {

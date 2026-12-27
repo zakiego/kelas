@@ -1,14 +1,18 @@
-import type { ReactNode } from "react"
 import { useWords } from "@/i18n"
 import { words } from "./figures/words/program"
 import {
   ANA,
+  Bowl,
   Brush,
   BUDI,
+  COOK,
+  COURIER,
   House,
   ink,
   Note,
   Person,
+  Says,
+  Stall,
   Street,
 } from "./program-world"
 import {
@@ -124,30 +128,6 @@ function LinksScene({ at, wide }: SceneProps) {
   )
 }
 
-// What someone says, over their head. `tail` is where the head is.
-const Says = ({
-  w,
-  tail = 0,
-  answer,
-  children,
-}: {
-  w: number
-  tail?: number
-  answer?: boolean
-  children: ReactNode
-}) => {
-  const [back, front] = answer ? [ink.paper, ink.dark] : [ink.dark, ink.paper]
-  return (
-    <>
-      <path d={`M${tail - 7} 8L${tail} 19L${tail + 7} 8Z`} fill={back} />
-      <rect x={-w / 2} y={-14} width={w} height={26} rx={13} fill={back} />
-      <Label at={[0, 4]} size={13} fill={front} mono>
-        {children}
-      </Label>
-    </>
-  )
-}
-
 // What the function carries: a bag with a window that shows the count.
 const Backpack = ({ count }: { count: number }) => (
   <g transform="translate(-31 -36)">
@@ -192,7 +172,6 @@ const Count = ({ count }: { count: number }) => (
   </>
 )
 
-const COURIER = { shirt: ink.blue, skin: ink.skin, hair: ink.red, cut: "cap" }
 const COURIER_TOO = { ...COURIER, shirt: ink.green, skin: ink.tan }
 
 // Backpack: a function is made in a workshop, next to a count. The workshop closes,
@@ -248,7 +227,7 @@ function BackpackScene({ at, wide }: SceneProps) {
         via={at === 1 ? [inside, [inside[0] + 20, near + 6]] : undefined}
       >
         <Person
-          look={COURIER as typeof ANA}
+          look={COURIER}
           eyes={at === 0 ? -1 : 0.6}
           mood={rings ? "happy" : "calm"}
           right={rings ? -120 : -8}
@@ -289,11 +268,7 @@ function BackpackScene({ at, wide }: SceneProps) {
         ms={900}
         via={at === 4 ? [inside, [inside[0] + 20, near + 6]] : undefined}
       >
-        <Person
-          look={COURIER_TOO as typeof ANA}
-          eyes={0.6}
-          behind={<Backpack count={0} />}
-        />
+        <Person look={COURIER_TOO} eyes={0.6} behind={<Backpack count={0} />} />
       </Move>
       <Move to={[first[0], first[1] + 18]} show={at > 0} delay={600}>
         <Label at={[0, 0]} size={13} fill={ink.dark} mono>
@@ -352,20 +327,6 @@ const Ticket = ({ number }: { number: number }) => (
   </g>
 )
 
-const Bowl = () => (
-  <>
-    <path
-      d="M-5-22Q-9-28-5-33M5-22Q1-28 5-33"
-      fill="none"
-      stroke={ink.wood}
-      strokeWidth={2}
-      strokeLinecap="round"
-    />
-    <path d="M-16-14Q0-24 16-14Z" fill={ink.yellow} />
-    <path d="M-19-14H19Q18 2 6 2H-6Q-18 2-19-14Z" fill={ink.red} />
-  </>
-)
-
 // Ticket: ordering gives you a number, not food. You go on, and the number is called
 // when the food is there, or when there won't be any.
 function TicketScene({ at, wide }: SceneProps) {
@@ -402,32 +363,18 @@ function TicketScene({ at, wide }: SceneProps) {
       </Move>
       {/* The stall: a roof, the cook behind the counter, and the board. */}
       <g transform={at0(stall)}>
-        <rect x={-78} y={-128} width={156} height={128} fill={ink.shade} />
-        <Move to={[34, -20]}>
-          <Person
-            look={{ ...BUDI, shirt: ink.paper }}
-            eyes={at === 1 || away ? 1 : -1}
-            mood={at === 4 ? "sad" : at === 3 ? "happy" : "calm"}
-            left={at === 3 ? 75 : 8}
-          />
-        </Move>
-        <rect
-          x={-84}
-          y={-46}
-          width={168}
-          height={46}
-          fill={ink.wood}
-          stroke={ink.dark}
-          strokeWidth={2}
+        <Stall
+          behind={
+            <Move to={[34, -20]}>
+              <Person
+                look={COOK}
+                eyes={at === 1 || away ? 1 : -1}
+                mood={at === 4 ? "sad" : at === 3 ? "happy" : "calm"}
+                left={at === 3 ? 75 : 8}
+              />
+            </Move>
+          }
         />
-        <path d="M-84-34H84" stroke={ink.roof} strokeWidth={2} />
-        {Array.from({ length: 6 }, (_, i) => (
-          <path
-            key={i}
-            d={`M${-90 + i * 30}-138H${-60 + i * 30}V-122A15 13 0 0 1 ${-90 + i * 30}-122Z`}
-            fill={i % 2 ? ink.paper : ink.red}
-          />
-        ))}
         {/* The number board. */}
         <rect x={-70} y={-104} width={52} height={36} rx={5} fill={ink.dark} />
         <Move to={[-44, -86]} show={!lit}>

@@ -17,6 +17,7 @@ import { howTheWebWorks } from "./paths/how-the-web-works"
 import { javascript } from "./paths/javascript"
 import { jwt } from "./paths/jwt"
 import { machineLearning } from "./paths/machine-learning"
+import { passwords } from "./paths/passwords"
 import { python } from "./paths/python"
 import { typescript } from "./paths/typescript"
 import { uiSdk } from "./paths/ui-sdk"
@@ -33,6 +34,7 @@ const paths = [
   hashing,
   hashTables,
   algorithms,
+  passwords,
   jwt,
   auth,
   go,
