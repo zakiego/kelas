@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useLang, useUi } from "@/i18n"
-import type { Plot } from "@/lessons/types"
+import type { Plot, WriteLang } from "@/lessons/types"
 import { reduceMotion } from "@/lib/motion"
+import { python } from "@/lib/python"
 import { runFunction } from "@/lib/run-code"
 import { cn } from "@/lib/utils"
 
@@ -23,6 +24,15 @@ ${src}
 function drawing(spots) {
   return { line: spots.map((x) => (${line})), walk: ${walk ?? "null"} }
 }`
+
+async function draw(plot: Plot, src: string, spots: number[], lang: WriteLang) {
+  if (lang === "py")
+    return python()!
+      .draw(src, plot, spots)
+      .catch(() => undefined)
+  const res = await runFunction(drawingCode(plot, src), "drawing", [[spots]])
+  return res.ok ? (res.values[0].value as Drawing | undefined) : undefined
+}
 
 // Goes to a new line bit by bit, so the learner sees which way it moved.
 function useSlide(to: number[] | null) {
@@ -51,16 +61,19 @@ function useSlide(to: number[] | null) {
 // points is what their code returned.
 export function LivePlot({
   plot,
+  lang,
   src,
   onDrawn,
 }: {
   plot: Plot
+  // What the step's code is written in.
+  lang: WriteLang
   // The step's whole code, or nothing before the first run.
   src?: string
   onDrawn?: () => void
 }) {
   const t = useUi().plot
-  const lang = useLang()
+  const spoken = useLang()
   const { x, y, points = [], score, axes } = plot
   // The run on screen and the one before it.
   const [[drawn, last], setRuns] = useState<(Drawing | null)[]>([null, null])
@@ -74,9 +87,8 @@ export function LivePlot({
     )
     // The points come last, to know how far the line is from each one.
     const all = [...spots, ...points.map((p) => p[0])]
-    void runFunction(drawingCode(plot, src), "drawing", [[all]]).then((res) => {
+    void draw(plot, src, all, lang).then((got) => {
       if (!live) return
-      const got = res.ok && (res.values[0].value as Drawing | undefined)
       setRuns(([was]) => [got || { line: [], walk: null }, was])
     })
     return () => {
@@ -98,7 +110,7 @@ export function LivePlot({
   const walk = drawn?.walk?.filter(isSpot) ?? []
 
   const number = (n: number, digits = 1) =>
-    new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-US", {
+    new Intl.NumberFormat(spoken === "id" ? "id-ID" : "en-US", {
       maximumFractionDigits: digits,
     }).format(n)
   const tick = (n: number) =>
