@@ -625,6 +625,73 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // Two sites and the way between them: over with a question, back with a key.
+  "log-in-with-another-site": {
+    hue: 170,
+    scene: (
+      <>
+        {[92, 308].map((x, i) => (
+          <g key={x} transform={`translate(${x} 0)`}>
+            <rect
+              x={-58}
+              y={92}
+              width={116}
+              height={108}
+              rx={12}
+              strokeWidth={1.5}
+              className={card}
+            />
+            <path d="M-68 92-54 60H54L68 92Z" className={i ? ink : mid} />
+            <rect
+              x={-40}
+              y={150}
+              width={80}
+              height={12}
+              rx={6}
+              className={soft}
+            />
+            <rect
+              x={-40}
+              y={172}
+              width={52}
+              height={12}
+              rx={6}
+              className={soft}
+            />
+          </g>
+        ))}
+        <path
+          d="M164 112h64m-9-9 9 9-9 9"
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+        <path
+          d="M236 196h-64m9-9-9 9 9 9"
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+        <Key x={196} y={154} s={0.9} />
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={5} y={18} width={14} height={20} rx={3.5} className={mid} />
+        <rect x={29} y={18} width={14} height={20} rx={3.5} className={ink} />
+        <path
+          d="M12 13q12-10 24 0m-1-6 1 6-6 0"
+          strokeWidth={2.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+      </>
+    ),
+  },
+
   // One loop, three times around.
   go: {
     hue: 220,
