@@ -36,6 +36,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Room for the task and the code side by side. It asks for the width the lesson
+   has, and rem here follows the root font: 880px while that's 16px, always met from
+   1024px up. The height keeps a phone lying on its side in one column. */
+@custom-variant split {
+  @container lesson (width >= 55rem) {
+    @media (height >= 32rem) {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
     --font-mono: 'Geist Mono Variable', 'Geist Mono Fallback', ui-monospace, monospace;
     --color-brand: var(--brand);

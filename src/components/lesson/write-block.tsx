@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { CheckIcon, PlayIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -8,6 +8,7 @@ import { CodeSnippet, RichText } from "./snippet"
 import { useUi } from "@/i18n"
 import { faultText } from "@/lib/fault"
 import { gradeWrite, joinCode, noteText, type Grade } from "@/lib/grade-write"
+import { reduceMotion } from "@/lib/motion"
 import { warmTypes } from "@/lib/type-check"
 import type { WriteBlock as Block } from "@/lessons/types"
 import { cn } from "@/lib/utils"
@@ -17,6 +18,10 @@ type Props = {
   done: boolean
   onDone: () => void
 }
+
+// `split:contents` is only on when the two columns are.
+const sideBySide = (el: HTMLElement | null) =>
+  !!el && getComputedStyle(el).display === "contents"
 
 // The learner writes the code from an empty editor, and running it is the check.
 export function WriteBlock({ block, done, onDone }: Props) {
@@ -38,16 +43,55 @@ export function WriteBlock({ block, done, onDone }: Props) {
     done ? joinCode(before, solution, after) : visual?.start
   )
 
+  const root = useRef<HTMLDivElement>(null)
+  const help = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
     if (lang === "ts") warmTypes()
   }, [lang])
+
+  // Side by side, long code scrolls inside its frame, and a longer output takes
+  // room from it. The learner's own lines stay in sight next to the result.
+  useLayoutEffect(() => {
+    const pane = root.current?.querySelector("[data-code-scroll]")
+    const field = pane?.querySelector("textarea")
+    if (!grade || !pane || !field || !sideBySide(root.current)) return
+    const see = pane.getBoundingClientRect()
+    const mine = field.getBoundingClientRect()
+    const above = mine.top - see.top
+    const below = mine.bottom - see.bottom
+    // Their code can be taller than the frame. Then it's in sight already.
+    if (above < 0 && below < 0) pane.scrollTop += Math.max(above, below)
+    else if (above > 0 && below > 0) pane.scrollTop += Math.min(below, above)
+  }, [grade])
+
+  // The code also stays put while the left side scrolls, so help that lands under
+  // the bucket drawing can come into view. In one column that would pull the code
+  // away.
+  const showHelp = () => {
+    if (!sideBySide(root.current)) return
+    help.current?.scrollIntoView({
+      block: "nearest",
+      behavior: reduceMotion() ? "instant" : "smooth",
+    })
+  }
+  // A run also redraws the buckets, a moment later and maybe taller, so the help
+  // waits for that.
+  const drawing = useRef(false)
+  useEffect(() => {
+    if (!drawing.current) showHelp()
+  }, [grade, answer])
 
   const run = async () => {
     setRunning(true)
     const res = await gradeWrite(block, src)
     setRunning(false)
     setGrade(res)
-    if (visual && !res.error) setDrawn(joinCode(before, src, after))
+    if (visual && !res.error) {
+      const next = joinCode(before, src, after)
+      drawing.current = next !== drawn
+      setDrawn(next)
+    }
     if (res.status === "right" && !solved) {
       setSolved(true)
       onDone()
@@ -59,16 +103,22 @@ export function WriteBlock({ block, done, onDone }: Props) {
 
   const right = grade ? grade.status === "right" : solved
   const helping = wrongs.length > 0 && !solved
+  const offline = grade?.status === "offline"
 
   const output = (
     <div
       className={cn(
-        "border-t border-foreground/10 bg-background px-3 py-3 font-mono code-text sm:px-4",
+        // Never squeezed by long code. At half the frame, what the learner printed
+        // scrolls and what it should print stays in sight.
+        "shrink-0 border-t border-foreground/10 bg-background px-3 py-3 font-mono code-text sm:px-4 split:flex split:max-h-[calc(var(--pane)/2)] split:flex-col split:overflow-y-auto",
         right && "border-ok/30 bg-ok-soft"
       )}
     >
       {grade && !right && (
-        <div className="mb-3" aria-live="polite">
+        <div
+          className="mb-3 split:min-h-10 split:overflow-y-auto"
+          aria-live="polite"
+        >
           <Label>{t.yours}</Label>
           {grade.logs.map((l, i) => (
             <p key={i} className="[overflow-wrap:anywhere] whitespace-pre-wrap">
@@ -99,12 +149,28 @@ export function WriteBlock({ block, done, onDone }: Props) {
   )
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="font-medium">
-        <RichText text={block.prompt} />
-      </p>
-      {visual && drawn && <LiveBuckets fn={visual.fn} src={drawn} />}
+    // Side by side, FocusPlayer's grid holds these: the task and the help on the
+    // left, the code on the right. The order here is the reading and Tab order.
+    <div ref={root} className="flex flex-col gap-4 split:contents">
+      <div className="flex flex-col gap-4 split:col-start-1 split:row-start-2">
+        <p className="font-medium">
+          <RichText text={block.prompt} />
+        </p>
+        {visual && drawn && (
+          <LiveBuckets
+            fn={visual.fn}
+            src={drawn}
+            onDrawn={() => {
+              if (drawing.current) showHelp()
+              drawing.current = false
+            }}
+          />
+        )}
+      </div>
       <CodeEditor
+        // As tall as the space between the header and the Continue bar at most, so
+        // the output is always in view. It stays there when the left side scrolls.
+        className="split:sticky split:top-6 split:col-start-2 split:row-span-3 split:row-start-1 split:max-h-(--pane) split:self-start split:[--pane:calc(100svh-10.5rem)]"
         value={src}
         onChange={setSrc}
         onFormat={(from, to) => {
@@ -136,41 +202,48 @@ export function WriteBlock({ block, done, onDone }: Props) {
         }
         footer={output}
       />
-      {grade?.status === "offline" && (
-        <p className="text-[0.8125rem] text-bad" aria-live="polite">
-          {t.offline}
-        </p>
-      )}
-      {helping && (
+      {(offline || helping) && (
         <div
-          className="flex flex-col items-start gap-2 text-[0.8125rem] text-muted-foreground"
-          aria-live="polite"
+          ref={help}
+          className="flex scroll-mb-28 flex-col gap-4 split:col-start-1"
         >
-          {grade?.status === "wrong" &&
-            grade.notes.map((note, i) => (
-              <p key={i} className="text-bad">
-                {noteText(ui, block, note)}
-              </p>
-            ))}
-          {hints.slice(0, wrongs.length).map((hint, i) => (
-            <p key={i}>
-              <span className="font-semibold text-foreground">
-                {t.hint(i + 1)}
-              </span>{" "}
-              {hint}
+          {offline && (
+            <p className="text-[0.8125rem] text-bad" aria-live="polite">
+              {t.offline}
             </p>
-          ))}
-          {wrongs.length > hints.length &&
-            (answer ? (
-              <div className="flex w-full flex-col gap-2">
-                <p>{t.oneWay}</p>
-                <CodeSnippet wrap code={{ lang, src: solution }} />
-              </div>
-            ) : (
-              <Button variant="ghost" onClick={() => setAnswer(true)}>
-                {ui.common.showAnswer}
-              </Button>
-            ))}
+          )}
+          {helping && (
+            <div
+              className="flex flex-col items-start gap-2 text-[0.8125rem] text-muted-foreground"
+              aria-live="polite"
+            >
+              {grade?.status === "wrong" &&
+                grade.notes.map((note, i) => (
+                  <p key={i} className="text-bad">
+                    {noteText(ui, block, note)}
+                  </p>
+                ))}
+              {hints.slice(0, wrongs.length).map((hint, i) => (
+                <p key={i}>
+                  <span className="font-semibold text-foreground">
+                    {t.hint(i + 1)}
+                  </span>{" "}
+                  {hint}
+                </p>
+              ))}
+              {wrongs.length > hints.length &&
+                (answer ? (
+                  <div className="flex w-full flex-col gap-2">
+                    <p>{t.oneWay}</p>
+                    <CodeSnippet wrap code={{ lang, src: solution }} />
+                  </div>
+                ) : (
+                  <Button variant="ghost" onClick={() => setAnswer(true)}>
+                    {ui.common.showAnswer}
+                  </Button>
+                ))}
+            </div>
+          )}
         </div>
       )}
     </div>

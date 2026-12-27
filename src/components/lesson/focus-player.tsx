@@ -93,8 +93,11 @@ export function FocusPlayer({
 
   return (
     <div className="bg-background">
-      <div className="flex min-h-svh flex-col">
-        <header className="mx-auto flex w-full max-w-2xl items-center gap-3 px-3 pt-3 pb-1 sm:px-4 sm:pt-4">
+      <div className="@container/lesson flex min-h-svh flex-col">
+        <header
+          // As wide as a code step on every step, so it stays put between them.
+          className="mx-auto flex w-full max-w-2xl items-center gap-3 px-3 pt-3 pb-1 sm:px-4 sm:pt-4 split:max-w-6xl"
+        >
           <Button
             variant="ghost"
             size="icon"
@@ -164,6 +167,10 @@ export function FocusPlayer({
               key={index}
               className={cn(
                 "mx-auto flex w-full max-w-2xl flex-1 animate-rise flex-col gap-5 px-4 pt-6 pb-10",
+                // The task on the left, the code on the right. The boxes in between
+                // step aside so WriteBlock can place its parts in this grid.
+                block.kind === "write" &&
+                  "split:grid split:max-w-6xl split:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] split:grid-rows-[auto_auto_1fr] split:gap-x-12 split:pb-5",
                 // The tutor's card can't be moved on a phone, so this leaves room
                 // to scroll the end of the step out from behind it.
                 tutorOn && "max-sm:pb-[26rem]"
@@ -177,7 +184,12 @@ export function FocusPlayer({
                   {block.title}
                 </h1>
               </div>
-              <div className="text-[0.9375rem]">
+              <div
+                className={cn(
+                  "text-[0.9375rem]",
+                  block.kind === "write" && "split:contents"
+                )}
+              >
                 <BlockView
                   block={block}
                   index={index}
@@ -229,7 +241,7 @@ export function LessonFooter({
         hidden && "hidden"
       )}
     >
-      <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+      <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] split:max-w-6xl">
         {onBack && (
           <Button
             variant="ghost"
