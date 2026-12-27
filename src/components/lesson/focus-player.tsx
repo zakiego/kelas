@@ -325,7 +325,7 @@ function useTyping() {
       !!el &&
       // With inputmode none no keyboard comes up, like while Format swaps the text.
       (el.matches(
-        "input:not([type=checkbox]):not([type=radio]), textarea:not([inputmode=none])"
+        "input:not([type=checkbox], [type=radio], [type=range]), textarea:not([inputmode=none])"
       ) ||
         (el as HTMLElement).isContentEditable)
     const onIn = (e: FocusEvent) =>
