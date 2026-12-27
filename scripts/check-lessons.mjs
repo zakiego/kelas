@@ -30,7 +30,9 @@ const ENGLISH =
 
 // Names and output that stay in English inside a sentence, by what they are.
 const KEPT = [
-  /\bHTTP\/1\.1 \d+ .*/g, // a first line. Before the rest, which would take it apart
+  // Whole lines. They come before the rest, which would take them apart.
+  /\bHTTP\/1\.1 \d+ .*/g,
+  /\bblocked by CORS policy\b/g,
   /`[^`]*`/g, // code
   /\b[A-Z][A-Z]+\b/g, // SQL's own words
   /"[^"]*"/g, // strings from the code
@@ -53,7 +55,6 @@ const KEPT = [
   /https?:\/\/\S+/g, // addresses, what's after their ?, and types of content
   /\b[\w-]+=[\w&=-]+/g,
   /\btext\/\w+/g,
-  /\bblocked by CORS policy\b/g,
 ]
 const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 // In Python these are the names of things, like array and && are in JavaScript.
