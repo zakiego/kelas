@@ -102,7 +102,10 @@ export const tracks = [
       },
       {
         title: "Log in with less risk",
-        parts: [{ path: "auth", levels: ["advanced"] }],
+        parts: [
+          { path: "auth", levels: ["advanced"] },
+          { path: "log-in-with-another-site" },
+        ],
       },
     ],
   },

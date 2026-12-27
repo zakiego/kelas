@@ -2,7 +2,8 @@
 // step, no English is left in it, and every write step accepts its own solution.
 // It also checks the rules marked with a check mark in docs/AUTHORING.md.
 // Run it with `pnpm check:lessons` after changing a lesson or a translation, and with
-// `--save` after adding a lesson.
+// `--save` after adding a lesson. `--only=python` runs the code of one path, for while
+// you're writing it.
 import { readFile, readdir, writeFile } from "node:fs/promises"
 import {
   dropConnection,
@@ -10,9 +11,11 @@ import {
   loadPython,
   loadReact,
   loadSql,
+  loseNumpy,
   vite,
 } from "./app.mjs"
 
+const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7)
 const problems = []
 const bad = (where, what) => problems.push(`${where}: ${what}`)
 
@@ -62,20 +65,22 @@ const KEPT = [
   /\bSent to (?:Ana|Budi)\b/g,
   /\b\w+=\{[^}]*\}/g, // a prop
   /\blist\[0\]/g,
+  /\bphotos\.\w+/g, // scopes
   /\bPage</g,
+  /\bfor \w+(?:, \w+)* in \w+/g,
   /https?:\/\/\S+/g, // addresses, what's after their ?, and types of content
   /\b[\w-]+=[\w&=-]+/g,
   /\btext\/\w+/g,
 ]
 const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 // In Python these are the names of things, like array and && are in JavaScript.
-const PYTHON = /\b(?:list|and|or|not)\b/gi
+const PYTHON = /\b(?:list|and|or|not|with)\b/gi
 let inPython = false
 
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|Stack|Queue|Trees?|Graphs?|[()[\]a]+|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|\{.*\}|[a-d](?: [a-d])+)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|Stack|Queue|Trees?|Graphs?|[()[\]a]+|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|\{.*\}|[\w.]+\(.*\)|[a-d](?: [a-d])+)$/
 
 // The same for what a program prints, as the options of a quiz.
 const PRINTS = /^I'm \w+$|^(?:[a-e]|\d|timer|end)(?: (?:[a-e]|\d|timer|end))+$/
@@ -131,6 +136,7 @@ for (const [key, say] of Object.entries(en.faults)) {
 }
 
 for (const file of await readdir("src/components/lesson/figures/words")) {
+  inPython = ["python.ts", "snakes.ts"].includes(file)
   const { words: said } = await load(
     `/src/components/lesson/figures/words/${file}`
   )
@@ -309,6 +315,7 @@ let graded = 0
 for (const [p, path] of english.paths.entries()) {
   const other = indonesian.paths[p]
   if (path.slug !== other.slug) bad(path.slug, "paths are in another order")
+  if (only && path.slug !== only) continue
   inPython = path.slug === "python"
   walk(
     path.slug,
@@ -388,7 +395,9 @@ for (const [p, path] of english.paths.entries()) {
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5") for...in any { handle(event: T): void }',
-          'div undefined disabled={true} break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
+          "div undefined disabled={true}",
+          'a[a > 4] DRINKS.index("latte")',
+          'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))
@@ -462,7 +471,8 @@ for (const [p, path] of english.paths.entries()) {
 }
 
 for (const where of Object.keys(TRIES))
-  if (!tried.has(where)) bad(where, "is in scripts/tries, but isn't a step")
+  if (!tried.has(where) && (!only || where.startsWith(`${only}/`)))
+    bad(where, "is in scripts/tries, but isn't a step")
 
 // --- Teaching rules, see docs/AUTHORING.md ---
 
@@ -612,7 +622,13 @@ for (const [path, code] of english.paths.flatMap((p) =>
           const field =
             /^\.\w+$/.test(sign) &&
             (known.includes(name) || solution.includes(`${name} = `))
-          if (known.includes(sign) || field || known.includes(`\`${name}`))
+          const given = known.includes(`def ${name}(`)
+          if (
+            known.includes(sign) ||
+            field ||
+            given ||
+            known.includes(`\`${name}`)
+          )
             continue
           bad(
             place(path, lesson, i, code),
@@ -645,7 +661,7 @@ for (const [key, had] of Object.entries(released)) {
       `went from ${had} to ${now[key]} steps, so it isn't finished anymore for people who did it. Add a lesson instead`
     )
 }
-const saving = process.argv.includes("--save")
+const saving = !only && process.argv.includes("--save")
 if (!saving)
   for (const key of Object.keys(now))
     if (!(key in released))
@@ -657,6 +673,28 @@ if (!saving)
 // --- A failed download ---
 
 // The app's own failure must never count against the learner, see README.md.
+const { usesNumpy } = await load("/src/lib/python.ts")
+const numpySteps = english.paths.flatMap((p) =>
+  lessonsOf(p).flatMap((l) =>
+    l.blocks.flatMap((b, i) =>
+      usesNumpy(b) ? [{ where: place(p, l, i), block: b }] : []
+    )
+  )
+)
+if (numpySteps.length) {
+  // Python is here, and only NumPy didn't come.
+  loseNumpy(true)
+  vite.environments.ssr.moduleGraph.invalidateAll()
+  const { gradeWrite: without } = await load("/src/lib/grade-write.ts")
+  await loadPython()
+  for (const { where, block } of numpySteps) {
+    const { status, logs } = await without(block, block.solution)
+    if (status !== "offline" || logs.length)
+      bad(where, "a failed download of NumPy says something about the code")
+  }
+  loseNumpy(false)
+}
+
 dropConnection()
 const broken = await load("/src/lib/grade-write.ts")
 await loadPython()
@@ -665,6 +703,7 @@ await loadSql()
 for (const [path, code] of english.paths.flatMap((p) =>
   codesOf(p).map((c) => [p, c])
 )) {
+  if (only && path.slug !== only) continue
   for (const lesson of lessonsOf(path)) {
     for (const [i, raw] of lesson.blocks.entries()) {
       const block = stepIn(raw, code)
