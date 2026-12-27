@@ -51,7 +51,7 @@ export const ink = {
   gray: "oklch(0.72 0.02 240)",
 }
 
-type Point = readonly [x: number, y: number]
+export type Point = readonly [x: number, y: number]
 
 const IN_OUT = "cubic-bezier(.77,0,.175,1)"
 // Overshoots a little, for things that pop up.
@@ -187,7 +187,13 @@ export function Light({
   )
 }
 
-export const AnaHead = () => (
+export const AnaHead = ({
+  mood = "smile",
+  delay,
+}: {
+  mood?: Mood
+  delay?: number
+}) => (
   <>
     <circle cy={-26} r={9} fill={ink.hair} />
     <path
@@ -201,7 +207,7 @@ export const AnaHead = () => (
     />
     <circle cx={-4} cy={1} r={2} fill={ink.dark} />
     <circle cx={8} cy={1} r={2} fill={ink.dark} />
-    <Mouth mood="smile" x={2} y={8} />
+    <Mouth mood={mood} x={2} y={8} delay={delay} />
   </>
 )
 
@@ -270,6 +276,69 @@ export const AnaSitting = ({ sips = false }: { sips?: boolean }) => (
         </g>
         <circle cx={-6} cy={4} r={5.5} fill={ink.skin} />
       </Move>
+    </Move>
+  </>
+)
+
+// One of Ana's arms, hanging down from the shoulder at 0,0. Her hand is at 0,37.
+const AnaArm = () => (
+  <>
+    {[
+      [ink.dark, 14.5],
+      [ink.shirt, 11.5],
+    ].map(([stroke, width]) => (
+      <path
+        key={stroke}
+        d="M0 0Q5 14 1 29"
+        fill="none"
+        stroke={stroke as string}
+        strokeWidth={width}
+        strokeLinecap="round"
+      />
+    ))}
+    <circle
+      cy={37}
+      r={6.5}
+      fill={ink.skin}
+      stroke={ink.dark}
+      strokeWidth={1.4}
+    />
+  </>
+)
+
+// Ana on her feet. The arms turn around the shoulders: 0 hangs down, 90 is level.
+export const AnaStanding = ({
+  left = 6,
+  right = 6,
+  mood,
+  delay,
+}: {
+  left?: number
+  right?: number
+  mood?: Mood
+  delay?: number
+}) => (
+  <>
+    <Shadow rx={34} />
+    <path
+      d="M-9-6V-46M9-6V-46"
+      stroke={ink.jeans}
+      strokeWidth={15}
+      strokeLinecap="round"
+    />
+    <path d="M-17 0V-8H-4Q-1-7-1 0ZM1 0V-8H14Q17-7 17 0Z" fill={ink.dark} />
+    <path d="M-21-40V-82Q-20-101 0-101T21-82V-40Z" fill={ink.shirt} />
+    <path d="M-6-111H8V-99Q1-92-6-99Z" fill={ink.skin} />
+    <g transform="translate(1 -125)">
+      <AnaHead mood={mood} delay={delay} />
+    </g>
+    <Move to={[-19, -90]} turn={left}>
+      <AnaArm />
+    </Move>
+    <Move to={[19, -90]} turn={-right}>
+      <g transform="scale(-1 1)">
+        <AnaArm />
+      </g>
     </Move>
   </>
 )
@@ -396,6 +465,15 @@ const EyeMask = ({ look }: { look: number }) => (
   </>
 )
 
+// The burglar's hat and mask, also his sign in small.
+export const BurglarMask = () => (
+  <>
+    <path d="M-17-5C-18-28 18-28 17-5Z" fill={ink.dark} />
+    <rect x={-19} y={-10} width={38} height={7} rx={3.5} fill={ink.red} />
+    <EyeMask look={2} />
+  </>
+)
+
 // The bad script, as a burglar. Same eye mask as the attacker who sent it.
 export function Burglar({
   name,
@@ -428,14 +506,29 @@ export function Burglar({
       />
       <g transform="translate(0 -12)">
         <ellipse rx={16} ry={17} fill={ink.pale} />
-        <path d="M-17-5C-18-28 18-28 17-5Z" fill={ink.dark} />
-        <rect x={-19} y={-10} width={38} height={7} rx={3.5} fill={ink.red} />
-        <EyeMask look={2} />
+        <BurglarMask />
         <Mouth mood={mood} x={2} y={10} />
       </g>
     </>
   )
 }
+
+// The burglar on his feet, with the floor at 0,0.
+export const BurglarStanding = (props: { name: string; mood?: Mood }) => (
+  <>
+    <Shadow rx={30} />
+    <path
+      d="M-10-6V-34M10-6V-34"
+      stroke={ink.dark}
+      strokeWidth={14}
+      strokeLinecap="round"
+    />
+    <path d="M-19 0V-7H-4V0ZM4 0V-7H19V0Z" fill={ink.nightLine} />
+    <g transform="translate(0 -96)">
+      <Burglar {...props} />
+    </g>
+  </>
+)
 
 // The burglar's sleeve, with a glove whose fingertips end at 0,0.
 export const Arm = () => (
@@ -541,11 +634,11 @@ export const TokenKey = () => (
 )
 
 // Where a key would be, if there was one.
-export const NoKey = () => (
+export const NoKey = ({ stroke = ink.nightText }: { stroke?: string }) => (
   <path
     d="M-10 9A10 10 0 1 1 5 17.6V24H10V31H11V41H-5V17.6A10 10 0 0 1-10 9Z"
     fill="none"
-    stroke={ink.nightText}
+    stroke={stroke}
     strokeWidth={1.8}
     strokeDasharray="3 3.5"
   />
@@ -601,12 +694,21 @@ export const Bubble = ({ w, children }: { w: number; children: ReactNode }) => (
   </>
 )
 
-// Yes or no, as a mark and not only a color.
-export const Mark = ({ ok }: { ok: boolean }) => (
+// Yes, no or in between, as a mark and not only a color.
+export const Mark = ({ ok }: { ok: boolean | "partly" }) => (
   <>
-    <circle r={10} fill={ok ? ink.green : ink.red} />
+    <circle
+      r={10}
+      fill={ok === "partly" ? ink.goldDark : ok ? ink.green : ink.red}
+    />
     <path
-      d={ok ? "M-4.5 0-1.5 3.5 4.5-3.5" : "M-4-4 4 4M4-4-4 4"}
+      d={
+        ok === "partly"
+          ? "M-5 1Q-2.5-3 0 0T5-1"
+          : ok
+            ? "M-4.5 0-1.5 3.5 4.5-3.5"
+            : "M-4-4 4 4M4-4-4 4"
+      }
       fill="none"
       stroke={ink.paper}
       strokeWidth={2.6}
@@ -682,6 +784,60 @@ export const Cat = ({ fill = ink.teal }: { fill?: string }) => (
     <circle cx={5} cy={3} r={1.8} fill={ink.paper} />
   </>
 )
+
+export const Desk = ({
+  w = 144,
+  children,
+}: {
+  w?: number
+  children?: ReactNode
+}) => (
+  <>
+    <g stroke={ink.dark} strokeWidth={1.8}>
+      <rect x={-w / 2} y={-64} width={w} height={64} rx={4} fill={ink.wood} />
+      <rect
+        x={-w / 2 - 8}
+        y={-70}
+        width={w + 16}
+        height={11}
+        rx={3}
+        fill={ink.woodLight}
+      />
+    </g>
+    {children}
+  </>
+)
+
+export const NamePlate = ({ children }: { children: string }) => (
+  <>
+    <rect x={-56} y={-17} width={112} height={24} rx={4} fill={ink.paper} />
+    <Label at={[0, 0]} size={14}>
+      {children}
+    </Label>
+  </>
+)
+
+export const Window = ({ x, y }: { x: number; y: number }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <rect
+      width={62}
+      height={58}
+      rx={3}
+      fill={ink.paper}
+      stroke={ink.line}
+      strokeWidth={5}
+    />
+    <circle cx={44} cy={18} r={8} fill={ink.goldLight} />
+    <path d="M2 56V44Q16 28 30 42T60 38V56Z" fill={ink.mid} />
+    <path d="M31 2V56M2 29H60" stroke={ink.line} strokeWidth={3} />
+  </g>
+)
+
+export const at0 = ([x, y]: Point) => `translate(${x} ${y})`
+export const add = ([x, y]: Point, dx: number, dy: number): Point => [
+  x + dx,
+  y + dy,
+]
 
 const Photo = ({ gone }: { gone: boolean }) => (
   <>
