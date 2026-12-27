@@ -30,6 +30,8 @@ Glossary, the same in every path:
 | expire, expired | kedaluwarsa |
 | attacker, thief | penyerang, pencuri |
 | seal (of a token) | segel |
+| heading, note, stamp (of a letter) | kop, isi surat, cap |
+| locker, shelf (in a coat check) | loker, rak |
 | wristband, ticket stub | gelang konser, tiket penitipan |
 | authentication, authorization | autentikasi, otorisasi |
 | teammate | rekan setim |
@@ -44,6 +46,11 @@ Glossary, the same in every path:
 | counter (of a shop, for `export`) | etalase |
 | backpack (a closure) | ransel |
 | load (from a server) | muat, memuat |
+| address (of a page) | alamat |
+| answer (of a server) | jawaban |
+| part (of a page) | bagian |
+| lock (https) | gembok |
+| envelope, postcard, box | amplop, kartu pos, kotak |
 | slope (of the loss) | kemiringan |
 | valley, hill | lembah, bukit |
 | piece (of a word) | potongan |
@@ -60,7 +67,7 @@ Glossary, the same in every path:
 | tag on a key (a brand) | gantungan kunci |
 | vet for cats (variance) | dokter kucing |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -277,6 +284,16 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Sealed: `as User` is a label on a closed parcel, and it's still empty. The next parcel gets opened and checked before it gets the same label. The first one stays in view under the table, or it looks like the same parcel filled itself.
   - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that a faded pot shows where each one came from, the needle got bigger, the spinner stands out in the mess, and the second parcel has another tape.
 - 2026-12-28, errors from TypeScript: feedback on a step shows the whole message, not only its first line, because the reason is often in the last one. A lesson teaches to read them from the end. A long one keeps its first two and last two lines. The agent's pick, not Zaki's.
+- 2026-12-28, hash table and JWT scenes: four drawn scenes, the last old figures in these two paths, under Zaki's "ILUSTRASI BENERAN ILUSTRASI" and "Semua sih harus diredesign". The orchestrator thread asked for `collide` and `token`. The rest of this entry is the agent's pick, not Zaki's.
+  - Six concepts were sketched with real motion. Hash tables: an octopus at a coat check, a hotel where the number is the floor, a clerk with guests. The octopus won, because one arm to one locker shows "straight there" even in a still. JWT: an open letter, a train with a glass wagon, a castle gate. The letter took the parts and the castle took the check, because the train made three loose things out of one sealed thing.
+  - Two reading steps without a picture got one: "Straight to the bucket" (look a key up) and "How the server checks". The other steps of these paths are fine without.
+  - Hash tables, in `locker-world.tsx`: a green coat check (hue 150) with a cream counter like the hashing scenes. A key is a bag with its name on it. The lockers are open when the scene is about what's in the table, and shut when it's about looking up, so opening only one says something. The octopus never chooses: the number comes from the sum on the counter, `97+99+116 = 312` and `312 % 5 = 2`, the lesson's own hash.
+  - A key that isn't there is part of the scene: zoe goes to locker 4, only dog is in it, and the other doors stay shut.
+  - JWT, in `letter-world.tsx`: a town in amber evening light (hue 55). A token is an open letter held up in the street: the header is the heading, the payload is the note, the signature is a wax seal. Never draw it in an envelope, because anyone can read a payload. The text said envelope too, so that changed in both languages.
+  - The print in the wax is the signature's own 32 bytes, drawn like the hashes in the hashing scenes. The tokens and signatures are real (HMAC-SHA256, the secret is `kelas`), and the first one is the token in the lesson.
+  - The server is a castle, and the secret is the only stamp. It never looks a seal up: it makes a new one from the heading and the note, and hangs it next to the old one.
+  - Facts the drawings must keep: the seal proves that whoever has the secret made it and that nothing changed since. It hides nothing and doesn't prove who is holding the letter. Changing the note never changes or breaks the old seal, it only stops matching, so the sign between them is "not equal". A good seal isn't enough: `exp` counts too, after the seal.
+  - Fresh readers without any project context saw only the pictures, in three rounds, and got the idea of all four from the first. After that the sum went on the counter, the bags got light handles, and a bracket shows that the new seal is made from the heading and the note, not only the last line.
 - 2026-12-28, when the database is away: the login page said "Sign-in opens soon" without a button, because a failed session check looked the same as sign-in not being set up. Zaki: "Bikin bisa login". The rest of this entry is the agent's pick, not Zaki's.
   - "Sign-in opens soon" only shows when no provider is set up. The sign-in buttons are always there otherwise.
   - When an account can't be checked, one line under the buttons says so, with Try again next to it. No error page and no banner, because most people who see it just need a minute.
@@ -292,6 +309,13 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A slow answer still counts as a try and earns hints, but the message starts with "Your answer is right" and isn't red, because nothing in it is wrong. It gives both numbers, and says so when most steps hide inside something like `includes`, because that looks like one step.
   - A quick answer shows its number too, under Correct.
   - Code that never ends is stopped at a million steps instead of after two seconds, so that's the same everywhere too.
+- 2026-12-28, web scenes: six drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a snowy valley at dawn (hue 325), in `web-world.tsx`. A browser is a window on legs with its eyes in the bar on top, and what it shows is the page. The server is a bear behind a bakery's counter. What travels between them hangs in a cable car, so distance and "on the way" are something you see.
+  - One role each, the same in every scene: the owl with the book is DNS and only has the number, the fox is whoever reads along. A request is an envelope or a slip, an answer is the page itself. Ana's browser is blue and Budi's is green, with their names next to them.
+  - Facts the drawings must keep: the first page is only lines, and its gap stays when one part fails. The old bakery is shut and Budi's note still leads there. In the 404 the bear is right there, in the last picture nobody is, and the browser writes that message itself. The fox still sees where the locked box goes. His own shop has the same lock, and only the name on the sign is different.
+  - The numbers are from the ranges for examples (RFC 5737) and every site ends in `.example`, so nobody can open one by accident.
+  - On a phone the bakery stands up on the mountain and the browser below it, so both stay as big as on a desktop.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all six. After that the page leaves the car when it arrives, Ana steps aside before Budi asks again, because his line seemed to lead to her, and the parts became a palette, a button and a photo.
 - 2026-12-28, TypeScript scenes for Advanced: three more in the same depot. The agent's pick, not Zaki's.
   - Gate: a union goes through one at a time. Text gets a yes and drops into never, the other two go on and are tied together again. It stays visible in the hole, faded, because "gone" is the point.
   - Vet: the sign says who's needed, the desk says what they know. The second sign has another color, or nobody sees that the question changed. The dog is much bigger than the cat, so it's clear why a cat vet gives up.

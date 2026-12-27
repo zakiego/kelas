@@ -117,7 +117,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | JavaScript Advanced | Yes. Tasks and microtasks run in the real order, and a busy loop makes a timer late. `AbortController` is the browser's own | Nothing |
 | TypeScript | Yes. Probes check types, and `again` checks them once more after the given code changed | Nothing |
 | HTML and CSS | No | An `html` language: the learner's markup in an `<iframe sandbox="allow-same-origin">`, where scripts can't run, checked by asking the page what's in it and where it is. No download |
-| How the web works | Basic, yes. `http` only knows cookie headers | `http` steps for a request line, status and more headers |
+| How the web works | Basic is live. For the rest, `http` only knows cookie headers | `http` steps for a request line, status and more headers |
 | React | No. `ui-lite.ts` fakes `useState` and ui-sdk parts, one component at a time | Try real React first, in the worker, with a small renderer of our own that prints what's on screen. That keeps keys, effects and batching honest, and a loop can still be stopped. Measure the download. Only if that fails, grow the stand-in, and then React Advanced stays parked |
 | Build an API | Yes: a function from `Request` to `Response` | Nothing |
 | ui-sdk | Yes | Nothing |
@@ -321,18 +321,29 @@ What writing it showed, all the agent's picks:
 
 ### How the web works (new)
 
-**Basic, next.** After this you can follow a page from the address bar to the screen.
+**Basic, live.** After this you can follow a page from the address bar to the screen, and say which step went wrong.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Ask and answer | A browser sends a request, a server answers | Name both sides of a page load |
-| What an address says | A URL has parts, and each has a job | Pick a URL apart |
-| Finding the computer | DNS turns a name into an address | Say why a new domain takes a while |
-| What kind of ask | GET reads, POST changes | Pick the method, and say why it matters |
-| What the number means | A status code says who has to act | Tell a 404 from a 500 |
-| Notes on the envelope | Headers carry facts about the message | Read a content type |
-| Sealed on the way | HTTPS hides and proves (TLS) | Say what someone on the wifi can still see |
-| Checkpoint: the broken page | | Find which step failed from what the browser shows |
+| Ask and answer | A browser sends a request, a server answers | Say what still works without a connection, and why |
+| One page, many requests | The first answer is a list of parts, and each part is a request | Say if a slow page waits for its first answer or for a part |
+| What an address says | A URL has parts, and the owner is at the end of the name | Tell your bank's link from a stranger's |
+| Finding the computer | DNS turns a name into a number, and the number is kept for a while | Plan a move to another server |
+| What kind of request | GET looks, POST changes something | Pick the method, and say what goes wrong with the other one |
+| What the number means | A status code says who has to act | Tell a 404 from a 500, and both from no answer |
+| Notes on the envelope | Headers are facts about the message, written by the sender | Read a content type, and say what a cookie is for |
+| Sealed on the way | https seals the way and proves the name, not the owner | Say what the wifi's owner can see, and what a lock doesn't promise |
+| Checkpoint: opening day | | Sort seven complaints by the step that failed, and answer three of them |
+
+What writing it showed, all the agent's picks:
+
+- One page, many requests is new. Without it a learner can't explain a slow page, a page without colors or one missing photo, and those are what people see most. It comes second, because everything after it is about one of those requests.
+- No step asks for code or a typed header, because nothing here is learned by typing it. So the level leans on sorting steps and essays: one in Finding the computer, one in Sealed on the way and two in the checkpoint, more than a level usually has.
+- The owner of a name gets its own reading step. It's the one thing here that keeps people from being robbed. A name stops at `/`, `?` or `#`, not only at a `/`.
+- Say "https" for the seal and "some browsers show a lock" for the sign. Chrome dropped the lock in 2023.
+- Wrong ideas it aims at: the page was on my phone, a server changes my screen by itself, one missing photo means the site is down, DNS holds the site, GET is safe because nothing shows, a 404 means the server is down, a header proves who sent it, a lock means the owner is honest.
+
+Intermediate can use: a page is many requests, GET and POST, status codes, headers with `Content-Type`, `Host` and the cookie, and that a browser sometimes shows a copy it kept. It still has to say how long a copy may be kept, and that parts can come from other sites.
 
 **Intermediate, blocked by more `http` headers.** After this you can make a site fast and call its API right.
 
@@ -864,7 +875,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 
 1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic, live.
-3. **New with today's steps.** Passwords, How the web works Basic, Algorithms Basic, Web attacks Basic.
+3. **New with today's steps.** How the web works Basic is live. Next: Passwords, Algorithms Basic, Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, Build an API, Testing Basic. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.

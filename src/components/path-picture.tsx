@@ -725,6 +725,68 @@ const ART: Record<Slug, Art> = {
       </>
     ),
   },
+
+  // Two mountains, a cable between them and an envelope on its way.
+  "how-the-web-works": {
+    hue: 325,
+    scene: (
+      <>
+        <path d="M0 260V150l52-26 44 18 44 118Z" className={soft} />
+        <path d="M400 260V122l-58-24-46 22-46 140Z" className={soft} />
+        <path
+          d="M0 150l52-26 44 18 7 19-26-9-22 13-27-14-28 15Z"
+          className="fill-card"
+        />
+        <path
+          d="M400 122l-58-24-46 22-7 21 26-10 24 13 28-14 33 13Z"
+          className="fill-card"
+        />
+        <path d="M58 92Q200 124 336 62" strokeWidth={3} className={line} />
+        <path
+          d="M58 90v42m278-72v46"
+          strokeWidth={6}
+          strokeLinecap="round"
+          className={line}
+        />
+        <path d="M196 104v18" strokeWidth={3} className={line} />
+        <rect x={152} y={122} width={88} height={66} rx={15} className={ink} />
+        <rect
+          x={168}
+          y={136}
+          width={56}
+          height={38}
+          rx={5}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <path
+          d="M171 140l25 19 25-19"
+          strokeWidth={3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M5 11Q24 18 43 8M24 15v6"
+          strokeWidth={3}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <rect x={8} y={20} width={32} height={22} rx={5} className={ink} />
+        <path
+          d="M14 27l10 7 10-7"
+          strokeWidth={2.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="fill-none stroke-card"
+        />
+      </>
+    ),
+  },
 }
 
 const artOf = (slug: string) => ART[slug as Slug]
