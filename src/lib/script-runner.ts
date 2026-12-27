@@ -191,7 +191,8 @@ const runScript = ({ id, src, files, most }) => {
     passed = Math.max(passed, t.at)
     depth = t.depth
     stopped = undefined
-    try { if (typeof t.fn === "function") t.fn(...t.args) } catch (e) { fail(e) }
+    // A browser calls it with the window as "this", never with our timer.
+    try { if (typeof t.fn === "function") t.fn.apply(self, t.args) } catch (e) { fail(e) }
     if (t.every !== null && stopped !== t.id) add(t.id, t.fn, t.every, t.args, true)
     depth = 0
     soon(next)
