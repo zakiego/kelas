@@ -337,3 +337,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Only what never works says so right away: no first line, a space before the colon, a small-letter method, an ETag without quotes, a header under an empty line.
   - It has no guesses. Where browsers differ, like how long to keep a page that says nothing, it takes the careful side: not kept.
   - Cookie steps still run on the old, smaller reader, so nothing that was right before can turn wrong.
+- 2026-12-28, SQL steps: learners write SQL and run it on a real database. The orchestrator thread asked for it, for Zaki's "Bikin pakai level semuanya, supaya kita bisa bahas dari basic sampai advance". How it works is the agent's pick, not Zaki's.
+  - The tables a question is about are on screen as real tables, under the task and next to the editor. A table from an earlier step can come closed, with only its columns, so a phone doesn't start with a page of old rows.
+  - "Yours gives" and "Should give" are tables too, right under each other. When only a test with other rows fails, both tables of that test show under the message, because "not when a book is sold out" alone doesn't say what went wrong.
+  - Cells stay on one line, numbers go to the right, and a wide table scrolls inside its own frame with a fade at the edge. `NULL` is a small gray sign and never plain text, so nobody takes it for a word.
+  - Kelas is stricter than SQLite. What Postgres refuses is refused here too, with a reason, because SQLite's answer would be wrong without saying so.
+  - An error is one sentence that helps: a table's real columns, the word that was probably meant, or that text goes in single quotes. No line numbers and no error codes.
+  - The editor has Format here, and it writes a query a clause a line, like the lessons do. The suggestions are the tables and columns on screen and SQL's own words, in capitals or small letters, whichever the learner types.
