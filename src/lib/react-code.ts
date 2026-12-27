@@ -68,7 +68,7 @@ export async function readyReact(
       production: true,
       disableESTransforms: true,
     }).code
-  const show = block.show ? `\nconst app = await $mount(${block.app})` : ""
+  const show = block.app ? `\nconst app = await $mount(${block.app})` : ""
   const ready: Record<string, ReadyFile> = {}
   try {
     checkTags(src)
