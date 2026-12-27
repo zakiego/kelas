@@ -270,53 +270,180 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
         },
       ],
     },
+    objects: {
+      title: "Object",
+      summary: "Simpan fakta yang saling terkait dengan namanya",
+      blocks: [
+        {
+          title: "Kartu dengan baris bernama",
+          body: "Di array, kamu harus ingat slot 1 itu isinya apa. Object itu seperti KTP: tiap baris punya nama, jadi kamu tinggal minta yang kamu mau. Tiap baris disebut field. Titik membacanya, dan tanda sama dengan setelahnya mengisi nilai baru. `const` menyegel namanya, bukan isi kartunya.",
+        },
+        {
+          title: "Label harga",
+          prompt:
+            "Cetak label harga untuk produk apa pun yang masuk, dengan kata-kata yang sama seperti di bawah",
+          cases: ["produknya Cake seharga 15"],
+          hints: [
+            "Ada dua kata di label yang berubah sesuai produknya. Dua-duanya ada di kartunya",
+            "Langkah bacaan mengambil nama dari kartu dengan titik. Harga caranya sama",
+            "Pakai template string, dengan product.name di satu bagian kosong dan product.price di bagian satunya",
+          ],
+        },
+        {
+          title: "Buat kartunya",
+          prompt:
+            "Baris terakhir butuh `book` yang belum ada. Buat dulu: judulnya `Emma`, dan tebalnya 474 halaman",
+          cases: ["ada yang menambah satu halaman"],
+          hints: [
+            "Satu variabel menyimpan kedua fakta itu. Baris terakhir menyebutnya apa?",
+            "Kartunya diapit kurung kurawal, antar baris dipisah koma, dan antara nama dan nilainya ada titik dua",
+            "Mulai dengan const book = { lalu isi title di dalam kutip dan pages sebagai angka",
+          ],
+        },
+        {
+          title: "Terjual satu",
+          prompt:
+            "Ada yang beli satu. Ubah produknya, supaya stoknya benar berapa pun jumlah awalnya",
+          cases: ["awalnya ada 12"],
+          hints: [
+            "Kartunya tetap kartu yang sama. Cuma satu baris yang berubah",
+            "Ini seperti menambah skor: nilai barunya berangkat dari nilai lama",
+            "Masukkan product.stock dikurangi 1 kembali ke product.stock",
+          ],
+        },
+        {
+          title: "Salah satu huruf",
+          question: "Nama field-nya salah ketik. Apa yang dicetak kode ini?",
+          options: ["Ana", "Error", "undefined"],
+          why: "Di kartunya tidak ada baris bernama nmae, jadi kamu dapat undefined, artinya tidak ada apa-apa di sini. Tidak ada error, jadi salah ketik begini gampang terlewat",
+        },
+        {
+          title: "Yang sudah habis",
+          prompt:
+            "Cetak nama tiap produk yang stoknya habis, masing-masing di barisnya sendiri",
+          cases: ["cuma kopinya yang habis", "semuanya masih ada"],
+          hints: [
+            "Ini array berisi kartu. Kamu sudah pernah mendatangi tiap item di array",
+            "Loop memberimu satu kartu utuh setiap putaran. Satu field yang menentukan, field lain yang dicetak",
+            "Loop products. Kalau stok kartu yang kamu pegang 0, cetak namanya",
+          ],
+        },
+      ],
+    },
+    "both-either-not": {
+      title: "Dan, atau, bukan",
+      summary: "Gabungkan dua pengecekan jadi satu aturan",
+      blocks: [
+        {
+          title: "Dua gembok atau dua pintu",
+          body: "Pengecekan menghasilkan `true` atau `false`, dan dua di antaranya bisa digabung. `&&` itu satu pintu dengan dua gembok: dua-duanya harus terbuka. `||` itu ruangan dengan dua pintu: satu saja cukup. `!` membalik jawabannya, dan `!==` artinya tidak sama.",
+        },
+        {
+          title: "Gratis ongkir",
+          prompt:
+            "Member yang belanja 50 ke atas dapat gratis ongkir. Cetak `Free delivery` untuk mereka, dan jangan cetak apa-apa untuk yang lain",
+          cases: [
+            "seorang member belanja 49",
+            "yang bukan member belanja 200",
+            "seorang member belanja pas 50",
+          ],
+          hints: [
+            "Ada berapa hal yang harus benar sebelum ongkirnya gratis?",
+            "Ini pintu dengan dua gembok. Salah satu gemboknya field yang isinya sudah true atau false",
+            "Pakai if dengan order.member di satu sisi && dan order.total >= 50 di sisi lainnya",
+          ],
+        },
+        {
+          title: "Tutup di akhir pekan",
+          prompt:
+            "Tokonya tutup hari Sabtu dan Minggu. Cetak `Closed` di hari itu, dan `Open` di hari lainnya. Isi `day` memakai bahasa Inggris",
+          cases: ["harinya Monday", "harinya Saturday"],
+          hints: [
+            "Apakah satu hari bisa Sabtu sekaligus Minggu? Jadi tanda mana yang cocok?",
+            "Tiap sisi tandanya harus pengecekan yang utuh, dengan day di dalamnya. Sebuah kata saja sudah dianggap true",
+            'Bandingkan day dengan "Saturday", lalu ||, lalu bandingkan day dengan "Sunday". Cetak Closed di if dan Open di else',
+          ],
+        },
+        {
+          title: "Di pintu masuk",
+          question: "Siapa yang mendengar Sorry?",
+          options: [
+            "Yang tidak punya tiket, ada di daftar atau tidak",
+            "Yang tidak punya tiket dan juga tidak ada di daftar",
+            "Yang punya tiket tapi tidak ada di daftar",
+          ],
+          why: "Kedua gemboknya berisi bukan: tidak punya tiket, dan tidak ada di daftar. Punya salah satunya sudah cukup untuk masuk",
+        },
+        {
+          title: "Siapa yang perlu diingatkan",
+          prompt:
+            "Cetak nama di tiap pesanan yang masih harus dibayar. Lewati yang dibatalkan, karena itu tidak perlu dibayar siapa pun",
+          cases: [
+            "Dodi dan Eka belum bayar",
+            "Fani sudah bayar lalu membatalkan",
+          ],
+          hints: [
+            "Ucapkan dulu aturannya. Apa saja yang harus tidak benar dari sebuah pesanan?",
+            "Ada dua field yang menentukan, dan dua-duanya harus false. Satu tanda mengubah false jadi true",
+            "Loop orders. Kalau !order.paid && !order.canceled, cetak order.name",
+          ],
+        },
+      ],
+    },
     "checkpoint-basic": {
       title: "Struk warung",
       summary: "Jumlahkan belanjaan, potong diskon, lalu cetak",
       blocks: [
         {
           title: "Warung camilan Ana",
-          body: "Ana menghitung tiap pesanan dengan tangan, dan kalau lagi ramai sering salah. Dia mau struk yang menghitung sendiri: jumlahkan harganya, potong diskon untuk pesanan besar, lalu cetak tiap barisnya. Kamu membuatnya bagian demi bagian.",
+          body: "Ana menghitung tiap pesanan dengan tangan, dan kalau lagi ramai sering salah. Dia mau struk yang menghitung sendiri: jumlahkan isi keranjangnya, potong diskon untuk member yang belanjanya banyak, lalu cetak tiap barisnya. Kamu membuatnya bagian demi bagian.",
         },
         {
           title: "Jumlahkan",
           prompt:
-            "Tulis isi `total`, supaya mengembalikan jumlah harga dari pesanan apa pun",
-          cases: ["pesanannya cuma satu barang", "belum ada yang dipesan"],
+            "`price` itu harga satuan, dan `count` jumlah yang diambil. Tulis isi `total`, supaya mengembalikan harga keranjang apa pun",
+          cases: ["ada yang ambil 3 jus seharga 7", "belum ada yang dipesan"],
           hints: [
-            "Kamu butuh sesuatu yang mulai dari nol dan bertambah di tiap harga",
-            "Itu berarti satu variabel, loop yang mengubahnya, dan satu baris terakhir yang mengembalikannya",
-            "Mulai sum dari 0 sebelum loop, tambahkan tiap harga di dalamnya, lalu return sum setelahnya",
+            "Kamu butuh sesuatu yang mulai dari nol dan bertambah di tiap barang",
+            "Itu berarti satu variabel, loop yang mengubahnya, dan satu baris terakhir yang mengembalikannya. Kalau ambil dua, berapa harga barang itu?",
+            "Mulai sum dari 0 sebelum loop, tambahkan item.price * item.count di dalamnya, lalu return sum setelahnya",
           ],
         },
         {
           title: "Diskon",
           prompt:
-            "Pesanan 50 ke atas dapat potongan 10. Tulis isi `toPay`, dan biarkan `total` yang menjumlahkan",
-          cases: ["ada yang beli satu barang seharga 100", "pesanannya kosong"],
+            "Member dapat potongan 10 kalau isi keranjangnya 50 ke atas. Tulis isi `toPay`, dan biarkan `total` yang menjumlahkan. Isi `member` itu true atau false",
+          cases: [
+            "seorang member beli satu barang seharga 49",
+            "keranjang si member kosong",
+          ],
           hints: [
-            "Cari tahu dulu berapa harga pesanannya, baru putuskan",
-            "Kamu bisa memanggil total di dalam toPay dan menyimpan jawabannya di variabel. Kalau pas 50, dapat diskon atau tidak?",
-            "Simpan total(prices) di const. Kalau 50 atau lebih, return nilainya dikurangi 10. Setelah if, return apa adanya",
+            "Cari tahu dulu berapa harga keranjangnya, baru putuskan",
+            "Kamu bisa memanggil total di dalam toPay dan menyimpan jawabannya di variabel. Ada dua hal yang harus benar supaya dapat diskon. Kalau pas 50, dapat atau tidak?",
+            "Simpan total(items) di const. Kalau member && nilainya 50 atau lebih, return nilainya dikurangi 10. Setelah if, return apa adanya",
           ],
         },
         {
           title: "Cetak struknya",
           prompt:
-            "Cetak satu baris untuk tiap harga, bernomor mulai dari 1, lalu baris terakhir berisi yang harus dibayar. Tulisan di struknya `To pay`",
-          cases: ["pesanannya 5, 12, dan 3"],
+            "Cetak satu baris untuk tiap barang: jumlahnya, namanya, dan harga totalnya. Lalu baris terakhir berisi yang harus dibayar member ini. Tulisan di struknya `To pay`",
+          cases: ["isi keranjangnya 1 pai seharga 12 dan 3 jus seharga 7"],
           hints: [
-            "Loop memberimu harganya, tapi bukan nomornya. Siapa yang menghitung?",
-            "Simpan nomor baris di variabel. Baris terakhir cuma dicetak sekali, jadi letaknya di mana?",
-            "Mulai line dari 1, cetak bersama harganya di template string, lalu tambah 1. Setelah loop, cetak To pay: dan toPay(prices)",
+            "Ada baris yang berulang dan ada yang cuma dicetak sekali. Masing-masing letaknya di mana?",
+            "Loop memberimu barang dengan tiga field. Angka di barisnya hasil hitungan kecil. toPay sudah siap dipakai, dan dia perlu tahu apakah ini member",
+            "Loop cart, lalu cetak count, name, titik dua, dan price dikali count di template string. Setelah loop, cetak To pay: dan toPay(cart, true)",
           ],
         },
         {
           title: "Diubah teman",
           question:
-            "Seorang teman membuat sum di `total` dengan const, bukan let. Apa yang terjadi pada pesanan 12, 8, 5?",
-          options: ["Hasilnya tetap 25", "Hasilnya 0", "Berhenti dengan error"],
-          why: "Harga pertama saja sudah mencoba mengisi ulang kotak yang disegel",
+            "Seorang teman membuat sum di `total` dengan const, bukan let. Apa yang terjadi pada keranjang berisi satu teh?",
+          options: [
+            "Totalnya tetap benar",
+            "Hasilnya 0",
+            "Berhenti dengan error",
+          ],
+          why: "Barang pertama saja sudah mencoba mengisi ulang kotak yang disegel",
         },
       ],
     },
