@@ -9,10 +9,20 @@ import { TALLY } from "./tally"
 // In a function of its own, or code that forgets to make a variable could find ours.
 export const SCRIPT_RUNNER = String.raw`(() => {
 // Bound, because a browser refuses its own functions on another object.
-const native = { Promise, Date, setTimeout: self.setTimeout.bind(self), queueMicrotask: self.queueMicrotask.bind(self) }
+const native = { Promise, Date, setTimeout: self.setTimeout.bind(self), clearTimeout: self.clearTimeout.bind(self), setInterval: self.setInterval.bind(self), clearInterval: self.clearInterval.bind(self), queueMicrotask: self.queueMicrotask.bind(self) }
 const AsyncFunction = (async () => {}).constructor
+// A React step brings a file of its own, see src/lib/react.
+let kit
 const fault = (key, ...args) => Object.assign(new Error(key), { fault: { key, args } })
-const msg = (e) => (e && e.fault) || { text: String((e && e.message) || e) }
+// Two ways a loop or a function without an end shows itself. Every browser words them
+// in its own way.
+const ENDLESS = [[/call stack|too much recursion/i, "tooDeep"], [/invalid array length|array buffer allocation|out of memory/i, "tooLong"]]
+const msg = (e) => {
+  if (e && e.fault) return e.fault
+  const text = String((e && e.message) || e)
+  const [, key] = ENDLESS.find(([re]) => re.test(text)) || []
+  return key ? { key, args: [] } : { text }
+}
 
 // --- What console.log shows ---
 
@@ -49,6 +59,8 @@ let start = 0, passed = 0, timers = [], lastId = 0, depth = 0
 const now = () => { passed += READ; return start + Math.floor(passed) }
 const resetClock = () => { start = native.Date.now(); passed = 0; timers = []; lastId = 0; depth = 0 }
 
+// Work that's in line right after what's waiting now, like React's own.
+const task = (fn) => { timers.push({ id: ++lastId, fn, args: [], at: passed, depth: 0, every: null, task: true }) }
 const add = (id, fn, ms, args, repeats) => {
   let wait = Math.max(0, Math.trunc(Number(ms)) || 0)
   // Browsers slow down timers that keep starting timers.
@@ -134,9 +146,12 @@ const compile = (src, names, top = true) => {
 }
 
 // The files of a step. Each one runs once, when the first file asks for it.
-const linker = (files, console) => {
+// Outside are the ones that aren't a file of the step, like "react".
+const linker = (files, console, outside, extra = {}) => {
   const made = new Map(), ready = new Set()
   const get = (from) => {
+    const theirs = outside && !from.startsWith("./") && outside(from)
+    if (theirs) return [theirs, true, from]
     const name = from.replace(/^\.\//, "")
     if ((!from.startsWith("./") && from !== "vitest") || !Object.hasOwn(files, name)) throw fault("noFile", from)
     if (!made.has(name)) {
@@ -155,23 +170,53 @@ const linker = (files, console) => {
       const missing = done && names.find((n) => !(n in has))
       if (missing) throw fault("noExport", missing, file)
     }
-    return compile(src, ["require", "exports", "console"], top)((from) => get(from)[0], exports, console)
+    return compile(src, ["require", "exports", "console", ...Object.keys(extra)], top)((from) => get(from)[0], exports, console, ...Object.values(extra))
   }
   return { run: (name) => run(name, {}, true), tests: () => made.get("vitest")?.$run() }
 }
 
+// Many more times than any lesson draws for one press.
+const MAX_DRAWS = 300
+// React fills in what's wrong with %s, and ends with where it was.
+const warningsOf = (list) => {
+  const log = () => {}
+  const add = (text, ...args) => {
+    const said = String(text).replace(/%[sdo]/g, () => String(args.shift() ?? ""))
+    const short = said.split(/\n\s*at |\s*See https?:/)[0].replace(/\s+/g, " ").trim()
+    if (short && !list.includes(short)) list.push(short)
+  }
+  return { log, info: log, debug: log, warn: add, error: add }
+}
+// Runs React's file from the start, so nothing of the run before is left.
+const startKit = (host) => {
+  self.$host = host
+  return kit()
+}
+
 // With a "most", the steps are counted, and the code stops when it takes more of them.
-const runScript = ({ id, src, files, most }) => {
+const runScript = ({ id, src, files, most, main = "main.js", react }) => {
   resetClock()
   lost = new Map()
   open = new Set()
   const logs = []
-  let error, tests, waiting = false, turns = 0
+  let error, tests, waiting = false, turns = 0, settled = [], draws = 0
   const tally = most ? makeTally(most) : null
   // Too many steps isn't an error of its own. The count says it.
   fail = (e) => { if (!tally?.stopped(e)) error ??= msg(e) }
   const log = (...args) => { logs.push(args.map(fmt).join(" ")) }
   const console = { log, info: log, warn: log, error: log }
+
+  const warnings = []
+  const host = {
+    task,
+    fail: (...args) => { throw fault(...args) },
+    flawed: (e) => fail(e),
+    check: () => { if (error) throw fault("stop") },
+    settle: () => new native.Promise((done) => { draws = 0; settled.push(done) }),
+    wait: (ms) => new native.Promise((done) => add(++lastId, done, ms, [], false)),
+    drawn: () => { if (++draws > MAX_DRAWS) fail(fault("drawsForever")) },
+    tell: { warnings, console: warningsOf(warnings) },
+  }
 
   const finish = () => {
     if (!error && lost.size) {
@@ -180,9 +225,17 @@ const runScript = ({ id, src, files, most }) => {
       error = reason?.fault ? { key: "testLate", args: [] } : { key: "unhandled", args: [String(reason?.message ?? reason)] }
     }
     if (!error && waiting) error = { key: "neverSettles", args: [] }
-    self.postMessage({ id, logs, error, pending: open.size > 0, tests, ...(tally && { steps: tally.report() }) })
+    self.postMessage({ id, logs, error, pending: open.size > 0, tests, ...(tally && { steps: tally.report() }), ...(react && { warnings }) })
   }
   const next = () => {
+    // Nothing more can come of a page that never stops drawing.
+    if (draws > MAX_DRAWS) return finish()
+    if (settled.length && !timers.some((t) => t.task)) {
+      const all = settled
+      settled = []
+      all.forEach((done) => done())
+      return soon(next)
+    }
     const t = due()
     // The browser tells about promises nobody caught in a task of its own.
     if (!t) return native.setTimeout(() => soon(finish), 0)
@@ -202,8 +255,9 @@ const runScript = ({ id, src, files, most }) => {
   }
 
   try {
-    const linked = files && linker(files, console)
-    let out = linked ? linked.run("main.js") : compile(src, ["console", ...(tally ? ["$steps"] : [])])(console, tally)
+    const own = react && startKit(host)
+    const linked = files && linker(files, console, own?.modules, own && { $mount: own.mount, $react: { ...own, now: () => Math.round(passed) } })
+    let out = linked ? linked.run(main) : compile(src, ["console", ...(tally ? ["$steps"] : [])])(console, tally)
     // The file with the tests only says what they are. They run once it's done.
     if (linked && Object.hasOwn(files, "vitest"))
       out = (async (loaded) => { await loaded; tests = (await linked.tests()) ?? [] })(out)
@@ -229,5 +283,46 @@ const runFunction = ({ id, src, name, calls }) => {
   self.postMessage({ id, ok: true, values })
 }
 
-self.onmessage = (e) => (e.data.mode === "script" ? runScript(e.data) : runFunction(e.data))
+// --- A component someone uses for real ---
+
+// On the clock on the wall, because a person is looking.
+const runLive = ({ files, main }) => {
+  const { setTimeout, setInterval, clearTimeout, clearInterval, Promise, Date, queueMicrotask } = native
+  Object.assign(self, { setTimeout, setInterval, clearTimeout, clearInterval, Promise, Date, queueMicrotask })
+  delete performance.now
+  const send = (m) => self.postMessage(m)
+  const flawed = (e) => send({ flaw: msg(e) })
+  let draws = 0, since = 0
+  const host = {
+    flawed,
+    settle: () => new Promise((done) => setTimeout(done, 0)),
+    wait: (ms) => new Promise((done) => setTimeout(done, ms)),
+    fail: (...args) => { throw fault(...args) },
+    check: () => {},
+    drawn: () => {
+      const at = performance.now()
+      if (at - since > 1000) { since = at; draws = 0 }
+      // The app stops the worker when it hears this.
+      if (++draws > MAX_DRAWS) flawed(fault("drawsForever"))
+    },
+    tell: { warnings: [], console: warningsOf([]) },
+  }
+  self.addEventListener("unhandledrejection", (e) => flawed(e.reason))
+  try {
+    const own = startKit(host)
+    const tell = own.live((changes) => send({ changes }))
+    self.onmessage = (e) => (e.data.ping ? send({ pong: e.data.ping }) : tell(e.data.event))
+    const done = linker(files, warningsOf([]), own.modules, { $mount: own.mount, $react: own }).run(main)
+    if (done instanceof Promise) done.catch(flawed)
+  } catch (e) { flawed(e) }
+}
+
+const MODES = {
+  script: runScript,
+  fn: runFunction,
+  live: runLive,
+  // React's file, as text. Compiled once and run for every program.
+  kit: ({ id, src }) => { kit = new Function(src); self.postMessage({ id, ready: true }) },
+}
+self.onmessage = (e) => MODES[e.data.mode](e.data)
 })()`

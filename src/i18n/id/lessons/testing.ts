@@ -420,8 +420,8 @@ export const testing: LessonTexts["paths"]["testing"] = {
         {
           title: "Setelah ditulis ulang",
           question:
-            "Ada yang memberi `search` cara yang lebih cepat untuk mencari produk. Bagi pengguna tidak ada yang berubah. Test mana yang aman?",
-          groups: ["Aman", "Bisa merah"],
+            "Ada yang memberi `search` cara yang lebih cepat untuk mencari produk. Bagi pengguna tidak ada yang berubah. Test mana yang pasti tetap lolos?",
+          groups: ["Tetap lolos", "Bisa merah"],
           items: [
             {
               text: "Mencari tea menghasilkan iced tea dan teapot",

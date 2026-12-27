@@ -59,6 +59,10 @@ export const tracks = [
       },
       { title: "Turn anything into a number", parts: [{ path: "hashing" }] },
       { title: "Find things fast", parts: [{ path: "hash-tables" }] },
+      {
+        title: "Solve bigger problems",
+        parts: [{ path: "algorithms", levels: ["intermediate"] }],
+      },
     ],
   },
   {

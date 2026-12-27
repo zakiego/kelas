@@ -22,8 +22,22 @@ function isOwn(pathname: string) {
   return /^\/[^/]+\.[a-z0-9]+$/i.test(pathname)
 }
 
+// The one frame in the app holds a learner's page, and it's made by the app itself. So
+// no frame may ever go to an address, whatever is in it.
+function withPolicy(answer: Response) {
+  if (!answer.headers.get("content-type")?.startsWith("text/html"))
+    return answer
+  const headers = new Headers(answer.headers)
+  headers.append("content-security-policy", "frame-src 'none'")
+  return new Response(answer.body, {
+    status: answer.status,
+    statusText: answer.statusText,
+    headers,
+  })
+}
+
 export default {
-  fetch(request: Request) {
+  async fetch(request: Request) {
     const url = new URL(request.url)
     if (url.hostname === "kelas.zakiego.com" && !isOwn(url.pathname)) {
       return Response.redirect(`${OLD_HOME}${url.pathname}${url.search}`, 301)
@@ -36,6 +50,6 @@ export default {
         headers: { "cache-control": "no-store" },
       })
     }
-    return handler.fetch(request)
+    return withPolicy(await handler.fetch(request))
   },
 }

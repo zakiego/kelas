@@ -210,6 +210,16 @@ same(
 )
 same("it runs again after that", await run(`console.log("ok")`), "ok")
 same(
+  "a function that never stops calling itself",
+  await run(`const f = (n) => 1 + f(n + 1)\nf(0)`),
+  `! ${en.faults.tooDeep()}`
+)
+same(
+  "an array that can't be that long",
+  await run(`new Array(-1)`),
+  `! ${en.faults.tooLong()}`
+)
+same(
   "an interval nobody stops",
   await run(`setInterval(() => {}, 1000)`),
   `! ${en.faults.timersForever()}`

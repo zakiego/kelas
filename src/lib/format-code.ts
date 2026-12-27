@@ -1,7 +1,10 @@
 import { createIsomorphicFn } from "@tanstack/react-start"
 import { guard, joinCode } from "./grade-write"
+import { sql } from "./sql"
 
-const LANGS = ["js", "ts", "tsx"] as const
+const SCRIPTS = ["js", "ts", "tsx", "jsx"] as const
+type ScriptLang = (typeof SCRIPTS)[number]
+const LANGS = [...SCRIPTS, "sql"] as const
 type FormatLang = (typeof LANGS)[number]
 
 // Prettier doesn't read Go or cookie headers.
@@ -22,12 +25,12 @@ const MINE =
 // Client only, or the build would copy Prettier into the server too. Acorn is half
 // the size of Babel and as strict as the browser, but it can't read types.
 const loadPrettier = createIsomorphicFn()
-  .server((_: FormatLang): ReturnType<typeof fetchPrettier> => {
+  .server((_: ScriptLang): ReturnType<typeof fetchPrettier> => {
     throw new Error("Code is formatted in the browser")
   })
-  .client((lang: FormatLang) => fetchPrettier(lang))
+  .client((lang: ScriptLang) => fetchPrettier(lang))
 
-async function fetchPrettier(lang: FormatLang) {
+async function fetchPrettier(lang: ScriptLang) {
   const [{ formatWithCursor }, estree, parser] = await Promise.all([
     import("prettier/standalone"),
     import("prettier/plugins/estree"),
@@ -46,9 +49,21 @@ async function fetchPrettier(lang: FormatLang) {
 
 type Part = { src: string; caret: number; before?: string; after?: string }
 
+// SQL has a small one of our own, and it's here already.
+function tidySql({ src, caret, before = "" }: Part) {
+  const code = sql()?.format(src, /\(\s*$/.test(before))
+  if (code === undefined) return null
+  // The caret stays behind the same letter.
+  let left = src.slice(0, caret).replace(/\s/g, "").length
+  let at = 0
+  while (left > 0 && at < code.length) if (/\S/.test(code[at++])) left--
+  return { code, caret: at }
+}
+
 // Rejects when Prettier can't load. The function it returns gives null when the code
 // can't be read, or can't be split from the given code again.
 export async function loadFormatter(lang: FormatLang) {
+  if (lang === "sql") return async (part: Part) => tidySql(part)
   const print = await loadPrettier(lang)
 
   return async ({ src, caret, before, after }: Part) => {

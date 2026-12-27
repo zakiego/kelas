@@ -1,15 +1,20 @@
 import type { Ui } from "@/i18n/en"
 import { python } from "./python"
 import type { PythonError } from "./python-engine"
+import { sql } from "./sql"
+import type { SqlError } from "./sql-engine"
 
 type Faults = Ui["faults"]
 export type FaultKey = keyof Faults
 
 // Why code didn't run. Our own messages travel as a key, so they show in whatever
-// language is set right now. `text` is from the browser's JavaScript engine, and
-// `python` from Python.
+// language is set right now. `text` is from the browser's JavaScript engine, `python`
+// from Python and `sql` from SQLite.
 export type Fault =
-  { key: FaultKey; args: string[] } | { text: string } | { python: PythonError }
+  | { key: FaultKey; args: string[] }
+  | { text: string }
+  | { python: PythonError }
+  | { sql: SqlError }
 
 class LearnerError extends Error {
   fault: Fault
@@ -40,6 +45,8 @@ export function faultText(t: Ui, fault: Fault) {
   if ("text" in fault) return t.engine(fault.text)
   if ("python" in fault)
     return python()?.explain(t.lang, fault.python) ?? fault.python.text
+  if ("sql" in fault)
+    return sql()?.explain(t.lang, fault.sql) ?? fault.sql.text ?? ""
   const say: (...args: string[]) => string = t.faults[fault.key]
   return say(...fault.args)
 }

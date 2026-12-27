@@ -30,6 +30,7 @@ export const FIGURES = {
   ],
   web: ["cable", "parts", "moved", "twice", "signs", "postcard"],
   steps: ["pots", "floors", "guard", "halves", "shafts"],
+  shapes: ["brackets", "line", "rooms", "door", "rounds", "rings"],
 } as const
 
 type Groups = typeof FIGURES

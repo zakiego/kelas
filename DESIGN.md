@@ -49,6 +49,11 @@ Glossary, the same in every path:
 | notes on his board (microtasks) | catatan di papannya |
 | string (of a balloon, a reference) | tali |
 | leak | kebocoran memori |
+| test (noun), to test | test, menguji |
+| caught, slipped through (a mistake) | tertangkap, lolos begitu saja |
+| broken copy, rewrite | salinan yang rusak, ditulis ulang |
+| edge, limit | batas |
+| plank, barrier (of the bridge) | papan, palang |
 | load (from a server) | muat, memuat |
 | address (of a page) | alamat |
 | answer (of a server) | jawaban |
@@ -83,6 +88,11 @@ Glossary, the same in every path:
 | reset link, spare key | link reset, kunci cadangan |
 
 Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager. Explain one in plain Indonesian where the lesson introduces it.
+| pile (a stack), line (a queue) | tumpukan, antrean |
+| recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
+| ring (of a search) | lingkaran |
+
+Stay in English, because Indonesian developers say them that way: stack, queue, tree, graph, call stack, array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -388,3 +398,25 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Late answer: two couriers, and the slow one comes back last with a tent for te. The last step is another evening with an `abort()` sign, or it looks like the next moment.
   - A fresh reader saw only the pictures, without captions, and got the idea of all five. After that the loudspeaker stopped looking like a camera, the chalkboard got its name, the last courier step became an evening, and people in line look at the stall.
 - 2026-12-28, one file per level: a lesson page downloads the steps and the drawings of its own level, not of the whole path. The agent's pick, not Zaki's. With three levels, JavaScript had grown to 43 KB compressed for someone on their first lesson, and now that's 12. The next level loads as soon as someone is on the last lesson before it.
+- 2026-12-28, SQL steps: learners write SQL and run it on a real database. The orchestrator thread asked for it, for Zaki's "Bikin pakai level semuanya, supaya kita bisa bahas dari basic sampai advance". How it works is the agent's pick, not Zaki's.
+  - The tables a question is about are on screen as real tables, under the task and next to the editor. A table from an earlier step can come closed, with only its columns, so a phone doesn't start with a page of old rows.
+  - "Yours gives" and "Should give" are tables too, right under each other. When only a test with other rows fails, both tables of that test show under the message, because "not when a book is sold out" alone doesn't say what went wrong.
+  - Cells stay on one line, numbers go to the right, and a wide table scrolls inside its own frame with a fade at the edge. `NULL` is a small gray sign and never plain text, so nobody takes it for a word.
+  - Kelas is stricter than SQLite. What Postgres refuses is refused here too, with a reason, because SQLite's answer would be wrong without saying so.
+  - An error is one sentence that helps: a table's real columns, the word that was probably meant, or that text goes in single quotes. No line numbers and no error codes.
+  - The editor has Format here, and it writes a query a clause a line, like the lessons do. The suggestions are the tables and columns on screen and SQL's own words, in capitals or small letters, whichever the learner types.
+- 2026-12-28, scenes for shapes of data: six more scenes in the ant hill, for Algorithms Intermediate. The agent's pick, not Zaki's.
+  - One idea each: brackets as plates on a pile, a line where everyone moves up or a flag that moves, rooms that ask the rooms behind them, two lines at one door, pots that merge floor by floor, and a hill that fills up ring by ring.
+  - Facts the drawings must keep: the order at the door, the rows of pots and the numbers in the rooms are worked out by the real algorithm in the code. Rooms with nothing behind them answer first, wherever they are, not the deepest level first.
+  - A fresh reader saw only the pictures and got all six. They tripped over two scenes that start over with another example, so those say it on a sign now.
+- 2026-12-28, code that never ends, in words: a function that keeps calling itself and an array that gets too long have a sentence of their own in both languages, because every browser words those errors in another way. The agent's pick, not Zaki's.
+- 2026-12-28, steps with tests: the orchestrator thread asked for a check where the learner's test passes on good code and fails on broken code, and shows which bug slipped through. How it looks is the agent's pick, not Zaki's.
+  - The place where other steps show their output has two lists: every test with what it wanted and what it got, and what the tests have to do. Before the first run the second one only says how many broken copies there are. After it, each copy has a line of its own: Caught, or Slipped through, with what was wrong in it.
+  - Naming what slipped through isn't giving the answer away. It's the moment where someone sees what their test didn't look at, and that's the lesson. It costs a try like any wrong answer.
+  - A copy that still works and fails anyway says "Fails, but this copy works", because the test is what's wrong then.
+  - A check, a cross and an open circle, never color alone, and screen readers hear Passed, Failed or Not checked yet.
+- 2026-12-28, Testing scenes: five drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a bridge over a river between orange cliffs (hue 38), in `bridge-world.tsx`. The bridge is the code, and a truck that says test drives over it before anyone else may. Ana and Budi look the same as on Ana's street, and the inspector is always in purple.
+  - One idea each: the same truck finds a plank somebody replaced, a lamp that's green because it was never connected, a barrier that's right about 3 and 30 tons and wrong about exactly 10, an inspector who steps on every plank with a blindfold, and a list of planks that's worth nothing once the bridge is steel.
+  - A check mark is always a result. So the inspector leaves footprints, not check marks, on the planks he only stepped on.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all five. After that the hammer got a builder, the plug and the crack got bigger, the boards got a post or a hand, and the list of planks ends up in the river.
