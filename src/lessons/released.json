@@ -211,5 +211,16 @@
   "log-in-with-another-site/own-key": 4,
   "log-in-with-another-site/round-trip": 4,
   "log-in-with-another-site/state": 5,
-  "log-in-with-another-site/stolen-code": 5
+  "log-in-with-another-site/stolen-code": 5,
+  "sql/between": 5,
+  "sql/checkpoint-intermediate": 7,
+  "sql/copy": 6,
+  "sql/foreign-key": 6,
+  "sql/index": 5,
+  "sql/left-join": 5,
+  "sql/make-table": 6,
+  "sql/once": 6,
+  "sql/placeholder": 6,
+  "sql/transaction": 5,
+  "sql/unique": 6
 }

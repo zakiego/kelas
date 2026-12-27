@@ -83,7 +83,7 @@ export function makeEngine(sqlite3: Sqlite3Static) {
     capi.sqlite3_db_config(db, capi.SQLITE_DBCONFIG_DQS_DML, 0, 0)
     capi.sqlite3_db_config(db, capi.SQLITE_DBCONFIG_DQS_DDL, 0, 0)
     db.exec("PRAGMA foreign_keys = ON")
-    db.exec(setup)
+    if (setup) db.exec(setup)
     return db
   }
 

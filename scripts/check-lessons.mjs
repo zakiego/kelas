@@ -83,7 +83,8 @@ const SAME_OK =
 const PRINTS = /^I'm \w+$|^(?:[a-e]|\d|timer|end)(?: (?:[a-e]|\d|timer|end))+$/
 
 function words(where, english, other) {
-  if (/[\u2013\u2014]|--(?!\w)/.test(other))
+  // In SQL -- starts a comment, so it can be code or what an attacker types.
+  if (/[\u2013\u2014]|--(?!\w)/.test(other.replace(/`[^`]*`|= 1 --/g, "")))
     bad(where, `has a long dash: ${other}`)
   if ((other.match(/`/g) ?? []).length % 2)
     bad(where, `odd backticks: ${other}`)
