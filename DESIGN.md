@@ -441,3 +441,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Price stamp: `WHERE` is the last line of the note, and it gets torn off. All six prices change and the old ones can't be read anymore. It's a stamp and not a label gun, because that looked like a pistol.
   - Facts the drawings must keep: the orders are the first four of the lesson's own table, so order 2 is for customer 3. The books and prices are the shop's.
   - A fresh reader saw only the pictures, without captions, and got the idea of both. After that the photos say "order 2" and not "#2", the first caption says that a parcel is an order, and the note starts with `UPDATE books`.
+- 2026-12-28, Python scenes for Intermediate: three more in the snake's house, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - They're in `snake-scenes.tsx`, all seen from above like the hallway. A list is a nest with eggs, a variable is a luggage tag on a string, a class is a cake mold, and `axis` is the way a plank pushes a crate of limes and oranges into glasses.
+  - A strip of paper at the bottom holds the line of code the picture is about, so nobody has to guess which line did it.
+  - Facts the drawings must keep: `b = a` never makes a nest. The mold is still there and still empty at the end, and only the cake that was called gets a cherry. Limes stay with limes for `axis=0`, and with `axis=1` every glass is a mix. 12 and 60, and 13, 25 and 34, are the real sums.
+  - A fresh reader saw only the pictures, without captions, and named the idea of all three. After that the cakes got their lemon, and the snake stopped standing on the count.

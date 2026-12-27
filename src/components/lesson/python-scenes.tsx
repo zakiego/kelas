@@ -10,7 +10,7 @@ import {
 
 // The world of the Python drawings: a house seen from above, in the path's own violet blue.
 // A small snake walks through the code the way Python does.
-const ink = {
+export const ink = {
   ground: "oklch(0.88 0.06 275)",
   hall: "oklch(0.98 0.012 275)",
   room: "oklch(0.95 0.06 95)",
@@ -25,7 +25,7 @@ const ink = {
   paper: "oklch(1 0 0)",
 }
 
-function Snake({ happy }: { happy?: boolean }) {
+export function Snake({ happy }: { happy?: boolean }) {
   return (
     <g>
       <path
