@@ -1,0 +1,26 @@
+// The bookshop of the SQL path. Every level uses it, so its tables only have to be
+// explained once.
+export const SHOP = `CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL, price INTEGER, stock INTEGER NOT NULL) STRICT;
+INSERT INTO books VALUES
+(1, 'Emma', 'Austen', 8, 5),
+(2, 'Dracula', 'Stoker', 12, 0),
+(3, 'Persuasion', 'Austen', 9, 2),
+(4, 'Moby Dick', 'Melville', 15, 3),
+(5, 'Frankenstein', 'Shelley', 12, 1),
+(6, 'Walden', 'Thoreau', 7, 4);
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT) STRICT;
+INSERT INTO customers VALUES
+(1, 'Ana', 'Bandung'),
+(2, 'Budi', 'Medan'),
+(3, 'Citra', 'Bandung'),
+(4, 'Dewi', 'Makassar'),
+(5, 'Eko', NULL);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers (id), day TEXT NOT NULL, total INTEGER NOT NULL, paid_on TEXT) STRICT;
+INSERT INTO orders VALUES
+(1, 1, '2026-03-02', 20, '2026-03-02'),
+(2, 3, '2026-03-03', 8, '2026-03-05'),
+(3, 1, '2026-03-04', 12, NULL),
+(4, 2, '2026-03-05', 15, '2026-03-05'),
+(5, 3, '2026-03-07', 27, NULL),
+(6, 1, '2026-03-08', 7, '2026-03-08'),
+(7, 2, '2026-03-09', 12, NULL)`

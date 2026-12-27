@@ -13,13 +13,19 @@ export type Rule =
   | "aliasTooEarly"
   | "notGrouped"
   | "starGrouped"
+  | "isValue"
+  | "needsIs"
+  | "nullText"
+  | "notCondition"
+  | "bareDate"
+  | "total"
 
 const AGGREGATE =
   /^(?:count|sum|avg|min|max|total|group_concat|string_agg|json_group_array)$/i
 const CLAUSE = /^(?:from|where|group|having|window|order|limit)$/i
 const SET = /^(?:union|intersect|except)$/i
 const WORDS = new Set(
-  "select distinct all as and or not in is null between like glob exists case when then else end asc desc nulls first last collate escape cast true false over partition by order rows range preceding following current row unbounded filter where from join left right full inner outer cross natural on using group having limit offset union intersect except values with recursive integer int real text blob numeric date timestamp interval current_date current_time current_timestamp".split(
+  "unknown select distinct all as and or not in is null between like glob exists case when then else end asc desc nulls first last collate escape cast true false over partition by order rows range preceding following current row unbounded filter where from join left right full inner outer cross natural on using group having limit offset union intersect except values with recursive integer int real text blob numeric date timestamp interval current_date current_time current_timestamp".split(
     " "
   )
 )
@@ -139,7 +145,7 @@ function columnsIn(toks: SqlToken[], plain: boolean): Column[] {
   const out: Column[] = []
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i]
-    if (t.v === "(" && is(toks[i + 1], "select")) {
+    if (t.v === "(" && /^(?:select|with|values)$/i.test(toks[i + 1]?.v)) {
       i = closing(toks, i)
       continue
     }
@@ -183,14 +189,44 @@ const hasAggregate = (toks: SqlToken[]) =>
       if (toks[j].v === ")") depth++
       if (toks[j].v !== "(") continue
       if (depth > 0) depth--
-      else if (is(toks[j + 1], "select")) return false
+      else if (/^(?:select|with|values)$/i.test(toks[j + 1]?.v)) return false
     }
-    const end = closing(toks, i + 1)
-    return !is(toks[end + 1], "over") && !is(toks[end + 1], "filter")
+    let next = closing(toks, i + 1) + 1
+    if (is(toks[next], "filter")) next = closing(toks, next + 1) + 1
+    return !is(toks[next], "over")
   })
 
-const same = (toks: SqlToken[]) =>
-  toks.map((t) => (t.t === "str" ? t.v : t.v.toLowerCase())).join(" ")
+const word = (t: SqlToken) => (t.t === "str" ? t.v : t.v.toLowerCase())
+
+// Without brackets around the whole of it.
+function open(toks: SqlToken[]): SqlToken[] {
+  return toks[0]?.v === "(" &&
+    toks.length > 2 &&
+    closing(toks, 0) === toks.length - 1
+    ? open(toks.slice(1, -1))
+    : toks
+}
+
+// What's left of an expression without the parts that are a key of the groups, because
+// those have one value in every group.
+function without(toks: SqlToken[], keys: SqlToken[][]) {
+  const left: SqlToken[] = []
+  for (let i = 0; i < toks.length; i++) {
+    const key = keys.find(
+      (k) =>
+        k.length > 0 &&
+        k.every(
+          (t, n) => i + n < toks.length && word(t) === word(toks[i + n])
+        ) &&
+        // `price` isn't the start of `price.x` or the end of `books.price`.
+        toks[i - 1]?.v !== "." &&
+        toks.at(i + k.length)?.v !== "."
+    )
+    if (key) i += key.length - 1
+    else left.push(toks[i])
+  }
+  return left
+}
 
 // `price * 2 AS double` is the expression and its new name.
 function item(toks: SqlToken[]) {
@@ -202,18 +238,110 @@ function item(toks: SqlToken[]) {
   if (
     toks.length > 1 &&
     isName(last) &&
-    (before!.v === ")" || isName(before) || before!.t === "num")
+    (before!.v === ")" ||
+      isName(before) ||
+      is(before, "end") ||
+      before!.t === "num" ||
+      before!.t === "str")
   )
     return { expr: toks.slice(0, -1), alias: lower(last!) }
   return { expr: toks, alias: undefined }
 }
 
-function checkSelect(toks: SqlToken[], schema: Schema): LintError | undefined {
+// The conditions around AND and OR, also the ones in brackets.
+function* conditions(toks: SqlToken[]): Generator<SqlToken[]> {
+  let part: SqlToken[] = []
+  let between = false
+  const whole = open(toks)
+  for (let i = 0; i <= whole.length; i++) {
+    const t = whole.at(i === whole.length ? whole.length : i)
+    if (i < whole.length && t!.v === "(") {
+      const end = closing(whole, i)
+      part.push(...whole.slice(i, end + 1))
+      i = end
+      continue
+    }
+    if (is(t, "case")) return
+    if (is(t, "between")) between = true
+    if (i < whole.length && !(is(t, "or") || is(t, "and"))) {
+      part.push(t!)
+      continue
+    }
+    // BETWEEN 1 AND 5 is one condition.
+    if (between && is(t, "and")) {
+      between = false
+      part.push(t!)
+      continue
+    }
+    while (is(part[0], "not")) part.shift()
+    const inner = open(part)
+    if (inner.length < part.length && !/^(?:select|with)$/i.test(inner[0]?.v))
+      yield* conditions(inner)
+    else if (part.length) yield part
+    part = []
+    between = false
+  }
+}
+
+// What SQLite takes for a condition and others don't.
+function checkCondition(toks: SqlToken[]): LintError | undefined {
+  const [a] = toks
+  const lone =
+    toks.length === 1
+      ? a.t === "str" || a.t === "num" || isName(a)
+      : toks.length === 3 && toks[1].v === "." && isName(a)
+  if (lone)
+    return {
+      rule: "notCondition",
+      args: [toks.map((t) => (t.t === "str" ? t.v : bareName(t))).join("")],
+    }
+  for (const [i, t] of toks.entries()) {
+    const next = toks.at(i + 1)
+    if (is(t, "is")) {
+      const value = is(next, "not") ? toks.at(i + 2) : next
+      if (value && !/^(?:null|true|false|unknown|distinct)$/i.test(value.v))
+        return { rule: "isValue", args: [is(next, "not") ? "<>" : "="] }
+    }
+    if (is(t, "not") && is(next, "null") && !is(toks[i - 1], "is") && i > 0)
+      return { rule: "needsIs", args: [] }
+    if (
+      /^(?:=|<>|!=)$/.test(t.v) &&
+      next?.t === "str" &&
+      /^'null'$/i.test(next.v)
+    )
+      return { rule: "nullText", args: [] }
+    // 2026-03-08 without quotes is 2026 minus 3 minus 8.
+    const date = toks.slice(i, i + 5)
+    if (
+      date.length === 5 &&
+      /^\d{4}-\d\d?-\d\d?$/.test(date.map((d) => d.v).join("")) &&
+      date[4].e - date[0].s <= 10
+    )
+      return { rule: "bareDate", args: [date.map((d) => d.v).join("")] }
+  }
+}
+
+function checkConditions(toks: SqlToken[] = []) {
+  for (const part of conditions(toks)) {
+    const found = checkCondition(part)
+    if (found) return found
+  }
+}
+
+function checkSelect(
+  toks: SqlToken[],
+  schema: Schema,
+  // One of the queries around a UNION. The ORDER BY at the end belongs to all of them.
+  compound: boolean
+): LintError | undefined {
   const parts = clausesOf(toks)
   const select = parts.select!.filter(
     (t, i) => i > 0 || !(is(t, "distinct") || is(t, "all"))
   )
   if (!parts.from) return
+  if (compound) delete parts.order
+  const odd = checkConditions(parts.where) ?? checkConditions(parts.having)
+  if (odd) return odd
   const lost = joinWithoutOn(parts.from)
   if (lost !== undefined) return { rule: "joinWithoutOn", args: [lost] }
 
@@ -250,11 +378,15 @@ function checkSelect(toks: SqlToken[], schema: Schema): LintError | undefined {
           : undefined
       return items.at(n - 1) && n ? items[n - 1].expr : (named?.expr ?? k)
     })
+    .flatMap((k) =>
+      k.length > 1 && open(k) !== k ? split(open(k), (t) => t.v === ",") : [k]
+    )
   const id = (c: Column) => `${owner(c)?.name}.${c.name}`
   const grouping = new Set(
     keys.flatMap((k) => {
-      const cols = columnsIn(k, false)
-      return cols.length === 1 && k.length <= 3 ? cols.filter(real).map(id) : []
+      // Only a plain column, and not something worked out from one.
+      const plain = k.length === 1 || (k.length === 3 && k[1].v === ".")
+      return plain ? columnsIn(k, false).filter(real).map(id) : []
     })
   )
   // One value per group: a column of GROUP BY, or of a table whose key is in there.
@@ -266,24 +398,32 @@ function checkSelect(toks: SqlToken[], schema: Schema): LintError | undefined {
       (key.length > 0 && key.every((k) => grouping.has(`${from.name}.${k}`)))
     )
   }
-  const texts = new Set(keys.map(same))
   const outside = [
     ...items.map((i) => i.expr),
     ...(parts.having ? [parts.having] : []),
-    ...split(parts.order ?? [], (t) => t.v === ",").map((o) =>
-      o.filter((t) => !is(t, "asc") && !is(t, "desc"))
-    ),
+    ...split(parts.order ?? [], (t) => t.v === ","),
   ]
   for (const [n, expr] of outside.entries()) {
-    if (texts.has(same(expr))) continue
     const star = expr.at(-1)
     if (
       n < items.length &&
       star?.v === "*" &&
       (expr.length === 1 || expr.at(-2)?.v === ".")
-    )
+    ) {
+      // Every column of a table follows from its key.
+      const all = sources.filter(
+        (s) => expr.length === 1 || s.name === lower(expr[0])
+      )
+      const fits = all.every((s) => {
+        const key = s.table ? schema[s.table].key : []
+        return (
+          key.length > 0 && key.every((k) => grouping.has(`${s.name}.${k}`))
+        )
+      })
+      if (fits) continue
       return known ? { rule: "starGrouped", args: [] } : undefined
-    for (const c of columnsIn(expr, true)) {
+    }
+    for (const c of columnsIn(without(expr, keys), true)) {
       const renamed = n >= items.length && items.some((i) => i.alias === c.name)
       if (!real(c) || (renamed && !c.table) || single(c)) continue
       return {
@@ -295,7 +435,9 @@ function checkSelect(toks: SqlToken[], schema: Schema): LintError | undefined {
 }
 
 // Every SELECT in the statement, the ones in brackets too.
-function* selects(toks: SqlToken[]): Generator<SqlToken[]> {
+type Select = { toks: SqlToken[]; compound: boolean }
+function* selects(toks: SqlToken[]): Generator<Select> {
+  const found: SqlToken[][] = []
   let from = -1
   for (let i = 0; i <= toks.length; i++) {
     const t = toks.at(i === toks.length ? toks.length : i)
@@ -304,10 +446,11 @@ function* selects(toks: SqlToken[]): Generator<SqlToken[]> {
       yield* selects(toks.slice(i + 1, end))
       i = end
     } else if (i === toks.length || (t!.t === "word" && SET.test(t!.v))) {
-      if (from >= 0) yield toks.slice(from, i)
+      if (from >= 0) found.push(toks.slice(from, i))
       from = -1
     } else if (is(t, "select") && from < 0) from = i
   }
+  for (const part of found) yield { toks: part, compound: found.length > 1 }
 }
 
 export function lintSql(
@@ -317,8 +460,17 @@ export function lintSql(
   const toks = tokens.filter((t) => t.t !== "com")
   if (toks.some((t) => t.t === "op" && t.v === "=="))
     return { rule: "doubleEquals", args: [] }
+  if (toks.some((t, i) => is(t, "total") && toks[i + 1]?.v === "("))
+    // Unless it's a table that's being made or filled.
+    if (!/^(?:create|insert)$/i.test(toks[0].v))
+      return { rule: "total", args: [] }
+  if (/^(?:update|delete)$/i.test(toks[0].v)) {
+    const where = split(toks, (t) => is(t, "where"))
+    const found = where.length === 2 ? checkConditions(where[1]) : undefined
+    if (found) return found
+  }
   for (const select of selects(toks)) {
-    const found = checkSelect(select, schema)
+    const found = checkSelect(select.toks, schema, select.compound)
     if (found) return found
   }
 }
