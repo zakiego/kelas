@@ -42,6 +42,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { useUi } from "@/i18n"
+import { dropDraft, readDraft, saveDraft } from "@/lib/drafts"
 import { cn } from "@/lib/utils"
 import { RichText } from "./rich-text"
 import {
@@ -57,6 +58,8 @@ import type { Item, Quote } from "./use-tutor"
 export type TutorPanelHandle = { focus: () => void }
 
 type Props = {
+  // Where a question that isn't sent yet is kept.
+  draftKey: string
   open: boolean
   onClose: (fromKey?: boolean) => void
   items: Item[]
@@ -93,6 +96,7 @@ const EDGES: Record<Edge, string> = {
 // opens in the top layer, over the Ask AI pill, and moves the focus by its own rules.
 export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
   {
+    draftKey,
     open,
     onClose,
     items,
@@ -111,7 +115,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
   ref
 ) {
   const { tutor: t, common: ui } = useUi()
-  const [draft, setDraft] = useState("")
+  const [draft, setDraft] = useState(() => readDraft(draftKey)?.text ?? "")
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
@@ -166,6 +170,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
     if (busy || !text.trim()) return
     onSend(text)
     setDraft("")
+    dropDraft(draftKey)
     pinned.current = true
   }
 
@@ -344,7 +349,10 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
               ref={inputRef}
               value={draft}
               rows={1}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                setDraft(e.target.value)
+                saveDraft(draftKey, { text: e.target.value })
+              }}
               onKeyDown={onKeyDown}
               enterKeyHint="send"
               placeholder={quote ? t.askThis : t.askStep}
