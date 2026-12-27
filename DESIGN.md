@@ -58,6 +58,9 @@ Glossary, the same in every path:
 | likely | peluangnya besar, paling mungkin (never "mungkin" alone, that's maybe) |
 | the desk | meja |
 | hallucination | halusinasi |
+| tool, slip (what a model fills in) | alat, formulir |
+| booking (of a room) | reservasi (pesanan is for a shop or food) |
+| guide, handbook | buku panduan, buku pegangan |
 | job ad (a function type) | lowongan kerja |
 | blank, label (of a generic) | bagian kosong, label |
 | drawer (of a `Record`) | laci |
@@ -281,6 +284,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Facts the drawings must keep: 301, 1831 and 8396 are GPT-2's real numbers for st, raw and berry. The slices are the same chances (60, 30, 10) to the power of 1 / temperature, at 1, 0.5 and 2, and the ten spins are the rounded average. The needle stands on the name of the last spin. The oldest note goes first, and saying it again is a new note.
   - Two fresh readers saw only the pictures. After the first one the characters got arms that touch things, the dial and the wheel are connected, the names on the wheel have nothing to do with heat, the blocks only turn lime once they're placed, and the right answers stand under the posters. The second one missed a person in the desk scene, so the customer hands over the notes on a wide screen. On a phone there's no room for that.
   - `token-lab` is a step where the learner types and sees real tokens, each with its number. It isn't a chart or a demo in a figure, because trying your own name is the point. When the list can't load, it says so with a button and nothing counts as wrong.
+  - Intermediate has five more scenes in `llm-build-scenes.tsx`, with a second character: a mouse with a red scarf who is your code. The mole only ever reads and writes, and the mouse fetches, looks, checks and opens the box. Never let the mole touch the keys, the drawers or the money, because that's the point of the level. In Indonesian the mole is tikus tanah, so the mouse is always "tikus bersyal merah".
+  - In the injection scene the mole falls for the order. What stops the harm is the mouse asking a person, never the mole getting wiser.
 - 2026-12-28, TypeScript scenes: three drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is a parcel depot at night, in the path's own blue (hue 245), in `typing-world.tsx`. Ana and Budi come from `program-world.tsx`, so they look the same as on Ana's street.
   - Blank: a machine passes pots on. `any` drops the label, so Ana finds out by tasting. `<T>` shows the label it read and puts the same one back. The pot isn't see-through, because the label is all you know.
@@ -341,6 +346,13 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Only what never works says so right away: no first line, a space before the colon, a small-letter method, an ETag without quotes, a header under an empty line.
   - It has no guesses. Where browsers differ, like how long to keep a page that says nothing, it takes the careful side: not kept.
   - Cookie steps still run on the old, smaller reader, so nothing that was right before can turn wrong.
+- 2026-12-28, box and shelf: the last two figures with labeled boxes are drawn scenes now, under Zaki's "ILUSTRASI BENERAN ILUSTRASI" and "Semua sih harus diredesign". The rest of this entry is the agent's pick, not Zaki's.
+  - They play in Ana's room, in `home-world.tsx`, in the same colors as her street. JavaScript, TypeScript and Go share the box, so it's nobody's own world.
+  - Box: what the learner does didn't change. They drag a value into a box, or pick it and then the box, with a finger, a mouse or the keyboard. New is that the shape already says what fits: text is a strip of paper and its box has a slot, a number is a wooden block and its box has a square hole. A value in a box sticks out of the hole, so it can be read and taken out again.
+  - Everything the learner can grab is a real button in rem, and only the room behind it is a stretched drawing. So nothing has to line up with the background, whatever the width.
+  - Ana stands behind the table, and only her face reacts. The check and the cross sit on the outside of the boxes, or they cover it.
+  - Shelf: the fourth slot isn't there until `push`, because an array has no empty slot waiting. A board says `items.length` from the start, so the learner sees 3 become 4. The slot she asks for lights up and its number turns red and bigger.
+  - A fresh reader saw only the pictures, without captions, and got both ideas. After that the shelf got its name, `items`, on a plate.
 - 2026-12-28, algorithm scenes: five drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is an ant hill at night, cut open, in the path's own indigo (hue 272), in `ant-world.tsx`. Ants walk, look and dig, so a step is something you see someone do. The one the story is about wears a yellow helmet. A sign keeps the count.
   - One idea each: opening pots until there's honey, a floor for every photo so the lamps make a square, a guard with a hook for every letter, soil that comes down on the half that's out, and four shafts that get deeper when the list doubles.

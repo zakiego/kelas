@@ -12,9 +12,21 @@ export const FIGURES = {
   python: ["hallway"],
   typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
-  llms: ["blocks", "next-block", "wheel", "desk", "print", "order"],
-  steps: ["pots", "floors", "guard", "halves", "shafts"],
+  llms: [
+    "blocks",
+    "next-block",
+    "wheel",
+    "desk",
+    "print",
+    "order",
+    "notes-map",
+    "fetch",
+    "slips",
+    "forged",
+    "inspect",
+  ],
   web: ["cable", "parts", "moved", "twice", "signs", "postcard"],
+  steps: ["pots", "floors", "guard", "halves", "shafts"],
 } as const
 
 type Groups = typeof FIGURES

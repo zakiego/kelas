@@ -138,6 +138,10 @@ export const tracks = [
         title: "Write real programs",
         parts: [{ path: "javascript", levels: ["intermediate"] }],
       },
+      {
+        title: "Build with LLMs",
+        parts: [{ path: "how-llms-work", levels: ["intermediate"] }],
+      },
     ],
   },
 ] as const satisfies Tracks
