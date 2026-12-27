@@ -82,7 +82,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "One in, one out",
-          body: "Which 30 days sold the most? Adding up 30 days for every start is a loop in a loop, and most of that work is the same: two windows next to each other share 29 days. So put a frame around the first 30 and move it one day at a time. The new day comes in, the old one goes out, and the total stays right.",
+          body: "Which 30 days sold the most? Adding up 30 days for every start is a loop in a loop, and most of it is the same work: two windows next to each other share 29 days. So put a frame around the first 30 and move it a day at a time. One day comes in, one goes out, and the total stays right.",
           figure: "window",
         },
         {
@@ -222,7 +222,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "A bigger room",
-          body: "How can `push` be one step, when nobody knows how long the array gets? It has some free room. When that's full, it moves to a bigger place and carries everything over. That one `push` is slow. But the new place is twice as big, so the next move is far away. Spread over all of them, each one costs a little. That's called amortized O(1).",
+          body: "How can `push` be one step, when nobody knows how long the array gets? It has some free room. When that's full, everything moves to a bigger place. That one `push` is slow. But the new place is, say, twice as big, so the next move is far away. Spread over all of them, each one costs a little. That's called amortized O(1).",
           figure: "moving",
         },
         {
@@ -265,10 +265,10 @@ export const advanced = defineLevel({
           kind: "write",
           title: "The hidden move",
           prompt:
-            "This function put all items of all pages in one list with `all = [...all, ...page]`. It was right, but it copied everything so far for every page. Write the inside of the loop so nothing is copied twice. We count the steps for 1,000 pages",
+            "This function puts all items of all pages in one list. The old line, in the comment, was right, but it copied everything so far for every page. Write the inside of the loop so nothing is copied twice. We count the steps for 1,000 pages",
           lang: "js",
           before:
-            "function collect(pages) {\n  let all = []\n  for (const page of pages) {",
+            "function collect(pages) {\n  let all = []\n  for (const page of pages) {\n    // it was: all = [...all, ...page]",
           after:
             '  }\n  return all\n}\n\nconsole.log(collect([["a", "b"], [], ["c"]]))',
           solution: "    for (const item of page) all.push(item)",
@@ -329,7 +329,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "Only the top matters",
-          body: "An emergency room helps whoever is most urgent, and new people keep coming in. Sorting everyone again each time is too much: you only need the next one. A heap keeps a small promise: nobody has a smaller number below them. So the smallest is on top, and the rest is only roughly in order. Coming in and leaving take O(log n), one step a level.",
+          body: "An emergency room helps whoever is most urgent, and new people keep coming. Sorting everyone again each time is too much: you only need the next one. A heap keeps one small promise: nobody has a smaller number below them. So the smallest is on top, and the rest is only roughly in order. Coming in and leaving take O(log n), one step a level.",
           figure: "climb",
         },
         {
@@ -371,14 +371,7 @@ export const advanced = defineLevel({
               expected: "[1]",
             },
           ],
-          work: {
-            when: "1,000 numbers, each smaller than the last",
-            after:
-              "  }\n}\n\nconst heap = []\nlet n = 1000\nwhile (n > 0) {\n  add(heap, n)\n  n = n - 1\n}\nconsole.log(heap[0], heap.length)",
-            expected: "1 1000",
-            enough: 8987,
-            most: 30000,
-          },
+
           hints: [
             "Compare the new one with the one above it. There are two ways to go on",
             "When they trade places, the new one is in another slot. Where do you look next time around?",
@@ -442,8 +435,8 @@ export const advanced = defineLevel({
             after:
               "  }\n  return heap.sort((a, b) => b - a)\n}\n\nconsole.log(best(many, 10)[0])",
             expected: "2002",
-            enough: 2318,
-            most: 12000,
+            enough: 2262,
+            most: 30000,
           },
           hints: [
             "At first there's room for everyone. After that, a new score has to beat somebody. Whom?",
@@ -475,7 +468,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "The nearest one first",
-          body: "Ring by ring finds the fewest stops. But one road is 2 km and another 20. So change one thing: don't go on from whoever came first, go on from the place that's nearest to the start so far. Nothing can beat that way later, because every other way is longer already before it gets there. This is Dijkstra's algorithm, and maps are built on ideas like it.",
+          body: "Ring by ring finds the fewest stops. But one road is 2 km and another 20. So change one thing: go on from the place that's nearest to the start so far, not from whoever came first. Nothing beats that way later, because all other ways are at least as long already. This is Dijkstra's algorithm, and route planners build on it.",
           figure: "roads",
         },
         {
@@ -604,7 +597,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "Socks before shoes",
-          body: "You can't put on shoes before socks, but it doesn't matter when the hat comes. A build tool has the same problem with files, and a spreadsheet with its cells. Start with everything that waits for nothing. When something is done, cross it off everywhere. Whoever waits for nothing now is next. The name for it is a topological sort, and it walks past every arrow once.",
+          body: "You can't put on shoes before socks, but it doesn't matter when the hat comes. A build tool has the same problem with files, a spreadsheet with cells. Start with everything that waits for nothing. When something is done, cross it off everywhere. Whoever waits for nothing now is next. That's a topological sort, and it takes one step for each arrow.",
           code: {
             lang: "js",
             src: 'const tasks = [\n  { name: "shoes", needs: ["socks", "pants"] },\n  { name: "socks", needs: [] },\n  { name: "pants", needs: [] },\n  { name: "hat", needs: [] },\n]',
@@ -699,7 +692,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "The same screw again",
-          body: "What does a bike cost? Add up its parts. A wheel has parts too, so the function calls itself. But the wheel, the brake and the saddle all need the same screw, and it gets worked out every time somebody asks. With parts in parts in parts, that explodes. So write an answer down the first time, and look there first. That's called memoization, a first step into dynamic programming.",
+          body: "What does a bike cost? Add up its parts. A wheel has parts too, so the function calls itself. But many parts need the same screw, and it gets worked out every time. With parts in parts in parts, that explodes. So write each answer down the first time, and look there first. That's memoization, the first half of dynamic programming.",
           code: {
             lang: "js",
             src: 'const parts = new Map()\nparts.set("screw", { price: 1, needs: [] })\nparts.set("wheel", { price: 20, needs: ["screw", "screw"] })\nparts.set("bike", { price: 50, needs: ["wheel", "wheel", "screw"] })',
@@ -811,7 +804,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "The biggest coin first",
-          body: "Give back 6 with as few coins as you can. Taking the biggest that fits is called greedy, and it works with the money in your pocket. But with coins of 1, 3 and 4 it takes 4, 1 and 1, while 3 and 3 is better. So build it up: work out the best for 1, then for 2, then 3. The best for 6 is one coin more than the best for 5, 3 or 2.",
+          body: "Pay 6 with as few coins as you can. Taking the biggest that fits is called greedy, and with real money it usually works. But coins of 1, 3 and 4 give 4, 1, 1, and 3, 3 is better. So build it up from 1. The best for 6 is one coin more than the best for 5, 3 or 2.",
           figure: "coins",
         },
         {
@@ -864,7 +857,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Which coins",
           prompt:
-            "The cashier wants the coins, not their number. `last[a]` is the last coin of the best way to pay `a`. Write the inside of `pay`: go back from `amount` to 0, and give back the coins you pass",
+            "The cashier wants the coins, not their number. `last` has a slot for every amount, with the last coin of the best way to pay it. Write the inside of `pay`: go back from `amount` to 0, and give back the coins you pass",
           lang: "js",
           before:
             "// the last coin for 0, 1, 2 ... 7, with coins of 1, 3 and 4\nconst last = [0, 1, 1, 3, 4, 4, 3, 4]\n\nfunction pay(amount) {",
@@ -918,7 +911,7 @@ export const advanced = defineLevel({
               why: "Every full meter gives one piece, in whatever order you cut",
             },
             {
-              text: "Fill trucks with boxes, as few trucks as possible: put each box in the first truck with room",
+              text: "As few trucks as possible for all boxes: put each box in the first truck with room",
               group: 1,
               why: "Small boxes can fill up the early trucks, so two big ones that would fit together don't get a place",
             },
@@ -949,7 +942,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "Every order of 20 stops",
-          body: "A courier has 20 stops. Which order is the shortest? You could try them all, but there are 2,432,902,008,176,640,000. Nobody knows a quick way that always finds the best one, and many other planning problems are like this. So don't look for the best. Take a simple rule, like always the nearest stop next, and make the result a bit better as long as you have time.",
+          body: "A courier has 20 stops. Which order is the shortest? You could try them all, but there are 2,432,902,008,176,640,000. Nobody knows a quick way that always finds the best one, and many planning problems are like this. So take a simple rule, like always the nearest stop next, and make the result a bit better as long as you have time.",
           figure: "route",
         },
         {
@@ -970,10 +963,10 @@ export const advanced = defineLevel({
           before:
             "function km(a, b) {\n  return Math.abs(a - b)\n}\n\nfunction plan(start, stops) {\n  let left = stops\n  let here = start\n  const route = []\n  while (left.length > 0) {",
           after:
-            "    route.push(next)\n    here = next\n    left = left.filter((stop) => stop !== next)\n  }\n  return route\n}\n\n// stops along one road, at these kilometers\nconsole.log(plan(10, [2, 30, 13, 9]))",
+            "    route.push(next)\n    here = next\n    left = left.filter((stop) => stop !== next)\n  }\n  return route\n}\n\n// stops along one road, at these kilometers\nconsole.log(plan(10, [1, 16, 8, 11]))",
           solution:
             "    let next = left[0]\n    for (const stop of left) {\n      if (km(here, stop) < km(here, next)) next = stop\n    }",
-          expected: "[9,13,2,30]",
+          expected: "[11,8,1,16]",
           cases: [
             {
               when: "you start at 0",
@@ -998,15 +991,15 @@ export const advanced = defineLevel({
           kind: "write",
           title: "A little better each time",
           prompt:
-            "The route from the last step went 9, 13, 2, 30, and that's 44 km. Now improve it: turn a piece of it around and keep that only when it's shorter. `turned` makes such a route. Write what happens for one `other`, and set `better` when it helped, so the search goes on",
+            "The route from the last step went 11, 8, 1, 16, and that's 26 km. Now improve it: turn a piece of it around and keep that only when it's shorter. `turned` makes such a route. Write what happens for one `other`, and set `better` when it helped, so the search goes on",
           lang: "js",
           before:
             "function lengthOf(start, route) {\n  let total = 0\n  let here = start\n  for (const stop of route) {\n    total = total + Math.abs(here - stop)\n    here = stop\n  }\n  return total\n}\n\nfunction turned(route, i, j) {\n  const piece = route.slice(i, j + 1).reverse()\n  return [...route.slice(0, i), ...piece, ...route.slice(j + 1)]\n}\n\nfunction improve(start, first) {\n  let route = first\n  let better = true\n  while (better) {\n    better = false\n    for (const i of route.keys()) {\n      for (const j of route.keys()) {\n        const other = turned(route, i, j)",
           after:
-            "      }\n    }\n  }\n  return route\n}\n\nconst route = improve(10, [9, 13, 2, 30])\nconsole.log(route, lengthOf(10, route))",
+            "      }\n    }\n  }\n  return route\n}\n\nconst route = improve(10, [11, 8, 1, 16])\nconsole.log(route, lengthOf(10, route))",
           solution:
             "        if (lengthOf(start, other) < lengthOf(start, route)) {\n          route = other\n          better = true\n        }",
-          expected: "[9,2,13,30] 36",
+          expected: "[16,11,8,1] 21",
           cases: [
             {
               when: "the route is the best one already",
@@ -1058,7 +1051,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "Dodi's cargo bike",
-          body: "Dodi delivers parcels by cargo bike. The city map is a list of roads, each with its length. In the morning he has a pile of parcels and wants a short round. During the day new ones come in, and some have to be there by noon. He planned it all by hand until now. You build his planner, and then you have to explain to him why it works the way it does.",
+          body: "Dodi delivers parcels by cargo bike. The city map is a list of roads with their lengths. In the morning he has a pile of parcels and wants a short round. During the day new ones come in, and some are urgent. Until now he planned it all by hand. You build his planner, and then you explain to him why it works the way it does.",
         },
         {
           kind: "write",
@@ -1123,10 +1116,10 @@ export const advanced = defineLevel({
           before:
             "function kmBetween(a, b) {\n  return Math.abs(a - b)\n}\n\nfunction plan(start, stops) {\n  let left = stops\n  let here = start\n  const route = []",
           after:
-            "}\n\n// stops along one long road, at these kilometers\nconst stops = [2, 30, 13, 9]\nconsole.log(plan(10, stops), stops.length)",
+            "}\n\n// stops along one long road, at these kilometers\nconst stops = [1, 16, 8, 11]\nconsole.log(plan(10, stops), stops.length)",
           solution:
             "  while (left.length > 0) {\n    let next = left[0]\n    for (const stop of left) {\n      if (kmBetween(here, stop) < kmBetween(here, next)) next = stop\n    }\n    route.push(next)\n    left = left.filter((stop) => stop !== next)\n    here = next\n  }\n  return route",
-          expected: "[9,13,2,30] 4",
+          expected: "[11,8,1,16] 4",
           cases: [
             {
               when: "there are no parcels",

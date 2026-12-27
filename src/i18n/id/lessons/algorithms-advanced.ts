@@ -98,13 +98,13 @@ export const advanced: Pick<
       {
         title: "Pindahan yang tersembunyi",
         prompt:
-          "Function ini memasukkan semua isi dari semua halaman ke satu daftar pakai `all = [...all, ...page]`. Hasilnya benar, tapi untuk tiap halaman semua yang sudah ada disalin lagi. Tulis isi loop-nya supaya tidak ada yang disalin dua kali. Kami menghitung langkahnya untuk 1.000 halaman",
+          "Function ini memasukkan semua isi dari semua halaman ke satu daftar. Baris yang lama, di komentar, hasilnya benar, tapi untuk tiap halaman semua yang sudah ada disalin lagi. Tulis isi loop-nya supaya tidak ada yang disalin dua kali. Kami menghitung langkahnya untuk 1.000 halaman",
         cases: ["tidak ada halaman"],
         work: "1.000 halaman berisi 2 data",
         hints: [
           "Yang sudah ada di all tempatnya sudah benar. Tidak perlu pindah",
           "push menambah ke array tanpa membuat yang baru",
-          "Telusuri page, dan push tiap isinya ke all",
+          "Telusuri halamannya, dan push tiap isinya ke all",
         ],
       },
       {
@@ -150,7 +150,6 @@ export const advanced: Pick<
         prompt:
           "Heap muat di array biasa, tingkat demi tingkat: `above` itu slot yang ada di atas `i`. Angka baru mulai dari ujung. Tulis satu langkah memanjatnya: berhenti kalau yang di atasnya tidak lebih besar. Kalau lebih besar, tukar keduanya pakai `swap` dan lanjut dari situ",
         cases: ["yang baru justru yang terbesar", "heap-nya masih kosong"],
-        work: "1.000 angka, masing-masing lebih kecil dari sebelumnya",
         hints: [
           "Bandingkan yang baru dengan yang di atasnya. Setelah itu ada dua kemungkinan",
           "Kalau mereka bertukar tempat, yang baru ada di slot lain. Putaran berikutnya kamu lihat di mana?",
@@ -199,7 +198,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Yang terdekat duluan",
-        body: "Lingkaran demi lingkaran menemukan pemberhentian paling sedikit. Tapi ada jalan 2 km dan ada yang 20. Jadi ubah satu hal: jangan lanjut dari yang datang duluan, tapi dari tempat yang sejauh ini paling dekat dengan titik awal. Nanti tidak ada yang bisa mengalahkannya, karena jalan lain sudah lebih panjang sebelum sampai ke situ. Ini algoritma Dijkstra, dan aplikasi peta dibangun dari ide seperti ini.",
+        body: "Lingkaran demi lingkaran menemukan pemberhentian paling sedikit. Tapi ada jalan 2 km dan ada yang 20. Jadi ubah satu hal: jangan lanjut dari yang datang duluan, tapi dari tempat yang sejauh ini paling dekat dengan titik awal. Nanti tidak ada yang bisa mengalahkannya, karena jalan lain paling tidak sudah sama panjangnya. Ini algoritma Dijkstra, dan aplikasi pencari rute dibangun dari situ.",
       },
       {
         title: "Lebih pendek lewat sini?",
@@ -332,7 +331,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Sekrup yang itu lagi",
-        body: "Berapa biaya sebuah sepeda? Jumlahkan bagian-bagiannya. Roda juga punya bagian, jadi function-nya memanggil dirinya sendiri. Tapi roda, rem, dan sadel butuh sekrup yang sama, dan sekrup itu dihitung lagi tiap kali ada yang bertanya. Kalau bagiannya bertingkat-tingkat, jumlahnya meledak. Jadi catat jawabannya waktu pertama kali, dan lihat catatan itu dulu. Namanya memoization, langkah pertama menuju dynamic programming.",
+        body: "Berapa biaya sebuah sepeda? Jumlahkan bagian-bagiannya. Roda juga punya bagian, jadi function-nya memanggil dirinya sendiri. Tapi roda, rem, dan sadel butuh sekrup yang sama, dan sekrup itu dihitung lagi tiap kali ada yang bertanya. Kalau bagiannya bertingkat-tingkat, jumlahnya meledak. Jadi catat jawabannya waktu pertama kali, dan lihat catatan itu dulu. Namanya memoization, separuh pertama dari dynamic programming.",
       },
       {
         title: "Separah apa",
@@ -385,7 +384,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Koin terbesar duluan",
-        body: "Kembalikan 6 dengan koin sesedikit mungkin. Mengambil yang terbesar yang muat namanya greedy, dan itu benar untuk uang di dompetmu. Tapi dengan koin 1, 3, dan 4 jadinya 4, 1, dan 1, padahal 3 dan 3 lebih sedikit. Jadi susun dari bawah: cari yang terbaik untuk 1, lalu 2, lalu 3. Yang terbaik untuk 6 itu satu koin lebih banyak dari yang terbaik untuk 5, 3, atau 2.",
+        body: "Bayar 6 dengan koin sesedikit mungkin. Mengambil yang terbesar yang muat namanya greedy, dan untuk uang sungguhan biasanya benar. Tapi dengan koin 1, 3, dan 4 jadinya 4, 1, dan 1, padahal 3 dan 3 lebih sedikit. Jadi susun dari bawah: cari yang terbaik untuk 1, lalu 2, lalu 3. Yang terbaik untuk 6 itu satu koin lebih banyak dari yang terbaik untuk 5, 3, atau 2.",
       },
       {
         title: "Greedy di kasir",
@@ -412,7 +411,7 @@ export const advanced: Pick<
       {
         title: "Koin yang mana saja",
         prompt:
-          "Kasirnya mau koinnya, bukan jumlahnya. `last[a]` itu koin terakhir dari cara terbaik untuk membayar `a`. Tulis isi `pay`: mundur dari `amount` sampai 0, dan kembalikan koin-koin yang kamu lewati",
+          "Kasirnya mau koinnya, bukan jumlahnya. `last` punya satu slot untuk tiap nilai, berisi koin terakhir dari cara terbaik untuk membayarnya. Tulis isi `pay`: mundur dari `amount` sampai 0, dan kembalikan koin-koin yang kamu lewati",
         cases: ["tidak ada yang harus dibayar", "nilainya 5"],
         hints: [
           "Ini mirip berjalan mundur lewat cameFrom di museum. Tiap langkah membawamu ke mana?",
@@ -491,7 +490,7 @@ export const advanced: Pick<
       {
         title: "Tiap kali sedikit lebih bagus",
         prompt:
-          "Rute dari langkah tadi 9, 13, 2, 30, dan panjangnya 44 km. Sekarang perbaiki: balik satu potongannya, dan simpan cuma kalau jadi lebih pendek. `turned` membuat rute seperti itu. Tulis yang terjadi untuk satu `other`, dan isi `better` kalau itu membantu, supaya pencariannya lanjut",
+          "Rute dari langkah tadi 11, 8, 1, 16, dan panjangnya 26 km. Sekarang perbaiki: balik satu potongannya, dan simpan cuma kalau jadi lebih pendek. `turned` membuat rute seperti itu. Tulis yang terjadi untuk satu `other`, dan isi `better` kalau itu membantu, supaya pencariannya lanjut",
         cases: ["rutenya sudah yang terbaik"],
         hints: [
           "Kamu punya dua rute. Kapan yang satunya layak dipakai?",

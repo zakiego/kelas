@@ -69,10 +69,11 @@ export default {
     wrong: [
       "if (heap[above] >= heap[i]) return\nswap(heap, i, above)\ni = above",
       "swap(heap, i, above)\ni = above",
+      "heap.sort((a, b) => a - b)\nreturn",
       "if (heap[above] <= heap[i]) return\nswap(heap, i, above)\nreturn",
       "if (heap[above] <= heap[i]) return\nswap(heap, i, above)",
     ],
-    slow: ["heap.sort((a, b) => a - b)\nreturn"],
+    ,
   },
   [`${p}/next-smallest step 4`]: {
     right: [
