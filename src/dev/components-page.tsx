@@ -49,6 +49,7 @@ import { en } from "@/i18n/en"
 import { buildLessons } from "@/lessons/all"
 import type { Block, SortBlock as Sort } from "@/lessons/types"
 import { cn } from "@/lib/utils"
+import { LessonPreview } from "./lesson-preview"
 
 const kindLabel = en.player.kinds
 const allBlocks = buildLessons().paths.flatMap((p) =>
@@ -461,6 +462,7 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
 
 export default function ComponentsPage() {
   const { only } = useSearch({ from: "/dev/components" })
+  if (only?.includes("/")) return <LessonPreview at={only} />
   const shown = only ? sections.filter((s) => s.id === only) : sections
 
   return (

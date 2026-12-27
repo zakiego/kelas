@@ -589,11 +589,14 @@ export const Page = ({
   colors = true,
   photo = true,
   button = true,
+  accent = ink.red,
   s = 1,
 }: {
   colors?: boolean
   photo?: boolean | "broken"
   button?: boolean
+  // Another color for a newer version of the page.
+  accent?: string
   s?: number
 }) => (
   <g transform={`scale(${s})`}>
@@ -606,7 +609,7 @@ export const Page = ({
       width={colors ? 46 : 28}
       height={colors ? 8 : 4}
       rx={colors ? 2 : 1}
-      fill={colors ? ink.red : ink.dark}
+      fill={colors ? accent : ink.dark}
     />
     {button && (
       <rect x={4} y={10} width={19} height={7} rx={3.5} fill={ink.blue} />
@@ -627,7 +630,7 @@ export const Page = ({
       <g transform="translate(-11 5)">
         <rect x={-12} y={-10} width={22} height={21} rx={2} fill={ink.sky} />
         <g transform="translate(-1 8) scale(0.62)">
-          <Cake />
+          <Cake color={accent === ink.red ? ink.yellow : accent} />
         </g>
       </g>
     ) : (
@@ -657,9 +660,9 @@ export const Page = ({
 )
 
 // Stands on 0,0, about 26 tall.
-export const Cake = () => (
+export const Cake = ({ color = ink.yellow }: { color?: string }) => (
   <>
-    <path d="M-14 0V-13Q-14-17 0-17T14-13V0Z" fill={ink.yellow} />
+    <path d="M-14 0V-13Q-14-17 0-17T14-13V0Z" fill={color} />
     <path
       d="M-14-11V-13Q-14-18 0-18T14-13V-11Q10-7 7-11 3-6 0-11-4-6-7-11-11-7-14-11Z"
       fill={ink.paper}
@@ -786,4 +789,116 @@ export const Trail = ({ d }: { d: string }) => (
       strokeDasharray="0.1 8"
     />
   </>
+)
+
+// A label on a string, with until when something is good.
+export const Tag = ({
+  children,
+  over,
+}: {
+  children: string
+  over?: boolean
+}) => (
+  <>
+    <path d="M0-14V-4" stroke={ink.dark} strokeWidth={1.8} />
+    <path
+      d="M-24-4H24L31 7L24 18H-24Q-28 18-28 14V0Q-28-4-24-4Z"
+      fill={over ? ink.gap : ink.yellow}
+      stroke={ink.dark}
+      strokeWidth={1.8}
+      strokeLinejoin="round"
+    />
+    <Label at={[0, 11.5]} size={13} fill={ink.dark} mono>
+      {children}
+    </Label>
+    {over && <path d="M-22 7H22" stroke={ink.red} strokeWidth={2.6} />}
+  </>
+)
+
+// A small stand of a CDN, 84 wide, with a young bear. What it keeps is drawn on the
+// shelf next to it.
+export const Stand = ({
+  left = 14,
+  right = -14,
+  eyes = 0,
+  delay = 0,
+  children,
+}: {
+  left?: number
+  right?: number
+  eyes?: number
+  delay?: number
+  children?: ReactNode
+}) => (
+  <>
+    <rect
+      x={-36}
+      y={-82}
+      width={72}
+      height={82}
+      fill={ink.cream}
+      stroke={ink.dark}
+      strokeWidth={2}
+    />
+    <g transform="translate(-13 -4) scale(0.72)">
+      <Bear left={left} right={right} eyes={eyes} mood="happy" delay={delay} />
+    </g>
+    <g transform="translate(19 -42)">
+      <path d="M-15 14H15" stroke={ink.plank} strokeWidth={3.5} />
+      {children}
+    </g>
+    <rect
+      x={-41}
+      y={-24}
+      width={82}
+      height={24}
+      fill={ink.wood}
+      stroke={ink.dark}
+      strokeWidth={2}
+    />
+    <path
+      d="M-47-78L-36-100H36L47-78Z"
+      fill={ink.green}
+      stroke={ink.dark}
+      strokeWidth={2}
+      strokeLinejoin="round"
+    />
+    <Sign at={[0, -89]} w={42}>
+      CDN
+    </Sign>
+  </>
+)
+
+export const Coin = () => (
+  <>
+    <circle r={9.5} fill={ink.yellow} stroke={ink.dark} strokeWidth={2} />
+    <circle r={5.5} fill="none" stroke={ink.dark} strokeWidth={1.4} />
+  </>
+)
+
+// Proof that something was paid.
+export const Receipt = ({ s = 1 }: { s?: number }) => (
+  <g transform={`scale(${s})`}>
+    <path
+      d="M-9-12H9V12L6 9 3 12 0 9-3 12-6 9-9 12Z"
+      fill={ink.paper}
+      stroke={ink.dark}
+      strokeWidth={1.8}
+      strokeLinejoin="round"
+    />
+    <path
+      d="M-5-6H5M-5-1.500H2"
+      stroke={ink.dark}
+      strokeWidth={1.6}
+      strokeLinecap="round"
+    />
+    <path
+      d="M-1 4L1.500 6.500L6 1"
+      fill="none"
+      stroke={ink.green}
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </g>
 )
