@@ -59,6 +59,21 @@ const typeCheck = {
       : undefined,
 }
 
+// Makes every lazy import in src/lib fail, like on a dropped connection or after a
+// release took the file away.
+let offline = false
+globalThis.failedImport = async () => {
+  throw new Error("Importing a module script failed.")
+}
+const failImports = {
+  name: "fail-imports",
+  enforce: "pre",
+  transform: (code, id) =>
+    offline && /\/src\/lib\/[\w-]+\.ts$/.test(id)
+      ? code.replace(/\bimport\(/g, "failedImport(")
+      : undefined,
+}
+
 const vite = await createServer({
   configFile: false,
   logLevel: "error",
@@ -66,7 +81,7 @@ const vite = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
   optimizeDeps: { noDiscovery: true },
   resolve: { tsconfigPaths: true },
-  plugins: [typeCheck],
+  plugins: [typeCheck, failImports],
 })
 const load = (path) => vite.ssrLoadModule(path)
 
@@ -251,6 +266,30 @@ for (const [p, path] of english.paths.entries()) {
         if (empty.status === "right") bad(where, "accepts an empty answer")
         graded++
       }
+    }
+  }
+}
+
+// --- A failed download ---
+
+// The app's own failure must never count against the learner, see README.md.
+offline = true
+vite.environments.ssr.moduleGraph.invalidateAll()
+const broken = await load("/src/lib/grade-write.ts")
+for (const path of english.paths) {
+  for (const lesson of path.lessons) {
+    for (const [i, block] of lesson.blocks.entries()) {
+      if (block.kind !== "write") continue
+      const where = `${path.slug}/${lesson.slug} step ${i + 1}, offline`
+      const lazy = block.lang === "ts" || block.lang === "tsx"
+      const { status, logs, error } = await broken
+        .gradeWrite(block, block.solution)
+        .catch(() => ({ status: "an error nobody catches", logs: [] }))
+      if (status === "wrong") bad(where, "a failed download is graded as wrong")
+      else if (status !== (lazy ? "offline" : "right"))
+        bad(where, `Run needs a download it shouldn't: ${status}`)
+      if (lazy && (error || logs.length))
+        bad(where, "a failed download shows up as the learner's output")
     }
   }
 }
