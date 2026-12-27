@@ -4,12 +4,14 @@ import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import { useUi } from "@/i18n"
 import { cn } from "@/lib/utils"
-import { CodeSnippet } from "./snippet"
-import type { Snippet } from "@/lessons/types"
+import { GivenTables } from "./rows-table"
+import { CodeSnippet, RichText } from "./snippet"
+import type { OnDatabase, Snippet } from "@/lessons/types"
 
 type Props = {
   question: string
   code?: Snippet
+  tables?: OnDatabase["tables"]
   options: string[]
   answer: number
   why: string
@@ -20,6 +22,7 @@ type Props = {
 export function Quiz({
   question,
   code,
+  tables,
   options,
   answer,
   why,
@@ -41,6 +44,7 @@ export function Quiz({
   return (
     <div className="flex flex-col gap-2.5" role="group" aria-label={question}>
       <p className="mb-1 text-[0.9375rem] font-semibold">{question}</p>
+      <GivenTables tables={tables} />
       {code && (
         <div className="mb-1.5">
           <CodeSnippet code={code} />
@@ -79,7 +83,9 @@ export function Quiz({
                 i + 1
               )}
             </Kbd>
-            {option}
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              <RichText text={option} />
+            </span>
           </Button>
         )
       })}

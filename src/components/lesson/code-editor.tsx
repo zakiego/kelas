@@ -31,6 +31,8 @@ import { useUi } from "@/i18n"
 import { canFormat, loadFormatter } from "@/lib/format-code"
 import { python } from "@/lib/python"
 import { recover } from "@/lib/release"
+import { sql } from "@/lib/sql"
+import type { GivenTable } from "@/lessons/types"
 import { cn } from "@/lib/utils"
 import { usePythonKeys } from "./python-keys"
 import { useSuggestions } from "./suggestions"
@@ -49,6 +51,8 @@ type Props = {
   after?: string
   // The first part of `before`, folded away until it's opened.
   fold?: string
+  // The tables on screen, so their names can be suggested.
+  tables?: readonly GivenTable[]
   // Keeps an empty editor tall enough to tap.
   minRows?: number
   placeholder?: string
@@ -151,6 +155,26 @@ const PYTHON_SYMBOLS = [
   "#",
 ]
 
+const SQL_SYMBOLS = [
+  "'",
+  ",",
+  "=",
+  "*",
+  "(",
+  ")",
+  ".",
+  "<",
+  ">",
+  "_",
+  ";",
+  "+",
+  "-",
+  "/",
+  "|",
+  "%",
+  "?",
+]
+
 // Phone keyboards swap in curly quotes, long dashes and one-character dots, which
 // no language can read. Straightens them in place, so the caret stays put.
 const SMART: Record<string, string> = {
@@ -189,7 +213,9 @@ export function Colored({ src, ext }: { src: string; ext?: string }) {
               ? goLang
               : ext === "py"
                 ? python()!.language
-                : { tokenize }
+                : ext === "sql"
+                  ? sql()!.language
+                  : { tokenize }
           ).lines,
     [src, ext]
   )
@@ -231,6 +257,7 @@ export function CodeEditor({
   before,
   fold = "",
   after,
+  tables,
   minRows = 1,
   placeholder,
   symbols = false,
@@ -254,6 +281,7 @@ export function CodeEditor({
     before,
     after,
     lang: ext,
+    tables,
   })
   const spaces = usePythonKeys({ on: ext === "py", field, before })
   const [mac, setMac] = useState(true)
@@ -470,7 +498,12 @@ export function CodeEditor({
                 )}
               </button>
             ))}
-          {(ext === "py" ? PYTHON_SYMBOLS : SYMBOLS).map((s) => (
+          {(ext === "py"
+            ? PYTHON_SYMBOLS
+            : ext === "sql"
+              ? SQL_SYMBOLS
+              : SYMBOLS
+          ).map((s) => (
             <button
               key={s}
               type="button"

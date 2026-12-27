@@ -1,0 +1,228 @@
+// The worker's half of a React step: real React on the small page of `document.ts`,
+// and the hands and eyes a step uses to try a component. It's bundled into one file
+// (scripts/react), and runs again from the start for every Run, so nothing of the
+// run before is left.
+//
+// The import order matters: React looks for a page as soon as it loads.
+import { host, page, stage } from "./stage"
+import * as React from "react"
+import * as jsxRuntime from "react/jsx-runtime"
+import * as compilerRuntime from "react/compiler-runtime"
+import * as ReactDOM from "react-dom"
+import { createRoot, hydrateRoot, type Root } from "react-dom/client"
+import {
+  canFocus,
+  clickOn,
+  elementsIn,
+  isHidden,
+  PageElement,
+  type PageField,
+  PageEvent,
+  pressKey,
+  readHtml,
+  setField,
+  type Change,
+  type PageNode,
+} from "./document"
+import { isTicked, linesOf, nameOf, roleOf, seen } from "./screen"
+
+const { fail, flawed, tell } = host
+
+const MODULES: Record<string, object> = {
+  react: React,
+  "react-dom": ReactDOM,
+  "react-dom/client": { createRoot, hydrateRoot },
+  "react/jsx-runtime": jsxRuntime,
+  "react/compiler-runtime": compilerRuntime,
+}
+export const modules = (name: string) => {
+  const found = MODULES[name] as object | undefined
+  return found && { __esModule: true, default: found, ...found }
+}
+
+const PRESSABLE = [
+  "button",
+  "link",
+  "checkbox",
+  "radio",
+  "switch",
+  "tab",
+  "option",
+  "menuitem",
+]
+const TYPABLE = ["textbox", "searchbox", "spinbutton", "combobox", "slider"]
+
+const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
+
+// Shows something on the page, and gives a way to use it. With `html` it's a page that
+// came from a server, and React only has to join it.
+export async function mount(shown: React.ReactNode, html?: string) {
+  const box = page.createElement("div")
+  box.setAttribute("id", "root")
+  page.body.appendChild(box)
+  const options = {
+    onUncaughtError: (err: unknown) => flawed(err),
+    // Caught by an error boundary, so it's not the end of the program.
+    onCaughtError: () => {},
+    onRecoverableError: (err: unknown) => void stage.recovered.push(err),
+  }
+  let root: Root
+  if (html === undefined) {
+    root = createRoot(box as unknown as Element, options)
+    root.render(shown)
+  } else {
+    box.replaceChildren(...readHtml(html, page))
+    root = hydrateRoot(box as unknown as Element, shown, options)
+  }
+  const app = handle(box, root)
+  await app.settle()
+  app.changes()
+  app.draws()
+  return app
+}
+
+function handle(box: PageElement, root: Root) {
+  // Portals land next to it, so the whole page counts.
+  const everyone = () =>
+    elementsIn(page.body).filter((n) => n !== page.body && !isHidden(n))
+  const all = (role: string | string[], name?: string) =>
+    everyone().filter(
+      (n) =>
+        [role].flat().includes(roleOf(n)) &&
+        (name === undefined || same(nameOf(n), name))
+    )
+  const settle = async () => {
+    await host.settle()
+    host.check()
+  }
+
+  const find = (roles: string[], name: string | PageElement, nth = 0) => {
+    if (typeof name !== "string")
+      return (name as PageElement | undefined) ?? fail("notOnScreen", roles[0])
+    const found = all(roles, name).at(nth)
+    if (found) return found
+    // It's on screen, but a keyboard or a screen reader can't use it.
+    const lookalike = everyone().some(
+      (n) =>
+        n.childNodes.length > 0 &&
+        same(seen(n), name) &&
+        !n.closest("button, a, label")
+    )
+    const typing = roles === TYPABLE
+    if (lookalike && !typing) return fail("notAButton", name)
+    if (typing) return fail("noField", name)
+    return fail("noButton", name)
+  }
+
+  const app = {
+    // What's on screen, as text.
+    screen: () => linesOf(page.body).join("\n"),
+    lines: () => linesOf(page.body),
+    line: () => linesOf(page.body).join(" · "),
+    has: (text: string) => linesOf(page.body).join("\n").includes(text),
+    // Every element with this role, and this name if there is one.
+    all,
+    get: (role: string, name?: string) => all(role, name).at(0),
+    query: (selector: string) => box.querySelectorAll(selector),
+    name: nameOf,
+    text: (node?: PageNode) => (node ? seen(node) : "nothing"),
+    ticked: isTicked,
+    value: (name: string) => (find(TYPABLE, name) as PageField).value,
+    focused: () => (page.focused ? nameOf(page.focused) : "nothing"),
+    canReach: (name: string) => {
+      const node = all(PRESSABLE, name).at(0)
+      return !!node && canFocus(node)
+    },
+
+    settle,
+    // Lets time pass, for a server that takes a second.
+    wait: async (ms: number) => {
+      await host.wait(ms)
+      await settle()
+    },
+    press: async (name: string | PageElement, nth?: number) => {
+      const node = find(PRESSABLE, name, nth)
+      if (canFocus(node)) node.focus()
+      clickOn(node)
+      await settle()
+    },
+    // A letter at a time, with a new draw after each one, like a person.
+    type: async (name: string | PageElement, text: string, nth?: number) => {
+      const node = find(TYPABLE, name, nth)
+      node.focus()
+      for (const letter of text) {
+        pressKey(node, letter)
+        await settle()
+      }
+    },
+    // One letter, without waiting for what comes of it.
+    letter: (name: string, letter: string) => {
+      const node = find(TYPABLE, name)
+      node.focus()
+      pressKey(node, letter)
+    },
+    // Tells every time React was on the page.
+    watch: (fn: () => void) => stage.onDraw(fn),
+    // Replaces what's there.
+    fill: async (name: string | PageElement, text: string, nth?: number) => {
+      const node = find(TYPABLE, name, nth)
+      node.focus()
+      if (!node.disabled) setField(node, text)
+      await settle()
+    },
+    key: async (key: string, name?: string | PageElement) => {
+      const node = name
+        ? find([...PRESSABLE, ...TYPABLE], name)
+        : page.activeElement
+      if (name) node.focus()
+      pressKey(node, key)
+      await settle()
+    },
+    // Something the browser tells the page, like "online" or a wider window.
+    tell: async (type: string, changes: Record<string, unknown> = {}) => {
+      Object.assign(page.defaultView, changes)
+      page.defaultView.dispatchEvent(new PageEvent(type))
+      await settle()
+    },
+    // The same component again with other props, like when its parent changed.
+    draw: async (next: React.ReactNode) => {
+      root.render(next)
+      await settle()
+    },
+    leave: async () => {
+      root.unmount()
+      box.remove()
+      await settle()
+    },
+
+    // What React changed on the page since the last time this was asked.
+    changes: () => stage.takeChanges().map(sayChange),
+    // How many times React went over the page since then.
+    draws: () => stage.takeDraws(),
+    warnings: () => [...tell.warnings],
+    recovered: () => stage.recovered.map((e) => String((e as Error).message)),
+  }
+  return app
+}
+
+const word = (node: PageNode) =>
+  node instanceof PageElement ? `<${node.localName}>` : `"${node.nodeValue}"`
+
+function sayChange(change: Change) {
+  switch (change.is) {
+    case "in":
+      return `added ${word(change.node)}`
+    case "out":
+      return `removed ${word(change.node)}`
+    case "text":
+      return `text ${word(change.node)}`
+    case "attr":
+      return `${change.name} of ${word(change.node)}`
+    case "prop":
+      return `${change.name} of ${word(change.node)}`
+    case "focus":
+      return change.node ? `focus on ${word(change.node)}` : "focus gone"
+  }
+}
+
+export { live } from "./live"

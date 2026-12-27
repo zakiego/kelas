@@ -264,6 +264,25 @@ export const ui: Ui = {
       both: "Menyalakan Python dan NumPy",
     },
     power: "^ bukan pangkat di Python. Pangkat ditulis **, misalnya 3 ** 2",
+    sqlLoading: "Mengambil database. Ukurannya 0,4 MB, dan cuma sekali ini",
+    boundOne: "Isi tanda ?",
+    boundMany: "Isi setiap tanda ?, sesuai urutan",
+    rowsYours: "Hasil punyamu",
+    rowsShould: "Harusnya",
+    afterYours: "Dengan kodemu",
+    afterShould: "Harusnya",
+    rows: (n) => `${n.toLocaleString("id")} baris`,
+    noRows: "Tidak ada baris",
+    moreRows: (n) => `dan ${n.toLocaleString("id")} lagi`,
+    columnsOff: (got, want) =>
+      `Punyamu ada ${got} kolom, padahal harusnya ${want}`,
+    rowOrder: "Barisnya sudah benar, tapi urutannya beda",
+    unfinished:
+      "BEGIN-nya tidak pernah diikuti COMMIT, jadi database membuang semua perubahannya",
+    alsoRows: (when) =>
+      `Dengan baris ini sudah benar, tapi tidak kalau ${when}`,
+    alsoRowsError: (when, error) =>
+      `Dengan baris ini sudah benar, tapi kalau ${when} jadi error: ${error}`,
     oneWay: "Ini salah satu cara menulisnya. Sekarang ketik sendiri",
     untyped: (name) => `${name} belum punya type`,
     alsoWhen: (when, want, got) =>
@@ -285,6 +304,15 @@ export const ui: Ui = {
       `Di sini jalan, tapi dengan ${when} tidak. Harusnya tercetak ${want}, tapi punyamu ${got ? `mencetak ${got}` : "tidak mencetak apa-apa"}`,
     workError: (when, error) =>
       `Di sini jalan, tapi dengan ${when} jadi error: ${error}`,
+  },
+
+  live: {
+    title: "Halamanmu",
+    first: "Tekan Jalankan untuk memakai komponenmu di sini",
+    restart: "Mulai ulang",
+    offline: "Bagian ini gagal dimuat. Cek koneksimu, lalu tekan Jalankan lagi",
+    says: "Kata React",
+    crashed: "Komponennya rusak, jadi React mencabutnya dari halaman",
   },
 
   essay: {
@@ -421,6 +449,22 @@ export const ui: Ui = {
     noExport: (name, file) => `${file} tidak meng-export ${name}`,
     noPart: (part) => `Tidak ada ${part} di yang kamu return`,
     noThumb: () => "Switch-nya belum punya thumb di dalam",
+    tagMismatch: (open, close) =>
+      `<${open}> ditutup dengan </${close}>, padahal harusnya </${open}>`,
+    tagsTogether: () =>
+      "Dua tag yang berjejer butuh sesuatu yang membungkusnya, seperti <> dan </>",
+    tagOpen: (name) => `<${name}> belum ditutup. Tambahkan </${name}>`,
+    tagExtra: (name) => `</${name}> tidak punya <${name}> di depannya`,
+    pageLeft: () =>
+      "Browser mengirim form-nya sendiri dan memuat halaman baru, jadi semua yang diketik hilang",
+    drawsForever: () =>
+      "Layarnya digambar ulang tanpa henti. Ada yang mengganti state di setiap gambar, dan itu meminta gambar berikutnya",
+    noButton: (name) => `Tidak ada tombol atau kotak bernama ${name} di layar`,
+    notAButton: (name) =>
+      `${name} ada di layar, tapi bukan tombol, jadi keyboard tidak bisa menekannya`,
+    noField: (name) =>
+      `Tidak ada kolom isian bernama ${name}. Nama kolom datang dari label-nya`,
+    notOnScreen: (name) => `Tidak ada ${name} di layar`,
     ignoresOpen: () => "Dialog-nya tidak mengikuti open",
     appendText: () => "appendChild butuh elemen, bukan teks",
     insecureNone: () => "Browser menolak cookie SameSite=None tanpa Secure",
@@ -440,6 +484,8 @@ export const ui: Ui = {
       `"${line}" ada di bawah baris kosong, jadi sekarang dia isi. Header harus di atasnya`,
     etagQuotes: (value) =>
       `ETag diapit kutip ganda, seperti "${value.replace(/"/g, "")}"`,
+    sqlStopped: (seconds) =>
+      `Dihentikan setelah ${seconds} detik. Baris yang dilewati terlalu banyak`,
     goQuotes: () => "Teks di Go pakai kutip ganda",
     goOpenText: () => "Ada teks yang belum ditutup kutipnya",
     goHasNo: (word) => `Go tidak punya ${word}`,
