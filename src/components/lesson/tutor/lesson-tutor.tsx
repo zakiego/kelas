@@ -148,6 +148,7 @@ export function useLessonTutor({
       <AskPill root={content} onAsk={(q) => show(q)} />
       <TutorPanel
         ref={panelRef}
+        draftKey={`${lessonKey}:ask`}
         open={open}
         instant={instant}
         onClose={close}

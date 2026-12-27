@@ -7,6 +7,7 @@ import { Quiz } from "./quiz"
 import { ReadBlock } from "./read-block"
 import { WriteBlock } from "./write-block"
 import { useLang } from "@/i18n"
+import { stepDraftKey } from "@/lib/drafts"
 import type { Block } from "@/lessons/types"
 
 type Props = {
@@ -15,8 +16,6 @@ type Props = {
   // Like "hashing/what". Essay steps need it to ask the server for a check.
   lessonKey: string
   done: boolean
-  // A finished lesson opened again. Nothing from the first time shows up.
-  review?: boolean
   kept?: Kept
   onKeep?: (kept: Kept) => void
   onDone: () => void
@@ -29,13 +28,13 @@ export function BlockView({
   index,
   lessonKey,
   done,
-  review,
   kept,
   onKeep,
   onDone,
   hideReadButton,
 }: Props) {
   const lang = useLang()
+  const draftKey = stepDraftKey(lessonKey, index, block)
   switch (block.kind) {
     case "read":
       return (
@@ -52,6 +51,7 @@ export function BlockView({
       return (
         <WriteBlock
           block={block}
+          draftKey={draftKey}
           done={done}
           kept={kept}
           onKeep={onKeep}
@@ -63,6 +63,8 @@ export function BlockView({
         <HashLab
           goal={block.goal}
           word={block.word}
+          draftKey={draftKey}
+          done={done}
           kept={kept}
           onKeep={onKeep}
           onDone={onDone}
@@ -85,8 +87,7 @@ export function BlockView({
         <EssayBlock
           question={block.question}
           sample={block.sample}
-          // The draft in the browser is the first-time answer.
-          draftKey={review ? undefined : `${lessonKey}:${index}`}
+          draftKey={draftKey}
           kept={kept}
           onKeep={onKeep}
           check={(answer, signal) =>

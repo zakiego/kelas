@@ -153,7 +153,9 @@ function Colored({ src, ext }: { src: string; ext?: string }) {
         : parse(src, ext === "go" ? goLang : { tokenize }).lines,
     [src, ext]
   )
-  if (!lines) return src
+  // In a span, because HTML drops a line break right after <pre>, and then the
+  // server's page doesn't match an empty editor.
+  if (!lines) return <span>{src}</span>
   return lines.map((line, i) => (
     <span key={i}>
       {i > 0 && "\n"}
@@ -313,7 +315,9 @@ export function CodeEditor({
             <pre
               ref={colored}
               aria-hidden="true"
-              className={`${TEXT} min-h-[calc(var(--rows)*1lh+1.5rem)]`}
+              // `data-early` holds typed text until the page is ready, see drafts.ts.
+              suppressHydrationWarning
+              className={`${TEXT} min-h-[calc(var(--rows)*1lh+1.5rem)] data-early:*:hidden data-early:before:content-[attr(data-early)]`}
               style={{ "--rows": minRows } as CSSProperties}
             >
               {/* A pre leaves out its last line break, but the caret can sit after it. */}
@@ -347,6 +351,8 @@ export function CodeEditor({
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
+              // Browsers put old text back after a reload, maybe from another step.
+              autoComplete="off"
               className={`${TEXT} code-field absolute inset-0 block h-full w-full resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none selection:bg-ok/20 placeholder:text-code-muted`}
             />
           </div>

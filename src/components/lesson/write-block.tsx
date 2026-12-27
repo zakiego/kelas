@@ -6,7 +6,9 @@ import { LiveBuckets } from "./bucket-board"
 import { CodeEditor } from "./code-editor"
 import type { Kept } from "./kept"
 import { CodeSnippet, RichText } from "./snippet"
+import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
+import type { Draft } from "@/lib/drafts"
 import { faultText } from "@/lib/fault"
 import { gradeWrite, joinCode, noteText, type Grade } from "@/lib/grade-write"
 import { reduceMotion } from "@/lib/motion"
@@ -16,6 +18,7 @@ import { cn } from "@/lib/utils"
 
 type Props = {
   block: Block
+  draftKey: string
   done: boolean
   // Their own right answer from earlier in a review.
   kept?: Kept
@@ -28,27 +31,60 @@ const sideBySide = (el: HTMLElement | null) =>
   !!el && getComputedStyle(el).display === "contents"
 
 // The learner writes the code from an empty editor, and running it is the check.
-export function WriteBlock({ block, done, kept, onKeep, onDone }: Props) {
+export function WriteBlock({
+  block,
+  draftKey,
+  done,
+  kept,
+  onKeep,
+  onDone,
+}: Props) {
   const { lang, before, after, solution, hints, visual } = block
   const ui = useUi()
   const t = ui.write
-  const [src, setSrc] = useState(done ? (kept?.text ?? solution) : "")
+  const root = useRef<HTMLDivElement>(null)
+  const draft = useDraft({
+    draftKey,
+    done,
+    root,
+    restore: (old) => show(old),
+  })
+  const [src, setSrc] = useState(
+    done ? (kept?.text ?? solution) : (draft.first?.text ?? "")
+  )
   const [grade, setGrade] = useState<Grade | null>(null)
   const [running, setRunning] = useState(false)
   const [solved, setSolved] = useState(done)
   // Each different wrong answer counts once, so pressing Run again and again
   // doesn't walk through the hints to the answer.
-  const [wrongs, setWrongs] = useState<string[]>([])
+  const [wrongs, setWrongs] = useState(draft.first?.wrongs ?? [])
   // Formatted code to the code it came from, so formatting a wrong answer and
   // running it again isn't a new wrong try.
-  const typed = useRef(new Map<string, string>())
+  const typed = useRef(
+    new Map(draft.first?.from ? [[src.trim(), draft.first.from]] : [])
+  )
+  const origin = (code: string) => typed.current.get(code.trim()) ?? code.trim()
   const [answer, setAnswer] = useState(false)
   const [drawn, setDrawn] = useState(
     done ? joinCode(before, src, after) : visual?.start
   )
 
-  const root = useRef<HTMLDivElement>(null)
   const help = useRef<HTMLDivElement>(null)
+
+  // What's in the editor right now, because they can type on while a run is going.
+  const now = useRef({ text: src, wrongs })
+  const show = ({ text, wrongs: was = [], from }: Draft) => {
+    now.current = { text, wrongs: was }
+    if (from) typed.current.set(text.trim(), from)
+    setSrc(text)
+    setWrongs(was)
+  }
+  const keep = (next: Partial<Draft>) => {
+    const all = { ...now.current, ...next }
+    show(all)
+    if (!solved)
+      draft.save({ ...all, from: typed.current.get(all.text.trim()) })
+  }
 
   useEffect(() => {
     if (lang === "ts") warmTypes()
@@ -83,7 +119,8 @@ export function WriteBlock({ block, done, kept, onKeep, onDone }: Props) {
   // waits for that.
   const drawing = useRef(false)
   useEffect(() => {
-    if (!drawing.current) showHelp()
+    // Hints that came back with a draft don't scroll the page.
+    if ((grade || answer) && !drawing.current) showHelp()
   }, [grade, answer])
 
   const run = async () => {
@@ -98,12 +135,13 @@ export function WriteBlock({ block, done, kept, onKeep, onDone }: Props) {
     }
     if (res.status === "right" && !solved) {
       setSolved(true)
+      draft.drop()
       onKeep?.({ text: src })
       onDone()
     }
-    const code = typed.current.get(src.trim()) ?? src.trim()
+    const code = origin(src)
     if (res.status === "wrong" && !wrongs.includes(code))
-      setWrongs([...wrongs, code])
+      keep({ wrongs: [...wrongs, code] })
   }
 
   const right = grade ? grade.status === "right" : solved
@@ -177,10 +215,12 @@ export function WriteBlock({ block, done, kept, onKeep, onDone }: Props) {
         // the output is always in view. It stays there when the left side scrolls.
         className="split:sticky split:top-6 split:col-start-2 split:row-span-3 split:row-start-1 split:max-h-(--pane) split:self-start split:[--pane:calc(100svh-10.5rem)]"
         value={src}
-        onChange={setSrc}
+        onChange={(text) => keep({ text })}
         onFormat={(from, to) => {
-          const code = typed.current.get(from.trim()) ?? from.trim()
-          if (code !== to.trim()) typed.current.set(to.trim(), code)
+          const code = origin(from)
+          if (code === to.trim()) return
+          typed.current.set(to.trim(), code)
+          keep({ text: to })
         }}
         label={t.label}
         fileName={`main.${lang}`}
@@ -207,6 +247,7 @@ export function WriteBlock({ block, done, kept, onKeep, onDone }: Props) {
         }
         footer={output}
       />
+      {draft.early}
       {(offline || helping) && (
         <div
           ref={help}

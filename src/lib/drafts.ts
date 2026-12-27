@@ -1,0 +1,94 @@
+import { sha256 } from "@/lib/sha256"
+import type { Block } from "@/lessons/types"
+
+// What the learner typed on a step that isn't right yet. It stays in this browser
+// until the answer is right, and never goes in a cookie or to the account.
+export type Draft = {
+  text: string
+  // Code steps: the wrong answers so far, because each one earned a hint.
+  wrongs?: string[]
+  // Code steps: the wrong answer this text was formatted from.
+  from?: string
+  // Essay steps: real tries so far.
+  tries?: number
+}
+
+const PREFIX = "kelas:draft:"
+
+// Holds drafts while the page is open when the browser blocks storage or it's full.
+const unsaved = new Map<string, Draft>()
+
+const strings = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every((s) => typeof s === "string")
+
+export function readDraft(key: string): Draft | null {
+  const held = unsaved.get(key)
+  if (held) return held
+  try {
+    const raw = JSON.parse(localStorage.getItem(PREFIX + key) ?? "null")
+    if (typeof raw?.text !== "string") return null
+    return {
+      text: raw.text,
+      wrongs: strings(raw.wrongs) ? raw.wrongs : undefined,
+      from: typeof raw.from === "string" ? raw.from : undefined,
+      tries: typeof raw.tries === "number" ? raw.tries : undefined,
+    }
+  } catch {
+    return null
+  }
+}
+
+// Runs on every key. A draft is tiny, so that's quicker than keeping a timer, and
+// nothing is left to save when the tab closes or iOS puts the browser away.
+export function saveDraft(key: string, draft: Draft) {
+  try {
+    localStorage.setItem(PREFIX + key, JSON.stringify(draft))
+    unsaved.delete(key)
+  } catch {
+    unsaved.set(key, draft)
+  }
+}
+
+export function dropDraft(key: string) {
+  unsaved.delete(key)
+  try {
+    localStorage.removeItem(PREFIX + key)
+  } catch {}
+}
+
+// The part of a step that makes it a different question when it changes. It's the
+// same in every language, and fixing a typo in the words doesn't touch it.
+function question(block: Block) {
+  switch (block.kind) {
+    case "write":
+      return block.solution
+    case "essay":
+      return block.points.join("\n")
+    case "hash-lab":
+      return `${block.goal} ${block.word}`
+    default:
+      return ""
+  }
+}
+
+// Like "auth/flags:1:5f3a90c2". When a release swaps the question, the key changes
+// too, so an old draft never lands under a new question.
+export const stepDraftKey = (lesson: string, index: number, block: Block) =>
+  `${lesson}:${index}:${sha256(question(block)).slice(0, 8)}`
+
+// Runs while the page is still loading, long before React, so the draft is in the
+// first thing the learner sees. The field holds the text. In the code editor that
+// text is see-through, so the colored layer before it shows a plain copy.
+export const earlyDraft = (key: string) => `(() => {
+  const field = document.currentScript.parentElement.querySelector("textarea, input")
+  const layer = field.previousElementSibling
+  const show = () => layer?.matches("pre") && (layer.dataset.early = field.value + "\\n")
+  field.oninput = show
+  try {
+    const { text } = JSON.parse(localStorage.getItem(${JSON.stringify(PREFIX + key)}))
+    if (text) {
+      field.value = text
+      show()
+    }
+  } catch {}
+})()`
