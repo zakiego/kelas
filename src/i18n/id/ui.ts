@@ -71,6 +71,11 @@ export const ui: Ui = {
     back: "Kembali ke pelajaran",
   },
 
+  loadFailed: {
+    title: "Halaman ini gagal dimuat",
+    body: "Cek koneksimu, lalu coba lagi",
+  },
+
   account: {
     label: "Akun",
     signIn: "Masuk",
@@ -179,7 +184,7 @@ export const ui: Ui = {
     shouldPrint: "Harusnya",
     nothing: "Kosong",
     offline:
-      "Pemeriksa type gagal dimuat. Cek koneksimu, lalu tekan Jalankan lagi",
+      "Ada bagian aplikasi yang gagal dimuat, jadi percobaan ini tidak dihitung. Cek koneksimu, lalu tekan Jalankan lagi",
     hint: (n) => `Petunjuk ${n}.`,
     oneWay: "Ini salah satu cara menulisnya. Sekarang ketik sendiri",
     untyped: (name) => `${name} belum punya type`,
