@@ -51,6 +51,9 @@ Glossary, the same in every path:
 | likely | peluangnya besar, paling mungkin (never "mungkin" alone, that's maybe) |
 | the desk | meja |
 | hallucination | halusinasi |
+| tool, slip (what a model fills in) | alat, formulir |
+| booking (of a room) | reservasi (pesanan is for a shop or food) |
+| guide, handbook | buku panduan, buku pegangan |
 
 Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring. Explain one in plain Indonesian where the lesson introduces it.
 
@@ -262,3 +265,5 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Facts the drawings must keep: 301, 1831 and 8396 are GPT-2's real numbers for st, raw and berry. The slices are the same chances (60, 30, 10) to the power of 1 / temperature, at 1, 0.5 and 2, and the ten spins are the rounded average. The needle stands on the name of the last spin. The oldest note goes first, and saying it again is a new note.
   - Two fresh readers saw only the pictures. After the first one the characters got arms that touch things, the dial and the wheel are connected, the names on the wheel have nothing to do with heat, the blocks only turn lime once they're placed, and the right answers stand under the posters. The second one missed a person in the desk scene, so the customer hands over the notes on a wide screen. On a phone there's no room for that.
   - `token-lab` is a step where the learner types and sees real tokens, each with its number. It isn't a chart or a demo in a figure, because trying your own name is the point. When the list can't load, it says so with a button and nothing counts as wrong.
+  - Intermediate has five more scenes in `llm-build-scenes.tsx`, with a second character: a mouse with a red scarf who is your code. The mole only ever reads and writes, and the mouse fetches, looks, checks and opens the box. Never let the mole touch the keys, the drawers or the money, because that's the point of the level. In Indonesian the mole is tikus tanah, so the mouse is always "tikus bersyal merah".
+  - In the injection scene the mole falls for the order. What stops the harm is the mouse asking a person, never the mole getting wiser.
