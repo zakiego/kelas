@@ -18,7 +18,7 @@ import { readTrack } from "@/lib/track"
 
 export const Route = createFileRoute("/paths/$path/$lesson")({
   // Before every render, also when going back after a change of language. Nothing to
-  // wait for once the path's steps are here.
+  // wait for once the level's steps are here.
   beforeLoad: ({ params, context }) => {
     if (!english.getLesson(params.path, params.lesson)) {
       // A lesson that moved keeps its old links.
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/paths/$path/$lesson")({
         params: { path: now.path.slug, lesson: now.lesson.slug },
       })
     }
-    return loadSteps(context.lang, params.path)
+    return loadSteps(context.lang, params.path, params.lesson)
   },
   loader: ({ params }) => ({
     path: params.path,
@@ -97,6 +97,12 @@ function PathLesson() {
   useEffect(() => {
     saveLast(path.slug, lesson.slug)
   }, [path.slug, lesson.slug])
+
+  // Another level has a file of its own, so it's on its way before Next is pressed.
+  const nextSlug = next?.slug
+  useEffect(() => {
+    if (nextSlug) void loadSteps(lang, path.slug, nextSlug)?.catch(() => {})
+  }, [lang, path.slug, nextSlug])
 
   if (!mine.open) {
     return (

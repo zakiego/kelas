@@ -130,7 +130,10 @@ export type FullLesson = { title: string; summary: string; blocks: Block[] }
 export async function findLesson(key: string, lang: Lang) {
   const at = english.findLesson(key)
   if (!at) return null
-  await Promise.all([loadLang(lang), loadSteps(lang, at.path.slug)])
+  await Promise.all([
+    loadLang(lang),
+    loadSteps(lang, at.path.slug, at.lesson.slug),
+  ])
   const { path, lesson } = lessonsIn(lang).findLesson(key)!
   const blocks = stepsOf(lang, path.slug, lesson.slug)!
   return { lesson: { ...lesson, blocks }, course: path.title }

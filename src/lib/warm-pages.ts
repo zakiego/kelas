@@ -11,12 +11,13 @@ const PAGES = [
   ["/paths/$path/$lesson"],
 ]
 
-// The steps of the path the learner is on, which is where Home's button goes. Other
-// paths start loading when someone points at them.
+// The steps of the level the learner is on, which is where Home's button goes. Other
+// levels start loading when someone points at them.
 async function warmSteps() {
   const lang = readLang()
   const { current } = currentStats(lessonsIn(lang).paths, readSnapshot())
-  if (current) await loadSteps(lang, current.path.slug)
+  const next = current?.next
+  if (next) await loadSteps(lang, current.path.slug, next.lesson.slug)
 }
 
 let started = false
