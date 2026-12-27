@@ -50,9 +50,9 @@ Changing the words of an existing step means changing both files. Text outside t
 Never import `src/lessons/all.ts` in the app, because it holds every lesson. `scripts/lessons` turns it into files while building:
 
 - An outline per language: titles, summaries, minutes and step counts. Every page has it, through `useLessons()`.
-- One file per path and language with the steps, the colors of the code and the figures that path uses. A lesson page loads it in `beforeLoad` with `loadSteps()`, and reads it with `stepsOf()`.
+- One file per level and language with the steps, the colors of the code and the figures that level uses. A lesson page loads it in `beforeLoad` with `loadSteps()`, and reads it with `stepsOf()`.
 
-A figure lives in a file in `src/components/lesson/figures/`, with its name in `names.ts` and its words in `words/`, in both languages. Give a new path a file of its own, so other paths don't download it.
+A figure lives in a file in `src/components/lesson/figures/`, with its name in `names.ts` and its words in `words/`, in both languages. Give a new level a file of its own, so others don't download it.
 
 Progress is mirrored in the `kelas_progress` cookie, so the server can render it. A cookie can't be over 4 KB, so a lesson is four characters in it, worked out from its key. 300 lessons take about 2 KB. `pnpm check:lessons` fails when two lessons get the same four.
 
@@ -98,7 +98,7 @@ A path can be done in Python and in JavaScript, like machine learning. The learn
 
 ### How React runs
 
-`lang: "jsx"` runs real React in a worker, so a render, a key, an effect, a transition and React's own warnings are what people see in their own projects. A path with React in it gets `src/lib/react-kit.ts` with its steps. Other paths download none of it.
+`lang: "jsx"` runs real React in a worker, so a render, a key, an effect, a transition and React's own warnings are what people see in their own projects. A level with React in it gets `src/lib/react-kit.ts` with its steps. Other levels download none of it.
 
 - `src/lib/react/engine.ts` is the worker's half: React's development build on a small page of our own (`document.ts`), because a worker has none. `scripts/react/build.ts` bundles it into one file of 115 KB compressed, which downloads when a lesson with React opens. It starts from zero for every run, in about 5 ms.
 - The page acts like a browser where React can tell: events go down and up, a box ticks before its click, Enter sends a form, a form nobody stops loads a new page, Tab moves the focus. It has no layout, so nothing has a size.

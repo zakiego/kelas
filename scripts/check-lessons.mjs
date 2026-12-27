@@ -34,6 +34,13 @@ const KEPT = [
   /"[^"]*"/g, // strings from the code
   /I <3 your cats/g,
   /for\.\.\.of/g,
+  // Code in a hint, which has no backticks: this, a call, a field, `a = b` and the
+  // names an arrow function takes.
+  /\bthis\b/g,
+  /\([\w, ]*\)(?= =>)/g,
+  /[\w.]*\w\([\w., +]*\)/g,
+  /\b\w+(?:\.\w+)+/g,
+  /\b\w+ ={1,3} \w+/g,
   /\.then\b/g,
   /\bhi dan you\b/g,
   /\bnot sold\b/gi,
@@ -55,6 +62,9 @@ let inPython = false
 const SAME_OK =
   /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|[a-d](?: [a-d])+)$/
 
+// The same for what a program prints, as the options of a quiz.
+const PRINTS = /^I'm \w+$|^(?:[a-e]|\d|timer|end)(?: (?:[a-e]|\d|timer|end))+$/
+
 function words(where, english, other) {
   if (/[\u2013\u2014]|--(?!\w)/.test(other))
     bad(where, `has a long dash: ${other}`)
@@ -68,7 +78,12 @@ function words(where, english, other) {
   )
   if (left) bad(where, `English word "${left[0]}": ${other}`)
   // A card can be nothing but code.
-  if (english === other && strip(other).trim() && !SAME_OK.test(other))
+  if (
+    english === other &&
+    strip(other).trim() &&
+    !SAME_OK.test(other) &&
+    !PRINTS.test(other)
+  )
     bad(where, `not translated: ${other}`)
 }
 
@@ -325,7 +340,7 @@ for (const [p, path] of english.paths.entries()) {
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5") for...in any { handle(event: T): void }',
-          'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map includes Math.floor(2.5) "ana" < "budi"'
+          'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes Math.floor(2.5) "ana" < "budi"'
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))
@@ -527,7 +542,10 @@ for (const [path, code] of english.paths.flatMap((p) =>
         )) {
           const name = sign.replace(/[.(]/g, "")
           // A field like `.exp` only has to be somewhere in the data.
-          const field = /^\.\w+$/.test(sign) && known.includes(name)
+          // And a name the solution makes itself needs no showing.
+          const field =
+            /^\.\w+$/.test(sign) &&
+            (known.includes(name) || solution.includes(`${name} = `))
           if (known.includes(sign) || field || known.includes(`\`${name}`))
             continue
           bad(

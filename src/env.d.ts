@@ -44,8 +44,8 @@ declare module "virtual:react-file" {
   export const url: string
 }
 declare module "virtual:lesson-files" {
-  import type { PathSteps } from "@/lessons/text"
+  import type { LevelSteps } from "@/lessons/text"
 
-  type Load = () => Promise<PathSteps>
+  type Load = () => Promise<LevelSteps>
   export const files: Record<"en" | "id", Partial<Record<string, Load>>>
 }
