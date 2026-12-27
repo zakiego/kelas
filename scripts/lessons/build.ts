@@ -25,6 +25,7 @@ const LANGS = new Set([
   "js",
   "python",
   "rust",
+  "jsx",
   "tsx",
 ])
 
@@ -33,7 +34,7 @@ function withColors(code: Snippet): Snippet {
   const { src, lang } = code
   if (!LANGS.has(lang)) return code
   const { tokens } = highlighter.codeToTokens(src, {
-    lang: lang === "js" ? "javascript" : lang,
+    lang: lang === "js" ? "javascript" : lang === "jsx" ? "tsx" : lang,
     theme: "vitesse-light",
   })
   const colors: ColorRun[] = []
@@ -77,6 +78,7 @@ function toCode(value: unknown): string {
 
 const hasPython = (b: Block) =>
   b.kind === "write" && (b.lang === "py" || !!b.python)
+const hasReact = (b: Block) => b.kind === "write" && b.lang === "jsx"
 
 // One file per path and language: its steps, and an import for each figure file they
 // need, so the browser gets both at once.
@@ -100,6 +102,9 @@ function pathFile(path: Path) {
     ),
     ...(lessons.some((l) => l.blocks.some(hasPython))
       ? [`export { pythonKit } from "/src/lib/python-kit.ts"`]
+      : []),
+    ...(lessons.some((l) => l.blocks.some(hasReact))
+      ? [`export { reactKit } from "/src/lib/react-kit.ts"`]
       : []),
     `export const figures = { ${groups.map((_, i) => `...f${i}`).join(", ")} }`,
     `export const steps = ${toCode(steps)}`,

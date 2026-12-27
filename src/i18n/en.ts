@@ -286,6 +286,16 @@ export const en = {
       `It works here, but with ${when} it's an error: ${error}`,
   },
 
+  // A component someone can use, next to the code.
+  live: {
+    title: "Your page",
+    first: "Press Run to use your component here",
+    restart: "Restart",
+    offline: "This part didn't load. Check your connection and press Run again",
+    says: "React says",
+    crashed: "It crashed, and React took it off the page",
+  },
+
   essay: {
     placeholder: "In your own words, English or Indonesian",
     left: (n: number) => `${n} left`,
@@ -432,8 +442,12 @@ export const en = {
     // A tag without a name is a fragment.
     tagMismatch: (open: string, close: string) =>
       `<${open}> ends with </${close}>, and it needs </${open}>`,
+    tagsTogether: () =>
+      "Two tags next to each other need something around them, like <> and </>",
     tagOpen: (name: string) => `<${name}> never ends. It needs </${name}>`,
     tagExtra: (name: string) => `</${name}> has no <${name}> before it`,
+    pageLeft: () =>
+      "The browser sent the form itself and loaded a new page, so everything typed is gone",
     drawsForever: () =>
       "It never stops drawing. Something changes state on every draw, and that asks for the next one",
     noButton: (name: string) =>

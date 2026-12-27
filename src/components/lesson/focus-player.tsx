@@ -19,6 +19,7 @@ import { useProgress } from "@/hooks/use-progress"
 import type { CodeLang } from "@/lessons/in-code"
 import type { Block } from "@/lessons/types"
 import { python } from "@/lib/python"
+import { react } from "@/lib/react"
 import { takePlace, usePlace } from "@/lib/release"
 import { cn } from "@/lib/utils"
 
@@ -114,6 +115,10 @@ export function FocusPlayer({
   useEffect(() => {
     if (hasPython) python()?.warm()
   }, [hasPython])
+  const hasReact = blocks.some((b) => b.kind === "write" && b.lang === "jsx")
+  useEffect(() => {
+    if (hasReact) react()?.warm()
+  }, [hasReact])
 
   const finished = index >= total
   const block = blocks[Math.min(index, total - 1)]

@@ -1,9 +1,9 @@
 import { FAIL_RUNTIME, faultText, type Fault } from "./fault"
 import { PAGE_RUNTIME } from "./page-lite"
 import { python } from "./python"
+import { react } from "./react"
 import {
   MOST_STEPS,
-  runComponent,
   runCounted,
   runFiles,
   runScript,
@@ -99,7 +99,7 @@ function start(
   const { lang, page, sim } = block
   const given = [...(block.files ?? []), ...files].map((f) => [f.name, f.src])
   if (lang === "jsx")
-    return runComponent(src, Object.fromEntries(given), sim ?? "", web)
+    return react()!.run({ src, block, files: Object.fromEntries(given), web })
   if (block.files) {
     return runFiles({
       ...Object.fromEntries(given),
@@ -282,7 +282,7 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
   for (const [at, c] of cases.entries()) {
     const res = await run(
       joinCode(c.before ?? before, mine, c.after ?? after),
-      block,
+      c.show ? { ...block, show: c.show } : block,
       c.expected,
       c.files,
       c.web

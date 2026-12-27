@@ -29,6 +29,7 @@ import {
 } from "@/lib/grade-write"
 import { reduceMotion } from "@/lib/motion"
 import { python } from "@/lib/python"
+import { react } from "@/lib/react"
 import { recover } from "@/lib/release"
 import { warmCounter, warmRunner } from "@/lib/run-code"
 import { warmTypes } from "@/lib/type-check"
@@ -101,6 +102,12 @@ export function WriteBlock({
   const [drawn, setDrawn] = useState(
     done ? whole(src) : visual?.kind === "buckets" ? visual.start : undefined
   )
+
+  // The code the page next to it runs.
+  const [shown, setShown] = useState(
+    done && block.show ? whole(src) : undefined
+  )
+  const LiveApp = block.show ? react()?.LiveApp : undefined
 
   const help = useRef<HTMLDivElement>(null)
 
@@ -178,6 +185,7 @@ export function WriteBlock({
       drawing.current = next !== drawn
       setDrawn(next)
     }
+    if (block.show && res.status !== "offline") setShown(whole(src))
     if (res.status === "right") setPassed({ src, at: performance.now() })
     if (res.status === "right" && !solved) {
       setSolved(true)
@@ -237,6 +245,16 @@ export function WriteBlock({
           )}
         </div>
       )}
+      {!!grade?.warnings?.length && !offline && (
+        <div className="mb-3 split:min-h-10 split:overflow-y-auto">
+          <Label>{ui.live.says}</Label>
+          {grade.warnings.map((w) => (
+            <p key={w} className="[overflow-wrap:anywhere] whitespace-pre-wrap">
+              {w}
+            </p>
+          ))}
+        </div>
+      )}
       <Label>
         {right && <CheckIcon className="size-3.5 text-ok" aria-hidden="true" />}
         {right ? ui.common.correct : t.shouldPrint}
@@ -286,7 +304,7 @@ export function WriteBlock({
           keep({ text: to })
         }}
         label={t.label}
-        fileName={block.file ?? `main.${lang}`}
+        fileName={block.file ?? (lang === "jsx" ? "App.jsx" : `main.${lang}`)}
         live={false}
         before={before}
         fold={block.fold}
@@ -315,6 +333,14 @@ export function WriteBlock({
         footer={output}
       />
       {draft.early}
+      {LiveApp && (
+        // Under the code on a phone, so it's in sight after Run.
+        <LiveApp
+          block={block}
+          src={shown}
+          className="split:col-start-1 split:self-start"
+        />
+      )}
       {(offline || helping) && (
         <div
           ref={help}

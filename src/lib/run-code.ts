@@ -1,17 +1,16 @@
 import type { WriteLang } from "@/lessons/types"
 import { headersToJs } from "./cookie-lite"
-import { lex } from "./code-tokens"
-import { fail, FAIL_RUNTIME, faultOf, type Fault } from "./fault"
+import { FAIL_RUNTIME, faultOf, type Fault } from "./fault"
 import { goToJs } from "./go-lite"
 import { SCRIPT_RUNNER } from "./script-runner"
 import { UI_RUNTIME } from "./ui-lite"
-import { runReact, warmReact } from "./react-runner"
-import { messagesToJs, WEB_RUNTIME } from "./web-lite"
+import { react } from "./react"
+import { messagesToJs } from "./web-lite"
 
 export type CallResult = { value?: unknown; error?: Fault }
 export type RunResult =
   { ok: true; values: CallResult[] } | { ok: false; error: Fault }
-type ScriptResult = {
+export type ScriptResult = {
   logs: string[]
   error?: Fault
   // A promise was made that nothing resolved. That's only a mistake when the output
@@ -88,7 +87,7 @@ export function runFunction(
 // Sucrase is the only part of the runner that isn't in the lesson's own file, because
 // it's 45 KB and only TypeScript steps and steps with more than one file need it.
 const SLOWEST = 30_000
-const loadSucrase = () =>
+export const loadSucrase = () =>
   Promise.race([
     import("sucrase"),
     new Promise<never>((_, reject) =>
@@ -103,7 +102,7 @@ const usesSucrase = (lang: WriteLang) =>
 // Starts the download when a step opens, so Run doesn't wait for it.
 export function warmRunner(lang: WriteLang, files = false) {
   if (files || usesSucrase(lang)) void loadSucrase().catch(() => {})
-  if (lang === "jsx") warmReact()
+  if (lang === "jsx") react()?.warm()
 }
 
 // Python doesn't come through here, see python-runner.ts.
@@ -185,7 +184,7 @@ const IMPORT =
 
 // Which names a file asks for from which other file. The worker checks them before
 // the file runs, like a browser does.
-const importsOf = (src: string) =>
+export const importsOf = (src: string) =>
   [...src.matchAll(IMPORT)].map(([, whole, list = "", from]) => ({
     from,
     names: [
@@ -199,74 +198,6 @@ const importsOf = (src: string) =>
 
 // A file the worker can link: its imports are calls, and it knows their names.
 export type ReadyFile = { src: string; imports: ReturnType<typeof importsOf> }
-
-const APP = "App.jsx"
-
-// Sucrase doesn't mind a <p> that ends with </div>. React's own tools do.
-function checkTags(src: string) {
-  const open: string[] = []
-  const toks = lex(src, "jsx").filter((t) => t.t !== "com")
-  for (const [i, t] of toks.entries()) {
-    const next = toks.at(i + 1)
-    const name = next?.t === "tag" ? next.v : ""
-    if (t.v === "/>" && t.t === "op") open.pop()
-    if (t.t !== "op" || (name === "" && next?.v !== ">")) continue
-    // `<>` and `</>` have no name.
-    if (t.v === "<" && isTag(toks, i)) open.push(name)
-    if (t.v !== "</") continue
-    const was = open.pop()
-    if (was === undefined) fail("tagExtra", name)
-    if (was !== name) fail("tagMismatch", was, name)
-  }
-  const left = open.pop()
-  if (left !== undefined) fail("tagOpen", left)
-}
-// `a < b` has a value in front of it.
-const isTag = (toks: ReturnType<typeof lex>, i: number) => {
-  const next = toks[i + 1]
-  return next.t === "tag" || (next.v === ">" && next.s === toks[i].e)
-}
-
-// The files of a React step. `end` is the step's own JavaScript, which runs after the
-// learner's code and shows the component. A mistake in the code is thrown.
-export async function readyReact(src: string, given: Files, end: string) {
-  const { transform } = await loadSucrase()
-  const ready: Record<string, ReadyFile> = {}
-  try {
-    checkTags(src)
-    for (const [name, text] of Object.entries({ ...given, [APP]: src })) {
-      const { code } = transform(text, {
-        transforms: ["jsx", "imports"],
-        jsxRuntime: "automatic",
-        production: true,
-        disableESTransforms: true,
-      })
-      ready[name] = { src: code, imports: importsOf(text) }
-    }
-  } catch (err) {
-    return { error: faultOf(err) }
-  }
-  ready[APP].src = `${FAIL_RUNTIME}${ready[APP].src}\n${end}`
-  return { files: ready, main: APP }
-}
-
-export async function runComponent(
-  src: string,
-  given: Files,
-  sim: string,
-  web?: string,
-  timeoutMs = 2000
-): Promise<ScriptResult> {
-  // The same small web that http steps have, so `fetch` gets an answer.
-  const start = web === undefined ? "" : `${WEB_RUNTIME}\n${web}\n`
-  const made = await readyReact(src, given, sim)
-  if (made.error) return { logs: [], error: made.error }
-  made.files[APP].src = start + made.files[APP].src
-  const res = await runReact(made.files, made.main, timeoutMs)
-  if (res.error && "text" in res.error)
-    res.error.text = ownNames(res.error.text)
-  return res
-}
 
 // Runs main.js, which can import from the other files.
 export async function runFiles(files: Files, timeoutMs = 2000) {
@@ -294,7 +225,7 @@ export async function runFiles(files: Files, timeoutMs = 2000) {
 }
 
 // Sucrase calls an imported `total` `_pricesjs.total`, and errors say that name.
-const ownNames = (text: string) =>
+export const ownNames = (text: string) =>
   text
     .replace(/\(0 , (_\w+\.\w+)\)/g, "$1")
     .replace(/\b_(?:\w+js|react)\d*\.(\w+)(?:\.call\b)?/g, "$1")

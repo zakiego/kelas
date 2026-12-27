@@ -18,13 +18,24 @@ export const page = new PageDocument()
 let changes: Change[] = []
 let draws = 0
 const listeners = new Set<(change: Change) => void>()
+const watchers = new Set<() => void>()
 export const stage = {
   // React fixed the page by itself, like after server HTML that didn't match.
   recovered: [] as unknown[],
   takeChanges: () => {
     const taken = changes
     changes = []
-    return taken
+    // React sets some things to what they were, or to something else for a moment.
+    const known = new Map<object, Set<string>>()
+    return taken.filter((change) => {
+      if (!("was" in change)) return true
+      const seen = known.get(change.node) ?? new Set()
+      known.set(change.node, seen)
+      const key = "name" in change ? change.name : "text"
+      if (seen.has(key)) return false
+      seen.add(key)
+      return change.was !== nowIs(change)
+    })
   },
   takeDraws: () => {
     const taken = draws
@@ -32,10 +43,25 @@ export const stage = {
     return taken
   },
   onChange: (fn: (change: Change) => void) => void listeners.add(fn),
+  onDraw: (fn: () => void) => void watchers.add(fn),
 }
+
+const nowIs = (change: Extract<Change, { was: unknown }>) =>
+  change.is === "text"
+    ? change.node.data
+    : change.is === "attr"
+      ? change.node.getAttribute(change.name)
+      : (change.node as PageField)[change.name]
 
 watchPage({
   error: (err) => host.flawed(err),
+  leave: () => {
+    try {
+      host.fail("pageLeft")
+    } catch (err) {
+      host.flawed(err)
+    }
+  },
   change: (change) => {
     // React builds a new part before it's on the page, and nobody sees that.
     const at = change.is === "out" ? change.parent : change.node
@@ -181,6 +207,12 @@ put(view, "window", view)
 put(view, "self", view)
 put(self, "window", view)
 
+// Nobody else's page, so nothing here may ask for one or keep anything.
+for (const name of "fetch XMLHttpRequest WebSocket EventSource WebTransport importScripts indexedDB caches BroadcastChannel Worker SharedWorker navigation".split(
+  " "
+))
+  put(self, name, undefined)
+
 // React says what's wrong here, in the words people see in their own console.
 put(self, "console", host.tell.console)
 put(self, "reportError", host.flawed)
@@ -197,6 +229,7 @@ put(self, "__REACT_DEVTOOLS_GLOBAL_HOOK__", {
   onPostCommitFiberRoot: () => {},
   onCommitFiberRoot: () => {
     draws++
+    watchers.forEach((fn) => fn())
     host.drawn()
   },
 })

@@ -5,9 +5,15 @@
 export type Change =
   | { is: "in"; node: PageNode; parent: PageNode; before: PageNode | null }
   | { is: "out"; node: PageNode; parent: PageNode }
-  | { is: "text"; node: PageText }
-  | { is: "attr"; node: PageElement; name: string }
-  | { is: "prop"; node: PageElement; name: "value" | "checked" }
+  // `was` is what it said before.
+  | { is: "text"; node: PageText; was: string }
+  | { is: "attr"; node: PageElement; name: string; was: string | null }
+  | {
+      is: "prop"
+      node: PageElement
+      name: "value" | "checked"
+      was: string | boolean
+    }
   | { is: "focus"; node: PageElement | null }
 
 type Listener = {
@@ -22,12 +28,16 @@ type ListenOptions =
 // Gets every error thrown by a listener. In a browser it goes to the console.
 let onError: (err: unknown) => void = () => {}
 let onChange: (change: Change) => void = () => {}
+// A form nobody stopped. The browser sends it itself, and that's a new page.
+let onLeave: () => void = () => {}
 export const watchPage = (on: {
   error: typeof onError
   change: typeof onChange
+  leave: typeof onLeave
 }) => {
   onError = on.error
   onChange = on.change
+  onLeave = on.leave
 }
 const changed = (change: Change) => onChange(change)
 
@@ -164,13 +174,13 @@ export class PageNode extends PageTarget {
   ) {
     super()
   }
-  get parentElement() {
+  get parentElement(): PageElement | null {
     return this.parentNode instanceof PageElement ? this.parentNode : null
   }
-  get firstChild() {
+  get firstChild(): PageNode | null {
     return this.childNodes.at(0) ?? null
   }
-  get lastChild() {
+  get lastChild(): PageNode | null {
     return this.childNodes.at(-1) ?? null
   }
   #next(by: number): PageNode | null {
@@ -184,10 +194,10 @@ export class PageNode extends PageTarget {
   get previousSibling() {
     return this.#next(-1)
   }
-  get children() {
+  get children(): PageElement[] {
     return this.childNodes.filter((n) => n instanceof PageElement)
   }
-  get firstElementChild() {
+  get firstElementChild(): PageElement | null {
     return this.children.at(0) ?? null
   }
   get isConnected(): boolean {
@@ -278,8 +288,9 @@ export class PageText extends PageNode {
     Object.defineProperty(this, "nodeValue", {
       get: () => this.#data,
       set: (text: string) => {
+        const was = this.#data
         this.#data = String(text)
-        changed({ is: "text", node: this })
+        if (was !== this.#data) changed({ is: "text", node: this, was })
       },
     })
   }
@@ -307,8 +318,10 @@ function makeStyle(node: PageElement) {
     if (value === "" || value === null || value === undefined)
       rules.delete(name)
     else rules.set(name, String(value))
-    node.attrs.set("style", [...rules].map(([k, v]) => `${k}: ${v}`).join("; "))
-    changed({ is: "attr", node, name: "style" })
+    const was = node.getAttribute("style")
+    const css = [...rules].map(([k, v]) => `${k}: ${v}`).join("; ")
+    node.attrs.set("style", css)
+    if (was !== css) changed({ is: "attr", node, name: "style", was })
   }
   const methods = {
     setProperty: put,
@@ -370,16 +383,21 @@ export class PageElement extends PageNode {
   }
   setAttribute(given: string, value: unknown) {
     const name = this.namespaceURI === HTML ? given.toLowerCase() : given
+    const was = this.attrs.get(name) ?? null
     this.attrs.set(name, String(value))
     if (name === "style") this.style.read(String(value))
-    changed({ is: "attr", node: this, name })
+    if (was !== String(value)) changed({ is: "attr", node: this, name, was })
   }
   setAttributeNS(_: string | null, name: string, value: unknown) {
     this.setAttribute(name, value)
   }
-  removeAttribute(name: string) {
-    if (this.attrs.delete(name.toLowerCase()))
-      changed({ is: "attr", node: this, name: name.toLowerCase() })
+  removeAttribute(given: string) {
+    const name = given.toLowerCase()
+    const was = this.attrs.get(name)
+    if (was === undefined) return
+    this.attrs.delete(name)
+    if (name === "style") this.style.read("")
+    changed({ is: "attr", node: this, name, was })
   }
   toggleAttribute(name: string, on = !this.hasAttribute(name)) {
     if (on) this.setAttribute(name, "")
@@ -423,13 +441,13 @@ export class PageElement extends PageNode {
       },
     })
   }
-  get innerHTML() {
+  get innerHTML(): string {
     return this.childNodes.map(htmlOf).join("")
   }
   set innerHTML(html: string) {
     this.replaceChildren(...readHtml(String(html), this.ownerDocument!))
   }
-  get outerHTML() {
+  get outerHTML(): string {
     return htmlOf(this)
   }
   get hidden() {
@@ -481,10 +499,10 @@ export class PageElement extends PageNode {
       if (matches(at, query)) return at
     return null
   }
-  querySelectorAll(query: string) {
+  querySelectorAll(query: string): PageElement[] {
     return elementsIn(this).filter((n) => n !== this && matches(n, query))
   }
-  querySelector(query: string) {
+  querySelector(query: string): PageElement | null {
     return this.querySelectorAll(query).at(0) ?? null
   }
   getElementsByTagName(name: string) {
@@ -496,13 +514,14 @@ export class PageElement extends PageNode {
       ? (this.ownerDocument?.getElementById(id) ?? null)
       : this.closest("form")
   }
-  get elements() {
+  get elements(): PageElement[] {
     return this.querySelectorAll("input, select, textarea, button")
   }
   requestSubmit(submitter: PageElement | null = null) {
-    this.dispatchEvent(
+    const go = this.dispatchEvent(
       new PageEvent("submit", { bubbles: true, cancelable: true, submitter })
     )
+    if (go) onLeave()
   }
   reset() {
     for (const field of this.elements) {
@@ -579,12 +598,16 @@ export class PageField extends PageElement {
   selectionEnd: number | null = null
   multiple = false
   reset() {
+    const { value, checked } = this
     this.#value = null
     this.#checked = null
-    changed({ is: "prop", node: this, name: "value" })
-    changed({ is: "prop", node: this, name: "checked" })
+    this.#moved("value", value)
+    this.#moved("checked", checked)
   }
-  get options() {
+  #moved(name: "value" | "checked", was: string | boolean) {
+    if (this[name] !== was) changed({ is: "prop", node: this, name, was })
+  }
+  get options(): PageOption[] {
     return this.querySelectorAll("option").filter(
       (o) => o instanceof PageOption
     )
@@ -623,14 +646,16 @@ export class PageField extends PageElement {
       this.setAttribute("value", text)
       return
     }
+    const was = this.value
     this.#value = text
     this.selectionStart = this.selectionEnd = text.length
-    changed({ is: "prop", node: this, name: "value" })
+    this.#moved("value", was)
   }
   get checked() {
     return this.#checked ?? this.defaultChecked
   }
   set checked(on) {
+    const was = this.checked
     this.#checked = !!on
     if (on && this.type === "radio" && this.name)
       for (const other of elementsIn(this.form ?? this.getRootNode()))
@@ -642,7 +667,7 @@ export class PageField extends PageElement {
           other.checked
         )
           other.checked = false
-    changed({ is: "prop", node: this, name: "checked" })
+    this.#moved("checked", was)
   }
   select() {
     this.focus()
@@ -659,13 +684,15 @@ class PageOption extends PageElement {
     return this.#selected ?? this.hasAttribute("selected")
   }
   set selected(on) {
-    this.#selected = !!on
     const box = this.closest("select")
+    const was = box instanceof PageField ? box.value : ""
+    this.#selected = !!on
     if (on && box instanceof PageField && !box.multiple)
       for (const o of box.options)
         if (o !== this && o instanceof PageOption && o.selected)
           o.selected = false
-    if (box) changed({ is: "prop", node: box, name: "value" })
+    if (box instanceof PageField && box.value !== was)
+      changed({ is: "prop", node: box, name: "value", was })
   }
   get defaultSelected() {
     return this.hasAttribute("selected")
@@ -688,6 +715,13 @@ const fire = (node: PageElement, type: string, init = {}) =>
     new PageEvent(type, { bubbles: true, cancelable: true, ...init })
   )
 
+// Past what React puts on a field to see what changed, or it wouldn't see this.
+const setProp = (node: PageElement, name: "value" | "checked", to: unknown) =>
+  Object.getOwnPropertyDescriptor(PageField.prototype, name)!.set!.call(
+    node,
+    to
+  )
+
 const CONTROLS = "button, input, select, textarea, a"
 const isOff = (node: PageElement) =>
   !!node.closest(CONTROLS)?.disabled || !!node.closest("fieldset")?.disabled
@@ -700,10 +734,10 @@ export function clickOn(node: PageElement, init = {}) {
     (node.type === "checkbox" || node.type === "radio")
   const was = box && node.checked
   // A browser moves the tick first, and takes it back when the click is refused.
-  if (box) node.checked = node.type === "radio" || !was
+  if (box) setProp(node, "checked", node.type === "radio" || !was)
   const go = fire(node, "click", { button: 0, detail: 1, ...init })
   if (box) {
-    if (!go) node.checked = was
+    if (!go) setProp(node, "checked", was)
     else if (node.checked !== was) {
       fire(node, "input", { cancelable: false })
       fire(node, "change", { cancelable: false })
@@ -744,9 +778,7 @@ export function labeled(label: PageElement) {
 
 // Sets what's in a field and says so, like typing does.
 export function setField(node: PageElement, text: string) {
-  // Past what React put on the field, or it wouldn't see that anything changed.
-  const { set } = Object.getOwnPropertyDescriptor(PageField.prototype, "value")!
-  set!.call(node, text)
+  setProp(node, "value", text)
   fire(node, "input", { cancelable: false, inputType: "insertText" })
   if (node.localName === "select") fire(node, "change", { cancelable: false })
 }
@@ -919,7 +951,7 @@ function fits(node: PageElement, part: string): boolean {
   return true
 }
 
-function matches(node: PageElement, query: string) {
+function matches(node: PageElement, query: string): boolean {
   return query.split(/,(?![^([]*[)\]])/).some((one) => {
     const steps = one
       .trim()

@@ -26,9 +26,6 @@ import {
 } from "./document"
 import { isTicked, linesOf, nameOf, roleOf, seen } from "./screen"
 
-type Component = React.ComponentType<Record<string, unknown>>
-type MountOptions = { strict?: boolean; html?: string }
-
 const { fail, flawed, tell } = host
 
 const MODULES: Record<string, object> = {
@@ -57,47 +54,34 @@ const TYPABLE = ["textbox", "searchbox", "spinbutton", "combobox", "slider"]
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 
-// Shows a component on the page, and gives a way to use it.
-export async function mount(
-  type: Component,
-  props: Record<string, unknown> = {},
-  { strict, html }: MountOptions = {}
-) {
+// Shows something on the page, and gives a way to use it. With `html` it's a page that
+// came from a server, and React only has to join it.
+export async function mount(shown: React.ReactNode, html?: string) {
   const box = page.createElement("div")
   box.setAttribute("id", "root")
   page.body.appendChild(box)
-  const draw = (next: Record<string, unknown>) => {
-    const app = React.createElement(type, next)
-    return strict ? React.createElement(React.StrictMode, null, app) : app
-  }
   const options = {
     onUncaughtError: (err: unknown) => flawed(err),
     // Caught by an error boundary, so it's not the end of the program.
     onCaughtError: () => {},
-    onRecoverableError: (err: unknown) => stage.recovered.push(err),
+    onRecoverableError: (err: unknown) => void stage.recovered.push(err),
   }
   let root: Root
   if (html === undefined) {
     root = createRoot(box as unknown as Element, options)
-    root.render(draw(props))
+    root.render(shown)
   } else {
-    box.append(...readHtml(html, page))
-    root = hydrateRoot(box as unknown as Element, draw(props), options)
+    box.replaceChildren(...readHtml(html, page))
+    root = hydrateRoot(box as unknown as Element, shown, options)
   }
-  const app = handle(box, {
-    draw: (next) => root.render(draw(next)),
-    leave: () => root.unmount(),
-  })
+  const app = handle(box, root)
   await app.settle()
   app.changes()
   app.draws()
   return app
 }
 
-function handle(
-  box: PageElement,
-  root: { draw: (props: Record<string, unknown>) => void; leave: () => void }
-) {
+function handle(box: PageElement, root: Root) {
   // Portals land next to it, so the whole page counts.
   const everyone = () =>
     elementsIn(page.body).filter((n) => n !== page.body && !isHidden(n))
@@ -113,7 +97,8 @@ function handle(
   }
 
   const find = (roles: string[], name: string | PageElement, nth = 0) => {
-    if (typeof name !== "string") return name
+    if (typeof name !== "string")
+      return (name as PageElement | undefined) ?? fail("notOnScreen", roles[0])
     const found = all(roles, name).at(nth)
     if (found) return found
     // It's on screen, but a keyboard or a screen reader can't use it.
@@ -132,6 +117,7 @@ function handle(
   const app = {
     // What's on screen, as text.
     screen: () => linesOf(page.body).join("\n"),
+    lines: () => linesOf(page.body),
     line: () => linesOf(page.body).join(" · "),
     has: (text: string) => linesOf(page.body).join("\n").includes(text),
     // Every element with this role, and this name if there is one.
@@ -139,7 +125,7 @@ function handle(
     get: (role: string, name?: string) => all(role, name).at(0),
     query: (selector: string) => box.querySelectorAll(selector),
     name: nameOf,
-    text: seen,
+    text: (node?: PageNode) => (node ? seen(node) : "nothing"),
     ticked: isTicked,
     value: (name: string) => (find(TYPABLE, name) as PageField).value,
     focused: () => (page.focused ? nameOf(page.focused) : "nothing"),
@@ -169,6 +155,14 @@ function handle(
         await settle()
       }
     },
+    // One letter, without waiting for what comes of it.
+    letter: (name: string, letter: string) => {
+      const node = find(TYPABLE, name)
+      node.focus()
+      pressKey(node, letter)
+    },
+    // Tells every time React was on the page.
+    watch: (fn: () => void) => stage.onDraw(fn),
     // Replaces what's there.
     fill: async (name: string | PageElement, text: string, nth?: number) => {
       const node = find(TYPABLE, name, nth)
@@ -191,12 +185,12 @@ function handle(
       await settle()
     },
     // The same component again with other props, like when its parent changed.
-    draw: async (props: Record<string, unknown>) => {
-      root.draw(props)
+    draw: async (next: React.ReactNode) => {
+      root.render(next)
       await settle()
     },
     leave: async () => {
-      root.leave()
+      root.unmount()
       box.remove()
       await settle()
     },

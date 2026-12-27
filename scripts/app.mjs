@@ -137,6 +137,12 @@ export async function loadPython() {
   setPython(pythonKit)
   return pythonKit
 }
+// The same for a path that has React.
+export async function loadReact() {
+  const { reactKit } = await load("/src/lib/react-kit.ts")
+  const { setReact } = await load("/src/lib/react.ts")
+  setReact(reactKit)
+}
 export const dropConnection = () => {
   offline = true
   vite.environments.ssr.moduleGraph.invalidateAll()

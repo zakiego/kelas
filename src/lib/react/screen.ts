@@ -107,7 +107,7 @@ export const isTicked = (node: PageElement) =>
       )
 
 const BLOCKS =
-  /^(?:address|article|aside|blockquote|body|dd|details|dialog|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|legend|li|main|nav|ol|p|pre|section|summary|table|tr|ul)$/
+  /^(?:address|article|aside|blockquote|body|dd|details|dialog|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|label|legend|li|main|nav|ol|p|pre|section|summary|table|tr|ul)$/
 
 // The page as lines of text: `[Add]` is a button, `[x]` a tick and `(…)` a picture.
 export function linesOf(root: PageNode) {
@@ -133,7 +133,7 @@ export function linesOf(root: PageNode) {
       line += isTicked(node) ? " [x] " : " [ ] "
     else if (node instanceof PageField) {
       const { value } = node
-      line += ` [${node.localName === "select" ? (node.options.find((o) => o.value === value)?.textContent ?? "") : node.type === "password" ? "•".repeat(value.length) : value || node.getAttribute("placeholder") || " "}] `
+      line += ` [${node.localName === "select" ? (node.options.find((o) => o.value === value)?.textContent ?? "") : node.type === "password" ? "•".repeat(value.length) : value || node.getAttribute("placeholder") || "_"}] `
     } else if (node.localName === "img")
       line += ` (${node.getAttribute("alt") || "picture"}) `
     else if (node.localName === "svg") line += " "
@@ -142,15 +142,18 @@ export function linesOf(root: PageNode) {
       if (node.localName === "li") {
         const list = node.parentElement
         const at = list?.children.indexOf(node) ?? 0
-        line = list?.localName === "ol" ? `${at + 1}. ` : "- "
+        const mark = list?.localName === "ol" ? `${at + 1}.` : "-"
         const from = lines.length
         node.childNodes.forEach(walk)
         cut()
         // An item with nothing in it is still on the screen.
-        if (lines.length === from) lines.push("-")
+        lines[from] = lines[from] ? `${mark} ${lines[from]}` : mark
         return
       }
       node.childNodes.forEach(walk)
+      // A tick goes in front of its words, on whichever side of them it is.
+      if (node.localName === "label")
+        line = tidy(line).replace(/^(.+) (\[[x ]\])$/, "$2 $1")
     }
     if (block) cut()
     else if (/^(?:td|th)$/.test(node.localName)) line += " | "

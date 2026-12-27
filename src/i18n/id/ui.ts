@@ -277,6 +277,15 @@ export const ui: Ui = {
       `Di sini jalan, tapi dengan ${when} jadi error: ${error}`,
   },
 
+  live: {
+    title: "Halamanmu",
+    first: "Tekan Jalankan untuk memakai komponenmu di sini",
+    restart: "Mulai ulang",
+    offline: "Bagian ini gagal dimuat. Cek koneksimu, lalu tekan Jalankan lagi",
+    says: "Kata React",
+    crashed: "Komponennya rusak, jadi React mencabutnya dari halaman",
+  },
+
   essay: {
     placeholder: "Pakai kata-katamu sendiri, bahasa Indonesia atau Inggris",
     left: (n) => `sisa ${n}`,
@@ -413,8 +422,12 @@ export const ui: Ui = {
     noThumb: () => "Switch-nya belum punya thumb di dalam",
     tagMismatch: (open, close) =>
       `<${open}> ditutup dengan </${close}>, padahal harusnya </${open}>`,
+    tagsTogether: () =>
+      "Dua tag yang berjejer butuh sesuatu yang membungkusnya, seperti <> dan </>",
     tagOpen: (name) => `<${name}> belum ditutup. Tambahkan </${name}>`,
     tagExtra: (name) => `</${name}> tidak punya <${name}> di depannya`,
+    pageLeft: () =>
+      "Browser mengirim form-nya sendiri dan memuat halaman baru, jadi semua yang diketik hilang",
     drawsForever: () =>
       "Layarnya digambar ulang tanpa henti. Ada yang mengganti state di setiap gambar, dan itu meminta gambar berikutnya",
     noButton: (name) => `Tidak ada tombol atau kotak bernama ${name} di layar`,

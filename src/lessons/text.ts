@@ -4,6 +4,8 @@ import type { FigureName } from "@/components/lesson/figures/names"
 import type { Lang } from "@/i18n/lang"
 import { setPython } from "@/lib/python"
 import type { pythonKit } from "@/lib/python-kit"
+import { setReact } from "@/lib/react"
+import type { reactKit } from "@/lib/react-kit"
 import { inBoth, inCode, type CodeLang } from "./in-code"
 import type { Block } from "./types"
 
@@ -13,6 +15,8 @@ export type PathSteps = {
   figures: Partial<Record<FigureName, ComponentType>>
   // Only in a path with Python in it.
   pythonKit?: typeof pythonKit
+  // The same for React.
+  reactKit?: typeof reactKit
 }
 
 const loaded = new Map<string, PathSteps["steps"]>()
@@ -28,6 +32,7 @@ export function loadSteps(lang: Lang, path: string): Promise<void> | undefined {
     loaded.set(key, got.steps)
     Object.assign(figures, got.figures)
     if (got.pythonKit) setPython(got.pythonKit)
+    if (got.reactKit) setReact(got.reactKit)
   })
 }
 
