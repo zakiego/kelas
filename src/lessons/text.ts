@@ -5,6 +5,7 @@ import type { Lang } from "@/i18n/lang"
 import { setPython } from "@/lib/python"
 import type { pythonKit } from "@/lib/python-kit"
 import { english } from "./index"
+import { inBoth, inCode, type CodeLang } from "./in-code"
 import type { Block } from "./types"
 
 // The steps of one level in one language, with the figures it uses.
@@ -47,8 +48,28 @@ export function loadStepsAt(lang: Lang, pathname: string) {
   return lesson ? loadSteps(lang, path, lesson) : undefined
 }
 
-// Undefined until `loadSteps` is done.
-export const stepsOf = (lang: Lang, path: string, lesson: string) =>
-  loaded.get(`${lang}/${fileOf(path, lesson)}`)?.[lesson]
+// Undefined until `loadSteps` is done. A level that can be done in two languages gives
+// the steps in one of them, always the same objects.
+const picked = new Map<string, Block[]>()
+export function stepsOf(
+  lang: Lang,
+  path: string,
+  lesson: string,
+  code: CodeLang
+) {
+  const steps = loaded.get(`${lang}/${fileOf(path, lesson)}`)
+  if (!steps?.[lesson] || !hasBoth(lang, path, lesson)) return steps?.[lesson]
+  const key = [lang, path, lesson, code].join("/")
+  const mine =
+    picked.get(key) ?? steps[lesson].map((block) => inCode(block, code))
+  picked.set(key, mine)
+  return mine
+}
+
+// Whether the learner can choose what to write in, anywhere in this lesson's level.
+export const hasBoth = (lang: Lang, path: string, lesson: string) =>
+  Object.values(loaded.get(`${lang}/${fileOf(path, lesson)}`) ?? {}).some(
+    inBoth
+  )
 
 export const figureOf = (name: FigureName) => figures[name]

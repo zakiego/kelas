@@ -29,7 +29,7 @@ async function handle(request: Request) {
   // the sample answer come from the lesson here, always the English one, so every
   // language is graded against the same words.
   const body = parse(await request.json().catch(() => null))
-  const hit = body && (await findLesson(body.lesson, "en"))
+  const hit = body && (await findLesson(body.lesson, "en", "py"))
   const block = body && hit?.lesson.blocks[body.step]
   if (!body || block?.kind !== "essay") {
     return new Response("Bad request", { status: 400 })

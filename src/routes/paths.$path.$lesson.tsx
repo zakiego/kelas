@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import {
   Link,
   createFileRoute,
@@ -11,9 +11,10 @@ import { Button } from "@/components/ui/button"
 import { FinishLink, FocusPlayer } from "@/components/lesson/focus-player"
 import { lessonsIn, useLang, useLessons, useUi } from "@/i18n"
 import { english } from "@/lessons"
-import { loadSteps, stepsOf } from "@/lessons/text"
+import { hasBoth, loadSteps, stepsOf } from "@/lessons/text"
 import { readSnapshot, saveLast, useSnapshot } from "@/hooks/use-progress"
 import { allStats, nextLesson, pathAfter, trackFor } from "@/lib/learner"
+import { readCode, saveCode } from "@/lib/code-lang"
 import { readTrack } from "@/lib/track"
 
 export const Route = createFileRoute("/paths/$path/$lesson")({
@@ -36,6 +37,7 @@ export const Route = createFileRoute("/paths/$path/$lesson")({
     lesson: params.lesson,
     snapshot: readSnapshot(),
     track: readTrack(),
+    code: readCode(),
   }),
   head: ({ params, match }) => {
     const hit = lessonsIn(match.context.lang).getLesson(
@@ -66,6 +68,8 @@ function PathLesson() {
   const ui = useUi()
   const t = ui.path
   const lang = useLang()
+  const [code, setCode] = useState(params.code)
+  const both = hasBoth(lang, params.path, params.lesson)
   const { paths, tracks, getLesson } = useLessons()
   const { path, lesson } = getLesson(params.path, params.lesson)!
   const all = allStats(paths, useSnapshot(params.snapshot))
@@ -142,7 +146,12 @@ function PathLesson() {
 
   return (
     <FocusPlayer
-      blocks={stepsOf(lang, path.slug, lesson.slug)!}
+      blocks={stepsOf(lang, path.slug, lesson.slug, code)!}
+      code={both ? code : undefined}
+      onCode={(next) => {
+        saveCode(next)
+        setCode(next)
+      }}
       progressKey={lesson.key}
       initialDone={params.snapshot.progress[lesson.key] ?? []}
       solo={solo}

@@ -87,6 +87,15 @@ A js step can have more than one file. `files` holds the given ones, and the lea
 - End `before` with an empty line when the learner's code starts at the left edge, because the editor puts the caret where the line above asks for it.
 - Pyodide is under the MPL-2.0 and Python under the PSF license, see `public/licenses.txt`.
 
+### Lessons in two languages
+
+A path can be done in Python and in JavaScript, like machine learning. The learner switches on the step. It's kept in the `kelas_code` cookie, Python when there's none, and progress counts for both. Drafts don't mix, because their key holds the solution.
+
+- The step is written in JavaScript. Its Python is a `python` field with everything that's code. For machine learning that's a file of its own, `machine-learning-python.ts`, by lesson and step number.
+- The words are written once. `{{len(train)|train.length}}` is what differs, Python first, and a name like `perRoom` becomes `per_room` by itself.
+- `src/lessons/in-code.ts` picks one of the two. `stepsOf()` calls it, so a component never sees both.
+- `pnpm check:lessons` checks both, also that each has other right and wrong answers.
+
 The editor suggests names from the given code and from the lists in `src/lib/suggest-words.ts`. When a lesson needs a method or a component that isn't listed there, add it.
 
 An `essay` step has a question, the key points a good answer must cover and a sample answer. The server grades it in `src/lib/essay.server.ts`. Ask about a situation, not a definition, and only list key points the lesson has already taught. Swap a step in place or add a new lesson before the checkpoint. Don't insert a step into an existing lesson.

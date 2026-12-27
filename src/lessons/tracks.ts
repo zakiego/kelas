@@ -52,6 +52,10 @@ export const tracks = [
         title: "Write code",
         parts: [{ path: "javascript", levels: ["basic"] }],
       },
+      {
+        title: "Count the work",
+        parts: [{ path: "algorithms", levels: ["basic"] }],
+      },
       { title: "Turn anything into a number", parts: [{ path: "hashing" }] },
       { title: "Find things fast", parts: [{ path: "hash-tables" }] },
     ],
@@ -136,6 +140,10 @@ export const tracks = [
       {
         title: "Write real programs",
         parts: [{ path: "javascript", levels: ["intermediate"] }],
+      },
+      {
+        title: "Build with LLMs",
+        parts: [{ path: "how-llms-work", levels: ["intermediate"] }],
       },
     ],
   },

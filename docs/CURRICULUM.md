@@ -436,19 +436,31 @@ The lesson on `Map` moved up. Use one first, then open it and see how it works.
 | Room to grow (next) | A full table gets slow, so it doubles and moves everything | Say when one insert is slow |
 | Checkpoint: your own Map | | Swap a value, count the keys, and explain a terrible hash |
 
-### Algorithms and Big O (new)
+### Algorithms and Big O
 
-**Basic, next.** After this you can say how code slows down when the data grows.
+**Basic, live.** After this you can say how code slows down when the data grows, and fix the slow part.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Count the steps | Steps matter, seconds don't | Count what a loop does |
+| Count the steps | Steps matter, seconds don't | Count what a loop does, also when nothing is found |
+| A loop in a loop | Inside multiplies, one after the other adds | Say how many rounds a report takes |
 | Twice the data | Ask what happens when it doubles | Tell steady, growing and exploding apart |
-| Big O | Keep the part that grows, drop the rest | Name the cost of a loop in a loop |
+| Loops you don't see | `includes` is a walk too | Spot a loop in a loop with one `for` in it |
+| Remember what you saw | Trade memory for steps, with a `Set` | Find a duplicate in one pass |
 | Repeat until | `while` goes on until something is true | Halve a number until it's 1 |
-| Cut it in half | Binary search needs a sorted list | Find a word in 20 steps out of a million |
-| Remember what you saw | Trade memory for time | Find a duplicate in one pass |
-| Checkpoint: the guest list | | Pick the faster of two programs and rewrite the slow one |
+| Cut it in half | Binary search needs a sorted list | Find the release that broke an app in 10 tries |
+| Big O | Names for growth. Keep the part that grows, drop the rest | Name the cost of a loop in a loop |
+| Fast enough | The simple way is often the right one | Say what not to speed up |
+| Checkpoint: the guest list | | Make a slow gate quick, and defend it |
+
+What writing it showed, all the agent's picks:
+
+- The names come eighth, not third. By then the learner has felt, counted and fixed all four kinds of growth, so O(n²) is only a short name for something they know.
+- A loop in a loop and hidden loops became their own lessons. Someone who only knows JavaScript Basic hasn't seen `includes`, and it's how most slow code really looks.
+- Fast enough is new, because "the clever one is always right" is the wrong idea people leave an algorithms course with.
+- Binary search is for finding a place in something sorted. For one yes or no, a `Set` is quicker, and the lesson says so.
+- The slow examples have to be really slow. One walk past 100,000 names takes less than a millisecond, so nobody waits for that. A loop in a loop, on every key or every scan, is what people feel.
+- It stays with four names. O(n log n) comes with sorting, in Intermediate.
 
 **Intermediate.** After this you can solve a problem by picking the right shape for the data.
 
@@ -822,18 +834,32 @@ What writing it showed, all the agent's picks:
 
 Intermediate can use: `tokens`, `room` and `used`, `desk`, a list of objects with `times`, and Nadia's shop with a 14-day return rule.
 
-**Intermediate.** After this you can build a feature on an LLM that you'd trust.
+**Intermediate, live.** After this you can write the code around an LLM that keeps it in check.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | Multiply and add | A dot product is a match score | Compute one |
 | Meaning as a place | An embedding puts similar things close | Find the nearest sentence |
 | Look it up first | Retrieval puts the right pages on the desk (RAG) | Build a prompt from the best matches |
+| Test the search | A wrong answer starts in the search or after it | Say which one to fix, and what a question costs |
 | Answers code can read | Ask for a fixed shape, then check it | Handle an answer that doesn't fit |
-| Let it use tools | It asks, your code acts | Write the loop, with a stop |
+| Let it use tools | It asks, your code acts | Write the loop, with a stop, and say which tools need a person's yes |
 | Text that gives orders | Prompt injection can't be fully filtered, so limit the harm | Decide what a tool may do |
 | Is it any good | Evals are tests with examples | Write three that would catch a bad change |
-| Checkpoint: ask the handbook | | Design it, test it, and estimate a month of tokens |
+| Checkpoint: ask the handbook | | Pick the pages, check the answer, test a new prompt, and estimate a month of tokens |
+
+What writing it showed, all the agent's picks:
+
+- The goal is about the code around a model, because no lesson calls a real one. `model.js` stands in with answers we wrote, and says so in its first line.
+- The embeddings are real: all-MiniLM-L6-v2 (2021, Apache 2.0), run once on the guide pages and questions. The 384 numbers are squeezed to 6 by fitting, so that every score between two texts stays within 0.01. Four numbers can't hold them. Change a text and the numbers have to be made again.
+- "I hate the pool" scores 0.83 against "I love the pool", more than "The swimming pool is great" with 0.82. Keep that quiz, it surprises everyone.
+- Every score limit (0.3 in the lesson, 0.4 in the checkpoint) says it was found by trying, because other models need other numbers.
+- Looking things up was too much for one lesson. Finding the pages and finding out what went wrong are two.
+- An essay's question has to ask for every key point. Two didn't, and good answers failed.
+- Security claims follow OWASP LLM01 and the paper that broke 12 defenses (arXiv 2510.09023). Never write that a filter, a prompt or one missing ability makes a bot safe.
+- Costs leave out cheaper repeated text and say so. Prices are made up.
+
+Advanced can use: `dot`, `size` and `fit` (attention is a dot product), and the desk.
 
 **Advanced.** After this you can explain the inside of a transformer.
 
@@ -863,10 +889,10 @@ Prices and model names change every month, so lessons use made-up ones and say s
 Each wave makes at least one track better on its own. One thread per path. Two threads never work on the same path or the same runner at once. Everything below wave 5 is a direction, not a promise: look at what people finish before going on.
 
 1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
-2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic, live.
+2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. How LLMs work Basic and Intermediate, live.
 3. **New with today's steps.** How the web works Basic is live. Next: Passwords, Algorithms Basic, Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** Machine learning Intermediate, How LLMs work Intermediate, Build an API, Testing Basic. TypeScript Intermediate and Advanced are live.
+5. **On top of that.** Machine learning Intermediate, Build an API, Testing Basic. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Live. Then How the web works Intermediate, Web attacks Intermediate, Log in with another site, Passkeys.

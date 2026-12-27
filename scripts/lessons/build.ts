@@ -50,10 +50,18 @@ function withColors(code: Snippet): Snippet {
   return { ...code, colors }
 }
 
-const colored = (block: Block): Block =>
-  "code" in block && block.code
+function colored(block: Block): Block {
+  // A write step has its code and its Python in the editor, which colors them itself.
+  if (block.kind === "read" || block.kind === "quiz")
+    return {
+      ...block,
+      code: block.code && withColors(block.code),
+      python: block.python && withColors(block.python),
+    }
+  return "code" in block && block.code
     ? { ...block, code: withColors(block.code) }
     : block
+}
 
 // JSON, plus the patterns in `needs`, which JSON doesn't have.
 function toCode(value: unknown): string {
@@ -67,7 +75,8 @@ function toCode(value: unknown): string {
   return JSON.stringify(value)
 }
 
-const hasPython = (b: Block) => b.kind === "write" && b.lang === "py"
+const hasPython = (b: Block) =>
+  b.kind === "write" && (b.lang === "py" || !!b.python)
 
 // One file per level and language: its steps, and an import for each figure file they
 // need, so the browser gets both at once.
