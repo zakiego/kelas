@@ -75,6 +75,7 @@ export const lessons: LessonTexts = {
         "Pakai dengan paham",
         "Tulis program sungguhan",
         "Bangun dengan LLM",
+        "Python untuk data",
       ],
     },
   },
