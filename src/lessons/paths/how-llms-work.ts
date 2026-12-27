@@ -45,9 +45,9 @@ const chain = (word: string, times: number) =>
   `${MODEL}\n\nlet word = "${word}"\nlet story = word\n\nfor (let step = 0; step < ${times}; step = step + 1) {`
 
 const LAND = `const options = [
-  { word: "coffee", chance: 60 },
-  { word: "tea", chance: 30 },
-  { word: "soup", chance: 10 },
+  { name: "Luna", chance: 60 },
+  { name: "Milo", chance: 30 },
+  { name: "Kevin", chance: 10 },
 ]
 
 function land(spin) {
@@ -87,8 +87,8 @@ let used = 0
 const CAPITALS = `// made-up counts of how often each city was named
 const seen = [
   { country: "France", city: "Paris", times: 900 },
-  { country: "Australia", city: "Canberra", times: 30 },
-  { country: "Australia", city: "Sydney", times: 40 },
+  { country: "Australia", city: "Canberra", times: 20 },
+  { country: "Australia", city: "Sydney", times: 50 },
 ]
 const favorite = "Paris"
 
@@ -185,12 +185,12 @@ export const howLlmsWork = definePath({
               question:
                 'In the real list you used to cut a word, "Good morning, how are you today?" is 8 tokens. The same greeting in Indonesian, "Selamat pagi, apa kabar hari ini?", is 16. Why?',
               options: [
-                "It was made from mostly English text, so common English words got a piece of their own",
-                "Indonesian words are longer, so they need more pieces",
-                "It translates the Indonesian to English first, and that takes extra pieces",
+                "The list was made from mostly English text",
+                "Indonesian words are longer than English ones",
+                "The Indonesian gets translated to English first",
               ],
               answer: 0,
-              why: "What comes up a lot gets its own piece. Everything else is put together from smaller ones. Newer lists are made from more languages, so the gap is often smaller there",
+              why: "A word that came up a lot got a piece of its own. The rest is put together from smaller ones. Newer lists are made from more languages, so the gap is often smaller there",
             },
             {
               kind: "quiz",
@@ -199,11 +199,11 @@ export const howLlmsWork = definePath({
                 "A chatbot says there are two r's in strawberry. There are three. What's the best explanation?",
               options: [
                 "It read the word too quickly",
-                "The word was too rare in the text it learned from",
-                "It got pieces, so it has to remember the spelling instead of looking at it",
+                "It hardly saw that word when it learned",
+                "It gets pieces, so it can't look at the letters",
               ],
               answer: 2,
-              why: "Often it does remember, and then it gets this right. But it can't look at the letters like you do, so counting letters or spelling backwards goes wrong more than you'd expect",
+              why: "After a space, strawberry is even a single piece in the list you tried. A model can remember how a word is spelled, and still miscount. So counting letters goes wrong more often than you'd expect from something that writes this well",
             },
             {
               kind: "write",
@@ -240,12 +240,12 @@ export const howLlmsWork = definePath({
           slug: "what-comes-next",
           title: "What comes next",
           summary: "Build a model that writes one word at a time",
-          minutes: 8,
+          minutes: 9,
           blocks: [
             {
               kind: "read",
               title: "One piece, then the next",
-              body: "A model does one small job. It looks at the text so far and guesses which token comes next. That token goes at the end, and it guesses again, until the answer is done. The guesses come from training: before anyone could use it, it went through a huge amount of text and picked up what tends to follow what.",
+              body: "A model writes by guessing which token comes next. That token goes at the end of the text, and it guesses again, until the answer is done. It learned to guess in training: first from a huge amount of text, where it picked up what tends to follow what. Then people trained it further, with examples of good answers.",
               figure: "next-block",
             },
             {
@@ -284,12 +284,12 @@ export const howLlmsWork = definePath({
               kind: "write",
               title: "The likeliest one",
               prompt:
-                "Here's all your model learned: how many `times` each `next` came right after a `word`. Write the inside of the loop, so `guess` gives back the next word that came most often. `most` is the highest count so far",
+                "Here's all your model learned: how many `times` each `next` came right after a `word`. Only the pairs about the `word` you ask for matter. Write the inside of the loop, so `guess` gives back the one that came most often. `most` is the highest count so far",
               lang: "js",
               before: `${pairs(PAIRS)}\n\n${GUESS_TOP}`,
-              after: `${GUESS_END}\n\nconsole.log(guess("the"))`,
+              after: `${GUESS_END}\n\nconsole.log(guess("the"))\nconsole.log(guess("mat"))`,
               solution: GUESS_MIDDLE,
-              expected: "cat",
+              expected: "cat\nand",
               cases: [
                 {
                   when: "the word is sat",
@@ -353,7 +353,7 @@ export const howLlmsWork = definePath({
                 "It has used up all the words it knows",
               ],
               answer: 1,
-              why: "A real LLM looks at all the text in front of it, not at one word. It has no list of pairs either. Training sets billions of numbers inside it, and those can also handle text nobody wrote before",
+              why: "A real LLM looks at all the text in front of it, so after the whole line it can tell that mat fits better than cat. It has no list of pairs either. Training sets billions of numbers inside it, and those also work for text nobody wrote before",
             },
             {
               kind: "quiz",
@@ -361,12 +361,12 @@ export const howLlmsWork = definePath({
               question:
                 "Your goat is called Pempek. You ask a chatbot for a birthday poem about Pempek's love of laundry, and it's there in seconds. Where did it come from?",
               options: [
-                "It found a goat poem in its memory and changed the name",
+                "It found a goat poem it knew and changed the name",
                 "People at the company wrote poems for it to fill in",
-                "It guessed a token that fits the text so far, over and over",
+                "It put it together itself, one token after another",
               ],
               answer: 2,
-              why: "It can repeat a text it saw very often, but there's no shelf inside with answers to pick from. So it can write things that never existed. Keep that in mind when you ask it for facts",
+              why: "It writes one token at a time, and it can still be heading for a rhyme further on. It can also repeat a text it saw very often. But there's no shelf inside with answers to pick from, so it can write things that never existed. Keep that in mind when you ask for facts",
             },
           ],
         },
@@ -379,38 +379,38 @@ export const howLlmsWork = definePath({
             {
               kind: "read",
               title: "Not always the favorite",
-              body: "Your model took the likeliest word every time, so it always wrote the same. A chatbot usually spins a wheel instead: every token gets a slice, and likely ones get a wide slice. Temperature changes the slices. Low makes wide ones wider, high makes them more alike. It doesn't add ideas, it only changes the odds.",
+              body: "Your model took the likeliest word every time, so it always wrote the same. A chatbot usually spins a wheel instead: every token gets a slice, and likely ones get a wide slice. Temperature is a setting that changes the slices. Low makes the widest one wider, high makes them more alike. It doesn't add ideas, it only changes the odds.",
               figure: "wheel",
             },
             {
               kind: "write",
               title: "Where it lands",
               prompt:
-                "This wheel has notches from 0 to 99: first 60 for coffee, then 30 for tea, then 10 for soup. Go slice by slice and move `edge` to where the slice ends. Give back the word when `spin` is before that",
+                "This wheel names kittens. Its edge has the numbers 0 to 99: first 60 for Luna, then 30 for Milo, then 10 for Kevin. Each slice starts where the last one stopped, so move `edge` to the end of the slice you're at. When `spin` is before that, give back its name",
               lang: "js",
               before: LAND,
               after: landOn(10, 75, 95),
               solution:
-                "    edge = edge + option.chance\n    if (spin < edge) {\n      return option.word\n    }",
-              expected: "coffee\ntea\nsoup",
+                "    edge = edge + option.chance\n    if (spin < edge) {\n      return option.name\n    }",
+              expected: "Luna\nMilo\nKevin",
               cases: [
                 {
                   when: "it lands on 59 and on 60, on both sides of an edge",
                   after: landOn(59, 60),
-                  expected: "coffee\ntea",
+                  expected: "Luna\nMilo",
                 },
               ],
               hints: [
-                "Coffee ends at 60. Where does tea end?",
-                "Each slice starts where the last one stopped, so edge grows by the chance of the slice you're at. Then look if spin is before it",
-                "Add option.chance to edge first. Then, if spin < edge, return option.word",
+                "Luna ends at 60. Where does Milo end?",
+                "Edge grows by the chance of the slice you're at. Then look if spin is before it. A return also ends the loop, so the first slice that fits wins",
+                "Add option.chance to edge first. Then, if spin < edge, return option.name",
               ],
             },
             {
               kind: "write",
               title: "Turn it down",
               prompt:
-                "At temperature 0.5, each chance is multiplied by itself, then divided by the `total` of those and multiplied by 100. Fill `sharper` with the new chances. They're rounded when they print",
+                "A low temperature lets big chances win by more. At 0.5, each chance is multiplied by itself. Then it's divided by the `total` of those and multiplied by 100, so they add up to 100 again. Fill `sharper` with the new chances. They're rounded when they print",
               lang: "js",
               before: cool([60, 30, 10]),
               after:
@@ -440,7 +440,7 @@ export const howLlmsWork = definePath({
               kind: "quiz",
               title: "Set it to zero",
               question:
-                "A shop's chatbot keeps giving the wrong opening hours. A teammate sets the temperature to 0, so it stops making things up. What will happen?",
+                "A shop's chatbot keeps giving the wrong opening hours. It runs on a model that still has the setting, and a teammate puts the temperature at 0, so it stops making things up. What will happen?",
               options: [
                 "It gives almost the same wrong hours every time",
                 "It says it doesn't know when it isn't sure",
@@ -460,7 +460,7 @@ export const howLlmsWork = definePath({
                 "A higher one, as high as it goes, because that's the most creative",
               ],
               answer: 1,
-              why: "More alike slices give rare names a turn, and nonsense too. Many chatbots don't let you change this at all. Then ask for twenty different names in one go, so it can see the ones it already wrote",
+              why: "More alike slices give rare names a turn, and nonsense too. Many chatbots don't let you change this, and many newer models don't have the setting at all. Then ask for twenty different names in one go, so it can see the ones it already wrote",
             },
           ],
         },
@@ -480,7 +480,7 @@ export const howLlmsWork = definePath({
               kind: "write",
               title: "Send it all again",
               prompt:
-                "You're the app. Put every message of the `chat` on the `desk`, oldest first, and the new `question` after them",
+                "You're the app, and the model remembers nothing. Fill `desk` with everything that was said, in that order, so it can answer the new `question`",
               lang: "js",
               before: CHAT,
               after: SEND,
@@ -506,20 +506,20 @@ export const howLlmsWork = definePath({
               kind: "quiz",
               title: "I'll remember that",
               question:
-                "You tell a chatbot your name is Dwi, not Dewi. It writes: Sorry, I'll remember that! Tomorrow you open a new chat. Does it know?",
+                "You tell a chatbot your name is Dwi, not Dewi. It writes: Sorry, I'll remember that! Tomorrow you open a new chat. What does it take for the model to know your name there?",
               options: [
-                "Yes, it learned your name when you corrected it",
-                "Yes, it always sees every chat you ever had",
-                "Only if the app kept a note and puts it on the desk",
+                "Nothing more, it learned it when you corrected it",
+                "You have to correct it a few more times",
+                "The app has to put your name on the desk again",
               ],
               answer: 2,
-              why: "Some apps do keep notes, and that's what their memory is. The company may also train a later model on chats. But the model you talk to doesn't change while you talk",
+              why: "Some apps keep notes about you and send them along. That's what they call memory. The company may also train a later model on chats. But the model you talk to doesn't change while you talk",
             },
             {
               kind: "write",
               title: "When it's full",
               prompt:
-                "This desk has `room` for 100 tokens, and the newest message goes first. Put the text of a message on the `desk` only if it still fits next to the `used` tokens",
+                "This desk has `room` for 100 tokens. The app picks from the newest message back, and `used` counts the tokens it has put down. Put what a message `says` on the `desk` only if it still fits",
               lang: "js",
               before: fits(100),
               after: SEND,
@@ -566,11 +566,11 @@ export const howLlmsWork = definePath({
                 "You have one question about page 12 of a 300-page manual. All 300 pages fit on the desk. What do you paste?",
               options: [
                 "Page 12, and the pages around it that it needs",
-                "All of it, because more text always gives a better answer",
-                "Page 12 three times, so it can't be missed",
+                "All 300, so it can pick out what it needs",
+                "Only the question, it knows manuals like this one",
               ],
               answer: 0,
-              why: "It can work with long texts, but a detail in the middle of a big pile is easier to miss. It's also slower, and you pay for every token",
+              why: "It can work with long texts, but a detail in the middle of a big pile is easier to miss. It's also slower, and apps pay for every token. With only the question, it would have to guess what your manual says",
             },
           ],
         },
@@ -588,16 +588,16 @@ export const howLlmsWork = definePath({
             },
             {
               kind: "write",
-              title: "The capital of Narnia",
+              title: "The capital of Zanovia",
               prompt:
-                'This model never saw Narnia, and nobody taught it to say "I don\'t know". When it found nothing, `best` is still empty text. Then give back its `favorite`, the city it saw most. Else give back `best`',
+                'We made up a country, Zanovia, so this model never saw it. Nobody taught it to say "I don\'t know" either. When it finds nothing, `best` is still empty text. Let it write something then too: its `favorite`, the city it saw most',
               lang: "js",
               before: CAPITALS,
-              after: askFor("France", "Australia", "Narnia"),
+              after: askFor("France", "Australia", "Zanovia"),
               solution:
                 '  if (best === "") {\n    return favorite\n  }\n  return best',
               expected:
-                "The capital of France is Paris\nThe capital of Australia is Sydney\nThe capital of Narnia is Paris",
+                "The capital of France is Paris\nThe capital of Australia is Sydney\nThe capital of Zanovia is Paris",
               cases: [
                 {
                   when: "someone asks about Atlantis",
@@ -615,14 +615,14 @@ export const howLlmsWork = definePath({
               kind: "quiz",
               title: "Spot the mistakes",
               question:
-                "It printed three lines, and two are wrong. Australia's capital is Canberra. How could someone who doesn't know that see which ones to trust?",
+                "It printed three lines, and two are wrong: Australia's capital is Canberra, and Zanovia doesn't exist. How could someone who doesn't know that see which ones to trust?",
               options: [
                 "They can't see it in the text, they have to look somewhere else",
                 "The wrong ones sound less certain",
                 "By asking it: are you sure?",
               ],
               answer: 0,
-              why: "All three have the same words and the same tone. Asking if it's sure gives you one more likely sentence, not a check. Chatbots are trained to say it when they don't know, and that helps, but they still miss some",
+              why: "All three have the same words and the same tone. Asking if it's sure gives you one more likely sentence, not a check. A real model rarely says Paris out of nowhere: its mistakes fit much better, so they're harder to spot. Many are trained to say it when they don't know, and that helps, but it doesn't catch everything",
             },
             {
               kind: "quiz",
@@ -644,11 +644,11 @@ export const howLlmsWork = definePath({
                 "Another chatbot searches the web first and puts three links under its answer. What does that change?",
               options: [
                 "Nothing, the links are always made up too",
-                "It's been checked now, so you can use it as it is",
-                "It has the pages on its desk, so it's right more often. Still open the link",
+                "The answer matches the links, because it read them first",
+                "It has those pages in front of it, and can still get them wrong",
               ],
               answer: 2,
-              why: "Now it can copy from a page instead of guessing. But it can pick a bad page, or say something the page doesn't. The link is there so you can check in a few seconds",
+              why: "The facts are on its desk now, so it's right more often than from training alone. But it can pick a bad page, or write something the page doesn't say. The link is there so you can check in a few seconds",
             },
             {
               kind: "quiz",
@@ -673,7 +673,7 @@ export const howLlmsWork = definePath({
             {
               kind: "read",
               title: "A note for a new helper",
-              body: "What you type is called a prompt. Leave something out, and the model fills the gap with what's likely for anyone. So write it like a note for a smart helper on their first day. Say the job: what to make, and who it's for. Give the facts only you have. And say the shape: how long, how many, what tone.",
+              body: "What you type is called a prompt. Leave something out, and the model often fills the gap with what's likely for anyone. So write it like a note for a smart helper on their first day. Say the job: what to make, and who it's for. Give the facts only you have. And say the shape: how long, how many, what tone.",
               figure: "order",
             },
             {
@@ -708,12 +708,12 @@ export const howLlmsWork = definePath({
               question:
                 "A shop's chatbot has the return policy on its desk. When someone asks about something that isn't in there, it makes up a rule. Which line helps most?",
               options: [
-                "Only answer from the policy. If it isn't in there, say so and give our phone number",
-                "Never make mistakes, and never make anything up",
-                "Think of every rule a shop could have before you answer",
+                "If it isn't in the policy, say so and give our phone number",
+                "Never make a mistake, never make anything up, and be honest",
+                "You are the best shop assistant in the world, and you know it all",
               ],
               answer: 0,
-              why: "It says where the facts come from and what to do without them, so saying so becomes a likely answer. Telling it not to make mistakes gives it nothing to go on. It can still slip, only less often",
+              why: "It says what to do when the facts aren't there, so admitting it becomes a likely answer. Telling it not to make mistakes gives it nothing to go on. It can still slip, only less often",
             },
             {
               kind: "essay",
@@ -746,7 +746,7 @@ export const howLlmsWork = definePath({
               kind: "write",
               title: "Where does it go",
               prompt:
-                "The first one: a customer asked where their lamp is, and the bot gave the old address. `log` has their messages, newest first. The bot gets them in that order, as long as they fit in `room` tokens. Print every message it never got",
+                "The first one: a customer asked where their lamp is, and the bot named the old address, the one on the order. `log` has their messages, newest first. The app picks from the newest back, as long as they fit in `room` tokens. Print every message the bot never got",
               lang: "js",
               before: botLog(240),
               solution:
@@ -774,7 +774,7 @@ export const howLlmsWork = definePath({
               kind: "write",
               title: "Thirty days",
               prompt:
-                'The second one: it promised a customer the wrong number of days to return a lamp. Nadia never gave the bot her rule. `options` has how often it saw each number of `days` in other shops\' texts. Print the sentence it most likely writes, like "You have 7 days"',
+                'The second one: it told a customer the wrong number of days to return a lamp. Nobody gave the bot a number. `options` has how often each number of `days` came up in training. Print the sentence it most likely writes, like "You have 7 days"',
               lang: "js",
               before: days([
                 [7, 120],
@@ -816,8 +816,8 @@ export const howLlmsWork = definePath({
                 "The third one: two customers sent the exact same first message, which bulb fits the Moon lamp? One got E14, the other E27. Nothing was changed in between. What does that tell you?",
               options: [
                 "It learned something from the first customer",
-                "Both answers had a slice of the wheel, so it may not know",
-                "The second answer is right, because it had more time to think",
+                "Both bulbs are likely to it, and each spin picks one",
+                "The first one is right, because the likeliest answer comes first",
               ],
               answer: 1,
               why: "Same text in, different token picked. Nadia has to give it the bulb for each lamp. A lower temperature would only make it repeat one of the two",
@@ -828,12 +828,12 @@ export const howLlmsWork = definePath({
               question:
                 "The last one: a gift card code has to be 10 characters long. A customer typed GLOW-77412, which is right, and the bot said it's one short. What do you change?",
               options: [
-                "Tell the bot to count slowly and carefully",
+                "Ask the bot to spell the code out before it counts",
                 "Lower the temperature, so it counts more precisely",
-                "Let the shop's own code check the length",
+                "Let a program on the site check the length",
               ],
               answer: 2,
-              why: "The bot gets the code in pieces, not in characters. For code it's one line, and it's right every time",
+              why: "The bot gets GLOW-77412 in pieces, not in characters. Spelling it out can help, and it can still miscount. A program needs one line for this and is right every time",
             },
             {
               kind: "essay",

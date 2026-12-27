@@ -18,7 +18,7 @@ type Props = {
   onDone: () => void
 }
 
-const ONE_WORD = /^\p{L}+$/u
+const ONE_WORD = /^[\p{L}\p{M}]+$/u
 // A space gets a dot, and a piece that's only part of a letter has nothing to show.
 const shown = (text: string) =>
   text.replace(/\s/g, "·").replace(/\uFFFD+/g, "…")
