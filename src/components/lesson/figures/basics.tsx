@@ -6,11 +6,10 @@ import {
   type ReactNode,
   type RefObject,
 } from "react"
-import { ArrowRightIcon, CheckIcon, RotateCcwIcon, XIcon } from "lucide-react"
+import { ArrowRightIcon, RotateCcwIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useUi, useWords } from "@/i18n"
 import { words } from "./words/basics"
-import { sha256 } from "@/lib/sha256"
 import { reduceMotion, useCountUp, useFlip } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import type { FigureGroup } from "./names"
@@ -20,8 +19,6 @@ import type { FigureGroup } from "./names"
 const move =
   "transition-[opacity,transform,box-shadow,background-color,color] duration-500 ease-[cubic-bezier(.23,1,.32,1)]"
 const tile = "rounded-lg bg-background ring-1 ring-foreground/10"
-const code = (s: string) => s.charCodeAt(0)
-const sumOf = (w: string) => [...w].reduce((s, c) => s + code(c), 0)
 
 function useDemo(steps: number) {
   const [at, setAt] = useState(0)
@@ -105,8 +102,6 @@ function Frame({
     </Shell>
   )
 }
-
-const SIZE = 5
 
 // As wide as the final number from the first frame, so the centered line
 // doesn't re-center as 0 counts up to 312.
@@ -582,180 +577,7 @@ function Shelf() {
   )
 }
 
-// cat and act share their letters, so they add up to the same sum and collide.
-const KEYS = {
-  cat: sumOf("cat") % SIZE,
-  act: sumOf("act") % SIZE,
-  dog: sumOf("dog") % SIZE,
-}
-
-function Collide() {
-  const d = useDemo(2)
-  const shown =
-    d.at >= 1 ? (["dog", "cat", "act"] as const) : (["dog", "cat"] as const)
-  const hit = KEYS.act
-  const t = useWords(words).collide
-  const captions = t.captions(KEYS.cat, KEYS.dog, hit)
-
-  const chip = (k: string, state?: "miss" | "found") => (
-    <span
-      key={k}
-      data-flip={`col-${k}`}
-      className={cn(
-        "flex items-center gap-1 rounded-md bg-brand/10 px-1.5 py-0.5 font-mono text-[0.75rem] text-brand ring-1 ring-brand/20",
-        move,
-        state === "miss" &&
-          "bg-transparent text-muted-foreground ring-foreground/10",
-        state === "found" && "bg-ok/10 text-ok ring-2 ring-ok"
-      )}
-    >
-      {k}
-      {state === "found" && (
-        <CheckIcon className="size-3" aria-label={t.found} />
-      )}
-    </span>
-  )
-
-  return (
-    <Frame demo={d} caption={captions[d.at]} action={t.actions[d.at]}>
-      <div className="grid h-7 place-items-center">
-        {d.at === 0 && chip("act")}
-      </div>
-      <div className="grid grid-cols-5 gap-1.5">
-        {Array.from({ length: SIZE }, (_, b) => (
-          <div
-            key={b}
-            className={cn(
-              "flex h-24 flex-col items-center justify-end gap-1 pb-1.5",
-              tile,
-              move,
-              d.at >= 1 && b === hit && "ring-2 ring-brand"
-            )}
-          >
-            {shown
-              .filter((k) => KEYS[k] === b)
-              .map((k) =>
-                chip(
-                  k,
-                  d.at === 2 && b === hit
-                    ? k === "act"
-                      ? "found"
-                      : "miss"
-                    : undefined
-                )
-              )}
-            <span className="font-mono text-[0.6875rem] text-muted-foreground">
-              {b}
-            </span>
-          </div>
-        ))}
-      </div>
-    </Frame>
-  )
-}
-
-const b64 = (s: string) =>
-  btoa(s).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")
-const HEADER = b64('{"alg":"HS256","typ":"JWT"}')
-// The real signature is an HMAC. A short SHA-256 stands in for it here.
-const sign = (payload: string) =>
-  sha256(`${HEADER}.${payload}.server-secret`).slice(0, 22)
-
-function Token() {
-  const d = useDemo(3)
-  const name = d.at === 3 ? "Bob" : "Ana"
-  const json = `{"name":"${name}"}`
-  const payload = b64(json)
-  const signature = sign(b64('{"name":"Ana"}'))
-  const tampered = d.at === 3
-  const split = d.at >= 1
-
-  const t = useWords(words).token
-
-  const parts = [
-    { label: "header", text: HEADER, tone: "text-muted-foreground" },
-    { label: "payload", text: payload, tone: "text-brand" },
-    {
-      label: "signature",
-      text: signature,
-      tone: tampered ? "text-bad" : "text-ok",
-    },
-  ]
-
-  if (!split)
-    return (
-      <Frame demo={d} caption={t.captions[0]} action={t.actions[0]}>
-        <code
-          className={cn(
-            "px-3 py-2.5 font-mono text-[0.8125rem] break-all",
-            tile
-          )}
-        >
-          {parts.map((p, i) => (
-            <span key={p.label}>
-              {i > 0 && <span className="text-foreground">.</span>}
-              <span className={p.tone} data-flip={`tok-${p.label}`}>
-                {p.text}
-              </span>
-            </span>
-          ))}
-        </code>
-      </Frame>
-    )
-
-  return (
-    <Frame demo={d} caption={t.captions[d.at]} action={t.actions[d.at]}>
-      {parts.map((p, i) => (
-        <div
-          key={p.label}
-          className={cn(
-            "flex flex-col gap-1 px-3 py-2.5",
-            tile,
-            move,
-            p.label === "payload" && tampered && "ring-2 ring-brand/60",
-            p.label === "signature" && tampered && "animate-nudge ring-bad/50"
-          )}
-          style={
-            p.label === "signature" && tampered
-              ? { animationDelay: "500ms" }
-              : undefined
-          }
-        >
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[0.6875rem] text-muted-foreground">
-              {i + 1} · {p.label}
-            </span>
-            {p.label === "signature" && tampered && (
-              <XIcon
-                className="ml-auto size-4 animate-rise text-bad"
-                style={{ animationDelay: "560ms" }}
-                aria-label={t.noMatch}
-              />
-            )}
-          </div>
-          <code
-            className={cn("font-mono text-[0.8125rem] break-all", p.tone)}
-            data-flip={`tok-${p.label}`}
-          >
-            {p.text}
-          </code>
-          {p.label === "payload" && d.at >= 2 && (
-            <code
-              key={json}
-              className="animate-rise font-mono text-[0.8125rem] text-foreground"
-            >
-              {json}
-            </code>
-          )}
-        </div>
-      ))}
-    </Frame>
-  )
-}
-
 export const figures = {
   box: Box,
   shelf: Shelf,
-  collide: Collide,
-  token: Token,
 } satisfies FigureGroup<"basics">
