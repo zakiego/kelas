@@ -81,8 +81,13 @@ Glossary, the same in every path:
 | print (a hash as a fingerprint) | sidik jari |
 | lock (what protects an account) | pengaman, because kunci is also the key |
 | reset link, spare key | link reset, kunci cadangan |
+| table, row, column (of a database) | tabel, baris, kolom |
+| condition (in WHERE) | syarat |
+| pile, group (of GROUP BY) | tumpukan, kelompok |
+| order, customer, stock (of the bookshop) | pesanan, pelanggan, stok |
+| rows a query gives | hasil |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, query, join, primary key, foreign key, transaction. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -395,3 +400,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Kelas is stricter than SQLite. What Postgres refuses is refused here too, with a reason, because SQLite's answer would be wrong without saying so.
   - An error is one sentence that helps: a table's real columns, the word that was probably meant, or that text goes in single quotes. No line numbers and no error codes.
   - The editor has Format here, and it writes a query a clause a line, like the lessons do. The suggestions are the tables and columns on screen and SQL's own words, in capitals or small letters, whichever the learner types.
+- 2026-12-28, SQL scenes: drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a brick bookshop in terracotta (hue 38), in `shop-world.tsx`. The database is a tortoise in an apron: she does exactly what the note says and never asks if you're sure. Ana and Budi come from `program-world.tsx`. Every customer has their number on their chest.
+  - Photos: a join is a photo of every parcel with its owner. A parcel is an order and only has the customer's number. Ana has two parcels, so she's in two photos, and Dewi has none, so there's no photo of her. The parcels start on one pile, because next to the customers each one looks like it belongs to whoever stands there.
+  - Price stamp: `WHERE` is the last line of the note, and it gets torn off. All six prices change and the old ones can't be read anymore. It's a stamp and not a label gun, because that looked like a pistol.
+  - Facts the drawings must keep: the orders are the first four of the lesson's own table, so order 2 is for customer 3. The books and prices are the shop's.
+  - A fresh reader saw only the pictures, without captions, and got the idea of both. After that the photos say "order 2" and not "#2", the first caption says that a parcel is an order, and the note starts with `UPDATE books`.
