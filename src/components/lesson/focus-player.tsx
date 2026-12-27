@@ -363,7 +363,12 @@ export function FinishLink({
   render: React.ReactElement
 }) {
   return (
-    <Button size="lg" className="h-12 text-base" {...props}>
+    <Button
+      size="lg"
+      // A long lesson title takes a second line on a small phone.
+      className="h-auto min-h-12 max-w-full py-2 text-base whitespace-normal"
+      {...props}
+    >
       {children}
       <ArrowRightIcon data-icon="inline-end" />
     </Button>

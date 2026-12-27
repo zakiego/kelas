@@ -21,17 +21,33 @@ const TYPES: Partial<Record<string, Rule>> = {
   1155: [/^.*$/, "const harus langsung diberi nilai"],
   1160: [/^.*$/, "Template string belum ditutup backtick-nya"],
   1434: [/^.*$/, "Kata ini tidak dikenali. Cek ejaan dan urutannya"],
+  2200: [
+    /^The types of '(.+)' are incompatible between these types\.$/,
+    "Type $1 di keduanya berbeda",
+  ],
   2300: [/^Duplicate identifier '(.+)'\.$/, "$1 ditulis dua kali"],
   2304: [/^Cannot find name '(.+)'\.$/, "$1 tidak ditemukan"],
   2307: [/^Cannot find module '(.+?)'.*$/, "Modul $1 tidak ditemukan"],
   2314: [/^.*'(.+?)'.*$/, "$1 butuh type di dalam < >"],
+  2315: [
+    /^Type '(.+)' is not generic\.$/,
+    "$1 tidak punya < >, jadi tidak bisa diisi type",
+  ],
   2322: [
     /^Type '(.+)' is not assignable to type '(.+)'\.$/,
     "Type $1 tidak cocok dengan type $2",
   ],
+  2326: [
+    /^Types of property '(.+)' are incompatible\.$/,
+    "Type $1 di keduanya berbeda",
+  ],
   2339: [
     /^Property '(.+)' does not exist on type '(.+)'\.$/,
     "$1 tidak ada di type $2",
+  ],
+  2344: [
+    /^Type '(.+)' does not satisfy the constraint '(.+)'\.$/,
+    "$1 tidak memenuhi syarat $2",
   ],
   2345: [
     /^Argument of type '(.+)' is not assignable to parameter of type '(.+)'\.$/,
@@ -83,6 +99,10 @@ const TYPES: Partial<Record<string, Rule>> = {
     /^Expected (.+) arguments?, but got (\d+)\.$/,
     "Harusnya diberi $1 nilai, tapi kamu memberi $2",
   ],
+  2561: [
+    /^.*'(.+?)' does not exist in type '(.+)'\. Did you mean to write '(.+)'\?$/,
+    "$1 tidak ada di type $2. Maksudmu $3?",
+  ],
   2588: [
     /^Cannot assign to '(.+)' because it is a constant\.$/,
     "$1 dibuat dengan const, jadi tidak bisa diganti",
@@ -90,6 +110,10 @@ const TYPES: Partial<Record<string, Rule>> = {
   2693: [
     /^'(.+)' only refers to a type.*$/,
     "$1 itu type, tapi di sini dipakai sebagai nilai",
+  ],
+  2739: [
+    /^Type '.+' is missing the following properties from type '(.+)': (.+)$/,
+    "Yang belum ada, padahal $1 membutuhkannya: $2",
   ],
   2741: [
     /^Property '(.+)' is missing in type '.+' but required in type '(.+)'\.$/,
@@ -99,13 +123,30 @@ const TYPES: Partial<Record<string, Rule>> = {
     /^Parameter '(.+)' implicitly has an 'any' type\.$/,
     "Parameter $1 belum punya type",
   ],
+  7053: [
+    /^.*expression of type '(.+?)' can't be used to index type '(.+)'\.$/,
+    "$1 tidak bisa dipakai untuk mengambil isi $2",
+  ],
+  18046: [
+    /^'(.+)' is of type 'unknown'\.$/,
+    "$1 masih unknown. Cek dulu isinya",
+  ],
   18047: [/^'(.+)' is possibly 'null'\.$/, "$1 bisa saja null"],
   18048: [/^'(.+)' is possibly 'undefined'\.$/, "$1 bisa saja undefined"],
 }
 
-export function explainType(code: string, text: string) {
-  const rule = TYPES[code]
-  return (rule && apply([rule], text)) ?? text
+// A message can have more lines, each with a code of its own and further to the right.
+export function explainType(codes: string, text: string) {
+  const each = codes.split(",")
+  return text
+    .split("\n")
+    .map((line, i) => {
+      const rule = TYPES[each[i]]
+      const said = line.trimStart()
+      const deep = line.slice(0, line.length - said.length)
+      return deep + ((rule && apply([rule], said)) ?? said)
+    })
+    .join("\n")
 }
 
 // Chrome, Safari and Firefox word the same error differently.

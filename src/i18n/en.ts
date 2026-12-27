@@ -74,10 +74,11 @@ export const en = {
     title: "Kelas: learn the web by poking at it",
     description:
       "Interactive lessons on how the web works, with animations, quizzes and live code",
-    landingTitle: "Kelas: learn how code works by trying it",
+    landingTitle: "Kelas: go back to fundamentals",
     landingDescription:
-      "Short lessons on hashing, TypeScript and Go that you play in the browser",
-    imageAlt: "Kelas lesson card: hello changed to hellp and its hash changed",
+      "Anyone can make software now. Kelas teaches how it works, in short lessons you do in the browser",
+    imageAlt:
+      "Go back to fundamentals, next to three white steps and a blue ball",
     home: "Home",
     paths: "Paths",
     signIn: "Sign in",
@@ -98,6 +99,7 @@ export const en = {
     label: "Account",
     signIn: "Sign in",
     signOut: "Sign out",
+    signOutFailed: "Couldn't sign out. Try again",
   },
 
   login: {
@@ -109,19 +111,32 @@ export const en = {
     google: "Continue with Google",
     notAllowed: "This account can't sign in",
     failed: "Couldn't sign in. Try again",
+    down: "Sign-in isn't working right now. Try again in a minute",
+    unchecked: "We can't check your account right now",
   },
 
   landing: {
-    title: "Learn how code works by trying it",
-    subtitle: "Short lessons you play in the browser",
-    startHashing: "Start with hashing",
+    title: "Go back to fundamentals",
+    subtitle: "Anyone can make software now and Kelas teaches how it works",
+    start: "Start learning",
     continueLearning: "Continue learning",
-    seeAll: "See all paths",
-    pick: "Pick a path",
+    levels: "Levels",
+    steps: {
+      basic: "Understand the idea",
+      intermediate: "Build it yourself",
+      advanced: "Defend your choices",
+    } satisfies Record<LevelId, string> as Record<LevelId, string>,
+    art: "Three white steps with a blue ball on one of them",
+    // One headline in two tones.
+    tools: "The tools change every year",
+    ideas: "and the ideas under them stay",
+    tryTitle: "Change one letter and see what happens",
+    trySubtitle: "A hash is a fingerprint for text",
+    changed: (n: number) => `${n} of 64 characters changed`,
+    unchanged: "This is the hash of hello",
+    goals: "Go where you want to go",
+    end: "Take the first step",
     madeBy: "Made by Zakiego",
-    firstLesson: (title: string) => `Lesson 1 · ${title}`,
-    finishStep: "Finish the step to continue",
-    startLesson: "Start lesson 1",
   },
 
   home: {
@@ -250,6 +265,23 @@ export const en = {
       `It should also work when ${when}. Then it should print ${want || "nothing"}, and yours prints ${got || "nothing"}`,
     alsoWhenError: (when: string, want: string, error: string) =>
       `It should also work when ${when}. Then it should print ${want || "nothing"}, and yours prints an error: ${error}`,
+    // How much work the code does. `when` comes from the lesson, like "1,000 names".
+    steps: (n: number) =>
+      n === 1 ? "1 step" : `${n.toLocaleString("en")} steps`,
+    stepsOver: (n: number) => `more than ${n.toLocaleString("en")} steps`,
+    took: (when: string, steps: string) => `With ${when}: ${steps}`,
+    slow: (when: string, steps: string, enough: string) =>
+      `Your answer is right, but it does too much work. With ${when} it takes ${steps}, and ${enough} can be enough`,
+    slowIn: (name: string) =>
+      `Most of them are inside ${name}, because it goes through the items one by one too`,
+    slowSort: () =>
+      "Most of them are for sorting, because a sort goes through the items many times",
+    slowCopy: () =>
+      "Most of them are for copying a list, because a copy is made item by item",
+    workWrong: (when: string, want: string, got: string) =>
+      `It works here, but not with ${when}. Then it should print ${want}, and yours prints ${got || "nothing"}`,
+    workError: (when: string, error: string) =>
+      `It works here, but with ${when} it's an error: ${error}`,
   },
 
   essay: {
@@ -400,6 +432,20 @@ export const en = {
     insecureNone: () => "Browsers refuse a SameSite=None cookie without Secure",
     notHeader: (line: string) =>
       `"${line}" isn't a header. A header is one line: its name, a colon, then its value`,
+    noFirstLine: () =>
+      "The first line is missing. A request starts like GET /menu, an answer like HTTP/1.1 200 OK",
+    badFirstLine: (line: string) =>
+      `"${line}" can't be a first line. A request starts like GET /menu, an answer like HTTP/1.1 200 OK`,
+    noRequest: () => "There's no request yet. It starts like GET /menu",
+    noAnswer: () => "There's no answer yet. It starts like HTTP/1.1 200 OK",
+    methodCase: (method: string) =>
+      `${method} isn't a method servers know. Methods are in capitals, like GET`,
+    spaceBeforeColon: (name: string) =>
+      `There's a space between ${name} and the colon. Servers refuse that`,
+    headerInBody: (line: string) =>
+      `"${line}" is below an empty line, so it's content now. Headers have to be above it`,
+    etagQuotes: (value: string) =>
+      `An ETag has double quotes around it, like "${value.replace(/"/g, "")}"`,
     goQuotes: () => "Go text goes in double quotes",
     goOpenText: () => "A piece of text is missing its closing quote",
     goHasNo: (word: string) => `Go has no ${word}`,

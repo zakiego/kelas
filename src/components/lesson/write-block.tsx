@@ -24,12 +24,13 @@ import {
   guard,
   joinCode,
   noteText,
+  workText,
   type Grade,
 } from "@/lib/grade-write"
 import { reduceMotion } from "@/lib/motion"
 import { python } from "@/lib/python"
 import { recover } from "@/lib/release"
-import { warmRunner } from "@/lib/run-code"
+import { warmCounter, warmRunner } from "@/lib/run-code"
 import { warmTypes } from "@/lib/type-check"
 import type { WriteBlock as Block } from "@/lessons/types"
 import { cn } from "@/lib/utils"
@@ -120,9 +121,10 @@ export function WriteBlock({
 
   useEffect(() => {
     warmRunner(lang, !!block.files)
+    if (block.work) warmCounter()
     if (lang === "ts") warmTypes()
     if (lang === "py") python()?.warm()
-  }, [lang, block.files])
+  }, [lang, block.files, block.work])
 
   // Side by side, long code scrolls inside its frame, and a longer output takes
   // room from it. The learner's own lines stay in sight next to the result.
@@ -245,6 +247,11 @@ export function WriteBlock({
       >
         {block.expected}
       </p>
+      {right && grade?.steps && (
+        <p className="mt-2 font-sans text-[0.8125rem] text-foreground/80 tabular-nums">
+          {workText(ui, block, grade.steps)}
+        </p>
+      )}
     </div>
   )
 
@@ -325,7 +332,14 @@ export function WriteBlock({
             >
               {grade?.status === "wrong" &&
                 grade.notes.map((note, i) => (
-                  <p key={i} className="text-bad">
+                  // Red is for wrong, and a slow answer is right.
+                  <p
+                    key={i}
+                    className={cn(
+                      "[overflow-wrap:anywhere] whitespace-pre-wrap",
+                      note.kind === "slow" ? "text-foreground" : "text-bad"
+                    )}
+                  >
                     {noteText(ui, block, note)}
                   </p>
                 ))}

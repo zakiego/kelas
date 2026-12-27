@@ -1,22 +1,34 @@
 import { createServerFn } from "@tanstack/react-start"
 
 // Server-only modules load inside handlers, so none of them reach the browser bundle.
-const currentUser = async () => (await import("./session.server")).currentUser()
+const checkSession = async () =>
+  (await import("./session.server")).checkSession()
+
+// Null means signed out. When the session can't be checked it throws, so the browser
+// knows that nothing was read or saved.
+async function learner() {
+  const { user, checked } = await checkSession()
+  if (!checked) throw new Error("Couldn't check the session")
+  return user
+}
 
 export const getAuthState = createServerFn({ method: "GET" }).handler(
   async () => {
     const { providers } = await import("./auth.server")
-    const u = await currentUser()
+    const { user: u, checked } = await checkSession()
     return {
+      // From the Worker's settings alone, so they're right without the database.
       providers,
-      user: u ? { name: u.name, email: u.email, image: u.image ?? null } : null,
+      user: u && { name: u.name, email: u.email, image: u.image },
+      // False when the database didn't answer. No user doesn't mean signed out then.
+      checked,
     }
   }
 )
 
 export const pullProgress = createServerFn({ method: "GET" }).handler(
   async () => {
-    const u = await currentUser()
+    const u = await learner()
     if (!u) return null
     const [{ db }, { progress }, { eq }] = await Promise.all([
       import("@/db/client"),
@@ -52,7 +64,7 @@ export const pushProgress = createServerFn({ method: "POST" })
     return data
   })
   .handler(async ({ data }) => {
-    const u = await currentUser()
+    const u = await learner()
     if (!u) return { ok: false }
     if (!data.entries.length) return { ok: true }
     const [{ db }, { progress }, { and, eq, inArray, sql }] = await Promise.all(

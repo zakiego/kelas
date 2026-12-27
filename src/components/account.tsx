@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react"
@@ -18,6 +19,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { Spinner } from "@/components/ui/spinner"
 import { LanguageSwitch } from "@/components/language"
 import { syncProgress } from "@/hooks/use-progress"
 import { useUi } from "@/i18n"
@@ -29,47 +31,64 @@ import {
   signInGate,
   watchSignOut,
 } from "@/lib/auth-gate"
+import { retrier } from "@/lib/retrier"
 import { getAuthState } from "@/lib/sync"
 import { warmPages } from "@/lib/warm-pages"
 
 type AccountUser = { name: string; email: string; image: string | null }
-type Account = {
+type State = {
+  // The first question to the server is over, with or without an answer.
   ready: boolean
   user: AccountUser | null
-  providers: ("github" | "google")[]
-  signOut: () => Promise<void>
+  // Not there until the server has answered once. Empty means sign-in isn't set up.
+  providers?: ("github" | "google")[]
+  // False while nobody knows whether they're signed in, because the server or its
+  // database didn't answer.
+  checked: boolean
+}
+type Account = State & {
+  reload: () => Promise<void>
+  // False when it didn't work.
+  signOut: () => Promise<boolean>
 }
 
+const nobody: State = { ready: false, user: null, checked: false }
+
 const AccountContext = createContext<Account>({
-  ready: false,
-  user: null,
-  providers: [],
-  signOut: async () => {},
+  ...nobody,
+  reload: async () => {},
+  signOut: async () => false,
 })
 
 export function AccountProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<Omit<Account, "signOut">>({
-    ready: false,
-    user: null,
-    providers: [],
-  })
+  const [state, setState] = useState(nobody)
 
   const router = useRouter()
 
   const load = useCallback(async () => {
     const answer = signInGate()
-    const res = await getAuthState().catch(() => null)
+    const res = await getAuthState({
+      signal: AbortSignal.timeout(10_000),
+    }).catch(() => null)
     // Without an answer, like offline, the gate stays as it was.
-    if (res) answer(!!res.user)
+    if (res && (res.user || res.checked)) answer(!!res.user)
     if (res?.user) warmPages(router)
-    const next = {
-      ready: true,
-      user: res?.user ?? null,
-      providers: res?.providers ?? [],
-    }
-    setState(next)
-    syncProgress(!!next.user)
+    // No answer isn't "signed out", so what was known stays.
+    setState((old) =>
+      res
+        ? { ready: true, ...res }
+        : {
+            ...old,
+            ready: true,
+            user: isSignedIn() ? old.user : null,
+            checked: false,
+          }
+    )
+    if (res?.checked) again.current.done()
+    else again.current.later()
+    syncProgress(res ? !!res.user : isSignedIn())
   }, [router])
+  const again = useRef(retrier(() => void load()))
 
   useEffect(() => {
     if (isSignedIn()) warmPages(router)
@@ -80,14 +99,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   // Every page needs an account, so signing out goes straight to the sign-in page.
   const signOut = useCallback(async () => {
-    await authClient.signOut()
+    const { error } = await authClient.signOut().catch(() => ({ error: true }))
+    if (error) return false
     resetSignIn()
     lockOtherTabs()
     window.location.assign("/login")
+    return true
   }, [])
 
   return (
-    <AccountContext.Provider value={{ ...state, signOut }}>
+    <AccountContext.Provider value={{ ...state, reload: load, signOut }}>
       {children}
     </AccountContext.Provider>
   )
@@ -104,10 +125,13 @@ const initials = (name: string) =>
     .toUpperCase()
 
 export function AccountButton() {
-  const { ready, user, signOut } = useAccount()
+  const { ready, user, checked, signOut } = useAccount()
   const t = useUi().account
+  const [leaving, setLeaving] = useState<"busy" | "failed">()
 
-  if (!ready) return <span className="size-8" aria-hidden="true" />
+  // Someone who got past the gate is never asked to sign in because of an outage.
+  if (!ready || (!user && !checked && isSignedIn()))
+    return <span className="size-8" aria-hidden="true" />
 
   if (!user) {
     return (
@@ -151,11 +175,24 @@ export function AccountButton() {
         <Button
           variant="ghost"
           className="justify-start px-2 font-normal pointer-coarse:h-11"
-          onClick={() => signOut()}
+          disabled={leaving === "busy"}
+          onClick={async () => {
+            setLeaving("busy")
+            if (!(await signOut())) setLeaving("failed")
+          }}
         >
-          <LogOutIcon data-icon="inline-start" />
+          {leaving === "busy" ? (
+            <Spinner data-icon="inline-start" />
+          ) : (
+            <LogOutIcon data-icon="inline-start" />
+          )}
           {t.signOut}
         </Button>
+        {leaving === "failed" && (
+          <p role="alert" className="px-2 pb-1 text-xs text-muted-foreground">
+            {t.signOutFailed}
+          </p>
+        )}
       </PopoverContent>
     </Popover>
   )

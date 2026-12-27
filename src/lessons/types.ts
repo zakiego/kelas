@@ -46,6 +46,8 @@ export type WriteBlock = {
     after?: string
     // Take the place of the files with the same name.
     files?: GivenFile[]
+    // Takes the place of the step's own `web`.
+    web?: string
     expected: string
   }[]
   // TypeScript is stripped before it runs, so ts steps check the types here.
@@ -54,20 +56,49 @@ export type WriteBlock = {
     typed?: string[]
     // Lines TypeScript should accept, or refuse when `bad`. `say` is for the learner.
     probes?: { code: string; bad?: boolean; say: string }[]
+    // The same code with other given code, for an answer that has to keep up with a
+    // change, like one more state in a union. TypeScript should accept it, or refuse
+    // it when `bad`.
+    again?: { before?: string; after?: string; bad?: boolean; say: string }[]
   }
   // For the rare rule that running can't check, like "let the code do the math".
   // Tested against the learner's code without its text and comments.
   needs?: { match: RegExp; say: string }
   // Gives a js step a stand-in web page, with document and localStorage.
   page?: true
+  // Gives an http or js step a small web of its own: hidden code that sets up servers,
+  // caches and browsers with `$web`, see src/lib/web-lite.ts. An http step's text is
+  // read as whole messages then, and a js step gets a `fetch` that asks those servers.
+  // Leave it empty when `sim` does it all. Not for steps with files.
+  web?: string
   // Hidden code that runs last and prints what the learner's code did: what a
   // component shows, what's on the page, or where a cookie goes. It's JavaScript, and
   // Python in a py step.
   sim?: string
+  // The same code once more with a lot of data, where the steps are counted. So an
+  // answer that's right but takes too much work can be told apart. For js steps
+  // without files.
+  work?: Work
   // Draws where keys land. `start` is what to draw before the first run.
   visual?: { kind: "buckets"; fn: string; start: string } | Plot
   // Shown one per wrong try: the idea, then where to look, then nearly there.
   hints: [string, string, string]
+}
+
+// What counts as a step is in src/lib/count-steps.ts.
+export type Work = {
+  // How much data, to finish "With": "1,000 names".
+  when: string
+  // Makes the data, as code that runs first and isn't counted.
+  data?: string
+  // Take the place of the step's own given code.
+  before?: string
+  after?: string
+  expected: string
+  // The steps the solution takes. `pnpm check:lessons` counts them.
+  enough: number
+  // More than this is too many. Leave room for other good ways to write it.
+  most: number
 }
 
 // A chart next to the code. The points are there from the start, everything else
@@ -95,6 +126,7 @@ export type SortBlock = {
   kind: "sort"
   title: string
   question: string
+  code?: Snippet
   // Two or three, named in one to three words.
   groups: [string, string] | [string, string, string]
   items: {
@@ -147,6 +179,8 @@ export type Block =
       kind: "essay"
       title: string
       question: string
+      // What the question is about, like code with a mistake in it.
+      code?: Snippet
       // Every idea a good answer has to cover. Teach them all before this step.
       points: string[]
       sample: string

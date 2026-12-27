@@ -4,6 +4,7 @@ import { FAIL_RUNTIME, faultOf, type Fault } from "./fault"
 import { goToJs } from "./go-lite"
 import { SCRIPT_RUNNER } from "./script-runner"
 import { UI_RUNTIME } from "./ui-lite"
+import { messagesToJs } from "./web-lite"
 
 export type CallResult = { value?: unknown; error?: Fault }
 export type RunResult =
@@ -14,6 +15,16 @@ type ScriptResult = {
   // A promise was made that nothing resolved. That's only a mistake when the output
   // is wrong too.
   pending?: boolean
+  // Only when they were counted.
+  steps?: Steps
+}
+export type Steps = {
+  count: number
+  // It took more than MOST_STEPS and was stopped there.
+  over: boolean
+  // The built-in that more than half of them were in. "copy" is for three dots and
+  // for making a new Set, Map or array out of a list.
+  mostly?: { name: string; count: number }
 }
 // The files of a step by name. It starts with main.js.
 export type Files = Record<string, string>
@@ -90,9 +101,13 @@ export function warmRunner(lang: WriteLang, files = false) {
 }
 
 // Python doesn't come through here, see python-runner.ts.
-function toJs(src: string, lang: WriteLang, sucrase?: Sucrase) {
+function toJs(src: string, lang: WriteLang, sucrase?: Sucrase, web?: string) {
   if (lang === "go") return goToJs(src)
-  if (lang === "http") return headersToJs(src)
+  // Without `web` a step is only about where a cookie goes.
+  if (lang === "http")
+    return web === undefined
+      ? headersToJs(src)
+      : FAIL_RUNTIME + messagesToJs(src, web)
   if (!sucrase) return src
   const { transform } = sucrase
   if (lang === "ts") return transform(src, { transforms: ["typescript"] }).code
@@ -109,13 +124,14 @@ export async function runScript(
   src: string,
   lang: WriteLang,
   sim = "",
-  timeoutMs = 2000
+  timeoutMs = 2000,
+  web?: string
 ) {
   // Outside the try, or a failed download would look like the learner's mistake.
   const sucrase = usesSucrase(lang) ? await loadSucrase() : undefined
   let js: string
   try {
-    js = toJs(src, lang, sucrase)
+    js = toJs(src, lang, sucrase, web)
   } catch (err) {
     return { logs: [], error: faultOf(err) } satisfies ScriptResult
   }
@@ -126,6 +142,35 @@ export async function runScript(
       logs: [],
       error: stopped(timeoutMs),
     }
+  )
+}
+
+// Steps are counted on a program where taking too many is the point, so it needs an
+// end that's the same on every device. A phone gets here well within the two seconds.
+export const MOST_STEPS = 1_000_000
+
+const loadCounter = () =>
+  Promise.race([
+    Promise.all([import("acorn"), import("./count-steps")]),
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("The counter took too long")), SLOWEST)
+    ),
+  ])
+export const warmCounter = () => void loadCounter().catch(() => {})
+
+// Runs a js program and counts its steps. What `data` does is free.
+export async function runCounted(data: string, src: string, timeoutMs = 2000) {
+  const [acorn, { markSteps }] = await loadCounter()
+  const start = `"use strict"\n${data}\n`
+  const whole = start + src
+  return post<ScriptResult>(
+    {
+      mode: "script",
+      src: markSteps(acorn, whole, start.length) ?? whole,
+      most: MOST_STEPS,
+    },
+    timeoutMs,
+    { logs: [], error: stopped(timeoutMs) }
   )
 }
 

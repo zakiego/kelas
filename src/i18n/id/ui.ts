@@ -72,11 +72,11 @@ export const ui: Ui = {
     title: "Kelas: belajar web sambil diutak-atik",
     description:
       "Pelajaran interaktif tentang cara kerja web, lengkap dengan animasi, kuis, dan kode yang bisa langsung dijalankan",
-    landingTitle: "Kelas: paham cara kerja kode dengan mencobanya",
+    landingTitle: "Kelas: kembali ke fundamental",
     landingDescription:
-      "Pelajaran singkat soal hashing, TypeScript, dan Go yang bisa kamu mainkan di browser",
+      "Semua orang bisa bikin software sekarang. Kelas mengajarkan cara kerjanya, lewat pelajaran singkat di browser",
     imageAlt:
-      "Kartu pelajaran Kelas: hello diganti jadi hellp dan hash-nya ikut berubah",
+      "Go back to fundamentals, di sebelah tiga anak tangga putih dan bola biru",
     home: "Beranda",
     paths: "Materi",
     signIn: "Masuk",
@@ -97,6 +97,7 @@ export const ui: Ui = {
     label: "Akun",
     signIn: "Masuk",
     signOut: "Keluar",
+    signOutFailed: "Gagal keluar. Coba lagi",
   },
 
   login: {
@@ -108,19 +109,32 @@ export const ui: Ui = {
     google: "Lanjut dengan Google",
     notAllowed: "Akun ini tidak bisa masuk",
     failed: "Gagal masuk. Coba lagi",
+    down: "Fitur masuk sedang bermasalah. Coba lagi sebentar lagi",
+    unchecked: "Akunmu belum bisa dicek sekarang",
   },
 
   landing: {
-    title: "Paham cara kerja kode dengan mencobanya",
-    subtitle: "Pelajaran singkat langsung di browser",
-    startHashing: "Mulai dari hashing",
+    title: "Kembali ke fundamental",
+    subtitle:
+      "Semua orang bisa bikin software sekarang dan Kelas mengajarkan cara kerjanya",
+    start: "Mulai belajar",
     continueLearning: "Lanjut belajar",
-    seeAll: "Lihat semua materi",
-    pick: "Pilih materi",
+    levels: "Level",
+    steps: {
+      basic: "Pahami idenya",
+      intermediate: "Bangun sendiri",
+      advanced: "Jelaskan alasan pilihanmu",
+    },
+    art: "Tiga anak tangga putih dengan bola biru di salah satunya",
+    tools: "Alatnya ganti tiap tahun",
+    ideas: "tapi ide di baliknya tetap",
+    tryTitle: "Ubah satu huruf dan lihat apa yang terjadi",
+    trySubtitle: "Hash itu sidik jari untuk teks",
+    changed: (n) => `${n} dari 64 karakter berubah`,
+    unchanged: "Ini hash dari hello",
+    goals: "Pilih arah yang kamu mau",
+    end: "Mulai dari langkah pertama",
     madeBy: "Dibuat oleh Zakiego",
-    firstLesson: (title) => `Pelajaran 1 · ${title}`,
-    finishStep: "Selesaikan ini dulu",
-    startLesson: "Mulai pelajaran 1",
   },
 
   home: {
@@ -244,6 +258,21 @@ export const ui: Ui = {
       `Kodemu juga harus benar kalau ${when}. Harusnya ${want ? `tercetak ${want}` : "tidak ada yang tercetak"}, tapi punyamu ${got ? `mencetak ${got}` : "tidak mencetak apa-apa"}`,
     alsoWhenError: (when, want, error) =>
       `Kodemu juga harus benar kalau ${when}. Harusnya ${want ? `tercetak ${want}` : "tidak ada yang tercetak"}, tapi punyamu error: ${error}`,
+    steps: (n) => `${n.toLocaleString("id")} langkah`,
+    stepsOver: (n) => `lebih dari ${n.toLocaleString("id")} langkah`,
+    took: (when, steps) => `Dengan ${when}: ${steps}`,
+    slow: (when, steps, enough) =>
+      `Jawabanmu benar, tapi kerjanya terlalu banyak. Dengan ${when} butuh ${steps}, padahal ${enough} bisa cukup`,
+    slowIn: (name) =>
+      `Kebanyakan ada di dalam ${name}, karena dia juga memeriksa isinya satu per satu`,
+    slowSort: () =>
+      "Kebanyakan untuk mengurutkan, karena sort memeriksa isinya berkali-kali",
+    slowCopy: () =>
+      "Kebanyakan untuk menyalin daftar, karena salinan dibuat satu per satu",
+    workWrong: (when, want, got) =>
+      `Di sini jalan, tapi dengan ${when} tidak. Harusnya tercetak ${want}, tapi punyamu ${got ? `mencetak ${got}` : "tidak mencetak apa-apa"}`,
+    workError: (when, error) =>
+      `Di sini jalan, tapi dengan ${when} jadi error: ${error}`,
   },
 
   essay: {
@@ -385,6 +414,20 @@ export const ui: Ui = {
     insecureNone: () => "Browser menolak cookie SameSite=None tanpa Secure",
     notHeader: (line) =>
       `"${line}" bukan header. Header itu satu baris: namanya, titik dua, lalu isinya`,
+    noFirstLine: () =>
+      "Baris pertamanya belum ada. Request diawali seperti GET /menu, jawaban seperti HTTP/1.1 200 OK",
+    badFirstLine: (line) =>
+      `"${line}" tidak bisa jadi baris pertama. Request diawali seperti GET /menu, jawaban seperti HTTP/1.1 200 OK`,
+    noRequest: () => "Request-nya belum ada. Awalnya seperti GET /menu",
+    noAnswer: () => "Jawabannya belum ada. Awalnya seperti HTTP/1.1 200 OK",
+    methodCase: (method) =>
+      `Server tidak mengenal method ${method}. Method ditulis huruf besar, seperti GET`,
+    spaceBeforeColon: (name) =>
+      `Ada spasi di antara ${name} dan titik duanya. Server menolak yang seperti itu`,
+    headerInBody: (line) =>
+      `"${line}" ada di bawah baris kosong, jadi sekarang dia isi. Header harus di atasnya`,
+    etagQuotes: (value) =>
+      `ETag diapit kutip ganda, seperti "${value.replace(/"/g, "")}"`,
     goQuotes: () => "Teks di Go pakai kutip ganda",
     goOpenText: () => "Ada teks yang belum ditutup kutipnya",
     goHasNo: (word) => `Go tidak punya ${word}`,

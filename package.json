@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "check:lessons": "node scripts/check-lessons.mjs",
     "check:runner": "node scripts/check-runner.mjs",
+    "check:web": "node scripts/check-web.mjs",
     "check:python": "node scripts/check-python.mjs",
     "deploy": "vite build && wrangler deploy"
   },
@@ -20,6 +21,7 @@
     "@anthropic-ai/sdk": "^1.17.0",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource-variable/inter": "^6.0.0",
     "@libsql/client": "^0.18.0",
     "@shadcn/react": "^0.3.1",
     "@tailwindcss/vite": "^4",
@@ -27,6 +29,7 @@
     "@tanstack/react-start": "latest",
     "@ui-sdk/core": "^0.1.0-beta.24",
     "@ui-sdk/react": "^0.1.0-beta.24",
+    "acorn": "^8.19.0",
     "better-auth": "^1.7.29",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

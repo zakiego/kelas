@@ -14,10 +14,17 @@ export const tracks = [
         parts: [{ path: "javascript", levels: ["basic"] }],
       },
       {
+        title: "See how the web works",
+        parts: [{ path: "how-the-web-works", levels: ["basic"] }],
+      },
+      {
         title: "Write real programs",
         parts: [{ path: "javascript", levels: ["intermediate"] }],
       },
-      { title: "Add types", parts: [{ path: "typescript" }] },
+      {
+        title: "Add types",
+        parts: [{ path: "typescript", levels: ["basic"] }],
+      },
       { title: "Build UI", parts: [{ path: "ui-sdk" }] },
       {
         title: "How the web keeps data",
@@ -26,6 +33,10 @@ export const tracks = [
       {
         title: "Log people in",
         parts: [{ path: "jwt" }, { path: "auth" }],
+      },
+      {
+        title: "Go deeper",
+        parts: [{ path: "typescript", levels: ["intermediate", "advanced"] }],
       },
     ],
   },
@@ -56,6 +67,7 @@ export const tracks = [
         parts: [
           { path: "hashing", levels: ["basic"] },
           { path: "hash-tables", levels: ["basic"] },
+          { path: "how-the-web-works", levels: ["basic"] },
           { path: "jwt" },
         ],
       },
@@ -81,6 +93,7 @@ export const tracks = [
           { path: "go" },
         ],
       },
+      { title: "Answer requests", parts: [{ path: "how-the-web-works" }] },
       {
         title: "Find data fast",
         parts: [
@@ -102,15 +115,20 @@ export const tracks = [
     stages: [
       {
         title: "Write code",
+        parts: [{ path: "python", levels: ["basic"] }],
+      },
+      {
+        title: "Learn from examples",
+        parts: [{ path: "machine-learning" }],
+      },
+      // The path after it is written in JavaScript.
+      {
+        title: "Add JavaScript",
         parts: [{ path: "javascript", levels: ["basic"] }],
       },
       {
         title: "Use it well",
         parts: [{ path: "how-llms-work", levels: ["basic"] }],
-      },
-      {
-        title: "Learn from examples",
-        parts: [{ path: "machine-learning" }],
       },
       {
         title: "Write real programs",

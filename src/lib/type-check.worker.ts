@@ -63,13 +63,35 @@ function program(main: string) {
 }
 
 const say = (d: ts.Diagnostic): Fault => {
-  const text = ts.flattenDiagnosticMessageText(d.messageText, "\n")
+  // The whole message, because the reason is often in its last line. Every line has a
+  // code of its own, which the translation goes by.
+  const lines: { code: number; messageText: string }[] = []
+  const add = (m: ts.DiagnosticMessageChain, deep: number) => {
+    lines.push({
+      code: m.code,
+      messageText: "  ".repeat(deep) + m.messageText,
+    })
+    m.next?.forEach((next) => add(next, deep + 1))
+  }
+  if (typeof d.messageText === "string")
+    lines.push({ code: d.code, messageText: d.messageText })
+  else add(d.messageText, 0)
+  // A long one says the same thing about every layer, and a function with more than one
+  // way to call it says it for each. The ends say the most.
+  const NO_OVERLOAD = 2769
+  const head = d.code === NO_OVERLOAD ? 1 : 2
+  const shown =
+    lines.length > 4 ? [...lines.slice(0, head), ...lines.slice(-2)] : lines
   const line = d.file
     ? d.file.getLineAndCharacterOfPosition(d.start ?? 0).line + 1
     : 0
   return {
     key: "line",
-    args: [String(line), String(d.code), text.split("\n")[0]],
+    args: [
+      String(line),
+      shown.map((l) => l.code).join(),
+      shown.map((l) => l.messageText).join("\n"),
+    ],
   }
 }
 
@@ -113,7 +135,8 @@ function check({ src, typed = [], probes = [] }: TypeRequest): TypeResult {
     main += `;{\n${p}\n}\n`
     return [from, main.length]
   })
-  const p = program(main)
+  // Makes it a module, so `await` works at the top like it does when it runs.
+  const p = program(`${main}export {}\n`)
   const file = p.getSourceFile("/main.ts")!
   const found = [
     ...p.getSyntacticDiagnostics(file),

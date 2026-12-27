@@ -5,6 +5,8 @@ import { BlockView } from "@/components/lesson/block-view"
 import { EssayBlock } from "@/components/lesson/essay-block"
 import { figures as auth } from "@/components/lesson/figures/auth"
 import { figures as basics } from "@/components/lesson/figures/basics"
+import { figures as jwt } from "@/components/lesson/figures/jwt"
+import { figures as tables } from "@/components/lesson/figures/tables"
 import { LessonFooter } from "@/components/lesson/focus-player"
 import { Quiz } from "@/components/lesson/quiz"
 import { SortBlock } from "@/components/lesson/sort-block"
@@ -86,6 +88,27 @@ const longSort: Sort = {
   hint: "Who has to know it?",
 }
 
+// The learner's answer is right either way, so try a quick one and a slow one.
+const counted: Block = {
+  kind: "write",
+  title: "Counted steps",
+  prompt: "Print the first name that's in `names` twice",
+  lang: "js",
+  before: 'const names = ["ana", "budi", "eka", "budi"]',
+  solution:
+    "const seen = new Set()\nfor (const name of names) {\n  if (seen.has(name)) {\n    console.log(name)\n    break\n  }\n  seen.add(name)\n}",
+  expected: "budi",
+  work: {
+    when: "1,000 names",
+    data: "const names = Array.from({ length: 1000 }, (_, i) => `guest ${i}`)\nnames[999] = names[998]",
+    before: "",
+    expected: "guest 998",
+    enough: 1000,
+    most: 4000,
+  },
+  hints: ["One", "Two", "Three"],
+}
+
 const noop = () => {}
 
 const sections: { id: string; title: string; body: ReactNode }[] = [
@@ -141,6 +164,19 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
           <SortBlock block={sort} done onDone={noop} />
         </State>
       </div>
+    ),
+  },
+  {
+    id: "counted",
+    title: "Counted steps",
+    body: (
+      <BlockView
+        block={counted}
+        index={0}
+        lessonKey="dev/counted"
+        done={false}
+        onDone={noop}
+      />
     ),
   },
   {
@@ -227,6 +263,17 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <div className="flex max-w-2xl flex-col gap-6">
         {Object.entries(auth).map(([name, Figure]) => (
+          <Figure key={name} />
+        ))}
+      </div>
+    ),
+  },
+  {
+    id: "hash-table-and-jwt-figures",
+    title: "Hash table and JWT figures",
+    body: (
+      <div className="flex max-w-2xl flex-col gap-6">
+        {Object.entries({ ...tables, ...jwt }).map(([name, Figure]) => (
           <Figure key={name} />
         ))}
       </div>

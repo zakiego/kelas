@@ -41,8 +41,12 @@ Swapping a `write` step for a choice never makes it easier. The options have to 
 - Use a typed question only when writing the code is what teaches the idea, see [Pick the step type](#pick-the-step-type). Nobody should have to type a label or copy a value. Zaki, about a step that wanted an array of "rule" and "examples": "Ini aneh deh soalnya, mestinya pilihan aja".
 - Typed questions start from an empty editor. The prompt says what the result should do, never which word to type.
 - Ask about a situation the text didn't show. If copying the example passes, it's not a question.
-- Every sign and method a solution needs has to be shown before it: in an earlier step, in JavaScript Basic, or in the prompt. The check does this for `js` ✓. For the other languages, look yourself.
+- Every sign and method a solution needs has to be shown before it: in an earlier step, in JavaScript Basic, or in the prompt. The check does this for `js` and `py` ✓. For the other languages, look yourself.
+- An `http` step prints what happens in a sentence: who asked the server again, what Budi sees, which page may read the answer. Never print the header back. Several headers can be right, and the learner has to see what a wrong one does.
 - Check code by running it, with `cases` whose values aren't on screen ✓. A step can only go without when nothing could change, like a fixed line of text.
+- A `ts` step checks the types too, not only the output. Write `probes` for what should fit and what shouldn't, with `any` in mind. When the answer has to keep up with a change, like a new status, add `again`: the same answer with other given code. Use `needs` to refuse `any` only where it would dodge the point.
+- A Python step needs other answers in `scripts/tries`: at least two that are right in another way, and two wrong ones beginners really write ✓. The check grades them all. It finds cases that are missing better than reading does.
+- When being quick is the point, give the step `work`: the answer runs again with a lot of data, and its steps are counted, see the README. Say in the prompt that it has to be quick, or a right answer that fails feels like a trick. Put a slow answer, other right ones and wrong ones in `scripts/tries` ✓, and leave room in `most` for every good way to write it.
 - Quiz options have to be things a real beginner would believe. Each wrong one is a known mistake, not a joke.
 - Spread the right answers over the positions. In a level with four quizzes or more, no position may hold more than 60% of them ✓.
 - Quizzes and sorting steps can be passed by trying, so they never carry a level alone.
