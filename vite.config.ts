@@ -4,6 +4,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { codeColors } from "./scripts/code-colors/plugin"
+import { keepFiles } from "./scripts/keep-files"
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -13,5 +14,6 @@ export default defineConfig({
     tailwindcss(),
     tanstackStart(),
     viteReact(),
+    keepFiles(),
   ],
 })
