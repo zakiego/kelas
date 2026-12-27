@@ -16,7 +16,7 @@ import {
   elementsIn,
   isHidden,
   PageElement,
-  PageField,
+  type PageField,
   PageEvent,
   pressKey,
   readHtml,

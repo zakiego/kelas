@@ -336,7 +336,8 @@ function makeStyle(node: PageElement) {
       }
     },
   }
-  return new Proxy(methods as typeof methods & Record<string, unknown>, {
+  const all: typeof methods & Record<string, unknown> = methods
+  return new Proxy(all, {
     get: (_, key: string) =>
       key in methods
         ? methods[key as keyof typeof methods]
@@ -433,7 +434,8 @@ export class PageElement extends PageNode {
     }
   }
   get dataset() {
-    return new Proxy({} as Record<string, string | undefined>, {
+    const all: Record<string, string | undefined> = {}
+    return new Proxy(all, {
       get: (_, key: string) => this.attrs.get(`data-${kebab(key)}`),
       set: (_, key: string, value) => {
         this.setAttribute(`data-${kebab(key)}`, value)
@@ -636,8 +638,9 @@ export class PageField extends PageElement {
     if (box) return this.getAttribute("value") ?? "on"
     return this.#value ?? this.defaultValue
   }
-  set value(given) {
-    const text = String(given ?? "")
+  // Anything can be put here, also nothing.
+  set value(given: string) {
+    const text = String((given as unknown) ?? "")
     if (this.localName === "select") {
       for (const o of this.options) o.selected = o.value === text
       return
@@ -836,7 +839,7 @@ function moveFocus(from: PageElement, back: boolean) {
 
 // --- The page ---
 
-const TAGS = {
+const TAGS: Partial<Record<string, typeof PageElement>> = {
   input: PageField,
   select: PageField,
   textarea: PageField,
@@ -870,8 +873,8 @@ export class PageDocument extends PageNode {
     return true
   }
   createElement(name: string) {
-    const Kind = TAGS[name.toLowerCase() as keyof typeof TAGS] ?? PageElement
-    return new Kind(name.toLowerCase(), this) as PageElement
+    const Kind = TAGS[name.toLowerCase()] ?? PageElement
+    return new Kind(name.toLowerCase(), this)
   }
   createElementNS(ns: string, name: string) {
     return ns === HTML
@@ -915,7 +918,8 @@ function fits(node: PageElement, part: string): boolean {
   while (rest) {
     const m = PART.exec(rest)
     if (!m) throw new Error(`Can't read the selector ${part}`)
-    const [all, tag, id, cls, attr, how, want, not, state] = m
+    const [all, tag, id, cls, attr, how, want] = m
+    const [not, state] = m.slice(7) as (string | undefined)[]
     rest = rest.slice(all.length)
     const has = attr ? node.getAttribute(attr) : null
     const ok = tag
@@ -1003,18 +1007,22 @@ const unsafe = (text: string) =>
 // guess like a browser does.
 export function readHtml(html: string, doc: PageDocument) {
   const top = doc.createDocumentFragment()
+  type Pieces = (string | undefined)[]
   let at: PageNode = top
   const PIECE =
     /<!--([\s\S]*?)-->|<!doctype[^>]*>|<\/([\w-]+)>|<([\w-]+)((?:\s+[\w:-]+(?:=(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>|([^<]+)/gi
-  for (const [, comment, end, tag, attrs, shut, text] of html.matchAll(PIECE)) {
+  for (const found of html.matchAll(PIECE)) {
+    const [, comment, end, tag, attrs = "", shut, text] = found as Pieces
     if (comment !== undefined) at.appendChild(doc.createComment(comment))
     else if (end) at = at.parentNode ?? top
     else if (tag) {
       const node = doc.createElement(tag)
-      for (const [, name, a, b, c] of attrs.matchAll(
+      for (const one of attrs.matchAll(
         /([\w:-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g
-      ))
+      )) {
+        const [, name = "", a, b, c] = one as Pieces
         node.setAttribute(name, unsafe(a ?? b ?? c ?? ""))
+      }
       at.appendChild(node)
       if (!shut && !VOID.test(tag)) at = node
     } else if (text) at.appendChild(doc.createTextNode(unsafe(text)))

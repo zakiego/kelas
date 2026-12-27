@@ -36,7 +36,8 @@ export function LiveApp({
 
   useEffect(() => {
     if (!doc || src === undefined) return
-    let gone = false
+    const life = { over: false }
+    const isOver = () => life.over
     let page: LivePage | undefined
     const copy = startCopy(doc, (event) => page?.send(event))
     setFault(undefined)
@@ -46,21 +47,21 @@ export function LiveApp({
       )
       const { web } = step.current
       const made = await readyReact({ src, block: step.current, files, web })
-      if (gone) return
+      if (isOver()) return
       if (made.error) return setFault(made.error)
       const opened = await openLive(made.files, made.main, {
         changes: copy.apply,
         flaw: setFault,
       })
-      if (gone) return opened.close()
+      if (isOver()) return opened.close()
       page = opened
       setState({ is: "on" })
     }
     open().catch(() => {
-      if (!gone) setState({ is: "offline" })
+      if (!isOver()) setState({ is: "offline" })
     })
     return () => {
-      gone = true
+      life.over = true
       copy.stop()
       page?.close()
     }
