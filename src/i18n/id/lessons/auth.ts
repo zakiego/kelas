@@ -9,7 +9,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
   levels: {
     basic: {
       goal: "mengenali siapa yang meminta dan memilih tempat menyimpan login",
-      needs: "Apa itu JWT",
+      needs: "Apa itu JWT, dan cara memakai Map",
     },
     intermediate: { goal: "melindungi login dari script jahat dan situs lain" },
     advanced: { goal: "merancang login dan menjelaskan alasan tiap pilihan" },

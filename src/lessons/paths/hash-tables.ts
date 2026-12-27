@@ -241,7 +241,7 @@ export const hashTables = definePath({
     {
       id: "intermediate",
       goal: "build a hash table yourself, with room for keys that clash",
-      needs: "What a hash is",
+      needs: "How a small hash picks a box",
       lessons: [
         {
           slug: "put",

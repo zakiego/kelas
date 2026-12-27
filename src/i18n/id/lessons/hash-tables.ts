@@ -10,7 +10,7 @@ export const hashTables: LessonTexts["paths"]["hash-tables"] = {
     },
     intermediate: {
       goal: "membuat hash table sendiri, dengan tempat untuk key yang bentrok",
-      needs: "Apa itu hash",
+      needs: "Cara hash kecil memilih kotak",
     },
   },
   lessons: {
