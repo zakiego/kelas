@@ -11,6 +11,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 - **Paths and levels**: a path is one subject with up to three levels: Basic, Intermediate and Advanced. Any level can be started right away. Inside one, a lesson opens once the one before it is passed.
 - **Checkpoints**: every level ends with one small, real task. It's open from the start, so someone who knows the subject can pass it and move on.
 - **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, sort cards into groups, write a line or two of code from an empty editor, or explain it in your own words and have AI check it.
+- **Pages in the browser**: an HTML and CSS step shows the learner's page next to the editor while they type, and what a screen reader says about it. The page is in a frame where nothing can run or load.
 - **Code in the browser**: JavaScript, TypeScript, Python, SQL, small Go snippets, React and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
 
 ## Stack
@@ -28,7 +29,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check:lessons` checks the lessons, `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), and `pnpm check:sql` the SQL runner.
+`pnpm check:lessons` checks the lessons, `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), and `pnpm check:sql` the SQL runner.
 
 ## Add a path
 
@@ -131,6 +132,47 @@ A path can be done in Python and in JavaScript, like machine learning. The learn
 After a Run the learner can use the component for real (`live-app.tsx`). It runs in a worker of its own on the real clock, and `live-copy.ts` makes the same elements in a `PageFrame` and sends clicks and keys back. The learner's code never leaves the worker. That worker is made from a `data:` address, so its origin is nobody's: it can't read what the app keeps, and a request to the app comes without cookies. Keep it that way, a `blob:` worker has the app's own origin.
 
 The editor suggests names from the given code and from the lists in `src/lib/suggest-words.ts`. When a lesson needs a method or a component that isn't listed there, add it.
+
+### Pages
+
+`lang: "html"` is a page that's live while the learner types. They write `index.html`, or `style.css` when `file` says so, and the other one can be in `files`. `look` says what to check:
+
+- `checks` are questions to the page, with what's wrong when the answer is no. The first no is told. A question gets `page`, from `src/lib/page-check.ts`: `role("link", /menu/i)` is what a screen reader finds, `box`, `row`, `gap` and `fits` are about where things are, `css` and `contrast` about how they look, and `during("focus-visible", el, ...)` and `scrolled(500, ...)` ask it in another state. Never look at the text of the code.
+- A question can have a setting of its own: `at` is a screen width, `text: 2` is somebody with text twice as big, and `swap` puts other words in the same page, like a much longer name. The page then shows it the way it went wrong.
+- `widths` is for steps about layout. The learner can drag between the narrowest and the widest, and every question without its own `at` has to hold at each of them.
+- `whole` is for a step about the file itself. Without a viewport line a phone shows it as a tiny desktop page, like a real phone does. `quiet` leaves out the screen reader text.
+
+A question is written down as text while building, so it can only use `page` and what's inside it. Photos come from `src/lib/page-pics.ts` by file name.
+
+```ts
+lang: "html",
+solution: "<h1>Kites by Pak Tarno</h1>",
+look: {
+  checks: [
+    {
+      say: "A screen reader finds no heading on this page",
+      ok: (page) => page.role("heading").length > 0,
+    },
+  ],
+},
+```
+
+`scripts/tries/html.mjs` holds other right and wrong answers, at least two of each. A wrong one can be `{ src, say }`, with the number of the check that should fail. `pnpm check:html` lays them all out in Chrome and in Safari's engine at the same time, because only a browser knows where things are and the two differ. `--only=html/headings` does one lesson.
+
+A path with html steps gets `src/lib/page-kit.ts` with its steps, like Python does. Other paths download none of it.
+
+### A page in a frame
+
+`src/components/lesson/page-frame.tsx` shows a page that isn't ours. Treat what's in it as written by an attacker. These stop it, and each one is enough for most of it:
+
+- The frame has `sandbox="allow-same-origin"` and nothing else, so no script runs, no form is sent and no tab opens. The app can read the page, and the page can't do anything back.
+- Its own `Content-Security-Policy` allows styles from the page and pictures that are part of it. Nothing else loads, from anywhere.
+- `src/lib/page-dom.ts` makes every element and attribute again, and only the ones on its lists. A link gets an address that goes nowhere, except one to another part of the same page.
+- `src/server.ts` sends `frame-src 'none'` with every page, so no frame in the app can go to an address.
+
+`pnpm check:html` tries about 65 ways to load, run or leave, also without the lists, and counts what arrives. Add yours there when you change any of this.
+
+With `listens`, Safari also calls listeners the app adds from outside. That needs `allow-scripts`, so the policy is all that's left against scripts. Only use it for nodes the app made itself.
 
 An `essay` step has a question, the key points a good answer must cover and a sample answer. The server grades it in `src/lib/essay.server.ts`. Ask about a situation, not a definition, and only list key points the lesson has already taught. Swap a step in place or add a new lesson before the checkpoint. Don't insert a step into an existing lesson.
 

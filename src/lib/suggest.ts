@@ -1,6 +1,7 @@
 import { readCode, type CodeType } from "./code-names"
 import { lastIndex, lex, type Token } from "./code-tokens"
 import type { GivenTable } from "@/lessons/types"
+import { pages } from "./page"
 import { python } from "./python"
 import { sql } from "./sql"
 import {
@@ -19,6 +20,8 @@ type Part = {
   before?: string
   after?: string
   lang?: string
+  // The step's other file, when what's in it is worth suggesting.
+  other?: string
   // The tables on screen, for sql.
   tables?: readonly GivenTable[]
 }
@@ -32,9 +35,19 @@ const NAMING = /^(?:const|let|var|function|class|type|interface)$/
 
 // Names for the word being typed, one name at a time. It only reads code the learner
 // can see, so never pass it a step's solution, hints or cases.
-export function suggest({ src, caret, before, after, lang, tables }: Part) {
+export function suggest({
+  src,
+  caret,
+  before,
+  after,
+  lang,
+  other,
+  tables,
+}: Part) {
   if (lang === "py")
     return python()?.suggest({ src, caret, before, after }) ?? null
+  if (lang === "html" || lang === "css")
+    return pages()?.suggest[lang]({ src, caret, before, after, other }) ?? null
   if (lang === "sql")
     return sql()?.suggest({ src, caret, before, after, tables }) ?? null
   if (!lang || !LANGS.includes(lang)) return null

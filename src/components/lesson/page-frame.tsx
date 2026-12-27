@@ -5,6 +5,7 @@ import {
   useState,
   type CSSProperties,
 } from "react"
+import { EMPTY_PAGE } from "@/lib/page-dom"
 import { cn } from "@/lib/utils"
 
 type Props = {
@@ -26,16 +27,6 @@ type Props = {
   // Needs a height, so nothing moves when the page arrives.
   className?: string
 }
-
-// Nothing loads, nothing runs, and no form or link leads out. The base sends every link
-// to a new tab, and the sandbox has no permission to open one.
-const SHELL = `<!doctype html>
-<html><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
-<base target="_blank">
-<style>:where(html) { background: #fff; color-scheme: light }</style>
-<style id="css"></style>
-</head><body></body></html>`
 
 // A page of its own inside a lesson. Scripts can't run in it and it can't load or reach
 // anything, see README.md under "A page in a frame".
@@ -92,7 +83,7 @@ export function PageFrame({
           }
           allow=""
           referrerPolicy="no-referrer"
-          srcDoc={SHELL}
+          srcDoc={EMPTY_PAGE}
           onLoad={(e) => {
             const doc = e.currentTarget.contentDocument
             const style = doc?.getElementById("css")

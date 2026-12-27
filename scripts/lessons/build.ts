@@ -2,7 +2,9 @@ import startSqlite from "@sqlite.org/sqlite-wasm"
 import { createHighlighterCoreSync } from "shiki/core"
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 import bash from "shiki/dist/langs/bash.mjs"
+import css from "shiki/dist/langs/css.mjs"
 import go from "shiki/dist/langs/go.mjs"
+import html from "shiki/dist/langs/html.mjs"
 import javascript from "shiki/dist/langs/javascript.mjs"
 import python from "shiki/dist/langs/python.mjs"
 import rust from "shiki/dist/langs/rust.mjs"
@@ -25,13 +27,15 @@ import { writeTable } from "@/lib/sql-table"
 
 const highlighter = createHighlighterCoreSync({
   themes: [vitesseLight],
-  langs: [bash, go, javascript, python, rust, sql, tsx],
+  langs: [bash, css, go, html, javascript, python, rust, sql, tsx],
   engine: createJavaScriptRegexEngine(),
 })
 
 const LANGS = new Set([
   "bash",
+  "css",
   "go",
+  "html",
   "javascript",
   "js",
   "python",
@@ -126,8 +130,11 @@ function withRows(block: Block): Block {
   return tables.length ? ({ ...out, tables } as Block) : out
 }
 
-// JSON, plus the patterns in `needs`, which JSON doesn't have.
+// JSON, plus what JSON doesn't have: the patterns in `needs`, and the questions an html
+// step asks its page. Those are written down as text, so they can't use anything from
+// around them.
 function toCode(value: unknown): string {
+  if (typeof value === "function") return `(${value})`
   if (value instanceof RegExp) return String(value)
   if (Array.isArray(value)) return `[${value.map(toCode).join()}]`
   if (value && typeof value === "object")
@@ -139,7 +146,8 @@ function toCode(value: unknown): string {
 }
 
 const hasPython = (b: Block) =>
-  b.kind === "write" && (b.lang === "py" || !!b.python)
+  b.kind === "write" && (b.lang === "py" || (b.lang !== "html" && !!b.python))
+const hasPage = (b: Block) => b.kind === "write" && b.lang === "html"
 const hasReact = (b: Block) => b.kind === "write" && b.lang === "jsx"
 const hasSql = (b: Block) => b.kind === "write" && b.lang === "sql"
 
@@ -164,6 +172,9 @@ function levelFile({ lessons }: Level) {
     ),
     ...(lessons.some((l) => l.blocks.some(hasPython))
       ? [`export { pythonKit } from "/src/lib/python-kit.ts"`]
+      : []),
+    ...(lessons.some((l) => l.blocks.some(hasPage))
+      ? [`export { pageKit } from "/src/lib/page-kit.ts"`]
       : []),
     ...(lessons.some((l) => l.blocks.some(hasReact))
       ? [`export { reactKit } from "/src/lib/react-kit.ts"`]
