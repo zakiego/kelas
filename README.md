@@ -16,7 +16,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 - [TanStack Start](https://tanstack.com/start) on Cloudflare Workers
 - [shadcn/ui](https://ui.shadcn.com) on the [ui-sdk](https://ui-sdk.dev) base, Tailwind CSS 4
-- [Shiki](https://shiki.style) for code colors (server side), [sugar-high](https://sugar-high.vercel.app) for the editor, [Sucrase](https://sucrase.io) to strip TypeScript types
+- [Shiki](https://shiki.style) for the colors of code samples (while building, see `scripts/code-colors`), [sugar-high](https://sugar-high.vercel.app) for the editor, [Sucrase](https://sucrase.io) to strip TypeScript types
 
 ## Run it
 

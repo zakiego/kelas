@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react"
-import { Link } from "@tanstack/react-router"
+import { Link, useRouter } from "@tanstack/react-router"
 import { LogOutIcon } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -22,8 +22,15 @@ import { LanguageSwitch } from "@/components/language"
 import { syncProgress } from "@/hooks/use-progress"
 import { useUi } from "@/i18n"
 import { authClient } from "@/lib/auth-client"
-import { resetSignIn } from "@/lib/auth-gate"
+import {
+  isSignedIn,
+  lockOtherTabs,
+  resetSignIn,
+  signInGate,
+  watchSignOut,
+} from "@/lib/auth-gate"
 import { getAuthState } from "@/lib/sync"
+import { warmPages } from "@/lib/warm-pages"
 
 type AccountUser = { name: string; email: string; image: string | null }
 type Account = {
@@ -47,8 +54,14 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     providers: [],
   })
 
+  const router = useRouter()
+
   const load = useCallback(async () => {
+    const answer = signInGate()
     const res = await getAuthState().catch(() => null)
+    // Without an answer, like offline, the gate stays as it was.
+    if (res) answer(!!res.user)
+    if (res?.user) warmPages(router)
     const next = {
       ready: true,
       user: res?.user ?? null,
@@ -56,16 +69,20 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     }
     setState(next)
     syncProgress(!!next.user)
-  }, [])
+  }, [router])
 
   useEffect(() => {
+    if (isSignedIn()) warmPages(router)
     load()
-  }, [load])
+  }, [load, router])
+
+  useEffect(() => watchSignOut(load), [load])
 
   // Every page needs an account, so signing out goes straight to the sign-in page.
   const signOut = useCallback(async () => {
     await authClient.signOut()
     resetSignIn()
+    lockOtherTabs()
     window.location.assign("/login")
   }, [])
 

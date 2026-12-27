@@ -119,6 +119,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Popups (suggestions, menus, tooltips) are in the browser's top layer, so they always show over the window. The Ask AI pill does too.
   - Escape closes it from anywhere but the lesson's own text fields, where Escape belongs to the field.
   - The input has no minimum height. One line is exactly its text plus the same padding above and below, so the text lines up with the send button. The old `min-h-10` was taller than the line, and the extra space went under the text. The send button stays next to the last line.
+- 2026-12-27, page changes: a page never waits for a server call it can do without. Zaki: "Perpindahan pagenya terasa lemot, statemya memang terubah tapi pagenya belum". The rest of this entry is the agent's pick, not Zaki's.
+  - The highlighted tab follows the page on screen, not the URL, so both change together. When a wait can't be avoided, the tapped tab lights up at once and a thin line shows at the top after 100 ms. No full-screen spinner.
+  - The colors of code samples are worked out while building (`scripts/code-colors`) and come with the lesson's code, so a lesson opens without the server.
+  - A lesson that was just opened is there right away. Only moving between steps slides.
 - 2026-12-27, reviewing a finished lesson: every step starts empty. Zaki: "kalau review ulang, ya hapus jawaban yang bebar", with phone screenshots of a write step and a quiz that already showed the right answer. The rest of this entry is the agent's pick, not Zaki's.
   - A review is opening a lesson that's already finished. Each step looks like the first time: empty editor, nothing picked, no hints, no sample answer, bucket drawings at their start. The one exception is text that isn't right yet, see unfinished answers.
   - Saved progress never changes in a review, so nothing locks again and Home, Roadmap and the path page stay the same.

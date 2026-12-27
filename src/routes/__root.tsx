@@ -7,6 +7,7 @@ import {
   useMatch,
 } from "@tanstack/react-router"
 import { AccountProvider } from "@/components/account"
+import { NavProgress } from "@/components/nav-progress"
 import { Button } from "@/components/ui/button"
 import { LangProvider, langContext, uiIn, useUi } from "@/i18n"
 import { requireSignIn } from "@/lib/auth-gate"
@@ -16,11 +17,11 @@ import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.w
 
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
-    const [context] = await Promise.all([
+    const [context, signedIn] = await Promise.all([
       langContext(),
       requireSignIn(location),
     ])
-    return context
+    return { ...context, signedIn }
   },
   loader: () => loadCodeSize(),
   // Later changes go straight to <html>, so there's nothing to load again.
@@ -81,6 +82,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <NavProgress />
         <LangProvider lang={lang}>
           <AccountProvider>{children}</AccountProvider>
         </LangProvider>

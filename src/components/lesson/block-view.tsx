@@ -9,14 +9,12 @@ import { WriteBlock } from "./write-block"
 import { useLang } from "@/i18n"
 import { stepDraftKey } from "@/lib/drafts"
 import type { Block } from "@/lessons/types"
-import type { LessonTokens } from "@/lib/highlight"
 
 type Props = {
   block: Block
   index: number
   // Like "hashing/what". Essay steps need it to ask the server for a check.
   lessonKey: string
-  tokens?: LessonTokens
   done: boolean
   kept?: Kept
   onKeep?: (kept: Kept) => void
@@ -29,7 +27,6 @@ export function BlockView({
   block,
   index,
   lessonKey,
-  tokens = {},
   done,
   kept,
   onKeep,
@@ -45,7 +42,6 @@ export function BlockView({
           body={block.body}
           figure={block.figure}
           code={block.code}
-          lines={tokens[`${index}:code`]}
           done={done}
           hideButton={hideReadButton}
           onDone={onDone}
@@ -79,7 +75,6 @@ export function BlockView({
         <Quiz
           question={block.question}
           code={block.code}
-          lines={tokens[`${index}:code`]}
           options={block.options}
           answer={block.answer}
           why={block.why}
