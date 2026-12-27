@@ -49,38 +49,6 @@ export function useFlip<T extends HTMLElement>(ms = 560) {
   return { ref, snapshot }
 }
 
-const HEX = "0123456789abcdef"
-
-// Random characters that settle into `text` from left to right.
-export function useScramble(text: string, run = true) {
-  const [shown, setShown] = useState(text)
-
-  useLayoutEffect(() => {
-    if (!run || reduceMotion()) {
-      setShown(text)
-      return
-    }
-    const frames = 14
-    let f = 0
-    const draw = () => {
-      const settled = Math.floor((f / frames) * text.length)
-      let rest = ""
-      for (let i = settled; i < text.length; i++)
-        rest += HEX[Math.floor(Math.random() * 16)]
-      setShown(text.slice(0, settled) + rest)
-    }
-    draw()
-    const id = setInterval(() => {
-      f++
-      draw()
-      if (f >= frames) clearInterval(id)
-    }, 40)
-    return () => clearInterval(id)
-  }, [text, run])
-
-  return shown
-}
-
 // Counts up from 0 to `to` with an ease-out.
 export function useCountUp(to: number, ms = 700) {
   const [n, setN] = useState(0)

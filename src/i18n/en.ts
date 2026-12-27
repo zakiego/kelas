@@ -323,72 +323,108 @@ export const en = {
   figures: {
     replay: "Replay",
     fingerprint: {
-      rows: [
-        { label: "hi", size: "2 letters" },
-        { label: "a sentence", size: "24 letters" },
-        { label: "a whole book", size: "500,000 letters" },
-      ],
       captions: [
-        "Three inputs, very different sizes",
-        "hi comes out as 64 characters",
-        "A sentence: also 64",
-        "A whole book: still 64",
+        "Three texts, from tiny to huge. Each card is the same size",
+        "hi has 2 characters, and its hash has 64",
+        "A sentence with 24 characters: also 64",
+        "A whole book with 500,000 characters: still 64",
       ],
       actions: ["Hash hi", "Hash the sentence", "Hash the book"],
+      alt: [
+        "A tiny note that says hi, a page with a sentence and a huge book stand behind three empty cards of the same size",
+        "The tiny note presses its finger on the first card and leaves a fingerprint",
+        "The page leaves its own fingerprint on the second card, just as big",
+        "The huge book leaves its own fingerprint on the third card, still just as big",
+      ],
+      book: ["a book", "500,000", "characters"],
+      size: "64 characters",
     },
     same: {
       captions: [
-        "Hash cat a few times",
-        "First time",
-        "Second time: the same hash",
-        "Third time: still the same",
+        "The recipe is cat, and the ingredients are its letters",
+        "The first cake, with its hash on top",
+        "The same recipe again gives the same cake",
+        "And again. It never comes out different",
       ],
-      actions: ["Hash cat", "Hash it again", "One more time"],
-      match: "Same as the first",
+      actions: ["Bake cat", "Bake it again", "One more time"],
+      alt: [
+        "A recipe that says cat stands next to three jars, c, a and t, and an oven. Three plates are empty",
+        "The letters go into the oven and a cake comes out. The pattern on top is the hash of cat",
+        "A second cake comes out with exactly the same pattern",
+        "A third cake comes out, the same as the other two",
+      ],
     },
     change: {
-      before: "Two copies of hello, the same hash",
-      after: (moved: number) =>
-        `One letter changed, ${moved} of 12 characters moved`,
-      action: "Change o to p",
-      undo: "Change it back",
+      captions: (moved: number) => [
+        "Two notes that both say hello, with the same hash",
+        "Now one letter is different: hello and hellp",
+        `One letter changed, and ${moved} of 64 characters in the hash are different`,
+      ],
+      actions: ["Change o to p", "Hash it again"],
+      alt: [
+        "Two notes look exactly alike, and so do their fingerprints",
+        "The second note now says hellp, and its card is empty",
+        "The second note leaves a fingerprint that looks nothing like the first",
+      ],
     },
     oneWay: {
       captions: [
-        "Turn hello into a hash",
-        "Text to hash: easy",
-        "Hash back to text: no way",
+        "The letters of hello are the fruit",
+        "Text to hash is easy, like fruit to smoothie",
+        "Hash back to text: no blender can do that",
       ],
-      actions: ["Hash it", "Now go back"],
-      works: "Works",
-      impossible: "Not possible",
+      actions: ["Blend it", "Now go back"],
+      alt: [
+        "Five pieces of fruit with the letters of hello lie in a bowl next to a blender and an empty glass",
+        "The fruit went through the blender and the glass is full of smoothie. The hash of hello is on it",
+        "An arrow from the glass back to the bowl is crossed out. There's only a question mark in the bowl",
+      ],
     },
     letters: {
-      start: "Every letter has its own number",
-      is: (letter: string, code: number) => `${letter} is ${code}`,
-      show: (letter: string) => `Show ${letter}`,
+      captions: [
+        "26 seats, one for every letter from a to z",
+        "c always sits in seat 99",
+        "a sits in seat 97",
+        "t sits in seat 116",
+      ],
+      actions: ["Seat c", "Seat a", "Seat t"],
+      alt: [
+        "The letters c, a and t stand in front of rows of cinema seats, numbered from 97 to 122",
+        "c sits in seat 99, the third seat",
+        "a sits in seat 97, the very first seat",
+        "t sits in seat 116, further back",
+      ],
     },
     buckets: {
-      captions: (
-        word: string,
-        sum: number,
-        size: number,
-        times: number,
-        box: number
-      ) => [
+      captions: (word: string, sum: number, rounds: number, box: number) => [
         `Which box does ${word} go in?`,
         "Each letter is a number",
-        `${word} adds up to ${sum}`,
-        `${sum} ÷ ${size} is ${times}, remainder ${box}`,
-        `${word} goes in box ${box}`,
+        `${word} adds up to ${sum}, so it takes ${sum} hops along the boxes`,
+        `After box 4 it starts again at 0. That's ${rounds} full rounds, with ${box} hops left over`,
+        `The leftover hops end at box ${box}, so ${word} goes in there`,
       ],
-      actions: (size: number, nextWord: string) => [
-        "Split into letters",
+      actions: (nextWord?: string) => [
+        "Look at the letters",
         "Add them up",
-        `Divide by ${size}`,
+        "Start hopping",
         "Drop it in",
-        `Try ${nextWord}`,
+        ...(nextWord ? [`Try ${nextWord}`] : []),
       ],
+      alt: (
+        word: string,
+        sum: number,
+        rounds: number,
+        box: number,
+        numbers: string
+      ) => [
+        `An envelope named ${word} stands on the first of five boxes, numbered 0 to 4`,
+        `The letters show their numbers: ${numbers}`,
+        `The numbers are added up to ${sum}`,
+        `The envelope hops around all five boxes ${rounds} times, then ${box} more hops from box 0 to box ${box}. ${sum} % 5 = ${box}`,
+        `The envelope named ${word} is in box ${box}`,
+      ],
+      hops: (n: number) => `${n} hops`,
+      rounds: (n: number, boxes: number) => `${n} rounds × ${boxes} hops`,
     },
     box: {
       wrong: (value: string, type: string, box: string) =>
