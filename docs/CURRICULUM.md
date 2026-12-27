@@ -711,19 +711,30 @@ Kubernetes, cloud consoles and running containers are cut. They can't be practic
 
 ### Passwords (new)
 
-**Basic, next.** After this you can store passwords so a stolen database doesn't open accounts.
+**Basic, live.** After this you can build a password login that survives a stolen database.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A plain hash isn't enough | The same password gives the same hash | Find two people with one password |
-| Salt | A random piece per person | Break a ready-made list of hashes |
+| A plain hash isn't enough | The same password gives the same hash | Find everyone who shares a leaked password |
+| A salt for everyone | A random piece per person | Save and check a salted password, and say why the salt isn't a secret |
 | Slow on purpose | A guess has to cost something | Say why Argon2id and not SHA-256 |
-| What makes one strong | NIST asks for 15 characters when it's the only lock, a list of known bad ones, and no rules about odd signs | Write a rule that helps people |
-| Forgot it | A reset link is a password for ten minutes | Design a safe reset |
-| Too many tries | Slow down guessing without locking people out | Write the limit |
-| Checkpoint: the sign-up form | | Review a login that gets four things wrong |
+| What makes one strong | NIST asks for 15 characters when it's the only lock, 8 with a second one, a list of known bad ones, and no rules about symbols | Write a rule that helps people |
+| Forgot it | A reset link is a password for a short while | Refuse an old or used link, and say what else a reset has to do |
+| Too many tries | Slow down guessing without locking people out | Write the wait, and say what a limit never sees |
+| A second lock | Phone and site work out the same code from a secret and the time | Say what a code stops, and that a fake page can still pass it on |
+| Checkpoint: the choir's login | | Review a homemade login, fix what gets saved and the reset, and handle a leak |
 
-Sources: NIST SP 800-63B, and the OWASP cheat sheets on password storage and on forgotten passwords.
+What writing it showed, all the agent's picks:
+
+- A second lock is new. Without it the path ends on a hole it never closes: a password from another site's leak is right on the first try. It also sets up Passkeys, because a code can still be typed on a fake page.
+- The hash in the code steps is `slowHash`, which gives back `hash of k3v9sunflower`. It says that it's a stand-in, and it shows what went in, which is the lesson. A small real hash would look like something to copy.
+- Speeds are measured on one core of a laptop and rounded: 10 million SHA-256 a second, and about 50 Argon2id at the smallest setting OWASP lists.
+- A wait that grows doesn't fully stop someone from keeping Ana out, so the text says a reset by mail always has to work.
+- Wrong ideas it aims at: a hash is encryption, a salt is a secret, one long salt for everybody is fine, a hash that was never broken is good for passwords, symbols make a password strong, a long password is safe on two sites, a new password throws the thief out, locking an account is the safe choice.
+
+Passkeys can use: the second lock and the fake page that passes the code on. Not in the path: a pepper, and moving old hashes to a new kind.
+
+Sources, checked on 2026-12-28: NIST SP 800-63B-4 (sections 3.1.1, 3.1.2, 3.2.2, 4.2 and appendix A), RFC 6238, and the OWASP cheat sheets on password storage, forgotten passwords, authentication and multifactor authentication.
 
 ### Web attacks (new)
 
@@ -941,7 +952,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 
 1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
-3. **New with today's steps.** How the web works Basic is live. Next: Passwords, Algorithms Basic, Web attacks Basic.
+3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** NumPy and given files in the Python runner, then Python Intermediate, then Machine learning Intermediate. Next to that: Build an API, Testing Basic, and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
