@@ -32,6 +32,13 @@ const KEPT = [
   /"[^"]*"/g, // strings from the code
   /I <3 your cats/g,
   /for\.\.\.of/g,
+  // Code in a hint, which has no backticks: this, a call, a field, `a = b` and the
+  // names an arrow function takes.
+  /\bthis\b/g,
+  /\([\w, ]*\)(?= =>)/g,
+  /[\w.]*\w\([\w., +]*\)/g,
+  /\b\w+(?:\.\w+)+/g,
+  /\b\w+ ={1,3} \w+/g,
   /\.then\b/g,
   /\bhi dan you\b/g,
   /\bnot sold\b/gi,
@@ -44,7 +51,7 @@ const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar|\[.*\]|[a-d](?: [a-d])+)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|I'm \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar|\[.*\]|[a-e](?: [a-e])+|(?:\d|timer|end)(?: (?:\d|timer|end))+)$/
 
 function words(where, english, other) {
   if (/[\u2013\u2014]|--(?!\w)/.test(other))
@@ -283,7 +290,7 @@ for (const [p, path] of english.paths.entries()) {
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5")',
-          "break split atob Date.now() exp $ true false name=value tokens.delete(id) Map"
+          "break split atob Date.now() exp $ true false name=value tokens.delete(id) Map rows.slice(2, 4) loadPage(1) { items, more } find(text, signal)"
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))
@@ -456,7 +463,10 @@ for (const path of english.paths) {
         for (const [sign] of bareText(solution).matchAll(NEEDS)) {
           const name = sign.replace(/[.(]/g, "")
           // A field like `.exp` only has to be somewhere in the data.
-          const field = /^\.\w+$/.test(sign) && known.includes(name)
+          // And a name the solution makes itself needs no showing.
+          const field =
+            /^\.\w+$/.test(sign) &&
+            (known.includes(name) || solution.includes(`${name} = `))
           if (known.includes(sign) || field || known.includes(`\`${name}`))
             continue
           bad(
