@@ -59,7 +59,10 @@ let inPython = false
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|I'm \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|[a-e](?: [a-e])+|(?:\d|timer|end)(?: (?:\d|timer|end))+)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|[a-d](?: [a-d])+)$/
+
+// The same for what a program prints, as the options of a quiz.
+const PRINTS = /^I'm \w+$|^(?:[a-e]|\d|timer|end)(?: (?:[a-e]|\d|timer|end))+$/
 
 function words(where, english, other) {
   if (/[\u2013\u2014]|--(?!\w)/.test(other))
@@ -74,7 +77,12 @@ function words(where, english, other) {
   )
   if (left) bad(where, `English word "${left[0]}": ${other}`)
   // A card can be nothing but code.
-  if (english === other && strip(other).trim() && !SAME_OK.test(other))
+  if (
+    english === other &&
+    strip(other).trim() &&
+    !SAME_OK.test(other) &&
+    !PRINTS.test(other)
+  )
     bad(where, `not translated: ${other}`)
 }
 
