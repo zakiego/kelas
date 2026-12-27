@@ -616,7 +616,7 @@ export const intermediate: Pick<
       {
         title: "Yang diketahui dan yang ditebak",
         body: "Model butuh dua hal: tabel berisi yang kamu tahu, dan sederet angka berisi jawabannya. Biasanya diberi nama `X` dan `y`. Keduanya dipotong dari satu tabel dengan `:`. `t[:2]` semua baris sebelum baris 2, dan `t[:, :2]` semua kolom sebelum kolom 2. Menghitung dari belakang juga bisa, jadi `:-1` artinya semua kecuali yang terakhir.",
-        code: "import numpy as np\n\n# ukuran, kamar, harga\nt = np.array([[50, 2, 200], [90, 3, 350], [70, 3, 280]])\nprint(t[:2]) # dua rumah pertama\nprint(t[:, :2]) # ukuran dan kamar\nprint(t[:, -1]) # [200 350 280]\nprint(t[:, -1].shape) # (3,)",
+        code: "import numpy as np\n\n# ukuran, kamar, harga\nt = np.array([\n    [50, 2, 200],\n    [90, 3, 350],\n    [70, 3, 280],\n])\nprint(t[:2]) # dua rumah pertama\nprint(t[:, :2]) # ukuran dan kamar\nprint(t[:, -1]) # [200 350 280]\nprint(t[:, -1].shape) # (3,)",
       },
       {
         title: "Siap untuk model",

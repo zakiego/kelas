@@ -1234,7 +1234,7 @@ export const intermediate = defineLevel({
           body: "A model gets two things: a table with what you know, and a row of numbers with the answers. By custom they're called `X` and `y`. You cut them out of one table with a `:`. `t[:2]` is every row before row 2, and `t[:, :2]` every column before column 2. Counting from the end works too, so `:-1` is all but the last.",
           code: {
             lang: "python",
-            src: "import numpy as np\n\n# size, rooms, price\nt = np.array([[50, 2, 200], [90, 3, 350], [70, 3, 280]])\nprint(t[:2]) # the first two houses\nprint(t[:, :2]) # size and rooms\nprint(t[:, -1]) # [200 350 280]\nprint(t[:, -1].shape) # (3,)",
+            src: "import numpy as np\n\n# size, rooms, price\nt = np.array([\n    [50, 2, 200],\n    [90, 3, 350],\n    [70, 3, 280],\n])\nprint(t[:2]) # the first two houses\nprint(t[:, :2]) # size and rooms\nprint(t[:, -1]) # [200 350 280]\nprint(t[:, -1].shape) # (3,)",
           },
         },
         {
