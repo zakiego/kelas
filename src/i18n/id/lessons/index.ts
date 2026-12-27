@@ -38,6 +38,7 @@ export const lessons: LessonTexts = {
         "Hitung kerjanya",
         "Ubah apa pun jadi angka",
         "Temukan dengan cepat",
+        "Selesaikan masalah yang lebih besar",
       ],
     },
     security: {
