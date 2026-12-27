@@ -356,6 +356,74 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A test truck on the bridge, before anyone else may cross.
+  testing: {
+    hue: 38,
+    scene: (
+      <>
+        <path
+          d="M0 150H92L84 196L98 260H0ZM400 150H308L318 190L304 260H400Z"
+          className={mid}
+        />
+        <path
+          d="M88 206Q200 132 312 206"
+          strokeWidth={8}
+          strokeLinecap="round"
+          className={line}
+        />
+        {Array.from({ length: 6 }, (_, i) => (
+          <rect
+            key={i}
+            x={90 + i * 37}
+            y={146}
+            width={34}
+            height={14}
+            rx={3}
+            strokeWidth={1.5}
+            className={card}
+          />
+        ))}
+        <rect
+          x={134}
+          y={66}
+          width={92}
+          height={66}
+          rx={8}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <path d="M230 86H252Q258 86 261 92L270 110V132H230Z" className={ink} />
+        <circle cx={158} cy={134} r={12} className={ink} />
+        <circle cx={246} cy={134} r={12} className={ink} />
+        <path
+          d="M164 98l11 12 22-25"
+          strokeWidth={7}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M5 41Q24 22 43 41"
+          strokeWidth={4.5}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <rect x={4} y={26} width={40} height={6} rx={3} className={mid} />
+        <path
+          d="M14 13l7 7 13-14"
+          strokeWidth={5.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+      </>
+    ),
+  },
+
   // A word and the fingerprint it always gets.
   hashing: {
     hue: 190,

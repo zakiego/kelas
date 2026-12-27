@@ -11,6 +11,7 @@ export const FIGURES = {
   passwords: ["same-print", "salted", "slow-lock", "spare-key"],
   program: ["links", "backpack", "ticket"],
   engine: ["one-cook", "notes", "play", "balloons", "late-answer"],
+  testing: ["truck", "lamp", "limit", "planks", "rebuild"],
   python: ["hallway"],
   typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
