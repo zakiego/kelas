@@ -8,6 +8,7 @@ export const FIGURES = {
   tables: ["collide", "look-up"],
   jwt: ["token", "check-token"],
   auth: ["storage", "steal", "http-only", "csrf", "refresh"],
+  passwords: ["same-print", "salted", "slow-lock", "spare-key"],
   program: ["links", "backpack", "ticket"],
   python: ["hallway"],
   typing: ["blank", "dial", "sealed"],
