@@ -18,16 +18,19 @@ declare namespace Cloudflare {
 // translations.
 declare module "virtual:outline/en" {
   import type { Outline } from "@/lessons/types"
+
   const outline: Outline
   export default outline
 }
 declare module "virtual:outline/id" {
   import type { Outline } from "@/lessons/types"
+
   const outline: Outline
   export default outline
 }
 declare module "virtual:lesson-files" {
   import type { PathSteps } from "@/lessons/text"
+
   type Load = () => Promise<PathSteps>
   export const files: Record<"en" | "id", Partial<Record<string, Load>>>
 }
