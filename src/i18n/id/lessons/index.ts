@@ -11,6 +11,7 @@ import { jwt } from "./jwt"
 import { machineLearning } from "./machine-learning"
 import { passwords } from "./passwords"
 import { python } from "./python"
+import { react } from "./react"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
 
@@ -80,6 +81,7 @@ export const lessons: LessonTexts = {
     python,
     "how-the-web-works": howTheWebWorks,
     typescript,
+    react,
     "ui-sdk": uiSdk,
     hashing,
     "hash-tables": hashTables,

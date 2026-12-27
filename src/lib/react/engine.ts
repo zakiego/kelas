@@ -52,11 +52,17 @@ const PRESSABLE = [
 ]
 const TYPABLE = ["textbox", "searchbox", "spinbutton", "combobox", "slider"]
 
+const NATIVE = /^(?:button|a|input|summary|select|option)$/
+
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 
 // Shows something on the page, and gives a way to use it. With `html` it's a page that
 // came from a server, and React only has to join it.
-export async function mount(shown: React.ReactNode, html?: string) {
+export async function mount(
+  shown: React.ReactNode,
+  strict = false,
+  html?: string
+) {
   const box = page.createElement("div")
   box.setAttribute("id", "root")
   page.body.appendChild(box)
@@ -66,22 +72,31 @@ export async function mount(shown: React.ReactNode, html?: string) {
     onCaughtError: () => {},
     onRecoverableError: (err: unknown) => void stage.recovered.push(err),
   }
+  // Like on people's own computer, so a draw that isn't clean shows itself.
+  const strictly = (node: React.ReactNode) =>
+    strict && host.careful
+      ? React.createElement(React.StrictMode, null, node)
+      : node
   let root: Root
   if (html === undefined) {
     root = createRoot(box as unknown as Element, options)
-    root.render(shown)
+    root.render(strictly(shown))
   } else {
     box.replaceChildren(...readHtml(html, page))
-    root = hydrateRoot(box as unknown as Element, shown, options)
+    root = hydrateRoot(box as unknown as Element, strictly(shown), options)
   }
-  const app = handle(box, root)
+  const app = handle(box, root, strictly)
   await app.settle()
   app.changes()
   app.draws()
   return app
 }
 
-function handle(box: PageElement, root: Root) {
+function handle(
+  box: PageElement,
+  root: Root,
+  strictly: (node: React.ReactNode) => React.ReactNode
+) {
   // Portals land next to it, so the whole page counts.
   const everyone = () =>
     elementsIn(page.body).filter((n) => n !== page.body && !isHidden(n))
@@ -100,7 +115,10 @@ function handle(box: PageElement, root: Root) {
     if (typeof name !== "string")
       return (name as PageElement | undefined) ?? fail("notOnScreen", roles[0])
     const found = all(roles, name).at(nth)
-    if (found) return found
+    if (found && (NATIVE.test(found.localName) || canFocus(found))) return found
+    if (found) return fail("notAButton", name)
+    if (roles !== TYPABLE && all(roles).some((n) => !nameOf(n)))
+      return fail("noName", name)
     // It's on screen, but a keyboard or a screen reader can't use it.
     const lookalike = everyone().some(
       (n) =>
@@ -143,7 +161,9 @@ function handle(box: PageElement, root: Root) {
     press: async (name: string | PageElement, nth?: number) => {
       const node = find(PRESSABLE, name, nth)
       if (canFocus(node)) node.focus()
-      clickOn(node)
+      // Something that only looks like a button has to work without a mouse too.
+      if (typeof name !== "string" || NATIVE.test(node.localName)) clickOn(node)
+      else pressKey(node, "Enter")
       await settle()
     },
     // A letter at a time, with a new draw after each one, like a person.
@@ -186,7 +206,7 @@ function handle(box: PageElement, root: Root) {
     },
     // The same component again with other props, like when its parent changed.
     draw: async (next: React.ReactNode) => {
-      root.render(next)
+      root.render(strictly(next))
       await settle()
     },
     leave: async () => {

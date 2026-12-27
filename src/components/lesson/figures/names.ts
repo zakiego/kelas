@@ -12,6 +12,7 @@ export const FIGURES = {
   program: ["links", "backpack", "ticket"],
   engine: ["one-cook", "notes", "play", "balloons", "late-answer"],
   python: ["hallway"],
+  studio: ["notebook", "snapshot", "name-tags"],
   typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
   llms: [

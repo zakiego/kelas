@@ -15,6 +15,21 @@ const AsyncFunction = (async () => {}).constructor
 let kit
 const fault = (key, ...args) => Object.assign(new Error(key), { fault: { key, args } })
 const msg = (e) => (e && e.fault) || { text: String((e && e.message) || e) }
+// What React and a frozen state say, in words for somebody who just started. The state
+// is frozen in src/lib/react/stage.ts.
+const REACT = [
+  [/not extensible|[Cc]annot assign to read only property|(?:Cannot|Unable to) delete property/, "changedState"],
+  [/^Objects are not valid as a React child \(found: (?:object with keys )?(.+?)\)/, "objectChild"],
+  [/^Too many re-renders/, "drawsItself"],
+]
+const reactMsg = (e) => {
+  const said = msg(e)
+  for (const [match, key] of REACT) {
+    const found = match.exec(said.text ?? "")
+    if (found) return { key, args: found.slice(1) }
+  }
+  return said
+}
 
 // --- What console.log shows ---
 
@@ -194,12 +209,14 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
   let error, waiting = false, turns = 0, settled = [], draws = 0
   const tally = most ? makeTally(most) : null
   // Too many steps isn't an error of its own. The count says it.
-  fail = (e) => { if (!tally?.stopped(e)) error ??= msg(e) }
+  const say = react ? reactMsg : msg
+  fail = (e) => { if (!tally?.stopped(e)) error ??= say(e) }
   const log = (...args) => { logs.push(args.map(fmt).join(" ")) }
   const console = { log, info: log, warn: log, error: log }
 
   const warnings = []
   const host = {
+    careful: true,
     task,
     fail: (...args) => { throw fault(...args) },
     flawed: (e) => fail(e),
@@ -278,9 +295,10 @@ const runLive = ({ files, main }) => {
   Object.assign(self, { setTimeout, setInterval, clearTimeout, clearInterval, Promise, Date, queueMicrotask })
   delete performance.now
   const send = (m) => self.postMessage(m)
-  const flawed = (e) => send({ flaw: msg(e) })
+  const flawed = (e) => send({ flaw: reactMsg(e) })
   let draws = 0, since = 0
   const host = {
+    careful: false,
     flawed,
     settle: () => new Promise((done) => setTimeout(done, 0)),
     wait: (ms) => new Promise((done) => setTimeout(done, ms)),
