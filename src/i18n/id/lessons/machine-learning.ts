@@ -11,7 +11,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
   levels: {
     basic: {
       goal: "melatih model kecil dan bilang seberapa jauh dia meleset",
-      needs: "JavaScript Dasar",
+      needs: "Python Dasar atau JavaScript Dasar",
     },
   },
   lessons: {
@@ -81,7 +81,9 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
       blocks: [
         {
           title: "Satu rumah, satu baris",
-          body: "Model tidak bisa melihat rumah. Dia cuma menerima angka. Yang sudah kamu tahu, misalnya jumlah kamar, disebut fitur. Yang mau kamu cari tahu, yaitu harganya, disebut label. Satu rumah jadi satu baris: array kecil dengan fitur di depan dan label di belakang. Harga di sini dalam juta rupiah, jadi 620 artinya Rp620 juta.",
+          body: "Model tidak bisa melihat rumah. Dia cuma menerima angka. Yang sudah kamu tahu, misalnya jumlah kamar, disebut fitur. Yang mau kamu cari tahu, yaitu harganya, disebut label. Satu rumah jadi satu baris: {{list|array}} kecil dengan fitur di depan dan label di belakang. Harga di sini dalam juta rupiah, jadi 620 artinya Rp620 juta.",
+          python:
+            "house = [3, 620]\nprint(house[0]) # 3 kamar\nprint(house[1]) # harga 620\n\nhouses = [[1, 220], [2, 380]]\nprint(houses[1]) # [2, 380]",
           code: "const house = [3, 620]\nconsole.log(house[0]) // 3 kamar\nconsole.log(house[1]) // harga 620\n\nconst houses = [[1, 220], [2, 380]]\nconsole.log(houses[1]) // [2,380]",
         },
         {
@@ -124,7 +126,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
           cases: ["ada 3 rumah"],
           hints: [
             "Dari dua angka itu, mana yang mau kamu cari tahu?",
-            "Datangi rumahnya satu per satu dengan loop. Yang sedang kamu pegang juga sebuah array kecil",
+            "Datangi rumahnya satu per satu dengan loop. Yang sedang kamu pegang juga sebuah {{list|array}} kecil",
             "Di dalam loop, cetak slot 1 dari rumah itu",
           ],
         },
@@ -136,7 +138,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
           hints: [
             "Angka di tengah bergantung pada katanya, jadi harus ada yang memutuskan",
             "Mulai dari 0, dan ubah jadi 1 cuma kalau katanya yes. Rumah tanpa taman tetap 0",
-            'Pakai let untuk angkanya dan if dengan garden === "yes". Setelah itu cetak array berisi ketiga nilainya',
+            '{{Mulai sebuah variabel dari 0, lalu pakai if dengan garden == "yes"|Pakai let untuk angkanya dan if dengan garden === "yes"}}. Setelah itu cetak {{list|array}} berisi ketiga nilainya',
           ],
         },
         {
@@ -175,7 +177,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         {
           title: "Putar kenopnya",
           prompt:
-            "Garismu tadi terlalu rendah. Buat sendiri `perRoom` dengan const, lalu cari nilai yang bikin keempat tebakan meleset paling jauh 30 dari harga asli. Coba beberapa angka dan perhatikan garisnya",
+            "Garismu tadi terlalu rendah. Buat sendiri `perRoom`{{| dengan const}}, lalu cari nilai yang bikin keempat tebakan meleset paling jauh 30 dari harga asli. Coba beberapa angka dan perhatikan garisnya",
           axes: ROOMS,
           hints: [
             "150 terlalu rendah. Coba yang lebih tinggi, lalu lihat apakah garis putus-putusnya memendek",
@@ -212,19 +214,19 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
           hints: [
             "Kamu butuh tebakannya dulu. Bagaimana cara model menebak?",
             "Tebakannya jumlah kamar dikali kenop, dan jumlah kamar ada di slot 0. Kurangi dengan slot 1",
-            "Simpan selisihnya di const miss, lalu cetak miss dikali miss",
+            "Simpan selisihnya di {{variabel|const}} miss, lalu cetak miss dikali miss",
           ],
         },
         {
           title: "Semuanya",
           prompt:
-            "Loss ini namanya mean squared error. Tulis isi loop, supaya `sum` bertambah dengan selisih tiap rumah yang dikuadratkan. Setelah itu grafiknya menggambar function buatanmu untuk tiap kenop dari 100 sampai 300",
+            "Loss ini namanya mean squared error. Tulis isi loop, supaya `{{total|sum}}` bertambah dengan selisih tiap rumah yang dikuadratkan. Setelah itu grafiknya menggambar function buatanmu untuk tiap kenop dari 100 sampai 300",
           cases: ["kenopnya di 190", "kenopnya di 0"],
           axes: HILL,
           hints: [
             "Ini sama dengan langkah sebelumnya, tapi sekali untuk tiap rumah, dan dijumlahkan, bukan dicetak",
-            "Hitung selisih rumah yang sedang kamu pegang, lalu masukkan sum ditambah sesuatu kembali ke sum",
-            "Pertama const miss dari house[0], perRoom, dan house[1]. Lalu sum jadi sum ditambah miss dikali miss",
+            "Hitung selisih rumah yang sedang kamu pegang, lalu masukkan {{total|sum}} ditambah sesuatu kembali ke {{total|sum}}",
+            "Pertama {{variabel|const}} miss dari house[0], perRoom, dan house[1]. Lalu {{total jadi total|sum jadi sum}} ditambah miss dikali miss",
           ],
         },
         {
@@ -325,7 +327,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         {
           title: "Jalan terus",
           prompt:
-            "Loop ini menghitung `step` dari 0 sampai 9, jadi jalan 10 kali. Tulis apa yang terjadi di tiap putaran: `perRoom` geser satu langkah ke arah loss yang lebih kecil, sebesar yang ditentukan `rate`. `Math.round` membulatkan angkanya sebelum dicetak",
+            "Loop ini menghitung `step` dari 0 sampai 9, jadi jalan 10 kali. Tulis apa yang terjadi di tiap putaran: `perRoom` geser satu langkah ke arah loss yang lebih kecil, sebesar yang ditentukan `rate`. `{{round|Math.round}}` membulatkan angkanya sebelum dicetak",
           cases: ["rate-nya 0.02", "kamu mulai di 300"],
           axes: HILL,
           hints: [
@@ -365,6 +367,8 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         {
           title: "Keran yang terlalu sensitif",
           body: "Ganti jumlah kamar dengan meter persegi, dan langkah yang tadinya berhasil jadi kacau. Kenop naik 1 sekarang bisa menggeser tebakan 200 (luas terbesar), bukan 4 (kamar terbanyak), jadi kemiringannya jauh lebih besar. Mirip keran air panas yang disentuh sedikit langsung mendidih. Solusi yang biasa dipakai: bagi semua luas dengan yang terbesar, supaya semuanya ada di antara 0 dan 1.",
+          python:
+            "# meter persegi, terbesarnya 200\nprint(50 / 200) # 0.25\nprint(200 / 200) # 1.0",
           code: "// meter persegi, terbesarnya 200\nconsole.log(50 / 200) // 0.25\nconsole.log(200 / 200) // 1",
         },
         {
@@ -386,8 +390,8 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
           axes: SIZE,
           hints: [
             "Tiap rumah jadi baris baru dengan bentuk yang sama: luas dan harga",
-            "Loop houses, dan push satu array kecil tiap putaran. Yang berubah cuma angka pertamanya",
-            "Di dalam loop, push array berisi house[0] / biggest dan house[1]",
+            "Buat loop untuk houses, dan {{append satu list|push satu array}} kecil tiap putaran. Yang berubah cuma angka pertamanya",
+            "Di dalam loop, {{append list|push array}} berisi house[0] / biggest dan house[1]",
           ],
         },
         {
@@ -425,6 +429,8 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         {
           title: "Tanahnya juga bayar",
           body: "Satu kenop cuma bisa memiringkan garis yang mulai dari 0. Di bagian lain kota, tanah kosongnya saja sudah ada harganya, jadi garisnya harus mulai lebih tinggi. Untuk itu ada kenop kedua: `start` mengangkat seluruh garis, dan `perSize` memiringkannya. Keduanya melangkah dengan satu learning rate, jadi besar kemiringannya tidak boleh terlalu beda. Itu juga alasan luasnya harus dikecilkan.",
+          python:
+            "start = 100\nper_size = 800\n\n# luas 0.5, sudah dikecilkan\nprint(start + 0.5 * per_size) # 500.0",
           code: "const start = 100\nconst perSize = 800\n\n// luas 0.5, sudah dikecilkan\nconsole.log(start + 0.5 * perSize) // 500",
         },
         {
@@ -466,8 +472,8 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
           ],
         },
         {
-          title: "Hal yang sama di Python",
-          body: "Kebanyakan orang mengerjakan ini di Python. `fit` mencari kedua kenop: `intercept_` itu start, dan `coef_` berisi perSize. Dia tidak berjalan, karena untuk garis lurus kenop terbaiknya bisa dihitung langsung. Model yang lebih besar, seperti di balik chatbot, tidak bisa begitu. Dia juga menuruni bukit, dengan kenop jauh lebih banyak yang disebut weight, dan cara lebih cepat menghitung kemiringannya.",
+          title: "{{Hal yang sama dengan library|Hal yang sama di Python}}",
+          body: "{{Di pekerjaan, tidak ada yang menulis loop ini sendiri. Dengan scikit-learn,|Kebanyakan orang mengerjakan ini di Python.}} `fit` mencari kedua kenop: `intercept_` itu start, dan `coef_` berisi perSize. Dia tidak berjalan, karena untuk garis lurus kenop terbaiknya bisa dihitung langsung. Model yang lebih besar, seperti di balik chatbot, tidak bisa begitu. Dia juga menuruni bukit, dengan kenop jauh lebih banyak yang disebut weight, dan cara lebih cepat menghitung kemiringannya.",
         },
         {
           title: "Rumah yang lebih luas",
@@ -489,12 +495,12 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         {
           title: "Bagi dua",
           prompt:
-            "Masukkan 6 rumah pertama ke `train` dan semua sisanya ke `test`. Sambil jalan, `train.length` memberi tahu sudah terisi berapa",
+            "Masukkan 6 rumah pertama ke `train` dan semua sisanya ke `test`. Sambil jalan, `{{len(train)|train.length}}` memberi tahu sudah terisi berapa",
           cases: ["ada 7 rumah", "ada 9 rumah"],
           hints: [
             "Datangi rumahnya sekali jalan. Untuk tiap rumah, putuskan masuk ke mana",
             "Sudah ada berapa di train? Dari angka itu kamu tahu masih ada tempat atau tidak",
-            "Di dalam loop: kalau train.length di bawah 6, push rumahnya ke train, kalau tidak, ke test",
+            "Di dalam loop: kalau {{len(train)|train.length}} di bawah 6, {{append|push}} rumahnya ke train, kalau tidak, ke test",
           ],
         },
         {
@@ -507,8 +513,8 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
           ],
           hints: [
             "Rata-rata itu totalnya dibagi jumlahnya",
-            "Jumlahkan harganya dengan loop, seperti keranjang belanja di JavaScript Dasar. Harganya ada di slot 1 tiap baris",
-            "Mulai sum dari 0, tambahkan row[1] di dalam loop, dan setelahnya return sum / rows.length",
+            "Jumlahkan harganya dengan loop, seperti {{jumlah langkah di Python|keranjang belanja di JavaScript}} Dasar. Harganya ada di slot 1 tiap baris",
+            "Mulai {{total|sum}} dari 0, tambahkan row[1] di dalam loop, dan setelahnya return {{total / len(rows)|sum / rows.length}}",
           ],
         },
         {
@@ -551,7 +557,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
           hints: [
             "Tiap rumah masuk ke salah satu dari dua daftar, dan cuma di salah satunya luasnya dikecilkan",
             "Lihat train sudah terisi berapa, supaya tahu rumahnya masuk ke mana. Yang butuh baris baru cuma yang masuk train",
-            "Di dalam loop, selama train.length di bawah 6, push array berisi house[0] / 200 dan house[1] ke train. Kalau tidak, push rumahnya ke test",
+            "Di dalam loop, selama {{len(train)|train.length}} di bawah 6, {{append list|push array}} berisi house[0] / 200 dan house[1] ke train. Kalau tidak, {{append|push}} rumahnya ke test",
           ],
         },
         {
@@ -562,7 +568,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
           hints: [
             "Untuk satu rumah: garisnya menebak berapa, dan sejauh apa dari harga asli?",
             "Tebakannya start ditambah luas dikali perSize. Jumlahkan semua selisih yang dikuadratkan, lalu bagi dengan jumlah rumahnya",
-            "Mulai sum dari 0, loop train, tambahkan miss dikali miss, dan return sum / train.length setelah loop",
+            "Mulai {{total|sum}} dari 0, buat loop untuk train, tambahkan miss dikali miss, dan return {{total / len(train)|sum / train.length}} setelah loop",
           ],
         },
         {
@@ -572,8 +578,8 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
           axes: SHRUNK,
           hints: [
             "Kemiringan untuk start itu setengah selisih dari dua loss: start 1 lebih tinggi dan start 1 lebih rendah, dengan perSize tetap. Lalu tiap kenop melawan kemiringannya sendiri",
-            "Angka raksasa atau NaN artinya rate-mu terlalu besar. Garis yang masih meleset setelah 500 putaran artinya terlalu kecil",
-            "Simpan (loss(start + 1, perSize) - loss(start - 1, perSize)) / 2 di const. Lalu start dan perSize masing-masing dikurangi kemiringannya dikali rate antara 0.2 dan 0.6",
+            "Angka raksasa{{, atau error soal itu,| atau NaN}} artinya rate-mu terlalu besar. Garis yang masih meleset setelah 500 putaran artinya terlalu kecil",
+            "Simpan (loss(start + 1, perSize) - loss(start - 1, perSize)) / 2 di {{variabel|const}}. Lalu start dan perSize masing-masing dikurangi kemiringannya dikali rate antara 0.2 dan 0.6",
           ],
         },
         {
