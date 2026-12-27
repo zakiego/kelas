@@ -10,7 +10,7 @@ export const FIGURES = {
   auth: ["storage", "steal", "http-only", "csrf", "refresh"],
   program: ["links", "backpack", "ticket"],
   python: ["hallway"],
-  typing: ["blank", "dial", "sealed"],
+  typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
   llms: ["blocks", "next-block", "wheel", "desk", "print", "order"],
   web: ["cable", "parts", "moved", "twice", "signs", "postcard"],
