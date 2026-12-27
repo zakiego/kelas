@@ -1,9 +1,10 @@
 import { useState } from "react"
 import { ArrowDownIcon } from "lucide-react"
-import { Figure, type FigureName } from "./figures"
+import type { FigureName } from "./figures/names"
 import { Button } from "@/components/ui/button"
 import { useUi } from "@/i18n"
 import { CodeSnippet, RichText } from "./snippet"
+import { figureOf } from "@/lessons/text"
 import type { Snippet } from "@/lessons/types"
 
 type Props = {
@@ -25,13 +26,14 @@ export function ReadBlock({
 }: Props) {
   const t = useUi().read
   const [read, setRead] = useState(done)
+  const Figure = figure && figureOf(figure)
 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-[0.9375rem] leading-relaxed text-foreground/90">
         <RichText text={body} />
       </p>
-      {figure && <Figure name={figure} />}
+      {Figure && <Figure />}
       {code && <CodeSnippet code={code} />}
       {!read && !hideButton && (
         <Button

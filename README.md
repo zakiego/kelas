@@ -16,7 +16,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 - [TanStack Start](https://tanstack.com/start) on Cloudflare Workers
 - [shadcn/ui](https://ui.shadcn.com) on the [ui-sdk](https://ui-sdk.dev) base, Tailwind CSS 4
-- [Shiki](https://shiki.style) for the colors of code samples (while building, see `scripts/code-colors`), [sugar-high](https://sugar-high.vercel.app) for the editor, [Sucrase](https://sucrase.io) to strip TypeScript types
+- [Shiki](https://shiki.style) for the colors of code samples (while building, see `scripts/lessons`), [sugar-high](https://sugar-high.vercel.app) for the editor, [Sucrase](https://sucrase.io) to strip TypeScript types
 
 ## Run it
 
@@ -28,12 +28,21 @@ pnpm dev
 ## Add a path
 
 1. Write it in English in `src/lessons/paths/`. Copy `go.ts` and change the lessons.
-2. Add it to a stage of `roadmap` in `src/lessons/index.ts`, or to `others` if it stands alone.
-3. Write the Indonesian in `src/i18n/id/lessons/`, one file per path, and add it to `src/i18n/id/index.ts`. It holds only the words, in the same step order. `pnpm typecheck` lists whatever is missing. The glossary and the voice are in [DESIGN.md](DESIGN.md) under Languages.
+2. Add it to a stage of `roadmap` in `src/lessons/all.ts`, or to `others` if it stands alone.
+3. Write the Indonesian in `src/i18n/id/lessons/`, one file per path, and add it to `src/i18n/id/lessons/index.ts`. It holds only the words, in the same step order. `pnpm typecheck` lists whatever is missing. The glossary and the voice are in [DESIGN.md](DESIGN.md) under Languages.
 4. Draw its picture in `src/components/path-picture.tsx`: a scene, a small mark and a hue, from the path's own subject. `pnpm typecheck` fails until it's there.
 5. Run `pnpm check:lessons`. It looks for English left in the Indonesian text and checks that every `write` step accepts its own solution in both languages.
 
-Changing the words of an existing step means changing both files. Text outside the lessons (buttons, figures, error messages) is in `src/i18n/en.ts` and `src/i18n/id/ui.ts`. Get it with `useUi()`, and get lessons with `useLessons()`.
+Changing the words of an existing step means changing both files. Text outside the lessons (buttons, error messages) is in `src/i18n/en.ts` and `src/i18n/id/ui.ts`. Get it with `useUi()`.
+
+### What a page downloads
+
+Never import `src/lessons/all.ts` in the app, because it holds every lesson. `scripts/lessons` turns it into files while building:
+
+- An outline per language: titles, summaries, minutes and step counts. Every page has it, through `useLessons()`.
+- One file per path and language with the steps, the colors of the code and the figures that path uses. A lesson page loads it in `beforeLoad` with `loadSteps()`, and reads it with `stepsOf()`.
+
+A figure lives in a file in `src/components/lesson/figures/`, with its name in `names.ts` and its words in `words/`, in both languages. Give a new path a file of its own, so other paths don't download it.
 
 ### Step types
 

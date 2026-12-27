@@ -1,4 +1,4 @@
-import type { LessonTexts } from "@/lessons"
+import type { LessonTexts } from "@/lessons/all"
 
 export const uiSdk: LessonTexts["paths"]["ui-sdk"] = {
   title: "Belajar ui-sdk",

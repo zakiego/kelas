@@ -1,4 +1,4 @@
-import type { LessonTexts } from "@/lessons"
+import type { LessonTexts } from "@/lessons/all"
 
 export const typescript: LessonTexts["paths"]["typescript"] = {
   title: "Belajar TypeScript",

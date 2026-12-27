@@ -8,40 +8,12 @@ import {
 } from "react"
 import { ArrowRightIcon, CheckIcon, RotateCcwIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useUi } from "@/i18n"
+import { useUi, useWords } from "@/i18n"
+import { words } from "./words/basics"
 import { sha256 } from "@/lib/sha256"
 import { reduceMotion, useCountUp, useFlip } from "@/lib/motion"
 import { cn } from "@/lib/utils"
-import { HttpOnly, Steal } from "./auth-scenes"
-import {
-  Buckets,
-  Change,
-  Fingerprint,
-  Letters,
-  OneWay,
-  Same,
-} from "./hash-scenes"
-import { Csrf } from "./csrf-scene"
-import { Refresh } from "./refresh-scene"
-import { Storage } from "./storage-scene"
-
-export type FigureName =
-  | "fingerprint"
-  | "same"
-  | "change"
-  | "one-way"
-  | "letters"
-  | "buckets"
-  | "box"
-  | "shelf"
-  | "collide"
-  | "token"
-  | "storage"
-  | "steal"
-  | "http-only"
-  | "csrf"
-  | "refresh"
-
+import type { FigureGroup } from "./names"
 // Every figure is a small demo: nothing moves until the learner acts. Most play
 // one step per click. Box is hands-on: the learner drags the values in.
 
@@ -108,7 +80,7 @@ function Frame({
 
   children: ReactNode
 }) {
-  const { replay } = useUi().figures
+  const { replay } = useUi().player
   return (
     <Shell
       stageRef={demo.ref}
@@ -185,7 +157,7 @@ const colors = "transition-colors duration-150"
 // Enter) and then a box. A value of the wrong type bounces back and the box
 // says why.
 function Box() {
-  const t = useUi().figures.box
+  const t = useWords(words).box
   const [slots, setSlots] = useState<Slots>(EMPTY)
   const [note, setNote] = useState<Note | null>(null)
   const [picked, setPicked] = useState<ValueId | null>(null)
@@ -540,7 +512,7 @@ const SHELF = ['"pen"', '"cup"', '"key"']
 function Shelf() {
   const d = useDemo(3)
   const items = d.at === 3 ? [...SHELF, '"hat"'] : SHELF
-  const t = useUi().figures.shelf
+  const t = useWords(words).shelf
 
   const chip = (v: string, hot = false) => (
     <span
@@ -622,7 +594,7 @@ function Collide() {
   const shown =
     d.at >= 1 ? (["dog", "cat", "act"] as const) : (["dog", "cat"] as const)
   const hit = KEYS.act
-  const t = useUi().figures.collide
+  const t = useWords(words).collide
   const captions = t.captions(KEYS.cat, KEYS.dog, hit)
 
   const chip = (k: string, state?: "miss" | "found") => (
@@ -698,7 +670,7 @@ function Token() {
   const tampered = d.at === 3
   const split = d.at >= 1
 
-  const t = useUi().figures.token
+  const t = useWords(words).token
 
   const parts = [
     { label: "header", text: HEADER, tone: "text-muted-foreground" },
@@ -781,37 +753,9 @@ function Token() {
   )
 }
 
-export function Figure({ name }: { name: FigureName }) {
-  switch (name) {
-    case "fingerprint":
-      return <Fingerprint />
-    case "same":
-      return <Same />
-    case "change":
-      return <Change />
-    case "one-way":
-      return <OneWay />
-    case "letters":
-      return <Letters />
-    case "buckets":
-      return <Buckets />
-    case "box":
-      return <Box />
-    case "shelf":
-      return <Shelf />
-    case "collide":
-      return <Collide />
-    case "token":
-      return <Token />
-    case "storage":
-      return <Storage />
-    case "steal":
-      return <Steal />
-    case "http-only":
-      return <HttpOnly />
-    case "csrf":
-      return <Csrf />
-    case "refresh":
-      return <Refresh />
-  }
-}
+export const figures = {
+  box: Box,
+  shelf: Shelf,
+  collide: Collide,
+  token: Token,
+} satisfies FigureGroup<"basics">

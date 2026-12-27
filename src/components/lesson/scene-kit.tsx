@@ -142,7 +142,7 @@ export function SceneFigure({
     alt: readonly string[]
   }
 }) {
-  const { replay } = useUi().figures
+  const { replay } = useUi().player
   const [at, setAt] = useState(0)
   const [run, setRun] = useState(0)
   const stage = useRef<HTMLDivElement>(null)

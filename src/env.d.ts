@@ -14,9 +14,20 @@ declare namespace Cloudflare {
   }
 }
 
-// Written by scripts/code-colors while building. Each sample is a flat list of
-// length, color, length, color.
-declare module "virtual:code-colors" {
-  export const colors: string[]
-  export const samples: Partial<Record<string, number[]>>
+// Written by scripts/lessons while building, from src/lessons/paths and the
+// translations.
+declare module "virtual:outline/en" {
+  import type { Outline } from "@/lessons/types"
+  const outline: Outline
+  export default outline
+}
+declare module "virtual:outline/id" {
+  import type { Outline } from "@/lessons/types"
+  const outline: Outline
+  export default outline
+}
+declare module "virtual:lesson-files" {
+  import type { PathSteps } from "@/lessons/text"
+  type Load = () => Promise<PathSteps>
+  export const files: Record<"en" | "id", Partial<Record<string, Load>>>
 }

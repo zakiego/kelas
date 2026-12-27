@@ -1,8 +1,15 @@
-import type { FigureName } from "@/components/lesson/figures"
+import type { FigureName } from "@/components/lesson/figures/names"
 
 export type CodeTest = { args: unknown[]; want: unknown }
 
-export type Snippet = { lang: string; src: string }
+export type Snippet = {
+  lang: string
+  src: string
+  // Worked out while building, never written by hand: how many characters, and the
+  // color they have.
+  colors?: ColorRun[]
+}
+export type ColorRun = [length: number, color: string]
 
 export type WriteLang = "js" | "ts" | "tsx" | "go" | "http"
 
@@ -87,7 +94,6 @@ export type Block =
       visual?: "buckets"
     }
 
-// A short lesson stands alone. A path lesson lives inside a path.
 export type Lesson = {
   slug: string
   title: string
@@ -95,8 +101,6 @@ export type Lesson = {
   minutes: number
   blocks: Block[]
 }
-
-export type ShortLesson = Lesson & { topic: string }
 
 export type Path = {
   slug: string
@@ -112,6 +116,18 @@ export type Roadmap = {
   title: string
   summary: string
   stages: { title: string; paths: Path[] }[]
+}
+
+// What every page has: each path and lesson, with how many steps a lesson has instead
+// of the steps.
+export type LessonOutline = Omit<Lesson, "blocks"> & { steps: number }
+export type PathOutline = Omit<Path, "lessons"> & { lessons: LessonOutline[] }
+export type Outline = {
+  paths: PathOutline[]
+  // Paths by slug.
+  roadmap: Omit<Roadmap, "stages"> & {
+    stages: { title: string; paths: string[] }[]
+  }
 }
 
 // These keep the exact slugs and step counts in the type, so the compiler can tell

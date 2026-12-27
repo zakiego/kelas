@@ -1,10 +1,23 @@
 import type { AnyRouter } from "@tanstack/react-router"
+import { readSnapshot } from "@/hooks/use-progress"
+import { lessonsIn } from "@/i18n"
+import { readLang } from "@/i18n/lang"
+import { loadSteps } from "@/lessons/text"
+import { currentStats } from "@/lib/learner"
 
 // The tabs together, then a lesson, which is the biggest.
 const PAGES = [
   ["/home", "/roadmap", "/paths/", "/paths/$path/"],
   ["/paths/$path/$lesson"],
 ]
+
+// The steps of the path the learner is on, which is where Home's button goes. Other
+// paths start loading when someone points at them.
+async function warmSteps() {
+  const lang = readLang()
+  const { current } = currentStats(lessonsIn(lang).paths, readSnapshot())
+  if (current) await loadSteps(lang, current.path.slug)
+}
 
 let started = false
 
@@ -26,7 +39,7 @@ export function warmPages(router: AnyRouter) {
       ? requestIdleCallback(run, { timeout: 2000 })
       : setTimeout(run, 200)
   const next = async (i: number) => {
-    if (i === PAGES.length) return
+    if (i === PAGES.length) return void warmSteps().catch(() => {})
     // A failed download is tried again when the page is opened.
     await Promise.allSettled(
       PAGES[i].map((id) => router.loadRouteChunk(router.routesById[id]))

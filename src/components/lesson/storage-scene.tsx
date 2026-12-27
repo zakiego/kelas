@@ -1,4 +1,5 @@
-import { useUi } from "@/i18n"
+import { useWords } from "@/i18n"
+import { words } from "./figures/words/auth"
 import {
   AnaStanding,
   Arm,
@@ -80,8 +81,8 @@ const narrowSpots = {
 } as const
 
 function StorageScene({ at, wide }: SceneProps) {
-  const w = useUi().figures.world
-  const { storage: t, steal } = useUi().figures
+  const w = useWords(words).world
+  const { storage: t, steal } = useWords(words)
   const s = wide ? wideSpots : narrowSpots
   const reloaded = at === 4
   // Which place the script is at. Before and after that he waits outside.
@@ -490,6 +491,6 @@ export const Storage = () => (
   <SceneFigure
     scene={StorageScene}
     size={SIZE}
-    text={useUi().figures.storage}
+    text={useWords(words).storage}
   />
 )

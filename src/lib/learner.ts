@@ -1,9 +1,9 @@
-import { progressKey } from "@/lessons"
-import type { Path, Roadmap } from "@/lessons/types"
+import { progressKey, type Catalog } from "@/lessons"
+import type { PathOutline } from "@/lessons/types"
 import type { Snapshot } from "@/lib/progress-cookie"
 
 export type PathStats = {
-  path: Path
+  path: PathOutline
   done: number
   total: number
   steps: number
@@ -16,13 +16,13 @@ export type PathStats = {
 
 // Counts come from a snapshot, so the server and the browser compute the same thing.
 export function pathStats(
-  path: Path,
+  path: PathOutline,
   progress: Snapshot["progress"]
 ): PathStats {
   const counts = path.lessons.map(
     (l) => progress[progressKey(path.slug, l.slug)]?.length ?? 0
   )
-  const finished = path.lessons.map((l, i) => counts[i] >= l.blocks.length)
+  const finished = path.lessons.map((l, i) => counts[i] >= l.steps)
   const next = Math.max(
     finished.findIndex((f) => !f),
     0
@@ -38,7 +38,7 @@ export function pathStats(
   }
 }
 
-export function allStats(paths: Path[], progress: Snapshot["progress"]) {
+export function allStats(paths: PathOutline[], progress: Snapshot["progress"]) {
   return paths.map((p) => pathStats(p, progress))
 }
 
@@ -47,7 +47,7 @@ const open = (s: PathStats) => s.done < s.total
 // The path the learner is on: the one opened last while it still has lessons
 // left, else the first one started, else the first one not finished. A
 // finished path would only open a row of "Lesson complete" screens.
-export function currentStats(paths: Path[], snap: Snapshot) {
+export function currentStats(paths: PathOutline[], snap: Snapshot) {
   const stats = allStats(paths, snap.progress)
   const last = snap.last
     ? stats.find((s) => s.path.slug === snap.last!.path)
@@ -63,7 +63,11 @@ export function currentStats(paths: Path[], snap: Snapshot) {
 }
 
 // What the home shows. Without `current` every path is finished.
-export function homeStats(paths: Path[], roadmap: Roadmap, snap: Snapshot) {
+export function homeStats(
+  paths: PathOutline[],
+  roadmap: Catalog["roadmap"],
+  snap: Snapshot
+) {
   const { stats, current: picked } = currentStats(paths, snap)
   const road = roadmap.stages.flatMap((s) => s.paths.map((p) => p.slug))
   // The first path left on the roadmap after this one, or from its start when
@@ -109,7 +113,7 @@ export type RoadmapStats = {
 }
 
 export function roadmapStats(
-  roadmap: Roadmap,
+  roadmap: Catalog["roadmap"],
   stats: PathStats[]
 ): RoadmapStats {
   const find = (slug: string) => stats.find((s) => s.path.slug === slug)!

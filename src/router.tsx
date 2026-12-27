@@ -2,15 +2,24 @@ import { createRouter as createTanStackRouter } from "@tanstack/react-router"
 import { LoadFailed } from "./components/load-failed"
 import { loadLang } from "./i18n"
 import { readLang } from "./i18n/lang"
+import { loadStepsAt } from "./lessons/text"
 import { signInGate } from "./lib/auth-gate"
 import { recoverOnce, watchReleases } from "./lib/release"
 import { routeTree } from "./routeTree.gen"
+
+// What the first render in the browser needs to match the server's HTML: the same
+// words, and the steps when the page is a lesson.
+const loadPage = () =>
+  Promise.all([
+    loadLang(readLang()),
+    loadStepsAt(readLang(), location.pathname),
+  ])
 
 export function getRouter() {
   if (typeof document !== "undefined") {
     watchReleases(import.meta.url)
     // Starts the download early, so hydration below waits as little as possible.
-    void loadLang(readLang()).catch(() => {})
+    void loadPage().catch(() => {})
   }
 
   const router = createTanStackRouter({
@@ -27,9 +36,7 @@ export function getRouter() {
     }),
     hydrate: async ({ signedIn }) => {
       if (signedIn) signInGate()(true)
-      // The first render in the browser has to match the server's HTML, so it
-      // needs the same words.
-      await loadLang(readLang()).catch(() => void recoverOnce())
+      await loadPage().catch(() => void recoverOnce())
     },
   })
 

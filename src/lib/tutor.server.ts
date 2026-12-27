@@ -1,5 +1,7 @@
-import type { Block, Lesson } from "@/lessons/types"
-import { lessonsIn } from "@/i18n"
+import { lessonsIn, loadLang } from "@/i18n"
+import { english } from "@/lessons"
+import { loadSteps, stepsOf } from "@/lessons/text"
+import type { Block } from "@/lessons/types"
 import type { Lang } from "@/i18n/lang"
 
 export const LANG_IN_ENGLISH: Record<Lang, string> = {
@@ -96,21 +98,20 @@ function describe(block: Block, i: number) {
   }
 }
 
-// Load the language first, with `loadLang`.
-export function findLesson(key: string, lang: Lang) {
-  const { getPathLesson, getShort } = lessonsIn(lang)
-  const [pathSlug, lessonSlug] = key.split("/")
-  if (lessonSlug) {
-    const hit = getPathLesson(pathSlug, lessonSlug)
-    return hit ? { lesson: hit.lesson, course: hit.path.title } : null
-  }
-  const short = getShort(key)
-  return short ? { lesson: short as Lesson, course: short.topic } : null
+export type FullLesson = { title: string; summary: string; blocks: Block[] }
+
+export async function findLesson(key: string, lang: Lang) {
+  const [pathSlug, lessonSlug = ""] = key.split("/")
+  if (!english.getPathLesson(pathSlug, lessonSlug)) return null
+  await Promise.all([loadLang(lang), loadSteps(lang, pathSlug)])
+  const { path, lesson } = lessonsIn(lang).getPathLesson(pathSlug, lessonSlug)!
+  const blocks = stepsOf(lang, pathSlug, lessonSlug)!
+  return { lesson: { ...lesson, blocks }, course: path.title }
 }
 
 // The whole lesson as the learner sees it, so the tutor talks about the same words.
 // Stable for every turn in it, so it caches once per language.
-export function lessonContext(lesson: Lesson, course: string) {
+export function lessonContext(lesson: FullLesson, course: string) {
   const steps = lesson.blocks
     .map((b, i) => describe(b, i).filter(Boolean).join("\n"))
     .join("\n\n")
@@ -119,7 +120,7 @@ export function lessonContext(lesson: Lesson, course: string) {
 
 // Changes every turn, so it goes last in the conversation, after the cached prefix.
 export function stepNote(
-  lesson: Lesson,
+  lesson: FullLesson,
   step: number,
   solved: boolean,
   lang: Lang

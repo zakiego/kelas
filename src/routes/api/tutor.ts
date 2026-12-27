@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
 import type Anthropic from "@anthropic-ai/sdk"
-import { loadLang } from "@/i18n"
 import { isLang, type Lang } from "@/i18n/lang"
 import { aiClient } from "@/lib/ai.server"
 import { auth } from "@/lib/auth.server"
@@ -62,8 +61,7 @@ async function handle(request: Request) {
   if (!session) return new Response("Sign in first", { status: 401 })
 
   const body = parse(await request.json().catch(() => null))
-  if (body) await loadLang(body.lang)
-  const hit = body && findLesson(body.lesson, body.lang)
+  const hit = body && (await findLesson(body.lesson, body.lang))
   if (!body || !hit || !hit.lesson.blocks[body.step]) {
     return new Response("Bad request", { status: 400 })
   }

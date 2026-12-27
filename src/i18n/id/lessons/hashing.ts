@@ -1,4 +1,4 @@
-import type { LessonTexts } from "@/lessons"
+import type { LessonTexts } from "@/lessons/all"
 
 export const hashing: LessonTexts["paths"]["hashing"] = {
   title: "Cara kerja hashing",

@@ -1,5 +1,4 @@
 import type { Snippet } from "@/lessons/types"
-import { colored } from "@/lib/code-colors"
 import { cn } from "@/lib/utils"
 
 export function CodeSnippet({
@@ -27,6 +26,14 @@ export function CodeSnippet({
         )) ?? code.src}
       </code>
     </pre>
+  )
+}
+
+// The colors come with the lesson. Code that isn't a lesson's sample has none.
+function colored({ src, colors }: Snippet) {
+  let at = 0
+  return colors?.map(
+    ([length, color]) => [src.slice(at, (at += length)), color] as const
   )
 }
 
