@@ -27,6 +27,10 @@ export const tracks = [
       },
       { title: "Build UI", parts: [{ path: "ui-sdk" }] },
       {
+        title: "Talk to a server",
+        parts: [{ path: "how-the-web-works", levels: ["intermediate"] }],
+      },
+      {
         title: "How the web keeps data",
         parts: [{ path: "hashing" }, { path: "hash-tables" }],
       },
