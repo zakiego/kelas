@@ -68,10 +68,30 @@ export type WriteBlock = {
   // component shows, what's on the page, or where a cookie goes. It's JavaScript, and
   // Python in a py step.
   sim?: string
+  // The same code once more with a lot of data, where the steps are counted. So an
+  // answer that's right but takes too much work can be told apart. For js steps
+  // without files.
+  work?: Work
   // Draws where keys land. `start` is what to draw before the first run.
   visual?: { kind: "buckets"; fn: string; start: string } | Plot
   // Shown one per wrong try: the idea, then where to look, then nearly there.
   hints: [string, string, string]
+}
+
+// What counts as a step is in src/lib/count-steps.ts.
+export type Work = {
+  // How much data, to finish "With": "1,000 names".
+  when: string
+  // Makes the data, as code that runs first and isn't counted.
+  data?: string
+  // Take the place of the step's own given code.
+  before?: string
+  after?: string
+  expected: string
+  // The steps the solution takes. `pnpm check:lessons` counts them.
+  enough: number
+  // More than this is too many. Leave room for other good ways to write it.
+  most: number
 }
 
 // A chart next to the code. The points are there from the start, everything else
@@ -152,6 +172,8 @@ export type Block =
       kind: "essay"
       title: string
       question: string
+      // What the question is about, like code with a mistake in it.
+      code?: Snippet
       // Every idea a good answer has to cover. Teach them all before this step.
       points: string[]
       sample: string

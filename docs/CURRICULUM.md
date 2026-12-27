@@ -65,15 +65,16 @@ Written as path and level. A path without a level means all of it. Parts that do
 
 **AI and machine learning.** From fitting a line to knowing what a chatbot really does.
 
-1. Write code: JavaScript Basic
-2. Use it well: How LLMs work Basic
-3. Learn from examples: Machine learning Basic
-4. Write real programs: JavaScript Intermediate
-5. Trust the numbers: Machine learning Intermediate
-6. Build with LLMs: How LLMs work Intermediate
-7. Look inside: Machine learning Advanced, How LLMs work Advanced
+1. Write code: Python Basic
+2. Learn from examples: Machine learning Basic
+3. Add JavaScript: JavaScript Basic
+4. Use it well: How LLMs work Basic
+5. Write real programs: JavaScript Intermediate
+6. Trust the numbers: Machine learning Intermediate
+7. Build with LLMs: How LLMs work Intermediate
+8. Look inside: Machine learning Advanced, How LLMs work Advanced
 
-LLMs Basic comes before machine learning on purpose. Everyone has used a chatbot, so it's the shortest way to "it learned this from examples", and it needs no math. JavaScript Intermediate comes after both, because neither needs it and the levels after them do.
+This is the one track that starts with Python, because that's the language of machine learning. LLMs Basic is a better second stage: everyone has used a chatbot, and it needs no math. But its steps are in JavaScript, so for now it waits until JavaScript Basic is done. Once its code can be written in Python too, it goes back to second place, and JavaScript Basic moves next to Intermediate.
 
 ## What comes before what
 
@@ -81,6 +82,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 
 | Level | Needs |
 | --- | --- |
+| Python Basic | Nothing |
 | JavaScript Intermediate, Go Basic, LLMs Basic | JavaScript Basic |
 | TypeScript Basic | JavaScript Basic |
 | TypeScript Advanced | TypeScript Intermediate |
@@ -121,7 +123,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | ui-sdk | Yes | Nothing |
 | SQL | No | An `sql` language on [sql.js](https://sql.js.org), which is SQLite: 360 KB gzipped, loaded only on SQL steps, in a worker. Turn on `PRAGMA foreign_keys`, because SQLite doesn't check them by itself. PGlite is real Postgres but over 5 MB, too much for a phone |
 | Git | No | A `git` language: a small stand-in that keeps commits, branches and files, and prints the graph. isomorphic-git is 69 KB, but it has no commands and needs a file system, so most of the work would be left |
-| Algorithms | Yes | A step counter for `write`, so "it gives the right answer but takes too many steps" can be told |
+| Algorithms | Yes. `work` on a `write` step counts steps, so "it gives the right answer but takes too many steps" can be told | Nothing |
 | Testing | Mostly | `write` cases where the learner's test has to fail on broken code |
 | System design | Yes, with small simulations in `js` and essays | Nothing |
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
@@ -203,6 +205,27 @@ Advanced can use: closures, promises, modules and the clock. It still has to say
 | Remember the answer | A cache is only right while nothing changed | Cache a slow function and clear it in time |
 | Cancel it | An `AbortController` stops work nobody needs | Ignore a late answer in a search box |
 | Checkpoint: the search box | | Fix a search that's slow, leaks and shows old results |
+
+### Learn Python
+
+**Basic, live.** After this you can write a small Python program that decides, repeats and looks things up.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| Values | Dividing gives a number with a point | Print a result the code worked out |
+| Variables | A name tag you can move, with no `const` or `let` | Update a number |
+| Strings | An f-string has blanks for values | Build a sentence, and measure a text |
+| Decisions | The first road that fits wins | Pick one of three |
+| Spaces that count | Where a line starts says what it belongs to | Put a line inside or outside an `if` |
+| Both, either, not | `and`, `or` and `not` join checks | Write one rule with two conditions |
+| Lists | Slots from 0, and -1 is the last | Add to a list and read both ends |
+| Loops | Do the same thing for every item | Add up or count a list |
+| Count with range | It stops right before the end | Repeat something a number of times |
+| Functions | Name some steps and hand back a result | Write a whole function |
+| Dictionaries | Look a value up by its name | Go over a list of dictionaries |
+| Checkpoint: Rina's laundry | | Price the orders and print the day |
+
+It's the first path for someone who has never written code, not a copy of JavaScript Basic: other situations, and a lesson of its own for spaces, because that's where Python beginners get stuck. Someone who knows JavaScript opens the checkpoint first. Typing `&&`, `const` or `for...of` there gets told how Python writes it.
 
 ### Learn TypeScript
 
@@ -834,7 +857,6 @@ Prices and model names change every month, so lessons use made-up ones and say s
 - Go concurrency and Go servers: parked until real Go can run
 - A second ui-sdk or JWT level: the next step is another path
 - A regex path, a terminal path and a design patterns path: small ideas that belong inside a lesson
-- Python as something to write: it would mean a second runner, Pyodide, at 3.6 MB for its engine alone, for the same ideas
 
 ## Build order
 
