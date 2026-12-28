@@ -477,6 +477,48 @@ const other = {
 } // prettier-ignore
 same("a case with a web of its own", (await gradeWrite(other, "")).status, "right") // prettier-ignore
 
+// --- A learner's own server code ---
+
+const CALL = `const tell = async (...a) => { const r = await $web.call(...a); console.log(r.status, r.type || "-", r.text || "-") }`
+for (const [name, src, want] of [
+  [
+    "text goes out as text",
+    'await tell(() => new Response("Hi"), "GET /")',
+    "200 text/plain Hi",
+  ],
+  [
+    "json goes in and out",
+    'await tell(async (r) => Response.json(await r.json(), { status: 201 }), "POST /a", { json: { n: 1 } })',
+    '201 application/json {"n":1}',
+  ],
+  [
+    "the request is a real one",
+    'await tell((r) => new Response(r.method + " " + new URL(r.url).pathname + " " + r.headers.get("Authorization")), "DELETE /a/7?b=1", { as: "ana" })',
+    "200 text/plain DELETE /a/7 Bearer ana",
+  ],
+  [
+    "a 204 has nothing in it",
+    'await tell(() => new Response(null, { status: 204 }), "GET /")',
+    "204 - -",
+  ],
+  [
+    "what broke is told",
+    'await tell(() => { throw new Error("no") }, "GET /")',
+    "! no",
+  ],
+  [
+    "or becomes a 500, like on a real host",
+    'await tell(async () => { throw new Error("no") }, "GET /", { real: true })',
+    "500 - -",
+  ],
+  [
+    "nothing came back",
+    'await tell(function handle() {}, "GET /")',
+    "! handle didn't give back a Response, so there's nothing to send",
+  ],
+])
+  same(name, await js(`${CALL}\n${src}`), want)
+
 // --- Cookies ---
 
 // A step about cookies means the same with the bigger web around it.

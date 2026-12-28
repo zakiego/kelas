@@ -56,6 +56,7 @@ export const FIGURES = {
     "lost-update",
     "skew",
   ],
+  api: ["tube", "side-door", "open-wall", "wrong-invoice"],
   steps: ["pots", "floors", "guard", "halves", "shafts"],
   pages: ["mobile", "market", "twins", "wall"],
   layout: ["notes", "string", "sign"],
