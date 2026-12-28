@@ -430,7 +430,7 @@ export const git: LessonTexts["paths"]["git"] = {
       blocks: [
         {
           title: "Branch adalah nama yang menunjuk ke sebuah commit",
-          body: "Pelanggan melihat yang ada di `main`, branch pertama proyek ini. Kamu mau mengerjakan halaman tentang kue, tapi halaman setengah jadi tidak boleh ada di situs. Jadi kamu membuat branch sendiri. Branch bukan salinan foldermu, cuma nama yang menunjuk ke sebuah commit.\n\n`git switch -c cakes` membuat branch `cakes` dan langsung pindah ke sana. Huruf `c` singkatan dari create (buat). Kalau kamu commit sekarang, `cakes` pindah ke commit yang baru, dan `main` tetap di tempatnya. `git branch` menampilkan daftar branch, dengan tanda bintang di depan branch yang sedang kamu pakai.\n\nDi gambar ini, branch adalah label di sebuah toples. Label yang gelap adalah branch yang sedang kamu pakai.",
+          body: "Pelanggan melihat yang ada di `main`, branch pertama proyek ini. Kamu mau mengerjakan halaman tentang kue, tapi halaman setengah jadi tidak boleh ada di situs. Jadi kamu membuat branch sendiri. Branch bukan salinan foldermu, cuma nama yang menunjuk ke sebuah commit.\n\n`git switch -c cakes` membuat branch `cakes` dan langsung pindah ke sana. Huruf `c` singkatan dari create (buat). Kalau kamu commit sekarang, `cakes` pindah ke commit yang baru, dan `main` tetap di tempatnya. `git branch` menampilkan daftar branch, dengan tanda bintang di depan branch yang sedang kamu pakai.\n\nDi gambar ini, setiap toples adalah commit, dan branch adalah label di toplesnya. Label yang gelap adalah branch yang sedang kamu pakai.",
         },
         {
           title: "Commit di branch baru",
@@ -443,7 +443,7 @@ export const git: LessonTexts["paths"]["git"] = {
           ],
           hints: [
             "Commit masuk ke branch yang sedang kamu pakai. Jadi apa yang harus lebih dulu, branch atau commit?",
-            "Di gambar, nama yang diwarnai penuh adalah branch yang sedang kamu pakai. Pastikan itu sudah benar sebelum commit",
+            "Di gambar, nama yang gelap adalah branch yang sedang kamu pakai. Pastikan itu sudah benar sebelum commit",
             "Ketik git switch -c cakes, lalu tambahkan filenya dan commit seperti biasa",
           ],
         },

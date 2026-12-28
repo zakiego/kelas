@@ -247,7 +247,7 @@ export const intermediate: Pick<
       {
         title: "Membaca nilai tanpa menjalankan effect lagi",
         prompt:
-          "Chat-nya berbunyi untuk setiap pesan, kecuali kalau `muted` isinya `true`. Kalau `muted` ada di array, menekan `Mute` akan membuat chat-nya keluar lalu masuk lagi. `useEffectEvent` menerima sebuah function dan mengembalikan function yang selalu melihat props dan state terbaru, dan function itu tidak ditulis di array. Panggil cuma dari effect, jangan pernah diberikan ke component, dan jangan dipakai untuk menyembunyikan nilai yang memang harus ditanggapi effect-nya. Buat `onMessage` dengan itu: function-nya menerima `text`, dan memanggil `play(text)` kalau chat-nya tidak dibisukan",
+          "Chat-nya berbunyi untuk setiap pesan, kecuali kalau `muted` isinya `true`. Kalau `muted` ada di array, menekan `Mute` akan membuat chat-nya keluar lalu masuk lagi. `useEffectEvent` menerima sebuah function dan mengembalikan function yang selalu melihat props dan state terbaru, dan function itu tidak ditulis di array. Panggil cuma dari effect, jangan pernah diberikan ke component, dan jangan dipakai untuk menyembunyikan nilai yang memang harus ditanggapi effect-nya.\n\nBuat `onMessage` dengan itu: function-nya menerima `text`, dan memanggil `play(text)` kalau chat-nya tidak dibisukan",
         hints: [
           "onMessage adalah function dengan satu pengecekan di dalamnya, dan function itu dibungkus useEffectEvent",
           "Chat-nya memberikan teks ke function-mu. Function itu boleh membaca muted, karena selalu melihat nilai terbaru",

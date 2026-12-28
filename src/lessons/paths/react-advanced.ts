@@ -398,7 +398,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Sort songs without changing the prop",
           prompt:
-            "The old version of `ByTitle` sorted the array it got as a prop, so it changed the array of its parent. That breaks a rule of React: rendering may not change anything outside the component. The compiler relies on that rule, and it may not warn you. Here you can see the damage, because `Newest` showed the wrong song. Make `sorted`: the `songs` in the order of their `title`, while `songs` itself stays as it was. `a.title.localeCompare(b.title)` tells `sort` which of two titles comes first",
+            "The old version of `ByTitle` sorted the array it got as a prop, so it changed the array of its parent. That breaks a rule of React: rendering may not change anything outside the component. The compiler relies on that rule, and it may not warn you. Here you can see the damage, because `Newest` showed the wrong song.\n\nMake `sorted`: the `songs` in the order of their `title`, while `songs` itself stays as it was. `a.title.localeCompare(b.title)` tells `sort` which of two titles comes first",
           lang: "jsx",
           before: "function ByTitle({ songs }) {",
           after:
@@ -580,7 +580,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Switch tabs while a slow tab opens",
           prompt:
-            "Opening the Photos tab takes 300 milliseconds, and until it's there, a press on Contact doesn't react. `useTransition` returns an array with two things: whether a transition is still going on, here `busy`, and a function, here `startTransition`. You use it like this: `startTransition(() => { … })`. State that you set in that function isn't urgent, so React can interrupt the rendering for something else. Write the inside of `open`, which opens the tab `next`, so another press always works right away",
+            "Opening the Photos tab takes 300 milliseconds, and until it's there, a press on Contact doesn't react. `useTransition` returns an array with two things: whether a transition is still going on, here `busy`, and a function, here `startTransition`. You use it like this: `startTransition(() => { … })`. State that you set in that function isn't urgent, so React can interrupt the rendering for something else.\n\nWrite the inside of `open`, which opens the tab `next`, so another press always works right away",
           lang: "jsx",
           loose: true,
           files: [SLOW],
@@ -771,7 +771,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Show a theme that's saved in the browser",
           prompt:
-            "The theme is saved in `localStorage`, which the server can't read. So the server renders light. If you read `localStorage` in `useState`, the first render in the browser already says dark, and that's a mismatch. `useSyncExternalStore` solves this. It gets three functions. The first tells React about changes. Nothing does that here, so use `() => () => {}`, a function that returns an empty function. The second returns the value in the browser, and the third returns the value for the server. Make `theme` with it. When nothing is saved, the theme is light",
+            "The theme is saved in `localStorage`, which the server can't read. So the server renders light. If you read `localStorage` in `useState`, the first render in the browser already says dark, and that's a mismatch. `useSyncExternalStore` solves this. It gets three functions. The first tells React about changes. Nothing does that here, so use `() => () => {}`, a function that returns an empty function. The second returns the value in the browser, and the third returns the value for the server.\n\nMake `theme` with it. When nothing is saved, the theme is light",
           lang: "jsx",
           ssr: 'localStorage.setItem("theme", "dark")',
           before:

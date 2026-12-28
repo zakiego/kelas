@@ -83,7 +83,7 @@ export const hashing: LessonTexts["paths"]["hashing"] = {
       blocks: [
         {
           title: "Kenapa situs menyimpan hash dari password",
-          body: "Membuat hash dari teks itu gampang, tapi tidak ada yang tahu cara menghitung teksnya dari hash. Di gambar ini, buahnya itu teks dan jusnya itu hash. Tidak ada blender yang bisa mengubah jus jadi buah lagi.\n\nItu sebabnya situs seharusnya menyimpan hash dari password-mu, bukan password-nya. Waktu kamu login, situs membuat hash dari yang kamu ketik, lalu mengecek apakah cocok dengan hash yang tersimpan.\n\nPencuri yang mendapat hash-nya masih bisa menebak: buat hash dari banyak password, lalu lihat apakah ada yang cocok. Jadi untuk password, situs memakai hash function khusus yang lambat, dan mencampurkan sesuatu yang acak ke tiap password, namanya salt. Menebaknya jadi butuh waktu jauh lebih lama.",
+          body: "Membuat hash dari teks itu gampang, tapi tidak ada yang tahu cara menghitung teksnya dari hash. Di gambar ini, buahnya itu teks dan jusnya itu hash. Tidak ada blender yang bisa mengubah jus jadi buah lagi.\n\nItu sebabnya situs seharusnya menyimpan hash dari password-mu, bukan password-nya. Waktu kamu login, situs membuat hash dari yang kamu ketik, lalu mengecek apakah cocok dengan hash yang tersimpan.\n\nPencuri yang mendapat hash-nya masih bisa menebak: buat hash dari banyak password, lalu lihat apakah ada yang cocok. Jadi untuk password, situs memakai hash function khusus yang lambat, supaya setiap tebakan butuh waktu lebih lama. Situs juga mencampurkan sesuatu yang acak ke tiap password, namanya salt. Akibatnya pencuri harus menebak dari awal lagi untuk setiap orang.",
         },
         {
           title: "Password disimpan sebagai teks biasa",

@@ -913,7 +913,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Get two sums from the same moment",
           prompt:
-            "A report first asks what's still open, and then what's paid, with two queries. When Budi pays 12 between them, those 12 are in both numbers. But one query always sees the data of one moment, also with Read Committed. So give both sums with one query, in one row: first what's open, and then what's paid. `CASE WHEN paid_on IS NULL THEN total ELSE 0 END` gives the total of an order that's still open, and 0 for an order that's paid",
+            "A report first asks what's still open, and then what's paid, with two queries. When Budi pays 12 between them, those 12 are in both numbers. But one query always sees the data of one moment, also with Read Committed.\n\nSo give both sums with one query, in one row: first what's open, and then what's paid. `CASE WHEN paid_on IS NULL THEN total ELSE 0 END` gives the total of an order that's still open, and 0 for an order that's paid",
           lang: "sql",
           db: LINES,
           show: ["orders"],

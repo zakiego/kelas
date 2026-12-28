@@ -705,7 +705,7 @@ const path = definePath({
               kind: "write",
               title: "Repeat the step 10 times",
               prompt:
-                "Write the first line inside the loop: in every round, `perRoom` moves one step to a lower loss, with `rate` as the learning rate.{{ `range(10)` makes the loop run 10 times.| The `for` line has three parts. The start, `let step = 0`, runs once. The condition, `step < 10`, is checked before every round, and the loop stops when it's false. The last part, `step = step + 1`, runs after every round. So `step` goes from 0 to 9, and the loop runs 10 times.}} The line after yours adds the new value to `path`, rounded to a whole number with `{{round|Math.round}}`",
+                "Write the first line inside the loop: in every round, `perRoom` moves one step to a lower loss, with `rate` as the learning rate.\n\n{{`range(10)` makes the loop run 10 times.|The `for` line has three parts. The start, `let step = 0`, runs once. The condition, `step < 10`, is checked before every round, and the loop stops when it's false. The last part, `step = step + 1`, runs after every round. So `step` goes from 0 to 9, and the loop runs 10 times.}} The line after yours adds the new value to `path`, rounded to a whole number with `{{round|Math.round}}`",
               lang: "js",
               fold: SEEN,
               before: walk(100, 0.04),

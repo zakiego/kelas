@@ -1379,7 +1379,7 @@ def model(table):
           kind: "write",
           title: "Check what each column knows",
           prompt:
-            "`members.csv` has one row for each member. The visits and the months as a member were written down on the first day of the month. The refund (money paid back) and if the member left were added at the end of the month. `np.loadtxt` reads the file as a table. `alone` gets one column, and says how often you'd be right with the best single question about it. For each column except the last, print its name and what `alone` gives for it, rounded to 2 decimals",
+            "`members.csv` has one row for each member. The visits and the months as a member were written down on the first day of the month. The refund (money paid back) and if the member left were added at the end of the month. `np.loadtxt` reads the file as a table. `alone` gets one column, and says how often you'd be right with the best single question about it.\n\nFor each column except the last, print its name and what `alone` gives for it, rounded to 2 decimals",
           lang: "py",
           files: [{ name: "members.csv", src: MEMBERS, folded: true }],
           before: `${OPEN}
@@ -1440,7 +1440,7 @@ names = ["visits", "months", "refund"]
           kind: "write",
           title: "Choose k and the threshold",
           prompt:
-            "`chances(rows, k)` gives the chance of leaving for every row, from the `k` nearest members in the training set. It scales the columns for you. `cost(guess, real)` gives the total cost for Bima. Try every `k` of 1, 5 and 15 with every threshold of 0.1, 0.3, 0.5 and 0.7. A member gets a call when the chance is the threshold or higher. Print the lowest cost on the validation set, and then the `k` and the threshold that gave it",
+            "`chances(rows, k)` gives the chance of leaving for every row, from the `k` nearest members in the training set. It scales the columns for you. `cost(guess, real)` gives the total cost for Bima.\n\nTry every `k` of 1, 5 and 15 with every threshold of 0.1, 0.3, 0.5 and 0.7. A member gets a call when the chance is the threshold or higher. Print the lowest cost on the validation set, and then the `k` and the threshold that gave it",
           lang: "py",
           files: [{ name: "members.csv", src: MEMBERS, folded: true }],
           fold: PILES,

@@ -172,7 +172,7 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
       blocks: [
         {
           title: "Sebuah tulisan bisa menjalankan kode di semua browser",
-          body: "Zed menulis di buku tamu tempat adopsi itu: `Hi`, dengan kode di belakangnya. Halamannya menaruh teks itu apa adanya di HTML, jadi semua browser yang membuka buku tamu menjalankan kodenya. Ini namanya XSS, cross-site scripting.\n\nKode itu jalan dengan login orang yang membaca halamannya. Pengelolanya boleh menghapus kucing, jadi di browser pengelola kode itu juga bisa. Server cuma melihat request dari orang yang dikenalnya.\n\n`<b>` menebalkan teks dan `<img>` menampilkan gambar. Gambar x tidak ada, jadi browser menjalankan isi `onerror`. `steal()` mewakili apa pun yang mau dilakukan Zed.\n\nDi gambar ini, pencurinya adalah kode itu dan setiap jendela adalah satu browser.",
+          body: "Zed menulis di buku tamu sebuah tempat adopsi kucing: `Hi`, dengan kode di belakangnya. Halamannya menaruh teks itu apa adanya di HTML, jadi semua browser yang membuka buku tamu menjalankan kodenya. Ini namanya XSS, cross-site scripting.\n\nKode itu jalan dengan login orang yang membaca halamannya. Pengelolanya boleh menghapus data kucing. Jadi kalau kode itu jalan di browser pengelola, kode itu juga bisa menghapusnya. Server cuma melihat request dari orang yang dikenalnya.\n\n`<b>` menebalkan teks dan `<img>` menampilkan gambar. File gambar bernama x tidak ada, jadi browser menjalankan isi `onerror`. `steal()` mewakili apa pun yang mau dilakukan Zed.\n\nDi gambar ini, pencurinya adalah kode itu dan setiap jendela adalah satu browser.",
           code: '<p>\n  <b>Zed</b>\n  Hi <img src="x" onerror="steal()">\n</p>',
         },
         {

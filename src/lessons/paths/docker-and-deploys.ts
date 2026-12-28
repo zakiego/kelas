@@ -219,7 +219,7 @@ CMD ["node", "server.js"]`,
                 "More than a minute",
               ],
               answer: 2,
-              why: "`COPY . .` copies every file, so README.md too. That file changed, so Docker makes this layer again, and also everything on top of it. The next line is `RUN npm ci`, and that takes a minute. Docker only looks at which files were copied. It doesn't know which of them npm or the app really needs",
+              why: "`COPY . .` copies every file, so README.md too. That file changed, so Docker makes this layer again, and also everything on top of it. The next line is `RUN npm ci`, and that takes a minute. Docker only looks if one of the copied files changed. It doesn't know which of them npm or the app really needs",
             },
             {
               kind: "write",

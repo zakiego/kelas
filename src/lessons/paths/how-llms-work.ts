@@ -206,7 +206,7 @@ const path = definePath({
                 "It gets token numbers, and those don't show the letters",
               ],
               answer: 2,
-              why: "In the list you tried, strawberry with a space in front is even a single token. So the model gets one number, and that number doesn't say which letters are in the word. A model can remember from its training how a word is spelled, and often gets it right that way. But it isn't looking at the letters, so it makes more mistakes here than you'd expect from something that writes so well",
+              why: "A space in front of a word can change how it's cut. In the list you tried, strawberry with a space in front is a single token. So the model gets one number, and that number doesn't say which letters are in the word. A model can remember from its training how a word is spelled, and often gets it right that way. But it isn't looking at the letters, so it makes more mistakes here than you'd expect from something that writes so well",
             },
             {
               kind: "write",
@@ -254,7 +254,7 @@ const path = definePath({
               kind: "write",
               title: "Collect the words that follow a word",
               prompt:
-                "You train a small model on one sentence, and here every whole word is a token. The loop gives `i` the number of each slot in `words` except the last, because nothing comes after that one.{{| The `for` line has three parts. The start, `let i = 0`, runs once. The condition, `i < words.length - 1`, is checked before every round, and the loop stops when it's false. `words.length` is the number of words. The step, `i = i + 1`, runs after every round.}} Write the inside of the loop: each time slot `i` holds the same word as `word`, add the word right after it to `{{next_words|next}}`",
+                "You train a small model on one sentence, and here every whole word is a token. The loop gives `i` the number of each slot in `words` except the last, because nothing comes after that one.{{| The `for` line has three parts. The start, `let i = 0`, runs once. The condition, `i < words.length - 1`, is checked before every round, and the loop stops when it's false. `words.length` is the number of words. The step, `i = i + 1`, runs after every round.}}\n\nWrite the inside of the loop: each time slot `i` holds the same word as `word`, add the word right after it to `{{next_words|next}}`",
               lang: "js",
               before: collect("the"),
               after: "}\n\nconsole.log(next)",

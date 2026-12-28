@@ -397,7 +397,7 @@ export const htmlBasic: Pick<
       {
         title: "Tambahkan kotak centang",
         prompt:
-          'Pak Tarno mau tahu apakah orang membawa anak. Tambahkan kotak yang bisa dicentang, dengan label `I\'m bringing a child`. Kotak seperti itu adalah `input` dengan `type="checkbox"`. Kolom dan kata-katanya bisa kamu taruh bersama di dalam satu label. Dengan begitu keduanya terhubung tanpa `for` dan `id`',
+          'Pak Tarno mau tahu apakah orang membawa anak. Tambahkan kotak yang bisa dicentang, dengan label `I\'m bringing a child`. Kotak seperti itu adalah `input` dengan `type="checkbox"`. Beri `name` `child`, supaya jawabannya ikut terkirim. Kolom dan kata-katanya bisa kamu taruh bersama di dalam satu label. Dengan begitu keduanya terhubung tanpa `for` dan `id`',
         checks: [
           "Belum ada kotak yang bisa dicentang di halaman",
           'Kotak dan kata "I\'m bringing a child" belum terhubung, jadi tidak terjadi apa-apa waktu kata-katanya diklik',
@@ -600,7 +600,7 @@ export const htmlBasic: Pick<
       {
         title: "Buat catatannya lebih gampang dibaca",
         prompt:
-          "Catatannya abu-abu muda di atas putih, dan di bawah sinar matahari hampir tidak terbaca. Seberapa jauh beda sebuah teks dengan latar belakangnya disebut kontras. Nilainya dari 1 sampai 21, dan teks kecil butuh minimal 4,5. Catatan ini cuma 1,9. Warnanya, `#bbb`, adalah abu-abu di antara `#000` yang hitam dan `#fff` yang putih. Tambahkan aturan kedua yang memberi catatannya abu-abu dengan kontras yang cukup. Kalau dua aturan dengan selector yang sama mengatur properti yang sama, yang terakhir yang berlaku",
+          "Catatannya abu-abu muda di atas putih, dan di bawah sinar matahari hampir tidak terbaca. Seberapa jauh beda sebuah teks dengan latar belakangnya disebut kontras. Nilainya dari 1 sampai 21, dan teks kecil butuh minimal 4,5. Catatan ini cuma 1,9. Warnanya, `#bbb`, adalah abu-abu di antara `#000` yang hitam dan `#fff` yang putih.\n\nTambahkan aturan kedua yang memberi catatannya abu-abu dengan kontras yang cukup. Kalau dua aturan dengan selector yang sama mengatur properti yang sama, yang terakhir yang berlaku",
         checks: [
           "Warna catatannya masih abu-abu muda yang sama",
           "Catatannya masih terlalu terang untuk dibaca dengan nyaman. Kontrasnya di bawah 4,5",

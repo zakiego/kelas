@@ -242,7 +242,7 @@ export const typescript: LessonTexts["paths"]["typescript"] = {
       blocks: [
         {
           title: "Union mendaftar semua kemungkinan sebuah nilai",
-          body: 'Union type adalah daftar pilihan yang dipisah tanda `|`. Tanda itu dibaca "atau". Pilihannya bisa berupa nilai yang persis. Di kode ini, `Size` adalah union dari tiga teks, jadi sebuah `Size` isinya `"small"`, `"medium"`, atau `"large"`. Variabel `cup` mulai dengan salah satunya, lalu diganti dengan yang lain.\n\nBisa saja `cup` diberi type `string`, tapi itu artinya teks apa pun boleh. Salah ketik seperti `"smal"` juga ikut diterima, dan baru ketahuan nanti.\n\nPilihannya juga bisa berupa type utuh. `number | boolean` menerima angka apa pun, dan juga `true` dan `false`, karena `boolean` adalah type untuk kedua nilai itu.',
+          body: 'Union type adalah daftar pilihan yang dipisah tanda `|`. Tanda itu dibaca "atau". Pilihannya bisa berupa nilai tertentu. Di kode ini, `Size` adalah union dari tiga teks, jadi sebuah `Size` isinya `"small"`, `"medium"`, atau `"large"`. Variabel `cup` mulai dengan salah satunya, lalu diganti dengan yang lain.\n\nBisa saja `cup` diberi type `string`, tapi itu artinya teks apa pun boleh. Salah ketik seperti `"smal"` juga ikut diterima, dan baru ketahuan nanti.\n\nPilihannya juga bisa berupa type, jadi semua nilai dari type itu boleh. `number | boolean` menerima angka apa pun, dan juga `true` dan `false`, karena `boolean` adalah type untuk kedua nilai itu.',
           code: 'type Size = "small" | "medium" | "large"\n\nlet cup: Size = "small"\ncup = "large" // aman',
         },
         {
@@ -253,7 +253,7 @@ export const typescript: LessonTexts["paths"]["typescript"] = {
             "Tidak ada masalah, dan cup jadi huge",
             "Tidak ada masalah, dan cup jadi large, ukuran yang paling dekat",
           ],
-          why: '`"huge"` tidak ada di antara ketiga pilihan di `Size`, jadi TypeScript memberi error. Itu memang teks, sama seperti yang lain, tapi union berisi nilai yang persis cuma menerima teks yang ada di daftarnya',
+          why: '`"huge"` tidak ada di antara ketiga pilihan di `Size`, jadi TypeScript memberi error. Itu memang teks, sama seperti yang lain, tapi kalau union-nya berisi teks tertentu, yang diterima cuma teks yang ada di daftarnya',
         },
         {
           title: "Buat variabel untuk teks atau angka",

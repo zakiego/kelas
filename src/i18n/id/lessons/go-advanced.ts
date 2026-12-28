@@ -904,7 +904,7 @@ func boat(w http.ResponseWriter, r *http.Request) {
       {
         title: "Tampilkan toko termurah di web",
         prompt:
-          'Tulis handler `cheapest`. Toko yang harus ditanya ada di query request-nya, dan `r.URL.Query()["shop"]` memberikannya sebagai daftar. Jawab dengan nama toko termurah dan harganya, seperti `south 25`. Kalau tidak ada toko yang memberi harga, jawab dengan teks `no prices` dan status `http.StatusBadGateway`. Kalau pengunjungnya pergi, programnya harus berhenti bertanya. Server sungguhan juga akan membatasi jumlah toko dalam satu request, tapi di sini itu tidak perlu',
+          'Tulis handler `cheapest`. Toko yang harus ditanya ada di query request-nya, dan `r.URL.Query()["shop"]` memberikannya sebagai daftar.\n\nJawab dengan nama toko termurah dan harganya, seperti `south 25`. Kalau tidak ada toko yang memberi harga, jawab dengan teks `no prices` dan status `http.StatusBadGateway`. Kalau pengunjungnya pergi, programnya harus berhenti bertanya. Server sungguhan juga akan membatasi jumlah toko dalam satu request, tapi di sini itu tidak perlu',
         cases: ["satu toko tidak pernah menjawab, atau daftarnya kosong"],
         hints: [
           "Handler ini mengerjakan tiga hal: mengambil harganya, mencari yang terendah, dan menulis jawabannya",

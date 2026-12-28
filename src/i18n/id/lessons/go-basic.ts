@@ -512,7 +512,7 @@ func main() {
     blocks: [
       {
         title: "Nilai kedua memberi tahu apakah berhasil",
-        body: "Function di Go bisa mengembalikan lebih dari satu nilai. Itu berguna kalau hasilnya bisa saja tidak ada. Di kode ini, `find` mencari sebuah nama di daftar. Yang dikembalikan posisinya, dan sebuah `bool` yang isinya true kalau namanya ketemu. Kedua type itu ditulis di dalam kurung: `(int, bool)`.\n\nPemanggilnya mengambil keduanya dengan dua nama: `at, ok := find(...)`. Cek `ok` dulu. Kalau isinya false, angka di `at` tidak ada artinya.\n\nDi gambar ini, pelikannya adalah function. Angka di peti yang dibawanya adalah nilai pertama, dan benderanya nilai kedua: hijau untuk true, merah untuk false. Di kode, Citra tidak ada di daftar, jadi yang dicetak `not there`. `return` setelah itu mengakhiri `main`.",
+        body: "Function di Go bisa mengembalikan lebih dari satu nilai. Itu berguna kalau hasilnya bisa saja tidak ada. Di kode ini, `find` mencari sebuah nama di daftar. `find` mengembalikan posisinya, dan sebuah `bool` yang isinya true kalau namanya ketemu. Kedua type itu ditulis di dalam kurung: `(int, bool)`.\n\nPemanggilnya mengambil keduanya dengan dua nama: `at, ok := find(...)`. Cek `ok` dulu. Kalau isinya false, angka di `at` tidak ada artinya.\n\nDi gambar ini, pelikannya adalah function. Angka di peti yang dibawanya adalah nilai pertama, dan benderanya nilai kedua: hijau untuk true, merah untuk false. Di kode, Citra tidak ada di daftar, jadi yang dicetak `not there`. `return` setelah itu mengakhiri `main`.",
         code: `func find(names []string, want string) (int, bool) {
 	for i, name := range names {
 		if name == want {

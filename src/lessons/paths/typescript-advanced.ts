@@ -447,7 +447,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Wrap a function and keep its types",
           prompt:
-            "`logged` gets a function and returns a new one, which also prints how many values it was called with. The new function has to take the same types as the old one, and return the same type. Functions with overloads don't have to work. Write the first line of `logged`, up to and including its `{`. In a function type, `...args: A` collects all values of a call in one array, and `A extends unknown[]` says that `A` is an array",
+            "`logged` gets a function and returns a new one, which also prints how many values it was called with. The new function has to take the same types as the old one, and return the same type. Functions with overloads don't have to work.\n\nWrite the first line of `logged`, up to and including its `{`. In a function type, `...args: A` collects all values of a call in one array, and `A extends unknown[]` says that `A` is an array",
           lang: "ts",
           after:
             "  return (...args: A): R => {\n    console.log(`called with ${args.length}`)\n    return run(...args)\n  }\n}\n\nconst add = logged((a: number, b: number) => a + b)\nconsole.log(add(2, 3))",
@@ -896,7 +896,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Accept only a start that's in the list",
           prompt:
-            'In a shop\'s library, TypeScript accepted `select(["small", "large"], "huge")`, because it used huge to fill in `T` too. Write the first line of `select`, up to and including its `{`. It gets `options`, an array of `T`, and `start`, one of those options. You need two new things. With `T extends string`, TypeScript remembers the exact texts, and not only that they\'re text. And with `NoInfer<T>`, a value has to fit `T`, but TypeScript doesn\'t use it to fill in `T`',
+            'In a shop\'s library, TypeScript accepted `select(["small", "large"], "huge")`, because it used huge to fill in `T` too.\n\nWrite the first line of `select`, up to and including its `{`. It gets `options`, an array of `T`, and `start`, one of those options. You need two new things. With `T extends string`, TypeScript remembers the exact texts, and not only that they\'re text. And with `NoInfer<T>`, a value has to fit `T`, but TypeScript doesn\'t use it to fill in `T`',
           lang: "ts",
           after:
             '  const others = options.filter((option) => option !== start)\n  return { start, others }\n}\n\nconst size = select(["small", "large"], "large")\nconsole.log(size.start, size.others)',

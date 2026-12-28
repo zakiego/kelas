@@ -146,7 +146,7 @@ export const dockerAndDeploys: LessonTexts["paths"]["docker-and-deploys"] = {
             "Tidak sama sekali, karena Docker tahu itu cuma catatan",
             "Lebih dari semenit",
           ],
-          why: "`COPY . .` menyalin semua file, jadi README.md juga. File itu berubah, jadi Docker membuat ulang lapisan ini, dan juga semua yang ada di atasnya. Baris berikutnya `RUN npm ci`, dan itu butuh satu menit. Docker cuma melihat file mana yang disalin. Docker tidak tahu mana yang benar-benar dibutuhkan npm atau aplikasinya",
+          why: "`COPY . .` menyalin semua file, jadi README.md juga. File itu berubah, jadi Docker membuat ulang lapisan ini, dan juga semua yang ada di atasnya. Baris berikutnya `RUN npm ci`, dan itu butuh satu menit. Docker cuma melihat apakah ada file yang disalin yang berubah. Docker tidak tahu mana yang benar-benar dibutuhkan npm atau aplikasinya",
         },
         {
           title: "Jangan pasang library untuk setiap perubahan",

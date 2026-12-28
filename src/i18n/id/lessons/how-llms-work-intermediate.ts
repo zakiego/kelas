@@ -19,7 +19,7 @@ export const intermediate: Pick<
       {
         title: "Tulis dot product untuk daftar sepanjang apa pun",
         prompt:
-          "`dot` menerima dua daftar yang sama panjang dan mengembalikan dot product-nya. Baris `for` mengisi `i` dengan nomor setiap slot. Baris itu punya tiga bagian. Awalnya, `let i = 0`, jalan satu kali. Syaratnya, `i < a.length`, dicek sebelum setiap putaran, dan loop-nya berhenti kalau hasilnya false. Langkahnya, `i = i + 1`, jalan setelah setiap putaran. Tulis isi loop-nya: hitung bagian skor untuk slot `i`, lalu tambahkan ke `sum`",
+          "`dot` menerima dua daftar yang sama panjang dan mengembalikan dot product-nya. Baris `for` mengisi `i` dengan nomor setiap slot. Baris itu punya tiga bagian. Awalnya, `let i = 0`, jalan satu kali. Syaratnya, `i < a.length`, dicek sebelum setiap putaran, dan loop-nya berhenti kalau hasilnya false. Langkahnya, `i = i + 1`, jalan setelah setiap putaran.\n\nTulis isi loop-nya: hitung bagian skor untuk slot `i`, lalu tambahkan ke `sum`",
         cases: ["salah satu angkanya di bawah nol"],
         hints: [
           "Satu putaran mengurus satu slot. Dua angka mana yang ada di slot itu di kedua daftar?",
@@ -616,7 +616,7 @@ export const intermediate: Pick<
       {
         title: "Terima cuma jawaban yang menyebut halamannya",
         prompt:
-          'Modelnya harus menjawab dengan JSON, misalnya { "answer": "Text the lead", "page": "Late" }. `check` menerima teks yang ditulis model. Tulis isinya: kembalikan `answer` dengan halamannya di dalam tanda kurung, seperti di output. Lakukan itu cuma kalau teksnya JSON, `answer`-nya ada, dan `page`-nya judul salah satu dari `pages`. Di semua kasus lain kembalikan `Ask Dimas`. Halaman yang benar-benar ada tidak membuktikan jawabannya benar, tapi orang bisa mengeceknya di situ',
+          'Modelnya harus menjawab dengan JSON, misalnya { "answer": "Text the lead", "page": "Late" }. `check` menerima teks yang ditulis model.\n\nTulis isinya: kembalikan `answer` dengan halamannya di dalam tanda kurung, seperti di output. Lakukan itu cuma kalau teksnya JSON, `answer`-nya ada, dan `page`-nya judul salah satu dari `pages`. Di semua kasus lain kembalikan `Ask Dimas`. Halaman yang benar-benar ada tidak membuktikan jawabannya benar, tapi orang bisa mengeceknya di situ',
         cases: [
           "jawabannya null, atau halamannya atau jawabannya tidak ada",
           "halamannya Late",

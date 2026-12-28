@@ -196,7 +196,7 @@ export const advanced: Pick<
       {
         title: "Bungkus sebuah function dan jaga type-nya",
         prompt:
-          "`logged` menerima sebuah function dan mengembalikan function baru, yang juga mencetak dipanggil dengan berapa nilai. Function yang baru harus menerima type yang sama seperti yang lama, dan mengembalikan type yang sama. Function dengan overload tidak harus bisa. Tulis baris pertama `logged`, sampai tanda `{`. Di function type, `...args: A` mengumpulkan semua nilai dari satu pemanggilan ke satu array, dan `A extends unknown[]` artinya `A` itu array",
+          "`logged` menerima sebuah function dan mengembalikan function baru, yang juga mencetak dipanggil dengan berapa nilai. Function yang baru harus menerima type yang sama seperti yang lama, dan mengembalikan type yang sama. Function dengan overload tidak harus bisa.\n\nTulis baris pertama `logged`, sampai tanda `{`. Di function type, `...args: A` mengumpulkan semua nilai dari satu pemanggilan ke satu array, dan `A extends unknown[]` artinya `A` itu array",
         probes: [
           "Function yang baru harus mengembalikan type yang sama seperti yang lama",
           "Function yang baru menerima teks, padahal yang lama butuh angka",
@@ -430,7 +430,7 @@ export const advanced: Pick<
       {
         title: "Terima pilihan awal yang ada di daftar saja",
         prompt:
-          'Di library sebuah toko, TypeScript menerima `select(["small", "large"], "huge")`, karena huge ikut dipakai untuk mengisi `T`. Tulis baris pertama `select`, sampai tanda `{`. Function ini menerima `options`, array berisi `T`, dan `start`, salah satu pilihan itu. Kamu butuh dua hal baru. Dengan `T extends string`, TypeScript mengingat teks persisnya, bukan cuma bahwa itu teks. Dan dengan `NoInfer<T>`, sebuah nilai harus cocok dengan `T`, tapi tidak dipakai untuk mengisi `T`',
+          'Di library sebuah toko, TypeScript menerima `select(["small", "large"], "huge")`, karena huge ikut dipakai untuk mengisi `T`.\n\nTulis baris pertama `select`, sampai tanda `{`. Function ini menerima `options`, array berisi `T`, dan `start`, salah satu pilihan itu. Kamu butuh dua hal baru. Dengan `T extends string`, TypeScript mengingat teks persisnya, bukan cuma bahwa itu teks. Dan dengan `NoInfer<T>`, sebuah nilai harus cocok dengan `T`, tapi tidak dipakai untuk mengisi `T`',
         probes: [
           "huge masih diterima sebagai pilihan awal, padahal tidak ada di daftarnya",
           "Hasilnya tidak tahu lagi pilihannya apa saja",

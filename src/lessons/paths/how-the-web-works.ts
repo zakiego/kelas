@@ -296,7 +296,7 @@ export const howTheWebWorks = definePath({
             {
               kind: "read",
               title: "DNS turns a name into an IP address",
-              body: "People use names, but computers reach each other with numbers. The number of a server is called its IP address, like `203.0.113.7`. So before your browser can ask for a page, it needs the number that goes with the name. For that it asks DNS, a system that keeps the numbers of all names. DNS only knows numbers. The pages are on the server.\n\nAsking takes time, so your device keeps the number for a while. The answer from DNS says how long that's allowed. When a site moves to another server, some people keep using the old number until that time is over.\n\nIn the drawing, the owl with the book is DNS, and the note is the number a browser has kept.",
+              body: "People use names, but computers reach each other with numbers. The number of a server is called its IP address, like `203.0.113.7`. So before your browser can ask for a page, it needs the number that goes with the name. For that it asks DNS, a system that keeps the numbers of all names. DNS only gives you the number, not the page.\n\nAsking takes time, so your device keeps the number for a while. The answer from DNS says how long that's allowed. When a site moves to another server, some people keep using the old number until that time is over.\n\nIn the drawing, the owl with the book is DNS, and the note is the number a browser has kept.",
               figure: "moved",
             },
             {
@@ -376,7 +376,7 @@ export const howTheWebWorks = definePath({
                 "Restart his wifi router",
               ],
               answer: 1,
-              why: "The old number could be kept until 1 o'clock at the latest, so at 5 it can't be DNS anymore. But Budi's browser hasn't sent a request since the morning, and the page on his screen doesn't change by itself. If loading it again doesn't help, his browser may be showing a copy of the page that it kept",
+              why: "The old number could be kept until 1 o'clock at the latest, so at 5 it can't be DNS anymore. But Budi's browser hasn't sent a request since the morning, and the page on his screen doesn't change by itself. If loading it again doesn't help, his browser may be showing an old copy, because browsers can keep pages too",
             },
             {
               kind: "essay",

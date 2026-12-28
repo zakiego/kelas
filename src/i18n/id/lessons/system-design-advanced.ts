@@ -189,7 +189,7 @@ export const advanced: Pick<
       {
         title: "Terus menjual dengan batas",
         prompt:
-          "Sering kali kamu juga bisa terus jalan dengan batas. Beberapa loket menjual kursi yang sama. Waktu sambungannya putus, semuanya tahu masih ada `left` kursi. Sampai tersambung lagi, setiap loket boleh menjual bagian yang sama besar dari kursi itu, jadi bersama-sama tidak pernah kelebihan. Tulis isi `maySell`: kembalikan `true` kalau loket yang sejak itu sudah menjual `sold` kursi masih boleh menjual satu lagi, dan `false` kalau tidak. `booths` adalah jumlah loketnya. `Math.floor` membulatkan ke bawah",
+          "Sering kali kamu juga bisa terus jalan dengan batas. Beberapa loket menjual kursi yang sama. Waktu sambungannya putus, semuanya tahu masih ada `left` kursi. Sampai tersambung lagi, setiap loket boleh menjual bagian yang sama besar dari kursi itu, jadi bersama-sama tidak pernah kelebihan.\n\nTulis isi `maySell`: kembalikan `true` kalau loket yang sejak itu sudah menjual `sold` kursi masih boleh menjual satu lagi, dan `false` kalau tidak. `booths` adalah jumlah loketnya. `Math.floor` membulatkan ke bawah",
         cases: [
           "kursinya tidak bisa dibagi rata",
           "kursinya lebih sedikit dari loketnya",
@@ -313,7 +313,7 @@ export const advanced: Pick<
       {
         title: "Hitung berapa lama menunggu",
         prompt:
-          "Tulis isi `pause`: kembalikan berapa detik aplikasinya menunggu sebelum percobaan berikutnya. Setelah 0 percobaan, waktu tunggu terlama 1 detik, dan jadi dua kali lipat setiap percobaan: 2, 4, 8. Paling lama `MOST` detik. Ini namanya exponential backoff. Kalau semua aplikasi menunggu sama lama, semuanya kembali di saat yang sama. Jadi kalikan waktu terlama itu dengan `dice`, angka acak dari 0 sampai 1. Itu namanya jitter. `2 ** 3` artinya 2 × 2 × 2",
+          "Tulis isi `pause`: kembalikan berapa detik aplikasinya menunggu sebelum percobaan berikutnya. Setelah 0 percobaan, waktu tunggu terlama 1 detik, dan jadi dua kali lipat setiap percobaan: 2, 4, 8. Paling lama `MOST` detik. Ini namanya exponential backoff.\n\nKalau semua aplikasi menunggu sama lama, semuanya kembali di saat yang sama. Jadi kalikan waktu terlama itu dengan `dice`, angka acak dari 0 sampai 1. Itu namanya jitter. `2 ** 3` artinya 2 × 2 × 2",
         cases: ["aplikasinya sudah mencoba berkali-kali"],
         hints: [
           "Ada tiga bagian: waktunya dua kali lipat setiap percobaan, dijaga di bawah batas, lalu diambil sebagian secara acak",
@@ -374,7 +374,7 @@ export const advanced: Pick<
       {
         title: "Hitung peluang halaman jadi lambat",
         prompt:
-          "Tulis isi `slowPage`. Sebuah halaman bertanya ke `parts` bagian sistem. Setiap bagian punya `chance` yang sama untuk cepat, misalnya 0.99, dan lambatnya satu bagian tidak ada hubungannya dengan yang lain. Kembalikan peluang paling sedikit satu di antaranya lambat, berupa angka dari 0 sampai 1. `**` mengalikan sebuah angka dengan dirinya sendiri: `chance ** parts` adalah peluang semuanya cepat. Baris-baris terakhir mengubah jawabanmu jadi angka dari 100",
+          "Tulis isi `slowPage`. Sebuah halaman bertanya ke `parts` bagian sistem. Setiap bagian punya `chance` yang sama untuk cepat, misalnya 0.99, dan lambatnya satu bagian tidak ada hubungannya dengan yang lain.\n\nKembalikan peluang paling sedikit satu di antaranya lambat, berupa angka dari 0 sampai 1. `**` mengalikan sebuah angka dengan dirinya sendiri: `chance ** parts` adalah peluang semuanya cepat. Baris-baris terakhir mengubah jawabanmu jadi angka dari 100",
         cases: [
           "halamannya bertanya ke sepuluh bagian",
           "cuma 1 dari 1.000 jawaban yang lambat",
@@ -388,7 +388,7 @@ export const advanced: Pick<
       {
         title: "Cari p95 dari daftar waktu",
         prompt:
-          "Rata-rata menyembunyikan jawaban yang lambat. Jadi tim melihat p95: 95 dari 100 jawaban secepat waktu ini, atau lebih cepat. Untuk menemukannya, urutkan waktunya dari yang cepat ke yang lambat, lalu ambil yang ada di 95% dari depan. Dengan 20 waktu, itu yang ke-19. Tulis isi `slowest`: `times` berisi waktunya, dan `share` adalah bagiannya, jadi 0.95 untuk p95. `[...times].sort((a, b) => a - b)` memberikan salinan yang terurut, dan `Math.ceil` membulatkan ke atas jadi angka bulat",
+          "Rata-rata menyembunyikan jawaban yang lambat. Jadi tim melihat p95: 95 dari 100 jawaban secepat waktu ini, atau lebih cepat. Untuk menemukannya, urutkan waktunya dari yang cepat ke yang lambat, lalu ambil yang ada di 95% dari depan. Dengan 20 waktu, itu yang ke-19.\n\nTulis isi `slowest`: `times` berisi waktunya, dan `share` adalah bagiannya, jadi 0.95 untuk p95. `[...times].sort((a, b) => a - b)` memberikan salinan yang terurut, dan `Math.ceil` membulatkan ke atas jadi angka bulat",
         cases: ["ada 20 waktu, dan yang dicari p95"],
         hints: [
           "Urutkan dulu salinan waktunya, dari yang cepat ke yang lambat",
@@ -500,7 +500,7 @@ export const advanced: Pick<
       {
         title: "Batalkan langkahnya kalau ada yang gagal",
         prompt:
-          '`buy` menjalankan daftar langkah. `run()` mengerjakan satu langkah, dan mengembalikan `true` kalau berhasil atau `false` kalau gagal. `undo()` membatalkan satu langkah. Tulis isi loop-nya. Kalau sebuah langkah berhasil, simpan di `done`. Kalau sebuah langkah gagal, batalkan semua langkah di `done`, mulai dari yang terakhir, lalu kembalikan `"undone"`. Langkah yang gagal itu sendiri tidak perlu dibatalkan. `done.reverse()` membalik urutan daftarnya. Saga sungguhan juga menyimpan kemajuannya di database, karena programnya bisa mati di tengah jalan. Dan kalau sebuah langkah tidak memberi jawaban, harus dicari tahu dulu apakah langkah itu berhasil',
+          '`buy` menjalankan daftar langkah. `run()` mengerjakan satu langkah, dan mengembalikan `true` kalau berhasil atau `false` kalau gagal. `undo()` membatalkan satu langkah.\n\nTulis isi loop-nya. Kalau sebuah langkah berhasil, simpan di `done`. Kalau sebuah langkah gagal, batalkan semua langkah di `done`, mulai dari yang terakhir, lalu kembalikan `"undone"`. Langkah yang gagal itu sendiri tidak perlu dibatalkan. `done.reverse()` membalik urutan daftarnya. Saga sungguhan juga menyimpan kemajuannya di database, karena programnya bisa mati di tengah jalan. Dan kalau sebuah langkah tidak memberi jawaban, harus dicari tahu dulu apakah langkah itu berhasil',
         cases: ["semuanya berhasil", "langkah pertama gagal"],
         hints: [
           "Ada dua kemungkinan: langkahnya berhasil, atau gagal. Di mana loop-nya lanjut?",

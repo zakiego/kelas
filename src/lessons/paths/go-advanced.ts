@@ -2338,7 +2338,7 @@ func main() {
           kind: "write",
           title: "Put the cheapest shop on the web",
           prompt:
-            'Write the handler `cheapest`. The shops to ask are in the query of the request, and `r.URL.Query()["shop"]` gives them as a list. Answer with the name of the cheapest shop and its price, like `south 25`. When no shop gave a price, answer with the text `no prices` and the status `http.StatusBadGateway`. When the visitor leaves, the asking has to stop. A real server would also limit the number of shops in one request, but you can leave that out here',
+            'Write the handler `cheapest`. The shops to ask are in the query of the request, and `r.URL.Query()["shop"]` gives them as a list.\n\nAnswer with the name of the cheapest shop and its price, like `south 25`. When no shop gave a price, answer with the text `no prices` and the status `http.StatusBadGateway`. When the visitor leaves, the asking has to stop. A real server would also limit the number of shops in one request, but you can leave that out here',
           lang: "go",
           fold: `${top(
             "context",

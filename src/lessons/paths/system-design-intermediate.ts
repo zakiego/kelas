@@ -828,7 +828,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "Let one request ask for all",
           prompt:
-            "`database(page)` returns a promise, and takes 2 seconds. Write the inside of `load`: return the answer for `page`. When somebody else has already asked for the same page and is still waiting, use that same promise, and don't ask the database again. `coming` is a `Map` for the promises that aren't done yet, with the page as the key. Remove a promise when it's done, also when the database failed, because the next request has to be able to ask again. `coming.delete(page)` removes one, and `promise.finally(go)` calls the function `go` in both cases",
+            "`database(page)` returns a promise, and takes 2 seconds. Write the inside of `load`: return the answer for `page`. When somebody else has already asked for the same page and is still waiting, use that same promise, and don't ask the database again.\n\n`coming` is a `Map` for the promises that aren't done yet, with the page as the key. Remove a promise when it's done, also when the database failed, because the next request has to be able to ask again. `coming.delete(page)` removes one, and `promise.finally(go)` calls the function `go` in both cases",
           lang: "js",
           before:
             'let asked = 0\nasync function database(page) {\n  asked = asked + 1\n  await new Promise((done) => setTimeout(done, 2000))\n  return page + " " + asked\n}\n\nconst coming = new Map()\n\nasync function load(page) {',
@@ -908,7 +908,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "Sell each seat only once",
           prompt:
-            'Write the inside of `sell`. A request has an `id`, a `seat` and a `buyer`. The first one who asks for a seat gets it: save the buyer in `sold`, with the seat as the key, and return `"yours"`. For a seat that\'s sold already, return `"taken"`. The same request can also arrive twice, with the same `id`. Then change nothing, and return the same answer as the first time. Keep the answers in `answers`, with the `id` as the key',
+            'Write the inside of `sell`. A request has an `id`, a `seat` and a `buyer`. The first one who asks for a seat gets it: save the buyer in `sold`, with the seat as the key, and return `"yours"`. For a seat that\'s sold already, return `"taken"`.\n\nThe same request can also arrive twice, with the same `id`. Then change nothing, and return the same answer as the first time. Keep the answers in `answers`, with the `id` as the key',
           lang: "js",
           before:
             "const sold = new Map()\nconst answers = new Map()\n\nfunction sell({ id, seat, buyer }) {",

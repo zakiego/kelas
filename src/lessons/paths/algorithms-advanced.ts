@@ -96,7 +96,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Find the best days in a row",
           prompt:
-            "`bestTotal` returns the highest total of `size` days in a row. The first window is already added up in `sum`. After that, `i` is the slot of the day that comes in. It starts at `size`, the first day after the window, the loop runs while `i` is a slot of `days`, and `i = i + 1` goes to the next day. Write what happens to `sum` and `best` when day `i` comes in. We also run it with 1,000 days and a window of 100, and count the steps",
+            "`bestTotal` returns the highest total of `size` days in a row. The first window is already added up in `sum`. After that, `i` is the slot of the day that comes in. It starts at `size`, the first day after the window, the loop runs while `i` is a slot of `days`, and `i = i + 1` goes to the next day.\n\nWrite what happens to `sum` and `best` when day `i` comes in. We also run it with 1,000 days and a window of 100, and count the steps",
           lang: "js",
           before:
             "function bestTotal(days, size) {\n  let sum = 0\n  for (const day of days.slice(0, size)) sum = sum + day\n  let best = sum\n  let i = size\n  while (i < days.length) {",
@@ -180,7 +180,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Find the longest run of songs that fits",
           prompt:
-            "You drive for `room` minutes, and `sizes` has the length of each song in your playlist. `longest` returns the most songs in a row that fit. The window goes from slot `from` up to slot `to`, and both are in it. Each round, song `to` comes in on the right. Write what happens then: as long as the total is more than `room`, take songs out on the left. After that, update `best` if this window has more songs than any before",
+            "You drive for `room` minutes, and `sizes` has the length of each song in your playlist. `longest` returns the most songs in a row that fit. The window goes from slot `from` up to slot `to`, and both are in it. Each round, song `to` comes in on the right.\n\nWrite what happens then: as long as the total is more than `room`, take songs out on the left. After that, update `best` if this window has more songs than any before",
           lang: "js",
           before:
             "function longest(sizes, room) {\n  let sum = 0\n  let from = 0\n  let best = 0\n  let to = 0\n  while (to < sizes.length) {\n    sum = sum + sizes[to]",
@@ -362,7 +362,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Let a new item climb up",
           prompt:
-            "A heap can be stored in an array, one level after the other. Below slot 0 are slots 1 and 2, below slot 1 are 3 and 4, and below slot 2 are 5 and 6. `add` puts the new number at the end, in slot `i`, and `above` is the slot right above it. Write one step of the climb. When the number above isn't bigger, the new number is in the right place, so stop. Otherwise, `swap` the two and go on from the new slot",
+            "A heap can be stored in an array, one level after the other. Below slot 0 are slots 1 and 2, below slot 1 are 3 and 4, and below slot 2 are 5 and 6. `add` puts the new number at the end, in slot `i`, and `above` is the slot right above it.\n\nWrite one step of the climb. When the number above isn't bigger, the new number is in the right place, so stop. Otherwise, `swap` the two and go on from the new slot",
           lang: "js",
           before: `${SWAP}\n\n${ADD_START}`,
           after:
@@ -395,7 +395,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Take the top out of a heap",
           prompt:
-            "`take` removes the smallest number and returns it. The last number takes its place in slot 0, and sinks until nothing right below it is smaller. `while (true)` repeats until a `return` ends the function. `left` and `right` are the slots right below `i`, but the array can be too short to have them. Write the two checks that are missing, so `smallest` becomes the slot with the smallest of the three numbers: the one in `i`, in `left` and in `right`",
+            "`take` removes the smallest number and returns it. The last number takes its place in slot 0, and sinks until nothing right below it is smaller. `while (true)` repeats until a `return` ends the function. `left` and `right` are the slots right below `i`, but the array can be too short to have them.\n\nWrite the two checks that are missing, so `smallest` becomes the slot with the smallest of the three numbers: the one in `i`, in `left` and in `right`",
           lang: "js",
           fold: SWAP,
           before: `${SWAP}\n\n${TAKE_START}`,
@@ -798,7 +798,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Find the day a task is done",
           prompt:
-            "A builder wants to know on which day each task is done. A task can start when every task in `needs` is done, and those can run at the same time. A task that needs nothing starts at day 0. Then it takes its own number of `days`. Write the inside of `done`: return the day on which the task is done. Several tasks can need the same one, so save every answer in `saved`, and don't work anything out twice",
+            "A builder wants to know on which day each task is done. A task can start when every task in `needs` is done, and those can run at the same time. A task that needs nothing starts at day 0. Then it takes its own number of `days`.\n\nWrite the inside of `done`: return the day on which the task is done. Several tasks can need the same one, so save every answer in `saved`, and don't work anything out twice",
           lang: "js",
           before:
             'const tasks = new Map()\ntasks.set("floor", { days: 3, needs: [] })\ntasks.set("walls", { days: 5, needs: ["floor"] })\ntasks.set("pipes", { days: 2, needs: ["floor"] })\ntasks.set("roof", { days: 4, needs: ["walls", "pipes"] })\nconst saved = new Map()\n\nfunction done(name) {',
@@ -860,7 +860,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Fill the table of fewest coins",
           prompt:
-            "`fewest` returns the fewest coins that make up `amount`. `best` is the table: `best[a]` is the fewest coins for the amount `a`. The outer loop starts `a` at 1, goes on while `a` is at most `amount`, and adds 1 each round, so everything below `a` is filled in already. `best[a]` starts at `Infinity`, a number bigger than all others, which means that there's no way yet. Write what happens for each `coin`: when it fits in `a`, find out how many coins you need if this is the last one, and save that number if it's lower",
+            "`fewest` returns the fewest coins that make up `amount`. `best` is the table: `best[a]` is the fewest coins for the amount `a`. The outer loop starts `a` at 1, goes on while `a` is at most `amount`, and adds 1 each round, so everything below `a` is filled in already. `best[a]` starts at `Infinity`, a number bigger than all others, which means that there's no way yet.\n\nWrite what happens for each `coin`: when it fits in `a`, find out how many coins you need if this is the last one, and save that number if it's lower",
           lang: "js",
           before:
             "function fewest(coins, amount) {\n  const best = [0]\n  let a = 1\n  while (a <= amount) {\n    best[a] = Infinity\n    for (const coin of coins) {",
@@ -993,7 +993,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Always go to the nearest stop",
           prompt:
-            "`plan` makes a route that always goes to the nearest stop. In this lesson all stops are along one road, and each number is the kilometer where a stop is. `left` has the stops that still have to be done, and `km(a, b)` gives the distance between two of them. Write the part that chooses: make a variable `next` with the stop in `left` that's nearest to `here`. The line with `filter` then makes a new array without that stop. `Math.abs` turns a number below zero into the same number above zero",
+            "`plan` makes a route that always goes to the nearest stop. In this lesson all stops are along one road, and each number is the kilometer where a stop is. `left` has the stops that still have to be done, and `km(a, b)` gives the distance between two of them.\n\nWrite the part that chooses: make a variable `next` with the stop in `left` that's nearest to `here`. The line with `filter` then makes a new array without that stop. `Math.abs` turns a number below zero into the same number above zero",
           lang: "js",
           before:
             "function km(a, b) {\n  return Math.abs(a - b)\n}\n\nfunction plan(start, stops) {\n  let left = stops\n  let here = start\n  const route = []\n  while (left.length > 0) {",
@@ -1026,7 +1026,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Improve a route with small changes",
           prompt:
-            "The route from the last exercise is 11, 8, 1, 16, and that's 26 km. Now improve it by turning around one piece of the route at a time. That's called 2-opt. The two loops go through all pairs of slots `i` and `j`, and `turned` returns a new route with the piece from `i` to `j` in the opposite order. Write what happens with `other`: when it's shorter than `route`, keep it, and set `better` to true so the outer loop goes around again. `lengthOf(start, route)` gives the length in km",
+            "The route from the last exercise is 11, 8, 1, 16, and that's 26 km. Now improve it by turning around one piece of the route at a time. That's called 2-opt. The two loops go through all pairs of slots `i` and `j`, and `turned` returns a new route with the piece from `i` to `j` in the opposite order.\n\nWrite what happens with `other`: when it's shorter than `route`, keep it, and set `better` to true so the outer loop goes around again. `lengthOf(start, route)` gives the length in km",
           lang: "js",
           before:
             "function lengthOf(start, route) {\n  let total = 0\n  let here = start\n  for (const stop of route) {\n    total = total + Math.abs(here - stop)\n    here = stop\n  }\n  return total\n}\n\nfunction turned(route, i, j) {\n  const piece = route.slice(i, j + 1).reverse()\n  return [...route.slice(0, i), ...piece, ...route.slice(j + 1)]\n}\n\nfunction improve(start, first) {\n  let route = first\n  let better = true\n  while (better) {\n    better = false\n    for (const i of route.keys()) {\n      for (const j of route.keys()) {\n        if (j <= i) continue\n        const other = turned(route, i, j)",
@@ -1157,7 +1157,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Put the stops in an order that works",
           prompt:
-            "Each stop has a `name`, and `after` lists the stops that have to come first. `inOrder` returns the names in an order where no stop comes too early. The first part is there: `waits` says how many stops each one still waits for, `frees` has the stops that wait for it, and `ready` has the ones that can go. Write the rest. Stops go in the order in which they became ready. When stops wait for each other in a circle, return `stuck`",
+            "Each stop has a `name`, and `after` lists the stops that have to come first. `inOrder` returns the names in an order where no stop comes too early. The first part is there: `waits` says how many stops each one still waits for, `frees` has the stops that wait for it, and `ready` has the ones that can go.\n\nWrite the rest. Stops go in the order in which they became ready. When stops wait for each other in a circle, return `stuck`",
           lang: "js",
           before:
             "function inOrder(stops) {\n  const waits = new Map()\n  const frees = new Map()\n  const ready = []\n  for (const stop of stops) frees.set(stop.name, [])\n  for (const stop of stops) {\n    waits.set(stop.name, stop.after.length)\n    for (const first of stop.after) {\n      frees.get(first).push(stop.name)\n    }\n    if (stop.after.length === 0) ready.push(stop.name)\n  }\n  let turn = 0",
@@ -1190,8 +1190,8 @@ export const advanced = defineLevel({
           kind: "sort",
           title: "Choose an algorithm for each question",
           question:
-            "Dodi has more questions about his work. What answers each of them best? The table of answers is the one from dynamic programming",
-          groups: ["A sliding window", "A heap", "A table of answers"],
+            "Dodi has more questions about his work. What answers each of them best?",
+          groups: ["Sliding window", "Heap", "Dynamic programming"],
           items: [
             {
               text: "Which three hours in a row were the busiest of the whole year?",

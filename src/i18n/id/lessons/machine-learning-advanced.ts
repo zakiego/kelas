@@ -111,7 +111,7 @@ export const advanced: Pick<
       {
         title: "Pilih weight untuk neuron terakhir",
         prompt:
-          "`hidden` berisi hasil dari hidden layer untuk keempat baris lampu. Layer ini memindahkan barisnya dengan cara lain dari gambarnya: dua baris yang lampunya menyala jatuh di tempat yang sama, dan dua yang mati ada di kedua sisinya. Pilih `weights` dan `start` untuk neuron terakhir, supaya skornya di atas 0 cuma kalau lampunya menyala. Lalu lihat batasnya di grafik",
+          "`hidden` berisi hasil dari hidden layer untuk keempat baris lampu. Layer ini memindahkan barisnya dengan cara lain dari gambarnya: dua baris yang lampunya menyala jatuh di tempat yang sama, dan dua yang mati ada di kedua sisinya.\n\nPilih `weights` dan `start` untuk neuron terakhir, supaya skornya di atas 0 cuma kalau lampunya menyala. Lalu lihat batasnya di grafik",
         axes: ["sakelar atas", "sakelar bawah"],
         kinds: ["Mati", "Menyala"],
         hints: [
@@ -227,7 +227,7 @@ export const advanced: Pick<
       {
         title: "Jumlahkan kemiringan kalau x dipakai dua kali",
         prompt:
-          "Di `g`, `x` dipakai dua kali: di `a = 2 * x` dan di `b = 3 * x + 1`. Hasilnya `a * b`. Kalau `a` berubah sedikit, hasilnya berubah `b` kali lipatnya. Kalau `b` berubah sedikit, hasilnya berubah `a` kali lipatnya. Jadi perubahan `x` sampai ke hasilnya lewat dua jalan. Tulis sisa `slope`: hitung kemiringan di setiap jalan, lalu kembalikan jumlah keduanya",
+          "Di `g`, `x` dipakai dua kali: di `a = 2 * x` dan di `b = 3 * x + 1`. Hasilnya `a * b`. Kalau `a` berubah sedikit, hasilnya berubah `b` kali lipatnya. Kalau `b` berubah sedikit, hasilnya berubah `a` kali lipatnya. Jadi perubahan `x` sampai ke hasilnya lewat dua jalan.\n\nTulis sisa `slope`: hitung kemiringan di setiap jalan, lalu kembalikan jumlah keduanya",
         cases: ["x adalah -1"],
         hints: [
           "Di sepanjang satu jalan, kemiringannya dikalikan. Lalu hasil dari kedua jalan dijumlahkan",
@@ -341,7 +341,7 @@ export const advanced: Pick<
       {
         title: "Latih jaringan dengan 80 roti",
         prompt:
-          "Kami mengarang 80 roti. Rotinya mengembang kalau adonannya tidak terlalu hangat, dingin, basah, atau kering, jadi satu batas lurus tidak cukup. Backward pass-nya sudah ada: `back` mulai dari peluang dikurangi jawaban asli, seperti di soal spam, dan `back_hidden` juga sudah ada. Tulis sisa putarannya: geser `W1`, `start1`, `W2`, dan `start2` satu langkah ke loss yang lebih kecil, dengan `rate`. Kemiringan untuk sebuah bias adalah yang sampai ke sana, dijumlahkan dari semua baris, seperti `back.sum(axis=0)`. Di akhir, kodenya mencetak bagian roti yang benar, dan loss-nya",
+          "Kami mengarang 80 roti. Rotinya mengembang kalau adonannya tidak terlalu hangat, dingin, basah, atau kering, jadi satu batas lurus tidak cukup. Backward pass-nya sudah ada: `back` mulai dari peluang dikurangi jawaban asli, seperti di soal spam, dan `back_hidden` juga sudah ada.\n\nTulis sisa putarannya: geser `W1`, `start1`, `W2`, dan `start2` satu langkah ke loss yang lebih kecil, dengan `rate`. Kemiringan untuk sebuah bias adalah yang sampai ke sana, dijumlahkan dari semua baris, seperti `back.sum(axis=0)`. Di akhir, kodenya mencetak bagian roti yang benar, dan loss-nya",
         cases: [
           "loop-nya cuma jalan 20 putaran",
           "weight acak di awalnya lain",
@@ -443,7 +443,7 @@ export const advanced: Pick<
       {
         title: "Latih model untuk mengenali tiga jamur",
         prompt:
-          "`X` berisi ukuran topi dan batang dari 36 jamur, dalam sentimeter. `kind` menunjukkan jenis setiap jamur. Kemiringan di skornya sependek di soal spam: peluangnya dikurangi yang seharusnya. `right` berisi yang seharusnya, dengan 1 di kolom jenis yang sebenarnya dan 0 di kolom lain. Hitung `back` dari situ, dibagi jumlah barisnya. Lalu geser `W` dan `starts` satu langkah, dengan learning rate 0.1",
+          "`X` berisi ukuran topi dan batang dari 36 jamur, dalam sentimeter. `kind` menunjukkan jenis setiap jamur. Kemiringan di skornya sependek di soal spam: peluangnya dikurangi yang seharusnya. `right` berisi yang seharusnya, dengan 1 di kolom jenis yang sebenarnya dan 0 di kolom lain.\n\nHitung `back` dari situ, dibagi jumlah barisnya. Lalu geser `W` dan `starts` satu langkah, dengan learning rate 0.1",
         cases: [
           "loop-nya cuma jalan 10 putaran",
           "loop-nya cuma jalan 100 putaran",
@@ -497,7 +497,7 @@ export const advanced: Pick<
       {
         title: "Bandingkan batch berisi 80 dan 8",
         prompt:
-          "Ini ke-80 roti tadi lagi. `model.step(picked)` menerima beberapa nomor baris, misalnya sepotong dari `order`, lalu mengambil satu langkah dengan kemiringan dari baris itu saja. `model.loss()` memberi loss dari ke-80 rotinya. Selesaikan `train`: ambil satu langkah dengan setiap batch, dan di akhir setiap epoch tambahkan sepasang nilai ke `curve`, yaitu epoch-nya dan loss-nya. Lalu kodenya berlatih satu kali dengan 80 sekaligus, dan satu kali dengan 8 setiap kali, sama-sama 12 epoch",
+          "Ini ke-80 roti tadi lagi. `model.step(picked)` menerima beberapa nomor baris, misalnya sepotong dari `order`, lalu mengambil satu langkah dengan kemiringan dari baris itu saja. `model.loss()` memberi loss dari ke-80 rotinya.\n\nSelesaikan `train`: ambil satu langkah dengan setiap batch, dan di akhir setiap epoch tambahkan sepasang nilai ke `curve`, yaitu epoch-nya dan loss-nya. Lalu kodenya berlatih satu kali dengan 80 sekaligus, dan satu kali dengan 8 setiap kali, sama-sama 12 epoch",
         axes: ["epoch", "loss"],
         kinds: ["80 sekaligus", "8 setiap kali"],
         hints: [
@@ -696,7 +696,7 @@ export const advanced: Pick<
       {
         title: "Bandingkan kesalahan di kedua sisi kota",
         prompt:
-          "Di `town.py` semua orang dapat pinjaman, jadi kita tahu siapa yang melunasi. Bank sungguhan tidak pernah tahu itu soal orang yang ditolak. `side` berisi 0 untuk sisi bukit dan 1 untuk sisi sungai, dan `paid` berisi 1 untuk orang yang melunasi. Modelnya bilang ya kalau `chance` 0.6 atau lebih. Untuk setiap sisi, cetak dua angka, dibulatkan 2 desimal: akurasinya, dan bagian dari orang yang melunasi yang ditolak modelnya",
+          "Di `town.py` semua orang dapat pinjaman, jadi kita tahu siapa yang melunasi. Bank sungguhan tidak pernah tahu itu soal orang yang ditolak. `side` berisi 0 untuk sisi bukit dan 1 untuk sisi sungai, dan `paid` berisi 1 untuk orang yang melunasi. Modelnya bilang ya kalau `chance` 0.6 atau lebih.\n\nUntuk setiap sisi, cetak dua angka, dibulatkan 2 desimal: akurasinya, dan bagian dari orang yang melunasi yang ditolak modelnya",
         cases: ["modelnya bilang ya mulai peluang 0,5"],
         hints: [
           "Angka pertama soal semua orang di satu sisi. Angka kedua cuma soal orang di sisi itu yang melunasi",
@@ -729,7 +729,7 @@ export const advanced: Pick<
       {
         title: "Beri setiap sisi threshold sendiri",
         prompt:
-          "Di sisi sungai, lebih sedikit orang yang sanggup melunasi, karena banjir mengambil pekerjaan mereka. Sekarang setiap sisi dapat threshold sendiri: 0.6 untuk sisi bukit dan 0.45 untuk sisi sungai. Jadi sisinya ikut menentukan keputusan, dengan sengaja dan terbuka. Untuk setiap sisi, cetak tiga angka, dibulatkan 2 desimal: bagian orang yang dapat ya, bagian dari mereka yang melunasi, dan bagian dari orang yang melunasi yang ditolak",
+          "Di sisi sungai, lebih sedikit orang yang sanggup melunasi, karena banjir mengambil pekerjaan mereka. Sekarang setiap sisi dapat threshold sendiri: 0.6 untuk sisi bukit dan 0.45 untuk sisi sungai. Jadi sisinya ikut menentukan keputusan, dengan sengaja dan terbuka.\n\nUntuk setiap sisi, cetak tiga angka, dibulatkan 2 desimal: bagian orang yang dapat ya, bagian dari mereka yang melunasi, dan bagian dari orang yang melunasi yang ditolak",
         cases: ["kedua sisi punya threshold yang sama, 0,6"],
         hints: [
           "Angka kedua adalah precision. Angka ketiga adalah sisanya kalau 1 dikurangi recall",
@@ -784,7 +784,7 @@ export const advanced: Pick<
       {
         title: "Tulis forward pass-nya",
         prompt:
-          "Setiap gambar adalah 64 nilai dari 0 sampai 16, seperti yang ini. Di kodenya, semuanya sudah dibagi 16, dan 200 gambar terakhir disisihkan sebagai test set. Tulis isi `network`: function ini menerima tabel dengan satu gambar per baris, dan mengembalikan dua tabel. Pertama hasil dari hidden neuron, dengan ReLU, lalu peluang kesepuluh angka, dengan `softmax`. Baris terakhir mencetak loss sebelum training. Dengan sepuluh peluang yang sama besar, loss-nya 2,3",
+          "Setiap gambar adalah 64 nilai dari 0 sampai 16, seperti yang ini. Di kodenya, semuanya sudah dibagi 16, dan 200 gambar terakhir disisihkan sebagai test set.\n\nTulis isi `network`: function ini menerima tabel dengan satu gambar per baris, dan mengembalikan dua tabel. Pertama hasil dari hidden neuron, dengan ReLU, lalu peluang kesepuluh angka, dengan `softmax`. Baris terakhir mencetak loss sebelum training. Dengan sepuluh peluang yang sama besar, loss-nya 2,3",
         cases: ["weight-nya lebih besar, dan bias-nya bukan 0"],
         hints: [
           "Ada dua layer yang berurutan. Yang pertama berakhir dengan ReLU, dan yang kedua dengan softmax",
@@ -805,7 +805,7 @@ export const advanced: Pick<
       {
         title: "Latih jaringannya dari awal yang lebih baik",
         prompt:
-          "Kemiringannya sekarang benar, dan dipakai di `step(picked)`. Function itu menerima nomor beberapa baris, lalu mengambil satu langkah dengan baris itu saja. Tapi jaringannya masih bilang 8 untuk setiap gambar. Teman Rina memulai dengan `np.zeros((64, 16))` dan `np.zeros((16, 10))`, dan kalau isinya cuma nol, weight-nya tidak pernah berubah. Buat `W1` dan `W2` yang lebih baik dengan `rng.normal(0, 0.1, shape)`. Lalu latih 20 epoch dengan batch berisi 20, dan acak lagi ke-300 barisnya di setiap epoch. Setelah itu, jaringannya harus bisa membaca lebih dari 80% test set",
+          "Kemiringannya sekarang benar, dan dipakai di `step(picked)`. Function itu menerima nomor beberapa baris, lalu mengambil satu langkah dengan baris itu saja. Tapi jaringannya masih bilang 8 untuk setiap gambar. Teman Rina memulai dengan `np.zeros((64, 16))` dan `np.zeros((16, 10))`, dan kalau isinya cuma nol, weight-nya tidak pernah berubah.\n\nBuat `W1` dan `W2` yang lebih baik dengan `rng.normal(0, 0.1, shape)`. Lalu latih 20 epoch dengan batch berisi 20, dan acak lagi ke-300 barisnya di setiap epoch. Setelah itu, jaringannya harus bisa membaca lebih dari 80% test set",
         hints: [
           "Kamu butuh dua hal: weight yang berbeda untuk setiap neuron, dan loop untuk epoch dengan loop untuk batch di dalamnya",
           "Di setiap epoch, rng.permutation(300) memberi urutan baru. Telusuri urutan itu dalam potongan berisi 20, dan berikan setiap potongan ke step",

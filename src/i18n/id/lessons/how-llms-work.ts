@@ -49,7 +49,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
             "Huruf di sapaan bahasa Indonesianya jauh lebih banyak",
             "Bahasa Indonesianya diterjemahkan dulu ke bahasa Inggris",
           ],
-          why: "Potongan teks yang sering muncul dapat token sendiri. Teksnya kebanyakan berbahasa Inggris, jadi satu kata Inggris sering cukup satu token, sedangkan satu kata Indonesia disusun dari beberapa token yang lebih kecil. Jumlah hurufnya bukan penyebabnya: dengan spasi, panjang kedua sapaan itu 32 dan 33 karakter. Daftar yang lebih baru dibuat dari lebih banyak bahasa, jadi bedanya sering lebih kecil",
+          why: "Potongan teks yang sering muncul dapat token sendiri. Teks yang dipakai untuk membuat daftarnya kebanyakan berbahasa Inggris, jadi satu kata Inggris sering cukup satu token, sedangkan satu kata Indonesia disusun dari beberapa token yang lebih kecil. Jumlah hurufnya bukan penyebabnya: dengan spasi, panjang kedua sapaan itu 32 dan 33 karakter. Daftar yang lebih baru dibuat dari lebih banyak bahasa, jadi bedanya sering lebih kecil",
         },
         {
           title: "Kenapa chatbot salah menghitung huruf",
@@ -60,7 +60,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
             "Kata strawberry jarang sekali muncul di teks training-nya",
             "Yang masuk nomor token, dan di nomor itu hurufnya tidak kelihatan",
           ],
-          why: "Di daftar yang kamu coba, strawberry dengan spasi di depannya malah cuma satu token. Jadi model menerima satu nomor, dan nomor itu tidak menyebut huruf apa saja yang ada di katanya. Model bisa ingat ejaan sebuah kata dari training, dan dengan begitu jawabannya sering benar. Tapi hurufnya tidak benar-benar dilihat, jadi salahnya lebih sering daripada yang kamu kira dari sesuatu yang tulisannya sebagus ini",
+          why: "Spasi di depan sebuah kata bisa mengubah potongannya. Di daftar yang kamu coba, strawberry dengan spasi di depannya cuma satu token. Jadi model menerima satu nomor, dan nomor itu tidak menyebut huruf apa saja yang ada di katanya. Model bisa ingat ejaan sebuah kata dari training, dan dengan begitu jawabannya sering benar. Tapi hurufnya tidak benar-benar dilihat, jadi walaupun tulisannya bagus, salah hitungnya lebih sering daripada yang kamu kira",
         },
         {
           title: "Hitung huruf dengan kode",
@@ -86,7 +86,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
         {
           title: "Kumpulkan kata yang muncul setelah sebuah kata",
           prompt:
-            "Kamu melatih model kecil dengan satu kalimat, dan di sini satu kata utuh adalah satu token. Loop-nya mengisi `i` dengan nomor setiap slot di `words`, kecuali yang terakhir, karena setelah itu tidak ada kata lagi.{{| Baris `for` punya tiga bagian. Awalnya, `let i = 0`, jalan satu kali. Syaratnya, `i < words.length - 1`, dicek sebelum setiap putaran, dan loop-nya berhenti kalau hasilnya false. `words.length` adalah jumlah katanya. Langkahnya, `i = i + 1`, jalan setelah setiap putaran.}} Tulis isi loop-nya: setiap kali isi slot `i` sama dengan `word`, tambahkan kata yang tepat setelahnya ke `{{next_words|next}}`",
+            "Kamu melatih model kecil dengan satu kalimat, dan di sini satu kata utuh adalah satu token. Loop-nya mengisi `i` dengan nomor setiap slot di `words`, kecuali yang terakhir, karena setelah itu tidak ada kata lagi.{{| Baris `for` punya tiga bagian. Awalnya, `let i = 0`, jalan satu kali. Syaratnya, `i < words.length - 1`, dicek sebelum setiap putaran, dan loop-nya berhenti kalau hasilnya false. `words.length` adalah jumlah katanya. Langkahnya, `i = i + 1`, jalan setelah setiap putaran.}}\n\nTulis isi loop-nya: setiap kali isi slot `i` sama dengan `word`, tambahkan kata yang tepat setelahnya ke `{{next_words|next}}`",
           cases: ["katanya cat", "teksnya soal teh"],
           hints: [
             "Di kebanyakan putaran tidak ada yang perlu dilakukan. Di putaran mana kamu menambahkan kata?",

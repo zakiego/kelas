@@ -250,7 +250,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
       blocks: [
         {
           title: "DNS mengubah nama jadi alamat IP",
-          body: "Manusia memakai nama, tapi komputer saling menghubungi dengan nomor. Nomor sebuah server disebut alamat IP, misalnya `203.0.113.7`. Jadi sebelum meminta halaman, browser harus tahu dulu nomor dari nama itu. Untuk itu browser bertanya ke DNS, sistem yang menyimpan nomor dari semua nama. DNS cuma tahu nomornya. Halamannya ada di server.\n\nBertanya itu makan waktu, jadi perangkatmu menyimpan nomornya untuk sementara. Jawaban dari DNS menyebut berapa lama nomor itu boleh disimpan. Waktu sebuah situs pindah ke server lain, sebagian orang masih memakai nomor lama sampai waktunya habis.\n\nDi gambar ini, burung hantu dengan bukunya adalah DNS, dan catatannya adalah nomor yang disimpan browser.",
+          body: "Manusia memakai nama, tapi komputer saling menghubungi dengan nomor. Nomor sebuah server disebut alamat IP, misalnya `203.0.113.7`. Jadi sebelum meminta halaman, browser harus tahu dulu nomor dari nama itu. Untuk itu browser bertanya ke DNS, sistem yang menyimpan nomor dari semua nama. DNS cuma memberi nomornya. Halamannya sendiri ada di server.\n\nBertanya itu makan waktu, jadi perangkatmu menyimpan nomornya untuk sementara. Jawaban dari DNS menyebut berapa lama nomor itu boleh disimpan. Waktu sebuah situs pindah ke server lain, sebagian orang masih memakai nomor lama sampai waktunya habis.\n\nDi gambar ini, burung hantu dengan bukunya adalah DNS, dan catatannya adalah nomor yang disimpan browser.",
         },
         {
           title: "Dari nama sampai jadi halaman",
@@ -314,7 +314,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
             "Memuat ulang halamannya",
             "Menyalakan ulang router wifi-nya",
           ],
-          why: "Nomor lama paling lama disimpan sampai jam 1, jadi jam 5 penyebabnya bukan DNS lagi. Tapi browser Budi belum mengirim request sejak pagi, dan halaman di layar tidak berubah sendiri. Kalau sudah dimuat ulang dan masih sama, mungkin browser-nya menampilkan salinan halaman yang disimpannya",
+          why: "Nomor lama paling lama disimpan sampai jam 1, jadi jam 5 penyebabnya bukan DNS lagi. Tapi browser Budi belum mengirim request sejak pagi, dan halaman di layar tidak berubah sendiri. Kalau sudah dimuat ulang dan masih sama, mungkin browser-nya menampilkan salinan lama, karena halaman juga bisa disimpan browser",
         },
         {
           title: "Jelaskan kapan server lama boleh dimatikan",
@@ -409,7 +409,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
       blocks: [
         {
           title: "Status code memberi tahu hasil sebuah request",
-          body: "Setiap response punya angka yang memberi tahu hasil request-nya. Namanya status code, dan angka pertamanya paling banyak memberi tahu. Angka 2 berarti berhasil. Angka 3 berarti kamu harus ke alamat lain. Angka 4 berarti ada yang salah dengan request-nya, misalnya halamannya tidak ada. Angka 5 berarti ada yang salah di server itu sendiri.\n\nJadi `404` itu jawaban sungguhan. Server-nya jalan dan sudah mencari, tapi tidak punya halaman di alamat itu. Kalau tidak ada server yang menjawab sama sekali, status code-nya juga tidak ada. Browser lalu menampilkan pesannya sendiri.\n\nTabel ini berisi kode yang paling sering muncul. Gambarnya menunjukkan arti 200, 404, dan 500 di sebuah toko roti.",
+          body: "Setiap response punya angka yang memberi tahu hasil request-nya. Namanya status code, dan yang paling penting angka pertamanya. Angka 2 berarti berhasil. Angka 3 berarti kamu harus ke alamat lain. Angka 4 berarti ada yang salah dengan request-nya, misalnya halamannya tidak ada. Angka 5 berarti ada yang salah di server itu sendiri.\n\nJadi `404` itu tetap jawaban dari server. Server-nya jalan dan sudah mencari, tapi tidak punya halaman di alamat itu. Kalau tidak ada server yang menjawab sama sekali, status code-nya juga tidak ada. Browser lalu menampilkan pesannya sendiri.\n\nTabel ini berisi kode yang paling sering muncul. Gambarnya menunjukkan arti 200, 404, dan 500 di sebuah toko roti.",
           table: {
             caption: "Status code yang sering muncul",
             head: ["Status code", "Artinya"],
@@ -470,7 +470,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
         {
           title: "Produk yang tidak ada dengan status code 200",
           question:
-            "Sebuah toko menampilkan halaman dengan tulisan: maaf, produk ini sudah tidak ada. Status code halaman itu 200. Siapa yang jadi salah paham karena ini?",
+            "Sebuah toko menampilkan halaman dengan tulisan: maaf, produk ini sudah tidak ada. Status code halaman itu 200. Siapa yang bakal salah paham gara-gara ini?",
           options: [
             "Kamu, waktu membaca halamannya",
             "Tidak ada, karena status code cuma dipakai server",

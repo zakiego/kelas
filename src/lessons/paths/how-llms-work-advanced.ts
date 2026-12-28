@@ -370,7 +370,7 @@ print(shares @ words) # [3. 2. 2.]`,
           kind: "write",
           title: "Divide the scores by the root of the key size",
           prompt:
-            "A score adds up as many products as a key has numbers, so with long keys the scores get big. Then softmax gives nearly everything to one word, the slopes come close to 0, and the model hardly learns. That's why all scores are divided by the square root of the number of numbers in a key. For 64 numbers that's 8. Make `shares` from `Q` and `K` in that way, for keys of any size. The code prints the average of the biggest shares: first without dividing, then with yours",
+            "A score adds up as many products as a key has numbers, so with long keys the scores get big. Then softmax gives nearly everything to one word, the slopes come close to 0, and the model hardly learns. That's why all scores are divided by the square root of the number of numbers in a key. For 64 numbers that's 8.\n\nMake `shares` from `Q` and `K` in that way, for keys of any size. The code prints the average of the biggest shares: first without dividing, then with yours",
           lang: "py",
           fold: SOFTMAX,
           before: LONG(0, 64),
@@ -632,7 +632,7 @@ def attention(X):
           kind: "write",
           title: "See where each head looks",
           prompt:
-            "This is a small transformer that we trained ourselves, on made-up lists of colored things. It has 2 blocks with 2 heads each. `seen[0][1]` is the table of shares of the second head in the first block, with a row for each word. The loop picks two words: “blue” at place 4 and the last “cup” at place 9. For each block, and in it for each head, print the place with the biggest share in the row of that word, the word at that place, and the share, rounded to 2 decimals. In the picture, 1.2 means block 1, head 2",
+            "This is a small transformer that we trained ourselves, on made-up lists of colored things. It has 2 blocks with 2 heads each. `seen[0][1]` is the table of shares of the second head in the first block, with a row for each word. The loop picks two words: “blue” at place 4 and the last “cup” at place 9.\n\nFor each block, and in it for each head, print the place with the biggest share in the row of that word, the word at that place, and the share, rounded to 2 decimals. In the picture, 1.2 means block 1, head 2",
           lang: "py",
           files: FILES,
           before: LOOKS(LIST, "[4, 9]"),
@@ -817,7 +817,7 @@ print(np.allclose(x[0], x[2]), np.allclose(x[1] - PLACE[1], WORD[1]))`,
           kind: "write",
           title: "Bring every word to the same scale",
           prompt:
-            "Every part adds something, so the numbers can get bigger and bigger. That's why each row is brought to the same scale before every part. This is called layer normalization, and here you write a simple form of it. Write the inside of `norm`: divide each row of `x` by the root of the mean of its squares. For [3, 4] the squares are 9 and 16, their mean is 12.5, and the root of that is about 3.54. With `keepdims=True` the mean stays a column, so you can divide the rows by it",
+            "Every part adds something, so the numbers can get bigger and bigger. That's why each row is brought to the same scale before every part. This is called layer normalization, and here you write a simple form of it.\n\nWrite the inside of `norm`: divide each row of `x` by the root of the mean of its squares. For [3, 4] the squares are 9 and 16, their mean is 12.5, and the root of that is about 3.54. With `keepdims=True` the mean stays a column, so you can divide the rows by it",
           lang: "py",
           before: `${NP}\ndef norm(x):`,
           after:
@@ -1028,7 +1028,7 @@ print(WORDS[chances.argmax()], round(chances.max(), 2))`,
           kind: "write",
           title: "Work out the loss for people's choices",
           prompt:
-            "A common way to use feedback starts with a second network that gives every answer a score. It has to learn to score the answer that people like higher than the other one. `liked` has the scores of the answers that people chose, and `other` those of the answers next to them. The loss for one pair: take the liked score minus the other one, put it through `sigmoid`, and take minus the log. Print the mean loss of all pairs, rounded to 2 decimals. After this, the chatbot itself is trained to write answers with a high score",
+            "A common way to use feedback starts with a second network that gives every answer a score. It has to learn to score the answer that people like higher than the other one. `liked` has the scores of the answers that people chose, and `other` those of the answers next to them. The loss for one pair: take the liked score minus the other one, put it through `sigmoid`, and take minus the log.\n\nPrint the mean loss of all pairs, rounded to 2 decimals. After this, the chatbot itself is trained to write answers with a high score",
           lang: "py",
           before: `${NP}
 def sigmoid(score):
@@ -1124,7 +1124,7 @@ other = np.array([0.0, -1.0])
           kind: "write",
           title: "Keep the keys and values of earlier words",
           prompt:
-            "Because of the mask, the keys and values of earlier words never change. So a model keeps them, and that's called a KV cache. `x` is the new word. Add its key as a last row to `K` and its value as a last row to `V`, with `np.concatenate([K, [new]])`. Then make `mix`: the attention of the new word only, so with the query of `x` and all the keys and values. The key size is 4, so divide the scores by the root of 4. The last lines compare your result with doing all 7 words from the start",
+            "Because of the mask, the keys and values of earlier words never change. So a model keeps them, and that's called a KV cache. `x` is the new word.\n\nAdd its key as a last row to `K` and its value as a last row to `V`, with `np.concatenate([K, [new]])`. Then make `mix`: the attention of the new word only, so with the query of `x` and all the keys and values. The key size is 4, so divide the scores by the root of 4. The last lines compare your result with doing all 7 words from the start",
           lang: "py",
           fold: SOFTMAX,
           before: KEEP(0),
@@ -1249,7 +1249,7 @@ print(np.allclose(head(Q, K, V)[:3], head(Q[:3], K[:3], V[:3])))`,
           kind: "write",
           title: "Put the model together",
           prompt:
-            "`attention(x, block)` uses your head twice, and `network(x, block)` is the small network. Write the rest of `chances`. Add the rows of `PLACE` for the places in this text to `x`. Then send `x` through every block in `BLOCKS`: first attention, then the network. Each of them gets `norm(x)`, and what it returns is added to `x`. Return the chances for the word after the last one, one for each word the model knows. The scores for that come from `OUT`",
+            "`attention(x, block)` uses your head twice, and `network(x, block)` is the small network. Write the rest of `chances`.\n\nAdd the rows of `PLACE` for the places in this text to `x`. Then send `x` through every block in `BLOCKS`: first attention, then the network. Each of them gets `norm(x)`, and what it returns is added to `x`. Return the chances for the word after the last one, one for each word the model knows. The scores for that come from `OUT`",
           lang: "py",
           files: BROKEN,
           fold: `${TOP}\n${HEAD}`,

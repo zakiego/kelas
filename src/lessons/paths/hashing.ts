@@ -115,7 +115,7 @@ export const hashing = definePath({
             {
               kind: "read",
               title: "Why sites save the hash of a password",
-              body: "Making a hash from a text is easy, but nobody knows a way to work out the text from the hash. In the drawing, the fruit is the text and the smoothie is the hash. No blender turns a smoothie back into fruit.\n\nThat's why a site should save the hash of your password, and not the password. When you log in, it hashes what you typed and checks that it matches the saved hash.\n\nA thief who steals the hashes can still guess: hash many passwords and see if one matches. So for passwords, sites use a special hash function that's slow, and mix something random into each password, called a salt. That makes guessing take much longer.",
+              body: "Making a hash from a text is easy, but nobody knows a way to work out the text from the hash. In the drawing, the fruit is the text and the smoothie is the hash. No blender turns a smoothie back into fruit.\n\nThat's why a site should save the hash of your password, and not the password. When you log in, it hashes what you typed and checks that it matches the saved hash.\n\nA thief who steals the hashes can still guess: hash many passwords and see if one matches. So for passwords, sites use a special hash function that's slow, so every guess takes longer. They also mix something random into each password, called a salt. Then the thief has to guess again for every person.",
               figure: "one-way",
             },
             {

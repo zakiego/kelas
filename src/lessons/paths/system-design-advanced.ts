@@ -302,7 +302,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Keep selling with a limit",
           prompt:
-            "Often you can also keep going with a limit. Several booths sell the same seats. When the line broke, all of them knew that `left` seats were left. Until it works again, each booth can sell an equal share of those seats, so together they never sell too many. Write the inside of `maySell`: return `true` when a booth that already `sold` this many since then can sell one more, and `false` when it can't. `booths` is the number of booths. `Math.floor` rounds down",
+            "Often you can also keep going with a limit. Several booths sell the same seats. When the line broke, all of them knew that `left` seats were left. Until it works again, each booth can sell an equal share of those seats, so together they never sell too many.\n\nWrite the inside of `maySell`: return `true` when a booth that already `sold` this many since then can sell one more, and `false` when it can't. `booths` is the number of booths. `Math.floor` rounds down",
           lang: "js",
           before: "function maySell(sold, left, booths) {",
           after: "}\n\nconsole.log(maySell(19, 40, 2), maySell(20, 40, 2))",
@@ -507,7 +507,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Work out how long to wait",
           prompt:
-            "Write the inside of `pause`: return how many seconds the app waits before its next try. After 0 tries the longest wait is 1 second, and it doubles with every try: 2, 4, 8. It's never more than `MOST` seconds. This is called exponential backoff. If all apps waited equally long, they'd all come back at the same moment. So multiply the longest wait by `dice`, a random number from 0 to 1. That's called jitter. `2 ** 3` means 2 × 2 × 2",
+            "Write the inside of `pause`: return how many seconds the app waits before its next try. After 0 tries the longest wait is 1 second, and it doubles with every try: 2, 4, 8. It's never more than `MOST` seconds. This is called exponential backoff.\n\nIf all apps waited equally long, they'd all come back at the same moment. So multiply the longest wait by `dice`, a random number from 0 to 1. That's called jitter. `2 ** 3` means 2 × 2 × 2",
           lang: "js",
           before: "const MOST = 20\n\nfunction pause(tries, dice) {",
           after: "}\n\nconsole.log(pause(0, 1), pause(3, 1), pause(3, 0.5))",
@@ -605,7 +605,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Work out the chance of a slow page",
           prompt:
-            "Write the inside of `slowPage`. A page asks `parts` parts of the system. Each part has the same `chance` to be fast, for example 0.99, and whether one is slow has nothing to do with the others. Return the chance that at least one of them is slow, as a number from 0 to 1. `**` multiplies a number by itself: `chance ** parts` is the chance that all of them are fast. The last lines turn your answer into a number out of 100",
+            "Write the inside of `slowPage`. A page asks `parts` parts of the system. Each part has the same `chance` to be fast, for example 0.99, and whether one is slow has nothing to do with the others.\n\nReturn the chance that at least one of them is slow, as a number from 0 to 1. `**` multiplies a number by itself: `chance ** parts` is the chance that all of them are fast. The last lines turn your answer into a number out of 100",
           lang: "js",
           before: "function slowPage(chance, parts) {",
           after:
@@ -636,7 +636,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Find the p95 of a list of times",
           prompt:
-            "An average hides the slow answers. So teams look at the p95: 95 out of 100 answers were as fast as this time, or faster. To find it, sort the times from fast to slow and take the one that's 95% of the way. With 20 times, that's the 19th. Write the inside of `slowest`: `times` are the times, and `share` is the part, so 0.95 for the p95. `[...times].sort((a, b) => a - b)` gives a sorted copy, and `Math.ceil` rounds up to a whole number",
+            "An average hides the slow answers. So teams look at the p95: 95 out of 100 answers were as fast as this time, or faster. To find it, sort the times from fast to slow and take the one that's 95% of the way. With 20 times, that's the 19th.\n\nWrite the inside of `slowest`: `times` are the times, and `share` is the part, so 0.95 for the p95. `[...times].sort((a, b) => a - b)` gives a sorted copy, and `Math.ceil` rounds up to a whole number",
           lang: "js",
           before: "function slowest(times, share) {",
           after:
@@ -788,7 +788,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Undo the steps when one fails",
           prompt:
-            '`buy` runs a list of steps. `run()` does a step, and returns `true` when it worked and `false` when it failed. `undo()` undoes a step. Write the inside of the loop. When a step works, save it in `done`. When a step fails, undo all the steps in `done`, starting with the last one, and return `"undone"`. The failed step itself doesn\'t have to be undone. `done.reverse()` turns the order of the list around. A real saga also saves its progress in a database, because the program can crash halfway. And when a step gives no answer, it first has to find out if the step worked',
+            '`buy` runs a list of steps. `run()` does a step, and returns `true` when it worked and `false` when it failed. `undo()` undoes a step.\n\nWrite the inside of the loop. When a step works, save it in `done`. When a step fails, undo all the steps in `done`, starting with the last one, and return `"undone"`. The failed step itself doesn\'t have to be undone. `done.reverse()` turns the order of the list around. A real saga also saves its progress in a database, because the program can crash halfway. And when a step gives no answer, it first has to find out if the step worked',
           lang: "js",
           before:
             "function buy(steps) {\n  const done = []\n  for (const step of steps) {",
