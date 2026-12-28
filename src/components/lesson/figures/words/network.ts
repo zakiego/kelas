@@ -2,12 +2,12 @@
 const en = {
   fold: {
     captions: [
-      "Two lamps are on and two are off. Can one straight rope keep them apart?",
-      "Not like this. Wherever it lies, a lamp ends up on the wrong side",
-      "Fold the cloth over the middle first. Now both dark lamps are at the top",
-      "One straight rope is enough. That's what a layer is for",
+      "The lamp is on in two of the four rows, and off in the other two. The question is if one straight rope can separate them",
+      "A lit lamp is on the wrong side of this rope. However you lay a straight rope, at least one lamp is always wrong",
+      "Now the cloth is folded over the middle, and both dark lamps are at the top. This is what the hidden layer does",
+      "Now one straight rope separates the lit lamps from the dark ones. That's the work of the last neuron",
     ],
-    actions: ["Try a rope", "Fold it", "Try the rope again"],
+    actions: ["Try a rope", "Fold the cloth", "Try the rope again"],
     alt: [
       "A checkered cloth lies on the ground like a diamond. The lamps on the left and right corners are on, the ones at the top and bottom are off. The robot stands next to it",
       "A straight rope lies across the cloth. The lamp on the left is alone on one side, and the lit one on the right has a red cross",
@@ -17,12 +17,16 @@ const en = {
   },
   cogs: {
     captions: [
-      "Three cogs that grip each other, with 36, 12 and 6 teeth",
-      "The big one goes around once, the middle one 3 times, and the small one 6 times",
-      "It works for a small turn too: a sixth of a turn at the start is a whole one at the end",
-      "One cog doesn't grip anymore. However far you turn, nothing arrives",
+      "Three cogs that turn each other, with 36, 12 and 6 teeth",
+      "When the big cog turns once, the middle one turns 3 times, and the small one 3 × 2 = 6 times",
+      "With a small turn it's the same. 1/6 of a turn of the big cog gives 1/6 × 6 = 1 turn of the small one",
+      "The middle cog is lifted out, so its factor is 0. However far you turn the big cog, the small one doesn't move",
     ],
-    actions: ["Turn it once", "Turn it a little", "Lift out a cog"],
+    actions: [
+      "Turn the big cog once",
+      "Turn it a little",
+      "Lift out the middle cog",
+    ],
     alt: [
       "A big, a middle and a small cog next to each other on a wooden board, each with a red mark. The robot stands next to them",
       "The tags at the cogs say 1, 3 and 6, and a card says 1 × 3 × 2 = 6",
@@ -33,13 +37,18 @@ const en = {
   },
   blame: {
     captions: [
-      "A 2 goes in. The first robot makes it 3 times as big, the second half as big. It should end at the flag, at 5",
-      "The first one makes 6 of it, and the second makes 3. That's 2 too low",
-      "Now a note walks back: 2 times the miss, so -4. At the second knob it meets the 6 that came in. That knob has to turn a lot",
-      "Passing the × 0.5 makes the note a -2. At the first knob it meets the 2 that came in, so that one turns a little",
-      "Both knobs have turned. The same 2 now ends at 4.5",
+      "A 2 goes in. The first robot multiplies it by 3, and the second by 0.5. The result should be 5, where the flag is",
+      "The forward pass: 2 × 3 = 6, and 6 × 0.5 = 3. The guess is 3, and that's 2 too low",
+      "The backward pass starts with 2 × -2 = -4, the slope of the loss. A 6 went into the second robot, so the slope for its weight is -4 × 6 = -24",
+      "Going back past × 0.5 turns the -4 into -2. A 2 went into the first robot, so the slope for its weight is -2 × 2 = -4",
+      "Both weights moved against their slope, the second one the most. The same 2 now gives 4.5, much closer to 5",
     ],
-    actions: ["Send it through", "Walk back", "One step further", "Try again"],
+    actions: [
+      "Send the 2 through",
+      "Go back to the second robot",
+      "Go back to the first robot",
+      "Move the weights and try again",
+    ],
     alt: [
       "Two robots stand in a row. A yellow ball with a 2 lies in front of the first. At the end stands a post with a red flag at 5",
       "The ball jumped over both robots. A 6 hangs above the first one, and a 3 at the post, below the flag",
@@ -50,12 +59,12 @@ const en = {
   },
   cake: {
     captions: [
-      "Which of three mushrooms is this? The robot has one cake to share out over the three plates",
-      "The better the fit, the bigger the slice. The button gets most of it",
-      "Another mushroom, and the same cake is cut another way",
-      "Now a shoe. There's no plate for shoes, so a mushroom gets the whole cake",
+      "The robot has to say which of three kinds of mushroom this is. It has one cake to share out over the three plates",
+      "The highest score gets the biggest slice. The button gets a chance of 67%, and the others get 24% and 9%",
+      "Another mushroom gives other scores, so the cake is cut in another way. Now the trumpet gets 95%",
+      "This is a shoe, but there are only plates for mushrooms. The cake always has to be shared out, and here the parasol gets all of it",
     ],
-    actions: ["Cut the cake", "Show another one", "Show a shoe"],
+    actions: ["Cut the cake", "Show another mushroom", "Show a shoe"],
     alt: [
       "The robot stands at a table with a round pink cake and a pale mushroom. In front are three plates, with a pale, a red and a yellow mushroom",
       "The cake is cut in three. Under the plates it says 67%, 24% and 9%",
@@ -65,12 +74,16 @@ const en = {
   },
   carts: {
     captions: [
-      "A mild day. The robot guesses 4 ice creams for the pink cart, and that's right",
-      "A hot day. It guesses 8, and right again. It knows its weather",
-      "Just as hot, but there's a second cart now. It still says 8, and the pink one sells 4",
-      "It learned again from the last weeks. Now it's right, until the next thing changes",
+      "On a mild day, the robot guesses that the pink cart sells 4 ice creams. It does, so the guess is right",
+      "On a hot day, the robot guesses 8, and that's right too. It learned that people buy more when it's hot",
+      "It's just as hot, but now there's a second cart. The robot still guesses 8, and the pink cart sells only 4",
+      "The robot was trained again with data from the last weeks. Now it guesses 4 for a day like this, and that's right",
     ],
-    actions: ["A hot day", "Somebody else comes", "Learn again"],
+    actions: [
+      "Make it a hot day",
+      "Add a second cart",
+      "Train the robot again",
+    ],
     alt: [
       "A square with a pink ice cream cart and four people in line. The sun is small. A card says guess 4, sold 4",
       "The sun is bigger, the thermometer is high, and eight people are in line. The card says guess 8, sold 8",
@@ -82,10 +95,10 @@ const en = {
   },
   books: {
     captions: [
-      "Two people want a loan. They have just as much, but one lives on the hill and one across the river",
-      "This is the bank's old book. The hill side mostly got a yes, and the river side mostly a no",
-      "The robot learned from that book. So it gives the same answers as the bank did",
-      "Cover up who lives where, and nothing changes. The bus everyone takes is still in the book, and it tells the side too",
+      "Two people want a loan. They have the same amount of money, but one lives on the hill side and one on the river side",
+      "This is the bank's old book. People from the hill side mostly got a yes, and people from the river side mostly got a no",
+      "The robot learned from that book, so it decides like the bank did. The person from the hill side gets a yes, the other one a no",
+      "Now the side is covered up, but the answers stay the same. The book still has everyone's bus line, and that shows the side too",
     ],
     actions: ["Open the old book", "Let the robot decide", "Cover up the side"],
     alt: [
@@ -100,12 +113,12 @@ const en = {
 const id: typeof en = {
   fold: {
     captions: [
-      "Dua lampu menyala dan dua mati. Bisakah satu tali lurus memisahkannya?",
-      "Tidak begini. Di mana pun talinya, selalu ada lampu di sisi yang salah",
-      "Lipat dulu kainnya di tengah. Sekarang kedua lampu yang mati ada di atas",
-      "Satu tali lurus sudah cukup. Itulah gunanya sebuah layer",
+      "Lampunya menyala di dua dari empat baris, dan mati di dua lainnya. Pertanyaannya, bisakah satu tali lurus memisahkannya",
+      "Ada lampu menyala di sisi yang salah dari tali ini. Bagaimanapun tali lurusnya ditaruh, selalu ada paling sedikit satu lampu yang salah",
+      "Sekarang kainnya dilipat di tengah, dan kedua lampu yang mati ada di atas. Inilah yang dilakukan hidden layer",
+      "Sekarang satu tali lurus memisahkan lampu yang menyala dari yang mati. Itulah kerja neuron terakhir",
     ],
-    actions: ["Coba satu tali", "Lipat", "Coba talinya lagi"],
+    actions: ["Coba satu tali", "Lipat kainnya", "Coba talinya lagi"],
     alt: [
       "Kain kotak-kotak terhampar di tanah seperti belah ketupat. Lampu di sudut kiri dan kanan menyala, yang di atas dan bawah mati. Robotnya berdiri di sebelahnya",
       "Tali lurus melintang di atas kain. Lampu kiri sendirian di satu sisi, dan lampu kanan yang menyala dapat silang merah",
@@ -115,12 +128,12 @@ const id: typeof en = {
   },
   cogs: {
     captions: [
-      "Tiga roda gigi yang saling mengait, dengan 36, 12, dan 6 gigi",
-      "Yang besar berputar sekali, yang tengah 3 kali, dan yang kecil 6 kali",
-      "Untuk putaran kecil juga berlaku: seperenam putaran di awal jadi satu putaran penuh di akhir",
-      "Satu roda tidak mengait lagi. Sejauh apa pun kamu memutar, tidak ada yang sampai",
+      "Tiga roda gigi yang saling memutar, dengan 36, 12, dan 6 gigi",
+      "Kalau roda besar berputar sekali, roda tengah berputar 3 kali, dan roda kecil 3 × 2 = 6 kali",
+      "Untuk putaran kecil juga sama. 1/6 putaran roda besar menghasilkan 1/6 × 6 = 1 putaran roda kecil",
+      "Roda tengah diangkat, jadi kelipatannya 0. Sejauh apa pun roda besar diputar, roda kecil tidak bergerak",
     ],
-    actions: ["Putar sekali", "Putar sedikit", "Angkat satu roda"],
+    actions: ["Putar roda besar sekali", "Putar sedikit", "Angkat roda tengah"],
     alt: [
       "Roda gigi besar, sedang, dan kecil berjajar di papan kayu, masing-masing dengan tanda merah. Robotnya berdiri di sebelahnya",
       "Label di roda-rodanya bertuliskan 1, 3, dan 6, dan sebuah kartu bertuliskan 1 × 3 × 2 = 6",
@@ -131,13 +144,18 @@ const id: typeof en = {
   },
   blame: {
     captions: [
-      "Angka 2 masuk. Robot pertama membuatnya 3 kali lipat, yang kedua jadi separuhnya. Harusnya berakhir di bendera, di angka 5",
-      "Robot pertama mengubahnya jadi 6, dan yang kedua jadi 3. Itu kurang 2",
-      "Sekarang sebuah catatan jalan mundur: 2 kali selisihnya, jadi -4. Di kenop kedua dia bertemu angka 6 yang tadi masuk. Kenop itu harus banyak berputar",
-      "Setelah melewati × 0.5, catatannya jadi -2. Di kenop pertama dia bertemu angka 2 yang tadi masuk, jadi kenop itu berputar sedikit",
-      "Kedua kenop sudah berputar. Angka 2 yang sama sekarang berakhir di 4.5",
+      "Angka 2 masuk. Robot pertama mengalikannya dengan 3, dan yang kedua dengan 0,5. Hasilnya seharusnya 5, di tempat bendera",
+      "Forward pass-nya: 2 × 3 = 6, dan 6 × 0,5 = 3. Tebakannya 3, dan itu kurang 2",
+      "Backward pass mulai dari 2 × -2 = -4, kemiringan loss-nya. Ke robot kedua masuk angka 6, jadi kemiringan untuk weight-nya -4 × 6 = -24",
+      "Setelah mundur melewati × 0,5, angka -4 jadi -2. Ke robot pertama masuk angka 2, jadi kemiringan untuk weight-nya -2 × 2 = -4",
+      "Kedua weight bergerak berlawanan dengan kemiringannya, yang kedua paling jauh. Angka 2 yang sama sekarang jadi 4,5, jauh lebih dekat ke 5",
     ],
-    actions: ["Kirim lewat", "Jalan mundur", "Selangkah lagi", "Coba lagi"],
+    actions: [
+      "Masukkan angka 2",
+      "Mundur ke robot kedua",
+      "Mundur ke robot pertama",
+      "Geser weight-nya, lalu coba lagi",
+    ],
     alt: [
       "Dua robot berdiri berjajar. Bola kuning bertuliskan 2 ada di depan yang pertama. Di ujungnya ada tiang dengan bendera merah di angka 5",
       "Bolanya melompati kedua robot. Angka 6 menggantung di atas robot pertama, dan angka 3 ada di tiang, di bawah bendera",
@@ -148,12 +166,12 @@ const id: typeof en = {
   },
   cake: {
     captions: [
-      "Ini jamur yang mana dari tiga jenis? Robotnya punya satu kue untuk dibagi ke tiga piring",
-      "Makin cocok, makin besar irisannya. Jamur kancing dapat yang paling besar",
-      "Jamurnya lain, dan kue yang sama dipotong dengan cara lain",
-      "Sekarang sepatu. Tidak ada piring untuk sepatu, jadi satu jamur dapat seluruh kuenya",
+      "Robot harus bilang ini jenis jamur yang mana dari tiga jenis. Dia punya satu kue untuk dibagi ke tiga piring",
+      "Skor tertinggi dapat irisan terbesar. Peluang jamur kancing 67%, dan yang lain 24% dan 9%",
+      "Jamur yang lain memberi skor yang lain, jadi kuenya dipotong dengan cara lain. Sekarang jamur terompet dapat 95%",
+      "Ini sepatu, padahal piringnya cuma untuk jamur. Kuenya selalu harus dibagi habis, dan di sini jamur payung dapat semuanya",
     ],
-    actions: ["Potong kuenya", "Tunjukkan yang lain", "Tunjukkan sepatu"],
+    actions: ["Potong kuenya", "Tunjukkan jamur lain", "Tunjukkan sepatu"],
     alt: [
       "Robot berdiri di meja dengan kue bundar merah muda dan jamur pucat. Di depannya ada tiga piring, dengan jamur pucat, merah, dan kuning",
       "Kuenya terpotong tiga. Di bawah piring tertulis 67%, 24%, dan 9%",
@@ -163,12 +181,16 @@ const id: typeof en = {
   },
   carts: {
     captions: [
-      "Hari yang adem. Robotnya menebak 4 es krim untuk gerobak merah muda, dan itu benar",
-      "Hari yang panas. Dia menebak 8, dan benar lagi. Dia paham soal cuaca",
-      "Sama panasnya, tapi sekarang ada gerobak kedua. Dia tetap bilang 8, padahal gerobak merah muda cuma menjual 4",
-      "Dia belajar lagi dari minggu-minggu terakhir. Sekarang dia benar, sampai ada lagi yang berubah",
+      "Di hari yang adem, robot menebak gerobak merah muda menjual 4 es krim. Yang terjual memang 4, jadi tebakannya benar",
+      "Di hari yang panas, robot menebak 8, dan itu juga benar. Dia sudah belajar bahwa orang membeli lebih banyak kalau panas",
+      "Panasnya sama, tapi sekarang ada gerobak kedua. Robot masih menebak 8, padahal gerobak merah muda cuma menjual 4",
+      "Robot dilatih lagi dengan data dari minggu-minggu terakhir. Sekarang dia menebak 4 untuk hari seperti ini, dan itu benar",
     ],
-    actions: ["Hari yang panas", "Ada yang datang", "Belajar lagi"],
+    actions: [
+      "Jadikan hari panas",
+      "Tambah gerobak kedua",
+      "Latih robotnya lagi",
+    ],
     alt: [
       "Lapangan dengan gerobak es krim merah muda dan antrean empat orang. Mataharinya kecil. Sebuah kartu bertuliskan tebakan 4, terjual 4",
       "Mataharinya lebih besar, termometernya tinggi, dan delapan orang mengantre. Kartunya bertuliskan tebakan 8, terjual 8",
@@ -180,10 +202,10 @@ const id: typeof en = {
   },
   books: {
     captions: [
-      "Dua orang mau meminjam uang. Keduanya punya sama banyak, tapi satu tinggal di bukit dan satu di seberang sungai",
-      "Ini buku lama bank itu. Sisi bukit kebanyakan dijawab ya, dan sisi sungai kebanyakan ditolak",
-      "Robotnya belajar dari buku itu. Jadi jawabannya sama seperti jawaban bank dulu",
-      "Tutupi siapa tinggal di mana, dan tidak ada yang berubah. Bus yang dinaiki tiap orang masih ada di buku, dan itu juga membocorkan sisinya",
+      "Dua orang mau meminjam uang. Uang mereka sama banyak, tapi satu tinggal di sisi bukit dan satu di sisi sungai",
+      "Ini buku lama bank itu. Orang dari sisi bukit kebanyakan dapat ya, dan orang dari sisi sungai kebanyakan ditolak",
+      "Robot belajar dari buku itu, jadi keputusannya seperti bank dulu. Orang dari sisi bukit dapat ya, dan yang satunya ditolak",
+      "Sekarang sisinya ditutupi, tapi jawabannya tetap sama. Di buku masih ada jalur bus setiap orang, dan dari situ sisinya juga ketahuan",
     ],
     actions: [
       "Buka buku lamanya",
