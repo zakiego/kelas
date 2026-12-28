@@ -92,7 +92,7 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
       blocks: [
         {
           title: "CREATE TABLE memberi setiap kolom tipe dan aturan",
-          body: "`CREATE TABLE` membuat tabel baru. Di dalam kurung, setiap kolom punya barisnya sendiri: namanya dulu, lalu tipenya, lalu aturannya.\n\nTipe menentukan apa yang boleh diisi. `INTEGER` untuk bilangan bulat, `TEXT` untuk teks, dan `REAL` untuk ukuran seperti 12.5. Jangan simpan uang di `REAL`, karena sebagian angkanya dibulatkan.\n\n`NOT NULL` artinya setiap baris harus punya nilai di situ. `PRIMARY KEY` dipakai untuk kolom yang menunjuk satu baris, jadi nilai yang sama tidak boleh ada dua kali.\n\nSQLite baru mengecek tipenya kalau kamu menulis `STRICT` di akhir. Kebanyakan database lain selalu mengeceknya.",
+          body: "`CREATE TABLE` membuat tabel baru. Di dalam kurung, setiap kolom punya barisnya sendiri: namanya dulu, lalu tipenya, lalu aturannya.\n\nTipe menentukan apa yang boleh diisi. `INTEGER` untuk bilangan bulat, `TEXT` untuk teks, dan `REAL` untuk ukuran seperti 12,5. Jangan simpan uang di `REAL`, karena sebagian angkanya dibulatkan.\n\n`NOT NULL` artinya setiap baris harus punya nilai di situ. `PRIMARY KEY` dipakai untuk kolom yang menunjuk satu baris, jadi nilai yang sama tidak boleh ada dua kali.\n\nSQLite baru mengecek tipenya kalau kamu menulis `STRICT` di akhir. Kebanyakan database lain selalu mengeceknya.",
         },
         {
           title: "Buat tabel untuk ulasan",
@@ -102,7 +102,7 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
             "Ana, 5 bintang, dengan catatan",
             "Budi, 3 bintang, tanpa catatan",
             "Citra, tanpa bintang",
-            "Eko, 4.5 bintang",
+            "Eko, 4,5 bintang",
             "Dewi, angka lima ditulis dengan huruf",
             "4 bintang tanpa nama",
             "Eko, dengan id yang sudah dipakai",
@@ -149,7 +149,7 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
             "1 bintang",
             "5 bintang",
             "3 bintang",
-            "2.5 bintang",
+            "2,5 bintang",
             "6 bintang",
             "0 bintang",
             "11 bintang",

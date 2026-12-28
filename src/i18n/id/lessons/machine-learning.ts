@@ -310,7 +310,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         {
           title: "Geser kenop satu langkah",
           prompt:
-            "Geser `perRoom` satu langkah, ke arah loss yang turun. Besar langkahnya seperseratus (0.01) dari kemiringannya. Di 100 kemiringannya -1500, jadi kenopnya harus naik 15. Di 300 kemiringannya 1500, jadi kenopnya harus turun 15",
+            "Geser `perRoom` satu langkah, ke arah loss yang turun. Besar langkahnya seperseratus dari kemiringannya. Di kode, angka desimal ditulis dengan titik: `0.01`. Di 100 kemiringannya -1500, jadi kenopnya harus naik 15. Di 300 kemiringannya 1500, jadi kenopnya harus turun 15",
           cases: [
             "kenopnya mulai di 300",
             "kenopnya sudah di nilai terbaik, 200",
@@ -359,12 +359,12 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         {
           title: "Pilih learning rate yang berhasil",
           prompt:
-            "Kamar di rumah-rumah ini lebih banyak, jadi loss-nya lebih curam. Dengan 0.04 seperti tadi, setiap langkah malah makin jauh. Dengan 0.001, kenopnya masih jauh setelah 10 langkah. Buat sendiri `rate`, supaya setelah 10 langkah jarak kenopnya kurang dari 1 dari nilai terbaik, 200",
+            "Kamar di rumah-rumah ini lebih banyak, jadi loss-nya lebih curam. Dengan 0,04 seperti tadi, setiap langkah malah makin jauh. Dengan 0,001, kenopnya masih jauh setelah 10 langkah. Buat sendiri `rate` (di kode pakai titik, bukan koma), supaya setelah 10 langkah jarak kenopnya kurang dari 1 dari nilai terbaik, 200",
           axes: HILL,
           hints: [
             "Coba nilai di antara keduanya, lalu lihat titik-titiknya. Apakah mendekatnya pelan sekali, atau melompat dari satu sisi ke sisi lain?",
             "Kalau titiknya mendekat pelan-pelan, besarkan rate-nya. Kalau makin lama makin jauh, kecilkan. Coba 0.005 dulu",
-            "Dengan 0.005, kenopnya berakhir sekitar 3 dari 200, jadi sudah hampir cukup. Coba dua atau tiga kalinya",
+            "Dengan 0,005, kenopnya berakhir sekitar 3 dari 200, jadi sudah hampir cukup. Coba dua atau tiga kalinya",
           ],
         },
         {
@@ -406,7 +406,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         {
           title: "Kecilkan luasnya sebelum training",
           prompt:
-            "Isi `rows` dengan satu baris untuk setiap rumah: luasnya dibagi `biggest`, dan harganya tetap. Kode setelah punyamu melatih modelnya dalam 20 langkah. Angkanya sekarang kecil, jadi learning rate-nya bisa 0.5, jauh lebih besar dari sebelumnya",
+            "Isi `rows` dengan satu baris untuk setiap rumah: luasnya dibagi `biggest`, dan harganya tetap. Kode setelah punyamu melatih modelnya dalam 20 langkah. Angkanya sekarang kecil, jadi learning rate-nya bisa 0,5, jauh lebih besar dari sebelumnya",
           cases: ["ada dua rumah, dan yang terbesar 100"],
           axes: SIZE,
           hints: [
@@ -604,7 +604,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         {
           title: "Latih kedua kenopnya",
           prompt:
-            "Loop-nya jalan 500 putaran, dan di setiap putaran `b` sudah berisi kemiringan untuk `perSize`. Tulis sisa putarannya: hitung kemiringan untuk `start`, lalu geser kedua kenop satu langkah ke loss yang lebih kecil. Learning rate-nya juga kamu yang pilih, dan setelah 500 putaran garisnya harus sepas mungkin dengan rumah-rumahnya",
+            "Loop-nya jalan 500 putaran, dan di setiap putaran `b` sudah berisi kemiringan untuk `perSize`. Tulis sisa putarannya: hitung kemiringan untuk `start`, lalu geser kedua kenop satu langkah ke loss yang lebih kecil. Learning rate-nya juga kamu yang pilih (di kode pakai titik, bukan koma), dan setelah 500 putaran garisnya harus sepas mungkin dengan rumah-rumahnya",
           cases: ["harga rumahnya lebih murah"],
           axes: SHRUNK,
           hints: [

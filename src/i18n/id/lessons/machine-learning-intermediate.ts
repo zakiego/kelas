@@ -27,7 +27,7 @@ export const intermediate: Pick<
         title: "Hitung peluang spam dari jumlah link",
         prompt:
           "Model ini punya dua kenop. Skornya mulai dari `start`, lalu naik sebesar `per_link` untuk setiap link di email. Tulis isi `chance`: function ini menerima jumlah link dan mengembalikan peluang bahwa email itu spam",
-        cases: ["kenopnya di -1 dan 0.5"],
+        cases: ["kenopnya di -1 dan 0,5"],
         axes: MAILS,
         kinds: MAIL_KINDS,
         hints: [
@@ -751,7 +751,7 @@ export const intermediate: Pick<
       {
         title: "Pilih k dan threshold-nya",
         prompt:
-          "`chances(rows, k)` memberi peluang pergi untuk setiap baris, dari `k` member terdekat di training set. Scaling kolomnya sudah diurus. `cost(guess, real)` memberi total biaya untuk Bima.\n\nCoba setiap `k` dari 1, 5, dan 15 dengan setiap threshold dari 0.1, 0.3, 0.5, dan 0.7. Seorang member ditelepon kalau peluangnya sama dengan threshold atau lebih. Cetak biaya terendah di validation set, lalu `k` dan threshold yang menghasilkannya",
+          "`chances(rows, k)` memberi peluang pergi untuk setiap baris, dari `k` member terdekat di training set. Scaling kolomnya sudah diurus. `cost(guess, real)` memberi total biaya untuk Bima.\n\nCoba setiap `k` dari 1, 5, dan 15 dengan setiap threshold dari `0.1`, `0.3`, `0.5`, dan `0.7`. Seorang member ditelepon kalau peluangnya sama dengan threshold atau lebih. Cetak biaya terendah di validation set, lalu `k` dan threshold yang menghasilkannya",
         cases: ["urutan member-nya lain", "100 member terakhir ada di depan"],
         hints: [
           "Setiap k dicoba dengan setiap threshold, jadi ini loop di dalam loop. Simpan hasil terbaik sejauh ini",

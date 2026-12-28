@@ -161,7 +161,7 @@ const id: typeof en = {
       "Bolanya melompati kedua robot. Angka 6 menggantung di atas robot pertama, dan angka 3 ada di tiang, di bawah bendera",
       "Catatan oranye bertuliskan -4 ada di belakang robot kedua. Kenopnya terlihat dari dekat dengan panah besar di sekelilingnya, dan sebuah kartu bertuliskan -4 × 6 = -24",
       "Catatannya sekarang di antara kedua robot dan bertuliskan -2. Kenop robot pertama cuma punya panah kecil, dan sebuah kartu bertuliskan -2 × 2 = -4",
-      "Kedua robot senang. Bola di tiang bertuliskan 4.5, sedikit di bawah bendera",
+      "Kedua robot senang. Bola di tiang bertuliskan 4,5, sedikit di bawah bendera",
     ],
   },
   cake: {

@@ -456,7 +456,7 @@ export const passwords: LessonTexts["paths"]["passwords"] = {
           cases: ["slot-nya baru saja habis", "jamnya baru mulai"],
           hints: [
             "Sampai waktu itu, sudah berapa slot 30 detik yang utuh lewat?",
-            "Bagi now dengan 30. Untuk situsnya hasilnya sekitar 2.63, padahal nomor slot harus bilangan bulat",
+            "Bagi now dengan 30. Untuk situsnya hasilnya sekitar 2,63, padahal nomor slot harus bilangan bulat",
             "Return Math.floor dari now / 30",
           ],
         },

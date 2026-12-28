@@ -167,6 +167,7 @@ A checkpoint is one small, real job that needs the level's lessons together. It'
 - Swap an analogy that doesn't land. The figure has to fit both.
 - Use the glossary, and add a row when a new term comes up twice.
 - Facts mean exactly the same in both.
+- A decimal has a comma in Indonesian sentences and a dot in code: 0,75 and `0.75`. Say which one to type, see DESIGN.md under Languages.
 - When a comment in given code says something nobody else says, like that `slowHash` only stands in for a real one, put it in `src/i18n/id/comments.ts` too. Code, names and output stay English.
 
 ## Python and JavaScript in one lesson

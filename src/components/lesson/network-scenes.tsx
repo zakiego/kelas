@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { useWords } from "@/i18n"
+import { useLang, useWords } from "@/i18n"
 import { words } from "./figures/words/network"
 import { Dial, ink, Robot, Town } from "./learning-world"
 import {
@@ -417,6 +417,8 @@ const Turn = ({ big, on }: { big: boolean; on: boolean }) => (
 )
 
 function BlameScene({ at, wide }: SceneProps) {
+  const lang = useLang()
+  const local = (n: string) => (lang === "id" ? n.replace(".", ",") : n)
   const [w, h] = wide ? [640, 296] : [320, 428]
   const floor = wide ? 244 : 236
   const one: Point = wide ? [190, floor + 14] : [92, floor + 14]
@@ -503,7 +505,7 @@ function BlameScene({ at, wide }: SceneProps) {
                 show={k > 1 === at > (i ? 1 : 2)}
               >
                 <Label at={[0, 0]} size={15} fill={ink.pale} mono>
-                  {rule}
+                  {local(rule)}
                 </Label>
               </Move>
             )
@@ -533,7 +535,7 @@ function BlameScene({ at, wide }: SceneProps) {
         <Value>2</Value>
       </Move>
       <Move to={[post - 30, high(4.5)]} show={at === 4} delay={1900}>
-        <Value late>4.5</Value>
+        <Value late>{local("4.5")}</Value>
       </Move>
       <Move
         to={at < 3 ? after : between}

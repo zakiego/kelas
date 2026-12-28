@@ -162,7 +162,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
         {
           title: "Tolak count yang salah",
           prompt:
-            'Ada yang memesan -3 bungkus, dan toko malah harus membayar ke dia. Tulis pengecekannya: `count` harus bilangan bulat dari 1 sampai 10. Selain itu, kembalikan 400, yang artinya ada yang salah di request-nya. Teksnya menjelaskan apa yang salah, dan memuat kata count.\n\n`Number.isInteger(count)` bernilai true untuk bilangan bulat, dan false untuk 2.5, untuk `"2"`, dan kalau count-nya tidak ada. Kode di bawahnya menyimpan pesanan yang benar, dan menjawab 201: ada sesuatu yang baru dibuat',
+            'Ada yang memesan -3 bungkus, dan toko malah harus membayar ke dia. Tulis pengecekannya: `count` harus bilangan bulat dari 1 sampai 10. Selain itu, kembalikan 400, yang artinya ada yang salah di request-nya. Teksnya menjelaskan apa yang salah, dan memuat kata count.\n\n`Number.isInteger(count)` bernilai true untuk bilangan bulat, dan false untuk 2,5, untuk `"2"`, dan kalau count-nya tidak ada. Kode di bawahnya menyimpan pesanan yang benar, dan menjawab 201: ada sesuatu yang baru dibuat',
           cases: [
             "count-nya 0, 1, 10, atau 11, jadi tepat di batasnya",
             "yang dipesan setengah bungkus, atau count-nya tidak ada",

@@ -264,7 +264,7 @@ export const intermediate: Pick<
         question:
           "Di file itu harga teh 3. Apa yang dicetak kode ini untuk teh?",
         options: ["6", "33", "Error"],
-        why: 'Nilai dari file berupa teks, jadi harganya `"3"`, bukan angka 3. Kalau teks dikali 2, Python mengulang teksnya, dan hasilnya 33. Tidak ada error, cuma harganya yang salah. Dengan `float(row["price"]) * 2` hasilnya 6.0',
+        why: 'Nilai dari file berupa teks, jadi harganya `"3"`, bukan angka 3. Kalau teks dikali 2, Python mengulang teksnya, dan hasilnya 33. Tidak ada error, cuma harganya yang salah. Dengan `float(row["price"]) * 2` hasilnya `6.0`',
       },
       {
         title: "Jumlahkan pesanan di sebuah file",
@@ -326,7 +326,7 @@ export const intermediate: Pick<
           "`price_after` memberi harga setelah diskon sebesar `percent`. Diskon harus di antara 0 dan 100, dan 0 maupun 100 boleh. Untuk angka lain, berhenti dengan `ValueError` yang bertuliskan `not a discount`. Kode di bawahnya menangkap error itu: `as error` memberinya nama, supaya teksnya bisa dicetak",
         cases: [
           "diskonnya 0, 100, -1, atau 101 persen",
-          "diskonnya 12.5 persen",
+          "diskonnya 12,5 persen",
         ],
         hints: [
           "Pengecekannya harus ada sebelum baris yang memakai diskonnya",
@@ -389,11 +389,11 @@ export const intermediate: Pick<
         question:
           "Empat pelanggan membeli minuman, dan satu pelanggan membeli mesin kopi seharga 90. Rata-rata (mean) adalah totalnya dibagi jumlah penjualan. Angka mana yang paling menggambarkan penjualan biasa?",
         options: [
-          "Rata-ratanya, 20.4",
+          "Rata-ratanya, 20,4",
           "Mediannya, 3",
           "Dua-duanya, artinya sama saja",
         ],
-        why: "Median adalah nilai yang di tengah, yaitu 3, dan itu dekat dengan yang dibayar empat dari lima pelanggan. Rata-ratanya (2 + 3 + 3 + 4 + 90) / 5 = 20.4, padahal tidak ada yang membayar sekitar itu. Satu nilai yang sangat besar menarik rata-ratanya ke atas, tapi hampir tidak mengubah median",
+        why: "Median adalah nilai yang di tengah, yaitu 3, dan itu dekat dengan yang dibayar empat dari lima pelanggan. Rata-ratanya (2 + 3 + 3 + 4 + 90) / 5 = 20,4, padahal tidak ada yang membayar sekitar itu. Satu nilai yang sangat besar menarik rata-ratanya ke atas, tapi hampir tidak mengubah median",
       },
       {
         title: "Hitung lama perjalanan sebuah paket",
@@ -514,7 +514,7 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Seluruh array bisa dihitung sekaligus",
-        body: "NumPy adalah paket kode untuk menghitung banyak angka. Sebagian besar machine learning di Python dibangun di atasnya, dan orang mengimpornya dengan nama singkat `np`.\n\nArray mirip list berisi angka, tapi semua angkanya bisa dihitung sekaligus. `prices * 2` mengalikan setiap angka dengan 2, tanpa loop. `max()` memberi angka terbesar, dan `mean()` memberi rata-ratanya.\n\nPerbandingan juga dilakukan untuk setiap angka. `prices > 4` menghasilkan array berisi `True` atau `False` untuk setiap harga. Kalau dipakai menghitung, `True` dihitung 1 dan `False` dihitung 0. Jadi rata-ratanya memberi tahu berapa bagian dari harga itu yang lebih dari 4. Di sini 2 dari 4, jadi 0.5.",
+        body: "NumPy adalah paket kode untuk menghitung banyak angka. Sebagian besar machine learning di Python dibangun di atasnya, dan orang mengimpornya dengan nama singkat `np`.\n\nArray mirip list berisi angka, tapi semua angkanya bisa dihitung sekaligus. `prices * 2` mengalikan setiap angka dengan 2, tanpa loop. `max()` memberi angka terbesar, dan `mean()` memberi rata-ratanya.\n\nPerbandingan juga dilakukan untuk setiap angka. `prices > 4` menghasilkan array berisi `True` atau `False` untuk setiap harga. Kalau dipakai menghitung, `True` dihitung 1 dan `False` dihitung 0. Jadi rata-ratanya memberi tahu berapa bagian dari harga itu yang lebih dari 4. Di sini 2 dari 4, jadi 0,5.",
       },
       {
         title: "Kalikan list dan array dengan 2",

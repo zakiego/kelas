@@ -38,14 +38,14 @@ export const python: LessonTexts["paths"]["python"] = {
         },
         {
           title: "Hasil pembagian selalu punya titik desimal",
-          body: "Python punya dua jenis angka. Bilangan bulat seperti 5 disebut integer. Angka dengan titik desimal seperti 2.5 disebut float. Yang dipakai memang titik, bukan koma.\n\nKalau bilangan bulat ditambah, dikurangi, atau dikali, hasilnya bilangan bulat lagi. Pembagian berbeda. Tandanya `/`, dan hasilnya selalu angka dengan titik desimal, walaupun habis dibagi.\n\nDua-duanya ada di kode di bawah. 7 dibagi 2 itu 3.5, jadi titiknya memang perlu. 10 dibagi 2 pas 5, tapi Python tetap mencetak `5.0`. Besarnya sama dengan 5, cuma ditulis sebagai jenis angka yang satunya.",
+          body: "Python punya dua jenis angka. Bilangan bulat seperti 5 disebut integer. Angka dengan titik desimal seperti `2.5` disebut float. Yang dipakai memang titik, bukan koma.\n\nKalau bilangan bulat ditambah, dikurangi, atau dikali, hasilnya bilangan bulat lagi. Pembagian berbeda. Tandanya `/`, dan hasilnya selalu angka dengan titik desimal, walaupun habis dibagi.\n\nDua-duanya ada di kode di bawah. 7 dibagi 2 itu `3.5`, jadi titiknya memang perlu. 10 dibagi 2 pas 5, tapi Python tetap mencetak `5.0`. Besarnya sama dengan 5, cuma ditulis sebagai jenis angka yang satunya.",
         },
         {
           title: "Bagi tagihan untuk empat teman",
           prompt:
             "Empat teman membayar tagihan 90 bersama-sama, dan semuanya membayar sama banyak. Cetak berapa yang dibayar satu orang, dan biarkan Python yang menghitung",
           needs:
-            "22.5 memang benar, tapi biarkan Python yang membagi tagihannya",
+            "22,5 memang benar, tapi biarkan Python yang membagi tagihannya",
           hints: [
             "Setiap orang membayar bagian yang sama besar dari 90. Hitungan apa yang menghasilkan itu?",
             "Bacaan terakhir menunjukkan tanda untuk membagi angka jadi bagian yang sama besar",
@@ -56,7 +56,7 @@ export const python: LessonTexts["paths"]["python"] = {
           title: "8 dibagi 4",
           question: "Apa yang dicetak kode ini?",
           options: ["2", "2.0", "8 / 4"],
-          why: "`/` selalu memberi angka dengan titik desimal, walaupun habis dibagi seperti di sini. Jadi hasilnya 2.0, bukan 2. Dan karena tidak ada tanda kutip, Python menghitung dulu, jadi yang tercetak bukan `8 / 4`",
+          why: "`/` selalu memberi angka dengan titik desimal, walaupun habis dibagi seperti di sini. Jadi hasilnya `2.0`, bukan `2`. Dan karena tidak ada tanda kutip, Python menghitung dulu, jadi yang tercetak bukan `8 / 4`",
         },
       ],
     },
@@ -603,7 +603,7 @@ export const python: LessonTexts["paths"]["python"] = {
           cases: [
             "beratnya 2 kilo tanpa ekspres",
             "beratnya 1 kilo tanpa ekspres",
-            "beratnya 1.5 kilo tanpa ekspres",
+            "beratnya 1,5 kilo tanpa ekspres",
             "beratnya 6 kilo dengan ekspres",
           ],
           hints: [

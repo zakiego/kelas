@@ -197,11 +197,11 @@ export const testing: LessonTexts["paths"]["testing"] = {
           title: "Test untuk 0.1 + 0.2",
           question: "Apa yang terjadi waktu test ini dijalankan?",
           options: [
-            "Gagal, karena jumlahnya tidak persis 0.3",
+            "Gagal, karena jumlahnya tidak persis `0.3`",
             "Lolos",
             "Kadang gagal, tergantung komputernya",
           ],
-          why: "Komputer tidak bisa menyimpan 0.1 dengan persis, jadi jumlahnya 0.30000000000000004, di komputer mana pun. toBe cuma lolos kalau angkanya persis sama. Untuk hasil pengukuran, kamu bisa memakai toBeCloseTo(0.3), yang membolehkan selisih kecil sekali. Untuk uang, hitung dalam sen bulat: 10 + 20 itu persis 30",
+          why: "Komputer tidak bisa menyimpan `0.1` dengan persis, jadi jumlahnya `0.30000000000000004`, di komputer mana pun. toBe cuma lolos kalau angkanya persis sama. Untuk hasil pengukuran, kamu bisa memakai `toBeCloseTo(0.3)`, yang membolehkan selisih kecil sekali. Untuk uang, hitung dalam sen bulat: 10 + 20 itu persis 30",
         },
       ],
     },
