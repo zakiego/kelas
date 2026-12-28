@@ -623,6 +623,13 @@ Code and what it prints stay in English, comments in code are translated. When a
   - What Go says comes first, in Go's own words and in English, because reading that is something Go people do all day. The line comes under it, and then a sentence in the learner's language about what to look at. When Go finds more, only the number is told, so nobody starts with the wrong one. A name or an import that isn't used never comes first when there's another mistake, because it's often only there because of that one.
   - Imports are added by themselves, like in every editor for Go. A lesson says so.
   - Time is ours, so waiting an hour takes no time and the order of things is the same on every device.
+- 2026-12-28, Go Basic: eight new lessons around the three that were live, under Zaki's "Jangan cuman basic dong, desain beneran lengkap semua muanya". The rest of this entry is the agent's pick, not Zaki's.
+  - Learners come from JavaScript Basic. A lesson starts from what's different in Go, and explains what that level never taught, like `i++` and `else if`.
+  - The three live lessons keep their steps, so nobody's progress changes. Only their texts and samples are better.
+  - `error` comes in the last lesson as a second result that says why. Lists are used with `range`, `[0]` and `len`. How they work under the hood waits for Intermediate.
+  - The drawings of the whole path are in a harbor, in `harbor-world.tsx`: a small harbor by day in the path's own blue, crates with names, and pelicans that do the work. There's no Go gopher, because that's somebody else's character. A pelican is a function or a goroutine, a crate is a value, and a flag says if it worked: green for true, red for false.
+  - Two hands: the pelican always comes back with two things. In the last step someone ignores the red flag, reads place 0 and gets Ana, because that's the bug the lesson is about.
+  - The learner's own reviewers got stuck on Go's words for mistakes like `name text` and `if n = 1; n > 0`. Those have a sentence of their own now, and `pnpm check:go` holds them.
 - 2026-12-28, home follows the goal: a release audit found that someone who picked AI got JavaScript on Home. The rules are the agent's pick.
   - With a goal picked, the next thing is the first level in the goal's order that isn't passed. Home, "You're here" and the finish screens ask the same function in `learner.ts`, so they can't disagree. `pnpm check:home` walks every goal.
   - Someone halfway a level stays in it, also when it isn't part of the goal, because they opened it themselves. Only opening a lesson isn't enough, one step has to be done. After a level outside the goal, its own path goes on first.
