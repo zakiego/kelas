@@ -6,29 +6,30 @@ const BUCKET =
 export const hashTables = definePath({
   slug: "hash-tables",
   title: "How hash tables work",
-  summary: "Use a hash to find anything in one step",
+  summary:
+    "Learn how a hash table finds anything in about one step, then build one yourself",
   levels: [
     {
       id: "basic",
-      goal: "find anything by its name in one step",
+      goal: "use a Map to find things by their name in about one step",
       needs: "Loops and functions in JavaScript",
       lessons: [
         {
           slug: "why",
-          title: "Why a table",
-          summary: "Stop checking every item",
+          title: "Why a hash table is fast",
+          summary: "Compare searching a list with looking in one place",
           blocks: [
             {
               kind: "read",
-              title: "Looking without a table",
-              body: "Finding a name in a plain list is like hunting for your bag in a pile: you check every bag until you find it. A hash table is a coat check, where your ticket number sends you straight to one locker.",
+              title: "A hash table knows where to look",
+              body: "In a plain list, you find a name by checking the items one by one. The longer the list, the more names you may have to look at.\n\nA hash table stores the same data in numbered places. When you look for a name, a small calculation turns that name into the number of one place. The calculation is called a hash function. So the table only looks in that place, and doesn't go through the rest.\n\nIn the drawing, the pile of bags is the list. The coat check is the hash table: the lockers are the numbered places, and the number on Ana's ticket is worked out from her name. The boards count how many bags she looks at, first with 5 bags and then with 30.",
               figure: "pile",
             },
             {
               kind: "write",
-              title: "Count the checks",
+              title: "Count how many names you check",
               prompt:
-                "Count each name you look at in `checks`, and stop once you find eka. The word `break` leaves a loop early",
+                "The loop goes through `names` from the start. Count in `checks` how many names it looks at until it finds eka, and count eka too. Stop the loop as soon as you've found her. The word `break` ends a loop early",
               lang: "js",
               before:
                 'const names = ["ana", "budi", "eka", "cici", "dodi"]\nlet checks = 0\nfor (const name of names) {',
@@ -44,31 +45,31 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "Two things happen for every name: it counts, and you see if it's the one",
-                "If you look for eka before you count, does eka itself get counted?",
-                "First make checks 1 bigger. Then, if name is eka, break",
+                "Two things happen for every name: you count it, and you check if it's eka",
+                "eka counts too. So what has to come first, counting or checking?",
+                "First make checks 1 higher. Then, if name is eka, use break",
               ],
             },
             {
               kind: "quiz",
-              title: "Check yourself",
+              title: "The last of a million names",
               question:
-                "A list has a million names and the one you want is last. How many does a plain loop check?",
-              options: ["One", "About a thousand", "A million"],
+                "A list has a million names, and the one you want is the very last. How many names does a loop look at to find it?",
+              options: ["1", "About 1,000", "1,000,000"],
               answer: 2,
-              why: "A loop checks one by one, so the last name costs every check",
+              why: "The loop starts at the first name and can't know that yours is at the end. It has to look at the 999,999 names before it, and then at the name itself: 1,000,000 in total. In a hash table, the place is worked out from the name, so the others stay out of it",
             },
           ],
         },
         {
           slug: "map",
-          title: "JavaScript's Map",
-          summary: "A hash table that's already built",
+          title: "Use a Map in JavaScript",
+          summary: "Store values under a key and get them back",
           blocks: [
             {
               kind: "read",
-              title: "Built in",
-              body: "You don't have to build the coat check yourself. JavaScript ships one called `Map`: `set` puts a value under a key, `get` hands it back, and `has` says if the key is there.",
+              title: "Map is the hash table in JavaScript",
+              body: "JavaScript comes with a hash table that's ready to use, called `Map`. It stores pairs. The key is what you search by, and the value is what belongs to it. A key is in the map only once.\n\n`new Map()` makes an empty map. `set` takes a key and a value, and stores them together. `get` takes a key and gives back its value. `has` takes a key and tells you if it's in the map, with `true` or `false`.\n\nIn the code below, the names are the keys and the ages are the values. ana was stored with 30, so `get` gives 30. budi was never stored, so `has` gives `false`.",
               code: {
                 lang: "js",
                 src: 'const ages = new Map()\nages.set("ana", 30)\nages.get("ana") // 30\nages.has("budi") // false',
@@ -76,9 +77,9 @@ export const hashTables = definePath({
             },
             {
               kind: "write",
-              title: "Update a value",
+              title: "Add 2 apples to the stock",
               prompt:
-                "2 more apples arrive. Update what the map holds for apple, whatever number is in there now",
+                "The map `stock` says how many apples the shop has. Now 2 more arrive. Change the value of apple, so it's 2 higher than before. It has to work for any number of apples that's in there now",
               lang: "js",
               before: 'const stock = new Map()\nstock.set("apple", 3)',
               after: 'console.log(stock.get("apple"))',
@@ -92,16 +93,16 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "A map keeps one value per key. Setting the same key again swaps the value",
-                "The new number depends on the old one, so read it first",
-                "Set apple to what get gives you for apple, plus 2",
+                "A map keeps one value for each key. When you set a key that's already there, the new value replaces the old one",
+                "The new number depends on the old one, so you need to read the old one first",
+                "Set apple to the value that get gives you for apple, plus 2",
               ],
             },
             {
               kind: "write",
-              title: "Ask before you take",
+              title: "Say when something isn't sold",
               prompt:
-                "Write the inside of `priceOf`. It gives back the price, or the text Not sold when the shop doesn't have it",
+                "The map `prices` holds the price of everything the shop sells. Write the inside of `priceOf`: return the price of `name`, or the text Not sold when the shop doesn't sell it. A price can also be 0, because water is free",
               lang: "js",
               before:
                 'const prices = new Map()\nprices.set("tea", 2)\nprices.set("water", 0)\n\nfunction priceOf(name) {',
@@ -118,38 +119,38 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "Looking up a key that isn't there gives you undefined, not a nice message",
-                "Water is free, so its price is 0. How can you tell a price of 0 from no price at all?",
-                "If the map has the name, return what get gives you. After that, return the text",
+                "When a key isn't in the map, get gives you undefined, and not the text Not sold. So you have to check first",
+                "Water costs 0, and that's a real price. How can you tell a price of 0 from no price at all?",
+                "If the map has the name, return what get gives you for it. After that, return the text",
               ],
             },
             {
               kind: "quiz",
-              title: "Check yourself",
+              title: "Get a name that was never stored",
               question:
-                'You call ages.get("zoe") but zoe was never set. What comes back?',
+                'The map ages holds only ana. You call ages.get("zoe"). What do you get?',
               options: ["undefined", "An error", "0"],
               answer: 0,
-              why: "A missing key has no value, so get returns undefined",
+              why: "There's no error, because asking for a key that isn't there is allowed. get gives back undefined, which means there's no value. It isn't 0 either, because then you couldn't tell a missing key from a real 0",
             },
           ],
         },
         {
           slug: "checkpoint-basic",
           title: "The lost and found",
-          summary: "Replace a slow search with a map",
+          summary: "Replace a slow search through a list with a Map",
           checkpoint: true,
           blocks: [
             {
               kind: "read",
-              title: "Umbrella number 48,211",
-              body: "A big train station keeps everything people lose. Each thing gets a tag with a number, and goes on a long list. When someone comes with a tag, a clerk reads the list from the top. Lines are getting long, so make it quick.",
+              title: "Finding a lost umbrella takes too long",
+              body: "A big train station keeps everything that people lose. Every thing gets a tag with a number, and goes on one long list. When someone comes with a tag, a clerk reads the list from the top until the number matches. With thousands of things on the list, that takes minutes, and there's a long line at the desk.\n\nYou make it quicker. In this checkpoint you put the things in a map, count how many of each kind were found, and explain to the boss why the map is faster than the list.",
             },
             {
               kind: "write",
-              title: "From list to map",
+              title: "Put the list in a map",
               prompt:
-                "Each item in `found` is a small list: first the tag, then the thing. Put all of them in `byTag`, so a tag leads to its thing",
+                'Every item in `found` is a small array: first the tag, then the thing. Put all of them in the map `byTag`, so that you can look up a thing by its tag. For example, `byTag.get("T2")` has to give phone',
               lang: "js",
               before:
                 'const found = [\n  ["T7", "umbrella"],\n  ["T2", "phone"],\n]\nconst byTag = new Map()',
@@ -172,16 +173,16 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "Every item on the list makes one entry in the map",
-                "What you search by is the key. Which of the two slots is that?",
-                "Loop over found, and set item[1] on the key item[0]",
+                "Every item in found becomes one key with its value in the map",
+                "The key is what you search by. Is that in the first or in the second slot of an item?",
+                "Loop over found. For each item, set the key item[0] to the value item[1]",
               ],
             },
             {
               kind: "write",
-              title: "Count each kind",
+              title: "Count how many of each kind",
               prompt:
-                "The boss wants to know how many of each kind were found. Fill `counts`, so every kind leads to its number",
+                "The boss wants to know how many things of each kind were found. `kinds` has one word for every lost thing. Fill the map `counts`: every kind is a key, and its value is how often that kind is in `kinds`",
               lang: "js",
               before:
                 'const kinds = ["phone", "hat", "phone", "phone"]\nconst counts = new Map()',
@@ -201,35 +202,35 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "The first phone and the second phone need something different from you",
-                "The first time, the map doesn't have the kind yet. After that, its number goes up by 1",
-                "In the loop: if counts has the kind, set it to its old number plus 1. If not, set it to 1",
+                "The first phone needs something else from you than the phones after it",
+                "At the first phone, the map doesn't have that kind yet. At every phone after that, the number goes up by 1",
+                "In the loop: if counts has the kind, set it to its old number plus 1. If it doesn't, set it to 1",
               ],
             },
             {
               kind: "quiz",
-              title: "No tag",
+              title: "Someone who lost their tag",
               question:
-                "Someone lost their tag. They only know it's a black umbrella. How much does the map help?",
+                "Someone comes to the desk without a tag. They only know that their umbrella is black. Can the map byTag find it quickly?",
               options: [
-                "A lot, it finds the umbrella in one step",
-                "Not at all, every item has to be checked",
-                "Half, it skips everything that isn't an umbrella",
+                "Yes, it finds the umbrella in one step",
+                "No, every item has to be checked",
+                "Partly, it skips everything that isn't an umbrella",
               ],
               answer: 1,
-              why: "A map only jumps to a key, and here that's the tag. For anything else you look at every item again",
+              why: "A map can only go straight to a key, and the keys here are the tags. The things themselves are values, and the map doesn't know in which place a black umbrella is. So the clerk has to go through all the items, like before",
             },
             {
               kind: "essay",
-              title: "Tell the boss",
+              title: "Explain to the boss why it's faster",
               question:
-                "The station has 200,000 lost things. The boss thinks the map must look through all of them too, just faster. Explain what the clerk did with the list, and what the map does instead.",
+                "The station has 200,000 lost things. The boss thinks the map must look through all of them too, only faster. Explain what the clerk did with the list, and what the map does instead.",
               points: [
                 "With the list, the clerk checks item by item, so the last one takes 200,000 checks",
                 "The map uses the tag to work out where the thing is and goes straight there, without looking at the others",
               ],
               sample:
-                "With the list we read from the top until the tag matches. For something at the end that's 200,000 looks. The map doesn't search. It turns the tag into a place and goes straight to it, so it doesn't matter if there are 200 things or 200,000.",
+                "With the list, the clerk read from the top until the tag matched. For a thing at the end, that means looking at 200,000 items. The map doesn't go through the items. It works out from the tag in which place the thing is, and goes straight there. So it takes about as long with 200 things as with 200,000.",
             },
           ],
         },
@@ -237,19 +238,19 @@ export const hashTables = definePath({
     },
     {
       id: "intermediate",
-      goal: "build a hash table yourself, with room for keys that clash",
-      needs: "How a small hash picks a box",
+      goal: "build a hash table yourself that still works when two keys share a bucket",
+      needs: "The small hash function from How hashing works",
       lessons: [
         {
           slug: "put",
-          title: "Put a key in its bucket",
-          summary: "The hash picks the bucket",
+          title: "Store a key in its bucket",
+          summary: "Let the hash function pick the bucket",
           blocks: [
             {
               kind: "write",
-              title: "Turn letters into numbers",
+              title: "Finish the hash function",
               prompt:
-                "This is the small hash from How hashing works, now inside a table. Every key sits in bucket 0 because `sum` never grows. Add the number of every letter in `key` to it. `charCodeAt(0)` gives a letter's number",
+                "A hash table keeps its keys in numbered boxes, called buckets. `bucket` is the small hash function from How hashing works: it adds up the numbers of the letters, and `%` turns that sum into a bucket number. The adding is missing, so `sum` stays 0 and every key gets bucket 0. Write that part: add the `charCodeAt(0)` of every letter in `key` to `sum`",
               lang: "js",
               before: "function bucket(key, size) {\n  let sum = 0",
               after: '  return sum % size\n}\n\nconsole.log(bucket("cat", 5))',
@@ -277,15 +278,15 @@ export const hashTables = definePath({
               },
               hints: [
                 "A key can have any number of letters, so you have to go through them one by one",
-                "for...of works on text too, and hands you a letter at a time",
-                "Loop over key. Inside, add the letter's charCodeAt(0) to sum",
+                "A for...of loop also works on a text. It gives you one letter in every round",
+                "Loop over key. Inside the loop, add the charCodeAt(0) of the letter to sum",
               ],
             },
             {
               kind: "write",
-              title: "Put a key away",
+              title: "Put a key in the table",
               prompt:
-                "Put `key` in the bucket its hash picks. It should land in the right one whatever the key is",
+                "`table` is a hash table with 5 buckets, and every bucket is an array that's still empty. Put `key` in the bucket that belongs to it. Use `bucket` to find out which one, so it works for any key",
               lang: "js",
               before:
                 BUCKET +
@@ -303,41 +304,42 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "Don't count the buckets yourself. The function above already knows where the key goes",
-                "Call bucket to get a number, and use that number to pick a list out of table",
-                "table[ the bucket number ] is a list. Push the key onto it",
+                "Don't work out the number yourself. The function above does that for any key",
+                "bucket gives you a number. Use that number to take one array out of table",
+                "table[ the bucket number ] is an array. Push the key to it",
               ],
             },
             {
               kind: "quiz",
-              title: "Check yourself",
-              question: "Where does the table keep a key?",
+              title: "The place of a new key",
+              question:
+                "A hash table has 5 buckets and already holds 3 keys. You add a new key. Where does it go?",
               options: [
                 "At the end, after the last key",
-                "In the bucket its hash picks",
-                "In a random bucket",
+                "In the bucket that its hash gives",
+                "In the first bucket that's still empty",
               ],
               answer: 1,
-              why: "The hash of the key picks the bucket, so it always goes to the same one",
+              why: "The hash function works out the bucket from the letters of the key and the number of buckets. It doesn't look at which buckets are empty or which key came last. That's why the same key always gets the same bucket, and you can find it again later",
             },
           ],
         },
         {
           slug: "collide",
-          title: "Two keys, one bucket",
-          summary: "What happens when keys collide",
+          title: "Two keys in one bucket",
+          summary: "Keep both keys when they get the same bucket",
           blocks: [
             {
               kind: "read",
-              title: "Sharing a bucket",
-              body: "With only 5 buckets, some keys will land in the same one. It's like two guests with the same locker number: the locker gets a small shelf, and both bags sit on it. Two keys in one bucket is called a collision.",
+              title: "A collision: two keys get the same bucket",
+              body: "Two different keys can get the same bucket number. `cat` and `act` have the same letters, so both add up to 312, and `312 % 5` is 2. This is called a collision. It's normal: with 5 buckets, the sixth key always has to share.\n\nThat's why every bucket is an array. The second key is added to the array, next to the first one, so no key gets lost. Programmers call this chaining.\n\nIn the drawing, the lockers are the buckets and the bags are the keys. `act` gets locker 2, but `cat` is already in there. So the locker gets a shelf, and it holds both bags. The shelf is the second slot of the array.",
               figure: "collide",
             },
             {
               kind: "write",
-              title: "Keep every key",
+              title: "Store three keys without losing one",
               prompt:
-                "Put all the keys in their buckets. cat and a want the same one, and neither may get lost",
+                "Put every key from `keys` in its own bucket of `table`. Some of them get the same bucket, like cat and a, and then both have to stay in it",
               lang: "js",
               before:
                 BUCKET +
@@ -356,16 +358,16 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "Every key goes through the same move, so write it once and repeat it",
-                "Setting a bucket with = would throw out the key that's already there. Add to its list instead",
-                "Loop over keys, and push each one onto the list its bucket number picks",
+                "You do the same thing for every key, so write it once, inside a loop",
+                "If you fill a bucket with =, the key that's already in it is gone. Add the new key to the array instead",
+                "Loop over keys, and push each key to the array at its bucket number",
               ],
             },
             {
               kind: "write",
-              title: "Count the collisions",
+              title: "Count the buckets with a collision",
               prompt:
-                "Count how many buckets hold more than one key, so `crowded` is right when it prints",
+                "`table` is a hash table with keys already in it. Count in `crowded` how many of its buckets hold more than one key",
               lang: "js",
               before:
                 'const table = [["ab", "hash"], [], ["cat", "a"], ["web"], ["dog", "key"]]\nlet crowded = 0',
@@ -388,35 +390,35 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "The table is a list of lists. What tells you a bucket is shared?",
-                "Go through the buckets one at a time, and look at how long each one's list is",
-                "Loop over table. When the list you hold is longer than 1, crowded goes up by 1",
+                "table is an array of arrays, and every inner array is one bucket. How can you tell that a bucket holds more than one key?",
+                "Go through the buckets one by one, and look at the length of each array",
+                "Loop over table. When the length of the bucket is more than 1, make crowded 1 higher",
               ],
             },
             {
               kind: "quiz",
-              title: "Check yourself",
+              title: "The same number a second time",
               question:
-                "Two keys hash to the same bucket. What does the table do?",
+                "web is in bucket 3. Now you add bew, and its hash is 3 too. What's in bucket 3 after that?",
               options: [
-                "Throws the second key away",
-                "Picks a new hash for it",
-                "Keeps both in that bucket's list",
+                "Only bew, because it replaces web",
+                "Only web, because bew goes to another bucket",
+                "Both web and bew",
               ],
               answer: 2,
-              why: "Each bucket holds a small list, so both keys fit",
+              why: "A bucket is an array, so there's room for both, and bew is added after web. If bew went to another bucket, you couldn't find it later, because its hash would still send you to bucket 3",
             },
           ],
         },
         {
           slug: "lookup",
-          title: "Look a key up",
-          summary: "One bucket, not the whole table",
+          title: "Look up a key",
+          summary: "Find a key by opening one bucket",
           blocks: [
             {
               kind: "read",
-              title: "Straight to the bucket",
-              body: "Finding a key is like picking up your bag: show the ticket, go to that one locker, done. Hash the key, open that bucket, and only check the few keys in its list.",
+              title: "Only one bucket has to be opened",
+              body: "To find a key, you do the same calculation as when you stored it. The hash gives the bucket number. If the key is in the table, it has to be in that bucket, so you never look in the others.\n\nIn the code, `bucket(key, 5)` gives the number, and `table[...]` takes that bucket out of the table. `list` is then a small array with the keys in it. `includes` checks if your key is one of them, and that gives `true` or `false`.\n\nIn the drawing, Ana asks for `act`. The clerk opens locker 2 and reads the labels of the two bags. For `zoe` the number is 4, and only `dog` is in there, so `zoe` isn't in the table.",
               figure: "look-up",
               code: {
                 lang: "js",
@@ -425,9 +427,9 @@ export const hashTables = definePath({
             },
             {
               kind: "write",
-              title: "Open one bucket",
+              title: "Check if a key is in the table",
               prompt:
-                "This table has 3 buckets. Write the inside of `has`, so it says true or false after opening only the key's own bucket",
+                "This table has 3 buckets. Write the inside of `has`: return `true` when `key` is in its own bucket, and `false` when it isn't. Open only that one bucket",
               lang: "js",
               before:
                 BUCKET +
@@ -443,7 +445,7 @@ export const hashTables = definePath({
                   expected: "true",
                 },
                 {
-                  when: "zoe sits in the wrong bucket, because you only open one",
+                  when: "zoe was put in the wrong bucket, so has doesn't find it there",
                   before:
                     BUCKET +
                     '\nconst table = [["cat", "zoe"], ["a"], ["dog", "key"]]\n\nfunction has(key) {',
@@ -451,16 +453,16 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "The hash tells you which bucket to open, but it needs to know how many buckets there are",
-                "The reading step's table had 5 buckets. What changes when there are 3?",
-                "Get the list at bucket(key, 3), then return whether that list includes the key",
+                "bucket tells you which bucket to open, but it has to know how many buckets the table has",
+                "In the reading step, the table had 5 buckets. What has to change when there are 3?",
+                "Take the array at bucket(key, 3), and return whether it includes the key",
               ],
             },
             {
               kind: "write",
-              title: "Add it only once",
+              title: "Store every key only once",
               prompt:
-                "Write the inside of `add`. It puts a key in its bucket, unless the key is already there",
+                "Write the inside of `add`: put `key` in its bucket. When the key is already in there, nothing should change",
               lang: "js",
               before:
                 BUCKET +
@@ -479,35 +481,35 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "Before you put a key away, you need to know if it's in its bucket already",
-                "Open the key's bucket first and give that list a name. Then you can both check it and add to it",
-                "If the list includes the key, return early. After that, push the key onto the list",
+                "Before you store a key, you have to know if it's already in its bucket",
+                "Take the array of that bucket first and give it a name. Then you can check it and add to it",
+                "If the array includes the key, use return to stop the function. After that, push the key to the array",
               ],
             },
             {
               kind: "essay",
-              title: "Convince a teammate",
+              title: "Explain it to a teammate",
               question:
-                "Your app keeps a million usernames in a plain list, and checking if a name is taken is slow. Explain to a teammate why the list is slow and how a hash table finds one name so much faster.",
+                "Your app keeps a million usernames in a plain list, and checking if a name is taken is slow. Explain to a teammate why the list is slow, and how a hash table finds one name so much faster.",
               points: [
                 "A plain list is checked name by name, so it can take up to a million checks",
                 "Hashing the name tells you which bucket it belongs in, so you go straight to that bucket",
                 "Only the few names in that one bucket get checked, not the whole table",
               ],
               sample:
-                "With a plain list we compare names one by one, and if the name is last or missing that's a million checks. A hash table hashes the name first, and the hash says which bucket it would be in. We open that one bucket and look at the few names inside, so the rest of the million never gets touched.",
+                "With a plain list, we compare the names one by one. If the name is at the end or isn't there at all, that's a million checks. A hash table works out a bucket number from the name first. If the name is in the table, it has to be in that bucket. So we open that one bucket and compare the few names in it, and we never look at the rest.",
             },
           ],
         },
         {
           slug: "pairs",
-          title: "Keep a value with it",
-          summary: "A price or a number for every key",
+          title: "Store a value with every key",
+          summary: "Write your own set and get",
           blocks: [
             {
               kind: "read",
-              title: "A label and what's in the box",
-              body: "Your table can say if a key is there, but a real `Map` also keeps something with it, like a price. It's like a coat check that ties your ticket to your bag, so they always travel together. The bucket keeps small lists of two: the key first, its value second.",
+              title: "A pair keeps the key and its value together",
+              body: "Your table can tell if a key is there. A real `Map` also stores a value with every key, like the price of tea. So a bucket needs to hold both.\n\nYou do that with a pair: a small array with two slots. The key comes first, and its value second. A bucket is then an array of these pairs. The key has to stay in there, because two keys can share a bucket, and you need to know which value belongs to which key.\n\nIn the code, `pair[0]` reads the first slot, which is the key tea. `pair[1]` reads the second slot, which is the value 2. The last line puts 3 in the second slot, so the price changes and the key stays the same.",
               code: {
                 lang: "js",
                 src: 'const pair = ["tea", 2]\npair[0] // the key\npair[1] // its value\npair[1] = 3 // swaps the value',
@@ -515,9 +517,9 @@ export const hashTables = definePath({
             },
             {
               kind: "write",
-              title: "Put a pair away",
+              title: "Write set",
               prompt:
-                "Write the inside of `set`. It puts the key and its value, as one pair, in the key's bucket",
+                "Write the inside of `set`: store `key` and `value` together, as one pair, in the bucket of the key. In this exercise, every key is set only once",
               lang: "js",
               before:
                 "function bucket(key, size) {\n  let sum = 0\n  for (const ch of key) sum += ch.charCodeAt(0)\n  return sum % size\n}\n\nconst table = [[], [], [], [], []]\n\nfunction set(key, value) {",
@@ -532,16 +534,16 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "It's the same move as storing a key. Only the thing you store is different",
-                "A pair is a list with two slots. How do you write one with key and value in it?",
-                "Push [key, value] onto the list at table[bucket(key, 5)]",
+                "It works like storing a key without a value. Only what you put in the bucket is different",
+                "A pair is an array with two slots. How do you write an array with key and value in it?",
+                "Push the array [key, value] to the bucket at table[bucket(key, 5)]",
               ],
             },
             {
               kind: "write",
-              title: "Get it back",
+              title: "Write get",
               prompt:
-                "Write the inside of `get`. It opens only the key's own bucket and gives back the value that belongs to the key",
+                "Write the inside of `get`: open only the bucket of `key`, and return the value that belongs to it. When the key isn't in there, `get` gives undefined. A function does that by itself when it ends without a `return`",
               lang: "js",
               before:
                 'function bucket(key, size) {\n  let sum = 0\n  for (const ch of key) sum += ch.charCodeAt(0)\n  return sum % size\n}\n\nconst table = [[], [], [["cat", 3], ["a", 1]], [], [["dog", 8]]]\n\nfunction get(key) {',
@@ -557,7 +559,7 @@ export const hashTables = definePath({
                   expected: "3",
                 },
                 {
-                  when: "a sits in the wrong bucket, because you only open one",
+                  when: "a was put in the wrong bucket, so get doesn't find it there",
                   before:
                     'function bucket(key, size) {\n  let sum = 0\n  for (const ch of key) sum += ch.charCodeAt(0)\n  return sum % size\n}\n\nconst table = [[["a", 1]], [], [["cat", 3]], [], []]\n\nfunction get(key) {',
                   after: '}\n\nconsole.log(get("a"))',
@@ -565,42 +567,42 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "cat and a live in the same bucket, so opening it isn't enough yet",
-                "Look at the pairs in the bucket one at a time. When is a pair the one you want?",
-                "Loop over table[bucket(key, 5)]. If pair[0] is the key, return pair[1]",
+                "cat and a are in the same bucket, so after opening it you still have to find the right pair",
+                "Go through the pairs in the bucket one by one. How can you tell that a pair belongs to your key?",
+                "Loop over table[bucket(key, 5)]. If pair[0] is the same as key, return pair[1]",
               ],
             },
             {
               kind: "quiz",
-              title: "Leave out the key",
+              title: "A table that stores only the values",
               question:
-                "To save space, a friend stores only the values: a bucket holds [3, 1] instead of pairs. What breaks?",
+                "To save space, a friend stores only the values. The bucket with cat and a now holds [3, 1] instead of two pairs. What goes wrong?",
               options: [
                 "You can't tell which value belongs to which key",
-                "The table gets slower",
-                "Nothing, the hash finds the right one",
+                "Looking something up takes much longer",
+                "Nothing, the hash still finds the right value",
               ],
               answer: 0,
-              why: "cat and a share a bucket, so without the keys nobody knows whose 3 it is",
+              why: "The hash only tells you which bucket to open. cat and a share that bucket, so after opening it you see 3 and 1, and nothing says which one is for cat. To find out, you compare the keys, and those are gone",
             },
           ],
         },
         {
           slug: "checkpoint-intermediate",
-          title: "Your own Map",
-          summary: "Swap a value, count the keys, break the hash",
+          title: "Build your own Map",
+          summary: "Replace a value, count the keys and explain a bad hash",
           checkpoint: true,
           blocks: [
             {
               kind: "read",
-              title: "Take the cover off",
-              body: "You have every piece: a hash that picks the bucket, buckets that share, and pairs that keep a value with its key. Now put them together the way `Map` does it, and it has no secrets left.",
+              title: "Your table can't do everything a Map does",
+              body: "Your team wants to show new teammates how `Map` works on the inside, with a small version that they can read. The table you have now stores pairs in buckets, but it isn't finished. When you set the same key twice, it ends up in the table twice. And there's no way to ask how many keys are in it.\n\nIn this checkpoint you fix both, so your table behaves like a real `Map`. At the end, you explain what happens when someone replaces the hash function with a very bad one.",
             },
             {
               kind: "write",
-              title: "Set it twice",
+              title: "Set the same key again",
               prompt:
-                "In a real `Map`, setting a key again swaps its value. Write the missing part of `set`, which runs before a new pair is added",
+                "When you set a key that's already in a real `Map`, its value gets replaced. Here, `set` always adds a new pair. Write the missing part, which runs before the last line of `set`: when `key` already has a pair in `list`, change the value in that pair and don't add another one",
               lang: "js",
               before:
                 "function bucket(key, size) {\n  let sum = 0\n  for (const ch of key) sum += ch.charCodeAt(0)\n  return sum % size\n}\n\nconst table = [[], [], [], [], []]\n\nfunction set(key, value) {\n  const list = table[bucket(key, 5)]",
@@ -624,16 +626,16 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "Before you add a pair, find out if the key already has one",
-                "When you find the pair, change its second slot. What has to happen so the last line doesn't add another one?",
-                "Loop over list. If pair[0] is the key, put value in pair[1] and return",
+                "Before a pair is added, find out if the key already has one in this bucket",
+                "When you find the pair, change its second slot. How do you make sure that the last line doesn't add another pair after that?",
+                "Loop over list. If pair[0] is the same as key, put value in pair[1] and return",
               ],
             },
             {
               kind: "write",
-              title: "How many are in it",
+              title: "Count the keys in the table",
               prompt:
-                "A `Map` knows its size. Write the inside of `size`, so it gives back how many keys the whole table holds",
+                "A real `Map` can tell how many keys it holds. Write the inside of `size`: return how many keys there are in the whole table. Every pair is one key, and an empty table gives 0",
               lang: "js",
               before:
                 'const table = [[], [], [["cat", 3], ["a", 1]], [], [["dog", 8]]]\n\nfunction size() {',
@@ -655,22 +657,22 @@ export const hashTables = definePath({
                 },
               ],
               hints: [
-                "table.length tells you how many buckets there are, and that isn't it",
-                "Every bucket knows how many pairs it has. Go past all of them",
-                "Start a sum at 0, loop over table, add each list.length, and return the sum",
+                "table.length is the number of buckets, and a bucket can hold no pairs, one pair or more",
+                "The length of a bucket is the number of pairs in it. You need that from every bucket",
+                "Start a sum at 0, loop over table, add the length of each bucket, and return the sum",
               ],
             },
             {
               kind: "essay",
-              title: "A terrible hash",
+              title: "A hash function that always gives 0",
               question:
-                "Someone changes `bucket` so it always gives back 0. Every test still passes, but with a million keys the app is as slow as a plain list. Why are the answers still right, and why is it slow?",
+                "Someone changes `bucket` so it always returns 0. All the tests still pass, but with a million keys the app is as slow as with a plain list. Why are the answers still right, and why is it slow?",
               points: [
                 "Every key and value still ends up in the table and get compares the keys, so it finds the right pair",
                 "All the keys are in one bucket, so get has to check them one by one like in a plain list",
               ],
               sample:
-                "The answers are right because get still compares the key of every pair, so it never picks the wrong one. It's slow because all million pairs sit in bucket 0. The hash is there to spread them out, and without that we're back to checking one by one.",
+                "The answers are right because get compares the key of every pair in the bucket, so it never returns the value of another key. It's slow because all million pairs are now in bucket 0, so get has to check them one by one. A good hash function spreads the keys over all the buckets, so each bucket holds only a few.",
             },
           ],
         },

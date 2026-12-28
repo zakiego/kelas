@@ -2,12 +2,16 @@
 const en = {
   signed: {
     captions: [
-      "The inspector has to sign whether the truck gets across",
-      "It's only halfway, and he signs already: fine",
-      "He goes home. The bridge breaks, and his list still says fine",
-      "With await he stays until it's over, and signs what really happened",
+      "The truck is a promise that isn't finished yet. The inspector is the test, and he has to sign if the truck gets across",
+      "The truck is only halfway, but the inspector doesn't wait. He signs that all is well",
+      "He goes home, and then the bridge breaks. The list still has a green check mark, like a test that didn't wait",
+      "With await, he stays until the truck is done. Now he sees the bridge break, and the list gets a red cross",
     ],
-    actions: ["Send the truck", "Keep driving", "Do it again with await"],
+    actions: [
+      "Send the truck",
+      "Let the truck drive on",
+      "Do it again with await",
+    ],
     alt: [
       "A truck stands in front of a bridge. On the other side an inspector stands next to an empty list",
       "The truck is on the first part of the bridge. The inspector looks happy, and the list has a green check mark",
@@ -17,12 +21,12 @@ const en = {
   },
   cardboard: {
     captions: [
-      "For every truck that crosses, the postman brings the mayor a letter",
-      "Test it all day, and he drowns in letters nobody meant to send",
-      "So for the test there's a postman made of cardboard. The letter stays in his bag",
-      "Ana reads it: the right person, the right text. And the mayor has his peace",
+      "When a truck crosses, the postman brings the mayor a letter. He's the function that sends the mail",
+      "After a day of testing, the mayor has a big pile of letters. The tests used the real postman, so every letter was sent",
+      "In the test, a cardboard postman takes his place. The letter stays in his bag, so the mayor gets nothing",
+      "Ana takes the letter out and checks it. It's for the right person and has the right text, so the test passes",
     ],
-    actions: ["Test it all day", "Swap the postman", "Look in the bag"],
+    actions: ["Test it all day", "Use a cardboard postman", "Look in the bag"],
     alt: [
       "A truck on a bridge. On the left a postman with a letter, on the right the mayor with one letter in front of him",
       "The mayor stands behind a big pile of letters and looks sad. Ana is surprised",
@@ -32,12 +36,12 @@ const en = {
   },
   hands: {
     captions: [
-      "At six the bridge has to close. It's noon, and nobody wants to wait six hours",
-      "So Ana turns the hands herself. One minute to six: still open, as it should be",
-      "One minute more. Exactly six, and the barrier comes down",
-      "Then she puts the clock back, or everyone after her is late",
+      "The bridge has to close at six. It's noon now, and Ana doesn't want to wait six hours to check it",
+      "She turns the clock to 17:59. The bridge is still open one minute before six, and that's right",
+      "One minute later it's exactly six, and the barrier comes down. That's right too, and nobody had to wait",
+      "Ana puts the clock back to the real time. Otherwise the tests after hers get the wrong time",
     ],
-    actions: ["Turn it to 17:59", "One more minute", "Put it back"],
+    actions: ["Turn it to 17:59", "One more minute", "Put the clock back"],
     alt: [
       "A big clock says 12:00 next to a bridge with an open barrier. Ana looks bored",
       "The clock says 17:59. Ana reaches for it, the barrier is still open, and there's a green check mark",
@@ -47,10 +51,10 @@ const en = {
   },
   "half-bridges": {
     captions: [
-      "Ana builds the left half. She tests it against a cardboard right half: fine",
-      "Budi builds the right half, and tests it against a cardboard left half: fine",
-      "Then the real ones meet, and they don't. Budi's is higher, and nobody knew",
-      "One truck over the whole bridge finds that. Now they match",
+      "Ana builds the left half of the bridge. She tests it with a cardboard copy of the right half, and the test passes",
+      "Budi builds the right half, and tests it with a cardboard left half. That test passes too",
+      "Now the two real halves meet. Budi's is higher, and the truck gets stuck. The cardboard copies had the wrong height, so no test showed it",
+      "The right half is lower now, and the truck gets past the middle. A test over the whole bridge checks if the halves fit",
     ],
     actions: [
       "Test the other half",
@@ -66,12 +70,12 @@ const en = {
   },
   crate: {
     captions: [
-      "Truck 1 gets across, but it loses a crate on the way",
-      "Truck 2 runs into it. Red, though nothing is wrong with truck 2",
-      "Send truck 2 alone, and it's green. So it depends on who came before",
-      "Sweep the bridge before every truck, and the order doesn't matter anymore",
+      "Truck 1 is the first test. It gets across, but it loses a crate on the bridge",
+      "Truck 2 is the second test. It runs into the crate and fails, although nothing is wrong with truck 2",
+      "Now truck 2 goes alone, and it gets across. So its result depends on which test ran before it",
+      "Ana sweeps the bridge before every truck. Now both get across, in any order",
     ],
-    actions: ["Send truck 2", "Send only truck 2", "Sweep in between"],
+    actions: ["Send truck 2", "Send only truck 2", "Sweep before every truck"],
     alt: [
       "A red truck with a 1 is across the bridge, with a green check mark. A crate lies on the bridge, and a blue truck with a 2 waits",
       "Truck 2 stands on the bridge right behind the crate, under a red cross",
@@ -84,12 +88,16 @@ const en = {
 const id: typeof en = {
   signed: {
     captions: [
-      "Pengawas harus menandatangani apakah truknya sampai di seberang",
-      "Truknya baru setengah jalan, dan dia sudah menandatangani: aman",
-      "Dia pulang. Jembatannya rusak, dan daftarnya tetap bilang aman",
-      "Dengan await dia menunggu sampai selesai, dan menandatangani apa yang benar-benar terjadi",
+      "Truknya itu promise yang belum selesai. Pengawasnya itu test, dan dia harus menandatangani apakah truknya sampai di seberang",
+      "Truknya baru setengah jalan, tapi pengawasnya tidak menunggu. Dia menandatangani bahwa semuanya aman",
+      "Dia pulang, lalu jembatannya rusak. Di daftarnya tetap ada centang hijau, seperti test yang tidak menunggu",
+      "Dengan await, dia menunggu sampai truknya selesai. Sekarang dia melihat jembatannya rusak, dan daftarnya dapat silang merah",
     ],
-    actions: ["Kirim truknya", "Jalan terus", "Ulangi dengan await"],
+    actions: [
+      "Kirim truknya",
+      "Biarkan truknya jalan terus",
+      "Ulangi dengan await",
+    ],
     alt: [
       "Truk berdiri di depan jembatan. Di seberang ada pengawas di sebelah daftar yang masih kosong",
       "Truknya ada di bagian awal jembatan. Pengawasnya senang, dan daftarnya sudah dapat centang hijau",
@@ -99,12 +107,12 @@ const id: typeof en = {
   },
   cardboard: {
     captions: [
-      "Untuk tiap truk yang lewat, tukang pos mengantar surat ke wali kota",
-      "Diuji seharian, dan dia tenggelam dalam surat yang tidak perlu",
-      "Jadi untuk test ada tukang pos dari karton. Suratnya tetap di tasnya",
-      "Ana membacanya: orangnya benar, isinya benar. Dan wali kotanya tenang",
+      "Kalau ada truk yang lewat, tukang pos mengantar surat ke wali kota. Tukang pos itu function yang mengirim email",
+      "Setelah seharian diuji, wali kota punya tumpukan surat. Test-nya memakai tukang pos yang asli, jadi semua suratnya terkirim",
+      "Di test, tukang pos dari karton menggantikannya. Suratnya tetap di tasnya, jadi wali kota tidak menerima apa-apa",
+      "Ana mengambil suratnya dan mengeceknya. Penerimanya benar dan isinya benar, jadi test-nya lolos",
     ],
-    actions: ["Uji seharian", "Ganti tukang posnya", "Lihat isi tasnya"],
+    actions: ["Uji seharian", "Pakai tukang pos karton", "Lihat isi tasnya"],
     alt: [
       "Truk di atas jembatan. Di kiri ada tukang pos membawa surat, di kanan wali kota dengan satu surat di depannya",
       "Wali kota berdiri di belakang tumpukan besar surat dan terlihat sedih. Ana terkejut",
@@ -114,12 +122,12 @@ const id: typeof en = {
   },
   hands: {
     captions: [
-      "Jam enam jembatannya harus tutup. Sekarang tengah hari, dan tidak ada yang mau menunggu enam jam",
-      "Jadi Ana memutar jarumnya sendiri. Kurang satu menit: masih buka, dan memang harusnya begitu",
-      "Satu menit lagi. Pas jam enam, dan palangnya turun",
-      "Setelah itu jamnya dikembalikan, kalau tidak semua orang setelah dia terlambat",
+      "Jembatannya harus tutup jam enam. Sekarang jam dua belas siang, dan Ana tidak mau menunggu enam jam untuk mengeceknya",
+      "Dia memutar jamnya ke 17:59. Satu menit sebelum jam enam jembatannya masih buka, dan itu benar",
+      "Satu menit kemudian pas jam enam, dan palangnya turun. Itu juga benar, dan tidak ada yang perlu menunggu",
+      "Ana mengembalikan jamnya ke waktu yang asli. Kalau tidak, test setelahnya memakai waktu yang salah",
     ],
-    actions: ["Putar ke 17:59", "Satu menit lagi", "Kembalikan"],
+    actions: ["Putar ke 17:59", "Satu menit lagi", "Kembalikan jamnya"],
     alt: [
       "Jam besar menunjukkan 12:00 di sebelah jembatan yang palangnya terbuka. Ana terlihat bosan",
       "Jamnya menunjukkan 17:59. Ana meraih jamnya, palangnya masih terbuka, dan ada centang hijau",
@@ -129,10 +137,10 @@ const id: typeof en = {
   },
   "half-bridges": {
     captions: [
-      "Ana membangun separuh kiri. Dia mengujinya dengan separuh kanan dari karton: aman",
-      "Budi membangun separuh kanan, dan mengujinya dengan separuh kiri dari karton: aman",
-      "Lalu yang asli dipertemukan, dan ternyata tidak ketemu. Punya Budi lebih tinggi, dan tidak ada yang tahu",
-      "Satu truk yang melewati seluruh jembatan menemukannya. Sekarang tingginya sama",
+      "Ana membangun separuh kiri jembatan. Dia mengujinya dengan tiruan karton dari separuh kanan, dan test-nya lolos",
+      "Budi membangun separuh kanan, dan mengujinya dengan separuh kiri dari karton. Test itu juga lolos",
+      "Sekarang kedua separuh yang asli bertemu. Milik Budi lebih tinggi, dan truknya tersangkut. Tinggi tiruan kartonnya salah, jadi tidak ada test yang menunjukkannya",
+      "Separuh kanannya sudah diturunkan, dan truknya bisa lewat. Test yang melewati seluruh jembatan mengecek apakah kedua separuhnya cocok",
     ],
     actions: [
       "Uji separuh lainnya",
@@ -148,12 +156,12 @@ const id: typeof en = {
   },
   crate: {
     captions: [
-      "Truk 1 sampai di seberang, tapi petinya jatuh di jalan",
-      "Truk 2 menabraknya. Merah, padahal truk 2 tidak salah apa-apa",
-      "Kirim truk 2 sendirian, dan hasilnya hijau. Jadi tergantung siapa yang lewat sebelumnya",
-      "Sapu jembatannya sebelum tiap truk, dan urutannya tidak penting lagi",
+      "Truk 1 itu test pertama. Truknya sampai di seberang, tapi menjatuhkan peti di jembatan",
+      "Truk 2 itu test kedua. Truknya menabrak peti itu dan gagal, padahal truk 2 tidak ada masalah",
+      "Sekarang truk 2 lewat sendirian, dan sampai di seberang. Jadi hasilnya bergantung pada test mana yang jalan sebelumnya",
+      "Ana menyapu jembatannya sebelum setiap truk. Sekarang keduanya sampai di seberang, dengan urutan apa pun",
     ],
-    actions: ["Kirim truk 2", "Kirim truk 2 saja", "Sapu di antaranya"],
+    actions: ["Kirim truk 2", "Kirim truk 2 saja", "Sapu sebelum setiap truk"],
     alt: [
       "Truk merah bernomor 1 sudah di seberang, dengan centang hijau. Ada peti di jembatan, dan truk biru bernomor 2 menunggu",
       "Truk 2 berhenti di jembatan tepat di belakang peti, di bawah silang merah",

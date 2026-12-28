@@ -125,18 +125,18 @@ const CONFIRM = `export async function confirm(booking, { charge, send }) {
 
 export const intermediate = defineLevel({
   id: "intermediate",
-  goal: "test code that waits, sends, pays and looks at the clock, without a server or luck",
+  goal: "test code that waits, sends mail, charges a card and looks at the clock, without doing any of that for real",
   needs: "Testing Basic",
   lessons: [
     {
       slug: "wait-for-it",
-      title: "Wait before you check",
-      summary: "A test that doesn't wait misses what goes wrong",
+      title: "Test code that gives a promise",
+      summary: "Use await, so the test doesn't end before the answer is there",
       blocks: [
         {
           kind: "read",
-          title: "Signed too soon",
-          body: "An inspector signs that the truck made it across, and goes home. The truck is only halfway. A test does the same when it doesn't wait for a promise: its function ends, nothing failed, so it's green. What goes wrong after that isn't this test's problem anymore. So make the function `async`, and `await` whatever gives a promise.",
+          title: "A test has to wait for a promise",
+          body: "Loading something from a server takes time, so `loadUser` gives you a promise. If the test doesn't wait for it, the test is over before the answer is there. No `expect` has failed by then, so the test passes, whatever comes back later.\n\nThat's why the function in the code is `async`, and there's an `await` in front of the call. Now the test waits at that line until the user is loaded, and compares the name after that.\n\nIn the drawing, the truck is the promise and the inspector is the test. The first time, he signs while the truck is still on the bridge. The second time he waits until the end, and sees that the bridge breaks.",
           figure: "signed",
           code: {
             lang: "js",
@@ -145,26 +145,26 @@ export const intermediate = defineLevel({
         },
         {
           kind: "quiz",
-          title: "The broken total",
+          title: "A test with .then",
           question:
-            "`totalOf` is broken: after a second it gives NaN. What does this test say?",
+            "`totalOf` is broken: after one second, its promise gives NaN instead of 31. What happens with this test?",
           code: {
             lang: "js",
             src: 'test("adds up order 7", () => {\n  totalOf(7).then((total) => {\n    expect(total).toBe(31)\n  })\n})',
           },
           options: [
-            "It's red, NaN isn't 31",
-            "It's green, it was over before the answer came",
-            "It waits a second, and then it's red",
+            "It fails, because NaN isn't 31",
+            "It passes, because it's over before the answer comes",
+            "It waits for one second, and then it fails",
           ],
           answer: 1,
-          why: "Nobody told it to wait: there's no await, and the promise isn't given back either. At best, Vitest complains later about an error that belongs to no test. (Without the then, expect(totalOf(7)) would be red for another reason: a promise isn't 31)",
+          why: "There's no await, and the test doesn't return the promise either, so nothing makes it wait. It ends right away, before any expect has failed. When the expect fails a second later, Vitest can only report an error that belongs to no test",
         },
         {
           kind: "write",
-          title: "Two teas and a cake",
+          title: "Test the total of an order",
           prompt:
-            "Order 7 is two teas of 8 and one cake of 15. `totalOf` takes a second to load it and add it up. Write a test that waits for the right answer",
+            "`totalOf` loads an order, which takes a second, and returns a promise for the total price. Order 7 has two teas of 8 and one cake of 15. Write a test that waits for the total of order 7, and checks that it's right",
           lang: "js",
           tests: "mine",
           file: "order.test.js",
@@ -176,12 +176,12 @@ export const intermediate = defineLevel({
           expected: "",
           copies: [
             {
-              say: "two teas count as one",
+              say: "two teas are counted as one",
               bad: true,
               files: copy("order.js", ORDER.replace("price * count", "price")),
             },
             {
-              say: "a forgotten await inside makes the total NaN",
+              say: "the customer sees NaN as the total",
               bad: true,
               files: copy(
                 "order.js",
@@ -190,15 +190,15 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "totalOf hands you a ticket, not a number. When may you compare?",
-            "Two words are needed: one in front of the function you give to test, and one in front of the call",
-            "Give test an async function. In it, expect(await totalOf(7)).toBe(31)",
+            "totalOf doesn't give you the number itself, but a promise for it. When can you compare?",
+            "You need two words. One goes in front of the function that you give to test, the other in front of the call to totalOf",
+            "Give test an async function. Inside it, write expect(await totalOf(7)).toBe(31)",
           ],
         },
         {
           kind: "read",
-          title: "It should say no",
-          body: "Sometimes a promise has to fail, and that needs a test too. `rejects` waits until it does, and hands on the error. Give `expect` the promise itself this time, not a function: the call doesn't throw, it hands you a ticket that fails later. And keep the `await` in front: without it, Vitest turns the test red to warn you.",
+          title: "rejects checks that a promise fails",
+          body: "Some promises have to fail. Loading a user that doesn't exist should give an error, for example, and that needs a test too. `rejects` waits until the promise fails, and hands its error to `toThrow`.\n\nThis time you give `expect` the promise itself, `loadUser(99)`, and not a function. The call doesn't stop with an error right away. It returns a promise that fails later, so there's nothing to catch at that moment.\n\nKeep the `await` in front of `expect`, because the test still has to wait. If you forget it, Vitest makes the test fail to warn you.",
           code: {
             lang: "js",
             src: 'test("there is no user 99", async () => {\n  await expect(loadUser(99))\n    .rejects.toThrow("No user")\n})',
@@ -206,9 +206,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "The bank says no",
+          title: "Test a payment that can be refused",
           prompt:
-            "`pay` asks the bank, which takes a second, and gives back what's left. You may spend everything you have. When there's too little, it fails with Not enough money. Write tests for both, and check what the error says too",
+            "`pay` gets a balance and an amount. It asks the bank, which takes a second, and returns a promise for the money that's left. You may spend everything you have. When the amount is more than the balance, the promise fails with the error Not enough money. Write tests for a payment that works and one that fails, and check the message too",
           lang: "js",
           tests: "mine",
           file: "pay.test.js",
@@ -225,14 +225,14 @@ test("fails when there's too little", async () => {
           expected: "",
           copies: [
             {
-              say: "the same, with then",
+              say: "the same result, written with then",
               files: copy(
                 "pay.js",
                 'import { ask } from "./bank.js"\n\nexport const pay = (balance, amount) =>\n  ask().then(() => {\n    if (amount > balance) throw new Error("Not enough money")\n    return balance - amount\n  })'
               ),
             },
             {
-              say: "it pays with money that isn't there",
+              say: "you can pay with money you don't have",
               bad: true,
               files: copy(
                 "pay.js",
@@ -240,17 +240,17 @@ test("fails when there's too little", async () => {
               ),
             },
             {
-              say: "you can't spend your last coin",
+              say: "you can't spend everything you have",
               bad: true,
               files: copy("pay.js", PAY.replace("amount > ", "amount >= ")),
             },
             {
-              say: "the bank always says no",
+              say: "every payment is refused",
               bad: true,
               files: copy("pay.js", PAY.replace("amount > balance", "true")),
             },
             {
-              say: "the error only says Error 17",
+              say: "the message only says Error 17",
               bad: true,
               files: copy(
                 "pay.js",
@@ -259,57 +259,57 @@ test("fails when there's too little", async () => {
             },
           ],
           hints: [
-            "One test for a yes and one for a no. Both have to wait",
-            "The first one is like the order. The second one is in the reading step right before this",
-            'Expect await pay(100, 30) to be 70, and pay(100, 100) to give 0. Then await expect(pay(100, 130)).rejects.toThrow("Not enough money")',
+            "Write one test for a payment that works, and one for a payment that's refused. Both have to wait for the bank",
+            "The first test looks like the one for the order. For the second, use the reading step about rejects. And what happens when you spend exactly everything?",
+            'Expect await pay(100, 30) to be 70, and await pay(100, 100) to be 0. Then use await expect(pay(100, 130)).rejects.toThrow("Not enough money")',
           ],
         },
         {
           kind: "sort",
-          title: "Nobody says no anymore",
+          title: "Which tests notice the missing error?",
           question:
-            "`loadUser(99)` should fail. Someone broke it, and now it gives null. These are inside `async` tests. What color are they now?",
+            "`loadUser(99)` should fail with the error No user. Someone broke it, and now its promise gives null. Each line below is the only code in an `async` test. What does that test do now?",
           groups: ["Red", "Green"],
           items: [
             {
               text: '`await expect(loadUser(99)).rejects.toThrow("No user")`',
               group: 0,
-              why: "It waits for an error, and there isn't one",
+              why: "It waits for the promise to fail, but it gives null. So this check fails",
             },
             {
               text: '`try { await loadUser(99) } catch (error) { expect(error.message).toBe("No user") }`',
               group: 1,
-              why: "Nothing goes wrong anymore, so nobody gets into the catch and the expect never runs",
+              why: "There's no error anymore, so the code in catch never runs. The only expect is in there",
             },
             {
               text: '`expect(await loadUser(99)).toBe("No user")`',
               group: 0,
-              why: "It waits and compares, and null isn't that text. A strange test, but it does look",
+              why: "It waits and gets null, and that isn't the text No user. A strange test, but it does check the result",
             },
             {
               text: "`await loadUser(99)`",
               group: 1,
-              why: "It waits, and then nobody looks at what came back",
+              why: "It waits and gets null, but there's no expect that checks it",
             },
             {
               text: '`loadUser(99).catch((error) => { expect(error.message).toBe("No user") })`',
               group: 1,
-              why: "What's in catch only runs when it fails, and now it never does. It doesn't wait either",
+              why: "The code in catch only runs when the promise fails, and now it doesn't. So the expect never runs",
             },
           ],
-          hint: "Follow the null. Does it ever reach an expect that wanted something else?",
+          hint: "Follow the null. Does it get to an expect that wants something else?",
         },
       ],
     },
     {
       slug: "pass-it-in",
-      title: "Pass it in",
-      summary: "Let the test decide who sends the mail",
+      title: "Use a stand-in for the real thing",
+      summary: "Test code that sends mail, without sending any",
       blocks: [
         {
           kind: "read",
-          title: "A postman made of cardboard",
-          body: "Whenever someone crosses the bridge, the mayor gets a letter. Test that a hundred times a day, and he gets a hundred letters. So for the test you put a cardboard postman there. The letters stay in his bag, and you can read them. That's easiest when the code lets you choose who takes the letter. So pass him in.",
+          title: "Pass in the function that sends",
+          body: "Some code does something in the real world, like sending a mail. You don't want that in every test. So in a test you use a stand-in: a function that only remembers what it should send.\n\nThat works when you can choose which function is used. `welcomeUser` always calls the real `sendMail`. `welcome` gets the function as a parameter, `send`, so whoever calls it can choose. Programmers call this dependency injection.\n\nIn the drawing, the postman is the function that sends. With the real one, the mayor gets a letter at every test. The cardboard one is the stand-in. The letter stays in his bag, and Ana can check it.",
           figure: "cardboard",
           code: {
             lang: "js",
@@ -318,8 +318,9 @@ test("fails when there's too little", async () => {
         },
         {
           kind: "quiz",
-          title: "And the winner is",
-          question: "You want a test for this. What gets in the way?",
+          title: "Test a function that draws a winner",
+          question:
+            "`draw` picks a random name from a list. Why is it hard to write a test for this function?",
           code: {
             lang: "js",
             src: "export function draw(names) {\n  const i = Math.floor(\n    Math.random() * names.length\n  )\n  return `${names[i]} wins`\n}",
@@ -327,16 +328,16 @@ test("fails when there's too little", async () => {
           options: [
             "A test isn't allowed to call Math.random",
             "The list of names can have any length",
-            "Every run has another winner, and you can't choose who",
+            "Every run can have another winner, and you can't choose who",
           ],
           answer: 2,
-          why: "It gets its luck by itself. Pass the lucky number in, and the test decides who wins. The same goes for everything you can't control: the network, mail, the clock",
+          why: "The function calls Math.random itself, so the test doesn't know which name to expect. Pass the random number in as a parameter, and the test decides who wins. The same works for everything you can't control, like the network, mail and the clock",
         },
         {
           kind: "write",
-          title: "Let them choose",
+          title: "Let the caller choose how to send",
           prompt:
-            "`welcome` used to send real mail in every test. Write it again, so whoever calls it brings the way to send. It sends Hi and the name to the user's address. The test shows how it's called",
+            "The old `welcome` always sent a real mail, also in tests. Write a new one that gets a user and a function `send`. It calls `send` with the user's address and the text Hi with the name, like Hi Ana. The test shows how it's called",
           lang: "js",
           tests: "given",
           file: "welcome.js",
@@ -365,7 +366,7 @@ test("says hi by name", () => {
           expected: "",
           cases: [
             {
-              when: "it's Budi, with another way to send",
+              when: "the user is Budi, and send works in another way",
               files: copy(
                 "welcome.test.js",
                 'import { expect, test } from "vitest"\nimport { welcome } from "./welcome.js"\n\ntest("Budi", () => {\n  let sent = ""\n  welcome({ name: "Budi", email: "budi@mail.com" }, (to, text) => { sent = sent + `${to}: ${text}.` })\n  expect(sent).toBe("budi@mail.com: Hi Budi.")\n})'
@@ -374,16 +375,16 @@ test("says hi by name", () => {
             },
           ],
           hints: [
-            "Two things come in: who gets it, and how to send it. Your code doesn't have to know if it's real",
-            "send is a function, and the test shows what it wants: first the address, then the text",
-            "Export welcome. It takes user and send, and calls send with user.email and a text made of Hi and user.name",
+            "Two things come in: the user, and the function that sends. Your code doesn't need to know if that function is real or a stand-in",
+            "Look at send in the test. Which value does it want first, and which one second?",
+            "Export welcome with the parameters user and send. Call send with user.email, and with a text made of Hi and user.name",
           ],
         },
         {
           kind: "write",
-          title: "Who still has to pay",
+          title: "Test who gets a reminder",
           prompt:
-            "`remind` sends one mail with Please pay to everyone who hasn't paid yet, and nothing to the others. Make a cardboard postman of your own and write the test",
+            "`remind` gets a list of orders and a function `send`. Everyone who hasn't paid gets one mail with the text Please pay. People who have paid get nothing. Write the test, with your own stand-in for `send`",
           lang: "js",
           tests: "mine",
           file: "remind.test.js",
@@ -414,14 +415,14 @@ test("says hi by name", () => {
           expected: "",
           copies: [
             {
-              say: "the same, with filter",
+              say: "the same result, written with filter",
               files: copy(
                 "remind.js",
                 'export const remind = (orders, send) => {\n  orders.filter((o) => !o.paid).forEach((o) => { send(o.email, "Please pay") })\n}'
               ),
             },
             {
-              say: "people who paid get a mail too",
+              say: "people who have paid get a mail too",
               bad: true,
               files: copy(
                 "remind.js",
@@ -429,7 +430,7 @@ test("says hi by name", () => {
               ),
             },
             {
-              say: "the mail is empty",
+              say: "the mail has no text",
               bad: true,
               files: copy(
                 "remind.js",
@@ -437,7 +438,7 @@ test("says hi by name", () => {
               ),
             },
             {
-              say: "it stops after the first mail",
+              say: "only the first person gets a mail",
               bad: true,
               files: copy(
                 "remind.js",
@@ -445,7 +446,7 @@ test("says hi by name", () => {
               ),
             },
             {
-              say: "everyone gets the mail twice",
+              say: "everyone gets the same mail twice",
               bad: true,
               files: copy(
                 "remind.js",
@@ -454,61 +455,62 @@ test("says hi by name", () => {
             },
           ],
           hints: [
-            "You need orders of both kinds, and something that remembers who got a mail",
-            "An empty list is your bag. The function you hand over puts the address and the text in it. Then compare the whole bag",
-            "Make three orders, two of them not paid. Call remind with them and a function that pushes to a list. Expect the list toEqual what the two should get",
+            "You need orders that are paid and orders that aren't. And something has to remember who got a mail",
+            "Start with an empty array. Your stand-in is a function that pushes the address and the text to it. After that, compare the whole array",
+            "Make three orders, two of them not paid. Call remind with them and with your function. Then use toEqual to compare your array with the two mails that should be in it",
           ],
         },
         {
           kind: "sort",
-          title: "Cardboard or real",
-          question: "Which ones would you swap when you test an order?",
+          title: "What needs a stand-in?",
+          question:
+            "You're writing a test for an order. For which of these do you use a stand-in, and which do you use as they are?",
           groups: ["Stand-in", "Real one"],
           items: [
             {
               text: "The payment service, which takes money from a card",
               group: 0,
-              why: "Every run would cost someone money, and it needs the network",
+              why: "With the actual service, every test takes money from a card. It also needs the network",
             },
             {
               text: "Your own function that adds up prices",
               group: 1,
-              why: "It's quick, does no harm and always answers the same. Swap it, and nobody checks the sum",
+              why: "It's quick, and the same prices always give the same sum. If you replace it, nobody checks the sum anymore",
             },
             {
-              text: "The dice that pick who gets a free cake",
+              text: "The code that picks a random customer for a free cake",
               group: 0,
-              why: "Luck gives another answer every time, so the test has to choose it",
+              why: "It gives another answer at every run. The test has to choose the answer, or it can't know what to expect",
             },
             {
               text: "The function that turns 45000 into Rp 45.000",
               group: 1,
-              why: "Same thing in, same thing out, and nothing leaves the computer",
+              why: "The same number always gives the same text, and nothing happens outside your code",
             },
             {
               text: "The service that texts the customer",
               group: 0,
-              why: "Somebody's phone would ring for every test",
+              why: "Otherwise somebody gets a text message every time the test runs",
             },
             {
               text: "`map` and `filter` on the list of items",
               group: 1,
-              why: "They're part of the language and always there. There's nothing to control",
+              why: "They're a part of JavaScript, they're quick and they always do the same",
             },
           ],
-          hint: "Can it do harm, or give another answer tomorrow? If neither, why swap it?",
+          hint: "Does it do something outside your code, or can its answer be different tomorrow?",
         },
       ],
     },
     {
       slug: "ask-the-stand-in",
-      title: "Ask the stand-in",
-      summary: "vi.fn writes down who called it and with what",
+      title: "Check calls with vi.fn",
+      summary: "Find out how often a function was called, and with what",
       blocks: [
         {
           kind: "read",
-          title: "The bag is built in",
-          body: "Your cardboard postman needs a new bag in every test. `vi.fn()` makes one with the bag built in, also called a mock. Hand it over like any function: it does nothing, but writes down every call. Afterwards you ask it: how often were you called, and with what? With `.not` in front you ask if something stayed away.",
+          title: "vi.fn makes a function that remembers its calls",
+          body: "In the last lesson, your stand-in used an array to remember every mail. `vi.fn()` does that for you. It makes a function that does nothing, but remembers each call. That's called a mock.\n\nIn the code, you pass the mock `send` to `welcome`, like any other function. After that you check its calls. `toHaveBeenCalledTimes(1)` passes when there was exactly one call. `toHaveBeenCalledWith` passes when there was a call with these values, here Ana's address and the text.\n\n`.not` turns a check around. So the last line passes when `tell` was never called.",
           code: {
             lang: "js",
             src: 'import { expect, test, vi } from "vitest"\n\ntest("says hi by name", () => {\n  const send = vi.fn()\n  welcome(ana, send)\n\n  expect(send)\n    .toHaveBeenCalledTimes(1)\n  expect(send).toHaveBeenCalledWith(\n    "ana@mail.com",\n    "Hi Ana"\n  )\n})\n\n// In another test\nconst tell = vi.fn()\nexpect(tell).not.toHaveBeenCalled()',
@@ -516,9 +518,9 @@ test("says hi by name", () => {
         },
         {
           kind: "write",
-          title: "Tell the kitchen",
+          title: "Test an order that goes to the kitchen",
           prompt:
-            "`placeOrder` saves the order once, tells the kitchen once whose it is, and gives back true. An order without items does neither, and gives back false. Write the tests, with `vi.fn()` for `save` and `tell`",
+            "`placeOrder` gets an order and two functions. It calls `save` once with the order, calls `tell` once with a text like Order for Ana, and returns true. It doesn't matter which of the two it calls first. For an order without items, it calls neither of them and returns false. Write the tests, with `vi.fn()` for `save` and `tell`",
           lang: "js",
           tests: "mine",
           file: "place.test.js",
@@ -548,14 +550,14 @@ test("does nothing with an empty order", () => {
           expected: "",
           copies: [
             {
-              say: "it tells the kitchen first, then saves",
+              say: "the kitchen is told first, and then the order is saved",
               files: copy(
                 "place.js",
                 "export function placeOrder(order, { save, tell }) {\n  if (order.items.length === 0) return false\n  tell(`Order for ${order.name}`)\n  save(order)\n  return true\n}"
               ),
             },
             {
-              say: "an empty order gets saved",
+              say: "an order without items is saved",
               bad: true,
               files: copy(
                 "place.js",
@@ -563,7 +565,7 @@ test("does nothing with an empty order", () => {
               ),
             },
             {
-              say: "the kitchen hears about empty orders",
+              say: "the kitchen is told about an order without items",
               bad: true,
               files: copy(
                 "place.js",
@@ -571,7 +573,7 @@ test("does nothing with an empty order", () => {
               ),
             },
             {
-              say: "the kitchen hears Order for undefined",
+              say: "the kitchen gets the text Order for undefined",
               bad: true,
               files: copy(
                 "place.js",
@@ -590,7 +592,7 @@ test("does nothing with an empty order", () => {
               ),
             },
             {
-              say: "the kitchen hears it twice",
+              say: "the kitchen is told twice",
               bad: true,
               files: copy(
                 "place.js",
@@ -601,7 +603,7 @@ test("does nothing with an empty order", () => {
               ),
             },
             {
-              say: "it says true for an empty order",
+              say: "an order without items gives true",
               bad: true,
               files: copy(
                 "place.js",
@@ -610,74 +612,74 @@ test("does nothing with an empty order", () => {
             },
           ],
           hints: [
-            "Two kinds of orders, and two stand-ins to ask in each test",
-            "For the good order: how often, and with what? For the empty one: did both stay quiet?",
-            'Make save and tell with vi.fn(). Expect save toHaveBeenCalledTimes(1), and tell toHaveBeenCalledWith("Order for Ana"). For an empty order, expect both .not.toHaveBeenCalled()',
+            "There are two kinds of orders. For each of them, check both mocks and what placeOrder returns",
+            "For an order with items, check how often each mock was called, and with what. For an order without items, check that neither was called",
+            'Make save and tell with vi.fn(). For a full order, use toHaveBeenCalledTimes(1) on both, and toHaveBeenCalledWith("Order for Ana") on tell. For an empty order, use .not.toHaveBeenCalled() on both',
           ],
         },
         {
           kind: "quiz",
-          title: "Somebody else's bill",
+          title: "A bill for the wrong person",
           question:
-            "This test is green. Still, Budi got Ana's bill yesterday. How can that be?",
+            "This test passes. Still, Ana's bill went to Budi yesterday. How is that possible?",
           code: {
             lang: "js",
             src: 'test("sends the bill", () => {\n  const send = vi.fn()\n  bill(ana, send)\n  expect(send).toHaveBeenCalled()\n})',
           },
           options: [
-            "It only asked if there was a call, not to whom",
-            "vi.fn() sent it to the wrong address",
-            "The test should have waited",
+            "It checks that send was called, but not with whose address",
+            "vi.fn() sent the bill to the wrong address",
+            "The test needs an await in front of bill",
           ],
           answer: 0,
-          why: "Any call makes this one happy, also one to Budi. Ask with what: toHaveBeenCalledWith(ana.email, ...). And vi.fn() never sends anything",
+          why: "toHaveBeenCalled passes after any call, also after one with Budi's address. Use toHaveBeenCalledWith and Ana's address to check who gets the bill. vi.fn() can't be the cause, because it never sends anything",
         },
         {
           kind: "sort",
-          title: "Who would care",
+          title: "Which calls should a test check?",
           question:
-            "You can ask a stand-in anything. Which questions still make sense after someone rewrites the inside?",
-          groups: ["Ask it", "Leave it"],
+            "A mock can tell you about every call. But a test should still pass after someone rewrites the inside of the code. Which of these would you check?",
+          groups: ["Check it", "Leave it out"],
           items: [
             {
               text: "Was the card charged exactly once, for 40?",
               group: 0,
-              why: "A customer notices this on their bank account, whatever the code looks like",
+              why: "The customer sees this on their bank account, however the code is written",
             },
             {
-              text: "Did `placeOrder` use `formatPrice` along the way?",
+              text: "Did `placeOrder` call the helper `formatPrice`?",
               group: 1,
-              why: "That's a helper inside. Nobody outside can tell which one was used",
+              why: "A rewrite may use another helper, and nobody outside the code would notice",
             },
             {
               text: "Did the mail go to the person who bought it?",
               group: 0,
-              why: "That's the promise, and the wrong person would notice",
+              why: "The code promises this mail to the buyer. A mail to someone else is a real mistake",
             },
             {
-              text: "Did the code call its own `sum` once or twice?",
+              text: "Did the code call its own function `sum` once or twice?",
               group: 1,
-              why: "How it got there is its own business, as long as the answer is right",
+              why: "Only the total matters to a user. How often sum runs can change with every rewrite",
             },
             {
-              text: "After a failed payment, did the kitchen hear nothing?",
+              text: "After a failed payment, was the kitchen told nothing?",
               group: 0,
-              why: "Otherwise they cook something nobody paid for",
+              why: "If the kitchen was told, they'd cook something that nobody paid for",
             },
           ],
-          hint: "Think of the truck and the planks. Would someone outside the code notice the difference?",
+          hint: "Would someone who uses the app, or works in the shop, notice the difference?",
         },
       ],
     },
     {
       slug: "order-a-storm",
-      title: "Order a storm",
-      summary: "Make a stand-in fail on purpose",
+      title: "Make a mock fail on purpose",
+      summary: "See what your code does when the server is down",
       blocks: [
         {
           kind: "read",
-          title: "A fan next to the bridge",
-          body: "You can't order a storm for Tuesday at ten. So engineers put a huge fan next to the bridge and switch it on. A stand-in can do that too: it gives the answer you choose, also the one the real thing only gives on its worst day. So you see what your code does when the server is down, while it isn't.",
+          title: "A mock can answer or fail",
+          body: 'Your code should also do the right thing when a server is down. You can\'t wait for that to happen, so you let a mock play the server. You choose its answer, and it gives back a promise, like a real call to a server.\n\nIn the code, `mockResolvedValue` makes a promise that gives your value. `mockRejectedValue` makes a promise that fails with your error. `mockRejectedValueOnce` does that for one call only. So the first call to `shaky` fails with Busy, and every call after that gives "saved".\n\nYou pass such a mock to your code, like before. Then you check what your code does on a bad day, while nothing is really broken.',
           code: {
             lang: "js",
             src: '// A promise for an answer\nconst good = vi.fn()\ngood.mockResolvedValue({ name: "Ana" })\n\n// A promise that fails\nconst down = vi.fn()\ndown.mockRejectedValue(new Error("Down"))\n\n// Fails once, then works\nconst shaky = vi.fn()\nshaky.mockRejectedValueOnce(\n  new Error("Busy")\n)\nshaky.mockResolvedValue("saved")',
@@ -685,9 +687,9 @@ test("does nothing with an empty order", () => {
         },
         {
           kind: "write",
-          title: "Hi there",
+          title: "Test a greeting when loading fails",
           prompt:
-            "`greeting` loads the user with that id and gives back Hi and the name. When loading fails, it gives Hi there, so the page still works. Test both days, the good one and the bad one",
+            "`greeting` gets an id and a function `load`. It loads the user with that id, and gives Hi and the name, like Hi Ana. When loading fails, it gives Hi there, so the page still works. Write tests for both: once when loading works, and once when it fails",
           lang: "js",
           tests: "mine",
           file: "greeting.test.js",
@@ -707,14 +709,14 @@ test("still says hi when loading fails", async () => {
           expected: "",
           copies: [
             {
-              say: "the same, with then and catch",
+              say: "the same result, written with then and catch",
               files: copy(
                 "greeting.js",
                 'export const greeting = (id, load) =>\n  Promise.resolve()\n    .then(() => load(id))\n    .then((user) => `Hi ${user.name}`)\n    .catch(() => "Hi there")'
               ),
             },
             {
-              say: "with the server down, the page breaks",
+              say: "when the server is down, the page breaks",
               bad: true,
               files: copy(
                 "greeting.js",
@@ -722,7 +724,7 @@ test("still says hi when loading fails", async () => {
               ),
             },
             {
-              say: "the catch misses it, because an await is gone",
+              say: "when loading fails, there's an error instead of a greeting",
               bad: true,
               files: copy(
                 "greeting.js",
@@ -730,7 +732,7 @@ test("still says hi when loading fails", async () => {
               ),
             },
             {
-              say: "it loads the next user, not the one you asked for",
+              say: "you're greeted with the name of another user",
               bad: true,
               files: copy(
                 "greeting.js",
@@ -740,28 +742,28 @@ test("still says hi when loading fails", async () => {
           ],
           hints: [
             "You choose what load answers. Which two answers do you need?",
-            "One stand-in with mockResolvedValue, one with mockRejectedValue. And did load get the id you gave?",
-            'In the first test, load gives { name: "Ana" }. Expect await greeting(7, load) to be "Hi Ana", and load toHaveBeenCalledWith(7). In the second, load fails, and you expect "Hi there"',
+            "Make one mock with mockResolvedValue and one with mockRejectedValue. Also check that load gets the id that you gave to greeting",
+            'In the first test, load gives { name: "Ana" }. Expect await greeting(7, load) to be "Hi Ana", and use toHaveBeenCalledWith(7) on load. In the second test, load fails, and you expect "Hi there"',
           ],
         },
         {
           kind: "quiz",
-          title: "Always a sunny day",
+          title: "40 green tests and an empty page",
           question:
-            "All 40 tests are green. In every one, the stand-in for the server answers at once and never fails. On the train, users see an empty page. What did the tests tell you about that?",
+            "All 40 tests pass. In each of them, the mock for the server answers right away and never fails. But users with a bad connection on the train see an empty page. What do the tests tell you about that problem?",
           options: [
-            "That the page is fine, so it's the train's wifi",
-            "That one of the 40 must be wrong",
-            "Nothing, none of them ever switched the fan on",
+            "The page is fine, so the wifi on the train is to blame",
+            "One of the 40 tests must have a mistake in it",
+            "Nothing, because none of them tries a server that fails",
           ],
           answer: 2,
-          why: "A stand-in shows what you told it to show, and nobody told it to fail. For everything you swap, ask what the real one does on a bad day, and test that too",
+          why: "A mock only does what you tell it to do, and here nobody told it to fail. So no test ever ran the code for a bad connection. For everything you replace with a mock, ask how the real one can fail, and write a test for that too",
         },
         {
           kind: "write",
-          title: "One more try",
+          title: "Test saving that tries again",
           prompt:
-            "Saving fails now and then. `saveSafe` then tries one more time. When that fails as well, it fails with the error. And when saving works, it doesn't save again. Write the tests",
+            "Saving an order sometimes fails. `saveSafe` calls `save`, and returns what it gives. When that fails, it tries one more time. When the second try fails too, `saveSafe` fails with that error. When saving works, it doesn't save again. Write tests for all of this",
           lang: "js",
           tests: "mine",
           file: "save.test.js",
@@ -791,7 +793,7 @@ test("gives up after two tries, and says so", async () => {
           expected: "",
           copies: [
             {
-              say: "the same, with a loop",
+              say: "the same result, written with a loop",
               files: copy(
                 "save.js",
                 "export async function saveSafe(order, save) {\n  let problem\n  for (const n of [1, 2]) {\n    try {\n      return await save(order)\n    } catch (error) {\n      problem = error\n    }\n  }\n  throw problem\n}"
@@ -814,7 +816,7 @@ test("gives up after two tries, and says so", async () => {
               ),
             },
             {
-              say: "it gives up without a word",
+              say: "the order isn't saved, and nobody is told",
               bad: true,
               files: copy(
                 "save.js",
@@ -822,7 +824,7 @@ test("gives up after two tries, and says so", async () => {
               ),
             },
             {
-              say: "it tries ten times",
+              say: "when the server is down, it tries ten times",
               bad: true,
               files: copy(
                 "save.js",
@@ -831,35 +833,35 @@ test("gives up after two tries, and says so", async () => {
             },
           ],
           hints: [
-            "Three days: it works, it fails once, and it's down all day. What does save do on each?",
-            "The reading step has a stand-in for each day. Next to the answer, ask save how often it was called",
-            'It works: expect "saved" and 1 call. It fails once: mockRejectedValueOnce, then mockResolvedValue. It\'s down: await expect(saveSafe(order, save)).rejects.toThrow("Down"), and 2 calls',
+            "Think of three situations: saving works, saving fails once, and saving always fails. What does save have to do in each?",
+            "The reading step has a mock for each situation. Check the result, and also how often save was called",
+            'It works: expect "saved" and 1 call. It fails once: use mockRejectedValueOnce and then mockResolvedValue. It always fails: use await expect(saveSafe(order, save)).rejects.toThrow("Down"), and expect 2 calls',
           ],
         },
         {
           kind: "quiz",
-          title: "The answer got lost",
+          title: "The shop's answer never arrives",
           question:
-            "All tests of `saveSafe` are green. On the train, an order reaches the shop and gets saved, but the connection breaks before the answer is back. What does `saveSafe` do?",
+            "All tests of `saveSafe` pass. On the train, an order reaches the shop and gets saved. But the connection breaks before the shop's answer comes back, so `save` fails. What does `saveSafe` do?",
           options: [
-            "It saves the order a second time",
-            "It sees that the order is there already",
+            "It saves the same order a second time",
+            "It sees that the order is already saved",
             "It fails right away",
           ],
           answer: 0,
-          why: "To saveSafe a lost answer looks like a failure, so it tries again. Real shops send an order number along, and the server says: I have that one. A stand-in that saves and then fails would have shown it",
+          why: "saveSafe only sees that save failed. It can't tell if the order was saved, so it tries again, and now the shop has two orders. Real shops send an order number with it, so the server can recognize an order it already has. A mock that saves the order and then fails would have shown this problem",
         },
       ],
     },
     {
       slug: "turn-the-clock",
-      title: "Turn the clock",
-      summary: "Test half an hour in a millisecond",
+      title: "Test code that uses the time",
+      summary: "Move the clock ahead instead of waiting",
       blocks: [
         {
           kind: "read",
-          title: "The bridge closes at six",
-          body: "At six the barrier has to come down. You could stand there from noon and wait. Or you turn the hands of the clock and look. Code reads the time too. Best is when the time comes in from outside, then it's only a number. When the code looks at the clock itself, `vi.useFakeTimers()` swaps it for one you can turn.",
+          title: "Control the time in a test",
+          body: "Some code depends on the time, like a login code that expires. You don't want to wait for that in a test.\n\nThe easiest way is to pass the time in as a parameter. Then it's only a number, and the test picks it. When the code calls `Date.now()` itself, use fake timers. `vi.useFakeTimers()` replaces the clock with one that you control. `vi.advanceTimersByTime(60000)` moves it 60,000 milliseconds ahead, so one minute, without waiting. `vi.useRealTimers()` puts the real clock back.\n\nIn the drawing, Ana checks if the bridge closes at six. She turns the hands to 17:59 and then to 18:00. After that she puts the clock back, so it's right for the others.",
           figure: "hands",
           code: {
             lang: "js",
@@ -868,9 +870,9 @@ test("gives up after two tries, and says so", async () => {
         },
         {
           kind: "write",
-          title: "Fifteen minutes",
+          title: "Test a login code that expires",
           prompt:
-            "A login code works for less than 15 minutes. After exactly 15 minutes it's over. All times are in milliseconds, and `now` comes in from outside. Write the tests that find every mistake",
+            "A login code works for less than 15 minutes, so after exactly 15 minutes it doesn't work anymore. `isValid` gets the code and the time now, and returns true or false. `code.at` is the time when the code was made. All times are in milliseconds. Write tests that find the mistake in every broken copy",
           lang: "js",
           tests: "mine",
           file: "code.test.js",
@@ -898,7 +900,7 @@ test("is over after exactly 15 minutes", () => {
           expected: "",
           copies: [
             {
-              say: "after exactly 15 minutes it still works",
+              say: "after exactly 15 minutes the code still works",
               bad: true,
               files: copy(
                 "code.js",
@@ -906,7 +908,7 @@ test("is over after exactly 15 minutes", () => {
               ),
             },
             {
-              say: "it's over after 15 seconds",
+              say: "the code stops working after 15 seconds",
               bad: true,
               files: copy(
                 "code.js",
@@ -914,7 +916,7 @@ test("is over after exactly 15 minutes", () => {
               ),
             },
             {
-              say: "it counts from 0 instead of from when the code was made",
+              say: "the 15 minutes don't start when the code is made",
               bad: true,
               files: copy(
                 "code.js",
@@ -923,33 +925,33 @@ test("is over after exactly 15 minutes", () => {
             },
           ],
           hints: [
-            "No clock needed here. You make up both times",
-            "Where's the edge? Try exactly there, and one millisecond before. And don't let the code start at 0",
-            "Take a code with at: 5000. Expect isValid(code, 5000 + 15 * MINUTE - 1) to be true, and with 5000 + 15 * MINUTE to be false",
+            "You don't need a clock here, because both times are parameters. You can make them up",
+            "Test exactly at the limit, and one millisecond before it. And use a code that wasn't made at time 0",
+            "Make a code with at: 5000. Expect isValid(code, 5000 + 15 * MINUTE - 1) to be true, and isValid(code, 5000 + 15 * MINUTE) to be false",
           ],
         },
         {
           kind: "quiz",
-          title: "Green for now",
+          title: "A test with a date in it",
           question:
-            "`isValid` looks at the clock itself. The test is green today. What happens to it?",
+            "This `isValid` reads the real clock itself. The test passes today. What will happen to it?",
           code: {
             lang: "js",
             src: 'test("the ticket is valid", () => {\n  const ticket = {\n    until: "2030-01-01",\n  }\n  expect(isValid(ticket)).toBe(true)\n})',
           },
           options: [
-            "It stays green, nobody changes the code",
-            "One day it turns red, though nobody touched anything",
-            "It turns red after it ran too often",
+            "It keeps passing as long as nobody changes the code",
+            "One day it fails, although nobody changed anything",
+            "It fails after it has run too many times",
           ],
           answer: 1,
-          why: "On 1 January 2030 someone gets a surprise. A test that leans on today only works until some day. Turn the clock to a date you choose, or pass the time in",
+          why: "The ticket is valid until 1 January 2030. When the real clock passes that date, isValid gives false and the test fails, while the code is still right. So a test shouldn't depend on today's date. Set the clock to a date you choose, or pass the time in as a parameter",
         },
         {
           kind: "write",
-          title: "Half an hour of nothing",
+          title: "Test a session of 30 minutes",
           prompt:
-            "After exactly 30 minutes a session is over, not a moment sooner. This code looks at the clock itself. The function in `beforeEach` runs before every test and swaps the clock, the one in `afterEach` puts it back. Turn it with `vi.advanceTimersByTime(ms)`, and write the tests",
+            "`startSession` starts a session. `isOver` returns false during the first 30 minutes, and true from exactly 30 minutes on. The code reads the clock itself. The given lines already replace the clock: `beforeEach` runs its function before every test, and `afterEach` runs one after every test. Move the clock with `vi.advanceTimersByTime(ms)`, and write the tests",
           lang: "js",
           tests: "mine",
           file: "session.test.js",
@@ -968,29 +970,29 @@ ${CLOCK}`,
           expected: "",
           copies: [
             {
-              say: "the same, with a timer instead of the clock",
+              say: "the same result, with a timer instead of the clock",
               files: copy(
                 "session.js",
                 "export function startSession() {\n  let over = false\n  setTimeout(() => { over = true }, 30 * 60 * 1000)\n  return { isOver: () => over }\n}"
               ),
             },
             {
-              say: "it's over after 30 seconds",
+              say: "the session is over after 30 seconds",
               bad: true,
               files: copy("session.js", SESSION.replace("30 * 60 *", "30 *")),
             },
             {
-              say: "it's over after 29 minutes",
+              say: "the session is over after 29 minutes",
               bad: true,
               files: copy("session.js", SESSION.replace("30 *", "29 *")),
             },
             {
-              say: "after exactly 30 minutes it still goes on",
+              say: "after exactly 30 minutes the session isn't over yet",
               bad: true,
               files: copy("session.js", SESSION.replace(">=", ">")),
             },
             {
-              say: "it never ends, because it starts again at every look",
+              say: "the session never ends",
               bad: true,
               files: copy(
                 "session.js",
@@ -999,22 +1001,22 @@ ${CLOCK}`,
             },
           ],
           hints: [
-            "Start a session, then let time pass without waiting. What's the last moment it's still going?",
-            "The same edge as with the login code: one millisecond before, and exactly there. You can turn the clock twice",
-            "Start a session. Advance 30 * 60 * 1000 - 1 and expect isOver() to be false. Advance 1 more and expect true",
+            "Start a session, and then move the clock. What's the last moment when the session isn't over yet?",
+            "It's the same kind of limit as with the login code: check one millisecond before it, and exactly at it. You can move the clock more than once",
+            "Start a session. Move the clock 30 * 60 * 1000 - 1 ahead and expect isOver() to be false. Then move it 1 more and expect true",
           ],
         },
       ],
     },
     {
       slug: "timers",
-      title: "Nobody turns the clock",
-      summary: "Test timers and slow answers without waiting",
+      title: "Test timers without waiting",
+      summary: "Move the clock before you wait for a slow answer",
       blocks: [
         {
           kind: "read",
-          title: "It stands still",
-          body: "`setTimeout(hide, 3000)` calls `hide` after three seconds. Your clock turns those too, but it stands still until you do. So a test that first waits for a slow answer waits forever: nobody turns the clock. Start the work, turn with `advanceTimersByTimeAsync`, which also lets promises go on, and only then `await` the answer.",
+          title: "A fake clock only moves when you move it",
+          body: "`setTimeout(hide, 3000)` calls `hide` after 3 seconds. With fake timers, that only happens when you move the clock. It doesn't move by itself. So if the test waits for an answer first, and that answer needs a timer, the test waits forever.\n\nThat's why the order of the lines matters. First, `totalOf(7)` starts the work, and `total` keeps the promise. There's no `await` there yet. Then you move the clock ahead by one second, so the timer runs. Only after that, `await total` waits for the answer.\n\n`advanceTimersByTimeAsync` moves the clock like `advanceTimersByTime`, and also gives promises the time to continue. So use it when the code has promises too.",
           code: {
             lang: "js",
             src: "vi.useFakeTimers()\n\n// Takes a second to answer\nconst total = totalOf(7)\nawait vi.advanceTimersByTimeAsync(1000)\nexpect(await total).toBe(31)\n\nvi.useRealTimers()",
@@ -1022,9 +1024,9 @@ ${CLOCK}`,
         },
         {
           kind: "write",
-          title: "Gone after three seconds",
+          title: "Test a message that disappears",
           prompt:
-            "`showMessage` shows a text right away and hides it once, after exactly 3 seconds. Write the test, with stand-ins for `show` and `hide`",
+            "`showMessage` gets a text and two functions. It calls `show` with the text right away. After exactly 3 seconds it calls `hide`, and only once. Write the test, with mocks for `show` and `hide`. The clock is already replaced",
           lang: "js",
           tests: "mine",
           file: "message.test.js",
@@ -1052,7 +1054,7 @@ import { showMessage } from "./message.js"
           expected: "",
           copies: [
             {
-              say: "it's hidden at once",
+              say: "the message is hidden right away",
               bad: true,
               files: copy(
                 "message.js",
@@ -1060,17 +1062,17 @@ import { showMessage } from "./message.js"
               ),
             },
             {
-              say: "it's hidden after 30 seconds",
+              say: "the message stays for 30 seconds",
               bad: true,
               files: copy("message.js", MESSAGE.replace("3000", "30000")),
             },
             {
-              say: "it's hidden after 1 second",
+              say: "the message is gone after 1 second",
               bad: true,
               files: copy("message.js", MESSAGE.replace("3000", "1000")),
             },
             {
-              say: "it's hidden again and again, every 3 seconds",
+              say: "it hides the message again every 3 seconds",
               bad: true,
               files: copy(
                 "message.js",
@@ -1078,7 +1080,7 @@ import { showMessage } from "./message.js"
               ),
             },
             {
-              say: "it shows undefined",
+              say: "the message says undefined",
               bad: true,
               files: copy(
                 "message.js",
@@ -1087,33 +1089,33 @@ import { showMessage } from "./message.js"
             },
           ],
           hints: [
-            "Four moments: right away, just before, exactly there, and a while later. What do you ask at each?",
-            "Two stand-ins and a clock. Turn it to one millisecond before the end first, and ask hide if it stayed quiet",
-            'Make show and hide with vi.fn(). Expect show toHaveBeenCalledWith("Saved"). Advance 2999, expect hide .not.toHaveBeenCalled(). Advance 1, expect it toHaveBeenCalledTimes(1). Advance a minute more, and expect 1 again',
+            "Check at four moments: right away, just before 3 seconds, at exactly 3 seconds, and a while later",
+            "First move the clock to one millisecond before 3 seconds, and check that hide wasn't called yet. Then move it a little more",
+            'Make show and hide with vi.fn(), and check show with toHaveBeenCalledWith("Saved"). Move the clock 2999 and expect no call to hide. Move it 1 and expect 1 call. Move it a minute more, and it should still be 1',
           ],
         },
         {
           kind: "quiz",
-          title: "Only quicker, right",
+          title: "Fake timers in a slow test",
           question:
-            "`totalOf` waits a second with a timer. Someone wants this test to be quicker. What happens?",
+            "`totalOf` uses a timer that takes one second. Someone adds fake timers to this test, to make it faster. What happens when it runs?",
           code: {
             lang: "js",
             src: 'test("adds up order 7", async () => {\n  vi.useFakeTimers()\n  expect(await totalOf(7)).toBe(31)\n  vi.useRealTimers()\n})',
           },
           options: [
-            "It's green at once",
-            "It's red after 5 seconds, because the answer never comes",
-            "It's green after a second, like before",
+            "It passes right away",
+            "It fails after 5 seconds, because the answer never comes",
+            "It passes after one second, like before",
           ],
           answer: 1,
-          why: "The test waits for the answer, the answer for the clock, and the clock for the test. After 5 seconds Vitest gives up. Turn the clock between the call and the await",
+          why: "At the await, the test waits for the total. The total waits for the timer, and the timer waits until someone moves the clock. But no line in this test moves it, so the answer never comes. Vitest stops a test that takes longer than 5 seconds. Move the clock after the call and before the await",
         },
         {
           kind: "write",
-          title: "A server that never answers",
+          title: "Test a server that never answers",
           prompt:
-            "`inTime` gives back what `load` answers. When there's no answer after 3 seconds, it gives back Too slow. Test both, without waiting. `() => new Promise(() => {})` is a server that never answers",
+            "`inTime` calls `load` and gives back its answer. When there's no answer after 3 seconds, it gives back Too slow. Write tests for both, without really waiting. For the slow one, pass in `() => new Promise(() => {})`: a function that gives a promise that never ends",
           lang: "js",
           tests: "mine",
           file: "time.test.js",
@@ -1150,7 +1152,7 @@ test("gives up after 3 seconds", async () => {
           expected: "",
           copies: [
             {
-              say: "it waits forever",
+              say: "without an answer, the page waits forever",
               bad: true,
               files: copy(
                 "time.js",
@@ -1158,7 +1160,7 @@ test("gives up after 3 seconds", async () => {
               ),
             },
             {
-              say: "it gives up after 30 seconds",
+              say: "you only see Too slow after 30 seconds",
               bad: true,
               files: copy(
                 "time.js",
@@ -1166,7 +1168,7 @@ test("gives up after 3 seconds", async () => {
               ),
             },
             {
-              say: "it always says Too slow",
+              say: "you always get Too slow, even with a quick answer",
               bad: true,
               files: copy(
                 "time.js",
@@ -1175,46 +1177,47 @@ test("gives up after 3 seconds", async () => {
             },
           ],
           hints: [
-            "Two servers: one that answers right away, and one that never does. Which of them needs the clock?",
-            "For the slow one: call first and keep the promise, then turn the clock, then wait for the promise",
-            'const answer = inTime(() => new Promise(() => {})), then await vi.advanceTimersByTimeAsync(3000), then expect(await answer).toBe("Too slow"). For the quick one, a load with mockResolvedValue',
+            "You need two kinds of servers: one that answers right away, and one that never answers. For which one do you have to move the clock?",
+            "For the slow one: first call inTime and keep the promise, then move the clock, and only then wait for the promise",
+            'Keep inTime(() => new Promise(() => {})) in a const called answer. Then await vi.advanceTimersByTimeAsync(3000), and expect(await answer).toBe("Too slow"). For the quick one, use a mock with mockResolvedValue',
           ],
         },
       ],
     },
     {
       slug: "where-parts-meet",
-      title: "Where the parts meet",
-      summary: "Many small tests and a few big ones",
+      title: "Test the real parts together",
+      summary:
+        "Know when to write a unit, an integration or an end-to-end test",
       blocks: [
         {
           kind: "read",
-          title: "Two halves of a bridge",
-          body: "Two teams build a bridge from both sides. Each tests its half against a cardboard copy of the other one, and both are fine. Then the halves meet in the middle, and one is a meter higher. A stand-in only knows what you told it. If you were wrong about the other side, it's wrong too. So some tests need the real parts.",
+          title: "A stand-in can be wrong too",
+          body: "A stand-in only gives the answers you wrote for it. If you're wrong about how the real part works, your stand-in is wrong in the same way. Then your tests pass, while the app breaks as soon as it uses the real part.\n\nThat happens most where two parts meet. For example, one part sends a date as text, and the other expects a number. Each part has its own tests, and all of them pass. So you also need some tests that use the real parts together.\n\nIn the drawing, Ana and Budi each build half a bridge and test it against a cardboard copy of the other half. Only when the real halves meet, they see that one is higher.",
           figure: "half-bridges",
         },
         {
           kind: "quiz",
-          title: "A new name",
+          title: "The server renames a field",
           question:
-            "The server team renamed `email` to `mail`. Your 60 tests use a stand-in for the server. What do they say?",
+            "The server used to send a field called `email`. Now the server team has renamed it to `mail`. Your 60 tests all use this mock instead of the server. What happens?",
           code: {
             lang: "js",
             src: 'const load = vi.fn()\nload.mockResolvedValue({\n  name: "Ana",\n  email: "ana@mail.com",\n})',
           },
           options: [
-            "All green, and the live site is broken",
-            "All red, because the server changed",
-            "The ones that use email turn red",
+            "All tests pass, but the live site is broken",
+            "All tests fail, because the server changed",
+            "Only the tests that use email fail",
           ],
           answer: 0,
-          why: "The stand-in still answers the way you wrote it down. It never talks to the real server, so it can't know. A test that asks the real one now and then would have noticed",
+          why: "The mock still gives a field called email, because that's what you wrote. It never talks to the server, so your tests can't notice the new name. The live site does use the server, and finds no email there. A test that sometimes calls the real server would have shown it",
         },
         {
           kind: "write",
-          title: "Do they meet",
+          title: "Test the cart and the bank together",
           prompt:
-            "The cart and the bank have green tests of their own. Together something is off. Write a test for `checkout` with both real parts: someone who buys a few things pays exactly what they cost. It gives back an object with `dollars` in it. The test has to be red now",
+            "The cart and the bank each have their own tests, and those pass. But together something goes wrong. `checkout` gets a list of items with a price, and returns an object with `dollars`: the amount that was paid. Write a test with the real cart and the real bank, that checks if someone with a few items pays exactly what they cost. The test has to fail now, and pass when the mistake is fixed",
           lang: "js",
           tests: "mine",
           red: true,
@@ -1232,7 +1235,7 @@ test("gives up after 3 seconds", async () => {
           expected: "",
           copies: [
             {
-              say: "fixed where the two meet",
+              say: "fixed in checkout, the customer pays the right amount",
               files: copy(
                 "checkout.js",
                 JOINED.replace(
@@ -1242,14 +1245,14 @@ test("gives up after 3 seconds", async () => {
               ),
             },
             {
-              say: "fixed in the cart, which counts in cents now",
+              say: "fixed in the cart, the customer pays the right amount",
               files: copy(
                 "cart.js",
                 HALF_CART.replace("return sum", "return sum * 100")
               ),
             },
             {
-              say: "only the first thing is paid",
+              say: "the customer only pays for the first item",
               bad: true,
               files: copy(
                 "checkout.js",
@@ -1258,97 +1261,107 @@ test("gives up after 3 seconds", async () => {
             },
           ],
           hints: [
-            "Read what the cart gives and what the bank takes. What does someone pay for a cake of 20 now?",
-            "No stand-ins here. Only what goes into checkout, and the dollars that come out. More than one thing in the cart, please",
-            "Call checkout with [{ price: 12 }, { price: 8 }], and expect its dollars to be 20",
+            "Read what the cart returns, and what the bank wants to get. What does a customer pay now for a cake of 20 dollars?",
+            "You don't need mocks here. Call checkout with a list of items and look at the dollars in the result. Use more than one item",
+            "Call checkout with [{ price: 12 }, { price: 8 }], and expect the dollars in the result to be 20",
           ],
         },
         {
           kind: "read",
-          title: "How many of each",
-          body: "A small test runs in a millisecond and points at the spot. A test through the whole app, with a real browser, takes seconds and can fail for ten reasons, but only that one shows that everything meets. So write many small ones (unit tests), fewer where two parts meet (integration), and a handful that order and pay like a customer (end-to-end).",
+          title: "Write many small tests and a few big ones",
+          table: {
+            caption: "Three kinds of tests compared",
+            head: ["Kind of test", "What it runs", "Time", "How many"],
+            rows: [
+              ["Unit test", "One function", "Milliseconds", "Many"],
+              ["Integration test", "Two parts together", "In between", "Fewer"],
+              ["End-to-end test", "The whole app", "Seconds", "A few"],
+            ],
+          },
+          body: "There are three kinds of tests, and the table compares them. A unit test calls one function. It's quick, and when it fails you know where to look.\n\nAn end-to-end test uses the app like a customer does, in a real browser. It's the only one that shows that everything works together. But it takes seconds, and when it fails, the cause can be anywhere. An integration test is in between: it checks if two parts understand each other.\n\nSo write a unit test when one function is enough to find the mistake. Add integration tests for the places where parts meet, and a few end-to-end tests for what matters most, like ordering and paying.",
         },
         {
           kind: "sort",
-          title: "The smallest that can tell",
-          question: "Which kind would you write for each of these?",
-          groups: ["Small", "Two parts", "Whole app"],
+          title: "Pick the smallest test that works",
+          question:
+            "You want to check each of these with a test. What's the smallest kind that can find a mistake here?",
+          groups: ["Unit", "Integration", "End-to-end"],
           items: [
             {
               text: "Orders of 99, 100 and 101 get the right discount",
               group: 0,
-              why: "It's one function with three numbers. Going through a browser for that takes a thousand times longer",
+              why: "One function works out the discount, so you call it with three numbers. A browser would only make this slower",
             },
             {
-              text: "The query your code sends really works on your database",
+              text: "The query that your code sends really works on your database",
               group: 1,
-              why: "Your code and the database have to understand each other, and nothing else is needed",
+              why: "Your code and the database have to understand each other. You don't need the rest of the app for that",
             },
             {
               text: "A new customer can sign up, order a tea and pay",
               group: 2,
-              why: "This goes through everything, and when it breaks the shop earns nothing",
+              why: "This goes through every part of the app, and the shop earns nothing when it's broken",
             },
             {
               text: "A password of 7 letters is refused, one of 8 isn't",
               group: 0,
-              why: "A rule with an edge. You can call the function with both",
+              why: "This is a rule with a limit in one function. Call it with 7 letters and with 8",
             },
             {
-              text: "Your code can read what the payment service really answers",
+              text: "Your code can read the answer that the payment service really sends",
               group: 1,
-              why: "A stand-in can't tell you, because you wrote that one yourself",
+              why: "You need the actual answer of the service here. A mock gives an answer that you wrote yourself",
             },
           ],
-          hint: "What's the least that has to be real, so that this could turn red?",
+          hint: "Which parts have to be real for this test to find a mistake? One function, two parts, or all of them?",
         },
         {
           kind: "essay",
-          title: "Three hundred green tests",
+          title: "300 green tests with only mocks",
           question:
-            "A teammate says: we have 300 tests, all green, and every service in them is a stand-in. So we can go live without trying it. What do those tests not tell you, and what would you add before going live?",
+            'A teammate says: "We have 300 tests and they all pass. Every outside service in them is a mock. So we can go live without trying the app." What do those tests not tell you, and what would you add before going live?',
           points: [
             "Stand-ins only answer what we told them, so the tests can't show that the real services behave like that, or that the parts fit together",
             "Add a few tests with real parts, like one against the real (test version of the) payment service, or one that orders and pays through the whole app",
           ],
           sample:
-            "They tell us that our code does the right thing if the services answer the way we think they do. We wrote those answers ourselves. If the payment service wants cents and we send dollars, all 300 stay green. I'd add a test that talks to the payment service's test version, and one that goes through the whole app: order a tea, pay, and see the confirmation. Two or three of those are enough, the 300 keep doing the rest.",
+            "The tests show that our code does the right thing if the services answer the way we think. But we wrote those answers ourselves. If the payment service wants cents and we send dollars, all 300 tests still pass. So I'd add a test that calls the test version of the payment service, and one that goes through the whole app: order a tea, pay, and see the confirmation. Two or three of those are enough, and we keep the 300 small ones.",
         },
       ],
     },
     {
       slug: "sometimes-red",
-      title: "Sometimes red",
-      summary: "Find out why a test can't make up its mind",
+      title: "Tests that only fail sometimes",
+      summary: "Find out what a flaky test depends on",
       blocks: [
         {
           kind: "read",
-          title: "A crate on the bridge",
-          body: "A truck loses a crate on the bridge, and the next one runs into it. Send that one alone, and it gets across just fine. So it depends on who came before. Other tests lean on the clock, on chance or on a slow server. When one is green now and red later, with the same code, it's called flaky. It's rarely bad luck.",
+          title: "A flaky test depends on something else",
+          body: "A flaky test sometimes passes and sometimes fails, while the code stays the same. That's rarely bad luck. The test depends on something that it doesn't control, like today's date, a random number or a slow server.\n\nAnother common cause is a test that ran before it and left something behind. Then the result depends on the order of the tests.\n\nThe drawing shows that. Each truck is a test. Truck 1 loses a crate on the bridge, and truck 2 runs into it. When truck 2 goes alone, it gets across, so truck 2 isn't the problem. The solution is to clean the bridge before every truck. In code, that means every test starts with fresh data.",
           figure: "crate",
         },
         {
           kind: "quiz",
-          title: "Fine by itself",
+          title: "A test that only passes alone",
           question:
-            "The second test is red. Run it alone, and it's green. What's going on?",
+            "When you run both tests, the second one fails. When you run only the second one, it passes. What's the cause?",
           code: {
             lang: "js",
             src: 'const cart = makeCart()\n\ntest("adds a tea", () => {\n  cart.add("tea", 8)\n  expect(cart.total()).toBe(8)\n})\ntest("adds a cake", () => {\n  cart.add("cake", 15)\n  expect(cart.total()).toBe(15)\n})',
           },
           options: [
             "The cart can't hold a cake",
-            "The second test runs before the first one is done",
-            "The tea of the first test is still in the cart",
+            "The second test starts before the first one is done",
+            "The tea from the first test is still in the cart",
           ],
           answer: 2,
-          why: "Both use the same cart, and the first left something in it. Make a new cart inside each test, then they can run in any order, or alone",
+          why: "The cart is made once, above the tests, so both use the same one. After the first test there's a tea of 8 in it. Then the cake is added, and the total is 23 instead of 15. Make a new cart inside each test, and they can run in any order",
         },
         {
           kind: "write",
-          title: "Sweep the bridge",
+          title: "Give every test a clean start",
           prompt:
-            "This file keeps its orders outside of its functions, so every test sees what the one before left behind. Write the lines that clean up, so both tests below pass, in any order. `beforeEach` takes a function and runs it before every test",
+            "orders.js keeps its orders in a variable outside its functions. So every test still sees the orders of the test before it. Write the lines that remove all orders before each test, so both tests below pass, in any order. `beforeEach` takes a function, and runs it before every test",
           lang: "js",
           tests: "mine",
           file: "orders.test.js",
@@ -1382,81 +1395,82 @@ test("counts two orders", () => {
 })`,
           expected: "",
           hints: [
-            "What has to be true at the start of every test? And who makes it true?",
-            "Calling clear once at the top isn't enough. It has to happen again before the second test",
-            "Call beforeEach with a function, and call clear() in it",
+            "How many orders should there be when a test starts? Which function in orders.js takes care of that?",
+            "If you call clear once at the top, it only helps the first test. It has to run again before the second one",
+            "Give beforeEach a function, and call clear() inside it",
           ],
         },
         {
           kind: "sort",
-          title: "Now and then",
-          question: "The code never changes. What do these tests do?",
-          groups: ["Same every time", "Now and then red"],
+          title: "Which of these tests are flaky?",
+          question:
+            "The code that these tests check is right, and nobody changes it. What happens when you run each test many times, on different days?",
+          groups: ["Same result", "Can fail"],
           items: [
             {
-              text: "It asks a real server, waits 100 ms and expects the answer to be there",
+              text: "It calls a real server, waits 100 ms and expects the answer to be there",
               group: 1,
-              why: "Most days the server is quicker than that. On a busy day it isn't",
+              why: "The server is usually quicker than 100 ms. On a busy day it takes longer, and there's no answer yet",
             },
             {
-              text: "It throws the dice a thousand times, and expects each to be from 1 to 6",
+              text: "It rolls a die a thousand times, and expects every number to be from 1 to 6",
               group: 0,
-              why: "There's chance in it, but what it checks holds for every throw",
+              why: "The numbers are random, but this check is true for every number a die can give",
             },
             {
-              text: "It expects tomorrow's day of the month to be one higher than today's",
+              text: "It expects the day of the month to be one higher tomorrow than today",
               group: 1,
-              why: "On the last day of the month, tomorrow is the 1st",
+              why: "That's not true on the last day of a month, because tomorrow is the 1st then",
             },
             {
-              text: "Its stand-in always fails, and it expects an error",
+              text: "It uses a mock that always gives an error, and expects that error",
               group: 0,
-              why: "Failing on purpose isn't chance. It does the same on every run",
+              why: "The test chose this error itself, so it comes at every run",
             },
             {
-              text: "It needs a user from another test, and the tests run in a shuffled order",
+              text: "It needs a user that another test makes, and the tests run in a random order",
               group: 1,
-              why: "When the other one happens to come later, that user isn't there yet",
+              why: "When the other test happens to run later, that user doesn't exist yet",
             },
             {
-              text: "It turns the clock to noon on 31 December itself, and expects a new year a day later",
+              text: "It sets the clock to noon on 31 December, and expects a new year one day later",
               group: 0,
-              why: "The date is chosen by the test, so today's date doesn't matter",
+              why: "The test sets the date itself, so it doesn't matter what day it is today",
             },
           ],
-          hint: "What does it lean on that the test itself didn't choose?",
+          hint: "Does the test depend on something that it doesn't choose itself?",
         },
         {
           kind: "quiz",
-          title: "Just run it again",
+          title: "Run a flaky test three times?",
           question:
-            "A test is red about once in twenty runs. Someone sets it to try three times before it counts as red. Everything is green again. What did that cost?",
+            "A test fails about once in every 20 runs. Someone changes the settings: a test now gets three tries before it counts as failed. After that, everything is green again. What's the risk?",
           options: [
-            "Nothing, a green test is a green test",
-            "Only a little time",
-            "Maybe a real bug, that customers still meet and nobody sees",
+            "There's no risk, because a test that passes is fine",
+            "The tests only take a little longer",
+            "A real bug may stay hidden, while customers still run into it",
           ],
           answer: 2,
-          why: "A test like that has a mistake in it, or the code does. Trying again hides both. Find out what it leans on. No time now? Skip the test, and write down who fixes it and when",
+          why: "When a test fails now and then, there's a mistake in the test or in the code. More tries hide both. If it's in the code, customers still get the problem, about as often as before. So find out what the test depends on. If there's no time now, switch the test off, and write down who fixes it and when",
         },
       ],
     },
     {
       slug: "checkpoint-intermediate",
-      title: "The booking service",
-      summary: "Test bookings without a bank, a clock or luck",
+      title: "The bike rental",
+      summary: "Test bookings without a real bank and without waiting",
       checkpoint: true,
       blocks: [
         {
           kind: "read",
-          title: "Someone else is on my bike",
-          body: "Ana rents out bikes. A booking keeps a bike for 10 minutes, and whoever hasn't paid by then loses it. Last week two people stood at the same bike. Someone else got a mail to enjoy the ride, though the bank had refused the card. There are tests, but they take 10 minutes and use a real card. So nobody runs them. Write better ones.",
+          title: "Nobody runs these slow tests",
+          body: "Ana rents out bikes. A booking keeps a bike for 10 minutes. Whoever hasn't paid by then loses it.\n\nLast week two things went wrong. Two people came for the same bike. And someone got a mail to enjoy the ride, while the bank had refused the card. There are tests, but they take 10 minutes and charge a real card, so nobody runs them.\n\nIn this checkpoint you write tests that are quick and safe. You test the 10 minutes and the payment. Then you write the code that mails everyone who's too late. At the end, you tell Ana what these tests prove, and what they don't.",
         },
         {
           kind: "write",
-          title: "Ten minutes in no time",
+          title: "Test that a bike is kept for 10 minutes",
           prompt:
-            "`hold` keeps a bike for 10 minutes. After exactly 10 minutes it's free again, not sooner. Write the tests, without waiting. This time you swap the clock yourself, and put it back",
+            "`hold` keeps a bike for someone. `isFree` returns false during the first 10 minutes, and true from exactly 10 minutes on. The code reads the clock itself. Write the tests, without waiting. This time you replace the clock yourself, and put it back after the test",
           lang: "js",
           tests: "mine",
           file: "hold.test.js",
@@ -1480,17 +1494,17 @@ test("keeps the bike for exactly 10 minutes", () => {
           expected: "",
           copies: [
             {
-              say: "it's free after 9 minutes, so two people come for one bike",
+              say: "the bike is free after 9 minutes, so two people come for it",
               bad: true,
               files: copy("hold.js", HOLD.replace("10 * 60", "9 * 60")),
             },
             {
-              say: "after exactly 10 minutes it's still taken",
+              say: "after exactly 10 minutes the bike still isn't free",
               bad: true,
               files: copy("hold.js", HOLD.replace(">=", ">")),
             },
             {
-              say: "it's never free again",
+              say: "the bike is never free again",
               bad: true,
               files: copy(
                 "hold.js",
@@ -1499,16 +1513,16 @@ test("keeps the bike for exactly 10 minutes", () => {
             },
           ],
           hints: [
-            "Nobody waits for 10 minutes. Who turns the clock?",
-            "Swap it with vi.useFakeTimers() before you call hold. Then look one millisecond before the end, and exactly at the end",
-            "Call vi.useFakeTimers(), then hold. Advance 10 * 60 * 1000 - 1 and expect isFree() to be false. Advance 1 and expect true. Put the clock back with vi.useRealTimers()",
+            "The test shouldn't really wait for 10 minutes. How can you make the time go by?",
+            "Replace the clock before you call hold. Then check one millisecond before the 10 minutes are over, and exactly at 10 minutes",
+            "Call vi.useFakeTimers(), and then hold. Move the clock 10 * 60 * 1000 - 1 ahead and expect isFree() to be false. Move it 1 more and expect true. Put the clock back with vi.useRealTimers()",
           ],
         },
         {
           kind: "write",
-          title: "First the money, then the mail",
+          title: "Test the payment and the mail",
           prompt:
-            "`confirm` charges the card once, for the right price, and then sends one mail to whoever booked. `charge` and `send` give promises. When the bank refuses, there's no mail, and the error goes on to whoever called. Test it without a bank or a mail",
+            "`confirm` gets a booking and two functions that give promises. It calls `charge` once, with the card and the price. After that it calls `send` once, with the address and a text. When the bank refuses, `charge` fails. Then no mail is sent, and `confirm` fails with the same error. Write the tests without a real bank or real mail",
           lang: "js",
           tests: "mine",
           file: "confirm.test.js",
@@ -1541,14 +1555,14 @@ test("sends nothing when the bank refuses", async () => {
           expected: "",
           copies: [
             {
-              say: "the same, with then",
+              say: "the same result, written with then",
               files: copy(
                 "confirm.js",
                 "export const confirm = (booking, { charge, send }) =>\n  Promise.resolve(charge(booking.card, booking.price)).then(() =>\n    send(booking.email, `Enjoy your ${booking.bike}`)\n  )"
               ),
             },
             {
-              say: "the mail goes out before the bank has answered",
+              say: "the mail is sent before the bank has answered",
               bad: true,
               files: copy(
                 "confirm.js",
@@ -1556,7 +1570,7 @@ test("sends nothing when the bank refuses", async () => {
               ),
             },
             {
-              say: "when the bank refuses, nobody hears about it",
+              say: "when the bank refuses, nobody is told",
               bad: true,
               files: copy(
                 "confirm.js",
@@ -1575,7 +1589,7 @@ test("sends nothing when the bank refuses", async () => {
               ),
             },
             {
-              say: "the card is charged 1 too much",
+              say: "the customer pays 1 too much",
               bad: true,
               files: copy(
                 "confirm.js",
@@ -1583,7 +1597,7 @@ test("sends nothing when the bank refuses", async () => {
               ),
             },
             {
-              say: "two mails go out",
+              say: "the customer gets two mails",
               bad: true,
               files: copy(
                 "confirm.js",
@@ -1594,7 +1608,7 @@ test("sends nothing when the bank refuses", async () => {
               ),
             },
             {
-              say: "the mail goes to undefined",
+              say: "the mail is sent to undefined",
               bad: true,
               files: copy(
                 "confirm.js",
@@ -1603,16 +1617,16 @@ test("sends nothing when the bank refuses", async () => {
             },
           ],
           hints: [
-            "Two days at the bank: one where it says yes, and one where it refuses",
-            "Ask charge how often and with what, and send to whom. On the bad day, ask send if it stayed quiet, and don't forget that the error should come out",
-            'On the good day, charge gives a promise with mockResolvedValue. On the bad day use mockRejectedValue(new Error("Refused")), await expect(confirm(...)).rejects.toThrow("Refused"), and expect send .not.toHaveBeenCalled()',
+            "There are two situations: the bank accepts the card, and the bank refuses it. Write a test for each",
+            "When the bank accepts, check how often charge and send were called, and with what. When it refuses, check that send wasn't called, and that confirm fails with the error",
+            'For the first test, make charge with mockResolvedValue. For the second, use mockRejectedValue(new Error("Refused")), then await expect(confirm(booking, { charge, send })).rejects.toThrow("Refused"), and .not.toHaveBeenCalled() on send',
           ],
         },
         {
           kind: "write",
-          title: "One bad address",
+          title: "Mail everyone who's too late",
           prompt:
-            "Write `remindLate`. Everyone who booked 10 minutes ago or longer and hasn't paid gets one mail with the text Your bike is free again. The time and the postman come in from outside, see the test. When one mail fails, the others still get theirs, and `remindLate` itself doesn't fail. It's done once all mails are",
+            "Write `remindLate` in late.js. It gets the bookings, the time now and a function `send` that gives a promise. Everyone who booked 10 minutes ago or longer, and hasn't paid, gets one mail with the text Your bike is free again. When one mail fails, the others still get theirs, and `remindLate` doesn't fail. It's done when all mails are done. The test shows how it's called",
           lang: "js",
           tests: "given",
           file: "late.js",
@@ -1653,7 +1667,7 @@ test("only mails who is late", async () => {
           expected: "",
           cases: [
             {
-              when: "the postman is slow",
+              when: "sending a mail takes a while",
               files: copy(
                 "late.test.js",
                 'import { expect, test } from "vitest"\nimport { remindLate } from "./late.js"\n\ntest("waits", async () => {\n  const sent = []\n  const send = async (to) => {\n    await new Promise((done) => setTimeout(done, 100))\n    sent.push(to)\n  }\n  const late = (email) => ({ email, at: 0, paid: false })\n  await remindLate([late("a"), late("b")], 900000, send)\n  expect(sent).toEqual(["a", "b"])\n})'
@@ -1661,7 +1675,7 @@ test("only mails who is late", async () => {
               expected: "",
             },
             {
-              when: "the first address doesn't work",
+              when: "the mail to the first address fails",
               files: copy(
                 "late.test.js",
                 'import { expect, test, vi } from "vitest"\nimport { remindLate } from "./late.js"\n\ntest("goes on", async () => {\n  const send = vi.fn().mockRejectedValueOnce(new Error("No such address")).mockResolvedValue("sent")\n  const late = (email) => ({ email, at: 0, paid: false })\n  await remindLate([late("a"), late("b"), late("c")], 900000, send)\n  expect(send.mock.calls.map(([to]) => to)).toEqual(["a", "b", "c"])\n})'
@@ -1669,7 +1683,7 @@ test("only mails who is late", async () => {
               expected: "",
             },
             {
-              when: "someone booked a moment less than 10 minutes ago",
+              when: "someone booked just under 10 minutes ago",
               files: copy(
                 "late.test.js",
                 'import { expect, test, vi } from "vitest"\nimport { remindLate } from "./late.js"\n\ntest("not yet", async () => {\n  const send = vi.fn().mockResolvedValue("sent")\n  await remindLate([{ email: "a", at: 1000, paid: false }], 1000 + 600000 - 1, send)\n  expect(send).not.toHaveBeenCalled()\n})'
@@ -1678,23 +1692,23 @@ test("only mails who is late", async () => {
             },
           ],
           hints: [
-            "Three questions for every booking: is it paid, is it long enough ago, and what if the mail fails?",
-            "send gives a promise, so its error comes out at an await. Where does the try go, so the loop goes on with the next one?",
-            'Loop over bookings. When it\'s not paid and now - at >= 10 * 60 * 1000, try to await send(email, "Your bike is free again"), and catch what goes wrong inside the loop. Export the function',
+            "For every booking there are three questions: is it paid, was it long enough ago, and what if the mail fails?",
+            "send gives a promise, so you see its error when you await it. Where do you put the try, so that the loop still goes on to the next booking?",
+            'Export an async function and loop over bookings. When a booking isn\'t paid and now - at >= 10 * 60 * 1000, await send(email, "Your bike is free again"). Put the try and the catch inside the loop',
           ],
         },
         {
           kind: "essay",
-          title: "Can we open tomorrow",
+          title: "Tell Ana what the tests prove",
           question:
-            "All tests are green, and they take a second. There's a stand-in for the bank and for the mail, and the clock is turned by hand. Ana asks: so everything works, can we open tomorrow? What do these tests prove, what don't they, and which one or two would you add before opening?",
+            'All tests pass, and together they take one second. They use mocks for the bank and the mail, and a fake clock. Ana asks: "So everything works. Can we open tomorrow?" What do these tests prove, what don\'t they prove, and which one or two tests would you add before opening?',
           points: [
             "They prove that our own code does the right thing for the answers we chose, also when the bank refuses or time runs out",
             "They don't prove that the real bank and mail service work the way the stand-ins do, or that all parts fit together",
             "Add one or two bigger tests with the real parts, like a booking through the whole app with the bank's test version",
           ],
           sample:
-            "They prove that our code does what it should: a bike is free after exactly 10 minutes, and nobody gets a mail when the bank refuses. But we wrote the bank's answers ourselves. If the real one wants cents or answers with something else, these tests stay green. So before opening I'd add one that books a bike through the whole app and pays with the bank's test card, and one that sends a real mail to our own address. If those work too, we can open.",
+            "The tests prove that our own code is right: a bike is free after exactly 10 minutes, and nobody gets a mail when the bank refuses. But we wrote the answers of the bank ourselves. If the real bank wants cents, or answers in another form, these tests still pass. So before opening I'd add one test that books a bike through the whole app and pays with a test card from the bank. And I'd add one that sends a real mail to our own address. If those pass too, we can open.",
         },
       ],
     },

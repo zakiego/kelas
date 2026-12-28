@@ -4,11 +4,11 @@ type Bags = { bags: number; inPile: number; locker: number; inLocker: number }
 const en = {
   pile: {
     captions: (few: Bags, many: Bags) => [
-      `The same ${few.bags} bags, in a pile and in a coat check. Ana wants hers`,
-      `In the pile she looks at bag after bag. Hers is at the bottom, so that's ${few.inPile}`,
-      `Her ticket number is worked out from her name: ${few.locker}. Only that locker gets opened`,
-      `Now there are ${many.bags} bags. The pile gets bigger, the coat check gets more lockers`,
-      `Hers is at the bottom again, so the pile takes ${many.inPile} looks. The ticket still takes ${many.inLocker}`,
+      `Ana wants her bag. On one side there are ${few.bags} bags in a pile, on the other side the same ${few.bags} bags in lockers`,
+      `In the pile she looks at the bags one by one, like a loop does. Hers is at the bottom, so she looks at ${few.inPile} bags`,
+      `The number on her ticket is worked out from her name: ${few.locker}. Only locker ${few.locker} is opened, so that's 1 look`,
+      `Now there are ${many.bags} bags. The pile gets bigger, and the coat check gets ${many.bags} lockers`,
+      `Her bag is at the bottom again, so the pile now takes ${many.inPile} looks. With the ticket it's still ${many.inLocker}`,
     ],
     actions: (more: number) => [
       "Search the pile",
@@ -27,9 +27,9 @@ const en = {
   },
   collide: {
     captions: (cat: number, dog: number, act: number) => [
-      `cat is in locker ${cat}, dog in locker ${dog}. Here comes act`,
-      `act has the same letters as cat, so its number is ${act} too. A collision`,
-      "The locker gets a shelf, and both bags stay",
+      `Each locker is a bucket. cat is in locker ${cat} and dog in locker ${dog}. Now act has to be stored too`,
+      `act has the same letters as cat, so it gets number ${act} too. Two keys with one bucket: that's a collision`,
+      "The locker gets a shelf, so there's room for both bags. In code, act is added to the array after cat",
     ],
     actions: ["Hash act", "Add a shelf"],
     alt: (cat: number, dog: number, act: number) => [
@@ -40,10 +40,10 @@ const en = {
   },
   lookUp: {
     captions: (act: number, zoe: number) => [
-      "Ana asks for act. Every door is shut",
-      `The hash of act is ${act}, so only locker ${act} has to be opened`,
-      "Two bags share it, so read both labels. The second one is act",
-      `The hash of zoe is ${zoe}, and only dog is in there. So there is no zoe, and nobody opened the other doors`,
+      "Ana asks if act is here. All five lockers are closed",
+      `The hash of act is ${act}. If act is here, it has to be in locker ${act}, so only that one is opened`,
+      "There are two bags in it, so the clerk reads both labels. The first is cat, the second is act: found",
+      `The hash of zoe is ${zoe}, and locker ${zoe} only holds dog. So zoe isn't here, and the other lockers stay closed`,
     ],
     actions: ["Hash act", "Read the labels", "Ask for zoe"],
     alt: (act: number, zoe: number) => [
@@ -58,11 +58,11 @@ const en = {
 const id: typeof en = {
   pile: {
     captions: (few, many) => [
-      `${few.bags} tas yang sama, di tumpukan dan di penitipan. Ana mencari tasnya`,
-      `Di tumpukan dia melihat tas satu per satu. Tasnya paling bawah, jadi ${few.inPile} kali lihat`,
-      `Nomor tiketnya dihitung dari namanya: ${few.locker}. Cukup buka satu loker itu`,
-      `Sekarang ada ${many.bags} tas. Tumpukannya makin besar, lokernya makin banyak`,
-      `Tasnya paling bawah lagi, jadi di tumpukan ${many.inPile} kali lihat. Dengan tiket tetap ${many.inLocker} kali`,
+      `Ana mencari tasnya. Di satu sisi ada ${few.bags} tas di tumpukan, di sisi lain ${few.bags} tas yang sama di dalam loker`,
+      `Di tumpukan, Ana melihat tasnya satu per satu, seperti loop. Tas miliknya paling bawah, jadi ${few.inPile} kali lihat`,
+      `Nomor di tiketnya dihitung dari namanya: ${few.locker}. Yang dibuka cuma loker ${few.locker}, jadi 1 kali lihat`,
+      `Sekarang ada ${many.bags} tas. Tumpukannya makin besar, dan penitipannya sekarang punya ${many.bags} loker`,
+      `Tasnya paling bawah lagi, jadi di tumpukan sekarang butuh ${many.inPile} kali lihat. Dengan tiket tetap ${many.inLocker} kali`,
     ],
     actions: (more) => [
       "Cari di tumpukan",
@@ -81,9 +81,9 @@ const id: typeof en = {
   },
   collide: {
     captions: (cat, dog, act) => [
-      `cat ada di loker ${cat} dan dog di loker ${dog}. Sekarang act datang`,
-      `Huruf act sama dengan cat, jadi nomornya ${act} juga. Inilah collision`,
-      "Lokernya diberi rak, dan kedua tasnya tetap di situ",
+      `Setiap loker adalah bucket. cat ada di loker ${cat} dan dog di loker ${dog}. Sekarang act juga harus disimpan`,
+      `Huruf act sama dengan cat, jadi nomornya juga ${act}. Dua key dapat satu bucket: ini namanya collision`,
+      "Lokernya diberi rak, jadi kedua tasnya muat. Di kode, act ditambahkan ke array setelah cat",
     ],
     actions: ["Hash act", "Pasang rak"],
     alt: (cat, dog, act) => [
@@ -94,10 +94,10 @@ const id: typeof en = {
   },
   lookUp: {
     captions: (act, zoe) => [
-      "Ana mencari act. Semua pintu tertutup",
-      `Hash dari act itu ${act}, jadi cukup buka loker ${act}`,
-      "Isinya dua tas, jadi baca kedua labelnya. Yang kedua itu act",
-      `Hash dari zoe itu ${zoe}, dan di loker itu cuma ada dog. Jadi zoe tidak ada, dan pintu lain tidak perlu dibuka`,
+      "Ana bertanya apakah act ada di sini. Kelima loker masih tertutup",
+      `Hash dari act itu ${act}. Kalau act ada di sini, pasti di loker ${act}, jadi cukup loker itu yang dibuka`,
+      "Isinya dua tas, jadi petugas membaca kedua labelnya. Yang pertama cat, yang kedua act: ketemu",
+      `Hash dari zoe itu ${zoe}, dan isi loker ${zoe} cuma dog. Jadi zoe tidak ada di sini, dan loker lain tetap tertutup`,
     ],
     actions: ["Hash act", "Baca labelnya", "Cari zoe"],
     alt: (act, zoe) => [
