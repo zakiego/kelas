@@ -103,6 +103,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Build an API | JavaScript Intermediate, How the web works Basic |
 | Passwords | JavaScript Basic, Hashing Basic |
 | Web attacks Basic | A little HTML, How the web works Basic, Auth Basic |
+| Web attacks Intermediate | Web attacks Basic |
 | Log in with another site | Auth Intermediate |
 | Passkeys | Passwords, Auth Intermediate |
 | Testing Basic | JavaScript Intermediate |
@@ -136,7 +137,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` 
 | System design | Yes. `load` steps put a crowd on a design the learner changes, next to `js` steps and essays | Nothing |
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
 | Passwords, Log in with another site, Passkeys | Live, with `js` steps and essays | Nothing |
-| Web attacks | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
+| Web attacks | Yes, with `js`, `http`, `sql` and essays. Cookies, CORS, redirects and a `Content-Security-Policy` work in `http`, and `$web.render` says what a page shows and runs | Nothing |
 | Go | Yes, with the real Go compiler, 9.6 MB. Goroutines, channels, deadlocks, tests and an HTTP server work. One thread, so no `-race` | Nothing |
 | Python | Yes, in real CPython, with given files, and NumPy (2.2 MB more) on the steps that import it | Nothing |
 | Machine learning | Basic and Intermediate, yes: the `plot` drawing shows points of two kinds, a line or a border, and two curves | For Advanced: three kinds of points, and a small picture made of numbers |
@@ -961,15 +962,32 @@ What writing it showed, all the agent's picks:
 
 Sources, checked on 2026-12-28: OWASP Top 10 2025 (A01 and A05), the OWASP cheat sheets on SQL injection, cross site scripting, authorization, insecure direct object references and input validation, and the HTML standard (parsing).
 
-**Intermediate.** After this you can limit the damage of a hole you missed.
+**Intermediate, live.** After this you can limit the damage of a hole you missed.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A list of allowed scripts | CSP stops what slipped in | Write one for a small site |
-| Make the server fetch it | SSRF reaches inside | Say why an address check is hard |
-| Somebody else's code | A package can turn on you | Judge an update |
-| Write it down | Logs that help, and never hold secrets | Pick what to log |
-| Checkpoint: the incident | | Put five clues in order and choose the first move |
+| A list of allowed scripts | A policy tells the browser which scripts belong on the page | Write one for a small site, and say why it doesn't replace escaping |
+| A new word for every answer | A nonce lets your own inline script run, and nobody else's | Make one, try a policy without breaking anything, and say what it never stops |
+| Make the server fetch it | Your server can go where visitors can't (SSRF) | Allow only the sites you need, and check the number you connect to |
+| Only the keys it needs | A break-in is as bad as what the program may do | Decide what a program may do, and send only what the page shows |
+| Somebody else's code | A package runs with all your keys | Say when an update should wait, and what a lockfile and a hash in the tag stop |
+| Write it down | A log has to help you, and be worth nothing to a thief | Pick what goes in, and keep one event on one line |
+| Checkpoint: Monday morning | | Put a break-in in order, stop it, make the next one smaller, and say what the victims have to hear |
+
+What writing it showed, all the agent's picks:
+
+- The policy became two lessons, because a list of sites and a nonce are two ideas. Only the keys it needs is new: it's what the goal of this level says, and it was missing.
+- A policy is judged by what a browser then runs, never by its text. The simulated one was compared with Chrome on 43 policies for scripts and 13 for forms, and they agree.
+- `script-src` alone lets a fake login form through, and learners believe the opposite. So the lesson says it, a card asks it, and the last header has `form-action` in it.
+- The nonce step reads the word from an earlier page and tries it in the next one, so one word for every page fails.
+- The check for an address is only about our own small network. The lesson has two typed checks, a list of hosts and the number you connect to, and the essay asks why looking at the text isn't enough.
+- Every step that says what goes out or into a log gets other fields in its second run. So a list of what stays out never passes.
+- The checkpoint asks for the first move before any fix: stop it, throw out the logins, throw nothing away.
+- Wrong ideas it aims at: a policy replaces escaping, `'unsafe-inline'` only allows my own script, one good random word is enough, a second header adds to the first, an address that looks fine leads somewhere fine, a `^` can't bring in something new overnight, a wrong password is safe to log, a log is enough without an alarm, a closed hole is the end of it.
+
+Left out on purpose: `'strict-dynamic'`, reporting endpoints, how to set up one real cloud or firewall, and signing packages.
+
+Sources, checked on 2026-12-28: CSP level 3, MDN on `form-action` and Subresource Integrity, the OWASP cheat sheets on CSP, SSRF and logging, OWASP Top 10 2025 (A01, A03 and A09), the npm documentation on `npm ci`, and the Postgres documentation on `GRANT`.
 
 ### Log in with another site (new)
 
@@ -1207,7 +1225,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 5. **On top of that.** NumPy and given files in the Python runner, Python Intermediate and Machine learning Intermediate, live. Testing Basic and Intermediate and Build an API Basic are live. How LLMs work Basic can be done in Python too. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic are live. Next: Git Intermediate.
-8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
+8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Web attacks Intermediate is live.
 9. **Real Go.** Live. Next: the rest of Go Basic, Intermediate and Advanced.
 10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Intermediate and Advanced (Basic is live), Deploys.
 

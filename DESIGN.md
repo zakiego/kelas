@@ -652,3 +652,8 @@ Code and what it prints stay in English, comments in code are translated. When a
 - 2026-12-28, AI turned off: one setting hides Ask AI, and an essay is written first and then compared with the sample. The orchestrator thread asked for it. How it looks is the agent's pick, not Zaki's.
   - The button of the step says "Compare it yourself" from the start, and needs an answer like Check does. No line about AI being off, because nothing is wrong and there's nothing to wait for.
   - Asking the tutor too much at once gives a quiet line with Try again, not an error.
+- 2026-12-28, scenes for Web attacks Intermediate: three more in the shelter, in `damage-scenes.tsx`. The agent's pick, not Zaki's.
+  - Guest list: the browser is the helper with a window for a head, as in the auth scenes. The hole in the page stays open in every picture, also in the last one, because a policy doesn't close it. The list has a tag that says server, or it looks like the browser made it up.
+  - Messenger: the wall stops Zed and the slot doesn't, because the server lives inside. What it finds goes back out to Zed, as a gold key.
+  - New cook: the good way comes first, the new box waits shut. Then comes what happens when nobody looks. The other way around it seemed as if stolen keys come back.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that the guard got a cap, the burglar in the page a warning sign instead of a cross, and the order of the cook changed.
