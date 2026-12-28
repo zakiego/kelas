@@ -2,10 +2,10 @@
 const en = {
   token: {
     captions: [
-      "A token looks like one long string",
-      "Two dots split it into three parts",
-      "Decoded, it's a letter that anyone can read, with a seal",
-      "Budi puts his own name in it. But the seal was made for the old note, so the server says no",
+      "Ana shows her token. It looks like one long text",
+      "Two dots split the text into three parts: header, payload and signature",
+      "Decoded, the header and the payload are text that anyone can read, also Budi. The signature is the seal under it",
+      "Budi puts his own name in the payload. The seal was made for the text with Ana, so it doesn't fit anymore and the server refuses the token",
     ],
     actions: ["Split at the dots", "Read it", "Change Ana to Budi"],
     alt: [
@@ -18,17 +18,17 @@ const en = {
   },
   check: {
     captions: [
-      "Ana brings her token. Only the server has the secret, its own stamp",
-      "It seals the same header and payload again",
-      "The same seal, and exp is still ahead. Come in",
-      "Budi changed the name. Sealed again, it gives another seal, so he stays out",
-      "Later, Ana's seal is still fine, but exp has passed. She has to log in again",
+      "Ana sends her token to the server. Only the server has the secret, drawn here as a stamp",
+      "The server takes the header and the payload from the token, and makes the seal again with its secret",
+      "Both seals are the same, so nobody changed the token. And the time in exp hasn't come yet, so Ana can come in",
+      "Budi changed the name in the token. The server makes the seal again and gets a different one, so it refuses the token",
+      "Later the seal on Ana's token still fits, but the time in exp has passed. She has to log in again",
     ],
     actions: [
-      "Seal it again",
-      "Compare",
-      "Try a changed one",
-      "Come back later",
+      "Make the seal again",
+      "Compare the seals",
+      "Try a changed token",
+      "Wait until it expires",
     ],
     alt: [
       "Ana holds up her letter with a wax seal in front of a castle called server. The gate is shut. The gatekeeper holds a stamp called secret, and there is an empty spot on the wall",
@@ -45,10 +45,10 @@ const en = {
 const id: typeof en = {
   token: {
     captions: [
-      "Token kelihatannya cuma satu string panjang",
-      "Dua titik membaginya jadi tiga bagian",
-      "Kalau di-decode, isinya surat bersegel yang bisa dibaca siapa pun",
-      "Budi mengganti namanya. Tapi segelnya dibuat untuk isi yang lama, jadi server menolak",
+      "Ana menunjukkan token-nya. Kelihatannya cuma satu teks panjang",
+      "Dua titik membagi teks itu jadi tiga bagian: header, payload, dan signature",
+      "Setelah di-decode, header dan payload jadi teks yang bisa dibaca siapa pun, termasuk Budi. Signature adalah segel di bawahnya",
+      "Budi menulis namanya sendiri di payload. Segelnya dibuat untuk teks dengan nama Ana, jadi tidak cocok lagi dan server menolak token-nya",
     ],
     actions: ["Pecah di titiknya", "Baca isinya", "Ganti Ana jadi Budi"],
     alt: [
@@ -61,13 +61,18 @@ const id: typeof en = {
   },
   check: {
     captions: [
-      "Ana membawa token-nya. Cuma server yang punya secret, yaitu capnya",
-      "Server menyegel ulang header dan payload yang sama",
-      "Segelnya sama, dan exp belum lewat. Silakan masuk",
-      "Budi mengganti namanya. Setelah disegel ulang, segelnya beda, jadi dia ditolak",
-      "Nanti segel Ana masih cocok, tapi exp sudah lewat. Dia harus login lagi",
+      "Ana mengirim token-nya ke server. Cuma server yang punya secret, di sini digambar sebagai cap",
+      "Server mengambil header dan payload dari token, lalu membuat ulang segelnya dengan secret miliknya",
+      "Kedua segelnya sama, jadi token itu tidak diubah. Waktu di exp juga belum tiba, jadi Ana boleh masuk",
+      "Budi mengganti nama di token-nya. Server membuat ulang segelnya dan hasilnya berbeda, jadi token itu ditolak",
+      "Nanti segel di token Ana masih cocok, tapi waktu di exp sudah lewat. Dia harus login lagi",
     ],
-    actions: ["Segel ulang", "Bandingkan", "Coba yang diubah", "Kembali nanti"],
+    actions: [
+      "Buat ulang segelnya",
+      "Bandingkan segelnya",
+      "Coba token yang diubah",
+      "Tunggu sampai kedaluwarsa",
+    ],
     alt: [
       "Ana mengangkat suratnya yang bersegel lilin di depan kastel bernama server. Gerbangnya tertutup. Penjaga memegang cap bernama secret, dan ada tempat kosong di dinding",
       "Panah dari tulisan di surat menuju dinding, dan di situ sekarang ada segel baru",

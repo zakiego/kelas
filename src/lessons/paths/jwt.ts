@@ -8,7 +8,7 @@ const TOKEN = `${HEADER}.${PAYLOAD}.${SIGNATURE}`
 export const jwt = definePath({
   slug: "jwt",
   title: "How JWTs work",
-  summary: "How a site remembers you're logged in, and why it can't be faked",
+  summary: "How a site knows you're logged in, and why nobody can fake that",
   levels: [
     {
       id: "basic",
@@ -18,16 +18,16 @@ export const jwt = definePath({
         {
           slug: "what",
           title: "What a token is",
-          summary: "Proof you already logged in",
+          summary: "See how a site knows that you already logged in",
           blocks: [
             {
               kind: "read",
-              title: "A wristband for the web",
-              body: "At a festival you show your ticket once and get a wristband, then the guards just glance at it. A JWT is that wristband: you log in once, the site hands you a token, and your browser shows it on every request.",
+              title: "A token shows that you logged in",
+              body: "Every page you open is a request from your browser to the site's server. The server doesn't know by itself who sent it. So after you log in, your browser needs to show with each request that it's you.\n\nThat's what a token is for. You log in once with your password, and the server gives your browser a token: a piece of text that says who you are. The browser sends it along with every request after that, and the server checks it.\n\nA JWT (JSON Web Token) is a common kind of token. It works like a wristband at a concert. You show your ticket once and get the wristband, and after that the guards only look at your wrist.",
             },
             {
               kind: "quiz",
-              title: "Check yourself",
+              title: "When you get a token",
               question: "When does the site give you a token?",
               options: [
                 "Before you log in",
@@ -35,39 +35,40 @@ export const jwt = definePath({
                 "Every time you open a page",
               ],
               answer: 1,
-              why: "You prove who you are once, then the token stands in for your password",
+              why: "The site first has to know who you are, and you show that with your password. After that the token shows it for you, so you don't get a new one for every page",
             },
             {
               kind: "quiz",
-              title: "Why bother",
-              question: "What does the token save you from?",
+              title: "What a token saves you from",
+              question:
+                "What would you have to do all the time if there were no token?",
               options: [
-                "Typing your password on every page",
-                "Making an account",
-                "Loading images",
+                "Type your password on every page",
+                "Make a new account",
+                "Load every image twice",
               ],
               answer: 0,
-              why: "Like a wristband, it shows you're already in",
+              why: "Without a token, each request would have to show in another way that it's you, so you'd type your password again and again. Your account and the images have nothing to do with it",
             },
           ],
         },
         {
           slug: "parts",
-          title: "Three parts",
-          summary: "Header, payload, signature",
+          title: "The three parts of a JWT",
+          summary: "Header, payload and signature, and what each one is for",
           blocks: [
             {
               kind: "read",
-              title: "Split at the dots",
-              body: "A JWT is three parts joined by dots, like an official letter: the heading, the note, and a wax seal. The header says how it was sealed, the payload says who you are, and the signature is the seal.",
+              title: "Two dots split a JWT into three parts",
+              body: "A JWT looks like one long text, but it has three parts with a dot between them: `header.payload.signature`. The header says how the token was sealed. The payload has the facts about you, like your name. The signature is the seal, and with it the server can see if someone changed the token.\n\nIn the drawing the token becomes a letter. The heading at the top is the header, the note is the payload, and the wax seal is the signature. Anyone can read the letter, but the seal only fits the text it was made for.\n\nThe box under the drawing has a whole token. Look for the two dots.",
               figure: "token",
               code: { lang: "text", src: TOKEN },
             },
             {
               kind: "write",
-              title: "Find the signature",
+              title: "Print the signature of a token",
               prompt:
-                "Print only the signature. `split` cuts a text into a list at the character you give it",
+                "Print only the signature of `token`. `split` cuts a text at the character you give it, and returns the pieces as a list. For example, the text a-b split at the - gives a list with a and b",
               lang: "js",
               before: `const token = "${TOKEN}"`,
               solution: 'console.log(token.split(".")[2])',
@@ -80,30 +81,31 @@ export const jwt = definePath({
                 },
               ],
               hints: [
-                "The token is three parts in one text. Which character sits between them?",
-                "split gives you a list, and slots start at 0. The signature is the third part",
+                "The token has three parts in one text. Which character is between them?",
+                "split gives you a list, and the slots of a list start at 0. The signature is the third part",
                 'Split the token at "." and print the item in slot 2',
               ],
             },
             {
               kind: "quiz",
-              title: "Check yourself",
-              question: "Which part says who you are?",
+              title: "Where your name is",
+              question:
+                "In which part of the token does the server read who you are?",
               options: ["The header", "The signature", "The payload"],
               answer: 2,
-              why: "The payload is the note: your name and other facts",
+              why: "The payload has the facts about you, like your name and whether you're an admin. The header only says how the token was sealed, and the signature is the seal",
             },
           ],
         },
         {
           slug: "payload",
           title: "Read the payload",
-          summary: "Anyone can read it",
+          summary: "Turn the payload back into text, like anyone else can",
           blocks: [
             {
               kind: "read",
-              title: "Encoded, not hidden",
-              body: "The payload is written in base64url, which is like writing a note in a code everyone has the key to. `atob` turns a simple one like this back into text, so anyone holding the token can read it.",
+              title: "Anyone can read a payload",
+              body: "The payload of a JWT is written in base64url. That's a way to write any text with only letters, numbers, `-` and `_`, so it fits in an address or a header. Writing it like that is called encoding.\n\nEncoding isn't encryption. There's no key, and everybody knows how to turn it back. So whoever has the token can read what's in it.\n\nJavaScript has `atob`, which turns base64 back into text. It works for a simple payload like the one in the code. The comment shows what comes out: the name is Ana, and `admin` is false, so she isn't an admin.",
               code: {
                 lang: "js",
                 src: `atob("${PAYLOAD}")\n// {"name":"Ana","admin":false}`,
@@ -111,8 +113,9 @@ export const jwt = definePath({
             },
             {
               kind: "write",
-              title: "Read who it is",
-              prompt: "Print the payload of this token as text people can read",
+              title: "Read the payload of a token",
+              prompt:
+                "Print the payload of `token` as text that people can read",
               lang: "js",
               before: `const token = "${TOKEN}"`,
               solution: 'console.log(atob(token.split(".")[1]))',
@@ -126,47 +129,49 @@ export const jwt = definePath({
                 },
               ],
               hints: [
-                "Two moves: get the right part out of the token, then turn it into readable text",
+                "There are two things to do: get the right part out of the token, then turn it into readable text",
                 "You split a token in the last lesson. The payload is the middle part",
                 "Take slot 1 of the split token, and give it to atob",
               ],
             },
             {
               kind: "quiz",
-              title: "Check yourself",
-              question: "Should you put a password in the payload?",
+              title: "Should a password go in the payload?",
+              question:
+                "A teammate wants to put the user's password in the payload. Is that a good idea?",
               options: [
-                "Yes, it's encrypted",
-                "No, anyone with the token can read it",
-                "Only a short one",
+                "Yes, because the payload is encrypted",
+                "No, because anyone with the token can read it",
+                "Only when the password is short",
               ],
               answer: 1,
-              why: "base64url is not a lock. One line of code reads it",
+              why: "base64url only writes the text in another way and doesn't protect it. You just read a payload with one line of code, and anyone who gets the token can do the same. The length makes no difference",
             },
           ],
         },
         {
           slug: "signature",
-          title: "The seal",
-          summary: "Why nobody can fake a token",
+          title: "How the signature works",
+          summary:
+            "See why nobody can change a token without the server noticing",
           blocks: [
             {
               kind: "read",
-              title: "A seal only the server can make",
-              body: "The server hashes the header and payload together with a secret only it knows. That's the wax seal: anyone can read the letter, but only the server owns the stamp, and after any change to the letter the seal no longer matches.",
+              title: "Only the server can make the signature",
+              body: "To make the signature, the server hashes three things together: the header, the payload and a secret. The secret is a long random text that only the server knows.\n\nThis gives the token two useful properties. If someone changes even one letter of the payload, the hash comes out different, so the old signature doesn't fit anymore. You can try that in the drawing, where each fingerprint is the hash of the note next to it. And without the secret, nobody can calculate a new signature that does fit.\n\nThink of a letter with a wax seal. Anyone can read the letter, but only the server owns the stamp for the seal. The signature doesn't hide the payload. It only shows if the token was changed.",
               figure: "change",
             },
             {
               kind: "hash-lab",
-              title: "Change the letter",
+              title: "Change the text and watch the hash",
               goal: "change",
               word: "admin:false",
             },
             {
               kind: "essay",
-              title: "Ana's trick",
+              title: "Why Ana can't make herself an admin",
               question:
-                "Ana changes admin false to admin true in her token's payload and sends it back with the old signature. Why doesn't the server let her in as an admin, and why can't she just fix the signature herself?",
+                "In the payload of her own token, Ana changes admin from false to true. She sends the token back with the old signature. Why doesn't the server let her in as an admin? And why can't she make the signature right herself?",
               points: [
                 "The signature was made from the original payload, so it no longer matches the changed one and the server can tell",
                 "Making a matching signature needs the secret, and only the server has it",
@@ -178,13 +183,13 @@ export const jwt = definePath({
         },
         {
           slug: "check",
-          title: "Checking a token",
-          summary: "Re-seal, compare, check the time",
+          title: "How a server checks a token",
+          summary: "Compare the signature, then look at the time",
           blocks: [
             {
               kind: "read",
-              title: "How the server checks",
-              body: "When a token comes back, the server seals the header and payload again with its secret. It's like a gatekeeper with the only stamp, who puts a fresh seal next to yours: same pattern, it's real. Then it checks `exp`, the time the token stops working. On a real site a library does all this.",
+              title: "The server makes the signature again",
+              body: "When a token comes in, the server takes its header and payload and calculates the signature again with its own secret. If the result is the same as the signature in the token, nobody changed it. If it's different, the server refuses the token.\n\nThen the server looks at `exp` in the payload, the time when the token stops working. `exp` counts the seconds since the start of 1970. The one in the code is the first second of 2026, in UTC. From that second on, the token is refused.\n\nIn the drawing, the gatekeeper is the server and his stamp is the secret. He makes a fresh seal and compares it with the one on the letter. On a real site, a library does all of this.",
               figure: "check-token",
               code: {
                 lang: "js",
@@ -193,22 +198,22 @@ export const jwt = definePath({
             },
             {
               kind: "quiz",
-              title: "Comparing",
+              title: "When the signatures are different",
               question:
-                "The server re-signs a token and gets a different signature. What does it do?",
+                "The server calculates the signature of a token again and gets a different one. What does it do?",
               options: [
-                "Lets you in anyway",
-                "Asks for a new secret",
-                "Refuses the token",
+                "It lets you in anyway",
+                "It asks for a new secret",
+                "It refuses the token",
               ],
               answer: 2,
-              why: "A different signature means the token was changed or faked. The header says which way of sealing was used, but the server only takes the one it chose itself, or a faker could write down an easier one",
+              why: "A different signature means that someone changed the token or made it without the secret. The header names the way of sealing, but the server only accepts the way it chose itself. Otherwise a faker could write a weaker one in the header",
             },
             {
               kind: "write",
-              title: "Still valid?",
+              title: "Check if a token has expired",
               prompt:
-                "Write the inside of `check`. It gives back ok while the token still works, and expired from the second in `exp` on",
+                "Write the inside of `check`. `payload.exp` is the second when the token stops working, and `now` is the current second. Return `ok` while the token still works, and `expired` from the second in `exp` on",
               lang: "js",
               before: "function check(payload, now) {",
               after:
@@ -229,41 +234,42 @@ export const jwt = definePath({
                 },
               ],
               hints: [
-                "exp is the moment the token stops working, and now is the current moment",
-                "While the token works, is exp ahead of now or behind it?",
+                "exp is the moment the token stops working, and now is the current moment. Compare the two",
+                "While the token still works, is exp the bigger number or the smaller one?",
                 'If payload.exp is bigger than now, return "ok". After that, return "expired"',
               ],
             },
             {
               kind: "quiz",
-              title: "Who holds the secret",
-              question: "Who needs to know the secret?",
+              title: "Who knows the secret",
+              question:
+                "Who should know the secret that the signature is made with?",
               options: [
                 "Only the server",
                 "Every user",
                 "Anyone who reads the token",
               ],
               answer: 0,
-              why: "If users had the secret, they could seal their own fake tokens. So it's also long and random: with one token in hand, a short secret can be guessed at home",
+              why: "With the secret, a user could make a valid signature for any payload, also for one that says they're an admin. The secret must also be long and random. Someone with just one token can try secrets on their own computer until the signature fits, and a short one is found that way",
             },
           ],
         },
         {
           slug: "checkpoint-basic",
-          title: "The festival gate",
-          summary: "Scan a token and decide who comes in",
+          title: "The scanner at the festival gate",
+          summary: "Read the token of a guest and decide if they can come in",
           checkpoint: true,
           blocks: [
             {
               kind: "read",
-              title: "You run the gate",
-              body: "A festival swaps its wristbands for tokens on people's phones. Each one is a JWT that says who it's for, which area they may enter and when it ends. You write the scanner at the gate, and there will be people who try things.",
+              title: "Tokens instead of wristbands",
+              body: "A festival stops using wristbands. Every guest gets a token on their phone instead, and shows it at the gate. The token is a JWT, and its payload says who the guest is, which area they may enter and when the token ends.\n\nThe gate has no scanner program yet, so nobody can tell a real token from a fake one. Some guests will try to get in with an old token, or with one they changed themselves.\n\nYou write the program for the scanner. First it reads the payload, then it decides who may come in. After that, the organizer has a new idea for the tokens and wants to know what you think of it.",
             },
             {
               kind: "write",
-              title: "Read the pass",
+              title: "Read a guest's token",
               prompt:
-                "Write the inside of `read`. It takes a token and gives back its payload as text people can read",
+                "Write the inside of `read`. It gets a token, and returns the payload as text that people can read",
               lang: "js",
               before: "function read(token) {",
               after:
@@ -272,23 +278,23 @@ export const jwt = definePath({
               expected: '{"name":"Ana","area":"camp"}',
               cases: [
                 {
-                  when: "Budi has a pass for the stage",
+                  when: "Budi has a token for the stage",
                   after:
                     '}\n\nconsole.log(read("eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoiQnVkaSIsImFyZWEiOiJzdGFnZSJ9.c2VhbA"))',
                   expected: '{"name":"Budi","area":"stage"}',
                 },
               ],
               hints: [
-                "Two moves: take the right part, then make it readable",
-                "The parts sit between dots, and slots start at 0. And one function turns base64url back into text",
+                "There are two things to do: take the right part of the token, then make it readable",
+                "There's a dot between the parts, and the slots of a list start at 0. One function turns base64url back into text",
                 "Return atob of slot 1 of the token, split at the dots",
               ],
             },
             {
               kind: "write",
-              title: "Open or stay shut",
+              title: "Decide who may come in",
               prompt:
-                "The scanner sealed the token again and got `seal`. Write the inside of `gate`: give back fake when the token's own signature is another one, expired from the second in `exp` on, and come in for the rest",
+                "The scanner calculated the signature of the token again, and the result is in `seal`. Write the inside of `gate`. Return `fake` when the signature in the token is a different one, also when that token has expired. Return `expired` from the second in `exp` on. For all other tokens, return `come in`",
               lang: "js",
               before: "function gate(token, seal, exp, now) {",
               after:
@@ -314,25 +320,25 @@ export const jwt = definePath({
                 },
               ],
               hints: [
-                "There are three answers, and the seal comes first. Can you trust the time on a fake token?",
+                "There are three answers, and the signature comes first. Can you trust the time in a token that someone changed?",
                 "The signature is the third part of the token. !== means not the same",
                 'If slot 2 of the split token !== seal, return "fake". If exp <= now, return "expired". After that, return "come in"',
               ],
             },
             {
               kind: "quiz",
-              title: "Camp to stage",
+              title: "A guest changes their own token",
               question:
-                "A guest turns camp into stage in the payload of their own token and keeps the signature. What does the scanner say?",
+                "A guest changes `camp` into `stage` in the payload of their own token, and keeps the old signature. What does the scanner say?",
               options: ["Fake", "Come in, to the stage", "Expired"],
               answer: 0,
-              why: "The seal was made from the old payload. Sealed again, the changed one gives another signature",
+              why: "The old signature was made from the payload with `camp`. When the scanner calculates the signature for the payload with `stage`, it gets a different one. The scanner stops there and doesn't look at the area or the time anymore",
             },
             {
               kind: "essay",
-              title: "Card numbers",
+              title: "Card numbers in the token",
               question:
-                "The organizer wants to put everyone's bank card number in the token, so people can pay for food with it. The token is sealed, they say, so it's safe. What do you tell them?",
+                "The organizer wants to put every guest's bank card number in the token, so they can pay for food with it. They say the token is sealed, so it's safe. What do you tell them?",
               points: [
                 "The seal stops people from changing the token, but it doesn't hide what's in it",
                 "Anyone who gets the token can read the payload, so the card number would be out in the open",

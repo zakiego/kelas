@@ -11,12 +11,12 @@ const en = {
   },
   stamp: {
     captions: [
-      "Ana's phone makes a stamp for the shop. The shop never gets it",
-      "The shop only gets a picture of the mark it makes",
-      "To log in, Ana unlocks her phone and it stamps. The shop compares the mark with the picture",
-      "A thief who steals the picture still has no stamp. Anything they make looks different",
+      "Ana's phone makes a private key for this shop, drawn as a stamp. It never sends that key to the shop",
+      "The shop gets the public key, which is a picture of the mark that the stamp makes",
+      "To log in, Ana unlocks her phone, and the phone signs. The shop compares the mark with the picture, and they're the same",
+      "A thief copied the picture, which is the public key. But without the stamp they can't make the right mark, so the shop refuses",
     ],
-    actions: ["Sign up", "Log in", "Let the picture get stolen"],
+    actions: ["Sign up", "Log in", "Steal the public key"],
     alt: [
       "In Ana's phone stands a stamp. At the shop hangs an empty frame",
       "A picture of a cat in a circle goes from the phone to the frame in the shop. The stamp is still in the phone",
@@ -27,12 +27,12 @@ const en = {
   },
   freshNumber: {
     captions: [
-      "The bank makes up a new number and gives it to Ana's phone",
-      "The phone puts its mark on that number. A thief makes a copy",
-      "It's the number on the board and it's Ana's mark, so she's in",
-      "Later the bank waits for another number. The mark is real, but the number is old",
+      "The bank makes a new random number for this login, the challenge, and sends it to Ana's phone",
+      "Ana's phone signs the number 41. A thief gets a copy of that signed answer",
+      "The bank checks the answer. The number is the one on the board, and the signature is Ana's, so she's logged in",
+      "Later the thief sends the copy. The signature is real, but it's for 41, and the bank gave out 87 for this login",
     ],
-    actions: ["Sign it", "Hand it in", "Let the thief try"],
+    actions: ["Sign the number", "Send the answer", "Send the copy later"],
     alt: [
       "On a board in the bank stands 41. A slip that says 41 goes to Ana's phone",
       "The slip has Ana's red cat on it now. A copy of it goes to a thief",
@@ -43,12 +43,16 @@ const en = {
   },
   otherName: {
     captions: [
-      "Ana's passkeys are in drawers, each with the name of its site. Her browser picks the drawer",
-      "Next to the bank stands a perfect copy. Ana thinks it's her bank",
-      "The copy even passes on a real number from the real bank",
-      "But the browser looks at the name, and there's no drawer for that one. So nothing gets signed",
+      "Each drawer is a passkey with the name of its site. On bank.example, the browser opens the drawer with that name",
+      "A thief makes a page that looks just like the bank, on the address bank-login.example. Ana thinks it's her bank",
+      "The fake page asks the real bank for a number and passes it to Ana's browser",
+      "The browser looks for a passkey for bank-login.example, and there isn't one. So it signs nothing, and the thief gets nothing",
     ],
-    actions: ["Put up a copy", "Pass on the number", "Look for the key"],
+    actions: [
+      "Open a fake page",
+      "Pass on a real number",
+      "Look for a passkey",
+    ],
     alt: [
       "Ana, her browser and a cabinet with drawers for bank.example, shop.example and mail.example. The first drawer is open with a stamp in it, and a signed slip arrives at the bank called bank.example",
       "A second stall looks just like the bank, but over it stands bank-login.example. The clerk is cardboard, and a thief looks out from behind him. Ana says: my bank",
@@ -72,12 +76,12 @@ const id: typeof en = {
   },
   stamp: {
     captions: [
-      "HP Ana membuat cap untuk toko itu. Toko tidak pernah mendapatkannya",
-      "Toko cuma mendapat gambar dari bekas cap itu",
-      "Untuk login, Ana membuka HP-nya dan HP itu yang mengecap. Toko membandingkannya dengan gambar",
-      "Pencuri yang mengambil gambarnya tetap tidak punya cap. Apa pun yang dia buat terlihat berbeda",
+      "HP Ana membuat private key untuk toko ini, di sini digambar sebagai cap. Kunci itu tidak pernah dikirim ke toko",
+      "Toko mendapat public key, yaitu gambar dari bekas cap itu",
+      "Untuk login, Ana membuka HP-nya, lalu HP itu menandatangani. Toko membandingkan bekas capnya dengan gambar itu, dan keduanya sama",
+      "Pencuri menyalin gambarnya, yaitu public key. Tapi tanpa capnya dia tidak bisa membuat bekas cap yang benar, jadi toko menolak",
     ],
-    actions: ["Daftar", "Login", "Biarkan gambarnya dicuri"],
+    actions: ["Daftar", "Login", "Curi public key-nya"],
     alt: [
       "Di HP Ana ada sebuah cap. Di toko tergantung bingkai kosong",
       "Gambar kucing di dalam lingkaran pergi dari HP ke bingkai di toko. Capnya masih ada di HP",
@@ -88,12 +92,16 @@ const id: typeof en = {
   },
   freshNumber: {
     captions: [
-      "Bank membuat angka baru dan memberikannya ke HP Ana",
-      "HP mengecap angka itu. Pencuri membuat salinannya",
-      "Angkanya sama dengan di papan dan capnya milik Ana, jadi dia masuk",
-      "Nanti bank menunggu angka lain. Capnya asli, tapi angkanya sudah lama",
+      "Bank membuat angka acak baru untuk login ini, yaitu challenge, dan mengirimnya ke HP Ana",
+      "HP Ana menandatangani angka 41. Pencuri mendapat salinan jawaban yang sudah ditandatangani itu",
+      "Bank mengecek jawabannya. Angkanya sama dengan yang di papan, dan tanda tangannya milik Ana, jadi dia masuk",
+      "Nanti pencuri mengirim salinannya. Tanda tangannya asli, tapi untuk angka 41, padahal untuk login ini bank memberikan 87",
     ],
-    actions: ["Beri cap", "Serahkan", "Biarkan pencuri mencoba"],
+    actions: [
+      "Tanda tangani angkanya",
+      "Kirim jawabannya",
+      "Kirim salinannya nanti",
+    ],
     alt: [
       "Di papan bank tertulis 41. Kertas bertuliskan 41 pergi ke HP Ana",
       "Sekarang di kertas itu ada kucing merah milik Ana. Salinannya pergi ke seorang pencuri",
@@ -104,12 +112,12 @@ const id: typeof en = {
   },
   otherName: {
     captions: [
-      "Passkey Ana ada di laci, masing-masing dengan nama situsnya. Browser-nya yang memilih laci",
-      "Di sebelah bank berdiri tiruan yang sempurna. Ana mengira itu bank-nya",
-      "Tiruan itu bahkan meneruskan angka asli dari bank yang asli",
-      "Tapi browser melihat namanya, dan tidak ada laci untuk nama itu. Jadi tidak ada yang ditandatangani",
+      "Setiap laci adalah passkey dengan nama situsnya. Di bank.example, browser membuka laci dengan nama itu",
+      "Pencuri membuat halaman yang persis seperti bank, di alamat bank-login.example. Ana mengira itu banknya",
+      "Halaman palsu itu meminta angka ke bank yang asli dan meneruskannya ke browser Ana",
+      "Browser mencari passkey untuk bank-login.example, dan tidak ada. Jadi tidak ada yang ditandatangani, dan pencuri tidak mendapat apa-apa",
     ],
-    actions: ["Pasang tiruannya", "Teruskan angkanya", "Cari kuncinya"],
+    actions: ["Buka halaman palsu", "Teruskan angka asli", "Cari passkey-nya"],
     alt: [
       "Ana, browser-nya, dan lemari dengan laci untuk bank.example, shop.example, dan mail.example. Laci pertama terbuka dengan cap di dalamnya, dan kertas yang sudah dicap sampai di bank bernama bank.example",
       "Kios kedua persis seperti bank itu, tapi di atasnya tertulis bank-login.example. Petugasnya dari kardus, dan seorang pencuri mengintip dari baliknya. Ana bilang: bank-ku",

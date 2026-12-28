@@ -4,35 +4,36 @@ import type { LessonTexts } from "@/lessons/all"
 // both files together before changing one.
 export const passwords: LessonTexts["paths"]["passwords"] = {
   title: "Password",
-  summary: "Cara menyimpannya, dan apa yang menolong saat database dicuri",
+  summary:
+    "Menyimpan password dengan aman, dan membatasi kerugiannya kalau database-nya dicuri",
   levels: {
     basic: {
-      goal: "membuat login yang menjaga password walau database-nya dicuri",
+      goal: "membuat login yang tetap menjaga password walau database-nya dicuri",
       needs: "JavaScript Dasar, dan apa itu hash",
     },
   },
   lessons: {
     "plain-hash": {
       title: "Hash biasa belum cukup",
-      summary: "Password yang sama selalu meninggalkan sidik jari yang sama",
+      summary: "Lihat apa yang bisa diketahui pencuri dari daftar hash biasa",
       blocks: [
         {
-          title: "Dua orang, satu sidik jari",
-          body: "Situs yang teliti tidak pernah menyimpan password-mu, cuma hash-nya, seperti sidik jari. Tapi password yang sama selalu meninggalkan sidik jari yang sama. Jadi saat daftarnya dicuri, pencuri tahu siapa saja yang password-nya sama. Dia juga bisa menyiapkan sidik jari dari password yang populer, lalu tinggal mencocokkan.",
+          title: "Password yang sama menghasilkan hash yang sama",
+          body: "Situs web seharusnya tidak menyimpan password-mu. Yang disimpan cuma hash-nya, dan hash tidak bisa dikembalikan jadi password. Waktu kamu login, situsnya meng-hash yang kamu ketik, lalu membandingkan kedua hash itu.\n\nHash biasa dibuat dari password saja, jadi password yang sama selalu menghasilkan hash yang sama. Ini memudahkan pencuri yang mendapat daftarnya. Dia bisa melihat siapa saja yang password-nya sama. Dia juga bisa meng-hash password populer lebih dulu, lalu mencari hash itu di daftar curiannya. Kalau ada yang cocok, dia tahu password-nya.\n\nDi gambar ini, setiap sidik jari adalah satu hash. Tiga kartu paling bawah adalah password populer yang sudah di-hash pencuri sebelumnya.",
         },
         {
-          title: "Siapa yang sama",
+          title: "Cari semua yang password-nya ikut bocor",
           prompt:
-            "Password Ana bocor, dan hash-nya ada di `leaked`. Cetak nama semua orang yang sekarang harus mengganti password",
-          cases: ["yang bocor password milik Budi dan Dewi"],
+            "Password Ana bocor, dan hash-nya ada di `leaked`. Cetak nama semua orang yang sekarang harus mengganti password, satu nama per baris",
+          cases: ["yang bocor adalah password Budi dan Dewi"],
           hints: [
-            "Password yang sama selalu memberi hash yang sama. Jadi siapa yang hash-nya sama dengan Ana?",
+            "Password yang sama selalu menghasilkan hash yang sama. Jadi hash siapa yang sama dengan hash Ana?",
             "Periksa users satu per satu, dan bandingkan hash masing-masing dengan leaked",
             "Di dalam loop for...of untuk users, cetak user.name kalau user.hash === leaked",
           ],
         },
         {
-          title: "Tinggal didekripsi",
+          title: "Bisakah situs mengirim password lamamu?",
           question:
             "Seorang pelanggan lupa password. Bosmu bilang: hash itu kan password yang dienkripsi, jadi dekripsi saja lalu kirim lewat email. Apa jawabanmu?",
           options: [
@@ -40,258 +41,272 @@ export const passwords: LessonTexts["paths"]["passwords"] = {
             "Tidak ada yang bisa, situsnya sendiri pun tidak",
             "Cuma browser milik pelanggan itu yang bisa",
           ],
-          why: "Enkripsi memang dibuat supaya bisa dibuka lagi oleh pemegang kuncinya. Hash tidak, jadi situs cuma bisa mengecek tebakan, bukan membaca password-nya",
+          why: "Enkripsi memang dibuat supaya bisa dibuka lagi: siapa pun yang punya kuncinya bisa mendapat teks aslinya. Hash tidak punya kunci dan tidak bisa dikembalikan. Situsnya cuma bisa meng-hash sebuah tebakan dan membandingkan hasilnya. Jadi pelanggan itu harus membuat password baru",
         },
         {
-          title: "Satu daftar untuk semua",
+          title: "Berapa hash yang harus dibuat pencuri",
           question:
-            "Pencuri punya 40.000 hash biasa hasil curian dan daftar 1.000 password terpopuler. Berapa hash yang harus dia buat untuk mencoba seluruh daftar itu ke semua orang?",
+            "Pencuri punya 40.000 hash biasa hasil curian dan daftar 1.000 password terpopuler. Dia mau mencoba seluruh daftar itu ke semua orang. Berapa hash yang harus dia buat?",
           options: ["1.000", "40.000", "40 juta"],
-          why: "Tiap password di daftar punya satu hash, siapa pun pemakainya. Jadi dia cukup meng-hash daftarnya sekali, lalu mencari yang cocok di 40.000 hash itu",
+          why: "Hash biasa cuma bergantung pada password-nya, siapa pun pemakainya. Jadi pencuri cukup meng-hash 1.000 password itu satu kali, lalu membandingkannya dengan semua 40.000 hash curian. Dia tidak perlu membuat hash baru untuk setiap orang, jadi bukan 1.000 × 40.000 = 40 juta",
         },
       ],
     },
     salt: {
-      title: "Salt untuk setiap orang",
-      summary: "Password sama, hash berbeda",
+      title: "Beri setiap orang salt sendiri",
+      summary: "Membuat hash-nya berbeda, walau password-nya sama",
       blocks: [
         {
-          title: "Sejumput bumbu acak",
-          body: "Dua orang memasak dari resep yang sama, tapi tiap panci diberi sejumput bumbu acak yang berbeda. Rasanya jadi tidak ada yang sama. Untuk password, bumbu itu namanya salt: teks acak yang dibuat situs untuk tiap orang, lalu di-hash bersama password-nya. Salt disimpan di sebelah hash, karena situs memerlukannya lagi setiap kali kamu login.",
+          title: "Salt membuat setiap hash berbeda",
+          body: "Salt adalah teks acak yang dibuat situs untuk setiap orang. Salt itu ditaruh di depan password, lalu keduanya di-hash bersama. Ana dan Siti sama-sama memilih `sunflower`, tapi salt Ana `k3v9` dan salt Siti `p7qz`. Jadi yang di-hash adalah `k3v9sunflower` dan `p7qzsunflower`, dan hasilnya dua hash yang berbeda.\n\nDaftar hash yang sudah disiapkan pencuri sekarang tidak berguna, karena dibuat tanpa salt ini.\n\nSalt disimpan di sebelah hash, karena situsnya butuh salt yang sama lagi setiap kali orangnya login. Di gambar ini, setiap wadah garam adalah salt milik satu orang. Salt sungguhan jauh lebih panjang dari empat karakter.",
         },
         {
-          title: "Simpan dengan salt",
+          title: "Simpan pengguna baru dengan salt",
           prompt:
-            "Ada yang mendaftar. Tulis isi `save` supaya mengembalikan object dengan `name`, `salt`, dan `hash`. Hash-nya dibuat dari salt yang langsung diikuti password. Password-nya sendiri tidak pernah disimpan. Salt sungguhan jauh lebih panjang dari ini",
+            "Ada yang mendaftar. Tulis isi `save`: kembalikan object dengan `name`, `salt`, dan `hash`. Hash-nya dibuat dari salt yang langsung diikuti password, dan `slowHash` meng-hash sebuah teks. Password-nya sendiri jangan disimpan",
           cases: ["Siti mendaftar dengan moonlight"],
           hints: [
-            "Ada tiga hal di object itu. Dua sudah kamu terima, yang ketiga harus kamu buat",
-            "Gabungkan salt dan password dengan +, lalu berikan ke slowHash",
+            "Object-nya punya tiga field. Dua nilainya sudah diterima function ini, dan yang ketiga harus kamu buat",
+            "Gabungkan salt dan password dengan +, lalu berikan hasilnya ke slowHash",
             "Return object berisi name, salt, dan hash: slowHash(salt + password)",
           ],
         },
         {
-          title: "Pengecekan saat login",
+          title: "Cek password saat login",
           prompt:
-            "Ana datang lagi dan mengetik password. Tulis isi `login` supaya mengembalikan `welcome` kalau password-nya benar dan `try again` kalau salah",
+            "Ana datang lagi dan mengetik password. `user` adalah data Ana yang disimpan situsnya, dan `typed` adalah yang dia ketik. Tulis isi `login`: kembalikan `welcome` kalau password-nya benar, dan `try again` kalau salah",
           cases: [
             "yang login Siti, dengan salt lain",
             "Ana cuma mengetik akhir password-nya, atau tidak mengetik apa-apa",
           ],
           hints: [
-            "Hash yang tersimpan tidak bisa dikembalikan. Tapi kamu bisa membuat yang baru dengan cara yang sama, lalu membandingkannya",
-            "Apa saja yang dulu masuk ke hash itu? Salt-nya ada di user, sisanya baru saja diketik",
+            "Hash yang tersimpan tidak bisa dikembalikan jadi password. Tapi kamu bisa membuat hash baru dengan cara yang sama, lalu membandingkan keduanya",
+            "Dua teks apa yang dulu dipakai untuk membuat hash itu? Yang satu masih tersimpan di user, dan yang satu lagi baru saja diketik",
             'Kalau slowHash(user.salt + typed) === user.hash, return "welcome". Setelah itu, return "try again"',
           ],
         },
         {
-          title: "Salt-nya ikut dicuri",
+          title: "Apakah salt yang dicuri masih berguna?",
           question:
-            "Seseorang menyalin seluruh tabel, termasuk salt-nya. Rekan setimmu bilang: berarti salt-nya percuma. Benarkah?",
+            "Seseorang menyalin seluruh tabel pengguna, termasuk salt-nya. Rekan setimmu bilang: berarti salt-nya percuma. Benarkah?",
           options: [
             "Benar, salt cuma berguna selama masih rahasia",
             "Tidak, tanpa password salt itu tidak bisa dibaca",
             "Tidak, sekarang tiap orang harus ditebak satu per satu",
           ],
-          why: "Salt bukan rahasia. Gunanya membuat daftar hash yang sudah disiapkan jadi tidak berharga, dan satu tebakan tidak bisa lagi kena dua orang sekaligus",
+          why: "Salt tidak harus rahasia. Daftar hash yang disiapkan sebelumnya tetap tidak cocok, karena dibuat tanpa salt ini. Lalu setiap hash yang sekarang dibuat pencuri berisi salt milik satu orang, jadi satu tebakan tidak bisa cocok dengan dua orang sekaligus",
         },
         {
-          title: "Satu salt lebih praktis",
+          title: "Satu salt untuk seluruh situs",
           question:
-            "Sebuah situs menempelkan salt acak yang panjang ke semua password, tapi salt-nya itu-itu saja. Apa masalahnya?",
+            "Sebuah situs menaruh salt acak yang panjang di depan setiap password, tapi salt-nya sama untuk semua orang. Apa masalahnya?",
           options: [
             "Orang dengan password yang sama kembali punya hash yang sama",
             "Tidak ada, asalkan salt-nya panjang dan acak",
             "Tidak ada yang bisa login, karena salt-nya tertukar",
           ],
-          why: "Satu salt untuk semua berarti tiap password kembali punya satu sidik jari. Pencuri cukup meng-hash daftarnya sekali dengan salt itu, lalu mencobanya ke semua orang",
+          why: "Kalau salt-nya sama untuk semua orang, password yang sama kembali menghasilkan hash yang sama. Pencuri menambahkan salt itu ke setiap password di daftarnya, meng-hash daftarnya satu kali, lalu membandingkannya dengan semua orang. Jadi setiap orang perlu salt sendiri, sepanjang apa pun salt-nya",
         },
       ],
     },
     slow: {
-      title: "Sengaja dibuat lambat",
-      summary: "Tiap tebakan harus ada harganya",
+      title: "Kenapa hash untuk password dibuat lambat",
+      summary:
+        "Lihat berapa lama pencuri menebak dengan hash cepat dan hash lambat",
       blocks: [
         {
-          title: "Gembok yang tidak buru-buru",
-          body: "Bayangkan gembok yang butuh waktu untuk terbuka. Kamu membukanya sekali sehari, jadi hampir tidak terasa. Pencuri dengan semiliar kunci perlu berbulan-bulan. SHA-256, hash yang sudah kamu kenal, dibuat supaya cepat. Bagus untuk file, buruk untuk password. Argon2id adalah hash khusus untuk password: sengaja lambat, dan tiap percobaan juga makan banyak memori.",
+          title: "Hash yang lambat membuat menebak jadi mahal",
+          body: "Pencuri yang punya hash dan salt-nya tetap bisa menebak. Dia meng-hash sebuah password dengan salt itu, membandingkan hasilnya dengan hash curian, lalu lanjut ke tebakan berikutnya. Berapa banyak yang bisa dia coba tergantung pada secepat apa hash-nya.\n\nSHA-256 dibuat supaya cepat. Itu bagus untuk mengecek file, tapi pencuri jadi bisa mencoba jutaan password per detik.\n\nArgon2id dibuat khusus untuk password. Hash ini sengaja lambat, dan setiap percobaan juga butuh banyak memori. Kamu cuma menunggu sebentar, karena waktu kamu login situsnya cukup membuat satu hash. Pencuri harus menunggu lagi untuk setiap tebakan.\n\nDi gambar ini, setiap gembok adalah satu jenis hash, dan setiap kunci adalah satu tebakan.",
         },
         {
-          title: "Berapa lama sampai pencuri selesai",
+          title: "Hitung berapa lama menebaknya",
           prompt:
-            "Pencuri ingin mencoba daftar berisi `guesses` tebakan ke satu hash curian, dan komputernya sanggup `perSecond` tebakan per detik. Tulis isi `days` supaya mengembalikan berapa hari sampai daftarnya habis. Kedua kecepatannya kira-kira kemampuan satu laptop dengan satu core prosesornya: pertama SHA-256, lalu Argon2id. Pencuri sungguhan punya banyak mesin yang lebih cepat",
+            "Pencuri mau mencoba daftar berisi `guesses` tebakan ke satu hash curian, dan komputernya mencoba `perSecond` tebakan per detik. Tulis isi `days`: kembalikan berapa hari sampai seluruh daftarnya dicoba. Kedua kecepatan itu kira-kira kemampuan satu core di laptop, pertama dengan SHA-256, lalu dengan Argon2id. Pencuri sungguhan punya banyak mesin yang lebih cepat",
           cases: ["pencurinya punya 100 core seperti itu"],
           hints: [
-            "Cari dulu berapa detik yang diperlukan. Baru ubah detik jadi hari",
-            "Guesses dibagi perSecond hasilnya detik. Sehari ada 24 jam, sejam 60 menit, semenit 60 detik",
+            "Cari dulu berapa detik yang dibutuhkan daftarnya. Setelah itu ubah detiknya jadi hari",
+            "Guesses dibagi perSecond hasilnya detik. Satu menit itu 60 detik, satu jam 60 menit, dan satu hari 24 jam",
             "Return guesses / perSecond, dibagi 60, dibagi 60 lagi, lalu dibagi 24",
           ],
         },
         {
-          title: "Yang cepat atau yang lambat",
+          title: "Data mana yang perlu hash lambat",
           question:
             "Sebuah situs foto meng-hash semua ini. Mana yang perlu hash lambat seperti Argon2id?",
-          groups: ["Pakai lambat", "Pakai cepat"],
+          groups: ["Hash lambat", "Hash cepat"],
           items: [
             {
               text: "Foto yang diunggah, untuk mencari yang terunggah dua kali",
-              why: "Foto tidak perlu ditebak dan bukan rahasia. Situsnya cuma ingin tahu apakah dua file itu sama",
+              why: "Foto bukan rahasia yang harus ditebak orang. Situsnya cuma ingin tahu apakah dua file itu sama",
             },
             {
-              text: "Password halaman newsletter, padahal di sana tidak ada yang bisa dicuri",
-              why: "Orang memakai password yang sama di tempat lain. Yang menemukannya di sini akan mencobanya ke email mereka",
+              text: "Password halaman newsletter, padahal di sana tidak ada hal lain yang bisa dicuri",
+              why: "Banyak orang memakai password yang sama di tempat lain. Pencuri yang menemukannya di sini akan mencobanya ke email mereka",
             },
             {
               text: "Token login berisi 64 karakter acak, buatan server",
-              why: "Tidak ada komputer yang bisa menebak teks sepanjang dan seacak itu, secepat apa pun. Jadi tidak ada tebakan yang perlu ditahan",
+              why: "Tidak ada yang bisa menebak teks sepanjang dan seacak itu, sekencang apa pun komputernya. Jadi tebakannya tidak perlu dipersulit",
             },
             {
-              text: "Password bersama untuk album keluarga, buatan kakek",
-              why: "Itu karangan orang, jadi mungkin sudah ada di suatu daftar. Tiap tebakan harus menghabiskan waktu pencuri",
+              text: "Password album keluarga, buatan kakek",
+              why: "Password ini buatan orang, jadi mungkin ada di daftar password populer. Setiap tebakan harus menghabiskan waktu pencuri",
             },
             {
-              text: "Backup 50 GB, untuk memastikan semuanya sampai dengan utuh",
-              why: "Ini untuk mengecek kerusakan, bukan rahasia. Dan dengan data sebanyak itu, kamu ingin segera selesai",
+              text: "Backup 50 GB, untuk memastikan tidak ada bagian yang rusak di jalan",
+              why: "Pengecekan ini mencari kerusakan, bukan menjaga rahasia. Datanya juga sebanyak itu, jadi kamu tidak mau menunggu lebih lama dari yang perlu",
             },
           ],
-          hint: "Tanyakan ini untuk tiap kartu: apakah ini karangan orang, sehingga bisa ditebak?",
+          hint: "Tanyakan ini untuk setiap kartu: apakah ini buatan orang, sehingga bisa ditebak?",
         },
         {
-          title: "Library yang mengerjakannya",
-          body: "Jangan menulis semua ini sendiri. Library untuk Argon2id membuat salt-nya, menjalankan hash yang lambat, dan memberimu satu baris untuk disimpan. Saat login, kamu berikan baris itu dan yang diketik orangnya, lalu dia menjawab cocok atau tidak. Ini contoh sungguhan, untuk `river candle orbit`.",
-          code: "$argon2id$v=19\n$m=19456,t=2,p=1\n$CseD7M5Wt4+6ie+FNyPL/Q\n$LjsxOQAE6SxSjofer8ryfo/UdJkcEpwN9z6WvFYmK10\n\nm=19456 itu memori yang dipakai, dalam KiB\nt=2     itu jumlah putarannya\nSetelah itu salt, lalu hash.\nAslinya semua ini satu baris",
+          title: "Library yang mengerjakan hash-nya untukmu",
+          table: {
+            caption: "Bagian-bagian dari baris yang disimpan",
+            head: ["Bagian", "Artinya"],
+            rows: [
+              ["`$argon2id$v=19`", "Nama hash dan versinya"],
+              ["`m=19456`", "Memori yang dipakai, dalam KiB"],
+              ["`t=2`", "Berapa kali seluruh memori itu diproses"],
+              ["`p=1`", "Berapa bagian kerjanya yang bisa jalan bersamaan"],
+              ["`$CseD7M…`", "Salt"],
+              ["`$LjsxOQ…`", "Hash"],
+            ],
+          },
+          body: "Di situs sungguhan, kamu tidak menulis kode ini sendiri. Kamu memakai library untuk Argon2id. Waktu ada yang mendaftar, library itu membuat salt, menjalankan hash yang lambat, dan memberimu satu baris teks untuk disimpan. Waktu login, kamu memberikan baris itu dan yang diketik orangnya, lalu library-nya memberi tahu apakah keduanya cocok.\n\nDi bawah ini baris sungguhan untuk password `river candle orbit`. Aslinya satu baris, dan di sini dipotong jadi empat supaya muat di layar. Tabelnya menjelaskan setiap bagian. Pengaturan `m`, `t`, dan `p` menentukan selambat apa hash-nya.",
+          code: "$argon2id$v=19\n$m=19456,t=2,p=1\n$CseD7M5Wt4+6ie+FNyPL/Q\n$LjsxOQAE6SxSjofer8ryfo/UdJkcEpwN9z6WvFYmK10",
         },
         {
-          title: "Kebanyakan isi dalam satu baris",
+          title: "Yang bisa dibaca pencuri di baris itu",
           question:
-            "Rekan setimmu melihat baris itu dan khawatir: pengaturan dan salt-nya ada di sana, bisa dibaca pencuri mana pun. Bagian mana yang harus dibuang?",
+            "Rekan setimmu melihat baris yang disimpan itu dan khawatir: pencuri bisa membaca pengaturan dan salt-nya. Bagian mana yang harus dibuang?",
           options: [
             "Pengaturannya, karena menunjukkan hash apa yang dipakai",
-            "Salt-nya, harusnya ada di database lain",
-            "Tidak ada, semuanya diperlukan untuk mengecek",
+            "Salt-nya, karena harusnya ada di database lain",
+            "Tidak ada, karena semuanya diperlukan untuk mengecek",
           ],
-          why: "Untuk mengecek login, situs harus menjalankan hash yang sama lagi: salt sama, pengaturan sama. Rahasianya cuma password, dan itu tidak ada di sana",
+          why: "Waktu login, situsnya harus membuat hash yang sama lagi, dan untuk itu perlu salt dan pengaturan yang sama. Keduanya tidak harus rahasia. Yang rahasia cuma password-nya, dan itu tidak ada di baris tersebut",
         },
         {
-          title: "Login yang lebih cepat",
+          title: "Perlukah login memakai hash yang lebih cepat?",
           question:
-            "Rekan setimmu ingin mengganti Argon2id dengan SHA-256 plus salt: SHA-256 belum pernah dibobol siapa pun, dan login jadi lebih cepat. Apa akibatnya di hari database-nya dicuri, dan apa ruginya hash lambat untuk penggunamu?",
+            "Rekan setimmu mau mengganti Argon2id dengan SHA-256 plus salt. Katanya SHA-256 belum pernah dibobol siapa pun, dan login jadi lebih cepat. Apa yang terjadi kalau database-nya dicuri? Lalu seberapa besar ruginya hash lambat untuk penggunamu?",
           sample:
-            "SHA-256 tidak perlu dibobol. Dengan tabel curian, pencuri tinggal menebak, dan hash yang cepat untuk kita juga cepat untuk dia: jutaan tebakan per detik di satu laptop. Salt memaksanya menebak orang per orang, tapi tidak memperlambat satu tebakan pun. Argon2id yang memperlambatnya. Orang yang login cuma perlu satu hash, jadi buat mereka itu cuma sekejap dan tidak terasa. Password yang sangat populer tetap akan ketemu, jadi aku akan menolaknya saat orang mendaftar.",
+            "Pencuri tidak perlu membobol SHA-256. Dengan tabel curian dia tinggal menebak, dan hash yang cepat untuk kita juga cepat untuk dia: jutaan percobaan per detik di satu laptop. Karena ada salt, dia harus menebak orang per orang, tapi setiap tebakannya tetap secepat itu. Argon2id membuat setiap tebakan jadi lambat. Orang yang login cuma perlu satu hash, jadi dia menunggu kurang dari sedetik dan hampir tidak terasa. Password yang sangat populer tetap akan ketemu, jadi aku akan menolaknya waktu orang mendaftar.",
         },
       ],
     },
     strong: {
-      title: "Apa yang membuatnya kuat",
-      summary: "Yang penting panjang, bukan aturan aneh",
+      title: "Apa yang membuat password kuat",
+      summary:
+        "Aturan pendaftaran mana yang membantu, dan mana yang cuma merepotkan",
       blocks: [
         {
-          title: "Trik semua orang",
-          body: "Minta huruf besar, angka, dan simbol, dan separuh dunia mengetik `Password1!`. Pencuri juga tahu trik itu. Yang benar-benar menolong: panjang, dan tidak ada di daftar password yang sudah dikenal. NIST, yang aturannya dipakai lembaga pemerintah AS, meminta 15 karakter kalau password satu-satunya pengaman, atau 8 kalau ada pengaman kedua. Aturan soal simbol malah dilarang.",
+          title: "Panjangnya lebih membantu daripada simbol",
+          body: "Banyak situs meminta huruf besar, angka, dan simbol. Akhirnya banyak orang melakukan hal yang sama dan mengetik sesuatu seperti `Password1!`. Pencuri tahu ini, jadi password seperti itu dicoba lebih dulu.\n\nAda dua hal lain yang memang membantu. Password yang panjang lebih sulit ditebak, karena kemungkinan yang harus dicoba jauh lebih banyak. Lalu password-nya jangan ada di daftar password yang sudah dikenal, karena pencuri mulai dari daftar itu.\n\nNIST membuat aturan untuk lembaga pemerintah AS. Aturannya: paling sedikit 15 karakter kalau password adalah satu-satunya pengaman akun. Kalau ada pengaman kedua, misalnya kode dari HP, 8 karakter cukup. Situs yang mengikuti NIST sama sekali tidak boleh mewajibkan simbol atau huruf besar.",
         },
         {
-          title: "Aturan yang menolong",
+          title: "Cek password baru",
           prompt:
-            "Di sini password adalah satu-satunya pengaman. Tulis isi `check` supaya mengembalikan `too short`, `too common`, atau `ok`. `common.includes(password)` bernilai true kalau password itu ada di daftar",
+            "Di situs ini password adalah satu-satunya pengaman. Tulis isi `check` dengan aturan dari langkah bacaan: kembalikan `too short`, `too common`, atau `ok`. Kalau password-nya pendek dan juga umum, kembalikan `too short`. `common.includes(password)` bernilai true kalau password itu ada di daftar",
           cases: [
             "panjangnya pas 15 karakter, huruf kecil semua",
             "kurang satu karakter, dengan huruf besar, angka, dan simbol",
           ],
           hints: [
-            "Ada dua alasan untuk menolak, sisanya boleh. Huruf besar dan simbol tidak berpengaruh di sini",
-            "Angkanya ada di langkah bacaan. Panjang sebuah teks bisa dilihat dengan .length",
+            "Ada dua alasan untuk menolak password, dan selain itu semuanya ok. Huruf besar dan simbol tidak berpengaruh di sini",
+            "Panjang minimalnya ada di langkah bacaan. Jumlah karakter sebuah teks bisa kamu dapat dengan .length",
             'Kalau password.length < 15, return "too short". Kalau common.includes(password), return "too common". Setelah itu, return "ok"',
           ],
         },
         {
-          title: "Mana yang paling tahan",
+          title: "Pilih password yang paling sulit ditebak",
           question:
-            "Pencuri menebak dengan daftar password bocor, nama, tanggal, dan semua trik umum seperti @ sebagai pengganti a. Mana yang paling lama bertahan?",
+            "Pencuri menebak dengan daftar password bocor, nama, tanggal, dan semua trik umum seperti @ sebagai pengganti a. Mana yang paling lama ditemukan?",
           options: [
             "P@ssw0rd!2026",
             "jangkar biola padang selasa",
             "Ana&Budi12081994",
           ],
-          why: "Empat kata yang dipilih acak jadi password panjang yang kecil sekali kemungkinannya ada di daftar, dan bisa diingat. Dua lainnya justru isi dari daftar seperti itu",
+          why: "Keempat kata itu dipilih secara acak, jadi gabungannya password panjang yang kecil sekali kemungkinannya ada di daftar. Password itu juga gampang diingat. Dua yang lain punya huruf besar, angka, dan simbol, tapi isinya kata umum yang hurufnya diganti, dan nama dengan tanggal. Daftar milik pencuri memang dibuat untuk yang seperti itu",
         },
         {
-          title: "Halaman pendaftaran",
+          title: "Aturan pendaftaran mana yang dipertahankan",
           question:
-            "Kamu mengambil alih halaman pendaftaran dengan semua aturan ini. Password satu-satunya pengaman. Mana yang tetap dipakai?",
+            "Kamu mengambil alih halaman pendaftaran dengan semua aturan ini. Password adalah satu-satunya pengaman. Aturan mana yang kamu pertahankan?",
           groups: ["Pertahankan", "Buang"],
           items: [
             {
               text: "Semua orang harus mengganti password tiap 90 hari",
-              why: "Orang cuma mengganti angka terakhirnya. Password baru diperlukan saat yang lama mungkin bocor, bukan karena bulannya berganti",
+              why: "Kebanyakan orang cuma mengganti angka terakhirnya. Password baru diperlukan kalau yang lama mungkin bocor, bukan karena waktunya sudah lewat",
             },
             {
               text: "Halamannya menolak password dari kebocoran yang sudah diketahui, dan menyebutkan alasannya",
-              why: "Itu yang pertama dicoba pencuri. Dan tanpa alasannya, orang cuma menambahkan angka 1",
+              why: "Pencuri mencoba yang itu lebih dulu. Lalu tanpa alasannya, orang cuma menambahkan angka 1 di belakangnya",
             },
             {
-              text: "Tidak bisa paste, supaya orang benar-benar mengetik sendiri",
-              why: "Itu menghalangi password manager, padahal password buatannya yang paling kuat",
+              text: "Paste dimatikan, jadi orang harus mengetik password-nya sendiri",
+              why: "Password manager jadi tidak bisa mengisinya, padahal password buatannya sangat kuat",
             },
             {
               text: "Paling banyak 16 karakter, supaya muat di database",
-              why: "Panjang hash-nya sama saja, baik password-nya pendek maupun panjang. Batas maksimalnya jangan di bawah 64 karakter",
+              why: "Panjang hash selalu sama, baik password-nya pendek maupun panjang, jadi pasti muat. Izinkan paling sedikit sampai 64 karakter",
             },
             {
               text: "Tombol untuk menampilkan apa yang kamu ketik",
-              why: "Password panjang gampang salah ketik. Kalau tidak ada yang mengintip, melihatnya itu menolong",
+              why: "Password yang panjang gampang salah ketik. Kalau tidak ada orang lain yang melihat, tombol ini membantu mengeceknya",
             },
             {
               text: "Spasi boleh, huruf seperti é dan ñ juga boleh",
-              why: "Orang jadi bisa merangkai kata dalam bahasanya sendiri. Hasilnya panjang tapi tidak sulit diingat",
+              why: "Orang bisa merangkai beberapa kata dari bahasanya sendiri. Hasilnya panjang, tapi tetap gampang diingat",
             },
           ],
-          hint: "Tanyakan ini untuk tiap kartu: apakah ini mendorong orang ke password yang lebih panjang dan tidak umum, atau ke trik?",
+          hint: "Tanyakan ini untuk setiap aturan: apakah orang jadi memilih password yang lebih panjang dan tidak umum, atau jadi memakai trik?",
         },
         {
-          title: "Bocor di tempat lain",
+          title: "Password yang sama di dua situs",
           question:
-            "Password Ana 24 karakter acak. Dia memakainya di tokomu, dan di forum yang menyimpannya sebagai teks biasa. Forum itu dibobol. Bagaimana dengan akunnya di tokomu?",
+            "Password Ana 24 karakter acak. Dia memakainya di tokomu, dan juga di forum yang menyimpannya sebagai teks biasa. Forum itu dibobol. Apakah akunnya di tokomu masih aman?",
           options: [
-            "Aman, 24 karakter acak tidak bisa ditebak",
-            "Terbuka, sampai tokomu memberinya salt baru",
-            "Terbuka, pencuri tinggal mengetiknya",
+            "Ya, 24 karakter acak tidak bisa ditebak",
+            "Tidak, sampai tokomu memberinya salt baru",
+            "Tidak, pencuri bisa login dengan password-nya",
           ],
-          why: "Sudah tidak ada yang perlu ditebak. Karena itu tiap situs perlu password sendiri, dan password manager layak dipakai: dia yang mengingat semuanya",
+          why: "Forum itu menyimpan password-nya sebagai teks biasa, jadi pencuri bisa membacanya dan tidak perlu menebak. Salt baru cuma mengubah hash-nya, dan password yang sama tetap berlaku. Jadi pakai password yang berbeda di setiap situs. Password manager bisa mengingat semuanya untukmu",
         },
       ],
     },
     reset: {
-      title: "Lupa password",
-      summary: "Link reset itu password untuk sebentar saja",
+      title: "Reset password yang terlupa",
+      summary: "Membuat link reset yang aman dikirim lewat email",
       blocks: [
         {
-          title: "Kunci cadangan lewat email",
-          body: "Link reset adalah kunci cadangan yang datang lewat email. Siapa pun yang memakainya bisa menentukan password baru, jadi selama masih berlaku, nilainya sama dengan password itu sendiri. Karena itu link yang baik panjang dan acak, cepat kedaluwarsa, dan cuma bisa dipakai sekali.",
+          title: "Link reset sama kuatnya dengan password",
+          body: "Waktu kamu lupa password, situsnya mengirim link reset lewat email. Di dalam link itu ada token, yaitu teks acak yang berbeda untuk setiap link. Siapa pun yang membuka link itu bisa membuat password baru tanpa tahu yang lama. Jadi selama masih berlaku, nilainya sama dengan password itu sendiri.\n\nKarena itu link reset yang baik punya tiga sifat. Token-nya panjang dan acak, jadi tidak bisa ditebak. Link-nya cepat kedaluwarsa, jadi email lama tidak berguna untuk pencuri. Lalu link-nya cuma bisa dipakai sekali, jadi tidak ada yang bisa memakainya lagi setelah kamu.\n\nDi gambar ini, kunci di dalam amplop adalah link reset, dan kotak suratnya adalah email Ana.",
         },
         {
-          title: "Cuma kunci yang masih baru",
+          title: "Terima link reset cuma satu kali",
           prompt:
-            "`change` jalan saat seseorang mengirim password baru lewat link reset. Tulis isinya: kembalikan `ask for a new link` kalau `now` sudah lewat dari `expires` atau link-nya pernah dipakai, dan `saved` kalau semuanya beres. Link yang sudah berhasil tidak boleh berlaku lagi",
+            "`change` jalan waktu seseorang mengirim password baru lewat link reset. Tulis isinya: kembalikan `ask for a new link` kalau `now` sudah lewat dari `expires` atau link-nya pernah dipakai. Kalau tidak, kembalikan `saved`, dan pastikan link yang sama tidak bisa dipakai lagi",
           cases: [
             "belum dipakai siapa pun, tapi sudah terlambat",
             "percobaan pertama terlambat, dan link milik orang lain masih berlaku",
           ],
           hints: [
-            "Ada dua alasan untuk menolak. Dan kalau diterima, ada yang harus berubah di link-nya",
-            "Lihat kedua pemanggilannya: link-nya sama. Dari mana yang kedua tahu soal yang pertama?",
+            "Ada dua alasan untuk menolak link-nya. Lalu kalau link-nya diterima, ada yang harus berubah di link itu",
+            "Kedua pemanggilan di contoh memakai link yang sama. Bagaimana pemanggilan kedua bisa tahu kalau link-nya sudah dipakai yang pertama?",
             'Kalau link.used || now > link.expires, return "ask for a new link". Lalu ubah link.used jadi true dan return "saved"',
           ],
         },
         {
-          title: "Akunnya tidak ada",
+          title: "Jawaban untuk alamat yang tidak terdaftar",
           question:
-            "Seseorang mengisi alamat email yang tidak punya akun di sini, lalu menekan Lupa password. Halamannya harus bilang apa?",
+            "Seseorang mengetik alamat email yang tidak punya akun di situsmu, lalu menekan Lupa password. Halamannya harus menulis apa?",
           options: [
             "Tidak ada akun dengan alamat ini",
-            "Periksa ejaannya dan coba lagi",
+            "Periksa alamatnya dan coba lagi",
             "Kalau akunnya ada, email sedang dikirim",
           ],
-          why: "Dua jawaban lain memberi tahu orang asing siapa yang punya akun di sini dan siapa yang tidak. Untuk klinik atau situs kencan, itu saja sudah kebocoran",
+          why: "Dari dua jawaban lainnya, orang tak dikenal bisa mencari tahu siapa yang punya akun di sini, satu alamat demi satu alamat. Untuk klinik atau situs kencan, itu saja sudah kebocoran. Jadi tampilkan kalimat yang sama untuk semua alamat, ada akunnya atau tidak",
         },
         {
           title: "Reset password yang lupa",
@@ -333,43 +348,44 @@ export const passwords: LessonTexts["paths"]["passwords"] = {
           why: "Link itu sama kuatnya dengan password, jadi situs memperlakukan token seperti password: yang disimpan cuma hash-nya. Hash yang cepat sudah cukup, karena token acak yang panjang tidak bisa ditebak. Pemeriksaannya terjadi sebelum password diganti, dan setelah itu link-nya tidak bisa dipakai lagi",
         },
         {
-          title: "Sudah di dalam",
+          title: "Kalau pencurinya sudah login",
           question:
             "Tadi malam pencuri login ke akun Ana. Pagi ini Ana membuat password baru lewat link reset. Apa lagi yang harus terjadi?",
           options: [
-            "Situsnya harus mengeluarkan semua yang sedang login di akun Ana",
+            "Situsnya harus me-logout semua yang sedang login di akun Ana",
             "Tidak ada, password yang dipakai pencuri sudah tidak berlaku",
             "Mulai sekarang Ana harus memakai alamat email lain",
           ],
-          why: "Password cuma dicek di pintu, dan pencurinya sudah di dalam. Kabari Ana lewat email juga, siapa tahu bukan dia yang me-reset",
+          why: "Situsnya cuma mengecek password waktu login. Pencurinya sudah login, jadi password baru tidak menghentikannya sampai situsnya mengakhiri login itu. Kabari Ana juga lewat email kalau password-nya diganti, siapa tahu yang me-reset orang lain",
         },
       ],
     },
     tries: {
-      title: "Terlalu banyak percobaan",
-      summary: "Perlambat tebakan tanpa mengunci pemiliknya",
+      title: "Batasi percobaan login yang salah",
+      summary:
+        "Memperlambat pencuri yang menebak, tanpa mengunci pemilik akunnya",
       blocks: [
         {
-          title: "Mengetuk pintu",
-          body: "Tanpa database-mu, pencuri cuma bisa menebak di form login, dan di sana kamu bisa menghitung. Jadi hitung percobaan yang salah di tiap akun, dan buat yang berikutnya menunggu sedikit lebih lama. Tapi jangan kunci pintunya selamanya setelah beberapa kali salah. Kedengarannya lebih aman, tapi sebentar lagi kamu lihat siapa yang sebenarnya dirugikan.",
+          title: "Hitung percobaan yang salah, lalu buat menunggu",
+          body: "Pencuri yang tidak punya database-mu harus menebak di halaman login-mu. Di sana setiap tebakan lewat server-mu, jadi kamu bisa menghitung yang salah dan memperlambatnya. Membatasi seberapa sering orang boleh mencoba namanya rate limiting.\n\nMisalnya, hitung percobaan salah yang berturut-turut di setiap akun, lalu buat waktu tunggu sebelum percobaan berikutnya makin lama. Pemilik akun yang salah ketik dua kali hampir tidak merasakannya. Pencuri yang mau mencoba ribuan password harus menunggu ribuan kali.\n\nAda situs yang langsung mengunci akunnya setelah beberapa kali salah. Kedengarannya lebih aman, tapi muncul masalah baru, dan itu kamu lihat di pelajaran ini. Waktu tunggu yang berakhir sendiri lebih baik.",
         },
         {
-          title: "Makin sering salah, makin lama menunggu",
+          title: "Buat waktu tunggunya makin lama",
           prompt:
-            "`fails` adalah jumlah percobaan salah berturut-turut di sebuah akun. Kembalikan berapa detik percobaan berikutnya harus menunggu. Tiga yang pertama gratis, tiap percobaan setelahnya menambah 30 detik, dan tidak pernah lebih dari satu jam",
+            "`fails` adalah jumlah percobaan salah berturut-turut di sebuah akun. Kembalikan berapa detik percobaan berikutnya harus menunggu. Sampai 3 percobaan salah, tidak perlu menunggu. Setiap percobaan salah setelah itu menambah 30 detik, dan waktu tunggunya tidak pernah lebih dari satu jam",
           cases: [
             "belum ada percobaan yang salah",
             "sudah ada 4, lalu 100",
             "waktu tunggunya baru saja mencapai satu jam",
           ],
           hints: [
-            "Ada tiga bagian: gratis, bertambah, dan paling lama",
-            "Dari 5 percobaan salah, 2 yang dihitung. Dan satu jam itu berapa detik?",
+            "Jawaban function ini ada tiga macam: tidak menunggu, waktu tunggu yang bertambah, dan waktu tunggu paling lama",
+            "Dari 5 percobaan salah, cuma 2 yang menambah detik. Lalu satu jam itu berapa detik?",
             "Kalau fails <= 3, return 0. Hitung (fails - 3) * 30. Kalau hasilnya lebih dari 3600, return 3600",
           ],
         },
         {
-          title: "Terkunci selamanya",
+          title: "Akun yang tetap terkunci",
           question:
             "Sebuah toko mengunci akun setelah 5 percobaan salah, sampai dibuka lagi oleh customer service. Apa yang bisa dilakukan orang yang cuma tahu alamat email Ana?",
           options: [
@@ -377,172 +393,172 @@ export const passwords: LessonTexts["paths"]["passwords"] = {
             "Masuk, begitu akunnya dibuka customer service",
             "Tidak ada, tanpa password Ana",
           ],
-          why: "Dia mengetik lima password salah, dan mengulanginya setelah Ana dibantu. Waktu tunggu memang berakhir sendiri, tapi bisa terus dipicu lagi. Jadi reset lewat email harus selalu bisa membukakan akun Ana",
+          why: "Dia mengetik lima password salah, dan akunnya terkunci. Begitu dibuka customer service, dia mengulanginya. Waktu tunggu memang berakhir sendiri, tapi bisa terus dipicu lagi juga. Jadi Ana harus selalu bisa masuk dengan reset lewat email",
         },
         {
-          title: "Masing-masing sekali",
+          title: "Satu percobaan salah di setiap akun",
           question:
-            "Tadi malam 20.000 akun masing-masing mendapat tepat satu percobaan salah, semuanya dalam satu jam. Penghitung di tiap akun diam saja. Apa yang paling mungkin terjadi?",
+            "Tadi malam 20.000 akun masing-masing mendapat tepat satu percobaan salah, semuanya dalam satu jam. Penghitung di setiap akun tidak memperlambat apa pun. Apa yang paling mungkin terjadi?",
           options: [
             "Banyak orang salah ketik dengan cara yang sama",
             "Seseorang mencoba satu password populer ke semua orang",
             "Bukan apa-apa, satu percobaan tidak berbahaya",
           ],
-          why: "Kalau satu dari seribu orang memakai password itu, 20 akun terbuka. Jadi hitung juga untuk seluruh situs dan untuk tiap alamat jaringan, dan tolak password populer saat orang mendaftar",
+          why: "Ini namanya password spraying. Kalau 1 dari 1.000 orang memakai password itu, 20.000 / 1.000 = 20 akun terbuka. Penghitung per akun tidak menyadarinya, jadi hitung juga percobaan salah di seluruh situs dan dari setiap alamat jaringan. Lalu tolak password populer waktu orang mendaftar",
         },
         {
-          title: "Apa gunanya batas",
+          title: "Serangan mana yang diperlambat waktu tunggu",
           question:
-            "Login dan halaman reset-mu membuat orang menunggu lebih lama setelah tiap percobaan salah. Mana yang jadi lebih lambat karenanya?",
+            "Di halaman login dan halaman reset-mu, orang harus menunggu makin lama setelah setiap percobaan salah. Serangan mana yang jadi lebih lambat karenanya?",
           groups: ["Melambat", "Tidak terpengaruh"],
           items: [
             {
               text: "Sebuah script mencoba 10.000 password populer di akun Ana",
-              why: "Setelah beberapa kali salah, tiap percobaan makan waktu. 10.000 percobaan perlu lebih dari setahun",
+              why: "Setelah beberapa kali salah, setiap percobaan baru harus menunggu. Mencoba semua 10.000 butuh lebih dari setahun",
             },
             {
-              text: "Pencuri menebak di rumahnya, dari tabel hash hasil curian",
-              why: "Dia tidak pernah datang ke login-mu, jadi tidak ada yang bisa dihitung. Di sana cuma hash dan password kuat yang menolong",
+              text: "Pencuri menebak di komputernya sendiri, dengan tabel hash hasil curian",
+              why: "Tebakan ini tidak pernah sampai ke situsmu, jadi tidak bisa dihitung. Yang menolong di sini cuma hash yang lambat dan password yang kuat",
             },
             {
               text: "Password bocor dari situs lain, dan Ana memakainya di sini juga",
-              why: "Percobaan pertamanya langsung benar. Penghitung cuma melihat percobaan yang salah",
+              why: "Percobaan pertamanya sudah benar, padahal penghitungnya cuma menghitung yang salah",
             },
             {
               text: "Teman lama mencoba nama hewan peliharaan Budi, satu per satu",
-              why: "Tidak penting siapa yang menebak atau caranya. Tiap kali meleset, percobaan berikutnya makin lama",
+              why: "Penghitungnya tidak melihat siapa yang menebak. Setelah setiap nama yang salah, percobaan berikutnya harus menunggu lebih lama",
             },
             {
               text: "Ana mengetik password di halaman yang cuma mirip halamanmu",
-              why: "Halaman itu bukan milikmu, jadi situsmu tidak melihat apa-apa. Pencuri langsung mendapat password yang benar",
+              why: "Halaman itu tidak ada di situsmu, jadi kamu tidak melihat percobaan apa pun. Pencuri langsung mendapat password yang benar",
             },
             {
-              text: "Seseorang mencoba semua kode mulai dari 000000 di halaman reset",
-              why: "Kode pendek bisa ditebak seperti password. Tapi itu bisa sampai sejuta percobaan, dan tiap kali meleset, yang berikutnya makin lama",
+              text: "Seseorang mencoba semua kode di halaman reset, mulai dari 000000",
+              why: "Kode enam angka ada sejuta, jadi ini butuh banyak percobaan salah. Setelah setiap percobaan, yang berikutnya harus menunggu lebih lama",
             },
           ],
-          hint: "Tanyakan ini untuk tiap kartu: apakah ini butuh banyak percobaan salah di situsmu sendiri?",
+          hint: "Tanyakan ini untuk setiap kartu: apakah ini butuh banyak percobaan salah di situsmu sendiri?",
         },
       ],
     },
     "second-lock": {
-      title: "Pengaman kedua",
-      summary: "Kode dari HP-mu, untuk saat password-nya sudah diketahui orang",
+      title: "Tambahkan kode dari HP",
+      summary: "Pengaman kedua, untuk saat password-nya sudah diketahui orang",
       blocks: [
         {
-          title: "Dua jam tangan",
-          body: "Password yang sudah bocor langsung benar di percobaan pertama. Jadi tambahkan pengaman kedua: kode dari aplikasi di HP-mu. Bayangkan dua mata-mata dengan buku sandi dan jam tangan yang sama. Sejak dipasang, HP dan situs menyimpan rahasia yang sama, lalu masing-masing menggabungkannya dengan waktu saat itu. Jadi kodenya sama, dan berganti tiap 30 detik.",
+          title: "Kenapa HP dan situsnya punya kode yang sama",
+          body: "Pencuri yang punya password bocor langsung benar di percobaan pertama. Jadi banyak situs memakai pengaman kedua: selain password, kamu mengetik kode dari aplikasi di HP. Ini namanya two-factor authentication, atau 2FA.\n\nWaktu kamu mengaktifkannya, situs dan aplikasinya menyimpan rahasia yang sama. Biasanya kamu memindai kode QR untuk itu. Waktu login, keduanya menghitung kode dari rahasia itu dan waktu saat itu. Rahasianya sama dan waktunya sama, jadi kodenya juga sama. Setiap 30 detik kodenya berganti.\n\nOrang yang cuma punya password-mu tidak punya rahasianya, jadi dia tidak bisa menghitung kodenya.",
         },
         {
-          title: "Angka yang sama di dua sisi",
+          title: "Ubah waktu jadi nomor slot",
           prompt:
-            "Waktu dipotong jadi slot 30 detik, dan selama satu slot kodenya tetap sama. `now` dalam detik. Kembalikan nomor slot-nya, mulai dari 0. `Math.floor` membulatkan ke bawah",
+            "Aplikasi dan situsnya memotong waktu jadi slot 30 detik, dan selama satu slot kodenya tetap sama. `now` adalah waktu dalam detik. Kembalikan nomor slot untuk waktu itu, dan slot pertama nomornya 0. `Math.floor` membulatkan ke bawah",
           cases: ["slot-nya baru saja habis", "jamnya baru mulai"],
           hints: [
-            "Berapa slot 30 detik yang utuh di dalam now?",
-            "Bagi now dengan 30. Untuk situsnya hasilnya 2.63, padahal nomor slot itu bilangan bulat",
+            "Sampai waktu itu, sudah berapa slot 30 detik yang utuh lewat?",
+            "Bagi now dengan 30. Untuk situsnya hasilnya sekitar 2.63, padahal nomor slot harus bilangan bulat",
             "Return Math.floor dari now / 30",
           ],
         },
         {
-          title: "Di pesawat",
+          title: "HP yang tidak punya koneksi",
           question:
-            "HP Ana tidak punya koneksi sama sekali. Dia membuka aplikasinya, karena mau login di laptop. Apa yang muncul?",
+            "Ana sedang di pesawat. HP-nya tidak punya koneksi, tapi laptopnya tersambung ke wifi. Dia mau login di laptop dan membuka aplikasi di HP-nya. Apa yang muncul?",
           options: [
             "Tidak ada, aplikasinya harus minta kode ke situsnya",
-            "Kode yang benar, aplikasinya cuma perlu rahasianya dan waktu",
-            "Kode terakhir dari sebelumnya, dan itu sudah terlalu lama",
+            "Kode yang benar, aplikasinya cuma perlu rahasianya dan waktu saat itu",
+            "Kode terakhir dari sebelumnya, dan sekarang sudah kedaluwarsa",
           ],
-          why: "HP dan situs menghitungnya sendiri-sendiri. Jadi siapa pun yang mendapat rahasianya juga punya kodenya. Dan simpan kode cadangan dari situsnya, untuk saat HP-mu hilang",
+          why: "Aplikasinya punya rahasianya, dan HP-nya punya jam. Itu sudah cukup untuk menghitung kodenya, jadi aplikasinya tidak pernah bertanya ke situs. Artinya, siapa pun yang mendapat rahasianya juga bisa membuat kodenya. Simpan kode cadangan yang diberikan situsnya, untuk saat HP-mu hilang",
         },
         {
-          title: "Tiruan yang sangat mirip",
+          title: "Halaman palsu yang meneruskan kodenya",
           question:
-            "Ana sampai di halaman yang persis seperti banknya. Dia mengetik password dan kodenya. Halaman itu langsung meneruskan keduanya ke bank yang asli. Apakah pengaman kedua menyelamatkannya?",
+            "Ana membuka halaman yang persis seperti banknya, padahal itu milik pencuri. Dia mengetik password dan kodenya. Halaman itu langsung mengirim keduanya ke bank yang asli. Apakah pengaman kedua melindunginya?",
           options: [
             "Ya, kodenya cuma berlaku sekali",
             "Tidak, sekarang pencuri tahu rahasia di aplikasinya",
             "Tidak, pencuri memakai kodenya sebelum kedaluwarsa",
           ],
-          why: "Kode menunjukkan bahwa dia diketik tepat waktu, bukan di halaman mana. Pengaman ini tetap menghentikan orang yang cuma punya password. Yang juga bisa menghentikan halaman palsu namanya passkey",
+          why: "Kode itu cuma membuktikan bahwa kodenya diketik tepat waktu. Kodenya tidak memberi tahu di halaman mana, jadi bank juga menerimanya dari pencuri. Rahasia di aplikasinya tetap aman, karena Ana cuma mengetik kode. Pengaman kedua ini tetap menghentikan orang yang cuma punya password. Yang juga bisa menghentikan halaman palsu seperti ini namanya passkey",
         },
       ],
     },
     "checkpoint-basic": {
       title: "Login paduan suara",
-      summary: "Periksa login buatan sendiri sebelum dibuka",
+      summary: "Periksa login buatan sendiri sebelum dipakai 300 orang",
       blocks: [
         {
-          title: "Hasil kerja semalam",
-          body: "Paduan suara dengan 300 penyanyi menaruh lagu-lagunya di internet, di balik login. Salah satu penyanyi membuatnya dalam semalam, dan memintamu memeriksanya sebelum hari Minggu. Password satu-satunya pengaman di sana. Ada bagian yang sudah baik, ada yang bisa merugikan orang. Kamu yang mencari tahu mana yang mana.",
+          title: "Login yang dibuka hari Minggu",
+          body: "Paduan suara dengan 300 penyanyi menaruh lagu-lagunya di internet, di balik login. Salah satu penyanyi membuat login itu dalam semalam, dan hari Minggu sudah dibuka. Password adalah satu-satunya pengaman.\n\nPenyanyi itu memintamu memeriksanya dulu, karena ada bagian yang sudah baik dan ada yang bisa merugikan anggotanya. Masalah terbesarnya, sekarang password disimpan sebagai teks biasa.\n\nKamu menulis cara menyimpan password baru, memutuskan bagian lain mana yang harus diubah, dan menulis pengecekan untuk kode reset. Setelah itu muncul sesuatu dari situs lama paduan suara ini, dan kamu menjelaskan apa yang harus dilakukan.",
         },
         {
-          title: "Apa yang disimpan",
+          title: "Simpan password anggota baru",
           prompt:
-            "Sekarang password disimpan apa adanya. Tulis isi `signUp`: kembalikan `too short` kalau jumlah karakternya kurang dari yang diminta NIST tanpa pengaman kedua, dan kalau tidak, kembalikan object dengan `name`, `salt`, dan `hash`. Di dalam hash, salt-nya di depan. Daftar password yang sudah dikenal ditambahkan orang lain nanti",
+            "Tulis isi `signUp`. Kembalikan `too short` kalau jumlah karakter password-nya kurang dari yang diminta NIST tanpa pengaman kedua. Kalau tidak, kembalikan object dengan `name`, `salt`, dan `hash`. Hash-nya dibuat dari salt yang diikuti password, dan password-nya sendiri tidak disimpan. Daftar password yang sudah dikenal ditambahkan orang lain nanti",
           cases: [
             "panjang password Siti pas di batasnya",
             "password-nya kurang satu karakter",
           ],
           hints: [
-            "Putuskan dulu apakah password-nya cukup baik. Baru buat yang akan masuk ke database",
+            "Putuskan dulu apakah password-nya cukup panjang. Setelah itu buat object yang masuk ke database",
             "Berapa karakter yang diperlukan kalau tidak ada pengaman kedua? Dan apa yang ikut di-hash selain password?",
             'Kalau password.length < 15, return "too short". Lalu return object berisi name, salt, dan hash: slowHash(salt + password)',
           ],
         },
         {
-          title: "Sisanya",
+          title: "Putuskan apa lagi yang harus diubah",
           question:
-            "Ini hal lain yang kamu temukan. Mana yang harus diubah sebelum hari Minggu?",
+            "Kamu juga menemukan hal-hal ini di login-nya. Mana yang harus diubah sebelum hari Minggu?",
           groups: ["Ubah", "Biarkan"],
           items: [
             {
               text: "Salt-nya ada di tabel yang sama dengan hash-nya",
-              why: "Di sanalah salt diperlukan saat mengecek login. Salt bukan rahasia, gunanya cuma membuat tiap hash berbeda",
+              why: "Situsnya butuh salt di sebelah hash untuk mengecek login. Salt bukan rahasia, gunanya cuma membuat setiap hash berbeda",
             },
             {
               text: "Setelah 5 percobaan salah, akun terkunci sampai ketua paduan suara membukanya",
-              why: "Siapa pun yang tahu alamat email penyanyi bisa menghalanginya masuk. Waktu tunggu yang bertambah, ditambah reset lewat email yang tetap jalan, sudah cukup",
+              why: "Siapa pun yang tahu alamat email penyanyi bisa menguncinya. Waktu tunggu yang bertambah, dengan reset lewat email yang tetap jalan, sudah cukup",
             },
             {
               text: "Link reset cuma bisa dipakai sekali, tapi tidak pernah kedaluwarsa",
-              why: "Tiap email lama dengan link yang belum dipakai tetap jadi kunci cadangan, juga untuk orang yang masuk ke email itu tahun depan",
+              why: "Setiap email lama dengan link yang belum dipakai masih bisa membuka akunnya. Orang yang masuk ke email itu tahun depan bisa memakainya",
             },
             {
               text: "Siapa saja bisa meminta reset password seorang penyanyi, paling banyak tiga kali sejam",
-              why: "Link-nya cuma dikirim ke email penyanyi itu sendiri, jadi yang meminta tidak melihat apa-apa. Dan batasnya mencegah email-nya kebanjiran",
+              why: "Link-nya dikirim ke email penyanyi itu sendiri, jadi yang meminta tidak pernah melihatnya. Lalu batasnya mencegah email itu kebanjiran",
             },
             {
               text: 'Untuk alamat yang tidak dikenal, halaman Lupa password menjawab "Maaf, kamu bukan anggota kami"',
-              why: "Orang asing jadi tahu siapa yang anggota dan siapa yang bukan. Jawabannya harus sama untuk semua alamat",
+              why: "Dengan cara ini orang tak dikenal bisa mencari tahu siapa yang jadi anggota. Jawabannya harus sama untuk semua alamat",
             },
             {
               text: "Password seorang penyanyi berisi 40 huruf kecil dan spasi, tanpa angka atau huruf besar",
-              why: "Yang penting panjangnya, dan ini lebih dari cukup. Aturan soal simbol cuma mendorong orang ke trik yang itu-itu saja",
+              why: "Yang paling penting panjangnya, dan 40 karakter itu banyak. Aturan soal simbol cuma membuat orang memakai trik yang itu-itu saja",
             },
           ],
-          hint: "Tanyakan ini untuk tiap kartu: siapa yang bisa berbuat jahat dengannya, dan kepada siapa?",
+          hint: "Tanyakan ini untuk setiap kartu: apakah ada yang bisa merugikan anggota dengan ini, dan bagaimana caranya?",
         },
         {
-          title: "Kode reset",
+          title: "Cek kode untuk reset",
           prompt:
-            "Penyanyi juga bisa mendapat kode enam angka lewat email. Tulis isi `use`. Kalau `now` sudah lewat dari `expires`, atau sudah ada 5 percobaan salah, kembalikan `ask for a new code`. Kode yang benar menghasilkan `saved`. Yang salah dihitung di `fails` dan menghasilkan `wrong code`. Sisanya sudah beres: kode yang terpakai dibuang, yang disimpan cuma hash-nya, dan kode baru tidak memberi jatah percobaan baru",
+            "Penyanyi juga bisa me-reset dengan kode enam angka dari email. Tulis isi `use`. Kalau `now` sudah lewat dari `expires`, atau sudah ada 5 percobaan salah, kembalikan `ask for a new code`. Untuk kode yang benar, kembalikan `saved`. Untuk kode yang salah, tambahkan ke `fails` dan kembalikan `wrong code`. Bagian lain situsnya sudah beres: kode yang terpakai dibuang, yang disimpan cuma hash kodenya, dan kode baru tidak memberi jatah percobaan baru",
           cases: [
             "percobaan pertama salah dan yang kedua benar",
             "kodenya benar, tapi terlambat",
           ],
           hints: [
-            "Bahkan sebelum melihat kodenya, ada dua alasan untuk berhenti",
-            "Contohnya mulai dengan 4 percobaan salah. Yang kelima juga salah, jadi setelah itu kode yang benar pun sudah terlambat",
+            "Ada dua alasan untuk berhenti sebelum kodenya dibandingkan",
+            "Contohnya mulai dengan 4 percobaan salah, dan pemanggilan pertama jadi yang kelima. Jadi pemanggilan kedua harus menjawab apa, walau kodenya benar?",
             'Kalau now > reset.expires || reset.fails >= 5, berhenti. Kalau typed === reset.code, return "saved". Selain itu tambah reset.fails dengan 1 dan return "wrong code"',
           ],
         },
         {
-          title: "Backup yang terbuka",
+          title: "Backup lama terbuka untuk semua orang",
           question:
-            "Hari Sabtu kamu tahu bahwa backup situs lama paduan suara ini terbuka untuk semua orang selama berminggu-minggu: nama, salt, dan hash SHA-256 yang sudah diberi salt. Penyanyi yang membuatnya bilang: tenang, sudah di-hash dan diberi salt. Apa yang keliru, dan apa yang harus terjadi sekarang, di situs ini dan untuk 300 anggotanya?",
+            "Hari Sabtu kamu tahu bahwa backup situs lama paduan suara ini terbuka untuk semua orang selama berminggu-minggu. Isinya nama, salt, dan hash SHA-256 yang sudah diberi salt. Penyanyi yang membuatnya bilang: tenang, sudah di-hash dan diberi salt. Kenapa ini tetap jadi masalah? Lalu apa yang harus terjadi sekarang, di situs ini dan untuk 300 anggotanya?",
           sample:
-            "Salt cuma memaksa pencuri menebak orang per orang. SHA-256 begitu cepat sehingga dia tetap bisa mencoba jutaan password per detik, jadi semua password yang pendek atau populer akan ketemu. Aku akan menutup akses ke backup itu, menonaktifkan semua password lama supaya semua orang membuat yang baru, dan menyimpan yang baru dengan Argon2id. Dan kalau password lamanya dipakai di tempat lain, misalnya email, itu yang harus diganti lebih dulu, karena di sanalah pencuri mencobanya berikutnya.",
+            "Salt cuma memaksa pencuri menebak orang per orang. SHA-256 begitu cepat sehingga dia tetap bisa mencoba jutaan password per detik, jadi password yang pendek dan yang populer akan ketemu. Pertama, aku akan menutup akses ke backup itu. Lalu semua password lama aku nonaktifkan, supaya semua orang membuat yang baru, dan yang baru disimpan dengan Argon2id. Anggota yang memakai password lamanya di tempat lain, misalnya untuk email, harus menggantinya di sana juga, karena di situlah pencuri mencobanya berikutnya.",
         },
       ],
     },
