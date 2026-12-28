@@ -412,7 +412,7 @@ const TRIES = Object.assign(
 const tried = new Set()
 // Comments in exercises that nobody translated yet.
 const stillEnglish = new Set()
-const said = new Set(Object.values(lessons.comments))
+const translated = new Set(Object.values(lessons.comments))
 
 let steps = 0
 let graded = 0
@@ -498,7 +498,7 @@ for (const [p, path] of english.paths.entries()) {
           const words = strip(
             ["py"].includes(block.lang) ? line.replace(PYTHON, " ") : line
           )
-          if (!said.has(line) && ENGLISH.test(words))
+          if (!translated.has(line) && ENGLISH.test(words))
             stillEnglish.add(`${where}: ${line}`)
         }
       // Folded code is only hidden, so it has to be the start of what's on screen.
