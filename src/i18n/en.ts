@@ -224,14 +224,16 @@ export const en = {
   quiz: { tryAnother: "Try another" },
 
   sort: {
-    pick: "Pick a group for the raised card",
-    move: "Press a card to move it",
+    pick: "Drag a card into a group, or press a group for the raised card",
+    move: "Drag a card to move it, or press it",
+    takeOut: "Take it out of its group",
     count: (right: number, total: number) => `${right} of ${total} are right.`,
     doubt: "Move the ones you doubt",
     again: "Sort the others again",
     all: (total: number) => `All ${total} are right`,
     // Only spoken by screen readers.
     put: (group: string) => `Put in ${group}.`,
+    out: "Taken out of its group.",
     next: (card: string) => `Next: ${card}`,
     allSorted: "All sorted, now check",
     sameAgain: "The same as your last check, so move another one",

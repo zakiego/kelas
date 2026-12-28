@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react"
-import { CheckIcon, XIcon } from "lucide-react"
+import { CheckIcon, GripVerticalIcon, Undo2Icon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useDraft } from "@/hooks/use-draft"
+import { useDrag } from "@/hooks/use-drag"
 import { useUi } from "@/i18n"
 import { GivenRepo } from "./given-repo"
 import { NoHints } from "./no-hints"
@@ -40,11 +41,17 @@ const FIT = {
   3: "[--fit:0.7] sm:[--fit:0.325]",
 }
 const TINT =
-  "[--tint:color-mix(in_oklab,oklch(0.7_0.13_var(--hue))_13%,var(--card))] [--line:color-mix(in_oklab,oklch(0.7_0.13_var(--hue))_45%,var(--card))]"
+  "[--tint:color-mix(in_oklab,oklch(0.7_0.13_var(--hue))_13%,var(--card))] [--line:color-mix(in_oklab,oklch(0.7_0.13_var(--hue))_45%,var(--card))] [--edge:color-mix(in_oklab,oklch(0.7_0.13_var(--hue))_75%,var(--foreground))]"
+
+// Where a card goes that's dragged out of its group again.
+const OUT = -1
+// How far next to a column a card can be let go and still land in it.
+const ROOM = 16
 
 // The learner sorts cards into named groups. One card is raised, and pressing a group
-// sends it there and raises the next one, so sorting is one press a card. Cards keep
-// their row and only move sideways, so nothing jumps under a finger.
+// sends it there and raises the next one, so sorting is one press a card. Any card can
+// be dragged to a group too. Cards keep their row and only move sideways, so nothing
+// jumps under a finger.
 export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
   const { onDone, solo } = props
   const { groups, items } = block
@@ -52,6 +59,7 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
   const t = ui.sort
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
+  const n = groups.length
   const answers: Sorted = items.map((item) => item.group)
 
   const draft = useDraft({
@@ -85,7 +93,7 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
   // What a press did, for screen readers. The number makes the same words twice in a
   // row two messages.
   const [said, setSaid] = useState({ n: 0, text: "" })
-  const say = (text: string) => setSaid(({ n }) => ({ n: n + 1, text }))
+  const say = (text: string) => setSaid((was) => ({ n: was.n + 1, text }))
   const result = useRef<HTMLParagraphElement>(null)
 
   // On a phone the next card can be behind the bar, and so can Check. Only a press
@@ -108,10 +116,17 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
 
   const put = (group: number) => {
     if (held < 0 || solved) return
-    const next = picks.with(held, group)
-    const after = next.indexOf(null, held)
-    const up = after < 0 ? next.indexOf(null) : after
     pressed.current = true
+    place(held, group)
+  }
+
+  // Null takes the card out of its group.
+  const place = (card: number, group: number | null) => {
+    const next = picks.with(card, group)
+    const after = next.indexOf(null, card)
+    const free = after < 0 ? next.indexOf(null) : after
+    // Dragging another card leaves the raised one alone.
+    const up = held < 0 || held === card ? free : held
     setPicks(next)
     setHeld(up)
     const then =
@@ -120,9 +135,32 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
         : writeSort(next) === last?.sort
           ? t.sameAgain
           : t.allSorted
-    say(`${t.put(groups[group])} ${then}`)
+    say(`${group === null ? t.out : t.put(groups[group])} ${then}`)
     draft.save({ text: writeSort(next), wrongs })
   }
+
+  // A group is its whole column, from its name down to the last card.
+  const heads = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLUListElement>(null)
+  const tray = useRef<HTMLDivElement>(null)
+  const { drag, grab } = useDrag<number>({
+    spotAt: (x, y, card) => {
+      const top = heads.current?.getBoundingClientRect().top ?? 0
+      const box = list.current?.getBoundingClientRect()
+      const out = tray.current?.getBoundingClientRect()
+      if (!box || !out || x < box.left - ROOM || x > box.right + ROOM)
+        return null
+      if (picks[card] !== null && y >= out.top && y <= out.bottom + ROOM)
+        return OUT
+      if (y < top - ROOM || y > box.bottom + ROOM) return null
+      const at = Math.floor(((x - box.left) / box.width) * n)
+      return Math.max(0, Math.min(n - 1, at))
+    },
+    onDrop: (card, spot) => {
+      const group = spot === OUT ? null : spot
+      if (group !== picks[card]) place(card, group)
+    },
+  })
 
   const check = () => {
     if (!ready || solved) return
@@ -155,7 +193,6 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
     draft.save({ text: writeSort(next), wrongs: tried })
   }
 
-  const n = groups.length
   const marked = Object.keys(marks).length > 0
 
   return (
@@ -177,7 +214,10 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
       )}
       {/* The groups and what the last check said stay in view while a phone scrolls
           through the cards. */}
-      <div className="top-0 z-10 -mx-1 mt-1 bg-background px-1 pt-2 pb-2 [@media(height>=32rem)]:sticky">
+      <div
+        ref={heads}
+        className="top-0 z-10 -mx-1 mt-1 bg-background px-1 pt-2 pb-2 [@media(height>=32rem)]:sticky"
+      >
         <div className={cn("flex justify-between gap-2 sm:gap-0", FIT[n])}>
           {groups.map((name, g) =>
             solved ? (
@@ -190,6 +230,7 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
                 variant="outline"
                 data-group={g}
                 data-group-button
+                data-over={drag?.over === g || undefined}
                 aria-disabled={held < 0}
                 aria-describedby={held < 0 ? `${id}-how` : `${id}-${held}`}
                 onClick={() => put(g)}
@@ -197,7 +238,7 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
                   HEAD,
                   LOOK[n],
                   TINT,
-                  "whitespace-normal transition-[scale,filter,opacity] duration-150 hover:bg-(--tint) active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 aria-disabled:opacity-60 aria-disabled:active:scale-100 [@media(hover:hover)]:hover:brightness-[0.97]"
+                  "whitespace-normal transition-[scale,filter,opacity,border-color] duration-150 hover:bg-(--tint) active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 aria-disabled:opacity-60 aria-disabled:active:scale-100 data-over:border-(--edge) data-over:opacity-100 [@media(hover:hover)]:hover:brightness-[0.97]"
                 )}
               >
                 {name}
@@ -209,7 +250,8 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
           ref={result}
           id={`${id}-how`}
           tabIndex={-1}
-          className="mt-2 text-[0.8125rem] text-muted-foreground outline-none"
+          // Room for the longest line, so the cards don't move when it changes.
+          className="mt-2 text-[0.8125rem] text-muted-foreground outline-none max-sm:min-h-[2lh]"
         >
           {solved ? (
             <span className="flex items-center gap-1.5 font-semibold text-foreground">
@@ -235,98 +277,137 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
         </p>
       </div>
 
-      <ul className={cn("mt-1 flex flex-col gap-2", FIT[n])}>
-        {items.map((item, i) => {
-          const group = picks[i]
-          const mark = solved || marks[i]
-          const fixed = solved || marks[i] === true
-          const state =
-            mark === true
-              ? t.isRight
-              : mark === false && group === null
-                ? t.isWrong
-                : i === held
-                  ? t.raised
-                  : ""
-          const text = (
-            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-              <RichText text={item.text} />
-              <span className="sr-only">
-                {`, ${group === null ? t.waiting : t.inGroup(groups[group])}${state && `, ${state}`}`}
+      <div className="relative mt-1">
+        {/* Where a card can land, drawn while one is dragged. */}
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-x-0 -top-1 -bottom-2 flex justify-between gap-2 opacity-0 transition-opacity duration-150 sm:gap-0",
+            drag && "opacity-100",
+            FIT[n]
+          )}
+        >
+          {groups.map((_, g) => (
+            <span
+              key={g}
+              data-group={g}
+              data-over={drag?.over === g || undefined}
+              className={cn(
+                "flex-1 rounded-2xl border border-dashed border-(--line) transition-[background-color,border-color] duration-150 data-over:border-solid data-over:border-(--edge) data-over:bg-(--tint) sm:max-w-[calc(100%*var(--fit))]",
+                LOOK[n],
+                TINT
+              )}
+            />
+          ))}
+        </div>
+        <ul ref={list} className={cn("relative flex flex-col gap-2", FIT[n])}>
+          {items.map((item, i) => {
+            const group = picks[i]
+            const mark = solved || marks[i]
+            const fixed = solved || marks[i] === true
+            const state =
+              mark === true
+                ? t.isRight
+                : mark === false && group === null
+                  ? t.isWrong
+                  : i === held
+                    ? t.raised
+                    : ""
+            const text = (
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                <RichText text={item.text} />
+                <span className="sr-only">
+                  {`, ${group === null ? t.waiting : t.inGroup(groups[group])}${state && `, ${state}`}`}
+                </span>
               </span>
-            </span>
-          )
-          return (
-            <li key={i} className="flex">
-              <div
-                data-card
-                data-group={group ?? undefined}
-                data-held={i === held || undefined}
-                // A draft puts cards in their group before React is here.
-                suppressHydrationWarning
-                className={cn(
-                  "w-[calc(100%*var(--fit))] translate-x-[calc(var(--at)*(100%/var(--fit)-100%))] rounded-xl border border-dashed border-foreground/25 bg-card text-sm transition-[translate,background-color,border-color,box-shadow] duration-250 ease-[cubic-bezier(.23,1,.32,1)] [--at:0.5]",
-                  "data-held:border-solid data-held:border-foreground/60 data-held:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_16px_-4px_rgb(0_0_0/0.16)]",
-                  "data-group:border-solid data-group:bg-(--tint)",
-                  "data-group:not-data-held:border-(--line)",
-                  REACH,
-                  TINT,
-                  LOOK[n]
-                )}
-              >
-                {fixed ? (
-                  <p id={`${id}-${i}`} className={FACE}>
-                    {text}
-                    <CheckIcon
-                      aria-hidden="true"
-                      className="mt-0.5 size-4 shrink-0 text-ok"
-                      strokeWidth={2.5}
-                    />
-                  </p>
-                ) : (
-                  <Button
-                    id={`${id}-${i}`}
-                    variant="ghost"
-                    aria-pressed={i === held}
-                    onClick={(e) => {
-                      setHeld(i)
-                      // From the keyboard, the groups are the next thing to press.
-                      if (e.detail === 0)
-                        root.current
-                          ?.querySelectorAll<HTMLElement>("[data-group-button]")
-                          [group ?? 0].focus()
-                    }}
-                    className={cn(
-                      FACE,
-                      REACH,
-                      "h-auto w-full justify-start rounded-[inherit] text-left font-normal whitespace-normal hover:bg-transparent active:not-aria-[haspopup]:translate-y-0"
-                    )}
-                  >
-                    {text}
-                    {mark === false && group === null && (
-                      <XIcon
+            )
+            return (
+              <li key={i} className="flex">
+                <div
+                  data-card
+                  data-drag={drag?.id === i || undefined}
+                  {...(!fixed && grab(i))}
+                  data-group={group ?? undefined}
+                  data-held={i === held || undefined}
+                  // A draft puts cards in their group before React is here.
+                  suppressHydrationWarning
+                  className={cn(
+                    "relative w-[calc(100%*var(--fit))] translate-x-[calc(var(--at)*(100%/var(--fit)-100%))] rounded-xl border border-dashed border-foreground/25 bg-card text-sm transition-[translate,scale,background-color,border-color,box-shadow] duration-250 ease-[cubic-bezier(.23,1,.32,1)] [--at:0.5]",
+                    "data-held:border-solid data-held:border-foreground/60 data-held:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_16px_-4px_rgb(0_0_0/0.16)]",
+                    "data-group:border-solid data-group:bg-(--tint)",
+                    !fixed &&
+                      "cursor-grab touch-pan-y select-none [-webkit-touch-callout:none]",
+                    "data-drag:z-20 data-drag:scale-[1.02] data-drag:cursor-grabbing data-drag:border-solid data-drag:border-foreground/60 data-drag:shadow-[0_2px_4px_rgb(0_0_0/0.08),0_14px_28px_-6px_rgb(0_0_0/0.28)]",
+                    "data-group:not-data-held:border-(--line)",
+                    REACH,
+                    TINT,
+                    LOOK[n]
+                  )}
+                >
+                  {fixed ? (
+                    <p id={`${id}-${i}`} className={FACE}>
+                      {/* Where the grip was, so the words stay where they are. */}
+                      <CheckIcon
                         aria-hidden="true"
-                        className="mt-0.5 size-4 shrink-0 text-bad"
+                        className="mt-0.5 -ml-1 size-4 shrink-0 text-ok"
                         strokeWidth={2.5}
                       />
-                    )}
-                  </Button>
-                )}
-                {mark !== undefined && (
-                  <p
-                    className={cn(
-                      !done && "animate-rise",
-                      "px-3 pb-2.5 text-[0.8125rem] text-foreground/70"
-                    )}
-                  >
-                    <RichText text={item.why} />
-                  </p>
-                )}
-              </div>
-            </li>
-          )
-        })}
-      </ul>
+                      {text}
+                    </p>
+                  ) : (
+                    <Button
+                      id={`${id}-${i}`}
+                      variant="ghost"
+                      aria-pressed={i === held}
+                      onClick={(e) => {
+                        setHeld(i)
+                        // From the keyboard, the groups are the next thing to press.
+                        if (e.detail === 0)
+                          root.current
+                            ?.querySelectorAll<HTMLElement>(
+                              "[data-group-button]"
+                            )
+                            [group ?? 0].focus()
+                      }}
+                      className={cn(
+                        FACE,
+                        REACH,
+                        "touch-[inherit] h-auto w-full cursor-[inherit] justify-start rounded-[inherit] text-left font-normal whitespace-normal hover:bg-transparent active:not-aria-[haspopup]:translate-y-0"
+                      )}
+                    >
+                      <span
+                        data-grip
+                        aria-hidden="true"
+                        className="-my-2.5 -mr-2 -ml-3 flex w-8 shrink-0 touch-none self-stretch py-3 pl-2 text-muted-foreground/70 transition-colors duration-150 in-data-drag:text-foreground [@media(hover:hover)]:group-hover/button:text-foreground"
+                      >
+                        <GripVerticalIcon className="size-4" />
+                      </span>
+                      {text}
+                      {mark === false && group === null && (
+                        <XIcon
+                          aria-hidden="true"
+                          className="mt-0.5 size-4 shrink-0 text-bad"
+                          strokeWidth={2.5}
+                        />
+                      )}
+                    </Button>
+                  )}
+                  {mark !== undefined && (
+                    <p
+                      className={cn(
+                        !done && "animate-rise",
+                        "pr-3 pb-2.5 pl-8 text-[0.8125rem] text-foreground/70"
+                      )}
+                    >
+                      <RichText text={item.why} />
+                    </p>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
 
       {!solved && (
         <div
@@ -348,6 +429,24 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
               ? wrongs.length > 0 && <NoHints />
               : wrongs.length >= HINT_AT && block.hint}
           </p>
+        </div>
+      )}
+      {!solved && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none sticky bottom-20 z-10 h-0"
+        >
+          <div
+            ref={tray}
+            data-over={drag?.over === OUT || undefined}
+            className={cn(
+              "absolute inset-x-0 bottom-0 flex h-10 items-center justify-center gap-2 rounded-xl border border-dashed border-foreground/40 bg-background text-[0.8125rem] font-medium text-muted-foreground opacity-0 transition-[opacity,background-color,border-color,color] duration-150 data-over:border-solid data-over:border-foreground/60 data-over:bg-muted data-over:text-foreground",
+              drag && picks[drag.id] !== null && "opacity-100"
+            )}
+          >
+            <Undo2Icon className="size-4" />
+            {t.takeOut}
+          </div>
         </div>
       )}
       <div className="sr-only" aria-live="polite">
