@@ -1,3 +1,5 @@
+import { go, goPacks } from "./go"
+import { fixImports } from "./go-imports"
 import { FAIL_RUNTIME, faultText, type Fault } from "./fault"
 import { git } from "./git-steps"
 import { PAGE_RUNTIME } from "./page-lite"
@@ -138,6 +140,12 @@ const bare = (src: string, lang: WriteBlock["lang"]) => {
             ? '""'
             : ""
     )
+  // Text over several lines, and a letter can be a quote.
+  if (lang === "go")
+    return src.replace(
+      /"(?:\\.|[^"\\\n])*"|`[^`]*`|'(?:\\.|[^'\\\n])*'|\/\*[\s\S]*?\*\/|\/\/.*/g,
+      (s) => (s[0] === "/" ? "" : '""')
+    )
   return src
     .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""')
     .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")
@@ -183,6 +191,31 @@ function start(
   return runScript(`"use strict"\n${setup}${src}`, lang, sim)
 }
 
+// The whole of what it printed is one piece, because Go can print without a line break.
+// The learner's own file is main.go, or the one named in `file`.
+async function runGo(
+  whole: string,
+  mine: string,
+  block: WriteBlock,
+  files?: GivenFile[]
+) {
+  const src = fixImports(whole, mine)
+  const name = block.file ?? "main.go"
+  const { text, error, tests } = await go()!.run(
+    [...filesFor(block, files).filter((f) => f.name !== name), { name, src }],
+    { packs: goPacks(block), test: !!block.tests }
+  )
+  return {
+    // The tests are shown on their own.
+    logs: text && !block.tests ? [text.replace(/\n$/, "")] : [],
+    error,
+    tests: tests?.map(({ name: test, fails }) => ({
+      name: test,
+      fault: fails === undefined ? undefined : { text: fails || "FAIL" },
+    })) as TestResult[] | undefined,
+  }
+}
+
 const lineCount = (src?: string) => (src ? src.split("\n").length : 0)
 
 // A mistake in the step's own hidden code has no line the learner can look at.
@@ -205,6 +238,14 @@ function onScreen(
   mine: string,
   before?: string
 ): Fault | undefined {
+  if (error && "go" in error) {
+    if (error.go.file !== (block.file ?? "main.go")) return error
+    const at = error.go.line - lineCount(before)
+    const seen = at > 0 && at <= lineCount(mine)
+    return {
+      go: { ...error.go, line: seen ? at + lineCount(block.before) : 0 },
+    }
+  }
   if (!error || !("python" in error)) return error
   const line = error.python.line - lineCount(before)
   const known = line > 0 && line <= lineCount(mine)
@@ -220,10 +261,12 @@ async function run(
   src: string,
   block: WriteBlock,
   expected: string,
+  mine: string,
   files?: GivenFile[],
   web?: string
 ) {
   if (block.lang === "py") return runPython(src, block, files)
+  if (block.lang === "go") return runGo(src, mine, block, files)
   const { pending, ...res } = await start(src, block, files, web)
   // Code can leave a promise open on purpose, so that's only worth a word when the
   // output is wrong too.
@@ -335,7 +378,7 @@ export function noteText(
         ? t.write.alsoWhenError(
             when,
             oneLine(expected),
-            // The line of code under a Python error doesn't fit in a sentence.
+            // What's under an error of Python or Go doesn't fit in a sentence.
             faultText(t, note.error).split("\n")[0]
           )
         : t.write.alsoWhen(when, oneLine(expected), oneLine(note.got))
@@ -363,9 +406,12 @@ export const gradeWrite = (
 
 // A step with tests. Nothing is compared with what it prints, only the tests count.
 async function checkTests(block: WriteBlock, src: string): Promise<Grade> {
-  const code = joinCode(block.before, guard(src), block.after)
-  const go = async (files?: GivenFile[]) => {
-    const { logs, error, tests } = await start(code, block, files)
+  const code = joinCode(block.before, guard(src, block.lang), block.after)
+  const test = async (files?: GivenFile[]) => {
+    const { logs, error, tests } =
+      block.lang === "go"
+        ? await runGo(code, src, block, files)
+        : await start(code, block, files)
     const failed = tests?.find((t) => t.fault)
     return {
       logs,
@@ -375,15 +421,15 @@ async function checkTests(block: WriteBlock, src: string): Promise<Grade> {
       fine: !error && !!tests?.length && !failed,
     }
   }
-  const { logs, error, tests, failed, fine } = await go()
+  const { logs, error, tests, failed, fine } = await test()
   const main = { logs, error, tests: tests ?? [] }
   if (block.red ? !!error || !failed : !fine)
     return { ...main, status: "wrong", notes: [] }
-  if (block.needs && !block.needs.match.test(bare(src, "js")))
+  if (block.needs && !block.needs.match.test(bare(src, block.lang)))
     return { ...main, status: "wrong", notes: [{ kind: "needs" }] }
 
   for (const [at, c] of (block.cases ?? []).entries()) {
-    const res = await go(c.files)
+    const res = await test(c.files)
     if (!res.fine)
       return {
         ...main,
@@ -393,7 +439,7 @@ async function checkTests(block: WriteBlock, src: string): Promise<Grade> {
   }
   const copies: Grade["copies"] = []
   for (const { bad, files } of block.copies ?? []) {
-    const { error, failed, fine, tests } = await go(files)
+    const { error, failed, fine, tests } = await test(files)
     // An error after the tests are done belongs to none of them. They were all green, so
     // nothing got caught.
     const caught = !!failed || !tests
@@ -432,7 +478,7 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
       : grade
   }
   const mine = guard(src, lang)
-  const main = await run(joinCode(before, mine, after), block, expected)
+  const main = await run(joinCode(before, mine, after), block, expected, mine)
   const grade = (status: Grade["status"], notes: Note[] = []) => ({
     ...main,
     status,
@@ -482,6 +528,7 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
       joinCode(c.before ?? before, mine, c.after ?? after),
       { ...block, app: c.app ?? block.app, ssr: c.ssr ?? block.ssr },
       c.expected,
+      mine,
       c.files,
       c.web
     )

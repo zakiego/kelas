@@ -8,6 +8,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises"
 import {
   dropConnection,
   load,
+  loadGo,
   loadGit,
   loadPython,
   loadReact,
@@ -30,6 +31,7 @@ const { CODES, canSwitch, inCode } = await load("/src/lessons/in-code.ts")
 await loadPython()
 await loadReact()
 await loadSql()
+await loadGo()
 await loadGit()
 const { lessons } = await load("/src/i18n/id/lessons/index.ts")
 const indonesian = buildLessons(lessons)
@@ -528,7 +530,7 @@ for (const [p, path] of english.paths.entries()) {
         !tries &&
         (block.work ||
           block.tests ||
-          ["py", "sql", "git"].includes(block.lang) ||
+          ["py", "sql", "git", "go"].includes(block.lang) ||
           code)
       )
         bad(where, "has no other answers in scripts/tries")
@@ -810,6 +812,7 @@ const broken = await load("/src/lib/grade-write.ts")
 await loadPython()
 await loadReact()
 await loadSql()
+await loadGo()
 await loadGit()
 for (const path of english.paths) {
   if (only && path.slug !== only) continue
@@ -822,7 +825,7 @@ for (const path of english.paths) {
       if (block.kind !== "write" || block.lang === "html") continue
       const where = `${place(path, lesson, i, code)}, offline`
       const lazy =
-        ["ts", "tsx", "jsx", "py", "sql"].includes(block.lang) ||
+        ["ts", "tsx", "jsx", "py", "sql", "go"].includes(block.lang) ||
         !!block.files ||
         !!block.work
       const { status, logs, error } = await broken

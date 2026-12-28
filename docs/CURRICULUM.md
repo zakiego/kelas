@@ -138,8 +138,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` 
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
 | Passwords, Log in with another site, Passkeys | Live, with `js` steps and essays | Nothing |
 | Web attacks | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
-| Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
-| Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
+| Go | Yes, with the real Go compiler, 9.6 MB. Goroutines, channels, deadlocks, tests and an HTTP server work. One thread, so no `-race` | Nothing |
 | Python | Yes, in real CPython, with given files, and NumPy (2.2 MB more) on the steps that import it | Nothing |
 | Machine learning | Basic and Intermediate, yes: the `plot` drawing shows points of two kinds, a line or a border, and two curves | For Advanced: three kinds of points, and a small picture made of numbers |
 | How LLMs work | Yes, with a tiny model in `js` and the real tokens of the `token-lab` step | Nothing |
@@ -895,10 +894,10 @@ Kubernetes, cloud consoles and running containers are cut. They can't be practic
 | Variables | `:=` makes, `=` changes | Declare what a line needs |
 | Loops | One keyword, three loops | Add up a slice |
 | Decisions (next) | `if` can make its own variable | Sort a score into a grade |
-| Functions (blocked) | A function can hand back two things | Return a result and whether it worked |
+| Functions (next) | A function can hand back two things | Return a result and whether it worked |
 | Checkpoint: the step counter | | Count the days that hit a goal |
 
-**Intermediate, blocked by a bigger `go-lite.ts`.** After this you can model real data the way Go likes it.
+**Intermediate, next.** After this you can model real data the way Go likes it.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
@@ -910,7 +909,7 @@ Kubernetes, cloud consoles and running containers are cut. They can't be practic
 | Interfaces | What it can do, not what it is | Take anything that can be read |
 | Checkpoint: the bank account | | Refuse a bad transfer with a clear error |
 
-**Advanced is parked.** Goroutines, channels and an HTTP server need real Go. A stand-in that fakes the scheduling would teach wrong things about the one part that matters. Come back when a real Go fits in the browser or a safe server can run it.
+**Advanced, next.** It was parked until real Go could run in the browser, and now it does.
 
 ### How JWTs work
 
@@ -1207,7 +1206,6 @@ Prices and model names change every month, so lessons use made-up ones and say s
 ## What was cut
 
 - Kubernetes, cloud consoles, running containers: nothing to practice on here
-- Go concurrency and Go servers: parked until real Go can run
 - A second ui-sdk or JWT level: the next step is another path
 - scikit-learn and PyTorch as something to run: 21.6 MB, and not there at all. They're shown to read
 - MicroPython, to save the download: its dictionaries lose their order and it rounds differently, so lessons would teach something wrong. DESIGN.md has the numbers
@@ -1225,7 +1223,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic are live. Next: Git Intermediate.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
-9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
+9. **Real Go.** Live. Next: the rest of Go Basic, Intermediate and Advanced.
 10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Advanced (Basic and Intermediate are live), Deploys.
 
 That's 25 paths and about 365 lessons with their checkpoints.
