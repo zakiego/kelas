@@ -18,6 +18,7 @@ import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
 import type { CodeLang } from "@/lessons/in-code"
 import type { Block } from "@/lessons/types"
+import { go, goPacks } from "@/lib/go"
 import { python, usesNumpy } from "@/lib/python"
 import { react } from "@/lib/react"
 import { takePlace, usePlace } from "@/lib/release"
@@ -111,7 +112,7 @@ export function FocusPlayer({
 
   usePlace(progressKey, index)
 
-  // Python and SQLite are big downloads. They start while they read the first step.
+  // Python, SQLite and Go are big downloads. They start while they read the first step.
   const writes = (lang: string) =>
     blocks.some((b) => b.kind === "write" && b.lang === lang)
   const hasPython = writes("py")
@@ -121,11 +122,18 @@ export function FocusPlayer({
     (b) => b.kind === "write" && b.lang === "jsx" && b.ssr !== undefined
   )
   const hasNumpy = blocks.some(usesNumpy)
+  const hasGo = writes("go")
+  const goNeeds = [...new Set(blocks.flatMap(goPacks))].join()
   useEffect(() => {
     if (hasPython) python()?.warm(hasNumpy)
     if (hasSql) sql()?.warm()
     if (hasReact) react()?.warm(hasServer)
   }, [hasPython, hasNumpy, hasSql, hasReact, hasServer])
+  useEffect(() => {
+    if (hasGo) go()?.warm(blocks.flatMap(goPacks))
+    // Only when the lesson needs something else.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasGo, goNeeds])
 
   const finished = index >= total
   const block = blocks[Math.min(index, total - 1)]
