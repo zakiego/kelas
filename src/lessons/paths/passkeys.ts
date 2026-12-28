@@ -179,7 +179,7 @@ export const passkeys = definePath({
             {
               kind: "read",
               title: "A copy of the bank",
-              body: "A fake page can look exactly like the bank. But a passkey belongs to a name, like `bank.example`. The browser looks at the address, not at the page, and only offers the keys for that address. On `bank-login.example` there aren't any. So there's no passkey for Ana to hand over, even if she wants to. The address gets signed too, so the bank can check it as well.",
+              body: "A fake page can look exactly like the bank. But a passkey belongs to a name, like `bank.example`. The browser looks at the address, not at the page, and only offers the keys for that address. On `bank-login.example` there aren't any. So Ana has no passkey to hand over, even if she wants to. The address gets signed too, so the bank can check it.",
               figure: "other-name",
             },
             {
