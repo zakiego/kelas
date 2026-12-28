@@ -192,8 +192,9 @@ function text(b) {
     copies: b.copies?.map((c) => c.say),
     axes: b.visual?.axes,
     kinds: b.visual?.kinds,
-    rows: b.visual?.rows,
-    cols: b.visual?.cols,
+    // The names of a shares table are what the model reads, and that's English. So only
+    // the ones with a word of ours are checked.
+    rows: b.visual?.rows?.filter((name) => /^(?:word|kata) /.test(name)),
     checks: b.look?.checks.map((c) => c.say),
     goal: Array.isArray(b.goal) ? b.goal.map((c) => c.say) : undefined,
   }
@@ -213,7 +214,13 @@ const logic = (b) =>
     needs: String(b.needs?.match),
     work: b.work && { ...b.work, when: 0 },
     copies: b.copies?.map((c) => ({ ...c, say: 0 })),
-    visual: b.visual && { ...b.visual, axes: 0, kinds: 0, rows: 0, cols: 0 },
+    visual: b.visual && {
+      ...b.visual,
+      axes: 0,
+      kinds: 0,
+      rows: b.visual.rows?.length,
+      cols: b.visual.cols?.length,
+    },
     options: b.options?.length,
     groups: b.groups?.length,
     items: b.items?.map((i) => i.group),
@@ -698,6 +705,9 @@ const basics = taughtIn("javascript")
 const more = taughtIn("javascript", "intermediate")
 const pythonBasics = taughtIn("python")
 const morePython = taughtIn("python", "intermediate")
+const machineLearning = ["basic", "intermediate", "advanced"]
+  .map((id) => taughtIn("machine-learning", id))
+  .join("\n")
 for (const [path, code] of english.paths.flatMap((p) =>
   CODES.map((c) => [p, c])
 )) {
@@ -719,6 +729,12 @@ for (const [path, code] of english.paths.flatMap((p) =>
       seen += more
     if (lesson === level.lessons[0] && /Python Intermediate/.test(level.needs))
       seen += morePython
+    // Which needs Python Intermediate too.
+    if (
+      lesson === level.lessons[0] &&
+      /Machine learning Advanced/.test(level.needs)
+    )
+      seen += morePython + machineLearning
     // A lesson in one language is read once, with everything shown before it.
     const both = !!codesOf(path, lesson)[0]
     const mine = lesson.blocks.some(isPython) ? "py" : "js"
