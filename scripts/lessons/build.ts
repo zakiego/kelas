@@ -20,8 +20,11 @@ import type {
   GivenTable,
   Level,
   OnDatabase,
+  OnRepo,
   Snippet,
 } from "@/lessons/types"
+import { viewOf } from "@/lib/git/view"
+import { startOf, transcript } from "@/lib/grade-git"
 import { makeEngine } from "@/lib/sql-engine"
 import { writeTable } from "@/lib/sql-table"
 
@@ -130,6 +133,39 @@ function withRows(block: Block): Block {
   return tables.length ? ({ ...out, tables } as Block) : out
 }
 
+// The color of what someone types, and of what Git says back.
+const TYPED = "#393A34"
+const SAID = "#6E7177"
+
+// What a sample in a terminal shows comes from running it, so it can't be wrong.
+function withAnswers(setup: string, code: Snippet): Snippet {
+  const { run: _run, ...rest } = code
+  const parts = transcript(setup, code.src).flatMap(({ typed, lines }) => [
+    { text: `$ ${typed}\n`, color: TYPED },
+    ...(lines.length ? [{ text: `${lines.join("\n")}\n`, color: SAID }] : []),
+  ])
+  const last = parts.at(-1)!
+  last.text = last.text.replace(/\n$/, "")
+  return {
+    ...rest,
+    src: parts.map((p) => p.text).join(""),
+    colors: parts.map((p) => [p.text.length, p.color]),
+  }
+}
+
+// The drawing of a project, and the samples in its terminal. Only a step where the
+// learner types needs the commands that make the project.
+function withRepo(block: Block): Block {
+  const on = block as Block & OnRepo & { code?: Snippet }
+  if (block.kind === "write" && block.lang === "git") return block
+  const { setup = "", see, ...rest } = on
+  const out = { ...rest } as typeof on
+  if (see) Object.assign(out, { see, view: viewOf(startOf({ setup })) })
+  if (out.code?.lang === "git" && out.code.run)
+    out.code = withAnswers(setup, out.code)
+  return out
+}
+
 // JSON, plus what JSON doesn't have: the patterns in `needs`, and the questions an html
 // step asks its page. Those are written down as text, so they can't use anything from
 // around them.
@@ -146,7 +182,9 @@ function toCode(value: unknown): string {
 }
 
 const hasPython = (b: Block) =>
-  b.kind === "write" && (b.lang === "py" || (b.lang !== "html" && !!b.python))
+  b.kind === "write" && (b.lang === "py" || ("python" in b && !!b.python))
+const usesGit = (b: Block) =>
+  (b.kind === "write" && b.lang === "git") || ("view" in b && !!b.view)
 const hasPage = (b: Block) => b.kind === "write" && b.lang === "html"
 const hasReact = (b: Block) =>
   b.kind === "write" && (b.lang === "jsx" || b.lang === "tsx")
@@ -164,7 +202,10 @@ function levelFile({ lessons }: Level) {
     .filter(([, names]) => names.some((n) => used.has(n)))
     .map(([group]) => group)
   const steps = Object.fromEntries(
-    lessons.map((l) => [l.slug, l.blocks.map(withRows).map(colored)])
+    lessons.map((l) => [
+      l.slug,
+      l.blocks.map(withRows).map(withRepo).map(colored),
+    ])
   )
   return [
     ...groups.map(
@@ -182,6 +223,9 @@ function levelFile({ lessons }: Level) {
       : []),
     ...(lessons.some((l) => l.blocks.some(hasSql))
       ? [`export { sqlKit } from "/src/lib/sql-kit.ts"`]
+      : []),
+    ...(Object.values(steps).some((blocks) => blocks.some(usesGit))
+      ? [`export { gitKit } from "/src/lib/git-kit.ts"`]
       : []),
     `export const figures = { ${groups.map((_, i) => `...f${i}`).join(", ")} }`,
     `export const steps = ${toCode(steps)}`,

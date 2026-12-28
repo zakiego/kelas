@@ -3,16 +3,18 @@ import { ArrowDownIcon } from "lucide-react"
 import type { FigureName } from "./figures/names"
 import { Button } from "@/components/ui/button"
 import { useUi } from "@/i18n"
+import { GivenRepo } from "./given-repo"
 import { GivenTables } from "./rows-table"
 import { CodeSnippet, RichText } from "./snippet"
 import { figureOf } from "@/lessons/text"
-import type { OnDatabase, Snippet } from "@/lessons/types"
+import type { OnDatabase, OnRepo, Snippet } from "@/lessons/types"
 
 type Props = {
   body: string
   figure?: FigureName
   code?: Snippet
   tables?: OnDatabase["tables"]
+  repo?: OnRepo
   done: boolean
   hideButton?: boolean
   onDone: () => void
@@ -23,6 +25,7 @@ export function ReadBlock({
   figure,
   code,
   tables,
+  repo,
   done,
   hideButton = false,
   onDone,
@@ -38,6 +41,7 @@ export function ReadBlock({
       </p>
       {Figure && <Figure />}
       <GivenTables tables={tables} />
+      <GivenRepo repo={repo} />
       {code && <CodeSnippet code={code} />}
       {!read && !hideButton && (
         <Button
