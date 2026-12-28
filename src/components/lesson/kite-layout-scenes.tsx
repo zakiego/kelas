@@ -160,7 +160,7 @@ export function Notes() {
       scene={NotesScene}
       narrow={[320, 300]}
       wide={[640, 270]}
-      text={useWords(words).notes}
+      text={useWords(words)["two-notes"]}
     />
   )
 }

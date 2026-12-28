@@ -239,7 +239,21 @@ function levelFile({ lessons }: Level) {
   ].join("\n")
 }
 
+// A lesson says which drawing it means by its name alone. With the same name in two files,
+// one of the two lessons would show the drawing of the other one.
+function checkFigureNames() {
+  const drawnIn = new Map<string, string>()
+  for (const [file, names] of Object.entries(FIGURES))
+    for (const name of names) {
+      const other = drawnIn.get(name)
+      if (other)
+        throw new Error(`The figure "${name}" is in ${other} and in ${file}`)
+      drawnIn.set(name, file)
+    }
+}
+
 export function buildFiles() {
+  checkFigureNames()
   const langs = { en: buildLessons(), id: buildLessons(indonesian) }
   const modules: Record<string, string> = {}
   const files: string[] = []
