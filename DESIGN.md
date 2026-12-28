@@ -124,6 +124,9 @@ Glossary, the same in every path:
 | ring (of a search) | lingkaran |
 | window (over a list) | jendela |
 | stop (on a route) | tujuan |
+| clerk, capsule, tube (of the post room) | petugas, kapsul, tabung |
+| get around (a check) | mengakali, never melewati: that's also to pass through |
+| stranger (someone unknown) | orang tak dikenal, never orang asing: that's a foreigner |
 | the night fair | pasar malam |
 | the booth, clerk, big book | loket, petugas, buku besar |
 | line (of people waiting) | antrean |
@@ -555,6 +558,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Skew: nobody writes over anything, and still the shop is empty. The rule hangs on the wall, because that's the thing the database doesn't know about.
   - The last two have two people at once, which one SQLite can't do. The text next to them says it's a drawing. Never let one of these look like a real run.
   - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that every search has its eyes, so the looks can be compared, the notes say `5-1=4` and "1 less" because -1 looked like a stock, and Budi's old answer gets a cross before he looks again.
+- 2026-12-28, API scenes: four drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a post room inside a coral reef, in `reef-world.tsx`. The path itself is amber (hue 70), because SQL already has coral. The server is an octopus with a clerk's cap, at the end of a glass tube. Requests and answers travel in a brass capsule, so the clerk only knows what's in it and never sees who sent it. That's the idea people miss most.
+  - Customers are fish: Ana is blue and Budi is green, like their browsers in the web scenes. The grey pike is whoever doesn't use the form. He isn't a hacker with tools, he just puts a capsule in the open end of the tube.
+  - Facts the drawings must keep: the form works, it only isn't the one way in. In the open wall, what leaks is the error text itself, and the number on the visitor's note is the same as in the log. With the invoice, the first question has a check mark every time, and only the second one is missing.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all four. After that the answer is seen going up the tube, the slip hangs next to the rule it breaks, and Ana is in the picture when her invoice goes to somebody else.
 - 2026-12-28, a design under load: a step where the learner changes a design, opens the doors and sees what happens to a crowd. The orchestrator thread asked for something to do and not only to read, for Zaki's "desain beneran lengkap semua muanya". How it looks and works is the agent's pick, not Zaki's.
   - The design is one list, in the order a request goes through it: a row for each part with its icon, a minus and a plus, and how busy it was. No canvas with boxes to drag, because that's fiddly on a phone and the order of the parts is never the question.
   - What can't be changed is in the list too, like the one database, or nobody sees that it's the full one. A bar turns red at 100%, and the number is next to it.

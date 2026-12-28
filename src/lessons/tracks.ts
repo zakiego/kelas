@@ -138,7 +138,10 @@ export const tracks = [
           { path: "go" },
         ],
       },
-      { title: "Answer requests", parts: [{ path: "how-the-web-works" }] },
+      {
+        title: "Answer requests",
+        parts: [{ path: "how-the-web-works" }, { path: "build-an-api" }],
+      },
       { title: "Keep data", parts: [{ path: "sql" }] },
       {
         title: "Find data fast",

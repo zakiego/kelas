@@ -126,7 +126,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` 
 | HTML and CSS | Yes. An `html` step shows the page live, at any width, and what a screen reader says about it. It's checked by asking the page what's in it and where it is | Nothing |
 | How the web works | Yes. `http` steps read whole messages, and a small browser, CDN and server act on them. `js` steps have a `fetch` | Nothing |
 | React | Yes. `jsx` steps run real React on a small page in the worker, and the learner can use the component. No layout there, so nothing has a size | A server half for React Advanced, about pages that are drawn twice |
-| Build an API | Yes: a function from `Request` to `Response` | Nothing |
+| Build an API | Yes. Real requests go to the learner's function, and the answer is what's checked | Nothing |
 | ui-sdk | Yes | Nothing |
 | SQL | Yes. `sql` steps run on real SQLite, 0.5 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
 | Git | No | A `git` language: a small stand-in that keeps commits, branches and files, and prints the graph. isomorphic-git is 69 KB, but it has no commands and needs a file system, so most of the work would be left |
@@ -636,17 +636,30 @@ What writing it showed, all the agent's picks:
 
 In JavaScript, with nothing but a function that takes a `Request` and gives back a `Response`. That runs on servers today, and it runs here. It fills the hole that real Go servers leave.
 
-**Basic, blocked until the runner waits for promises.** After this you can write an API that answers right, also when the question is wrong.
+**Basic, live.** After this you can write an API that answers right, also when the question is wrong.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A request in, a response out | A server is a function | Answer hello with a 200 |
-| Which door | Method and path pick the code (a route) | Handle a list and one item |
-| Never trust the body | Check before you use it | Send back a 400 that helps |
-| Say what went wrong | Errors have a number and a shape | Give every error the same form |
-| Whose is it | Logged in isn't enough, check the owner | Refuse someone else's order |
-| A page at a time | A list needs a limit and a way to go on | Return the next 20 |
-| Checkpoint: the to-do API | | Build it, and survive five bad requests |
+| A request in, a response out | A server is a function that only knows what's in the request | Answer with text, and with JSON that says it's JSON |
+| Which door | Method and path pick the code (a route), and a GET never saves | Handle a list, one item and a wrong address |
+| Never trust the body | The form isn't the only way in | Send back a 400 that helps, and take only the fields a visitor may decide |
+| Say what went wrong | Errors have a number and one form, and what broke goes in the log | Give the visitor a number, and your team the story |
+| Whose is it | Logged in isn't enough, check the owner | Refuse someone else's order, also on a DELETE |
+| A page at a time | A list needs a limit and a way to go on | Cap the limit, and hand out the next page without showing anything twice |
+| Checkpoint: the chores list | | Write the server for an app that waits, and survive five strange requests |
+
+What writing it showed, all the agent's picks:
+
+- A step sends real requests to the learner's `handle` and prints what came back, like `POST /chores: 400`. So any way to write it passes. `$web.call` in `web-lite.ts` does that, see the README.
+- The order saved twice is in Which door, as a link that saves. What a retry needs is in How the web works Intermediate and isn't repeated.
+- Who's logged in comes from a given `whoIs(request)`. How a login works is in the auth paths, and this one is about what to ask after it. Web attacks picks it up from the other side: finding the check that's missing.
+- 403 and 404 both pass for someone else's thing, because the standard allows both. For a wrong method on a path that exists, 404 and 405 both pass in the checkpoint.
+- `null` is valid JSON, and a check that only catches broken JSON lets it through. It's in the lesson and in the checkpoint.
+- `return await` inside a `try` gets a comment where it first shows up. Without it the catch misses everything that breaks later, and that looks like it works.
+- The lists live in variables, and the text says that a real server forgets those.
+- Wrong ideas it aims at: a GET can't save, the form already checked it, a 200 with an error inside is fine, the whole error helps the visitor, logged in means allowed, the name in the address says who's asking, skipping ten rows gives the next ten.
+
+Sources, checked on 2026-12-28: RFC 9110 (sections 9.1, 9.2.1, 15.5 and 15.6), the Fetch standard for `Request`, `Response` and `Response.json`, OWASP Top 10 2025 (A10), OWASP API Security Top 10 2023 (API1, API3 and API4), and the OWASP cheat sheets on input validation, error handling, logging and authorization.
 
 ### SQL and databases (new)
 
@@ -1144,7 +1157,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
 3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic and Intermediate are live. Next to that: Build an API and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
+5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic and Intermediate and Build an API Basic are live. Next to that: How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. Next: **the `git` steps** and Git.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
