@@ -1,5 +1,8 @@
 import { definePath } from "../types"
 
+// Every program starts with this. After the first lesson it's folded away.
+const TOP = 'package main\n\nimport "fmt"\n\n'
+
 export const go = definePath({
   slug: "go",
   title: "Learn Go",
@@ -72,7 +75,8 @@ export const go = definePath({
               prompt:
                 "The last line needs two variables. Make them: the city is Jakarta and the year is 2026",
               lang: "go",
-              before: "func main() {",
+              fold: TOP,
+              before: TOP + "func main() {",
               after: "\tfmt.Println(city, year)\n}",
               solution: '\tcity := "Jakarta"\n\tyear := 2026',
               expected: "Jakarta 2026",
@@ -144,14 +148,17 @@ export const go = definePath({
               prompt:
                 "Add every number in `nums` to `total`, however many there are",
               lang: "go",
-              before: "func main() {\n\tnums := []int{4, 8, 15}\n\ttotal := 0",
+              fold: TOP,
+              before:
+                TOP + "func main() {\n\tnums := []int{4, 8, 15}\n\ttotal := 0",
               after: "\tfmt.Println(total)\n}",
               solution: "\tfor _, n := range nums {\n\t\ttotal += n\n\t}",
               expected: "27",
               cases: [
                 {
                   when: "nums holds 10 and 1",
-                  before: "func main() {\n\tnums := []int{10, 1}\n\ttotal := 0",
+                  before:
+                    TOP + "func main() {\n\tnums := []int{10, 1}\n\ttotal := 0",
                   expected: "11",
                 },
               ],
@@ -181,7 +188,8 @@ export const go = definePath({
               prompt:
                 "Print one line for each number in `steps`: the word Day, which day it is, and the steps. People count days from 1",
               lang: "go",
-              before: "func main() {\n\tsteps := []int{4000, 7500, 6200}",
+              fold: TOP,
+              before: TOP + "func main() {\n\tsteps := []int{4000, 7500, 6200}",
               after: "}",
               solution:
                 '\tfor i, n := range steps {\n\t\tfmt.Println("Day", i+1, n)\n\t}',
@@ -189,7 +197,7 @@ export const go = definePath({
               cases: [
                 {
                   when: "there are two days",
-                  before: "func main() {\n\tsteps := []int{900, 12000}",
+                  before: TOP + "func main() {\n\tsteps := []int{900, 12000}",
                   expected: "Day 1 900\nDay 2 12000",
                 },
               ],
@@ -205,7 +213,8 @@ export const go = definePath({
               prompt:
                 "Print the word Total and the sum of all the steps, on one line. This time nothing is made for you except `steps`",
               lang: "go",
-              before: "func main() {\n\tsteps := []int{4000, 7500, 6200}",
+              fold: TOP,
+              before: TOP + "func main() {\n\tsteps := []int{4000, 7500, 6200}",
               after: "}",
               solution:
                 '\ttotal := 0\n\tfor _, n := range steps {\n\t\ttotal += n\n\t}\n\tfmt.Println("Total", total)',
@@ -213,12 +222,12 @@ export const go = definePath({
               cases: [
                 {
                   when: "the watch was off all week",
-                  before: "func main() {\n\tsteps := []int{0, 0}",
+                  before: TOP + "func main() {\n\tsteps := []int{0, 0}",
                   expected: "Total 0",
                 },
                 {
                   when: "there's one day",
-                  before: "func main() {\n\tsteps := []int{5100}",
+                  before: TOP + "func main() {\n\tsteps := []int{5100}",
                   expected: "Total 5100",
                 },
               ],
