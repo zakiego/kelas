@@ -2,9 +2,6 @@ import type { Ui } from "../en"
 import { explainError, explainType } from "./errors"
 
 // The glossary and the tone rules are in DESIGN.md, under Languages.
-const KINDS: Partial<Record<string, string>> = { text: "teks", number: "angka" }
-const kind = (k: string) => KINDS[k] ?? k
-
 export const ui: Ui = {
   lang: "id",
   settings: {
@@ -271,6 +268,10 @@ export const ui: Ui = {
       both: "Menyalakan Python dan NumPy",
     },
     power: "^ bukan pangkat di Python. Pangkat ditulis **, misalnya 3 ** 2",
+    goLoading: (percent, mb) =>
+      `Mengambil Go, ${percent}%. Ukurannya ${mb} MB, dan cuma sekali di awal`,
+    goStarting: "Membangun programmu",
+    goMore: (n) => `Go menemukan ${n} hal lain. Perbaiki yang ini dulu`,
     sqlLoading: "Mengambil database. Ukurannya 0,5 MB, dan cuma sekali ini",
     boundOne: "Isi tanda ?",
     boundMany: "Isi setiap tanda ?, sesuai urutan",
@@ -595,28 +596,6 @@ export const ui: Ui = {
       `ETag diapit kutip ganda, seperti "${value.replace(/"/g, "")}"`,
     sqlStopped: (seconds) =>
       `Dihentikan setelah ${seconds} detik. Baris yang dilewati terlalu banyak`,
-    goQuotes: () => "Teks di Go pakai kutip ganda",
-    goOpenText: () => "Ada teks yang belum ditutup kutipnya",
-    goHasNo: (word) => `Go tidak punya ${word}`,
-    goUnknown: (char) => `Go tidak mengerti ${char}`,
-    goExpected: (want, found) =>
-      `Harusnya ada ${want}, tapi ${found ? `yang ketemu ${found}` : "barisnya sudah habis"}`,
-    goUnexpected: (token) => `${token} tidak cocok di sini`,
-    goAdd: (a, b) => `Go tidak bisa menjumlahkan ${kind(a)} dan ${kind(b)}`,
-    goBrace: () => "Taruh { di baris yang sama",
-    goUndefined: (name) => `${name} belum didefinisikan (undefined)`,
-    goOneValue: () => "Tiap nama butuh satu nilai",
-    goLeftName: () => "Sisi kiri harus berupa nama",
-    goHold: (name, k) => `${name} tidak bisa diisi ${kind(k)}`,
-    goNoValue: () => "Ada nilai yang belum ditulis",
-    goVar: () => "var butuh type atau nilai",
-    goMissing: (char) => `${char} belum ditulis`,
-    goRange: () => "range butuh := di depannya",
-    goNoName: () => "Ada nama yang belum ditulis",
-    goFunc: () => "Tulis kodemu di dalam main",
-    goOutside: () => "Kode di luar function harus diawali keyword",
-    goUnused: (name) => `${name} dibuat tapi tidak dipakai`,
-    goUnusedFmt: () => '"fmt" di-import tapi tidak dipakai',
   },
   engine: explainError,
 }
