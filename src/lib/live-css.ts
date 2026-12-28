@@ -44,5 +44,19 @@ a { color: #2f5fd0 }
 [role=alert] { color: #b3261e }
 [role=status] { color: #4d5568 }
 :focus-visible { outline: 3px solid #f0a92e; outline-offset: 2px }
+[role=switch] { display: inline-flex; width: 44px; height: 26px; padding: 3px; border-radius: 13px; background: #7a8294 }
+[role=switch]:hover { background: #687084 }
+[role=switch][data-checked] { background: #1f7a45 }
+[data-slot=switch-thumb] { width: 20px; height: 20px; border-radius: 10px; background: #fff; transition: transform 150ms }
+[data-slot=switch-thumb][data-checked] { transform: translateX(18px) }
+[role=dialog] {
+  inset: 68px auto auto 16px; margin: 0; padding: 16px; border: 1px solid #dfe3ec; border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(31 36 48 / 0.14); outline: 0;
+}
+button svg { display: block; width: 20px; height: 20px }
+.bg-white, .data-open\\:bg-gray-100 { color: inherit; border: 1px solid #b9c0cf }
+.bg-white { background: #fff }
+.data-open\\:bg-gray-100[data-open], .data-\\[open\\]\\:bg-gray-100[data-open], .bg-gray-100 { background: #e3e7ee }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 `

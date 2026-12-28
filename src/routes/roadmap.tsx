@@ -21,7 +21,10 @@ export const Route = createFileRoute("/roadmap")({
   validateSearch: (s: Record<string, unknown>) => ({
     track: typeof s.track === "string" ? s.track : undefined,
   }),
-  loader: () => ({ snapshot: readSnapshot(), saved: readTrack() }),
+  loader: ({ context }) => ({
+    snapshot: readSnapshot(context.learner),
+    saved: readTrack(),
+  }),
   head: ({ match: { context, search } }) => {
     const { tracks } = lessonsIn(context.lang)
     const track = tracks.find((t) => t.slug === search.track)

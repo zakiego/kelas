@@ -1,6 +1,7 @@
 import {
   HeadContent,
   Link,
+  ScriptOnce,
   Scripts,
   createRootRoute,
   rootRouteId,
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { LangProvider, langContext, uiIn, useUi } from "@/i18n"
 import { requireSignIn } from "@/lib/auth-gate"
 import { attribute, loadCodeSize } from "@/lib/code-size"
+import { handOverScript } from "@/lib/owner"
 import { changePage } from "@/lib/release"
 import appCss from "../styles.css?url"
 import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
@@ -20,11 +22,11 @@ export const Route = createRootRoute({
   beforeLoad: async ({ location, preload }) => {
     if (typeof window !== "undefined" && !preload)
       await changePage(location.pathname)
-    const [context, signedIn] = await Promise.all([
+    const [context, learner] = await Promise.all([
       langContext(),
       requireSignIn(location),
     ])
-    return { ...context, signedIn }
+    return { ...context, learner }
   },
   loader: () => loadCodeSize(),
   // Later changes go straight to <html>, so there's nothing to load again.
@@ -73,9 +75,10 @@ function NotFound() {
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const lang = useMatch({
+  const { lang, learner } = useMatch({
     from: rootRouteId,
-    select: (m) => m.context.lang,
+    select: ({ context }) => ({ lang: context.lang, learner: context.learner }),
+    structuralSharing: true,
   })
   const codeSize = attribute(Route.useLoaderData())
 
@@ -85,6 +88,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        {/* Before anything shows what the last person typed. */}
+        {learner && <ScriptOnce>{handOverScript(learner)}</ScriptOnce>}
         <NavProgress />
         <LangProvider lang={lang}>
           <AccountProvider>{children}</AccountProvider>

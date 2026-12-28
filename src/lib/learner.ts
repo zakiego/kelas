@@ -110,7 +110,7 @@ export const allStats = (paths: CatalogPath[], snap: Snapshot) =>
 
 // The path the learner is on: the one opened last while it still has something
 // left, else the first one started, else the first one not finished.
-export function currentStats(paths: CatalogPath[], snap: Snapshot) {
+function currentStats(paths: CatalogPath[], snap: Snapshot) {
   const stats = allStats(paths, snap)
   const last = stats.find((s) => s.path.slug === snap.last?.path)
   return {
@@ -154,6 +154,95 @@ export function pathAfter(
     .find((s) => !s.finished)
 }
 
+// A path with one of its levels as the one to work on.
+const aim = (stats: PathStats, at: LevelStats): PathStats => ({
+  ...stats,
+  at,
+  next: at.next,
+})
+
+const levelOf = (stats: PathStats, lesson?: string) =>
+  stats.levels.find((l) => l.level.lessons.some((x) => x.slug === lesson))
+
+const levelsIn = (track: CatalogTrack, stats: PathStats[]) =>
+  track.stages.flatMap((stage) =>
+    stage.parts.flatMap(({ path, levels }) => {
+      const mine = stats.find((s) => s.path.slug === path.slug)!
+      return mine.levels
+        .filter((l) => levels.some(({ id }) => id === l.level.id))
+        .map((level) => ({ stats: mine, level }))
+    })
+  )
+
+// What comes next on a goal: the first level in its order that isn't passed. One below
+// a level they've already started waits till the end, so a checkpoint nobody did never
+// pulls someone back. `but` is a level that's as good as passed.
+export function nextOnTrack(
+  track: CatalogTrack,
+  stats: PathStats[],
+  but?: LevelStats
+): PathStats | undefined {
+  const left = levelsIn(track, stats).filter(
+    ({ level }) => !level.passed && level.level !== but?.level
+  )
+  const hit =
+    left.find(
+      ({ stats: { levels }, level }) =>
+        !levels.slice(levels.indexOf(level) + 1).some((l) => l.started)
+    ) ?? left.at(0)
+  return hit && aim(hit.stats, hit.level)
+}
+
+// The next level of a path that isn't passed.
+const levelAfter = (stats: PathStats, level: LevelStats) => {
+  const up = stats.levels
+    .slice(stats.levels.indexOf(level) + 1)
+    .find((l) => !l.passed)
+  return up && aim(stats, up)
+}
+
+// What follows a level that's just been passed. The goal they picked decides. A level
+// that isn't part of it they opened themselves, so there the path itself goes on.
+function afterLevel(
+  track: CatalogTrack | undefined,
+  all: PathStats[],
+  stats: PathStats,
+  level: LevelStats
+) {
+  if (!track) return levelAfter(stats, level)
+  const onTrack = levelsIn(track, all).some(
+    (x) => x.level.level === level.level
+  )
+  return (
+    (onTrack ? undefined : levelAfter(stats, level)) ??
+    nextOnTrack(track, all, level) ??
+    levelAfter(stats, level)
+  )
+}
+
+// Where someone who picked a goal is now. They stay in the level they opened last while
+// it's halfway. Else the goal decides.
+function onGoal(
+  track: CatalogTrack,
+  stats: PathStats[],
+  last: Snapshot["last"]
+) {
+  const path = stats.find((s) => s.path.slug === last?.path)
+  const level = path && levelOf(path, last?.lesson)
+  if (path && level) {
+    const halfway = (l: LevelStats) => l.started && !l.passed
+    if (halfway(level)) return aim(path, level)
+    if (level.passed) {
+      if (level.level.lessons.at(-1)?.slug === last?.lesson)
+        return afterLevel(track, stats, path, level)
+      // Looking back at an old lesson.
+      const on = path.levels.findLast(halfway)
+      if (on) return aim(path, on)
+    }
+  }
+  return nextOnTrack(track, stats)
+}
+
 // What the home shows. Without `current` every path is finished.
 export function homeStats(
   paths: CatalogPath[],
@@ -162,36 +251,39 @@ export function homeStats(
   snap: Snapshot
 ) {
   const { stats, current: found } = currentStats(paths, snap)
+  const goal = tracks.find((t) => t.slug === picked)
   const following = (slug: string) =>
     pathAfter(trackFor(tracks, picked, slug), stats, slug, true)
 
-  // After a finished path, the one that builds on it comes next, unless another
-  // one is already started.
+  // Without a goal, or once it's done: after a finished path the one that builds on it
+  // comes next, unless another one is already started.
   const last = stats.find((s) => s.path.slug === snap.last?.path)
   const closed = last?.finished ? last : undefined
-  const started = stats.filter((s) => s.started && !s.finished)
+  const open = stats.some((s) => s.started && !s.finished)
   const current =
-    closed && !started.length ? (following(closed.path.slug) ?? found) : found
-  if (!current || current.finished) return { stats }
+    (goal && onGoal(goal, stats, snap.last)) ??
+    (closed && !open ? (following(closed.path.slug) ?? found) : found)
+  if (!current?.at || current.finished) return { stats }
 
   // Only right after the last lesson, not when an old one is reviewed.
   const justPassed = last?.levels.find(
     (l) => l.passed && l.level.lessons.at(-1)?.slug === snap.last?.lesson
   )
-  const after = following(current.path.slug)
+  // Three at most, the ones with more than a checkpoint left first.
+  const others = stats
+    .filter((s) => s.path !== current.path && s.at?.started && !s.finished)
+    .sort((a, b) => +!!a.next?.lesson.checkpoint - +!!b.next?.lesson.checkpoint)
+    .slice(0, 3)
+  const after =
+    afterLevel(goal, stats, current, current.at) ?? following(current.path.slug)
   return {
     stats,
     current,
     justPassed: last && justPassed ? { ...last, level: justPassed } : undefined,
-    // Three at most, the ones with more than a checkpoint left first.
-    others: started
-      .filter((s) => s !== current)
-      .sort(
-        (a, b) => +!!a.next?.lesson.checkpoint - +!!b.next?.lesson.checkpoint
-      )
-      .slice(0, 3),
-    // A path that's already started is in `others`.
-    after: after?.started ? undefined : after,
+    others,
+    // The level that follows, of this path or another one. One that's in `others`
+    // doesn't show twice.
+    after: others.some((s) => s.path === after?.path) ? undefined : after,
   }
 }
 
@@ -203,7 +295,7 @@ export type TrackStats = {
   // Lessons nobody has to do, because their level's checkpoint is passed.
   skipped: number
   total: number
-  // The first part that isn't passed yet.
+  // The part with the level that comes next, see `nextOnTrack`.
   next?: PartStats
 }
 
@@ -226,6 +318,7 @@ export function trackStats(
   })
   const parts = stages.flatMap((s) => s.parts)
   const levels = parts.flatMap((p) => p.levels)
+  const next = nextOnTrack(track, stats)?.at
   const sum = (of: (l: LevelStats) => number) =>
     levels.reduce((n, l) => n + of(l), 0)
   return {
@@ -233,14 +326,14 @@ export function trackStats(
     done: sum((l) => l.done),
     skipped: sum((l) => (l.passed ? l.lessons.length - l.done : 0)),
     total: sum((l) => l.lessons.length),
-    next: parts.find((p) => p.levels.some((l) => !l.passed)),
+    next: next && parts.find((p) => p.levels.includes(next)),
   }
 }
 
 // Where Next goes from a finished lesson: what's left in its level, then the next
 // level that isn't passed. With nothing left it's the lesson that follows, so a
 // finished path can be reviewed in order.
-export function nextLesson(stats: PathStats, slug: string) {
+function nextLesson(stats: PathStats, slug: string) {
   const at = stats.levels.findIndex((l) =>
     l.lessons.some((x) => x.lesson.slug === slug)
   )
@@ -256,4 +349,29 @@ export function nextLesson(stats: PathStats, slug: string) {
     stats.levels.slice(at + 1).find((l) => !l.passed)?.next ??
     all.at(all.indexOf(here.lessons[i]) + 1)
   )?.lesson
+}
+
+// Where the finish screen of a lesson goes: on in its level, then to what follows on the
+// goal they picked. `at` is the level it starts, when that's another one.
+export function afterLesson(
+  tracks: CatalogTrack[],
+  picked: string | undefined,
+  all: PathStats[],
+  stats: PathStats,
+  slug: string
+): { stats: PathStats; lesson?: CatalogLesson; at?: LevelStats } | undefined {
+  const here = levelOf(stats, slug)!
+  const own = nextLesson(stats, slug)
+  if (own && here.level.lessons.includes(own)) return { stats, lesson: own }
+  const goal = tracks.find((t) => t.slug === picked)
+  const next = goal && afterLevel(goal, all, stats, here)
+  if (next) return { stats: next, lesson: next.next?.lesson, at: next.at }
+  if (own) return { stats, lesson: own, at: levelOf(stats, own.slug) }
+  const path = pathAfter(
+    trackFor(tracks, picked, stats.path.slug),
+    all,
+    stats.path.slug,
+    true
+  )
+  return path && { stats: path, lesson: path.next?.lesson, at: path.at }
 }

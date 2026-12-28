@@ -116,7 +116,8 @@ export function FocusPlayer({
     blocks.some((b) => b.kind === "write" && b.lang === lang)
   const hasPython = writes("py")
   const hasSql = writes("sql")
-  const hasReact = writes("jsx")
+  const hasUi = writes("tsx")
+  const hasReact = writes("jsx") || hasUi
   const hasServer = blocks.some(
     (b) => b.kind === "write" && b.lang === "jsx" && b.ssr !== undefined
   )
@@ -124,8 +125,8 @@ export function FocusPlayer({
   useEffect(() => {
     if (hasPython) python()?.warm(hasNumpy)
     if (hasSql) sql()?.warm()
-    if (hasReact) react()?.warm(hasServer)
-  }, [hasPython, hasNumpy, hasSql, hasReact, hasServer])
+    if (hasReact) react()?.warm({ server: hasServer, ui: hasUi })
+  }, [hasPython, hasNumpy, hasSql, hasReact, hasServer, hasUi])
 
   const finished = index >= total
   const block = blocks[Math.min(index, total - 1)]
