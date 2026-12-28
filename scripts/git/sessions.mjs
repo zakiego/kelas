@@ -1015,4 +1015,65 @@ git diff
 git diff --stat
 git commit -am "Give a discount"
 git show`,
+  // From a review of Git Basic.
+  typos: `${start}${"statsu stauts sttus swich swithc comit commti ad ass brnch branhc merg mereg rset restor resotre pul psuh lgo dif chekout checkuot xyzzy stat st co"
+    .split(" ")
+    .map((t) => `git ${t}`)
+    .join("\n")}`,
+  "checkout only brings files": `${two}git checkout HEAD~2 -- hours.txt
+git checkout HEAD~1 -- .
+git status
+git checkout HEAD~2 .
+ls
+git checkout HEAD -- .
+git checkout .
+echo "x" >> menu.txt
+git checkout .
+git restore --source HEAD~2 .
+ls`,
+  "ignored files give way": `${start}echo "old" > settings.txt
+git add .
+git commit -m "Add settings"
+echo "new" > settings.txt
+echo "settings.txt" > .gitignore
+git rm --cached settings.txt
+git add .gitignore
+git commit -m "Let go"
+git status
+git checkout HEAD~1
+cat settings.txt
+git switch main
+ls
+git status`,
+  "leave some out": `${start}echo "a" > a.txt
+echo "b" > b.txt
+echo "c" > c.txt
+git add . ":!b.txt"
+git status -s
+git reset
+git add ":!a.txt" ":!c.txt"
+git status -s
+echo "[ab].txt" > .gitignore
+git reset
+git status
+mkdir log
+echo "*.log" > log/.gitignore
+echo "x" > log/a.log
+echo "x" > b.log
+echo "x" > log/keep.txt
+git status
+git add .
+git status -s`,
+  "a note without quotes": `${start}echo "x" >> menu.txt
+git add .
+git commit -m Add the hours
+git commit "Add the hours"
+git commit -m "Add" the
+git switch -c HEAD
+git branch HEAD
+git switch -c ""
+git log -n abc
+git log --oneline -n 0
+git stage menu.txt
+git status`,
 }

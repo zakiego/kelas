@@ -1,6 +1,6 @@
 import { outcome } from "./git/look"
 import { play, runLine, type Answer } from "./git/play"
-import { newWorld, type World } from "./git/repo"
+import { copyWorld, newWorld, type World } from "./git/repo"
 import { splitLines } from "./git/shell"
 import type { Grade } from "./grade-write"
 import type { GitBlock } from "@/lessons/types"
@@ -18,14 +18,14 @@ export type Session = { start: World; world: World; answers: Answer[] }
 // The whole session again, from the lines someone typed.
 export function replay(block: Pick<GitBlock, "setup">, typed: string[]) {
   const start = startOf(block)
-  const world = structuredClone(start)
+  const world = copyWorld(start)
   const answers = typed.map((line) => runLine(world, line))
   return { start, world, answers } satisfies Session
 }
 
 // Which check fails first, or nothing when the project is the way it should be.
 export function missing(block: GitBlock, { start, world }: Session) {
-  const next = play(block.next ?? "", structuredClone(world))
+  const next = play(block.next ?? "", copyWorld(world))
   const now = outcome(start, world, {
     world: next.world,
     worked: next.answers.every((a) => a.code === 0),

@@ -99,6 +99,34 @@ export const newRepo = (): Repo => ({
   config: new Map(),
 })
 
+// A copy that can change without changing this one. Commits never change, so they're shared,
+// and a long session stays quick.
+export function copyWorld(world: World): World {
+  const copyRepo = (repo: Repo): Repo => ({
+    ...repo,
+    refs: new Map(repo.refs),
+    commits: new Map(repo.commits),
+    tags: new Map(repo.tags),
+    index: new Map(repo.index),
+    clashes: new Map(repo.clashes),
+    moves: new Map([...repo.moves].map(([ref, all]) => [ref, [...all]])),
+    config: new Map(repo.config),
+  })
+  return {
+    ...world,
+    folders: new Map(
+      [...world.folders].map(([name, { files, dirs, repo }]) => [
+        name,
+        {
+          files: new Map(files),
+          dirs: new Set(dirs),
+          ...(repo && { repo: copyRepo(repo) }),
+        },
+      ])
+    ),
+  }
+}
+
 export const short = (id: string) => id.slice(0, 7)
 export const titleOf = (c: { message: string }) =>
   c.message.split("\n\n")[0].split("\n").join(" ")

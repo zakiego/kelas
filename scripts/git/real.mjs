@@ -58,7 +58,10 @@ look() {
 // Only what Git needs, so nobody's own settings change the answers.
 const { PATH } = process.env
 const settingsFor = (root) => ({
-  PATH,
+  // Without the extra commands somebody installed, because Git suggests those for a typo.
+  PATH: `/usr/bin:/bin:${PATH.split(":")
+    .filter((p) => !/brew|cargo|\.bun/.test(p))
+    .join(":")}`,
   HOME: root,
   TERM: "dumb",
   LC_ALL: "en_US.UTF-8",

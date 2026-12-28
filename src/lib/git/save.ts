@@ -22,6 +22,7 @@ import {
   fatal,
   find,
   matcher,
+  missed,
   modes,
   options,
   shortStat,
@@ -87,7 +88,20 @@ export function commit(ctx: Ctx, args: string[]) {
     "--allow-empty",
     "-q --quiet",
   ])
-  if (o.rest.length || o.paths?.length) cant("commitPaths")
+  const words = [...o.rest, ...(o.paths ?? [])]
+  if (words.length) {
+    const known = [...repo.index.keys(), ...repo.clashes.keys()]
+    const lost = missed(words, known)
+    if (!lost.length) cant("commitPaths")
+    // Nearly always a message without quotes around it.
+    ctx.note("quotes")
+    fail(
+      1,
+      ...lost.map(
+        (w) => `error: pathspec '${w}' did not match any file(s) known to git`
+      )
+    )
+  }
   const { doing } = repo
   const head = headOf(repo)
   const old = commitAt(repo, head)

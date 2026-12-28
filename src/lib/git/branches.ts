@@ -38,8 +38,14 @@ import {
 
 // branch, switch and checkout: names for lines of work, and going from one to another.
 
-const nameCheck = (name: string) => {
-  if (BAD_NAME.test(name))
+const nameCheck = (name: string, repo?: Repo) => {
+  // A name is a file for Git, so cakes/new can't be next to cakes.
+  const near = [...(repo?.refs.keys() ?? [])]
+    .filter((r) => r.startsWith("refs/heads/"))
+    .map(plainRef)
+  if (near.some((n) => name.startsWith(`${n}/`) || n.startsWith(`${name}/`)))
+    cant("branchName")
+  if (!name || name === "HEAD" || BAD_NAME.test(name))
     fail(
       128,
       `fatal: '${name}' is not a valid branch name`,
@@ -124,7 +130,7 @@ export function branch(ctx: Ctx, args: string[]) {
 
   const [name] = o.rest
   const from = o.rest.at(1)
-  nameCheck(name)
+  nameCheck(name, repo)
   const ref = `refs/heads/${name}`
   const exists = repo.refs.has(ref)
   if (exists && !o.on.has("force"))
@@ -439,7 +445,7 @@ function start(
   over: boolean
 ) {
   const { repo } = ctx
-  nameCheck(name)
+  nameCheck(name, repo)
   const ref = `refs/heads/${name}`
   const exists = repo.refs.has(ref)
   if (exists && !over) fatal(`a branch named '${name}' already exists`)
@@ -541,6 +547,7 @@ export function checkout(ctx: Ctx, args: string[]) {
       inStage: !!id,
       inFolder: true,
       side: sideOf(o.on),
+      only: !!id,
     })
     // After -- it does the same without a word.
     if (!o.paths)
