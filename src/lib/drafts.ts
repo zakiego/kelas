@@ -79,6 +79,12 @@ function question(block: Block) {
         block.code.src,
         block.asks.map((a) => [a.line, a.round, a.value]),
       ])
+    case "order":
+      return JSON.stringify([
+        block.start,
+        block.pieces.map((p) => p.needs),
+        block.run && block.pieces.map((p) => p.text),
+      ])
     case "hash-lab":
       return `${block.goal} ${block.word}`
     case "token-lab":

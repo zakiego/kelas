@@ -60,6 +60,30 @@ type TableText<TBlock> = TBlock extends {
     }
   : unknown
 
+// Code keeps its own words, so only its hint and its reason are translated.
+type OrderText<TBlock, TPieces> = {
+  title: string
+  prompt: string
+  hint: string
+  why: string
+} & (TBlock extends { run: object }
+  ? unknown
+  : {
+      pieces: {
+        -readonly [K in keyof TPieces]: TPieces[K] extends { early: string }
+          ? { text: string; early: string }
+          : { text: string }
+      }
+    }) &
+  // What goes wrong with every command. Empty for the ones that never do.
+  (TBlock extends { run: { lang: "git" }; pieces: infer P }
+    ? { early: Each<P> }
+    : unknown) &
+  (TBlock extends { actors: infer A } ? { actors: Each<A> } : unknown) &
+  (TBlock extends { extra: infer X }
+    ? { extra: { -readonly [K in keyof X]: { text?: string; why: string } } }
+    : unknown)
+
 type BlockText<TBlock> = TableText<TBlock> & StepText<TBlock>
 type StepText<TBlock> = TBlock extends { kind: "write" }
   ? WriteText<TBlock>
@@ -83,20 +107,26 @@ type StepText<TBlock> = TBlock extends { kind: "write" }
             hint: string
             code?: string
           }
-        : TBlock extends { kind: "trace"; asks: infer A }
-          ? { title: string; prompt: string; asks: Each<A> }
-          : TBlock extends { kind: "load" }
-            ? { title: string; prompt: string; hints: [string, string, string] }
-            : TBlock extends { kind: "essay" }
-              ? // The key points stay in English. Only the grader reads them, so an
-                // answer is checked the same way in every language.
-                {
+        : TBlock extends { kind: "order"; pieces: infer P }
+          ? OrderText<TBlock, P>
+          : TBlock extends { kind: "trace"; asks: infer A }
+            ? { title: string; prompt: string; asks: Each<A> }
+            : TBlock extends { kind: "load" }
+              ? {
                   title: string
-                  question: string
-                  sample: string
-                  code?: string
+                  prompt: string
+                  hints: [string, string, string]
                 }
-              : { title: string }
+              : TBlock extends { kind: "essay" }
+                ? // The key points stay in English. Only the grader reads them, so an
+                  // answer is checked the same way in every language.
+                  {
+                    title: string
+                    question: string
+                    sample: string
+                    code?: string
+                  }
+                : { title: string }
 
 type LessonText<TLesson> = TLesson extends { blocks: infer B }
   ? {
@@ -158,6 +188,10 @@ type AnyBlockText = {
   copies?: string[]
   checks?: string[]
   asks?: string[]
+  actors?: string[]
+  pieces?: { text: string; early?: string }[]
+  early?: string[]
+  extra?: { text?: string; why: string }[]
   goal?: string[]
   axes?: [x: string, y: string]
   rows?: string[]
@@ -234,6 +268,9 @@ function translateBlock(
     items,
     checks,
     asks,
+    pieces,
+    early,
+    extra,
     goal,
     ...words
   } = text
@@ -275,6 +312,15 @@ function translateBlock(
   }
   if (out.kind === "trace" && asks)
     out.asks = out.asks.map((a, i) => ({ ...a, why: asks[i] }))
+  if (out.kind === "order") {
+    if (pieces) out.pieces = out.pieces.map((p, i) => ({ ...p, ...pieces[i] }))
+    if (early)
+      out.pieces = out.pieces.map((p, i) => ({
+        ...p,
+        early: early[i] || undefined,
+      }))
+    if (extra) out.extra = out.extra?.map((e, i) => ({ ...e, ...extra[i] }))
+  }
   if (out.kind === "sort" && items)
     out.items = out.items.map((item, i) => ({ ...item, ...items[i] }))
   if ("code" in out && out.code && code) out.code = { ...out.code, src: code }

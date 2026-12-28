@@ -221,7 +221,9 @@ function repeated(value: unknown) {
 const hasPython = (b: Block) =>
   b.kind === "write" && (b.lang === "py" || ("python" in b && !!b.python))
 const usesGit = (b: Block) =>
-  (b.kind === "write" && b.lang === "git") || ("view" in b && !!b.view)
+  (b.kind === "write" && b.lang === "git") ||
+  (b.kind === "order" && b.run?.lang === "git") ||
+  ("view" in b && !!b.view)
 const hasPage = (b: Block) => b.kind === "write" && b.lang === "html"
 const hasReact = (b: Block) =>
   b.kind === "write" && (b.lang === "jsx" || b.lang === "tsx")

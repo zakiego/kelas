@@ -207,6 +207,7 @@ export const ui: Ui = {
       quiz: "Kuis",
       sort: "Kelompokkan",
       trace: "Jadi komputernya",
+      order: "Susun urutannya",
       load: "Coba jalankan",
       essay: "Jelaskan",
       code: "Tulis kode",
@@ -236,6 +237,29 @@ export const ui: Ui = {
     raised: "menonjol",
     isRight: "benar",
     isWrong: "salah",
+  },
+
+  order: {
+    how: "Seret kartunya, atau tekan satu kartu lalu pindahkan dengan panah",
+    run: "Jalankan",
+    running: "Sedang berjalan",
+    up: "Pindahkan ke atas",
+    down: "Pindahkan ke bawah",
+    unused: "Tidak dipakai",
+    unusedHow: "Taruh yang tidak cocok di bawah sini",
+    missing:
+      "Berhenti di sini. Ada langkah yang dibutuhkan tapi belum masuk urutan",
+    works: "Urutan ini berhasil",
+    notYet: "Urutan ini belum berhasil",
+    prints: "Yang dicetak",
+    should: "Yang seharusnya dicetak",
+    nothing: "tidak ada",
+    said: "Jawaban Git",
+    place: (n, total) => `urutan ${n} dari ${total}`,
+    moved: (text, place) => `${text}, ${place}`,
+    raised: "terangkat, pindahkan dengan tombol panah atas dan bawah",
+    fine: "berhasil",
+    fails: "gagal di sini",
   },
 
   trace: {

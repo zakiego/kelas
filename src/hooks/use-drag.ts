@@ -12,6 +12,9 @@ import { EASE, reduceMotion } from "@/lib/motion"
 type Options<TSpot> = {
   // Which spot is under this point of the screen, or null for nowhere.
   spotAt: (x: number, y: number, id: number) => TSpot | null
+  // A list that can be longer than the screen. The page scrolls along when something is
+  // held near an edge of the screen and there's more of the list that way.
+  scrollIn?: () => HTMLElement | null
   // Never called for nowhere: the thing goes back to where it was.
   onDrop: (id: number, spot: TSpot) => void
 }
@@ -39,6 +42,8 @@ const MOUSE_SLOP = 4
 const TOUCH_SLOP = 8
 const HOLD_MS = 220
 const LAND_MS = 250
+// How close to the top, and to the bar at the bottom, the page starts to scroll.
+const EDGE = { top: 80, bottom: 130, most: 11 }
 
 // Picks things up with a mouse, a finger or a pen and drops them on a spot. It only
 // adds a way: pressing and the keyboard are the caller's own buttons.
@@ -93,6 +98,19 @@ export function useDrag<TSpot>(options: Options<TSpot>) {
     )
   }, [])
 
+  const scroll = useCallback(() => {
+    const p = press.current
+    const list = latest.current.scrollIn?.()?.getBoundingClientRect()
+    if (!p?.moving || !list) return
+    const up = EDGE.top - p.at.y
+    const down = p.at.y - (window.innerHeight - EDGE.bottom)
+    if (up > 0 && list.top < EDGE.top)
+      window.scrollBy(0, -Math.min(up / 5, EDGE.most))
+    if (down > 0 && list.bottom > window.innerHeight - EDGE.bottom)
+      window.scrollBy(0, Math.min(down / 5, EDGE.most))
+    requestAnimationFrame(scroll)
+  }, [])
+
   const start = useCallback(() => {
     const p = press.current
     if (!p || p.moving) return
@@ -104,7 +122,8 @@ export function useDrag<TSpot>(options: Options<TSpot>) {
       p.el.setPointerCapture(p.pointer)
     } catch {}
     follow()
-  }, [follow])
+    if (latest.current.scrollIn) scroll()
+  }, [follow, scroll])
 
   const end = useCallback((drop: boolean) => {
     const p = press.current
