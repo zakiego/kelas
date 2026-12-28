@@ -57,7 +57,7 @@ Never import `src/lessons/all.ts` in the app, because it holds every lesson. `sc
 - An outline per language: titles, summaries, minutes and step counts. Every page has it, through `useLessons()`.
 - One file per level and language with the steps, the colors of the code and the figures that level uses. A lesson page loads it in `beforeLoad` with `loadSteps()`, and reads it with `stepsOf()`.
 
-A figure lives in a file in `src/components/lesson/figures/`, with its name in `names.ts` and its words in `words/`, in both languages. Give a new level a file of its own, so others don't download it.
+A figure lives in a file in `src/components/lesson/figures/`, with its name in `names.ts` and its words in `words/`, in both languages. A name exists only once over all files, and the lesson check and the build refuse a second one. Give a new level a file of its own, so others don't download it.
 
 Progress is mirrored in the `kelas_progress` cookie, so the server can render it. A cookie can't be over 4 KB, so a lesson is four characters in it, worked out from its key. 300 lessons take about 2 KB. `pnpm check:lessons` fails when two lessons get the same four.
 
