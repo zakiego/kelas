@@ -588,7 +588,8 @@ export const en = {
       `Nothing here is called \`${name}\`. If it's text, put it in quotes`,
     notMade: (name: string) =>
       `The given code uses \`${name}\`, and nothing makes it yet`,
-    silent: () => "Your code prints nothing yet. `console.log(...)` does that",
+    silent: (print: string) =>
+      `Your code prints nothing yet. \`${print}(...)\` does that`,
   },
 
   // What the code runners say about code they can't run or accept.

@@ -273,6 +273,6 @@ export function jsSlip({
   )
     return slip("quotes")
   if (prints && !printed && !/\bconsole\s*\.\s*\w+\s*\(/.test(code))
-    return slip("silent")
+    return slip("silent", "console.log")
   return undefined
 }

@@ -544,8 +544,8 @@ export const ui: Ui = {
       `Tidak ada yang bernama \`${name}\` di sini. Kalau itu teks, pakai kutip`,
     notMade: (name) =>
       `Kode yang sudah ada memakai \`${name}\`, tapi \`${name}\` belum dibuat`,
-    silent: () =>
-      "Kodemu belum mencetak apa-apa. Untuk mencetak, pakai `console.log(...)`",
+    silent: (print) =>
+      `Kodemu belum mencetak apa-apa. Untuk mencetak, pakai \`${print}(...)\``,
   },
 
   faults: {

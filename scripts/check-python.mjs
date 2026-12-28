@@ -339,6 +339,32 @@ for (const [before, mine, line] of [
   )
 }
 
+// --- Nothing printed ---
+
+const { noteText } = await load("/src/lib/grade-write.ts")
+const { en } = await load("/src/i18n/en.ts")
+for (const [src, after, says] of [
+  ["90 / 4", undefined, en.slips.silent("print")],
+  ["", undefined, en.slips.silent("print")],
+  // These do print, only not anything here.
+  ["print()", undefined, ""],
+  ["n = 0", "if n:\n    print(n)", ""],
+]) {
+  const block = {
+    kind: "write",
+    lang: "py",
+    after,
+    expected: "22.5",
+    solution: "print(90 / 4)",
+  }
+  const { notes } = await gradeWrite(block, src)
+  same(
+    `what ${JSON.stringify(src)} is told`,
+    notes.map((n) => noteText(en, block, n)).join(),
+    says
+  )
+}
+
 // --- NumPy ---
 
 const ARRAYS = {

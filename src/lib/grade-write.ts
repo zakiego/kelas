@@ -63,8 +63,8 @@ export type Note =
   | { kind: "case"; at: number; got: string; error?: Fault; table?: Table }
   | { kind: "needs" }
   | { kind: "hidden"; at: number; fault?: Fault }
-  // What a mistake in JavaScript probably is.
-  | { kind: "js"; slip: JsSlip }
+  // What the mistake probably is, from js-slips.ts.
+  | { kind: "mistake"; slip: JsSlip }
   // Python takes ^ for something else and says nothing.
   | { kind: "power" }
   | { kind: "slow"; steps: Steps }
@@ -345,7 +345,7 @@ export function noteText(
       const { when } = block.cases![note.at]
       return t.write.tests.hidden(when, note.fault && faultText(t, note.fault))
     }
-    case "js":
+    case "mistake":
       return jsSlipText(t, note.slip)
     case "power":
       return t.write.power
@@ -408,11 +408,26 @@ export function noteText(
   }
 }
 
-// A wrong answer in JavaScript also says what the mistake probably is. TypeScript has its
-// own messages, and in a step with tests those tell what's wrong.
+// Python code that works and never prints, like 90 / 4 on its own.
+const isSilent = (block: WriteBlock, src: string, { error, logs }: Grade) =>
+  !error &&
+  !logs.join("").trim() &&
+  /\bprint\(/.test(block.solution) &&
+  !/\bprint\s*\(/.test(bare(joinCode(block.before, src, block.after), "py"))
+
+// A wrong answer in JavaScript also says what the mistake probably is. TypeScript and Python
+// have their own messages, and in a step with tests those tell what's wrong.
 function withSlip(block: WriteBlock, src: string, grade: Grade): Grade {
-  if (block.lang !== "js" || block.tests || grade.status !== "wrong")
-    return grade
+  if (block.tests || grade.status !== "wrong") return grade
+  if (block.lang === "py" && isSilent(block, src, grade))
+    return {
+      ...grade,
+      notes: [
+        ...grade.notes,
+        { kind: "mistake", slip: { key: "silent", args: ["print"] } },
+      ],
+    }
+  if (block.lang !== "js") return grade
   const { error, logs, notes } = grade
   const slip = jsSlip({
     whole: joinCode(block.before, src, block.after),
@@ -421,7 +436,9 @@ function withSlip(block: WriteBlock, src: string, grade: Grade): Grade {
     printed: !!logs.join("").trim(),
     prints: !error && block.solution.includes("console.log"),
   })
-  return slip ? { ...grade, notes: [...notes, { kind: "js", slip }] } : grade
+  return slip
+    ? { ...grade, notes: [...notes, { kind: "mistake", slip }] }
+    : grade
 }
 
 // The learner's mistakes come back as values, so anything thrown here is the app's own
