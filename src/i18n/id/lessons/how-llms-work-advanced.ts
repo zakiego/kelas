@@ -219,10 +219,10 @@ export const advanced: Pick<
         title: "Yang loss-nya lebih bagus",
         question:
           "Kami melatih model kecil yang sama dua kali, dengan daftar seperti “hat red . cup blue . cup blue”. Lalu keduanya harus mengisi sebuah warna, untuk daftar yang belum pernah mereka lihat. Mana yang kamu mau?",
-        code: "              loss waktu belajar   warna yang benar\ndengan mask         0.6                 100%\ntanpa mask          0.0                  51%",
+        code: "             loss     warna\n             latihan  benar\ndengan mask  0.6      100%\ntanpa mask   0.0       51%",
         options: [
           "Yang pakai mask, karena yang satunya cuma belajar menyalin",
-          "Yang tanpa mask, karena loss 0.00 tidak bisa dikalahkan",
+          "Yang tanpa mask, karena loss 0.0 tidak bisa dikalahkan",
           "Yang tanpa mask, lalu latih lebih lama sampai tulisannya menyusul",
         ],
         why: "Waktu belajar, kata berikutnya tinggal disalin, jadi dia tidak pernah harus belajar warna mana milik benda mana. Waktu menulis, kata berikutnya belum ada. Ini kebocoran, seperti antibiotik di Machine learning. Dan 0.6 itu tidak jelek: tidak ada yang bisa menebak warna benda yang baru muncul di daftarnya",

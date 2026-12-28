@@ -563,11 +563,11 @@ def attention(X):
             "We trained the same tiny model twice, on lists like “hat red . cup blue . cup blue”. Then both had to fill in a color, for lists they had never seen. Which one do you want?",
           code: {
             lang: "text",
-            src: "              loss while learning   right color\nwith mask           0.6                100%\nwithout mask        0.0                 51%",
+            src: "              training  right\n              loss      color\nwith mask     0.6       100%\nwithout mask  0.0        51%",
           },
           options: [
             "The one with the mask, because the other one only learned to copy",
-            "The one without, because a loss of 0.00 can't be beaten",
+            "The one without, because a loss of 0.0 can't be beaten",
             "The one without, and train it longer until its writing catches up",
           ],
           answer: 0,
