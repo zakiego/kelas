@@ -21,7 +21,6 @@ export const passwords = definePath({
           slug: "plain-hash",
           title: "A plain hash isn't enough",
           summary: "The same password always leaves the same print",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -82,7 +81,6 @@ export const passwords = definePath({
           slug: "salt",
           title: "A salt for everyone",
           summary: "The same password, a different hash",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -187,7 +185,6 @@ export const passwords = definePath({
           slug: "slow",
           title: "Slow on purpose",
           summary: "Every guess has to cost something",
-          minutes: 9,
           blocks: [
             {
               kind: "read",
@@ -295,7 +292,6 @@ export const passwords = definePath({
           slug: "strong",
           title: "What makes one strong",
           summary: "Length helps, odd rules don't",
-          minutes: 8,
           blocks: [
             {
               kind: "read",
@@ -405,7 +401,6 @@ export const passwords = definePath({
           slug: "reset",
           title: "Forgot it",
           summary: "A reset link is a password for a short while",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -490,7 +485,6 @@ export const passwords = definePath({
           slug: "tries",
           title: "Too many tries",
           summary: "Slow down guessing without locking people out",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -604,7 +598,6 @@ export const passwords = definePath({
           slug: "second-lock",
           title: "A second lock",
           summary: "A code from your phone, for when the password is known",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -672,7 +665,6 @@ export const passwords = definePath({
           slug: "checkpoint-basic",
           title: "The choir's login",
           summary: "Look at a homemade login before it opens",
-          minutes: 13,
           checkpoint: true,
           blocks: [
             {

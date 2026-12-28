@@ -23,7 +23,6 @@ export const python = definePath({
           slug: "values",
           title: "Values",
           summary: "Numbers, text and printing them",
-          minutes: 3,
           blocks: [
             {
               kind: "read",
@@ -94,7 +93,6 @@ export const python = definePath({
           slug: "variables",
           title: "Variables",
           summary: "Give a value a name",
-          minutes: 3,
           blocks: [
             {
               kind: "read",
@@ -168,7 +166,6 @@ export const python = definePath({
           slug: "strings",
           title: "Strings",
           summary: "Build text from values",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -246,7 +243,6 @@ export const python = definePath({
           slug: "decisions",
           title: "Decisions",
           summary: "Run a line only when something is true",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -350,7 +346,6 @@ export const python = definePath({
           slug: "indentation",
           title: "Spaces that count",
           summary: "What's inside, and what always runs",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -445,7 +440,6 @@ export const python = definePath({
           slug: "both-either-not",
           title: "Both, either, not",
           summary: "Join two checks into one rule",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -541,7 +535,6 @@ export const python = definePath({
           slug: "lists",
           title: "Lists",
           summary: "Keep many values in a row",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -620,7 +613,6 @@ export const python = definePath({
           slug: "loops",
           title: "Loops",
           summary: "Do something for every item",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -769,7 +761,6 @@ export const python = definePath({
           slug: "range",
           title: "Count with range",
           summary: "Repeat something a number of times",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -853,7 +844,6 @@ export const python = definePath({
           slug: "functions",
           title: "Functions",
           summary: "Name a piece of code and reuse it",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -961,7 +951,6 @@ export const python = definePath({
           slug: "dictionaries",
           title: "Dictionaries",
           summary: "Look a value up by its name",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -1100,7 +1089,6 @@ export const python = definePath({
           slug: "checkpoint-basic",
           title: "Rina's laundry",
           summary: "Price the orders, find who still has to pay, print the day",
-          minutes: 12,
           checkpoint: true,
           blocks: [
             {

@@ -43,7 +43,6 @@ export const advanced = defineLevel({
       slug: "plan",
       title: "Read the plan",
       summary: "The database tells you how it will look",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -171,7 +170,6 @@ export const advanced = defineLevel({
       slug: "index-order",
       title: "Two columns, one index",
       summary: "The first column decides what an index is good for",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -312,7 +310,6 @@ export const advanced = defineLevel({
       slug: "next-page",
       title: "The next page",
       summary: "OFFSET reads everything it skips",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -436,7 +433,6 @@ export const advanced = defineLevel({
       slug: "ask-once",
       title: "Ask once",
       summary: "A hundred quick queries are slow, and one join can count twice",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -559,7 +555,6 @@ export const advanced = defineLevel({
       slug: "windows",
       title: "Keep the detail",
       summary: "Window functions add up without squeezing the rows",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -736,7 +731,6 @@ export const advanced = defineLevel({
       slug: "lost-update",
       title: "At the same time",
       summary: "Read, think, write back, and someone's change is gone",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -891,7 +885,6 @@ export const advanced = defineLevel({
       slug: "isolation",
       title: "What others see",
       summary: "Isolation decides how alone you are",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -1000,7 +993,6 @@ export const advanced = defineLevel({
       slug: "locks",
       title: "Wait your turn",
       summary: "A changed row is locked until COMMIT",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -1094,7 +1086,6 @@ export const advanced = defineLevel({
       slug: "migration",
       title: "Change it while it runs",
       summary: "A new table design has to work with the old code too",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -1231,7 +1222,6 @@ SELECT COUNT(*) FROM orders WHERE ordered_on IS NULL`,
       slug: "checkpoint-advanced",
       title: "The slow report",
       summary: "A shop that grew, and a report that didn't",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

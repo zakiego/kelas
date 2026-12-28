@@ -21,7 +21,6 @@ export const logInWithAnotherSite = definePath({
           slug: "own-key",
           title: "Don't share the password",
           summary: "Let an app in without handing over your account",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -97,7 +96,6 @@ export const logInWithAnotherSite = definePath({
           title: "The round trip",
           summary:
             "A code comes back through the browser, then becomes a token",
-          minutes: 8,
           blocks: [
             {
               kind: "read",
@@ -200,7 +198,6 @@ export const logInWithAnotherSite = definePath({
           slug: "state",
           title: "Whose login is this",
           summary: "Refuse a login that someone else started",
-          minutes: 8,
           blocks: [
             {
               kind: "read",
@@ -279,7 +276,6 @@ export const logInWithAnotherSite = definePath({
           slug: "stolen-code",
           title: "A stolen code",
           summary: "PKCE makes a code useless to anyone else",
-          minutes: 8,
           blocks: [
             {
               kind: "read",
@@ -384,7 +380,6 @@ export const logInWithAnotherSite = definePath({
           slug: "id-token",
           title: "Logging in isn't access",
           summary: "An ID token says who, an access token opens a door",
-          minutes: 10,
           blocks: [
             {
               kind: "read",
@@ -487,7 +482,6 @@ export const logInWithAnotherSite = definePath({
           slug: "ask-for-less",
           title: "Ask for less",
           summary: "Scopes keep a lost token from doing much",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -594,7 +588,6 @@ export const logInWithAnotherSite = definePath({
           slug: "checkpoint-intermediate",
           title: "The library's new button",
           summary: "Find what's missing before it goes live",
-          minutes: 14,
           checkpoint: true,
           blocks: [
             {

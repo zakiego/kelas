@@ -742,3 +742,7 @@ Code and what it prints stay in English, comments in code are translated. When a
 - 2026-12-28, which scripts may run: the orchestrator thread asked for a real policy, because the Web attacks path teaches people to have one. How is the agent's pick, not Zaki's.
   - It only reports for now. A policy that blocks a lesson is worse than none, and nobody sees why a step doesn't work.
   - Reports are logged without anything about the person: the rule, what it would have blocked, and the page without what's after its `?`.
+- 2026-12-28, fair minutes: lessons took about one and a half times what they said, and checkpoints twice. Someone who plans a lunch break for "15 min" and is halfway after 30 thinks they're slow. The rules are the agent's pick, after the release audit.
+  - Minutes come from the steps while building, with one set of rules in `minutes.ts`. They're estimates and not measurements, so above ten they're rounded to five.
+  - A checkpoint may say 30 or 40. That's honest, and it can be done in parts.
+  - From an hour and a half on it's in hours, by the half hour. "4.5 h" is easier to plan than "280 min".

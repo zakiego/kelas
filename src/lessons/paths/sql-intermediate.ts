@@ -67,7 +67,6 @@ export const intermediate = defineLevel({
       slug: "once",
       title: "Say it once",
       summary: "Every fact lives in one place",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -194,7 +193,6 @@ export const intermediate = defineLevel({
       slug: "make-table",
       title: "Make the table",
       summary: "CREATE TABLE says what may be in it",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -332,7 +330,6 @@ INSERT INTO reviews (reader) VALUES ('Eko')`,
       slug: "foreign-key",
       title: "Rows that must exist",
       summary: "A foreign key refuses an order for nobody",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -482,7 +479,6 @@ SELECT COUNT(*) FROM order_items`,
       slug: "unique",
       title: "Only once",
       summary: "UNIQUE lets the database refuse a second one",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -591,7 +587,6 @@ SELECT COUNT(*) FROM wishes`,
       slug: "between",
       title: "A table in between",
       summary: "When both sides can have many, the pair gets a table",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -707,7 +702,6 @@ INSERT INTO book_genres (genre_id) VALUES (2)`,
       slug: "copy",
       title: "Copy it on purpose",
       summary: "The price now and the price then are two facts",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -831,7 +825,6 @@ INSERT INTO book_genres (genre_id) VALUES (2)`,
       slug: "left-join",
       title: "Keep the ones without",
       summary: "LEFT JOIN keeps rows that have no match",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -948,7 +941,6 @@ INSERT INTO book_genres (genre_id) VALUES (2)`,
       slug: "index",
       title: "Find it faster",
       summary: "An index is a sorted copy, and it isn't free",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -1073,7 +1065,6 @@ INSERT INTO book_genres (genre_id) VALUES (2)`,
       slug: "transaction",
       title: "All or nothing",
       summary: "A transaction can't stop halfway",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -1209,7 +1200,6 @@ SELECT COUNT(*) FROM order_items WHERE order_id <> 8`,
       slug: "placeholder",
       title: "Never glue text in",
       summary: "A placeholder keeps what people type out of the query",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -1345,7 +1335,6 @@ SELECT COUNT(*) FROM order_items WHERE order_id <> 8`,
       slug: "checkpoint-intermediate",
       title: "The ticket sale",
       summary: "Tables for a theater that never sells a seat twice",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

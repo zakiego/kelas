@@ -84,7 +84,6 @@ export const goIntermediate = defineLevel({
       slug: "slices",
       title: "A window on a row",
       summary: "See when two slices share the same values",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -221,7 +220,6 @@ fmt.Println(prices)`,
       slug: "append",
       title: "When the quay is full",
       summary: "Know what append gives back, and keep it",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -381,7 +379,6 @@ func main() {
       slug: "maps",
       title: "Look it up by name",
       summary: "Count and find things with a map",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -560,7 +557,6 @@ fmt.Println(seen["ana"])`,
       slug: "letters",
       title: "Letters and bytes",
       summary: "Count and cut text without breaking a letter",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -671,7 +667,6 @@ func main() {
       slug: "structs",
       title: "Things that belong together",
       summary: "Model a book with a struct",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -915,7 +910,6 @@ func main() {
       slug: "pointers",
       title: "Where it lives",
       summary: "Let a function change your struct",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -1082,7 +1076,6 @@ func main() {
       slug: "methods",
       title: "What a thing can do",
       summary: "Give a type functions of its own",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -1318,7 +1311,6 @@ func main() {
       slug: "interfaces",
       title: "Anything that fits",
       summary: "Write one function for many types",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -1549,7 +1541,6 @@ func size(x any) int {
       slug: "errors",
       title: "Errors are values",
       summary: "Give back an error, and deal with it",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -1815,7 +1806,6 @@ func visit(room string) error {
       slug: "wrap",
       title: "Say where it went wrong",
       summary: "Add to an error without losing it",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -2034,7 +2024,6 @@ func main() {
       slug: "packages",
       title: "What others may see",
       summary: "Split a program into small packages",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -2239,7 +2228,6 @@ func (c *Cart) Add(item string) {
       slug: "checkpoint-intermediate",
       title: "The village bank",
       summary: "Move money, or say exactly why not",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

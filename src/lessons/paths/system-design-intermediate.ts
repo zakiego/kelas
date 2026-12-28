@@ -13,7 +13,6 @@ export const intermediate = defineLevel({
       slug: "servers-that-forget",
       title: "Servers that forget",
       summary: "Why every server has to be as good as any other",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -125,7 +124,6 @@ export const intermediate = defineLevel({
       slug: "when-one-goes-quiet",
       title: "When one goes quiet",
       summary: "How a balancer finds out, and how much room that takes",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -216,7 +214,6 @@ export const intermediate = defineLevel({
       slug: "do-it-later",
       title: "Do it later",
       summary: "A queue takes the wait away, not the work",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -350,7 +347,6 @@ export const intermediate = defineLevel({
       slug: "twice-is-normal",
       title: "Twice is normal",
       summary: "Messages come again, so make the job safe to repeat",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -463,7 +459,6 @@ export const intermediate = defineLevel({
       slug: "the-last-seat",
       title: "The last seat",
       summary: "Two servers look at the same moment, and both see it's free",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -556,7 +551,6 @@ export const intermediate = defineLevel({
       slug: "slow-them-down",
       title: "Slow them down",
       summary: "Saying no to a few keeps it working for the rest",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -653,7 +647,6 @@ export const intermediate = defineLevel({
       slug: "copies-of-the-data",
       title: "Copies of the data",
       summary: "A copy to read from can be a moment behind",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -785,7 +778,6 @@ export const intermediate = defineLevel({
       slug: "when-the-copy-is-gone",
       title: "When the copy is gone",
       summary: "Why a cache can bring the database down",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -897,7 +889,6 @@ export const intermediate = defineLevel({
       slug: "checkpoint-intermediate",
       title: "The ticket sale",
       summary: "50,000 people at ten o'clock for 8,000 tickets",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

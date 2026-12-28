@@ -74,7 +74,6 @@ export const intermediate = defineLevel({
       slug: "last-in-first-out",
       title: "Last in, first out",
       summary: "Take back the last thing first, with a stack",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -191,7 +190,6 @@ export const intermediate = defineLevel({
       slug: "first-in-first-out",
       title: "First in, first out",
       summary: "Handle things in turn with a queue, without a shuffle",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -325,7 +323,6 @@ export const intermediate = defineLevel({
       slug: "by-name",
       title: "Find it by its name",
       summary: "Count, group and match up with a Map",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -445,7 +442,6 @@ export const intermediate = defineLevel({
       slug: "calls-itself",
       title: "A function that calls itself",
       summary: "Let one answer be made of smaller ones",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -558,7 +554,6 @@ export const intermediate = defineLevel({
       slug: "merge",
       title: "Merge two sorted lists",
       summary: "Only look at the front of each",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -692,7 +687,6 @@ export const intermediate = defineLevel({
       slug: "sort-cost",
       title: "What sorting costs",
       summary: "Sort by merging, and know when not to sort",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -791,7 +785,6 @@ export const intermediate = defineLevel({
       slug: "trees",
       title: "Trees",
       summary: "Everything has one parent, all the way up",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -883,7 +876,6 @@ export const intermediate = defineLevel({
       slug: "graphs",
       title: "Graphs",
       summary: "Things that connect any way they like",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -1005,7 +997,6 @@ export const intermediate = defineLevel({
       slug: "ring-by-ring",
       title: "Ring by ring",
       summary: "Find the way with the fewest steps",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -1115,7 +1106,6 @@ export const intermediate = defineLevel({
       slug: "checkpoint-intermediate",
       title: "The museum map",
       summary: "Show visitors the shortest way through an old palace",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

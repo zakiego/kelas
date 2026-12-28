@@ -135,7 +135,6 @@ export const intermediate = defineLevel({
       slug: "function-values",
       title: "A function is a value",
       summary: "Hand a function to another function",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -243,7 +242,6 @@ export const intermediate = defineLevel({
       slug: "map",
       title: "Change every item",
       summary: "Turn one list into another with map",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -371,7 +369,6 @@ export const intermediate = defineLevel({
       slug: "filter",
       title: "Keep some items",
       summary: "Leave out what doesn't pass a check with filter",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -490,7 +487,6 @@ export const intermediate = defineLevel({
       slug: "copies",
       title: "Copies and links",
       summary: "Two names can point at the same object",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -606,7 +602,6 @@ export const intermediate = defineLevel({
       slug: "take-apart",
       title: "Take it apart",
       summary: "Pick fields out, and change one the safe way",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -720,7 +715,6 @@ export const intermediate = defineLevel({
       slug: "closures",
       title: "Functions that remember",
       summary: "A function keeps the variables around it",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -846,7 +840,6 @@ export const intermediate = defineLevel({
       slug: "errors",
       title: "When it goes wrong",
       summary: "Stop with throw, handle it with catch",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -950,7 +943,6 @@ export const intermediate = defineLevel({
       slug: "modules",
       title: "One job per file",
       summary: "Share code between files with export and import",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -1086,7 +1078,6 @@ export const intermediate = defineLevel({
       slug: "promises",
       title: "Later, not now",
       summary: "A promise stands in for a value that isn't here yet",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -1180,7 +1171,6 @@ export const intermediate = defineLevel({
       slug: "await",
       title: "Wait for it",
       summary: "Write waiting code from top to bottom",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -1280,7 +1270,6 @@ export const intermediate = defineLevel({
       slug: "together",
       title: "Together, not in a row",
       summary: "Wait for many things at the same time",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -1393,7 +1382,6 @@ export const intermediate = defineLevel({
       slug: "checkpoint-intermediate",
       title: "The order report",
       summary: "Load orders, survive a failed one and report the totals",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

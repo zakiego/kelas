@@ -15,7 +15,6 @@ export const advanced = defineLevel({
       slug: "split-the-data",
       title: "Split the data",
       summary: "The key you split by decides what gets easy and what gets hard",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -140,7 +139,6 @@ export const advanced = defineLevel({
       slug: "move-as-little-as-you-can",
       title: "Move as little as you can",
       summary: "Add a database without carrying everything around",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -244,7 +242,6 @@ export const advanced = defineLevel({
       slug: "when-the-network-splits",
       title: "When the network splits",
       summary: "Go on and risk being wrong, or stop and be right",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -347,7 +344,6 @@ export const advanced = defineLevel({
       slug: "how-many-must-agree",
       title: "How many must agree",
       summary: "Every copy you wait for makes it safer and slower",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -473,7 +469,6 @@ export const advanced = defineLevel({
       slug: "try-again-gently",
       title: "Try again, gently",
       summary: "Retries can save a request, or finish off a sick server",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -589,7 +584,6 @@ export const advanced = defineLevel({
       slug: "the-slowest-of-many",
       title: "The slowest of many",
       summary: "One in a hundred is rare, until you ask a hundred",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -685,7 +679,6 @@ export const advanced = defineLevel({
       slug: "one-app-or-many",
       title: "One app or many",
       summary: "What you win when you cut an app in pieces, and what you pay",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -772,7 +765,6 @@ export const advanced = defineLevel({
       slug: "half-done-in-two-places",
       title: "Half done in two places",
       summary: "One change over two systems, without a transaction for both",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -882,7 +874,6 @@ export const advanced = defineLevel({
       title: "The outage",
       summary:
         "Find out what happened on the busiest night, and change the design",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

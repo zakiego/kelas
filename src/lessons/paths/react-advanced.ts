@@ -27,7 +27,6 @@ export const advanced = defineLevel({
       slug: "what-a-draw-is",
       title: "What a draw costs",
       summary: "Why 500 draws can change one word",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -131,7 +130,6 @@ export const advanced = defineLevel({
       slug: "move-it-down",
       title: "Move the state down",
       summary: "The field that dragged a chart along",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -222,7 +220,6 @@ export const advanced = defineLevel({
       slug: "memo",
       title: "When memo helps",
       summary: "The memo that did nothing",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -341,7 +338,6 @@ export const advanced = defineLevel({
       slug: "compiler",
       title: "The compiler does it for you",
       summary: "What it changes about memo, and what it can't",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -443,7 +439,6 @@ export const advanced = defineLevel({
       slug: "draw-less",
       title: "Draw less of it",
       summary: "Nobody can read 5,000 rows",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -527,7 +522,6 @@ export const advanced = defineLevel({
       slug: "typing-first",
       title: "Let typing go first",
       summary: "A slow list next to a quick field",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -622,7 +616,6 @@ export const advanced = defineLevel({
       slug: "suspense",
       title: "Wait in the right place",
       summary: "One slow part that hid the whole page",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -721,7 +714,6 @@ export const advanced = defineLevel({
       slug: "hydration",
       title: "Drawn twice",
       summary: "The page that says Good morning and then changes its mind",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -840,7 +832,6 @@ export const advanced = defineLevel({
       slug: "server-components",
       title: "Server or browser",
       summary: "Components that never reach the browser",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -942,7 +933,6 @@ export const advanced = defineLevel({
       slug: "checkpoint-advanced",
       title: "The slow dashboard",
       summary: "Three complaints and three different causes",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

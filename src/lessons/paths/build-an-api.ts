@@ -53,7 +53,6 @@ export const buildAnApi = definePath({
           slug: "request-response",
           title: "A request in, a response out",
           summary: "A server is a function that answers",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -160,7 +159,6 @@ console.log(json ? JSON.stringify(json) : text)`,
           slug: "routes",
           title: "Which door",
           summary: "The method and the path pick the code",
-          minutes: 12,
           blocks: [
             {
               kind: "read",
@@ -293,7 +291,6 @@ console.log(json ? JSON.stringify(json) : text)`,
           slug: "check-the-body",
           title: "Never trust the body",
           summary: "Check what comes in before you use it",
-          minutes: 14,
           blocks: [
             {
               kind: "read",
@@ -469,7 +466,6 @@ for (const order of orders) {
           slug: "say-what-went-wrong",
           title: "Say what went wrong",
           summary: "Every error has a number and the same form",
-          minutes: 14,
           blocks: [
             {
               kind: "read",
@@ -630,7 +626,6 @@ const work = async () => { throw new Error(what) }`,
           slug: "whose-is-it",
           title: "Whose is it",
           summary: "Logged in isn't enough, check the owner",
-          minutes: 14,
           blocks: [
             {
               kind: "read",
@@ -823,7 +818,6 @@ const cancel = (order) => { orders.splice(orders.indexOf(order), 1) }`,
           slug: "a-page-at-a-time",
           title: "A page at a time",
           summary: "A list needs a limit and a way to go on",
-          minutes: 11,
           blocks: [
             {
               kind: "read",
@@ -924,7 +918,6 @@ console.log(ask ? "And it still goes on" : "That's all")`,
           slug: "checkpoint-basic",
           title: "The chores list",
           summary: "Write the server for an app that's already waiting",
-          minutes: 15,
           checkpoint: true,
           blocks: [
             {

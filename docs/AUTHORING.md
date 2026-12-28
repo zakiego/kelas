@@ -7,7 +7,7 @@ A rule marked ✓ is checked by `pnpm check:lessons`.
 ## One lesson
 
 - One idea. If the title needs "and", it's two lessons.
-- 3 to 7 steps ✓ and 2 to 10 minutes. The check stops at 15 ✓, for a checkpoint. Time it by doing it, not by guessing.
+- 3 to 7 steps ✓, and about 5 to 20 minutes. Never write the minutes down: the build works them out from the steps with the rules in `src/lessons/minutes.ts`, and the check stops at 30 ✓, or 45 for a checkpoint ✓. When a real person needs much longer or shorter, change the rules there, never one lesson.
 - Start with a short reading step: the problem, the idea, an analogy from daily life in the text itself, never in a tip box. 65 words at most ✓. When an idea is too big for that (backpropagation, isolation), show one worked example in the code box instead of more words, and say where the analogy stops being true. A lesson that only practices the one before can skip it.
 - Then the learner does something. Never two reading steps in a row without a reason, and never more than two ✓.
 - One step uses something from an earlier lesson again, so old ideas don't fade.

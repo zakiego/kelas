@@ -35,7 +35,6 @@ export const intermediate = defineLevel({
       slug: "where-time-goes",
       title: "Where the time goes",
       summary: "Tell a long trip from a slow server and a big file",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -126,7 +125,6 @@ export const intermediate = defineLevel({
       slug: "dont-ask-twice",
       title: "Don't ask twice",
       summary: "Say how long an answer is good with Cache-Control",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -250,7 +248,6 @@ look("After 5 minutes")`,
       slug: "has-it-changed",
       title: "Has it changed",
       summary: "Check a copy without downloading it again",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -358,7 +355,6 @@ console.log("Left behind on the computer: " + (library.keeps("/result") ? "a cop
       slug: "close-to-you",
       title: "Close to you",
       summary: "Share one copy with a whole city, and never a private one",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -501,7 +497,6 @@ again("after 6 minutes")`,
       slug: "fetch",
       title: "Asking for data",
       summary: "Load data with fetch, and notice when it went wrong",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -630,7 +625,6 @@ again("after 6 minutes")`,
       slug: "sending-data",
       title: "Sending data",
       summary: "Send JSON, and read what the server made of it",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -735,7 +729,6 @@ $web.server().on("POST /reviews", (request) => {
       slug: "safe-to-repeat",
       title: "Safe to send again",
       summary: "Retry a payment without paying twice",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -868,7 +861,6 @@ $web.server().on("POST /reviews", (request) => {
       slug: "other-sites",
       title: "Another site's data",
       summary: "Fix a CORS error in the right place",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -1000,7 +992,6 @@ const askers = ["https://app.example.evil.example", "https://evil-app.example", 
       slug: "ask-first",
       title: "May I send this",
       summary: "Answer the question a browser asks before a DELETE",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -1130,7 +1121,6 @@ console.log("New orders: " + orders)`,
       slug: "checkpoint-intermediate",
       title: "The slow shop",
       summary: "Make a shop quick in another country, without a wrong order",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

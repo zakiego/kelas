@@ -30,7 +30,6 @@ export const javascript = definePath({
           slug: "values",
           title: "Values",
           summary: "Numbers, text and printing them",
-          minutes: 2,
           blocks: [
             {
               kind: "read",
@@ -73,7 +72,6 @@ export const javascript = definePath({
           slug: "variables",
           title: "Variables",
           summary: "Give a value a name",
-          minutes: 3,
           blocks: [
             {
               kind: "read",
@@ -145,7 +143,6 @@ export const javascript = definePath({
           slug: "strings",
           title: "Strings",
           summary: "Build text from values",
-          minutes: 3,
           blocks: [
             {
               kind: "read",
@@ -215,7 +212,6 @@ export const javascript = definePath({
           slug: "decisions",
           title: "Decisions",
           summary: "Run code only when something is true",
-          minutes: 3,
           blocks: [
             {
               kind: "read",
@@ -290,7 +286,6 @@ export const javascript = definePath({
           slug: "arrays",
           title: "Arrays",
           summary: "Keep many values in a row",
-          minutes: 3,
           blocks: [
             {
               kind: "read",
@@ -371,7 +366,6 @@ export const javascript = definePath({
           slug: "loops",
           title: "Loops",
           summary: "Do something for every item",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -469,7 +463,6 @@ export const javascript = definePath({
           slug: "functions",
           title: "Functions",
           summary: "Name a piece of code and reuse it",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -549,7 +542,6 @@ export const javascript = definePath({
           slug: "objects",
           title: "Objects",
           summary: "Keep facts that belong together under names",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -675,7 +667,6 @@ export const javascript = definePath({
           slug: "both-either-not",
           title: "Both, either, not",
           summary: "Join two checks into one rule",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -800,7 +791,6 @@ export const javascript = definePath({
           slug: "checkpoint-basic",
           title: "The shop receipt",
           summary: "Total a cart, take off a discount and print it",
-          minutes: 10,
           checkpoint: true,
           blocks: [
             {

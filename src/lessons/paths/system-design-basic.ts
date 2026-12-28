@@ -12,7 +12,6 @@ export const basic = defineLevel({
       slug: "who-keeps-what",
       title: "Who keeps what",
       summary: "A phone, a server and a database, and what each one remembers",
-      minutes: 5,
       blocks: [
         {
           kind: "read",
@@ -104,7 +103,6 @@ export const basic = defineLevel({
       slug: "how-many-a-second",
       title: "How many a second",
       summary: "Turn a big number of people into a number you can use",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -215,7 +213,6 @@ export const basic = defineLevel({
       slug: "how-much-it-keeps",
       title: "How much it keeps",
       summary: "Work out what fills the disk, and where it should go",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -317,7 +314,6 @@ export const basic = defineLevel({
       slug: "when-the-line-grows",
       title: "When the line grows",
       summary: "What happens when a few more come than you can help",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -414,7 +410,6 @@ export const basic = defineLevel({
       slug: "the-slowest-part",
       title: "The slowest part",
       summary: "Why more servers sometimes change nothing",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -515,7 +510,6 @@ export const basic = defineLevel({
       slug: "start-small",
       title: "Start small",
       summary: "When one server and one database is the right answer",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -638,7 +632,6 @@ export const basic = defineLevel({
       slug: "remember-the-answer",
       title: "Remember the answer",
       summary: "A cache is quick, and sometimes out of date",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -763,7 +756,6 @@ export const basic = defineLevel({
       slug: "what-breaks-first",
       title: "What breaks first",
       summary: "Take every part away once, and see who notices",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -849,7 +841,6 @@ export const basic = defineLevel({
       slug: "a-copy-you-tried",
       title: "A copy you've tried",
       summary: "A backup counts once you've brought one back",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -952,7 +943,6 @@ export const basic = defineLevel({
       slug: "checkpoint-basic",
       title: "The photo wall",
       summary: "Design it, put it under load and defend it",
-      minutes: 14,
       checkpoint: true,
       blocks: [
         {

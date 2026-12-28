@@ -437,7 +437,6 @@ export type Lesson = {
   slug: string
   title: string
   summary: string
-  minutes: number
   // The task at the end of a level. It's open from the start, and passing it passes
   // the level.
   checkpoint?: true
@@ -476,7 +475,11 @@ export type Track = {
 
 // What every page has: each path and lesson, with how many steps a lesson has instead
 // of the steps.
-export type LessonOutline = Omit<Lesson, "blocks"> & { steps: number }
+export type LessonOutline = Omit<Lesson, "blocks"> & {
+  steps: number
+  // Worked out from the steps, see minutes.ts.
+  minutes: number
+}
 export type LevelOutline = Omit<Level, "lessons"> & { lessons: LessonOutline[] }
 export type PathOutline = Omit<Path, "levels"> & { levels: LevelOutline[] }
 export type Outline = { paths: PathOutline[]; tracks: Track[] }

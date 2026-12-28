@@ -37,7 +37,6 @@ export const htmlBasic = defineLevel({
       slug: "tree",
       title: "A page is a tree",
       summary: "Give every piece of text a tag that says what it is",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -195,7 +194,6 @@ export const htmlBasic = defineLevel({
       slug: "headings",
       title: "Headings are a map",
       summary: "Why a number says where a part belongs, and not how big it is",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -348,7 +346,6 @@ export const htmlBasic = defineLevel({
       slug: "link-or-button",
       title: "Link or button",
       summary: "Why something that looks like a button may not be one",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -514,7 +511,6 @@ export const htmlBasic = defineLevel({
       slug: "pictures",
       title: "Pictures in words",
       summary: "What a photo says to someone who can't see it",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -651,7 +647,6 @@ export const htmlBasic = defineLevel({
       slug: "forms",
       title: "Every field has a label",
       summary: "Build a form that anyone can fill in",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -822,7 +817,6 @@ export const htmlBasic = defineLevel({
       slug: "areas",
       title: "Name the big areas",
       summary: "Let people skip the menu and go straight to what they came for",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -976,7 +970,6 @@ export const htmlBasic = defineLevel({
       slug: "whole-page",
       title: "What goes around the page",
       summary: "The lines on top that nobody sees and everybody notices",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -1118,7 +1111,6 @@ export const htmlBasic = defineLevel({
       slug: "pick-and-paint",
       title: "Pick and paint",
       summary: "A selector finds elements, and a rule gives them their looks",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -1258,7 +1250,6 @@ export const htmlBasic = defineLevel({
       slug: "sizes",
       title: "Sizes people can change",
       summary: "Let text grow for whoever needs it bigger",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -1385,7 +1376,6 @@ export const htmlBasic = defineLevel({
       slug: "boxes",
       title: "Every element is a box",
       summary: "Find out which of two gaps is the wrong one",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -1541,7 +1531,6 @@ export const htmlBasic = defineLevel({
       title: "In a row",
       summary:
         "Put a name on the left, a menu on the right, and survive a phone",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -1727,7 +1716,6 @@ export const htmlBasic = defineLevel({
       slug: "checkpoint-basic",
       title: "The bicycle doctor",
       summary: "Build a page that all of Nisa's neighbors can use",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

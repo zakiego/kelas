@@ -202,7 +202,6 @@ export const intermediate = defineLevel({
       slug: "yes-or-no",
       title: "Yes or no",
       summary: "Turn a score into a chance, and pay for being sure and wrong",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -331,7 +330,6 @@ print(round(sigmoid(-3), 2)) # 0.05`,
       slug: "when-99-is-bad",
       title: "When 99% is bad",
       summary: "See why being right most of the time can be worth nothing",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -439,7 +437,6 @@ print(round(sigmoid(-3), 2)) # 0.05`,
       slug: "precision-and-recall",
       title: "Precision and recall",
       summary: "Two ways to be wrong, and who pays for each",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -572,7 +569,6 @@ print(round(sigmoid(-3), 2)) # 0.05`,
       slug: "where-to-cut",
       title: "Where to cut",
       summary: "Choose from which chance on you act, and send the bill",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -701,7 +697,6 @@ print(round(sigmoid(-3), 2)) # 0.05`,
       slug: "three-piles",
       title: "Three piles",
       summary: "Choose with one pile and judge with another",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -809,7 +804,6 @@ print(round(sigmoid(-3), 2)) # 0.05`,
       slug: "closest-neighbors",
       title: "Closest neighbors",
       summary: "Guess from the people who are most alike",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -945,7 +939,6 @@ print(round(sigmoid(-3), 2)) # 0.05`,
       slug: "twenty-questions",
       title: "Twenty questions",
       summary: "Let a tree find the question that splits best",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -1078,7 +1071,6 @@ print(round(sigmoid(-3), 2)) # 0.05`,
       slug: "learned-by-heart",
       title: "Learned by heart",
       summary: "Catch a model that's only good at what it has seen",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -1216,7 +1208,6 @@ print(round(sigmoid(-3), 2)) # 0.05`,
       slug: "the-answer-leaked-in",
       title: "The answer leaked in",
       summary: "Find the column that knows too much",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -1356,7 +1347,6 @@ def model(table):
       slug: "checkpoint-intermediate",
       title: "Who will leave",
       summary: "Fix a model that's too good to be true",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

@@ -42,7 +42,6 @@ export const goBasic = defineLevel({
       slug: "hello",
       title: "Hello, Go",
       summary: "Write and read your first Go program",
-      minutes: 4,
       blocks: [
         {
           kind: "read",
@@ -89,7 +88,6 @@ func main() {
       slug: "variables",
       title: "Variables",
       summary: "Declare values with var and :=",
-      minutes: 5,
       blocks: [
         {
           kind: "read",
@@ -158,7 +156,6 @@ func main() {
       slug: "loops",
       title: "Loops",
       summary: "Count, walk a list, and leave out what you don't need",
-      minutes: 5,
       blocks: [
         {
           kind: "read",
@@ -221,7 +218,6 @@ for _, name := range names {
       slug: "decisions",
       title: "Decisions",
       summary: "Use an if where only true or false counts",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -359,7 +355,6 @@ if left := seats - sold; left > 0 {
       slug: "switch",
       title: "One out of many",
       summary: "Pick one of many with a switch",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -476,7 +471,6 @@ case points > 10:
       slug: "until",
       title: "A loop without a count",
       summary: "Repeat for as long as it takes, and stop halfway",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -611,7 +605,6 @@ fmt.Println(water, glasses)`,
       slug: "numbers",
       title: "Two kinds of numbers",
       summary: "Work with whole numbers and with halves",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -731,7 +724,6 @@ fmt.Println(18 % 6)   // 0, it fits exactly`,
       slug: "printf",
       title: "Fill in the blanks",
       summary: "Put values in the middle of a text",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -838,7 +830,6 @@ fmt.Println(tank) // 4.0 liters`,
       slug: "functions",
       title: "What goes in, what comes out",
       summary: "Write functions that say their types",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -1002,7 +993,6 @@ func main() {
       slug: "two-results",
       title: "Two answers at once",
       summary: "Give back a result, and whether it worked",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -1188,7 +1178,6 @@ total += cost`,
       slug: "checkpoint-basic",
       title: "The step counter",
       summary: "Turn a week of numbers into something people can read",
-      minutes: 10,
       checkpoint: true,
       blocks: [
         {

@@ -167,7 +167,6 @@ export const advanced = defineLevel({
       slug: "one-at-a-time",
       title: "One thing at a time",
       summary: "Why a click waits and a page freezes",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -301,7 +300,6 @@ function drawFrom(start) {`,
       slug: "microtasks",
       title: "Ready promises go before timers",
       summary: "What comes after an await has a faster line",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -410,7 +408,6 @@ setTimeout(() => {
       slug: "new-promise",
       title: "Make your own promise",
       summary: "Turn a callback or a timer into something you can await",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -542,7 +539,6 @@ try {
       slug: "this",
       title: "What this points at",
       summary: "It depends on the call and not on where you wrote it",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -668,7 +664,6 @@ console.log(shop.withFee())`,
       slug: "prototypes",
       title: "Where methods come from",
       summary: "What an object doesn't have it asks one step up",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -773,7 +768,6 @@ console.log(Object.hasOwn(ana, "total"))`,
       slug: "generators",
       title: "One value when you ask",
       summary: "Write a loop that makes its values on the way",
-      minutes: 15,
       blocks: [
         {
           kind: "read",
@@ -906,7 +900,6 @@ console.log(\`\${asked()} pages\`)`,
       slug: "debounce",
       title: "Wait for a pause",
       summary: "Turn ten calls into one and know when that's wrong",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -1049,7 +1042,6 @@ city("Bogor")`,
       slug: "cache",
       title: "Remember the answer",
       summary: "Save the work once and throw it away in time",
-      minutes: 15,
       blocks: [
         {
           kind: "read",
@@ -1284,7 +1276,6 @@ console.log(await priceOf("tea"))`,
       slug: "memory",
       title: "What stays in memory",
       summary: "Find what still holds on to something old",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -1427,7 +1418,6 @@ console.log(\`\${page.count()} listeners\`)`,
       slug: "cancel",
       title: "Stop what nobody needs",
       summary: "Keep an old answer from replacing a new one",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -1581,7 +1571,6 @@ setTimeout(() => onType("te"), 1000)`,
       slug: "checkpoint-advanced",
       title: "The search box",
       summary: "Fix a search that's slow, leaks and shows old results",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

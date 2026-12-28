@@ -97,7 +97,6 @@ export const git = definePath({
           slug: "save-points",
           title: "Save points",
           summary: "A commit keeps a copy of your whole project",
-          minutes: 8,
           blocks: [
             {
               kind: "read",
@@ -226,7 +225,6 @@ git init`,
           slug: "choose",
           title: "Choose what goes in",
           summary: "The staging area is a tray for the next commit",
-          minutes: 9,
           blocks: [
             {
               kind: "read",
@@ -371,7 +369,6 @@ echo "tea 7" > menu.txt`,
           slug: "what-changed",
           title: "What changed",
           summary: "Three commands that only look and never touch",
-          minutes: 8,
           blocks: [
             {
               kind: "read",
@@ -481,7 +478,6 @@ git add .`,
           slug: "take-back",
           title: "Take it back",
           summary: "Undo what isn't saved yet, and know what that costs",
-          minutes: 10,
           blocks: [
             {
               kind: "read",
@@ -636,7 +632,6 @@ git restore menu.txt`,
           slug: "old-version",
           title: "Get an old version back",
           summary: "Take one file out of any commit",
-          minutes: 8,
           blocks: [
             {
               kind: "read",
@@ -772,7 +767,6 @@ git commit -am "Back to a price for every drink"`,
           slug: "keep-secrets-out",
           title: "Keep secrets out",
           summary: "What was in a commit once stays in the history",
-          minutes: 11,
           blocks: [
             {
               kind: "read",
@@ -947,7 +941,6 @@ git commit --allow-empty -m "Next week"`,
           slug: "branch",
           title: "A line of its own",
           summary: "A branch is a name on a commit",
-          minutes: 9,
           blocks: [
             {
               kind: "read",
@@ -1081,7 +1074,6 @@ echo "coffee 9" >> menu.txt`,
           slug: "merge",
           title: "Bring it back",
           summary: "A merge joins two lines of work",
-          minutes: 9,
           blocks: [
             {
               kind: "read",
@@ -1197,7 +1189,6 @@ git switch main`,
           slug: "conflict",
           title: "Both changed it",
           summary: "In a conflict Git asks you to decide",
-          minutes: 11,
           blocks: [
             {
               kind: "read",
@@ -1342,7 +1333,6 @@ git merge prices`,
           slug: "checkpoint-basic",
           title: "The two features",
           summary: "One has to go live today, the other isn't done",
-          minutes: 14,
           checkpoint: true,
           blocks: [
             {

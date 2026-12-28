@@ -15,7 +15,6 @@ export const hashing = definePath({
           slug: "what",
           title: "What a hash is",
           summary: "A fingerprint for any text",
-          minutes: 2,
           blocks: [
             {
               kind: "read",
@@ -39,7 +38,6 @@ export const hashing = definePath({
           slug: "same",
           title: "Same in, same out",
           summary: "A hash never changes its mind",
-          minutes: 2,
           blocks: [
             {
               kind: "read",
@@ -66,7 +64,6 @@ export const hashing = definePath({
           slug: "change",
           title: "Tiny change, new hash",
           summary: "One letter changes almost everything",
-          minutes: 2,
           blocks: [
             {
               kind: "read",
@@ -95,7 +92,6 @@ export const hashing = definePath({
           slug: "one-way",
           title: "One way only",
           summary: "Why sites store password hashes",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -135,7 +131,6 @@ export const hashing = definePath({
           slug: "checkpoint-basic",
           title: "The bank's app",
           summary: "Is this download the real one?",
-          minutes: 8,
           checkpoint: true,
           blocks: [
             {
@@ -199,7 +194,6 @@ export const hashing = definePath({
           slug: "letters",
           title: "Letters are numbers",
           summary: "The first piece of a hash you can build",
-          minutes: 3,
           blocks: [
             {
               kind: "read",
@@ -247,7 +241,6 @@ export const hashing = definePath({
           slug: "build",
           title: "Build a tiny hash",
           summary: "Two small steps, and keys find their boxes",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -325,7 +318,6 @@ export const hashing = definePath({
           slug: "checkpoint-intermediate",
           title: "The parcel lockers",
           summary: "Fix a hash that mixes up act and cat",
-          minutes: 9,
           checkpoint: true,
           blocks: [
             {

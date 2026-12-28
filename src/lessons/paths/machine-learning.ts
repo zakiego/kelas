@@ -170,7 +170,6 @@ const path = definePath({
           slug: "rules-or-examples",
           title: "Rules or examples",
           summary: "When to write the rule, and when to let it be found",
-          minutes: 3,
           blocks: [
             {
               kind: "read",
@@ -259,7 +258,6 @@ const path = definePath({
           slug: "features-and-labels",
           title: "Features and labels",
           summary: "Turn a house into numbers",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -377,7 +375,6 @@ const path = definePath({
           slug: "draw-a-line",
           title: "Draw a line",
           summary: "A model is a guess with a knob",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -450,7 +447,6 @@ const path = definePath({
           slug: "how-wrong",
           title: "How wrong",
           summary: "One number for all the mistakes",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -567,7 +563,6 @@ const path = definePath({
           slug: "which-way-is-down",
           title: "Which way is down",
           summary: "Find a better knob without seeing the best one",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -696,7 +691,6 @@ const path = definePath({
           slug: "step-size",
           title: "The step size",
           summary: "Too big jumps over, too small never arrives",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -776,7 +770,6 @@ const path = definePath({
           slug: "same-scale",
           title: "Same scale",
           summary: "Why big numbers throw the walk off",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -907,7 +900,6 @@ const path = definePath({
           slug: "two-knobs",
           title: "Two knobs",
           summary: "Lift the line, tilt it, and let it find both",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -1047,7 +1039,6 @@ const path = definePath({
           slug: "keep-some-back",
           title: "Keep some back",
           summary: "Test on houses it never saw",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -1157,7 +1148,6 @@ const path = definePath({
           slug: "checkpoint-basic",
           title: "What's this house worth",
           summary: "Train a model for a house agent and test it",
-          minutes: 12,
           checkpoint: true,
           blocks: [
             {

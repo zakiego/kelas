@@ -34,7 +34,6 @@ const basic = defineLevel({
       slug: "components",
       title: "A screen is a function",
       summary: "Give back what should be on the page",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -158,7 +157,6 @@ const basic = defineLevel({
       slug: "props",
       title: "Handing things down",
       summary: "One component for ten people",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -285,7 +283,6 @@ const basic = defineLevel({
       slug: "show-or-not",
       title: "Show it or not",
       summary: "Tags that only show sometimes",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -386,7 +383,6 @@ const basic = defineLevel({
       slug: "press",
       title: "Do something on a press",
       summary: "Hand over a function, don't call it",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -474,7 +470,6 @@ const basic = defineLevel({
       slug: "state",
       title: "What React remembers",
       summary: "The number that never moved",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -582,7 +577,6 @@ const basic = defineLevel({
       slug: "snapshot",
       title: "State is a snapshot",
       summary: "The count that's one behind",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -664,7 +658,6 @@ const basic = defineLevel({
       slug: "new-not-changed",
       title: "Hand React a new one",
       summary: "The list that changed and never showed it",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -778,7 +771,6 @@ const basic = defineLevel({
       slug: "fields",
       title: "Who holds the text",
       summary: "The field that refused to be typed in",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -879,7 +871,6 @@ const basic = defineLevel({
       slug: "keys",
       title: "Which one is which",
       summary: "The list that mixes up its notes",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -1022,7 +1013,6 @@ const basic = defineLevel({
       slug: "lift-it-up",
       title: "Lift it up",
       summary: "Two parts of the page that don't agree",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -1140,7 +1130,6 @@ const basic = defineLevel({
       slug: "checkpoint-basic",
       title: "The packing list",
       summary: "Add, tick and hide what's in the bag",
-      minutes: 14,
       checkpoint: true,
       blocks: [
         {

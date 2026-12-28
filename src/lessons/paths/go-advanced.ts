@@ -112,7 +112,6 @@ export const goAdvanced = defineLevel({
       slug: "generics",
       title: "One function, any type",
       summary: "Hand over a function, and write one for any type",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -306,7 +305,6 @@ func main() {
       slug: "nil",
       title: "A nil that isn't nil",
       summary: "Tell apart the empty things that look the same",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -450,7 +448,6 @@ func main() {
       slug: "goroutines",
       title: "More hands",
       summary: "Do things at the same time, and wait for all of them",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -554,7 +551,6 @@ func main() {
       slug: "races",
       title: "Two at one blackboard",
       summary: "Find a data race, and lock it out",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -734,7 +730,6 @@ func main() {
       slug: "channels",
       title: "From hand to hand",
       summary: "Pass values from one goroutine to another",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -901,7 +896,6 @@ func main() {
       slug: "close",
       title: "Nothing more is coming",
       summary: "Close a channel, and share the work in it",
-      minutes: 15,
       blocks: [
         {
           kind: "read",
@@ -1106,7 +1100,6 @@ func main() {
       slug: "select",
       title: "Whoever comes first",
       summary: "Wait for more than one thing at the same time",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -1272,7 +1265,6 @@ func main() {
       slug: "context",
       title: "Stop, all of you",
       summary: "Cancel work that nobody waits for anymore",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -1477,7 +1469,6 @@ func main() {
       slug: "tests",
       title: "Let Go check it",
       summary: "Write tests that find the mistake",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -1711,7 +1702,6 @@ func TestSplitNobody(t *testing.T) {
       slug: "handlers",
       title: "Answer the web",
       summary: "Write a small HTTP handler, and try it",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -1933,7 +1923,6 @@ func main() {
       slug: "json",
       title: "Speak JSON",
       summary: "Send JSON, and check what comes in",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -2155,7 +2144,6 @@ func main() {
       slug: "checkpoint-advanced",
       title: "The price watcher",
       summary: "Ask every shop at once, and never wait too long",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

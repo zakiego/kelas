@@ -250,7 +250,6 @@ export const advanced = defineLevel({
       slug: "a-neuron",
       title: "A neuron",
       summary: "Add up what counts, and bend the result",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -389,7 +388,6 @@ print(best)`,
       slug: "layers",
       title: "Layers",
       summary: "Fold the problem first, then one cut is enough",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -525,7 +523,6 @@ print(X @ A @ B)
       slug: "slopes-multiply",
       title: "Slopes multiply",
       summary: "How a small turn at the start moves the end",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -671,7 +668,6 @@ def slope(x):
       slug: "whose-fault",
       title: "Whose fault",
       summary: "Walk back from the mistake to every knob",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -790,7 +786,6 @@ def slope(x):
       slug: "a-whole-layer",
       title: "A whole layer at once",
       summary: "The same walk back, with tables",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -948,7 +943,6 @@ print(round(np.mean((chances > 0.5) == real), 2), round(np.mean(-np.log(given)),
       slug: "many-choices",
       title: "Many choices",
       summary: "Turn three scores into three chances",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -1110,7 +1104,6 @@ print(model[0].weight.grad.shape) # torch.Size([8, 2])`,
       slug: "a-few-at-a-time",
       title: "A few at a time",
       summary: "Many rough steps beat a few perfect ones",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -1266,7 +1259,6 @@ print(round(all_at_once[-1][1], 2), round(eight[-1][1], 2))`,
       slug: "the-world-moves",
       title: "The world moves",
       summary: "Notice when a model gets old, and know when to act",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -1416,7 +1408,6 @@ def moved(old, new):`,
       slug: "who-it-fails",
       title: "Who it fails",
       summary: "Look at the mistakes for each group, and choose what's fair",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -1562,7 +1553,6 @@ for s, cut in [(0, 0.6), (1, 0.6)]:
       slug: "checkpoint-advanced",
       title: "Read a digit",
       summary: "Fix a small network that doesn't learn",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

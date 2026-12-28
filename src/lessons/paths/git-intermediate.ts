@@ -98,7 +98,6 @@ export const intermediate = defineLevel({
       title: "Another copy",
       summary:
         "The server only knows what you push, and you only what you fetch",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -254,7 +253,6 @@ git merge origin/main`,
       slug: "look-then-join",
       title: "Look, then join",
       summary: "A pull is a fetch and a merge, and the merge can surprise you",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -381,7 +379,6 @@ git pull --no-rebase`,
       slug: "ask-first",
       title: "Ask before you join",
       summary: "Push a branch, so others can read it first",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -556,7 +553,6 @@ git pull`,
       slug: "undo-for-everybody",
       title: "Undo for everybody",
       summary: "Revert adds the opposite, reset takes a step back",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -715,7 +711,6 @@ git commit -am "Try new hours"`,
       slug: "fix-the-last-one",
       title: "Fix the last one",
       summary: "An amended commit is a new commit in the same place",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -847,7 +842,6 @@ git reset --hard HEAD~1`,
       slug: "move-your-line",
       title: "Move your line",
       summary: "A rebase copies your commits onto a new start",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -1012,7 +1006,6 @@ git rebase --continue`,
       slug: "push-over",
       title: "Don't push over others",
       summary: "A force push throws away what's on the server",
-      minutes: 15,
       blocks: [
         {
           kind: "read",
@@ -1197,7 +1190,6 @@ git pull`,
       slug: "hard-to-lose",
       title: "Commits are hard to lose",
       summary: "The reflog remembers where you were",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -1358,7 +1350,6 @@ git rebase main`,
       slug: "checkpoint-intermediate",
       title: "The bad release",
       summary: "Undo it, and keep a teammate's work whole",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {
