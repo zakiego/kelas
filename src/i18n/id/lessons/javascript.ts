@@ -419,8 +419,8 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
         "Menghitung dengan for, lalu memakai angkanya untuk mengambil item dari array",
       blocks: [
         {
-          title: "Loop penghitung punya angka yang terus naik",
-          body: "`for...of` memberimu item-item di array. Kadang yang kamu butuhkan justru angka yang naik tiap putaran: 0, 1, 2. Untuk itu ada loop `for` biasa. Di sini kita sebut loop penghitung, supaya tidak tertukar dengan `for...of`.\n\nDi dalam kurungnya ada tiga bagian, dipisahkan `;`. Bagian awal, `let i = 0`, jalan satu kali dan membuat variabel penghitungnya. Syaratnya, `i < 3`, dicek sebelum tiap putaran. Langkahnya, `i++`, jalan setelah tiap putaran dan menambahkan 1. Itu singkatan dari `i = i + 1`.\n\nTabel ini mengikuti nilai `i`. Setelah putaran dengan angka 2, `i` jadi 3. Syaratnya sekarang salah, jadi loop-nya berhenti dan 3 tidak dicetak.",
+          title: "Loop penghitung mengubah angka di tiap putaran",
+          body: "`for...of` memberimu item-item di array. Kadang yang kamu butuhkan justru angka yang berubah tiap putaran, misalnya 0, 1, 2. Untuk itu ada loop `for` biasa. Di sini kita sebut loop penghitung, supaya tidak tertukar dengan `for...of`.\n\nDi dalam kurungnya ada tiga bagian, dipisahkan `;`. Bagian awal, `let i = 0`, jalan satu kali dan membuat variabel penghitungnya. Syaratnya, `i < 3`, dicek sebelum tiap putaran. Langkahnya, `i++`, jalan setelah tiap putaran dan menambahkan 1. Itu singkatan dari `i = i + 1`.\n\nTabel ini mengikuti nilai `i`. Setelah putaran dengan angka 2, `i` jadi 3. Syaratnya sekarang `false`, jadi loop-nya berhenti dan 3 tidak dicetak.",
           table: {
             caption: "Yang terjadi setiap kali loop mengecek syaratnya",
             head: ["Pengecekan", "`i`", "`i < 3`", "Lalu"],
@@ -446,7 +446,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
         {
           title: "Cetak papan nomor untuk tiap meja",
           prompt:
-            "Sebuah restoran punya meja sebanyak `tables`, dan tiap meja butuh papan nomor. Cetak `Table 1`, `Table 2`, dan seterusnya, masing-masing di barisnya sendiri, sampai meja terakhir juga tercetak",
+            "Sebuah restoran punya meja sebanyak `tables`, dan tiap meja butuh papan nomor. Kamu sudah kenal `<` dan `>=`. Ada juga `<=`, yang hasilnya benar kalau angka pertama lebih kecil, dan juga kalau keduanya sama.\n\nCetak `Table 1`, `Table 2`, dan seterusnya, masing-masing di barisnya sendiri, sampai meja terakhir juga tercetak",
           cases: ["ada 6 meja", "cuma ada 1 meja"],
           hints: [
             "Di sini tidak ada array, cuma ada angka. Jadi kamu butuh loop yang menghitung. Angka pertama di papannya berapa, dan angka terakhirnya berapa?",
@@ -456,7 +456,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
         },
         {
           title: "Memakai angkanya sebagai index",
-          body: 'Item di array juga punya nomor, yaitu index-nya. Jadi di dalam loop penghitung, `names[i]` adalah item untuk putaran itu.\n\nIndex pertama itu 0, jadi `i` mulai dari 0. Di kode ini ada 3 nama, jadi `names.length` nilainya 3 dan index terakhirnya 2. Karena itu syaratnya memakai `<`. Dengan `<=` akan ada satu putaran lagi, dengan `i` bernilai 3. Tidak ada item di index itu, jadi `names[3]` hasilnya `undefined`, nilai yang artinya "tidak ada isinya".\n\nKalau kamu cuma butuh item-nya, lebih baik pakai `for...of`. Kodenya lebih pendek, dan awal atau akhirnya tidak mungkin salah. Pakai loop penghitung kalau kamu juga butuh angkanya, atau kalau tidak mau semua item dari awal sampai akhir.',
+          body: 'Item di array juga punya nomor, yaitu index-nya. Jadi di dalam loop penghitung, `names[i]` adalah item untuk putaran itu.\n\nIndex pertama itu 0, jadi `i` mulai dari 0. Di kode ini ada 3 nama, jadi `names.length` nilainya 3 dan index terakhirnya 2. Karena itu syaratnya memakai `<`. Dengan `<=` akan ada satu putaran lagi, dengan `i` bernilai 3. Tidak ada item di index itu, jadi `names[3]` hasilnya `undefined`, nilai yang artinya "tidak ada isinya".\n\nKalau kamu cuma butuh item-nya, lebih baik pakai `for...of`. Kodenya lebih pendek, dan awal atau akhirnya tidak mungkin salah. Pakai loop penghitung kalau kamu juga butuh angkanya, atau kalau `i` harus bergerak dengan cara lain. Langkahnya bisa juga `i = i + 2`, misalnya.',
         },
         {
           title: "Loop dengan dua kesalahan",
@@ -489,11 +489,11 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
               why: "Jumlahnya naik di variabel yang kamu buat sendiri. Untuk mengecek satu tamu, kamu cuma butuh tamu itu",
             },
             {
-              text: "Mencetak satu baris garis putus-putus sebanyak 20 kali",
-              why: "Di sini tidak ada array yang ditelusuri, cuma ada berapa kali",
+              text: "Mencetak garis putus-putus sebanyak 20 baris",
+              why: "Di sini tidak ada array yang ditelusuri. Yang ada cuma jumlah pengulangannya",
             },
             {
-              text: "Menentukan untuk tiap hari apakah lebih panas dari hari sebelumnya",
+              text: "Menentukan apakah tiap hari lebih panas dari hari sebelumnya",
               why: "Dalam satu putaran kamu butuh dua item yang bersebelahan: yang di `i` dan yang di `i - 1`",
             },
             {
@@ -501,7 +501,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
               why: "Tiap produk dilihat sendiri-sendiri, dari yang pertama sampai terakhir, lalu sebagian dicetak",
             },
           ],
-          hint: "Apakah item di putaran itu sudah cukup untuk mengerjakan tugasnya, atau kamu juga butuh angka?",
+          hint: "Apakah item di putaran itu sudah cukup, atau kamu juga butuh urutannya, item lain, atau cuma jumlah putarannya?",
         },
         {
           title: "Cetak pesan terbaru lebih dulu",

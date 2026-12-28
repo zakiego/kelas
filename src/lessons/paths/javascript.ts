@@ -848,8 +848,8 @@ export const javascript = definePath({
           blocks: [
             {
               kind: "read",
-              title: "A counting loop has a number that goes up",
-              body: "`for...of` gives you the items of an array. Sometimes you need a number that goes up every round instead: 0, 1, 2. The plain `for` loop does that. Here we call it a counting loop, so you don't mix up the two.\n\nBetween its parentheses are three parts, with a `;` between them. The start, `let i = 0`, runs once and makes the variable that counts. The condition, `i < 3`, is checked before every round. The step, `i++`, runs after every round and adds 1. It's short for `i = i + 1`.\n\nThe table follows `i` through the code. After the round with 2, `i` becomes 3. Then the condition is false, so the loop stops, and 3 isn't printed.",
+              title: "A counting loop changes a number every round",
+              body: "`for...of` gives you the items of an array. Sometimes you need a number that changes every round instead, like 0, 1, 2. The plain `for` loop does that. Here we call it a counting loop, so you don't mix up the two.\n\nBetween its parentheses are three parts, with a `;` between them. The start, `let i = 0`, runs once and makes the variable that counts. The condition, `i < 3`, is checked before every round. The step, `i++`, runs after every round and adds 1. It's short for `i = i + 1`.\n\nThe table follows `i` through the code. After the round with 2, `i` becomes 3. Then the condition is false, so the loop stops, and 3 isn't printed.",
               code: {
                 lang: "js",
                 src: "for (let i = 0; i < 3; i++) {\n  console.log(i)\n}",
@@ -905,7 +905,7 @@ export const javascript = definePath({
               kind: "write",
               title: "Print a sign for every table",
               prompt:
-                "A restaurant has `tables` tables and needs a sign for each of them. Print `Table 1`, `Table 2` and so on, each on its own line, up to and including the last table",
+                "A restaurant has `tables` tables and needs a sign for each of them. You already know `<` and `>=`. There's also `<=`, which is true when the first number is smaller, and when the two are the same.\n\nPrint `Table 1`, `Table 2` and so on, each on its own line, up to and including the last table",
               lang: "js",
               before: "const tables = 4",
               solution:
@@ -933,7 +933,7 @@ export const javascript = definePath({
             {
               kind: "read",
               title: "Use the number as an index",
-              body: "The items of an array have numbers too: their index. So in a counting loop, `names[i]` is the item of this round.\n\nThe first index is 0, so `i` starts at 0. The code has 3 names, so `names.length` is 3 and the last index is 2. That's why the condition uses `<`. With `<=` there would be one more round, with `i` at 3. No item has that index, so `names[3]` is `undefined`, the value for \"nothing here\".\n\nWhen you only need the items, `for...of` is the better choice. It's shorter, and you can't get the start or the end wrong. Use a counting loop when you also need the number, or when you don't want every item from first to last.",
+              body: "The items of an array have numbers too: their index. So in a counting loop, `names[i]` is the item of this round.\n\nThe first index is 0, so `i` starts at 0. The code has 3 names, so `names.length` is 3 and the last index is 2. That's why the condition uses `<`. With `<=` there would be one more round, with `i` at 3. No item has that index, so `names[3]` is `undefined`, the value for \"nothing here\".\n\nWhen you only need the items, `for...of` is the better choice. It's shorter, and you can't get the start or the end wrong. Use a counting loop when you also need the number, or when `i` has to move in another way. The step can be `i = i + 2`, for example.",
               code: {
                 lang: "js",
                 src: 'const names = ["Ana", "Budi", "Citra"]\nfor (let i = 0; i < names.length; i++) {\n  console.log(i, names[i])\n}\n// 0 Ana\n// 1 Budi\n// 2 Citra',
@@ -995,7 +995,7 @@ export const javascript = definePath({
                   why: "You look at each product on its own, from the first to the last, and print some of them",
                 },
               ],
-              hint: "Is the item of this round enough to do the job, or do you also need a number?",
+              hint: "Is the item of this round enough, or do you also need its place, another item, or only a number of rounds?",
             },
             {
               kind: "write",
