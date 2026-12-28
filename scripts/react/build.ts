@@ -16,6 +16,9 @@ const once = (name: string, theirs: string[] = []) => {
 export const reactFile = () => once("engine")
 // The half that draws on a server. It takes React from the file above.
 export const serverFile = () => once("server", ["react", "react-dom"])
+// The parts of ui-sdk. The same goes for them.
+export const uiFile = () =>
+  once("ui", ["react", "react-dom", "react/jsx-runtime"])
 
 // Hands these packages over instead of bundling them again, because two Reacts on one
 // page don't know each other. `$modules` is what engine.ts has.

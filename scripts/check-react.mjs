@@ -12,6 +12,10 @@ await loadReact()
 const ALL =
   'import { createContext, memo, StrictMode, Suspense, use, useContext, useDeferredValue, useEffect, useId, useReducer, useRef, useState, useSyncExternalStore, useTransition } from "react"\nimport { createPortal } from "react-dom"\n'
 
+// These run with types and with the real ui-sdk.
+const UI =
+  'import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog"\nimport { Input } from "@ui-sdk/react/input"\nimport { Switch, SwitchThumb } from "@ui-sdk/react/switch"\n'
+
 // Each one: the component, what a step does with it, and what that prints. A line that
 // starts with ! is an error, and one with ? is what React says in the console.
 const RUNS = {
@@ -243,6 +247,24 @@ const RUNS = {
     `const from = performance.now(); app.watch(() => console.log(app.text(app.query("p")[0]), performance.now() - from < 100 ? "soon" : "late")); setTimeout(() => app.now.press("C"), 50); app.now.press("B"); await app.wait(600)`,
     "a soon\na soon\nc soon",
   ],
+  "a real dialog keeps the focus and gives it back": [
+    `${UI}function App() { return <><Dialog onOpenChange={(open, { reason }) => console.log(open, reason)}><DialogTrigger>Share</DialogTrigger><DialogContent><DialogTitle>Link</DialogTitle><Input aria-label="To" /><DialogClose>Done</DialogClose></DialogContent></Dialog><button>Other</button></> }`,
+    `const at = () => console.log(app.focused())
+     await app.press("Share"); at(); await app.key("Tab"); at(); await app.key("Tab"); at(); await app.key("Escape"); at()
+     await app.press("Share"); await app.press("Done"); await app.press("Share"); await app.press("Other"); console.log(app.hasPart("DialogContent"))`,
+    "true trigger-press\nTo\nDone\nTo\nfalse escape-key\nShare\ntrue trigger-press\nfalse close-press\ntrue trigger-press\nfalse outside-press\nfalse",
+  ],
+  "a real switch turns with a press and with Space": [
+    `${UI}function App() { const [on, setOn] = useState<boolean>(false); return <Switch checked={on} onCheckedChange={(next: boolean) => setOn(next)} aria-label="Mail" className="bg-white data-checked:bg-black"><SwitchThumb /></Switch> }`,
+    `const say = () => console.log(app.line(), app.state(), app.background(app.part("Switch")))
+     say(); await app.press("Mail"); say(); await app.key(" ", "Mail"); say(); await app.setState(true); say()`,
+    "[ ] false bg-white\n[x] true bg-black\n[ ] false bg-white\n[x] true bg-black",
+  ],
+  "a part outside its root says so": [
+    `${UI}function App() { return <SwitchThumb /> }`,
+    ``,
+    "! The switch thumb part must be used inside its root.",
+  ],
   "nothing of the app can be reached": [
     `function App() { return null }`,
     `const tries = { cookie: () => document.cookie || "empty", storage: () => localStorage.length, parent: () => typeof window.parent, database: () => typeof indexedDB, network: () => typeof fetch, socket: () => typeof WebSocket, place: () => location.origin }
@@ -261,7 +283,11 @@ for (const [
   if (only && !name.includes(only)) continue
   checked++
   const res = await runComponent(
-    { src: ALL + src, block: { app, sim, loose, ssr }, files: {} },
+    {
+      src: ALL + src,
+      block: { lang: src.startsWith(UI) ? "tsx" : "jsx", app, sim, loose, ssr },
+      files: {},
+    },
     1000
   )
   const got = [

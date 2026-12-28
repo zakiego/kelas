@@ -560,6 +560,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A draw: the whole table is sketched again on paper, and only the second apple goes on the wall.
   - Typing first: a small sign with the letters, and a big wall of tiles that spells the same word. The duck drops the half te when an a comes, and starts again for tea.
   - Drawn twice: the server's painting comes with a stamp, and the duck lays its own on top. When one shows the morning and the other the night, the duck paints it again.
+- 2026-12-28, ui-sdk on the learner's page: ui-sdk has no look, so the page gives its switch, dialog and icon buttons a plain one (`live-css.ts`). The dialog opens under its button, so the button's own color stays in sight. The agent's pick, not Zaki's.
 - 2026-12-28, scenes for Testing Intermediate: five more at the same bridge, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - They're in `standin-scenes.tsx`, with the bridge, the truck and the people of `bridge-world.tsx`.
   - One idea each: an inspector who signs while the truck is halfway, a postman made of cardboard whose letters stay in his bag, a clock Ana turns by hand, two halves that are each fine against cardboard and don't meet, and a crate that the first truck leaves for the second.

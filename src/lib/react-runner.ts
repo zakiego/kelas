@@ -1,5 +1,5 @@
 import { faultOf, type Fault } from "./fault"
-import { fetchReact } from "./react-file"
+import { fetchReact, type Half } from "./react-file"
 import { SCRIPT_RUNNER } from "./script-runner"
 import type { LiveChange, LiveEvent } from "./react/live"
 import type { ReadyFile } from "./run-code"
@@ -7,7 +7,6 @@ import type { ReadyFile } from "./run-code"
 // Runs React steps: real React in a worker, see src/lib/react. It's about 115 KB, so
 // it's downloaded when a lesson with React opens.
 
-type Half = "browser" | "server"
 const files = new Map<Half, Promise<string>>()
 const getFile = (half: Half) => {
   const known =
@@ -19,10 +18,19 @@ const getFile = (half: Half) => {
   files.set(half, known)
   return known
 }
-// With `ssr` also the half that draws on a server.
-export const warmReact = (ssr = false) => {
+// What a step needs next to React: the half that draws on a server, or ui-sdk.
+export type Needs = { server: boolean; ui: boolean }
+export const warmReact = (needs?: Needs) => {
   void getFile("browser").catch(() => {})
-  if (ssr) void getFile("server").catch(() => {})
+  if (needs?.server) void getFile("server").catch(() => {})
+  if (needs?.ui) void getFile("ui").catch(() => {})
+}
+async function getMore({ server, ui }: Needs) {
+  const [theirs, parts] = await Promise.all([
+    server ? getFile("server") : undefined,
+    ui ? getFile("ui") : undefined,
+  ])
+  return { server: theirs, ui: parts }
 }
 
 // A worker made from a data address has an origin of its own, not the app's. So the
@@ -94,11 +102,11 @@ export async function runReact(
   files: Record<string, ReadyFile>,
   main: string,
   limit: number,
-  ssr: boolean
+  needs: Needs
 ): Promise<Result> {
-  const server = ssr ? await getFile("server") : undefined
+  const more = await getMore(needs)
   const worker = await getWorker()
-  const message = { mode: "script", files, main, react: true, server }
+  const message = { mode: "script", files, main, react: true, ...more }
   const result = await ask<Result>(worker, message, limit)
   if (result) return result
   worker.terminate()
@@ -122,10 +130,10 @@ const PATIENCE = 3000
 export async function openLive(
   files: Record<string, ReadyFile>,
   main: string,
-  ssr: boolean,
+  needs: Needs,
   on: { changes: (all: LiveChange[]) => void; flaw: (fault: Fault) => void }
 ): Promise<LivePage> {
-  const server = ssr ? await getFile("server") : undefined
+  const more = await getMore(needs)
   const worker = await start()
   let heard = performance.now()
   let beat = 0
@@ -152,6 +160,6 @@ export async function openLive(
     else on.flaw(data.flaw)
   })
   worker.addEventListener("error", (e) => stop(faultOf(e)))
-  worker.postMessage({ mode: "live", files, main, server })
+  worker.postMessage({ mode: "live", files, main, ...more })
   return { send: (event) => worker.postMessage({ event }), close }
 }
