@@ -318,7 +318,7 @@ export const intermediate: Pick<
       },
       {
         title: "raise berhenti dengan error buatanmu sendiri",
-        body: 'Ada nilai salah yang tidak menghasilkan error dengan sendirinya. Kalau seseorang memesan meja untuk 0 orang, Python lanjut saja dengan angka 0 itu, dan kesalahannya baru ketahuan jauh setelahnya, di tempat lain.\n\nDengan `raise`, kamu sendiri yang menghentikan function-nya. Kamu menulis jenis error-nya dan teks yang menjelaskan apa yang salah, misalnya `raise ValueError("too few people")`. `ValueError` biasa dipakai untuk nilai yang tidak mungkin benar.\n\nDi kode di bawah, `book(0)` berhenti dengan error itu, jadi tidak sampai ke `return`. Untuk `book(4)` syaratnya salah, jadi yang dikembalikan 4. Kode yang memanggil function ini bisa menangkap error-nya dengan `except`. Kalau tidak, programnya berhenti dan menampilkan teksnya.',
+        body: 'Ada nilai salah yang tidak menghasilkan error dengan sendirinya. Kalau seseorang memesan meja untuk 0 orang, Python lanjut saja dengan angka 0 itu, dan kesalahannya baru ketahuan jauh setelahnya, di tempat lain.\n\nDengan `raise`, kamu sendiri yang menghentikan function-nya. Kamu menulis jenis error-nya dan teks yang menjelaskan apa yang salah, misalnya `raise ValueError("too few people")`. `ValueError` biasa dipakai untuk nilai yang tidak mungkin benar.\n\nDi kode di bawah, `book(0)` berhenti dengan error itu, jadi tidak sampai ke `return`. `book(4)` tidak kena syarat itu, jadi yang dikembalikan 4. Kode yang memanggil function ini bisa menangkap error-nya dengan `except`. Kalau tidak, programnya berhenti dan menampilkan teksnya.',
       },
       {
         title: "Tolak diskon yang tidak mungkin benar",
