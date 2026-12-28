@@ -19,17 +19,26 @@ export const getAuthState = createServerFn({ method: "GET" }).handler(
     return {
       // From the Worker's settings alone, so they're right without the database.
       providers,
-      user: u && { name: u.name, email: u.email, image: u.image },
+      user: u && { id: u.id, name: u.name, email: u.email, image: u.image },
       // False when the database didn't answer. No user doesn't mean signed out then.
       checked,
     }
   }
 )
 
-export const pullProgress = createServerFn({ method: "GET" }).handler(
-  async () => {
+// Whose steps the browser thinks these are. An open tab can be from before somebody else
+// signed in, so another account's are never given or taken. A page from before a release
+// doesn't say.
+type Owned = { owner?: string }
+const isTheirs = ({ owner }: Owned, id: string) => !owner || owner === id
+
+export const pullProgress = createServerFn({ method: "GET" })
+  .validator((data?: Owned): Owned => ({
+    owner: typeof data?.owner === "string" ? data.owner : undefined,
+  }))
+  .handler(async ({ data }) => {
     const u = await learner()
-    if (!u) return null
+    if (!u || !isTheirs(data, u.id)) return null
     const [{ db }, { progress }, { eq }] = await Promise.all([
       import("@/db/client"),
       import("@/db/schema"),
@@ -42,10 +51,9 @@ export const pullProgress = createServerFn({ method: "GET" }).handler(
     return Object.fromEntries(
       rows.map((r) => [r.key, JSON.parse(r.steps) as number[]])
     )
-  }
-)
+  })
 
-type Push = { entries: { key: string; steps: number[] }[] }
+type Push = Owned & { entries: { key: string; steps: number[] }[] }
 
 // Merges with what's stored, so two devices never erase each other's steps.
 export const pushProgress = createServerFn({ method: "POST" })
@@ -65,7 +73,7 @@ export const pushProgress = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     const u = await learner()
-    if (!u) return { ok: false }
+    if (!u || !isTheirs(data, u.id)) return { ok: false }
     if (!data.entries.length) return { ok: true }
     const [{ db }, { progress }, { and, eq, inArray, sql }] = await Promise.all(
       [import("@/db/client"), import("@/db/schema"), import("drizzle-orm")]

@@ -31,11 +31,11 @@ export function getRouter() {
     defaultErrorComponent: LoadFailed,
     // The server checked the session to render this page, so the browser doesn't
     // have to ask again before its first page change.
-    dehydrate: (): { signedIn: boolean } => ({
-      signedIn: router.state.matches[0]?.context.signedIn === true,
+    dehydrate: (): { learner: string | null } => ({
+      learner: router.state.matches[0]?.context.learner ?? null,
     }),
-    hydrate: async ({ signedIn }) => {
-      if (signedIn) signInGate()(true)
+    hydrate: async ({ learner }) => {
+      if (learner) signInGate()(learner)
       await loadPage().catch(() => void recoverOnce())
     },
   })

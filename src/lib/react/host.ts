@@ -19,6 +19,8 @@ export type Host = {
   check: () => void
   // React went over the page once more.
   drawn: () => void
+  // The browser's own, not the one that counts what a learner left waiting.
+  Promise: PromiseConstructor
   tell: {
     warnings: string[]
     console: Pick<Console, "log" | "warn" | "error" | "info">

@@ -200,6 +200,17 @@ export class PageNode extends PageTarget {
   get firstElementChild(): PageElement | null {
     return this.children.at(0) ?? null
   }
+  #nextElement(by: number): PageElement | null {
+    const all = this.parentNode?.children ?? []
+    const at = all.indexOf(this as unknown as PageElement) + by
+    return at < 0 ? null : (all.at(at) ?? null)
+  }
+  get nextElementSibling() {
+    return this.#nextElement(1)
+  }
+  get previousElementSibling() {
+    return this.#nextElement(-1)
+  }
   get isConnected(): boolean {
     return this.getRootNode() instanceof PageDocument
   }
@@ -227,6 +238,16 @@ export class PageNode extends PageTarget {
     for (const node of nodes)
       this.appendChild(
         typeof node === "string" ? new PageText(node, this.ownerDocument) : node
+      )
+  }
+  prepend(...nodes: (PageNode | string)[]) {
+    const first = this.firstChild
+    for (const node of nodes)
+      this.insertBefore(
+        typeof node === "string"
+          ? new PageText(node, this.ownerDocument)
+          : node,
+        first
       )
   }
   insertBefore<T extends PageNode>(node: T, before: PageNode | null) {
@@ -327,6 +348,7 @@ function makeStyle(node: PageElement) {
     setProperty: put,
     removeProperty: (name: string) => put(name, ""),
     getPropertyValue: (name: string) => rules.get(name) ?? "",
+    getPropertyPriority: () => "",
     read: (css: string) => {
       rules.clear()
       for (const rule of css.split(";")) {
@@ -358,6 +380,10 @@ const FOCUSABLE = /^(?:A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/
 export class PageElement extends PageNode {
   attrs = new Map<string, string>()
   style = makeStyle(this)
+  // None of these are here, and asking is fine.
+  shadowRoot = null
+  assignedSlot = null
+  isContentEditable = false
   scrollTop = 0
   scrollLeft = 0
   constructor(
@@ -452,6 +478,12 @@ export class PageElement extends PageNode {
   get outerHTML(): string {
     return htmlOf(this)
   }
+  get inert() {
+    return this.hasAttribute("inert")
+  }
+  set inert(on) {
+    this.toggleAttribute("inert", on)
+  }
   get hidden() {
     return this.hasAttribute("hidden")
   }
@@ -510,6 +542,11 @@ export class PageElement extends PageNode {
   getElementsByTagName(name: string) {
     return this.querySelectorAll(name)
   }
+  get labels() {
+    return elementsIn(this.getRootNode()).filter(
+      (n) => n.localName === "label" && labeled(n) === this
+    )
+  }
   get form(): PageElement | null {
     const id = this.getAttribute("form")
     return id
@@ -531,7 +568,7 @@ export class PageElement extends PageNode {
     }
   }
   click() {
-    clickOn(this)
+    clickOn(this, BY_KEY)
   }
   focus() {
     const doc = this.ownerDocument!
@@ -566,6 +603,9 @@ export class PageElement extends PageNode {
   }
   getClientRects() {
     return []
+  }
+  checkVisibility() {
+    return this.isConnected && !isHidden(this)
   }
   scrollIntoView() {}
   scrollTo() {}
@@ -713,6 +753,8 @@ class PageOption extends PageElement {
 
 // --- What a browser does by itself ---
 
+// How a click says that no mouse was involved.
+const BY_KEY = { detail: 0 }
 const fire = (node: PageElement, type: string, init = {}) =>
   node.dispatchEvent(
     new PageEvent(type, { bubbles: true, cancelable: true, ...init })
@@ -729,7 +771,16 @@ const CONTROLS = "button, input, select, textarea, a"
 const isOff = (node: PageElement) =>
   !!node.closest(CONTROLS)?.disabled || !!node.closest("fieldset")?.disabled
 
-// A press with a finger or a mouse, with everything that comes with it.
+// A press with a mouse, from the button going down until the click.
+export function pressOn(node: PageElement) {
+  if (isOff(node)) return
+  const at = { button: 0, clientX: 0, clientY: 0, pointerType: "mouse" }
+  for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"])
+    fire(node, type, at)
+  clickOn(node)
+}
+
+// A click with everything that comes with it, also when a key made it.
 export function clickOn(node: PageElement, init = {}) {
   if (isOff(node)) return
   const box =
@@ -808,12 +859,12 @@ export function pressKey(node: PageElement, key: string, init = {}) {
       if (button) clickOn(button)
       else if (all.filter(isTextField).length === 1) node.form.requestSubmit()
     } else if (key === "Enter" && /^(?:BUTTON|A|SUMMARY)$/.test(node.nodeName))
-      clickOn(node)
+      clickOn(node, BY_KEY)
     else if (key === "Tab") moveFocus(node, "shiftKey" in init)
   }
   const up = fire(node, "keyup", named)
   const spaced = node.localName === "button" || node.type === "checkbox"
-  if (go && up && key === " " && spaced) clickOn(node)
+  if (go && up && key === " " && spaced) clickOn(node, BY_KEY)
 }
 
 export const canFocus = (node: PageElement) =>
