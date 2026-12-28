@@ -15,6 +15,7 @@ import { CodeEditor } from "./code-editor"
 import { GivenFile } from "./given-file"
 import type { Kept } from "./kept"
 import type { Seen } from "./live-page"
+import { LivePictures } from "./live-pictures"
 import { LivePlot } from "./live-plot"
 import { RunKeyTip, useRunKey } from "./run-key"
 import { GivenTables, RowsTable } from "./rows-table"
@@ -396,6 +397,14 @@ export function WriteBlock({
         {program && visual?.kind === "plot" && (
           <LivePlot
             plot={visual}
+            block={program}
+            src={drawn}
+            onDrawn={onDrawn}
+          />
+        )}
+        {program && visual?.kind === "pictures" && (
+          <LivePictures
+            show={visual}
             block={program}
             src={drawn}
             onDrawn={onDrawn}
