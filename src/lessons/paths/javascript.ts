@@ -841,6 +841,198 @@ export const javascript = definePath({
           ],
         },
         {
+          slug: "counting-loop",
+          title: "Counting loops",
+          summary:
+            "Count with for, and use the number to get items from an array",
+          blocks: [
+            {
+              kind: "read",
+              title: "A counting loop has a number that goes up",
+              body: "`for...of` gives you the items of an array. Sometimes you need a number that goes up every round instead: 0, 1, 2. The plain `for` loop does that. Here we call it a counting loop, so you don't mix up the two.\n\nBetween its parentheses are three parts, with a `;` between them. The start, `let i = 0`, runs once and makes the variable that counts. The condition, `i < 3`, is checked before every round. The step, `i++`, runs after every round and adds 1. It's short for `i = i + 1`.\n\nThe table follows `i` through the code. After the round with 2, `i` becomes 3. Then the condition is false, so the loop stops, and 3 isn't printed.",
+              code: {
+                lang: "js",
+                src: "for (let i = 0; i < 3; i++) {\n  console.log(i)\n}",
+              },
+              table: {
+                caption: "What the loop does each time it checks the condition",
+                head: ["Check", "`i`", "`i < 3`", "Then"],
+                rows: [
+                  ["First", "0", "true", "prints 0"],
+                  ["Second", "1", "true", "prints 1"],
+                  ["Third", "2", "true", "prints 2"],
+                  ["Fourth", "3", "false", "stops"],
+                ],
+              },
+            },
+            {
+              kind: "trace",
+              title: "Follow i through the rounds",
+              prompt:
+                "This code adds the number of every round to `total`. Run it line by line and fill in the values",
+              code: {
+                lang: "js",
+                src: "let total = 5\nfor (let i = 0; i < 3; i++) {\n  total = total + i\n}\nconsole.log(total * 10)",
+              },
+              watch: ["i", "total"],
+              asks: [
+                {
+                  line: 3,
+                  round: 1,
+                  value: "total",
+                  why: "In the first round, `i` still has the value from the start, `let i = 0`. Adding that to `total` changes nothing",
+                },
+                {
+                  line: 2,
+                  round: 2,
+                  value: "i",
+                  why: "The first round is done, so the step `i++` has run for the first time. It raised `i`",
+                },
+                {
+                  line: 3,
+                  round: 3,
+                  value: "total",
+                  why: "This is the last round, because `i < 3` is still true for this `i`. The line adds `i` to what `total` was after the second round",
+                },
+                {
+                  line: 5,
+                  value: "prints",
+                  why: "The loop stopped before a round with `i` at 3, so nothing more was added. This line prints `total` times 10",
+                },
+              ],
+            },
+            {
+              kind: "write",
+              title: "Print a sign for every table",
+              prompt:
+                "A restaurant has `tables` tables and needs a sign for each of them. Print `Table 1`, `Table 2` and so on, each on its own line, up to and including the last table",
+              lang: "js",
+              before: "const tables = 4",
+              solution:
+                "for (let i = 1; i <= tables; i++) {\n  console.log(`Table ${i}`)\n}",
+              expected: "Table 1\nTable 2\nTable 3\nTable 4",
+              cases: [
+                {
+                  when: "there are 6 tables",
+                  before: "const tables = 6",
+                  expected:
+                    "Table 1\nTable 2\nTable 3\nTable 4\nTable 5\nTable 6",
+                },
+                {
+                  when: "there's 1 table",
+                  before: "const tables = 1",
+                  expected: "Table 1",
+                },
+              ],
+              hints: [
+                "There's no array here, only a number. So you need a loop that counts. What's the first number on a sign, and what's the last?",
+                "The count doesn't have to start at 0. For the last table, `i` is the same as `tables`, and the condition has to be true for that round too",
+                "Start with let i = 1, go on while i <= tables, and add 1 after every round. Inside the loop, print a template string with Table and i",
+              ],
+            },
+            {
+              kind: "read",
+              title: "Use the number as an index",
+              body: "The items of an array have numbers too: their index. So in a counting loop, `names[i]` is the item of this round.\n\nThe first index is 0, so `i` starts at 0. The code has 3 names, so `names.length` is 3 and the last index is 2. That's why the condition uses `<`. With `<=` there would be one more round, with `i` at 3. No item has that index, so `names[3]` is `undefined`, the value for \"nothing here\".\n\nWhen you only need the items, `for...of` is the better choice. It's shorter, and you can't get the start or the end wrong. Use a counting loop when you also need the number, or when you don't want every item from first to last.",
+              code: {
+                lang: "js",
+                src: 'const names = ["Ana", "Budi", "Citra"]\nfor (let i = 0; i < names.length; i++) {\n  console.log(i, names[i])\n}\n// 0 Ana\n// 1 Budi\n// 2 Citra',
+              },
+            },
+            {
+              kind: "quiz",
+              title: "A loop with two mistakes",
+              question:
+                "Someone wants to print every color, but the start and the condition are both wrong. What does this code print?",
+              code: {
+                lang: "js",
+                src: 'const colors = ["red", "green", "blue"]\nfor (let i = 1; i <= colors.length; i++) {\n  console.log(colors[i])\n}',
+              },
+              options: [
+                "`green, blue, undefined`",
+                "`red, green, blue`",
+                "`green, blue`",
+                "`red, green, blue, undefined`",
+              ],
+              answer: 0,
+              why: "`i` starts at 1, and `colors[1]` is green, so red is skipped. `colors.length` is 3, and with `<=` there's also a round with `i` at 3. The last index is 2, so `colors[3]` is `undefined`. For red, green, blue you write `let i = 0` and `i < colors.length`",
+            },
+            {
+              kind: "sort",
+              title: "Choose the loop for each job",
+              question:
+                "Both loops can go through an array. Which one fits each job best?",
+              groups: ["for...of", "Counting loop"],
+              items: [
+                {
+                  text: "Add up all the prices in a cart",
+                  group: 0,
+                  why: "You need every price once, and it doesn't matter which place it has in the array",
+                },
+                {
+                  text: "Print the five fastest runners, with 1 to 5 in front of their names",
+                  group: 1,
+                  why: "Next to the name you also need the runner's place, and an item doesn't know its own place",
+                },
+                {
+                  text: "Find out how many guests are older than 18",
+                  group: 0,
+                  why: "The total goes up in a variable of your own. To check a guest you only need that guest",
+                },
+                {
+                  text: "Print a line of dashes 20 times",
+                  group: 1,
+                  why: "There's no array to go through here, only a number of times",
+                },
+                {
+                  text: "Say for each day if it was warmer than the day before",
+                  group: 1,
+                  why: "In one round you need two items next to each other: the one at `i` and the one at `i - 1`",
+                },
+                {
+                  text: "Print the names of all products that are sold out",
+                  group: 0,
+                  why: "You look at each product on its own, from the first to the last, and print some of them",
+                },
+              ],
+              hint: "Is the item of this round enough to do the job, or do you also need a number?",
+            },
+            {
+              kind: "write",
+              title: "Print the newest message first",
+              prompt:
+                "`messages` holds the messages of a chat, from the oldest to the newest. Print them the other way around: the newest one first and the oldest one last, each on its own line. When there are no messages, print nothing",
+              lang: "js",
+              before: 'const messages = ["Hi", "Are you there?", "Call me"]',
+              solution:
+                "for (let i = messages.length - 1; i >= 0; i = i - 1) {\n  console.log(messages[i])\n}",
+              expected: "Call me\nAre you there?\nHi",
+              cases: [
+                {
+                  when: "there are 4 messages",
+                  before: 'const messages = ["One", "Two", "Three", "Four"]',
+                  expected: "Four\nThree\nTwo\nOne",
+                },
+                {
+                  when: "there's 1 message",
+                  before: 'const messages = ["Hello"]',
+                  expected: "Hello",
+                },
+                {
+                  when: "nobody has written anything",
+                  before: "const messages = []",
+                  expected: "",
+                },
+              ],
+              hints: [
+                "All three parts of the loop can be different. Which index do you need in the first round, and which one in the last?",
+                "Start at the index of the last item, which you know from the lesson about arrays. After every round, `i` has to go down, not up. The round with index 0 has to run too",
+                "Start with let i = messages.length - 1, go on while i >= 0, and take 1 away from i after every round. Inside the loop, print messages[i]",
+              ],
+            },
+          ],
+        },
+        {
           slug: "checkpoint-basic",
           title: "The shop receipt",
           summary: "Add up a cart, take off a discount and print the receipt",

@@ -413,6 +413,113 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
         },
       ],
     },
+    "counting-loop": {
+      title: "Loop penghitung",
+      summary:
+        "Menghitung dengan for, lalu memakai angkanya untuk mengambil item dari array",
+      blocks: [
+        {
+          title: "Loop penghitung punya angka yang terus naik",
+          body: "`for...of` memberimu item-item di array. Kadang yang kamu butuhkan justru angka yang naik tiap putaran: 0, 1, 2. Untuk itu ada loop `for` biasa. Di sini kita sebut loop penghitung, supaya tidak tertukar dengan `for...of`.\n\nDi dalam kurungnya ada tiga bagian, dipisahkan `;`. Bagian awal, `let i = 0`, jalan satu kali dan membuat variabel penghitungnya. Syaratnya, `i < 3`, dicek sebelum tiap putaran. Langkahnya, `i++`, jalan setelah tiap putaran dan menambahkan 1. Itu singkatan dari `i = i + 1`.\n\nTabel ini mengikuti nilai `i`. Setelah putaran dengan angka 2, `i` jadi 3. Syaratnya sekarang salah, jadi loop-nya berhenti dan 3 tidak dicetak.",
+          table: {
+            caption: "Yang terjadi setiap kali loop mengecek syaratnya",
+            head: ["Pengecekan", "`i`", "`i < 3`", "Lalu"],
+            rows: [
+              ["Pertama", "0", "true", "mencetak 0"],
+              ["Kedua", "1", "true", "mencetak 1"],
+              ["Ketiga", "2", "true", "mencetak 2"],
+              ["Keempat", "3", "false", "berhenti"],
+            ],
+          },
+        },
+        {
+          title: "Ikuti nilai i di tiap putaran",
+          prompt:
+            "Kode ini menambahkan angka di tiap putaran ke `total`. Jalankan baris demi baris dan isi nilainya",
+          asks: [
+            "Di putaran pertama, `i` masih berisi nilai dari bagian awal, `let i = 0`. Menambahkan itu ke `total` tidak mengubah apa-apa",
+            "Putaran pertama sudah selesai, jadi langkah `i++` baru saja jalan untuk pertama kali dan menaikkan `i`",
+            "Ini putaran terakhir, karena `i < 3` masih benar untuk `i` ini. Barisnya menambahkan `i` ke nilai `total` setelah putaran kedua",
+            "Loop-nya berhenti sebelum ada putaran dengan `i` bernilai 3, jadi tidak ada lagi yang ditambahkan. Baris ini mencetak `total` dikali 10",
+          ],
+        },
+        {
+          title: "Cetak papan nomor untuk tiap meja",
+          prompt:
+            "Sebuah restoran punya meja sebanyak `tables`, dan tiap meja butuh papan nomor. Cetak `Table 1`, `Table 2`, dan seterusnya, masing-masing di barisnya sendiri, sampai meja terakhir juga tercetak",
+          cases: ["ada 6 meja", "cuma ada 1 meja"],
+          hints: [
+            "Di sini tidak ada array, cuma ada angka. Jadi kamu butuh loop yang menghitung. Angka pertama di papannya berapa, dan angka terakhirnya berapa?",
+            "Hitungannya tidak harus mulai dari 0. Di meja terakhir, `i` sama dengan `tables`, dan syaratnya juga harus benar untuk putaran itu",
+            "Mulai dengan let i = 1, lanjut selama i <= tables, dan tambah 1 setelah tiap putaran. Di dalam loop, cetak template string berisi Table dan i",
+          ],
+        },
+        {
+          title: "Memakai angkanya sebagai index",
+          body: 'Item di array juga punya nomor, yaitu index-nya. Jadi di dalam loop penghitung, `names[i]` adalah item untuk putaran itu.\n\nIndex pertama itu 0, jadi `i` mulai dari 0. Di kode ini ada 3 nama, jadi `names.length` nilainya 3 dan index terakhirnya 2. Karena itu syaratnya memakai `<`. Dengan `<=` akan ada satu putaran lagi, dengan `i` bernilai 3. Tidak ada item di index itu, jadi `names[3]` hasilnya `undefined`, nilai yang artinya "tidak ada isinya".\n\nKalau kamu cuma butuh item-nya, lebih baik pakai `for...of`. Kodenya lebih pendek, dan awal atau akhirnya tidak mungkin salah. Pakai loop penghitung kalau kamu juga butuh angkanya, atau kalau tidak mau semua item dari awal sampai akhir.',
+        },
+        {
+          title: "Loop dengan dua kesalahan",
+          question:
+            "Seseorang mau mencetak semua warna, tapi bagian awal dan syaratnya sama-sama salah. Apa yang dicetak kode ini?",
+          options: [
+            "`green, blue, undefined`",
+            "`red, green, blue`",
+            "`green, blue`",
+            "`red, green, blue, undefined`",
+          ],
+          why: "`i` mulai dari 1, dan `colors[1]` itu green, jadi red terlewat. `colors.length` nilainya 3, dan dengan `<=` ada juga putaran dengan `i` bernilai 3. Index terakhirnya 2, jadi `colors[3]` hasilnya `undefined`. Supaya hasilnya red, green, blue, tulis `let i = 0` dan `i < colors.length`",
+        },
+        {
+          title: "Pilih loop untuk tiap tugas",
+          question:
+            "Dua loop ini sama-sama bisa menelusuri array. Mana yang paling cocok untuk tiap tugas?",
+          groups: ["for...of", "Loop penghitung"],
+          items: [
+            {
+              text: "Menjumlahkan semua harga di keranjang",
+              why: "Tiap harga dibutuhkan satu kali, dan tempatnya di array tidak penting",
+            },
+            {
+              text: "Mencetak lima pelari tercepat, dengan angka 1 sampai 5 di depan namanya",
+              why: "Selain nama, kamu juga butuh urutan pelarinya, dan sebuah item tidak tahu urutannya sendiri",
+            },
+            {
+              text: "Mencari tahu ada berapa tamu yang umurnya lebih dari 18",
+              why: "Jumlahnya naik di variabel yang kamu buat sendiri. Untuk mengecek satu tamu, kamu cuma butuh tamu itu",
+            },
+            {
+              text: "Mencetak satu baris garis putus-putus sebanyak 20 kali",
+              why: "Di sini tidak ada array yang ditelusuri, cuma ada berapa kali",
+            },
+            {
+              text: "Menentukan untuk tiap hari apakah lebih panas dari hari sebelumnya",
+              why: "Dalam satu putaran kamu butuh dua item yang bersebelahan: yang di `i` dan yang di `i - 1`",
+            },
+            {
+              text: "Mencetak nama semua produk yang stoknya habis",
+              why: "Tiap produk dilihat sendiri-sendiri, dari yang pertama sampai terakhir, lalu sebagian dicetak",
+            },
+          ],
+          hint: "Apakah item di putaran itu sudah cukup untuk mengerjakan tugasnya, atau kamu juga butuh angka?",
+        },
+        {
+          title: "Cetak pesan terbaru lebih dulu",
+          prompt:
+            "`messages` berisi pesan di sebuah chat, dari yang paling lama sampai yang terbaru. Cetak dengan urutan sebaliknya: yang terbaru di baris pertama dan yang paling lama di baris terakhir, masing-masing di barisnya sendiri. Kalau tidak ada pesan, jangan cetak apa-apa",
+          cases: [
+            "ada 4 pesan",
+            "cuma ada 1 pesan",
+            "belum ada yang menulis apa-apa",
+          ],
+          hints: [
+            "Ketiga bagian loop-nya boleh berbeda. Index berapa yang kamu butuhkan di putaran pertama, dan berapa di putaran terakhir?",
+            "Mulai dari index item terakhir, yang sudah kamu kenal dari pelajaran tentang array. Setelah tiap putaran, `i` harus turun, bukan naik. Putaran dengan index 0 juga harus jalan",
+            "Mulai dengan let i = messages.length - 1, lanjut selama i >= 0, dan kurangi i dengan 1 setelah tiap putaran. Di dalam loop, cetak messages[i]",
+          ],
+        },
+      ],
+    },
     "checkpoint-basic": {
       title: "Struk warung",
       summary:
