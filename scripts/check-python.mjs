@@ -494,13 +494,15 @@ same(
       [1, 2.5],
       [2, 5],
     ],
+    sides: null,
+    says: null,
     curves: null,
   }
 )
 same(
   "nothing to draw",
   await python.draw("def guess(x):\n    pass", { line: "guess(x)" }, [1]),
-  { line: [null], walk: null, curves: null }
+  { line: [null], walk: null, sides: null, says: null, curves: null }
 )
 same(
   "a border and two curves",
@@ -513,7 +515,38 @@ same(
     ],
     { numpy: true }
   ),
-  { line: [0, 1], walk: null, curves: [[[1, 2]], [[3, 4]]] }
+  {
+    line: [0, 1],
+    walk: null,
+    sides: null,
+    says: null,
+    curves: [[[1, 2]], [[3, 4]]],
+  }
+)
+same(
+  "three kinds and what it says about two pictures",
+  await python.draw(
+    "import numpy as np\ndef scores(x, y):\n    return np.array([x, y, 1])\nseen = [[np.int64(7), 0.5], [1, float('nan')]]",
+    { sides: "scores(x, y)", says: "seen" },
+    [
+      [0, 2],
+      [3, 4],
+    ],
+    { numpy: true }
+  ),
+  {
+    line: [],
+    walk: null,
+    sides: [
+      [0, 2, 1],
+      [3, 4, 1],
+    ],
+    says: [
+      [7, 0.5],
+      [1, null],
+    ],
+    curves: null,
+  }
 )
 
 // --- Spaces ---
