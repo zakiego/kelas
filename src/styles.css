@@ -273,6 +273,19 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* A goal's drawing: one hue in seven steps, and a second one for what matters. */
+.goal-art {
+  --g-paper: oklch(0.99 0.006 var(--g-hue));
+  --g-sky: oklch(0.945 0.03 var(--g-hue));
+  --g-far: oklch(0.895 0.055 var(--g-hue));
+  --g-land: oklch(0.83 0.08 var(--g-hue));
+  --g-mid: oklch(0.72 0.1 var(--g-hue));
+  --g-strong: oklch(0.57 0.105 var(--g-hue));
+  --g-ink: oklch(0.33 0.055 var(--g-hue));
+  --g-pop: oklch(0.79 0.14 var(--g-hue-pop));
+  --g-pop-ink: oklch(0.56 0.12 var(--g-hue-pop));
+}
+
 /* A path's own color. Each picture sets only its hue, so all of them stay equally calm. */
 .path-art {
   --pic-bg: oklch(0.955 0.025 var(--pic-hue));
