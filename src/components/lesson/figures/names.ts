@@ -59,6 +59,7 @@ export const FIGURES = {
     "permission",
   ],
   jars: ["jars", "tray", "old-key", "labels", "two-roofs"],
+  shelves: ["two-shelves", "undo", "redo-on-top", "diary"],
   shop: [
     "photos",
     "price-stamp",

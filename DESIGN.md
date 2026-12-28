@@ -506,6 +506,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The border comes from asking the learner's code at 925 places. So a wrong answer draws a wrong border, and a deep tree draws islands around single people.
   - The sentence above it counts the points on the wrong side, and says if that's better than the last run. The last border stays as a dashed line.
   - With two curves, the first is thin and dashed and the second thick, and the sentence says where the second one is lowest.
+- 2026-12-28, three kinds of points and small pictures: the chart can show three kinds with the borders between them, and a step can show pictures of 8 by 8 squares next to the code. The orchestrator thread asked for both, for Machine learning Advanced. How they look is the agent's pick, not Zaki's.
+  - The third kind is a cross, next to the open and the filled circle, so all three can be told apart without color. Each kind but the first has its own tint, and the names under the chart carry the same tint.
+  - At every place the kind with the highest number wins. The border is where the first two are equal, so it's smooth, and wrong code draws wrong borders.
+  - A picture is drawn from the same numbers the code gets. With only one, every square has its number in it, because the point is that a picture is a table.
+  - Under a picture stand the digit the code sees and how sure it is. A wrong one is crossed out, with what it really is below it, so it isn't only red. That room is there before the first run, so nothing moves.
 - 2026-12-28, scenes for judging a model: six more in the robot's town, for Machine learning Intermediate, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - They're in `forecast-scenes.tsx`. One idea each: a block of flats where the robot says healthy to everyone, a forest with a basket, a sealed envelope, a ring that grows around somebody new, a fence around every single sheep, and a tick that comes from tomorrow.
   - Facts the drawings must keep: 99 of 100 is counted, with one red window. Precision is on the card with the basket and recall on the one with the tree, 3/4 and 3/6, then 6/10 and 6/6. The envelope stays sealed until nothing is left to choose. The three neighbors are worked out from where people stand. The new sheep that go wrong are the ones where an odd one stood.
@@ -598,6 +603,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Making a jar leaves the town on the table, and taking one back leaves the jar full. Nothing in the picture may look like it was moved away.
   - The key stays in jar 2 until the end. What helps is another lock, never a cleaner jar.
   - A fresh reader saw only the pictures and got the idea of all five. After that half a bridge became half a wall of bricks, because nobody could tell what it was, jar 2 got a shelf of its own, and the raccoon holds his magnifier.
+- 2026-12-28, Git scenes for working together: four more in the same workshop, under the same words of Zaki. The rest is the agent's pick, not Zaki's.
+  - The server is a shelf in a tower, and Budi is a hedgehog with a shelf. Everybody's copy is whole, so every shelf has the same jars once they're brought there.
+  - A copy travels and the jar it came from stays. Only a tag ever moves.
+  - A mistake is a town that's knocked over. After a revert the new jar looks like the first one, and the knocked over one is still between them.
+  - What nobody leads to anymore gets dusty, but stays where it was. It's never thrown away in the picture, because that's the idea people miss.
 - 2026-12-28, Go is real Go: steps in Go run on Go's own compiler. The orchestrator thread asked for a decision with numbers. All of it is the agent's pick, not Zaki's.
   - Until now a small translator of ours turned Go into JavaScript. The release audit found that it added text to numbers, printed 2026.5 for `4053 / 2` and refused `fmt.Sprintf`. For a path that says "Learn Go" that's teaching something wrong.
   - Go's compiler and linker compiled to WebAssembly are 9.6 MB with the packages for most lessons. That's twice Python, and worth it: of Go's own 726 tests of the language that only need packages Kelas has, all pass. A program is built and started in 0.1 seconds on a laptop and in half a second on slow cores.

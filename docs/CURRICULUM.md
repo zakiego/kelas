@@ -36,7 +36,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 5. Build UI: React Basic, ui-sdk, React Intermediate
 6. Talk to a server: How the web works Intermediate
 7. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth Basic and Intermediate
-8. Ship it: Testing Basic, Deploys, HTML and CSS Intermediate
+8. Ship it: Git Intermediate, Testing Basic, Deploys, HTML and CSS Intermediate
 9. Go deeper: TypeScript Intermediate, JavaScript Advanced, TypeScript Advanced, Testing Intermediate
 
 **Computer science basics.** Why some code stays fast when there's more data.
@@ -60,7 +60,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 2. Answer requests: How the web works, Build an API
 3. Keep data: SQL Basic, SQL Intermediate
 4. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth
-5. Ship it: Git Basic, Testing, Deploys
+5. Ship it: Git, Testing, Deploys
 6. Grow: SQL Advanced, System design, Go Intermediate
 
 **AI and machine learning.** From fitting a line to knowing what a chatbot really does.
@@ -108,6 +108,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Passkeys | Passwords, Auth Intermediate |
 | Testing Basic | JavaScript Intermediate |
 | Testing Intermediate | Testing Basic |
+| Git Intermediate | Git Basic |
 | Deploys | How the web works Basic, Git Basic |
 | System design Basic | How the web works Basic, SQL Basic, Hash tables Basic |
 | System design Intermediate | System design Basic, JavaScript Intermediate |
@@ -141,7 +142,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` 
 | Web attacks | Yes, with `js`, `http`, `sql` and essays. Cookies, CORS, redirects and a `Content-Security-Policy` work in `http`, and `$web.render` says what a page shows and runs | Nothing |
 | Go | Yes, with the real Go compiler, 9.6 MB. Goroutines, channels, deadlocks, tests and an HTTP server work. One thread, so no `-race` | Nothing |
 | Python | Yes, in real CPython, with given files, and NumPy (2.2 MB more) on the steps that import it | Nothing |
-| Machine learning | Basic and Intermediate, yes: the `plot` drawing shows points of two kinds, a line or a border, and two curves | For Advanced: three kinds of points, and a small picture made of numbers |
+| Machine learning | Yes. The `plot` drawing shows points of two or three kinds, a line or borders, and two curves, and `pictures` shows small pictures made of numbers | Nothing |
 | How LLMs work | Yes, with a tiny model in `js` and the real tokens of the `token-lab` step | Nothing |
 
 ## Paths
@@ -750,15 +751,26 @@ What writing it showed, all the agent's picks:
 - The wrong ideas it aims at, each with its own step: a commit holds what changed, Git saves while you type, the tray follows the folder, `git diff` shows everything, a deleted file is gone from the history, ten minutes on a public site don't count, a branch is a folder, `merge` changes the other branch, what's on top in a conflict is always `main`, `git add` checks if a conflict is solved.
 - Every step says when the way back is Start over, because a secret in a commit can't be repaired with one more commit.
 
-**Intermediate.** After this you can work with a team and rescue lost work.
+**Intermediate, live.** After this you can work with a team in Git, undo a release and rescue lost work.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Another copy | `fetch` looks, then you merge yourself | Update and push without surprises |
-| Undo a commit | `revert` adds the opposite, `reset` moves the branch | Pick the safe one for shared work |
+| Another copy | The server only knows what you push, and you only what you fetch | Look at what's new before you take it in |
+| Look, then join | A pull is a fetch and a merge | Get your commit on the server when somebody was first |
+| Ask before you join | A pull request shows a branch, the way it is on the server now | Push a branch, change it after a review, and clean up |
+| Undo for everybody | `revert` adds the opposite, `reset` takes a step back | Pick the one that others can pull |
+| Fix the last one | An amended commit is a new commit in the same place | Add a forgotten file, and move a commit to its own branch |
 | Move your line | A rebase copies commits onto a new start | Say why you never rebase what others have |
+| Don't push over others | A force push throws away what's on the server | Use `--force-with-lease` on your own branch only, and put back what somebody pushed over |
 | Commits are hard to lose | The reflog remembers where you were, but only what was committed | Bring back a deleted branch |
 | Checkpoint: the bad release | | Undo a release without breaking a teammate |
+
+What writing it showed, all the agent's picks:
+
+- Four lessons more than the plan had. The pull request, the refused push, amend and the force push are what a first week in a team is made of, and each has its own way to hurt somebody else.
+- Budi is really there: a second copy of the project that commits and pushes between the steps. After an answer, Budi pulls in the background, and the step only passes if that works. That's the difference between an undo and an undo for everybody, and no text can show it as well.
+- One question comes back in every lesson: could somebody else have this commit? It decides between revert and reset, and if you may amend, rebase or force.
+- The wrong ideas it aims at, each with its own step: `git status` asks the server, `fetch` changes your files, a refused push needs `--force`, a revert is a reset with another name, `--amend` changes a commit, a rebase moves commits, a removed branch is gone, the reflog brings back what was never committed.
 
 ### Testing (new)
 
@@ -1132,9 +1144,9 @@ Forests and clustering (k-means) are cut from the first version. Both are worth 
 
 Advanced can use: `sigmoid`, log loss and its two slopes, `&` between checks, `chance(x, y)` with a border in the chart, two curves, the three sets, and `fit` and `predict` on a class. It needs, on top of that:
 
-- A chart where a hidden layer's border can bend, which is there, and three kinds of points for Many choices, which isn't.
-- A small picture made of numbers, for the digit in the checkpoint: 8 by 8 gray squares next to the code. scikit-learn's digits are that size (1,797 of them), so 200 fit in a file.
-- Training inside the 2 seconds a run gets. A network of 64, 16 and 10 with 300 rounds on 200 digits is well under that on a laptop, but measure it on a phone first.
+- A chart where a hidden layer's border can bend, and three kinds of points for Many choices. Both are there: `side` and `sides`.
+- A small picture made of numbers, for the digit in the checkpoint: 8 by 8 gray squares next to the code. It's there: `pictures`. scikit-learn's digits are that size (1,797 of them), and 500 fit in a file of 33 KB.
+- Training inside the 2 seconds a run gets. Measured on 2026-12-28: a network of 64, 16 and 10 on 300 digits, 20 epochs in batches of 20, takes 20 ms in the app's Python in Node on an M4, 60 ms on its slow cores, and reads 92% of 200 new digits. With all rows in every step it's 100 ms for the same. A phone that's 20 times slower still needs under half a second.
 - Data that changes over time, for The world moves, and two groups with other base rates, for Who it fails. Both made up with fixed dice, like here.
 
 **Advanced.** After this you can build a small neural network and say what each part does.
@@ -1239,7 +1251,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** NumPy and given files in the Python runner, Python Intermediate and Machine learning Intermediate, live. Testing Basic and Intermediate and Build an API Basic are live. How LLMs work Basic can be done in Python too. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
-7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic are live. Next: Git Intermediate.
+7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic and Intermediate are live.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Web attacks Intermediate is live.
 9. **Real Go.** Live. Next: the rest of Go Basic, Intermediate and Advanced.
 10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Advanced (Basic and Intermediate are live), Deploys.
