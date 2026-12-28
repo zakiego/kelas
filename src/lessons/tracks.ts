@@ -22,7 +22,10 @@ export const tracks = [
       },
       {
         title: "Write real programs",
-        parts: [{ path: "javascript", levels: ["intermediate"] }],
+        parts: [
+          { path: "javascript", levels: ["intermediate"] },
+          { path: "git", levels: ["basic"] },
+        ],
       },
       {
         title: "Add types",
@@ -154,7 +157,10 @@ export const tracks = [
         title: "Log people in",
         parts: [{ path: "passwords" }, { path: "jwt" }, { path: "auth" }],
       },
-      { title: "Ship it", parts: [{ path: "testing" }] },
+      {
+        title: "Ship it",
+        parts: [{ path: "git", levels: ["basic"] }, { path: "testing" }],
+      },
       { title: "Grow", parts: [{ path: "system-design" }] },
     ],
   },
