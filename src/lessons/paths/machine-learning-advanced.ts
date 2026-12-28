@@ -911,7 +911,7 @@ print(round(np.mean((chances > 0.5) == real), 2), round(np.mean(-np.log(given)),
           kind: "quiz",
           title: "Choose the number of hidden neurons",
           question:
-            'We trained the network for the bread with four sizes. The weights start at random, so we trained each size 20 times and took the middle result. With 4 neurons, about 1 in 8 of the trainings ended close to 74%, and that\'s what you get when you say "stays flat" to every new loaf. Which size do you choose?',
+            'We trained the network for the bread with four sizes. The weights start at random, so we trained each size 20 times and took the middle result. We trained the one with 4 neurons 400 times more, and about 1 in 10 of those ended close to 74%. That\'s what you get when you say "stays flat" to every new loaf. Which size do you choose?',
           table: {
             caption: "Part of the loaves that the network gets right",
             head: ["Hidden neurons", "Training set", "New loaves"],
@@ -919,7 +919,7 @@ print(round(np.mean((chances > 0.5) == real), 2), round(np.mean(-np.log(given)),
               ["1", "78%", "74%"],
               ["4", "94%", "88%"],
               ["16", "96%", "89%"],
-              ["64", "97%", "89%"],
+              ["64", "98%", "89%"],
             ],
           },
           options: [
@@ -1577,7 +1577,7 @@ for s, cut in [(0, 0.6), (1, 0.6)]:
             "It can't be done here, so they have to choose what fair means",
           ],
           answer: 2,
-          why: "The three numbers depend on each other. When fewer people on one side pay back, at least one of the three has to be different, whatever the model or the threshold. In 2016, two groups of researchers proved almost the same thing about the two kinds of mistakes. So this isn't a bug that you can fix. People have to choose which of the three matters most, and explain why",
+          why: "The three numbers depend on each other. When fewer people on one side pay back, at least one of the three has to be different, whatever the model or the threshold. In 2016, two papers proved almost the same thing about the two kinds of mistakes. So this isn't a bug that you can fix. People have to choose which of the three matters most, and explain why",
         },
         {
           kind: "essay",

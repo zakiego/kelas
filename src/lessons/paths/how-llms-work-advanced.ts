@@ -671,10 +671,10 @@ def attention(X):
           options: [
             "“blue” first has to take over whose color it is, and only then can “cup” find it",
             "The first block makes a rough guess at the color, and the second one checks it",
-            "Two blocks are more certain than one, but one would nearly do the job too",
+            "The first block finds the color as a number, and the second one turns it into a word",
           ],
           answer: 0,
-          why: "After block 1, the numbers of “blue” also hold something of “cup”. The key of “blue” in block 2 is made from those numbers, so now it matches the query of the last “cup”. We tested this: when colors couldn't look one word back in block 1, the model dropped from 100% to about 25% right. That's no better than picking one of the four colors at random. So in our small model, this is the main way it finds a color",
+          why: "After block 1, the numbers of “blue” also hold something of “cup”. The key of “blue” in block 2 is made from those numbers, so now it matches the query of the last “cup”. We tested this: when colors couldn't look one word back in block 1, the model dropped from 100% to about 30% right. That's hardly better than picking one of the four colors at random. So in our small model, this is the main way it finds a color",
         },
         {
           kind: "quiz",
@@ -1367,7 +1367,7 @@ questions = {
           kind: "essay",
           title: "Tell Tomi how far he can trust the model",
           question:
-            'Tomi writes: "It got 900 out of 900 colors right, on lists it had never seen! So it understands lists. Tonight it reads the ones from my suppliers." You saw what it said about a ball that wasn\'t there (0.29), and about a list with the color first (red, 0.87, and it was blue). On 4,000 lists like that last one it was right 39% of the time, and 77% sure on average. Explain to him how the model finds a color, what the two odd answers tell you, and what he should do before tonight.',
+            'Tomi writes: "It got 900 out of 900 colors right, on lists it had never seen! So it understands lists. Tonight it reads the ones from my suppliers." You saw what it said about a ball that wasn\'t there (0.29), and about a list with the color first (red, 0.87, and it was blue). On 20,000 lists like that last one it was right 38% of the time, and 75% sure on average. Explain to him how the model finds a color, what the two odd answers tell you, and what he should do before tonight.',
           points: [
             "How it finds a color: in the first block a color looks back at the thing before it and notes it, and in the second block the last word looks for the color that carries its own note. It's looking back and mixing numbers, step by step",
             "The two odd answers: for the ball, 0.29 is a guess between four colors, and it still names one, because it can't say it isn't there. For the color first it's sure and wrong, because it never trained on lists in that form. So its chance only means something on texts like the ones it learned from",
