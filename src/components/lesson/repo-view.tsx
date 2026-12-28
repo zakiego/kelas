@@ -27,14 +27,18 @@ const ROW = 36
 const LANE = 18
 const SLIDE = 450
 const rem = (px: number) => `${px / 16}rem`
+// Lighter on a dark page, by `--lift` in styles.css.
 const COLORS = [
-  "oklch(0.52 0.1 245)",
-  "oklch(0.6 0.15 40)",
-  "oklch(0.56 0.13 155)",
-  "oklch(0.55 0.15 320)",
-  "oklch(0.6 0.12 85)",
+  [0.52, 0.1, 245],
+  [0.6, 0.15, 40],
+  [0.56, 0.13, 155],
+  [0.55, 0.15, 320],
+  [0.6, 0.12, 85],
 ]
-const colorOf = (lane: number) => COLORS[lane % COLORS.length]
+const colorOf = (lane: number) => {
+  const [light, chroma, hue] = COLORS[lane % COLORS.length]
+  return `oklch(calc(${light} + var(--lift)) ${chroma} ${hue})`
+}
 const slide = (what: string): CSSProperties => ({
   transition: `${what} ${SLIDE}ms ${EASE}`,
 })
@@ -239,8 +243,9 @@ function Commits({
 
 // --- Files ---
 
+// Paper stays paper on a dark page.
 const PAPER: Record<string, string> = {
-  A: "var(--background)",
+  A: "oklch(0.982 0.002 250)",
   B: "oklch(0.93 0.09 95)",
   C: "oklch(0.9 0.06 235)",
   D: "oklch(0.92 0.06 350)",

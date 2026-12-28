@@ -1,45 +1,56 @@
-// The colors of code, in samples and in the editor. They're Vitesse Light's, some of them
-// darker, because text has to stand out 4.5 to 1 and its comments only did 2.1.
-const LEAST = 4.6
-// The darkest ground code stands on: the given code in the editor.
-const GROUND = "#f7f7f7"
+// The colors of code, in samples and in the editor. The values are in styles.css, one for
+// a light page and one for a dark one. They're Vitesse's, some of them darker or lighter,
+// because text has to stand out 4.5 to 1 and its comments only did 2.1. `pnpm check:colors`
+// measures them.
+export type CodeColor =
+  | "text"
+  | "sign"
+  | "name"
+  | "string"
+  | "operator"
+  | "call"
+  | "keyword"
+  | "number"
+  | "comment"
+  | "type"
+  | "property"
+  | "other"
+  | "error"
+  | "said"
 
-const channels = (hex: string) =>
-  [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
-const toHex = (rgb: number[]) =>
-  `#${rgb
-    .map((c) =>
-      Math.round(c * 255)
-        .toString(16)
-        .padStart(2, "0")
-    )
-    .join("")}`
+export const codeColor = (name: CodeColor) => `var(--syntax-${name})`
 
-function light(rgb: number[]) {
-  const [r, g, b] = rgb.map((c) =>
-    c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  )
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+// Vitesse Light's colors by name, for the samples that get theirs while building.
+const VITESSE: Record<string, CodeColor> = {
+  "#393a34": "text",
+  "#999999": "sign",
+  "#b07d48": "name",
+  "#b56959": "string",
+  "#ab5959": "operator",
+  "#59873a": "call",
+  "#1e754f": "keyword",
+  "#2f798a": "number",
+  "#a0ada0": "comment",
+  "#2e8f82": "type",
+  "#998418": "property",
+  "#a65e2b": "other",
+  "#b31d28": "error",
 }
-
-// The same color, only as dark as it needs to be.
-export function readable(hex: string) {
-  let rgb = channels(hex)
-  const ground = light(channels(GROUND))
-  while ((ground + 0.05) / (light(rgb) + 0.05) < LEAST)
-    rgb = rgb.map((c) => c * 0.99)
-  return toHex(rgb)
+export function nameOfColor(hex: string) {
+  // Some have two more digits, for how see-through they are.
+  const name = VITESSE[hex.slice(0, 7).toLowerCase()] as CodeColor | undefined
+  if (!name)
+    throw new Error(`${hex} has no name in code-colors.ts and styles.css`)
+  return name
 }
 
 // What the editor uses, by sugar-high's names.
-export const CODE_COLORS: Record<string, string> = Object.fromEntries(
-  Object.entries({
-    keyword: "#1e754f",
-    string: "#b56959",
-    class: "#2f798a",
-    entity: "#59873a",
-    property: "#998418",
-    sign: "#999999",
-    comment: "#a0ada0",
-  }).map(([name, hex]) => [name, readable(hex)])
-)
+export const CODE_COLORS: Record<string, string> = {
+  keyword: codeColor("keyword"),
+  string: codeColor("string"),
+  class: codeColor("number"),
+  entity: codeColor("call"),
+  property: codeColor("property"),
+  sign: codeColor("sign"),
+  comment: codeColor("comment"),
+}

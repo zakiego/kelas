@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router"
 import { AccountProvider, useAccount } from "@/components/account"
 import { NavProgress } from "@/components/nav-progress"
+import { ThemeMeta } from "@/components/theme"
 import { Button } from "@/components/ui/button"
 import { LangProvider, langContext, uiIn, useUi } from "@/i18n"
 import { isAiOn } from "@/lib/ai-switch"
@@ -16,6 +17,7 @@ import { requireSignIn } from "@/lib/auth-gate"
 import { attribute, loadCodeSize } from "@/lib/code-size"
 import { handOverScript } from "@/lib/owner"
 import { changePage } from "@/lib/release"
+import { loadTheme, themeAttribute } from "@/lib/theme"
 import appCss from "../styles.css?url"
 import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
 
@@ -36,7 +38,11 @@ export const Route = createRootRoute({
     ])
     return { ...context, learner }
   },
-  loader: () => ({ codeSize: loadCodeSize(), ai: isAiOn() }),
+  loader: () => ({
+    codeSize: loadCodeSize(),
+    theme: loadTheme(),
+    ai: isAiOn(),
+  }),
   // Later changes go straight to <html>, so there's nothing to load again.
   staleTime: Infinity,
   head: ({ match }) => ({
@@ -48,7 +54,6 @@ export const Route = createRootRoute({
         name: "description",
         content: uiIn(match.context.lang).meta.description,
       },
-      { name: "theme-color", content: "#fafafa" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -95,15 +100,17 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     select: ({ context }) => ({ lang: context.lang, learner: context.learner }),
     structuralSharing: true,
   })
-  const { codeSize, ai } = Route.useLoaderData()
+  const { codeSize, theme, ai } = Route.useLoaderData()
 
   return (
     <html
       lang={lang}
       data-code-size={attribute(codeSize)}
+      data-theme={themeAttribute(theme)}
       data-ai={ai ? undefined : "off"}
     >
       <head>
+        <ThemeMeta />
         <HeadContent />
       </head>
       <body>

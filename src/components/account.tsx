@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/popover"
 import { Spinner } from "@/components/ui/spinner"
 import { LanguageSwitch } from "@/components/language"
+import { ThemeSwitch } from "@/components/theme"
 import { forgetProgress, syncProgress } from "@/hooks/use-progress"
 import { useUi } from "@/i18n"
 import { authClient } from "@/lib/auth-client"
@@ -186,6 +187,7 @@ export function AccountButton() {
             {user.email}
           </PopoverDescription>
         </PopoverHeader>
+        <ThemeSwitch />
         <LanguageSwitch />
         <Button
           variant="ghost"

@@ -1,6 +1,7 @@
 import type { Corner, Size } from "@/components/lesson/tutor/use-window"
 import type { Block, LevelId } from "@/lessons/types"
 import type { CodeSize } from "@/lib/code-size"
+import type { Theme } from "@/lib/theme"
 import type { Lang } from "./lang"
 
 // Every word of the app outside the lessons. `Ui` is the shape a translation has
@@ -11,6 +12,12 @@ export const en = {
   settings: {
     title: "Settings",
     language: "Language",
+    theme: "Theme",
+    themes: {
+      device: "Device",
+      light: "Light",
+      dark: "Dark",
+    } satisfies Record<Theme, string>,
     codeSize: "Code size",
     codeSizes: {
       xs: "Smallest",
@@ -495,7 +502,7 @@ export const en = {
     picture: (n: string, real: string) => `Picture ${n}, a ${real}`,
     says: (n: string, chance: string) => `your code says ${n}, ${chance}`,
     // A table of shares, where every row adds up to 1.
-    shares: "Every row shares out its attention. Darker is more",
+    shares: "Every row shares out its attention. A stronger color is more",
     most: (row: string, col: string, share: string) =>
       `${row}: most to ${col}, ${share}`,
     // The lowest place of the second curve. Its name comes from the lesson.

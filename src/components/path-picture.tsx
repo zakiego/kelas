@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 type Slug = keyof LessonTexts["paths"]
 type Art = { hue: number; scene: ReactNode; mark: ReactNode }
 
-const card = "fill-card stroke-(--pic-line)"
+const card = "fill-(--pic-card) stroke-(--pic-line)"
 const soft = "fill-(--pic-soft)"
 const mid = "fill-(--pic-mid)"
 const ink = "fill-(--pic-ink)"
@@ -80,7 +80,7 @@ const Key = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
     strokeLinejoin="round"
     className={line}
   >
-    <circle cx={-16} cy={0} r={11} className="fill-card" />
+    <circle cx={-16} cy={0} r={11} className="fill-(--pic-card)" />
     <path d="M-5 0H26M16 0v9M26 0v11" />
   </g>
 )
@@ -272,7 +272,7 @@ const ART: Record<Slug, Art> = {
           boolean
         </Text>
         <rect x={173} y={26} width={54} height={54} rx={8} className={ink} />
-        <Text x={200} y={53} size={18} className="fill-card">
+        <Text x={200} y={53} size={18} className="fill-(--pic-card)">
           30
         </Text>
       </>
@@ -365,7 +365,7 @@ const ART: Record<Slug, Art> = {
           height={48}
           rx={6}
           strokeWidth={3}
-          className="fill-card stroke-(--pic-ink)"
+          className="fill-(--pic-card) stroke-(--pic-ink)"
         />
         <path
           d="M34 44l10 10 20-21"
@@ -428,7 +428,7 @@ const ART: Record<Slug, Art> = {
           height={44}
           rx={12}
           strokeWidth={2.5}
-          className="fill-card stroke-(--pic-ink)"
+          className="fill-(--pic-card) stroke-(--pic-ink)"
         />
         <Text x={108} y={170} size={16}>
           3
@@ -486,7 +486,7 @@ const ART: Record<Slug, Art> = {
           className="fill-none stroke-(--pic-mid)"
         />
         <rect x={247} y={117} width={68} height={34} rx={17} className={ink} />
-        <circle cx={298} cy={134} r={13} className="fill-card" />
+        <circle cx={298} cy={134} r={13} className="fill-(--pic-card)" />
         <path
           d="M281 170v22"
           strokeWidth={2.5}
@@ -512,7 +512,7 @@ const ART: Record<Slug, Art> = {
     mark: (
       <>
         <rect x={5} y={13} width={38} height={22} rx={11} className={ink} />
-        <circle cx={32} cy={24} r={7.5} className="fill-card" />
+        <circle cx={32} cy={24} r={7.5} className="fill-(--pic-card)" />
       </>
     ),
   },
@@ -639,7 +639,7 @@ const ART: Record<Slug, Art> = {
               d={`M${38 + b * 66} 58v124a12 12 0 0 0 12 12h36a12 12 0 0 0 12-12V58`}
               strokeWidth={2.5}
               strokeLinecap="round"
-              className="fill-card stroke-(--pic-mid)"
+              className="fill-(--pic-card) stroke-(--pic-mid)"
             />
             <Text x={68 + b * 66} y={214} size={14}>
               {b}
@@ -660,7 +660,7 @@ const ART: Record<Slug, Art> = {
               x={68 + b * 66}
               y={172 - above * 36}
               size={15}
-              className={above ? ink : "fill-card"}
+              className={above ? ink : "fill-(--pic-card)"}
             >
               {k}
             </Text>
@@ -881,7 +881,7 @@ const ART: Record<Slug, Art> = {
         <rect x={176} y={112} width={62} height={32} rx={7} className={ink} />
         {[196, 218].map((x) => (
           <g key={x}>
-            <circle cx={x} cy={128} r={7.5} className="fill-card" />
+            <circle cx={x} cy={128} r={7.5} className="fill-(--pic-card)" />
             <circle cx={x + 2} cy={128} r={3.5} className={ink} />
           </g>
         ))}
@@ -906,8 +906,8 @@ const ART: Record<Slug, Art> = {
           />
         ))}
         <rect x={12} y={20} width={24} height={11} rx={3} className={ink} />
-        <circle cx={20} cy={25.5} r={2.6} className="fill-card" />
-        <circle cx={28} cy={25.5} r={2.6} className="fill-card" />
+        <circle cx={20} cy={25.5} r={2.6} className="fill-(--pic-card)" />
+        <circle cx={28} cy={25.5} r={2.6} className="fill-(--pic-card)" />
       </>
     ),
   },
@@ -991,7 +991,7 @@ const ART: Record<Slug, Art> = {
           width={92}
           height={160}
           rx={12}
-          className="fill-card"
+          className="fill-(--pic-card)"
         />
         <g transform="translate(118 122) rotate(90)">
           <Key x={-4} y={0} s={1.25} />
@@ -1034,7 +1034,7 @@ const ART: Record<Slug, Art> = {
           width={12}
           height={24}
           rx={2.5}
-          className="fill-card"
+          className="fill-(--pic-card)"
         />
         <circle cx={35} cy={19} r={6} className={mid} />
         <path
@@ -1072,7 +1072,7 @@ const ART: Record<Slug, Art> = {
         ].map(([x, y], i) => (
           <g key={i}>
             <circle cx={x} cy={y} r={23} className={i === 0 ? ink : mid} />
-            <Text x={x} y={y} size={18} className={i === 0 ? "fill-card" : ink}>
+            <Text x={x} y={y} size={18} className={i === 0 ? "fill-(--pic-card)" : ink}>
               {i}
             </Text>
           </g>
@@ -1344,7 +1344,7 @@ const ART: Record<Slug, Art> = {
           width={9}
           height={16}
           rx={4.5}
-          className="fill-card"
+          className="fill-(--pic-card)"
         />
         <circle cx={24} cy={38} r={6.5} className={ink} />
       </>
@@ -1379,7 +1379,7 @@ const ART: Record<Slug, Art> = {
             cy={y}
             r={17}
             strokeWidth={6}
-            className="fill-card stroke-(--pic-ink)"
+            className="fill-(--pic-card) stroke-(--pic-ink)"
           />
         ))}
         {[172, 228].map((x) => (
@@ -1389,7 +1389,7 @@ const ART: Record<Slug, Art> = {
             cy={92}
             r={14}
             strokeWidth={5}
-            className="fill-card stroke-(--pic-mid)"
+            className="fill-(--pic-card) stroke-(--pic-mid)"
           />
         ))}
         <Chip x={292} y={224} w={72}>
@@ -1492,7 +1492,7 @@ const ART: Record<Slug, Art> = {
     scene: (
       <>
         <path d="M0 214q60-26 120-8t132-6 148 8v52H0Z" className={soft} />
-        <g className="fill-card">
+        <g className="fill-(--pic-card)">
           <ellipse cx={74} cy={74} rx={42} ry={12} />
           <ellipse cx={62} cy={64} rx={20} ry={13} />
           <ellipse cx={334} cy={150} rx={36} ry={10} />
@@ -1537,11 +1537,11 @@ const ART: Record<Slug, Art> = {
         <path d="M400 260V122l-58-24-46 22-46 140Z" className={soft} />
         <path
           d="M0 150l52-26 44 18 7 19-26-9-22 13-27-14-28 15Z"
-          className="fill-card"
+          className="fill-(--pic-card)"
         />
         <path
           d="M400 122l-58-24-46 22-7 21 26-10 24 13 28-14 33 13Z"
-          className="fill-card"
+          className="fill-(--pic-card)"
         />
         <path d="M58 92Q200 124 336 62" strokeWidth={3} className={line} />
         <path
@@ -1644,7 +1644,7 @@ const ART: Record<Slug, Art> = {
           <path
             key={i}
             d={`M${276 + i * 22} 98h22v24a11 11 0 0 1-22 0Z`}
-            className={i % 2 ? "fill-card" : ink}
+            className={i % 2 ? "fill-(--pic-card)" : ink}
           />
         ))}
         {[0, 1, 2].map((i) => (
@@ -1671,7 +1671,7 @@ const ART: Record<Slug, Art> = {
           width={20}
           height={9}
           rx={2}
-          className="fill-card"
+          className="fill-(--pic-card)"
         />
         {[0, 1, 2, 3].map((i) => (
           <path
@@ -1679,7 +1679,7 @@ const ART: Record<Slug, Art> = {
             d={`M${4 + i * 10} 7h10v9a5 5 0 0 1-10 0Z`}
             className={
               i % 2
-                ? "fill-card stroke-(--pic-ink)"
+                ? "fill-(--pic-card) stroke-(--pic-ink)"
                 : `${ink} stroke-(--pic-ink)`
             }
           />

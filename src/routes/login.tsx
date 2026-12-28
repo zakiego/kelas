@@ -5,6 +5,7 @@ import { useAccount } from "@/components/account"
 import { BrandMark } from "@/components/brand"
 import { GitHubIcon, GoogleIcon } from "@/components/brand-icons"
 import { LanguageButton } from "@/components/language"
+import { ThemeButton } from "@/components/theme"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
@@ -108,7 +109,8 @@ function Login() {
             <XIcon />
           </Button>
         )}
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-1">
+          <ThemeButton />
           <LanguageButton />
         </div>
       </header>
