@@ -267,9 +267,17 @@ export type Plot = {
   // The part that shows, from left to right and from bottom to top.
   x: readonly [from: number, to: number]
   y: readonly [from: number, to: number]
-  points?: readonly (readonly [x: number, y: number])[]
+  // `kind` is 0 or 1, for points of two kinds.
+  points?: readonly (readonly [x: number, y: number, kind?: number])[]
+  // What the two kinds are called, 0 first. With `curves` these are the two curves.
+  kinds?: readonly [zero: string, one: string]
   // What to draw at each `x`, as code that runs after the step's own: "guess(x)".
-  line: string
+  line?: string
+  // Which kind the code sees at a place, as a chance from 0 to 1: "chance(x, y)". Draws
+  // the border at a half, and counts the points on the wrong side. Only in Python.
+  side?: string
+  // Two curves, as code that gives two lists of [x, y]. Only in Python.
+  curves?: string
   // The places the code has been, as code that gives a list of [x, y].
   walk?: string
   // One number for how far the line is from the points: the average miss, or the

@@ -97,7 +97,18 @@ const amounts = (s: string) =>
     .replace(/(?<=[[\s]-?\d+)\.(?=[\s\]])(?=[^[\n]*\])/g, "")
 const matches = (got: string, want: string, lang: WriteBlock["lang"]) =>
   norm(got) === norm(want) ||
-  (lang === "py" && amounts(norm(got)) === amounts(norm(want)))
+  (lang === "py" && loose(got, want) === loose(want, want))
+
+// An f-string with :.2f gives 0.60 where round gives 0.6. That only matters in a step
+// that prints such zeros itself.
+const loose = (s: string, want: string) =>
+  /\.\d+0(?!\d)/.test(want)
+    ? amounts(norm(s))
+    : amounts(
+        norm(s)
+          .replace(/(\.\d*?)0+(?![\d.])/g, "$1")
+          .replace(/(\d)\.(?![\d\s\]])/g, "$1.0")
+      )
 
 export const joinCode = (before = "", src = "", after = "") =>
   [before, src, after].filter(Boolean).join("\n")
