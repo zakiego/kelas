@@ -526,6 +526,18 @@ export const en = {
     line: (line: string, _code: string, text: string) =>
       `Line ${line}: ${text}`,
     stopped: (seconds: string) => `Stopped after ${seconds}s. Infinite loop?`,
+    dockerWord: (word: string) =>
+      `A line in a Dockerfile can't start with ${word}`,
+    dockerEmpty: (word: string) => `${word} needs something behind it`,
+    dockerFrom: () => "The first line has to be FROM",
+    dockerList: () =>
+      "The part in [ ] needs double quotes around every word, commas between them, and nothing behind it",
+    dockerStages: () => "This lesson reads files with one FROM only",
+    dockerHere: () => "This lesson can't read <<. Put the command on one line",
+    dockerName: (line: string) =>
+      `Every line is one name, without quotes or commas. This isn't one: ${line}`,
+    dockerCopy: (rest: string) =>
+      `COPY needs two things: what to take and where to put it. This says only ${rest}`,
     timersForever: () =>
       "A timer keeps repeating and nothing stops it, so the code never ends",
     tooDeep: () =>

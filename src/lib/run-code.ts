@@ -1,5 +1,6 @@
 import type { WriteLang } from "@/lessons/types"
 import { headersToJs } from "./cookie-lite"
+import { docker } from "./docker"
 import { FAIL_RUNTIME, faultOf, type Fault } from "./fault"
 import { SCRIPT_RUNNER } from "./script-runner"
 import { TEST_RUNTIME } from "./test-lite"
@@ -108,12 +109,14 @@ export function warmRunner(lang: WriteLang, files = false) {
 }
 
 // Python, Go and React don't come through here.
-function toJs(src: string, lang: WriteLang, sucrase?: Sucrase, web?: string) {
-  // Without `web` a step is only about where a cookie goes.
+// `given` is what the other side of the web is, or which file of Docker's this is.
+function toJs(src: string, lang: WriteLang, sucrase?: Sucrase, given?: string) {
+  if (lang === "docker") return docker()!.toJs(src, given)
+  // Without it a step is only about where a cookie goes.
   if (lang === "http")
-    return web === undefined
+    return given === undefined
       ? headersToJs(src)
-      : FAIL_RUNTIME + messagesToJs(src, web)
+      : FAIL_RUNTIME + messagesToJs(src, given)
   if (!sucrase) return src
   return sucrase.transform(src, { transforms: ["typescript"] }).code
 }
@@ -125,13 +128,13 @@ export async function runScript(
   lang: WriteLang,
   sim = "",
   timeoutMs = 2000,
-  web?: string
+  given?: string
 ) {
   // Outside the try, or a failed download would look like the learner's mistake.
   const sucrase = usesSucrase(lang) ? await loadSucrase() : undefined
   let js: string
   try {
-    js = toJs(src, lang, sucrase, web)
+    js = toJs(src, lang, sucrase, given)
   } catch (err) {
     return { logs: [], error: faultOf(err) } satisfies ScriptResult
   }

@@ -488,6 +488,19 @@ export const ui: Ui = {
     line: (line, code, text) => `Baris ${line}: ${explainType(code, text)}`,
     stopped: (seconds) =>
       `Dihentikan setelah ${seconds} detik. Loop-nya tidak pernah selesai?`,
+    dockerWord: (word) =>
+      `Baris di Dockerfile tidak bisa dimulai dengan ${word}`,
+    dockerEmpty: (word) => `Di belakang ${word} harus ada sesuatu`,
+    dockerFrom: () => "Baris pertama harus FROM",
+    dockerList: () =>
+      "Bagian di dalam [ ] butuh tanda petik dua di tiap kata, koma di antaranya, dan tidak ada apa-apa di belakangnya",
+    dockerStages: () => "Pelajaran ini cuma membaca file dengan satu FROM",
+    dockerHere: () =>
+      "Pelajaran ini tidak bisa membaca <<. Tulis perintahnya di satu baris",
+    dockerName: (line) =>
+      `Tiap baris isinya satu nama, tanpa tanda petik atau koma. Ini bukan: ${line}`,
+    dockerCopy: (rest) =>
+      `COPY butuh dua hal: apa yang diambil dan ditaruh di mana. Di sini cuma ada ${rest}`,
     timersForever: () =>
       "Ada timer yang terus berulang dan tidak ada yang menghentikannya, jadi kodenya tidak pernah selesai",
     tooDeep: () =>

@@ -118,7 +118,8 @@ export const joinCode = (before = "", src = "", after = "") =>
 // Given code has no semicolons, so a line of JavaScript starting with one of these
 // would otherwise run into the line above it.
 export const guard = (src: string, lang: WriteBlock["lang"] | "html" = "js") =>
-  !["go", "http", "py", "sql", "html"].includes(lang) && /^\s*[[(`]/.test(src)
+  !["go", "http", "py", "sql", "html", "docker"].includes(lang) &&
+  /^\s*[[(`]/.test(src)
     ? `;${src}`
     : src
 
@@ -146,6 +147,7 @@ const bare = (src: string, lang: WriteBlock["lang"]) => {
       /"(?:\\.|[^"\\\n])*"|`[^`]*`|'(?:\\.|[^'\\\n])*'|\/\*[\s\S]*?\*\/|\/\/.*/g,
       (s) => (s[0] === "/" ? "" : '""')
     )
+  if (lang === "docker") return src.replace(/^\s*#.*/gm, "")
   return src
     .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""')
     .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")
@@ -182,6 +184,7 @@ function start(
       [block.file ?? "main.js"]: src,
     })
   }
+  if (lang === "docker") return runScript(src, lang, sim, undefined, block.file)
   if (lang !== "js") return runScript(src, lang, sim, undefined, web)
   const setup =
     (page || web !== undefined ? FAIL_RUNTIME : "") +

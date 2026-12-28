@@ -23,7 +23,17 @@ export type ColorRun = [length: number, color: string]
 export type GivenFile = { name: string; src: string; folded?: true }
 
 export type WriteLang =
-  "js" | "ts" | "tsx" | "jsx" | "go" | "http" | "py" | "sql" | "html" | "git"
+  | "js"
+  | "ts"
+  | "tsx"
+  | "jsx"
+  | "go"
+  | "http"
+  | "py"
+  | "sql"
+  | "html"
+  | "git"
+  | "docker"
 
 // The database a step is about. Every run starts with a new one.
 export type OnDatabase = {
