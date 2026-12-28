@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url"
 import { build, type Plugin } from "vite"
+import { notePackages } from "../licenses/plugin.ts"
 
 const file = (name: string) =>
   fileURLToPath(new URL(`../../src/lib/react/${name}.ts`, import.meta.url))
@@ -36,7 +37,7 @@ async function bundle(entry: string, theirs: string[]) {
   const result = await build({
     configFile: false,
     logLevel: "error",
-    plugins: [shared(theirs)],
+    plugins: [shared(theirs), notePackages()],
     define: { "process.env.NODE_ENV": '"development"' },
     build: {
       write: false,
