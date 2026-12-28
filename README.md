@@ -7,7 +7,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 ## What's inside
 
 - **Two languages**: English and Indonesian, picked in the settings and kept in a cookie.
-- **Tracks**: a goal, like Web developer or Security, made of stages. A path can be in many of them. They're at `/roadmap`.
+- **Tracks**: a goal, like Web developer or Security, made of stages. A path can be in many of them. They're at `/roadmap`, each on its own page at `/roadmap/<track>`, with a drawing in `src/components/goal-picture.tsx`.
 - **Paths and levels**: a path is one subject with up to three levels: Basic, Intermediate and Advanced. Any level can be started right away. Inside one, a lesson opens once the one before it is passed.
 - **Checkpoints**: every level ends with one small, real task. It's open from the start, so someone who knows the subject can pass it and move on.
 - **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, sort cards into groups, change a design and send a crowd through it, write a line or two of code from an empty editor, or explain it in your own words and have AI check it.
