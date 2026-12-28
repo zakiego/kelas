@@ -88,6 +88,7 @@ export const en = {
   notFound: {
     title: "Page not found",
     back: "Back to lessons",
+    start: "Go to the front page",
   },
 
   loadFailed: {
@@ -468,6 +469,13 @@ export const en = {
         ? `All ${all} points are on the right side`
         : `${n} of ${all} points on the wrong side`,
     border: "Your border",
+    // Pictures the code reads. One of `closer`, `further` and `same` can follow.
+    read: (n: string, all: string) => `${n} of ${all} read right`,
+    // Under a picture it got wrong, with what it really is.
+    really: (n: string) => `It's a ${n}`,
+    // Only for screen readers.
+    picture: (n: string, real: string) => `Picture ${n}, a ${real}`,
+    says: (n: string, chance: string) => `your code says ${n}, ${chance}`,
     // The lowest place of the second curve. Its name comes from the lesson.
     lowest: (curve: string, x: string) => `${curve}: lowest at ${x}`,
     line: "Your line",

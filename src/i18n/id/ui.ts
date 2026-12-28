@@ -83,6 +83,7 @@ export const ui: Ui = {
   notFound: {
     title: "Halaman tidak ditemukan",
     back: "Kembali ke pelajaran",
+    start: "Ke halaman depan",
   },
 
   loadFailed: {
@@ -437,6 +438,10 @@ export const ui: Ui = {
         ? `Semua ${all} titik ada di sisi yang benar`
         : `${n} dari ${all} titik ada di sisi yang salah`,
     border: "Batasmu",
+    read: (n, all) => `${n} dari ${all} terbaca benar`,
+    really: (n) => `Aslinya ${n}`,
+    picture: (n, real) => `Gambar ${n}, angka ${real}`,
+    says: (n, chance) => `kodemu bilang ${n}, ${chance}`,
     lowest: (curve, x) => `${curve}: paling rendah di ${x}`,
     line: "Garismu",
     before: "Tadi",
