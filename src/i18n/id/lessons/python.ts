@@ -3,164 +3,168 @@ import { intermediate } from "./python-intermediate"
 
 export const python: LessonTexts["paths"]["python"] = {
   title: "Belajar Python",
-  summary: "Bahasa untuk data dan AI, dari baris paling pertama",
+  summary:
+    "Tulis program pertamamu, dengan bahasa yang paling banyak dipakai untuk data dan AI",
   levels: {
     basic: {
-      goal: "menulis program Python kecil yang bisa memilih, mengulang, dan mencari data",
+      goal: "menulis program Python kecil yang bisa mengambil keputusan, menelusuri list, dan mencari nilai lewat namanya",
     },
     intermediate: {
-      goal: "membereskan file yang berantakan dan menghitung isinya, tanpa loop untuk tiap angka",
+      goal: "membaca file CSV yang berisi kesalahan, dan menghitung seluruh tabel angka dengan NumPy",
       needs: "Python Dasar",
     },
   },
   lessons: {
     values: {
-      title: "Nilai",
-      summary: "Angka, teks, dan cara mencetaknya",
+      title: "Angka dan teks",
+      summary:
+        "Menampilkan angka dan teks di layar, dan menghitung dengan Python",
       blocks: [
         {
-          title: "Angka dan teks",
-          body: "Python bekerja dengan nilai, seperti kalkulator bekerja dengan angka. `print` menampilkan sebuah nilai, dan tiap `print` mulai di baris baru. Teks ditulis di dalam tanda kutip dan disebut string. Kutip dua dan kutip satu sama-sama boleh, asal kedua ujungnya sama. `*` artinya kali. Tulisan setelah `#` itu catatan untuk manusia, dan Python melewatinya.",
+          title: "Menampilkan sesuatu dengan print",
+          body: 'Program adalah daftar perintah untuk komputer. Python menjalankannya satu per satu, dari atas ke bawah. `print` adalah perintah untuk menampilkan sesuatu di layar, atau istilahnya mencetak. Yang mau kamu tampilkan ditulis di dalam tanda kurung, dan setiap `print` mulai di baris baru.\n\nKamu bisa mencetak angka atau teks. Angka ditulis apa adanya, misalnya `42`. Teks ditulis di antara tanda kutip, misalnya `"hello"`, dan disebut string. Kutip satu juga boleh, asal kedua ujungnya sama.\n\nPython juga bisa menghitung. `*` artinya kali, jadi baris terakhir mencetak 12. Semua yang ditulis setelah `#` adalah komentar, yaitu catatan untuk manusia yang diabaikan Python. Di sini komentarnya memberi tahu apa yang dicetak baris itu.',
         },
         {
-          title: "Kopi untuk sekantor",
+          title: "Cetak harga enam kopi",
           prompt:
-            "Harga secangkir kopi 5 dan kamu beli 6. Cetak teks `Coffee`, lalu total harganya di baris berikutnya. Biarkan kode yang menghitung",
+            "Harga secangkir kopi 5, dan kamu membeli 6 cangkir. Cetak teks `Coffee`, lalu di baris berikutnya cetak harga 6 cangkir itu. Biarkan Python yang menghitung harganya",
           needs:
-            "30 memang benar, tapi biarkan kode yang menghitung dari harga dan jumlah cangkirnya",
+            "30 memang benar, tapi biarkan Python yang menghitungnya dari harga dan jumlah cangkirnya",
           hints: [
-            "Teks dan angka ditulis dengan cara berbeda. Dari dua baris ini, cuma satu yang teks",
-            "Lihat lagi langkah bacaan tadi. Satu baris mencetak teks, baris lain mencetak hasil hitungan",
-            "Kamu butuh dua baris print. Teksnya pakai kutip, hitungannya tidak",
+            "Ada dua hal yang kamu cetak. Mana yang teks, dan mana yang angka?",
+            "Lihat lagi kode di bacaan tadi. Ada baris yang mencetak teks, dan ada baris yang mencetak hasil hitungan",
+            "Kamu butuh dua baris print. Teksnya ditulis di antara tanda kutip. Hitungannya tanpa tanda kutip, karena Python harus menghitungnya",
           ],
         },
         {
-          title: "Pakai titik atau tidak",
-          body: "Python punya dua jenis angka: bilangan bulat seperti 5, dan angka dengan titik desimal seperti 2.5. Bilangan bulat yang ditambah atau dikali hasilnya bulat lagi. Membagi dengan `/` selalu memberi angka dengan titik, juga kalau hasilnya pas. Jadi 5.0 itu sama besarnya dengan 5, cuma tampilannya beda.",
+          title: "Hasil pembagian selalu punya titik desimal",
+          body: "Python punya dua jenis angka. Bilangan bulat seperti 5 disebut integer. Angka dengan titik desimal seperti 2.5 disebut float. Yang dipakai memang titik, bukan koma.\n\nKalau bilangan bulat ditambah, dikurangi, atau dikali, hasilnya bilangan bulat lagi. Pembagian berbeda. Tandanya `/`, dan hasilnya selalu angka dengan titik desimal, walaupun habis dibagi.\n\nDua-duanya ada di kode di bawah. 7 dibagi 2 itu 3.5, jadi titiknya memang perlu. 10 dibagi 2 pas 5, tapi Python tetap mencetak `5.0`. Besarnya sama dengan 5, cuma ditulis sebagai jenis angka yang satunya.",
         },
         {
-          title: "Patungan",
+          title: "Bagi tagihan untuk empat teman",
           prompt:
-            "Empat teman patungan membayar tagihan 90. Cetak berapa yang dibayar tiap orang, dan biarkan kode yang menghitung",
-          needs: "22.5 memang benar, tapi biarkan kode yang membagi tagihannya",
+            "Empat teman membayar tagihan 90 bersama-sama, dan semuanya membayar sama banyak. Cetak berapa yang dibayar satu orang, dan biarkan Python yang menghitung",
+          needs:
+            "22.5 memang benar, tapi biarkan Python yang membagi tagihannya",
           hints: [
-            "Tiap orang membayar bagian yang sama dari 90 itu",
-            "Tanda apa di langkah bacaan yang membagi angka jadi beberapa bagian sama besar?",
-            "Cukup satu baris print, isinya tagihan, tandanya, dan jumlah temannya",
+            "Setiap orang membayar bagian yang sama besar dari 90. Hitungan apa yang menghasilkan itu?",
+            "Bacaan terakhir menunjukkan tanda untuk membagi angka jadi bagian yang sama besar",
+            "Cukup satu baris print. Di dalam kurungnya ada tagihannya, tanda bagi, dan jumlah temannya",
           ],
         },
         {
-          title: "Cek pemahamanmu",
+          title: "8 dibagi 4",
           question: "Apa yang dicetak kode ini?",
           options: ["2", "2.0", "8 / 4"],
-          why: "Hasilnya pas, tapi membagi dengan / selalu memberi angka dengan titik",
+          why: "`/` selalu memberi angka dengan titik desimal, walaupun habis dibagi seperti di sini. Jadi hasilnya 2.0, bukan 2. Dan karena tidak ada tanda kutip, Python menghitung dulu, jadi yang tercetak bukan `8 / 4`",
         },
       ],
     },
     variables: {
       title: "Variabel",
-      summary: "Beri nama untuk sebuah nilai",
+      summary: "Memberi nama pada nilai, supaya bisa dipakai lagi dan diubah",
       blocks: [
         {
-          title: "Label nama",
-          body: "Variabel itu label nama yang kamu tempel di sebuah nilai: tulis namanya, tanda sama dengan, lalu nilainya. Nanti labelnya boleh dipindah ke nilai lain. Namanya pakai huruf kecil, dengan `_` di antara kata, dan `Price` itu nama lain dari `price`, bukan nama yang sama. Dengan koma, `print` menaruh dua nilai bersebelahan.",
+          title: "Variabel adalah nama untuk sebuah nilai",
+          body: "Cara membuat variabel: tulis namanya, tanda `=`, lalu nilainya, misalnya `score = 0`. Setelah itu `score` berarti 0, dan kamu bisa memakai nama itu di mana pun kamu butuh nilainya.\n\nNama yang sama bisa diberi nilai baru. Setelah `score = 10`, nilainya 10, bukan 0 lagi. Di `score = score + 5`, Python menghitung sisi kanan dulu. Itu 10 + 5, jadi `score` sekarang 15. `score += 1` adalah cara singkat menulis `score = score + 1`.\n\nNama variabel biasanya pakai huruf kecil, dengan `_` di antara kata. Huruf besar dan kecil dibedakan, jadi `Price` dan `price` itu dua nama yang berbeda. Dengan koma, `print` menampilkan dua nilai di satu baris, dipisahkan spasi.",
           code: 'user_name = "Ana"\nscore = 0\nscore = 10\nprint(user_name, score) # Ana 10\nscore = score + 5\nprint(score) # 15\nscore += 1 # cara singkatnya\nprint(score) # 16',
         },
         {
-          title: "Jam parkir",
+          title: "Isi waktu di tiket parkir",
           prompt:
-            "Baris berikutnya mengurangi waktu parkir 15 menit. Sebelum itu, beri `minutes` nilai awal 60",
-          cases: ["waktunya berkurang 20 menit"],
+            "Kode di bawah barismu mengurangi `minutes` dengan 15, lalu mencetak sisanya. Tapi `minutes` belum ada. Buat variabel itu, dengan nilai awal 60",
+          cases: ["yang dikurangi 20 menit, bukan 15"],
           hints: [
-            "Baris berikutnya memakai nama yang belum ada",
-            "Di bacaan tadi, namanya ditulis duluan. Setelah nama, apa?",
-            "Tulis namanya, satu tanda sama dengan, lalu angkanya",
+            "Kode di bawahnya memakai nama yang belum punya nilai",
+            "Di bacaan tadi, score mendapat nilai awal di barisnya sendiri. Bagian-bagian baris itu urutannya bagaimana?",
+            "Tulis namanya, lalu satu tanda sama dengan, lalu angkanya",
           ],
         },
         {
-          title: "Pengunjung bertambah",
+          title: "Tambah sepuluh pengunjung",
           prompt:
-            "Sepuluh orang lagi masuk ke museum. Tambahkan ke `visitors`, berapa pun isinya sekarang",
+            "Ada sepuluh orang lagi yang masuk ke museum. Ubah `visitors` supaya nilainya naik 10. Kodemu juga harus benar kalau nilai awalnya bukan 25",
           cases: ["tadinya ada 40 pengunjung"],
           hints: [
-            "Namanya sudah ada. Kamu cuma memberinya nilai lain",
-            "Nilai barunya bergantung pada nilai lama, jadi visitors boleh ada di kedua sisi tanda sama dengan",
-            "Isi visitors dengan visitors ditambah 10",
+            "Variabelnya sudah ada. Kamu tinggal memberinya nilai baru",
+            "Untuk menghitung nilai baru kamu butuh nilai lamanya, jadi visitors boleh ada di kedua sisi tanda sama dengan",
+            "Di kiri tanda sama dengan ada visitors, dan di kanannya visitors ditambah 10",
           ],
         },
         {
-          title: "Cek pemahamanmu",
+          title: "Huruf besar di dalam nama",
           question: "Apa yang dicetak kode ini?",
           options: ["5", "8", "Error"],
-          why: "Huruf besar membuatnya jadi nama lain, jadi ini dua nama. Yang satu untuk 5, yang satu lagi untuk 8",
+          why: "`price` dan `Price` itu dua nama yang berbeda, karena Python membedakan huruf besar dan kecil. Baris kedua membuat variabel baru dengan nilai 8, dan `price` tetap 5. Ini bukan error, tapi gampang tertukar, jadi orang biasanya memakai huruf kecil saja",
         },
       ],
     },
     strings: {
-      title: "String",
-      summary: "Susun teks dari beberapa nilai",
+      title: "Teks yang berisi nilai",
+      summary:
+        "Memasukkan variabel ke dalam teks dan menghitung jumlah karakternya",
       blocks: [
         {
-          title: "Isi titik-titiknya",
-          body: "Taruh `f` tepat di depan tanda kutip, dan teksnya bisa punya bagian kosong, seperti formulir. Apa pun yang ada di antara `{` dan `}` dihitung dulu, lalu diisikan. Namanya f-string. `+` menyambung dua teks, tapi tidak pernah teks dengan angka. `len` menghitung jumlah karakter sebuah teks, termasuk spasi.",
+          title: "Memasukkan nilai ke teks dengan f-string",
+          body: 'Kamu sering butuh teks yang berisi nilai, misalnya sapaan dengan nama orang. Taruh huruf `f` tepat sebelum tanda kutip pertama. Setelah itu kamu bisa menulis variabel di antara `{` dan `}`, dan Python mengisinya dengan nilainya. Di kode di bawah, `{name}` jadi Ana. Teks seperti ini namanya f-string.\n\n`len` menghitung jumlah karakter di sebuah teks dan memberimu angka. Spasi juga dihitung satu karakter, jadi `len("a b")` itu 3. Angka itu bisa kamu pakai untuk menghitung, seperti angka lain.\n\nAda cara lain untuk menggabungkan teks. `"Hi, " + "Ana"` menyambung dua teks jadi `Hi, Ana`. Ini cuma bisa untuk teks dengan teks, jadi `+` tidak bisa menyambung teks dengan angka.',
         },
         {
-          title: "Label harga",
+          title: "Cetak label harga",
           prompt:
-            "Cetak kalimat di label harga, pakai isi kedua variabel itu. Kalimatnya harus tetap benar kalau barang atau harganya berubah",
-          cases: ["barangnya susu seharga 2"],
+            "Cetak kalimat untuk label harga, dengan nama barang dari `item` dan angka dari `price`. Kalau isi kedua variabel itu berubah, kalimatnya harus ikut berubah",
+          cases: ["barangnya susu dan harganya 2"],
           hints: [
-            "Yang berubah cuma barang dan angkanya. Kata-kata di sekitarnya tetap",
-            "Di bacaan tadi, nilai masuk ke teks lewat bagian kosong. Kalimat ini butuh dua",
-            "Awali teksnya dengan f dan kutip, lalu apit tiap nama variabel dengan { }",
+            "Bandingkan kalimatnya dengan kedua variabel itu. Kata mana yang berasal dari variabel, dan mana yang selalu sama?",
+            "Sapaan di bacaan tadi punya satu variabel di dalam teksnya. Kalimat ini butuh dua",
+            "Awali dengan f dan tanda kutip. Tulis seluruh kalimatnya, tapi isi dengan item dan price, masing-masing di antara { dan }",
           ],
         },
         {
-          title: "Masih muat berapa",
+          title: "Hitung sisa tempat di papan",
           prompt:
-            "Sebuah papan muat 20 karakter. Setelah diisi `message`, sisa berapa? Cetak angkanya",
-          cases: ["pesannya Running late, sorry", "pesannya masih kosong"],
+            "Sebuah papan muat 20 karakter. Cetak berapa karakter yang masih kosong kalau `message` ditulis di situ. Pesannya bisa teks apa saja, paling panjang 20 karakter",
+          cases: ["pesannya `Running late, sorry`", "pesannya kosong"],
           hints: [
-            "Cari tahu dulu berapa tempat yang dipakai pesannya",
-            "len memberimu angka, dan angka itu bisa dipakai menghitung",
-            "Kurangi 20 dengan len(message), di dalam print",
+            "Cari tahu dulu berapa karakter yang dipakai pesannya",
+            "len memberimu angka, dan angka itu bisa dipakai untuk menghitung",
+            "Di dalam print, kurangi 20 dengan len(message)",
           ],
         },
         {
-          title: "Teks dan angka",
-          question: "Apa yang dicetak kode ini?",
+          title: "Teks ditambah angka",
+          question: "Apa yang terjadi kalau kode ini dijalankan?",
           options: ["Age: 30", "Error", "Age: age"],
-          why: "+ cuma menggabungkan teks dengan teks, sedangkan 30 itu angka. Pakai f-string, atau str(age) supaya jadi teks. Di JavaScript ini bisa digabung, di Python tidak",
+          why: '`+` bisa menyambung dua teks, tapi `age` itu angka 30, jadi Python berhenti dengan error. Solusinya f-string: `f"Age: {age}"`. Kamu juga bisa mengubah angkanya jadi teks dulu dengan `str(age)`. Di bahasa lain seperti JavaScript ini memang bisa disambung, jadi banyak yang mengira di Python juga bisa',
         },
       ],
     },
     decisions: {
-      title: "Keputusan",
-      summary: "Jalankan sebuah baris cuma saat syaratnya terpenuhi",
+      title: "Keputusan dengan if",
+      summary: "Menjalankan sebagian baris cuma kalau syaratnya benar",
       blocks: [
         {
-          title: "Kalau ini, lakukan itu",
-          body: "`if` itu seperti pertigaan: kalau syaratnya benar, kode lewat jalan yang satu, kalau tidak, `else` lewat jalan yang lain. Barisnya diakhiri `:`, dan isinya ditulis di baris berikutnya setelah 4 spasi. Editor menaruh spasinya saat kamu tekan Enter.",
+          title: "if menjalankan baris cuma kalau syaratnya benar",
+          body: "Tidak semua baris harus selalu jalan. Setelah `if` kamu menulis syarat. Syarat itu perbandingan yang hasilnya benar atau salah, misalnya `age > 17`. `>` artinya lebih dari, dan `<` artinya kurang dari.\n\nBarisnya diakhiri titik dua, `:`. Baris yang termasuk `if` ditulis di bawahnya dan diawali 4 spasi. Editor menambahkan spasi itu waktu kamu menekan Enter. Baris-baris ini cuma jalan kalau syaratnya benar. Baris di bawah `else` jalan kalau syaratnya salah.\n\nDi kode di bawah, `age` isinya 20. Itu lebih dari 17, jadi Python mencetak Welcome dan mengabaikan baris di bawah `else`. Kalau `age` isinya 15, `print` pertama yang diabaikan, dan yang tercetak Too young.",
         },
         {
-          title: "Cuma saat hujan",
+          title: "Ingatkan orang untuk bawa payung",
           prompt:
-            "Cetak `Take an umbrella` kalau hujannya lebih dari 5 mm. Kalau tidak, jangan cetak apa-apa",
+            "`rain` berisi berapa milimeter hujan yang turun hari ini. Cetak `Take an umbrella` kalau lebih dari 5. Kalau 5 atau kurang, jangan cetak apa-apa",
           cases: ["hujannya pas 5 mm", "tidak ada hujan", "hujannya 6 mm"],
           hints: [
-            "Baris ini tidak selalu jalan. Apa yang menentukannya?",
-            "Bandingkan rain dengan sebuah angka. Pas 5 itu belum lebih dari 5",
-            "Tulis if dengan rain > 5 dan titik dua, lalu print di baris bawahnya. Tidak perlu else",
+            "Teksnya tidak muncul setiap hari. Apa yang menentukan muncul atau tidaknya?",
+            "Bandingkan rain dengan sebuah angka. Pas 5 mm itu tidak lebih dari 5, jadi tidak ada yang dicetak",
+            "Tulis if, syarat rain > 5, dan titik dua. print-nya di baris berikutnya, masuk 4 spasi. Tidak perlu else",
           ],
         },
         {
-          title: "Lebih dari dua jalan",
-          body: "`elif` itu singkatan dari else if: syarat berikutnya, untuk saat syarat di atasnya tidak terpenuhi. Jalan pertama yang cocok yang menang, sisanya dilewati. `elif` dan `else` sejajar dengan `if`-nya, jadi hapus dulu spasi dari editor. `>=` artinya segini atau lebih, `<=` segini atau kurang, dan `==` persis sama.",
+          title: "Mengecek syarat lain dengan elif",
+          body: "Dengan `elif` kamu menambahkan syarat lain di bawah `if`. Kepanjangannya else if. Python mengecek syaratnya dari atas ke bawah, dan cuma menjalankan baris di bawah syarat pertama yang benar. Sisanya diabaikan.\n\nDi kode di bawah, `temp` isinya 25. `temp > 30` salah, jadi Python lanjut ke `temp > 20`. Itu benar, jadi yang tercetak Nice dan `else` diabaikan. `else` cuma jalan kalau tidak ada syarat yang benar.\n\n`elif` dan `else` ditulis sejajar dengan `if`-nya, jadi hapus spasi yang ditambahkan editor. Ada tanda lain untuk membandingkan: `>=` artinya lebih dari atau sama dengan, `<=` kurang dari atau sama dengan, dan `==` sama dengan.",
         },
         {
-          title: "Kotak yang mana",
+          title: "Pilih ukuran paket",
           prompt:
-            "Paket sampai 1 kg itu `Small`, sampai 5 kg `Medium`, dan yang lebih berat `Large`. Cetak kata yang tepat",
+            "`weight` berisi berat paket dalam kilo. Cetak `Small` untuk paket sampai 1 kilo, `Medium` untuk yang lebih berat dari itu sampai 5 kilo, dan `Large` untuk yang lebih berat lagi. Pas 1 kilo masih kecil, dan pas 5 kilo masih sedang",
           cases: [
             "beratnya pas 1 kg",
             "beratnya pas 5 kg",
@@ -168,418 +172,430 @@ export const python: LessonTexts["paths"]["python"] = {
             "beratnya 6 kg",
           ],
           hints: [
-            "Ada tiga jalan. Mana yang dicek duluan supaya sisanya tetap gampang?",
-            "Mulai dari yang paling kecil. Kalau syarat itu tidak terpenuhi, kamu sudah tahu beratnya di atas 1. Kalau pas 1, masih kecil tidak?",
-            "if weight <= 1 mencetak Small, elif weight <= 5 mencetak Medium, dan else mencetak Large. Ketiganya diakhiri titik dua",
+            "Ada tiga jawaban yang mungkin, jadi satu if dan satu else tidak cukup. Apa yang ditulis di antaranya?",
+            "Mulai dari paket yang paling ringan. Kalau syarat itu salah, kamu sudah tahu paketnya lebih berat dari 1 kilo",
+            "Pakai if untuk weight <= 1, elif untuk weight <= 5, dan else untuk sisanya. Setiap baris itu diakhiri titik dua, dengan print di bawahnya",
           ],
         },
         {
-          title: "Dua yang cocok",
-          question: "Di sini kedua syaratnya terpenuhi. Apa yang dicetak?",
+          title: "Kalau dua syaratnya benar",
+          question:
+            "95 lebih dari 50, dan juga lebih dari 90. Apa yang dicetak kode ini?",
           options: ["Great", "Good dan Great", "Good"],
-          why: "Jalan pertama yang cocok yang menang, sisanya dilewati. Supaya dapat Great, syarat 90 harus dicek duluan",
+          why: "Python mengecek dari atas ke bawah. 95 lebih dari 50, jadi yang tercetak Good dan `elif`-nya diabaikan, padahal syarat itu juga benar. Supaya 95 poin dapat Great, syarat lebih dari 90 harus dicek duluan",
         },
       ],
     },
     indentation: {
-      title: "Spasi yang ada artinya",
-      summary: "Mana yang di dalam, dan mana yang selalu jalan",
+      title: "Indentasi: spasi di depan baris",
+      summary: "Membedakan baris yang termasuk if dan baris yang selalu jalan",
       blocks: [
         {
-          title: "Spasi di depan baris",
-          body: "Banyak bahasa pemrograman mengapit baris yang satu kelompok dengan `{` dan `}`. Python melihat spasi di depannya, yang disebut indentasi. Semua baris yang lebih masuk dari `if`-nya ada di dalamnya, seperti ruangan di balik pintu. Begitu sejajar lagi dengan `if`, barisnya di luar dan tetap jalan. Jumlah spasinya bebas, tapi semua orang pakai 4.",
+          title: "Spasinya menunjukkan baris mana yang termasuk if",
+          body: "Python melihat spasi di depan sebuah baris untuk tahu tempatnya. Ini namanya indentasi. Baris yang lebih masuk daripada `if` di atasnya ada di dalam `if` itu, jadi cuma jalan kalau syaratnya benar. Begitu ada baris yang sejajar lagi dengan `if`, baris itu di luar dan tetap jalan.\n\nUntuk masuk satu tingkat, biasanya orang memakai 4 spasi. Banyak bahasa lain memakai `{` dan `}` untuk ini.\n\nDi gambar ini, ularnya adalah Python yang menelusuri kodemu. Ruangannya adalah isi `if`, dan pintunya adalah syaratnya: cuma terbuka kalau syarat itu benar. Lorongnya adalah kode di luar `if`, jadi baris di situ selalu dilewati ularnya.",
         },
         {
-          title: "Baris mana yang jalan",
+          title: "Baris mana yang jalan kalau tiketnya 0",
           question: "Apa yang dicetak kode ini?",
           options: ["Bye", "Enjoy the show, lalu Bye", "Tidak ada"],
-          why: "Dua baris yang diawali spasi ada di dalam if, jadi keduanya dilewati. Baris terakhir mulai dari tepi kiri",
+          why: "`tickets` isinya 0, dan 0 tidak lebih dari 0, jadi syaratnya salah. Kedua baris yang diawali 4 spasi ada di dalam `if`, jadi dua-duanya diabaikan, bukan cuma yang pertama. Baris terakhir mulai dari tepi kiri, jadi ada di luar `if` dan selalu jalan",
         },
         {
-          title: "Satu di dalam, satu di luar",
+          title: "Sapa tamu yang sudah dan belum pesan meja",
           prompt:
-            "Cetak `Your table is ready` cuma untuk tamu yang sudah pesan tempat. Lalu cetak `Enjoy your meal` untuk semua tamu",
-          cases: ["tamunya belum pesan tempat"],
+            '`booked` isinya `"yes"` kalau tamunya sudah pesan meja. Cetak `Your table is ready` cuma untuk tamu itu. Setelah itu, cetak `Enjoy your meal` untuk semua tamu, sudah pesan atau belum',
+          cases: ["tamunya belum pesan meja"],
           hints: [
-            "Satu dari dua kalimat ini bergantung pada sesuatu, yang satu lagi tidak",
-            "Letak awal baris menentukan apakah dia di dalam if. Setelah Enter, spasinya ikut ke baris baru, jadi hapus sendiri",
-            'Bandingkan booked dengan "yes". print pertama masuk 4 spasi, dan yang kedua kembali ke tepi kiri. Di HP, pakai tombol panah di bawah kode',
+            "Dari dua kalimat itu, mana yang bergantung pada pesanan mejanya, dan mana yang tidak?",
+            "Satu baris ditulis di dalam if, yang satunya di luar. Setelah Enter, editor tetap memasang 4 spasi, jadi untuk baris di luar if spasinya harus kamu hapus",
+            'Bandingkan booked dengan "yes", pakai dua tanda sama dengan. print pertama masuk 4 spasi, dan yang kedua mulai dari tepi kiri. Di HP, pakai tombol panah di bawah kode',
           ],
         },
         {
-          title: "Masuk satu tingkat lagi",
+          title: "Taruh if di dalam if",
           prompt:
-            "Kamu ada di dalam `if`. Cetak `Too heavy`. Kalau kopernya lebih dari 30, cetak juga `Needs two people`. Untuk itu perlu `if` di dalam `if`, dan isinya masuk 4 spasi lagi",
-          cases: ["berat kopernya 18", "beratnya 25", "beratnya pas 30"],
+            "Kodenya dimulai dengan `if` untuk koper yang beratnya lebih dari `limit`, dan kamu menulis isinya. Cetak `Too heavy` untuk semua koper itu. Kalau beratnya lebih dari 30, cetak juga `Needs two people`. Untuk itu kamu butuh `if` lagi di dalam `if` yang pertama, dan baris isinya diawali 8 spasi",
+          cases: [
+            "berat kopernya 18",
+            "berat kopernya 25",
+            "berat kopernya pas 30",
+          ],
           hints: [
-            "Semua koper yang berat dapat teks pertama, dan cuma sebagian yang dapat teks kedua",
-            "print pertamamu dan if buatanmu sama-sama masuk 4 spasi. Isi if buatanmu mulai dari 8",
-            "Cetak Too heavy, di bawahnya if weight > 30 dengan titik dua, dan di baris berikutnya, masuk 8 spasi, cetak teks satunya",
+            "Semua koper di atas batas dapat teks pertama. Cuma sebagian yang juga dapat teks kedua",
+            "print pertamamu dan if buatanmu sama-sama isi dari if yang sudah ada, jadi dua-duanya diawali 4 spasi",
+            "Cetak Too heavy. Di bawahnya tulis if dengan weight > 30 dan titik dua. print yang satunya ada di baris berikutnya, dengan 8 spasi",
           ],
         },
         {
-          title: "Tidak error, tapi salah",
+          title: "Baris dengan indentasi yang salah",
           question:
-            "Semua pengunjung harusnya dapat Bye. Apa yang dicetak kode ini?",
+            "Semua pengunjung harusnya melihat Bye, juga kalau stoknya masih ada. Sekarang, apa yang dicetak kode ini?",
           options: ["Bye", "Tidak ada", "Error"],
-          why: "Spasinya membuat Bye ikut masuk ke dalam if. Python tidak tahu maksudmu lain, jadi tidak ada error, cuma ada baris yang hilang",
+          why: '`print("Bye")` diawali 4 spasi, jadi ada di dalam `if`. `stock` isinya 3, syaratnya salah, dan kedua baris itu diabaikan. Tidak ada error, karena untuk Python ini kode yang biasa saja. Perbaikannya: geser `print("Bye")` kembali ke tepi kiri',
         },
       ],
     },
     "both-either-not": {
-      title: "Dan, atau, bukan",
-      summary: "Gabungkan dua syarat jadi satu aturan",
+      title: "Syarat dengan and, or, not",
+      summary: "Menggabungkan dua syarat di dalam satu if",
       blocks: [
         {
-          title: "Dua gembok atau dua pintu",
-          body: "Hasil sebuah syarat itu `True` atau `False`, dan dua syarat bisa digabung. `and` itu satu pintu dengan dua gembok: dua-duanya harus terbuka. `or` itu ruangan dengan dua pintu: satu saja cukup. `not` membalik jawabannya, dan `!=` artinya tidak sama. Di JavaScript, ini `&&`, `||`, `!`, dan `!==`.",
+          title: "Menggabungkan syarat dengan and, or, dan not",
+          body: "Hasil sebuah syarat adalah nilai `True` (benar) atau `False` (salah), dan nilai itu bisa disimpan di variabel. Nilai seperti ini disebut boolean. Dua nilai bisa digabung. Dengan `and`, kedua sisinya harus benar. Dengan `or`, satu sisi yang benar sudah cukup. `not` mengubah `True` jadi `False`, dan sebaliknya. `!=` artinya tidak sama dengan.\n\nDi kode di bawah, `adult` isinya `True` dan `paid` isinya `False`. Cuma satu yang benar, jadi `adult and paid` hasilnya `False`, dan `adult or paid` hasilnya `True`. Di `if`, `not paid` hasilnya `True`. Sekarang kedua sisinya benar, jadi yang tercetak Pay first.\n\nKalau kamu tahu JavaScript, ini sama dengan `&&`, `||`, `!`, dan `!==`.",
         },
         {
-          title: "Parkir gratis",
+          title: "Cek siapa yang parkir gratis",
           prompt:
-            "Anggota boleh parkir gratis, paling lama 120 menit. Cetak `Free` untuk mereka, dan `Please pay` untuk yang lain",
+            "Anggota klub parkir gratis kalau lamanya 120 menit atau kurang. Cetak `Free` untuk mereka, dan `Please pay` untuk yang lain. `member` memberi tahu apakah orangnya anggota, dan `minutes` berapa lama orang itu parkir",
           cases: [
             "anggota parkir 121 menit",
             "anggota parkir pas 120 menit",
-            "yang bukan anggota parkir 30 menit",
+            "orang yang bukan anggota parkir 30 menit",
           ],
           hints: [
-            "Berapa hal yang harus terpenuhi supaya gratis?",
-            "Ini pintu dengan dua gembok. Salah satu gemboknya variabel yang isinya sudah True atau False",
-            "Pakai if dengan member di satu sisi and, dan minutes <= 120 di sisi lainnya",
+            "Ada berapa hal yang harus benar supaya seseorang parkir gratis?",
+            "Dua-duanya harus benar sekaligus. member sudah berisi True atau False, jadi tidak perlu dibandingkan dengan apa-apa",
+            "Tulis if dengan member dan minutes <= 120, disambung dengan kata yang butuh kedua sisinya. Teks yang satunya ditulis di bawah else",
           ],
         },
         {
-          title: "Ada kelas tidak",
+          title: "Cek apakah hari ini ada kelas",
           prompt:
-            "Kelas ada kalau bukan hari libur dan gurunya tidak sakit. Cetak `Lesson today` di hari seperti itu, dan jangan cetak apa-apa di hari lain",
+            "Kelas ada di hari yang bukan hari libur, kalau gurunya tidak sakit. Cetak `Lesson today` di hari seperti itu, dan jangan cetak apa-apa di hari lain. `holiday` dan `teacher_ill` memberi tahu apakah itu terjadi hari ini",
           cases: [
             "hari libur dan gurunya sehat",
             "gurunya sakit",
-            "dua-duanya True",
+            "hari libur dan gurunya sakit",
           ],
           hints: [
-            "Ucapkan dulu aturannya. Apa saja yang hari ini harus tidak terjadi?",
-            "Kedua variabelnya sudah berisi True atau False. Ada satu kata yang membalik jawaban, dan satu kata yang menggabungkan dua syarat",
-            "Tulis if dengan not di depan holiday, and, dan not di depan teacher_ill",
+            "Ucapkan dulu aturannya dengan kata-katamu sendiri. Dua hal apa yang tidak boleh terjadi hari ini?",
+            "Ada satu kata yang mengubah True jadi False dan False jadi True. Ada satu kata lagi yang menggabungkan dua syarat yang harus sama-sama benar",
+            "Tulis if. Di satu sisi not holiday, di sisi lainnya not teacher_ill, dengan and di antaranya",
           ],
         },
         {
-          title: "Buka hari Senin",
-          question: "Toko ini harusnya buka hari Senin. Apa yang dicetak?",
+          title: "Toko yang tutup di akhir pekan",
+          question:
+            "Toko ini harusnya cuma tutup hari Sabtu dan Minggu, dan hari ini Senin. Apa yang dicetak kodenya?",
           options: ["Open", "Closed", "Error"],
-          why: 'Tiap sisi or itu syarat sendiri, dan teks yang ada isinya dianggap True. Harusnya day == "Saturday" or day == "Sunday"',
+          why: 'Python membacanya sebagai dua syarat: `day == "Saturday"`, atau `"Sunday"` saja. Yang pertama salah. Tapi yang kedua cuma teks, dan Python menganggap semua teks yang tidak kosong itu benar. Jadi yang tercetak Closed, hari apa pun itu. Tulis kedua perbandingannya lengkap: `day == "Saturday" or day == "Sunday"`',
         },
       ],
     },
     lists: {
       title: "List",
-      summary: "Simpan banyak nilai sekaligus",
+      summary: "Menyimpan banyak nilai berurutan di satu variabel",
       blocks: [
         {
-          title: "Rak berisi nilai",
-          body: "List itu rak dengan slot bernomor, dan slot pertamanya 0, bukan 1. Slot -1 selalu yang terakhir. `.append` menaruh nilai baru di ujung, dan `len` memberi tahu jumlahnya. Saat list dicetak, teksnya biasanya pakai kutip satu.",
+          title: "List menyimpan nilai di slot bernomor",
+          body: 'List menyimpan beberapa nilai di satu variabel. Nilainya ditulis di dalam kurung siku, dipisahkan koma. Setiap nilai punya tempatnya sendiri, yang disebut slot, dan slot itu bernomor. Nomornya mulai dari 0. Jadi di kode di bawah, `fruits[0]` itu apple dan `fruits[1]` itu banana. Nomor slot ini disebut index.\n\n`fruits[-1]` selalu nilai yang terakhir, sepanjang apa pun list-nya. `fruits.append("mango")` menambahkan nilai di ujung. Yang berubah list-nya sendiri, jadi sekarang mango yang terakhir. `len` juga bisa dipakai untuk list, dan memberimu jumlah nilainya.\n\nKalau seluruh list dicetak, Python biasanya menampilkan teksnya dengan kutip satu, walaupun kamu menulisnya dengan kutip dua.',
         },
         {
-          title: "Cari slotnya",
+          title: "Baca satu nilai dari list hari",
           question: "Apa yang dicetak kode ini?",
           options: ["Tue", "Thu", "Wed"],
-          why: "Slot mulai dari 0, jadi slot 2 itu yang ketiga",
+          why: "Nomor slot mulai dari 0: Mon di slot 0, Tue di slot 1, dan Wed di slot 2. Jadi slot 2 berisi nilai ketiga. Kalau kamu menghitung dari 1, hasilnya jadi Tue",
         },
         {
-          title: "Satu lagu lagi",
+          title: "Tambah lagu di akhir playlist",
           prompt:
-            "Ana mau dengar `Halo` setelah semua lagu lain. Ubah `playlist` supaya lagu itu ada di dalamnya",
+            "Ana mau mendengar lagu `Halo` setelah semua lagu di `playlist`. Tambahkan lagu itu ke list-nya. Kodemu juga harus benar kalau playlist-nya masih kosong",
           cases: ["playlist-nya masih kosong"],
           hints: [
-            "List bisa bertambah setelah dibuat",
-            "Di bacaan tadi, mango ditaruh di ujung rak. Caranya sama di sini",
-            "Tulis playlist, titik, append, lalu judul lagunya sebagai teks di dalam kurung. Yang berubah list-nya sendiri, jadi tidak ada = di baris ini",
+            "Kamu bisa menambahkan nilai ke list yang sudah ada",
+            "Di bacaan tadi, mango ditambahkan di ujung list buah. Di sini kamu melakukan hal yang sama dengan sebuah lagu",
+            "Tulis playlist, titik, append, lalu judul lagunya sebagai teks di dalam kurung. Yang berubah list-nya sendiri, jadi tidak ada tanda sama dengan di baris ini",
           ],
         },
         {
-          title: "Dari mana ke mana",
+          title: "Cetak rute sebuah bus",
           prompt:
-            "Cetak halte pertama, kata `to`, dan halte terakhir, seperti tulisan di depan bus. Jumlah haltenya bisa berapa saja",
+            "`stops` berisi halte-halte sebuah bus, sesuai urutan. Cetak halte pertama, kata `to`, dan halte terakhir, seperti tulisan di depan bus. Kodemu harus benar untuk rute dengan jumlah halte berapa pun",
           cases: ["ada 5 halte", "ada 2 halte"],
           hints: [
-            "Kamu butuh dua nilai dari list dan satu kata di tengahnya",
-            "Nomor slot pertama selalu sama. Dan ada satu nomor yang artinya yang terakhir, sepanjang apa pun list-nya",
-            "Pakai f-string dengan stops[0] di satu bagian kosong dan stops[-1] di yang lain",
+            "Kalimatnya butuh dua nilai dari list, dengan satu kata di antaranya",
+            "Nomor slot pertama selalu sama. Dan ada satu nomor yang selalu memberimu nilai terakhir, sepanjang apa pun list-nya",
+            "Pakai f-string. Taruh stops[0] di antara { dan } yang pertama, dan stops[-1] di antara yang kedua",
           ],
         },
       ],
     },
     loops: {
       title: "Loop",
-      summary: "Lakukan sesuatu untuk tiap item",
+      summary: "Menjalankan baris yang sama untuk setiap nilai di list",
       blocks: [
         {
-          title: "Satu per satu",
-          body: "Loop itu seperti kasir yang men-scan belanjaan: ambil barang berikutnya, lakukan hal yang sama, ulangi sampai keranjangnya kosong. `for` mengambil isi list satu per satu dan menaruhnya di nama yang kamu pilih. Baris dengan 4 spasi jalan untuk tiap item. Baris setelahnya jalan sekali, di akhir.",
+          title: "Loop for menelusuri list satu per satu",
+          body: 'Loop menjalankan baris yang sama untuk setiap nilai di list. Loop pertama di bawah mengambil apple, memberinya nama `fruit`, lalu menjalankan baris yang diawali 4 spasi. Setelah itu hal yang sama terjadi dengan banana. Satu kali jalan disebut satu putaran, jadi 2 buah berarti 2 putaran. Nama setelah `for` boleh kamu pilih sendiri.\n\n`print("That\'s all")` mulai dari tepi kiri, jadi tidak termasuk loop. Baris itu jalan sekali, setelah loop selesai.\n\nDi loop kedua ada `if`. Di putaran pertama `n` isinya 3, tidak lebih dari 5, jadi tidak ada yang dicetak. Di putaran kedua isinya 8, jadi dicetak. `print`-nya diawali 8 spasi, karena ada di dalam `if`, dan `if` itu ada di dalam loop.',
         },
         {
-          title: "Ruang tunggu",
+          title: "Panggil semua pasien",
           prompt:
-            "Panggil semua pasien masuk, masing-masing di barisnya sendiri, berapa pun jumlahnya",
+            "`patients` berisi nama orang di ruang tunggu. Cetak satu baris untuk setiap orang, seperti `Ana, come in`. Kodemu harus benar untuk berapa pun jumlah pasiennya",
           cases: ["yang menunggu Citra, Dodi, dan Eka"],
           hints: [
-            "Kamu mau baris yang sama jalan sekali untuk tiap pasien",
-            "Loop for mengambil satu pasien tiap putaran, dan kamu yang memilih namanya",
-            "Buat loop untuk patients, akhiri barisnya dengan titik dua, lalu cetak f-string-nya dengan 4 spasi di depan",
+            "Baris yang sama harus jalan satu kali untuk setiap pasien",
+            "Loop for mengambil nama di list satu per satu, dan kamu yang memilih sebutan untuk nama yang sedang diambil",
+            "Buat loop untuk patients dan akhiri baris itu dengan titik dua. Di baris berikutnya, masuk 4 spasi, cetak f-string yang berisi nama pasiennya",
           ],
         },
         {
-          title: "Hitung totalnya",
+          title: "Jumlahkan langkah setiap hari",
           prompt:
-            "Jumlahkan langkah di semua hari, supaya `total` sudah benar saat dicetak",
-          cases: ["ada dua hari, 800 dan 200", "belum ada yang jalan kaki"],
+            "`steps` berisi berapa langkah seseorang berjalan setiap hari. Jumlahkan semuanya di `total`, supaya baris terakhir mencetak angka yang benar. Kalau list-nya kosong, `total` tetap 0",
+          cases: ["ada dua hari, 800 dan 200", "list-nya kosong"],
           hints: [
-            "total mulai dari 0 dan harus bertambah di tiap hari",
-            "Ambil langkah tiap hari satu per satu dengan loop, dan ubah total di dalamnya",
-            "Di dalam loop, tambahkan langkah hari itu ke total, lalu simpan lagi di total",
+            "total mulai dari 0 dan harus bertambah setiap hari",
+            "Telusuri harinya dengan loop, dan ubah total di dalam loop itu",
+            "Di dalam loop, beri total nilai baru: total yang lama ditambah langkah hari itu",
           ],
         },
         {
-          title: "Barisnya ditaruh di mana",
+          title: "Baris mana yang ada di dalam loop",
           question:
-            "Sebuah program menelusuri keranjang belanja dan mencetak struk. Tiap tugas ini tempatnya di mana?",
-          groups: ["Sebelum loop", "Di dalamnya", "Setelah loop"],
+            "Sebuah program menelusuri barang di keranjang belanja dan mencetak struknya. Di bagian kode mana setiap tugas ini ditulis?",
+          groups: ["Sebelum loop", "Di dalam loop", "Setelah loop"],
           items: [
             {
               text: "Mengisi total dengan 0",
-              why: "Terjadi sekali saja, dan total butuh nilai awal. Kalau diulang untuk tiap barang, dia balik ke 0 terus",
+              why: "Ini terjadi sekali, karena total butuh nilai awal. Kalau diulang untuk setiap barang, totalnya kembali ke 0 terus",
             },
             {
               text: "Menambahkan harga sebuah barang ke total",
-              why: "Harus terjadi lagi untuk tiap barang",
+              why: "Setiap barang punya harganya sendiri, jadi ini harus terjadi lagi untuk setiap barang",
             },
             {
-              text: "Mencetak berapa yang harus dibayar pembeli",
-              why: "Dicetak sekali, dan baru benar kalau semua harga sudah masuk",
+              text: "Mencetak jumlah yang harus dibayar pembeli",
+              why: "Pembeli membayar satu jumlah, dan jumlah itu baru benar kalau semua harga sudah ditambahkan",
             },
             {
-              text: "Mencetak nama barang beserta harganya",
-              why: "Ini juga mencetak, tapi tiap barang dapat barisnya sendiri",
+              text: "Mencetak nama sebuah barang dengan harganya",
+              why: "Setiap barang punya barisnya sendiri di struk, jadi ini harus terjadi untuk setiap barang",
             },
             {
               text: "Memotong 10 kalau belanjaannya lebih dari 100",
-              why: "Ini soal seluruh belanjaan, jadi butuh total yang lengkap, dan cuma boleh terjadi sekali",
+              why: "Ini soal seluruh belanjaan, jadi totalnya harus sudah lengkap. Dan potongannya cuma boleh sekali",
             },
             {
-              text: "Melewati barang yang harganya nol",
-              why: "Ini keputusan soal satu barang, jadi diambil lagi untuk tiap barang",
+              text: "Mengabaikan barang yang harganya nol",
+              why: "Ini keputusan soal satu barang, jadi harus dibuat lagi untuk setiap barang",
             },
           ],
-          hint: "Tanya ini untuk tiap tugas: terjadinya sekali atau untuk tiap barang, dan apa butuh total yang lengkap?",
+          hint: "Ini terjadi sekali, atau untuk setiap barang? Kalau sekali, apakah totalnya harus sudah lengkap?",
         },
         {
-          title: "Hitung sebagian saja",
+          title: "Hitung hari dengan lebih dari 5000 langkah",
           prompt:
-            "Hitung ada berapa hari dengan lebih dari 5000 langkah, supaya `busy` sudah benar saat dicetak",
-          cases: ["semua harinya sibuk", "tidak ada hari yang sibuk"],
+            "Hitung di `busy` ada berapa hari di `steps` yang langkahnya lebih dari 5000, supaya baris terakhir mencetak angka yang benar. Hari dengan pas 5000 langkah tidak dihitung",
+          cases: [
+            "semua hari lebih dari 5000 langkah",
+            "tidak ada hari yang lebih dari 5000 langkah",
+          ],
           hints: [
-            "Kamu menghitung jumlah hari, bukan menjumlahkan langkahnya. Kapan hitungannya bertambah?",
-            "Taruh keputusan di dalam loop, seperti loop kedua di bacaan tadi. Isi if-nya masuk 8 spasi, karena dia ada di dalam dua-duanya",
-            "Buat loop untuk steps. Kalau langkah hari itu di atas 5000, busy bertambah 1",
+            "Yang dihitung di sini harinya, jadi langkahnya tidak dijumlahkan. Kapan hitungannya bertambah 1?",
+            "Tidak semua hari dihitung, jadi kamu butuh if di dalam loop, seperti loop kedua di bacaan tadi. Baris di dalam if itu diawali 8 spasi",
+            "Buat loop untuk steps. Kalau langkah hari itu lebih dari 5000, tambah busy dengan 1",
           ],
         },
         {
-          title: "Masuk satu tingkat",
-          question: "Apa yang dicetak kode ini?",
+          title: "Mencetak di dalam loop",
+          question: "Apa yang dicetak kode ini, satu angka per baris?",
           options: ["6", "1, 2, dan 3", "1, 3, dan 6"],
-          why: "Dia mencetak setelah tiap putaran, jadi kamu melihat total bertambah. Kalau di tepi kiri, yang tercetak cuma 6",
+          why: "`print` diawali 4 spasi, jadi ada di dalam loop dan jalan di setiap putaran. Totalnya 0 + 1 = 1, lalu 1 + 2 = 3, lalu 3 + 3 = 6. Kalau `print` mulai dari tepi kiri, baris itu cuma jalan sekali setelah loop, dan yang tercetak cuma 6",
         },
       ],
     },
     range: {
-      title: "Menghitung dengan range",
-      summary: "Ulangi sesuatu beberapa kali",
+      title: "Mengulang dengan range",
+      summary: "Mengulang sesuatu beberapa kali, tanpa list",
       blocks: [
         {
-          title: "Berhenti tepat sebelumnya",
-          body: "Kadang tidak ada list, cuma ada jumlah pengulangan. `range(3)` memberi 0, 1, dan 2: tiga angka, mulai dari 0. Kalau diberi dua angka, dia mulai dari yang pertama. Dua-duanya berhenti tepat sebelum angka batasnya, seperti toko yang buka sampai jam 5 dan jam 5 sudah tutup.",
+          title: "range memberi angka untuk loop",
+          body: "Kadang kamu mau mengulang sesuatu beberapa kali, tapi tidak ada list yang ditelusuri. `range(3)` memberi loop tiga angka, satu per putaran: 0, 1, dan 2. Jadi loop pertama di bawah punya 3 putaran, dan isi `n` berbeda di setiap putaran.\n\nKalau diberi satu angka, `range` mulai dari 0. Kalau diberi dua angka, mulainya dari angka pertama, jadi `range(1, 4)` memberi 1, 2, dan 3.\n\nAngka terakhirnya tidak pernah ikut. `range(3)` berhenti sebelum 3, dan `range(1, 4)` berhenti sebelum 4. Ini gampang terlupa, jadi cek angka mana yang benar-benar terakhir.",
           code: "for n in range(3):\n    print(n) # 0, lalu 1, lalu 2\n\nfor n in range(1, 4):\n    print(n) # 1, lalu 2, lalu 3",
         },
         {
-          title: "Berhenti di mana",
-          question: "Angka mana saja yang dicetak?",
+          title: "Angka pertama dan terakhir dari range",
+          question: "Angka mana saja yang dicetak kode ini?",
           options: ["1 sampai 4", "0 sampai 4", "0 sampai 3"],
-          why: "Mulai dari 0 dan berhenti tepat sebelum 4. Jumlahnya tetap empat angka",
+          why: "Kalau diberi satu angka, `range` mulai dari 0, dan angka 4-nya sendiri tidak ikut. Jadi hasilnya 0, 1, 2, dan 3. Jumlahnya tetap 4 angka, jadi loop-nya 4 putaran",
         },
         {
-          title: "Nomor baris kursi",
+          title: "Cetak nomor untuk setiap baris kursi",
           prompt:
-            "Cetak papan nomor untuk tiap baris kursi, dari `Row 1` sampai yang terakhir. Variabel `rows` memberi tahu ada berapa baris",
-          cases: ["ada 5 baris", "cuma ada 1 baris"],
+            "Sebuah teater punya `rows` baris kursi. Cetak papan untuk setiap baris kursi, masing-masing di baris sendiri, dari `Row 1` sampai yang terakhir. Kodemu harus benar untuk berapa pun jumlah barisnya",
+          cases: ["ada 5 baris kursi", "cuma ada 1 baris kursi"],
           hints: [
-            "Orang menghitung baris dari 1. Kalau diberi satu angka, range mulai dari mana?",
-            "Beri dua angka. Dia berhenti tepat sebelum angka kedua, jadi untuk baris terakhir perlu ditambah sedikit",
-            "Buat loop untuk range(1, rows + 1), lalu cetak Row dan nomornya dalam f-string",
+            "Nomor barisnya mulai dari 1. Kalau diberi satu angka, range mulai dari mana?",
+            "Beri range dua angka. range berhenti sebelum angka kedua, jadi angka itu harus berapa supaya baris terakhir ikut?",
+            "Buat loop dari 1 sampai rows + 1, lalu cetak Row dan nomornya di f-string",
           ],
         },
         {
-          title: "Menabung tiap bulan",
+          title: "Cetak tabunganmu setiap bulan",
           prompt:
-            "Kamu menabung 50 tiap bulan. Untuk tiap bulan, cetak berapa tabunganmu saat itu",
+            "Kamu menabung 50 setiap bulan, selama `months` bulan. `saved` adalah uang yang sudah kamu punya di awal. Untuk setiap bulan, tambahkan 50 dan cetak jumlah uangmu saat itu, masing-masing di barisnya sendiri",
           cases: [
-            "kamu menabung 5 bulan",
-            "kamu sudah punya 20 dan menabung 2 bulan",
+            "kamu menabung selama 5 bulan",
+            "kamu mulai dengan 20 dan menabung selama 2 bulan",
           ],
           hints: [
-            "Dua hal yang sama terjadi tiap bulan",
-            "range cuma dipakai untuk mengulang, jadi angka yang dia berikan tidak penting. Satu angka di dalam kurung sudah cukup",
-            "Buat loop untuk range(months). Di dalamnya, tambah saved dengan 50 dan cetak di baris berikutnya",
+            "Setiap bulan terjadi dua hal yang sama. Dua hal apa itu?",
+            "Di sini range cuma menentukan jumlah putarannya. Angkanya tidak kamu pakai, jadi tidak masalah kalau mulainya dari 0",
+            "Buat loop untuk range(months). Di dalam loop, tambah saved dengan 50, lalu cetak di baris bawahnya",
           ],
         },
       ],
     },
     functions: {
       title: "Function",
-      summary: "Beri nama untuk potongan kode dan pakai berulang kali",
+      summary:
+        "Memberi nama pada potongan kode, lalu menjalankannya kapan pun kamu butuh",
       blocks: [
         {
-          title: "Resep yang bisa dipakai lagi",
-          body: "Function itu resep: tulis langkahnya sekali, lalu masak dengan bahan yang berbeda-beda. `def` memulainya, dan bahan di dalam kurung disebut parameter. `return` menyajikan masakannya, dan resepnya langsung selesai di situ. Function tanpa `return` mengembalikan `None`, cara Python bilang kosong.",
+          title: "Function adalah kode yang bisa dijalankan lewat namanya",
+          body: '`def` membuat sebuah function. Setelahnya ada nama, dan di dalam kurung ada parameter, yaitu nama untuk nilai yang dibutuhkan function itu. Baris isinya diawali 4 spasi. Baris-baris itu belum jalan, dan baru jalan waktu function-nya dipanggil. Memanggil artinya menulis namanya, dengan nilai di dalam kurung.\n\n`add(2, 3)` adalah satu panggilan. Di sini `a` isinya 2 dan `b` isinya 3. `return` mengembalikan hasilnya ke tempat function itu dipanggil, lalu mengakhiri function. Jadi di situ `add(2, 3)` berarti 5. Hasilnya bisa dicetak, atau disimpan di variabel seperti `total`.\n\nFunction tanpa `return` mengembalikan `None`, nilai Python untuk "tidak ada".',
         },
         {
-          title: "Serahkan hasilnya",
+          title: "Kembalikan lama perjalanan dalam menit",
           prompt:
-            "Tulis isi `to_minutes`, supaya dia mengembalikan total menit sebuah perjalanan",
+            "`to_minutes` menerima lama perjalanan dalam jam dan menit, lalu mengembalikan seluruh perjalanan itu dalam menit. Tulis isi function-nya. Perjalanan 2 jam 15 menit hasilnya 135",
           cases: ["perjalanannya 0 jam 40 menit"],
           hints: [
-            "Mencetak cuma menampilkan nilai. Function harus mengembalikannya ke yang memanggil",
-            "Satu jam itu 60 menit. Nama bahannya sudah ada di baris atas",
-            "Mulai dengan kata yang menyerahkan nilai, lalu hours dikali 60 ditambah minutes",
+            "Baris terakhir sudah mencetak. Function-mu tinggal mengembalikan angkanya",
+            "Satu jam itu 60 menit. Jam dan menit perjalanannya ada di dua parameter di baris pertama",
+            "Tulis return, lalu hours dikali 60 ditambah minutes. Barisnya diawali 4 spasi",
           ],
         },
         {
-          title: "Resep yang memilih",
+          title: "Kembalikan harga tiket",
           prompt:
-            "Anak di bawah 12 tahun dan orang berumur 65 ke atas membayar 20. Yang lain membayar 50. Tulis isi `ticket`, supaya dia mengembalikan harganya",
+            "`ticket` menerima umur seseorang dan mengembalikan harga tiketnya. Anak di bawah 12 tahun membayar 20, begitu juga orang berumur 65 atau lebih. Yang lain membayar 50. Tulis isi function-nya",
           cases: [
             "umurnya pas 12",
             "umurnya 64",
-            "yang satu berumur 11 dan yang lain 80",
+            "satu orang berumur 11 dan yang lain 80",
           ],
           hints: [
-            "Ada dua kelompok yang dapat harga murah. Salah satu alasan saja sudah cukup",
-            "Function boleh punya lebih dari satu return. Dia berhenti di return pertama yang ditemui, jadi baris terakhir cuma jalan untuk yang lain",
-            "if age < 12 or age >= 65 mengembalikan 20, masuk satu tingkat lagi. Di bawahnya, sejajar dengan if, kembalikan 50",
+            "Ada dua kelompok yang membayar harga murah. Seseorang cukup termasuk salah satunya, jadi kata apa yang menggabungkan kedua syaratnya?",
+            "Function boleh punya lebih dari satu return. Function berhenti di return pertama yang ditemui, jadi return di bawah if cuma jalan untuk umur yang lain",
+            "Di dalam if age < 12 or age >= 65, return 20. Di bawahnya, sejajar dengan if, return 50",
           ],
         },
         {
-          title: "Resep utuh",
+          title: "Tulis function yang lengkap",
           prompt:
-            "Baris terakhir memanggil function yang belum ada. Tulis semuanya, supaya siapa pun bisa disapa seperti ini",
+            "Baris terakhir memanggil `greet`, tapi function itu belum ada. Tulis seluruhnya. Function ini menerima nama, lalu mengembalikan sapaan yang berisi nama itu, seperti di bawah. Kodemu harus benar untuk nama apa pun",
           cases: ["dipanggil dengan Citra"],
           hints: [
-            "Function butuh baris pertama yang berisi nama dan bahannya",
-            "Baris terakhir memberinya satu bahan. Pilih namanya, lalu pakai di teks yang kamu kembalikan",
-            "Mulai dengan def greet(name) dan titik dua. Di baris berikutnya, masuk 4 spasi, return f-string dengan name di bagian kosongnya",
+            "Mulai dari baris yang membuat function. Isinya nama function dan parameternya",
+            "Panggilannya memberi satu nilai, yaitu sebuah nama. Jadi kamu butuh satu parameter, dan parameter itu dipakai di teks yang kamu kembalikan",
+            "Tulis def greet(name) dan titik dua. Di baris berikutnya, masuk 4 spasi, return f-string yang berisi sapaannya dan name",
           ],
         },
         {
-          title: "Tidak ada yang diserahkan",
-          question: "Apa yang dicetak kode ini?",
+          title: "Function yang cuma mencetak",
+          question: "Apa yang dicetak kode ini, baris demi baris?",
           options: ["5, lalu 5", "5, lalu None", "Cuma 5"],
-          why: "Function ini menampilkan 5 tapi tidak pernah return apa-apa, jadi result berisi None",
+          why: "Waktu `add(2, 3)` dipanggil, `print` di dalamnya jalan, jadi 5 muncul dulu. Tapi function ini tidak punya `return`, jadi yang dikembalikan `None`, dan itu isi `result`. Baris terakhir mencetaknya. Mencetak cuma menampilkan nilai di layar, sedangkan `return` memberikannya ke kode yang memanggil",
         },
       ],
     },
     dictionaries: {
       title: "Dictionary",
-      summary: "Cari nilai lewat namanya",
+      summary: "Menyimpan nilai dengan nama, lalu mencarinya lewat nama itu",
       blocks: [
         {
-          title: "Kartu berlabel",
-          body: "Di list, kamu harus ingat slot 1 itu untuk apa. Dictionary itu seperti satu kartu kontak di HP: tiap baris punya label dan isi. Label itu disebut key. Tulis key di dalam kurung siku untuk membaca isinya. Tambahkan tanda sama dengan untuk mengganti isinya, atau menambah baris baru.",
+          title: "Dictionary mencari nilai lewat key",
+          body: 'Di list, nilai dicari lewat nomornya, jadi kamu harus ingat kalau slot 1 itu umur. Di dictionary, setiap nilai punya nama, yang disebut key. Dictionary ditulis di antara `{` dan `}`, dengan titik dua di antara key dan nilainya.\n\n`user["name"]` membaca nilai dengan key `name`, yaitu Ana. Kalau diikuti `=`, kamu mengisi nilainya. `user["age"] = 31` mengganti umurnya, karena key itu sudah ada. `user["city"] = "Solo"` menambahkan key baru beserta nilainya.\n\nDictionary cocok kalau kamu punya beberapa fakta soal satu hal, atau kalau kamu mau mencari sesuatu lewat nama. Contohnya kontak di HP: kamu mencari sebuah nama dan mendapat nomornya.',
         },
         {
-          title: "Di rak nomor berapa",
+          title: "Tambahkan nomor rak ke buku",
           prompt:
-            "Perpustakaan mau tahu letak tiap buku. Tambahkan satu baris ke buku ini: key-nya `shelf` dan nilainya 12",
+            "Sebuah perpustakaan menyimpan data setiap buku di dictionary. Tambahkan satu data ke `book`: key-nya `shelf` dan nilainya angka 12",
           cases: ["bukunya lain"],
           hints: [
-            "Kartunya tetap sama, cuma bertambah satu baris",
-            "Di bacaan tadi, Ana mendapat kota yang sebelumnya tidak ada",
-            'Tulis book["shelf"], tanda sama dengan, lalu angkanya. Key-nya teks, jadi tetap pakai kutip',
+            "Dictionary-nya sudah ada, dan cuma bertambah satu key",
+            "Di bacaan tadi, Ana mendapat kota yang sebelumnya tidak ada di dictionary. Baris itu ditulis bagaimana?",
+            "Tulis book, key shelf di dalam kurung siku, tanda sama dengan, lalu angkanya. Key-nya teks, jadi harus pakai tanda kutip",
           ],
         },
         {
-          title: "Laporan cuaca",
+          title: "Cetak laporan cuaca",
           prompt:
-            "Cetak laporannya dengan kalimat seperti di bawah. Kota dan suhunya bisa berubah",
+            "`report` berisi nama kota dan suhunya. Cetak keduanya dalam kalimat seperti di bawah. Kodemu harus benar untuk kota dan suhu apa pun",
           cases: ["di Medan suhunya 33 derajat"],
           hints: [
-            "Dua kata di kalimat itu berubah mengikuti laporannya. Dua-duanya punya key",
-            "Baca tiap nilai lewat key-nya di dalam kurung siku. Lebih enak dibaca kalau ditaruh di variabel dulu",
-            "Buat city dan temp dari report, lalu pakai kedua nama itu di f-string",
+            "Bandingkan kalimatnya dengan isi dictionary-nya. Dua kata mana yang berasal dari sana?",
+            "Nilai dibaca lewat key-nya di dalam kurung siku. Simpan dulu kedua nilainya di variabel, supaya kalimatnya lebih gampang ditulis",
+            "Buat variabel city dan temp dari report, lalu pakai dua-duanya di f-string",
           ],
         },
         {
-          title: "List atau dictionary",
-          question: "Masing-masing ini lebih cocok disimpan di mana?",
+          title: "Pilih list atau dictionary",
+          question:
+            "Kamu mau menyimpan semua ini di sebuah program. Masing-masing paling cocok pakai yang mana?",
           groups: ["List", "Dictionary"],
           items: [
             {
-              text: "Harga tiap barang di toko, untuk dicari di kasir",
-              why: "Di kasir kamu tahu barangnya dan mau tahu harganya, jadi dicari lewat nama",
+              text: "Harga setiap barang di toko, supaya bisa dicari di kasir",
+              why: "Kasir tahu nama barangnya dan butuh harganya, jadi harganya dicari lewat nama",
             },
             {
-              text: "Orang yang antre di dokter gigi, siapa datang duluan dilayani duluan",
-              why: "Yang penting cuma urutannya, dan orang baru masuk di ujung",
+              text: "Orang yang menunggu di dokter gigi, sesuai urutan datangnya",
+              why: "Yang penting di sini cuma urutannya, dan orang baru masuk di ujung",
             },
             {
               text: "Nama, tanggal lahir, dan nomor telepon satu orang",
-              why: "Tiga fakta berbeda soal satu hal. Tiap fakta butuh nama, kalau tidak kamu harus ingat slot mana untuk apa",
+              why: "Ini tiga fakta berbeda soal satu orang. Kalau tiap fakta tidak punya nama, kamu harus ingat slot mana isinya apa",
             },
             {
               text: "Suhu jam 12 siang selama tiga puluh hari berturut-turut",
-              why: "Isinya tiga puluh nilai yang sejenis, berurutan. Nomor slotnya sudah memberi tahu harinya",
+              why: "Ini tiga puluh nilai yang sejenis dan berurutan. Nomor slotnya sudah memberi tahu itu hari keberapa",
             },
             {
-              text: "Berapa poin tiap pemain sejauh ini",
-              why: "Begitu ada yang dapat poin, kamu langsung butuh angka pemain itu, lewat namanya",
+              text: "Jumlah poin setiap pemain di sebuah permainan",
+              why: "Kalau Ana dapat poin, kamu butuh poin milik Ana, jadi poinnya dicari lewat nama pemain",
             },
           ],
-          hint: "Kalau nanti mau mencari satu nilai, kamu mencarinya lewat urutan atau lewat nama?",
+          hint: "Bayangkan nanti kamu butuh salah satu nilainya. Kamu mencarinya lewat urutannya, atau lewat sebuah nama?",
         },
         {
-          title: "Key yang tidak ada",
-          question: "Di sini Ana tidak punya email. Apa yang terjadi?",
+          title: "Membaca key yang tidak ada",
+          question:
+            "Dictionary ini tidak punya key `email`. Apa yang terjadi kalau kodenya dijalankan?",
           options: ["Mencetak None", "Tidak mencetak apa-apa", "Error"],
-          why: "Python berhenti dengan KeyError, jadi salah ketik di key langsung ketahuan. JavaScript diam-diam memberimu undefined",
+          why: "Python tidak menemukan key itu, jadi programnya berhenti dengan error bernama `KeyError`. Ini berguna, karena salah ketik di key langsung ketahuan. Ada bahasa yang tidak berhenti di sini. JavaScript memberimu nilai `undefined` lalu lanjut, jadi di sana kesalahannya baru ketahuan belakangan",
         },
         {
-          title: "Tanaman yang haus",
+          title: "Cari tanaman yang perlu disiram",
           prompt:
-            "`days` memberi tahu sudah berapa hari tanaman tidak disiram. Cetak nama tiap tanaman yang sudah menunggu lebih dari 3 hari, masing-masing di barisnya sendiri",
+            "Di `plants`, setiap tanaman adalah satu dictionary, dan `days` berisi berapa hari yang lalu tanaman itu disiram. Cetak nama setiap tanaman yang disiram lebih dari 3 hari yang lalu, masing-masing di barisnya sendiri",
           cases: [
-            "cuma bunga lili yang haus",
+            "cuma bunga lili yang perlu disiram",
             "semua tanaman baru disiram hari ini",
           ],
           hints: [
-            "Ini list berisi dictionary. Kamu sudah pernah mengambil isi list satu per satu",
-            "Loop memberimu satu tanaman utuh setiap putaran. Satu key menentukan, key lain yang dicetak",
-            'Buat loop untuk plants. Kalau plant["days"] di atas 3, cetak plant["name"]',
+            "plants itu list, dan setiap nilainya sebuah dictionary. Bagaimana caranya menelusuri list satu per satu?",
+            "Di setiap putaran kamu mendapat satu tanaman, lengkap dengan semua key-nya. Satu key dipakai untuk syarat, dan satu lagi untuk dicetak",
+            "Buat loop untuk plants. Kalau days tanaman itu lebih dari 3, cetak name-nya",
           ],
         },
       ],
     },
     "checkpoint-basic": {
-      title: "Laundry Rina",
+      title: "Daftar harga untuk laundry Rina",
       summary:
-        "Hitung harga pesanan, cari yang belum bayar, cetak hasil hari ini",
+        "Menghitung harga setiap pesanan, mencari yang belum bayar, dan mencetak ringkasan hari itu",
       blocks: [
         {
-          title: "Buku catatan penuh pesanan",
-          body: "Rina punya usaha laundry dan mencatat tiap pesanan di buku: namanya, beratnya dalam kilo, dan apakah itu pesanan ekspres. Menghitung harganya makan waktu semalaman. Dia mau program kecil yang menghitung harga tiap pesanan, memberi tahu siapa yang bisa datang membayar, dan mencetak hasil hari itu.",
+          title: "Yang harus dilakukan program Rina",
+          body: "Rina punya usaha laundry. Setiap pesanan dia catat di buku: nama pelanggannya, beratnya dalam kilo, dan apakah itu pesanan ekspres. Setiap malam semua harganya dia hitung sendiri. Itu makan waktu berjam-jam, dan kadang ada yang salah.\n\nKamu menulis program Python kecil yang mengerjakan itu untuk Rina. Pertama, kamu menulis function yang memberi harga satu pesanan. Lalu kamu mencari pelanggan yang cuciannya sudah siap tapi belum dibayar, supaya Rina bisa menghubungi mereka. Setelah itu kamu mencetak ringkasan hari itu, lengkap dengan totalnya. Terakhir, kamu menjelaskan kesalahan di kode buatan orang lain.",
         },
         {
-          title: "Harga satu pesanan",
+          title: "Hitung harga satu pesanan",
           prompt:
-            "Satu kilo harganya 3. Pesanan di bawah 2 kilo dihitung 2 kilo, dan pesanan ekspres ditambah 5, berapa pun beratnya. `express` isinya `True` atau `False`. Tulis isi `price`, supaya dia mengembalikan harga pesanannya",
+            "Harga cuci 3 per kilo. Pesanan di bawah 2 kilo harganya sama dengan pesanan 2 kilo, dan pesanan ekspres ditambah 5. Tulis isi `price`, yang mengembalikan harga pesanannya. `kilos` adalah beratnya, dan `express` isinya `True` atau `False`",
           cases: [
             "beratnya 2 kilo tanpa ekspres",
             "beratnya 1 kilo tanpa ekspres",
@@ -587,42 +603,42 @@ export const python: LessonTexts["paths"]["python"] = {
             "beratnya 6 kilo dengan ekspres",
           ],
           hints: [
-            "Ada dua keputusan kecil, dan satu angka di akhir",
-            "Pastikan dulu kilos paling sedikit 2. Lalu hitung harganya, dan tambah kalau ekspres",
-            "Sebuah if bisa mengisi kilos dengan 2. Simpan kilos dikali 3 di variabel, tambah 5 di dalam if express, lalu return setelah itu",
+            "Ada dua keputusan di sini, satu soal berat dan satu soal ekspres. Di akhir, kamu mengembalikan satu angka",
+            "Pastikan dulu kilos paling sedikit 2. Lalu hitung harganya, dan tambahkan biaya ekstra kalau pesanannya ekspres",
+            "Sebuah if bisa mengisi kilos dengan 2. Simpan kilos dikali 3 di variabel, lalu tambah 5 di dalam if kedua. Setelah itu, return variabelnya",
           ],
         },
         {
-          title: "Siapa yang bisa datang membayar",
+          title: "Cari siapa yang bisa datang membayar",
           prompt:
-            "Cek semua pesanan. Kalau cuciannya sudah siap tapi belum dibayar, masukkan nama orangnya ke `waiting`",
+            "Rina mau menghubungi pelanggan yang cuciannya sudah siap tapi belum dibayar. Tambahkan nama mereka ke `waiting`, sesuai urutan di `orders`",
           cases: [
             "belum ada yang siap",
-            "cuma cucian Gita yang siap, dan dia belum bayar",
+            "cuma cucian Gita yang siap, dan belum dibayar",
           ],
           hints: [
-            "Cek pesanannya satu per satu. Dua hal menentukan apakah namanya masuk ke daftar",
-            "ready harus True dan paid harus False. Ada satu kata yang mengubah False jadi True",
-            'Di dalam loop: kalau order["ready"] and not order["paid"], append order["name"] ke waiting',
+            "Kamu harus melihat setiap pesanan. Dua fakta menentukan apakah namanya masuk ke list",
+            "ready harus True, dan paid harus False. Kata apa yang mengubah False jadi True?",
+            'Buat loop untuk orders. Kalau order["ready"] benar dan order["paid"] tidak, tambahkan nama pesanan itu ke waiting dengan append',
           ],
         },
         {
-          title: "Cetak hasil hari ini",
+          title: "Cetak ringkasan hari itu",
           prompt:
-            "Cetak satu baris bernomor untuk tiap pesanan, berisi nama dan harganya. Lalu cetak pemasukan sepanjang hari itu",
-          cases: ["ada tiga pesanan", "tidak ada yang datang"],
+            "Cetak satu baris untuk setiap pesanan: nomornya mulai dari 1, namanya, dan harganya. Setelah semua pesanan, cetak total semua harganya. `price` adalah function dari soal sebelumnya, dan bisa kamu pakai di sini",
+          cases: ["ada tiga pesanan", "tidak ada pesanan"],
           hints: [
-            "Satu jenis baris berulang dan satu lagi cuma sekali. Masing-masing tempatnya di mana?",
-            "Kamu butuh dua angka yang bertambah: satu menghitung jumlah pesanan, satu menjumlahkan harga. price sudah siap dipakai, dan dia minta kilos dan express dari pesanan yang kamu pegang",
-            'Mulai number dan total dari 0. Di dalam loop, tambah number dengan 1, simpan price(order["kilos"], order["express"]) di variabel, tambahkan ke total, lalu cetak barisnya. Cetak total setelah loop',
+            "Ada baris yang dicetak untuk setiap pesanan, dan ada yang cuma dicetak sekali. Mana yang ditulis di dalam loop?",
+            "Ada dua angka yang bertambah selama kamu menelusuri pesanannya: satu menghitung jumlahnya, satu menjumlahkan harganya. Panggil price dengan kilos dan express dari setiap pesanan",
+            "Mulai kedua angka itu dari 0. Di setiap putaran, tambah hitungannya dengan 1, simpan hasil price di variabel, tambahkan ke total, lalu cetak barisnya. Cetak totalnya setelah loop",
           ],
         },
         {
-          title: "Cuma pesanan pertama",
+          title: "Jelaskan kenapa totalnya salah",
           question:
-            "Keponakan Rina menulis function ini untuk pemasukan sehari. Tiap malam yang keluar cuma harga pesanan pertama. Jelaskan ke dia apa yang salah dan apa yang harus dia ubah",
+            "Keponakan Rina menulis function ini untuk menghitung total sehari. Tapi setiap malam yang dikembalikan cuma harga pesanan pertama. Jelaskan kenapa itu terjadi, dan apa yang harus diubah.",
           sample:
-            "Spasi di depan return-mu sama dengan baris yang menjumlahkan, jadi Python menganggapnya bagian dari loop. Di putaran pertama dia menambahkan satu pesanan, lalu return langsung mengakhiri seluruh function. Pesanan lain tidak pernah kebagian giliran. Hapus spasinya sampai return sejajar dengan for. Dengan begitu dia ada di luar loop, dan jalan sekali, setelah semua pesanan masuk ke total.",
+            "Spasi di depan `return` sama dengan spasi di depan baris yang menjumlahkan harganya, jadi Python menganggapnya bagian dari loop. Di putaran pertama, loop-nya menambahkan harga satu pesanan. Setelah itu Python sampai di `return`, dan itu mengakhiri seluruh function, jadi pesanan kedua tidak pernah dihitung. Makanya yang keluar cuma harga pertama. Geser `return` ke kiri sampai sejajar dengan `for`. Dengan begitu `return` ada di luar loop, dan cuma jalan sekali, setelah semua pesanan masuk ke total.",
         },
       ],
     },
