@@ -1,5 +1,9 @@
 import type { Lang } from "@/i18n/lang"
 
+// A size with a comma, like 0,75rem. Not in rgb(0,0,0), where it's right.
+const DECIMAL = /^[^(]*\d,\d/
+const point = (value: string) => value.replace(/(\d),(?=\d)/g, "$1.")
+
 // The words around a learner's page. They come with the kit, so only a level with html
 // steps downloads them. The roles are what screen readers say, more or less. Each of them
 // has its own words.
@@ -66,9 +70,11 @@ const en = {
     quote: (what: string) => `A quote in ${what} is opened and never closed`,
     noProperty: (what: string) => `CSS has no property called ${what}`,
     noValue: (what: string, value: string) =>
-      value
-        ? `${what} can't be ${value}, so the browser skips that line`
-        : `${what} has no value yet`,
+      DECIMAL.test(value)
+        ? `${what} can't be ${value}. In code, a number has a point: ${point(value)}`
+        : value
+          ? `${what} can't be ${value}, so the browser skips that line`
+          : `${what} has no value yet`,
     crossed: (what: string, value: string) =>
       `</${value}> comes before </${what}>. What's opened last is closed first`,
     noClosing: (what: string) =>
@@ -145,9 +151,11 @@ const id: typeof en = {
       `Ada tanda kutip di ${what} yang dibuka tapi belum ditutup`,
     noProperty: (what) => `Di CSS tidak ada properti bernama ${what}`,
     noValue: (what, value) =>
-      value
-        ? `${what} tidak bisa diisi ${value}, jadi baris itu dilewati browser`
-        : `${what} belum punya nilai`,
+      DECIMAL.test(value)
+        ? `${what} tidak bisa diisi ${value}. Di kode, angka desimal pakai titik: ${point(value)}`
+        : value
+          ? `${what} tidak bisa diisi ${value}, jadi baris itu dilewati browser`
+          : `${what} belum punya nilai`,
     crossed: (what, value) =>
       `</${value}> datang sebelum </${what}>. Yang terakhir dibuka, ditutup duluan`,
     noClosing: (what) =>

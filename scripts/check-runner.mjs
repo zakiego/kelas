@@ -835,6 +835,9 @@ const SLIPS = [
     'const name = "Ana"\n',
   ],
   ["4 + 7", "prints nothing yet"],
+  ["const rate = 0,04\nconsole.log(rate)", "has a point: `0.04`"],
+  ["n = n * 0,5\nconsole.log(n)", "has a point: `0.5`", "let n = 4\n"],
+  ["console.log([1, 2].filter((n) => n >= 0,3).length)", "has a point: `0.3`"],
 ]
 for (const [src, want, before, after] of SLIPS) {
   const block = {
@@ -860,6 +863,7 @@ for (const [src, before, after] of [
   ["const f = (a) => a\nconsole.log(f(1))"],
   ["while (n) {\n  n = n - 1\n}\nconsole.log(n)", "let n = 3\n"],
   ["foo.bar()"],
+  ["console.log([0,1].length, Math.max(0,5))"],
   ["foo(1)"],
   ["return prices.map((price) => price + 1)", "function f() {\n", "\n}\nf()"],
   ["null.x"],

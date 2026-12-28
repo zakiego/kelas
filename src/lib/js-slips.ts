@@ -212,6 +212,14 @@ const TAKEN =
 const FIXED =
   /^(?:Assignment to constant variable|Attempted to assign to readonly|invalid assignment to const)/
 
+// A number with a comma, like 0,02. In code that's two values, and often nothing breaks:
+// `score >= 0,3` runs, and lets everything through. Only where a second value makes no
+// sense, so not in a list or between the parentheses of a call.
+const COMMA = [
+  /(?<![=!<>])=\s*-?(\d+,\d+)[ \t]*;?[ \t]*$/m,
+  /(?:[*/]|[<>]=?)\s*(0,\d+)(?![\w.])/,
+]
+
 // `=` where someone wants to compare. A loop may do that on purpose, unless it's a fixed value.
 const GIVES =
   /\bif\s*\(\s*[\w$.]+\s*=(?![=>])|\bwhile\s*\(\s*[\w$.]+\s*=(?![=>])\s*(?:\d|["'`]|true\b|false\b)/
@@ -236,6 +244,8 @@ export function jsSlip({
   const { code } = readJs(whole)
   const own = readJs(mine)
   if (GIVES.test(own.code)) return slip("compare")
+  const number = COMMA.map((c) => c.exec(own.code)?.[1]).find(Boolean)
+  if (number) return slip("comma", number, number.replace(",", "."))
 
   if (error) {
     const unknown = /not defined|Can't find variable/.test(error)

@@ -443,6 +443,7 @@ function slips() {
     ["p { color: red }", undefined],
     ["p { colour: red }", "noProperty colour"],
     ["p { color: rde }", "noValue color"],
+    ["p { gap: 0,75rem }", "noValue gap"],
     ["p { color: red", "noBrace "],
     ["color: red", "noSelector "],
     ["p { padding: 1rem margin: 2rem }", "noSemicolon padding: 1rem"],

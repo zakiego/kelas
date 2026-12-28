@@ -645,6 +645,8 @@ export const en = {
     elseIf: (word: string) => `JavaScript writes \`${word}\` as \`else if\``,
     colon: () => "After the parentheses comes a `{`, not a `:`",
     compare: () => "One `=` gives a value. To compare, use `===`",
+    comma: (number: string, right: string) =>
+      `\`${number}\` is two values in code. A number has a point: \`${right}\``,
     fixed: (name: string) =>
       `\`${name}\` is made with \`const\`, so it keeps its value. One that changes is made with \`let\``,
     taken: (name: string) =>
