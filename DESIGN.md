@@ -44,6 +44,10 @@ Glossary, the same in every path:
 | notebook (state) | buku catatan |
 | name tag (a `key`) | tanda pengenal |
 | the parent (of a component) | induk |
+| to plug in, to pull out (an effect) | memasang, mencabut |
+| cleanup | pembersihan |
+| pocket (a ref) | saku |
+| slip (an action) | slip |
 | both, either, not | dan, atau, bukan |
 | canceled | dibatalkan |
 | copy, original | salinan, yang asli |
@@ -499,3 +503,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Twins: from the front `button` and `div` are the same kite. The back and the wind tell the difference.
   - Wall: padding has the color of the frame's inside, margin is only wall.
   - A picture is only for an idea the live page can't show by itself. The other lessons have none, because the page next to the editor already does it.
+- 2026-12-28, React scenes for Intermediate: three more in the same attic, in `studio-app-scenes.tsx`. The agent's pick, not Zaki's.
+  - Effect: a phone on a cord. Without a cleanup two plugs are in, and two rooms talk at once. With one, the old plug comes out before the new one goes in, and that's a step of its own.
+  - Late answer: two snails with a sign, te and tea. What the page shows is written in it, in green when it fits the field and in red when it doesn't. The duck with the flag is the cleanup.
+  - Context: a letter that goes through every paw, or a radio that only the bear listens to.
