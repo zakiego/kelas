@@ -575,7 +575,7 @@ func main() {
       },
       {
         title: "Cari tahu type apa yang ada di dalamnya",
-        body: "Variabel dengan type interface bisa berisi nilai dari banyak type. `any` adalah interface tanpa method, jadi semua nilai cocok. Sebelum bisa menghitung dengan nilai seperti itu, kamu harus tahu dulu type-nya.\n\n`n, ok := x.(int)` menanyakan apakah isi `x` itu `int`. Ini disebut type assertion. Kalau bukan, `ok` berisi false dan `n` berisi 0. Ambil dua-duanya, karena kalau cuma satu, type yang salah menghasilkan panic.\n\nUntuk mengecek beberapa type, pakai type switch: `switch v := x.(type)`. Tiap `case` menyebut satu type, dan di case itu `v` punya type tersebut. Jadi untuk `describe(4)`, `v` itu `int`. 2.5 adalah `float64`, yang tidak punya case di sini, jadi `default` yang jalan.",
+        body: "Variabel dengan type interface bisa berisi nilai dari banyak type. `any` adalah interface tanpa method, jadi semua nilai cocok. Sebelum bisa menghitung dengan nilai seperti itu, kamu harus tahu dulu type-nya.\n\n`n, ok := x.(int)` menanyakan apakah isi `x` itu `int`. Ini disebut type assertion. Kalau bukan, `ok` berisi false dan `n` berisi 0. Ambil dua-duanya, karena kalau cuma satu, type yang salah menghasilkan panic.\n\nUntuk mengecek beberapa type, pakai type switch: `switch v := x.(type)`. Tiap `case` menyebut satu type, dan di case itu `v` punya type tersebut. Jadi untuk `describe(4)`, `v` itu `int`. 2,5 adalah `float64`, yang tidak punya case di sini, jadi `default` yang jalan.",
         code: `func describe(x any) string {
 	switch v := x.(type) {
 	case int:
@@ -601,7 +601,7 @@ func main() {
         title: "Baca ukuran dengan type apa pun",
         prompt:
           'Sebuah formulir mengirim ukuran sebagai angka seperti 40, atau sebagai teks seperti `"42"`. Tulis function `size`. Function ini menerima nilai dengan type `any` dan mengembalikan ukurannya sebagai bilangan bulat. Untuk teks yang bukan angka, dan untuk type lain, yang dikembalikan `-1`',
-        cases: ["teksnya large, atau ukurannya 0 atau 2.5"],
+        cases: ["teksnya large, atau ukurannya 0 atau 2,5"],
         hints: [
           "Yang harus dilakukan bergantung pada type di dalam x. Jadi cari tahu itu dulu",
           "Pakai type switch dengan v := x.(type). Di case int, v sudah berupa angka. Di case string, teksnya masih harus diubah jadi angka, dan itu bisa gagal",

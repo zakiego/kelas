@@ -14,7 +14,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Attention mencampur angka milik kata-kata lain",
-        body: "Sebuah daftar bilang: topi merah, cangkir biru, layang-layang hijau, cangkir. Warna apa yang datang berikutnya? Model kecil di level Dasar cuma melihat kata terakhir, jadi tidak bisa tahu. Model harus memakai “biru”, beberapa kata sebelumnya. Itu yang dilakukan attention.\n\nDi dalam model, setiap kata adalah satu baris angka. Dengan attention, sebuah kata memberi setiap kata di teks satu bagian, dan jumlah semua bagiannya 1. Lalu dibuat campurannya: tiap baris dikali bagiannya, kemudian dijumlahkan.\n\nKode di bawah punya dua kata, dengan bagian 0.75 dan 0.25. Angka pertama campurannya 0.75 × 4 + 0.25 × 0 = 3. `shares @ words` menghitung ketiga angkanya sekaligus. Di level ini, satu token selalu satu kata utuh.",
+        body: "Sebuah daftar bilang: topi merah, cangkir biru, layang-layang hijau, cangkir. Warna apa yang datang berikutnya? Model kecil di level Dasar cuma melihat kata terakhir, jadi tidak bisa tahu. Model harus memakai “biru”, beberapa kata sebelumnya. Itu yang dilakukan attention.\n\nDi dalam model, setiap kata adalah satu baris angka. Dengan attention, sebuah kata memberi setiap kata di teks satu bagian, dan jumlah semua bagiannya 1. Lalu dibuat campurannya: tiap baris dikali bagiannya, kemudian dijumlahkan.\n\nKode di bawah punya dua kata, dengan bagian 0,75 dan 0,25. Angka pertama campurannya 0,75 × 4 + 0,25 × 0 = 3. `shares @ words` menghitung ketiga angkanya sekaligus. Di level ini, satu token selalu satu kata utuh.",
         code: "import numpy as np\n\n# dua kata, masing-masing tiga angka\nwords = np.array([[4, 0, 2], [0, 8, 2]])\nshares = np.array([0.75, 0.25])\n\nprint(0.75 * words[0] + 0.25 * words[1]) # [3. 2. 2.]\nprint(shares @ words) # [3. 2. 2.]",
       },
       {
@@ -37,7 +37,7 @@ export const advanced: Pick<
           "Cuma angka milik kata pertama",
           "Rata-rata dari kelima kata itu",
         ],
-        why: "Softmax membuat bagian yang jumlahnya 1. Dengan lima skor yang sama, tiap kata dapat 1 / 5 = 0.2, dan campuran dengan bagian yang sama besar adalah rata-rata. Campurannya tidak pernah kosong, walaupun tidak ada kata yang berguna, karena semua bagiannya tetap harus dibagikan",
+        why: "Softmax membuat bagian yang jumlahnya 1. Dengan lima skor yang sama, tiap kata dapat 1 / 5 = 0,2, dan campuran dengan bagian yang sama besar adalah rata-rata. Campurannya tidak pernah kosong, walaupun tidak ada kata yang berguna, karena semua bagiannya tetap harus dibagikan",
       },
       {
         title: "Hitung attention semua kata sekaligus",
@@ -97,13 +97,13 @@ export const advanced: Pick<
       {
         title: "Dari mana topi dapat angka untuk merah",
         question:
-          "Awalnya, angka “hat” itu [0, 1, 0, 0], jadi angkanya untuk merah 0. Setelah attention, campurannya punya 4.98 untuk merah. Bagaimana bisa?",
+          "Awalnya, angka “hat” itu [0, 1, 0, 0], jadi angkanya untuk merah 0. Setelah attention, campurannya punya 4,98 untuk merah. Bagaimana bisa?",
         options: [
           "Query-nya cocok dengan key milik “red”, jadi yang diambil value milik “red”",
           "Angka “hat” dan “red” mirip, jadi skornya tinggi",
           "Yang didapat adalah rata-rata dari ketiga kata",
         ],
-        why: "Query milik “hat” itu [3, 0] dan key milik “red” itu [2, 0], jadi skornya 6. Dua skor yang lain 0. Softmax memberi “red” bagian 0.995, dan value-nya untuk merah 5: 0.995 × 5 kira-kira 4.98. Kalau rata-rata, hasilnya 5 / 3, sekitar 1.67. Angka “hat” dan “red” di `X` tidak punya kesamaan, dan itu sebabnya query dan key yang terpisah berguna",
+        why: "Query milik “hat” itu [3, 0] dan key milik “red” itu [2, 0], jadi skornya 6. Dua skor yang lain 0. Softmax memberi “red” bagian 0,995, dan value-nya untuk merah 5: 0,995 × 5 kira-kira 4,98. Kalau rata-rata, hasilnya 5 / 3, sekitar 1,67. Angka “hat” dan “red” di `X` tidak punya kesamaan, dan itu sebabnya query dan key yang terpisah berguna",
       },
       {
         title: "Bagi skornya dengan akar ukuran key",
@@ -229,16 +229,16 @@ export const advanced: Pick<
             "Warna yang benar di daftar baru",
           ],
           rows: [
-            ["Dilatih dengan mask", "0.6", "100%"],
-            ["Dilatih tanpa mask", "0.0", "51%"],
+            ["Dilatih dengan mask", "0,6", "100%"],
+            ["Dilatih tanpa mask", "0,0", "51%"],
           ],
         },
         options: [
           "Yang pakai mask, karena yang satunya cuma belajar menyalin",
-          "Yang tanpa mask, karena tidak ada loss yang lebih rendah dari 0.0",
+          "Yang tanpa mask, karena tidak ada loss yang lebih rendah dari 0,0",
           "Yang tanpa mask, tapi dilatih lebih lama sampai juga 100%",
         ],
-        why: "Tanpa mask, modelnya bisa menyalin kata berikutnya waktu training. Jadi loss-nya turun sampai 0.0, tapi tidak pernah harus belajar warna mana milik benda mana. Waktu menulis, tidak ada kata berikutnya yang bisa disalin, dan separuh jawabannya salah. Ini kebocoran, seperti antibiotik di Machine learning. Loss 0.6 di sini tidak masalah: kalau sebuah benda baru muncul di daftarnya, tidak ada yang bisa menebak warnanya",
+        why: "Tanpa mask, modelnya bisa menyalin kata berikutnya waktu training. Jadi loss-nya turun sampai 0,0, tapi tidak pernah harus belajar warna mana milik benda mana. Waktu menulis, tidak ada kata berikutnya yang bisa disalin, dan separuh jawabannya salah. Ini kebocoran, seperti antibiotik di Machine learning. Loss 0,6 di sini tidak masalah: kalau sebuah benda baru muncul di daftarnya, tidak ada yang bisa menebak warnanya",
       },
       {
         title: "Yang diubah kata baru untuk kata-kata sebelumnya",
@@ -299,7 +299,7 @@ export const advanced: Pick<
       {
         title: "Kenapa modelnya butuh dua blok untuk ini",
         question:
-          "Kamu sudah melihat bahwa di blok 1, “blue” melihat ke “cup”, kata sebelumnya. Di blok 2, satu head milik “cup” yang terakhir memberi “blue” bagian 0.98. Kenapa butuh dua blok untuk menemukan warnanya?",
+          "Kamu sudah melihat bahwa di blok 1, “blue” melihat ke “cup”, kata sebelumnya. Di blok 2, satu head milik “cup” yang terakhir memberi “blue” bagian 0,98. Kenapa butuh dua blok untuk menemukan warnanya?",
         options: [
           "“blue” harus mengambil dulu dia warna milik siapa, baru “cup” bisa menemukannya",
           "Blok pertama menebak warnanya secara kasar, dan blok kedua mengeceknya",
@@ -396,7 +396,7 @@ export const advanced: Pick<
       {
         title: "Bawa setiap kata ke skala yang sama",
         prompt:
-          "Setiap bagian menambahkan sesuatu, jadi angkanya bisa makin lama makin besar. Karena itu, sebelum setiap bagian, tiap baris dibawa ke skala yang sama. Ini namanya layer normalization, dan di sini kamu menulis bentuk sederhananya.\n\nTulis isi `norm`: bagi tiap baris `x` dengan akar dari rata-rata kuadratnya. Untuk [3, 4], kuadratnya 9 dan 16, rata-ratanya 12.5, dan akarnya sekitar 3.54. Dengan `keepdims=True` rata-ratanya tetap berupa kolom, jadi barisnya bisa dibagi dengan itu",
+          "Setiap bagian menambahkan sesuatu, jadi angkanya bisa makin lama makin besar. Karena itu, sebelum setiap bagian, tiap baris dibawa ke skala yang sama. Ini namanya layer normalization, dan di sini kamu menulis bentuk sederhananya.\n\nTulis isi `norm`: bagi tiap baris `x` dengan akar dari rata-rata kuadratnya. Untuk [3, 4], kuadratnya 9 dan 16, rata-ratanya 12,5, dan akarnya sekitar 3,54. Dengan `keepdims=True` rata-ratanya tetap berupa kolom, jadi barisnya bisa dibagi dengan itu",
         cases: ["satu kata punya empat angka"],
         hints: [
           "Kerjakan dari dalam ke luar: kuadratnya, rata-ratanya, akarnya, lalu bagi",
@@ -679,9 +679,9 @@ export const advanced: Pick<
       {
         title: "Beri tahu Tomi sejauh mana modelnya bisa dipercaya",
         question:
-          'Tomi menulis: "Modelnya menebak 900 dari 900 warna dengan benar, di daftar yang belum pernah dilihatnya! Jadi modelnya mengerti daftar. Malam ini modelnya membaca daftar dari para pemasokku." Kamu sudah melihat jawabannya soal bola yang tidak ada (0.29), dan soal daftar yang warnanya duluan (red, 0.87, padahal blue). Untuk 20.000 daftar seperti yang terakhir itu, 38% jawabannya benar, dan rata-rata modelnya 75% yakin. Jelaskan ke Tomi bagaimana modelnya menemukan sebuah warna, apa arti kedua jawaban aneh itu, dan apa yang harus dilakukan sebelum malam ini.',
+          'Tomi menulis: "Modelnya menebak 900 dari 900 warna dengan benar, di daftar yang belum pernah dilihatnya! Jadi modelnya mengerti daftar. Malam ini modelnya membaca daftar dari para pemasokku." Kamu sudah melihat jawabannya soal bola yang tidak ada (0,29), dan soal daftar yang warnanya duluan (red, 0,87, padahal blue). Untuk 20.000 daftar seperti yang terakhir itu, 38% jawabannya benar, dan rata-rata modelnya 75% yakin. Jelaskan ke Tomi bagaimana modelnya menemukan sebuah warna, apa arti kedua jawaban aneh itu, dan apa yang harus dilakukan sebelum malam ini.',
         sample:
-          "Yang dilakukan modelnya memang cerdik, tapi belum sampai mengerti. Waktu membaca “cup blue”, kata “blue” melihat satu kata ke belakang dan mengambil sesuatu dari “cup”. Waktu “cup” muncul lagi, yang dicari adalah warna yang punya itu. Ini berhasil untuk daftar apa pun yang ditulis seperti daftar yang dipelajarinya. Kalau kamu bertanya soal bola yang tidak ada di daftar, modelnya tetap menyebut sebuah warna, dengan peluang 0.29. Itu tebakan di antara empat warna, karena modelnya tidak punya cara untuk bilang bolanya tidak ada. Pemasokmu menulis “blue cup”. Kata sebelum “blue” jadi bukan bendanya, sehingga warna yang ketemu salah, tapi modelnya tetap bilang red dengan 0.87. Jadi jangan dipakai dulu untuk daftar itu malam ini. Ambil 50 daftar dari tiap pemasok dan cek sendiri. Lalu balik urutannya supaya bendanya duluan, atau latih modelnya dengan kedua bentuk. Model bahasa sungguhan punya bagian yang sama, tapi blok dan teksnya jauh lebih banyak, jadi bisa menghadapi jauh lebih banyak bentuk. Model seperti itu juga bisa yakin soal sesuatu yang tidak pernah benar-benar dipelajarinya.",
+          "Yang dilakukan modelnya memang cerdik, tapi belum sampai mengerti. Waktu membaca “cup blue”, kata “blue” melihat satu kata ke belakang dan mengambil sesuatu dari “cup”. Waktu “cup” muncul lagi, yang dicari adalah warna yang punya itu. Ini berhasil untuk daftar apa pun yang ditulis seperti daftar yang dipelajarinya. Kalau kamu bertanya soal bola yang tidak ada di daftar, modelnya tetap menyebut sebuah warna, dengan peluang 0,29. Itu tebakan di antara empat warna, karena modelnya tidak punya cara untuk bilang bolanya tidak ada. Pemasokmu menulis “blue cup”. Kata sebelum “blue” jadi bukan bendanya, sehingga warna yang ketemu salah, tapi modelnya tetap bilang red dengan 0,87. Jadi jangan dipakai dulu untuk daftar itu malam ini. Ambil 50 daftar dari tiap pemasok dan cek sendiri. Lalu balik urutannya supaya bendanya duluan, atau latih modelnya dengan kedua bentuk. Model bahasa sungguhan punya bagian yang sama, tapi blok dan teksnya jauh lebih banyak, jadi bisa menghadapi jauh lebih banyak bentuk. Model seperti itu juga bisa yakin soal sesuatu yang tidak pernah benar-benar dipelajarinya.",
       },
     ],
   },

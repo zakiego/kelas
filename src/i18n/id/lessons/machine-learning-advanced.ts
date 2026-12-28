@@ -443,7 +443,7 @@ export const advanced: Pick<
       {
         title: "Latih model untuk mengenali tiga jamur",
         prompt:
-          "`X` berisi ukuran topi dan batang dari 36 jamur, dalam sentimeter. `kind` menunjukkan jenis setiap jamur. Kemiringan di skornya sependek di soal spam: peluangnya dikurangi yang seharusnya. `right` berisi yang seharusnya, dengan 1 di kolom jenis yang sebenarnya dan 0 di kolom lain.\n\nHitung `back` dari situ, dibagi jumlah barisnya. Lalu geser `W` dan `starts` satu langkah, dengan learning rate 0.1",
+          "`X` berisi ukuran topi dan batang dari 36 jamur, dalam sentimeter. `kind` menunjukkan jenis setiap jamur. Kemiringan di skornya sependek di soal spam: peluangnya dikurangi yang seharusnya. `right` berisi yang seharusnya, dengan 1 di kolom jenis yang sebenarnya dan 0 di kolom lain.\n\nHitung `back` dari situ, dibagi jumlah barisnya. Lalu geser `W` dan `starts` satu langkah, dengan learning rate 0,1 (di kode `0.1`)",
         cases: [
           "loop-nya cuma jalan 10 putaran",
           "loop-nya cuma jalan 100 putaran",
@@ -696,7 +696,7 @@ export const advanced: Pick<
       {
         title: "Bandingkan kesalahan di kedua sisi kota",
         prompt:
-          "Di `town.py` semua orang dapat pinjaman, jadi kita tahu siapa yang melunasi. Bank sungguhan tidak pernah tahu itu soal orang yang ditolak. `side` berisi 0 untuk sisi bukit dan 1 untuk sisi sungai, dan `paid` berisi 1 untuk orang yang melunasi. Modelnya bilang ya kalau `chance` 0.6 atau lebih.\n\nUntuk setiap sisi, cetak dua angka, dibulatkan 2 desimal: akurasinya, dan bagian dari orang yang melunasi yang ditolak modelnya",
+          "Di `town.py` semua orang dapat pinjaman, jadi kita tahu siapa yang melunasi. Bank sungguhan tidak pernah tahu itu soal orang yang ditolak. `side` berisi 0 untuk sisi bukit dan 1 untuk sisi sungai, dan `paid` berisi 1 untuk orang yang melunasi. Modelnya bilang ya kalau `chance` 0,6 atau lebih.\n\nUntuk setiap sisi, cetak dua angka, dibulatkan 2 desimal: akurasinya, dan bagian dari orang yang melunasi yang ditolak modelnya",
         cases: ["modelnya bilang ya mulai peluang 0,5"],
         hints: [
           "Angka pertama soal semua orang di satu sisi. Angka kedua cuma soal orang di sisi itu yang melunasi",
@@ -729,7 +729,7 @@ export const advanced: Pick<
       {
         title: "Beri setiap sisi threshold sendiri",
         prompt:
-          "Di sisi sungai, lebih sedikit orang yang sanggup melunasi, karena banjir mengambil pekerjaan mereka. Sekarang setiap sisi dapat threshold sendiri: 0.6 untuk sisi bukit dan 0.45 untuk sisi sungai. Jadi sisinya ikut menentukan keputusan, dengan sengaja dan terbuka.\n\nUntuk setiap sisi, cetak tiga angka, dibulatkan 2 desimal: bagian orang yang dapat ya, bagian dari mereka yang melunasi, dan bagian dari orang yang melunasi yang ditolak",
+          "Di sisi sungai, lebih sedikit orang yang sanggup melunasi, karena banjir mengambil pekerjaan mereka. Sekarang setiap sisi dapat threshold sendiri: 0,6 untuk sisi bukit dan 0,45 untuk sisi sungai. Jadi sisinya ikut menentukan keputusan, dengan sengaja dan terbuka.\n\nUntuk setiap sisi, cetak tiga angka, dibulatkan 2 desimal: bagian orang yang dapat ya, bagian dari mereka yang melunasi, dan bagian dari orang yang melunasi yang ditolak",
         cases: ["kedua sisi punya threshold yang sama, 0,6"],
         hints: [
           "Angka kedua adalah precision. Angka ketiga adalah sisanya kalau 1 dikurangi recall",

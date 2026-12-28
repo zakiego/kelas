@@ -666,7 +666,7 @@ export const htmlBasic: Pick<
       {
         title: "Buat ceritanya lebih enak dibaca",
         prompt:
-          "Di laptop, baris di halaman ini memanjang di seluruh layar. Tulis aturan untuk `main`: lebarnya tidak pernah lebih dari sekitar `60ch`, dan tinggi setiap baris 1,5 kali ukuran teksnya. Coba juga di HP, karena di situ tidak boleh ada yang keluar dari layar",
+          "Di laptop, baris di halaman ini memanjang di seluruh layar. Tulis aturan untuk `main`: lebarnya tidak pernah lebih dari sekitar `60ch`, dan tinggi setiap baris 1,5 kali ukuran teksnya (di CSS `1.5`). Coba juga di HP, karena di situ tidak boleh ada yang keluar dari layar",
         checks: [
           "Halamannya lebih lebar dari layar, jadi orang harus menggesernya ke samping",
           "Di laptop barisnya masih terlalu panjang, atau malah jadi pendek sekali",

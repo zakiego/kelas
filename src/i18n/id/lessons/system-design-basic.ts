@@ -127,7 +127,7 @@ export const basic: Pick<
       {
         title: "Hitung saat yang paling ramai",
         prompt:
-          "Tiket mulai dijual jam 10:00. Ada `buyers` pembeli, dan masing-masing mengirim `clicks` request. Sebagian request itu datang di `seconds` detik pertama. Bagian itu adalah `share`, jadi 0.5 berarti separuhnya. Tulis isi `busiest`: kembalikan rata-rata request per detik di detik-detik pertama itu",
+          "Tiket mulai dijual jam 10:00. Ada `buyers` pembeli, dan masing-masing mengirim `clicks` request. Sebagian request itu datang di `seconds` detik pertama. Bagian itu adalah `share`, jadi 0,5 berarti separuhnya. Tulis isi `busiest`: kembalikan rata-rata request per detik di detik-detik pertama itu",
         cases: [
           "request-nya datang lebih tersebar",
           "semua request datang dalam satu detik",
@@ -350,7 +350,7 @@ export const basic: Pick<
       {
         title: "Hitung peluang semua bagian jalan",
         prompt:
-          "Bagian yang jalan 9 dari 10 hari punya peluang 0.9. Kalau sebuah aplikasi butuh dua bagian seperti itu, keduanya harus jalan bersamaan, dan peluangnya 0.9 × 0.9 = 0.81. Di sini kita anggap rusaknya satu bagian tidak memengaruhi bagian lain. `parts` adalah daftar berisi peluang setiap bagian.\n\nTulis isi loop-nya, supaya `all` jadi peluang semuanya jalan. Baris terakhir mengubahnya jadi persen",
+          "Bagian yang jalan 9 dari 10 hari punya peluang 0,9. Kalau sebuah aplikasi butuh dua bagian seperti itu, keduanya harus jalan bersamaan, dan peluangnya 0,9 × 0,9 = 0,81. Di sini kita anggap rusaknya satu bagian tidak memengaruhi bagian lain. `parts` adalah daftar berisi peluang setiap bagian.\n\nTulis isi loop-nya, supaya `all` jadi peluang semuanya jalan. Baris terakhir mengubahnya jadi persen",
         cases: [
           "ada sepuluh bagian, dan masing-masing jalan 99 dari 100 hari",
           "bagiannya cuma satu",

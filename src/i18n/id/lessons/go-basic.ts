@@ -317,7 +317,7 @@ fmt.Println(jar) // 10`,
     blocks: [
       {
         title: "Int membuang angka di belakang koma",
-        body: "Di JavaScript, 7 dan 2.5 punya type yang sama. Di Go tidak. `int` untuk bilangan bulat, dan `float64` untuk angka desimal, yang di kode ditulis dengan titik. Go memilihnya dari cara kamu menulis nilainya: `7` jadi `int`, dan `2.5` jadi `float64`.\n\nKalau `int` dibagi `int`, hasilnya juga `int`, jadi semua angka di belakang koma dibuang. Di kode ini, 7 kue untuk 2 orang hasilnya 3, bukan 3,5.\n\nGo tidak mau menghitung variabel `int` dan variabel `float64` bersama-sama. Salah satunya harus diubah dulu. `float64(people)` memberimu angka yang sama sebagai `float64`, jadi `price * float64(people)` itu 2,5 × 2 = 5.",
+        body: "Di JavaScript, 7 dan 2,5 punya type yang sama. Di Go tidak. `int` untuk bilangan bulat, dan `float64` untuk angka desimal, yang di kode ditulis dengan titik. Go memilihnya dari cara kamu menulis nilainya: `7` jadi `int`, dan `2.5` jadi `float64`.\n\nKalau `int` dibagi `int`, hasilnya juga `int`, jadi semua angka di belakang koma dibuang. Di kode ini, 7 kue untuk 2 orang hasilnya 3, bukan 3,5.\n\nGo tidak mau menghitung variabel `int` dan variabel `float64` bersama-sama. Salah satunya harus diubah dulu. `float64(people)` memberimu angka yang sama sebagai `float64`, jadi `price * float64(people)` itu 2,5 × 2 = 5.",
         code: `cookies := 7
 people := 2
 fmt.Println(cookies / people) // 3
@@ -346,7 +346,7 @@ fmt.Println(price * float64(people)) // 5
       {
         title: "Rata-rata dengan desimal",
         prompt:
-          "Buat variabel `average`: rata-rata `total` per hari selama `days` hari. Angka di belakang koma harus tetap ada, jadi 17 dalam 2 hari hasilnya 8.5",
+          "Buat variabel `average`: rata-rata `total` per hari selama `days` hari. Angka di belakang koma harus tetap ada, jadi 17 dalam 2 hari hasilnya 8,5",
         cases: ["totalnya 10 dalam 4 hari"],
         hints: [
           "Kedua variabel itu int. Jadi 17 / 2 hasilnya 8, dan setengahnya sudah hilang",
@@ -416,7 +416,7 @@ fmt.Println(18 % 6)   // 0, pas sekali`,
       },
       {
         title: "Sprintf mengembalikan teksnya",
-        body: "`Printf` langsung mencetak teksnya, jadi kodemu tidak bisa memakainya untuk hal lain. Sering kali yang kamu butuhkan teksnya itu sendiri, misalnya untuk nama file, atau untuk dikembalikan dari function. Untuk itu ada `Sprintf`. Placeholder-nya sama, tapi `Sprintf` tidak mencetak apa-apa dan mengembalikan teks yang sudah jadi. Huruf S-nya dari string.\n\nDi kode ini, `%s-%d` diisi B dan 12, jadi `seat` berisi teks `B-12`. Baris berikutnya mencetaknya dengan `Println`.\n\nAngka di `%.1f` menentukan berapa digit di belakang koma. Di sini 1, jadi 4.0 ditulis `4.0`, bukan `4.00`.",
+        body: "`Printf` langsung mencetak teksnya, jadi kodemu tidak bisa memakainya untuk hal lain. Sering kali yang kamu butuhkan teksnya itu sendiri, misalnya untuk nama file, atau untuk dikembalikan dari function. Untuk itu ada `Sprintf`. Placeholder-nya sama, tapi `Sprintf` tidak mencetak apa-apa dan mengembalikan teks yang sudah jadi. Huruf S-nya dari string.\n\nDi kode ini, `%s-%d` diisi B dan 12, jadi `seat` berisi teks `B-12`. Baris berikutnya mencetaknya dengan `Println`.\n\nAngka di `%.1f` menentukan berapa digit di belakang koma. Di sini 1, jadi 4,0 ditulis `4.0`, bukan `4.00`.",
       },
       {
         title: "Buat nama file untuk foto",

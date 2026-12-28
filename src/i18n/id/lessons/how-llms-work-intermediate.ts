@@ -196,7 +196,7 @@ export const intermediate: Pick<
       {
         title: "Jangan tanya model kalau tidak ada halaman yang cocok",
         prompt:
-          "Selalu ada satu halaman dengan skor tertinggi, bahkan kalau yang ditanyakan soal bola. Tulis isi `reply` supaya cuma halaman dengan skor 0.3 atau lebih yang dihitung. Kalau ada, kembalikan hasil `ask` untuk pertanyaan dan halaman-halaman itu. Kalau tidak ada, kembalikan `Ask the front desk`, tanpa memanggil `ask`. Angka 0.3 kami dapat dengan mencoba beberapa pertanyaan, dan model embedding lain butuh angka lain",
+          "Selalu ada satu halaman dengan skor tertinggi, bahkan kalau yang ditanyakan soal bola. Tulis isi `reply` supaya cuma halaman dengan skor 0,3 (di kode `0.3`) atau lebih yang dihitung. Kalau ada, kembalikan hasil `ask` untuk pertanyaan dan halaman-halaman itu. Kalau tidak ada, kembalikan `Ask the front desk`, tanpa memanggil `ask`. Angka 0,3 kami dapat dengan mencoba beberapa pertanyaan, dan model embedding lain butuh angka lain",
         cases: [
           "halamannya tidak ada sama sekali",
           "tiap pertanyaan ke model ada tagihannya",
@@ -310,7 +310,7 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Minta JSON kalau jawabannya dibaca kode",
-        body: 'Kamu paham "Siap, berempat ya, mulai Jumat!", tapi kodemu tidak tahu bagian mana yang jumlah orang dan mana yang hari. Jadi minta model menjawab dengan isian yang tetap. Biasanya itu JSON: teks yang bentuknya seperti object JavaScript, dengan tanda kutip dua di sekeliling namanya.\n\nYang kamu terima masih berupa teks. `JSON.parse` mengubahnya jadi object sungguhan, jadi di kode di bawah `booking.people` hasilnya 4. Kalau teksnya bukan JSON, misalnya "Sure! Four people", `JSON.parse` melempar error. Itu bisa terjadi di jawaban mana pun, jadi kodemu harus siap.\n\n`Number.isInteger` memberi tahu apakah sebuah nilai bilangan bulat. Hasilnya `true` untuk 4, dan `false` untuk 2.5 atau teks.',
+        body: 'Kamu paham "Siap, berempat ya, mulai Jumat!", tapi kodemu tidak tahu bagian mana yang jumlah orang dan mana yang hari. Jadi minta model menjawab dengan isian yang tetap. Biasanya itu JSON: teks yang bentuknya seperti object JavaScript, dengan tanda kutip dua di sekeliling namanya.\n\nYang kamu terima masih berupa teks. `JSON.parse` mengubahnya jadi object sungguhan, jadi di kode di bawah `booking.people` hasilnya 4. Kalau teksnya bukan JSON, misalnya "Sure! Four people", `JSON.parse` melempar error. Itu bisa terjadi di jawaban mana pun, jadi kodemu harus siap.\n\n`Number.isInteger` memberi tahu apakah sebuah nilai bilangan bulat. Hasilnya `true` untuk 4, dan `false` untuk 2,5 atau teks.',
         code: '// yang ditulis model, jadi masih teks\nconst text = \'{ "people": 4, "day": "Friday" }\'\n\nconst booking = JSON.parse(text)\nconsole.log(booking.people) // 4\nconsole.log(Number.isInteger(booking.people)) // true, bilangan bulat\n\nJSON.parse("Sure! Four people") // melempar error',
       },
       {
@@ -328,10 +328,10 @@ export const intermediate: Pick<
         title: "Periksa nilai di dalam JSON",
         prompt:
           "Sebuah teks bisa saja JSON yang benar, tapi nilai di dalamnya salah. Tulis isi `isBooking`: kembalikan `true` kalau `people` bilangan bulat minimal 1 dan `day` salah satu dari `days`. Di semua kasus lain kembalikan `false`. `data` juga bisa `null`, karena itu yang kamu dapat di soal sebelumnya kalau teksnya bukan JSON",
-        cases: ["orangnya 0, atau 2.5, atau people berupa teks 3"],
+        cases: ["orangnya 0, atau 2,5, atau people berupa teks 3"],
         hints: [
           "Sebutkan dengan kata-katamu sendiri kapan sesuatu itu reservasi. Ada berapa hal yang harus benar?",
-          'Membaca field dari null melempar error, jadi cek null dulu. Lalu "four" atau 2.5 tidak mungkin jadi jumlah orang, jadi itu butuh pengecekan sendiri',
+          'Membaca field dari null melempar error, jadi cek null dulu. Lalu "four" atau 2,5 tidak mungkin jadi jumlah orang, jadi itu butuh pengecekan sendiri',
           "Return false untuk null. Lalu return Number.isInteger(data.people) && data.people >= 1 && days.includes(data.day)",
         ],
       },
@@ -605,7 +605,7 @@ export const intermediate: Pick<
       {
         title: "Pilih halaman untuk sebuah pertanyaan",
         prompt:
-          "Tiap halaman sudah punya `score` untuk pertanyaan ini. Dimas sudah mencoba beberapa pertanyaan, dan halaman dengan skor di bawah 0.4 hampir tidak pernah membantu, jadi jangan dipakai. Tulis isi `pick`: kembalikan daftar judul halaman terbaik, skor tertinggi di depan, paling banyak dua. Kalau tidak ada halaman yang cukup bagus, kembalikan daftar kosong",
+          "Tiap halaman sudah punya `score` untuk pertanyaan ini. Dimas sudah mencoba beberapa pertanyaan, dan halaman dengan skor di bawah 0,4 (di kode `0.4`) hampir tidak pernah membantu, jadi jangan dipakai. Tulis isi `pick`: kembalikan daftar judul halaman terbaik, skor tertinggi di depan, paling banyak dua. Kalau tidak ada halaman yang cukup bagus, kembalikan daftar kosong",
         cases: ["cuma satu halaman yang cukup dekat", "tidak ada yang dekat"],
         hints: [
           "Ada tiga hal yang terjadi pada daftarnya: sebagian halaman dibuang, sisanya diurutkan, dan cuma yang paling depan yang tinggal",

@@ -374,7 +374,7 @@ export const advanced: Pick<
       {
         title: "Hitung peluang halaman jadi lambat",
         prompt:
-          "Tulis isi `slowPage`. Sebuah halaman bertanya ke `parts` bagian sistem. Setiap bagian punya `chance` yang sama untuk cepat, misalnya 0.99, dan lambatnya satu bagian tidak ada hubungannya dengan yang lain.\n\nKembalikan peluang paling sedikit satu di antaranya lambat, berupa angka dari 0 sampai 1. `**` mengalikan sebuah angka dengan dirinya sendiri: `chance ** parts` adalah peluang semuanya cepat. Baris-baris terakhir mengubah jawabanmu jadi angka dari 100",
+          "Tulis isi `slowPage`. Sebuah halaman bertanya ke `parts` bagian sistem. Setiap bagian punya `chance` yang sama untuk cepat, misalnya 0,99, dan lambatnya satu bagian tidak ada hubungannya dengan yang lain.\n\nKembalikan peluang paling sedikit satu di antaranya lambat, berupa angka dari 0 sampai 1. `**` mengalikan sebuah angka dengan dirinya sendiri: `chance ** parts` adalah peluang semuanya cepat. Baris-baris terakhir mengubah jawabanmu jadi angka dari 100",
         cases: [
           "halamannya bertanya ke sepuluh bagian",
           "cuma 1 dari 1.000 jawaban yang lambat",
@@ -388,7 +388,7 @@ export const advanced: Pick<
       {
         title: "Cari p95 dari daftar waktu",
         prompt:
-          "Rata-rata menyembunyikan jawaban yang lambat. Jadi tim melihat p95: 95 dari 100 jawaban secepat waktu ini, atau lebih cepat. Untuk menemukannya, urutkan waktunya dari yang cepat ke yang lambat, lalu ambil yang ada di 95% dari depan. Dengan 20 waktu, itu yang ke-19.\n\nTulis isi `slowest`: `times` berisi waktunya, dan `share` adalah bagiannya, jadi 0.95 untuk p95. `[...times].sort((a, b) => a - b)` memberikan salinan yang terurut, dan `Math.ceil` membulatkan ke atas jadi angka bulat",
+          "Rata-rata menyembunyikan jawaban yang lambat. Jadi tim melihat p95: 95 dari 100 jawaban secepat waktu ini, atau lebih cepat. Untuk menemukannya, urutkan waktunya dari yang cepat ke yang lambat, lalu ambil yang ada di 95% dari depan. Dengan 20 waktu, itu yang ke-19.\n\nTulis isi `slowest`: `times` berisi waktunya, dan `share` adalah bagiannya, jadi 0,95 untuk p95. `[...times].sort((a, b) => a - b)` memberikan salinan yang terurut, dan `Math.ceil` membulatkan ke atas jadi angka bulat",
         cases: ["ada 20 waktu, dan yang dicari p95"],
         hints: [
           "Urutkan dulu salinan waktunya, dari yang cepat ke yang lambat",
