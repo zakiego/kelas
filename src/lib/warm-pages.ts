@@ -3,7 +3,8 @@ import { readSnapshot } from "@/hooks/use-progress"
 import { lessonsIn } from "@/i18n"
 import { readLang } from "@/i18n/lang"
 import { loadSteps } from "@/lessons/text"
-import { currentStats } from "@/lib/learner"
+import { homeStats } from "@/lib/learner"
+import { readTrack } from "@/lib/track"
 
 // The tabs together, then a lesson, which is the biggest.
 const PAGES = [
@@ -15,7 +16,8 @@ const PAGES = [
 // levels start loading when someone points at them.
 async function warmSteps() {
   const lang = readLang()
-  const { current } = currentStats(lessonsIn(lang).paths, readSnapshot())
+  const { paths, tracks } = lessonsIn(lang)
+  const { current } = homeStats(paths, tracks, readTrack(), readSnapshot())
   const next = current?.next
   if (next) await loadSteps(lang, current.path.slug, next.lesson.slug)
 }

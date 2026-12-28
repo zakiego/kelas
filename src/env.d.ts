@@ -50,6 +50,7 @@ declare module "virtual:react-file" {
   export const url: string
   // The half that draws on a server.
   export const server: string
+  export const ui: string
 }
 declare module "virtual:lesson-files" {
   import type { LevelSteps } from "@/lessons/text"

@@ -190,6 +190,7 @@ export const en = {
       "token-lab": "Try it",
       quiz: "Check",
       sort: "Sort it",
+      load: "Try it out",
       essay: "Explain it",
       code: "Write code",
       write: "Write it yourself",
@@ -453,6 +454,15 @@ export const en = {
     outside: "Your line is outside the chart",
     none: "There's no number to draw yet",
     real: "Real",
+    // Points of two kinds, with a border between them. One of `closer`, `further` and
+    // `same` can follow.
+    wrong: (n: string, all: string) =>
+      n === "0"
+        ? `All ${all} points are on the right side`
+        : `${n} of ${all} points on the wrong side`,
+    border: "Your border",
+    // The lowest place of the second curve. Its name comes from the lesson.
+    lowest: (curve: string, x: string) => `${curve}: lowest at ${x}`,
     line: "Your line",
     before: "Last run",
     steps: "Your steps",
@@ -596,6 +606,8 @@ export const en = {
       `There's no field called ${name}. A field gets its name from a label`,
     notOnScreen: (name: string) => `There's no ${name} on the screen`,
     ignoresOpen: () => "The dialog ignores open",
+    ignoresState: (part: string, state: string) =>
+      `The ${part} doesn't follow ${state} when that changes`,
     appendText: () => "appendChild needs an element, not text",
     insecureNone: () => "Browsers refuse a SameSite=None cookie without Secure",
     notHeader: (line: string) =>

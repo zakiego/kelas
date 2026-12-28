@@ -1,6 +1,7 @@
 import type { FigureName } from "@/components/lesson/figures/names"
 import type { Outcome } from "@/lib/git/look"
 import type { RepoView } from "@/lib/git/view"
+import type { Design, Goal, Knob, World } from "@/lib/load-sim"
 import type { Page } from "@/lib/page-check"
 
 export type CodeTest = { args: unknown[]; want: unknown }
@@ -199,9 +200,11 @@ export type WriteBlock = WriteStep &
     // read as whole messages then, and a js step gets a `fetch` that asks those servers.
     // Leave it empty when `sim` does it all. Not for steps with files.
     web?: string
-    // The component a jsx step shows, as JSX: "<Counter start={3} />". The learner can use
+    // The component a jsx or tsx step shows, as JSX: "<Counter start={3} />". The learner can use
     // it after every Run, and `sim` gets it as `app`, see src/lib/react/engine.ts.
     app?: string
+    // Imports that only `app` needs. The learner doesn't see them.
+    uses?: string
     // Without Strict Mode, for a step where drawing twice or starting an effect twice
     // would show.
     loose?: true
@@ -265,9 +268,17 @@ export type Plot = {
   // The part that shows, from left to right and from bottom to top.
   x: readonly [from: number, to: number]
   y: readonly [from: number, to: number]
-  points?: readonly (readonly [x: number, y: number])[]
+  // `kind` is 0 or 1, for points of two kinds.
+  points?: readonly (readonly [x: number, y: number, kind?: number])[]
+  // What the two kinds are called, 0 first. With `curves` these are the two curves.
+  kinds?: readonly [zero: string, one: string]
   // What to draw at each `x`, as code that runs after the step's own: "guess(x)".
-  line: string
+  line?: string
+  // Which kind the code sees at a place, as a chance from 0 to 1: "chance(x, y)". Draws
+  // the border at a half, and counts the points on the wrong side. Only in Python.
+  side?: string
+  // Two curves, as code that gives two lists of [x, y]. Only in Python.
+  curves?: string
   // The places the code has been, as code that gives a list of [x, y].
   walk?: string
   // One number for how far the line is from the points: the average miss, or the
@@ -298,11 +309,31 @@ export type SortBlock = OnDatabase &
     hint: string
   }
 
+// A design the learner changes and then puts under load. It's graded by what happens to
+// the people in it, see src/lib/load-sim.ts, so every design that holds is right.
+export type LoadBlock = {
+  kind: "load"
+  title: string
+  prompt: string
+  world: World
+  // The design it starts with. What isn't in `knobs` stays like this.
+  start: Design
+  // What can be changed, and to which values, from low to high.
+  knobs: Partial<Record<Knob, readonly number[]>>
+  // What has to hold, all at once.
+  goals: readonly Goal[]
+  // One design that does it. Only the knobs.
+  solution: Design
+  // Shown one per wrong try, like in a write step.
+  hints: [string, string, string]
+}
+
 export type Block =
   | WriteBlock
   | PageBlock
   | GitBlock
   | SortBlock
+  | LoadBlock
   | (OnDatabase &
       OnRepo & {
         kind: "read"

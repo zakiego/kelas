@@ -9,6 +9,8 @@ export type Last = { path: string; lesson: string }
 export type Snapshot = {
   progress: Partial<Record<string, number[]>>
   last: Last | null
+  // The account's id, when the steps are somebody's.
+  owner?: string
 }
 
 // How many steps each lesson has, by its progress key.
@@ -44,9 +46,13 @@ export function lessonId(key: string) {
 }
 
 // "2|AbCdEfGh|IjKlD.MnOpDB|AbCd": the finished lessons in one run, then the ones in
-// progress with their done steps (six to a character), then the last one opened.
+// progress with their done steps (six to a character), then the last one opened, then
+// whose it is.
 // Every character is valid in a cookie value without escaping.
-export function encodeSnapshot({ progress, last }: Snapshot, lessons = known) {
+export function encodeSnapshot(
+  { progress, last, owner = "" }: Snapshot,
+  lessons = known
+) {
   let finished = ""
   const started: string[] = []
   for (const [key, count] of lessons) {
@@ -67,6 +73,7 @@ export function encodeSnapshot({ progress, last }: Snapshot, lessons = known) {
     finished,
     started.join("."),
     lastKey && lessons.has(lastKey) ? lessonId(lastKey) : "",
+    encodeURIComponent(owner),
   ].join("|")
 }
 
@@ -76,7 +83,8 @@ export function decodeSnapshot(
 ): Snapshot {
   if (!raw?.startsWith("2|")) return decodeFirst(raw)
   const snap = emptySnapshot()
-  const [, finished = "", started = "", last = ""] = raw.split("|")
+  const [, finished = "", started = "", last = "", owner] = raw.split("|")
+  if (owner) snap.owner = decodeURIComponent(owner)
   const keys = new Map([...lessons.keys()].map((k) => [lessonId(k), k]))
 
   for (let at = 0; at < finished.length; at += ID) {

@@ -22,6 +22,14 @@ export const FIGURES = {
   snakes: ["two-tags", "mold", "squeeze"],
   typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
+  forecast: [
+    "windows",
+    "mushrooms",
+    "envelope",
+    "neighbors",
+    "by-heart",
+    "tomorrow",
+  ],
   llms: [
     "blocks",
     "next-block",
@@ -61,6 +69,7 @@ export const FIGURES = {
   pages: ["mobile", "market", "twins", "wall"],
   layout: ["notes", "string", "sign"],
   shapes: ["brackets", "line", "rooms", "door", "rounds", "rings"],
+  fair: ["booth", "queue", "one-book", "board", "two-books"],
   plans: ["window", "moving", "climb", "roads", "coins", "route"],
 } as const
 

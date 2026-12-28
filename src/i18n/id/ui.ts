@@ -184,6 +184,7 @@ export const ui: Ui = {
       "token-lab": "Coba",
       quiz: "Kuis",
       sort: "Kelompokkan",
+      load: "Coba jalankan",
       essay: "Jelaskan",
       code: "Tulis kode",
       write: "Tulis sendiri",
@@ -424,6 +425,12 @@ export const ui: Ui = {
     outside: "Garismu ada di luar grafik",
     none: "Belum ada angka untuk digambar",
     real: "Asli",
+    wrong: (n, all) =>
+      n === "0"
+        ? `Semua ${all} titik ada di sisi yang benar`
+        : `${n} dari ${all} titik ada di sisi yang salah`,
+    border: "Batasmu",
+    lowest: (curve, x) => `${curve}: paling rendah di ${x}`,
     line: "Garismu",
     before: "Tadi",
     steps: "Langkahmu",
@@ -557,6 +564,8 @@ export const ui: Ui = {
       `Tidak ada kolom isian bernama ${name}. Nama kolom datang dari label-nya`,
     notOnScreen: (name) => `Tidak ada ${name} di layar`,
     ignoresOpen: () => "Dialog-nya tidak mengikuti open",
+    ignoresState: (part, state) =>
+      `${part}-nya tidak ikut berubah saat ${state} berubah`,
     appendText: () => "appendChild butuh elemen, bukan teks",
     insecureNone: () => "Browser menolak cookie SameSite=None tanpa Secure",
     notHeader: (line) =>

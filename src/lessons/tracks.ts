@@ -155,6 +155,7 @@ export const tracks = [
         parts: [{ path: "passwords" }, { path: "jwt" }, { path: "auth" }],
       },
       { title: "Ship it", parts: [{ path: "testing" }] },
+      { title: "Grow", parts: [{ path: "system-design" }] },
     ],
   },
   {
@@ -169,7 +170,7 @@ export const tracks = [
       },
       {
         title: "Learn from examples",
-        parts: [{ path: "machine-learning" }],
+        parts: [{ path: "machine-learning", levels: ["basic"] }],
       },
       // The path after it is written in JavaScript.
       {
@@ -191,6 +192,10 @@ export const tracks = [
       {
         title: "Write Python for data",
         parts: [{ path: "python", levels: ["intermediate"] }],
+      },
+      {
+        title: "Trust the numbers",
+        parts: [{ path: "machine-learning", levels: ["intermediate"] }],
       },
     ],
   },

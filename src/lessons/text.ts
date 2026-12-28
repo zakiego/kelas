@@ -6,6 +6,8 @@ import { setGo } from "@/lib/go"
 import type { goKit } from "@/lib/go-kit"
 import type { gitKit } from "@/lib/git-kit"
 import { setGit } from "@/lib/git-steps"
+import { setLoadKit } from "@/lib/load"
+import type { loadKit } from "@/lib/load-kit"
 import { setPageKit } from "@/lib/page"
 import type { pageKit } from "@/lib/page-kit"
 import { setPython } from "@/lib/python"
@@ -15,7 +17,7 @@ import type { reactKit } from "@/lib/react-kit"
 import { setSql } from "@/lib/sql"
 import type { sqlKit } from "@/lib/sql-kit"
 import { english } from "./index"
-import { inBoth, inCode, type CodeLang } from "./in-code"
+import { canSwitch, inCode, type CodeLang } from "./in-code"
 import type { Block } from "./types"
 
 // The steps of one level in one language, with the figures it uses.
@@ -34,6 +36,8 @@ export type LevelSteps = {
   gitKit?: typeof gitKit
   // Only in a level with html steps.
   pageKit?: typeof pageKit
+  // Only in a level with load steps.
+  loadKit?: typeof loadKit
 }
 
 const loaded = new Map<string, LevelSteps["steps"]>()
@@ -64,6 +68,7 @@ export function loadSteps(
     if (got.goKit) setGo(got.goKit)
     if (got.gitKit) setGit(got.gitKit)
     if (got.pageKit) setPageKit(got.pageKit)
+    if (got.loadKit) setLoadKit(got.loadKit)
   })
 }
 
@@ -91,10 +96,10 @@ export function stepsOf(
   return mine
 }
 
-// Whether the learner can choose what to write in, anywhere in this lesson's level.
-export const hasBoth = (lang: Lang, path: string, lesson: string) =>
-  Object.values(loaded.get(`${lang}/${fileOf(path, lesson)}`) ?? {}).some(
-    inBoth
-  )
+// Whether the learner can choose what to write in.
+export const hasBoth = (lang: Lang, path: string, lesson: string) => {
+  const level = loaded.get(`${lang}/${fileOf(path, lesson)}`)
+  return !!level?.[lesson] && canSwitch(Object.values(level), level[lesson])
+}
 
 export const figureOf = (name: FigureName) => figures[name]

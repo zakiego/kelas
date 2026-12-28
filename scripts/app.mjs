@@ -9,7 +9,7 @@ import { loadPyodide } from "pyodide"
 import { startGo } from "./go/here.mjs"
 import { lessonFiles } from "./lessons/plugin.ts"
 import { pythonFiles } from "./python/build-lib.ts"
-import { reactFile, serverFile } from "./react/build.ts"
+import { reactFile, serverFile, uiFile } from "./react/build.ts"
 
 // Runs the app's worker source in a Node thread.
 globalThis.Worker = class extends EventTarget {
@@ -115,7 +115,7 @@ const pythonBoot = {
 // React comes straight from the build instead of over the network.
 globalThis.reactHere = async (half) => {
   if (offline) throw new Error("Failed to fetch")
-  return half === "server" ? serverFile() : reactFile()
+  return { browser: reactFile, server: serverFile, ui: uiFile }[half]()
 }
 const reactHere = {
   name: "react-here",

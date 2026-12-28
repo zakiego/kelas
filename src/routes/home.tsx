@@ -17,7 +17,10 @@ import { readTrack } from "@/lib/track"
 import { cn } from "@/lib/utils"
 
 export const Route = createFileRoute("/home")({
-  loader: () => ({ snapshot: readSnapshot(), track: readTrack() }),
+  loader: ({ context }) => ({
+    snapshot: readSnapshot(context.learner),
+    track: readTrack(),
+  }),
   head: ({ match }) => ({
     meta: [{ title: `${uiIn(match.context.lang).meta.home} · Kelas` }],
   }),
@@ -135,11 +138,12 @@ function Now({ stats, fresh }: { stats: PathStats; fresh: boolean }) {
 // follows, the next level or another path. Down the page on phones, across it from
 // sm up.
 function Track({ stats, after }: { stats: PathStats; after?: PathStats }) {
-  const { path, levels, next } = stats
+  const { path, next } = stats
   const at = stats.at!
   const t = useUi()
-  const up = levels.slice(levels.indexOf(at) + 1).find((l) => !l.passed)
-  const stops = at.lessons.length + (up || after ? 1 : 0)
+  // Another level of this path, and not another path.
+  const up = after?.path === path ? after.at : undefined
+  const stops = at.lessons.length + (after ? 1 : 0)
   // One row when it fits, else two even ones.
   const columns = stops > 8 ? Math.ceil(stops / 2) : stops
   const link =
@@ -230,21 +234,21 @@ function Track({ stats, after }: { stats: PathStats; after?: PathStats }) {
             </li>
           )
         })}
-        {(up || after) && (
+        {after && (
           <li className="relative flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
             {up ? (
               <span className="grid size-7 place-items-center rounded-lg bg-muted text-muted-foreground">
                 <LevelMark level={up.level.id} className="size-3.5" />
               </span>
             ) : (
-              <PathMark slug={after!.path.slug} className="size-7 rounded-lg" />
+              <PathMark slug={after.path.slug} className="size-7 rounded-lg" />
             )}
             <Link
               to="/paths/$path"
-              params={{ path: up ? path.slug : after!.path.slug }}
+              params={{ path: after.path.slug }}
               className={cn(link, "text-muted-foreground")}
             >
-              {up ? t.levels.names[up.level.id] : after!.path.title}
+              {up ? t.levels.names[up.level.id] : after.path.title}
             </Link>
           </li>
         )}

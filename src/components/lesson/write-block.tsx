@@ -39,7 +39,7 @@ import { pages } from "@/lib/page"
 import { python, usesNumpy } from "@/lib/python"
 import { react } from "@/lib/react"
 import { recover } from "@/lib/release"
-import { warmCounter, warmRunner } from "@/lib/run-code"
+import { isReact, warmCounter, warmRunner } from "@/lib/run-code"
 import { sql } from "@/lib/sql"
 import { readTable, type Table } from "@/lib/sql-table"
 import { warmTypes } from "@/lib/type-check"
@@ -448,7 +448,7 @@ export function WriteBlock({
         label={t.label}
         fileName={
           block.file ??
-          (page ? "index.html" : lang === "jsx" ? "App.jsx" : `main.${lang}`)
+          (page ? "index.html" : isReact(lang) ? `App.${lang}` : `main.${lang}`)
         }
         other={page && block.files?.map((f) => f.src).join("\n")}
         live={false}

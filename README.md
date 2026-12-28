@@ -10,7 +10,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 - **Tracks**: a goal, like Web developer or Security, made of stages. A path can be in many of them. They're at `/roadmap`.
 - **Paths and levels**: a path is one subject with up to three levels: Basic, Intermediate and Advanced. Any level can be started right away. Inside one, a lesson opens once the one before it is passed.
 - **Checkpoints**: every level ends with one small, real task. It's open from the start, so someone who knows the subject can pass it and move on.
-- **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, sort cards into groups, write a line or two of code from an empty editor, or explain it in your own words and have AI check it.
+- **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, sort cards into groups, change a design and send a crowd through it, write a line or two of code from an empty editor, or explain it in your own words and have AI check it.
 - **Pages in the browser**: an HTML and CSS step shows the learner's page next to the editor while they type, and what a screen reader says about it. The page is in a frame where nothing can run or load.
 - **A terminal in the browser**: in Git steps the learner types real commands. A small Git of our own answers like the real one, and a drawing of the commits and files moves along.
 - **Code in the browser**: JavaScript, TypeScript, Python, SQL, Go, React and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
@@ -31,7 +31,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check:lessons` checks the lessons (`--only=python` runs the code of one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), `pnpm check:sql` the SQL runner, `pnpm check:go` how Go runs, and `pnpm check:git` the small Git, next to the real one on your computer.
+`pnpm check:lessons` checks the lessons (`--only=python` runs the code of one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), `pnpm check:sql` the SQL runner, `pnpm check:go` how Go runs, `pnpm check:git` the small Git, next to the real one on your computer, and `pnpm check:home` what Home, the roadmap and the finish screens offer next for every goal.
 
 ## Add a path
 
@@ -46,6 +46,8 @@ What to write is in [docs/CURRICULUM.md](docs/CURRICULUM.md), and how to write i
 ### Progress never gets lost
 
 Progress is saved as `path/lesson` with step numbers, in the browser, a cookie and the account. So a live lesson never gains a step, and `released.json` holds what's live so the check can tell. When a lesson moves or gets another slug, give it `was: ["old-path/old-lesson"]`: the old link redirects, and its progress stays under the first address. `src/lib/learner.ts` works out what's open, passed and next.
+
+The browser's copy has an owner (`src/lib/owner.ts`): the account's id, or nobody's. Anything personal you keep in the browser has to go in `handOver()` too, which clears it on sign-out and when another account signs in. The server only takes and gives steps when the browser says whose they are and that's the one signed in.
 
 Changing the words of an existing step means changing both files. Text outside the lessons (buttons, error messages) is in `src/i18n/en.ts` and `src/i18n/id/ui.ts`. Get it with `useUi()`.
 
@@ -62,7 +64,7 @@ Progress is mirrored in the `kelas_progress` cookie, so the server can render it
 
 ### Step types
 
-Step types live in `src/lessons/types.ts`: `read`, `quiz`, `sort`, `write`, `hash-lab`, `token-lab`, `code` and `essay`. Which one to use is in [docs/AUTHORING.md](docs/AUTHORING.md#pick-the-step-type). For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, or for whole messages with `web`, see below. `page: true` gives a js step a stand-in `document` and `localStorage`. `visual: { kind: "plot" }` draws points and what the learner's code returns next to it, and `fold` hides the start of the given code when they've seen it before.
+Step types live in `src/lessons/types.ts`: `read`, `quiz`, `sort`, `write`, `load`, `hash-lab`, `token-lab`, `code` and `essay`. Which one to use is in [docs/AUTHORING.md](docs/AUTHORING.md#pick-the-step-type). For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, or for whole messages with `web`, see below. `page: true` gives a js step a stand-in `document` and `localStorage`. `visual: { kind: "plot" }` draws points and what the learner's code returns next to it: a `line`, a `walk`, or for Python also a border between two `kinds` of points (`side`) and two `curves`, and `fold` hides the start of the given code when they've seen it before.
 
 `work` runs a js step once more with a lot of data and counts its steps, so a right answer that does too much work isn't passed. A step is one round of a loop, one call of a function to itself, or one item a built-in goes through: `includes` that looks at 40 items is 40 steps, a sort is n times the halvings of n, and `push`, `get` and `has` are part of the round they're in. So the number is the same on every device. `data` makes the big list and is free. Every other loop counts, given code too. `enough` is what the solution takes, and the check counts it. `most` leaves room for other good ways. Past a million steps the code is stopped. The learner sees both numbers, and which built-in most steps were in. `count-steps.ts` puts the marks in with acorn, which is 35 KB and only loads on these steps, and `tally.ts` counts.
 
@@ -94,7 +96,7 @@ A js step with `tests` is about tests, not about output. `import { expect, test 
 
 `lang: "py"` runs real CPython, so what a lesson prints is what Python prints. A path with Python in it gets `src/lib/python-kit.ts` with its steps: the runner, the error messages, the names to suggest and the editor's keys. Other paths download none of it.
 
-- `import numpy` works in a step whose given code or solution has it, see `usesNumpy()` in `python.ts`. It's a download of its own, 2.1 MB, that starts when such a lesson opens. `scripts/python/build-lib.ts` gets it from Pyodide's address while building, checks its hash against the one in the `pyodide` package, and keeps only what a lesson can use. A Run waits for it before the clock starts, and when it can't come, Python itself still works and the try doesn't count.
+- `import numpy` works in a step whose given code or solution has it, see `usesNumpy()` in `python.ts`. It's a download of its own, 2.2 MB, that starts when such a lesson opens. `scripts/python/build-lib.ts` gets it from Pyodide's address while building, checks its hash against the one in the `pyodide` package, and keeps only what a lesson can use. A Run waits for it before the clock starts, and when it can't come, Python itself still works and the try doesn't count.
 - `files` gives a py step files it can open, or import when they end in `.py`. They're written again before every run, and what the code writes is gone after it.
 - Python itself is about 5 MB compressed: 3.4 MB for the engine, 1.4 MB for its library and 0.3 MB of JavaScript. `python-runner.ts` starts the download when a lesson with Python opens, so it's usually there before the first Run. It stays in the browser's cache, and the names only change with a new version.
 - `scripts/python/build-lib.ts` makes the library while building: only the modules a lesson may import, compiled already. A lesson that needs another one adds it to `MODULES`.
@@ -180,6 +182,7 @@ A path can be done in Python and in JavaScript, like machine learning. The learn
 - Time is the runner's clock, so a slow component has to use it up: `while (performance.now() < end) {}`. Then a slow draw takes as long on every device, and a transition gives way at the same moment.
 - A component that keeps drawing is stopped after 300 draws for one press.
 - `ssr` lets a server draw it first: `renderToString`, with no `window` or anything else of a browser around, and then React joins that page. Its own text is code that runs in between, for what only a browser knows. `app.first` is what the server said, and `app.matched()` whether both said the same. That half of React is another 54 KB, only for lessons that use it.
+- `lang: "tsx"` is the same with types and with the real ui-sdk, for the ui-sdk path. The parts it can import are listed in `src/lib/react/ui.ts`, another 49 KB that only those lessons download. `app.part("DialogTrigger")` finds a part, `app.state()` is the component's first piece of state, and `app.background()` reads its Tailwind background. When `app` needs an import the learner shouldn't see, put it in `uses`. A new version of ui-sdk in `package.json` is a new version in the lessons too, so run `pnpm check:lessons` and `pnpm check:react` after an upgrade.
 - Every step runs in Strict Mode. `loose` turns that off, where drawing or starting twice would only confuse the output.
 - What's in state is frozen after every draw, so changing it in place is an error. React itself says nothing then. The page a learner uses for real doesn't freeze anything.
 - `files` are other modules, and `web` gives the step a `fetch`, see below.
@@ -234,6 +237,27 @@ An `essay` step has a question, the key points a good answer must cover and a sa
 
 A `sort` step has a question, two or three `groups`, 4 to 7 `items` and a `hint`. `code` shows a snippet above the cards. An item is a situation (`text`, with `code` in backticks), the number of its group from 0 (`group`) and a reason (`why`). The translation holds the same groups, `text`, `why` and hint, in the same order. The first two wrong tries only say how many are right, and the second adds the hint. From the third on, each card is marked and shows its reason. So write a reason that explains the card without naming the group. The learner's cards are a draft like typed code, saved as one character a card.
 
+### Designs under load
+
+A `load` step has a design the learner changes, and a button that sends a crowd through it. It's graded by what happens to those people, so every design that holds is right.
+
+- `src/lib/load-sim.ts` is the simulation, without anything from the page. It follows every request through the parts, 20 times a second, and is done in a few milliseconds. All dice have a fixed seed, and the crowd has its own, so the same people come whatever the design is.
+- `world` is what can't be changed: how many come and when, what a server and a database can do, when people give up, what dies. `start` is the design to begin with, and `knobs` says what can be changed and to which values, from low to high. The comments above `KNOBS` and `World` explain each one.
+- `goals` are the numbers that have to hold, each at most `most`: `failed`, `wait`, `old`, `parts` and the others in `METRICS`. A new one needs its words in `src/components/lesson/load-words.ts`.
+- The words of a step are only its title, prompt and hints. Everything else on screen comes from `load-words.ts`.
+- `pnpm check:lessons` tries every design a step allows. The rules are in [docs/AUTHORING.md](docs/AUTHORING.md#questions).
+- It leaves things out on purpose: no network time, every request is as much work, and lines are strictly in order. A server does the work of people who already left, because a real one doesn't know that either.
+- A level with one gets `src/lib/load-kit.ts` with its steps. Other levels download none of it.
+
+```ts
+kind: "load",
+world: { seconds: 60, crowd: [[0, 20], [15, 150]], server: 100, db: 400, patience: 8 },
+start: { servers: 1 },
+knobs: { servers: [1, 2, 3, 4] },
+goals: [{ metric: "failed", most: 0 }, { metric: "parts", most: 4 }],
+solution: { servers: 2 },
+```
+
 ### A small web
 
 `web` gives an `http` or `js` step a web of its own, in `src/lib/web-lite.ts`: a browser with a cache, a CDN, servers, and pages on other sites. It's hidden code that sets things up with `$web`, and the comment above `WEB_RUNTIME` lists what `$web` has.
@@ -261,7 +285,7 @@ expected: "The next day: copy",
 
 A release renames the files in `/assets/`, and Safari never tries a failed `import()` again until the page reloads. So every lazy import in the browser can fail, and that failure is the app's, never the learner's:
 
-- Import it statically if it's small. The cookie, web, page and ui-sdk runners are 10 KB together, so they ship with the lesson.
+- Import it statically if it's small. The cookie, web and page runners are 10 KB together, so they ship with the lesson.
 - If it's big, start the download when the step opens, like `warmRunner` and `warmTypes`, not when the learner presses the button.
 - Never catch a failed import in the same place as an error in the learner's code. In the grader, let it throw: `gradeWrite` turns it into "offline", which shows no output, costs no try and gives no hint. `pnpm check:lessons` makes every lazy import in `src/lib` fail and checks this.
 - Call `recover()` from `src/lib/release.ts` when something the learner pressed couldn't load. It reloads the page only when the server answers and what they typed is saved. Code that runs by itself uses `recoverOnce()`, so it can't loop. Never reload from `vite:preloadError`: it also fires for downloads nobody waits for.

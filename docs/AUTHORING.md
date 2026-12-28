@@ -21,6 +21,7 @@ Ask what the learner does in their head. The step should ask for that and nothin
 - `write` when writing the code teaches something: a new sign, an order that matters, a piece they'll need again. It starts from an empty editor, and it's allowed to be hard.
 - `sort` when the answer is the same decision about several things: which of these is a label, which cookie comes along, which needs examples.
 - `quiz` when the answer is one decision with three or four believable options.
+- `load` when the answer is a design, and what happens to the people in it says if it's right. See [Designs under load](../README.md#designs-under-load).
 - `essay` when explaining it is the point.
 
 If the code is only a way to hand in the answer, it's not a `write` step. Typing `"rule"` and `"examples"` in an array in the right order is a chore, and so is a value copied from the text. A prediction ("what does this print?") is a quiz.
@@ -54,6 +55,7 @@ Swapping a `write` step for a choice never makes it easier. The options have to 
 - Never teach something that only works in SQLite. When Postgres or MySQL do it differently and it matters, say so in a few words.
 - When being quick is the point, give the step `work`: the answer runs again with a lot of data, and its steps are counted, see the README. Say in the prompt that it has to be quick, or a right answer that fails feels like a trick. Put a slow answer, other right ones and wrong ones in `scripts/tries` ✓, and leave room in `most` for every good way to write it.
 - A step where the learner writes tests needs `copies`: the same code with one mistake each, and at least one that's right but written another way when a test could look at the inside. The prompt has to promise everything a copy breaks, or a good test gets refused. Say what a copy does wrong the way a customer would ("9 cups get 5 off already"), because that's what they read when it slips through.
+- A `load` step starts from a design that fails, so there's something to fix ✓. The goals pull in two directions, for example enough servers and not too many parts, so turning everything up never passes ✓. At most 4 in 10 of all designs hold ✓, and the solution holds with other people too ✓. Say in the prompt what goes wrong, not which part to change, and let the wrong idea be the first thing they try.
 - Quiz options have to be things a real beginner would believe. Each wrong one is a known mistake, not a joke.
 - Spread the right answers over the positions. In a level with four quizzes or more, no position may hold more than 60% of them ✓.
 - Quizzes and sorting steps can be passed by trying, so they never carry a level alone.

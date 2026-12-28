@@ -117,6 +117,14 @@
       transform: scaleX(0.9);
     }
   }
+  @keyframes load-open {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
   @keyframes shimmer {
     from {
       background-position: 100% 0;

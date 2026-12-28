@@ -107,7 +107,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Testing Basic | JavaScript Intermediate |
 | Testing Intermediate | Testing Basic |
 | Deploys | How the web works Basic, Git Basic |
-| System design | How the web works, SQL Basic, Hash tables Basic |
+| System design Basic | How the web works Basic, SQL Basic, Hash tables Basic |
 | Machine learning Basic | Python Basic or JavaScript Basic |
 | Machine learning Intermediate | Machine learning Basic, Python Intermediate |
 | LLMs Intermediate | JavaScript Intermediate, LLMs Basic |
@@ -116,7 +116,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 
 ## What the steps can teach today
 
-The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `py`, `sql`, `go` or `http` in a worker with a time limit, shows an `html` page in a frame, or is a terminal with `git`. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
+The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `py`, `sql`, `go` or `http` in a worker with a time limit, shows an `html` page in a frame, or is a terminal with `git`. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
 
 | Path | Ready today? | Build first |
 | --- | --- | --- |
@@ -127,18 +127,18 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | How the web works | Yes. `http` steps read whole messages, and a small browser, CDN and server act on them. `js` steps have a `fetch` | Nothing |
 | React | Yes. `jsx` steps run real React on a small page in the worker, and the learner can use the component. No layout there, so nothing has a size | A server half for React Advanced, about pages that are drawn twice |
 | Build an API | Yes. Real requests go to the learner's function, and the answer is what's checked | Nothing |
-| ui-sdk | Yes | Nothing |
+| ui-sdk | Yes, the real library since 2026-12-28 | Nothing |
 | SQL | Yes. `sql` steps run on real SQLite, 0.5 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
 | Git | Yes. `git` steps are a terminal with a small Git of our own, that answers like the real one and draws the commits, the names and the three places a file is in. isomorphic-git was no use: it has no commands and needs a file system, and what Git prints is most of the work. `git bisect`, `rebase -i`, `add -p` and worktrees aren't in it | Nothing |
 | Algorithms | Yes. `work` on a `write` step counts steps, so "it gives the right answer but takes too many steps" can be told | Nothing |
 | Testing | Yes. `tests` on a `write` step runs a learner's tests on the code and on other copies of it, with `vi` for stand-ins and a clock to turn, see the README | Nothing |
-| System design | Yes, with small simulations in `js` and essays | Nothing |
+| System design | Yes. `load` steps put a crowd on a design the learner changes, next to `js` steps and essays | Nothing |
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
 | Passwords, Log in with another site, Passkeys | Live, with `js` steps and essays | Nothing |
 | Web attacks | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
 | Go | Yes, with the real Go compiler, 9.6 MB. Goroutines, channels, deadlocks, tests and an HTTP server work. One thread, so no `-race` | Nothing |
-| Python | Yes, in real CPython, with given files, and NumPy (2.1 MB more) on the steps that import it | Nothing |
-| Machine learning | Basic, yes, in Python and JavaScript: the `plot` drawing shows the points, the learner's line and how far off it is | For Intermediate: two kinds of points and the border between them in the same drawing |
+| Python | Yes, in real CPython, with given files, and NumPy (2.2 MB more) on the steps that import it | Nothing |
+| Machine learning | Basic and Intermediate, yes: the `plot` drawing shows points of two kinds, a line or a border, and two curves | For Advanced: three kinds of points, and a small picture made of numbers |
 | How LLMs work | Yes, with a tiny model in `js` and the real tokens of the `token-lab` step | Nothing |
 
 ## Paths
@@ -516,6 +516,10 @@ What writing it showed, all the agent's picks:
 
 What ui-sdk is, Compose a component, Default or controlled, Open a dialog, Style from state, Name every control, then Checkpoint: the settings dialog. One level is enough: the rest is in the library's own docs, and a lesson would only go stale. It needs React, so it comes after React Basic in the track.
 
+- 2026-12-28, the agent's pick on Zaki's go: the steps run the real ui-sdk on real React, and the learner can use the dialog and the switch. Before, a small copy of ours guessed what they would do. The questions and answers are the same, so progress stays.
+- One given line changed: the dialog in the last typed step of the checkpoint has `defaultOpen`, because nothing opens it and the real one stays closed.
+- The real library says more than the copy did. An input in a `label` has a name now, and ui-sdk's own warnings show, like a trigger without a name.
+
 ### How hashing works
 
 **Basic, live.** After this you can say what a hash proves and what it can't. Needs no code.
@@ -787,17 +791,35 @@ What writing it showed, all the agent's picks:
 - The wrong ideas it aims at, each with its own step: a `.then` in a test is waited for, an `expect` in a `catch` notices when nothing fails, everything should be a stand-in, `toHaveBeenCalled` checks who got the mail, green tests with stand-ins say something about the real service, a fake clock makes a slow test quick by itself, trying a flaky test again costs nothing.
 - Reviewers ran the lessons next to real Vitest. An `expect(...).rejects` without `await` is red there, so it is here too.
 
-### System design (new)
+### System design
 
-**Basic, next.** After this you can draw a small app and say what breaks first.
+One app through the whole path: Loket, which sells the tickets of a night fair and lets visitors share photos. The orchestrator thread asked for one app that grows and starts from something that really goes wrong. The rest is the agent's pick.
+
+**Basic, live.** After this you can draw a small app, work out roughly how busy it gets, and say what breaks first.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Boxes and arrows | An app, a database and what travels between them | Draw a shop |
-| Do the numbers | Work out requests per second roughly | Say if one server is enough |
-| Remember the answer | A cache trades fresh for fast | Pick what may be old |
-| What breaks first | Every part can fail | Name the weakest one |
-| Checkpoint: the photo app | | Draw it and defend it |
+| Who keeps what | A phone, a server and a database, and what each one remembers | Say what's gone when a server restarts |
+| How many a second | Only the busiest moment counts | Go from people a day to requests a second |
+| How much it keeps | What people save stays, and photos are big | Work out a year of storage, and say where it goes |
+| When the line grows | A little over what fits is a line that never ends | Say how long people wait, and leave room |
+| The slowest part | More servers don't help when they all wait for one thing | Find the bottleneck |
+| Start small | Every part is one more that can break | Say when one server and one database is right |
+| Remember the answer | A cache is quick and can be out of date | Pick what may be old, and for how long |
+| What breaks first | Take every part away once | Name the single points of failure |
+| A copy you've tried | A second database copies mistakes too | Test a backup, and say what's still lost |
+| Checkpoint: the photo wall | | Design it, put it under load and defend it |
+
+What writing it showed, all the agent's picks:
+
+- The plan had four lessons and now there are nine. "Do the numbers" was three ideas: how many, how much, and what happens when it doesn't fit. The bottleneck has its own lesson, because "add servers" is the most common wrong answer.
+- "Start small" is new. Without it a path about system design teaches that more is better. Every design step also has a limit on the number of parts, and turning everything up never passes.
+- Backups are in Basic. A second database looks like one, so the two are taught next to each other.
+- A step where you change a design and put a crowd on it does what `js` steps couldn't: try ten designs in a minute and see why each one fails. How it works is in the README under Designs under load.
+- The numbers of the fair (100 requests a server, 400 questions a database) are made up and say so. Real ones differ by a hundred times.
+- A senior engineer who read it found advice that would hurt in real life: putting a whole backup back over today's orders, a shared count that still sells a seat twice, and goals that punished spare room. The texts and the goals changed.
+
+Sources: Martin Fowler on [the microservice premium](https://martinfowler.com/bliki/MicroservicePremium.html). GitLab's [postmortem of January 31, 2017](https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/), for backups that failed without anyone hearing about it. Google's SRE book on [data integrity](https://sre.google/sre-book/data-integrity/) (a replica isn't a backup, and only a restore proves one) and on [cascading failures](https://sre.google/sre-book/addressing-cascading-failures/) (what overload does). [The Twelve-Factor App](https://12factor.net/processes) on what a server may remember.
 
 **Intermediate.** After this you can take a design from one server to many.
 
@@ -1020,22 +1042,40 @@ What the Python showed, also the agent's picks:
 
 Intermediate can use: rows as lists, `loss`, `start` and `per_size`, the split, and the baseline (always guessing the average). Its first lesson does the loss again in one line of NumPy. It still has to build: points of two kinds and a border in the `plot` drawing (see `Plot` in `types.ts`), and data where the classes overlap. It has to say that one test pile of two houses was only for practice, and that squared error isn't the only loss.
 
-**Intermediate.** After this you can tell a good model from one that only looks good.
+**Intermediate, live, in Python only.** After this you can tell a good model from one that only looks good.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Yes or no | Squeeze a number into a chance (logistic regression) | Turn a score into a chance |
+| Yes or no | Squeeze a score into a chance (logistic regression), and pay for being sure and wrong (log loss) | Train a small spam filter |
 | When 99% is bad | Rare things fool accuracy | Beat "always no" |
 | Precision and recall | Two ways to be wrong | Pick one for a spam filter and one for a health check |
-| Three piles | Choose with one pile, judge with another (validation) | Say why the test pile is opened once |
-| Where to cut | The threshold is your choice, not the model's | Move it, and see who pays |
+| Where to cut | The threshold is your choice, not the model's | Send the bill for a cut, and find the cheapest |
+| Three piles | Choose with one set, judge with another (validation) | Say why the test set is opened once |
 | Closest neighbors | Similar things are near, once the scales match | Write a nearest neighbor with NumPy. Lib |
-| Twenty questions | A tree asks the best question first | Pick the first question. Lib |
+| Twenty questions | A tree asks the best question first | Find that question. Lib |
 | Learned by heart | Overfitting: great on old data, bad on new | Read the two curves of a tree that grew too deep |
 | The answer leaked in | A feature from the future | Find the leak |
 | Checkpoint: who will leave | | Fix a model that's too good to be true |
 
-Forests and clustering (k-means) are cut from the first version. Both are worth a lesson once this level is live and people ask for more.
+What writing it showed, all the agent's picks:
+
+- Three piles comes after Where to cut, not before it. A validation set only makes sense once there's something to choose, and the cut is the first thing the learner chooses. The depth of a tree and the k in the checkpoint use it again.
+- Its best step is 50 models that flip coins. The best one is right 85% of the time on 20 people and 46.5% on 200 others. Nobody has to be told what the test set is for after that.
+- Our own validation curve was a lucky draw at first: 60 people, and new ones did better than old ones. An engineer who reviewed it found out by drawing 20,000 more. It has 300 now, and depth 3 is wrong about 26% there and 26% on 40,000 fresh ones. Do that check for every curve.
+- Check numbers in a story too. "Precision 0.98, 12 people found" can't exist, because 12 of 13 is 0.92.
+- The formulas for the slopes of log loss are given, and the learner works them out with NumPy. Where they come from is for Advanced (Slopes multiply).
+- The tree in `tree.py` is 40 lines with Gini, and finds the same as scikit-learn on the lesson's people. The learner writes the first question and the finished tree, never `grow`.
+- In the checkpoint a cut at 0.1 is cheapest, because a lost member costs 12 needless calls. Calling everybody is the baseline there: 205 against 80.
+- The other wrong ideas each have their own step: 0.7 means yes, raising the cut always raises precision, one pure group is enough, 40 more columns can't hurt, and splitting photos instead of patients.
+
+Forests and clustering (k-means) are cut from the first version. Both are worth a lesson once people ask for more.
+
+Advanced can use: `sigmoid`, log loss and its two slopes, `&` between checks, `chance(x, y)` with a border in the chart, two curves, the three sets, and `fit` and `predict` on a class. It needs, on top of that:
+
+- A chart where a hidden layer's border can bend, which is there, and three kinds of points for Many choices, which isn't.
+- A small picture made of numbers, for the digit in the checkpoint: 8 by 8 gray squares next to the code. scikit-learn's digits are that size (1,797 of them), so 200 fit in a file.
+- Training inside the 2 seconds a run gets. A network of 64, 16 and 10 with 300 rounds on 200 digits is well under that on a laptop, but measure it on a phone first.
+- Data that changes over time, for The world moves, and two groups with other base rates, for Who it fails. Both made up with fixed dice, like here.
 
 **Advanced.** After this you can build a small neural network and say what each part does.
 
@@ -1137,13 +1177,11 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
 3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic and Intermediate and Build an API Basic are live. Next to that: How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
+5. **On top of that.** NumPy and given files in the Python runner, Python Intermediate and Machine learning Intermediate, live. Testing Basic and Intermediate and Build an API Basic are live. Next to that: How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps**, live. Next: Git.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Real Go.** Live. Next: the rest of Go Basic, Intermediate and Advanced.
-10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Basic and Intermediate, Deploys.
-
-Left for later, until someone needs them: System design Advanced.
+10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Intermediate and Advanced (Basic is live), Deploys.
 
 That's 25 paths and about 365 lessons with their checkpoints.
