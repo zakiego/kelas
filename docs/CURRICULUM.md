@@ -725,18 +725,29 @@ Four more than planned (the agent's pick). Paging and asking once are the two th
 
 ### Git (new)
 
-**Basic, blocked by `git` steps.** After this you can save your work and undo a mistake without fear.
+**Basic, live.** After this you can save your work and undo a mistake without fear.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Save points | A commit is a picture of every file | Make one |
-| Choose what goes in | The staging area is a box you pack | Commit one of two changes |
-| What changed | `status`, `diff` and `log` answer three questions | Find out where you are |
+| Save points | A commit is a copy of the whole project, not a list of changes | Make one, also on your own computer |
+| Choose what goes in | The staging area is a tray, and a commit saves the tray | Commit one of two changes |
+| What changed | `status`, `diff` and `log` only look | Find out where you are, and read a minus |
+| Take it back | `restore` brings back the last save, and what was never saved is gone | Undo a change, also when it's staged |
+| Get an old version back | Every commit still has every file | Take one file out of last week |
+| Keep secrets out | Deleting a file doesn't take it out of the history | Say why a leaked key has to be replaced, and keep the next one out |
 | A line of its own | A branch is a name on a commit | Try something without breaking main |
-| Take it back | `restore` brings back the last save, and what was never saved is gone | Undo a change you didn't commit |
-| Bring it back | A merge joins two lines | Merge a branch |
-| Both changed it | A conflict asks you to decide | Solve one |
+| Bring it back | A merge changes the branch you're on | Merge a branch and remove its name |
+| Both changed it | A conflict asks you to decide | Solve one, or get out of it |
 | Checkpoint: the two features | | Ship one branch while the other waits |
+
+What writing it showed, all the agent's picks:
+
+- Two lessons more than the plan had. "I broke it three commits ago" and "I committed a password" are what people are really afraid of, and both follow from the first idea: every commit has every file.
+- Undoing comes before branches. Someone who can take a mistake back dares to try the rest.
+- The project is the site of a small café in plain text files, so nobody needs any code before it.
+- Real Git asks who you are before the first commit. That's the first wall on somebody's own computer, so the first lesson ends with it.
+- The wrong ideas it aims at, each with its own step: a commit holds what changed, Git saves while you type, the tray follows the folder, `git diff` shows everything, a deleted file is gone from the history, ten minutes on a public site don't count, a branch is a folder, `merge` changes the other branch, what's on top in a conflict is always `main`, `git add` checks if a conflict is solved.
+- Every step says when the way back is Start over, because a secret in a commit can't be repaired with one more commit.
 
 **Intermediate.** After this you can work with a team and rescue lost work.
 
@@ -1197,7 +1208,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** NumPy and given files in the Python runner, Python Intermediate and Machine learning Intermediate, live. Testing Basic and Intermediate and Build an API Basic are live. How LLMs work Basic can be done in Python too. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
-7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps**, live. Next: Git.
+7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic are live. Next: Git Intermediate.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
 10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Intermediate and Advanced (Basic is live), Deploys.
