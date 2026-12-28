@@ -173,11 +173,13 @@ export function takeBack(
     inStage: boolean
     inFolder: boolean
     side?: Side
+    // The old checkout only brings files, and never takes one away.
+    only?: boolean
   }
 ) {
-  const { from, inStage, inFolder, side } = to
+  const { from, inStage, inFolder, side, only } = to
   const files = from ?? repo.index
-  const known = [...repo.index.keys(), ...repo.clashes.keys()]
+  const known = only ? [] : [...repo.index.keys(), ...repo.clashes.keys()]
   badPath(specs, from ? [...files.keys(), ...known] : known)
   const chosen = matcher(specs)
   const paths = [...new Set([...files.keys(), ...known])].filter(chosen).sort()
@@ -193,9 +195,11 @@ export function takeBack(
       )
     folder.files.set(p, text!)
   }
+  let changed = torn.length
   for (const p of paths) {
     if (torn.includes(p)) continue
     const text = files.get(p)
+    if (folder.files.get(p) !== text) changed++
     if (inStage) {
       repo.clashes.delete(p)
       if (text === undefined) repo.index.delete(p)
@@ -206,7 +210,7 @@ export function takeBack(
       else folder.files.set(p, text)
     }
   }
-  return paths.length
+  return changed
 }
 
 export function restore(ctx: Ctx, args: string[]) {

@@ -33,6 +33,9 @@ export type NoteKey =
   | "outside"
   | "folder"
   | "dollar"
+  | "prompt"
+  | "number"
+  | "quotes"
 export type Note = { key: NoteKey; args: string[] }
 
 export type Ctx = {
@@ -221,7 +224,9 @@ export function find(repo: Repo, text: string): string | undefined {
     const count = n === "" ? 1 : Number(n)
     if (sign === "^") {
       if (count) id = commitAt(repo, id)?.parents[count - 1]
-    } else for (let i = 0; i < count; i++) id = commitAt(repo, id)?.parents[0]
+    } else
+      for (let i = 0; id !== undefined && i < count; i++)
+        id = commitAt(repo, id)?.parents.at(0)
   }
   return id && repo.commits.has(id) ? id : undefined
 }
@@ -239,43 +244,64 @@ export const mustFind = (repo: Repo, text: string) =>
 const clean = (path: string) =>
   path.replace(/^(?:\.\/)+/, "").replace(/\/+$/, "")
 
-// Says yes to the files somebody means: a file, a folder, everything, or a pattern.
+// Says yes to the files somebody means: a file, a folder, everything, or a pattern. One
+// that starts with :! leaves files out.
+const isOut = (spec: string) => /^:[!^]/.test(spec)
+function oneMatcher(spec: string) {
+  if (/^:[^!^]/.test(spec)) cant("pathMagic")
+  const path = clean(isOut(spec) ? spec.slice(2) : spec)
+  if (path === "." || path === "") return () => true
+  const glob = /[*?[]/.test(path) ? pattern(path, true) : undefined
+  return (file: string) =>
+    file === path || file.startsWith(`${path}/`) || !!glob?.(file)
+}
 export function matcher(specs: string[]) {
-  const tests = specs.map((spec) => {
-    const path = clean(spec)
-    if (path === "." || path === "") return () => true
-    const glob = /[*?[]/.test(path) ? pattern(path, true) : undefined
-    return (file: string) =>
-      file === path || file.startsWith(`${path}/`) || !!glob?.test(file)
-  })
-  return (file: string) => tests.some((t) => t(file))
+  const take = specs.filter((s) => !isOut(s)).map(oneMatcher)
+  const leave = specs.filter(isOut).map(oneMatcher)
+  return (file: string) =>
+    (!take.length || take.some((t) => t(file))) && !leave.some((t) => t(file))
 }
 // The ones that mean no file at all.
 export const missed = (specs: string[], files: Iterable<string>) => {
   const all = [...files]
-  return specs.filter((s) => !all.some(matcher([s])))
+  return specs.filter((s) => !isOut(s) && !all.some(matcher([s])))
 }
 
 // --- Ignored files ---
 
 export function ignoring(files: Files) {
-  const rules = (files.get(".gitignore") ?? "")
-    .split("\n")
-    .map((l) => l.trimEnd())
-    .filter((l) => l && !l.startsWith("#"))
-    .map((l) => {
-      const not = l.startsWith("!")
-      const body = not ? l.slice(1) : l
-      const dir = body.endsWith("/")
-      const bare = body.replace(/^\/|\/$/g, "")
-      const here = body.slice(0, -1).includes("/")
-      return { not, dir, test: pattern(bare), here }
+  // A list counts for its own folder and what's in it, and the deepest one decides.
+  const rules = [...files.keys()]
+    .filter((p) => p === ".gitignore" || p.endsWith("/.gitignore"))
+    .sort((a, b) => a.length - b.length)
+    .flatMap((list) => {
+      const root = list.slice(0, -".gitignore".length)
+      return files
+        .get(list)!
+        .split("\n")
+        .map((l) => l.trimEnd())
+        .filter((l) => l && !l.startsWith("#"))
+        .map((l) => {
+          const not = l.startsWith("!")
+          const body = not ? l.slice(1) : l
+          return {
+            root,
+            not,
+            dir: body.endsWith("/"),
+            test: pattern(body.replace(/^\/|\/$/g, "")),
+            here: body.slice(0, -1).includes("/"),
+          }
+        })
     })
+  if (!rules.length) return () => false
   const hit = (path: string, isDir: boolean) => {
     const name = path.slice(path.lastIndexOf("/") + 1)
-    return rules
-      .filter((r) => (!r.dir || isDir) && r.test.test(r.here ? path : name))
-      .at(-1)
+    return rules.findLast(
+      (r) =>
+        path.startsWith(r.root) &&
+        (!r.dir || isDir) &&
+        r.test(r.here ? path.slice(r.root.length) : name)
+    )
   }
   return (path: string) => {
     const parts = path.split("/")
@@ -332,7 +358,12 @@ export const nameHead = (repo: Repo) => {
 
 // --- Going to other files ---
 
-export type Blocked = { changed: string[]; untracked: string[] }
+// Files with something staged, with something that isn't, and ones Git doesn't know.
+export type Blocked = {
+  changed: string[]
+  edited: string[]
+  untracked: string[]
+}
 
 // Brings the staging area and the folder from one commit to another. What wasn't saved
 // comes along when it's about other files, and stops it when it isn't. Nothing changes
@@ -342,8 +373,9 @@ export function switchFiles(
   from: Files,
   to: Files
 ): Blocked | undefined {
-  const blocked: Blocked = { changed: [], untracked: [] }
+  const blocked: Blocked = { changed: [], edited: [], untracked: [] }
   const set: [string, string | undefined][] = []
+  const ignored = ignoring(folder.files)
   const paths = [...new Set([...from.keys(), ...to.keys()])].sort()
   for (const path of paths) {
     const [h, t] = [from.get(path), to.get(path)]
@@ -351,12 +383,13 @@ export function switchFiles(
     if (h === t || i === t) continue
     if (i !== h) blocked.changed.push(path)
     else if (i === undefined) {
-      if (w !== undefined) blocked.untracked.push(path)
+      // Git thinks nothing of a file you told it to ignore, and writes over it.
+      if (w !== undefined && !ignored(path)) blocked.untracked.push(path)
       else set.push([path, t])
-    } else if (w !== i && w !== undefined) blocked.changed.push(path)
+    } else if (w !== i && w !== undefined) blocked.edited.push(path)
     else set.push([path, t])
   }
-  if (blocked.changed.length || blocked.untracked.length) return blocked
+  if (Object.values(blocked).some((all) => all.length)) return blocked
   for (const [path, text] of set) put({ repo, folder }, path, text)
 }
 
@@ -388,17 +421,19 @@ export function force(
 
 const list = (paths: string[]) => paths.map((p) => `\t${p}`)
 export const refuse = (
-  { changed, untracked }: Blocked,
+  { changed, edited, untracked }: Blocked,
   by: "checkout" | "merge",
   then: string
 ) => [
-  ...(changed.length
-    ? [
-        `error: Your local changes to the following files would be overwritten by ${by}:`,
-        ...list(changed),
-        `Please commit your changes or stash them before you ${then}.`,
-      ]
-    : []),
+  ...[changed, edited].flatMap((all) =>
+    all.length
+      ? [
+          `error: Your local changes to the following files would be overwritten by ${by}:`,
+          ...list(all),
+          `Please commit your changes or stash them before you ${then}.`,
+        ]
+      : []
+  ),
   ...(untracked.length
     ? [
         `error: The following untracked working tree files would be overwritten by ${by}:`,
