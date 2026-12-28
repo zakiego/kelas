@@ -301,5 +301,14 @@
   "react/server-components": 5,
   "react/suspense": 5,
   "react/typing-first": 5,
-  "react/what-a-draw-is": 5
+  "react/what-a-draw-is": 5,
+  "testing/ask-the-stand-in": 4,
+  "testing/checkpoint-intermediate": 5,
+  "testing/order-a-storm": 5,
+  "testing/pass-it-in": 5,
+  "testing/sometimes-red": 5,
+  "testing/timers": 4,
+  "testing/turn-the-clock": 4,
+  "testing/wait-for-it": 6,
+  "testing/where-parts-meet": 6
 }

@@ -1,4 +1,5 @@
 import { definePath } from "../types"
+import { intermediate } from "./testing-intermediate"
 
 // The first lines of a test file.
 const using = (what: string, file: string) =>
@@ -1332,5 +1333,6 @@ test("a card below 0 stops", () => {
         },
       ],
     },
+    intermediate,
   ],
 })
