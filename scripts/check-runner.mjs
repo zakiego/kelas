@@ -57,6 +57,21 @@ const ORDER = {
   "all with ready values, in turns": `
     Promise.all([1, Promise.resolve(2)]).then(() => console.log("all"))
     Promise.resolve().then(() => console.log(1)).then(() => console.log(2)).then(() => console.log(3)).then(() => console.log(4))`,
+  "bodies are read before a timer": `
+    ${wait}
+    wait(50, "timer").then((v) => console.log(v))
+    const all = async () => { for (const n of [1, 2, 3, 4, 5, 6]) {
+      const body = JSON.stringify({ n })
+      const { n: got } = await new Request("https://a.example", { method: "POST", body }).json()
+      console.log(got, await new Response(body).text())
+    } }
+    all()`,
+  "a body that needs a timer": `
+    ${wait}
+    const body = new ReadableStream({
+      async start(c) { await wait(20); c.enqueue(new TextEncoder().encode("late")); c.close() },
+    })
+    new Response(body).text().then((v) => console.log(v))`,
   "a failure in all": `
     ${wait}
     const no = async () => { await wait(5); throw new Error("no") }

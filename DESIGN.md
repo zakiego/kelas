@@ -124,6 +124,9 @@ Glossary, the same in every path:
 | ring (of a search) | lingkaran |
 | window (over a list) | jendela |
 | stop (on a route) | tujuan |
+| clerk, capsule, tube (of the post room) | petugas, kapsul, tabung |
+| get around (a check) | mengakali, never melewati: that's also to pass through |
+| stranger (someone unknown) | orang tak dikenal, never orang asing: that's a foreigner |
 
 Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, HTML, CSS, tag, element names, attribute names, placeholder, label (of a field), class, selector, padding, margin, border, flex, layout, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
 
@@ -545,4 +548,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Skew: nobody writes over anything, and still the shop is empty. The rule hangs on the wall, because that's the thing the database doesn't know about.
   - The last two have two people at once, which one SQLite can't do. The text next to them says it's a drawing. Never let one of these look like a real run.
   - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that every search has its eyes, so the looks can be compared, the notes say `5-1=4` and "1 less" because -1 looked like a stock, and Budi's old answer gets a cross before he looks again.
+- 2026-12-28, API scenes: four drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a post room inside a coral reef, in `reef-world.tsx`. The path itself is amber (hue 70), because SQL already has coral. The server is an octopus with a clerk's cap, at the end of a glass tube. Requests and answers travel in a brass capsule, so the clerk only knows what's in it and never sees who sent it. That's the idea people miss most.
+  - Customers are fish: Ana is blue and Budi is green, like their browsers in the web scenes. The grey pike is whoever doesn't use the form. He isn't a hacker with tools, he just puts a capsule in the open end of the tube.
+  - Facts the drawings must keep: the form works, it only isn't the one way in. In the open wall, what leaks is the error text itself, and the number on the visitor's note is the same as in the log. With the invoice, the first question has a check mark every time, and only the second one is missing.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all four. After that the answer is seen going up the tube, the slip hangs next to the rule it breaks, and Ana is in the picture when her invoice goes to somebody else.
 - 2026-12-28, ui-sdk on the learner's page: ui-sdk has no look, so the page gives its switch, dialog and icon buttons a plain one (`live-css.ts`). The dialog opens under its button, so the button's own color stays in sight. The agent's pick, not Zaki's.
