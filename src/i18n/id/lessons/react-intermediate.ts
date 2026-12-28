@@ -247,7 +247,7 @@ export const intermediate: Pick<
         hints: [
           "Ini function dengan satu pengecekan di dalamnya, dibungkus useEffectEvent",
           "Dia menerima teksnya dari chat, dan boleh membaca muted, karena dia selalu melihat yang terbaru",
-          "const onMessage itu useEffectEvent dengan function di dalamnya. Function itu menerima text, dan memanggil play(text) kalau muted false",
+          "const onMessage itu useEffectEvent dengan function di dalamnya. Function itu menerima teksnya, dan memanggil play(text) kalau muted false",
         ],
       },
     ],
@@ -297,9 +297,9 @@ export const intermediate: Pick<
         prompt:
           "Versi lamanya menyimpan `shown` di state dan mengisinya di sebuah effect. Jadi tiap huruf menggambar halamannya dua kali, dan yang pertama masih dengan daftar lama. Buat `shown` tanpa state dan tanpa effect: nama-nama yang mengandung `text`",
         hints: [
-          "names dan text dua-duanya ada saat menggambar",
+          "Daftar nama dan teksnya dua-duanya ada saat menggambar",
           "Satu baris dengan filter cukup",
-          "Sebuah const shown, dengan names.filter untuk nama yang includes text",
+          "Sebuah const shown, dengan names.filter untuk nama yang mengandung teksnya",
         ],
       },
       {
@@ -345,7 +345,7 @@ export const intermediate: Pick<
         cases: ["server-nya sibuk"],
         hints: [
           "Memuat halaman bukan tekanan tombol. Datanya harus datang karena component-nya ada di layar",
-          "then menerima dua function: satu untuk jawabannya, dan satu untuk kalau gagal. Function async dengan try dan catch di dalam effect juga bisa",
+          "Method .then menerima dua function: satu untuk jawabannya, dan satu untuk kalau gagal. Function async dengan try dan catch di dalam effect juga bisa",
           'Di dalam useEffect dengan daftar kosong: loadOrders().then dengan function yang menyimpan { is: "done", orders }, dan satu lagi yang menyimpan { is: "failed", error }',
         ],
       },
@@ -408,7 +408,7 @@ export const intermediate: Pick<
         hints: [
           "Effect untuk teks yang lama dibersihkan saat teksnya berubah. Itu saatnya memberi tahu dia",
           "Bentuknya sama seperti di langkah bacaan. Variabel di dalam effect milik satu kali jalan itu saja",
-          "Di dalam useEffect: let old = false. search(text).then mengecek old sebelum setResults. Return function yang mengubah old jadi true. Daftarnya berisi text",
+          "Di dalam useEffect: let old = false. search(text).then mengecek old sebelum setResults. Return function yang mengubah old jadi true. Daftarnya berisi teksnya",
         ],
       },
       {
@@ -522,8 +522,8 @@ export const intermediate: Pick<
           "`Text` mendengarkan `Lang`. Taruh `Text` dan `Footer` di halaman, supaya semuanya menerima bahasa dari state `lang`, juga setelah tombolnya ditekan",
         hints: [
           "Harus ada yang memancarkan isi lang ke semua yang ada di bawahnya",
-          "Context dipakai sebagai tag, dengan nilainya di sana, mengelilingi semua yang harus mendengar. Text minta dua kata",
-          'Sebuah Lang dengan value={lang}. Di dalamnya sebuah Text dengan en="Hello" dan id="Halo", lalu Footer-nya',
+          "Context dipakai sebagai tag, dengan nilainya di sana, mengelilingi semua yang harus mendengar. Component teksnya minta dua kata",
+          'Sebuah Lang dengan value={lang}. Di dalamnya component teksnya dengan en="Hello" dan id="Halo", lalu Footer-nya',
         ],
       },
       {
@@ -541,7 +541,7 @@ export const intermediate: Pick<
         prompt:
           "Sebelum memakai context, lihat dulu siapa yang benar-benar butuh. `Layout` cuma mengoper `user` ke `Menu`. Tulis yang dikembalikan `Page`, supaya `Layout` tidak pernah mendengar soal user: taruh `Menu` di dalamnya",
         hints: [
-          "Page punya user-nya, dan dia juga bisa membuat Menu-nya",
+          "Yang di paling atas punya user-nya, dan dia juga bisa membuat Menu-nya",
           "Layout menampilkan apa pun yang ada di antara tag-nya. Kamu melakukan ini dengan Box di Dasar",
           "return sebuah Layout, dan di antara tag-nya sebuah Menu dengan user={user}",
         ],

@@ -40,36 +40,40 @@ const Socket = ({
       stroke={ink.dark}
       strokeWidth={2}
     />
-    <Label at={[0, 20]} size={12.5} fill={ink.dark}>
+    <Label at={[0, -27]} size={12.5} fill={ink.dark}>
       {name}
     </Label>
-    <circle cy={-10} r={13} fill={ink.rule} stroke={ink.dark} strokeWidth={2} />
-    <circle cx={-4.5} cy={-10} r={2.4} fill={ink.dark} />
-    <circle cx={4.5} cy={-10} r={2.4} fill={ink.dark} />
+    <circle cy={4} r={13} fill={ink.rule} stroke={ink.dark} strokeWidth={2} />
+    <circle cx={-4.5} cy={4} r={2.4} fill={ink.dark} />
+    <circle cx={4.5} cy={4} r={2.4} fill={ink.dark} />
     {/* The lamp says that somebody is connected. */}
     <circle
-      cy={-34}
+      cx={24}
+      cy={-8}
       r={5}
       fill={ink.rule}
       stroke={ink.dark}
       strokeWidth={1.6}
     />
-    <Move to={[0, -34]} show={on} delay={delay}>
+    <Move to={[24, -8]} show={on} delay={delay}>
       <circle r={12} fill={ink.shine} opacity={0.55} />
       <circle r={5} fill={ink.gold} stroke={ink.dark} strokeWidth={1.6} />
     </Move>
   </>
 )
 
-const Plug = () => (
+// Its cord comes in from below. In a socket nobody sees the pins.
+const Plug = ({ out }: { out?: boolean }) => (
   <>
+    {out && (
+      <path
+        d="M-4-9v-7M4-9v-7"
+        stroke={ink.dark}
+        strokeWidth={2.6}
+        strokeLinecap="round"
+      />
+    )}
     <rect x={-9} y={-9} width={18} height={18} rx={5} fill={ink.balloon} />
-    <path
-      d="M-4 9v5M4 9v5"
-      stroke={ink.dark}
-      strokeWidth={2.4}
-      strokeLinecap="round"
-    />
   </>
 )
 
@@ -97,7 +101,7 @@ function CordScene({ at, wide }: SceneProps) {
   const t = useWords().cord
   const w = wide ? 540 : 320
   const floor = wide ? 196 : 232
-  const [phone, a, b, y] = wide ? [92, 270, 420, 84] : [58, 158, 262, 72]
+  const [phone, a, b, y] = wide ? [92, 270, 420, 84] : [58, 158, 262, 84]
   const from = [phone + 20, floor - 34] as const
   const curve = (x: number, end: number) =>
     `M${from[0]} ${from[1]}C${from[0] + 60} ${floor + 22} ${x} ${floor + 10} ${x} ${end}`
@@ -113,19 +117,26 @@ function CordScene({ at, wide }: SceneProps) {
       <g transform={at0([b, y])}>
         <Socket name={t.b} on={inB} delay={inB ? 500 : 0} />
       </g>
-      <Cord d={curve(a, y + 6)} show={inA} />
-      {/* Pulled out, it lies on the floor for a moment. */}
-      <Cord
-        d={`M${from[0]} ${from[1]}C${from[0] + 40} ${floor + 24} ${a - 60} ${floor + 26} ${a - 8} ${floor + 16}`}
-        show={at === 2}
-      />
-      <Cord d={curve(b, y + 6)} show={inB} delay={inB ? 300 : 0} />
-      <Move to={at === 2 ? [a, floor + 14] : [a, y - 8]} show={at < 3}>
-        <g transform={at === 2 ? "rotate(80)" : undefined}>
-          <Plug />
-        </g>
+      <Cord d={curve(a, y + 20)} show={inA} />
+      {/* A paw pulls it out, before the other one goes in. */}
+      <Cord d={curve(a, y + 66)} show={at === 2} />
+      <Cord d={curve(b, y + 20)} show={inB} delay={inB ? 300 : 0} />
+      <Move to={at === 2 ? [a, y + 56] : [a, y + 6]} show={at < 3}>
+        <Plug out={at === 2} />
       </Move>
-      <Move to={[b, y - 8]} show={inB} delay={inB ? 300 : 0}>
+      <Move to={at === 2 ? [a, y + 58] : [a + 60, y + 190]} show={at === 2}>
+        <path
+          d={`M8-9Q-8-11-12-3-11 8 2 9L${wide ? "90 130H130" : "60 160H96"}L14-4Q13-8 8-9Z`}
+          fill={ink.cat}
+        />
+        <path
+          d="M-6-6v6M0-8v6"
+          stroke={ink.dark}
+          strokeWidth={1.6}
+          strokeLinecap="round"
+        />
+      </Move>
+      <Move to={[b, y + 6]} show={inB} delay={inB ? 300 : 0}>
         <Plug />
       </Move>
       {/* The phone says which room it's on. */}
@@ -138,9 +149,19 @@ function CordScene({ at, wide }: SceneProps) {
           strokeLinecap="round"
         />
         <rect x={-38} y={-33} width={76} height={9} rx={3} fill={ink.wood} />
-        <rect x={-25} y={-88} width={50} height={56} rx={8} fill={ink.dark} />
-        <rect x={-20} y={-82} width={40} height={40} rx={4} fill={ink.white} />
-        <Label at={[0, -58]} size={12} fill={ink.dark}>
+        <path
+          d="M-30-34Q-28-62-14-66H14Q28-62 30-34Z"
+          fill={ink.beret}
+          stroke={ink.dark}
+          strokeWidth={1.8}
+          strokeLinejoin="round"
+        />
+        <path
+          d="M-34-61Q-36-79-22-79H22Q36-79 34-61L22-62Q22-68 16-68H-16Q-22-68-22-62Z"
+          fill={ink.dark}
+        />
+        <rect x={-28} y={-59} width={56} height={19} rx={4} fill={ink.white} />
+        <Label at={[0, -45.5]} size={12} fill={ink.dark}>
           {room}
         </Label>
       </g>
@@ -209,10 +230,10 @@ function LateScene({ at, wide }: SceneProps) {
   const w = wide ? 540 : 320
   const floor = wide ? 196 : 238
   const frame = wide ? 60 : 24
-  const door = wide ? 248 : 150
+  const door = wide ? 226 : 134
   // What the page shows, and where the two are.
   const list = at === 0 ? "" : at === 2 ? "te" : "tea"
-  const slow = at < 2 ? (at === 0 ? w - 60 : w - 90) : door + 30
+  const slow = at < 2 ? (at === 0 ? w - 34 : w - 60) : door + 30
   return (
     <>
       <Attic w={w} h={wide ? 236 : 276} floor={floor} />
@@ -274,14 +295,18 @@ function LateScene({ at, wide }: SceneProps) {
       </g>
       {/* Somebody guards the way in, once there's a cleanup. */}
       <Move to={[door - (wide ? 6 : 18), floor + 16]} show={at === 3}>
-        <Duck />
-        <g transform="translate(46 -54)">
-          <path d="M0 34V-34" stroke={ink.wood} strokeWidth={4} />
-          <path d="M2-34h34l-9 11 9 11H2Z" fill={ink.apple} />
-        </g>
+        <Duck
+          holds={
+            <>
+              <path d="M22 54V-34" stroke={ink.wood} strokeWidth={4} />
+              <path d="M24-34h34l-9 11 9 11H24Z" fill={ink.apple} />
+              <circle cx={20} cy={2} r={5} fill={ink.wing} />
+            </>
+          }
+        />
       </Move>
       <Move
-        to={[at === 0 ? w - (wide ? 190 : 150) : door + 26, floor + 20]}
+        to={[at === 0 ? w - (wide ? 190 : 124) : door + 26, floor + 20]}
         show={at < 2}
         ms={1000}
       >
@@ -319,24 +344,22 @@ export function LateFigure() {
 
 // --- Context: a note through every hand, or a radio ---
 
-const Note = () => (
+const Letter = () => (
   <>
     <rect
-      x={-13}
-      y={-10}
-      width={26}
-      height={20}
-      rx={2}
+      x={-23}
+      y={-13}
+      width={46}
+      height={26}
+      rx={2.5}
       fill={ink.white}
       stroke={ink.dark}
       strokeWidth={1.8}
     />
-    <path
-      d="M-13-10 0 2 13-10"
-      fill="none"
-      stroke={ink.dark}
-      strokeWidth={1.8}
-    />
+    <rect x={14} y={-10} width={6} height={7} fill={ink.balloon} />
+    <Label at={[-1, 8]} size={12} fill={ink.dark} mono>
+      budi
+    </Label>
   </>
 )
 
@@ -357,37 +380,58 @@ const Waves = ({ on }: { on: boolean }) => (
 )
 
 function RadioScene({ at, wide }: SceneProps) {
+  const t = useWords().radio
   const w = wide ? 540 : 320
-  const floor = wide ? 196 : 226
-  const gap = wide ? 122 : 78
-  const first = wide ? 196 : 104
-  const x = (n: number) => first + n * gap
-  const passing = at === 1
-  const tuned = at === 2
+  const floor = wide ? 200 : 232
+  const gap = wide ? 122 : 76
+  const x = (n: number) => (wide ? 208 : 104) + n * gap
+  const tuned = at === 4
+  const guests = ["ana", "zul", "budi"] as const
+  // Who has the letter. The duck is -1.
+  const has = at - 1
+  const says = at === 1 || at === 2 ? t.notMine : t.mine
   return (
     <>
-      <Attic w={w} h={wide ? 236 : 266} floor={floor} />
-      <g transform={at0([wide ? 70 : 36, floor + 14])}>
+      <Attic w={w} h={wide ? 240 : 272} floor={floor} />
+      <g transform={at0([wide ? 66 : 34, floor + 14])}>
         <g transform={wide ? undefined : "scale(.8)"}>
-          <Duck />
+          <Duck
+            holds={
+              tuned ? (
+                <>
+                  <path
+                    d="M-2 2 10-12"
+                    stroke={ink.dark}
+                    strokeWidth={5}
+                    strokeLinecap="round"
+                  />
+                  <circle cx={13} cy={-16} r={7} fill={ink.fox} />
+                </>
+              ) : (
+                <g />
+              )
+            }
+          />
         </g>
       </g>
-      {(["ana", "zul", "budi"] as const).map((who, n) => (
+      {guests.map((who, n) => (
         <g key={who} transform={at0([x(n), floor + 10])}>
           <Sitter
             who={who}
+            tag={who}
+            holds={has === n && !tuned}
             mood={
               n === 2
-                ? at > 0
+                ? at > 2
                   ? "happy"
                   : "calm"
-                : passing
+                : has === n
                   ? "sad"
                   : tuned
                     ? "happy"
                     : "calm"
             }
-            delay={n === 2 && passing ? 1700 : 0}
+            delay={has === n ? 500 : 0}
           />
           {/* Only the last one needs to hear it. */}
           {n === 2 && (
@@ -419,25 +463,32 @@ function RadioScene({ at, wide }: SceneProps) {
         </g>
       ))}
       <Move
-        to={passing ? [x(2) + 22, floor - 8] : [wide ? 112 : 66, floor - 26]}
-        via={
-          passing
-            ? [
-                [wide ? 112 : 66, floor - 26],
-                [x(0) + 22, floor - 8],
-                [x(0) + 22, floor - 8],
-                [x(1) + 22, floor - 8],
-                [x(1) + 22, floor - 8],
-              ]
-            : undefined
+        to={
+          has < 0
+            ? [wide ? 106 : 68, floor - 20]
+            : [x(Math.min(has, 2)) + 38, floor - 18]
         }
-        ms={1800}
         show={!tuned}
       >
-        <Note />
+        <Letter />
       </Move>
+      {[0, 1, 2].map((n) => (
+        <Move
+          key={n}
+          to={[x(n) + 8, floor - 74]}
+          show={has === n || (tuned && n === 2)}
+          delay={has === n || (tuned && n === 2) ? 600 : 0}
+          ease="pop"
+        >
+          <Says w={88} side={!wide && n === 2 ? -18 : 0}>
+            <Label at={[0, 5]} size={13} fill={ink.dark}>
+              {says}
+            </Label>
+          </Says>
+        </Move>
+      ))}
       {/* The radio on its shelf. */}
-      <Move to={[wide ? 118 : 72, wide ? 62 : 66]} show={tuned}>
+      <Move to={[wide ? 178 : 98, wide ? 84 : 78]} show={tuned}>
         <rect x={-40} y={22} width={80} height={7} rx={3} fill={ink.wood} />
         <path d="M18-18 34-44" stroke={ink.dark} strokeWidth={2.6} />
         <circle cx={34} cy={-45} r={4} fill={ink.apple} />
@@ -446,7 +497,7 @@ function RadioScene({ at, wide }: SceneProps) {
         <circle cx={-12} cy={1} r={6} fill={ink.rule} />
         <rect x={7} y={-10} width={16} height={6} rx={2} fill={ink.white} />
         <circle cx={15} cy={9} r={5} fill={ink.gold} />
-        <g transform="translate(40 -46)">
+        <g transform="translate(40 -36)">
           <Waves on={tuned} />
         </g>
       </Move>
@@ -457,8 +508,8 @@ export function RadioFigure() {
   return (
     <SceneFigure
       scene={RadioScene}
-      narrow={[320, 266]}
-      wide={[540, 236]}
+      narrow={[320, 272]}
+      wide={[540, 240]}
       text={useWords().radio}
     />
   )
