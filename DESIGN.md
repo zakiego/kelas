@@ -764,7 +764,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The way back is in the header, in the same place on every page: an arrow with the name of the page above, then the name of this one. It stays in view on a long page, and it's where Zaki looked for it. The goal pages of the roadmap have the same one instead of "All goals". On the smallest phones only the way back fits.
   - Back means the page above, also after a direct link. When that page is where they came from, it goes back in the browser's history (`way-up.ts`), so a long list is where they left it and the browser's own button doesn't lead down again.
   - The X of a lesson and "Back to Basic" on the finish screen go to the level. The next lesson stays the big button, because going on is what most people want.
-  - A path with only one level shows its lessons on its own page. Half of the paths have one, and a page with a single card is a click for nothing. An address for that level goes there too.
+  - A path with only one level shows its lessons on its own page. Seven of the 25 paths have one, and a page with a single card is a click for nothing. An address for that level goes there too.
   - A level lives at `/paths/<path>/level/<level>`. The extra part keeps it apart from a lesson that's called the same. `?level=` still works and goes there.
   - Every page of a path has one field in the path's color with one button in it, the next lesson. So going a page deeper never costs a click: Home, the path and the level all start the lesson.
   - The next lesson is on its own card above the others, and what's done goes to the end. In order, someone on lesson nine had to scroll past eight done ones on a phone. The numbers still say the order.
