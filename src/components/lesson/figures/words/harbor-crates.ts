@@ -27,9 +27,9 @@ const en = {
     ],
     actions: ["Add a 4", "Build a new quay", "Change the first", "Add a 5"],
     alt: [
-      "A small quay in the sea with crates 1, 2 and 3 in a dark frame called list. A pelican in a boat is next to it",
+      "A small quay in the sea with crates 1, 2 and 3 in a dark frame called `list`. A pelican in a boat is next to it",
       "A pelican stands on a plank at the end of the quay with crate 4 above the water",
-      "A second quay with six places. It has crates 1, 2, 3 and 4 in an orange frame called more, and two empty places. The old quay still has 1, 2 and 3",
+      "A second quay with six places. It has crates 1, 2, 3 and 4 in an orange frame called `more`, and two empty places. The old quay still has 1, 2 and 3",
       "On the new quay the first crate is gold and says 99. On the old quay it still says 1",
       "Crate 5 is in the fifth place of the new quay, and the orange frame is one place longer. One place is empty",
     ],
@@ -102,7 +102,7 @@ const id: typeof en = {
     captions: [
       "Tiga peti di dermaga yang cuma muat tiga. Sudah penuh",
       "Peti keempat harus ditambahkan, dan tidak ada tempatnya",
-      "Jadi dibangun dermaga yang lebih panjang, dan semuanya disalin ke sana. list masih melihat yang lama",
+      "Jadi dibangun dermaga yang lebih panjang, dan semuanya disalin ke sana. Bingkai yang lama masih melihat dermaga lama",
       "Yang berubah di dermaga baru tidak berubah di dermaga lama",
       "Sekarang masih ada tempat, jadi peti berikutnya tinggal ditaruh. Tidak ada yang harus pindah",
     ],
@@ -113,9 +113,9 @@ const id: typeof en = {
       "Tambah 5",
     ],
     alt: [
-      "Dermaga kecil di laut dengan peti 1, 2, dan 3 di dalam bingkai gelap bernama list. Seekor pelikan di perahu ada di sebelahnya",
+      "Dermaga kecil di laut dengan peti 1, 2, dan 3 di dalam bingkai gelap bernama `list`. Seekor pelikan di perahu ada di sebelahnya",
       "Pelikannya berdiri di papan di ujung dermaga, dengan peti 4 di atas air",
-      "Ada dermaga kedua dengan enam tempat. Di atasnya peti 1, 2, 3, dan 4 di dalam bingkai oranye bernama more, dan dua tempat kosong. Dermaga lama masih berisi 1, 2, dan 3",
+      "Ada dermaga kedua dengan enam tempat. Di atasnya peti 1, 2, 3, dan 4 di dalam bingkai oranye bernama `more`, dan dua tempat kosong. Dermaga lama masih berisi 1, 2, dan 3",
       "Di dermaga baru peti pertama berwarna emas dan bertuliskan 99. Di dermaga lama masih tertulis 1",
       "Peti 5 ada di tempat kelima dermaga baru, dan bingkai oranyenya bertambah panjang satu tempat. Masih ada satu tempat kosong",
     ],

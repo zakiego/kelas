@@ -526,6 +526,7 @@ const answers = {
   },
   "checkpoint-intermediate step 4": {
     right: [
+      'func (b *Bank) Report() []string {\n\tvar names, lines []string\n\tfor name := range b.balances {\n\t\tnames = append(names, name)\n\t}\n\tslices.Sort(names)\n\tfor _, name := range names {\n\t\tlines = append(lines, name+": "+strconv.Itoa(b.balances[name]))\n\t}\n\treturn lines\n}',
       'func (b *Bank) Report() []string {\n\tnames := slices.Collect(maps.Keys(b.balances))\n\tslices.Sort(names)\n\tlines := make([]string, len(names))\n\tfor i, n := range names {\n\t\tlines[i] = fmt.Sprint(n, ": ", b.balances[n])\n\t}\n\treturn lines\n}',
     ],
     wrong: [

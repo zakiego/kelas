@@ -583,7 +583,7 @@ func main() {
 	case int:
 		return fmt.Sprintf("number %d", v)
 	case string:
-		return "text " + v
+		return "string " + v
 	default:
 		return "no idea"
 	}
@@ -591,7 +591,7 @@ func main() {
 
 func main() {
 	fmt.Println(describe(4))     // number 4
-	fmt.Println(describe("tea")) // text tea
+	fmt.Println(describe("tea")) // string tea
 	fmt.Println(describe(2.5))   // no idea
 
 	var x any = "tea"

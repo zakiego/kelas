@@ -77,13 +77,14 @@ function FramesScene({ at, wide }: SceneProps) {
   const own: Point = wide ? [404, 264] : [106, 366]
   const cloned = at > 2
   const colors = PAINTS.map((c, i) => (i === 1 && at > 1 ? ink.gold : c))
-  const bird: Point = [
+  const spots: Point[] = [
     [w - 60, quay + 34],
     [w - 60, quay + 34],
     [row[0] - 76, row[1] + 32],
     wide ? [328, 300] : [30, row[1] + 90],
     [own[0] - 76, own[1] + 32],
-  ][at] as Point
+  ]
+  const bird = spots[at]
 
   const code = [
     "crates := []string{ ... }",
