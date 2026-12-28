@@ -1,5 +1,5 @@
 import type { Fault } from "./fault"
-import { downloadOf, sizeOf, startGo, type Go } from "./go-boot"
+import { downloadOf, hasPart, sizeOf, startGo, type Go } from "./go-boot"
 import type { GoFileText, GoReply } from "./go-engine"
 import type { GoPack, GoPart } from "./go.worker"
 
@@ -69,6 +69,13 @@ async function get(packs: readonly GoPack[]) {
       const done = mine.ready(of)
       if (seen.has(of)) return done
       seen.add(of)
+      // It's here already, and only has to get into a new worker.
+      if (hasPart(of)) {
+        done.catch(() => {
+          if (current === mine) current = undefined
+        })
+        return done
+      }
       coming.set(of, 0)
       if (!asked.includes(of)) asked.push(of)
       show()
@@ -99,6 +106,14 @@ export type GoRun = {
   limit?: number
 }
 
+// The next Run gets a new worker, which is ready before anyone presses the button.
+function rest(mine: Go, packs: readonly GoPack[]) {
+  if (current !== mine || !mine.tired()) return
+  current = undefined
+  mine.end()
+  warmGo(packs)
+}
+
 // Rejects when Go can't be downloaded. A mistake in the learner's code is in the
 // result.
 export async function runGo(
@@ -120,12 +135,15 @@ export async function runGo(
     warmGo(packs)
     return { text: "", error: stopped }
   }
-  const { error, flood, ...rest } = reply
-  return { ...rest, error: flood ? stopped : error && { go: error } }
+  rest(mine, packs)
+  const { error, flood, ...more } = reply
+  return { ...more, error: flood ? stopped : error && { go: error } }
 }
 
 // gofmt. Gives nothing when the code can't be read.
 export async function formatGo(src: string) {
   const mine = await get([])
-  return (await mine.ask({ do: "format", src }, 2000))?.formatted
+  const reply = await mine.ask({ do: "format", src }, 2000)
+  rest(mine, [])
+  return reply?.formatted
 }

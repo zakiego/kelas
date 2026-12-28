@@ -9,18 +9,19 @@ export type GoPart = "tool" | GoPack
 export type ToWorker =
   // What a worker before this one had already. Then nothing is downloaded.
   | { get: "tool"; file: GoFile; kept?: WebAssembly.Module }
-  | { get: GoPack; file: GoFile; kept?: Blob }
+  | { get: GoPack; file: GoFile; kept?: Uint8Array<ArrayBuffer> }
   | { id: number; ask: GoRequest }
 export type FromWorker =
   // How many bytes of it are here.
   | { of: GoPart; here: number }
-  // It's ready, and travels back for a worker that comes after this one.
-  | { of: "tool"; got: WebAssembly.Module }
-  | { of: GoPack; got: Blob }
+  // It's ready. What was downloaded travels back, for a worker that comes after this one.
+  | { of: "tool"; got?: WebAssembly.Module }
+  | { of: GoPack; got?: Uint8Array<ArrayBuffer> }
   | { of: GoPart; failed: string }
   // The learner's program starts now.
   | { id: number; begins: true }
-  | { id: number; reply: GoReply }
+  // `used` is all the memory since the worker started, in bytes.
+  | { id: number; reply: GoReply; used: number }
   | { id: number; broke: string }
 
 const tell = (message: FromWorker) => postMessage(message)
@@ -60,16 +61,14 @@ async function get(message: Extract<ToWorker, { get: GoPart }>) {
     const { kept } = message as Extract<ToWorker, { get: "tool" }>
     const module =
       kept ?? (await WebAssembly.compile(await download(file, got)))
-    tell({ of, got: module })
+    tell({ of, got: kept ? undefined : module })
     return makeEngine(module)
   }
   const { kept } = message as Extract<ToWorker, { get: GoPack }>
-  const data = kept
-    ? new Uint8Array(await kept.arrayBuffer())
-    : await download(file, got)
+  const data = kept ?? (await download(file, got))
   const { add } = await engine!
   add(data)
-  tell({ of, got: kept ?? new Blob([data]) })
+  tell({ of, got: kept ? undefined : data })
 }
 
 // One program at a time, in the order they came.
@@ -86,9 +85,9 @@ self.onmessage = ({ data }: MessageEvent<ToWorker>) => {
   const { id, ask } = data
   last = last.then(async () => {
     try {
-      const { run } = await engine!
+      const { run, used } = await engine!
       const reply = await run(ask, () => tell({ id, begins: true }))
-      tell({ id, reply })
+      tell({ id, reply, used: used() })
     } catch (err) {
       // Go itself broke, for example because the device has no memory left.
       tell({ id, broke: String(err) })

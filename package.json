@@ -19,6 +19,7 @@
     "check:python": "node scripts/check-python.mjs",
     "check:sql": "node scripts/check-sql.mjs",
     "check:git": "node scripts/check-git.mjs",
+    "check:go": "node scripts/check-go.mjs",
     "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {

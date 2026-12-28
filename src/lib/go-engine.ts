@@ -18,7 +18,7 @@ export type GoRequest =
 // What Go said, in its own words. `go-errors.ts` adds a sentence to it.
 export type GoError = {
   // The compiler refused it, the program crashed, or every goroutine waits forever.
-  kind: "build" | "panic" | "deadlock" | "memory" | "exit"
+  kind: "build" | "panic" | "deadlock" | "memory" | "stack"
   text: string
   // In the file it's about, from 1. 0 when it isn't about a line.
   file?: string
@@ -96,6 +96,13 @@ export function makeEngine(tool: WebAssembly.Module) {
     for (const [path, data] of unpack(pack)) packages.set(path, data)
   }
 
+  // All the memory that programs took since the start. Safari doesn't give it back while
+  // the worker is there, see go-boot.ts.
+  let used = 0
+  const took = (bytes: number) => {
+    used += bytes
+  }
+
   const use = async (args: string[], files: GoFiles, stdin?: Uint8Array) => {
     let out = ""
     let err = ""
@@ -104,6 +111,7 @@ export function makeEngine(tool: WebAssembly.Module) {
       env: SYSTEM,
       files,
       stdin,
+      took,
       print: (to, bytes) => {
         if (to === 1) out += decode(bytes)
         else err += decode(bytes)
@@ -121,7 +129,7 @@ export function makeEngine(tool: WebAssembly.Module) {
   const buildError = (said: string, files: GoFileText[]): GoError => {
     const lines: { text: string; place?: RegExpExecArray }[] = []
     for (const line of said.trim().split("\n")) {
-      const place = PLACE.exec(line)
+      const place = PLACE.exec(line.replace(/ \(open : [^)]*\)$/, ""))
       // More about the line before it is further in.
       if (!place && lines.length && /^\s/.test(line))
         lines[lines.length - 1].text += `\n${line.trim()}`
@@ -271,7 +279,7 @@ ${tests.map((name) => `		{Name: "${name}", F: it.${name}},`).join("\n")}
         error: {
           kind: "build",
           // The linker says this when there's no main.
-          text: /main\.main/.test(text)
+          text: /main is undeclared/.test(text)
             ? "function main is undeclared in the main package"
             : text,
           line: 0,
@@ -313,21 +321,32 @@ ${tests.map((name) => `		{Name: "${name}", F: it.${name}},`).join("\n")}
     }
   }
 
+  // What a test says comes right after the line that it runs, or that it goes on. How it
+  // ended comes later, in the order they started.
   const readTests = (out: string): GoTest[] => {
-    const tests: GoTest[] = []
-    const lines = out.split("\n")
-    lines.forEach((line, i) => {
-      const [, how, name] = /^\s*--- (PASS|FAIL|SKIP): (\S+)/.exec(line) ?? []
-      if (!name) return
-      const why: string[] = []
-      for (const next of lines.slice(i + 1)) {
-        if (/^\s*(?:---|===|PASS|FAIL|ok)\b|^\S/.test(next)) break
-        if (next.trim())
-          why.push(next.trim().replace(/^\S+_test\.go:\d+: /, ""))
-      }
-      tests.push({ name, ...(how === "FAIL" && { fails: why.join("\n") }) })
-    })
-    return tests
+    const said = new Map<string, string[]>()
+    const failed = new Set<string>()
+    const skipped = new Set<string>()
+    let now: string | undefined
+    for (const line of out.split("\n")) {
+      const [, how, name] =
+        /^\s*(=== RUN|=== NAME|=== CONT|--- PASS|--- FAIL|--- SKIP):?\s+(\S+)/.exec(
+          line
+        ) ?? []
+      if (how) {
+        now = how.startsWith("===") ? name : undefined
+        if (!said.has(name)) said.set(name, [])
+        if (how === "--- FAIL") failed.add(name)
+        if (how === "--- SKIP") skipped.add(name)
+      } else if (now && /^\s/.test(line) && line.trim())
+        said.get(now)?.push(line.trim().replace(/^\S+_test\.go:\d+: /, ""))
+    }
+    return [...said]
+      .filter(([name]) => !skipped.has(name))
+      .map(([name, why]) => ({
+        name,
+        ...(failed.has(name) && { fails: why.join("\n") }),
+      }))
   }
 
   // `begin` is called when the learner's own code starts, so building it doesn't count
@@ -354,6 +373,7 @@ ${tests.map((name) => `		{Name: "${name}", F: it.${name}},`).join("\n")}
       code = await runWasi(module, {
         args: test ? ["test", "-test.v"] : ["main"],
         env: ["GOOS=wasip1", "PWD=/"],
+        took,
         // The other files are there to open, like in a real folder.
         files: new Map(given.map((f) => [`/${f.name}`, encode(f.src)])),
         print: (to, bytes) => {
@@ -368,6 +388,19 @@ ${tests.map((name) => `		{Name: "${name}", F: it.${name}},`).join("\n")}
         },
       })
     } catch (e) {
+      // A function that calls itself forever fills the browser's stack before Go's own
+      // is full. Go would say it with these words.
+      if (/call stack|too much recursion/i.test(String(e)))
+        return {
+          text: all.slice(0, MOST),
+          error: {
+            kind: "stack",
+            text: "fatal error: stack overflow",
+            line: 0,
+            at: 0,
+            code: "",
+          },
+        }
       if (!(e instanceof Flood)) throw e
       flood = true
     }
@@ -381,5 +414,5 @@ ${tests.map((name) => `		{Name: "${name}", F: it.${name}},`).join("\n")}
     }
   }
 
-  return { add, run }
+  return { add, run, used: () => used }
 }

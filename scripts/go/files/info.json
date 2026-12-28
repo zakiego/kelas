@@ -26,15 +26,8 @@
       "unicode",
       "unicode/utf8"
     ],
-    "test": [
-      "testing"
-    ],
-    "http": [
-      "encoding/json",
-      "net/http",
-      "net/http/httptest",
-      "net/url"
-    ]
+    "test": ["testing"],
+    "http": ["encoding/json", "net/http", "net/http/httptest", "net/url"]
   },
   "files": {
     "tool": {

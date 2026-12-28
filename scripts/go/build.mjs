@@ -3,12 +3,12 @@
 // Kelas needs no Go. Run this for a new version of Go, see "How Go runs" in the README:
 //
 //   node scripts/go/build.mjs <folder of an unpacked Go> <empty folder for its work>
-import { execFile } from "node:child_process"
 import { createHash } from "node:crypto"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
 import { promisify } from "node:util"
 import { brotliCompress, brotliDecompress, constants } from "node:zlib"
+import { goCommand } from "./command.mjs"
 import { overlay } from "./trim.mjs"
 
 const [goroot, work] = process.argv.slice(2).map((p) => resolve(p))
@@ -23,25 +23,7 @@ const GROUPS = {
   http: "encoding/json net/http net/http/httptest net/url",
 }
 
-const run = promisify(execFile)
-// Everything Go saves stays in the work folder, and it never fetches another version.
-const go = (args, cwd = join(goroot, "src")) =>
-  run(join(goroot, "bin/go"), args, {
-    cwd,
-    maxBuffer: 1e8,
-    env: {
-      HOME: work,
-      PATH: "/usr/bin:/bin",
-      GOROOT: goroot,
-      GOCACHE: join(work, "cache"),
-      GOPATH: join(work, "gopath"),
-      GOMODCACHE: join(work, "modcache"),
-      GOTOOLCHAIN: "local",
-      GOFLAGS: "-trimpath",
-      GOOS: "wasip1",
-      GOARCH: "wasm",
-    },
-  }).then(({ stdout }) => stdout)
+const go = goCommand(goroot, work, { GOOS: "wasip1", GOARCH: "wasm" })
 
 const press = (data) =>
   promisify(brotliCompress)(data, {

@@ -169,6 +169,14 @@ const BUILD: Rule[] = [
       ),
   ],
   [
+    /^undefined: (\w+)\.([a-z]\w*)$/,
+    ([, a, b]) =>
+      both(
+        `${b} starts with a small letter, so only code inside the package ${a} can use it`,
+        `${b} diawali huruf kecil, jadi cuma kode di dalam package ${a} yang bisa memakainya`
+      ),
+  ],
+  [
     /^undefined: (\w+)\.(\w+)/,
     ([, a, b]) =>
       both(
@@ -235,10 +243,18 @@ const BUILD: Rule[] = [
       ),
   ],
   [
+    /^cannot use (.+) \(untyped float constant\) as int value .*\(truncated\)|\(truncated\)$/,
+    () =>
+      both(
+        "An int has no room for what's behind the point, and Go won't drop it without a word",
+        "int tidak punya tempat untuk angka di belakang koma, dan Go tidak mau membuangnya diam-diam"
+      ),
+  ],
+  [
     /^cannot use nil as (\S+) value/,
     ([, t]) =>
       both(
-        `A ${t} can't be nil. It always has a value`,
+        `${t} can't be nil. It always has a value`,
         `${t} tidak bisa nil. Dia selalu punya nilai`
       ),
   ],
@@ -254,7 +270,7 @@ const BUILD: Rule[] = [
       }
       const [en, id] = spot[where] ?? ["Here has to be", "Di sini harus ada"]
       return both(
-        `${en} a ${want}, and this is something else`,
+        `${en} ${an(want)}, and this is something else`,
         `${id} ${want}, dan ini bukan itu`
       )
     },
@@ -398,14 +414,6 @@ const BUILD: Rule[] = [
       both(
         "This line works something out and then throws it away",
         "Baris ini menghitung sesuatu lalu membuangnya"
-      ),
-  ],
-  [
-    /^cannot use (.+) \(untyped float constant\) as int value .*\(truncated\)|\(truncated\)$/,
-    () =>
-      both(
-        "An int has no room for what's behind the point, and Go won't drop it without a word",
-        "int tidak punya tempat untuk angka di belakang koma, dan Go tidak mau membuangnya diam-diam"
       ),
   ],
   [
@@ -610,12 +618,17 @@ const REST: Partial<Record<GoError["kind"], Record<Lang, string>>> = {
     "Semua goroutine saling menunggu, jadi tidak akan ada yang terjadi lagi. Siapa yang harusnya mengirim, menerima, atau selesai di sini?"
   ),
   memory: both(
-    "The program keeps asking for more memory. Something grows and never stops, or a function calls itself without an end",
-    "Programnya terus meminta memori. Ada yang bertambah tanpa berhenti, atau function yang memanggil dirinya tanpa akhir"
+    "The program keeps asking for more memory. Something grows and never stops",
+    "Programnya terus meminta memori. Ada yang bertambah tanpa berhenti"
+  ),
+  stack: both(
+    "A function keeps calling itself without an end",
+    "Ada function yang memanggil dirinya sendiri tanpa akhir"
   ),
 }
 
 // What Go calls a value that's written out in the code.
+const an = (type: string) => `${/^[aeiou]/.test(type) ? "an" : "a"} ${type}`
 const plain = (type: string) => type.replace(/^untyped /, "")
 
 const bare = (code: string) =>

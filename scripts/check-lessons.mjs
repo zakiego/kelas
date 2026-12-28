@@ -477,7 +477,7 @@ for (const [p, path] of english.paths.entries()) {
         !tries &&
         (block.work ||
           block.tests ||
-          ["py", "sql", "git"].includes(block.lang) ||
+          ["py", "sql", "git", "go"].includes(block.lang) ||
           code)
       )
         bad(where, "has no other answers in scripts/tries")

@@ -151,7 +151,7 @@ const sqlBoot = {
 globalThis.goHere = () => {
   if (!offline) return startGo()
   const gone = () => Promise.reject(new Error("Failed to fetch"))
-  return { ready: gone, ask: gone }
+  return { ready: gone, ask: gone, tired: () => false, end: () => {} }
 }
 const goBoot = {
   name: "go-here",
@@ -161,6 +161,7 @@ const goBoot = {
     id === "\0go-boot"
       ? `export const sizeOf = () => 1
          export const downloadOf = () => 1
+         export const hasPart = () => false
          export const startGo = () => goHere()`
       : undefined,
 }
