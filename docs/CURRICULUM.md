@@ -110,6 +110,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Git Intermediate | Git Basic |
 | Deploys | How the web works Basic, Git Basic |
 | System design Basic | How the web works Basic, SQL Basic, Hash tables Basic |
+| System design Intermediate | System design Basic, JavaScript Intermediate |
 | Machine learning Basic | Python Basic or JavaScript Basic |
 | Machine learning Intermediate | Machine learning Basic, Python Intermediate |
 | LLMs Intermediate | JavaScript Intermediate, LLMs Basic |
@@ -138,8 +139,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` 
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
 | Passwords, Log in with another site, Passkeys | Live, with `js` steps and essays | Nothing |
 | Web attacks | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
-| Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
-| Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
+| Go | Yes, with the real Go compiler, 9.6 MB. Goroutines, channels, deadlocks, tests and an HTTP server work. One thread, so no `-race` | Nothing |
 | Python | Yes, in real CPython, with given files, and NumPy (2.2 MB more) on the steps that import it | Nothing |
 | Machine learning | Basic and Intermediate, yes: the `plot` drawing shows points of two kinds, a line or a border, and two curves | For Advanced: three kinds of points, and a small picture made of numbers |
 | How LLMs work | Yes, with a tiny model in `js` and the real tokens of the `token-lab` step | Nothing |
@@ -846,16 +846,30 @@ What writing it showed, all the agent's picks:
 
 Sources: Martin Fowler on [the microservice premium](https://martinfowler.com/bliki/MicroservicePremium.html). GitLab's [postmortem of January 31, 2017](https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/), for backups that failed without anyone hearing about it. Google's SRE book on [data integrity](https://sre.google/sre-book/data-integrity/) (a replica isn't a backup, and only a restore proves one) and on [cascading failures](https://sre.google/sre-book/addressing-cascading-failures/) (what overload does). [The Twelve-Factor App](https://12factor.net/processes) on what a server may remember.
 
-**Intermediate.** After this you can take a design from one server to many.
+**Intermediate, live.** After this you can take a design from one server to many, and say what may be late, old or refused.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Many of the same | A load balancer needs servers that remember nothing | Move sessions out |
-| Do it later | A queue takes the wait out of a request | Decide what may be late |
-| Twice is normal | Messages arrive again, so work must be repeatable | Make a job safe to run twice |
-| Slow them down | A rate limiter protects everyone | Write a token bucket |
-| Copies of the data | A replica can be behind | Say who may read an old answer |
-| Checkpoint: the ticket sale | | Survive 50,000 people at 10:00 |
+| Servers that forget | Many of the same only work when none of them remembers you | Move logins and carts out |
+| When one goes quiet | A balancer has to notice, and the others need room | Say how many servers you need when one dies |
+| Do it later | A queue takes the wait away, not the work | Decide what may be late, and see a queue that never gets empty |
+| Twice is normal | Messages come again | Make a job safe to run twice |
+| The last seat | Between looking and writing there's a gap | Check and write in one step |
+| Slow them down | Saying no to a few keeps it working for the rest | Write a token bucket |
+| Copies of the data | A copy can be a moment behind | Say who has to read from the main one |
+| When the copy is gone | A cache you can't do without can take everything down | Let one ask for all |
+| Checkpoint: the ticket sale | | Survive ten o'clock, and explain a no to the band |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons are new. A balancer that doesn't notice makes a second server useless, "both saw it was free" is how a seat gets sold twice, and a cache that runs out is how sites go down on a quiet database.
+- It needs JavaScript Intermediate, for the promise that many can wait for.
+- `Map` stands in for something shared in a few steps. Each one says where that lives in real life, or the level would teach the mistake of its own first lesson.
+- "Exactly once is a setting" gets a quiz about a crash right after an email, because a promise about the inside of a queue says nothing about that.
+- Reviewers found that the first version of "one asks for all" kept a failed answer forever. Now the step has a case where the database fails once.
+- Every design step has a goal for how long people stand in line. Without it, a design that was slowly falling behind still passed.
+
+Sources: AWS on [at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html). Stripe on [idempotency](https://stripe.com/blog/idempotency). PostgreSQL's docs on [standby servers](https://www.postgresql.org/docs/current/warm-standby.html), for how far a copy is behind. Nishtala and others, [Scaling Memcache at Facebook](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf), NSDI 2013, for the stampede: letting one fetch took the peak from 17,000 to 1,300 questions a second. Discord on [asking once for many](https://discord.com/blog/how-discord-stores-trillions-of-messages). RFC 6585 for 429 and RFC 9110 for `Retry-After` and 503. [The Twelve-Factor App](https://12factor.net/processes) on sticky sessions.
 
 **Advanced.** After this you can name what each choice costs.
 
@@ -892,10 +906,10 @@ Kubernetes, cloud consoles and running containers are cut. They can't be practic
 | Variables | `:=` makes, `=` changes | Declare what a line needs |
 | Loops | One keyword, three loops | Add up a slice |
 | Decisions (next) | `if` can make its own variable | Sort a score into a grade |
-| Functions (blocked) | A function can hand back two things | Return a result and whether it worked |
+| Functions (next) | A function can hand back two things | Return a result and whether it worked |
 | Checkpoint: the step counter | | Count the days that hit a goal |
 
-**Intermediate, blocked by a bigger `go-lite.ts`.** After this you can model real data the way Go likes it.
+**Intermediate, next.** After this you can model real data the way Go likes it.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
@@ -907,7 +921,7 @@ Kubernetes, cloud consoles and running containers are cut. They can't be practic
 | Interfaces | What it can do, not what it is | Take anything that can be read |
 | Checkpoint: the bank account | | Refuse a bad transfer with a clear error |
 
-**Advanced is parked.** Goroutines, channels and an HTTP server need real Go. A stand-in that fakes the scheduling would teach wrong things about the one part that matters. Come back when a real Go fits in the browser or a safe server can run it.
+**Advanced, next.** It was parked until real Go could run in the browser, and now it does.
 
 ### How JWTs work
 
@@ -1204,7 +1218,6 @@ Prices and model names change every month, so lessons use made-up ones and say s
 ## What was cut
 
 - Kubernetes, cloud consoles, running containers: nothing to practice on here
-- Go concurrency and Go servers: parked until real Go can run
 - A second ui-sdk or JWT level: the next step is another path
 - scikit-learn and PyTorch as something to run: 21.6 MB, and not there at all. They're shown to read
 - MicroPython, to save the download: its dictionaries lose their order and it rounds differently, so lessons would teach something wrong. DESIGN.md has the numbers
@@ -1222,7 +1235,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic and Intermediate are live.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
-9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
-10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Intermediate and Advanced (Basic is live), Deploys.
+9. **Real Go.** Live. Next: the rest of Go Basic, Intermediate and Advanced.
+10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Advanced (Basic and Intermediate are live), Deploys.
 
 That's 25 paths and about 365 lessons with their checkpoints.

@@ -268,7 +268,12 @@ export function openDoors(world: World, design: Design, seed = 7): Result {
       return
     }
     const pause = d.pause ? 2 ** ask.tries * (0.5 + dice()) * d.pause : 0.1
-    plan(later, { ...ask, gone: undefined, tries: ask.tries + 1 }, pause)
+    // The balancer picks a server again, so the next try can end up at a good one.
+    plan(
+      later,
+      { ...ask, gone: undefined, tries: ask.tries + 1, luck: dice() },
+      pause
+    )
   }
 
   const finish = (ask: Ask) => {
@@ -280,7 +285,6 @@ export function openDoors(world: World, design: Design, seed = 7): Result {
     if (!ask.write) return
     changes++
     changed[Math.floor(now)] = (changed[Math.floor(now)] ?? 0) + 1
-    if (job && d.workers) jobs.push(now)
     // They look at what they just did, half a second later.
     if (lag)
       plan(later, { ...ask, write: false, own: true, done: undefined }, 0.5)
@@ -318,7 +322,7 @@ export function openDoors(world: World, design: Design, seed = 7): Result {
   }
 
   const afterServer = (ask: Ask) => {
-    if (ask.write || ask.own || !d.cache) return askData(ask)
+    if (ask.write || ask.own) return askData(ask)
     const at = kept.get(ask.page)
     if (at !== undefined && now - at < d.cache) {
       if (!ask.gone) oldest = Math.max(oldest, now - at)
@@ -335,7 +339,9 @@ export function openDoors(world: World, design: Design, seed = 7): Result {
 
   const answer = (ask: Ask) => {
     finish(ask)
-    if (ask.write || ask.own || !d.cache) return
+    // The change is made, also when nobody is waiting for the answer anymore.
+    if (ask.write && job && d.workers) jobs.push(now)
+    if (ask.write || ask.own) return
     kept.set(ask.page, now)
     coming.get(ask.page)?.forEach(finish)
     coming.delete(ask.page)

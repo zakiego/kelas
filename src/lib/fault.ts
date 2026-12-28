@@ -1,4 +1,6 @@
 import type { Ui } from "@/i18n/en"
+import { go } from "./go"
+import type { GoError } from "./go-engine"
 import { python } from "./python"
 import type { PythonError } from "./python-engine"
 import { sql } from "./sql"
@@ -9,12 +11,13 @@ export type FaultKey = keyof Faults
 
 // Why code didn't run. Our own messages travel as a key, so they show in whatever
 // language is set right now. `text` is from the browser's JavaScript engine, `python`
-// from Python and `sql` from SQLite.
+// from Python, `sql` from SQLite and `go` from Go.
 export type Fault =
   | { key: FaultKey; args: string[] }
   | { text: string }
   | { python: PythonError }
   | { sql: SqlError }
+  | { go: GoError }
 
 class LearnerError extends Error {
   fault: Fault
@@ -47,6 +50,7 @@ export function faultText(t: Ui, fault: Fault) {
     return python()?.explain(t.lang, fault.python) ?? fault.python.text
   if ("sql" in fault)
     return sql()?.explain(t.lang, fault.sql) ?? fault.sql.text ?? ""
+  if ("go" in fault) return go()?.explain(t.lang, fault.go) ?? fault.go.text
   const say: (...args: string[]) => string = t.faults[fault.key]
   return say(...fault.args)
 }
