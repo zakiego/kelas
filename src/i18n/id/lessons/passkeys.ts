@@ -86,7 +86,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
         {
           title: "Ini angka hari ini atau bukan",
           prompt:
-            "`session.challenge` adalah angka yang barusan diberikan bank ke browser ini. `answer.challenge` adalah angka yang ditandatangani, dan `answer.valid` bilang apakah tanda tangannya milik Ana. Tulis isi `check`: kembalikan `welcome` atau `no`. Tiap angka berlaku sekali, dan kalau tidak ada angka, jawabannya selalu `no`",
+            "`session.challenge` adalah angka yang barusan diberikan bank ke browser ini. `answer.challenge` adalah angka yang ditandatangani, dan `answer.valid` bilang apakah tanda tangannya milik Ana. Tulis isi `check`: kembalikan `welcome` atau `no`. Tiap angka berlaku sekali. Kalau bank tidak memberi angka, `session.challenge` isinya `undefined`, dan jawabannya selalu `no`",
           cases: [
             "tanda tangannya benar, tapi untuk angka kemarin",
             "angkanya benar, tapi tanda tangannya milik orang lain",
@@ -324,11 +324,12 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
         {
           title: "Login yang baru",
           prompt:
-            "`answer.valid` bilang apakah tanda tangannya benar dan perangkatnya sudah mengecek jari, wajah, atau PIN. `answer.origin` adalah alamat yang ditandatangani browser. Tulis isi `login`: kembalikan `welcome` cuma untuk tanda tangan yang benar, untuk `site` itu sendiri, dengan angka yang diberikan ke browser ini, dan cuma sekali per angka. Selain itu `no`, juga kalau tidak ada angka yang diberikan",
+            "`answer.valid` bilang apakah tanda tangannya benar dan perangkatnya sudah mengecek jari, wajah, atau PIN. `answer.origin` adalah alamat yang ditandatangani browser. Tulis isi `login`: kembalikan `welcome` cuma untuk tanda tangan yang benar, untuk `site` itu sendiri, dengan angka yang diberikan ke browser ini, dan cuma sekali per angka. Selain itu `no`, juga kalau tidak ada angka yang diberikan dan `session.challenge` isinya `undefined`",
           cases: [
             "tanda tangannya milik orang lain",
             "jawabannya dari minggu lalu",
             "tidak ada yang diberi angka",
+            "alamat palsunya cuma awalnya atau akhirnya yang mirip alamat klinik",
           ],
           hints: [
             "Empat hal harus benar, dan satu hal harus berubah",

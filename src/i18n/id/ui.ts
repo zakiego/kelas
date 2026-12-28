@@ -423,6 +423,12 @@ export const ui: Ui = {
     outside: "Garismu ada di luar grafik",
     none: "Belum ada angka untuk digambar",
     real: "Asli",
+    wrong: (n, all) =>
+      n === "0"
+        ? `Semua ${all} titik ada di sisi yang benar`
+        : `${n} dari ${all} titik ada di sisi yang salah`,
+    border: "Batasmu",
+    lowest: (curve, x) => `${curve}: paling rendah di ${x}`,
     line: "Garismu",
     before: "Tadi",
     steps: "Langkahmu",
