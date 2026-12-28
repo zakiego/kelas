@@ -599,3 +599,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Facts the drawings must keep: Ana keeps her photo, a copy travels. One rabbit in the line is 50 people, and the numbers on the sign are the ones from the text. The backup has Ana and Budi but not Siti, because she ordered today.
   - A dotted arrow shows which way something went in a still picture. It has a dark edge, so it can be seen on the sky and on the wall of a booth.
   - A fresh reader saw only the pictures, without captions, and got the idea of all five. After that the dotted arrows came, the sign says "each minute", the slips got bigger, the penguin stands at the board when it changes, and a dashed line shows where Siti was.
+- 2026-12-28, System design scenes for Intermediate: six more at the same fair, in `fair-grow-scenes.tsx`. The agent's pick, not Zaki's.
+  - One idea each: a clerk's own notebook and a shared book, slips on a line with cooks, a slip that's done twice after the power fails, bumper cars with a bowl of tokens, a copy that still says Ana, and a board that's wiped.
+  - A worker is a penguin with a cook's hat. The second one has a purple band around it, or people think it's the same one again.
+  - A yellow sign means the same moment told another way. Before that, readers thought the story went back in time.
+  - Facts the drawings must keep: the jar holds what Budi paid, 20 or 40. The slip is crossed out only when somebody could see that it was done. However many rabbits come, no more get in than tokens dropped.
+  - A fresh reader saw only the pictures and got five of six at once. After that the stamp for "done" fits its note, every cook has a pan, the riders carry their token, and one penguin writes the board again.
+
