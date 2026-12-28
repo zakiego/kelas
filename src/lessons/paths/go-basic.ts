@@ -40,13 +40,13 @@ export const goBasic = defineLevel({
   lessons: [
     {
       slug: "hello",
-      title: "Hello, Go",
-      summary: "Write and read your first Go program",
+      title: "Your first Go program",
+      summary: "See where a Go program starts, and print a line with it",
       blocks: [
         {
           kind: "read",
-          title: "Every program starts in main",
-          body: "A Go program runs from `func main` inside `package main`. `import` names the packages you use, and the editor here adds them for you. `fmt.Println` prints a line. Before it runs, Go checks the whole program and turns it into one file the computer understands. When the code doesn't fit together, it says so then, with the line it's on.",
+          title: "A Go program starts in main",
+          body: "A Go program starts at the function `main`, and that function has to be in `package main`. A package is a group of code with a name. `import` says which other packages you use. Here that's `fmt`, which can print. The editor here adds that line for you when it's missing.\n\n`fmt.Println` prints the values between its parentheses and then ends the line. It's what `console.log` is in JavaScript.\n\nBefore a Go program runs, a tool called the compiler checks all the code and turns it into one file for the computer. That's called building. When something in the code doesn't fit, the build stops and tells you which line it is. Then nothing runs at all, not even the lines above it.",
           code: {
             lang: "go",
             src: `package main
@@ -60,26 +60,27 @@ func main() {
         },
         {
           kind: "quiz",
-          title: "Predict the output",
+          title: "What Println does with three values",
           question: "What does this print?",
           code: { lang: "go", src: 'fmt.Println("Go", 1, true)' },
           options: ["Go 1 true", "Go1true", '"Go" 1 true'],
           answer: 0,
-          why: "Println puts a space between values and ends the line",
+          why: "`Println` puts a space between the values, and it prints a text without its quotes. The quotes are only there in the code, to show where the text starts and ends",
         },
         {
           kind: "write",
           title: "Print two values",
-          prompt: "Print the word Score and the number 7, on one line",
+          prompt:
+            "Print the word `Score` and the number 7 on one line, with a space between them",
           lang: "go",
           before: `${TOP}func main() {`,
           after: "}",
           solution: '\tfmt.Println("Score", 7)',
           expected: "Score 7",
           hints: [
-            "Go prints with a function from the fmt package",
-            "The same function can print more than one value. Put a comma between them",
-            "Call fmt.Println with the word in double quotes, a comma, and the number",
+            "The reading step printed one text. Which function from the fmt package did that?",
+            "You can give that function more than one value, with a comma between them. Then it adds the space itself",
+            "Call fmt.Println. Between the parentheses comes the word in double quotes, then a comma, then the number",
           ],
         },
       ],
@@ -87,12 +88,13 @@ func main() {
     {
       slug: "variables",
       title: "Variables",
-      summary: "Declare values with var and :=",
+      summary:
+        "Make variables with var and :=, and know what's in one without a value",
       blocks: [
         {
           kind: "read",
-          title: "Two ways to declare",
-          body: "A variable is a labeled box. `var` makes one, and inside a function `:=` is the short way. Leave out the type, and Go takes it from the value: text is a `string`, a whole number an `int`. Without a value, an `int` starts at 0. Plain `=` only swaps what's inside the box. `const` is for what never changes.",
+          title: "Make a variable with var or :=",
+          body: "A variable keeps a value under a name. `var age int` makes one called `age`. The word after the name is its type: `int` is for whole numbers, `string` for text. In `var limit = 100` the type is left out, because Go sees from the value that it's an `int`.\n\nInside a function there's a shorter way: `name := \"Ana\"` makes the variable and gives it a value. Plain `=` only gives a new value to a variable that's already there. For a value that never changes, write `const` instead of `var`.\n\nIn the drawing, each box is a variable, and its type decides which values fit. The box says number where Go says `int`. In the code, `age` has no value at first. An `int` is 0 then.",
           figure: "box",
           code: {
             lang: "go",
@@ -110,7 +112,7 @@ func main() {
           kind: "write",
           title: "Make two variables",
           prompt:
-            "The last line needs two variables. Make them: the city is Jakarta, and the year is 2026 for now",
+            "The last line prints two variables that don't exist yet. Make them: `city` is Jakarta, and `year` is 2026. The year can change later in the program",
           lang: "go",
           fold: TOP,
           before: `${TOP}func main() {`,
@@ -119,48 +121,49 @@ func main() {
           expected: "Jakarta 2026",
           cases: [
             {
-              when: "a year goes by",
+              when: "the year goes up by one",
               after: "\tyear = year + 1\n\tfmt.Println(city, year)\n}",
               expected: "Jakarta 2027",
             },
           ],
           hints: [
-            "Neither variable exists yet, so plain = isn't enough",
-            "The reading step makes a new box in two ways. Either one works here",
-            "Write each name, then :=, then its value. Only the city is text",
+            "Neither variable exists yet, and plain = only works for one that does",
+            "The reading step shows two ways to make a variable. Both of them work here",
+            "Write the name, then := and then the value, once for each variable. Only the city is text, so only that one needs quotes",
           ],
         },
         {
           kind: "quiz",
-          title: "Zero values",
+          title: "Add to a variable without a value",
           question: "Nobody has scored yet. What does this print?",
           code: {
             lang: "go",
             src: "var goals int\ngoals = goals + 1\nfmt.Println(goals)",
           },
-          options: ["An error, goals is empty", "1", "0"],
+          options: ["An error, because goals has no value yet", "1", "0"],
           answer: 1,
-          why: "An int starts at 0, so you can add to it right away",
+          why: "`goals` never got a value, so as an `int` it starts at 0. Then the second line makes it 0 + 1 = 1. In JavaScript a variable without a value is `undefined`, but in Go every type has a value to start with, called its zero value",
         },
         {
           kind: "quiz",
-          title: "Outside a function",
-          question: "Which line fails at package level?",
+          title: "Variables outside a function",
+          question:
+            "You write this line at the top of the file, outside every function. Which one gives an error?",
           options: ["var x = 1", "x := 1", "const x = 1"],
           answer: 1,
-          why: ":= only works inside a function",
+          why: "Outside a function, every line has to start with a word like `var`, `const` or `func`. `x := 1` starts with a name, so it only works inside a function",
         },
       ],
     },
     {
       slug: "loops",
-      title: "Loops",
-      summary: "Count, walk a list, and leave out what you don't need",
+      title: "Loops with for",
+      summary: "Count with a loop, and go through a list with range",
       blocks: [
         {
           kind: "read",
-          title: "Go only has for",
-          body: "`for` is Go's only loop. `i := 0` runs once, `i < 3` is checked before every round, and `i++` adds 1 after it. To walk a list, `range` gives two things each round: the position and the value. With one name you only get the position. Go refuses a variable you never use, so write `_` for the one you don't need.",
+          title: "Every loop in Go is a for",
+          body: 'A loop runs the same code several times. In Go every loop starts with `for`. The first one below counts, and it has three parts. The start, `i := 0`, runs once. The condition, `i < 3`, is checked before every round, and the loop stops when it\'s false. The step, `i++`, adds 1 to `i` after every round.\n\n`[]string{"Ana", "Budi"}` is a list of texts. To go through a list, use `range`. Every round it gives you the position and the value: first 0 and Ana, then 1 and Budi. With only one name before `:=`, you get the position.\n\nGo refuses a variable in a function that you never use. When you don\'t need the position, write `_` in its place, like in the last loop.',
           code: {
             lang: "go",
             src: `for i := 0; i < 3; i++ {
@@ -178,21 +181,22 @@ for _, name := range names {
         },
         {
           kind: "quiz",
-          title: "Predict the output",
-          question: "What does this print?",
+          title: "Which numbers does the loop print",
+          question:
+            "`fmt.Print` prints a value and stays on the same line. What does this loop print?",
           code: {
             lang: "go",
             src: "for i := 0; i < 3; i++ {\n\tfmt.Print(i)\n}",
           },
           options: ["0123", "123", "012"],
           answer: 2,
-          why: "It starts at 0 and stops before 3. Print adds no newline",
+          why: "`i` starts at 0, so 0 is printed first. After the round with 2, `i++` makes it 3. Then `i < 3` is false, so the loop stops before it prints 3",
         },
         {
           kind: "write",
-          title: "Add up a list",
+          title: "Add up all numbers in a list",
           prompt:
-            "Add every number in `nums` to `total`, however many there are",
+            "Add every number in `nums` to `total`, so the last line prints the sum. It has to work for any number of items",
           lang: "go",
           fold: TOP,
           before: `${TOP}func main() {\n\tnums := []int{4, 8, 15}\n\ttotal := 0`,
@@ -207,22 +211,22 @@ for _, name := range names {
             },
           ],
           hints: [
-            "You need to visit each number once and let total grow",
-            "range gives you two things each time: the position and the value. Which one do you want to add?",
-            "Loop with for _, n := range nums, and add n to total inside the braces",
+            "Every number has to be added once, so go through the list and let total grow in every round",
+            "range gives you the position and the value. Which of the two do you add, and what do you write in place of the other?",
+            "Write for _, n := range nums. Between the curly braces, give total the value of total plus n",
           ],
         },
       ],
     },
     {
       slug: "decisions",
-      title: "Decisions",
-      summary: "Use an if where only true or false counts",
+      title: "Decisions with if",
+      summary: "Choose which code runs with if, else if and else",
       blocks: [
         {
           kind: "read",
-          title: "A real yes or no",
-          body: "In JavaScript, 0 and an empty text count as false. Go wants a real yes or no, so you write the comparison. There are no `( )` around it, and the `{ }` are always there. `&&`, `||` and `!` work like in JavaScript, but only on a true or false.",
+          title: "A condition has to be true or false",
+          body: "An `if` runs its code only when the condition is true. In JavaScript, 0 and an empty text count as false, so there you can write `if (name)`. In Go, the condition has to be a `bool`, the type that's either `true` or `false`. So you write a comparison, like `name == \"\"`. `==` asks if two values are the same.\n\nThere are no parentheses around the condition, but the `{ }` always have to be there. `&&` (and), `||` (or) and `!` (not) work like in JavaScript, but only with a `bool`.\n\nIn the code, `open, age := true, 15` makes two variables at once. The first condition is false, because it's open and 15 isn't under 3. The second one is true, so it prints `Half price`.",
           code: {
             lang: "go",
             src: `name := ""
@@ -242,8 +246,8 @@ if !open || age < 3 {
         },
         {
           kind: "quiz",
-          title: "An empty cart",
-          question: "What happens?",
+          title: "A number as the condition",
+          question: "What happens when you run this code?",
           code: {
             lang: "go",
             src: `cart := 0
@@ -259,11 +263,11 @@ if cart {
             "It prints Pay, because cart exists",
           ],
           answer: 0,
-          why: "cart is a number, not a yes or no, and Go never turns one into the other. It says: non-boolean condition in if statement. Write cart > 0",
+          why: "`cart` is a number, and Go never turns a number into true or false for you. So the program doesn't build, and you see: non-boolean condition in if statement. Write the comparison yourself: `cart > 0`. In JavaScript this would run and print Empty",
         },
         {
           kind: "write",
-          title: "A word for a score",
+          title: "Print a word for each score",
           prompt:
             "Print `Great` when `score` is 80 or more, `Passed` when it's 50 or more, and `Again` when it's lower",
           lang: "go",
@@ -296,15 +300,15 @@ if cart {
             },
           ],
           hints: [
-            "Three words, and only one of them may be printed",
-            "Start with the highest limit. Whoever gets past it is lower, so the next check can be short",
-            "It's an if with >= 80, an else if with >= 50 and an else. Each else is on the line of the } before it",
+            "There are three words, and for every score only one of them may be printed",
+            "Check the highest limit first. A score that gets to the next check is already below that limit, so you don't have to say it again",
+            "Write an if with >= 80, an else if with >= 50, and an else. In Go, else has to be on the same line as the } before it",
           ],
         },
         {
           kind: "read",
-          title: "Gone after the if",
-          body: "Sometimes you need a number only to decide something, and after that it's in the way. An `if` can make a variable of its own first. Then comes a `;`, and then the condition. That variable lives in the `if` and its `else`, and is gone after them.",
+          title: "Make a variable inside the if",
+          body: "Sometimes you work out a number only to use it in an `if`. You can make that variable in the `if` line itself. First comes the variable, then a `;`, and then the condition: `if left := seats - sold; left > 0`.\n\nThis variable exists in the `if` and in its `else`, and not after them. The part of the code where a name exists is called its scope. A small scope helps, because nobody can use the number further down by mistake, and the name is free again.\n\nIn the code, 5 seats minus 3 sold makes `left` 2. That's more than 0, so it prints `Only 2 left`. If you wrote `left` again below the last `}`, the program wouldn't build.",
           code: {
             lang: "go",
             src: `seats, sold := 5, 3
@@ -318,9 +322,9 @@ if left := seats - sold; left > 0 {
         },
         {
           kind: "write",
-          title: "Change or missing",
+          title: "Change, or money that's missing",
           prompt:
-            "When `paid` is at least `price`, print `Change` and what goes back. Otherwise print `Missing` and how much. The line below makes a `change` of its own, so yours has to be gone by then",
+            "Something costs `price`, and a customer gives you `paid`. When that's enough, print `Change` and how much goes back, also when that's 0. When it's too little, print `Missing` and how much is missing, as a number above 0. The line below makes its own variable `change`, so if you use that name, yours can't exist there anymore",
           lang: "go",
           fold: TOP,
           before: `${TOP}func main() {\n\tprice, paid := 18, 20`,
@@ -344,22 +348,22 @@ if left := seats - sold; left > 0 {
             },
           ],
           hints: [
-            "One subtraction tells you which of the two it is, and how much",
-            "An if can make a variable for itself, before the condition. What's between the two?",
-            "Start with if change := paid - price; change >= 0. In the else, change is below 0, and -change turns it around",
+            "Subtract one from the other. The result tells you if it's enough, and also how much is left or missing",
+            "The reading step made a variable that only exists in the if and its else. What stood between that variable and the condition?",
+            "Start with if change := paid - price; change >= 0. In the else, change is below 0, and -change makes it a number above 0",
           ],
         },
       ],
     },
     {
       slug: "switch",
-      title: "One out of many",
-      summary: "Pick one of many with a switch",
+      title: "Choose with switch",
+      summary: "Compare one value with several cases",
       blocks: [
         {
           kind: "read",
-          title: "It stops by itself",
-          body: "A `switch` compares one value with many. The first case that fits runs, and after that the whole `switch` is done. One case can have a few values, with commas between them. When nothing fits, `default` runs. And a `switch` with nothing behind it takes the first case that's true, like a row of `if`s.",
+          title: "A switch runs the first case that fits",
+          body: 'A `switch` compares one value with several cases, from top to bottom. The first case that fits runs, and then the whole `switch` is done. In JavaScript you have to write `break` for that, but not in Go.\n\nOne `case` can have several values, with commas between them. When no case fits, `default` runs. In the code, `day` is `"sat"`, so only `Open late` is printed.\n\nYou can also leave out the value after `switch`. Then every case has its own condition, and the first one that\'s true runs. It does the same as a row of `if` and `else if`. Here `age` is 10, so `age < 4` is false and `age < 12` is true: it prints `Half price`.',
           code: {
             lang: "go",
             src: `day := "sat"
@@ -383,7 +387,7 @@ case age < 12:
         },
         {
           kind: "quiz",
-          title: "What the cup costs",
+          title: "The price of a small cup",
           question: "What does this print?",
           code: {
             lang: "go",
@@ -399,13 +403,13 @@ default:
           },
           options: ["2 3 4", "2", "2 4"],
           answer: 1,
-          why: "A case ends where the next one starts. In some languages it rolls on into the next one, but not in Go. The default is only for when nothing fits",
+          why: "`size` is S, so the first case runs and prints 2. In Go a case ends where the next one starts. JavaScript would go on into the next case here, because there's no `break`. And `default` only runs when no case fits",
         },
         {
           kind: "write",
-          title: "The parking garage",
+          title: "Prices in a parking garage",
           prompt:
-            "Set `price` for what drives in. A `car` and a `van` pay 5, a `motorbike` pays 2, and a `bike` pays 0. Anything else pays 10",
+            "`kind` says what drives into the garage. Give `price` the right number: 5 for a `car` or a `van`, 2 for a `motorbike` and 0 for a `bike`. For anything else, `price` stays 10",
           lang: "go",
           fold: TOP,
           before: `${TOP}func main() {\n\tkind := "van"\n\tprice := 10`,
@@ -442,14 +446,14 @@ default:
             },
           ],
           hints: [
-            "One value decides, and there are only a few it can be",
-            "Two of them pay the same, so they fit in one case. And price is there already, so which sign changes it?",
-            'switch kind, then case "car", "van": with price = 5 under it, and one more case for each of the other two',
+            "You compare one value, kind, with a few words it can be. The lesson is about the piece of code that does this",
+            "A car and a van pay the same, so they can share one case. And price already exists, so do you need = or :=?",
+            'Write switch kind. The first case is "car", "van" with price = 5 under it. The motorbike and the bike each get a case of their own',
           ],
         },
         {
           kind: "quiz",
-          title: "Two of them are true",
+          title: "Two conditions that are both true",
           question: "What does this print?",
           code: {
             lang: "go",
@@ -461,21 +465,25 @@ case points > 10:
 	fmt.Println("silver")
 }`,
           },
-          options: ["silver, it fits better", "bronze, then silver", "bronze"],
+          options: [
+            "silver, because it's the higher one",
+            "bronze, then silver",
+            "bronze",
+          ],
           answer: 2,
-          why: "It takes the first case that's true and doesn't look further. So nobody ever gets silver here, until it's moved to the top",
+          why: "15 is more than 5, so the first case is true and prints bronze. Go stops there and never checks the second one. Everyone with more than 10 points also has more than 5, so nobody ever gets silver. Put the highest limit first to fix that",
         },
       ],
     },
     {
       slug: "until",
-      title: "A loop without a count",
-      summary: "Repeat for as long as it takes, and stop halfway",
+      title: "Repeat until it's enough",
+      summary: "Loop on a condition, and stop early with break",
       blocks: [
         {
           kind: "read",
-          title: "As long as it takes",
-          body: "Sometimes you don't know how many rounds you need. You put money in a jar until there's enough for a bike. Other languages say `while` here, and Go says `for` again: with only a condition, it goes on as long as that's true. With nothing behind it, it goes on forever, until `break` takes you out.",
+          title: "A for with only a condition",
+          body: "Sometimes you don't know how many rounds a loop needs, only when it should stop. JavaScript has `while` for that. Go uses `for` with only a condition. It's checked before every round, and the loop goes on as long as it's true.\n\nIn the code, every round puts 20 in the jar until there's at least 50: 20, 40, 60. `jar += 20` is short for `jar = jar + 20`, and `jar -= 25` takes 25 away in the same way.\n\nA `for` with nothing behind it never stops by itself. `break` ends the loop from the inside, and the program goes on below it. Here every round takes 25 out, until less than 25 is left: first 35, then 10.",
           code: {
             lang: "go",
             src: `jar := 0
@@ -537,9 +545,9 @@ fmt.Println(water, glasses)`,
         },
         {
           kind: "write",
-          title: "Enough for the bike",
+          title: "Save up for a bike",
           prompt:
-            "Every week, `weekly` goes into the `jar`. Count in `weeks` how long it takes until there's at least `price` in it",
+            "A bike costs `price`. Every week you put `weekly` in the `jar`. Count in `weeks` how many weeks it takes until the jar has at least `price` in it. When there's enough from the start, that's 0 weeks",
           lang: "go",
           fold: TOP,
           before: `${TOP}func main() {
@@ -552,7 +560,7 @@ fmt.Println(water, glasses)`,
           expected: "Weeks: 5",
           cases: [
             {
-              when: "the last coin makes it exactly",
+              when: "the last week makes it exactly enough",
               before: `${TOP}func main() {
 	price := 100
 	weekly := 25
@@ -571,16 +579,16 @@ fmt.Println(water, glasses)`,
             },
           ],
           hints: [
-            "Two things grow every round, and one of them decides when it's over",
-            "The loop goes on while there's too little. How do you say that with jar and price?",
-            "It's for jar < price, and inside the braces weekly goes into jar and weeks goes up by one",
+            "Two variables change in every round: the money in the jar and the number of weeks. Which one decides when you're done?",
+            "The loop goes on as long as there isn't enough. How do you write that with jar and price?",
+            "Write for jar < price. Between the curly braces, add weekly to jar and 1 to weeks",
           ],
         },
         {
           kind: "write",
-          title: "The bus is full",
+          title: "Fill a bus with groups",
           prompt:
-            "Groups get on in the order of `groups`, and the bus has 40 seats. Add them to `seated`. When a group doesn't fit, the bus leaves, also when a smaller one is behind it",
+            "A bus has 40 seats. The groups in `groups` get on one after the other, and a group only gets on when all its people fit. Count in `seated` how many people are on the bus. At the first group that doesn't fit, the bus leaves right away, even when a later group is small enough",
           lang: "go",
           fold: TOP,
           before: `${TOP}func main() {
@@ -596,7 +604,7 @@ fmt.Println(water, glasses)`,
           expected: "On the bus: 32",
           cases: [
             {
-              when: "the first group fills it",
+              when: "the first group fills the bus",
               before: `${TOP}func main() {
 	groups := []int{40, 1, 2}
 	seated := 0`,
@@ -618,22 +626,23 @@ fmt.Println(water, glasses)`,
             },
           ],
           hints: [
-            "Before a group gets on, you have to know if there's room. After it's too late",
-            "Compare what it would be with this group, seated + the group, with 40. And what ends a loop halfway?",
-            "Walk groups with range. If seated+g > 40, break. After that if, add g to seated",
+            "Before a group gets on, you have to know if all its people fit. So check first, and add them after that",
+            "Work out how many people there would be with this group on the bus, and compare that with 40. Which word ends a loop early?",
+            "Go through groups with range. When seated plus the group is more than 40, use break. Below that if, add the group to seated",
           ],
         },
       ],
     },
     {
       slug: "numbers",
-      title: "Two kinds of numbers",
-      summary: "Work with whole numbers and with halves",
+      title: "Whole numbers and decimals",
+      summary:
+        "Calculate with int and float64, and get what's left over with %",
       blocks: [
         {
           kind: "read",
-          title: "Room for the half",
-          body: "JavaScript has the same kind of number for everything here. Go has `int` for whole ones and `float64` for ones with a point, and two variables of different kinds never mix by themselves. A whole number has no room for a half: share 7 cookies between 2 people, and everyone gets 3. `float64(n)` gives you the same number as the other kind.",
+          title: "An int drops what's after the point",
+          body: "In JavaScript, 7 and 2.5 have the same type. In Go they don't. `int` is for whole numbers, and `float64` is for numbers with a decimal point. Go picks one from how you write the value: `7` makes an `int`, and `2.5` makes a `float64`.\n\nWhen you divide an `int` by an `int`, the result is an `int` too, so everything after the point is dropped. In the code, 7 cookies for 2 people gives 3, and not 3.5.\n\nGo doesn't calculate with an `int` variable and a `float64` variable together. You have to convert one of them first. `float64(people)` gives you the same number as a `float64`, so `price * float64(people)` is 2.5 × 2 = 5.",
           code: {
             lang: "go",
             src: `cookies := 7
@@ -647,17 +656,18 @@ fmt.Println(price * float64(people)) // 5
         },
         {
           kind: "quiz",
-          title: "There and back",
+          title: "Divide by 2, then multiply by 2",
           question: "What does this print?",
           code: { lang: "go", src: "n := 3\nfmt.Println(n / 2 * 2)" },
           options: ["3", "2", "4"],
           answer: 1,
-          why: "3 / 2 is 1 already, and 1 * 2 is 2. What was dropped on the way doesn't come back",
+          why: "Go works this out from left to right. `3 / 2` is 1, because both are whole numbers and the half is dropped. Then `1 * 2` is 2. Multiplying doesn't bring the half back",
         },
         {
           kind: "write",
-          title: "Three cups",
-          prompt: "Make `total`: what all the cups cost together",
+          title: "The price of all cups",
+          prompt:
+            "Someone buys `cups` cups, and one cup costs `price`. Make the variable `total` with the price of all cups together",
           lang: "go",
           fold: TOP,
           before: `${TOP}func main() {\n\tcups := 3\n\tprice := 2.5`,
@@ -666,22 +676,22 @@ fmt.Println(price * float64(people)) // 5
           expected: "Total: 7.5",
           cases: [
             {
-              when: "there are 4 cups",
+              when: "there are 4 cups at 2.25 each",
               before: `${TOP}func main() {\n\tcups := 4\n\tprice := 2.25`,
               expected: "Total: 9",
             },
           ],
           hints: [
-            "One of these is a whole number and the other has a point, so Go won't multiply them like this",
-            "Which of the two can become the other kind without losing anything?",
-            "Put cups inside float64( ), and then multiply it by price",
+            "cups is an int and price is a float64, so Go refuses to multiply them like this",
+            "You have to convert one of the two. Which one can change its type without losing anything after the point?",
+            "Put cups between the parentheses of float64( ), and multiply the result by price",
           ],
         },
         {
           kind: "write",
-          title: "The real average",
+          title: "An average with decimals",
           prompt:
-            "Make `average` from `total` and `days`, with what's behind the point",
+            "Make the variable `average`: how much `total` is per day, over all `days`. Keep the part after the decimal point, so 17 in 2 days gives 8.5",
           lang: "go",
           fold: TOP,
           before: `${TOP}func main() {\n\ttotal := 17\n\tdays := 2`,
@@ -690,21 +700,21 @@ fmt.Println(price * float64(people)) // 5
           expected: "Average: 8.5",
           cases: [
             {
-              when: "it's 10 in 4 days",
+              when: "the total is 10 in 4 days",
               before: `${TOP}func main() {\n\ttotal := 10\n\tdays := 4`,
               expected: "Average: 2.5",
             },
           ],
           hints: [
-            "As whole numbers, 17 / 2 is 8. By then the half is gone",
-            "So they have to change before you divide, not after",
-            "Put float64( ) around total and around days, with the / between them",
+            "Both variables are an int. Then 17 / 2 is 8, and the half is already gone",
+            "Once the half is dropped, you can't get it back. So should you convert before you divide, or after?",
+            "Convert total and days each with float64( ), and put the / between them",
           ],
         },
         {
           kind: "read",
-          title: "What's left over",
-          body: "With whole numbers, `/` says how many times it fits, and `%` says what's left over then. The two belong together. A box holds 6 eggs, and you have 20: you fill 3 boxes, and 2 eggs stay behind.",
+          title: "Get the remainder with %",
+          body: "When you divide whole numbers, there can be something left over. That's called the remainder, and `%` gives it to you. It works the same in JavaScript.\n\nIn the code, you have 20 eggs, and 6 fit in a box. `20 / 6` is 3, so you can fill 3 boxes. Those hold 3 × 6 = 18 eggs, so 2 are left over, and that's what `20 % 6` gives. With 18 eggs nothing is left over, so `18 % 6` is 0.\n\nSo `/` answers how many times it fits, and `%` answers how much is left. You often need both, for example to turn a number of days into weeks and days.",
           code: {
             lang: "go",
             src: `eggs := 20
@@ -715,9 +725,9 @@ fmt.Println(18 % 6)   // 0, it fits exactly`,
         },
         {
           kind: "write",
-          title: "How long is the movie",
+          title: "Minutes to hours and minutes",
           prompt:
-            "Print the movie's length in hours and minutes, like `2 h 15 min`",
+            "`minutes` is how long a movie is. Print it in hours and minutes, like `2 h 15 min`. When it's under an hour, print 0 hours",
           lang: "go",
           fold: TOP,
           before: `${TOP}func main() {\n\tminutes := 135`,
@@ -726,33 +736,42 @@ fmt.Println(18 % 6)   // 0, it fits exactly`,
           expected: "2 h 15 min",
           cases: [
             {
-              when: "it's 59 minutes",
+              when: "the movie is 59 minutes",
               before: `${TOP}func main() {\n\tminutes := 59`,
               expected: "0 h 59 min",
             },
             {
-              when: "it's exactly 2 hours",
+              when: "the movie is exactly 2 hours",
               before: `${TOP}func main() {\n\tminutes := 120`,
               expected: "2 h 0 min",
             },
           ],
           hints: [
-            "Now it's handy that a whole number drops the rest",
-            "How many times does 60 fit in it, and which sign gives what's left over?",
-            'Print minutes/60, "h", minutes%60 and "min", with commas between them',
+            "An hour is 60 minutes. You need to know how many full hours there are, and how many minutes are left after that",
+            "It's the same question as with the eggs and the boxes. Which sign gives the full hours, and which one what's left?",
+            'Print four values with commas between them: minutes/60, "h", minutes%60 and "min"',
           ],
         },
       ],
     },
     {
       slug: "printf",
-      title: "Fill in the blanks",
-      summary: "Put values in the middle of a text",
+      title: "Format text with Printf",
+      summary: "Put values into a text, and choose how they look",
       blocks: [
         {
           kind: "read",
-          title: "A text with blanks",
-          body: "`Println` puts a space between everything, and `$ 2.5` looks odd on a receipt. `Printf` takes a text with blanks, and then what goes in them, in order: `%s` for text, `%d` for a whole number, `%.2f` for a number with 2 digits behind the point. `Printf` doesn't end the line, so write `\\n` where it ends.",
+          title: "Printf puts values into a text",
+          table: {
+            caption: "Placeholders for Printf",
+            head: ["Placeholder", "What goes there", "Example"],
+            rows: [
+              ["%s", "A text", "Ana"],
+              ["%d", "A whole number", "3"],
+              ["%.2f", "A float64, with 2 digits after the point", "2.50"],
+            ],
+          },
+          body: "`Println` puts a space between all values, so a price comes out as `$ 2.5`. On a receipt you want `$2.50`. With `Printf` you decide exactly what the line looks like.\n\nFirst you give it a text with placeholders. A placeholder starts with `%`, and the letter says what kind of value goes there. After the text come the values, in the same order. In the first `Printf` of the code, `%s` becomes Ana and `%d` becomes 3.\n\n`Printf` doesn't end the line by itself. Write `\\n` in the text where the line should end.",
           code: {
             lang: "go",
             src: `name := "Ana"
@@ -764,9 +783,9 @@ fmt.Printf("$%.2f\\n", price)            // $2.50`,
         },
         {
           kind: "write",
-          title: "One line of a receipt",
+          title: "Print a line of a receipt",
           prompt:
-            "Print how many, what, and what it costs together, like `3 x tea = $7.50`",
+            "Print one line of a receipt: the number of `cups`, the `item`, and what all cups cost together, like `3 x tea = $7.50`. `price` is the price of one, and the total always has 2 digits after the point",
           lang: "go",
           fold: TOP,
           before: `${TOP}func main() {
@@ -788,16 +807,16 @@ fmt.Printf("$%.2f\\n", price)            // $2.50`,
             },
           ],
           hints: [
-            "Write the whole line as a text first, and then make a blank of everything that can change",
-            "Three blanks: a whole number, a text, and a number with two digits. The last one still has to be worked out",
-            'The text is "%d x %s = $%.2f\\n". Behind it come cups, item, and float64(cups) times price',
+            "Start with the line as it should look. Then find the parts that change when someone buys something else",
+            "Three parts change: a whole number, a text, and a price with 2 digits. Which placeholder does each one need? You still have to work out the price of all cups",
+            'The text is "%d x %s = $%.2f\\n". After it come cups, item, and float64(cups) times price',
           ],
         },
         {
           kind: "quiz",
-          title: "The wrong blank",
+          title: "A text where a number should go",
           question:
-            "%d is for a whole number, and this gives it a text. What happens?",
+            "`%d` is for a whole number, but this line gives it a text. What happens when you run it?",
           code: { lang: "go", src: 'fmt.Printf("%d apples\\n", "five")' },
           options: [
             "It doesn't build",
@@ -805,12 +824,12 @@ fmt.Printf("$%.2f\\n", price)            // $2.50`,
             "It prints %!d(string=five) apples",
           ],
           answer: 2,
-          why: "The compiler doesn't look inside the text, so it builds. Then Go prints the mistake right where the blank was. The tool go vet, which comes with Go, finds it before you run it",
+          why: "The compiler doesn't check what's inside the text, so the program builds and runs. `Printf` then prints a note where the value should be: `%!d` is the placeholder that went wrong, and `string=five` is what it got. The tool `go vet`, which comes with Go, finds this mistake without running the program",
         },
         {
           kind: "read",
-          title: "A text to keep",
-          body: "`Printf` shows the text, and then it's gone. Often you want to keep it, as a name for a file or as something a function gives back. `Sprintf` fills in the same blanks, prints nothing, and hands you the text.",
+          title: "Sprintf returns the text",
+          body: "`Printf` prints the text right away, so your code can't use it for anything else. Often you need the text itself, for example as the name of a file, or to return it from a function. For that there's `Sprintf`. It takes the same placeholders, but it prints nothing and returns the finished text. The S stands for string.\n\nIn the code, `%s-%d` gets B and 12, so `seat` holds the text `B-12`. The next line prints it with `Println`.\n\nThe number in `%.1f` says how many digits come after the point. Here it's 1, so 4.0 becomes `4.0` and not `4.00`.",
           code: {
             lang: "go",
             src: `seat := fmt.Sprintf("%s-%d", "B", 12)
@@ -822,9 +841,9 @@ fmt.Println(tank) // 4.0 liters`,
         },
         {
           kind: "write",
-          title: "Names for the photos",
+          title: "Make file names for photos",
           prompt:
-            "Three photos need a name for their file. Make `name` for each one, like `beach-1.jpg`",
+            "Every photo needs a file name with the `place` and the number of the photo, like `beach-1.jpg`. In this loop, `i` is 1, then 2, then 3. Make the variable `name` with the file name for this round",
           lang: "go",
           fold: TOP,
           before: `${TOP}func main() {
@@ -835,7 +854,7 @@ fmt.Println(tank) // 4.0 liters`,
           expected: "beach-1.jpg\nbeach-2.jpg\nbeach-3.jpg",
           cases: [
             {
-              when: "they were at the lake",
+              when: "the place is a lake",
               before: `${TOP}func main() {
 	place := "lake"
 	for i := 1; i <= 3; i++ {`,
@@ -843,22 +862,23 @@ fmt.Println(tank) // 4.0 liters`,
             },
           ],
           hints: [
-            "The line below prints it, so here you only need the text",
-            "Which one of the two hands you the text instead of printing it? And two parts of the name change",
-            'It\'s name := fmt.Sprintf( ), with "%s-%d.jpg", then place and i',
+            "The line below already prints name. So here you only make the text and keep it in the variable",
+            "Which function returns a text and doesn't print it? Two parts of the file name change: a text and a number",
+            'Write name := and call fmt.Sprintf. It gets "%s-%d.jpg", then place, then i',
           ],
         },
       ],
     },
     {
       slug: "functions",
-      title: "What goes in, what comes out",
-      summary: "Write functions that say their types",
+      title: "Functions",
+      summary:
+        "Write functions with a type for what goes in and what comes out",
       blocks: [
         {
           kind: "read",
-          title: "The label on the machine",
-          body: "A function in Go says what it takes and what it gives back, like the label on a machine. The type comes after the name, and two of the same type can share it. Behind the `( )` is the type of what comes out. The machine gets a copy: change a number in there, and yours stays as it was.",
+          title: "Functions with types",
+          body: 'In Go, a function says which types it takes and which type it returns. In the code, `func area(width, height int) int` has two parameters, `width` and `height`. The type comes after the name. When two parameters have the same type, you write it once, after the last one. The second `int`, behind the parentheses, is the type of the result.\n\n`greet` returns nothing, so there\'s nothing behind its parentheses.\n\nGo checks every call before the program runs. So `area("3", 4)` doesn\'t build, because `"3"` is a text.\n\nA function gets a copy of a number or a text. When it changes that copy, the variable outside keeps its value.',
           code: {
             lang: "go",
             src: `func area(width, height int) int {
@@ -877,9 +897,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "Twice as much",
+          title: "Write a function that doubles",
           prompt:
-            "Write the function `double`. It gets a whole number and gives back twice as much",
+            "Write the function `double`. It takes one whole number and returns 2 times that number. It also has to work for numbers below 0",
           lang: "go",
           fold: HEAD,
           before: HEAD,
@@ -888,7 +908,7 @@ func main() {
           expected: "8 -6",
           cases: [
             {
-              when: "it doubles twice",
+              when: "the result is doubled once more",
               after: "\nfunc main() {\n\tfmt.Println(double(double(5)))\n}",
               expected: "20",
             },
@@ -899,16 +919,16 @@ func main() {
             },
           ],
           hints: [
-            "Go wants to know two types here: of what goes in, and of what comes out",
-            "The first line has the word func, the name, what goes in between ( ), and the type of the result. Printing it isn't giving it back",
-            "It's func double(n int) int, and between the braces return n * 2",
+            "Go needs to know two types here: the type of what goes in, and the type of what comes out",
+            "The first line has func, the name, the parameter with its type between ( ), and then the type of the result. Remember that returning a value isn't the same as printing it",
+            "The first line is func double(n int) int. Between the curly braces, return n times 2",
           ],
         },
         {
           kind: "write",
-          title: "At the pool",
+          title: "The price of a pool ticket",
           prompt:
-            "Write the function `ticket`. It gets an age and gives back the price, a whole number: 5 under 12, and 9 from 12 on",
+            "Write the function `ticket`. It takes an age and returns the price of a ticket for the pool. Under 12 the price is 5, and from 12 on it's 9. Both the age and the price are whole numbers",
           lang: "go",
           fold: HEAD,
           before: HEAD,
@@ -918,29 +938,29 @@ func main() {
           expected: "5 9",
           cases: [
             {
-              when: "someone is 11 and someone 12",
+              when: "one person is 11 and the other is 12",
               after:
                 "\nfunc main() {\n\tfmt.Println(ticket(11), ticket(12))\n}",
               expected: "5 9",
             },
             {
-              when: "they pay together",
+              when: "the prices of two people are added up",
               after:
                 "\nfunc main() {\n\tfmt.Println(ticket(8) + ticket(30))\n}",
               expected: "14",
             },
           ],
           hints: [
-            "A function stops at its first return, so you can leave early",
-            "Every way through the function has to end with a return, or Go says missing return",
-            "It's func ticket(age int) int. Inside: if age < 12, return 5. After the if, return 9",
+            "There are two prices, so the function has to look at the age before it returns something",
+            "A function ends at the first return it gets to. But whatever the age is, it has to get to one, or Go says missing return",
+            "The first line is func ticket(age int) int. When age is under 12, return 5. Below that if, return 9",
           ],
         },
         {
           kind: "trace",
           title: "A function gets a copy",
           prompt:
-            "`birthday` adds a year to the age it gets. Fill in what happens inside the function and outside it",
+            "`birthday` adds 1 to the age it gets. Run the program line by line, and fill in the values inside the function and outside it",
           code: {
             lang: "go",
             src: `func birthday(age int) {
@@ -959,24 +979,24 @@ func main() {
             {
               line: 2,
               value: "age",
-              why: "`age` started with the value of `ana`, 30. `age++` adds 1 to it",
+              why: "`age` started with the value of `ana`, which was 30. Then `age++` added 1 to it",
             },
             {
               line: 7,
               value: "ana",
-              why: "Only a copy of the number went into the function. The copy grew, and it's gone now that the function is done",
+              why: "The function got a copy of the number, and it only changed that copy. Now the function is done and the copy is gone. Nothing gave `ana` a new value",
             },
             {
               line: 8,
               value: "ana",
-              why: "This line adds 5 to `ana` itself. The call before it didn't change `ana`",
+              why: "This line adds 5 to `ana` itself. The call before it didn't change `ana`, so it started from the same number as at the top",
             },
           ],
         },
         {
           kind: "read",
-          title: "A list goes in too",
-          body: "A list of whole numbers has the type `[]int`, and a list of texts `[]string`. `names[0]` is the first one in it, and `len(names)` says how many there are. One thing is different from a number: a list isn't copied whole. Change something in it, and whoever handed it over sees that too.",
+          title: "A function can change your list",
+          body: "A list of whole numbers has the type `[]int`, a list of texts `[]string`, and a list of true or false values `[]bool`. In Go, such a list is called a slice. `names[0]` is the first item, and `len(names)` is the number of items. Counting starts at 0, so the last item is at `len(names)-1`. That's what `last` returns.\n\nA number is copied when it goes into a function, but the items of a slice aren't. The function works with the same items as the code that called it. So when it changes one, that shows outside too, like with an array in JavaScript.\n\nIn the code, `shut` sets the first door to `false`, and then `doors` in `main` has changed.",
           code: {
             lang: "go",
             src: `func last(names []string) string {
@@ -998,9 +1018,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "The highest score",
+          title: "Find the highest score",
           prompt:
-            "Write the function `highest`. It gets a list of whole numbers with at least one in it, and gives back the highest",
+            "Write the function `highest`. It takes a list of whole numbers and returns the highest one. The list always has at least one number, and all of them can be below 0",
           lang: "go",
           fold: HEAD,
           before: HEAD,
@@ -1011,34 +1031,34 @@ func main() {
           expected: "20\n-3",
           cases: [
             {
-              when: "the first one is the highest",
+              when: "the first number is the highest",
               after:
                 "\nfunc main() {\n\tfmt.Println(highest([]int{9, 2, 5}))\n}",
               expected: "9",
             },
             {
-              when: "there's only one",
+              when: "there's only one number",
               after: "\nfunc main() {\n\tfmt.Println(highest([]int{6}))\n}",
               expected: "6",
             },
           ],
           hints: [
-            "Walk the list and remember the highest one so far",
-            "What do you start with? With 0, a list with only numbers below 0 goes wrong. There's always a first one",
-            "It's func highest(nums []int) int. Start with top := nums[0]. When n > top, top becomes n. Return top after the loop",
+            "Go through the list and keep the highest number you've seen so far in a variable",
+            "What should that variable be at the start? With 0 it goes wrong for -7 and -3, because 0 isn't in the list. You do know that the list has a first number",
+            "The first line is func highest(nums []int) int. Start with top := nums[0]. In the loop, when n is higher than top, put n in top. After the loop, return top",
           ],
         },
       ],
     },
     {
       slug: "two-results",
-      title: "Two answers at once",
-      summary: "Give back a result, and whether it worked",
+      title: "Return two values",
+      summary: "Return a result, and also if it worked",
       blocks: [
         {
           kind: "read",
-          title: "Here it is, or there is none",
-          body: "Send someone to the harbor for your crate. They come back with the crate, or with empty hands and a red flag. A function in Go does the same: behind its `( )` are two types, the result and a `bool`, which is true when it worked. Take both, with two names, and look at the second one before you trust the first.",
+          title: "A second value says if it worked",
+          body: "A function in Go can return more than one value. That helps when there may be no result. In the code, `find` looks for a name in a list. It returns the position, and a `bool` that's true when the name was found. Both types go between parentheses: `(int, bool)`.\n\nThe caller takes both with two names: `at, ok := find(...)`. Check `ok` first. When it's false, the number in `at` means nothing.\n\nIn the drawing, the pelican is the function. The number on the crate it brings back is the first value, and the flag is the second: green for true, red for false. In the code, Citra isn't in the list, so it prints `not there`. The `return` after that ends `main`.",
           figure: "two-hands",
           code: {
             lang: "go",
@@ -1063,24 +1083,28 @@ func main() {
         },
         {
           kind: "quiz",
-          title: "Nobody looked at the flag",
+          title: "Using the result without checking",
           question:
-            "find is the function from the reading step. What does this print?",
+            "`find` is the function from the reading step. This code ignores its second value. What does it print?",
           code: {
             lang: "go",
             src: `names := []string{"Ana", "Budi"}
 at, _ := find(names, "Citra")
 fmt.Println(names[at])`,
           },
-          options: ["An error, Citra isn't there", "Ana", "An empty line"],
+          options: [
+            "An error, because Citra isn't in the list",
+            "Ana",
+            "An empty line",
+          ],
           answer: 1,
-          why: "0 came back together with false, and 0 is Ana's place. Go doesn't stop you from using a result that means nothing, so check the second one",
+          why: "Citra isn't in the list, so `find` returns 0 and false. The false is ignored, so `at` is 0, and `names[0]` is Ana. Nothing stops you from using a result that means nothing, so check the second value first",
         },
         {
           kind: "write",
-          title: "Share it",
+          title: "Share a total between people",
           prompt:
-            "Write the function `share`. It gets a `total` and a number of `people`, and gives back what each one gets as a whole number, and `true`. With 0 people it gives back 0 and `false`",
+            "Write the function `share`. It takes a `total` and a number of `people`, both whole numbers. It returns how much each person gets as a whole number, and `true`. When there are 0 people, it returns 0 and `false`",
           lang: "go",
           fold: HEAD,
           before: HEAD,
@@ -1091,7 +1115,7 @@ fmt.Println(names[at])`,
           expected: "3 true\n0 false",
           cases: [
             {
-              when: "there's nothing to share",
+              when: "the total is 0",
               after: "\nfunc main() {\n\tfmt.Println(share(0, 5))\n}",
               expected: "0 true",
             },
@@ -1102,15 +1126,15 @@ fmt.Println(names[at])`,
             },
           ],
           hints: [
-            "There's one number of people you can't divide by. Deal with that one first",
-            "Two types come out, so they go between ( ) with a comma. And every return needs both",
-            "It's func share(total, people int) (int, bool). If people == 0, return 0, false. After that, return total / people, true",
+            "A program that divides a whole number by 0 crashes. So deal with that number of people first",
+            "Two values come out, so their two types go between ( ), with a comma. Every return needs two values as well",
+            "The first line is func share(total, people int) (int, bool). When people is 0, return 0, false. After that, return total / people, true",
           ],
         },
         {
           kind: "read",
-          title: "When it says why",
-          body: "Sometimes you want to know what went wrong. Then the second result is an `error` with the reason in it. When all went well it's `nil`, and that means there's nothing there. `strconv.Atoi` makes a whole number out of a text, and tells you when it can't. `!=` is Go's way to ask if something is not the same.",
+          title: "An error says what went wrong",
+          body: "A `bool` only says that something failed, and not why. That's why many functions in Go return an `error` as their second value. An `error` holds the reason, and you can print it. When everything went well, it's `nil`, which means there's nothing in it.\n\n`strconv.Atoi` takes a text and returns the whole number in it, and an error. With `\"12\"` that works, so `crates` is 12 and `err` is `nil`. `Println` shows that as `<nil>`. With `\"a dozen\"` it fails, so `err` has the reason.\n\n`!=` means not equal to. So `if err != nil` asks if there is an error. You'll see that line everywhere in Go, right after a call that can fail.",
           code: {
             lang: "go",
             src: `crates, err := strconv.Atoi("12")
@@ -1125,9 +1149,9 @@ if err != nil {
         },
         {
           kind: "write",
-          title: "What someone typed",
+          title: "Read an age that someone typed",
           prompt:
-            "Someone typed their age. Make a whole number out of `typed` with `strconv.Atoi`. Print `Next year:` and the age plus 1, or `Not a number`",
+            "`typed` is what someone filled in as their age, and it's a text. Turn it into a whole number with `strconv.Atoi`. When that works, print `Next year:` and the age plus 1. When it isn't a number, print only `Not a number`",
           lang: "go",
           fold: WITH_STRCONV,
           before: `${WITH_STRCONV}func main() {\n\ttyped := "41"`,
@@ -1141,66 +1165,67 @@ if err != nil {
           expected: "Next year: 42",
           cases: [
             {
-              when: "someone types 4o",
+              when: "someone types 4o, with the letter o",
               before: `${WITH_STRCONV}func main() {\n\ttyped := "4o"`,
               expected: "Not a number",
             },
             {
-              when: "a baby is 0",
+              when: "a baby of 0 years old",
               before: `${WITH_STRCONV}func main() {\n\ttyped := "0"`,
               expected: "Next year: 1",
             },
           ],
           hints: [
-            "Two things come back, so you need two names. People call the second one err",
-            "The 0 that comes with an error looks like a baby's age. So which of the two do you look at?",
-            "age, err := strconv.Atoi(typed). If err != nil, print Not a number and return. After that, print age+1",
+            "strconv.Atoi returns two values, so you need two names. In Go the second one is usually called err",
+            "When it fails, the number is 0. But a baby is 0 too. So which of the two values tells you if it worked?",
+            "Write age, err := strconv.Atoi(typed). When err isn't nil, print Not a number and return. Below that, print Next year: and age+1",
           ],
         },
         {
           kind: "sort",
-          title: "One result or two",
-          question: "What should each function give back?",
+          title: "Which functions need a second value",
+          question:
+            "A function can return just its result, or also a second value that says if it worked. What fits each of these functions?",
           groups: ["Just the result", "Also if it worked"],
           items: [
             {
               text: "Find a customer by the email address they give at the desk",
               group: 1,
-              why: "Some addresses belong to nobody, and an empty customer looks a lot like a real one",
+              why: "Some addresses belong to nobody, and then there's no customer to return. The caller has to know that",
             },
             {
               text: "Add up the prices in a cart that may be empty",
               group: 0,
-              why: "An empty cart costs 0, and that's a true answer",
+              why: "An empty cart costs 0, and that's a correct answer",
             },
             {
               text: "Turn a date somebody typed into a day of the week",
               group: 1,
-              why: "People type 31 February, and there's no day for that",
+              why: "Someone can type 31 February, and that date has no day of the week",
             },
             {
               text: "Count the vowels in a name",
               group: 0,
-              why: "Every name has an answer, also when that's 0",
+              why: "You can count the vowels in every name. A name without any gives 0, and that's correct",
             },
             {
               text: "The highest score in a list that can be empty",
               group: 1,
-              why: "Without any score there's no highest one, and 0 would be made up",
+              why: "An empty list has no highest score. A 0 would look like a real score that somebody got",
             },
             {
               text: "Put a name in capitals",
               group: 0,
-              why: "There's no text for which this goes wrong",
+              why: "Every text can be written in capitals, also an empty one",
             },
           ],
-          hint: "Is there something you can put in for which no honest answer exists?",
+          hint: "Ask about each function: can you give it something for which there's no correct answer?",
         },
         {
           kind: "essay",
-          title: "The free coffee",
+          title: "Why some items cost 0",
           question:
-            "A teammate's till has these lines. `price` gives back what an item costs, and whether it's on the menu. Sometimes a customer pays 0 for something, and the teammate says that `price` must be broken. What really happens, and what would you change?",
+            "A teammate wrote these lines for a cash register. `price` returns what an item costs, and whether it's on the menu. Sometimes a customer pays 0 for an item, and your teammate says that `price` must be broken. Explain what really happens, and what you would change.",
           code: {
             lang: "go",
             src: `cost, _ := price(item)
@@ -1211,26 +1236,27 @@ total += cost`,
             "Take the second result too, and only add the cost when it's true, or tell someone when it's false",
           ],
           sample:
-            "price works fine. For an item that isn't on the menu it gives back 0 and false. The _ throws the false away, so the till adds 0 and nobody notices. I'd write cost, ok := price(item), and when ok is false, say that the item isn't on the menu instead of adding anything.",
+            "price works fine. For an item that isn't on the menu it returns 0 and false. The _ throws the false away, so the code adds 0 to the total and nobody notices. I'd write cost, ok := price(item). When ok is true, I add the cost. When it's false, I add nothing and show that the item isn't on the menu.",
         },
       ],
     },
     {
       slug: "checkpoint-basic",
       title: "The step counter",
-      summary: "Turn a week of numbers into something people can read",
+      summary:
+        "Turn the numbers of a step counter into a report people can read",
       checkpoint: true,
       blocks: [
         {
           kind: "read",
-          title: "A watch without a screen",
-          body: "A cheap step counter only stores numbers, one for each day. Its owner wants to read them on a computer. Write the Go program that turns the numbers into something a person can use. On your own computer it would be a file called `main.go`, and `go run main.go` runs it.",
+          title: "A step counter that only stores numbers",
+          body: "Ana has a cheap step counter on her wrist. It has no screen, and it only stores one number for each day: how many steps she took. When she connects it to her computer, she sees a row of numbers like 4000, 7500, 6200, and that tells her very little.\n\nYou write the Go program that turns those numbers into a report. First it prints every day on its own line. Then it works out the total and the days on which she reached her goal. At the end it makes a line with her average.",
         },
         {
           kind: "write",
-          title: "Day by day",
+          title: "Print the steps of each day",
           prompt:
-            "Print one line for each number in `steps`: the word Day, which day it is, and the steps. People count days from 1",
+            "Every number in `steps` is one day. Print one line for each: the word `Day`, the number of the day, and the steps. The first day is day 1",
           lang: "go",
           fold: TOP,
           before: `${TOP}func main() {\n\tsteps := []int{4000, 7500, 6200}`,
@@ -1246,16 +1272,16 @@ total += cost`,
             },
           ],
           hints: [
-            "You need both things range gives you: where you are and what's there",
-            "range starts counting at 0. What do you print so the first day is 1?",
+            "You need the position of each number and the number itself. range gives you both",
+            "The position starts at 0, but the first day is day 1. What do you have to do with the position before you print it?",
             'Loop with for i, n := range steps, and print "Day", i+1 and n',
           ],
         },
         {
           kind: "write",
-          title: "The whole week",
+          title: "The total and the days on goal",
           prompt:
-            "Write the function `week`. It gets the list of steps and a goal, and gives back two whole numbers: all the steps together, and on how many days there were at least as many as the goal",
+            "Write the function `week`. It takes the list of steps and a goal, which is a number of steps for one day. It returns two whole numbers: the total of all steps, and the number of days with at least that many steps. A day with exactly the goal counts too",
           lang: "go",
           fold: HEAD,
           before: HEAD,
@@ -1265,7 +1291,7 @@ total += cost`,
           expected: "17700 2",
           cases: [
             {
-              when: "a day is exactly the goal",
+              when: "one day is exactly the goal",
               after:
                 "\nfunc main() {\n\tfmt.Println(week([]int{6000, 5999}, 6000))\n}",
               expected: "11999 1",
@@ -1277,23 +1303,23 @@ total += cost`,
               expected: "17700 1",
             },
             {
-              when: "the watch was off all week",
+              when: "she took no steps all week",
               after:
                 "\nfunc main() {\n\tfmt.Println(week([]int{0, 0}, 6000))\n}",
               expected: "0 0",
             },
           ],
           hints: [
-            "Two numbers grow in the same loop, and one of them only sometimes",
-            "What comes out is written between ( ) behind what goes in. A list of whole numbers has the type []int",
-            "It's func week(steps []int, goal int) (int, int). Start two variables at 0, add n to one, and count the other up when n >= goal. Return both",
+            "You keep two numbers while you go through the list. One grows every day, and the other only on days that reach the goal",
+            "The types of the two results go between ( ), after the parameters. The type of a list of whole numbers is []int",
+            "The first line is func week(steps []int, goal int) (int, int). Start two variables at 0. In the loop, add n to the total, and when n >= goal, add 1 to the days. Return both",
           ],
         },
         {
           kind: "write",
-          title: "The line on the screen",
+          title: "The average as a line of text",
           prompt:
-            "Write the function `report`. It gets all the steps together and the number of days, and gives back a text with the average, like `5900.0 steps a day`. With 0 days it gives back `No days yet`",
+            "Write the function `report`. It takes the total of all steps and the number of days, both whole numbers. It returns a text with the average, with 1 digit after the point, like `5900.0 steps a day`. When there are 0 days, it returns `No days yet`",
           lang: "go",
           fold: HEAD,
           before: HEAD,
@@ -1309,22 +1335,22 @@ func report(total, days int) string {
           expected: "5900.0 steps a day\nNo days yet",
           cases: [
             {
-              when: "it doesn't come out even",
+              when: "the average isn't a whole number",
               after:
                 "\nfunc main() {\n\tfmt.Println(report(15, 2))\n\tfmt.Println(report(0, 4))\n}",
               expected: "7.5 steps a day\n0.0 steps a day",
             },
             {
-              when: "something stands in front of it",
+              when: "the text is printed after another word",
               after:
                 '\nfunc main() {\n\tfmt.Println("Screen:", report(45, 6))\n}',
               expected: "Screen: 7.5 steps a day",
             },
           ],
           hints: [
-            "One number of days has no average, so that one leaves first",
-            "Two whole numbers drop the rest when you divide them. And which function hands you a text with a blank filled in?",
-            'After the check for 0 days, return fmt.Sprintf("%.1f steps a day", ...) with float64( ) around both numbers and a / between them',
+            "With 0 days you can't work out an average. So check for that before you divide",
+            "When you divide two whole numbers, Go drops what's after the point. And you need a function that returns a text with a value in it, without printing it",
+            'When days is 0, return "No days yet". After that, return fmt.Sprintf with "%.1f steps a day", and give it float64(total) divided by float64(days)',
           ],
         },
       ],
