@@ -12,6 +12,7 @@ export const FIGURES = {
   oauth: ["guest-key", "round-trip", "half-ticket", "own-finger"],
   program: ["links", "backpack", "ticket"],
   engine: ["one-cook", "notes", "play", "balloons", "late-answer"],
+  testing: ["truck", "lamp", "limit", "planks", "rebuild"],
   python: ["hallway"],
   studio: ["notebook", "snapshot", "name-tags"],
   snakes: ["two-tags", "mold", "squeeze"],

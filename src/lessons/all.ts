@@ -22,6 +22,7 @@ import { passwords } from "./paths/passwords"
 import { python } from "./paths/python"
 import { react } from "./paths/react"
 import { sql } from "./paths/sql"
+import { testing } from "./paths/testing"
 import { typescript } from "./paths/typescript"
 import { uiSdk } from "./paths/ui-sdk"
 import { tracks } from "./tracks"
@@ -36,6 +37,7 @@ const paths = [
   typescript,
   react,
   uiSdk,
+  testing,
   hashing,
   hashTables,
   algorithms,

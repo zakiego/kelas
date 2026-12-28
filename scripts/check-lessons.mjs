@@ -83,7 +83,8 @@ const SAME_OK =
   /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|Stack|Queue|Trees?|Graphs?|[()[\]a]+|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|\{.*\}|[\w.]+\(.*\)|[a-d](?: [a-d])+)$/
 
 // The same for what a program prints, as the options of a quiz.
-const PRINTS = /^I'm \w+$|^(?:[a-e]|\d|timer|end)(?: (?:[a-e]|\d|timer|end))+$/
+const PRINTS =
+  /^I'm \w+$|^`expect\(.*\)`$|^(?:[a-e]|\d|timer|end)(?: (?:[a-e]|\d|timer|end))+$/
 
 function words(where, english, other) {
   if (/[\u2013\u2014]|--(?!\w)/.test(other))
@@ -169,6 +170,7 @@ function text(b) {
     again: b.types?.again?.map((a) => a.say),
     needs: b.needs?.say,
     work: b.work?.when,
+    copies: b.copies?.map((c) => c.say),
     axes: b.visual?.axes,
     checks: b.look?.checks.map((c) => c.say),
   }
@@ -185,6 +187,7 @@ const logic = (b) =>
     types: b.types?.typed,
     needs: String(b.needs?.match),
     work: b.work && { ...b.work, when: 0 },
+    copies: b.copies?.map((c) => ({ ...c, say: 0 })),
     visual: b.visual && { ...b.visual, axes: 0 },
     options: b.options?.length,
     groups: b.groups?.length,
@@ -396,6 +399,7 @@ for (const [p, path] of english.paths.entries()) {
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5") for...in any { handle(event: T): void }',
           "div undefined disabled={true}",
+          "toPay(80, 0)",
           'a[a > 4] DRINKS.index("latte")',
           'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
         )
@@ -438,7 +442,13 @@ for (const [p, path] of english.paths.entries()) {
         if (b.work.most < b.work.enough) bad(where, "leaves no room")
       }
       const tries = TRIES[where]
-      if (!tries && (block.work || ["py", "sql"].includes(block.lang) || code))
+      if (
+        !tries &&
+        (block.work ||
+          block.tests ||
+          ["py", "sql"].includes(block.lang) ||
+          code)
+      )
         bad(where, "has no other answers in scripts/tries")
       if (!tries) continue
       tried.add(where)

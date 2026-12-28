@@ -54,6 +54,11 @@ Glossary, the same in every path:
 | notes on his board (microtasks) | catatan di papannya |
 | string (of a balloon, a reference) | tali |
 | leak | kebocoran memori |
+| test (noun), to test | test, menguji |
+| caught, slipped through (a mistake) | tertangkap, tidak ketahuan (never "lolos", that's a test that passes) |
+| broken copy, rewrite | salinan yang rusak, ditulis ulang |
+| edge, limit | batas |
+| plank, barrier (of the bridge) | papan, palang |
 | load (from a server) | muat, memuat |
 | address (of a page) | alamat |
 | answer (of a server) | jawaban |
@@ -452,6 +457,16 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A strip of paper at the bottom holds the line of code the picture is about, so nobody has to guess which line did it.
   - Facts the drawings must keep: `b = a` never makes a nest. The mold is still there and still empty at the end, and only the cake that was called gets a cherry. Limes stay with limes for `axis=0`, and with `axis=1` every glass is a mix. 12 and 60, and 13, 25 and 34, are the real sums.
   - A fresh reader saw only the pictures, without captions, and named the idea of all three. After that the cakes got their lemon, and the snake stopped standing on the count.
+- 2026-12-28, steps with tests: the orchestrator thread asked for a check where the learner's test passes on good code and fails on broken code, and shows which bug slipped through. How it looks is the agent's pick, not Zaki's.
+  - The place where other steps show their output has two lists: every test with what it wanted and what it got, and what the tests have to do. Before the first run the second one only says how many broken copies there are. After it, each copy has a line of its own: Caught, or Slipped through, with what was wrong in it.
+  - Naming what slipped through isn't giving the answer away. It's the moment where someone sees what their test didn't look at, and that's the lesson. It costs a try like any wrong answer.
+  - A copy that still works and fails anyway says "Fails, but this copy works", because the test is what's wrong then.
+  - A check, a cross and an open circle, never color alone, and screen readers hear Passed, Failed or Not checked yet.
+- 2026-12-28, Testing scenes: five drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a bridge over a river between orange cliffs (hue 38), in `bridge-world.tsx`. The bridge is the code, and a truck that says test drives over it before anyone else may. Ana and Budi look the same as on Ana's street, and the inspector is always in purple.
+  - One idea each: the same truck finds a plank somebody replaced, a lamp that's green because it was never connected, a barrier that's right about 3 and 30 tons and wrong about exactly 10, an inspector who steps on every plank with a blindfold, and a list of planks that's worth nothing once the bridge is steel.
+  - A check mark is always a result. So the inspector leaves footprints, not check marks, on the planks he only stepped on.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all five. After that the hammer got a builder, the plug and the crack got bigger, the boards got a post or a hand, and the list of planks ends up in the river.
 - 2026-12-28, a component you can use: React steps show the learner's component next to the code, and it reacts to their own finger. The orchestrator thread asked for that ("Learners should also see and use their component"). How it looks and works is the agent's pick, not Zaki's.
   - It's a card called "Your page", under the task on a desktop and under the output on a phone, so it's in sight after Run. Its height is fixed from the start and says Press Run, so nothing moves. Restart gives the component a new life.
   - Learners write no CSS here, so plain tags look like a finished app: blue buttons, soft rows, a thick orange ring for the focus. That's in `live-css.ts`, for every React step.
