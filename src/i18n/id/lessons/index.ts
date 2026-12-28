@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { comments } from "../comments"
 import { algorithms } from "./algorithms"
 import { auth } from "./auth"
 import { dockerAndDeploys } from "./docker-and-deploys"
@@ -26,6 +27,7 @@ import { uiSdk } from "./ui-sdk"
 import { webAttacks } from "./web-attacks"
 
 export const lessons: LessonTexts = {
+  comments,
   tracks: {
     web: {
       title: "Web developer",

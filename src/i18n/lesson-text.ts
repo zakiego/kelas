@@ -1,4 +1,4 @@
-import type { Block, LevelId, Path } from "@/lessons/types"
+import type { Block, LevelId, Path, PythonVersion } from "@/lessons/types"
 
 // The words of a lesson, without its code. The types below read the English path,
 // so a translation with a missing step, option, hint or case doesn't typecheck.
@@ -143,9 +143,52 @@ export type AnyPathText = Omit<PathText<Path>, "levels" | "lessons"> & {
   >
 }
 
+// Other words for the comments in given code, by their English.
+export type Comments = Record<string, string | undefined>
+
+const COMMENT = /(^|\s)(\/\/|#|--) (.*)$/gm
+
+const inWords = (src: string, comments: Comments) =>
+  src.replace(COMMENT, (line, space: string, sign: string, said: string) =>
+    comments[said] ? `${space}${sign} ${comments[said]}` : line
+  )
+
+// Every piece of code the learner gets with a step, with its comments in their language.
+function commented<
+  T extends Omit<PythonVersion, "solution" | "expected" | "cases"> & {
+    files?: { name: string; src: string }[]
+    cases?: {
+      before?: string
+      after?: string
+      files?: { name: string; src: string }[]
+    }[]
+  },
+>(given: T, comments: Comments): T {
+  const say = (src?: string) => src && inWords(src, comments)
+  const files = (all?: { name: string; src: string }[]) =>
+    all?.map((f) => ({ ...f, src: inWords(f.src, comments) }))
+  const out = { ...given }
+  if (given.before) out.before = say(given.before)
+  if (given.after) out.after = say(given.after)
+  if (given.fold) out.fold = say(given.fold)
+  if (given.files) out.files = files(given.files)
+  if (given.cases)
+    out.cases = given.cases.map((c) => ({
+      ...c,
+      ...(c.before && { before: say(c.before) }),
+      ...(c.after && { after: say(c.after) }),
+      ...(c.files && { files: files(c.files) }),
+    }))
+  return out
+}
+
 // Puts translated words on a block. Everything that decides an answer (code,
 // expected output, answer index, checks) comes from the English block.
-function translateBlock(block: Block, text: AnyBlockText): Block {
+function translateBlock(
+  block: Block,
+  text: AnyBlockText,
+  comments: Comments
+): Block {
   const {
     cases,
     probes,
@@ -164,7 +207,12 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
     goal,
     ...words
   } = text
-  const out = { ...block, ...words } as Block
+  const out = {
+    ...(block.kind === "write" ? commented(block, comments) : block),
+    ...words,
+  } as Block
+  if (out.kind === "write" && "python" in out && out.python)
+    out.python = commented(out.python, comments)
   if (out.kind === "write" && out.lang === "html") {
     if (checks)
       out.look = {
@@ -203,7 +251,11 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
   return out
 }
 
-export function translatePath(path: Path, text: AnyPathText): Path {
+export function translatePath(
+  path: Path,
+  text: AnyPathText,
+  comments: Comments = {}
+): Path {
   return {
     ...path,
     title: text.title,
@@ -217,7 +269,9 @@ export function translatePath(path: Path, text: AnyPathText): Path {
           ...lesson,
           title,
           summary,
-          blocks: lesson.blocks.map((b, i) => translateBlock(b, blocks[i])),
+          blocks: lesson.blocks.map((b, i) =>
+            translateBlock(b, blocks[i], comments)
+          ),
         }
       }),
     })),

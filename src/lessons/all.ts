@@ -4,6 +4,7 @@
 import {
   translatePath,
   type AnyPathText,
+  type Comments,
   type PathText,
   type TrackTexts,
 } from "@/i18n/lesson-text"
@@ -72,6 +73,8 @@ export type PathSlug = AnyPath["slug"]
 export type LessonTexts = {
   tracks: TrackTexts<typeof tracks>
   paths: { [P in AnyPath as P["slug"]]: PathText<P> }
+  // For the comments in the given code of exercises, by their English.
+  comments: Comments
 }
 
 // Every path in one language. Without `texts` it's the English the paths are
@@ -80,7 +83,7 @@ export function buildLessons(texts?: LessonTexts) {
   const words = texts?.paths as Record<string, AnyPathText> | undefined
   return {
     paths: paths.map((path: Path) =>
-      words ? translatePath(path, words[path.slug]) : path
+      words ? translatePath(path, words[path.slug], texts?.comments) : path
     ),
     tracks: tracks.map((track) => {
       const text = texts?.tracks[track.slug] ?? track
