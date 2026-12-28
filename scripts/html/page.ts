@@ -74,8 +74,35 @@ async function gradeAll() {
   said.push(`${known.size} steps, ${count} answers graded`)
 }
 
+// What a learner reads for each of these answers.
+async function answer(mine: Record<string, string>) {
+  const blocks = buildLessons().paths.flatMap((p) =>
+    p.levels
+      .flatMap((l) => l.lessons)
+      .flatMap((l) =>
+        l.blocks.map(
+          (b, i) => [`${p.slug}/${l.slug} step ${i + 1}`, b] as const
+        )
+      )
+  )
+  for (const [where, src] of Object.entries(mine)) {
+    const block = blocks.find(([at]) => at === where)?.[1]
+    if (block?.kind !== "write" || block.lang !== "html") {
+      problems.push(`${where} isn't an html step`)
+      continue
+    }
+    const { status, notes } = await gradeWrite(block, src)
+    said.push(`${where}: ${status} ${tell(block, notes)}`)
+  }
+}
+
+const mine: Record<string, string> | null = await (
+  await fetch("answers")
+).json()
+
 try {
-  if (!only) {
+  if (mine) await answer(mine)
+  if (!only && !mine) {
     const [tried, out] = await escapes()
     problems.push(...out)
     said.push(`${tried} ways out tried`)
@@ -83,7 +110,7 @@ try {
     problems.push(...wrong)
     said.push(`${asked} facts asked`)
   }
-  await gradeAll()
+  if (!mine) await gradeAll()
 } catch (e) {
   problems.push(`stopped: ${(e as Error).stack ?? String(e)}`)
 }

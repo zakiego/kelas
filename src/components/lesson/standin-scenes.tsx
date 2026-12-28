@@ -588,7 +588,7 @@ const Broom = () => (
 
 function CrateScene({ at, wide }: SceneProps) {
   const place = placeOf(wide)
-  const { deck, left, right, h } = place
+  const { deck, left, h } = place
   const mid = middle(place) + (wide ? 16 : 14)
   const over: Point = [wide ? 510 : 276, deck]
   const waits: Point = [wide ? 126 : 42, deck]

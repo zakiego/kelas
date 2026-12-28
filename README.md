@@ -111,10 +111,12 @@ A js step with `tests` is about tests, not about output. `import { expect, test 
 - A code sample in a reading step with `run: true` shows its query and the rows it gives.
 - The answer is the rows of the last query. With `sim`, it's the rows of that query, run afterwards, for a step that changes the database. A statement in `sim` under a comment is tried, and gives a row that says "done", "nothing changed" or "refused".
 - `expected` is a table in text. Columns with the same name go together and other names are free, so `SELECT price, title` is as good as `SELECT title, price`. The order of the rows only counts with `ordered: true`. 20 and 20.0 are equal, `NULL` and 0 aren't.
+- In a translation, `outcomes` has those comments in the other language, in the same order. Learners read them in a table next to what happened, and the check asks for them.
+- `together: true` asks for one transaction. The runner counts in how many separate goes rows changed, so two transactions after each other don't pass, and one `UPDATE` that does it all does.
 - `cases` use `add` for other rows. A case that gives the same rows as the step fails the check, because it wouldn't catch an answer typed in by hand.
 - `values` is what the `?` in a query stand for, in order. They're bound, never glued in.
 - `work` counts the steps SQLite itself takes (its virtual machine's), so an index is something you can measure, and the number is the same on every device. Making tables and indexes is free.
-- SQLite runs things that Postgres refuses, and often gives a wrong answer without a word. `sql-lint.ts` refuses them too: a column that isn't in `GROUP BY`, a `JOIN` without `ON`, `==`, and a name from `SELECT` in `WHERE` or `HAVING`. Text in double quotes is turned off in SQLite itself. When it can't follow a query it says nothing, because a right answer that's refused is worse.
+- SQLite runs things that Postgres refuses, and often gives a wrong answer without a word. `sql-lint.ts` refuses them too: a column that isn't in `GROUP BY`, a `JOIN` without `ON`, `==`, a name from `SELECT` in `WHERE` or `HAVING`, and a foreign key of another type than what it points at. Text in double quotes is turned off in SQLite itself. When it can't follow a query it says nothing, because a right answer that's refused is worse.
 - Foreign keys are on. A transaction that's still open at the end is rolled back, like when a connection closes, and the learner is told.
 - A query stops after 2 seconds, from inside SQLite.
 - `sql-errors.ts` says each mistake in one sentence, in both languages. It matches on SQLite's own texts, so run `pnpm check:sql` after an update. `--print` shows every sentence.

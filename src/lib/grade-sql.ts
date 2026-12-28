@@ -5,6 +5,12 @@ import type { WriteBlock } from "@/lessons/types"
 
 const join = (...parts: (string | undefined)[]) =>
   parts.filter(Boolean).join("\n")
+// Given SQL below the editor that's a statement of its own, so what the learner writes
+// can end with or without a semicolon.
+const between = (src: string, after?: string) =>
+  after && /^\s*(?:select|insert|update|delete|explain|with)\b/i.test(after)
+    ? `${src}\n;`
+    : src
 // Hidden SQL pieces can end without a semicolon.
 const pieces = (...parts: (string | undefined)[]) =>
   parts.filter(Boolean).join(";\n")
@@ -32,7 +38,11 @@ export async function gradeSql(block: WriteBlock, src: string): Promise<Grade> {
   ) => {
     const res = await runSql({
       setup: pieces(db, add, ...more),
-      src: join(given.before ?? before, src, given.after ?? after),
+      src: join(
+        given.before ?? before,
+        between(src, given.after ?? after),
+        given.after ?? after
+      ),
       values: given.values ?? block.values,
       sim,
       count: !!work,
@@ -70,6 +80,8 @@ export async function gradeSql(block: WriteBlock, src: string): Promise<Grade> {
 
   if (main.error) return grade("wrong")
   if (main.off) return grade("wrong", why(main, block.expected))
+  if (block.together && (main.goes ?? 0) > 1)
+    return grade("wrong", [{ kind: "apart" }])
 
   for (const [at, c] of cases.entries()) {
     const { error, table, off } = await run(c.expected, c, c.add)

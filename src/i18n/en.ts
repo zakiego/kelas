@@ -290,6 +290,18 @@ export const en = {
     rowOrder: "The right rows, but in another order",
     unfinished:
       "BEGIN never got a COMMIT, so the database threw the changes away",
+    apart:
+      "The rows are right, but the power can still fail between the changes. Put them in one transaction",
+    // What an sql step tried afterwards, and how it went.
+    tried: "What",
+    triedYours: "Yours",
+    triedShould: "Should be",
+    outcomes: {
+      done: "done",
+      refused: "refused",
+      nothing: "nothing",
+      "nothing changed": "nothing changed",
+    } as Record<string, string | undefined>,
     // `when` comes from the lesson, like "a book has no price".
     alsoRows: (when: string) => `Right with these rows, but not when ${when}`,
     alsoRowsError: (when: string, error: string) =>
@@ -554,6 +566,16 @@ export const en = {
     tagExtra: (name: string) => `</${name}> has no <${name}> before it`,
     pageLeft: () =>
       "The browser sent the form itself and loaded a new page, so everything typed is gone",
+    tagNoReturn: () =>
+      "There's a tag that isn't given back to anybody. Is there a return in front of it?",
+    changedState: () =>
+      "You changed a list or an object that's in state. React doesn't notice that. Leave it as it is, and make a new one with the change in it",
+    objectChild: (what: string) =>
+      `There's a whole object between the tags: ${what}. Only text, numbers and tags can go there. And props arrive as one object, so a component takes them apart with { }`,
+    drawsItself: () =>
+      "Every draw changes state, and that asks for the next draw. Is a function called right away, like onClick={save()}?",
+    noName: (name: string) =>
+      `There's a button or box without a name, and nothing called ${name}. A box gets its name from the label around it`,
     drawsForever: () =>
       "It never stops drawing. Something changes state on every draw, and that asks for the next one",
     noButton: (name: string) =>

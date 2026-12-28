@@ -3,7 +3,7 @@
 import type { PageBlock, PageCheck } from "@/lessons/types"
 import { checkPage, type Page } from "@/lib/page-check"
 import { readPage, showPage } from "@/lib/page-dom"
-import { findFaults } from "@/lib/page-lint"
+import { findFaults, lostRule } from "@/lib/page-lint"
 import { readAloud } from "@/lib/page-reader"
 import { suggestCss, suggestHtml } from "@/lib/suggest-page"
 import { open } from "./escape"
@@ -101,6 +101,29 @@ async function pages() {
       { text: 2 }
     ),
     [48, 24, 32]
+  )
+  same(
+    "a page with its own size in %, em or a word does follow",
+    await Promise.all(
+      ["100%", "62.5%", "1.25em", "large"].map((size) =>
+        ask(
+          "<p>x</p>",
+          `:root { font-size: ${size} }`,
+          (p) => Math.round(p.px(p.one("p"), "font-size")),
+          { text: 2 }
+        )
+      )
+    ),
+    [32, 20, 40, 36]
+  )
+  same(
+    "faint text has less contrast",
+    await ask(
+      "<p>x</p>",
+      "p { opacity: 0.2 }",
+      (p) => p.contrast(p.one("p")) < 2
+    ),
+    true
   )
   same(
     "a page with its own size in px doesn't follow",
@@ -326,7 +349,9 @@ function slips() {
     ["<h1>Kites<h1>", "openTag h1"],
     ["<ul><li>a<li>b</ul>", undefined],
     ["<p>a<p>b", undefined],
-    ["<b><i>x</b></i>", "openTag i"],
+    ["<b><i>x</b></i>", "crossed i"],
+    ["<b><i>x</b>", "openTag i"],
+    ["<img></img>", "noClosing img"],
     ["<hi>x</hi>", "noTag hi"],
     ["x</p></div>", "strayTag p"],
     ['<a href="/x>Menu</a>', "quote <a"],
@@ -348,7 +373,9 @@ function slips() {
     ["p { color: rde }", "noValue color"],
     ["p { color: red", "noBrace "],
     ["color: red", "noSelector "],
-    ["p { padding: 1rem margin: 2rem }", "noValue padding"],
+    ["p { padding: 1rem margin: 2rem }", "noSemicolon padding: 1rem"],
+    ["p {\n  padding: 1rem\n  margin: 2rem;\n}", "noSemicolon padding: 1rem"],
+    ["p { font-family: a\n, b }", undefined],
     ["p { padding 1rem }", "noProperty padding 1rem"],
     ["p { --own: 3px; color: var(--own) }", undefined],
     ["@media (width >= 40rem) { p { gap: 1rem; } }", undefined],
@@ -361,6 +388,14 @@ function slips() {
     )[]
     same(`slip in ${src}`, f && `${f.key} ${f.what}`, want)
   }
+  const finds = (selector: string) => (/^(?:p|\.note)$/.test(selector) ? 1 : 0)
+  same(
+    "a rule about nothing",
+    ["p { color: red }", "note { color: red }", "h9 { color: red }"].map(
+      (src) => lostRule(src, finds).at(0)?.key
+    ),
+    [undefined, "noDot", "noMatch"]
+  )
   same(
     "a line inside a rule that's given",
     findFaults("color: red", "css", { before: "p {", after: "}" }),
