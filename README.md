@@ -75,6 +75,8 @@ A js step with `tests` is about tests, not about output. `import { expect, test 
 - `tests: "mine"`: the learner writes the tests, in `file`, for the code in `files`. `copies` are other versions of those files, with `say` for what's different. On a `bad` copy one of their tests has to fail, on the others all have to pass. After a run they see which ones were caught and which slipped through. Every step needs a bad copy, and a copy that still works whenever someone could test how it's built.
 - `red: true` with it: the code on screen has the bug, so a test has to fail on it and pass on a copy that's fixed.
 - `tests: "given"`: the learner writes the code, and the tests are the file that ends with `.test.js`. Each of the `cases` has other tests, so code that only fits the ones on screen doesn't pass.
+- `vi` has `fn`, `spyOn` and a clock to turn. The clock goes back to normal after every run, whatever the learner's code did. `vi.mock` isn't there. Passing a stand-in is what the lessons teach.
+- An error that comes after a test is over doesn't count as catching a broken copy, because every test was green.
 - `scripts/tries` needs other good tests and useless ones for each of these steps, and `pnpm check:runner` compares the stand-in with what Vitest says.
 
 ### How code runs
