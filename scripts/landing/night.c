@@ -1,5 +1,10 @@
 // The landing page's stairs at night: a small path tracer with rounded boxes.
-// cc -O3 -ffast-math -o night night.c -lpthread && ./night <view> <level 0-3> <width> <samples> out.ppm
+//   cc -O3 -ffast-math -o /tmp/night scripts/landing/night.c -lpthread
+//   /tmp/night <view> <level> <width> <samples> out.ppm
+//   magick out.ppm -bilateral-blur 5x5+1.2+4% -depth 8 -quality 82 basic-wide-night.webp
+// View 0 is the wide one, 1 the end of the page and 2 the phone. The level is the step the
+// ball is on, 0 for the floor. The wide ones are 2000 with 150 samples, about half a minute
+// each, and the phone's 1000 with 200. The floor has to be `--scene` in styles.css.
 #include <math.h>
 #include <pthread.h>
 #include <stdio.h>

@@ -33,6 +33,8 @@ pnpm dev
 
 `pnpm check:lessons` checks the lessons (`--only=python` runs the code of one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), `pnpm check:sql` the SQL runner, `pnpm check:go` how Go runs, `pnpm check:git` the small Git, next to the real one on your computer, and `pnpm check:home` what Home, the roadmap and the finish screens offer next for every goal.
 
+`pnpm check:colors` checks that text stands out enough on a light and a dark page.
+
 `pnpm check:changelog` checks that every merged pull request is in the changelog once. It needs [gh](https://cli.github.com). The rules are in [docs/CHANGELOG-RULES.md](docs/CHANGELOG-RULES.md).
 
 `/licenses.txt` names everything Kelas serves that others made. Programs and data are written by hand in `public/licenses.txt`. The build adds the token list, the fonts and every package that ends up in a file for the browser (`scripts/licenses/plugin.ts`), and fails when one has no license. A new build that makes files for the browser needs `notePackages()` too.
@@ -296,6 +298,18 @@ console.log("The next day: " + ana.open("/logo.png").from)`,
 solution: "Cache-Control: max-age=31536000",
 expected: "The next day: copy",
 ```
+
+### Light and dark
+
+The theme is `data-theme` on `<html>`, from the `kelas_theme` cookie, and without one the device decides (`src/lib/theme.ts`). Both are the `dark` variant in `src/styles.css`, so `dark:` works for either, and no script is needed.
+
+- Use the color tokens and a page is right in both. A new token gets a value under `:root` and one under `@variant dark`.
+- An outline button and a field get their fill from a token too (`bg-outline`, `bg-field`). With `dark:` in the component, a class from outside could never change it.
+- Code colors are `--syntax-*`. `src/lib/code-colors.ts` gives Vitesse's colors their names, and the build stops at a color without one.
+- A drawing has colors of its own, never ones of the page.
+- `/dev/components?only=figures` shows every drawing in development.
+
+The night pictures of the landing page come from `scripts/landing/night.c`. How to run it is on top of that file.
 
 ### What a page may load
 
