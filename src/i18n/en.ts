@@ -294,13 +294,14 @@ export const en = {
       "The rows are right, but the power can still fail between the changes. Put them in one transaction",
     // What an sql step tried afterwards, and how it went.
     tried: "What",
-    result: "Result",
+    triedYours: "Yours",
+    triedShould: "Should be",
     outcomes: {
       done: "done",
       refused: "refused",
       nothing: "nothing",
       "nothing changed": "nothing changed",
-    } as Record<string, string>,
+    } as Record<string, string | undefined>,
     // `when` comes from the lesson, like "a book has no price".
     alsoRows: (when: string) => `Right with these rows, but not when ${when}`,
     alsoRowsError: (when: string, error: string) =>

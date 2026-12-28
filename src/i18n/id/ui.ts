@@ -282,7 +282,8 @@ export const ui: Ui = {
     apart:
       "Barisnya sudah benar, tapi listrik masih bisa mati di antara perubahannya. Masukkan ke dalam satu transaction",
     tried: "Yang dicoba",
-    result: "Hasil",
+    triedYours: "Punyamu",
+    triedShould: "Harusnya",
     outcomes: {
       done: "berhasil",
       refused: "ditolak",
