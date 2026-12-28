@@ -14,6 +14,7 @@ import { passkeys } from "./passkeys"
 import { passwords } from "./passwords"
 import { python } from "./python"
 import { sql } from "./sql"
+import { testing } from "./testing"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
 
@@ -31,6 +32,7 @@ export const lessons: LessonTexts = {
         "Bicara dengan server",
         "Cara web menyimpan data",
         "Buat orang bisa login",
+        "Siap dirilis",
         "Belajar lebih dalam",
       ],
     },
@@ -65,6 +67,7 @@ export const lessons: LessonTexts = {
         "Simpan data",
         "Cari data dengan cepat",
         "Buat orang bisa login",
+        "Siap dirilis",
       ],
     },
     ai: {
@@ -89,6 +92,7 @@ export const lessons: LessonTexts = {
     "how-the-web-works": howTheWebWorks,
     typescript,
     "ui-sdk": uiSdk,
+    testing,
     hashing,
     "hash-tables": hashTables,
     algorithms,

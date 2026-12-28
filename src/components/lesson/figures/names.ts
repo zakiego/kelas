@@ -13,6 +13,7 @@ export const FIGURES = {
   passkeys: ["stamp", "fresh-number", "other-name"],
   program: ["links", "backpack", "ticket"],
   engine: ["one-cook", "notes", "play", "balloons", "late-answer"],
+  testing: ["truck", "lamp", "limit", "planks", "rebuild"],
   python: ["hallway"],
   snakes: ["two-tags", "mold", "squeeze"],
   typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
