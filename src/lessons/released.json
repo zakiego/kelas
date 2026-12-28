@@ -384,5 +384,14 @@
   "system-design/the-last-seat": 5,
   "system-design/twice-is-normal": 5,
   "system-design/when-one-goes-quiet": 5,
-  "system-design/when-the-copy-is-gone": 5
+  "system-design/when-the-copy-is-gone": 5,
+  "system-design/checkpoint-advanced": 5,
+  "system-design/half-done-in-two-places": 5,
+  "system-design/how-many-must-agree": 6,
+  "system-design/move-as-little-as-you-can": 5,
+  "system-design/one-app-or-many": 5,
+  "system-design/split-the-data": 5,
+  "system-design/the-slowest-of-many": 5,
+  "system-design/try-again-gently": 6,
+  "system-design/when-the-network-splits": 5
 }
