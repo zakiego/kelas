@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ComponentProps } from "react"
 import { Link, useLoaderData } from "@tanstack/react-router"
 import advanced from "@/assets/landing/advanced.webp"
 import advancedWide from "@/assets/landing/advanced-wide.webp"
@@ -7,9 +7,17 @@ import basicWide from "@/assets/landing/basic-wide.webp"
 import firstStep from "@/assets/landing/first-step-wide.webp"
 import intermediate from "@/assets/landing/intermediate.webp"
 import intermediateWide from "@/assets/landing/intermediate-wide.webp"
+import advancedNight from "@/assets/landing/advanced-night.webp"
+import advancedWideNight from "@/assets/landing/advanced-wide-night.webp"
+import basicNight from "@/assets/landing/basic-night.webp"
+import basicWideNight from "@/assets/landing/basic-wide-night.webp"
+import firstStepNight from "@/assets/landing/first-step-wide-night.webp"
+import intermediateNight from "@/assets/landing/intermediate-night.webp"
+import intermediateWideNight from "@/assets/landing/intermediate-wide-night.webp"
 import { AccountButton, useAccount } from "@/components/account"
 import { Brand } from "@/components/brand"
 import { LanguageButton } from "@/components/language"
+import { ThemeButton } from "@/components/theme"
 import { LevelMark } from "@/components/level"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -19,14 +27,64 @@ import { useLessons, useUi } from "@/i18n"
 import { LEVELS, type LevelId } from "@/lessons/types"
 import { homeStats } from "@/lib/learner"
 import { sha256 } from "@/lib/sha256"
+import { useTheme } from "@/lib/theme"
 import { readTrack, saveTrack } from "@/lib/track"
 import { cn } from "@/lib/utils"
 
 // The Kelas mark as a place: three steps and a ball that stands on the picked one.
-const PICTURES: Record<LevelId, { wide: string; narrow: string }> = {
-  basic: { wide: basicWide, narrow: basic },
-  intermediate: { wide: intermediateWide, narrow: intermediate },
-  advanced: { wide: advancedWide, narrow: advanced },
+type Picture = { light: string; dark: string }
+const PICTURES: Record<LevelId, { wide: Picture; narrow: Picture }> = {
+  basic: {
+    wide: { light: basicWide, dark: basicWideNight },
+    narrow: { light: basic, dark: basicNight },
+  },
+  intermediate: {
+    wide: { light: intermediateWide, dark: intermediateWideNight },
+    narrow: { light: intermediate, dark: intermediateNight },
+  },
+  advanced: {
+    wide: { light: advancedWide, dark: advancedWideNight },
+    narrow: { light: advanced, dark: advancedNight },
+  },
+}
+
+const WIDE = "(width >= 48rem)"
+
+// Only the one that shows is downloaded. A `dark:` class would get both.
+function Themed({
+  narrow,
+  wide,
+  className,
+  ...img
+}: { narrow?: Picture; wide: Picture } & Omit<ComponentProps<"img">, "src">) {
+  const theme = useTheme()
+  const small = narrow ?? wide
+  const pick = (p: Picture) => (theme === "dark" ? p.dark : p.light)
+  return (
+    <picture className="contents">
+      {theme === "device" && (
+        <>
+          {narrow && (
+            <source
+              media={`${WIDE} and (prefers-color-scheme: dark)`}
+              srcSet={wide.dark}
+            />
+          )}
+          {/* With only one size this is for every width. */}
+          <source
+            media={
+              narrow
+                ? "(width < 48rem) and (prefers-color-scheme: dark)"
+                : "(prefers-color-scheme: dark)"
+            }
+            srcSet={small.dark}
+          />
+        </>
+      )}
+      {narrow && <source media={WIDE} srcSet={pick(wide)} />}
+      <img src={pick(small)} alt="" className={className} {...img} />
+    </picture>
+  )
 }
 
 type StartLink = {
@@ -94,6 +152,7 @@ export function Landing() {
           </Button>
         )}
         <div className="ml-auto flex items-center gap-1">
+          <ThemeButton />
           <LanguageButton />
           <AccountButton />
         </div>
@@ -104,8 +163,7 @@ export function Landing() {
 
         <section className="px-(--pad) py-[clamp(6rem,14vw,10.5rem)]">
           <h2 className="max-w-[9.6em] text-[clamp(2.4rem,6.4vw,5.2rem)] leading-[1.04] font-medium tracking-[-0.044em]">
-            {t.tools}{" "}
-            <span className="text-[oklch(0.58_0.025_240)]">{t.ideas}</span>
+            {t.tools} <span className="text-(--quiet)">{t.ideas}</span>
           </h2>
         </section>
 
@@ -136,9 +194,8 @@ export function Landing() {
         </section>
 
         <section className="relative flex min-h-[40rem] flex-col items-start gap-7 overflow-hidden bg-(--scene) px-(--pad) py-20 md:min-h-[min(80svh,35rem)] md:justify-center lg:gap-6 lg:py-16">
-          <img
-            src={firstStep}
-            alt=""
+          <Themed
+            wide={{ light: firstStep, dark: firstStepNight }}
             width={2400}
             height={1350}
             loading="lazy"
@@ -183,23 +240,21 @@ function Hero({ start }: { start: StartLink }) {
         className="absolute inset-x-0 bottom-23 md:inset-0"
       >
         {LEVELS.map((id) => (
-          <picture
+          <div
             key={id}
             className={cn(
               "block transition-opacity duration-500 ease-in-out not-first:absolute not-first:inset-0 md:absolute md:inset-0",
               id !== level && "opacity-0"
             )}
           >
-            <source media="(width >= 48rem)" srcSet={PICTURES[id].wide} />
-            <img
-              src={PICTURES[id].narrow}
-              alt=""
+            <Themed
+              {...PICTURES[id]}
               width={1000}
               height={1000}
               fetchPriority={id === "basic" ? "high" : "low"}
               className="aspect-square w-full mask-[linear-gradient(transparent,#000_22%,#000_82%,transparent)] object-cover object-right md:aspect-auto md:h-full md:mask-none"
             />
-          </picture>
+          </div>
         ))}
       </div>
 
@@ -278,7 +333,7 @@ function TryHash() {
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
-          className="h-auto rounded-none border-0 border-b border-foreground/60 px-0 pt-1 pb-2.5 text-[clamp(2rem,4.4vw,3.2rem)] leading-[1.3] font-medium tracking-[-0.036em] caret-brand focus-visible:border-brand focus-visible:shadow-[0_1px_var(--brand)] focus-visible:ring-0 md:text-[clamp(2rem,4.4vw,3.2rem)]"
+          className="h-auto rounded-none border-0 border-b border-foreground/60 bg-transparent px-0 pt-1 pb-2.5 text-[clamp(2rem,4.4vw,3.2rem)] leading-[1.3] font-medium tracking-[-0.036em] caret-brand focus-visible:border-brand focus-visible:shadow-[0_1px_var(--brand)] focus-visible:ring-0 md:text-[clamp(2rem,4.4vw,3.2rem)]"
         />
         <div
           role="img"
