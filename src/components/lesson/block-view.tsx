@@ -9,6 +9,7 @@ import { SortBlock } from "./sort-block"
 import { TokenLab } from "./token-lab"
 import { WriteBlock } from "./write-block"
 import { useLang } from "@/i18n"
+import { loadParts } from "@/lib/load"
 import { stepDraftKey } from "@/lib/drafts"
 import type { Block } from "@/lessons/types"
 
@@ -119,6 +120,19 @@ export function BlockView({
           onDone={onDone}
         />
       )
+    case "load": {
+      const { LoadStep } = loadParts()!
+      return (
+        <LoadStep
+          block={block}
+          draftKey={draftKey}
+          done={done}
+          solo={solo}
+          onDone={onDone}
+          onNext={onNext}
+        />
+      )
+    }
     case "essay":
       return (
         <EssayBlock

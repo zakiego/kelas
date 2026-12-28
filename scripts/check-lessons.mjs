@@ -59,6 +59,7 @@ const KEPT = [
   /\.then\b/g,
   /\bhi dan you\b/g,
   /\bnot sold\b/gi,
+  /\bsingle point of failure\b/gi,
   /\bEnjoy the show\b/g,
   /\bNot enough cash\b/g,
   /\bYou have mail\b/g,
@@ -149,6 +150,9 @@ for (const file of await readdir("src/components/lesson/figures/words")) {
 
 const page = await load("/src/components/lesson/page-words.ts")
 walk("page-words", page.words.en, page.words.id)
+
+const loadWords = await load("/src/components/lesson/load-words.ts")
+walk("load-words", loadWords.words.en, loadWords.words.id)
 
 // --- Lessons ---
 
@@ -256,6 +260,42 @@ function checkSort(where, { groups, items, hint }) {
     if (names(why)) bad(card, "its reason names a group")
   }
   if (names(hint)) bad(where, "the hint names a group")
+}
+
+// A design has to be a real choice: the one it starts with fails, there's a way that
+// works on any evening, and turning everything up isn't it.
+const { meets, openDoors } = await load("/src/lib/load-sim.ts")
+function checkLoad(where, { world, start, knobs, goals, solution }) {
+  const holds = (design, seed) => {
+    const result = openDoors(world, { ...start, ...design }, seed)
+    return goals.every((goal) => meets(goal, result))
+  }
+  const names = Object.keys(knobs)
+  for (const [knob, values] of Object.entries(knobs)) {
+    if (values.some((n, i) => i > 0 && n <= values[i - 1]))
+      bad(where, `the values of ${knob} aren't from low to high`)
+    if (!values.includes(solution[knob]))
+      bad(where, `its solution has no ${knob} from the list`)
+    if (start[knob] !== undefined && !values.includes(start[knob]))
+      bad(where, `starts with a ${knob} that isn't in the list`)
+  }
+  if (holds({})) bad(where, "holds before anybody changed something")
+  // Other people, on another evening.
+  for (const seed of [7, 1, 2, 3, 4, 5])
+    if (!holds(solution, seed))
+      bad(where, `its solution fails with seed ${seed}`)
+  if (
+    names.length > 1 &&
+    holds(Object.fromEntries(names.map((k) => [k, knobs[k].at(-1)])))
+  )
+    bad(where, "holds with everything turned up, so nobody has to choose")
+  const all = names.reduce(
+    (list, k) => list.flatMap((d) => knobs[k].map((n) => ({ ...d, [k]: n }))),
+    [{}]
+  )
+  const right = all.filter((d) => holds(d)).length
+  if (right / all.length > 0.4)
+    bad(where, `${right} of ${all.length} designs hold, so trying is enough`)
 }
 
 // The SQL a step shows has to run, and its tables have to exist.
@@ -395,6 +435,7 @@ for (const [p, path] of english.paths.entries()) {
       else walk(`${where} outcomes`, attempts, mine.outcomes ?? [])
       if (block.kind === "sort")
         for (const b of [block, mine]) checkSort(where, b)
+      if (block.kind === "load") checkLoad(where, block)
       if (block.kind !== "write") continue
       // Folded code is only hidden, so it has to be the start of what's on screen.
       if (block.fold && !block.before?.startsWith(block.fold))

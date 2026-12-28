@@ -49,8 +49,13 @@ import {
 import { en } from "@/i18n/en"
 import { buildLessons } from "@/lessons/all"
 import type { Block, SortBlock as Sort } from "@/lessons/types"
+import { setLoadKit } from "@/lib/load"
+import { loadKit } from "@/lib/load-kit"
 import { cn } from "@/lib/utils"
 import { LessonPreview } from "./lesson-preview"
+
+// A lesson brings this along by itself.
+setLoadKit(loadKit)
 
 const kindLabel = en.player.kinds
 const allBlocks = buildLessons().paths.flatMap((p) =>

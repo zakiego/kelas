@@ -190,6 +190,7 @@ export const en = {
       "token-lab": "Try it",
       quiz: "Check",
       sort: "Sort it",
+      load: "Try it out",
       essay: "Explain it",
       code: "Write code",
       write: "Write it yourself",

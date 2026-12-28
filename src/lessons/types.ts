@@ -1,4 +1,5 @@
 import type { FigureName } from "@/components/lesson/figures/names"
+import type { Design, Goal, Knob, World } from "@/lib/load-sim"
 import type { Page } from "@/lib/page-check"
 
 export type CodeTest = { args: unknown[]; want: unknown }
@@ -260,10 +261,30 @@ export type SortBlock = OnDatabase & {
   hint: string
 }
 
+// A design the learner changes and then puts under load. It's graded by what happens to
+// the people in it, see src/lib/load-sim.ts, so every design that holds is right.
+export type LoadBlock = {
+  kind: "load"
+  title: string
+  prompt: string
+  world: World
+  // The design it starts with. What isn't in `knobs` stays like this.
+  start: Design
+  // What can be changed, and to which values, from low to high.
+  knobs: Partial<Record<Knob, readonly number[]>>
+  // What has to hold, all at once.
+  goals: readonly Goal[]
+  // One design that does it. Only the knobs.
+  solution: Design
+  // Shown one per wrong try, like in a write step.
+  hints: [string, string, string]
+}
+
 export type Block =
   | WriteBlock
   | PageBlock
   | SortBlock
+  | LoadBlock
   | (OnDatabase & {
       kind: "read"
       title: string

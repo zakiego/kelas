@@ -55,11 +55,13 @@ type BlockText<TBlock> = TBlock extends { kind: "write" }
             hint: string
             code?: string
           }
-        : TBlock extends { kind: "essay" }
-          ? // The key points stay in English. Only the grader reads them, so an
-            // answer is checked the same way in every language.
-            { title: string; question: string; sample: string }
-          : { title: string }
+        : TBlock extends { kind: "load" }
+          ? { title: string; prompt: string; hints: [string, string, string] }
+          : TBlock extends { kind: "essay" }
+            ? // The key points stay in English. Only the grader reads them, so an
+              // answer is checked the same way in every language.
+              { title: string; question: string; sample: string }
+            : { title: string }
 
 type LessonText<TLesson> = TLesson extends { blocks: infer B }
   ? {

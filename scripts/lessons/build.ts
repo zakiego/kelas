@@ -182,6 +182,9 @@ function levelFile({ lessons }: Level) {
     ...(lessons.some((l) => l.blocks.some(hasSql))
       ? [`export { sqlKit } from "/src/lib/sql-kit.ts"`]
       : []),
+    ...(lessons.some((l) => l.blocks.some((b) => b.kind === "load"))
+      ? [`export { loadKit } from "/src/lib/load-kit.ts"`]
+      : []),
     `export const figures = { ${groups.map((_, i) => `...f${i}`).join(", ")} }`,
     `export const steps = ${toCode(steps)}`,
   ].join("\n")
