@@ -484,8 +484,25 @@ export const ui: Ui = {
     testNeedsFunction: () =>
       "toThrow butuh function untuk dipanggil, seperti expect(() => pay(0))",
     testNoCheck: (name) => `expect tidak punya ${name}`,
+    testCalled: () => "Harusnya dipanggil, tapi tidak ada yang memanggilnya",
+    testCalls: (want, got) =>
+      `Harusnya dipanggil ${want} kali, dapatnya ${got}`,
+    testCalledWith: (want, got) =>
+      `Harusnya dipanggil dengan (${want}), dapatnya ${got || "tidak dipanggil"}`,
+    testNotCalls: (got) =>
+      got === "0"
+        ? "Harusnya dipanggil, tapi tidak ada yang memanggilnya"
+        : `Harusnya tidak dipanggil begitu, dapatnya ${got} kali`,
+    testNotCalledWith: (want) => `Harusnya tidak dipanggil dengan (${want})`,
+    testNotMock: (got) =>
+      `Cuma function dari vi.fn() yang mengingat panggilannya, dan ini ${got}`,
+    testNotFunction: (name) => `Tidak ada function ${name} yang bisa diawasi`,
+    testNotFaked: () => "Jamnya masih yang asli. Panggil vi.useFakeTimers()",
+    testNoVi: (name) => `vi.${name} tidak ada di pelajaran ini`,
     testLate: () =>
       "Ada expect yang gagal setelah test-nya selesai. Apakah ada await yang kurang?",
+    testHook: () =>
+      "beforeEach dan afterEach butuh function, seperti beforeEach(() => clear())",
     testNotPromise: (got) =>
       `resolves dan rejects butuh promise, dapatnya ${got}`,
     testInTest: () => "Test tidak bisa ada di dalam test lain",

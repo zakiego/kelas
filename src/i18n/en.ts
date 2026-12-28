@@ -512,8 +512,27 @@ export const en = {
     testNeedsFunction: () =>
       "toThrow needs a function to call, like expect(() => pay(0))",
     testNoCheck: (name: string) => `expect has no ${name}`,
+    // About functions that vi.fn() made.
+    testCalled: () => "Wanted a call, but nobody called it",
+    testCalls: (want: string, got: string) =>
+      `Wanted ${want === "1" ? "1 call" : `${want} calls`}, got ${got}`,
+    testCalledWith: (want: string, got: string) =>
+      `Wanted a call with (${want}), got ${got || "no call"}`,
+    testNotCalls: (got: string) =>
+      got === "0"
+        ? "Wanted a call, but nobody called it"
+        : `Wanted no such call, got ${got === "1" ? "1 call" : `${got} calls`}`,
+    testNotCalledWith: (want: string) => `Wanted no call with (${want})`,
+    testNotMock: (got: string) =>
+      `Only a function from vi.fn() remembers its calls, and this is ${got}`,
+    testNotFunction: (name: string) => `There's no function ${name} to watch`,
+    testNotFaked: () =>
+      "The clock is still the real one. Call vi.useFakeTimers()",
+    testNoVi: (name: string) => `vi.${name} doesn't exist in this lesson`,
     testLate: () =>
       "An expect failed after its test was already over. Is there an await missing?",
+    testHook: () =>
+      "beforeEach and afterEach need a function, like beforeEach(() => clear())",
     testNotPromise: (got: string) =>
       `resolves and rejects need a promise, got ${got}`,
     testInTest: () => "A test can't be inside another test",

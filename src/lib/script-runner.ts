@@ -57,7 +57,7 @@ const MAX_TURNS = 10000
 const READ = 0.01
 let start = 0, passed = 0, timers = [], lastId = 0, depth = 0
 const now = () => { passed += READ; return start + Math.floor(passed) }
-const resetClock = () => { start = native.Date.now(); passed = 0; timers = []; lastId = 0; depth = 0 }
+const resetClock = () => { ownClock(); start = native.Date.now(); passed = 0; timers = []; lastId = 0; depth = 0 }
 
 // Work that's in line right after what's waiting now, like React's own.
 const task = (fn) => { timers.push({ id: ++lastId, fn, args: [], at: passed, depth: 0, every: null, task: true }) }
@@ -78,13 +78,20 @@ const due = () => {
   return next
 }
 
-self.setTimeout = (fn, ms, ...args) => add(++lastId, fn, ms, args, false)
-self.setInterval = (fn, ms, ...args) => add(++lastId, fn, ms, args, true)
-self.clearTimeout = self.clearInterval = clear
+const clock = {
+  setTimeout: (fn, ms, ...args) => add(++lastId, fn, ms, args, false),
+  setInterval: (fn, ms, ...args) => add(++lastId, fn, ms, args, true),
+  clearTimeout: clear,
+  clearInterval: clear,
+}
+// Again before every run, because a test can swap the clock and break before it puts
+// it back.
+const ownClock = () => { Object.assign(self, clock) }
+ownClock()
 performance.now = () => now() - start
 // Everything else about a date is the real thing.
-self.Date = new Proxy(native.Date, {
-  construct: (T, args, self_) => Reflect.construct(T, args.length ? args : [now()], self_ === self.Date ? T : self_),
+clock.Date = self.Date = new Proxy(native.Date, {
+  construct: (T, args, self_) => Reflect.construct(T, args.length ? args : [now()], self_ === clock.Date ? T : self_),
   apply: (T) => new T(now()).toString(),
   get: (T, key) => (key === "now" ? now : T[key]),
 })
