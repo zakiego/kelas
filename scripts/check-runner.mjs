@@ -602,6 +602,14 @@ VITEST.push(
     "ok",
   ],
   [
+    'const s = vi.spyOn(Date, "now").mockReturnValue(5); expect(Date.now()).toBe(5); s.mockReturnValue(9); expect(Date.now()).toBe(9); s.mockRestore(); expect(Date.now()).toBeGreaterThan(9)',
+    "ok",
+  ],
+  [
+    'vi.useFakeTimers(); const s = vi.spyOn(Date, "now").mockReturnValue(5); expect(Date.now()).toBe(5); s.mockRestore(); vi.setSystemTime(7000); expect(Date.now()).toBe(7000)',
+    "ok",
+  ],
+  [
     'const o = { f: () => 1 }; const s = vi.spyOn(o, "f"); o.f(); expect(s).toHaveBeenCalledOnce(); s.mockReturnValue(5); expect(o.f()).toBe(5); s.mockRestore(); expect(o.f()).toBe(1)',
     "ok",
   ],

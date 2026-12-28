@@ -434,6 +434,17 @@ export default {
   },
   [at("checkpoint-intermediate step 2")]: {
     right: [
+      `afterEach(() => {
+  vi.restoreAllMocks()
+})
+test("exactly 10 minutes", () => {
+  const now = vi.spyOn(Date, "now").mockReturnValue(0)
+  const booking = hold("a")
+  now.mockReturnValue(599999)
+  expect(booking.isFree()).toBe(false)
+  now.mockReturnValue(600000)
+  expect(booking.isFree()).toBe(true)
+})`,
       `test("10 minutes", () => {
          vi.useFakeTimers()
          const { isFree } = hold("x")

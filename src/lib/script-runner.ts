@@ -72,7 +72,7 @@ const MAX_TURNS = 10000
 const READ = 0.01
 let start = 0, passed = 0, timers = [], lastId = 0, depth = 0
 const now = () => { passed += READ; return start + Math.floor(passed) }
-const resetClock = () => { ownClock(); start = native.Date.now(); passed = 0; timers = []; lastId = 0; depth = 0 }
+const resetClock = () => { ownClock(); ownNow = undefined; start = native.Date.now(); passed = 0; timers = []; lastId = 0; depth = 0 }
 
 // Work that's in line right after what's waiting now, like React's own.
 const task = (fn) => { timers.push({ id: ++lastId, fn, args: [], at: passed, depth: 0, every: null, task: true }) }
@@ -104,11 +104,14 @@ const clock = {
 const ownClock = () => { Object.assign(self, clock) }
 ownClock()
 performance.now = () => now() - start
-// Everything else about a date is the real thing.
+// Everything else about a date is the real thing. A test may put its own Date.now there,
+// like vi.spyOn does, and that never reaches the real one.
+let ownNow
 clock.Date = self.Date = new Proxy(native.Date, {
   construct: (T, args, self_) => Reflect.construct(T, args.length ? args : [now()], self_ === clock.Date ? T : self_),
   apply: (T) => new T(now()).toString(),
-  get: (T, key) => (key === "now" ? now : T[key]),
+  get: (T, key) => (key === "now" ? (ownNow ?? now) : T[key]),
+  set: (T, key, v) => { if (key === "now") ownNow = v; else T[key] = v; return true },
 })
 
 // --- Promises that never settle ---
