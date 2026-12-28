@@ -276,9 +276,11 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
     title: "Hash table and JWT figures",
     body: (
       <div className="flex max-w-2xl flex-col gap-6">
-        {Object.entries({ ...pagesFigures, ...tables, ...jwt }).map(([name, Figure]) => (
-          <Figure key={name} />
-        ))}
+        {Object.entries({ ...pagesFigures, ...tables, ...jwt }).map(
+          ([name, Figure]) => (
+            <Figure key={name} />
+          )
+        )}
       </div>
     ),
   },
