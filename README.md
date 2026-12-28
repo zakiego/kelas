@@ -2,7 +2,7 @@
 
 Learn how the web works by trying it, one small step at a time.
 
-Live at [kelas.zakiego.com](https://kelas.zakiego.com).
+Live at [kelas.zakiego.com](https://kelas.zakiego.com). What changed, day by day, is in the [changelog](CHANGELOG.md).
 
 ## What's inside
 
@@ -32,6 +32,8 @@ pnpm dev
 ```
 
 `pnpm check:lessons` checks the lessons (`--only=python` runs the code of one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), `pnpm check:sql` the SQL runner, `pnpm check:go` how Go runs, `pnpm check:git` the small Git, next to the real one on your computer, and `pnpm check:home` what Home, the roadmap and the finish screens offer next for every goal.
+
+`pnpm check:changelog` checks that every merged pull request is in the changelog once. It needs [gh](https://cli.github.com). The rules are in [docs/CHANGELOG-RULES.md](docs/CHANGELOG-RULES.md).
 
 `/licenses.txt` names everything Kelas serves that others made. Programs and data are written by hand in `public/licenses.txt`. The build adds the token list, the fonts and every package that ends up in a file for the browser (`scripts/licenses/plugin.ts`), and fails when one has no license. A new build that makes files for the browser needs `notePackages()` too.
 
@@ -248,7 +250,7 @@ With `listens`, Safari also calls listeners the app adds from outside. That need
 
 An `essay` step has a question, the key points a good answer must cover and a sample answer. The server grades it in `src/lib/essay.server.ts`. Ask about a situation, not a definition, and only list key points the lesson has already taught. Swap a step in place or add a new lesson before the checkpoint. Don't insert a step into an existing lesson.
 
-A `sort` step has a question, two or three `groups`, 4 to 7 `items` and a `hint`. `code` shows a snippet above the cards. An item is a situation (`text`, with `code` in backticks), the number of its group from 0 (`group`) and a reason (`why`). The translation holds the same groups, `text`, `why` and hint, in the same order. The first two wrong tries only say how many are right, and the second adds the hint. From the third on, each card is marked and shows its reason. So write a reason that explains the card without naming the group. The learner's cards are a draft like typed code, saved as one character a card.
+A `sort` step has a question, two or three `groups`, 4 to 7 `items` and a `hint`. `code` shows a snippet above the cards. An item is a situation (`text`, with `code` in backticks), the number of its group from 0 (`group`) and a reason (`why`). The translation holds the same groups, `text`, `why` and hint, in the same order. The first two wrong tries only say how many are right, and the second adds the hint. From the third on, each card is marked and shows its reason. So write a reason that explains the card without naming the group. The learner's cards are a draft like typed code, saved as one character a card. Dragging is `src/hooks/use-drag.ts`: the step says which spot is under the pointer and what a drop does, and keeps its own buttons for the keyboard.
 
 ### Designs under load
 
