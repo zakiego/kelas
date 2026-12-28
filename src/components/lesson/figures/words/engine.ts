@@ -2,14 +2,14 @@
 const en = {
   oneCook: {
     captions: [
-      "One cook, and a loop that fills plate after plate",
-      "A timer goes off and someone clicks. Both get in line",
-      "He doesn't look up until the loop is done. Meanwhile the page is frozen",
-      "The loop is done. Now he helps the first in line, the timer",
-      "And then the click. Nothing was lost, it was only late",
+      "The cook is your code, and he's in the middle of a loop. Every plate is one round",
+      "A timer goes off, and Ana clicks. Both are tasks now, and they wait in line",
+      "The loop is still running, so nobody in line gets a turn. A click does nothing now: the page is frozen",
+      "The loop is done. Now the browser takes the first task in the line, the timer",
+      "Then comes the click. It didn't get lost, it only had to wait",
     ],
     actions: [
-      "Let something happen",
+      "Add a timer and a click",
       "Keep looping",
       "Finish the loop",
       "Help the next one",
@@ -24,19 +24,19 @@ const en = {
   },
   notes: {
     captions: [
-      "The code runs. setTimeout already put a timer in the line",
-      ".then sticks a note on the cook's own board",
-      "First he finishes the code: now",
-      "Then his board, before anyone in line. While he's at it, he adds a note",
-      "That one goes first too, though the timer was here long before it",
-      "The board is empty. Only now does the line move",
+      "The code is running, that's the paper on the counter. setTimeout put a timer in the line, and that's a task",
+      "The promise is ready, so the function in .then becomes a microtask. That's the note on the cook's board",
+      "The running code finishes first, and prints now",
+      "Then the microtask runs, before the timer, and prints promise. It also adds a new microtask, again",
+      "All microtasks go before the next task. So again is printed too, though the timer was in line much earlier",
+      "There are no microtasks left. Now the browser takes the next task, and timer is printed",
     ],
     actions: [
       "Run the .then",
       "Finish the code",
-      "What's next",
-      "What's next",
-      "What's next",
+      "Run the microtask",
+      "Run the next one",
+      "Take the next task",
     ],
     alt: [
       "The cook works on a paper that says now. The one called timer stands in line with an alarm clock. The board for what's printed is empty",
@@ -49,12 +49,12 @@ const en = {
   },
   play: {
     captions: [
-      "ana.hi(): Ana stands behind the line, so she's the I",
-      "budi.hi = ana.hi: the same page, but now Budi reads it",
-      "const hi = ana.hi: the page alone. Nobody stands there, so this is undefined",
-      "ana.hi.bind(ana): her picture is glued on. Whoever calls it, it's Ana",
+      "ana.hi(): the paper is the function, and Ana stands behind it. ana is before the dot, so this is ana",
+      "budi.hi = ana.hi: the same function, but now you call budi.hi(). budi is before the dot, so this is budi",
+      "const hi = ana.hi: now you call hi(), with nothing before a dot. Nobody stands behind the paper, so this is undefined",
+      "ana.hi.bind(ana): a copy with Ana's picture glued on it. However you call that copy, this is ana",
     ],
-    actions: ["Let Budi read it", "Take it off its object", "Glue Ana to it"],
+    actions: ["Let Budi read it", "Take it off its object", "Use bind"],
     alt: [
       "On a stage stands one page that says I'm, and then a blank. Ana is behind it in the light and says: I'm Ana. Budi waits at the side",
       "Budi is behind the same page and says: I'm Budi. Ana waits at the side",
@@ -64,16 +64,16 @@ const en = {
   },
   balloons: {
     captions: [
-      "Ana holds rows. As long as she does, it stays",
-      "A resize listener uses rows too. That's a second string",
-      "rows = null: Ana lets go, but the listener doesn't",
-      "Every panel that opens and closes leaves another one behind. That's a leak",
-      "removeEventListener cuts the strings, and they float away by themselves",
+      "The balloon is an array, and Ana's hand is the variable rows. The variable leads to the array, so the array stays in memory",
+      "A resize listener uses rows too. So the page now leads to the array in a second way",
+      "rows = null: the variable doesn't lead to the array anymore. But the listener still does, so the array stays",
+      "Every panel that's opened and closed leaves a listener behind, and each one keeps its array in memory. That's a memory leak",
+      "removeEventListener removes the listeners. Nothing leads to the arrays now, so JavaScript cleans them up by itself",
     ],
     actions: [
       "Add a listener",
-      "Set it to null",
-      "Use the page all day",
+      "Set rows to null",
+      "Open and close more panels",
       "Remove the listeners",
     ],
     alt: [
@@ -86,11 +86,11 @@ const en = {
   },
   lateAnswer: {
     captions: [
-      "Ana types te, and the first question leaves",
-      "She types on: tea. The second question is a lot faster",
-      "tea is back first. The page shows tea, as it should",
-      "Then te comes back after all, and replaces the right result",
-      "The next evening, with abort(): te is stopped as soon as Ana types on, and the page stays right",
+      "Ana types te, and the page sends the first question to the server. This one is slow",
+      "She types on, so the page also asks for tea. This question is much faster",
+      "The answer for tea comes back first. The page shows tea, and that's right",
+      "Then the answer for te comes in. It replaces the right result, though the box says tea",
+      "The next evening, the page calls abort() when Ana types on. The question for te is stopped, so the page keeps showing the right result",
     ],
     actions: [
       "Type one more letter",
@@ -111,14 +111,14 @@ const en = {
 const id: typeof en = {
   oneCook: {
     captions: [
-      "Satu juru masak, dan loop yang mengisi piring demi piring",
-      "Timer berbunyi dan ada yang mengklik. Dua-duanya masuk antrean",
-      "Dia tidak menoleh sampai loop-nya selesai. Selama itu halamannya macet",
-      "Loop-nya selesai. Sekarang giliran yang paling depan, si timer",
-      "Lalu kliknya. Tidak ada yang hilang, cuma telat",
+      "Juru masaknya adalah kodemu, dan dia sedang mengerjakan loop. Satu piring itu satu putaran",
+      "Timer berbunyi, dan Ana mengklik. Keduanya sekarang jadi task, dan menunggu di antrean",
+      "Loop-nya masih jalan, jadi di antrean belum ada yang dapat giliran. Klik tidak ada efeknya sekarang: halamannya macet",
+      "Loop-nya selesai. Sekarang browser mengambil task pertama di antrean, yaitu timer",
+      "Setelah itu kliknya. Klik itu tidak hilang, cuma harus menunggu",
     ],
     actions: [
-      "Biarkan sesuatu terjadi",
+      "Tambah timer dan klik",
       "Lanjutkan loop",
       "Selesaikan loop",
       "Layani berikutnya",
@@ -133,19 +133,19 @@ const id: typeof en = {
   },
   notes: {
     captions: [
-      "Kodenya jalan. setTimeout sudah menaruh timer di antrean",
-      ".then menempel catatan di papan milik juru masak",
-      "Kodenya diselesaikan dulu: now",
-      "Lalu papannya, sebelum siapa pun di antrean. Sambil mengerjakan, dia menambah catatan",
-      "Yang itu juga duluan, walaupun timer sudah jauh lebih lama di sini",
-      "Papannya kosong. Baru sekarang antreannya maju",
+      "Kodenya sedang jalan, itu kertas di meja. setTimeout sudah menaruh timer di antrean, dan itu sebuah task",
+      "Promise-nya sudah siap, jadi function di .then jadi microtask. Itu catatan di papan juru masak",
+      "Kode yang sedang jalan diselesaikan dulu, dan mencetak now",
+      "Lalu microtask-nya jalan, sebelum timer, dan mencetak promise. Microtask ini juga menambah yang baru, again",
+      "Semua microtask jalan sebelum task berikutnya. Jadi again juga dicetak, padahal timernya sudah jauh lebih lama mengantre",
+      "Microtask-nya sudah habis. Sekarang browser mengambil task berikutnya, dan timer dicetak",
     ],
     actions: [
       "Jalankan .then",
       "Selesaikan kodenya",
-      "Berikutnya apa",
-      "Berikutnya apa",
-      "Berikutnya apa",
+      "Jalankan microtask-nya",
+      "Jalankan yang berikutnya",
+      "Ambil task berikutnya",
     ],
     alt: [
       "Juru masak mengerjakan kertas bertuliskan now. Si timer mengantre membawa jam weker. Papan hasil cetaknya masih kosong",
@@ -158,12 +158,12 @@ const id: typeof en = {
   },
   play: {
     captions: [
-      "ana.hi(): Ana berdiri di belakang dialognya, jadi dialah si aku",
-      "budi.hi = ana.hi: kertasnya sama, tapi sekarang Budi yang membacanya",
-      "const hi = ana.hi: kertasnya sendirian. Tidak ada orang di situ, jadi this itu undefined",
-      "ana.hi.bind(ana): fotonya ditempel di situ. Siapa pun yang memanggil, itu tetap Ana",
+      "ana.hi(): kertasnya adalah function, dan Ana berdiri di belakangnya. ana ada di depan titik, jadi this adalah ana",
+      "budi.hi = ana.hi: function-nya sama, tapi sekarang yang dipanggil budi.hi(). budi ada di depan titik, jadi this adalah budi",
+      "const hi = ana.hi: sekarang yang dipanggil hi(), tanpa apa-apa di depan titik. Tidak ada orang di belakang kertasnya, jadi this itu undefined",
+      "ana.hi.bind(ana): salinan dengan foto Ana yang ditempel di situ. Bagaimana pun salinan itu dipanggil, this selalu ana",
     ],
-    actions: ["Biar Budi yang baca", "Lepas dari object-nya", "Tempelkan Ana"],
+    actions: ["Biar Budi yang membaca", "Lepas dari object-nya", "Pakai bind"],
     alt: [
       "Di panggung ada satu kertas bertuliskan I'm, lalu bagian kosong. Ana di belakangnya, disorot lampu, dan bilang: I'm Ana. Budi menunggu di samping",
       "Budi ada di belakang kertas yang sama dan bilang: I'm Budi. Ana menunggu di samping",
@@ -173,16 +173,16 @@ const id: typeof en = {
   },
   balloons: {
     captions: [
-      "Ana memegang rows. Selama dia memegangnya, balonnya tetap di situ",
-      "Listener resize juga memakai rows. Itu tali kedua",
-      "rows = null: Ana melepasnya, tapi listener-nya tidak",
-      "Tiap panel yang dibuka lalu ditutup meninggalkan satu lagi. Itu kebocoran memori",
-      "removeEventListener memotong talinya, dan balonnya terbang sendiri",
+      "Balonnya adalah array, dan tangan Ana adalah variabel rows. Variabel itu menuju ke array-nya, jadi array-nya tetap di memori",
+      "Listener resize juga memakai rows. Jadi sekarang halaman punya jalan kedua ke array itu",
+      "rows = null: variabelnya tidak lagi menuju ke array itu. Tapi listener-nya masih, jadi array-nya tetap ada",
+      "Setiap panel yang dibuka lalu ditutup meninggalkan satu listener, dan masing-masing menahan array-nya di memori. Itu kebocoran memori",
+      "removeEventListener melepas listener-nya. Sekarang tidak ada yang menuju ke array-array itu, jadi JavaScript membersihkannya sendiri",
     ],
     actions: [
       "Tambah listener",
-      "Isi dengan null",
-      "Pakai halamannya seharian",
+      "Isi rows dengan null",
+      "Buka dan tutup panel lain",
       "Lepas listener-nya",
     ],
     alt: [
@@ -195,11 +195,11 @@ const id: typeof en = {
   },
   lateAnswer: {
     captions: [
-      "Ana mengetik te, dan pertanyaan pertama berangkat",
-      "Dia lanjut mengetik: tea. Pertanyaan kedua jauh lebih cepat",
-      "tea pulang duluan. Halamannya menampilkan tea, dan itu benar",
-      "Lalu te ternyata pulang juga, dan menimpa hasil yang benar",
-      "Malam berikutnya, dengan abort(): te dihentikan begitu Ana lanjut mengetik, dan halamannya tetap benar",
+      "Ana mengetik te, dan halamannya mengirim pertanyaan pertama ke server. Yang ini lambat",
+      "Dia lanjut mengetik, jadi halamannya juga bertanya soal tea. Pertanyaan ini jauh lebih cepat",
+      "Jawaban untuk tea kembali duluan. Halamannya menampilkan tea, dan itu benar",
+      "Lalu jawaban untuk te datang. Jawaban itu menimpa hasil yang benar, padahal di kotaknya tertulis tea",
+      "Malam berikutnya, halamannya memanggil abort() waktu Ana lanjut mengetik. Pertanyaan untuk te dihentikan, jadi halamannya tetap menampilkan hasil yang benar",
     ],
     actions: [
       "Ketik satu huruf lagi",

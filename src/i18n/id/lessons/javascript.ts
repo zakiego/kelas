@@ -4,456 +4,461 @@ import { intermediate } from "./javascript-intermediate"
 
 export const javascript: LessonTexts["paths"]["javascript"] = {
   title: "Belajar JavaScript",
-  summary: "Tulis baris kode pertamamu dan jalankan langsung di sini",
+  summary:
+    "Belajar menulis kode dari nol, dan langsung menjalankannya di browser",
   levels: {
     basic: {
-      goal: "menulis program kecil yang bisa memilih, mengulang, dan memakai ulang kode",
+      goal: "menulis program kecil yang menjumlahkan belanjaan, memotong diskon, dan mencetak struknya",
     },
     intermediate: {
-      goal: "mengubah data berantakan dari server yang lambat jadi yang dibutuhkan halaman, juga saat sebagian gagal",
+      goal: "memuat data dari server yang lambat, mengubahnya jadi yang dibutuhkan halaman, dan tetap jalan kalau sebagian gagal",
       needs: "JavaScript Dasar",
     },
     advanced: {
-      goal: "menjelaskan kenapa kode lambat, bocor memorinya, atau jalan dengan urutan aneh, lalu memperbaikinya",
+      goal: "menjelaskan kenapa kode lambat, memakai makin banyak memori, atau jalan dengan urutan yang tidak disangka, lalu memperbaikinya",
       needs: "JavaScript Menengah",
     },
   },
   lessons: {
     values: {
       title: "Nilai",
-      summary: "Angka, teks, dan cara mencetaknya",
+      summary: "Mencetak angka dan teks, dan menghitung dengan kode",
       blocks: [
         {
-          title: "Angka dan teks",
-          body: "Kode bekerja dengan nilai, seperti kalkulator bekerja dengan angka. Teks ditulis di dalam tanda kutip dan disebut string. `console.log` mencetak sebuah nilai supaya kamu bisa melihatnya. `*` artinya kali. Yang ada setelah `//` itu catatan untuk orang, dan komputer melewatinya.",
+          title: "Mencetak angka dan teks",
+          body: 'Kode adalah daftar perintah untuk komputer. Perintahnya dijalankan baris demi baris, dari atas ke bawah. Yang diolah oleh kode disebut nilai. Di sini ada dua jenis: angka, misalnya `42`, dan teks, misalnya `"hello"`.\n\nTeks ditulis di antara tanda kutip, supaya komputer tahu di mana awal dan akhirnya. Teks di dalam kode disebut string. Angka ditulis tanpa kutip dan bisa dihitung: `+` untuk menambah, `*` untuk mengalikan.\n\n`console.log` menampilkan nilai di dalam kurungnya ke layar. Ini disebut mencetak. Di baris ketiga, komputer menghitung `2 + 3` dulu, lalu mencetak 5. Tulisan setelah `//` disebut komentar, yaitu catatan untuk orang yang diabaikan komputer. Di sini komentarnya menunjukkan apa yang dicetak baris itu.',
         },
         {
-          title: "Biar kode yang berhitung",
+          title: "Cetak sebuah kata dan hasil hitungan",
           prompt:
-            "Kamu jalan kaki 4 km hari Senin dan 7 km hari Selasa. Cetak teks `Total`, lalu jumlahnya di baris berikutnya. Biarkan kode yang menjumlahkan",
-          needs:
-            "11 memang benar, tapi biarkan kode yang menjumlahkan kedua jarak itu",
+            "Kamu jalan kaki 4 km hari Senin dan 7 km hari Selasa. Cetak teks `Total` di baris pertama, lalu jumlah kilometernya di baris kedua. Biarkan kode yang menjumlahkan kedua angka itu",
+          needs: "11 memang benar, tapi biarkan kode yang menjumlahkan 4 dan 7",
           hints: [
-            "Teks dan angka ditulis dengan cara berbeda. Dari dua baris ini, cuma satu yang teks",
-            "Lihat lagi langkah bacaan tadi. Satu baris mencetak teks, baris lain mencetak hasil penjumlahan",
-            "Kamu butuh dua baris console.log. Teksnya pakai kutip, penjumlahannya tidak",
+            "Ada dua hal yang dicetak: sebuah kata dan sebuah angka. Mana yang string?",
+            "Lihat lagi langkah bacaan tadi. Di sana ada baris yang mencetak teks, dan ada baris yang mencetak hasil hitungan",
+            "Kamu butuh dua baris console.log. Teksnya ditulis di antara kutip, hitungannya tanpa kutip",
           ],
         },
         {
-          title: "Cek pemahamanmu",
+          title: "Membedakan teks dan angka",
           question: "Mana yang string?",
           options: ["42", '"42"', "4 + 2"],
-          why: 'Tanda kutip menjadikannya teks, jadi "42" itu string',
+          why: '"42" ada di antara kutip, jadi untuk komputer itu teks, walaupun isinya cuma angka. 42 tanpa kutip itu angka, dan 4 + 2 itu hitungan dengan dua angka',
         },
       ],
     },
     variables: {
       title: "Variabel",
-      summary: "Beri nama untuk sebuah nilai",
+      summary: "Menyimpan nilai dengan sebuah nama, supaya bisa dipakai lagi",
       blocks: [
         {
-          title: "Kotak berlabel",
-          body: "Variabel itu kotak yang ditempeli label. Pakai `const` kalau isinya cukup dimasukkan sekali, atau `let` kalau isinya nanti mau kamu ganti. Dengan koma, `console.log` mencetak dua nilai bersebelahan.",
+          title: "Variabel menyimpan nilai dengan sebuah nama",
+          body: "Program sering butuh nilai yang sama lagi nanti, misalnya skor di sebuah game. Variabel menyimpan nilai dengan sebuah nama. Cara membuatnya: tulis `const` atau `let`, lalu namanya, tanda sama dengan, dan nilainya.\n\nDengan `let`, variabelnya bisa kamu beri nilai baru nanti. Di kode ini `score` mulai dari 0, lalu `score = 10` menggantinya jadi 10. `let` cuma ditulis waktu pertama kali. Variabel yang dibuat dengan `const` selalu memegang nilai pertamanya. Kalau diberi nilai baru, hasilnya error.\n\nDi gambar ini, tiap kotak adalah satu variabel: `name` dibuat dengan `const`, dan `age` dengan `let`. Coba ganti isi keduanya. Di baris terakhir kodenya, tanda koma membuat `console.log` mencetak dua nilai bersebelahan.",
         },
         {
-          title: "Buat kotaknya",
+          title: "Buat variabel yang nilainya bisa berubah",
           prompt:
-            "Di baris berikutnya, game mengurangi satu nyawa. Sebelum itu, beri `lives` nilai awal 3",
+            "Di sebuah game, pemain mulai dengan 3 nyawa. Buat variabel `lives` dengan nilai itu. Baris berikutnya, `lives = lives - 1`, mengurangi satu nyawa dan menyimpan hasilnya di `lives`",
           cases: ["game-nya mengurangi 2 nyawa"],
           hints: [
-            "Ada dua jenis kotak. Yang satu langsung disegel begitu diisi",
-            "Baris berikutnya memasukkan nilai baru ke lives. Kata mana di langkah bacaan yang membolehkan itu?",
-            "Variabel baru terdiri dari satu kata kunci, nama, tanda sama dengan, dan nilai. Kata kuncinya di sini bukan const",
+            "Ada dua kata untuk membuat variabel. Bedanya ada di apa yang boleh terjadi pada nilainya nanti",
+            "Baris berikutnya memberi lives nilai baru. Kata mana yang membolehkan itu?",
+            "Tulis kata itu, nama lives, tanda sama dengan, dan angka 3. Katanya bukan const, karena nilainya berubah",
           ],
         },
         {
-          title: "Ganti isinya",
+          title: "Tambahkan poin ke skor",
           prompt:
-            "Pemain menemukan koin senilai 5. Tambahkan ke `score`, berapa pun isinya sekarang",
+            "Pemain menemukan koin dan dapat 5 poin. Tambahkan ke `score`. Hasilnya harus benar untuk nilai `score` berapa pun sebelumnya",
           cases: ["score mulai dari 40"],
           hints: [
-            "Kotaknya sudah ada dan kamu cuma mengubah isinya, jadi tidak perlu membuat yang baru",
-            "Nilai barunya bergantung pada nilai lama. score boleh muncul di kedua sisi tanda sama dengan",
-            "Masukkan score ditambah 5 kembali ke score",
+            "Variabel score sudah ada, jadi kamu tidak membuat yang baru. Kamu cuma memberinya nilai lain",
+            "Nilai barunya bergantung pada nilai lama. Jadi score boleh ditulis di kedua sisi tanda sama dengan, seperti lives di soal sebelumnya",
+            "Tulis score, tanda sama dengan, lalu score ditambah 5",
           ],
         },
         {
-          title: "Cek pemahamanmu",
-          question: "Apa yang terjadi di sini?",
+          title: "Nilai baru untuk age",
+          question: "Apa yang terjadi kalau kode ini dijalankan?",
           options: ["age jadi 31", "Tidak terjadi apa-apa", "Error"],
-          why: "Kotak const sudah disegel. Pakai let kalau nilainya perlu berubah",
+          why: "`age` dibuat dengan `const`, jadi tidak bisa diberi nilai baru. Baris kedua menghentikan programnya dengan error. Kalau nilainya perlu berubah nanti, buat variabelnya dengan `let`",
         },
       ],
     },
     strings: {
       title: "String",
-      summary: "Susun teks dari beberapa nilai",
+      summary: "Memasukkan nilai ke dalam teks, dan menghitung karakternya",
       blocks: [
         {
-          title: "Isi titik-titiknya",
-          body: "Template string itu seperti formulir surat yang masih ada bagian kosongnya. Tulis di dalam backtick, tanda kutip miring yang di banyak keyboard ada di sebelah angka 1, lalu masukkan nilai ke tiap bagian kosong `${}`. Kutip biasa mencetak bagian kosongnya apa adanya. `.length` setelah sebuah teks menghitung karakternya.",
+          title: "Memasukkan nilai ke dalam teks",
+          body: "Sering kali sebuah teks perlu berisi nilai, misalnya sapaan dengan nama seseorang. Untuk itu ada template string. Teksnya ditulis di antara backtick, bukan tanda kutip biasa. Backtick adalah kutip miring yang di banyak keyboard ada di sebelah angka 1.\n\nDi dalam template string, `${}` menandai tempat untuk sebuah nilai, dan nama variabelnya ditulis di antara kurung kurawalnya. Di kode ini `${name}` diganti jadi Ana, jadi yang dicetak Hi, Ana! Ini cuma berlaku di antara backtick. Di antara kutip biasa, `${name}` dicetak persis seperti yang kamu ketik.\n\n`.length` setelah sebuah string memberi jumlah karakternya. Spasi juga dihitung. `name.length` hasilnya 3, karena Ana terdiri dari tiga huruf. Hasilnya berupa angka, jadi bisa dihitung lagi.",
         },
         {
-          title: "Susun kalimat",
+          title: "Cetak cuaca dalam satu kalimat",
           prompt:
-            "Cetak kalimat cuaca dari kedua variabel itu. Kalimatnya harus tetap benar kalau kota atau suhunya berubah",
+            "Cetak kalimat tentang cuaca, dengan nilai `city` dan `temp` di dalamnya. Kalimatnya harus tetap benar kalau kota atau suhunya berubah",
           cases: ["di Malang suhunya 19 derajat"],
           hints: [
-            "Yang berubah cuma kota dan angkanya. Kata-kata di sekitarnya tetap",
-            "Langkah bacaan memasukkan nilai ke teks lewat bagian kosong. Kalimat ini butuh dua",
-            "Apit seluruh kalimat dengan backtick, dan tiap nama variabel dengan ${ }",
+            "Yang berubah cuma kota dan angkanya. Kata-kata lain di kalimat itu selalu sama",
+            "Di langkah bacaan, sebuah variabel dimasukkan ke dalam teks. Kalimat ini butuh itu dua kali",
+            "Apit seluruh kalimatnya dengan backtick. Di tempat kota dan angkanya, tulis variabelnya di antara ${ dan }",
           ],
         },
         {
-          title: "Hitung hurufnya",
+          title: "Hitung huruf nama lengkap",
           prompt:
-            "Cetak satu angka: jumlah huruf nama depan dan nama belakang digabung",
+            "Nama seseorang disimpan di dua variabel, `first` dan `last`. Cetak satu angka: jumlah huruf kedua nama itu kalau digabung",
           cases: ["namanya Budi Santoso"],
           hints: [
-            "Setiap string tahu jumlah karakternya sendiri",
-            "Ambil jumlah huruf tiap nama, lalu tambahkan keduanya",
-            "first.length itu hitungan pertama. Tambahkan yang satunya, di dalam console.log",
+            "Dari sebuah string kamu bisa tahu jumlah karakternya",
+            "Cari jumlah huruf tiap nama, lalu jumlahkan kedua angkanya",
+            "first.length itu angka pertama. Di dalam console.log, tambahkan panjang last",
           ],
         },
         {
-          title: "Cek pemahamanmu",
+          title: "Panjang sebuah kata",
           question: "Apa yang dicetak kode ini?",
           options: ["cat", "3", "1"],
-          why: ".length menghitung karakternya: c, a, t",
+          why: '`.length` memberi jumlah karakter di string itu. "cat" punya tiga: c, a, dan t. Katanya sendiri tidak dicetak, karena yang kamu cetak itu panjangnya, bukan string-nya',
         },
       ],
     },
     decisions: {
-      title: "Keputusan",
-      summary: "Jalankan kode cuma saat syaratnya terpenuhi",
+      title: "Keputusan dengan if",
+      summary: "Menjalankan kode cuma kalau syaratnya benar",
       blocks: [
         {
-          title: "Kalau ini, lakukan itu",
-          body: "`if` itu seperti pertigaan jalan: kalau syaratnya benar, kode lewat jalan yang satu, kalau tidak, `else` lewat jalan yang lain. Kurung kurawal `{ }` berisi apa yang terjadi di tiap jalan, dan satu baris boleh tanpa itu. `===` mengecek apakah dua nilai sama, dan `>=` apakah yang pertama sama besar atau lebih besar. Butuh jalan ketiga? Taruh `else if` di tengahnya.",
+          title: "if menjalankan kode cuma kalau syaratnya benar",
+          body: "Dengan `if`, kamu menentukan kode mana yang jalan. Syaratnya ditulis di dalam tanda kurung, dan kode yang bergantung pada syarat itu di dalam kurung kurawal `{ }`. Kalau isinya cuma satu baris, kurung kurawalnya boleh tidak ditulis.\n\nSyarat sering membandingkan dua nilai. `===` mengecek apakah keduanya sama, `>=` apakah yang pertama sama besar atau lebih besar, dan `<` apakah yang pertama lebih kecil.\n\nKalau syaratnya benar, cuma kode setelah `if` yang jalan. Kalau tidak, komputer mengecek syarat berikutnya, setelah `else if`. Kalau tidak ada yang benar, yang jalan kode setelah `else`. `else if` dan `else` boleh tidak ada.\n\nDi kode ini 20 >= 18 benar, jadi yang dicetak Welcome dan sisanya diabaikan. Kalau `age` 15, yang dicetak Bring a parent, dan kalau 10, Too young.",
         },
         {
-          title: "Kadang jalan, kadang tidak",
+          title: "Cetak pesan kalau stoknya habis",
           prompt:
-            "Cetak `Sold out` kalau stoknya habis. Kalau masih ada, jangan cetak apa-apa",
+            "`stock` adalah sisa barang di toko. Cetak `Sold out` kalau sudah tidak ada sisanya. Kalau masih ada, jangan cetak apa-apa",
           cases: ["stock-nya 4"],
           hints: [
-            "Baris ini tidak selalu jalan. Apa yang menentukannya?",
-            "Stok habis artinya stock sama dengan satu angka tertentu",
-            "Tulis if yang membandingkan stock dengan 0 memakai ===. Tidak perlu else",
+            "Pesannya tidak selalu dicetak. Itu bergantung pada apa?",
+            "Habis artinya stock sama dengan satu angka tertentu. Tanda mana yang mengecek apakah dua nilai sama?",
+            "Tulis if yang membandingkan stock dengan 0, lalu cetak pesannya di dalamnya. Tidak perlu else",
           ],
         },
         {
-          title: "Lulus atau ulang",
+          title: "Lulus atau mengulang tes",
           prompt:
-            "Nilai 70 ke atas dapat `Pass`. Di bawah itu dapat `Retry`. Cetak kata yang tepat",
+            "Dengan `score` 70 atau lebih, kamu lulus tes. Cetak `Pass` untuk nilai seperti itu, dan `Retry` untuk semua nilai di bawahnya",
           cases: ["score-nya 69", "score-nya 95"],
           hints: [
-            "Ada dua jalan, dan score yang memilih",
-            "Kalau pas 70, dapat Pass atau Retry? Pilih syarat yang benar untuk angka itu juga",
-            "Pakai if dengan score >= 70, cetak Pass di dalamnya, dan cetak kata satunya di else",
+            "Ada dua kata yang mungkin, dan score menentukan mana yang dicetak",
+            "Yang nilainya pas 70 juga lulus. Perbandingan mana yang juga benar untuk 70?",
+            "Pakai if dengan score >= 70 dan cetak Pass di dalamnya. Cetak kata yang satunya di else",
           ],
         },
         {
-          title: "Cek pemahamanmu",
+          title: "Bagian mana yang jalan",
           question: "Apa yang dicetak kode ini?",
           options: ["yes", "Tidak ada", "no"],
-          why: "3 bukan 5, jadi yang jalan bagian else",
+          why: "`x` isinya 3, jadi `x === 5` tidak benar. Kode setelah `if` diabaikan, dan yang jalan kode setelah `else`, yang mencetak no. Kalau ada `else`, salah satu dari kedua bagian itu pasti jalan",
         },
       ],
     },
     arrays: {
       title: "Array",
-      summary: "Simpan banyak nilai berderet",
+      summary: "Menyimpan banyak nilai dalam satu daftar",
       blocks: [
         {
-          title: "Rak berisi nilai",
-          body: "Array itu rak dengan slot bernomor. Nomor slot disebut index, dan yang pertama 0, bukan 1. `.push` menaruh item baru di ujung, dan `.length` memberi tahu jumlah itemnya. `const` menyegel nama raknya, bukan isinya, jadi kamu tetap bisa menambah.",
+          title: "Array adalah daftar nilai yang bernomor",
+          body: 'Array menyimpan banyak nilai secara berurutan dengan satu nama. Nilainya ditulis di dalam kurung siku dan dipisahkan koma. Satu nilai di dalamnya disebut item, dan tiap item menempati satu slot bernomor. Nomor itu disebut index. Hitungannya mulai dari 0, jadi item pertama punya index 0.\n\n`fruits[0]` membaca item dengan index 0, yaitu apple. `fruits.push("mango")` menambah satu item di ujung. `fruits.length` adalah jumlah itemnya, jadi setelah push hasilnya 3.\n\n`fruits` tetap bisa ditambah walaupun dibuat dengan `const`. Kata itu cuma berarti `fruits` selalu array yang sama. Isi array-nya boleh berubah.\n\nDi gambar ini, raknya adalah array dan tiap barang di rak adalah satu item.',
         },
         {
-          title: "Cari slotnya",
+          title: "Baca item lewat index-nya",
           question: "Apa yang dicetak kode ini?",
           options: ["green", "red", "blue"],
-          why: "Slot mulai dari 0, jadi slot 1 itu item kedua",
+          why: "Index mulai dari 0. Jadi red punya index 0, green index 1, dan blue index 2. Banyak yang mengira jawabannya red, karena item pertama dihitung sebagai 1",
         },
         {
-          title: "Ikut antre",
+          title: "Tambahkan orang ke antrean",
           prompt:
-            "Citra ikut antre di belakang semua orang. Ubah `queue` supaya dia ada di dalamnya",
+            '`queue` berisi nama orang yang sedang antre, dan yang pertama dilayani duluan. Citra ikut antre di belakang semua orang. Ubah `queue` supaya `"Citra"` ada di dalamnya, di tempat yang benar',
           cases: ["antreannya masih kosong"],
           hints: [
-            "Antreannya sebuah array, dan array bisa bertambah setelah dibuat",
-            "Langkah bacaan menaruh mango di ujung rak. Caranya sama di sini",
-            "Panggil push di queue, dengan namanya sebagai teks di dalam kurung",
+            "Antreannya sebuah array, dan array masih bisa ditambah setelah dibuat",
+            "Di langkah bacaan, mango ditambahkan di belakang buah yang lain. Lakukan hal yang sama di sini",
+            "Tulis queue, titik, dan push, dengan namanya sebagai string di dalam kurung",
           ],
         },
         {
-          title: "Ambil yang terakhir",
+          title: "Cetak nama terakhir dari daftar apa pun",
           prompt:
-            "Cetak nama terakhir di daftar. Harus tetap benar berapa pun panjang daftarnya",
+            "Cetak nama terakhir di `names`. Hasilnya harus benar berapa pun panjang daftarnya, asalkan ada minimal satu nama",
           cases: ["ada 5 nama", "cuma ada 1 nama"],
           hints: [
-            "Slot mulai dari 0. Kalau ada 3 nama, slot terakhirnya nomor berapa?",
-            "Nomor slot terakhir selalu satu lebih kecil dari jumlah namanya",
-            "Tulis hitungan kecil di dalam kurung siku, pakai names.length",
+            "Hitungannya mulai dari 0. Jadi kalau ada 3 nama, berapa index item terakhirnya? Kalau ada 5?",
+            "Index terakhir selalu satu lebih kecil dari jumlah namanya, dan kamu tahu cara mendapat jumlah itu",
+            "Di dalam kurung siku kamu juga boleh menulis hitungan. Pakai names.length di situ",
           ],
         },
       ],
     },
     loops: {
       title: "Loop",
-      summary: "Lakukan sesuatu untuk tiap item",
+      summary: "Menjalankan kode yang sama untuk setiap item di array",
       blocks: [
         {
-          title: "Satu per satu",
-          body: "Loop itu seperti kasir yang memindai belanjaan: ambil barang berikutnya, lakukan hal yang sama, ulangi sampai keranjangnya kosong. `for...of` memberimu item array satu per satu.",
+          title: "Loop menjalankan kode yang sama untuk setiap item",
+          body: "Sering kali kamu mau melakukan hal yang sama pada setiap item di array, misalnya mencetaknya. Bisa saja kamu menulis satu baris untuk tiap item, tapi kamu harus tahu dulu jumlahnya. Loop menjalankan kode yang sama berulang kali untuk setiap item, berapa pun jumlahnya.\n\n`for...of` menelusuri array dari item pertama sampai terakhir. Setiap kali kode di dalam kurung kurawal jalan, itu disebut satu putaran. Di putaran pertama `fruit` berisi apple, jadi itu yang dicetak. Di putaran kedua isinya banana. Setelah itu itemnya habis, jadi loop-nya berhenti.\n\nNama sebelum `of` kamu pilih sendiri. Di tiap putaran itu variabel baru, jadi boleh pakai `const`. Setelah `of` ada array-nya, atau variabel yang berisi array.",
         },
         {
           title: "Sapa semua tamu",
           prompt:
-            "Sapa tiap tamu dengan `Hi`, masing-masing di barisnya sendiri, berapa pun jumlah tamunya",
+            "Cetak sapaan untuk setiap nama di `guests`, masing-masing di barisnya sendiri, seperti `Hi, Ana`. Hasilnya harus benar berapa pun jumlah tamunya",
           cases: ["yang datang Citra, Dodi, dan Eka"],
           hints: [
-            "Kamu mau baris yang sama jalan sekali untuk tiap tamu",
-            "Loop for...of memberimu satu tamu setiap putaran, dengan nama yang kamu pilih",
-            "Loop guests, dan di dalamnya cetak Hi, lalu tamu yang sedang kamu pegang",
+            "Semua tamu dapat baris yang sama, yang beda cuma namanya. Jadi satu baris kode harus jalan satu kali untuk tiap tamu",
+            "Telusuri guests dengan for...of. Di setiap putaran, variabel yang kamu beri nama di situ berisi satu tamu",
+            "Telusuri guests. Di dalam loop, cetak template string berisi Hi, koma, dan nama di putaran itu",
           ],
         },
         {
-          title: "Hitung totalnya",
+          title: "Jumlahkan harga di keranjang",
           prompt:
-            "Jumlahkan semua harga di keranjang, supaya `total` sudah benar saat dicetak",
+            "`prices` berisi harga semua barang di keranjang belanja. Jumlahkan semuanya, supaya `total` berisi jumlahnya waktu dicetak di baris terakhir. Kalau keranjangnya kosong, hasilnya 0",
           cases: ["harganya 7 dan 3", "keranjangnya kosong"],
           hints: [
-            "total mulai dari 0 dan harus bertambah di tiap harga",
-            "Datangi tiap harga dengan loop, dan ubah total di dalam loop",
-            "Di dalam loop, masukkan total ditambah harga ini kembali ke total",
+            "total mulai dari 0. Apa yang harus terjadi padanya untuk setiap harga?",
+            "Telusuri prices dengan loop, dan beri total nilai baru di setiap putaran",
+            "Di dalam loop, total diisi dengan total yang lama ditambah harga di putaran itu",
           ],
         },
         {
-          title: "Hitung sebagian saja",
+          title: "Hitung nilai yang lulus",
           prompt:
-            "Hitung ada berapa nilai yang 70 ke atas, supaya `passed` sudah benar saat dicetak",
+            "Nilai 70 atau lebih berarti lulus. Hitung ada berapa nilai di `scores` yang lulus, supaya `passed` berisi jumlah itu waktu dicetak di baris terakhir",
           cases: ["semuanya lulus", "tidak ada yang lulus"],
           hints: [
-            "Kamu menghitung ada berapa, bukan menjumlahkan nilainya. Kapan hitungannya bertambah?",
-            "Taruh keputusan di dalam loop: lihat tiap nilai, dan ubah passed cuma saat perlu",
-            "Loop scores. Kalau yang kamu pegang 70 ke atas, passed bertambah 1",
+            "Di sini nilainya tidak dijumlahkan, tapi dihitung ada berapa. Untuk nilai yang mana hitungannya bertambah?",
+            "Lihat tiap nilai dengan loop, dan cek nilainya dengan if di dalam loop itu",
+            "Telusuri scores. Kalau nilai di putaran itu 70 atau lebih, tambah passed dengan 1",
           ],
         },
       ],
     },
     functions: {
       title: "Function",
-      summary: "Beri nama untuk potongan kode dan pakai berulang kali",
+      summary:
+        "Memberi nama pada potongan kode, lalu menjalankannya sesering yang kamu mau",
       blocks: [
         {
-          title: "Resep yang bisa dipakai lagi",
-          body: "Function itu resep: tulis langkahnya sekali, lalu masak dengan bahan yang berbeda-beda. Bahannya disebut parameter, dan `return` menyerahkan masakan jadinya. Resepnya selesai di situ juga: begitu sebuah `return` jalan, baris di bawahnya tidak dijalankan lagi.",
+          title: "Function adalah kode yang bisa dijalankan lewat namanya",
+          body: "Function adalah potongan kode yang punya nama. Kamu menulisnya sekali, lalu bisa menjalankannya berkali-kali dengan nilai yang berbeda. Menjalankannya disebut memanggil function.\n\nDi kode ini, `function add(a, b)` membuat function bernama `add`. Nama di dalam kurungnya disebut parameter, yaitu variabel yang baru dapat nilai waktu function-nya dipanggil. Di `add(2, 3)`, `a` berisi 2 dan `b` berisi 3.\n\n`return` mengembalikan nilai ke tempat function itu dipanggil. Jadi `add(2, 3)` menjadi 5, dan `console.log` mencetaknya. `add(10, 1)` menjalankan kode yang sama dan mengembalikan 11.\n\n`return` juga mengakhiri function. Setelah sebuah `return` jalan, baris di bawahnya di function itu tidak dijalankan.",
         },
         {
-          title: "Serahkan hasilnya",
+          title: "Kembalikan luas persegi panjang",
           prompt:
-            "Tulis isi `area`, supaya dia mengembalikan luas persegi panjang",
+            "`area` menerima `width` (lebar) dan `height` (tinggi) sebuah persegi panjang. Tulis isi function-nya, supaya mengembalikan luasnya",
           cases: ["dipanggil dengan 5 dan 2"],
           hints: [
-            "Mencetak cuma menampilkan nilai. Resep harus menyerahkannya ke yang memanggil",
-            "Luas itu satu sisi dikali sisi lainnya. Nama bahannya sudah ada di baris atas",
-            "Mulai dengan kata yang menyerahkan nilai, lalu width dikali height",
+            "Baris terakhir sudah mencetak hasil dari area. Jadi function-nya sendiri tidak mencetak, tapi mengembalikan",
+            "Luas persegi panjang didapat dengan mengalikan kedua sisinya. Kedua sisi itu parameter, jadi namanya sudah ada",
+            "Tulis return, lalu width dikali height",
           ],
         },
         {
-          title: "Resep yang memilih",
+          title: "Dua harga tiket",
           prompt:
-            "Anak di bawah 12 tahun bayar 20, yang lain bayar 50. Tulis isi `ticket`, supaya dia mengembalikan harganya",
+            "Anak di bawah 12 tahun membayar 20 untuk satu tiket, dan yang lain membayar 50. Tulis isi `ticket`, supaya mengembalikan harga untuk `age` itu",
           cases: ["umurnya pas 12", "umurnya 11"],
           hints: [
-            "Jawabannya bergantung pada age, jadi resepnya harus memilih dulu",
-            "Satu function boleh punya lebih dari satu return. Dia berhenti di return pertama yang tercapai",
-            "Cek apakah age di bawah 12 dan return satu harga di situ. Setelah itu, return harga yang lain",
+            "Harganya bergantung pada age, jadi function-nya harus mengecek age dulu sebelum mengembalikan sesuatu",
+            "Satu function boleh punya lebih dari satu return. Function-nya berakhir di return pertama yang tercapai",
+            "Cek apakah age di bawah 12, dan return harga untuk anak di situ. Di bawah if itu, return harga yang satunya",
           ],
         },
         {
-          title: "Cek pemahamanmu",
+          title: "Ikuti sebuah nilai ke dalam function",
           question: "Apa yang dicetak kode ini?",
           options: ["Hi, name", "Hi, Budi", "greet"],
-          why: '"Budi" masuk sebagai name, jadi bagian kosongnya terisi Budi',
+          why: 'Panggilan `greet("Budi")` mengisi parameter `name` dengan Budi. Template string menaruh nilai itu di tempat `${name}`, lalu `return` mengembalikan teksnya ke `console.log`. Kata name sendiri tidak pernah muncul, karena itu cuma nama untuk nilainya',
         },
       ],
     },
     objects: {
       title: "Object",
-      summary: "Simpan fakta yang saling terkait dengan namanya",
+      summary:
+        "Menyimpan nilai yang saling terkait, masing-masing dengan namanya",
       blocks: [
         {
-          title: "Kartu dengan baris bernama",
-          body: "Di array, kamu harus ingat slot 1 itu isinya apa. Object itu seperti KTP: tiap baris punya nama, jadi kamu tinggal minta yang kamu mau. Tiap baris disebut field. Titik membacanya, dan tanda sama dengan setelahnya mengisi nilai baru. `const` menyegel namanya, bukan isi kartunya.",
+          title: "Object memberi nama untuk setiap nilai",
+          body: "Object menyimpan nilai yang saling terkait, misalnya semua data tentang satu pengguna. Kalau pakai array, kamu harus ingat bahwa index 1 itu umurnya. Di object, setiap nilai punya namanya sendiri.\n\nObject ditulis di dalam kurung kurawal. Satu nama bersama nilainya disebut field. Di antara keduanya ada titik dua, dan setelah tiap field ada koma. Di kode ini `user` punya dua field, `name` dan `age`.\n\nTitik dipakai untuk membaca field: `user.name` isinya Ana. Dengan tanda sama dengan, field diberi nilai baru, jadi setelah `user.age = 31` umurnya 31.\n\nItu bisa walaupun `user` dibuat dengan `const`. Seperti array, `user` selalu object yang sama, tapi isi field-nya boleh berubah.",
         },
         {
-          title: "Label harga",
+          title: "Cetak harga sebuah produk",
           prompt:
-            "Cetak label harga untuk produk apa pun yang masuk, dengan kata-kata yang sama seperti di bawah",
+            "Cetak harga sebuah produk dalam satu kalimat, seperti `Tea costs 8`. Nama dan harganya diambil dari `product`, jadi harus benar untuk produk apa pun",
           cases: ["produknya Cake seharga 15"],
           hints: [
-            "Ada dua kata di label yang berubah sesuai produknya. Dua-duanya ada di kartunya",
-            "Langkah bacaan mengambil nama dari kartu dengan titik. Harga caranya sama",
-            "Pakai template string, dengan product.name di satu bagian kosong dan product.price di bagian satunya",
+            "Ada dua hal di kalimat itu yang berbeda untuk tiap produk. Keduanya field dari product",
+            "Langkah bacaan membaca nama seorang pengguna dengan titik. Nama dan harga produk dibaca dengan cara yang sama",
+            "Pakai template string, dengan product.name di tempat pertama dan product.price di tempat kedua",
           ],
         },
         {
-          title: "Buat kartunya",
+          title: "Buat object untuk sebuah buku",
           prompt:
-            "Baris terakhir butuh `book` yang belum ada. Buat dulu: judulnya `Emma`, dan tebalnya 474 halaman",
+            "Baris terakhir memakai object `book` yang belum ada. Buat object itu, dengan judul `Emma` dan tebal 474 halaman. Di baris terakhir kelihatan nama field yang dibutuhkan",
           cases: ["ada yang menambah satu halaman"],
           hints: [
-            "Satu variabel menyimpan kedua fakta itu. Baris terakhir menyebutnya apa?",
-            "Kartunya diapit kurung kurawal, antar baris dipisah koma, dan antara nama dan nilainya ada titik dua",
-            "Mulai dengan const book = { lalu isi title di dalam kutip dan pages sebagai angka",
+            "Satu variabel harus menyimpan kedua nilai itu. Lihat baris terakhir: apa nama variabelnya, dan apa yang ada setelah tiap titik?",
+            "Apit field-nya dengan kurung kurawal, taruh titik dua di antara nama dan nilainya, dan koma di antara kedua field",
+            "Mulai dengan const book = { lalu isi field title dan pages. Judulnya string, jadi harus pakai kutip",
           ],
         },
         {
-          title: "Terjual satu",
+          title: "Kurangi stoknya satu",
           prompt:
-            "Ada yang beli satu. Ubah produknya, supaya stoknya benar berapa pun jumlah awalnya",
+            "Ada yang membeli satu barang ini. Ubah `product` supaya `stock`-nya berkurang satu. Hasilnya harus benar berapa pun jumlah awalnya",
           cases: ["awalnya ada 12"],
           hints: [
-            "Kartunya tetap kartu yang sama. Cuma satu baris yang berubah",
-            "Ini seperti menambah skor: nilai barunya berangkat dari nilai lama",
-            "Masukkan product.stock dikurangi 1 kembali ke product.stock",
+            "Tidak perlu membuat object baru. Cuma satu field yang diberi nilai baru",
+            "Stok yang baru bergantung pada stok yang lama, seperti skor yang bertambah 5 waktu itu",
+            "Beri product.stock nilai baru: product.stock dikurangi 1",
           ],
         },
         {
-          title: "Salah satu huruf",
-          question: "Nama field-nya salah ketik. Apa yang dicetak kode ini?",
+          title: "Salah ketik di nama field",
+          question:
+            "Ada yang mengetik `nmae`, padahal maksudnya `name`. Apa yang dicetak kode ini?",
           options: ["Ana", "Error", "undefined"],
-          why: "Di kartunya tidak ada baris bernama nmae, jadi kamu dapat undefined, artinya tidak ada apa-apa di sini. Tidak ada error, jadi salah ketik begini gampang terlewat",
+          why: 'Object ini tidak punya field bernama `nmae`. Kalau kamu membaca field yang tidak ada, JavaScript memberi `undefined`, yaitu nilai yang artinya "tidak ada isinya". Programnya tidak berhenti dengan error, jadi salah ketik seperti ini gampang terlewat. Kalau kamu melihat undefined, cek lagi ejaan namanya',
         },
         {
-          title: "Yang sudah habis",
+          title: "Daftar produk yang habis",
           prompt:
-            "Cetak nama tiap produk yang stoknya habis, masing-masing di barisnya sendiri",
+            "`products` adalah array, dan tiap item di dalamnya adalah object. Cetak nama setiap produk yang stoknya habis, masing-masing di barisnya sendiri. Kalau semuanya masih ada, jangan cetak apa-apa",
           cases: ["cuma kopinya yang habis", "semuanya masih ada"],
           hints: [
-            "Ini array berisi kartu. Kamu sudah pernah mendatangi tiap item di array",
-            "Loop memberimu satu kartu utuh setiap putaran. Satu field yang menentukan, field lain yang dicetak",
-            "Loop products. Kalau stok kartu yang kamu pegang 0, cetak namanya",
+            "Kamu harus melihat setiap item di sebuah array, dan kamu sudah tahu caranya",
+            "Di setiap putaran loop kamu dapat satu object utuh. Satu field-nya kamu cek, field yang lain kamu cetak",
+            "Telusuri products. Kalau stok produk di putaran itu 0, cetak namanya",
           ],
         },
       ],
     },
     "both-either-not": {
-      title: "Dan, atau, bukan",
-      summary: "Gabungkan dua pengecekan jadi satu aturan",
+      title: "Menggabungkan syarat",
+      summary: "Mengecek dua hal sekaligus dengan dan, atau, dan bukan",
       blocks: [
         {
-          title: "Dua gembok atau dua pintu",
-          body: "Pengecekan menghasilkan `true` atau `false`, dan dua di antaranya bisa digabung. `&&` itu satu pintu dengan dua gembok: dua-duanya harus terbuka. `||` itu ruangan dengan dua pintu: satu saja cukup. `!` membalik jawabannya, dan `!==` artinya tidak sama.",
+          title: "Menggabungkan dua syarat dengan dan, atau, dan bukan",
+          body: "Perbandingan seperti `20 >= 18` menghasilkan salah satu dari dua nilai: `true` (benar) atau `false` (salah). Nilai itu bisa disimpan di variabel, seperti `adult` di kode ini. Dengan `&&`, `||`, dan `!`, beberapa syarat bisa dijadikan satu.\n\n`&&` artinya dan. Hasilnya `true` cuma kalau kedua sisinya true. `adult && paid` hasilnya `false`, karena `paid` itu `false`.\n\n`||` artinya atau. Hasilnya `true` kalau minimal satu sisinya true, jadi `adult || paid` hasilnya `true`.\n\n`!` artinya bukan. Tanda ini ditulis di depan sebuah nilai, dan mengubah `true` jadi `false`, `false` jadi `true`. Jadi `!paid` hasilnya `true`. `!==` mengecek apakah dua nilai berbeda, kebalikan dari `===`.",
         },
         {
-          title: "Gratis ongkir",
+          title: "Gratis ongkir untuk member",
           prompt:
-            "Member yang belanja 50 ke atas dapat gratis ongkir. Cetak `Free delivery` untuk mereka, dan jangan cetak apa-apa untuk yang lain",
+            "Member yang belanja 50 atau lebih dapat gratis ongkir. Cetak `Free delivery` untuk `order` (pesanan) seperti itu. Untuk pesanan lain, jangan cetak apa-apa. Isi field `member` itu true atau false",
           cases: [
             "seorang member belanja 49",
             "yang bukan member belanja 200",
             "seorang member belanja pas 50",
           ],
           hints: [
-            "Ada berapa hal yang harus benar sebelum ongkirnya gratis?",
-            "Ini pintu dengan dua gembok. Salah satu gemboknya field yang isinya sudah true atau false",
-            "Pakai if dengan order.member di satu sisi && dan order.total >= 50 di sisi lainnya",
+            "Ada berapa hal yang harus benar sebelum ongkirnya gratis? Apa salah satunya sudah cukup?",
+            "Dua-duanya harus benar. Untuk yang pertama kamu tidak perlu membandingkan apa-apa, karena order.member sudah berisi true atau false",
+            "Tulis if dengan order.member di satu sisi && dan order.total >= 50 di sisi lainnya",
           ],
         },
         {
-          title: "Tutup di akhir pekan",
+          title: "Hari ini buka atau tutup",
           prompt:
-            "Tokonya tutup hari Sabtu dan Minggu. Cetak `Closed` di hari itu, dan `Open` di hari lainnya. Isi `day` memakai bahasa Inggris",
+            "Sebuah toko tutup hari Sabtu dan Minggu. `day` berisi nama hari dalam bahasa Inggris. Cetak `Closed` di dua hari itu, dan `Open` di hari lainnya",
           cases: ["harinya Monday", "harinya Saturday"],
           hints: [
-            "Apakah satu hari bisa Sabtu sekaligus Minggu? Jadi tanda mana yang cocok?",
-            "Tiap sisi tandanya harus pengecekan yang utuh, dengan day di dalamnya. Sebuah kata saja sudah dianggap true",
-            'Bandingkan day dengan "Saturday", lalu ||, lalu bandingkan day dengan "Sunday". Cetak Closed di if dan Open di else',
+            "Apa day bisa berisi Sabtu dan Minggu sekaligus? Jadi tanda mana yang cocok, && atau ||?",
+            "Tiap sisi tandanya butuh perbandingan yang lengkap, dengan day di dalamnya. Teks saja sudah dianggap true, jadi tokonya akan tutup setiap hari",
+            'Bandingkan day dengan "Saturday", lalu tulis ||, lalu bandingkan day dengan "Sunday". Cetak Closed di if, dan Open di else',
           ],
         },
         {
-          title: "Di pintu masuk",
-          question: "Siapa yang mendengar Sorry?",
+          title: "Siapa yang tidak boleh masuk",
+          question:
+            "Kode ini jalan di pintu masuk sebuah pesta. Tamu bisa punya tiket, ada di daftar tamu, atau dua-duanya. Untuk tamu yang mana Sorry dicetak?",
           options: [
             "Yang tidak punya tiket, ada di daftar atau tidak",
             "Yang tidak punya tiket dan juga tidak ada di daftar",
             "Yang punya tiket tapi tidak ada di daftar",
           ],
-          why: "Kedua gemboknya berisi bukan: tidak punya tiket, dan tidak ada di daftar. Punya salah satunya sudah cukup untuk masuk",
+          why: "`!guest.ticket` benar untuk orang yang tidak punya tiket, dan `!guest.onList` untuk orang yang tidak ada di daftar. Di antaranya ada `&&`, jadi dua-duanya harus benar. Orang yang punya tiket atau ada di daftar tidak mendapat Sorry",
         },
         {
-          title: "Siapa yang perlu diingatkan",
+          title: "Cari pesanan yang belum dibayar",
           prompt:
-            "Cetak nama di tiap pesanan yang masih harus dibayar. Lewati yang dibatalkan, karena itu tidak perlu dibayar siapa pun",
+            "Cetak nama di setiap pesanan yang masih harus dibayar, masing-masing di barisnya sendiri. Pesanan yang dibatalkan tidak perlu dibayar, jadi yang itu jangan dicetak",
           cases: [
             "Dodi dan Eka belum bayar",
             "Fani sudah bayar lalu membatalkan",
           ],
           hints: [
-            "Ucapkan dulu aturannya. Apa saja yang harus tidak benar dari sebuah pesanan?",
-            "Ada dua field yang menentukan, dan dua-duanya harus false. Satu tanda mengubah false jadi true",
-            "Loop orders. Kalau !order.paid && !order.canceled, cetak order.name",
+            "Sebutkan dulu aturannya dengan kata-katamu sendiri. Dua hal apa yang tidak boleh benar untuk sebuah pesanan?",
+            "Kamu butuh field paid dan canceled, dan dua-duanya harus false. Tanda mana yang mengubah false jadi true?",
+            "Telusuri orders. Kalau pesanannya belum dibayar dan juga tidak dibatalkan, cetak namanya. Taruh tanda seru di depan kedua field itu",
           ],
         },
       ],
     },
     "checkpoint-basic": {
       title: "Struk warung",
-      summary: "Jumlahkan belanjaan, potong diskon, lalu cetak",
+      summary:
+        "Menjumlahkan belanjaan, memotong diskon, lalu mencetak struknya",
       blocks: [
         {
-          title: "Warung camilan Ana",
-          body: "Ana menghitung tiap pesanan dengan tangan, dan kalau lagi ramai sering salah. Dia mau struk yang menghitung sendiri: jumlahkan isi keranjangnya, potong diskon untuk member yang belanjanya banyak, lalu cetak tiap barisnya. Kamu membuatnya bagian demi bagian.",
+          title: "Ana butuh struk untuk warungnya",
+          body: "Ana berjualan camilan di sebuah warung kecil. Setiap pesanan dia jumlahkan dengan tangan, dan kalau lagi ramai dia sering salah hitung. Member dapat diskon kalau belanjanya banyak, dan itu juga kadang terlupa.\n\nDia mau program yang membuatkan struknya. Di checkpoint ini kamu menulisnya dalam tiga bagian. Pertama, function yang menghitung harga semua isi keranjang. Lalu function yang memotong diskon untuk member. Terakhir, kamu mencetak struknya, dengan satu baris untuk tiap produk dan jumlah yang harus dibayar di paling bawah.",
         },
         {
-          title: "Jumlahkan",
+          title: "Hitung harga isi keranjang",
           prompt:
-            "`price` itu harga satuan, dan `count` jumlah yang diambil. Tulis isi `total`, supaya mengembalikan harga keranjang apa pun",
+            "`total` menerima array berisi produk. `price` adalah harga satu barang, dan `count` adalah jumlah yang diambil. Tulis isi function-nya, supaya mengembalikan harga semuanya. Kalau keranjangnya kosong, hasilnya 0",
           cases: ["ada yang ambil 3 jus seharga 7", "belum ada yang dipesan"],
           hints: [
-            "Kamu butuh sesuatu yang mulai dari nol dan bertambah di tiap barang",
-            "Itu berarti satu variabel, loop yang mengubahnya, dan satu baris terakhir yang mengembalikannya. Kalau ambil dua, berapa harga barang itu?",
-            "Mulai sum dari 0 sebelum loop, tambahkan item.price * item.count di dalamnya, lalu return sum setelahnya",
+            "Kamu butuh jumlah yang mulai dari 0 dan bertambah untuk setiap produk di keranjang",
+            "Itu berarti satu variabel, loop yang mengubahnya, dan satu baris yang mengembalikannya di akhir. Berapa harga dua teh yang satuannya 8?",
+            "Sebelum loop, buat sum dengan nilai 0. Di dalam loop, tambahkan price dikali count produk itu. Setelah loop, return sum",
           ],
         },
         {
-          title: "Diskon",
+          title: "Potong diskon untuk member",
           prompt:
-            "Member dapat potongan 10 kalau isi keranjangnya 50 ke atas. Tulis isi `toPay`, dan biarkan `total` yang menjumlahkan. Isi `member` itu true atau false",
+            "Member dapat potongan 10 kalau isi keranjangnya seharga 50 atau lebih. Yang lain membayar harga penuh. Tulis isi `toPay`, supaya mengembalikan jumlah yang harus dibayar. Pakai `total` untuk menjumlahkan isi keranjang. Isi `member` itu true atau false",
           cases: [
             "seorang member beli satu barang seharga 49",
             "keranjang si member kosong",
           ],
           hints: [
-            "Cari tahu dulu berapa harga keranjangnya, baru putuskan",
-            "Kamu bisa memanggil total di dalam toPay dan menyimpan jawabannya di variabel. Ada dua hal yang harus benar supaya dapat diskon. Kalau pas 50, dapat atau tidak?",
-            "Simpan total(items) di const. Kalau member && nilainya 50 atau lebih, return nilainya dikurangi 10. Setelah if, return apa adanya",
+            "Kamu harus tahu dulu harga isi keranjangnya sebelum bisa menentukan diskonnya",
+            "Kamu bisa memanggil total di dalam toPay, dan menyimpan hasilnya di variabel. Ada dua hal yang harus benar supaya dapat diskon. Kalau pas 50, dapat juga?",
+            "Simpan total(items) di sebuah const. Kalau member true dan jumlah itu 50 atau lebih, return jumlahnya dikurangi 10. Setelah if, return jumlah penuhnya",
           ],
         },
         {
           title: "Cetak struknya",
           prompt:
-            "Cetak satu baris untuk tiap barang: jumlahnya, namanya, dan harga totalnya. Lalu baris terakhir berisi yang harus dibayar member ini. Tulisan di struknya `To pay`",
+            "Cetak satu baris untuk tiap produk di `cart`: jumlahnya, namanya, titik dua, dan harga semuanya. Lalu cetak satu baris terakhir berisi `To pay:` dan jumlah yang harus dibayar pelanggan ini. Pelanggannya seorang member",
           cases: ["isi keranjangnya 1 pai seharga 12 dan 3 jus seharga 7"],
           hints: [
-            "Ada baris yang berulang dan ada yang cuma dicetak sekali. Masing-masing letaknya di mana?",
-            "Loop memberimu barang dengan tiga field. Angka di barisnya hasil hitungan kecil. toPay sudah siap dipakai, dan dia perlu tahu apakah ini member",
-            "Loop cart, lalu cetak count, name, titik dua, dan price dikali count di template string. Setelah loop, cetak To pay: dan toPay(cart, true)",
+            "Ada baris yang dicetak untuk tiap produk, dan baris terakhir cuma dicetak sekali. Mana yang harus ada di dalam loop?",
+            "Di setiap putaran kamu punya satu produk dengan field count, name, dan price. Untuk baris terakhir kamu bisa memanggil toPay, yang butuh isi keranjangnya dan apakah pelanggannya member",
+            "Telusuri cart, lalu cetak template string berisi count, name, titik dua, dan price dikali count. Setelah loop, cetak To pay: dan hasil toPay(cart, true)",
           ],
         },
         {
-          title: "Diubah teman",
+          title: "let diganti jadi const",
           question:
-            "Seorang teman membuat sum di `total` dengan const, bukan let. Apa yang terjadi pada keranjang berisi satu teh?",
+            "Di `total`, variabel `sum` dibuat dengan `let`. Seorang teman menggantinya jadi `const`. Apa yang terjadi sekarang kalau keranjangnya berisi satu teh?",
           options: [
             "Totalnya tetap benar",
             "Hasilnya 0",
             "Berhenti dengan error",
           ],
-          why: "Barang pertama saja sudah mencoba mengisi ulang kotak yang disegel",
+          why: "Di putaran pertama loop, kodenya memberi `sum` nilai baru. Variabel yang dibuat dengan `const` tidak bisa diberi nilai baru, jadi programnya langsung berhenti dengan error di situ. `return`-nya tidak pernah tercapai",
         },
       ],
     },
