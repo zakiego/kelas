@@ -6,27 +6,27 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
   {
     title: "Login lewat situs lain",
     summary:
-      'Apa yang terjadi di balik tombol "Lanjutkan dengan", dan apa saja yang bisa salah',
+      'Cara kerja tombol "Lanjutkan dengan", dan apa saja yang bisa salah',
     levels: {
       intermediate: {
-        goal: 'memasang tombol "Lanjutkan dengan" dan menjelaskan tiap redirect',
+        goal: 'memasang tombol "Lanjutkan dengan" dan menjelaskan gunanya setiap redirect',
         needs: "Auth Menengah, dan isi sebuah JWT",
       },
     },
     lessons: {
       "own-key": {
-        title: "Jangan bagikan password",
-        summary: "Beri izin ke sebuah aplikasi tanpa menyerahkan akunmu",
+        title: "Memberi akses ke aplikasi tanpa password",
+        summary: "Lihat apa itu OAuth, dan apa yang didapat aplikasi darinya",
         blocks: [
           {
-            title: "Kunci untuk satu kamar",
-            body: "Sebuah toko cetak perlu foto yang Ana simpan di situs foto. Memberi password ke toko itu seperti menyerahkan kunci seisi rumah. OAuth adalah cara standar untuk menghindarinya: situs foto membuat kunci terpisah yang cuma membuka kamar foto, dan Ana bisa membatalkannya. Kunci itu namanya access token. Password Ana tidak pernah keluar dari situs foto.",
+            title: "OAuth memberi aplikasi kuncinya sendiri",
+            body: "Ana menyimpan fotonya di sebuah situs foto, dan sebuah toko cetak membutuhkannya. Dia bisa memberikan password-nya ke toko, tapi toko jadi bisa melakukan apa saja di akunnya, termasuk membaca email.\n\nOAuth adalah cara standar untuk menghindarinya. Ana login di situs foto itu sendiri, lalu menyetujui bahwa toko boleh melihat fotonya. Setelah itu situs foto memberi toko sebuah access token, yaitu kunci yang cuma berlaku untuk foto itu. Toko tidak pernah melihat password-nya, dan Ana bisa membatalkan token itu kapan saja.\n\nDi gambar ini, rumahnya adalah akun Ana dan setiap kamar adalah sesuatu di dalamnya. Kunci besar adalah password-nya, dan kunci emas kecil adalah access token.",
           },
           {
-            title: "Apa yang didapat tokonya",
+            title: "Apa yang didapat toko",
             question:
-              'Di toko itu Ana menekan tombol "Lanjutkan dengan Photos", login di situs foto, lalu menyetujui: baca foto saya, lihat nama saya. Apa yang akhirnya dipegang tokonya?',
-            groups: ["Toko punya", "Tidak pernah"],
+              'Di toko, Ana menekan tombol "Lanjutkan dengan Photos". Dia login di situs foto, lalu menyetujui dua hal: toko boleh melihat fotonya dan namanya. Mana yang didapat toko?',
+            groups: ["Didapat toko", "Tidak didapat"],
             items: [
               {
                 text: "Password yang Ana ketik untuk login di situs foto",
@@ -34,64 +34,78 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
               },
               {
                 text: "Token yang bisa memuat foto liburannya",
-                why: "Itu yang dia setujui. Kunci ini terpisah, dibuat khusus untuk toko ini",
+                why: "Ana menyetujui ini. Token itu dibuat untuk toko ini, dan bukan kunci yang sama dengan password-nya",
               },
               {
                 text: "Kode dari HP-nya yang diminta situs foto",
-                why: "Cara dia membuktikan dirinya cuma urusan dia dan situs foto. Toko cuma diberi tahu bahwa itu berhasil",
+                why: "Situs foto yang mengecek siapa dia, dengan caranya sendiri. Toko cuma diberi tahu bahwa itu berhasil",
               },
               {
                 text: "Namanya, yang ada di daftar yang dia setujui",
-                why: "Semua yang ada di daftar itu sampai ke toko. Jadi baca dulu sebelum setuju",
+                why: "Semua yang ada di daftar itu dikirim ke toko. Jadi baca daftar seperti itu sebelum setuju",
               },
               {
-                text: "Isi kotak email-nya, yang juga ada di situs foto itu",
-                why: "Akunnya sama, tapi ini tidak ada di daftar. Untuk itu toko harus minta izin lagi",
+                text: "Email di kotak masuknya, yang juga ada di situs foto itu",
+                why: "Akunnya sama, tapi email tidak ada di daftar. Toko harus memintanya secara terpisah",
               },
             ],
-            hint: "Tanyakan ini untuk tiap kartu: apakah ini ada di daftar yang Ana setujui?",
+            hint: "Tanyakan ini untuk setiap kartu: apakah ini ada di daftar yang disetujui Ana?",
           },
           {
-            title: "Tidak mencetak lagi",
+            title: "Mencabut aksesnya lagi",
             question:
-              "Ana sudah tidak memakai toko itu, dan tidak mau foto barunya bisa dilihat. Apa cara tercepat supaya pasti?",
+              "Ana sudah tidak memakai toko itu, dan tidak mau toko melihat foto barunya. Apa cara tercepat supaya itu pasti?",
             options: [
               "Logout dari toko itu di semua perangkatnya",
               "Batalkan akses toko itu di situs foto",
               "Hapus cookie milik toko itu di browser-nya",
             ],
-            why: "Kuncinya ada di server toko, jadi apa pun yang dia lakukan di browser tidak mengambilnya. Situs foto yang membuatnya, dan di sana dia bisa membatalkan yang satu ini saja. Cuma foto yang sudah disalin toko tetap ada di toko",
+            why: "Token-nya ada di server toko, jadi logout atau menghapus cookie di browser tidak mengubahnya. Situs foto yang membuat token itu, jadi Ana bisa membatalkannya di sana, dan password-nya tetap sama. Foto yang sudah disalin toko sebelumnya masih ada di toko",
           },
           {
-            title: "Kami ambilkan untukmu",
+            title: "Aplikasi yang meminta password-mu",
             question:
-              "Aplikasi lain punya form: ketik password situs fotomu di sini, nanti kami ambilkan fotonya. Aplikasinya jujur. Kenapa ini tetap ide buruk?",
+              "Aplikasi lain punya form: ketik password situs fotomu di sini, nanti kami ambilkan fotonya. Aplikasinya jujur. Kenapa ini tetap ide yang buruk?",
             options: [
-              "Aplikasi itu bisa melakukan semua yang Ana bisa",
+              "Aplikasi itu bisa melakukan semua yang bisa dilakukan Ana di akunnya",
               "Aplikasi itu harus meminta password-nya lagi untuk tiap foto",
-              "Aplikasi itu dapat fotonya, tapi kualitasnya jauh lebih rendah",
+              "Aplikasi itu mendapat fotonya, tapi kualitasnya lebih rendah",
             ],
-            why: "Yang diperlukan cuma foto, tapi yang didapat seluruh akunnya, setidaknya sampai Ana mengganti password. Dan aplikasi jujur pun bisa dibobol",
+            why: "Aplikasi itu cuma butuh foto, tapi password membuka seluruh akunnya, setidaknya sampai Ana menggantinya. Aplikasi yang jujur juga bisa dibobol. Kalau itu terjadi, penyerang punya password Ana",
           },
         ],
       },
       "round-trip": {
-        title: "Perjalanan bolak-balik",
-        summary: "Sebuah kode kembali lewat browser, lalu ditukar jadi token",
+        title: "Bagaimana toko mendapat token",
+        summary: "Ikuti sebuah login dari toko ke situs foto dan kembali lagi",
         blocks: [
           {
-            title: "Pergi, lalu kembali",
-            body: "Toko mengirim browser Ana ke situs foto dengan sebuah catatan: siapa yang minta, dan minta apa. Di sana dia login dan setuju. Browser-nya kembali membawa kode, seperti tiket penitipan barang. Lalu server toko sendiri yang menyerahkan tiket itu, bersama secret yang cuma dimiliki toko, dan mendapat token-nya.",
-            code: "https://photos.example/authorize\n?response_type=code\n  Kirim dia kembali dengan kode\n&client_id=prints\n  Siapa yang meminta\n&redirect_uri=\n https://prints.example/back\n  Alamat kembalinya, yang sudah\n  didaftarkan toko sebelumnya\n&scope=photos.read\n  Untuk apa\n\nLalu kembali:\nhttps://prints.example/back\n?code=c_71d0\n\nBelum selesai: dua pelajaran\nlagi untuk state dan PKCE",
+            title: "Toko mendapat kode dulu, lalu token",
+            table: {
+              caption: "Bagian-bagian dari kedua alamat itu",
+              head: ["Bagian", "Artinya"],
+              rows: [
+                ["`response_type=code`", "Kirim Ana kembali dengan kode"],
+                ["`client_id=prints`", "Aplikasi mana yang meminta"],
+                [
+                  "`redirect_uri=`",
+                  "Ke mana dia dikirim kembali, alamat yang sudah didaftarkan toko",
+                ],
+                ["`scope=photos.read`", "Apa yang mau dilakukan toko"],
+                ["`code=c_71d0`", "Kode yang kembali"],
+              ],
+            },
+            body: "Waktu Ana menekan tombolnya, toko mengirim browser-nya ke sebuah alamat di situs foto. Alamat itu memberi tahu aplikasi mana yang meminta, dan minta apa. Di sana Ana login dan setuju.\n\nLalu situs foto mengirim browser-nya kembali ke toko, dengan kode di alamatnya. Kode belum berarti token. Server toko sendiri yang mengirim kode itu ke situs foto, bersama secret yang cuma dimiliki toko. Sekarang situs foto tahu itu benar tokonya, dan menjawab dengan token.\n\nKotaknya menunjukkan kedua alamat itu, dipotong jadi beberapa baris. Tabelnya menjelaskan bagian-bagiannya. Di login sungguhan isinya lebih banyak, dan itu kamu tambahkan di dua pelajaran berikutnya.",
+            code: "https://photos.example/authorize\n?response_type=code\n&client_id=prints\n&redirect_uri=\n https://prints.example/back\n&scope=photos.read\n\nhttps://prints.example/back\n?code=c_71d0",
           },
           {
-            title: "Langkah-langkah login",
+            title: "Urutkan langkah-langkah sebuah login",
             prompt:
-              "Ana menekan `Continue with Photos` di toko cetak foto. Susun langkahnya sampai toko mendapat fotonya. Dua langkah tidak boleh pernah terjadi",
+              "Ana menekan `Continue with Photos` di toko cetak foto. Urutkan langkahnya sampai toko mendapat fotonya. Dua langkah tidak boleh pernah terjadi, jadi jangan dipakai",
             actors: ["Toko", "Situs foto"],
             pieces: [
               {
-                text: "Mengirim browser Ana ke situs foto, beserta apa yang ingin dibaca",
+                text: "Mengirim browser Ana ke situs foto, dan menyebutkan apa yang ingin dibaca",
               },
               {
                 text: "Meminta Ana login, lalu bertanya apakah toko boleh membaca fotonya",
@@ -99,24 +113,24 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
                   "Browser Ana belum sampai di situs foto, dan situs itu belum tahu aplikasi mana yang meminta",
               },
               {
-                text: "Mengirim browser Ana kembali ke toko, dengan authorization code di alamatnya",
+                text: "Mengirim browser Ana kembali ke toko, dengan kode di alamatnya",
                 early:
-                  "Ana belum setuju. Situs foto baru membuat code setelah itu",
+                  "Ana belum setuju. Situs foto baru membuat kode setelah itu",
               },
               {
-                text: "Mengirim code dan secret miliknya langsung ke server situs foto",
+                text: "Mengirim kode dan secret miliknya langsung ke server situs foto",
                 early:
-                  "Toko belum punya code. Toko mendapatkannya saat browser Ana kembali",
+                  "Toko belum punya kode. Toko mendapatkannya waktu browser Ana kembali",
               },
               {
-                text: "Memeriksa code dan secret, lalu menjawab dengan access token",
+                text: "Mengecek kode dan secret, lalu menjawab dengan access token",
                 early:
-                  "Situs foto belum menerima code dan secret, jadi belum bisa tahu siapa yang meminta",
+                  "Situs foto belum menerima kode dan secret, jadi belum bisa tahu siapa yang meminta",
               },
               {
-                text: "Mengambil foto dengan access token",
+                text: "Memuat fotonya dengan access token",
                 early:
-                  "Toko belum punya access token, jadi situs foto menolak permintaannya",
+                  "Toko belum punya access token, jadi situs foto akan menolak request-nya",
               },
             ],
             extra: [
@@ -126,381 +140,413 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
               },
               {
                 text: "Menaruh access token di alamat browser Ana",
-                why: "Alamat tersimpan di riwayat browser dan di log, dan siapa pun yang menemukan token di situ bisa memakainya. Jadi token cuma dikirim dari server ke server",
+                why: "Riwayat browser dan log menyimpan alamat, dan siapa pun yang menemukan token di situ bisa memakainya. Jadi token cuma dikirim dari server ke server",
               },
             ],
-            hint: "Lihat apa yang dipakai tiap langkah: persetujuan Ana, code, secret, atau token. Langkah mana yang memberikannya ke toko?",
-            why: "Ini authorization code flow di OAuth. Code-nya lewat browser Ana, tempat orang lain mungkin melihatnya, tapi code saja tidak bisa dipakai. Toko menukarnya dengan token dari server ke server, bersama secret yang tidak pernah dilihat browser Ana",
+            hint: "Lihat apa yang dibutuhkan setiap langkah: persetujuan Ana, kode, secret, atau token. Langkah mana yang harus lebih dulu supaya itu ada?",
+            why: "Ini namanya authorization code flow di OAuth. Kodenya lewat browser Ana, dan di situ orang lain mungkin melihatnya, tapi kode saja tidak cukup untuk mendapat token. Server toko mengirimnya ke situs foto bersama secret miliknya, dan secret itu tidak pernah lewat browser",
           },
           {
-            title: "Dia kembali",
+            title: "Baca yang kembali",
             prompt:
-              "Browser-nya kembali ke toko. `query` berisi semua yang ada di belakang tanda tanya di alamatnya. Tulis isi `back`: kembalikan kodenya, atau `no access` kalau yang ada malah `error`. Itu yang datang kalau Ana menolak, atau kalau ada yang rusak",
+              "Browser Ana kembali ke toko, dan `address` adalah alamat tempat dia tiba. `query` berisi semua yang ada di belakang tanda tanya di alamat itu. Tulis isi `back`: kembalikan kodenya. Kalau di alamatnya ada `error`, kembalikan `no access`. Itu terjadi kalau Ana menolak, atau kalau ada yang rusak",
             cases: [
               "yang kembali orang lain, dengan kode lain",
               "ada hal lain yang salah di situs foto",
             ],
             hints: [
-              "Ada juga orang yang menekan Tolak. Lihat dua alamat di bawah kodemu: apa bedanya?",
-              "query.get membaca satu nama dari alamatnya. Kalau tidak ada, hasilnya null",
+              "Tidak semua orang setuju. Bandingkan dua alamat di bawah kodemu: apa bedanya kalau orang menolak?",
+              "query.get membaca nilai dari satu nama di alamatnya. Kalau nama itu tidak ada, hasilnya null",
               'Kalau query.get("error") ada, return "no access". Setelah itu, return query.get("code")',
             ],
           },
           {
-            title: "Alamat yang hampir benar",
+            title: "redirect_uri yang kelihatannya benar",
             question:
-              "Situs foto menerima permintaan atas nama toko itu, dengan redirect_uri ini. Apa yang harus dilakukannya?",
+              "Situs foto menerima request yang memakai nama toko itu, dengan redirect_uri ini. Apa yang harus dilakukan situs foto?",
             code: "https://prints.example.q.example",
             options: [
-              "Lanjut, karena awal alamatnya sama dengan alamat toko",
+              "Lanjut, karena awal alamatnya sama seperti alamat toko",
               "Berhenti, karena alamat tidak boleh punya titik sebanyak itu",
               "Berhenti, karena ini bukan alamat yang didaftarkan toko",
             ],
-            why: "Kode cuma dikirim ke alamat yang sudah didaftarkan toko, dan dibandingkan huruf demi huruf. Kalau tidak, siapa pun bisa membuat kode Ana dikirim ke situsnya sendiri",
+            why: "Alamat ini milik `q.example`, bukan milik toko. Situs foto cuma mengirim kode ke alamat yang sudah didaftarkan toko, dan membandingkannya huruf demi huruf. Kalau tidak, penyerang bisa membuat kode Ana dikirim ke situsnya sendiri",
           },
         ],
       },
       state: {
-        title: "Ini login milik siapa",
-        summary: "Tolak login yang dimulai orang lain",
+        title: "Cek siapa yang memulai login",
+        summary: "Pakai state untuk menolak login yang dimulai orang lain",
         blocks: [
           {
-            title: "Dua potongan karcis",
-            body: "Penyerang memulai login, berhenti tepat sebelum selesai, lalu mengirim link terakhirnya ke Ana, dengan kode miliknya di dalamnya. Kalau Ana mengkliknya, dia masuk ke toko, tapi di akun penyerang. Jadi toko merobek karcis jadi dua saat login dimulai. Satu potong tinggal di browser sebagai cookie, satu lagi ikut pergi sebagai `state`. Saat kembali ke toko, keduanya harus cocok.",
+            title: "state menghubungkan login ke satu browser",
+            body: "Penyerang bisa memulai login dengan akunnya sendiri dan berhenti tepat sebelum selesai. Langkah terakhirnya cuma link kembali ke toko, dengan kode milik penyerang di dalamnya. Link itu dia kirim ke Ana. Waktu Ana membukanya, toko menyelesaikan login-nya, dan Ana masuk ke akun penyerang tanpa sadar.\n\nUntuk mencegahnya, toko membuat teks acak di awal setiap login. Satu salinan disimpan di cookie di browser itu, dan yang satu lagi ikut di alamat sebagai `state`. Waktu browser-nya kembali, keduanya harus sama.\n\nDi gambar ini, `state` adalah karcis yang dirobek jadi dua. Browser Ana tidak punya potongan yang cocok dengan link penyerang.",
           },
           {
-            title: "Cocokkah potongannya",
+            title: "Bandingkan kedua potongannya",
             prompt:
-              "Ada yang kembali ke toko. `query.state` adalah potongan dari alamat, `cookie.state` potongan dari browser. Tulis isi `check` supaya mengembalikan `go on` kalau cocok dan `stop` kalau tidak. Kalau dua-duanya tidak ada, itu juga bukan cocok",
-            cases: [
-              "ini login lain, lalu login yang potongan di alamatnya hilang",
-            ],
+              "Ada yang kembali ke toko. `query.state` adalah potongan dari alamat, dan `cookie.state` adalah potongan dari browser. Tulis isi `check`: kembalikan `go on` kalau keduanya sama, dan `stop` kalau tidak. Kalau dua-duanya tidak ada, hasilnya juga `stop`",
+            cases: ["ini login lain, lalu login tanpa potongan di alamatnya"],
             hints: [
-              "Cuma ada satu keadaan yang boleh lanjut, sisanya berhenti",
-              "Lihat pemanggilan terakhir. Kedua potongannya undefined, dan undefined === undefined itu true",
+              "Cuma ada satu keadaan di mana login-nya boleh lanjut. Yang lain berhenti",
+              "Lihat pemanggilan terakhir. Di situ kedua potongannya undefined, dan undefined === undefined itu true",
               'Kalau query.state && query.state === cookie.state, return "go on". Setelah itu, return "stop"',
             ],
           },
           {
-            title: "Sudah login, tapi sebagai siapa",
+            title: "Tanpa state, ini akun siapa?",
             question:
-              "Sebuah toko tidak memakai state. Ana mengklik link penyerang dan menyimpan data kartunya untuk lain kali. Apa yang terjadi?",
+              "Sebuah toko tidak memakai state. Ana membuka link dari penyerang, lalu menyimpan data kartu banknya untuk lain kali. Apa yang terjadi?",
             options: [
-              "Datanya ada di akun penyerang, dan penyerang bisa belanja dengannya",
-              "Datanya ada di akun Ana, dan penyerang sekarang tahu password-nya",
+              "Datanya tersimpan di akun penyerang, dan penyerang bisa belanja dengannya",
+              "Datanya tersimpan di akun Ana sendiri, dan sekarang penyerang tahu password-nya",
               "Tidak ada yang tersimpan, karena kodenya dibuat untuk browser lain",
             ],
-            why: "Tidak ada yang membobol akun Ana. Dia yang dimasukkan ke akun mereka tanpa sadar, dan semua yang dia simpan di sana bisa mereka pakai",
+            why: "Di link itu ada kode milik penyerang, jadi toko memasukkan Ana ke akun penyerang. Semua yang dia simpan di sana masuk ke akun itu, dan penyerang bisa memakainya. Akun Ana sendiri dan password-nya masih aman",
           },
           {
-            title: "Selalu sama",
+            title: "state yang sama untuk semua login",
             question:
-              "Rekan setimmu merasa nilai acak itu repot, jadi dia selalu mengirim state=prints. Pengecekan yang tadi tetap sama. Masih berguna?",
+              "Rekan setimmu tidak mau membuat teks acak setiap kali, jadi dia selalu mengirim state=prints. Pengecekannya tetap sama. Apakah orang masih terlindungi?",
             options: [
-              "Ya, selama kedua potongannya sama",
-              "Tidak, link penyerang cocok untuk semua browser yang punya cookie itu",
-              "Ya, karena penyerang sama sekali tidak bisa membaca isi cookie milik Ana",
+              "Ya, karena kedua potongannya tetap sama",
+              "Tidak, karena sekarang link penyerang cocok dengan semua browser yang punya cookie itu",
+              "Ya, karena penyerang tidak bisa membaca isi cookie Ana",
             ],
-            why: "Semua browser yang memulai login mendapat potongan yang sama, dan penyerang tahu isinya. Nilainya harus acak, baru untuk tiap login, dan cuma dipakai sekali",
+            why: "Semua browser yang memulai login mendapat potongan yang sama, dan penyerang tahu isinya. Jadi di browser Ana pun link itu dianggap cocok. Teksnya harus acak, baru untuk setiap login, dan cuma dipakai sekali",
           },
           {
-            title: "Terlalu ketat",
+            title: "Cookie state dengan SameSite=Strict",
             question:
-              "Seseorang mengatur cookie berisi potongan itu jadi SameSite=Strict, supaya lebih aman. Lalu bagaimana?",
+              "Seseorang memasang SameSite=Strict di cookie yang berisi state, supaya lebih aman. Apa yang terjadi dengan login-nya?",
             options: [
               "Penyerang tidak bisa memulai login lagi",
-              "Tidak ada bedanya, karena Lax dan Strict cuma berpengaruh saat form dikirim",
-              "Login jadi gagal, cookie-nya tidak ada saat orang kembali",
+              "Tidak ada bedanya, karena SameSite cuma berpengaruh kalau form dikirim",
+              "Gagal, karena cookie-nya tidak dikirim waktu orang kembali",
             ],
-            why: "Orang kembali dari situs lain, dan Strict juga menahan cookie saat itu. Lax mengirimnya, karena ini cuma membuka halaman. Sebagian browser tetap mengirimnya kalau di situs foto tidak perlu klik apa-apa, jadi tes singkat bisa tidak menemukannya",
+            why: "Orang kembali ke toko dari situs lain, dan dengan Strict browser tidak mengirim cookie saat itu. Dengan Lax dikirim, karena ini cuma membuka halaman. Sebagian browser tetap mengirim cookie Strict kalau di situs foto tidak ada yang perlu diklik, jadi tes singkat belum tentu menunjukkan masalahnya",
           },
         ],
       },
       "stolen-code": {
-        title: "Kode yang dicuri",
-        summary: "PKCE membuat kode tidak berguna untuk orang lain",
+        title: "Lindungi kode dengan PKCE",
+        summary: "Membuat kode curian tidak berguna untuk pencuri",
         blocks: [
           {
-            title: "Tinggalkan sidik jari, bawa jarinya",
-            body: "Kode bisa bocor: ke log, atau ke aplikasi jahat di HP. Jadi toko membuat rahasia acak yang panjang untuk tiap login. Yang ikut Ana cuma hash-nya, seperti sidik jari yang ditinggal di penitipan barang. Yang menyerahkan kode harus membawa rahasianya juga, jarinya sendiri. Situs foto meng-hash rahasia itu dan membandingkannya. Ini namanya PKCE, dibaca piksi.",
+            title: "PKCE meminta rahasia di balik sebuah hash",
+            body: "Kodenya kembali lewat browser, jadi bisa bocor, misalnya ke log atau ke aplikasi jahat di HP. PKCE (dibaca piksi) membuat kode yang bocor tidak berguna.\n\nUntuk setiap login, toko membuat rahasia acak yang panjang. Di awal login, toko cuma mengirim hash dari rahasia itu, dan situs foto menyimpannya bersama kodenya. Nanti toko mengirim kode bersama rahasianya sendiri. Situs foto meng-hash rahasia itu dan membandingkannya.\n\nPencuri mungkin punya kodenya, bahkan hash-nya, tapi dari situ dia tidak bisa mendapat rahasianya.\n\nDi gambar ini, sosok kertas kecil adalah rahasianya, dan sidik jarinya adalah hash.",
           },
           {
-            title: "Di meja situs foto",
+            title: "Cek kode di situs foto",
             prompt:
-              "Seseorang menyerahkan kode. `saved` adalah catatan situs foto saat membuat kode itu, dan `secret` adalah yang dibawa orang itu sekarang. Tulis isi `trade`: kembalikan `token` kalau rahasianya cocok dengan sidik jarinya, dan `no` kalau tidak. Kode yang sudah berhasil tidak pernah berlaku lagi. Ini dipersingkat: rahasia asli jauh lebih panjang, dan situs sungguhan juga mengecek aplikasi dan waktunya",
-            cases: ["pencuri menyalin sidik jarinya dan membawa itu"],
+              "Sekarang kamu situs fotonya, dan ada yang mengirim kode. `saved` adalah yang kamu simpan bersama kode itu, dengan hash-nya di `print`, dan `secret` adalah yang dikirim sekarang. Tulis isi `trade`: kembalikan `token` kalau hash dari rahasianya sama dengan yang disimpan, dan `no` kalau tidak. Kode yang sudah berhasil tidak boleh berlaku lagi. Aslinya rahasianya jauh lebih panjang, dan situsnya juga mengecek aplikasi dan waktunya",
+            cases: ["pencuri menyalin hash-nya dan mengirim itu"],
             hints: [
-              "Situs foto punya sidik jarinya, bukan rahasianya. Bagaimana cara pergi dari yang satu ke yang lain?",
-              "Hash yang mereka bawa, lalu bandingkan dengan saved.print. Dan dari mana pemanggilan ketiga tahu soal yang kedua?",
+              "Situs foto cuma punya hash dari rahasianya. Apa yang bisa kamu lakukan dengan rahasia yang datang sekarang, supaya keduanya bisa dibandingkan?",
+              "Hash rahasianya, lalu bandingkan hasilnya dengan saved.print. Bagaimana pemanggilan ketiga bisa tahu kalau yang kedua sudah berhasil?",
               'Kalau saved.used || hash(secret) !== saved.print, return "no". Lalu ubah saved.used jadi true dan return "token"',
             ],
           },
           {
-            title: "Lewati saja hash-nya",
+            title: "Mengirim rahasia tanpa di-hash",
             question:
-              "Rekan setimmu mengirim rahasianya sendiri lewat browser Ana saat berangkat, bukan hash-nya. Situs foto lalu tinggal membandingkan keduanya. Apa yang hilang?",
+              "Waktu login dimulai, rekan setimmu mengirim rahasianya sendiri lewat browser Ana, bukan hash-nya. Lalu situs foto membandingkan kedua rahasia itu. Apa yang salah?",
             options: [
-              "Yang membaca kedua alamatnya punya dua hal yang dipisahkan PKCE",
-              "Tidak ada yang hilang, karena rahasianya acak dan cuma berlaku sekali",
+              "Orang yang bisa membaca kedua alamatnya punya kode dan rahasianya",
+              "Tidak ada, karena rahasianya acak dan cuma berlaku sekali",
               "Situs foto tidak tahu lagi aplikasi mana yang meminta",
             ],
-            why: "Sekarang rahasianya lewat jalan yang sama dengan kodenya. Hash boleh dilihat siapa saja, karena tidak bisa dikembalikan jadi rahasianya",
+            why: "Sekarang rahasianya lewat browser yang sama dengan kodenya, jadi bisa bocor di tempat yang sama. Karena itu PKCE cuma mengirim hash lewat jalan itu. Hash boleh dilihat siapa pun, karena rahasianya tidak bisa didapat kembali dari situ",
           },
           {
-            title: "Apa gunanya",
+            title: "Serangan mana yang dihentikan PKCE",
             question: "Mana yang dihentikan PKCE?",
-            groups: ["Dihentikan", "Tetap jalan"],
+            groups: ["Dihentikan", "Masih berhasil"],
             items: [
               {
-                text: "Aplikasi jahat di HP Ana menangkap kodenya saat kembali",
-                why: "Kodenya dia punya, tapi yang pernah dia lihat cuma sidik jarinya. Rahasianya tidak pernah keluar dari aplikasi yang asli",
+                text: "Aplikasi jahat di HP Ana menangkap kodenya waktu kembali",
+                why: "Aplikasi itu punya kodenya, tapi cuma pernah melihat hash-nya. Rahasianya tidak pernah keluar dari aplikasi yang asli",
               },
               {
                 text: "Toko minta izin membaca dan menghapus foto, dan Ana setuju dua-duanya",
-                why: "Semuanya berjalan seperti seharusnya. Ana sendiri yang memberi akses itu",
+                why: "Ana sendiri yang memberi akses ini, jadi tidak ada kode yang dicuri",
               },
               {
-                text: "Pencuri memasukkan kode Ana ke login yang dia mulai sendiri di toko itu",
-                why: "Toko menyerahkan rahasia dari login si pencuri. Itu tidak cocok dengan sidik jari dari login Ana",
+                text: "Pencuri memakai kode Ana di login yang dia mulai sendiri di toko itu",
+                why: "Toko mengirim rahasia dari login si pencuri. Rahasia itu tidak cocok dengan hash dari login Ana",
               },
               {
                 text: "Seseorang menyalin token dari database toko",
-                why: "Saat itu penukarannya sudah lewat. Ini cuma soal kodenya, dan cuma sampai kode itu dipakai",
+                why: "PKCE cuma melindungi kode sampai ditukar jadi token. Token ini sudah lama diberikan",
               },
               {
-                text: "Ana membuka link terakhir dari login yang dimulai orang asing",
-                why: "Browser-nya tidak punya rahasia dari login itu. Jadi ini memperkuat pengecekan state, dan banyak aplikasi memakai dua-duanya",
+                text: "Ana membuka link terakhir dari login yang dimulai orang tak dikenal",
+                why: "Browser-nya tidak punya rahasia dari login itu. Jadi PKCE juga membantu di tempat state bekerja, dan banyak aplikasi memakai dua-duanya",
               },
               {
-                text: "Script di halaman toko memesan cetakan saat Ana sedang login",
-                why: "Itu cookie login milik toko sendiri yang bekerja. Situs foto bahkan tidak ikut campur",
+                text: "Script di halaman toko memesan cetakan selagi Ana login",
+                why: "Script itu memakai cookie login Ana di toko. Situs foto dan kodenya tidak ada hubungannya dengan ini",
               },
             ],
-            hint: "Tanyakan ini untuk tiap kartu: apakah penyerang perlu menukar kode untuk mendapat yang dia mau?",
+            hint: "Tanyakan ini untuk setiap kartu: apakah penyerang harus menukar kode jadi token untuk mendapat yang dia mau?",
           },
           {
-            title: "Kita kan punya server",
+            title: "PKCE untuk aplikasi yang punya server",
             question:
-              "Server toko sudah mengirim secret-nya sendiri saat menukar kode. Rekan setimmu bilang: berarti PKCE cuma untuk aplikasi HP. Apa jawabanmu?",
+              "Server toko sudah mengirim secret-nya sendiri waktu menukar kode. Rekan setimmu bilang, kalau begitu PKCE cuma untuk aplikasi HP. Apa jawabanmu?",
             options: [
-              "Betul, kode curian tidak berguna untuk siapa pun tanpa secret milik toko",
-              "Pakai dua-duanya, kalau tidak toko bisa menukarkan kode untuk pencuri",
-              "Kalau begitu pakai PKCE saja, karena dua rahasia malah akan saling mengganggu",
+              "Betul, karena tanpa secret milik toko tidak ada yang bisa memakai kode curian",
+              "Pakai dua-duanya, kalau tidak toko sendiri yang menukarkan kode curian untuk pencuri",
+              "Pakai PKCE saja, karena kedua rahasianya bisa tertukar",
             ],
-            why: "Pencuri memasukkan kode Ana ke login-nya sendiri di toko, dan tokonya sendiri yang menambahkan secret-nya. PKCE mengikat kode ke login tempat kode itu dibuat",
+            why: "Pencuri bisa memulai login di toko lalu memasukkan kode Ana di situ. Server toko kemudian mengirim kode itu bersama secret miliknya, jadi situs foto menerimanya. Dengan PKCE tidak, karena kode Ana cuma berlaku dengan rahasia dari login tempat kode itu dibuat",
           },
         ],
       },
       "id-token": {
-        title: "Login itu bukan akses",
-        summary: "ID token bilang siapa, access token membuka pintu",
+        title: "Mengetahui siapa yang login dengan ID token",
+        summary:
+          "Lihat kenapa access token tidak bisa memberi tahu siapa orangnya",
         blocks: [
           {
-            title: "Di kunci tidak ada namanya",
-            body: "Orang yang memegang kunci hotel bisa membuka kamar. Tapi kamu tidak tahu dia siapa, atau apakah kunci itu dibuat untuk dia. Access token adalah kunci itu. Cara standar untuk login adalah ID token, dari OpenID Connect: sebuah JWT, seperti surat yang ditujukan ke toko itu, yang bilang siapa yang barusan login di situs foto.",
-            code: '{\n  // siapa yang bilang\n  "iss": "https://photos.example",\n  // untuk aplikasi mana\n  "aud": "prints",\n  // siapa yang login\n  "sub": "u_2482",\n  // kapan habisnya\n  "exp": 1900\n}',
+            title: "Access token membuka akses, ID token menyebut siapa",
+            table: {
+              caption: "Field di dalam ID token",
+              head: ["Field", "Artinya"],
+              rows: [
+                ["`iss`", "Situs mana yang membuat token ini"],
+                ["`aud`", "Untuk aplikasi mana"],
+                ["`sub`", "Id pengguna yang login"],
+                ["`exp`", "Mulai detik mana token ini tidak berlaku lagi"],
+              ],
+            },
+            body: "Dengan access token, toko bisa memuat foto Ana. Tapi token itu tidak dibuat untuk memberi tahu toko siapa yang login. Ini seperti kunci hotel: bisa membuka kamar, tapi tidak memberi tahu siapa yang memegangnya, atau apakah kunci itu dibuat untuk orang itu.\n\nUntuk login, ada standar kedua di atas OAuth, namanya OpenID Connect. Standar ini menambahkan ID token. Itu JWT dari situs foto, dibuat untuk satu aplikasi, yang memberi tahu siapa yang barusan login.\n\nKotaknya menunjukkan payload dari ID token Ana. Tabelnya menjelaskan keempat field-nya. Toko harus mengecek `iss`, `aud`, dan `exp` sebelum percaya pada isi `sub`.",
+            code: '{\n  "iss": "https://photos.example",\n  "aud": "prints",\n  "sub": "u_2482",\n  "exp": 1900\n}',
           },
           {
-            title: "Baca suratnya",
+            title: "Cek sebuah ID token",
             prompt:
-              "Segelnya sudah dicek oleh kode siap pakai. Segel ini jenis lain dari yang dulu: cuma situs foto yang bisa membuatnya, dan semua orang bisa mengeceknya dengan kunci yang tidak rahasia. Tulis isi `whoIs`: kembalikan `sub` milik penggunanya, atau `no` kalau suratnya bukan dari situs foto, bukan untuk aplikasi `prints`, atau sudah kedaluwarsa, yaitu mulai dari detik di `exp`",
+              "Kode lain sudah mengecek segel ID token ini. Segelnya jenis lain dari yang dulu: cuma situs foto yang bisa membuatnya, dan semua orang bisa mengeceknya dengan kunci yang tidak rahasia. Tulis isi `whoIs`: kembalikan `sub` dari penggunanya. Kembalikan `no` kalau token-nya bukan dari situs foto, bukan untuk aplikasi `prints`, atau sudah kedaluwarsa, yaitu mulai dari detik di `exp`",
             cases: [
               "situs lain yang bilang ini Ana",
               "ini Budi",
               "yang bilang ini Ana situs dengan alamat yang hampir sama",
-              "suratnya habis tepat di detik ini",
+              "token-nya kedaluwarsa tepat di detik ini",
             ],
             hints: [
-              "Segel yang baik cuma berarti isinya tidak diubah. Masih ada tiga hal lain yang harus benar",
-              "Siapa yang bilang, untuk siapa, dan sampai kapan. Masing-masing punya baris sendiri di token-nya",
+              "Segel yang benar cuma berarti token-nya tidak diubah. Masih ada tiga hal lain yang harus benar",
+              "Cek siapa yang membuat token-nya, untuk aplikasi mana, dan sampai kapan berlaku. Masing-masing punya satu field",
               'Return "no" kalau token.iss !== site, kalau token.aud !== "prints", dan kalau token.exp <= now. Setelah itu, return token.sub',
             ],
           },
           {
-            title: "Dari mana datangnya",
-            body: "Toko mendapat ID token dengan menambahkan scope `openid` ke daftarnya. Token itu ikut datang saat toko menukar kode, bersama access token. Ini kedua alamatnya dan jawabannya sekali lagi, sekarang dengan semua isi dari pelajaran sebelumnya.",
-            code: "https://photos.example/authorize\n?response_type=code\n&client_id=prints\n&redirect_uri=\n https://prints.example/back\n&scope=openid photos.read\n&state=x81m\n  Setengah karcisnya\n&code_challenge=E9Mel…\n&code_challenge_method=S256\n  Sidik jari rahasianya\n\nKembali lewat browser:\nhttps://prints.example/back\n?code=c_71d0\n&state=x81m\n\nAntar server, ganti kodenya:\naccess_token  membuka fotonya\nid_token      bilang ini siapa",
+            title: "Seluruh login dengan semua isinya",
+            table: {
+              caption: "Bagian baru dari login ini",
+              head: ["Bagian", "Gunanya"],
+              rows: [
+                ["`scope=openid`", "Meminta ID token juga"],
+                ["`state=x81m`", "Harus sama dengan yang di cookie"],
+                ["`code_challenge=E9Mel…`", "Hash dari rahasia untuk PKCE"],
+                [
+                  "`code_challenge_method=S256`",
+                  "Jenis hash-nya, di sini SHA-256",
+                ],
+                [
+                  "`access_token`",
+                  "Didapat dari menukar kode, dan membuka fotonya",
+                ],
+                [
+                  "`id_token`",
+                  "Didapat dari menukar kode, dan memberi tahu siapa yang login",
+                ],
+              ],
+            },
+            body: "Untuk mendapat ID token, toko menambahkan scope `openid` ke yang dimintanya. Waktu nanti menukar kode, situs foto menjawab dengan dua token, yaitu access token dan ID token.\n\nKotaknya menunjukkan lagi kedua alamat dari sebuah login, sekarang dengan semua isi dari pelajaran sebelumnya. Di alamat pertama, toko mengirim Ana ke situs foto, dengan scope, `state`, dan hash untuk PKCE. Di alamat kedua, dia kembali dengan kode dan `state` yang sama.\n\nKedua token itu tidak ada di alamat mana pun. Token cuma dikirim dari server ke server, seperti rahasia untuk PKCE waktu toko menukar kodenya. Tabelnya menjelaskan bagian yang baru.",
+            code: "https://photos.example/authorize\n?response_type=code\n&client_id=prints\n&redirect_uri=\n https://prints.example/back\n&scope=openid photos.read\n&state=x81m\n&code_challenge=E9Mel…\n&code_challenge_method=S256\n\nhttps://prints.example/back\n?code=c_71d0\n&state=x81m",
           },
           {
-            title: "Token pinjaman",
+            title: "Login dengan access token milik orang lain",
             question:
-              'Ana juga memakai aplikasi kuis lewat tombol "Lanjutkan dengan Photos". Pemiliknya mengambil access token Ana dan mengirimnya ke tokomu. Toko bertanya ke situs foto ini token siapa, dijawab Ana, lalu orang itu dimasukkan. Apa yang terlewat?',
+              'Ana juga memakai aplikasi kuis dengan tombol "Lanjutkan dengan Photos". Pemilik aplikasi itu mengambil access token Ana dan mengirimnya ke tokomu. Toko bertanya ke situs foto ini token siapa. Jawabannya Ana, jadi pemilik aplikasi itu dimasukkan sebagai Ana. Apa yang terlewat oleh toko?',
             options: [
-              "Token itu tidak bilang apa-apa soal login di sini",
-              "Token itu sudah lama kedaluwarsa sebelum sampai ke toko",
-              "Token itu diubah di jalan dari aplikasi kuis ke toko",
+              "Token itu tidak bilang bahwa Ana sedang login ke toko ini",
+              "Token itu sudah kedaluwarsa waktu sampai di toko",
+              "Ada yang mengubah token itu di jalan dari aplikasi kuis",
             ],
-            why: "Token-nya asli, dan jawabannya juga benar: Ana. Cuma, token itu tidak pernah bilang bahwa Ana sedang login ke tokomu. Di ID token ada nama aplikasinya di aud, jadi ini bisa ketahuan, asalkan kamu mengeceknya",
+            why: "Token-nya asli dan memang milik Ana, tapi dibuat untuk aplikasi kuis. Access token bukan bukti login di tokomu. ID token punya nama aplikasinya di `aud`, jadi toko bisa melihat bahwa token itu dibuat untuk aplikasi lain, asalkan field itu dicek",
           },
           {
-            title: "Sampai jumpa lagi",
+            title: "Cara mengenali seseorang lain kali",
             question:
-              "Di ID token juga ada alamat email Ana. Apa yang harus disimpan toko, supaya mengenalinya saat dia datang lagi?",
+              "Di ID token Ana juga ada alamat email-nya. Apa yang harus disimpan toko, supaya mengenalinya waktu dia login lagi?",
             options: [
               "Alamat email-nya, karena tidak ada orang lain yang punya",
               "Nama dan alamat email-nya sekaligus, supaya lebih yakin",
               "Isi iss dan sub dari token-nya",
             ],
-            why: "Di situs yang sama, sub tidak pernah berubah dan tidak pernah pindah ke orang lain. Alamat email bisa berubah dan bisa pindah ke orang lain, dan tidak semua situs mengecek bahwa itu benar milikmu",
+            why: "Di satu situs, `sub` tidak pernah berubah dan tidak pernah diberikan ke orang lain. Situs lain bisa memakai `sub` yang sama untuk orang yang berbeda, jadi simpan juga `iss`-nya. Alamat email bisa berubah atau berganti pemilik, dan tidak semua situs mengecek bahwa itu benar milikmu",
           },
           {
-            title: "Alamat yang sama",
+            title: "Hubungkan dua akun dengan email yang sama",
             question:
-              'Ana sudah bertahun-tahun punya akun di tokomu, dengan alamat email dan password. Sekarang ada yang masuk lewat tombol "Lanjutkan dengan", dari situs lain, dan di ID token dari situs itu tertulis alamat email yang sama. Rekan setimmu ingin langsung memasukkannya ke akun Ana. Apa yang bisa salah, dan apa yang akan kamu lakukan?',
+              'Ana sudah bertahun-tahun punya akun di tokomu, dengan alamat email dan password. Sekarang ada yang login dengan tombol "Lanjutkan dengan", dari situs lain. Di ID token dari situs itu ada alamat email yang sama. Rekan setimmu mau langsung memasukkan orang ini ke akun Ana. Apa yang bisa salah? Lalu apa yang akan kamu lakukan?',
             sample:
-              "Alamat email di token cuma berarti situs lain itu mencatatnya. Kalau situs itu tidak pernah mengeceknya, siapa pun bisa mendaftar di sana dengan alamat Ana dan masuk begitu saja ke akunnya di sini. Jadi aku akan minta orang itu login dulu ke akun lamanya, dengan password-nya. Setelah berhasil, aku simpan situs dan sub-nya di akun Ana, dan sejak itu berpegang pada dua hal itu, bukan pada alamatnya.",
+              "Alamat email di token itu cuma berarti situs lain itu mencatatnya. Kalau situs itu tidak pernah mengeceknya, siapa pun bisa mendaftar di sana dengan alamat Ana dan masuk ke akunnya di sini. Jadi aku akan meminta orang ini login dulu ke akun lamanya, dengan password-nya. Kalau berhasil, aku simpan iss dan sub-nya di akun Ana. Sejak itu kami mengenalinya dari dua hal itu, bukan dari alamat email-nya.",
           },
         ],
       },
       "ask-for-less": {
-        title: "Minta secukupnya",
-        summary: "Scope membuat token yang hilang tidak bisa berbuat banyak",
+        title: "Minta akses yang dibutuhkan saja",
+        summary: "Pakai scope untuk membatasi apa yang bisa dilakukan token",
         blocks: [
           {
-            title: "Isi daftarnya",
-            body: "Sebelum Ana setuju, dia melihat daftar: aplikasi ini ingin membaca fotomu. Tiap barisnya adalah scope, dan token-nya cuma bisa melakukan itu. Seperti meminjam satu alat dari tetangga, bukan meminta seisi gudangnya. Dengan daftar yang pendek, lebih banyak orang mau setuju, dan kalau token-nya bocor, tidak banyak yang bisa dilakukan.",
+            title: "Scope menentukan apa yang boleh dilakukan token",
+            body: "Sebelum Ana setuju, situs foto menampilkan daftar yang diminta aplikasinya, misalnya: melihat fotomu. Setiap baris di daftar itu adalah scope. Aplikasi meminta scope dengan namanya, misalnya `photos.read`, dan token-nya cuma bisa melakukan yang diizinkan scope itu.\n\nJadi mintalah scope sesedikit mungkin. Kalau sebuah token bocor, pencuri cuma bisa melakukan yang ada di scope-nya. Token yang cuma punya `photos.read` tidak bisa menghapus foto apa pun. Orang juga lebih gampang setuju dengan daftar yang pendek.\n\nIni seperti meminjam satu alat dari tetangga. Kamu meminta palunya, bukan kunci gudangnya.",
           },
           {
-            title: "Ada di daftar atau tidak",
+            title: "Cek scope sebuah token",
             prompt:
-              "Ini sisi situs foto. `token.scope` adalah satu teks dengan spasi di antara tiap scope. Kembalikan `200` kalau scope yang diperlukan, `needed`, ada di dalamnya, dan kalau tidak ada, angka yang artinya: aku kenal kamu, tapi tidak boleh",
+              "Sekarang kamu situs fotonya lagi. `token.scope` adalah satu teks berisi semua scope dari token itu, dengan spasi di antaranya. `needed` adalah scope yang dibutuhkan sebuah request. Tulis isi `answer`: kembalikan `200` kalau scope itu ada di dalamnya. Kalau tidak, kembalikan status code yang artinya: aku tahu siapa kamu, tapi kamu tidak boleh",
             cases: [
-              "token-nya cuma punya photos.read.shared, padahal yang diperlukan photos.read",
-              "yang diperlukan scope pertama dari tiga",
+              "token-nya cuma punya photos.read.shared, padahal yang dibutuhkan photos.read",
+              "yang dibutuhkan scope pertama dari tiga",
             ],
             hints: [
-              "Yang harus cocok satu scope utuh, bukan cuma sebagian teksnya",
-              "Potong dulu teksnya di tiap spasi. Komentar di atas kodemu menunjukkan caranya, dan cara mencari di dalam daftar",
+              "Yang harus sama itu satu scope utuh, bukan cuma sebagian teksnya",
+              "Potong dulu teksnya di setiap spasi. Komentar di atas kodemu menunjukkan caranya, dan cara mencari sesuatu di dalam daftar",
               'Kalau token.scope.split(" ").includes(needed), return 200. Setelah itu, return 403',
             ],
           },
           {
-            title: "Yang paling kecil",
+            title: "Scope terkecil untuk setiap aplikasi",
             question:
-              "Untuk foto, situs ini punya dua scope: photos.read untuk melihat, dan photos.write untuk melihat dan mengubah. Izin terkecil apa yang cukup untuk tiap aplikasi ini?",
+              "Situs foto punya dua scope untuk foto. Dengan photos.read aplikasi bisa melihatnya, dan dengan photos.write juga bisa mengubahnya. Apa yang paling sedikit dibutuhkan setiap aplikasi?",
             groups: ["Baca", "Tulis", "Dua-duanya tidak"],
             items: [
               {
                 text: "Toko yang mencetak album pilihan Ana",
-                why: "Dia cuma perlu memuat gambarnya. Di situs foto tidak ada yang perlu berubah",
+                why: "Toko cuma memuat fotonya. Di situs foto tidak ada yang diubah",
               },
               {
                 text: 'Forum dengan tombol "Lanjutkan dengan Photos", cuma untuk login',
-                why: "Untuk tahu siapa dia, scope openid sudah cukup. Forum ini tidak ada urusan dengan gambar-gambarnya",
+                why: "Scope openid sudah cukup untuk tahu siapa dia. Forum ini tidak butuh foto-fotonya",
               },
               {
-                text: "Editor yang menyimpan versi lebih terang kembali ke album Ana",
-                why: "Menyimpan kembali berarti mengubah albumnya, jadi memuat saja tidak cukup di sini",
+                text: "Editor yang menyimpan salinan foto yang lebih terang di album Ana",
+                why: "Menyimpan foto berarti mengubah albumnya, jadi tidak cukup kalau editornya cuma bisa melihat",
               },
               {
-                text: "Layar di lorong rumah yang menampilkan gambar terbarunya",
-                why: "Layar ini cuma menampilkan yang sudah ada. Kalau token-nya dicuri, tidak ada gambar yang hilang",
+                text: "Layar di lorong rumah yang menampilkan foto terbarunya",
+                why: "Layar ini cuma menampilkan foto. Kalau token-nya dicuri, tidak ada foto yang bisa dihapus",
               },
               {
-                text: "Game yang minta semua albumnya, untuk menyapa dia dengan namanya",
-                why: "Namanya tidak ada di album. Kalau tetap diminta, itu alasan bagus untuk menekan Tolak",
+                text: "Game yang meminta semua albumnya, untuk menyapa dia dengan namanya",
+                why: "Game ini cuma butuh namanya, dan itu tidak ada di album. Kalau ada aplikasi yang meminta ini, tekan Tolak",
               },
             ],
-            hint: "Tanyakan ini untuk tiap aplikasi: apa yang rusak kalau dia tidak diberi apa-apa, dan bagaimana kalau dia cuma boleh melihat?",
+            hint: "Tanyakan ini untuk setiap aplikasi: apakah dia harus mengubah foto, cuma melihatnya, atau itu pun tidak perlu?",
           },
           {
-            title: "Siapa tahu nanti perlu",
+            title: "Meminta scope yang mungkin dibutuhkan nanti",
             question:
-              "Tokomu cuma mencetak. Rekan setimmu ingin minta photos.write dari sekarang, supaya nanti orang tidak perlu ditanya lagi saat kalian menambah editor. Apa jawaban terbaik?",
+              "Tokomu cuma mencetak foto. Rekan setimmu mau meminta photos.write dari sekarang, supaya orang tidak perlu ditanya lagi kalau suatu hari kalian menambah editor. Apa jawaban terbaik?",
             options: [
-              "Boleh, asalkan kode kita tidak pernah memakainya",
-              "Jangan, minta itu saat seseorang membuka editornya",
+              "Boleh, kalau kode kita tidak pernah memakainya",
+              "Jangan, minta itu waktu seseorang membuka editornya",
               "Jangan, minta itu lewat login kedua tepat setelah yang pertama",
             ],
-            why: "Token curian tidak peduli kode kalian memakainya untuk apa. Dan orang lebih paham pertanyaannya tepat saat mereka memerlukannya",
+            why: "Kalau token-nya bocor sebelum ada editor, pencuri sudah bisa mengubah foto orang, apa pun yang dilakukan kodemu sendiri. Lalu orang yang membuka editornya mengerti kenapa kamu meminta, jadi lebih gampang setuju",
           },
           {
-            title: "Setuju sebagian",
+            title: "Kalau orang cuma setuju sebagian",
             question:
-              "Toko minta photos.read dan mail.read. Ana menghapus centang mail.read, lalu setuju. Apa yang harus dilakukan toko saat menerima token-nya?",
+              "Toko meminta photos.read dan mail.read. Ana menghapus centang mail.read, lalu menyetujui sisanya. Apa yang harus dilakukan toko waktu menerima token-nya?",
             options: [
-              "Kirim dia balik ke situs foto terus sampai dia menyetujui semuanya",
-              "Lanjut sesuai rencana, toh tadi minta dua-duanya",
-              "Lihat scope mana yang didapat, dan sesuaikan dengan itu",
+              "Kirim dia balik ke situs foto sampai dia menyetujui semuanya",
+              "Lanjut sesuai rencana, karena tadi sudah meminta dua-duanya",
+              "Cek scope mana yang didapat, dan lakukan cuma yang diizinkan",
             ],
-            why: "Yang kamu minta belum tentu yang kamu dapat. Kalau berbeda, situs foto menyebutkannya di jawaban yang berisi token-nya",
+            why: "Aplikasi tidak selalu mendapat semua scope yang dimintanya. Kalau berbeda, situs foto menyebutkan scope apa saja yang ada di token itu, di jawaban yang sama. Toko bisa mencetak foto Ana, dan bagian yang butuh email-nya harus dilewatkan",
           },
         ],
       },
       "checkpoint-intermediate": {
-        title: "Tombol baru di perpustakaan",
-        summary: "Temukan yang kurang sebelum dipakai semua orang",
+        title: "Periksa tombol login baru di perpustakaan",
+        summary: "Temukan yang kurang sebelum anggota mulai memakainya",
         blocks: [
           {
-            title: "Di laptopku jalan kok",
-            body: "Sebuah perpustakaan membolehkan anggotanya login lewat situs foto yang mereka semua pakai. Tombol barunya selalu berhasil tiap dicoba. Tapi login yang berhasil untuk orang yang benar bisa juga berhasil untuk orang yang salah. Perpustakaan memintamu memeriksa cara kerjanya sebelum dipakai. Nama aplikasinya library.",
+            title: "Login yang jalan belum tentu aman",
+            body: "Sebuah perpustakaan punya tombol baru di situsnya: anggota bisa login lewat situs foto yang mereka semua pakai. Setiap kali dicoba perpustakaan, tombolnya berhasil. Tapi belum ada yang mengecek apakah orang yang salah juga ditolak, dan minggu depan semua anggota akan memakainya.\n\nPerpustakaan memintamu memeriksa cara kerjanya. Di situs foto, nama aplikasinya library.\n\nKamu menulis pengecekan untuk saat anggota kembali, dan memutuskan bagian lain mana yang harus diubah. Lalu kamu menulis function yang mencari anggota yang tepat untuk sebuah ID token. Terakhir, kamu menjelaskan ke perpustakaan apa gunanya salah satu pengecekanmu.",
           },
           {
-            title: "Saat seseorang kembali",
+            title: "Cek anggota yang kembali",
             prompt:
-              "Sekarang perpustakaan menerima kode apa pun yang datang. Tulis isi `back`. Kembalikan kodenya kalau browser ini yang memulai login ini, dan `stop` untuk semua keadaan lain, juga kalau anggotanya menolak. Cookie-nya dihapus di tempat lain setelah sekali pakai",
-            cases: ["yang kembali anggota lain, lalu link dari orang asing"],
+              "Sekarang perpustakaan menerima kode apa pun yang datang. Tulis isi `back`: kembalikan kodenya kalau login itu dimulai di browser yang sama ini. Untuk keadaan lain kembalikan `stop`, juga kalau anggotanya menolak. Kode lain yang menghapus cookie-nya setelah sekali dipakai",
+            cases: [
+              "yang kembali anggota lain, lalu link dari orang tak dikenal",
+            ],
             hints: [
-              "Apa yang menunjukkan bahwa browser ini yang memulai login-nya?",
-              "Potongan di alamat harus ada dan cocok dengan potongan di cookie. Dan kalau ditolak, ada error dan tidak ada kode",
+              "Dari mana kamu bisa tahu bahwa browser ini yang memulai login-nya?",
+              "Di alamatnya harus ada state, dan isinya harus sama dengan yang di cookie. Kalau orang menolak, ada error dan tidak ada kode",
               'Return "stop" kalau !query.state || query.state !== cookie.state, dan kalau ada query.error. Setelah itu, return query.code',
             ],
           },
           {
-            title: "Sisanya",
+            title: "Putuskan apa lagi yang harus diubah",
             question:
-              "Ini hal lain yang kamu temukan. Mana yang harus diubah dulu?",
+              "Kamu juga menemukan hal-hal ini di login perpustakaan. Mana yang harus diubah sebelum dipakai anggota?",
             groups: ["Ubah", "Biarkan"],
             items: [
               {
-                text: "Rahasia PKCE dibuat baru tiap login, dan disimpan di cookie HttpOnly",
-                why: "Itu terikat ke satu login di satu browser, dan tidak ada script yang bisa membacanya. Ditambah Secure, itu sudah cukup",
+                text: "Rahasia untuk PKCE dibuat baru untuk setiap login, dan disimpan di cookie HttpOnly",
+                why: "Rahasia itu milik satu login di satu browser, dan script tidak bisa membacanya. Kalau cookie-nya juga punya Secure, itu sudah baik",
               },
               {
-                text: "Aplikasinya juga minta photos.write, karena contoh yang mereka salin begitu",
-                why: "Perpustakaan cuma perlu tahu kamu siapa. Kalau token itu bocor, foto seseorang bisa hilang",
+                text: "Aplikasinya juga meminta photos.write, karena contoh yang mereka salin begitu",
+                why: "Perpustakaan cuma perlu tahu siapa orangnya. Kalau token seperti itu bocor, pencuri bisa menghapus foto anggota itu",
               },
               {
                 text: "Cookie berisi state memakai SameSite=Lax, bukan Strict",
-                why: "Anggota kembali dari situs lain, dan dengan Strict cookie-nya akan tertinggal",
+                why: "Anggota kembali dari situs lain. Dengan Strict, browser tidak akan mengirim cookie-nya saat itu",
               },
               {
                 text: "Secret milik perpustakaan ada di JavaScript halamannya, supaya halaman itu bisa menukar kode",
-                why: "Siapa pun yang membuka halamannya bisa membacanya. Penukaran itu tugas server, dengan secret baru, karena yang ini sudah terlihat",
+                why: "Siapa pun yang membuka halamannya bisa membacanya. Server yang seharusnya menukar kode, dengan secret baru karena yang ini sudah tidak rahasia",
               },
               {
-                text: "Situs foto tahu satu alamat persis untuk mengirim anggota kembali",
-                why: "Jadi kode tidak bisa dikirim ke tempat lain, semirip apa pun alamatnya",
+                text: "Situs foto punya satu alamat persis untuk mengirim anggota kembali",
+                why: "Jadi kode tidak pernah dikirim ke situs lain, walau alamatnya hampir sama",
               },
               {
-                text: "Setelah login, alamat halamannya berisi access token",
-                why: "Alamat tersimpan di riwayat browser dan di log, dan kadang tidak sengaja dibagikan",
+                text: "Setelah login, access token ada di alamat halamannya",
+                why: "Alamat tersimpan di riwayat browser dan di log, dan orang kadang tidak sengaja membagikannya",
               },
             ],
-            hint: "Tanyakan ini untuk tiap kartu: apakah ini memberi lebih dari yang diperlukan, atau memperlihatkan yang tidak seharusnya terlihat?",
+            hint: "Tanyakan ini untuk setiap kartu: apakah ini memberi akses lebih dari yang dibutuhkan, atau memperlihatkan sesuatu yang harusnya rahasia?",
           },
           {
-            title: "Ini anggota yang mana",
+            title: "Cari anggota untuk sebuah ID token",
             prompt:
-              "Segel ID token-nya sudah dicek. Tulis isi `member`: kembalikan nomor kartu anggota pemilik token itu, atau `new member` kalau tidak ada. Kalau token-nya bukan dari `site`, bukan untuk aplikasi `library`, atau sudah sampai di detik `exp`, kembalikan `stop`. Sebagian anggota masuk lewat situs chat, yang punya callback sendiri",
+              "Kode lain sudah mengecek segel ID token-nya. Tulis isi `member`: kembalikan nomor `card` anggota pemilik token itu, atau `new member` kalau tidak ada. Kembalikan `stop` kalau token-nya bukan dari `site`, bukan untuk aplikasi `library`, atau sudah kedaluwarsa, mulai dari detik di `exp`. Sebagian anggota login lewat situs chat. Login itu masuk di alamat lain, jadi `member` cuma menerima token yang harusnya dari `site`",
             cases: [
               "token itu dibuat untuk aplikasi kuis",
-              "ini Budi, lalu nomor yang sama dari situs lain",
+              "ini Budi, lalu sub yang sama dari situs lain",
               "token itu dari situs dengan alamat yang hampir sama",
-              "token itu habis tepat di detik ini",
+              "token itu kedaluwarsa tepat di detik ini",
             ],
             hints: [
-              "Putuskan dulu apakah token-nya bisa dipercaya. Baru cari anggotanya",
-              "Tiga baris di token harus benar. Lalu periksa members satu per satu. Nomor yang sama bisa jadi orang lain di situs lain",
-              'Return "stop" untuk iss yang salah, aud yang salah, atau exp <= now. Lalu loop members, return m.card kalau m.iss dan m.sub dua-duanya sama dengan milik token, dan setelah loop "new member"',
+              "Putuskan dulu apakah token-nya bisa dipercaya. Setelah itu cari anggotanya",
+              "Tiga field di token harus benar. Lalu periksa members satu per satu. Di situs lain, sub yang sama bisa jadi orang yang berbeda",
+              'Return "stop" untuk iss yang salah, aud yang salah, atau exp <= now. Lalu telusuri members dan return m.card kalau m.iss dan m.sub sama dengan yang di token. Setelah loop-nya, return "new member"',
             ],
           },
           {
-            title: "Dulu juga jalan tanpa itu",
+            title: "Gunanya pengecekan state",
             question:
-              "Perpustakaan bertanya: sebelum kamu menambahkan pengecekan state, tombolnya sudah jalan. Jadi untuk apa? Jelaskan langkah demi langkah apa yang bisa dilakukan seseorang ke seorang anggota, dan bagaimana pengecekan itu menghentikannya.",
+              "Perpustakaan bertanya: tombolnya juga jalan sebelum kamu menambahkan pengecekan state, jadi untuk apa itu? Jelaskan langkah demi langkah apa yang bisa dilakukan penyerang ke seorang anggota, dan bagaimana pengecekan itu menghentikannya.",
             sample:
-              "Seseorang bisa login di situs foto dengan akunnya sendiri, berhenti tepat sebelum kembali, lalu mengirim link terakhirnya ke seorang anggota. Saat anggota itu membukanya, situs kita menyelesaikan login-nya, dan sekarang dia ada di akun penyerang. Halamannya tampak biasa, jadi dia meminjam buku dan menyimpan alamatnya, dan penyerang membaca semuanya nanti. Dengan pengecekan itu, browser-nya harus punya cookie dari saat login itu dimulai. Cuma browser penyerang yang punya, jadi login anggota itu berhenti.",
+              "Penyerang bisa login di situs foto dengan akunnya sendiri, berhenti tepat sebelum kembali ke situs kita, lalu mengirim link terakhirnya ke seorang anggota. Waktu anggota itu membukanya, situs kita menyelesaikan login-nya, dan sekarang dia ada di akun penyerang. Halamannya kelihatan biasa, jadi dia meminjam buku dan menyimpan alamatnya, dan nanti penyerang bisa membaca semuanya. Dengan pengecekan itu, browser-nya harus punya cookie dari saat login itu dimulai. Cuma browser penyerang yang punya, jadi di browser anggota login-nya berhenti.",
           },
         ],
       },

@@ -4,12 +4,16 @@ export type Line = { ours?: string; theirs?: string }
 const en = {
   blankNote: {
     captions: [
-      "At a cat shelter, the helper does what the note says. Visitors fill in their name",
-      "Ana writes her name, and gets one cat",
-      "Zed writes a name and one more sentence. To the helper it's all one note, so he does it",
-      "Now the name comes in a box of its own. Whatever is in there, it's only a name",
+      "The helper of a cat shelter does what the note says. Visitors fill in their name on the line",
+      "Ana fills in her name, so she gets one cat. That's what the shelter wanted",
+      "Zed fills in a name and one more sentence. The helper reads it all as one note, so he opens all the cages",
+      "Now the name has a box of its own. The helper treats everything in the box as a name, so he opens no cages",
     ],
-    actions: ["Ana fills it in", "Zed fills it in", "Put the name in a box"],
+    actions: [
+      "Let Ana fill it in",
+      "Let Zed fill it in",
+      "Give the name its own box",
+    ],
     alt: [
       "A helper stands next to three cages with a cat in each. A note says: give a cat to, and then a blank line. Ana is waiting",
       "The note says: give a cat to Ana. One cage is open, and that cat sits next to Ana",
@@ -27,12 +31,12 @@ const en = {
   },
   guestBook: {
     captions: [
-      "Zed writes something in the guest book. Behind the kind word hides a bit of code",
+      "Zed writes Hi in the guest book, with a piece of code behind it",
       "Ana opens the guest book. The code runs in her browser, with her login",
-      "It does that for everyone who reads it. The boss may delete cats, so now the code may too",
-      "The book still has the code in it. But escaped on its way into the page, it's only text there",
+      "It runs in the browser of everyone who reads the page. The boss may delete cats, so there the code can delete cats too",
+      "The code is still saved in the guest book. But now the page escapes it, so the browsers show it as text and don't run it",
     ],
-    actions: ["Ana reads it", "Everyone reads it", "Escape it"],
+    actions: ["Let Ana open it", "Let everyone open it", "Escape the text"],
     alt: [
       "Zed, in a dark hood, writes in a big open book. Next to the word Hi there's a tiny burglar on the page. Three empty browser windows are for Ana, Budi and the boss",
       "In Ana's window a burglar with script on his shirt jumps up under the word Hi, with a mask of her face in his hand",
@@ -46,12 +50,16 @@ const en = {
   },
   curtain: {
     captions: [
-      "Ana may take her own cat off the list. She sees the door for that",
-      "For Zed there's a curtain in front of it. He doesn't see a door",
-      "But he knows how doors work. He lifts the curtain and walks in, and Ana's cat is gone",
-      "Now somebody at the door asks everyone: is this your cat? The curtain is only nice, this is the lock",
+      "Ana may delete her own cat from the list. Her page shows the button for it, drawn as a door",
+      "For Zed the page hides the button, like a curtain in front of the door",
+      "Zed sends the request without the button. The server doesn't check anything, so Ana's cat is deleted",
+      "Now the server checks at every request whose cat it is. Zed gets refused, with or without the button",
     ],
-    actions: ["Now Zed looks", "Lift the curtain", "Ask at the door"],
+    actions: [
+      "Show Zed's page",
+      "Send the request anyway",
+      "Check on the server",
+    ],
     alt: [
       "Ana points at a door with Delete on it. Next to it is a cage with a cat, and a sign: Ana's",
       "Zed stands there now, and a purple curtain covers the door",
@@ -67,12 +75,16 @@ const en = {
 const id: typeof en = {
   blankNote: {
     captions: [
-      "Di tempat adopsi kucing, petugasnya melakukan apa yang tertulis di catatan. Pengunjung mengisi namanya",
-      "Ana mengisi namanya, dan mendapat satu kucing",
-      "Zed mengisi nama dan satu kalimat lagi. Bagi petugasnya itu satu catatan, jadi dia kerjakan semua",
-      "Sekarang namanya ada di kotak sendiri. Apa pun isinya, itu cuma sebuah nama",
+      "Petugas di tempat adopsi kucing melakukan apa yang tertulis di catatan. Pengunjung mengisi namanya di garisnya",
+      "Ana mengisi namanya, jadi dia mendapat satu kucing. Memang itu maksud tempat adopsinya",
+      "Zed mengisi nama dan satu kalimat lagi. Petugasnya membaca semuanya sebagai satu catatan, jadi semua kandang dibuka",
+      "Sekarang namanya punya kotak sendiri. Petugasnya menganggap semua isi kotak itu nama, jadi tidak ada kandang yang dibuka",
     ],
-    actions: ["Ana mengisinya", "Zed mengisinya", "Taruh namanya di kotak"],
+    actions: [
+      "Biarkan Ana mengisi",
+      "Biarkan Zed mengisi",
+      "Beri nama kotak sendiri",
+    ],
     alt: [
       "Seorang petugas berdiri di sebelah tiga kandang, masing-masing berisi kucing. Di catatan tertulis: beri kucing untuk, lalu garis kosong. Ana menunggu",
       "Di catatan tertulis: beri kucing untuk Ana. Satu kandang terbuka, dan kucingnya duduk di sebelah Ana",
@@ -90,12 +102,16 @@ const id: typeof en = {
   },
   guestBook: {
     captions: [
-      "Zed menulis sesuatu di buku tamu. Di balik sapaan ramah itu tersembunyi sepotong kode",
-      "Ana membuka buku tamu. Kodenya jalan di browser-nya, dengan login-nya",
-      "Itu terjadi pada semua yang membacanya. Pengelolanya boleh menghapus kucing, jadi sekarang kodenya juga boleh",
-      "Kodenya masih ada di buku. Tapi karena di-escape saat masuk ke halaman, di sana dia cuma teks",
+      "Zed menulis Hai di buku tamu, dengan sepotong kode di belakangnya",
+      "Ana membuka buku tamunya. Kode itu jalan di browser Ana, dengan login miliknya",
+      "Kodenya jalan di browser semua orang yang membaca halaman itu. Pengelolanya boleh menghapus kucing, jadi di sana kodenya juga bisa",
+      "Kodenya masih tersimpan di buku tamu. Tapi sekarang halamannya meng-escape kode itu, jadi browser menampilkannya sebagai teks dan tidak menjalankannya",
     ],
-    actions: ["Ana membacanya", "Semua membacanya", "Di-escape"],
+    actions: [
+      "Biarkan Ana membukanya",
+      "Biarkan semua membukanya",
+      "Escape teksnya",
+    ],
     alt: [
       "Zed, bertudung gelap, menulis di buku besar yang terbuka. Di sebelah kata Hai ada pencuri kecil di halamannya. Ada tiga jendela browser kosong untuk Ana, Budi, dan pengelolanya",
       "Di jendela Ana, seorang pencuri dengan tulisan script di bajunya muncul di bawah kata Hai, dengan topeng wajah Ana di tangannya",
@@ -109,12 +125,12 @@ const id: typeof en = {
   },
   curtain: {
     captions: [
-      "Ana boleh menghapus kucingnya sendiri dari daftar. Dia melihat pintu untuk itu",
-      "Untuk Zed, di depannya ada tirai. Dia tidak melihat pintu",
-      "Tapi dia tahu cara kerja pintu. Dia menyingkap tirainya dan masuk, dan kucing Ana hilang",
-      "Sekarang ada yang bertanya ke semua orang di pintu: ini kucingmu? Tirai cuma biar rapi, ini gemboknya",
+      "Ana boleh menghapus kucingnya sendiri dari daftar. Halamannya menampilkan tombol untuk itu, di sini digambar sebagai pintu",
+      "Untuk Zed, halamannya menyembunyikan tombol itu, seperti tirai di depan pintu",
+      "Zed mengirim request-nya tanpa tombol. Server tidak mengecek apa-apa, jadi kucing Ana terhapus",
+      "Sekarang server mengecek di setiap request itu kucing siapa. Zed ditolak, dengan atau tanpa tombol",
     ],
-    actions: ["Sekarang Zed", "Singkap tirainya", "Tanya di pintunya"],
+    actions: ["Lihat halaman Zed", "Tetap kirim request-nya", "Cek di server"],
     alt: [
       "Ana menunjuk pintu bertuliskan Hapus. Di sebelahnya ada kandang berisi kucing, dengan papan: milik Ana",
       "Sekarang Zed yang berdiri di sana, dan tirai ungu menutupi pintunya",

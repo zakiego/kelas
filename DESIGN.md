@@ -34,6 +34,7 @@ Glossary, the same in every path:
 | locker, shelf (in a coat check) | loker, rak |
 | wristband, ticket stub | gelang konser, tiket penitipan |
 | authentication, authorization | autentikasi, otorisasi |
+| code (the authorization code of a login) | kode (`code` only as the name in an address or in code) |
 | teammate | rekan setim |
 | knob (of a model) | kenop |
 | feature, label | fitur, label |
