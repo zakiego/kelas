@@ -359,5 +359,14 @@
   "system-design/the-slowest-part": 5,
   "system-design/what-breaks-first": 4,
   "system-design/when-the-line-grows": 5,
-  "system-design/who-keeps-what": 5
+  "system-design/who-keeps-what": 5,
+  "system-design/checkpoint-intermediate": 5,
+  "system-design/copies-of-the-data": 5,
+  "system-design/do-it-later": 6,
+  "system-design/servers-that-forget": 5,
+  "system-design/slow-them-down": 5,
+  "system-design/the-last-seat": 5,
+  "system-design/twice-is-normal": 5,
+  "system-design/when-one-goes-quiet": 5,
+  "system-design/when-the-copy-is-gone": 5
 }
