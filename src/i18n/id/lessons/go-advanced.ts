@@ -482,7 +482,9 @@ wg.Wait() // 9 tugas masing-masing sedetik, selesai dalam 3 detik`,
         title: "Dua sekaligus",
         prompt:
           "Kecilkan semua `photos`, tapi tidak pernah lebih dari dua di saat yang sama. Taruh tiap jawaban di slotnya sendiri di `small`. Enam foto jadi butuh tiga detik",
-        cases: ["fotonya ada lima"],
+        cases: ["fotonya ada lima", "tiap foto butuh dua detik"],
+        needs:
+          "Di sini jawabannya benar, karena goroutine di browser ini bergantian. Di server, dua pekerja bisa membaca nomor yang sama di saat yang sama dan mengecilkan foto yang sama. Bagikan slotnya lewat channel, atau kunci penghitungnya",
         hints: [
           "Apa yang ditaruh di ban berjalan? Pekerjanya harus tahu itu foto yang mana, dan slot mana yang diisi",
           "Nomor slotnya cukup untuk keduanya. Mulai dulu pekerjanya, baru taruh nomor di bannya",
@@ -880,7 +882,7 @@ func boat(w http.ResponseWriter, r *http.Request) {
       {
         title: "Tampil di web",
         prompt:
-          'Tulis handler `cheapest`. Tokonya ada di query: `r.URL.Query()["shop"]` adalah sebuah daftar. Jawab dengan nama toko termurah dan harganya, seperti `south 25`. Kalau tidak ada harga sama sekali, jawab `no prices` dengan `http.StatusBadGateway`. Kalau pengunjungnya pergi, programmu harus berhenti bertanya',
+          'Tulis handler `cheapest`. Tokonya ada di query: `r.URL.Query()["shop"]` adalah sebuah daftar. Jawab dengan nama toko termurah dan harganya, seperti `south 25`. Kalau tidak ada harga sama sekali, jawab `no prices` dengan `http.StatusBadGateway`. Kalau pengunjungnya pergi, programmu harus berhenti bertanya. Yang sungguhan juga membatasi berapa toko yang boleh disebut satu request, tapi itu tidak dibahas di sini',
         cases: [
           "ada toko yang tidak pernah menjawab, atau tidak ada yang ditanya",
         ],

@@ -1075,7 +1075,25 @@ func main() {
 	start := time.Now()`,
               expected: "[5 4 3 2 1] 3s",
             },
+            {
+              when: "every photo takes two seconds",
+              before: `${top("fmt", "sync", "time")}\n\n${PHOTO.replace("That takes a second", "That takes two").replace("time.Second", "2 * time.Second")}
+
+func main() {
+	photos := []int{10, 20, 30, 40, 50, 60}
+	small := make([]int, len(photos))
+	start := time.Now()`,
+              expected: "[1 2 3 4 5 6] 6s",
+            },
           ],
+          needs: {
+            // Goroutines take turns in this browser, so a race on a counter never shows. It's
+            // one made before the goroutines and changed inside one, without a lock, an
+            // atomic or a channel anywhere. The variable of a loop is never shared.
+            match:
+              /<-|\.Lock\(\)|\batomic\.|^(?![\s\S]*(?<!\bfor\s+)\b(\w+)(?:\s*:=|\s+int\b)[^\n]*\n[\s\S]*(?:\bgo\s+func|\.Go\()(?:(?!\b\1\s*:=)[\s\S])*\b\1\b\s*(?:\+\+|\+=|=(?!=)))/,
+            say: "The answer is right here, because goroutines take turns in this browser. On a server, two helpers can read the same number at once and shrink the same photo. Hand the slots out over a channel, or lock the counter",
+          },
           hints: [
             "What goes on the belt? A helper has to know which photo it is, and which slot to fill",
             "The number of the slot is enough for both. Start the helpers first, then put the numbers on the belt",
@@ -2272,7 +2290,7 @@ func main() {
           kind: "write",
           title: "On the web",
           prompt:
-            'Write the handler `cheapest`. The shops are in the query: `r.URL.Query()["shop"]` is a list. Answer with the name of the cheapest shop and its price, like `south 25`. When there\'s no price at all, answer `no prices` with `http.StatusBadGateway`. When the visitor leaves, the asking has to stop',
+            "Write the handler `cheapest`. The shops are in the query: `r.URL.Query()[\"shop\"]` is a list. Answer with the name of the cheapest shop and its price, like `south 25`. When there's no price at all, answer `no prices` with `http.StatusBadGateway`. When the visitor leaves, the asking has to stop. A real one also limits how many shops one request may name, but that's left out here",
           lang: "go",
           fold: `${top(
             "context",
