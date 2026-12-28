@@ -218,13 +218,15 @@ export const ui: Ui = {
   quiz: { tryAnother: "Coba yang lain" },
 
   sort: {
-    pick: "Pilih kelompok untuk kartu yang menonjol",
-    move: "Tekan kartu untuk memindahkannya",
+    pick: "Seret kartu ke kelompoknya, atau tekan kelompok untuk kartu yang menonjol",
+    move: "Seret atau tekan kartu untuk memindahkannya",
+    takeOut: "Keluarkan dari kelompoknya",
     count: (right, total) => `${right} dari ${total} benar.`,
     doubt: "Pindahkan yang kamu ragukan",
     again: "Kelompokkan lagi sisanya",
     all: (total) => `Benar semua, ${total} dari ${total}`,
     put: (group) => `Masuk ke ${group}.`,
+    out: "Keluar dari kelompoknya.",
     next: (card) => `Berikutnya: ${card}`,
     allSorted: "Semua sudah dikelompokkan, sekarang periksa",
     sameAgain: "Sama seperti pemeriksaan terakhir, jadi pindahkan yang lain",
