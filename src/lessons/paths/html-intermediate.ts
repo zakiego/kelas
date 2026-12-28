@@ -714,7 +714,7 @@ export const htmlIntermediate = defineLevel({
         {
           kind: "read",
           title: "Let the browser count",
-          body: "Three columns are nice on a laptop and far too thin on a phone. You don't have to know the screen. Say how wide a column has to be at least, and the browser works out how many fit. `minmax(12rem, 1fr)` is a column of at least `12rem` that takes a share of what's left. `repeat(auto-fit, ...)` makes as many of those as there's room for.",
+          body: "Three columns are nice on a laptop and far too thin on a phone. Say how wide a column has to be at least, and the browser works out how many fit. `minmax(12rem, 1fr)` is a column of at least `12rem` that takes a share of what's left. `repeat(auto-fit, ...)` makes as many of those as there's room for.",
           code: {
             lang: "css",
             src: ".cakes {\n  display: grid;\n  grid-template-columns:\n    repeat(auto-fit, minmax(12rem, 1fr));\n}",
@@ -1294,7 +1294,7 @@ export const htmlIntermediate = defineLevel({
         {
           kind: "read",
           title: "A sign painted for one word",
-          body: "You test with Fish. Then somebody adds The Great Dragon of the Southern Sea, the page gets translated, or a visitor makes the text bigger. A box with a fixed `height` can't grow, so the words run out of it or get cut off. Let words decide how high a box is. If it has to be big enough, use `min-height`: at least this, and more when needed.",
+          body: "You test with Fish. Then comes The Great Dragon of the Southern Sea, the page gets translated, or a visitor makes the text bigger. A box with a fixed `height` can't grow, so the words run out of it or get cut off. Let words decide how high a box is. Use `min-height` for at least this, and more when needed.",
           figure: "sign",
         },
         {
@@ -1837,7 +1837,7 @@ export const htmlIntermediate = defineLevel({
         {
           kind: "read",
           title: "It looked great at home",
-          body: "Dewi sells plants. Her cousin built the site on a big screen, and there it's beautiful. Then the first customers wrote. On a phone they have to scroll sideways. A plant with a long name breaks the list. Somebody who can't use a mouse has no idea where they are. And the bar with the order button hides the last lines. The cousin is on holiday. You aren't.",
+          body: "Dewi sells plants. Her cousin built the site on a big screen, and there it's beautiful. Then the first customers wrote. On a phone they scroll sideways. A plant with a long name breaks the list. Somebody without a mouse has no idea where they are. And the bar with the order button hides the last lines. The cousin is on holiday. You aren't.",
         },
         {
           kind: "write",

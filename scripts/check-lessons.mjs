@@ -409,7 +409,7 @@ for (const [p, path] of english.paths.entries()) {
           "div undefined disabled={true}",
           "toPay(80, 0)",
           'a[a > 4] DRINKS.index("latte")',
-          '#000 #fff break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
+          '#000 #fff !important normal 3.5rem break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))

@@ -130,8 +130,16 @@ function rootSizes(css: string, text: number) {
       if (!("selectorText" in rule)) continue
       const { selectorText, style } = rule as CSSStyleRule
       const size = style.fontSize
+      const root = /(?:^|,)\s*(?:html|:root)\s*(?:,|$)/.test(selectorText)
+      // On <html> itself, Safari takes 16px for this one, whatever its size is.
+      if (root)
+        for (const name of [...style]) {
+          if (!name.startsWith("scroll-padding")) continue
+          const rem = /^([\d.]+)rem$/.exec(style.getPropertyValue(name))?.[1]
+          if (rem) style.setProperty(name, `${Number(rem) * 16 * text}px`)
+        }
       if (!size) continue
-      if (!/(?:^|,)\s*(?:html|:root)\s*(?:,|$)/.test(selectorText)) {
+      if (!root) {
         if (size in WORD_SIZES)
           style.fontSize = `${WORD_SIZES[size] * text * 16}px`
         continue
@@ -413,12 +421,8 @@ function askPage(frame: HTMLIFrameElement, source: Document): Page {
       const more = doc.createElement("div")
       more.style.height = "2000px"
       body.appendChild(more)
-      // Safari holds on to the padding from before the text got bigger.
-      const { scrollPadding } = style(root)
-      root.style.scrollPadding = scrollPadding
       to.scrollIntoView({ block: "start", behavior: "instant" })
       const answer = ask()
-      root.style.scrollPadding = ""
       more.remove()
       win.scrollTo({ top: 0, behavior: "instant" })
       return answer

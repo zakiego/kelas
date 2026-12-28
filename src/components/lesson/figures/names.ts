@@ -47,6 +47,7 @@ export const FIGURES = {
   shop: ["photos", "price-stamp"],
   steps: ["pots", "floors", "guard", "halves", "shafts"],
   pages: ["mobile", "market", "twins", "wall"],
+  layout: ["notes", "string", "sign"],
   shapes: ["brackets", "line", "rooms", "door", "rounds", "rings"],
 } as const
 
