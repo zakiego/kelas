@@ -8,9 +8,6 @@ export type Go = {
   // Gives nothing back when the program had to be stopped. Then this is over, and it
   // needs a new start. Rejects when Go itself broke.
   ask: (request: GoRequest, limit: number) => Promise<GoReply | undefined>
-  // It took so much memory that it's better to go on with a new one.
-  tired: () => boolean
-  end: () => void
 }
 
 // How big each download is once it's here, in bytes.
@@ -23,11 +20,7 @@ const BUILDING = 60_000
 // How long nothing may happen between two pieces of a download, and while it starts.
 const SLOWEST = 60_000
 
-// Building a program takes about 100 MB, and 250 MB when it has net/http. Safari only
-// gives that back when the worker is gone, and at about 1 GB the page dies.
-const MUCH = 250e6
-
-// A worker that's gone leaves these for the next one, so that one starts in 0.2 seconds.
+// A worker that had to be killed leaves these for the next one, so that one starts in 0.2 seconds.
 let tool: WebAssembly.Module | undefined
 const packs = new Map<GoPack, Uint8Array<ArrayBuffer>>()
 
@@ -49,7 +42,6 @@ export function startGo(tell: (of: GoPart, here: number) => void): Go {
   const parts = new Map<GoPart, Part>()
   const waiting = new Map<number, (message: FromWorker | "over") => void>()
   let last = 0
-  let used = 0
   let ended = ""
 
   const end = (why: string) => {
@@ -125,10 +117,8 @@ export function startGo(tell: (of: GoPart, here: number) => void): Go {
           return
         }
         waiting.delete(id)
-        if (message !== "over" && "reply" in message) {
-          used = message.used
-          resolve(message.reply)
-        } else if (message === "over" && began) resolve(undefined)
+        if (message !== "over" && "reply" in message) resolve(message.reply)
+        else if (message === "over" && began) resolve(undefined)
         else
           reject(
             new Error(
@@ -139,10 +129,5 @@ export function startGo(tell: (of: GoPart, here: number) => void): Go {
       send({ id, ask: request })
     })
 
-  return {
-    ready,
-    ask,
-    tired: () => used > MUCH && !waiting.size,
-    end: () => end("Replaced"),
-  }
+  return { ready, ask }
 }

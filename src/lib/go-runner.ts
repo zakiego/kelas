@@ -106,14 +106,6 @@ export type GoRun = {
   limit?: number
 }
 
-// The next Run gets a new worker, which is ready before anyone presses the button.
-function rest(mine: Go, packs: readonly GoPack[]) {
-  if (current !== mine || !mine.tired()) return
-  current = undefined
-  mine.end()
-  warmGo(packs)
-}
-
 // Rejects when Go can't be downloaded. A mistake in the learner's code is in the
 // result.
 export async function runGo(
@@ -135,7 +127,6 @@ export async function runGo(
     warmGo(packs)
     return { text: "", error: stopped }
   }
-  rest(mine, packs)
   const { error, flood, ...more } = reply
   return { ...more, error: flood ? stopped : error && { go: error } }
 }
@@ -143,7 +134,5 @@ export async function runGo(
 // gofmt. Gives nothing when the code can't be read.
 export async function formatGo(src: string) {
   const mine = await get([])
-  const reply = await mine.ask({ do: "format", src }, 2000)
-  rest(mine, [])
-  return reply?.formatted
+  return (await mine.ask({ do: "format", src }, 2000))?.formatted
 }

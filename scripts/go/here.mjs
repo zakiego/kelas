@@ -58,7 +58,6 @@ export function startGo() {
   thread.on("message", (m) => waiting.get(m.id)?.(m))
   return {
     end,
-    tired: () => false,
     ready(name) {
       if (!parts.has(name))
         parts.set(

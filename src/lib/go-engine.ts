@@ -96,13 +96,6 @@ export function makeEngine(tool: WebAssembly.Module) {
     for (const [path, data] of unpack(pack)) packages.set(path, data)
   }
 
-  // All the memory that programs took since the start. Safari doesn't give it back while
-  // the worker is there, see go-boot.ts.
-  let used = 0
-  const took = (bytes: number) => {
-    used += bytes
-  }
-
   const use = async (args: string[], files: GoFiles, stdin?: Uint8Array) => {
     let out = ""
     let err = ""
@@ -111,7 +104,6 @@ export function makeEngine(tool: WebAssembly.Module) {
       env: SYSTEM,
       files,
       stdin,
-      took,
       print: (to, bytes) => {
         if (to === 1) out += decode(bytes)
         else err += decode(bytes)
@@ -373,7 +365,6 @@ ${tests.map((name) => `		{Name: "${name}", F: it.${name}},`).join("\n")}
       code = await runWasi(module, {
         args: test ? ["test", "-test.v"] : ["main"],
         env: ["GOOS=wasip1", "PWD=/"],
-        took,
         // The other files are there to open, like in a real folder.
         files: new Map(given.map((f) => [`/${f.name}`, encode(f.src)])),
         print: (to, bytes) => {
@@ -414,5 +405,5 @@ ${tests.map((name) => `		{Name: "${name}", F: it.${name}},`).join("\n")}
     }
   }
 
-  return { add, run, used: () => used }
+  return { add, run }
 }

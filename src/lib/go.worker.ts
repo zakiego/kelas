@@ -20,8 +20,7 @@ export type FromWorker =
   | { of: GoPart; failed: string }
   // The learner's program starts now.
   | { id: number; begins: true }
-  // `used` is all the memory since the worker started, in bytes.
-  | { id: number; reply: GoReply; used: number }
+  | { id: number; reply: GoReply }
   | { id: number; broke: string }
 
 const tell = (message: FromWorker) => postMessage(message)
@@ -85,9 +84,9 @@ self.onmessage = ({ data }: MessageEvent<ToWorker>) => {
   const { id, ask } = data
   last = last.then(async () => {
     try {
-      const { run, used } = await engine!
+      const { run } = await engine!
       const reply = await run(ask, () => tell({ id, begins: true }))
-      tell({ id, reply, used: used() })
+      tell({ id, reply })
     } catch (err) {
       // Go itself broke, for example because the device has no memory left.
       tell({ id, broke: String(err) })

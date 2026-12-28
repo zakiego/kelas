@@ -151,7 +151,7 @@ const sqlBoot = {
 globalThis.goHere = () => {
   if (!offline) return startGo()
   const gone = () => Promise.reject(new Error("Failed to fetch"))
-  return { ready: gone, ask: gone, tired: () => false, end: () => {} }
+  return { ready: gone, ask: gone }
 }
 const goBoot = {
   name: "go-here",
