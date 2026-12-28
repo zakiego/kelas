@@ -510,6 +510,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Twins: from the front `button` and `div` are the same kite. The back and the wind tell the difference.
   - Wall: padding has the color of the frame's inside, margin is only wall.
   - A picture is only for an idea the live page can't show by itself. The other lessons have none, because the page next to the editor already does it.
+- 2026-12-28, HTML and CSS Intermediate scenes: three drawn scenes in Pak Tarno's yard, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - Notes: the rules hang on a board, one below the other, like in a file. Above the kites, each note looked like it was about the kite below it.
+  - String: the numbers are places on the string. The kites move and the string doesn't, so it has to cross the sky. Budi says 1, Ana says 2, and both are right.
+  - Sign: words that don't fit hang in the air below the board, in red. The board that grows is as wide as the other one, only higher.
+  - A fresh reader saw only the pictures and got the idea of all three. After that one piece of the string goes over the kites, because two pieces on top of each other couldn't be followed.
 - 2026-12-28, React scenes for Intermediate: three more in the same attic, in `studio-app-scenes.tsx`. The agent's pick, not Zaki's.
   - Effect: a phone on a cord. Without a cleanup two plugs are in, and two rooms talk at once. With one, the old plug comes out before the new one goes in, and that's a step of its own.
   - Late answer: two snails with a sign, te and tea. What the page shows is written in it, in green when it fits the field and in red when it doesn't. The duck with the flag is the cleanup.
