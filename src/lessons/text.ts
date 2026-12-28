@@ -4,6 +4,8 @@ import type { FigureName } from "@/components/lesson/figures/names"
 import type { Lang } from "@/i18n/lang"
 import { setGo } from "@/lib/go"
 import type { goKit } from "@/lib/go-kit"
+import type { gitKit } from "@/lib/git-kit"
+import { setGit } from "@/lib/git-steps"
 import { setPageKit } from "@/lib/page"
 import type { pageKit } from "@/lib/page-kit"
 import { setPython } from "@/lib/python"
@@ -28,6 +30,8 @@ export type LevelSteps = {
   sqlKit?: typeof sqlKit
   // The same for Go.
   goKit?: typeof goKit
+  // Only in a level with a project in Git.
+  gitKit?: typeof gitKit
   // Only in a level with html steps.
   pageKit?: typeof pageKit
 }
@@ -58,6 +62,7 @@ export function loadSteps(
     if (got.reactKit) setReact(got.reactKit)
     if (got.sqlKit) setSql(got.sqlKit)
     if (got.goKit) setGo(got.goKit)
+    if (got.gitKit) setGit(got.gitKit)
     if (got.pageKit) setPageKit(got.pageKit)
   })
 }

@@ -1,6 +1,7 @@
 import { go, goPacks } from "./go"
 import { addImports } from "./go-imports"
 import { FAIL_RUNTIME, faultText, type Fault } from "./fault"
+import { git } from "./git-steps"
 import { PAGE_RUNTIME } from "./page-lite"
 import { pages } from "./page"
 import type { PageFault } from "./page-lint"
@@ -19,7 +20,12 @@ import type { Table } from "./sql-table"
 import { checkTypes } from "./type-check"
 import { WEB_RUNTIME } from "./web-lite"
 import type { Ui } from "@/i18n/en"
-import type { GivenFile, PageBlock, WriteBlock } from "@/lessons/types"
+import type {
+  GitBlock,
+  GivenFile,
+  PageBlock,
+  WriteBlock,
+} from "@/lessons/types"
 
 export type Grade = {
   // "offline" is when the app couldn't check the code. It says nothing about the code.
@@ -68,8 +74,12 @@ export type Note =
   | { kind: "rowOrder" }
   // BEGIN without COMMIT.
   | { kind: "unfinished" }
+  // Of a git step: what isn't true about the project yet.
+  | { kind: "repo"; at: number }
   // Changes that belong together, but can still stop halfway.
   | { kind: "apart" }
+  // Another number of changed rows than an app would have to see. `at` is the case.
+  | { kind: "changes"; got: number; want: number; at?: number }
 
 const norm = (s: string) =>
   s
@@ -268,8 +278,14 @@ function slipText(t: Ui, fault: PageFault) {
   return say(fault.what, "value" in fault ? fault.value : "")
 }
 
-export function noteText(t: Ui, block: WriteBlock | PageBlock, note: Note) {
+export function noteText(
+  t: Ui,
+  block: WriteBlock | PageBlock | GitBlock,
+  note: Note
+) {
   if (note.kind === "slip") return slipText(t, note.fault)
+  if (block.lang === "git")
+    return note.kind === "repo" ? block.goal[note.at].say : ""
   if (block.lang === "html") {
     if (note.kind !== "look") return ""
     const { say, at } = block.look.checks[note.at]
@@ -279,7 +295,8 @@ export function noteText(t: Ui, block: WriteBlock | PageBlock, note: Note) {
       : say
   }
   switch (note.kind) {
-    // Only an html step has these.
+    // Only html and git steps have these.
+    case "repo":
     case "look":
       return ""
     case "types":
@@ -323,6 +340,12 @@ export function noteText(t: Ui, block: WriteBlock | PageBlock, note: Note) {
       return t.write.unfinished
     case "apart":
       return t.write.apart
+    case "changes":
+      return t.write.changesOff(
+        note.at === undefined ? undefined : block.cases![note.at].when,
+        note.got,
+        note.want
+      )
     case "work": {
       const { when, expected } = block.work!
       if (block.lang === "sql")
@@ -354,10 +377,15 @@ export function noteText(t: Ui, block: WriteBlock | PageBlock, note: Note) {
 // The learner's mistakes come back as values, so anything thrown here is the app's own
 // failure and never counts as a wrong answer.
 export const gradeWrite = (
-  block: WriteBlock | PageBlock,
+  block: WriteBlock | PageBlock | GitBlock,
   src: string
 ): Promise<Grade> =>
-  (block.lang === "html" ? look(block, src) : check(block, src)).catch(() => ({
+  (block.lang === "html"
+    ? look(block, src)
+    : block.lang === "git"
+      ? git()!.grade(block, src)
+      : check(block, src)
+  ).catch(() => ({
     status: "offline",
     stuck: true,
     logs: [],

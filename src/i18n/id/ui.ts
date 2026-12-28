@@ -265,7 +265,7 @@ export const ui: Ui = {
       `Mengambil Go, ${percent}%. Ukurannya ${mb} MB, dan cuma sekali di awal`,
     goStarting: "Membangun programmu",
     goMore: (n) => `Go menemukan ${n} hal lain. Perbaiki yang ini dulu`,
-    sqlLoading: "Mengambil database. Ukurannya 0,4 MB, dan cuma sekali ini",
+    sqlLoading: "Mengambil database. Ukurannya 0,5 MB, dan cuma sekali ini",
     boundOne: "Isi tanda ?",
     boundMany: "Isi setiap tanda ?, sesuai urutan",
     rowsYours: "Hasil punyamu",
@@ -282,6 +282,8 @@ export const ui: Ui = {
       "BEGIN-nya tidak pernah diikuti COMMIT, jadi database membuang semua perubahannya",
     apart:
       "Barisnya sudah benar, tapi listrik masih bisa mati di antara perubahannya. Masukkan ke dalam satu transaction",
+    changesOff: (when, got, want) =>
+      `${when ? `Kalau ${when}, barisnya` : "Barisnya"} sudah benar, tapi menurut database ada ${got} baris yang berubah, padahal harusnya ${want}. Dari angka itu aplikasinya tahu berhasil atau tidak`,
     tried: "Yang dicoba",
     triedYours: "Punyamu",
     triedShould: "Harusnya",
@@ -565,6 +567,8 @@ export const ui: Ui = {
       `"${line}" tidak bisa jadi baris pertama. Request diawali seperti GET /menu, jawaban seperti HTTP/1.1 200 OK`,
     noRequest: () => "Request-nya belum ada. Awalnya seperti GET /menu",
     noAnswer: () => "Jawabannya belum ada. Awalnya seperti HTTP/1.1 200 OK",
+    noResponse: (name: string) =>
+      `${name} tidak mengembalikan Response, jadi tidak ada yang bisa dikirim`,
     methodCase: (method) =>
       `Server tidak mengenal method ${method}. Method ditulis huruf besar, seperti GET`,
     spaceBeforeColon: (name) =>

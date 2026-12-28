@@ -45,7 +45,7 @@ function words(block: Block, code: CodeLang) {
 
 export function inCode(block: Block, code: CodeLang): Block {
   const out = words(block, code)
-  if (out.kind === "write" && out.lang !== "html") {
+  if (out.kind === "write" && out.lang !== "html" && out.lang !== "git") {
     const { python, ...js } = out
     const cases = js.cases?.map((c) => ({ ...c, when: say(c.when, code) }))
     if (code === "js" || !python) return { ...js, cases }

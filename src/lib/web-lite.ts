@@ -113,6 +113,11 @@ export function messagesToJs(src: string, setup = "") {
 //   $web.browser({ cdn })            one person's browser, with a cache of its own
 //     .open("/menu", { reload })     opens a page: { from, status, body, ms, asked }
 //     .page(origin).fetch(url, init) what a script on a page of `origin` can do (CORS)
+//   $web.call(handle, "POST /a", {}) sends one request to the learner's own server code
+//                                    and gives back { status, type, text, json, headers }.
+//                                    `json` or `body` is what's in it, `as` who is logged
+//                                    in. `broke` is set when the code threw and `real`
+//                                    is on, like a host that answers 500 then
 //   $web.wait("2 days")              lets time pass
 //   $web.offline(true)               cuts the connection
 //
@@ -365,6 +370,35 @@ const $web = (() => {
     return { open, page, keeps: cache.has }
   }
 
+  // --- A learner's own server code ---
+
+  // Safari got this one late.
+  Response.json ??= (value, init = {}) => {
+    const headers = new Headers(init.headers)
+    if (!headers.has("content-type")) headers.set("content-type", "application/json")
+    return new Response(JSON.stringify(value), { ...init, headers })
+  }
+  const call = async (handle, what, { json, body, as, headers, real } = {}) => {
+    const [method, path] = what.split(" ")
+    const sent = new Headers(headers)
+    if (json !== undefined) sent.set("Content-Type", "application/json")
+    if (as) sent.set("Authorization", "Bearer " + as)
+    let res
+    try {
+      res = await handle(new Request(new URL(path, HOME), { method, headers: sent, body: json === undefined ? body : JSON.stringify(json) }))
+    } catch (broke) {
+      // A mistake in the code is something the learner has to see, unless the step is
+      // about what a visitor gets then.
+      if (!real) throw broke
+      return { status: 500, type: "", text: "", headers: new Headers(), broke }
+    }
+    if (!(res instanceof Response)) __fail("noResponse", handle.name || "handle")
+    const text = await res.text()
+    let value
+    try { value = JSON.parse(text) } catch {}
+    return { status: res.status, type: (res.headers.get("content-type") ?? "").split(";")[0], text, json: value, headers: res.headers }
+  }
+
   // --- fetch for the learner's own code ---
 
   // Not self.fetch, because a step with a page has a self of its own. And not only fetch,
@@ -394,6 +428,6 @@ const $web = (() => {
     return stop.signal
   }
 
-  return { said, request, answer, server, json, cdn, browser, wait, rules, offline: (v = true) => { cut = v } }
+  return { said, request, answer, call, server, json, cdn, browser, wait, rules, offline: (v = true) => { cut = v } }
 })()
 `

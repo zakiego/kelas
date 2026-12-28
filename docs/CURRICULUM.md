@@ -61,7 +61,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 3. Keep data: SQL Basic, SQL Intermediate
 4. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth
 5. Ship it: Git Basic, Testing, Deploys
-6. Grow: System design, Go Intermediate, SQL Advanced
+6. Grow: SQL Advanced, System design, Go Intermediate
 
 **AI and machine learning.** From fitting a line to knowing what a chatbot really does.
 
@@ -116,7 +116,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 
 ## What the steps can teach today
 
-The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `py`, `sql`, `go` or `http` in a worker with a time limit, or shows an `html` page in a frame. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
+The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `py`, `sql`, `go` or `http` in a worker with a time limit, shows an `html` page in a frame, or is a terminal with `git`. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
 
 | Path | Ready today? | Build first |
 | --- | --- | --- |
@@ -126,10 +126,10 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | HTML and CSS | Yes. An `html` step shows the page live, at any width, and what a screen reader says about it. It's checked by asking the page what's in it and where it is | Nothing |
 | How the web works | Yes. `http` steps read whole messages, and a small browser, CDN and server act on them. `js` steps have a `fetch` | Nothing |
 | React | Yes. `jsx` steps run real React on a small page in the worker, and the learner can use the component. No layout there, so nothing has a size | A server half for React Advanced, about pages that are drawn twice |
-| Build an API | Yes: a function from `Request` to `Response` | Nothing |
+| Build an API | Yes. Real requests go to the learner's function, and the answer is what's checked | Nothing |
 | ui-sdk | Yes | Nothing |
-| SQL | Yes. `sql` steps run on real SQLite, 0.4 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
-| Git | No | A `git` language: a small stand-in that keeps commits, branches and files, and prints the graph. isomorphic-git is 69 KB, but it has no commands and needs a file system, so most of the work would be left |
+| SQL | Yes. `sql` steps run on real SQLite, 0.5 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
+| Git | Yes. `git` steps are a terminal with a small Git of our own, that answers like the real one and draws the commits, the names and the three places a file is in. isomorphic-git was no use: it has no commands and needs a file system, and what Git prints is most of the work. `git bisect`, `rebase -i`, `add -p` and worktrees aren't in it | Nothing |
 | Algorithms | Yes. `work` on a `write` step counts steps, so "it gives the right answer but takes too many steps" can be told | Nothing |
 | Testing | Yes. `tests` on a `write` step runs a learner's tests on the code and on other copies of it, with `vi` for stand-ins and a clock to turn, see the README | Nothing |
 | System design | Yes, with small simulations in `js` and essays | Nothing |
@@ -352,16 +352,31 @@ What writing it showed, all the agent's picks:
 - The wrong ideas it aims at, each with its own step: big text is a heading, heading levels are font sizes, a `div` with a click is a button, `alt` is optional or always needed, a placeholder is a label, red says enough, `px` is precise, margin is space for the words, and flex goes on the things that have to move.
 - Left out: tables, inline styles, ids as selectors, and history like floats and `<b>`.
 
-**Intermediate, next.** After this you can lay out a real page at any width.
+**Intermediate, live.** After this you can lay out a real page at any width, for anyone who opens it.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Who wins | The cascade decides between two rules | Fix a style that does nothing |
-| Rows and columns | Grid lays out both ways | Build a gallery that fits any width |
-| Smaller screens | Start narrow, add when there's room | Change a layout at one width |
-| Stay in view | `sticky` keeps its place in the flow, `fixed` leaves it | Keep a header in view without covering the text |
-| States you can see | `:focus-visible` and friends | Show where the keyboard is |
-| Checkpoint: the product page | | Fix a page that breaks at 320px |
+| Who wins | The more exact selector wins, and the order only decides a tie | Fix a style that does nothing, without `!important` |
+| A color with a name | Some properties are handed down, and so are your own | Change the look of a site in one place |
+| Photos that fit | Never wider than its box, in a shape you choose | Let any photo behave, before it has arrived too |
+| Rows and columns | Grid lines things up both ways | Divide a page in shares |
+| As many as fit | Say how small a column may get, and the browser counts | Build a gallery that fits any width with one rule |
+| When there's more room | Start narrow, and add in `@media` | Change a layout at the width where the content asks for it |
+| Ask the box, not the screen | `@container` asks what's around a card | Use one card in a wide place and a narrow one |
+| The order you hear | CSS moves the picture, not the Tab key or the voice | Say what `order` does to somebody with a keyboard |
+| Room for other words | Words decide how high a box is, and start and end turn along | Survive long names, translations and bigger text |
+| Stay in view | `sticky` keeps its place, `fixed` gives it away | Keep a header in view without covering a heading |
+| Show where you are | A ring for the keyboard, and room for a thumb | Make focus visible, and links big enough |
+| Checkpoint: Dewi's plants | | Fix a page that only works on its maker's laptop |
+
+What writing it showed, all the agent's picks:
+
+- Six lessons more than planned. Photos, long words and the order you hear are what breaks real pages, and none of them was in the plan. Rows and columns was two ideas: dividing a page, and letting the browser count.
+- Every layout step is checked at a phone's width, a laptop's and right around the breakpoint, and most of them with text twice as big. Several also with other words, or from right to left. That's how a page meets people.
+- The wrong ideas it aims at, each with its own step: the last rule always wins, `!important` fixes it, a breakpoint is the width of a phone, `@media` knows how wide a card is, `order` changes the order for everybody, a box is as high as today's words, `sticky` works without an edge, the focus ring is ugly and can go, and hover is enough.
+- `@media` in `rem` moves along with bigger text here, like in a real browser.
+- Safari and Chrome differ on what a plain button accepts, so a ring made with only `box-shadow` is refused in Safari. That's what people there would see.
+- Left for a later level: `@layer`, nesting, `:has()`, subgrid, `clamp()`, dark mode, motion and `prefers-reduced-motion`.
 
 ### How the web works (new)
 
@@ -621,17 +636,30 @@ What writing it showed, all the agent's picks:
 
 In JavaScript, with nothing but a function that takes a `Request` and gives back a `Response`. That runs on servers today, and it runs here. It fills the hole that real Go servers leave.
 
-**Basic, blocked until the runner waits for promises.** After this you can write an API that answers right, also when the question is wrong.
+**Basic, live.** After this you can write an API that answers right, also when the question is wrong.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A request in, a response out | A server is a function | Answer hello with a 200 |
-| Which door | Method and path pick the code (a route) | Handle a list and one item |
-| Never trust the body | Check before you use it | Send back a 400 that helps |
-| Say what went wrong | Errors have a number and a shape | Give every error the same form |
-| Whose is it | Logged in isn't enough, check the owner | Refuse someone else's order |
-| A page at a time | A list needs a limit and a way to go on | Return the next 20 |
-| Checkpoint: the to-do API | | Build it, and survive five bad requests |
+| A request in, a response out | A server is a function that only knows what's in the request | Answer with text, and with JSON that says it's JSON |
+| Which door | Method and path pick the code (a route), and a GET never saves | Handle a list, one item and a wrong address |
+| Never trust the body | The form isn't the only way in | Send back a 400 that helps, and take only the fields a visitor may decide |
+| Say what went wrong | Errors have a number and one form, and what broke goes in the log | Give the visitor a number, and your team the story |
+| Whose is it | Logged in isn't enough, check the owner | Refuse someone else's order, also on a DELETE |
+| A page at a time | A list needs a limit and a way to go on | Cap the limit, and hand out the next page without showing anything twice |
+| Checkpoint: the chores list | | Write the server for an app that waits, and survive five strange requests |
+
+What writing it showed, all the agent's picks:
+
+- A step sends real requests to the learner's `handle` and prints what came back, like `POST /chores: 400`. So any way to write it passes. `$web.call` in `web-lite.ts` does that, see the README.
+- The order saved twice is in Which door, as a link that saves. What a retry needs is in How the web works Intermediate and isn't repeated.
+- Who's logged in comes from a given `whoIs(request)`. How a login works is in the auth paths, and this one is about what to ask after it. Web attacks picks it up from the other side: finding the check that's missing.
+- 403 and 404 both pass for someone else's thing, because the standard allows both. For a wrong method on a path that exists, 404 and 405 both pass in the checkpoint.
+- `null` is valid JSON, and a check that only catches broken JSON lets it through. It's in the lesson and in the checkpoint.
+- `return await` inside a `try` gets a comment where it first shows up. Without it the catch misses everything that breaks later, and that looks like it works.
+- The lists live in variables, and the text says that a real server forgets those.
+- Wrong ideas it aims at: a GET can't save, the form already checked it, a 200 with an error inside is fine, the whole error helps the visitor, logged in means allowed, the name in the address says who's asking, skipping ten rows gives the next ten.
+
+Sources, checked on 2026-12-28: RFC 9110 (sections 9.1, 9.2.1, 15.5 and 15.6), the Fetch standard for `Request`, `Response` and `Response.json`, OWASP Top 10 2025 (A10), OWASP API Security Top 10 2023 (API1, API3 and API4), and the OWASP cheat sheets on input validation, error handling, logging and authorization.
 
 ### SQL and databases (new)
 
@@ -673,16 +701,22 @@ That's three more than planned (the agent's pick). `AND` with `OR`, `HAVING`, an
 
 Two more than planned (the agent's pick). Many to many is where most first designs go wrong, and "Copy it on purpose" is there because splitting everything is as wrong as splitting nothing.
 
-**Advanced.** After this you can find out why a query is slow and what two users do to each other.
+**Advanced, live.** After this you can find out why a query is slow, and what two users do to each other.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Read the plan | `EXPLAIN` says scan or search | Tell if an index is used |
-| Two columns, one index | The order in an index matters | Order one for a real query |
-| Keep the detail | Window functions total without grouping | Rank sales inside each city |
-| At the same time | Isolation decides what others see | Spot a lost update on a timeline of two people |
-| Change it while it runs | A migration has to work with old code too | Rename a column in safe steps |
-| Checkpoint: the slow report | | Take a report from a scan to a search |
+| Read the plan | `EXPLAIN` says scan or search | Rewrite a query so it can use its index |
+| Two columns, one index | The first column decides what an index is good for | Order one for a real query, and drop one that's too many |
+| The next page | `OFFSET` reads everything it skips | Page by where you were, also when values repeat |
+| Ask once | A hundred quick queries are slow, and one join can count twice | Replace a loop, and get both sums right with `WITH` |
+| Keep the detail | Window functions total without grouping | Rank inside a group, and keep a running total |
+| At the same time | Read, think, write back, and a change is gone | Put the check in the `UPDATE`, or use a version |
+| What others see | Isolation decides how alone you are | Say when Read Committed isn't enough, and what more costs |
+| Wait your turn | A changed row is locked until `COMMIT` | Keep a transaction short and avoid a deadlock |
+| Change it while it runs | A migration has to work with the old code too | Rename a column in safe steps |
+| Checkpoint: the slow report | | Take a report from a scan to a search, and stop two people taking one parcel |
+
+Four more than planned (the agent's pick). Paging and asking once are the two things that make most real pages slow, and no plan shows them. "At the same time" was one lesson and is three now: a lost update, isolation and locks are three ideas. The first five and the checkpoint run on 10,000 orders and real plans. What needs two people at once is a drawing or a timeline, and says so, because one SQLite in one tab has nobody next to it.
 
 ### Git (new)
 
@@ -1105,13 +1139,13 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
 3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic and Intermediate are live. Next to that: Build an API and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
-6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic at the same time.
-7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
+5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic and Intermediate and Build an API Basic are live. Next to that: How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
+6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
+7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps**, live. Next: Git.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
 10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Basic and Intermediate, Deploys.
 
-Left for later, until someone needs them: System design Advanced, SQL Advanced.
+Left for later, until someone needs them: System design Advanced.
 
 That's 25 paths and about 365 lessons with their checkpoints.
