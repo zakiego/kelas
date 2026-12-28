@@ -409,7 +409,10 @@ export function LessonFooter({
         >
           {praised && (
             <>
-              <CheckIcon className="size-4 shrink-0" /> {t.niceWork}
+              {/* On the smallest phones the words need its room, or they end up under
+                  Continue. */}
+              <CheckIcon className="size-4 shrink-0 max-[22.5rem]:hidden" />{" "}
+              {t.niceWork}
             </>
           )}
         </p>
