@@ -67,6 +67,8 @@ const KEPT = [
   /\bnot sold\b/gi,
   /\bsingle point of failure\b/gi,
   /\bwrite skew\b/gi,
+  // What the tiny model of How LLMs work Advanced reads.
+  /“(?:(?:the|is|it|what|color|red|blue|green|black|hat|cup|kite|ball|\.) ?)+”/g,
   /\bEnjoy the show\b/g,
   /\bNot enough cash\b/g,
   /\bYou have mail\b/g,
@@ -190,6 +192,8 @@ function text(b) {
     copies: b.copies?.map((c) => c.say),
     axes: b.visual?.axes,
     kinds: b.visual?.kinds,
+    rows: b.visual?.rows,
+    cols: b.visual?.cols,
     checks: b.look?.checks.map((c) => c.say),
     goal: Array.isArray(b.goal) ? b.goal.map((c) => c.say) : undefined,
   }
@@ -209,7 +213,7 @@ const logic = (b) =>
     needs: String(b.needs?.match),
     work: b.work && { ...b.work, when: 0 },
     copies: b.copies?.map((c) => ({ ...c, say: 0 })),
-    visual: b.visual && { ...b.visual, axes: 0, kinds: 0 },
+    visual: b.visual && { ...b.visual, axes: 0, kinds: 0, rows: 0, cols: 0 },
     options: b.options?.length,
     groups: b.groups?.length,
     items: b.items?.map((i) => i.group),
@@ -489,6 +493,7 @@ for (const [p, path] of english.paths.entries()) {
           "toPay(80, 0) vi.advanceTimersByTime(ms)",
           "(a > 1) & (b == 0) np.where(check, a, b) np.argsort(a)",
           'a[a > 4] DRINKS.index("latte")',
+          "np.concatenate([a, b], axis=1) np.concatenate([K, [new]]) seen[0][1]",
           "np.maximum(0, scores) model.step(picked) back * hidden (2, 1) range(0, 10, 4) rng.normal(0, 0.1, shape) np.zeros((64, 16)) np.zeros((16, 10))",
           '#000 #fff !important normal 3.5rem 14rem break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi" done.has(id) done.add(id) UPDATE Math.min(a, b) promise.finally(go) 2 ** 3'
         )

@@ -1,5 +1,6 @@
 import { withPython } from "../in-code"
 import { definePath } from "../types"
+import { advanced } from "./how-llms-work-advanced"
 import { intermediate } from "./how-llms-work-intermediate"
 import { pythonSteps } from "./how-llms-work-python"
 
@@ -946,6 +947,7 @@ const path = definePath({
       ],
     },
     intermediate,
+    advanced,
   ],
 })
 

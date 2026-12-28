@@ -233,7 +233,8 @@ export type WriteBlock = WriteStep &
     // without files.
     work?: Work
     // Draws where keys land. `start` is what to draw before the first run.
-    visual?: { kind: "buckets"; fn: string; start: string } | Plot | Pictures
+    visual?:
+      { kind: "buckets"; fn: string; start: string } | Plot | Pictures | Grid
     // The same step in Python, for a lesson that can be done in both. See in-code.ts.
     python?: PythonVersion
   }
@@ -312,6 +313,17 @@ export type Pictures = {
   // What the code says each one is, as code that runs after the step's own and gives a
   // list of [answer, chance], one for each picture.
   says?: string
+}
+
+// A table of shares next to the code, darker for more, like who looks at whom. Only in
+// Python.
+export type Grid = {
+  kind: "grid"
+  // What stands in front of every row and above every column.
+  rows: readonly string[]
+  cols: readonly string[]
+  // Code that runs after the step's own and gives a number from 0 to 1 for each square.
+  cells: string
 }
 
 // A step where the answer is a decision about each thing on a list. All the cards are on

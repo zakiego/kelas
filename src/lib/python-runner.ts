@@ -136,17 +136,30 @@ export type PythonDrawing = {
   side?: string
   sides?: string
   says?: string
+  cells?: string
   curves?: string
 }
 
 export async function drawPython(
   src: string,
-  { line, walk, side, sides, says, curves }: PythonDrawing,
+  { line, walk, side, sides, says, cells, curves }: PythonDrawing,
   spots: number[] | number[][],
   { files, numpy = false }: RunOptions = {}
 ) {
   const { drawing } = await ask(
-    { mode: "draw", src, files, line, walk, side, sides, says, curves, spots },
+    {
+      mode: "draw",
+      src,
+      files,
+      line,
+      walk,
+      side,
+      sides,
+      says,
+      cells,
+      curves,
+      spots,
+    },
     2000,
     numpy
   )

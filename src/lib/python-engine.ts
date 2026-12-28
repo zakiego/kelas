@@ -24,6 +24,8 @@ export type PythonRequest = {
       sides?: string
       // Code that gives a list of [answer, chance], one for each picture.
       says?: string
+      // Code that gives a table of numbers from 0 to 1.
+      cells?: string
       // Code that gives a list of curves, each one a list of places.
       curves?: string
       spots: number[] | number[][]
@@ -63,6 +65,7 @@ export type PythonReply = {
     walk: (number | null)[][] | null
     sides: (number | null)[][] | null
     says: (number | null)[][] | null
+    cells: (number | null)[][] | null
     curves: (number | null)[][][] | null
   }
 }
@@ -251,7 +254,7 @@ def number(v):
 
 def draw(ask):
     out, names = execute(ask["src"], ask.get("files") or ())
-    drawing = {"line": [], "walk": None, "sides": None, "says": None, "curves": None}
+    drawing = {"line": [], "walk": None, "sides": None, "says": None, "cells": None, "curves": None}
     if "error" not in out and "stopped" not in out:
         def places(spots):
             return [[number(v) for v in spot] for spot in spots]
@@ -268,6 +271,8 @@ def draw(ask):
                 drawing["sides"] = places(at(x, y) for x, y in spots)
             if ask.get("says"):
                 drawing["says"] = places(eval(ask["says"], names))
+            if ask.get("cells"):
+                drawing["cells"] = places(eval(ask["cells"], names))
             if ask.get("walk"):
                 drawing["walk"] = places(eval(ask["walk"], names))
             if ask.get("curves"):

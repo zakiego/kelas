@@ -73,7 +73,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 6. Add JavaScript: JavaScript Basic
 7. Write real programs: JavaScript Intermediate
 8. Build with LLMs: How LLMs work Intermediate
-9. Look inside: Machine learning Advanced. How LLMs work Advanced comes next
+9. Look inside: Machine learning Advanced, How LLMs work Advanced
 
 This is the one track that starts with Python, because that's the language of machine learning. LLMs Basic comes right after it: everyone has used a chatbot, it needs no math, and its steps can be done in Python. JavaScript waits until the one level that needs it, because half of LLMs Intermediate waits for a model with `await`.
 
@@ -117,7 +117,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Machine learning Intermediate | Machine learning Basic, Python Intermediate |
 | LLMs Intermediate | JavaScript Intermediate, LLMs Basic |
 | Machine learning Advanced | Machine learning Intermediate |
-| LLMs Advanced | Machine learning Advanced |
+| LLMs Advanced | LLMs Basic, Machine learning Advanced |
 
 ## What the steps can teach today
 
@@ -144,7 +144,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` 
 | Go | Yes, with the real Go compiler, 9.6 MB. Goroutines, channels, deadlocks, tests and an HTTP server work. One thread, so no `-race` | Nothing |
 | Python | Yes, in real CPython, with given files, and NumPy (2.2 MB more) on the steps that import it | Nothing |
 | Machine learning | Yes. The `plot` drawing shows points of two or three kinds, a line or borders, and two curves, and `pictures` shows small pictures made of numbers | Nothing |
-| How LLMs work | Yes, with a tiny model in `js` and the real tokens of the `token-lab` step | Nothing |
+| How LLMs work | Yes, with a tiny model in `js`, the real tokens of the `token-lab` step, and for Advanced a small trained transformer in Python with a `grid` that shows who looks where | Nothing |
 
 ## Paths
 
@@ -1273,19 +1273,40 @@ What writing it showed, all the agent's picks:
 
 Advanced can use: `dot`, `size` and `fit` (attention is a dot product), and the desk.
 
-**Advanced.** After this you can explain the inside of a transformer.
+**Advanced, live, in Python only.** After this you can explain the inside of a transformer, and fill in its parts.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Who to look at | Attention mixes in what matters | Compute one row by hand |
-| Ask, match, take | Query, key and value | Say what each one is for |
-| No peeking | A mask hides the words that come later | Say why it can't learn without one |
-| Many looks | Heads look for different things at once | Read two heads |
-| First or last | Positions say where a word stands | Say what gets lost without them |
-| One block, many times | Attention, then a small network, each added to what was there and kept in range | Put the parts in order |
-| From guessing to helping | First lots of text, then examples, then feedback | Say what each stage adds |
-| Why the first word is slow | Reading is parallel, writing is one by one | Explain a slow answer |
-| Checkpoint: a tiny transformer | | Fill in the missing parts of one |
+| Who to look at | Attention mixes in what matters | Compute the shares and the mix, for one word and for all |
+| Ask, match, take | Query, key and value | Write attention from scratch, and say what each one is for |
+| No peeking | A mask hides the words that come later | Say why the model with the better loss writes worse |
+| Many looks | Heads look for different things at once | Read the heads of a trained model |
+| First or last | Places say where a word stands | Say what gets lost without them, and why ours did fine |
+| One block, many times | Attention, then a small network, each added to what was there and kept in range | Run a whole transformer |
+| From guessing to helping | First lots of text, then examples, then feedback | Say what each stage adds, and when not to train at all |
+| Why the first word is slow | Reading is parallel, writing is one by one | Explain a slow answer, and keep keys and values |
+| Checkpoint: a tiny transformer | | Fill in the missing parts of one, and say how far to trust it |
+
+What writing it showed, all the agent's picks:
+
+- It needs Machine learning Advanced and LLMs Basic, and not Intermediate, so nobody has to learn JavaScript for it. A match score is taught again in one line.
+- There's a real tiny transformer in it: 4,864 numbers, 2 blocks with 2 heads, 16 numbers a word, learned places, RMS norm and ReLU. We trained it with PyTorch on 192,000 made-up lists like "hat red . cup blue . cup blue .", 2 to 4 things in random colors, Adam with a rate of 0.01, 3,000 steps of 64 lists, about 15 seconds. One list in five was never trained on. All 4 starts got every color right on those. The numbers are squeezed to one letter each.
+- The first version read "the blue cup", and our story of how it finds the color was wrong. Two reviewers found that on their own: "blue" comes before "cup", so with the mask it can't know whose color it is. So a story about what a model does inside has to be tested by blocking the look it's about, and seeing if the answer breaks. In this one, blocking the colors' look one word back drops it from 100% to about 25%, and that's in the text. This way of finding a color is known from bigger models as an induction head.
+- What the text says about a model with a part left out comes from training it: with one block about half right, without a mask a loss of 0 and 51% right, without places still 100%. That last one was a surprise. The mask gives the order away, and it's a quiz now.
+- It names a color for a thing that isn't on the list with 0.29, so it's guessing, and for a list with the color first it's sure and wrong: 39% right and 77% sure on 4,000 of them. That's the end of the checkpoint, like the moved scans in Machine learning Advanced.
+- Attention isn't called understanding anywhere, and a table of shares isn't called an explanation.
+- Real models differ in the text where it matters: tokens instead of words, dozens of blocks, positions as angles, feedback, and what nobody knows about most heads.
+- Numbers about speed are from a made-up machine.
+
+Sources, checked on 2026-12-28:
+
+- Attention, scaling by the root, heads, places and blocks: Vaswani and others 2017 (arXiv 1706.03762).
+- Attention isn't an explanation, and the answer to that: Jain and Wallace 2019 (arXiv 1902.10186), Wiegreffe and Pinter 2019 (arXiv 1908.04626).
+- Colors that look back at their thing: Olsson and others 2022, "In-context Learning and Induction Heads" (arXiv 2209.11895).
+- Models without places still know the order: Haviv and others 2022 (arXiv 2203.16634). Positions as angles: Su and others 2021 (arXiv 2104.09864).
+- Heads that can be left out: Michel, Levy and Neubig 2019 (arXiv 1905.10650), Voita and others 2019 (arXiv 1905.09418).
+- Adding instead of replacing: He and others 2015 (arXiv 1512.03385). The norm: Zhang and Sennrich 2019 (arXiv 1910.07467).
+- Examples and feedback: Ouyang and others 2022 (arXiv 2203.02155). Agreeing too fast: Sharma and others 2023 (arXiv 2310.13548).
 
 Prices and model names change every month, so lessons use made-up ones and say so.
 
@@ -1310,6 +1331,6 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic and Intermediate are live. **The `docker` steps** and Docker and deploys Basic are live.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Web attacks Intermediate is live.
 9. **Real Go.** Live, and Go Basic too. Next: Go Intermediate and Advanced.
-10. **Going deep.** JavaScript Advanced and Machine learning Advanced are live. How LLMs work Advanced, Algorithms Intermediate and Advanced. System design is live in all three levels.
+10. **Going deep.** JavaScript Advanced, Machine learning Advanced and How LLMs work Advanced are live. Algorithms Intermediate and Advanced. System design is live in all three levels.
 
 That's 25 paths and about 365 lessons with their checkpoints.

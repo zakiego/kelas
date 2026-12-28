@@ -214,7 +214,10 @@ export const tracks = [
       },
       {
         title: "Look inside",
-        parts: [{ path: "machine-learning", levels: ["advanced"] }],
+        parts: [
+          { path: "machine-learning", levels: ["advanced"] },
+          { path: "how-llms-work", levels: ["advanced"] },
+        ],
       },
     ],
   },
