@@ -40,10 +40,17 @@ const HEAP = `${SWAP}\n\n${ADD}\n\n${TAKE}`
 // Roads from a place, with their length. The way over the bridge is shorter than the
 // straight one.
 const ROADS = `const roads = new Map()
-roads.set("home", [{ to: "park", km: 5 }, { to: "bridge", km: 2 }])
-roads.set("bridge", [{ to: "park", km: 2 }, { to: "school", km: 8 }])
-roads.set("park", [{ to: "school", km: 3 }])
-roads.set("school", [])`
+for (const place of ["home", "park", "bridge", "school"]) roads.set(place, [])
+
+function road(a, b, km) {
+  roads.get(a).push({ to: b, km: km })
+  roads.get(b).push({ to: a, km: km })
+}
+road("home", "park", 5)
+road("home", "bridge", 2)
+road("bridge", "park", 2)
+road("bridge", "school", 8)
+road("park", "school", 3)`
 const NEAREST = `function nearest(far, done) {
   let best = null
   for (const place of far.keys()) {
@@ -63,7 +70,7 @@ const DISTANCES = `function distances(roads, start) {
 
 // Every level needs the one below it twice, so asking again and again doubles the work
 // 20 times.
-const LAYERS = `parts.set("p0", { price: 1, needs: [] })
+const LAYERS = `parts.set("p0", { price: 0, needs: [] })
 for (let i = 1; i <= 20; i++) {
   parts.set(\`p\${i}\`, { price: 0, needs: [\`p\${i - 1}\`, \`p\${i - 1}\`] })
 }`
@@ -82,14 +89,14 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "One in, one out",
-          body: "Which 30 days sold the most? Adding up 30 days for every start is a loop in a loop, and most of it is the same work: two windows next to each other share 29 days. So put a frame around the first 30 and move it a day at a time. One day comes in, one goes out, and the total stays right.",
+          body: "Which 30 days sold the most? Adding up 30 days for every start is fine for a few years. For a million it's a slow loop in a loop, and nearly all the same work. So put a frame around the first ones and slide it: one comes in on the right, one drops out on the left. That's a sliding window.",
           figure: "window",
         },
         {
           kind: "write",
           title: "The best stretch",
           prompt:
-            "`bestTotal` finds the highest total of `size` days in a row. The first window is added up already. Write what happens when the frame moves, so day `i` comes in. We count the steps for 1,000 days and a window of 100",
+            "`bestTotal` finds the highest total of `size` days in a row. The first window is added up already, in cents, because totals of decimals drift. Write what happens when the frame moves, so day `i` comes in. We count the steps for 1,000 days and a window of 100",
           lang: "js",
           before:
             "function bestTotal(days, size) {\n  let sum = 0\n  for (const day of days.slice(0, size)) sum = sum + day\n  let best = sum\n  let i = size\n  while (i < days.length) {",
@@ -123,7 +130,7 @@ export const advanced = defineLevel({
           },
           hints: [
             "You have the total of the last window. What's different in the new one?",
-            "One day came in at the front, days[i]. The one that dropped out stood `size` places before it",
+            "One day came in on the right, days[i]. The one that dropped out on the left stood size places before it",
             "Add days[i] to sum and take off days[i - size]. When sum is over best, keep it",
           ],
         },
@@ -131,7 +138,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Too many requests",
           prompt:
-            "An API lets each client in 3 times per 60 seconds. `times` has the moments it said yes, and `first` is the oldest one that still counts. Write the inside of `allow`: let go of what's 60 seconds old or more, then say `true` and remember `now`, or say `false`",
+            "An API lets each client in 3 times per 60 seconds. `times` has the moments it said yes, and `first` is the slot of the oldest one that still counts. Write the inside of `allow`: let go of what's 60 seconds old or more, then say `true` and remember `now`, or say `false`",
           lang: "js",
           before:
             "const LIMIT = 3\nconst times = []\nlet first = 0\n\nfunction allow(now) {",
@@ -152,7 +159,7 @@ export const advanced = defineLevel({
           ],
           hints: [
             "It's a window again, only now it's 60 seconds wide and not a number of items",
-            "First move the back edge: which moments don't count anymore? What's left is times.length - first",
+            "First move the left edge: which moments don't count anymore? What's left is times.length - first",
             "While times[first] <= now - 60, make first 1 bigger. If LIMIT or more are left, return false. If not, push now and return true",
           ],
         },
@@ -173,7 +180,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "As much as fits",
           prompt:
-            "A chatbot reads at most `room` words. `longest` says how many messages in a row can fit. Day by day the window grows at the end. Write what happens after message `to` came in: while it's too much, let go at the front, and then see if this is the longest so far",
+            "You drive for `room` minutes. What's the longest run of songs from your playlist that fits? Song by song, the window grows on the right. Write what happens after song `to` came in: when it's too much, let go on the left, and then see if this is the longest run so far",
           lang: "js",
           before:
             "function longest(sizes, room) {\n  let sum = 0\n  let from = 0\n  let best = 0\n  let to = 0\n  while (to < sizes.length) {\n    sum = sum + sizes[to]",
@@ -184,7 +191,7 @@ export const advanced = defineLevel({
           expected: "3",
           cases: [
             {
-              when: "one message is too big on its own",
+              when: "one song is too long on its own",
               after:
                 "    to = to + 1\n  }\n  return best\n}\n\nconsole.log(longest([9, 1, 1, 9], 5))",
               expected: "2",
@@ -197,7 +204,7 @@ export const advanced = defineLevel({
             },
           ],
           work: {
-            when: "1,000 messages",
+            when: "1,000 songs",
             data: "const many = Array.from({ length: 1000 }, () => 1)",
             after:
               "    to = to + 1\n  }\n  return best\n}\n\nconsole.log(longest(many, 300))",
@@ -206,8 +213,8 @@ export const advanced = defineLevel({
             most: 6000,
           },
           hints: [
-            "The frame isn't always as wide now. It can grow at one end and shrink at the other",
-            "One message can be so big that several have to go. So is that an if or a while? And from slot 2 up to slot 4, how many is that?",
+            "The frame isn't always as wide now. It grows on the right and shrinks on the left. That only works because no song is shorter than 0 minutes",
+            "One song can be so long that several have to go. And from slot 2 up to slot 4, how many is that?",
             "While sum > room: take sizes[from] off sum and make from 1 bigger. Then to - from + 1 is how many fit",
           ],
         },
@@ -265,13 +272,13 @@ export const advanced = defineLevel({
             "Your count says 1,023 moves for 1,000 items, about one each. Someone wants to waste less room and makes space for only 10 more each time. About how many moves for 1,000 items?",
           options: ["10,000", "50,000", "1,100"],
           answer: 1,
-          why: "Now it moves 99 times, and each time a bit more: 10, 20, 30, up to 990. That adds up to 49,500, and for twice the items it's four times as much. It's doubling that makes moves rare",
+          why: "Now it moves 99 times, and each time a bit more: 10, 20, 30, up to 990. That adds up to 49,500, and for twice the items it's four times as much. Moves only get rare when the room grows by a factor, like doubling",
         },
         {
           kind: "write",
           title: "The hidden move",
           prompt:
-            "This function puts all items of all pages in one list. The old line, in the comment, was right, but it copied everything so far for every page. Write the inside of the loop so nothing is copied twice. We count the steps for 1,000 pages",
+            "This function puts all items of all pages in one list. The old line, in the comment, was right, but it copied everything so far for every page. With 10,000 pages of 20 that takes seconds. Write the new line, so nothing is copied twice. We count the steps for 1,000 pages",
           lang: "js",
           before:
             "function collect(pages) {\n  let all = []\n  for (const page of pages) {\n    // it was: all = [...all, ...page]",
@@ -303,11 +310,12 @@ export const advanced = defineLevel({
         {
           kind: "quiz",
           title: "Where it still hurts",
-          question: "For which of these is quick on average not good enough?",
+          question:
+            "`push` is quick on average. For which of these is that not good enough?",
           options: [
             "A report that adds a million rows and runs at night",
             "A shop that remembers which products you looked at",
-            "Software in a car that has to react within 5 milliseconds, every time",
+            "Software in a car that has 5 milliseconds to react to the brake",
           ],
           answer: 2,
           why: "Amortized says the total is fine, not every single step. If one slow push comes at the wrong moment, the car is late. There you make enough room up front. For the other two, only the total counts",
@@ -355,7 +363,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Climb up",
           prompt:
-            "A heap fits in a plain array, level by level: `above` is the slot of the one above `i`. A new number starts at the end. Write one step of the climb: stop when the one above isn't bigger. Otherwise `swap` the two and go on from there",
+            "A heap fits in a plain array, level by level: slot 0 has 1 and 2 below it, slot 1 has 3 and 4, slot 2 has 5 and 6. So `above` is the slot of the one above `i`. A new number starts at the end. Write one step of the climb: stop when the one above isn't bigger. Otherwise `swap` the two and go on from there",
           lang: "js",
           before: `${SWAP}\n\n${ADD_START}`,
           after:
@@ -388,7 +396,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Sink down",
           prompt:
-            "`take` gives back the top. The last one takes its place, and sinks until nobody below is smaller. `left` and `right` are the two below `i`, if they exist. Write the two checks, so `smallest` is the slot with the smallest of the three",
+            "`take` gives back the top. The last one takes its place, and sinks until nobody below is smaller. `left` and `right` are the two below `i`, if they exist: for slot 1 that's 3 and 4. `while (true)` goes on until something returns. Write the two checks, so `smallest` is the slot with the smallest of the three",
           lang: "js",
           fold: SWAP,
           before: `${SWAP}\n\n${TAKE_START}`,
@@ -416,7 +424,7 @@ export const advanced = defineLevel({
         },
         {
           kind: "write",
-          title: "The ten best, live",
+          title: "The best ones, live",
           prompt:
             "Scores come in all day, and the screen shows the `k` highest. Keep only those in `heap`, so the lowest of them is on top. Write what happens with one `score`. `add` and `take` are yours. We count the steps for 2,000 scores",
           lang: "js",
@@ -436,13 +444,13 @@ export const advanced = defineLevel({
             },
           ],
           work: {
-            when: "2,000 scores and 10 places",
+            when: "2,000 scores and 100 places",
             data: "const many = Array.from({ length: 2000 }, (_, i) => (i * 7919) % 2003)",
             after:
-              "  }\n  return heap.sort((a, b) => b - a)\n}\n\nconsole.log(best(many, 10)[0])",
+              "  }\n  return heap.sort((a, b) => b - a)\n}\n\nconsole.log(best(many, 100)[0])",
             expected: "2002",
-            enough: 2262,
-            most: 30000,
+            enough: 5348,
+            most: 40000,
           },
           hints: [
             "At first there's room for everyone. After that, a new score has to beat somebody. Whom?",
@@ -452,13 +460,13 @@ export const advanced = defineLevel({
         },
         {
           kind: "quiz",
-          title: "No heap needed",
+          title: "Ten out of 3,000",
           question:
             "JavaScript has no heap built in. You need the ten most expensive of 3,000 products, once, when the page opens. What do you do?",
           options: [
             "Write a heap, it takes fewer steps than sorting",
             "Sort them and take the first ten",
-            "Go past the list ten times for the next highest",
+            "Go through the list ten times for the next highest",
           ],
           answer: 1,
           why: "Sorting 3,000 products takes about a millisecond and one line. A heap pays off when things keep coming in and you need the next one again and again, or when they don't all fit in memory",
@@ -479,49 +487,9 @@ export const advanced = defineLevel({
         },
         {
           kind: "write",
-          title: "Is this way shorter",
-          prompt:
-            "`far` leads from a place to its shortest way so far, in km. You're at `here`, and that one is final. Write what happens for each `road` from here: work out how far `road.to` is this way, and keep it when the place is new or this is shorter",
-          lang: "js",
-          fold: `${ROADS}\n\n${NEAREST}`,
-          before: `${ROADS}\n\n${NEAREST}\n\n${DISTANCES}`,
-          after:
-            '    }\n    here = nearest(far, done)\n  }\n  return far\n}\n\nconst far = distances(roads, "home")\nconsole.log(far.get("park"), far.get("school"))',
-          solution:
-            "      const km = far.get(here) + road.km\n      if (!far.has(road.to) || km < far.get(road.to)) far.set(road.to, km)",
-          expected: "4 7",
-          cases: [
-            {
-              when: "you start at the bridge",
-              after:
-                '    }\n    here = nearest(far, done)\n  }\n  return far\n}\n\nconst far = distances(roads, "bridge")\nconsole.log(far.get("school"), far.has("home"))',
-              expected: "5 false",
-            },
-          ],
-          hints: [
-            "The way to the next place is the way to here, and then this road",
-            "There may be a number already, from another way. When does the new one win?",
-            "Put far.get(here) + road.km in a const. If far doesn't have road.to, or the new number is lower, set it",
-          ],
-        },
-        {
-          kind: "quiz",
-          title: "Done too early",
-          question:
-            "Someone wants to save time and stops as soon as school has a number in `far`. In the picture, school first got a 10. What's wrong with stopping there?",
-          options: [
-            "Nothing, the first number is always the shortest",
-            "That number can still get lower, it's only final when school is the nearest one left",
-            "You always have to visit every place in the city first",
-          ],
-          answer: 1,
-          why: "10 was the way over the bridge. Over the park it turned into 7. You may stop early, but only when it's school's turn. By then every other place left is at least as far",
-        },
-        {
-          kind: "write",
           title: "Who's next",
           prompt:
-            "Write the inside of the loop in `nearest`: of all places in `far` that aren't `done`, `best` has to end on the one with the lowest number. `far.keys()` goes through the places",
+            "Write the inside of the loop in `nearest`: of all places in `far` that aren't `done`, `best` has to end on the one with the lowest number. `far.keys()` goes through the places, and `continue` skips to the next one",
           lang: "js",
           before:
             "function nearest(far, done) {\n  let best = null\n  for (const place of far.keys()) {",
@@ -537,12 +505,65 @@ export const advanced = defineLevel({
                 '  }\n  return best\n}\n\nconst far = new Map()\nfar.set("home", 0)\nconst done = new Set()\ndone.add("home")\nconsole.log(nearest(far, done))',
               expected: "null",
             },
+            {
+              when: "a place that's done comes last",
+              after:
+                '  }\n  return best\n}\n\nconst far = new Map()\nfar.set("lake", 9)\nfar.set("park", 5)\nfar.set("home", 0)\nconst done = new Set()\ndone.add("home")\nconsole.log(nearest(far, done))',
+              expected: "park",
+            },
           ],
           hints: [
             "It's the search for the lowest price again, with one rule on top",
             "Skip who's done. `continue` jumps to the next round. And the first one you see has nobody to beat yet",
             "If done has the place, continue. If best is null, or far.get(place) < far.get(best), best becomes place",
           ],
+        },
+        {
+          kind: "write",
+          title: "Is this way shorter",
+          prompt:
+            "`far` leads from a place to its shortest way so far, in km. You're at `here`, and that one is final. Write what happens for each `road` from here: work out how far `road.to` is this way, and keep it when the place is new or this is shorter",
+          lang: "js",
+          fold: NEAREST,
+          before: `${NEAREST}\n\n${ROADS}\n\n${DISTANCES}`,
+          after:
+            '    }\n    here = nearest(far, done)\n  }\n  return far\n}\n\nconst far = distances(roads, "home")\nconsole.log(far.get("park"), far.get("school"))',
+          solution:
+            "      const km = far.get(here) + road.km\n      if (!far.has(road.to) || km < far.get(road.to)) far.set(road.to, km)",
+          expected: "4 7",
+          cases: [
+            {
+              when: "you start at the bridge",
+              after:
+                '    }\n    here = nearest(far, done)\n  }\n  return far\n}\n\nconst far = distances(roads, "bridge")\nconsole.log(far.get("school"), far.get("home"))',
+              expected: "5 2",
+            },
+            {
+              when: "the short road comes first and a detour later",
+              before: `${NEAREST}\n\nconst roads = new Map()\nroads.set("a", [{ to: "b", km: 1 }, { to: "c", km: 2 }])\nroads.set("b", [{ to: "c", km: 5 }])\nroads.set("c", [])\n\n${DISTANCES}`,
+              after:
+                '    }\n    here = nearest(far, done)\n  }\n  return far\n}\n\nconst far = distances(roads, "a")\nconsole.log(far.get("b"), far.get("c"))',
+              expected: "1 2",
+            },
+          ],
+          hints: [
+            "The way to the next place is the way to here, and then this road",
+            "There may be a number already, from another way. When does the new one win?",
+            "Put far.get(here) + road.km in a const. If far doesn't have road.to, or the new number is lower, set it",
+          ],
+        },
+        {
+          kind: "quiz",
+          title: "When can you stop",
+          question:
+            "Someone wants to save time and stops as soon as school has a number in `far`. In the picture, school first got a 10. What's wrong with stopping there?",
+          options: [
+            "Nothing, because the first way there is the shortest",
+            "The number can still get lower",
+            "The other places in the city don't have a number yet",
+          ],
+          answer: 1,
+          why: "10 was the way over the bridge. Over the park it turned into 7. You may stop early, but only when it's school's turn, as the nearest one left. By then every other place left is at least as far",
         },
         {
           kind: "sort",
@@ -552,14 +573,14 @@ export const advanced = defineLevel({
           groups: ["Ring by ring", "Nearest first"],
           items: [
             {
-              text: "The fewest clicks from one page of a website to another",
+              text: "The shortest chain of friends between you and a stranger",
               group: 0,
-              why: "Every click counts the same, so there's nothing to weigh",
+              why: "Every friend in between counts the same, so there's nothing to weigh",
             },
             {
               text: "The cheapest trip from Jakarta to Oslo, with as many stopovers as you like",
               group: 1,
-              why: "What you add up is money, and every flight has another price",
+              why: "What you add up is money, and every flight has its own price",
             },
             {
               text: "The quickest way for data through a network where some cables are slow",
@@ -578,6 +599,19 @@ export const advanced = defineLevel({
             },
           ],
           hint: "Does every step count the same, or does each have its own cost?",
+        },
+        {
+          kind: "quiz",
+          title: "A bigger map",
+          question:
+            "`nearest` walks past every place, once for each place. With 1,000 crossings that's done in no time. Now the map gets 40,000 of them, and it takes seconds. What helps?",
+          options: [
+            "Going ring by ring first, to skip the places far away",
+            "Keeping the places in a heap, with the nearest on top",
+            "Writing down what nearest gives back, to use it again",
+          ],
+          answer: 1,
+          why: "You need the next smallest again and again while numbers keep coming in, and that's what a heap is for. Walking past all of them makes it O(n²). With a heap it's about log n for each road. For a small map the plain loop is fine",
         },
         {
           kind: "quiz",
@@ -603,7 +637,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "Socks before shoes",
-          body: "You can't put on shoes before socks, but it doesn't matter when the hat comes. A build tool has the same problem with files, a spreadsheet with cells. Start with everything that waits for nothing. When something is done, cross it off everywhere. Whoever waits for nothing now is next. That's a topological sort, and it takes one step for each arrow.",
+          body: "You can't put on shoes before socks, but it doesn't matter when the hat comes. Draw an arrow from socks to shoes: a graph. Build tools and spreadsheets use one. Start with whatever waits for nothing. When something is done, cross it off everywhere. Whoever waits for nothing now is next. That's a topological sort: one step for each thing and each arrow.",
           code: {
             lang: "js",
             src: 'const tasks = [\n  { name: "shoes", needs: ["socks", "pants"] },\n  { name: "socks", needs: [] },\n  { name: "pants", needs: [] },\n  { name: "hat", needs: [] },\n]',
@@ -679,7 +713,7 @@ export const advanced = defineLevel({
           kind: "essay",
           title: "The cell that needs itself",
           question:
-            'In a spreadsheet, A1 is B1 + 1, and B1 is A1 * 2. The program says "circular reference" and shows no number. A colleague thinks the program is too stupid to work it out. Explain why it can\'t pick an order, and how it can tell without trying forever.',
+            'In a spreadsheet, A1 is B1 + 1, and B1 is A1 + 1. The program says "circular reference" and shows no number. A colleague thinks the program is too stupid to work it out. Explain why it can\'t pick an order, and how it can tell without trying forever.',
           points: [
             "A1 has to wait for B1 and B1 has to wait for A1, so neither can be worked out first",
             "The program works out every cell that waits for nothing, crosses it off, and goes on. When cells are left but none of them is free, they wait for each other in a circle",
@@ -698,7 +732,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "The same screw again",
-          body: "What does a bike cost? Add up its parts. A wheel has parts too, so the function calls itself. But many parts need the same screw, and it gets worked out every time. With parts in parts in parts, that explodes. So write each answer down the first time, and look there first. That's memoization, the first half of dynamic programming.",
+          body: "What does a bike cost? Add up its parts. A wheel has parts too, so the function calls itself. But many parts need the same screw, and it gets worked out every time. With parts in parts in parts, that explodes. So write each answer down the first time, and look there first. That's memoization, one of two ways to do dynamic programming.",
           code: {
             lang: "js",
             src: 'const parts = new Map()\nparts.set("screw", { price: 1, needs: [] })\nparts.set("wheel", { price: 20, needs: ["screw", "screw"] })\nparts.set("bike", { price: 50, needs: ["wheel", "wheel", "screw"] })',
@@ -708,7 +742,7 @@ export const advanced = defineLevel({
           kind: "quiz",
           title: "How bad is it",
           question:
-            "A machine has 30 layers. Each layer needs the one below it twice. Without writing anything down, how often is the bottom part worked out?",
+            "A machine has 30 layers on top of one screw. Each layer needs what's right below it twice. Without writing anything down, how often is the screw worked out?",
           options: ["60 times", "About a billion times", "900 times"],
           answer: 1,
           why: "Every layer doubles it: 2, 4, 8, and after 30 layers 1,073,741,824. There are only 31 different answers, though. So write them down, and 31 is enough",
@@ -740,7 +774,7 @@ export const advanced = defineLevel({
             data: `const parts = new Map()\n${LAYERS}\nconst saved = new Map()`,
             before: "function cost(name) {",
             after: '}\n\nconsole.log(cost("p20"))',
-            expected: "1048576",
+            expected: "0",
             enough: 81,
             most: 500,
           },
@@ -810,7 +844,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "The biggest coin first",
-          body: "Pay 6 with as few coins as you can. Taking the biggest that fits is called greedy, and with real money it usually works. But coins of 1, 3 and 4 give 4, 1, 1, and 3, 3 is better. So build it up from 1. The best for 6 is one coin more than the best for 5, 3 or 2.",
+          body: "Pay 6 with few coins. Always taking the biggest is called greedy, and with real money it usually works. But with 1, 3 and 4 you get 4 + 1 + 1, and 3 + 3 is better. So build a table from small to big: 6 takes one more than 5, 3 or 2. That's the other way to do dynamic programming.",
           figure: "coins",
         },
         {
@@ -866,11 +900,11 @@ export const advanced = defineLevel({
             "The cashier wants the coins, not their number. `last` has a slot for every amount, with the last coin of the best way to pay it. Write the inside of `pay`: go back from `amount` to 0, and give back the coins you pass",
           lang: "js",
           before:
-            "// the last coin for 0, 1, 2 ... 7, with coins of 1, 3 and 4\nconst last = [0, 1, 1, 3, 4, 4, 3, 4]\n\nfunction pay(amount) {",
+            "// the last coin for 0, 1, 2 ... 7, with coins of 1, 3 and 4\nconst last = [0, 1, 1, 3, 4, 1, 3, 3]\n\nfunction pay(amount) {",
           after: "}\n\nconsole.log(pay(6))\nconsole.log(pay(7))",
           solution:
             "  const coins = []\n  while (amount > 0) {\n    coins.push(last[amount])\n    amount = amount - last[amount]\n  }\n  return coins",
-          expected: "[3,3]\n[4,3]",
+          expected: "[3,3]\n[3,4]",
           cases: [
             {
               when: "there's nothing to pay",
@@ -880,7 +914,7 @@ export const advanced = defineLevel({
             {
               when: "it's 5",
               after: "}\n\nconsole.log(pay(5))",
-              expected: "[4,1]",
+              expected: "[1,4]",
             },
           ],
           hints: [
@@ -919,7 +953,7 @@ export const advanced = defineLevel({
             {
               text: "As few trucks as possible for all boxes: put each box in the first truck with room",
               group: 1,
-              why: "Small boxes can fill up the early trucks, so two big ones that would fit together don't get a place",
+              why: "Trucks for 10, boxes of 4, 4, 6 and 6. The two fours share a truck, and then each six needs its own",
             },
           ],
           hint: "Look for a small example where the first pick gets in the way of something better",
@@ -930,12 +964,12 @@ export const advanced = defineLevel({
           question:
             "Your function works out every amount up to the one you want. For 6 that's nothing. For which job would you not use it like this?",
           options: [
-            "Prices up to 500, with 8 kinds of coins",
-            "An amount of 90,000,000,000, with 12 kinds of notes",
-            "10,000 customers who all pay less than 500",
+            "1,000,000 customers who each get less than 500 back",
+            "One payment of 90 million, exact to the cent",
+            "Prices up to 10,000, in a country with 40 kinds of coins",
           ],
           answer: 1,
-          why: "It fills a list with one slot for each amount, and 90 billion slots don't fit in memory. The other two are small, and for the customers you need the list only once. It's quick when the numbers themselves stay small",
+          why: "It makes one slot for each amount, and 90 million in cents is 9 billion slots. That doesn't fit in memory. For the customers one small table is enough, and 10,000 times 40 is only 400,000 steps. It's quick when the amounts stay small",
         },
       ],
     },
@@ -948,7 +982,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "Every order of 20 stops",
-          body: "A courier has 20 stops. Which order is the shortest? You could try them all, but there are 2,432,902,008,176,640,000. Nobody knows a quick way that always finds the best one, and many planning problems are like this. So take a simple rule, like always the nearest stop next, and make the result a bit better as long as you have time.",
+          body: "A courier has 20 stops. Which order is the shortest? There are 2,432,902,008,176,640,000, so trying them all is out. Cleverer ways can still prove the best for 20, but nobody knows one that stays quick as the stops grow. Such problems are called NP-hard. So often you take a simple rule, like the nearest stop next, and improve that until small changes don't help.",
           figure: "route",
         },
         {
@@ -964,7 +998,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "The nearest stop next",
           prompt:
-            "`left` are the stops that still have to be done, and `km` gives the distance between two. Write the part that picks: `next` has to be the stop in `left` that's nearest to `here`",
+            "`left` are the stops that still have to be done, and `km` gives the distance between two. Write the part that picks: `next` has to be the stop in `left` that's nearest to `here`. The line with `filter` below makes a new list without the one you picked. `Math.abs` drops a minus sign",
           lang: "js",
           before:
             "function km(a, b) {\n  return Math.abs(a - b)\n}\n\nfunction plan(start, stops) {\n  let left = stops\n  let here = start\n  const route = []\n  while (left.length > 0) {",
@@ -997,10 +1031,10 @@ export const advanced = defineLevel({
           kind: "write",
           title: "A little better each time",
           prompt:
-            "The route from the last step went 11, 8, 1, 16, and that's 26 km. Now improve it: turn a piece of it around and keep that only when it's shorter. `turned` makes such a route. Write what happens for one `other`, and set `better` when it helped, so the search goes on",
+            "The route from the last step went 11, 8, 1, 16, and that's 26 km. Now improve it: turn a piece of it around and keep that only when it's shorter. `turned` makes such a route, with the slots `i` to `j` the other way around. People call this 2-opt. Write what happens for one `other`, and set `better` when it helped, so the search goes on",
           lang: "js",
           before:
-            "function lengthOf(start, route) {\n  let total = 0\n  let here = start\n  for (const stop of route) {\n    total = total + Math.abs(here - stop)\n    here = stop\n  }\n  return total\n}\n\nfunction turned(route, i, j) {\n  const piece = route.slice(i, j + 1).reverse()\n  return [...route.slice(0, i), ...piece, ...route.slice(j + 1)]\n}\n\nfunction improve(start, first) {\n  let route = first\n  let better = true\n  while (better) {\n    better = false\n    for (const i of route.keys()) {\n      for (const j of route.keys()) {\n        const other = turned(route, i, j)",
+            "function lengthOf(start, route) {\n  let total = 0\n  let here = start\n  for (const stop of route) {\n    total = total + Math.abs(here - stop)\n    here = stop\n  }\n  return total\n}\n\nfunction turned(route, i, j) {\n  const piece = route.slice(i, j + 1).reverse()\n  return [...route.slice(0, i), ...piece, ...route.slice(j + 1)]\n}\n\nfunction improve(start, first) {\n  let route = first\n  let better = true\n  while (better) {\n    better = false\n    for (const i of route.keys()) {\n      for (const j of route.keys()) {\n        if (j <= i) continue\n        const other = turned(route, i, j)",
           after:
             "      }\n    }\n  }\n  return route\n}\n\nconst route = improve(10, [11, 8, 1, 16])\nconsole.log(route, lengthOf(10, route))",
           solution:
@@ -1013,6 +1047,18 @@ export const advanced = defineLevel({
                 "      }\n    }\n  }\n  return route\n}\n\nconsole.log(improve(0, [1, 2, 3]))",
               expected: "[1,2,3]",
             },
+            {
+              when: "one round of changes isn't enough",
+              after:
+                "      }\n    }\n  }\n  return route\n}\n\nconsole.log(improve(10, [1, 16, 8, 11]))",
+              expected: "[16,11,8,1]",
+            },
+            {
+              when: "it gets stuck at 23 km, though 19 is possible",
+              after:
+                "      }\n    }\n  }\n  return route\n}\n\nconst stuck = improve(10, [8, 5, 1, 13, 15])\nconsole.log(stuck, lengthOf(10, stuck))",
+              expected: "[8,5,1,13,15] 23",
+            },
           ],
           hints: [
             "You have two routes. When is the other one worth it?",
@@ -1024,7 +1070,7 @@ export const advanced = defineLevel({
           kind: "quiz",
           title: "How much is left to win",
           question:
-            "Your route is 52 km. You also worked out that no route at all can be under 50 km, because every stop has a nearest road that you need anyway. What does that tell you?",
+            "Your route is 52 km. Finding the best one takes too long, but a solver could prove that no route at all is under 50 km. What does that tell you?",
           options: [
             "There's a route of 50 km, keep looking",
             "Your route is the best one",
@@ -1037,13 +1083,13 @@ export const advanced = defineLevel({
           kind: "essay",
           title: "The best one, please",
           question:
-            'Your boss reads that your program plans 40 stops with "a good enough route". They write: "I pay for the best route. Let it run overnight if you have to." Explain why a night doesn\'t help, and what you offer instead.',
+            'Your program plans 40 stops with "a good enough route". Your boss writes: "I pay for the best route. Then let it try every order tonight." Explain why a night isn\'t enough for that, and what you offer instead.',
           points: [
-            "With 40 stops there are far too many orders to try, and every extra stop multiplies the work, so a night or a faster computer hardly changes anything",
-            "A simple rule plus small improvements gives a short route quickly, and you can say how good it is, for example by comparing it with today's route or with a length nobody can beat",
+            "Trying every order of 40 stops is out of reach, because each extra stop multiplies the number of orders, so a night or a faster computer hardly changes anything",
+            "Offer something that doesn't try them all: a simple rule plus small improvements, or a ready-made solver, and say how good the route is, for example next to today's route or to a length nobody can beat",
           ],
           sample:
-            "A night isn't nearly enough. Ten stops have about 3.6 million orders, and with every extra stop that gets multiplied again. With 40 stops all the computers in the world wouldn't get through them. What I can do is start with the nearest stop each time and then keep turning pieces around as long as the route gets shorter. That takes a second. And I can show you what you get: it's 15 percent shorter than what we drive now, and I can work out how much there could still be to win at most.",
+            "Trying every order won't be done tonight, or in a million years. Ten stops have about 3.6 million orders, and every extra stop multiplies that again. What I can do is start with the nearest stop each time, and then keep turning pieces around as long as the route gets shorter. That takes a second, and I can show you how much shorter it is than what we drive now. If you really want the best one, there are solvers that find it without trying every order. For 40 stops that often works, for a thousand it gets hard. Let's first see how much there's still to win.",
         },
       ],
     },
@@ -1057,7 +1103,7 @@ export const advanced = defineLevel({
         {
           kind: "read",
           title: "Dodi's cargo bike",
-          body: "Dodi delivers parcels by cargo bike. The city map is a list of roads with their lengths. In the morning he wants a short round for his parcels. During the day new ones come in, and some are urgent. Until now he planned it all by hand. You build his planner, and then you explain to him why it works the way it does.",
+          body: "Dodi delivers parcels by cargo bike. The map is a list of roads with their lengths. In the morning he wants a short route. Some have to wait for others: he needs the key from one place before he can deliver at the next. Until now he planned it all by hand. You build his planner, and then explain it to him.",
         },
         {
           kind: "write",
@@ -1115,47 +1161,76 @@ export const advanced = defineLevel({
         },
         {
           kind: "write",
-          title: "A first round",
+          title: "First the key",
           prompt:
-            "Write the inside of `plan`: give back the `stops` in a good order. From where Dodi is, always go to the nearest stop he hasn't done. `stops` itself stays as it is",
+            "Some stops wait for others. `waits` says for how many, `frees` who waits for a stop, and `ready` has the ones that can go now. Write the rest of `inOrder`: an order in which nobody goes too early. When stops wait for each other in a circle, give back `stuck`",
           lang: "js",
           before:
-            "function kmBetween(a, b) {\n  return Math.abs(a - b)\n}\n\nfunction plan(start, stops) {\n  let left = stops\n  let here = start\n  const route = []",
+            "function inOrder(stops) {\n  const waits = new Map()\n  const frees = new Map()\n  const ready = []\n  for (const stop of stops) frees.set(stop.name, [])\n  for (const stop of stops) {\n    waits.set(stop.name, stop.after.length)\n    for (const first of stop.after) frees.get(first).push(stop.name)\n    if (stop.after.length === 0) ready.push(stop.name)\n  }\n  let turn = 0",
           after:
-            "}\n\n// stops along one long road, at these kilometers\nconst stops = [1, 16, 8, 11]\nconsole.log(plan(10, stops), stops.length)",
+            '}\n\nconst stops = [\n  { name: "flat 3", after: ["key", "bakery"] },\n  { name: "bakery", after: [] },\n  { name: "key", after: [] },\n  { name: "office", after: ["flat 3"] },\n]\nconsole.log(inOrder(stops))',
           solution:
-            "  while (left.length > 0) {\n    let next = left[0]\n    for (const stop of left) {\n      if (kmBetween(here, stop) < kmBetween(here, next)) next = stop\n    }\n    route.push(next)\n    left = left.filter((stop) => stop !== next)\n    here = next\n  }\n  return route",
-          expected: "[11,8,1,16] 4",
+            '  while (turn < ready.length) {\n    const name = ready[turn]\n    turn = turn + 1\n    for (const next of frees.get(name)) {\n      waits.set(next, waits.get(next) - 1)\n      if (waits.get(next) === 0) ready.push(next)\n    }\n  }\n  if (ready.length < stops.length) return "stuck"\n  return ready',
+          expected: '["bakery","key","flat 3","office"]',
           cases: [
             {
-              when: "there are no parcels",
-              after: "}\n\nconsole.log(plan(5, []))",
-              expected: "[]",
+              when: "two stops wait for each other",
+              after:
+                '}\n\nconsole.log(\n  inOrder([\n    { name: "a", after: ["b"] },\n    { name: "b", after: ["a"] },\n    { name: "c", after: [] },\n  ])\n)',
+              expected: "stuck",
             },
             {
-              when: "he starts at 0",
-              after: "}\n\nconsole.log(plan(0, [8, 1, 4]))",
-              expected: "[1,4,8]",
+              when: "nobody waits",
+              after:
+                '}\n\nconsole.log(inOrder([{ name: "x", after: [] }, { name: "y", after: [] }]))',
+              expected: '["x","y"]',
             },
           ],
           hints: [
-            "As long as stops are left: pick one, go there, and it's not left anymore",
-            "Picking is the lowest of a list, measured from here. And filter makes a new list without the one you did",
-            "While left isn't empty: find the nearest next, push it to route, filter it out of left, and make it here. Return route",
+            "ready is a line, and it can grow while you go through it. What happens when one of them is done?",
+            "Everyone who waited for it has one less to wait for. And in the end: how do you see that some never got their turn?",
+            "While turn < ready.length: take ready[turn], move turn, and lower waits for each name in frees. At 0, push it. When ready is shorter than stops, return stuck",
           ],
         },
         {
-          kind: "quiz",
-          title: "By noon, please",
+          kind: "sort",
+          title: "Haven't I seen this before",
           question:
-            "During the day 5,000 parcels come in at the depot, one by one. In between, someone takes out the one with the earliest deadline, again and again. What fits best?",
-          options: [
-            "A queue, because the first one in goes out first",
-            "A heap, with the earliest deadline on top",
-            "An array that gets sorted after each new parcel",
+            "Dodi has more questions. Which idea does each one ask for?",
+          groups: ["Window", "Heap", "Table"],
+          items: [
+            {
+              text: "Which three hours in a row were the busiest of the whole year?",
+              group: 0,
+              why: "Two stretches next to each other share almost everything, so move one hour at a time",
+            },
+            {
+              text: "Which of the waiting parcels is the most urgent, while new ones keep coming in?",
+              group: 1,
+              why: "You only ever need the next one, and the rest changes all the time",
+            },
+            {
+              text: "He has to pack 47 jars, in boxes for exactly 1, 9 or 20. What's the fewest boxes?",
+              group: 2,
+              why: "Biggest first gives 9 boxes, and 4 are enough. Work up from small amounts to see that",
+            },
+            {
+              text: "Did he ever ride more than 30 kilometers within any 60 minutes?",
+              group: 0,
+              why: "Rides come in at one end and get too old at the other, so one total can stay up to date",
+            },
+            {
+              text: "The bike carries 80 kilos. Which parcels together pay the most?",
+              group: 2,
+              why: "The best for 80 kilos is one parcel more than the best for fewer kilos, so begin with few",
+            },
+            {
+              text: "A million parcels roll past on a belt. Which 20 were the heaviest?",
+              group: 1,
+              why: "Keep 20 of them, with the lightest of those within reach, because that one has to go next",
+            },
           ],
-          answer: 1,
-          why: "A queue goes by who came first, not by the deadline. Sorting works, but puts everything in order each time, and you only want the next one. A heap does exactly that, in about 12 steps for each",
+          hint: "What changes from one answer to the next: the ends, the next one up, or the size of the question?",
         },
         {
           kind: "quiz",
@@ -1174,14 +1249,14 @@ export const advanced = defineLevel({
           kind: "essay",
           title: "Explain it to Dodi",
           question:
-            "Dodi has 25 stops today. A friend told him that your planner doesn't find the shortest round, and that a real one tries every order. Dodi wants that. Explain why your planner doesn't try them all, what it does instead, how you'd make its round better, and when you would try all of them.",
+            "Dodi has 25 stops today. Your planner goes to the nearest stop each time, and then turns pieces of the route around. A friend told him that a real planner tries every order. Explain why yours doesn't, what can go wrong with it, and when you would try them all.",
           points: [
             "With 25 stops there are far too many orders to try, because every extra stop multiplies the number, and a faster computer hardly helps",
-            "It takes the nearest stop next, which is quick but can miss the shortest round, and small changes that make the round shorter, like turning a piece around, improve it",
-            "With only a few stops, trying every order is fine and gives the best round",
+            "Nearest stop next, and then small improvements, is quick but doesn't promise the shortest route: it can leave a far stop for the end, or get stuck where no small change helps",
+            "With only a few stops, trying every order is fine and gives the best route",
           ],
           sample:
-            "Your friend is right that it doesn't promise the shortest round. But with 25 stops nobody can try them all. For 8 stops there are about 40,000 orders, and each stop you add multiplies that, so with 25 a computer would be busy for longer than you'll live. The planner goes to the nearest stop each time. That's done at once and usually fine, but it can leave one far away stop for the end. So I'd let it turn pieces of the round around for a second and keep what gets shorter. On a quiet day with 7 or 8 stops I'd simply try every order, because then we do know it's the best.",
+            "Your friend is right that mine doesn't promise the shortest route. But with 25 stops nobody tries them all. For 8 stops there are about 40,000 orders, and each stop you add multiplies that, so with 25 a computer would be busy for longer than you'll live. Mine goes to the nearest stop each time, and then turns pieces around as long as that makes it shorter. That's done in a moment and usually close, but it can leave one far stop for the end, or get stuck where every small change makes it longer. If you want to know for sure, there are solvers that find the best one without trying every order. And on a quiet day with 7 or 8 stops I'd simply try them all.",
         },
       ],
     },

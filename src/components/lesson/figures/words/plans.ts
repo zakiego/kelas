@@ -38,13 +38,19 @@ const en = {
     ],
   },
   climb: {
-    counts: ["2 comes in", "One level up", "On top", "2 leaves", "4 sinks"],
+    counts: [
+      "2 comes in",
+      "One level up",
+      "On top",
+      "2 is taken out",
+      "4 sinks",
+    ],
     captions: [
       "Everyone has bigger numbers below them. A new one, 2, starts in the first free place at the bottom",
       "The 4 above it is bigger, so they trade places",
       "3 is bigger too. Now 2 is on top, after two steps. The left side never had to move",
-      "The top one leaves. 4, the last one, takes the empty place. That isn't right yet",
-      "3 is the smallest of the three, so it goes up and 4 goes down. All in order again",
+      "2 is taken out, and 4, the last one at the bottom, fills the empty place on top. That isn't right yet",
+      "3 is the smallest of the three, so it goes up and 4 goes down. 7 below it is bigger, so 4 stops there",
     ],
     actions: ["Climb", "Climb again", "Take the top", "Sink"],
     alt: [
@@ -99,7 +105,7 @@ const en = {
       "She has coins of 1, 3 and 4, and wants to pay 6 with as few as she can",
       "The biggest one that fits is 4. Then there's 2 left to pay",
       "Only ones fit now: 4, 1 and 1. That's three coins. Is that really the fewest?",
-      "Another way: write down the fewest for every small amount first",
+      "Another way, without coins on the table: write down the fewest for every small amount first",
       "For 6, look back 1, 3 and 4 places: 2, 1 and 2 coins. The 1 is the best, and one more makes 2",
     ],
     actions: ["Take the biggest", "Go on", "Start small", "Work out 6"],
@@ -115,7 +121,7 @@ const en = {
     start: "7 stops, 5,040 orders",
     km: [
       (km: string) => `Nearest next: ${km} km`,
-      (km: string) => `A bit better: ${km} km`,
+      (km: string) => `Pieces turned: ${km} km`,
       (km: string) => `Best of all: ${km} km`,
     ],
     captions: [
@@ -183,8 +189,8 @@ const id: typeof en = {
       "Di bawah tiap semut cuma ada angka yang lebih besar. Yang baru, 2, mulai di tempat kosong pertama di paling bawah",
       "4 di atasnya lebih besar, jadi mereka bertukar tempat",
       "3 juga lebih besar. Sekarang 2 ada di puncak, setelah dua langkah. Sisi kiri tidak perlu bergerak",
-      "Yang di puncak keluar. 4, yang paling ujung, mengisi tempatnya. Ini belum benar",
-      "3 yang terkecil dari ketiganya, jadi dia naik dan 4 turun. Semuanya beres lagi",
+      "2 diambil, dan 4, yang paling ujung di bawah, mengisi tempat kosong di puncak. Ini belum benar",
+      "3 yang terkecil dari ketiganya, jadi dia naik dan 4 turun. 7 di bawahnya lebih besar, jadi 4 berhenti di situ",
     ],
     actions: ["Memanjat", "Memanjat lagi", "Ambil puncaknya", "Turun"],
     alt: [
@@ -244,7 +250,7 @@ const id: typeof en = {
       "Dia punya koin 1, 3, dan 4, dan mau membayar 6 dengan koin sesedikit mungkin",
       "Yang terbesar yang muat itu 4. Sisanya tinggal 2",
       "Sekarang yang muat cuma koin 1: jadi 4, 1, dan 1. Itu tiga koin. Apa benar itu yang paling sedikit?",
-      "Cara lain: catat dulu yang paling sedikit untuk tiap nilai kecil",
+      "Cara lain, tanpa menaruh koin dulu: catat yang paling sedikit untuk tiap nilai kecil",
       "Untuk 6, lihat 1, 3, dan 4 tempat ke belakang: 2, 1, dan 2 koin. Yang terbaik 1, dan ditambah satu jadi 2",
     ],
     actions: [
@@ -265,7 +271,7 @@ const id: typeof en = {
     start: "7 tujuan, 5.040 urutan",
     km: [
       (km) => `Yang terdekat: ${km.replace(".", ",")} km`,
-      (km) => `Sedikit lebih bagus: ${km.replace(".", ",")} km`,
+      (km) => `Potongan dibalik: ${km.replace(".", ",")} km`,
       (km) => `Terbaik dari semua: ${km.replace(".", ",")} km`,
     ],
     captions: [

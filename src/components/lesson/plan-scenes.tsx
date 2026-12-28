@@ -543,7 +543,7 @@ function CoinsScene({ at, wide }: SceneProps) {
         <Move
           key={i}
           to={[(wide ? 170 : 92) + i * (wide ? 60 : 44), floor - 22]}
-          show={at < 4 && i < taken}
+          show={at < 3 && i < taken}
           delay={at === 2 ? i * 250 - 100 : 150}
         >
           <Coin n={n} />

@@ -13,12 +13,12 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Satu masuk, satu keluar",
-        body: "30 hari berturut-turut mana yang paling laris? Menjumlah 30 hari untuk tiap titik awal itu loop di dalam loop, padahal kebanyakan kerjanya sama: dua jendela yang bersebelahan berbagi 29 hari. Jadi pasang bingkai di 30 hari pertama, lalu geser satu hari setiap kali. Hari yang baru masuk, yang lama keluar, dan totalnya tetap benar.",
+        body: "30 hari berturut-turut mana yang paling laris? Untuk penjualan beberapa tahun, menjumlah 30 hari untuk tiap titik awal tidak masalah. Untuk sejuta data dan jendela yang lebar, itu loop di dalam loop yang lambat, padahal hampir semua kerjanya sama. Jadi pasang bingkai di data pertama, lalu geser: satu masuk di kanan, satu keluar di kiri. Namanya sliding window.",
       },
       {
         title: "Deretan terbaik",
         prompt:
-          "`bestTotal` mencari total tertinggi dari `size` hari berturut-turut. Jendela pertama sudah dijumlah. Tulis yang terjadi waktu bingkainya bergeser, jadi hari `i` masuk. Kami menghitung langkahnya untuk 1.000 hari dan jendela selebar 100",
+          "`bestTotal` mencari total tertinggi dari `size` hari berturut-turut. Jendela pertama sudah dijumlah, dalam sen, karena total angka desimal bisa meleset sedikit. Tulis yang terjadi waktu bingkainya bergeser, jadi hari `i` masuk. Kami menghitung langkahnya untuk 1.000 hari dan jendela selebar 100",
         cases: [
           "hari-hari pertama yang terbaik",
           "hari-hari terakhir yang terbaik",
@@ -26,18 +26,18 @@ export const advanced: Pick<
         work: "1.000 hari dan jendela selebar 100",
         hints: [
           "Kamu sudah punya total jendela sebelumnya. Apa yang beda di jendela yang baru?",
-          "Ada satu hari yang masuk di depan, days[i]. Yang keluar berdiri `size` tempat sebelumnya",
+          "Ada satu hari yang masuk di kanan, days[i]. Yang keluar di kiri berdiri size tempat sebelumnya",
           "Tambahkan days[i] ke sum dan kurangi days[i - size]. Kalau sum lebih dari best, simpan",
         ],
       },
       {
-        title: "Kebanyakan permintaan",
+        title: "Terlalu banyak permintaan",
         prompt:
-          "Sebuah API membolehkan tiap klien masuk 3 kali per 60 detik. `times` berisi saat-saat dia bilang ya, dan `first` itu yang paling lama yang masih dihitung. Tulis isi `allow`: lepaskan yang umurnya 60 detik atau lebih, lalu hasilkan `true` dan ingat `now`, atau hasilkan `false`",
+          "Sebuah API membolehkan tiap klien masuk 3 kali per 60 detik. `times` berisi waktu tiap permintaan yang diizinkan, dan `first` itu slot dari yang paling lama yang masih dihitung. Tulis isi `allow`: lepaskan yang umurnya 60 detik atau lebih, lalu hasilkan `true` dan ingat `now`, atau hasilkan `false`",
         cases: ["selama satu jam tidak ada yang datang"],
         hints: [
           "Ini jendela lagi, cuma sekarang lebarnya 60 detik, bukan sejumlah data",
-          "Geser dulu tepi belakangnya: saat mana yang sudah tidak dihitung? Sisanya times.length - first",
+          "Geser dulu tepi kirinya: waktu mana yang sudah tidak dihitung? Sisanya times.length - first",
           "Selama times[first] <= now - 60, tambah first dengan 1. Kalau sisanya LIMIT atau lebih, return false. Kalau tidak, push now dan return true",
         ],
       },
@@ -55,27 +55,27 @@ export const advanced: Pick<
       {
         title: "Sebanyak yang muat",
         prompt:
-          "Sebuah chatbot membaca paling banyak `room` kata. `longest` memberi tahu paling banyak berapa pesan berurutan yang bisa muat. Jendelanya bertambah di ujung, satu pesan setiap kali. Tulis yang terjadi setelah pesan `to` masuk: selama kebanyakan, lepaskan yang di depan, lalu lihat apakah ini yang terpanjang sejauh ini",
+          "Kamu menyetir selama `room` menit. Paling banyak berapa lagu berurutan dari playlist-mu yang muat? Jendelanya bertambah di kanan, satu lagu setiap kali. Tulis yang terjadi setelah lagu `to` masuk: kalau totalnya melebihi `room`, lepaskan yang di kiri, lalu lihat apakah ini yang terpanjang sejauh ini",
         cases: [
-          "ada pesan yang sendirian saja sudah kebesaran",
+          "ada lagu yang sendirian saja sudah kepanjangan",
           "semuanya muat",
         ],
-        work: "1.000 pesan",
+        work: "1.000 lagu",
         hints: [
-          "Sekarang lebar bingkainya tidak selalu sama. Dia bisa memanjang di satu ujung dan memendek di ujung lain",
-          "Satu pesan bisa sebesar itu sampai beberapa pesan harus keluar. Jadi if atau while? Dan dari slot 2 sampai slot 4, itu ada berapa?",
-          "Selama sum > room: kurangi sum dengan ukuran pesan paling depan, lalu geser tepi depannya satu. Yang muat itu to dikurangi tepi depan, ditambah 1",
+          "Sekarang lebar bingkainya tidak selalu sama. Dia memanjang di kanan dan memendek di kiri. Itu cuma bisa karena tidak ada lagu yang lebih pendek dari 0 menit",
+          "Satu lagu bisa begitu panjang sampai beberapa lagu harus keluar. Dan dari slot 2 sampai slot 4, itu ada berapa?",
+          "Selama sum > room: kurangi sum dengan panjang lagu paling kiri, lalu geser tepi kirinya satu. Yang muat itu to dikurangi tepi kiri, ditambah 1",
         ],
       },
     ],
   },
   "slow-once": {
-    title: "Lambat sekali, seringnya cepat",
+    title: "Sekali lambat, seringnya cepat",
     summary: "Bagi satu biaya besar ke banyak biaya kecil",
     blocks: [
       {
         title: "Ruangan yang lebih besar",
-        body: "Kenapa `push` bisa satu langkah, padahal tidak ada yang tahu array-nya bakal sepanjang apa? Dia punya sedikit tempat kosong. Kalau penuh, dia pindah ke tempat yang lebih besar dan membawa semuanya. `push` yang itu lambat. Tapi tempat barunya dua kali lebih besar, jadi pindah berikutnya masih lama. Dibagi rata, tiap push murah. Namanya amortized O(1).",
+        body: "Kenapa `push` bisa satu langkah, padahal tidak ada yang tahu array-nya bakal sepanjang apa? Dia punya sedikit tempat kosong. Kalau penuh, dia pindah ke tempat yang lebih besar dan membawa semuanya. `push` yang itu lambat. Tapi tempat barunya misalnya dua kali lebih besar, jadi pindah berikutnya masih lama. Dibagi rata, tiap push murah. Namanya amortized O(1).",
       },
       {
         title: "Hitung pindahannya",
@@ -93,12 +93,12 @@ export const advanced: Pick<
         question:
           "Hitunganmu bilang 1.023 kali angkut untuk 1.000 data, kira-kira satu per data. Ada yang mau hemat tempat dan cuma menambah tempat untuk 10 data setiap kali. Kira-kira berapa kali angkut untuk 1.000 data?",
         options: ["10.000", "50.000", "1.100"],
-        why: "Sekarang dia pindah 99 kali, dan tiap kali makin banyak: 10, 20, 30, sampai 990. Jumlahnya 49.500, dan untuk data dua kali lipat jadi empat kali lipatnya. Yang membuat pindahan jarang itu justru penggandaannya",
+        why: "Sekarang dia pindah 99 kali, dan tiap kali makin banyak: 10, 20, 30, sampai 990. Jumlahnya 49.500, dan untuk data dua kali lipat jadi empat kali lipatnya. Pindahan baru jadi jarang kalau tempatnya bertambah dengan kelipatan, misalnya dua kali lipat",
       },
       {
         title: "Pindahan yang tersembunyi",
         prompt:
-          "Function ini memasukkan semua isi dari semua halaman ke satu daftar. Baris yang lama, di komentar, hasilnya benar, tapi untuk tiap halaman semua yang sudah ada disalin lagi. Tulis isi loop-nya supaya tidak ada yang disalin dua kali. Kami menghitung langkahnya untuk 1.000 halaman",
+          "Function ini memasukkan semua isi dari semua halaman ke satu daftar. Baris yang lama, di komentar, hasilnya benar, tapi untuk tiap halaman semua yang sudah ada disalin lagi. Dengan 10.000 halaman berisi 20 data, itu butuh beberapa detik. Tulis baris barunya, supaya tidak ada yang disalin dua kali. Kami menghitung langkahnya untuk 1.000 halaman",
         cases: ["tidak ada halaman"],
         work: "1.000 halaman berisi 2 data",
         hints: [
@@ -109,11 +109,12 @@ export const advanced: Pick<
       },
       {
         title: "Di mana tetap terasa",
-        question: "Untuk yang mana dari ini rata-rata cepat itu belum cukup?",
+        question:
+          "`push` itu cepat kalau dirata-rata. Di mana dari ini itu belum cukup?",
         options: [
           "Laporan yang menambah sejuta baris dan jalan malam-malam",
           "Toko yang mengingat produk apa saja yang kamu lihat",
-          "Software di mobil yang harus bereaksi dalam 5 milidetik, setiap kali",
+          "Software di mobil yang punya 5 milidetik untuk bereaksi waktu rem diinjak",
         ],
         why: "Amortized bilang totalnya aman, bukan tiap langkahnya. Kalau satu push yang lambat datang di saat yang salah, mobilnya terlambat. Di situ kamu siapkan tempat yang cukup dari awal. Untuk dua yang lain, yang penting cuma totalnya",
       },
@@ -132,7 +133,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Yang penting cuma puncaknya",
-        body: "IGD melayani yang paling gawat duluan, dan pasien baru terus datang. Mengurutkan semuanya lagi setiap kali itu berlebihan: kamu cuma butuh yang berikutnya. Heap menjaga satu janji kecil: tidak ada yang di bawahnya punya angka lebih kecil. Jadi yang terkecil ada di puncak, dan sisanya cuma kira-kira urut. Masuk dan keluar butuh O(log n), satu langkah per tingkat.",
+        body: "IGD melayani yang paling gawat duluan, dan pasien baru terus datang. Mengurutkan semuanya lagi setiap kali itu berlebihan: kamu cuma butuh yang berikutnya. Heap menjaga satu janji kecil: di bawah tiap angka tidak ada yang lebih kecil. Jadi yang terkecil ada di puncak, dan sisanya cuma kira-kira urut. Masuk dan keluar butuh O(log n), satu langkah per tingkat.",
       },
       {
         title: "Apa yang pasti kamu tahu",
@@ -146,9 +147,9 @@ export const advanced: Pick<
         why: "Yang ada di atas si terkecil kedua pasti lebih kecil, dan cuma puncaknya yang begitu. Jadi dia salah satu dari dua yang tepat di bawahnya, tapi heap tidak bilang yang mana. Ini bukan daftar yang terurut",
       },
       {
-        title: "Memanjat ke atas",
+        title: "Naik",
         prompt:
-          "Heap muat di array biasa, tingkat demi tingkat: `above` itu slot yang ada di atas `i`. Angka baru mulai dari ujung. Tulis satu langkah memanjatnya: berhenti kalau yang di atasnya tidak lebih besar. Kalau lebih besar, tukar keduanya pakai `swap` dan lanjut dari situ",
+          "Heap muat di array biasa, tingkat demi tingkat: di bawah slot 0 ada 1 dan 2, di bawah slot 1 ada 3 dan 4, di bawah slot 2 ada 5 dan 6. Jadi `above` itu slot yang ada di atas `i`. Angka baru mulai dari ujung. Tulis satu langkah memanjatnya: berhenti kalau yang di atasnya tidak lebih besar. Kalau lebih besar, tukar keduanya pakai `swap` dan lanjut dari situ",
         cases: ["yang baru justru yang terbesar", "heap-nya masih kosong"],
         hints: [
           "Bandingkan yang baru dengan yang di atasnya. Setelah itu ada dua kemungkinan",
@@ -157,9 +158,9 @@ export const advanced: Pick<
         ],
       },
       {
-        title: "Turun ke bawah",
+        title: "Turun",
         prompt:
-          "`take` mengembalikan puncaknya. Yang paling ujung menggantikannya, lalu turun sampai tidak ada yang lebih kecil di bawahnya. `left` dan `right` itu dua yang ada di bawah `i`, kalau memang ada. Tulis kedua pengecekannya, supaya `smallest` jadi slot dengan angka terkecil dari ketiganya",
+          "`take` mengembalikan puncaknya. Yang paling ujung menggantikannya, lalu turun sampai tidak ada yang lebih kecil di bawahnya. `left` dan `right` itu dua yang ada di bawah `i`, kalau memang ada: untuk slot 1 itu 3 dan 4. `while (true)` jalan terus sampai ada yang return. Tulis kedua pengecekannya, supaya `smallest` jadi slot dengan angka terkecil dari ketiganya",
         cases: ["yang kiri yang terkecil", "tinggal satu"],
         hints: [
           "Ada tiga yang bertanding: yang di i, dan dua di bawahnya",
@@ -168,11 +169,11 @@ export const advanced: Pick<
         ],
       },
       {
-        title: "Sepuluh terbaik, langsung",
+        title: "Yang terbaik, terus diperbarui",
         prompt:
           "Skor masuk sepanjang hari, dan layarnya menampilkan `k` yang tertinggi. Simpan cuma itu di `heap`, jadi yang terendah di antaranya ada di puncak. Tulis yang terjadi untuk satu `score`. `add` dan `take` itu buatanmu. Kami menghitung langkahnya untuk 2.000 skor",
         cases: ["skornya lebih sedikit dari tempatnya"],
-        work: "2.000 skor dan 10 tempat",
+        work: "2.000 skor dan 100 tempat",
         hints: [
           "Awalnya semua masih dapat tempat. Setelah itu, skor baru harus mengalahkan seseorang. Siapa?",
           "Yang harus keluar itu yang terendah dari yang terbaik, dan dia ada di puncak heap",
@@ -180,7 +181,7 @@ export const advanced: Pick<
         ],
       },
       {
-        title: "Tidak perlu heap",
+        title: "Sepuluh dari 3.000",
         question:
           "JavaScript tidak punya heap bawaan. Kamu butuh sepuluh produk termahal dari 3.000 produk, satu kali, waktu halamannya dibuka. Apa yang kamu lakukan?",
         options: [
@@ -198,40 +199,46 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Yang terdekat duluan",
-        body: "Lingkaran demi lingkaran menemukan pemberhentian paling sedikit. Tapi ada jalan 2 km dan ada yang 20. Jadi ubah satu hal: jangan lanjut dari yang datang duluan, tapi dari tempat yang sejauh ini paling dekat dengan titik awal. Nanti tidak ada yang bisa mengalahkannya, karena jalan lain paling tidak sudah sama panjangnya. Ini algoritma Dijkstra, dan aplikasi pencari rute dibangun dari situ.",
-      },
-      {
-        title: "Lebih pendek lewat sini?",
-        prompt:
-          "`far` mengarah dari sebuah tempat ke jalan terpendeknya sejauh ini, dalam km. Kamu ada di `here`, dan yang itu sudah final. Tulis yang terjadi untuk tiap `road` dari sini: hitung sejauh apa `road.to` lewat sini, dan simpan kalau tempatnya baru atau jalan ini lebih pendek",
-        cases: ["kamu mulai dari bridge"],
-        hints: [
-          "Jalan ke tempat berikutnya itu jalan ke sini, lalu jalan yang ini",
-          "Mungkin sudah ada angkanya, dari jalan lain. Kapan angka yang baru menang?",
-          "Simpan far.get(here) + road.km di sebuah const. Kalau far belum punya road.to, atau angka barunya lebih kecil, isi",
-        ],
-      },
-      {
-        title: "Terlalu cepat selesai",
-        question:
-          "Ada yang mau hemat waktu dan berhenti begitu school punya angka di `far`. Di gambar tadi, school awalnya dapat 10. Apa salahnya berhenti di situ?",
-        options: [
-          "Tidak ada, angka pertama selalu yang terpendek",
-          "Angkanya masih bisa turun, dan baru final waktu school jadi yang terdekat dari sisanya",
-          "Kamu selalu harus mengunjungi semua tempat di kota dulu",
-        ],
-        why: "10 itu jalan lewat bridge. Lewat park jadinya 7. Kamu boleh berhenti lebih awal, tapi baru waktu giliran school. Saat itu semua tempat yang tersisa paling tidak sama jauhnya",
+        body: "Pencarian lingkaran demi lingkaran menemukan jalan dengan pemberhentian paling sedikit. Tapi ada jalan 2 km dan ada yang 20. Jadi ubah satu hal: jangan lanjut dari yang datang duluan, tapi dari tempat yang sejauh ini paling dekat dengan titik awal. Nanti tidak ada yang bisa mengalahkannya, karena jalan lain paling tidak sudah sama panjangnya. Ini algoritma Dijkstra, dan aplikasi pencari rute dibangun dari situ.",
       },
       {
         title: "Siapa berikutnya",
         prompt:
-          "Tulis isi loop di `nearest`: dari semua tempat di `far` yang belum `done`, `best` harus berakhir di yang angkanya paling kecil. `far.keys()` menelusuri tempat-tempatnya",
-        cases: ["semuanya sudah selesai"],
+          "Tulis isi loop di `nearest`: dari semua tempat di `far` yang belum `done`, `best` harus berakhir di yang angkanya paling kecil. `far.keys()` menelusuri tempat-tempatnya, dan `continue` lompat ke yang berikutnya",
+        cases: [
+          "semuanya sudah selesai",
+          "tempat yang sudah selesai ada di urutan terakhir",
+        ],
         hints: [
           "Ini mencari harga termurah lagi, cuma ada satu aturan tambahan",
           "Lewati yang sudah selesai. `continue` langsung lompat ke putaran berikutnya. Dan yang pertama kamu lihat belum punya lawan",
           "Kalau done punya tempatnya, continue. Kalau best masih null, atau far.get(place) < far.get(best), best jadi place",
         ],
+      },
+      {
+        title: "Lebih pendek lewat sini?",
+        prompt:
+          "`far` menyimpan jarak terpendek ke tiap tempat sejauh ini, dalam km. Kamu ada di `here`, dan yang itu sudah final. Tulis yang terjadi untuk tiap `road` dari sini: hitung sejauh apa `road.to` lewat sini, dan simpan kalau tempatnya baru atau jalan ini lebih pendek",
+        cases: [
+          "kamu mulai dari bridge",
+          "jalan pendeknya ketemu duluan dan jalan memutarnya belakangan",
+        ],
+        hints: [
+          "Jaraknya itu jarak sampai ke sini, ditambah panjang jalan yang ini",
+          "Mungkin sudah ada angkanya, dari jalan lain. Kapan angka yang baru menang?",
+          "Simpan far.get(here) + road.km di sebuah const. Kalau far belum punya road.to, atau angka barunya lebih kecil, isi",
+        ],
+      },
+      {
+        title: "Kapan boleh berhenti",
+        question:
+          "Ada yang mau hemat waktu dan berhenti begitu school punya angka di `far`. Di gambar tadi, school awalnya dapat 10. Apa salahnya berhenti di situ?",
+        options: [
+          "Tidak ada, karena jalan pertama ke sana itu yang terpendek",
+          "Angkanya masih bisa turun",
+          "Tempat lain di kota itu belum punya angka",
+        ],
+        why: "10 itu jalan lewat bridge. Lewat park jadinya 7. Kamu boleh berhenti lebih awal, tapi baru waktu giliran school, sebagai yang terdekat dari sisanya. Saat itu semua tempat yang tersisa paling tidak sama jauhnya",
       },
       {
         title: "Apa yang kamu jumlahkan",
@@ -240,8 +247,8 @@ export const advanced: Pick<
         groups: ["Per lingkaran", "Yang terdekat"],
         items: [
           {
-            text: "Klik paling sedikit dari satu halaman situs ke halaman lain",
-            why: "Tiap klik nilainya sama, jadi tidak ada yang perlu ditimbang",
+            text: "Rantai teman terpendek antara kamu dan orang yang tidak kamu kenal",
+            why: "Tiap teman di antaranya nilainya sama, jadi tidak ada yang perlu ditimbang",
           },
           {
             text: "Perjalanan termurah dari Jakarta ke Oslo, boleh transit sebanyak apa pun",
@@ -263,6 +270,17 @@ export const advanced: Pick<
         hint: "Apakah tiap langkah nilainya sama, atau masing-masing punya biaya sendiri?",
       },
       {
+        title: "Petanya makin besar",
+        question:
+          "`nearest` melewati semua tempat, satu kali untuk tiap tempat. Dengan 1.000 persimpangan langsung selesai. Sekarang petanya punya 40.000, dan butuh beberapa detik. Apa yang membantu?",
+        options: [
+          "Maju lingkaran demi lingkaran dulu, supaya tempat yang jauh terlewati",
+          "Simpan tempat-tempatnya di heap, dengan yang terdekat di puncak",
+          "Catat hasil nearest, supaya bisa dipakai lagi",
+        ],
+        why: "Kamu butuh yang terkecil berikutnya lagi dan lagi sementara angka baru terus masuk, dan itu tugas heap. Melewati semuanya jadi O(n²). Dengan heap kira-kira log n untuk tiap jalan. Untuk peta kecil, loop biasa sudah cukup",
+      },
+      {
         title: "Jalan yang malah membayarmu",
         question:
           "Di sebuah game, ada jalan yang memakan koin dan ada satu jalan yang memberimu 5 koin, jadi biayanya -5. Kenapa Dijkstra tidak bisa dipercaya di situ?",
@@ -281,7 +299,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Kaus kaki sebelum sepatu",
-        body: "Sepatu tidak bisa dipakai sebelum kaus kaki, tapi topi boleh kapan saja. Build tool punya masalah yang sama dengan file, dan spreadsheet dengan selnya. Mulai dari semua yang tidak menunggu apa-apa. Kalau satu selesai, coret di mana-mana. Yang sekarang tidak menunggu apa-apa lagi dapat giliran. Namanya topological sort, dan tiap panah cukup dilewati satu kali.",
+        body: "Sepatu tidak bisa dipakai sebelum kaus kaki, tapi topi boleh kapan saja. Gambar panah dari kaus kaki ke sepatu, dan jadilah graph. Build tool dan spreadsheet juga memakainya. Mulai dari yang tidak menunggu apa-apa. Kalau satu selesai, coret di mana-mana. Yang sekarang tidak menunggu apa-apa lagi dapat giliran. Namanya topological sort: satu langkah untuk tiap hal dan tiap panah.",
       },
       {
         title: "Siapa menunggu siapa",
@@ -319,7 +337,7 @@ export const advanced: Pick<
       {
         title: "Sel yang butuh dirinya sendiri",
         question:
-          'Di sebuah spreadsheet, A1 itu B1 + 1, dan B1 itu A1 * 2. Programnya bilang "circular reference" dan tidak menampilkan angka. Rekan kerjamu mengira programnya terlalu bodoh untuk menghitungnya. Jelaskan kenapa tidak ada urutan yang bisa dipilih, dan bagaimana programnya tahu tanpa mencoba terus-terusan.',
+          'Di sebuah spreadsheet, A1 itu B1 + 1, dan B1 itu A1 + 1. Programnya bilang "circular reference" dan tidak menampilkan angka. Rekan kerjamu mengira programnya terlalu bodoh untuk menghitungnya. Jelaskan kenapa tidak ada urutan yang bisa dipilih, dan bagaimana programnya tahu tanpa mencoba terus-terusan.',
         sample:
           "Untuk tahu A1 kamu butuh B1, dan untuk tahu B1 kamu butuh A1. Jadi tidak ada sel yang bisa jadi titik awal. Programnya juga tidak perlu lama mencoba. Dia menghitung semua sel yang tidak menunggu apa-apa, mencoretnya, lalu mengerjakan sel yang jadi bebas karena itu. Pada satu saat tidak ada lagi yang bebas, tapi A1 dan B1 masih tersisa. Itu cuma bisa terjadi kalau ada sel yang saling menunggu dalam lingkaran, jadi dia berhenti dan bilang begitu.",
       },
@@ -331,12 +349,12 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Sekrup yang itu lagi",
-        body: "Berapa biaya sebuah sepeda? Jumlahkan bagian-bagiannya. Roda juga punya bagian, jadi function-nya memanggil dirinya sendiri. Tapi roda, rem, dan sadel butuh sekrup yang sama, dan sekrup itu dihitung lagi tiap kali ada yang bertanya. Kalau bagiannya bertingkat-tingkat, jumlahnya meledak. Jadi catat jawabannya waktu pertama kali, dan lihat catatan itu dulu. Namanya memoization, separuh pertama dari dynamic programming.",
+        body: "Berapa biaya sebuah sepeda? Jumlahkan bagian-bagiannya. Roda juga punya bagian, jadi function-nya memanggil dirinya sendiri. Tapi roda, rem, dan sadel butuh sekrup yang sama, dan sekrup itu dihitung lagi tiap kali ada yang bertanya. Kalau bagiannya bertingkat-tingkat, jumlahnya meledak. Jadi catat jawabannya waktu pertama kali, dan lihat catatan itu dulu. Namanya memoization, salah satu dari dua cara untuk dynamic programming.",
       },
       {
         title: "Separah apa",
         question:
-          "Sebuah mesin punya 30 lapis. Tiap lapis butuh dua kali lapis di bawahnya. Kalau tidak ada yang dicatat, berapa kali bagian paling bawah dihitung?",
+          "Sebuah mesin punya 30 lapis di atas satu sekrup. Tiap lapis butuh dua kali yang tepat di bawahnya. Kalau tidak ada yang dicatat, berapa kali sekrupnya dihitung?",
         options: ["60 kali", "Sekitar satu miliar kali", "900 kali"],
         why: "Tiap lapis menggandakannya: 2, 4, 8, dan setelah 30 lapis jadi 1.073.741.824. Padahal jawaban yang berbeda cuma ada 31. Jadi catat saja, dan 31 sudah cukup",
       },
@@ -366,7 +384,7 @@ export const advanced: Pick<
       {
         title: "Kapan selesainya",
         prompt:
-          "Seorang tukang ingin tahu di hari keberapa sebuah pekerjaan selesai. Pekerjaan baru mulai kalau semua yang ada di `needs` sudah selesai, jadi dia menunggu yang paling lambat, lalu butuh `days` harinya sendiri. Tulis isi `done`. Beberapa pekerjaan butuh hal yang sama, jadi jangan dihitung dua kali",
+          "Seorang tukang ingin tahu di hari keberapa sebuah pekerjaan selesai. Pekerjaan baru mulai kalau semua yang ada di `needs` sudah selesai, jadi dia menunggu yang paling lambat, lalu dikerjakan selama `days` hari. Tulis isi `done`. Beberapa pekerjaan butuh hal yang sama, jadi jangan dihitung dua kali",
         cases: ["yang pertama dibutuhkan justru yang paling lambat"],
         work: "20 lapis, masing-masing dua yang butuh keduanya di bawah",
         hints: [
@@ -384,7 +402,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Koin terbesar duluan",
-        body: "Bayar 6 dengan koin sesedikit mungkin. Mengambil yang terbesar yang muat namanya greedy, dan untuk uang sungguhan biasanya benar. Tapi dengan koin 1, 3, dan 4 jadinya 4, 1, dan 1, padahal 3 dan 3 lebih sedikit. Jadi susun dari bawah: cari yang terbaik untuk 1, lalu 2, lalu 3. Yang terbaik untuk 6 itu satu koin lebih banyak dari yang terbaik untuk 5, 3, atau 2.",
+        body: "Bayar 6 dengan koin sesedikit mungkin. Selalu mengambil yang terbesar namanya greedy, dan untuk uang sungguhan biasanya benar. Tapi dengan koin 1, 3, dan 4 jadinya 4 + 1 + 1, padahal 3 + 3 lebih sedikit. Jadi buat tabel dari kecil ke besar: yang terbaik untuk 6 itu satu koin lebih dari yang terbaik untuk 5, 3, atau 2. Itu cara satunya untuk dynamic programming.",
       },
       {
         title: "Greedy di kasir",
@@ -443,7 +461,7 @@ export const advanced: Pick<
           },
           {
             text: "Muat kotak ke truk sesedikit mungkin: taruh tiap kotak di truk pertama yang masih muat",
-            why: "Kotak kecil bisa memenuhi truk-truk awal, jadi dua kotak besar yang pas berdua tidak kebagian tempat",
+            why: "Truknya muat 10, kotaknya 4, 4, 6, dan 6. Kedua kotak 4 jadi satu truk, lalu tiap kotak 6 butuh truk sendiri",
           },
         ],
         hint: "Cari contoh kecil di mana pilihan pertama menghalangi sesuatu yang lebih bagus",
@@ -453,11 +471,11 @@ export const advanced: Pick<
         question:
           "Function-mu menghitung semua nilai sampai ke yang kamu mau. Untuk 6 itu bukan apa-apa. Untuk pekerjaan mana cara ini jangan dipakai begitu saja?",
         options: [
-          "Harga sampai 500, dengan 8 jenis koin",
-          "Nilai 90.000.000.000, dengan 12 jenis uang kertas",
-          "10.000 pelanggan yang masing-masing membayar kurang dari 500",
+          "1.000.000 pelanggan yang masing-masing dapat kembalian kurang dari 500",
+          "Satu pembayaran 90 juta, tepat sampai satu sen",
+          "Harga sampai 10.000, di negara dengan 40 jenis koin",
         ],
-        why: "Dia mengisi daftar dengan satu slot untuk tiap nilai, dan 90 miliar slot tidak muat di memori. Dua yang lain kecil, dan untuk pelanggannya daftar itu cukup dibuat satu kali. Cara ini cepat selama angkanya sendiri tetap kecil",
+        why: "Dia membuat satu slot untuk tiap nilai, dan 90 juta dalam sen itu 9 miliar slot. Itu tidak muat di memori. Untuk pelanggannya cukup satu tabel kecil, dan 10.000 kali 40 cuma 400.000 langkah. Cara ini cepat selama nilainya tetap kecil",
       },
     ],
   },
@@ -467,7 +485,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Semua urutan dari 20 tujuan",
-        body: "Seorang kurir punya 20 tujuan. Urutan mana yang terpendek? Bisa saja dicoba semua, tapi jumlahnya 2.432.902.008.176.640.000. Belum ada yang tahu cara cepat yang selalu menemukan yang terbaik, dan banyak masalah perencanaan lain juga begini. Jadi jangan kejar yang terbaik. Pakai aturan sederhana, misalnya selalu ke tujuan terdekat berikutnya, lalu perbaiki hasilnya sedikit demi sedikit selama masih ada waktu.",
+        body: "Seorang kurir punya 20 tujuan. Urutan mana yang terpendek? Jumlahnya 2.432.902.008.176.640.000, jadi mustahil dicoba semua. Cara yang lebih pintar masih bisa membuktikan yang terbaik untuk 20, tapi belum ada yang tahu cara yang tetap cepat waktu tujuannya bertambah. Masalah seperti ini disebut NP-hard. Jadi sering kali orang memakai aturan sederhana, misalnya selalu ke tujuan terdekat, lalu memperbaikinya sampai perubahan kecil tidak membantu lagi.",
       },
       {
         title: "Tambah lima tujuan",
@@ -479,7 +497,7 @@ export const advanced: Pick<
       {
         title: "Tujuan terdekat berikutnya",
         prompt:
-          "`left` itu tujuan yang belum dikerjakan, dan `km` memberi jarak antara dua tempat. Tulis bagian yang memilih: `next` harus jadi tujuan di `left` yang paling dekat dengan `here`",
+          "`left` itu tujuan yang belum dikerjakan, dan `km` memberi jarak antara dua tempat. Tulis bagian yang memilih: `next` harus jadi tujuan di `left` yang paling dekat dengan `here`. Baris dengan `filter` di bawahnya membuat daftar baru tanpa yang kamu pilih. `Math.abs` membuang tanda minus",
         cases: ["kamu mulai dari 0", "tidak ada yang harus diantar"],
         hints: [
           "Ini mencari yang terkecil di daftar lagi. Apa yang kamu bandingkan?",
@@ -490,8 +508,12 @@ export const advanced: Pick<
       {
         title: "Tiap kali sedikit lebih bagus",
         prompt:
-          "Rute dari langkah tadi 11, 8, 1, 16, dan panjangnya 26 km. Sekarang perbaiki: balik satu potongannya, dan simpan cuma kalau jadi lebih pendek. `turned` membuat rute seperti itu. Tulis yang terjadi untuk satu `other`, dan isi `better` kalau itu membantu, supaya pencariannya lanjut",
-        cases: ["rutenya sudah yang terbaik"],
+          "Rute dari langkah tadi 11, 8, 1, 16, dan panjangnya 26 km. Sekarang perbaiki: balik satu potongannya, dan simpan cuma kalau jadi lebih pendek. `turned` membuat rute seperti itu, dengan slot `i` sampai `j` dibalik. Orang menyebutnya 2-opt. Tulis yang terjadi untuk satu `other`, dan isi `better` kalau itu membantu, supaya pencariannya lanjut",
+        cases: [
+          "rutenya sudah yang terbaik",
+          "satu putaran perubahan belum cukup",
+          "dia mentok di 23 km, padahal 19 bisa",
+        ],
         hints: [
           "Kamu punya dua rute. Kapan yang satunya layak dipakai?",
           "lengthOf(start, ...) mengukur sebuah rute. Kalau sudah tidak ada yang lebih pendek, better tetap false dan pencariannya selesai",
@@ -499,9 +521,9 @@ export const advanced: Pick<
         ],
       },
       {
-        title: "Masih bisa untung berapa",
+        title: "Masih bisa hemat berapa",
         question:
-          "Rutemu 52 km. Kamu juga sudah menghitung kalau rute mana pun tidak mungkin di bawah 50 km, karena tiap tujuan punya jalan terdekat yang tetap harus dilewati. Itu memberi tahu apa?",
+          "Rutemu 52 km. Mencari yang terbaik terlalu lama, tapi sebuah solver bisa membuktikan kalau tidak ada rute di bawah 50 km. Apa artinya?",
         options: [
           "Ada rute 50 km, cari terus",
           "Rutemu yang terbaik",
@@ -512,9 +534,9 @@ export const advanced: Pick<
       {
         title: "Yang terbaik, dong",
         question:
-          'Bosmu membaca kalau programmu merencanakan 40 tujuan dengan "rute yang cukup bagus". Dia menulis: "Aku membayar untuk rute terbaik. Kalau perlu, jalankan semalaman." Jelaskan kenapa semalam tidak membantu, dan apa yang kamu tawarkan sebagai gantinya.',
+          'Programmu merencanakan 40 tujuan dengan "rute yang cukup bagus". Bosmu menulis: "Aku membayar untuk rute terbaik. Kalau begitu, coba semua urutannya malam ini." Jelaskan kenapa semalam tidak cukup untuk itu, dan apa yang kamu tawarkan sebagai gantinya.',
         sample:
-          "Semalam jauh dari cukup. Sepuluh tujuan punya sekitar 3,6 juta urutan, dan tiap tujuan tambahan mengalikannya lagi. Dengan 40 tujuan, semua komputer di dunia pun tidak akan selesai. Yang bisa kulakukan: mulai dengan selalu ke tujuan terdekat, lalu terus membalik potongan rutenya selama jadi lebih pendek. Itu butuh sedetik. Dan aku bisa menunjukkan hasilnya: 15 persen lebih pendek dari rute kita sekarang, dan aku bisa menghitung paling banyak masih bisa hemat berapa.",
+          "Mencoba semua urutan tidak akan selesai malam ini, atau dalam sejuta tahun. Sepuluh tujuan punya sekitar 3,6 juta urutan, dan tiap tujuan tambahan mengalikannya lagi. Yang bisa kulakukan: mulai dengan selalu ke tujuan terdekat, lalu terus membalik potongan rutenya selama jadi lebih pendek. Itu butuh sedetik, dan aku bisa menunjukkan seberapa lebih pendek dari rute kita sekarang. Kalau memang mau yang terbaik, ada solver yang menemukannya tanpa mencoba semua urutan. Untuk 40 tujuan sering berhasil, untuk seribu jadi susah. Kita lihat dulu masih bisa hemat berapa.",
       },
     ],
   },
@@ -524,7 +546,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Sepeda kargo Dodi",
-        body: "Dodi mengantar paket pakai sepeda kargo. Peta kotanya berupa daftar jalan, masing-masing ada panjangnya. Pagi hari dia punya setumpuk paket dan mau rute yang pendek. Sepanjang hari paket baru berdatangan, dan ada yang harus sampai sebelum siang. Selama ini semuanya dia rencanakan sendiri di kertas. Kamu membuat perencananya, lalu harus menjelaskan ke dia kenapa cara kerjanya begitu.",
+        body: "Dodi mengantar paket pakai sepeda kargo. Peta kotanya berupa daftar jalan, masing-masing ada panjangnya. Pagi hari dia mau rute pendek yang melewati semua tujuannya. Ada tujuan yang harus menunggu tujuan lain: dia butuh kunci dari satu tempat sebelum bisa mengantar ke tempat berikutnya. Selama ini semuanya dia rencanakan di kertas. Kamu membuat perencananya, lalu menjelaskannya ke dia.",
       },
       {
         title: "Sejauh apa semuanya",
@@ -549,26 +571,48 @@ export const advanced: Pick<
         ],
       },
       {
-        title: "Rute pertama",
+        title: "Kuncinya dulu",
         prompt:
-          "Tulis isi `plan`: kembalikan `stops` dengan urutan yang bagus. Dari posisi Dodi, selalu pergi ke tujuan terdekat yang belum dia datangi. `stops` sendiri tetap apa adanya",
-        cases: ["tidak ada paket", "dia mulai dari 0"],
+          "Ada tujuan yang harus menunggu tujuan lain. `waits` bilang menunggu berapa, `frees` siapa yang menunggu sebuah tujuan, dan `ready` berisi yang sudah bisa jalan. Tulis sisa dari `inOrder`: urutan di mana tidak ada yang kecepatan. Kalau ada yang saling menunggu dalam lingkaran, kembalikan `stuck`",
+        cases: ["dua tujuan saling menunggu", "tidak ada yang menunggu"],
         hints: [
-          "Selama masih ada tujuan: pilih satu, pergi ke sana, dan tujuan itu tidak tersisa lagi",
-          "Memilih itu mencari yang terkecil di daftar, diukur dari sini. Dan filter membuat daftar baru tanpa yang sudah selesai",
-          "Selama left belum kosong: cari next yang terdekat, push ke route, buang dari left pakai filter, dan jadikan here. Return route",
+          "ready itu antrean, dan bisa bertambah selama kamu menelusurinya. Apa yang terjadi kalau satu selesai?",
+          "Semua yang menunggunya sekarang menunggu satu lebih sedikit. Dan di akhir: dari mana ketahuan ada yang tidak pernah dapat giliran?",
+          "Selama turn < ready.length: ambil ready[turn], majukan turn, dan kurangi waits untuk tiap nama di frees. Kalau jadi 0, push. Kalau ready lebih pendek dari stops, return stuck",
         ],
       },
       {
-        title: "Sebelum siang, ya",
+        title: "Kayaknya pernah lihat",
         question:
-          "Sepanjang hari ada 5.000 paket yang masuk ke gudang, satu per satu. Di sela-selanya, seseorang mengambil paket dengan batas waktu paling awal, lagi dan lagi. Apa yang paling cocok?",
-        options: [
-          "Queue, karena yang masuk duluan keluar duluan",
-          "Heap, dengan batas waktu paling awal di puncak",
-          "Array yang diurutkan lagi setelah tiap paket baru",
+          "Dodi masih punya pertanyaan lain. Masing-masing butuh ide yang mana?",
+        groups: ["Jendela", "Heap", "Tabel"],
+        items: [
+          {
+            text: "Tiga jam berturut-turut mana yang paling ramai sepanjang tahun?",
+            why: "Dua rentang yang bersebelahan isinya hampir sama, jadi geser satu jam setiap kali",
+          },
+          {
+            text: "Paket mana yang paling mendesak dari yang menunggu, sementara yang baru terus masuk?",
+            why: "Yang kamu butuhkan cuma yang berikutnya, dan sisanya terus berubah",
+          },
+          {
+            text: "Dia harus mengemas 47 stoples, dalam kardus isi pas 1, 9, atau 20. Paling sedikit berapa kardus?",
+            why: "Kalau yang terbesar duluan jadinya 9 kardus, padahal 4 cukup. Itu baru kelihatan kalau mulai dari jumlah kecil",
+          },
+          {
+            text: "Pernah tidak dia bersepeda lebih dari 30 kilometer dalam 60 menit?",
+            why: "Perjalanan baru masuk di satu ujung dan yang lama lewat di ujung lain, jadi satu total bisa terus diperbarui",
+          },
+          {
+            text: "Sepedanya kuat 80 kilo. Paket mana saja yang kalau digabung bayarannya paling besar?",
+            why: "Yang terbaik untuk 80 kilo itu satu paket lebih dari yang terbaik untuk kilo yang lebih sedikit, jadi mulai dari yang sedikit",
+          },
+          {
+            text: "Sejuta paket lewat di ban berjalan. Mana 20 yang paling berat?",
+            why: "Simpan 20 saja, dan yang paling ringan di antaranya harus gampang diambil, karena dia yang keluar berikutnya",
+          },
         ],
-        why: "Queue melihat siapa yang datang duluan, bukan batas waktunya. Mengurutkan bisa saja, tapi semuanya ditata ulang setiap kali, padahal kamu cuma mau yang berikutnya. Itu persis tugas heap, dan tiap kali cuma butuh sekitar 12 langkah",
+        hint: "Apa yang berubah dari satu jawaban ke jawaban berikutnya: ujung-ujungnya, siapa yang berikutnya, atau besar pertanyaannya?",
       },
       {
         title: "Jalan ditutup",
@@ -584,9 +628,9 @@ export const advanced: Pick<
       {
         title: "Jelaskan ke Dodi",
         question:
-          "Hari ini Dodi punya 25 tujuan. Temannya bilang perencanamu tidak menemukan rute terpendek, dan yang benar itu mencoba semua urutan. Dodi mau yang begitu. Jelaskan kenapa perencanamu tidak mencoba semuanya, apa yang dia lakukan sebagai gantinya, bagaimana kamu membuat rutenya lebih bagus, dan kapan kamu akan mencoba semuanya.",
+          "Hari ini Dodi punya 25 tujuan. Perencanamu selalu pergi ke tujuan terdekat, lalu membalik potongan-potongan rutenya. Temannya bilang perencana yang benar itu mencoba semua urutan. Jelaskan kenapa punyamu tidak begitu, apa yang bisa salah dengan caramu, dan kapan kamu akan mencoba semuanya.",
         sample:
-          "Temanmu benar, perencananya tidak menjanjikan rute terpendek. Tapi dengan 25 tujuan tidak ada yang sanggup mencoba semuanya. Untuk 8 tujuan ada sekitar 40.000 urutan, dan tiap tujuan tambahan mengalikannya, jadi dengan 25 komputernya akan sibuk lebih lama dari umurmu. Perencananya selalu pergi ke tujuan terdekat. Itu langsung jadi dan biasanya bagus, tapi kadang ada satu tujuan jauh yang tersisa di akhir. Jadi aku akan membiarkannya membalik potongan-potongan rutenya selama sedetik dan menyimpan yang jadi lebih pendek. Di hari sepi dengan 7 atau 8 tujuan, aku akan mencoba semua urutan saja, karena di situ kita benar-benar tahu mana yang terbaik.",
+          "Temanmu benar, punyaku tidak menjanjikan rute terpendek. Tapi dengan 25 tujuan tidak ada yang mencoba semuanya. Untuk 8 tujuan ada sekitar 40.000 urutan, dan tiap tujuan tambahan mengalikannya, jadi dengan 25 komputernya akan sibuk lebih lama dari umurmu. Punyaku selalu pergi ke tujuan terdekat, lalu membalik potongan rutenya selama jadi lebih pendek. Itu selesai dalam sekejap dan biasanya sudah dekat, tapi bisa menyisakan satu tujuan jauh di akhir, atau mentok di titik di mana tiap perubahan kecil malah membuatnya lebih panjang. Kalau mau pasti, ada solver yang menemukan rute terbaik tanpa mencoba semua urutan. Dan di hari sepi dengan 7 atau 8 tujuan, aku akan mencoba semuanya saja.",
       },
     ],
   },

@@ -101,27 +101,30 @@ export default {
     ],
     slow: [
       "heap.push(score)\nheap.sort((a, b) => a - b)\nif (heap.length > k) heap.shift()",
+      "if (heap.length < k) heap.push(score)\nelse {\n  const low = Math.min(...heap)\n  if (score > low) heap[heap.indexOf(low)] = score\n}",
     ],
   },
-  [`${p}/roads-with-lengths step 2`]: {
+  [`${p}/roads-with-lengths step 3`]: {
     right: [
       "const km = far.get(here) + road.km\nif (km < (far.get(road.to) ?? Infinity)) far.set(road.to, km)",
       "const km = far.get(here) + road.km\nif (far.has(road.to)) {\n  if (km < far.get(road.to)) far.set(road.to, km)\n} else {\n  far.set(road.to, km)\n}",
     ],
     wrong: [
       "far.set(road.to, road.km)",
+      "far.set(road.to, far.get(here) + road.km)",
       "if (!far.has(road.to)) far.set(road.to, far.get(here) + road.km)",
       "far.set(road.to, far.get(here) + 1)",
       "const km = far.get(here) + road.km\nif (km < far.get(road.to)) far.set(road.to, km)",
     ],
   },
-  [`${p}/roads-with-lengths step 4`]: {
+  [`${p}/roads-with-lengths step 2`]: {
     right: [
       "if (!done.has(place) && (best === null || far.get(place) < far.get(best))) best = place",
       "if (done.has(place)) continue\nif (best === null) best = place\nelse if (far.get(place) < far.get(best)) best = place",
     ],
     wrong: [
       "if (best === null || far.get(place) < far.get(best)) best = place",
+      "if ((!done.has(place) && best === null) || far.get(place) < far.get(best)) best = place",
       "if (done.has(place)) continue\nif (far.get(place) < far.get(best)) best = place",
       "if (done.has(place)) continue\nif (best === null) best = place",
       "if (done.has(place)) continue\nbest = place",
@@ -162,6 +165,7 @@ export default {
       "if (saved.has(name)) return saved.get(name)\nlet total = 0\nfor (const need of parts.get(name).needs) total = total + cost(need)\nsaved.set(name, total)\nreturn total",
     ],
     slow: [
+      "if (saved.get(name)) return saved.get(name)\nconst part = parts.get(name)\nlet total = part.price\nfor (const need of part.needs) total = total + cost(need)\nsaved.set(name, total)\nreturn total",
       "const part = parts.get(name)\nlet total = part.price\nfor (const need of part.needs) total = total + cost(need)\nsaved.set(name, total)\nreturn total",
     ],
   },
@@ -224,6 +228,7 @@ export default {
       "route = other",
       "if (lengthOf(start, other) > lengthOf(start, route)) {\n  route = other\n  better = true\n}",
       "if (lengthOf(start, other) <= lengthOf(start, route)) {\n  route = other\n  better = true\n}",
+      "if (lengthOf(start, other) < lengthOf(start, route)) route = other",
       "if (other.length < route.length) {\n  route = other\n  better = true\n}",
     ],
   },
@@ -253,14 +258,14 @@ export default {
   },
   [`${p}/checkpoint-advanced step 4`]: {
     right: [
-      "const todo = [...stops]\nwhile (todo.length > 0) {\n  todo.sort((a, b) => kmBetween(here, a) - kmBetween(here, b))\n  here = todo.shift()\n  route.push(here)\n}\nreturn route",
-      "const done = new Set()\nwhile (route.length < stops.length) {\n  let next = null\n  for (const s of stops) {\n    if (done.has(s)) continue\n    if (next === null || kmBetween(here, s) < kmBetween(here, next)) next = s\n  }\n  done.add(next)\n  route.push(next)\n  here = next\n}\nreturn route",
+      'for (const name of ready) {\n  for (const next of frees.get(name)) {\n    const left = waits.get(next) - 1\n    waits.set(next, left)\n    if (left === 0) ready.push(next)\n  }\n}\nreturn ready.length === stops.length ? ready : "stuck"',
+      'const order = []\nwhile (ready.length > 0) {\n  const name = ready.shift()\n  order.push(name)\n  for (const next of frees.get(name)) {\n    waits.set(next, waits.get(next) - 1)\n    if (waits.get(next) === 0) ready.push(next)\n  }\n}\nif (order.length !== stops.length) return "stuck"\nreturn order',
     ],
     wrong: [
-      "return [...stops].sort((a, b) => a - b)",
-      "return [...stops].sort((a, b) => kmBetween(start, a) - kmBetween(start, b))",
-      "while (stops.length > 0) {\n  stops.sort((a, b) => kmBetween(here, a) - kmBetween(here, b))\n  here = stops.shift()\n  route.push(here)\n}\nreturn route",
-      "return stops",
+      "while (turn < ready.length) {\n  const name = ready[turn]\n  turn = turn + 1\n  for (const next of frees.get(name)) {\n    waits.set(next, waits.get(next) - 1)\n    if (waits.get(next) === 0) ready.push(next)\n  }\n}\nreturn ready",
+      'while (turn < ready.length) {\n  const name = ready[turn]\n  turn = turn + 1\n  for (const next of frees.get(name)) ready.push(next)\n}\nif (ready.length < stops.length) return "stuck"\nreturn ready',
+      'if (ready.length < stops.length) return "stuck"\nreturn ready',
+      "return stops.map((stop) => stop.name)",
     ],
   },
 }
