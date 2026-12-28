@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -34,7 +35,9 @@ import { python } from "@/lib/python"
 import { recover } from "@/lib/release"
 import { sql } from "@/lib/sql"
 import type { GivenTable } from "@/lessons/types"
+import { CODE_COLORS } from "@/lib/code-colors"
 import { cn } from "@/lib/utils"
+import { useLeaveKey } from "./leave-key"
 import { usePythonKeys } from "./python-keys"
 import { useSuggestions } from "./suggestions"
 import { isMac } from "./tutor/lesson-tutor"
@@ -68,17 +71,6 @@ type Props = {
   footer?: ReactNode
   // For the frame. With a max height, the code scrolls inside it.
   className?: string
-}
-
-// The Vitesse Light palette, the same theme the read-only snippets use.
-export const CODE_COLORS: Record<string, string> = {
-  keyword: "#1E754F",
-  string: "#B56959",
-  class: "#2F798A",
-  entity: "#59873A",
-  property: "#998418",
-  sign: "#999999",
-  comment: "#A0ADA0",
 }
 
 export function insertTab(
@@ -309,6 +301,13 @@ export function CodeEditor({
     tables,
   })
   const spaces = usePythonKeys({ on: ext === "py", field, before })
+  const leaves = useLeaveKey()
+  // Someone who tabs into the field and on again wants to pass it, so they get to see
+  // what screen readers say.
+  const [passing, setPassing] = useState(false)
+  const arrived = useRef(false)
+  const used = useRef(false)
+  const leaveId = useId()
   const [mac, setMac] = useState(true)
   useEffect(() => setMac(isMac()), [])
   const [formatting, setFormatting] = useState(false)
@@ -444,6 +443,7 @@ export function CodeEditor({
             <textarea
               ref={field}
               aria-label={label}
+              aria-describedby={leaveId}
               value={value}
               placeholder={placeholder}
               {...names.fieldProps}
@@ -459,7 +459,21 @@ export function CodeEditor({
                 if (inputType === "historyUndo" && e.target.value === src)
                   e.target.setSelectionRange(caret, caret)
               }}
+              onKeyUp={(e) => {
+                // The Tab that brought them here ends in the field.
+                if (e.key === "Tab" && !used.current) arrived.current = true
+              }}
+              onBlur={() => {
+                arrived.current = used.current = false
+                setPassing(false)
+              }}
               onKeyDown={(e) => {
+                if (leaves(e)) return names.close()
+                if (e.key === "Tab" && arrived.current) setPassing(true)
+                if (e.key !== "Shift") {
+                  used.current = true
+                  arrived.current = false
+                }
                 if (names.onKeyDown(e)) return
                 // These run the code, see run-key.tsx.
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) names.close()
@@ -487,6 +501,16 @@ export function CodeEditor({
           )}
         </div>
       </div>
+      <p
+        id={leaveId}
+        className={
+          passing
+            ? "shrink-0 border-t border-foreground/10 bg-background px-3 py-2 text-[0.8125rem] text-muted-foreground sm:px-4"
+            : "sr-only"
+        }
+      >
+        {t.leave}
+      </p>
       <p
         aria-live="polite"
         className={

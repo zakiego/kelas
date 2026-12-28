@@ -36,7 +36,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 5. Build UI: React Basic, ui-sdk, React Intermediate
 6. Talk to a server: How the web works Intermediate
 7. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth Basic and Intermediate
-8. Ship it: Testing Basic, Deploys, HTML and CSS Intermediate
+8. Ship it: Git Intermediate, Testing Basic, Deploys, HTML and CSS Intermediate
 9. Go deeper: TypeScript Intermediate, JavaScript Advanced, TypeScript Advanced, Testing Intermediate
 
 **Computer science basics.** Why some code stays fast when there's more data.
@@ -60,7 +60,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 2. Answer requests: How the web works, Build an API
 3. Keep data: SQL Basic, SQL Intermediate
 4. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth
-5. Ship it: Git Basic, Testing, Deploys
+5. Ship it: Git, Testing, Deploys
 6. Grow: SQL Advanced, System design, Go Intermediate
 
 **AI and machine learning.** From fitting a line to knowing what a chatbot really does.
@@ -107,8 +107,10 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Passkeys | Passwords, Auth Intermediate |
 | Testing Basic | JavaScript Intermediate |
 | Testing Intermediate | Testing Basic |
+| Git Intermediate | Git Basic |
 | Deploys | How the web works Basic, Git Basic |
 | System design Basic | How the web works Basic, SQL Basic, Hash tables Basic |
+| System design Intermediate | System design Basic, JavaScript Intermediate |
 | Machine learning Basic | Python Basic or JavaScript Basic |
 | Machine learning Intermediate | Machine learning Basic, Python Intermediate |
 | LLMs Intermediate | JavaScript Intermediate, LLMs Basic |
@@ -748,15 +750,26 @@ What writing it showed, all the agent's picks:
 - The wrong ideas it aims at, each with its own step: a commit holds what changed, Git saves while you type, the tray follows the folder, `git diff` shows everything, a deleted file is gone from the history, ten minutes on a public site don't count, a branch is a folder, `merge` changes the other branch, what's on top in a conflict is always `main`, `git add` checks if a conflict is solved.
 - Every step says when the way back is Start over, because a secret in a commit can't be repaired with one more commit.
 
-**Intermediate.** After this you can work with a team and rescue lost work.
+**Intermediate, live.** After this you can work with a team in Git, undo a release and rescue lost work.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Another copy | `fetch` looks, then you merge yourself | Update and push without surprises |
-| Undo a commit | `revert` adds the opposite, `reset` moves the branch | Pick the safe one for shared work |
+| Another copy | The server only knows what you push, and you only what you fetch | Look at what's new before you take it in |
+| Look, then join | A pull is a fetch and a merge | Get your commit on the server when somebody was first |
+| Ask before you join | A pull request shows a branch, the way it is on the server now | Push a branch, change it after a review, and clean up |
+| Undo for everybody | `revert` adds the opposite, `reset` takes a step back | Pick the one that others can pull |
+| Fix the last one | An amended commit is a new commit in the same place | Add a forgotten file, and move a commit to its own branch |
 | Move your line | A rebase copies commits onto a new start | Say why you never rebase what others have |
+| Don't push over others | A force push throws away what's on the server | Use `--force-with-lease` on your own branch only, and put back what somebody pushed over |
 | Commits are hard to lose | The reflog remembers where you were, but only what was committed | Bring back a deleted branch |
 | Checkpoint: the bad release | | Undo a release without breaking a teammate |
+
+What writing it showed, all the agent's picks:
+
+- Four lessons more than the plan had. The pull request, the refused push, amend and the force push are what a first week in a team is made of, and each has its own way to hurt somebody else.
+- Budi is really there: a second copy of the project that commits and pushes between the steps. After an answer, Budi pulls in the background, and the step only passes if that works. That's the difference between an undo and an undo for everybody, and no text can show it as well.
+- One question comes back in every lesson: could somebody else have this commit? It decides between revert and reset, and if you may amend, rebase or force.
+- The wrong ideas it aims at, each with its own step: `git status` asks the server, `fetch` changes your files, a refused push needs `--force`, a revert is a reset with another name, `--amend` changes a commit, a rebase moves commits, a removed branch is gone, the reflog brings back what was never committed.
 
 ### Testing (new)
 
@@ -833,16 +846,30 @@ What writing it showed, all the agent's picks:
 
 Sources: Martin Fowler on [the microservice premium](https://martinfowler.com/bliki/MicroservicePremium.html). GitLab's [postmortem of January 31, 2017](https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/), for backups that failed without anyone hearing about it. Google's SRE book on [data integrity](https://sre.google/sre-book/data-integrity/) (a replica isn't a backup, and only a restore proves one) and on [cascading failures](https://sre.google/sre-book/addressing-cascading-failures/) (what overload does). [The Twelve-Factor App](https://12factor.net/processes) on what a server may remember.
 
-**Intermediate.** After this you can take a design from one server to many.
+**Intermediate, live.** After this you can take a design from one server to many, and say what may be late, old or refused.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Many of the same | A load balancer needs servers that remember nothing | Move sessions out |
-| Do it later | A queue takes the wait out of a request | Decide what may be late |
-| Twice is normal | Messages arrive again, so work must be repeatable | Make a job safe to run twice |
-| Slow them down | A rate limiter protects everyone | Write a token bucket |
-| Copies of the data | A replica can be behind | Say who may read an old answer |
-| Checkpoint: the ticket sale | | Survive 50,000 people at 10:00 |
+| Servers that forget | Many of the same only work when none of them remembers you | Move logins and carts out |
+| When one goes quiet | A balancer has to notice, and the others need room | Say how many servers you need when one dies |
+| Do it later | A queue takes the wait away, not the work | Decide what may be late, and see a queue that never gets empty |
+| Twice is normal | Messages come again | Make a job safe to run twice |
+| The last seat | Between looking and writing there's a gap | Check and write in one step |
+| Slow them down | Saying no to a few keeps it working for the rest | Write a token bucket |
+| Copies of the data | A copy can be a moment behind | Say who has to read from the main one |
+| When the copy is gone | A cache you can't do without can take everything down | Let one ask for all |
+| Checkpoint: the ticket sale | | Survive ten o'clock, and explain a no to the band |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons are new. A balancer that doesn't notice makes a second server useless, "both saw it was free" is how a seat gets sold twice, and a cache that runs out is how sites go down on a quiet database.
+- It needs JavaScript Intermediate, for the promise that many can wait for.
+- `Map` stands in for something shared in a few steps. Each one says where that lives in real life, or the level would teach the mistake of its own first lesson.
+- "Exactly once is a setting" gets a quiz about a crash right after an email, because a promise about the inside of a queue says nothing about that.
+- Reviewers found that the first version of "one asks for all" kept a failed answer forever. Now the step has a case where the database fails once.
+- Every design step has a goal for how long people stand in line. Without it, a design that was slowly falling behind still passed.
+
+Sources: AWS on [at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html). Stripe on [idempotency](https://stripe.com/blog/idempotency). PostgreSQL's docs on [standby servers](https://www.postgresql.org/docs/current/warm-standby.html), for how far a copy is behind. Nishtala and others, [Scaling Memcache at Facebook](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf), NSDI 2013, for the stampede: letting one fetch took the peak from 17,000 to 1,300 questions a second. Discord on [asking once for many](https://discord.com/blog/how-discord-stores-trillions-of-messages). RFC 6585 for 429 and RFC 9110 for `Retry-After` and 503. [The Twelve-Factor App](https://12factor.net/processes) on sticky sessions.
 
 **Advanced.** After this you can name what each choice costs.
 
@@ -1211,9 +1238,9 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** NumPy and given files in the Python runner, Python Intermediate and Machine learning Intermediate, live. Testing Basic and Intermediate and Build an API Basic are live. How LLMs work Basic can be done in Python too. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
-7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic are live. Next: Git Intermediate.
+7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic and Intermediate are live.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Real Go.** Live, and Go Basic too. Next: Go Intermediate and Advanced.
-10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Intermediate and Advanced (Basic is live), Deploys.
+10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Advanced (Basic and Intermediate are live), Deploys.
 
 That's 25 paths and about 365 lessons with their checkpoints.

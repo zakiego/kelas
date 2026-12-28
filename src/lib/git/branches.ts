@@ -463,7 +463,7 @@ function start(
       still: from === undefined,
       run: () => {
         const what = exists ? "Reset to" : "Created from"
-        const full = remote ?? from ?? "HEAD"
+        const full = from ?? remote ?? "HEAD"
         setRef(repo, ref, id, `branch: ${what} ${full}`)
         return remote ? [setUpstream(repo, name, remote)] : []
       },
@@ -507,7 +507,8 @@ export function switchTo(ctx: Ctx, args: string[]) {
   const id = repo.refs.get(`refs/heads/${name}`)
   if (id) return go(ctx, { id, branch: name, name })
   const [remote, another] = remotesWith(repo, name)
-  if (remote && !another) return start(ctx, name, remote, false)
+  if (remote && !another)
+    return start(ctx, name, `refs/remotes/${remote}`, false)
   if (!loose) return fatal(`invalid reference: ${name}`)
   if (o.rest[0] === "-") return go(ctx, { id: loose, name })
   const ref = findRef(repo, name)
@@ -567,6 +568,7 @@ export function checkout(ctx: Ctx, args: string[]) {
   if (loose) return go(ctx, { id: loose, name, onPurpose, old: true })
   const known = repo.index.has(name) || folder.files.has(name)
   const [remote, another] = remotesWith(repo, name)
-  if (remote && !another && !known) return start(ctx, name, remote, false)
+  if (remote && !another && !known)
+    return start(ctx, name, `refs/remotes/${remote}`, false)
   give([name])
 }

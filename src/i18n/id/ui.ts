@@ -225,6 +225,7 @@ export const ui: Ui = {
     indent: "Geser baris ke kanan",
     dedent: "Geser baris ke kiri",
     suggestions: "Saran",
+    leave: "Untuk keluar dari editor, tekan Escape, lalu Tab",
     suggested: (n) => `${n} saran`,
     suggestedKeys: (n) => `${n} saran, panah bawah untuk memilih`,
     format: "Rapikan",

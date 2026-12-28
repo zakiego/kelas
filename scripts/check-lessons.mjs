@@ -79,6 +79,7 @@ const KEPT = [
   /https?:\/\/\S+/g, // addresses, what's after their ?, and types of content
   /\b[\w-]+=[\w&=-]+/g,
   /\btext\/\w+/g,
+  /--force-with-lease\b/g, // an option of git push
 ]
 const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 // In Python these are the names of things, like array and && are in JavaScript.
@@ -485,7 +486,7 @@ for (const [p, path] of english.paths.entries()) {
           "toPay(80, 0) vi.advanceTimersByTime(ms)",
           "(a > 1) & (b == 0) np.where(check, a, b) np.argsort(a)",
           'a[a > 4] DRINKS.index("latte")',
-          '#000 #fff !important normal 3.5rem 14rem break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
+          '#000 #fff !important normal 3.5rem 14rem break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi" done.has(id) done.add(id) UPDATE Math.min(a, b) promise.finally(go) 2 ** 3'
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))
@@ -698,6 +699,8 @@ for (const [path, code] of english.paths.flatMap((p) =>
     : code === "py"
       ? pythonBasics
       : basics
+  // What the first level says it needs from another path.
+  if (/SQL Basic/.test(path.levels[0].needs)) seen += taughtIn("sql")
   for (const lesson of lessonsOf(path)) {
     const level = path.levels.find((l) => l.lessons.includes(lesson))
     if (
