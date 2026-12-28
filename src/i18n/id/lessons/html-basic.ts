@@ -28,7 +28,7 @@ export const htmlBasic: Pick<
       {
         title: "Halaman kosong",
         prompt:
-          "Pak Tarno membuat layangan, dan ini halamannya. Masih kosong. Beri judul yang menamai halaman ini: `Kites by Pak Tarno`. Perhatikan halaman dan screen reader-nya selagi kamu mengetik",
+          "Pak Tarno membuat layangan, dan ini halamannya. Masih kosong. Beri judul yang menamai halaman ini: `Kites by Pak Tarno`. Perhatikan halamannya selagi kamu mengetik, dan apa kata screen reader-nya. Itu program yang membacakan halaman untuk orang yang tidak bisa melihatnya",
         checks: [
           'Halamannya belum menampilkan "Kites by Pak Tarno"',
           "Tulisannya sudah ada, tapi masih teks biasa. Screen reader belum menyebutnya judul",

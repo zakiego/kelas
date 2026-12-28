@@ -63,7 +63,7 @@ export const python: LessonTexts["paths"]["python"] = {
       blocks: [
         {
           title: "Label nama",
-          body: "Variabel itu label nama yang kamu tempel di sebuah nilai: tulis namanya, tanda sama dengan, lalu nilainya. Nanti labelnya boleh dipindah ke nilai lain. Namanya pakai huruf kecil, dengan `_` di antara kata. Dengan koma, `print` menaruh dua nilai bersebelahan. Sudah bisa JavaScript? Di sini tidak ada `const` atau `let`.",
+          body: "Variabel itu label nama yang kamu tempel di sebuah nilai: tulis namanya, tanda sama dengan, lalu nilainya. Nanti labelnya boleh dipindah ke nilai lain. Namanya pakai huruf kecil, dengan `_` di antara kata, dan `Price` itu nama lain dari `price`, bukan nama yang sama. Dengan koma, `print` menaruh dua nilai bersebelahan.",
           code: 'user_name = "Ana"\nscore = 0\nscore = 10\nprint(user_name, score) # Ana 10\nscore = score + 5\nprint(score) # 15\nscore += 1 # cara singkatnya\nprint(score) # 16',
         },
         {
@@ -102,7 +102,7 @@ export const python: LessonTexts["paths"]["python"] = {
       blocks: [
         {
           title: "Isi titik-titiknya",
-          body: "Taruh `f` tepat di depan tanda kutip, dan teksnya bisa punya bagian kosong, seperti formulir. Apa pun yang ada di antara `{` dan `}` dihitung dulu, lalu diisikan. Namanya f-string. `len` menghitung jumlah karakter sebuah teks, dan spasi ikut dihitung.",
+          body: "Taruh `f` tepat di depan tanda kutip, dan teksnya bisa punya bagian kosong, seperti formulir. Apa pun yang ada di antara `{` dan `}` dihitung dulu, lalu diisikan. Namanya f-string. `+` menyambung dua teks, tapi tidak pernah teks dengan angka. `len` menghitung jumlah karakter sebuah teks, termasuk spasi.",
         },
         {
           title: "Label harga",

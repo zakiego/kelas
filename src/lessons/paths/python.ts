@@ -97,7 +97,7 @@ export const python = definePath({
             {
               kind: "read",
               title: "A name tag",
-              body: "A variable is a name tag you hang on a value: the name, an equals sign, then the value. Later you can move the tag to another value. Names are lowercase, with a `_` between words. With a comma, `print` puts two values next to each other. Coming from JavaScript? There's no `const` or `let` here.",
+              body: "A variable is a name tag you hang on a value: the name, an equals sign, then the value. Later you can move the tag to another value. Names are lowercase, with a `_` between words, and `Price` is another name than `price`. With a comma, `print` puts two values next to each other.",
               code: {
                 lang: "python",
                 src: 'user_name = "Ana"\nscore = 0\nscore = 10\nprint(user_name, score) # Ana 10\nscore = score + 5\nprint(score) # 15\nscore += 1 # the short way\nprint(score) # 16',
@@ -170,7 +170,7 @@ export const python = definePath({
             {
               kind: "read",
               title: "Fill in the blanks",
-              body: "Put an `f` right before the quotes, and the text can have blanks, like a form letter. Whatever is between `{` and `}` gets worked out and filled in. That's called an f-string. `len` counts the characters of a text, and spaces count too.",
+              body: "Put an `f` right before the quotes, and the text can have blanks, like a form letter. Whatever is between `{` and `}` gets worked out and filled in. That's called an f-string. `+` joins two texts, but never a text and a number. `len` counts the characters of a text, spaces too.",
               code: {
                 lang: "python",
                 src: 'name = "Ana"\nprint(f"Hi, {name}!") # Hi, Ana!\nprint(len(name)) # 3\nprint(len("a b")) # 3',

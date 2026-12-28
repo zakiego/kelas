@@ -51,7 +51,7 @@ export const htmlBasic = defineLevel({
           kind: "write",
           title: "An empty page",
           prompt:
-            "Pak Tarno makes kites, and this is his page. It's still empty. Give it a heading that names it: `Kites by Pak Tarno`. Watch the page and the screen reader while you type",
+            "Pak Tarno makes kites, and this is his page. It's still empty. Give it a heading that names it: `Kites by Pak Tarno`. Watch the page while you type, and what a screen reader says. That's a program that reads a page aloud for people who can't see it",
           lang: "html",
           solution: NAME,
           look: {
