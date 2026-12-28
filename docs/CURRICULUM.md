@@ -90,7 +90,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | TypeScript Advanced | TypeScript Intermediate |
 | TypeScript Intermediate | TypeScript Basic, JavaScript Intermediate |
 | HTML and CSS Basic, How the web works Basic, Hashing Basic, SQL Basic, Git Basic | Nothing |
-| React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic |
+| React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic up to Every field has a label |
 | ui-sdk | React Basic |
 | Hashing Intermediate, Hash tables Basic, Algorithms Basic | JavaScript Basic |
 | Algorithms Intermediate | Algorithms Basic |

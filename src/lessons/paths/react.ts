@@ -27,7 +27,7 @@ const basic = defineLevel({
   id: "basic",
   goal: "build a small list app that adds, ticks and filters, and works with a keyboard",
   needs:
-    "JavaScript Intermediate up to Take it apart, and what a heading, a button and a label are in HTML",
+    "JavaScript Intermediate up to Take it apart, HTML and CSS Basic up to Every field has a label",
   lessons: [
     {
       slug: "components",
