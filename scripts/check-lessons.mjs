@@ -479,6 +479,7 @@ for (const [p, path] of english.paths.entries()) {
           block.lang === "html" && block.solution.replace(/<[^>]*>/g, ""),
           block.types?.probes?.map((p) => p.code).join("\n"),
           '3 OR 1 = 1 escapeHtml(text) <a href="..">website</a> WHERE writer = \'',
+          "members.map((m) => ({ cat: m.cat }))",
           'Response.json(value) ["", "teas", "7"] writeLog(id, text) /orders?user=budi GET Number(null) Number("abc") NaN save({ owner, text, done }) DELETE /chores/5',
           'String(5) Number("5") for...in any { handle(event: T): void }',
           'main div undefined null key={Math.random()} useMemo(() => work(a), [a]) slice(start, end) startTransition(() => { … }) disabled={true} { is: "done", books } { is: "failed" }',
