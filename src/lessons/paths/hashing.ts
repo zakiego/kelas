@@ -245,7 +245,7 @@ export const hashing = definePath({
             {
               kind: "read",
               title: "Boxes for your data",
-              body: "A hash table keeps data in numbered boxes called buckets, like the slots in a mailroom. The name on each letter picks its slot: add up its letters, then divide by the number of boxes and keep what's left, which code writes as `%`. A hash this small is for finding things, never for secrets.",
+              body: "A hash table keeps data in numbered boxes called buckets, like the slots in a mailroom. You find something by its name, called the key, and the key picks the slot too: add up its letters, then divide by the number of boxes and keep what's left, which code writes as `%`. A hash this small is for finding things, never for secrets.",
               figure: "buckets",
             },
             {

@@ -229,7 +229,7 @@ export const react: LessonTexts["paths"]["react"] = {
             "Rekan setim membuat ini dan memberinya tampilan tombol. Diklik jalan. Siapa yang tidak bisa membayar?",
           options: [
             "Orang yang memakai keyboard atau screen reader",
-            "Orang yang memakai ponsel",
+            "Orang yang memakai HP",
             "Tidak ada. Klik ya klik",
           ],
           why: "Tab melewati div, Enter tidak berefek, dan screen reader membacanya sebagai teks biasa. Button asli melakukan semua itu sendiri, dan tampilannya tetap bisa kamu atur",
@@ -252,7 +252,7 @@ export const react: LessonTexts["paths"]["react"] = {
       blocks: [
         {
           title: "Buku catatan tiap component",
-          body: "Tiap kali React menggambar ulang layar (di dokumentasinya: render), dia memanggil function-mu lagi, dan variabel di dalamnya mulai dari awal. Untuk mengingat sesuatu, component butuh state: satu halaman di buku catatan yang disimpan React. `useState(0)` memberimu yang tertulis di sana sekarang, dan sebuah function untuk menulis yang baru. Menulis berarti meminta gambar baru, dan gambar itu membaca halaman barunya.",
+          body: "Tiap kali React menggambar ulang layar (di dokumentasinya: render), dia memanggil function-mu lagi, dan variabel di dalamnya mulai dari awal. Untuk mengingat sesuatu, component butuh state: satu halaman di buku catatan yang disimpan React. `useState(0)` memberimu yang tertulis di sana sekarang, dan sebuah function untuk menulis yang baru. Menulis berarti meminta render baru, dan render itu membaca halaman barunya.",
         },
         {
           title: "Angka yang tidak bergerak",
@@ -263,14 +263,14 @@ export const react: LessonTexts["paths"]["react"] = {
             "count harus dibuat dengan const",
             "Tombol tidak bisa mengubah variabel di luar function-nya sendiri",
           ],
-          why: "Tekanannya memang mengubah count, dan isinya sekarang 5. Tidak ada yang melihatnya, karena layarnya masih gambar pertama. Dan gambar baru pun mulai lagi dari let count = 0",
+          why: "Tekanannya memang mengubah count, dan isinya sekarang 5. Tidak ada yang melihatnya, karena layarnya masih render pertama. Dan render baru pun mulai lagi dari let count = 0",
         },
         {
           title: "Hitung yang suka",
           prompt:
             "Tombolnya memakai `likes` dan `setLikes`, tapi keduanya belum ada. Buat keduanya, mulai dari 0",
           hints: [
-            "Component-nya harus mengingat ini di antara dua gambar",
+            "Component-nya harus mengingat ini di antara dua render",
             "useState mengembalikan daftar berisi dua hal. Langkah bacaan membongkarnya dalam satu baris",
             "const, lalu [likes, setLikes], dan di sisi satunya useState berisi 0",
           ],
@@ -314,21 +314,21 @@ export const react: LessonTexts["paths"]["react"] = {
       blocks: [
         {
           title: "Potret satu saat",
-          body: "Tiap gambar itu potret dari satu saat. Function yang dibuat di gambar itu cuma tahu angka di gambarnya sendiri, walaupun dia baru jalan jauh setelahnya. `setCount` tidak mengubah gambarnya, dia meminta gambar baru. Kalau angka berikutnya bergantung pada yang terakhir, beri `setCount` sebuah function. React memanggilnya dengan angka yang paling baru. Isinya cuma hitungan, tidak ada yang lain.",
-          code: "// Di gambar ini, count itu 0\nsetCount(count + 1) // minta 1\nsetCount(count + 1) // minta 1 lagi\n\nsetCount((c) => c + 1) // berapa pun sekarang, ditambah 1",
+          body: "Tiap render itu potret dari satu saat. Function yang dibuat di render itu cuma tahu angka di render-nya sendiri, walaupun dia baru jalan jauh setelahnya. `setCount` tidak mengubah render-nya, dia meminta render baru. Kalau angka berikutnya bergantung pada yang terakhir, beri `setCount` sebuah function. React memanggilnya dengan angka yang paling baru. Isinya cuma hitungan, tidak ada yang lain.",
+          code: "// Di render ini, count itu 0\nsetCount(count + 1) // minta 1\nsetCount(count + 1) // minta 1 lagi\n\nsetCount((c) => c + 1) // berapa pun sekarang, ditambah 1",
         },
         {
           title: "Tepat setelahnya",
           question: "`count` itu 0, lalu ada yang menekan. Apa yang tercetak?",
           options: ["1", "undefined, karena React masih sibuk", "0"],
-          why: "Di gambar ini count itu const, jadi tidak bisa berubah. setCount cuma meminta gambar berikutnya, dan di sana isinya 1",
+          why: "Di render ini count itu const, jadi tidak bisa berubah. setCount cuma meminta render berikutnya, dan di sana isinya 1",
         },
         {
           title: "Tiga sekaligus",
           prompt:
             "`Add 1` sudah benar, tapi `Add 3` juga cuma menambah 1. Tulis isi `addOne`, supaya hasilnya benar berapa kali pun dia dipanggil",
           hints: [
-            "Ketiga panggilan itu terjadi di gambar yang sama, jadi count di ketiganya angka yang sama",
+            "Ketiga panggilan itu terjadi di render yang sama, jadi count di ketiganya angka yang sama",
             "Baris terakhir di langkah bacaan sama sekali tidak memakai count. Siapa yang memberinya angka?",
             "Panggil setCount dengan function kecil: dia menerima angka terbaru dan mengembalikan satu lebih banyak",
           ],
@@ -338,7 +338,7 @@ export const react: LessonTexts["paths"]["react"] = {
           question:
             "Kamu menulis ke Ana, menekan Send, dan sebelum tiga detik berlalu kamu pindah ke Budi. Apa yang tercetak?",
           options: ["Sent to Budi", "Sent to Ana", "Dua-duanya, satu per satu"],
-          why: "send dibuat di gambar yang to-nya Ana, dan dia memegang itu terus. Di sini untung begitu: pesannya sampai ke orang yang memang kamu tuju",
+          why: "send dibuat di render yang to-nya Ana, dan dia memegang itu terus. Di sini untung begitu: pesannya sampai ke orang yang memang kamu tuju",
         },
         {
           title: "Telat satu",
@@ -472,7 +472,7 @@ export const react: LessonTexts["paths"]["react"] = {
       blocks: [
         {
           title: "Tanda pengenal, bukan urutan",
-          body: "Daftar di halaman dibuat dengan `map`. Untuk gambar berikutnya, React harus tahu baris lama yang mana jadi baris baru yang mana. Tanpa tanda pengenal dia memakai urutan: pertama ya pertama, kedua ya kedua. Lalu ada orang baru masuk di paling atas, dan dia kebagian jaket orang yang tadinya pertama. `key` itu tanda pengenalnya. Ambil dari datamu, misalnya `id`.",
+          body: "Daftar di halaman dibuat dengan `map`. Untuk render berikutnya, React harus tahu baris lama yang mana jadi baris baru yang mana. Tanpa tanda pengenal dia memakai urutan: pertama ya pertama, kedua ya kedua. Lalu ada orang baru masuk di paling atas, dan dia kebagian jaket orang yang tadinya pertama. `key` itu tanda pengenalnya. Ambil dari datamu, misalnya `id`.",
         },
         {
           title: "Daftar tamu",
@@ -522,7 +522,7 @@ export const react: LessonTexts["paths"]["react"] = {
             },
             {
               text: "`Math.random()`, supaya tidak ada dua baris yang sama",
-              why: "Tiap gambar membuat angka baru, jadi tiap baris terlihat seperti orang asing dan mulai dari awal",
+              why: "Tiap render membuat angka baru, jadi tiap baris terlihat seperti orang asing dan mulai dari awal",
             },
             {
               text: "Nomor induk yang diberikan sekolah ke tiap murid, selama dia di sana",
@@ -573,8 +573,8 @@ export const react: LessonTexts["paths"]["react"] = {
           title: "Salinan dari prop",
           question:
             "Halamannya pertama menampilkan `<Price amount={10} />`. Lalu induknya mengubahnya jadi `amount={20}`. Apa tulisannya?",
-          options: ["20", "10", "10 dulu, lalu 20 satu gambar kemudian"],
-          why: "useState cuma membaca masukannya di gambar pertama. Setelah itu dia jadi jam dinding kedua. Pakai prop-nya langsung: <p>{amount}</p>",
+          options: ["20", "10", "10 dulu, lalu 20 satu render kemudian"],
+          why: "useState cuma membaca masukannya di render pertama. Setelah itu dia jadi jam dinding kedua. Pakai prop-nya langsung: <p>{amount}</p>",
         },
         {
           title: "Kabari induknya",
@@ -629,7 +629,7 @@ export const react: LessonTexts["paths"]["react"] = {
       blocks: [
         {
           title: "Rina berangkat besok",
-          body: "Rina terbang ke Lombok besok pagi, dan selalu ada yang ketinggalan. Dia mau daftar di ponselnya: tambah barang, centang kalau sudah masuk tas, dan sembunyikan yang sudah beres. Dia mengetuk dengan satu jempol, dan adiknya memakai daftar yang sama dengan screen reader. Buat untuk mereka berdua, sepotong demi sepotong.",
+          body: "Rina terbang ke Lombok besok pagi, dan selalu ada yang ketinggalan. Dia mau daftar di HP-nya: tambah barang, centang kalau sudah masuk tas, dan sembunyikan yang sudah beres. Dia mengetuk dengan satu jempol, dan adiknya memakai daftar yang sama dengan screen reader. Buat untuk mereka berdua, sepotong demi sepotong.",
         },
         {
           title: "Satu barang",

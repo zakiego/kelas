@@ -387,7 +387,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
         {
           title: "Password jangan dihapus, buat jaga-jaga",
           question:
-            "Semuanya jalan. Direkturnya bilang: bagus, hampir semua orang sudah punya passkey, tapi biarkan password tetap menyala untuk semuanya, buat jaga-jaga. Dan mulai Senin, yang belum punya passkey tidak bisa login lagi. Jelaskan apa yang salah dari kedua hal itu, dan apa yang akan kamu lakukan.",
+            "Semuanya jalan. Direkturnya bilang: bagus, hampir semua orang sudah punya passkey, tapi biarkan password tetap aktif untuk semuanya, buat jaga-jaga. Dan mulai Senin, yang belum punya passkey tidak bisa login lagi. Jelaskan apa yang salah dari kedua hal itu, dan apa yang akan kamu lakukan.",
           sample:
             "Kalau password masih berlaku, halaman palsu bulan lalu tinggal meminta password lagi, dan passkey-nya jadi tidak ada artinya. Jadi password memang harus hilang, tapi tidak serentak untuk semua orang. Ada pasien yang HP-nya tua atau tidak punya HP, dan hari Senin mereka tidak bisa melihat berkasnya. Aku akan melakukannya per orang: begitu seseorang sudah login dengan passkey dan punya passkey kedua atau kode di kertas, password-nya dimatikan. Yang lain diberi security key, dan dibantu di loket sampai bisa.",
         },

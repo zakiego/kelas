@@ -842,7 +842,7 @@ func discount(sum int) int {
         title: "Setoran pertama",
         prompt:
           "Tulis type `Bank`. Dia menyimpan map `balances`, dari nama ke jumlah uang. Method-nya, `Deposit`, menerima nama dan jumlah, lalu menambahkannya. Dia juga harus jalan pada `Bank` yang baru dibuat dan masih kosong",
-        cases: ["bank-nya bukan pointer"],
+        cases: ["banknya bukan pointer"],
         hints: [
           "Di dalam Bank{} ada map yang belum pernah dibuat. Apa yang terjadi kalau kamu menulis ke situ?",
           "Method-nya mengubah bank itu, jadi dia butuh pointer. Dan dia bisa membuat sendiri map-nya, di kali pertama",

@@ -322,7 +322,7 @@ export const typescript: LessonTexts["paths"]["typescript"] = {
       blocks: [
         {
           title: "Paket tanpa kota",
-          body: "Sebuah kurir mencetak label untuk tiap paket. Minggu lalu ada paket tanpa kota, dan ada yang kecepatannya tidak pernah ditawarkan. Programnya tetap mencetak keduanya. Beri paket itu type, supaya data yang salah tidak pernah sampai sejauh itu.",
+          body: "Sebuah jasa kurir mencetak label untuk tiap paket. Minggu lalu ada paket tanpa kota, dan ada yang kecepatannya tidak pernah ditawarkan. Programnya tetap mencetak keduanya. Beri paket itu type, supaya data yang salah tidak pernah sampai sejauh itu.",
         },
         {
           title: "Tulis bentuknya",

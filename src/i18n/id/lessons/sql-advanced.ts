@@ -560,7 +560,7 @@ export const advanced: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> = {
       },
       {
         title: "Silakan duluan, kamu saja",
-        body: "Ana mengirim kredit dari kartu tokonya ke Budi, dan di saat yang sama Budi mengirim ke Ana. Transaction Ana memegang kartu 1 dan mau kartu 2. Punya Budi memegang kartu 2 dan mau kartu 1. Dua-duanya tidak bisa lanjut, dan menunggu tidak membantu. Itu deadlock. Database menyadarinya, menghentikan salah satunya dengan error, dan yang lain bisa lanjut.",
+        body: "Ana mengirim saldo dari kartu tokonya ke Budi, dan di saat yang sama Budi mengirim ke Ana. Transaction Ana memegang kartu 1 dan mau kartu 2. Punya Budi memegang kartu 2 dan mau kartu 1. Dua-duanya tidak bisa lanjut, dan menunggu tidak membantu. Itu deadlock. Database menyadarinya, menghentikan salah satunya dengan error, dan yang lain bisa lanjut.",
         code: "Ana                Budi\nBEGIN\n                   BEGIN\nubah kartu 1\n                   ubah kartu 2\nmau kartu 2\n(menunggu)\n                   mau kartu 1\n                   (menunggu)",
       },
       {
@@ -573,7 +573,7 @@ export const advanced: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> = {
           "Biarkan dua-duanya menunggu lebih lama sebelum menyerah",
           "Baca dulu kedua kartunya sebelum mengubah salah satunya",
         ],
-        why: "Kalau semua orang mulai dari kartu 1, yang kedua sudah menunggu di situ dan tidak memegang apa pun yang dibutuhkan yang pertama. Kalau dipecah, kreditnya bisa hilang lagi di tengah jalan. Dan tetap tangkap error-nya lalu coba lagi, karena di aplikasi besar selalu ada yang lolos.",
+        why: "Kalau semua orang mulai dari kartu 1, yang kedua sudah menunggu di situ dan tidak memegang apa pun yang dibutuhkan yang pertama. Kalau dipecah, saldonya bisa hilang lagi di tengah jalan. Dan tetap tangkap error-nya lalu coba lagi, karena di aplikasi besar selalu ada yang lolos.",
       },
       {
         title: "Di dalam atau di luar",
@@ -590,7 +590,7 @@ export const advanced: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> = {
             why: "Email tidak bisa ditarik kembali kalau ada yang gagal setelahnya, dan server email bisa lambat",
           },
           {
-            text: "Kurangi kreditnya sebesar harga tiket",
+            text: "Kurangi saldonya sebesar harga tiket",
             why: "Tanpa kursinya, uang ini keluar percuma, jadi keduanya tidak boleh terpisah",
           },
           {

@@ -168,7 +168,7 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
       blocks: [
         {
           title: "Kamu yang jaga gerbang",
-          body: "Sebuah festival mengganti gelangnya dengan token di ponsel. Tiap token itu JWT yang berisi siapa pemiliknya, area mana yang boleh dia masuki, dan kapan berakhir. Kamu menulis pemindai di gerbang, dan pasti ada yang coba-coba.",
+          body: "Sebuah festival mengganti gelangnya dengan token di HP. Tiap token itu JWT yang berisi siapa pemiliknya, area mana yang boleh dia masuki, dan kapan berakhir. Kamu menulis pemindai di gerbang, dan pasti ada yang coba-coba.",
         },
         {
           title: "Baca tiketnya",

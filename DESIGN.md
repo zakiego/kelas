@@ -39,7 +39,8 @@ Glossary, the same in every path:
 | feature, label | fitur, label |
 | guess, miss, times itself | tebakan, selisih (meleset for being off), dikuadratkan |
 | object, field | object, field (KTP dan baris-barisnya) |
-| draw, draw again (a render) | gambar, menggambar ulang |
+| draw (a render), draw again | render, menggambar ulang (never "gambar" alone, that's a picture) |
+| credit (on a shop card) | saldo (never "kredit", that's a loan) |
 | snapshot | potret |
 | notebook (state) | buku catatan |
 | name tag (a `key`) | tanda pengenal |

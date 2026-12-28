@@ -84,7 +84,7 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Saku yang tidak dilihat React",
-        body: "Kadang kamu butuh tag asli di halaman, misalnya untuk menaruh kursor di sebuah kolom. `useRef(null)` memberimu saku berisi satu hal, `current`. Beri saku itu ke sebuah tag sebagai `ref`, dan setelah digambar, tag-nya ada di dalam. Kamu juga bisa menyimpan hal lain di sana. React tidak melihat isinya, jadi perubahannya tidak pernah meminta gambar baru.",
+        body: "Kadang kamu butuh tag asli di halaman, misalnya untuk menaruh kursor di sebuah kolom. `useRef(null)` memberimu saku berisi satu hal, `current`. Beri saku itu ke sebuah tag sebagai `ref`, dan setelah digambar, tag-nya ada di dalam. Kamu juga bisa menyimpan hal lain di sana. React tidak melihat isinya, jadi perubahannya tidak pernah meminta render baru.",
       },
       {
         title: "Kembali ke kolomnya",
@@ -100,7 +100,7 @@ export const intermediate: Pick<
         title: "Hitungan di dalam saku",
         question: "Ada yang menekan tombol ini tiga kali. Apa tulisannya?",
         options: ["3", "Error, karena ref cuma bisa berisi tag", "0"],
-        why: "Sakunya sudah berisi 3, tapi tidak ada yang meminta gambar baru. Yang tampil di layar tempatnya di state",
+        why: "Sakunya sudah berisi 3, tapi tidak ada yang meminta render baru. Yang tampil di layar tempatnya di state",
       },
       {
         title: "Simpan saat mereka berhenti",
@@ -108,7 +108,7 @@ export const intermediate: Pick<
           "Tiap huruf menyimpan teksnya, dan server-nya kewalahan. Simpan satu detik, 1000, setelah huruf terakhir saja. `setTimeout` mengembalikan sebuah nomor, dan `clearTimeout` menghentikan timer dengan nomor itu. Simpan nomornya di `timer` dan tulis sisa `onType`",
         hints: [
           "Tiap huruf memulai tunggu yang baru. Apa yang harus terjadi dengan yang lama?",
-          "Nomor timer-nya harus selamat sampai gambar berikutnya, tapi tidak ada yang perlu melihatnya. Itu gunanya saku",
+          "Nomor timer-nya harus selamat sampai render berikutnya, tapi tidak ada yang perlu melihatnya. Itu gunanya saku",
           "Pertama clearTimeout dengan timer.current. Lalu simpan yang dikembalikan setTimeout di timer.current. Timer-nya memanggil save dengan next",
         ],
       },
@@ -123,7 +123,7 @@ export const intermediate: Pick<
           },
           {
             text: "Nomor timer yang sedang jalan, untuk dihentikan nanti",
-            why: "Tidak ada yang pernah melihatnya, dan dia harus selamat sampai gambar berikutnya",
+            why: "Tidak ada yang pernah melihatnya, dan dia harus selamat sampai render berikutnya",
           },
           {
             text: "Video di halaman, supaya sebuah tombol bisa memanggil `play()`",
@@ -135,7 +135,7 @@ export const intermediate: Pick<
           },
           {
             text: "Foto mana yang tampil, dari sepuluh foto",
-            why: "Foto lain berarti gambar lain di layar",
+            why: "Foto lain berarti render lain di layar",
           },
         ],
         hint: "Kalau ini berubah, apakah layarnya harus ikut berubah?",
@@ -200,14 +200,14 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Ini bukan jadwal",
-        body: "Daftar di akhir bukan soal kapan kamu mau effect-nya jalan. Isinya semua props, state dan nilai dari gambar itu yang dibaca effect-nya. Kalau ada yang tidak ditulis, effect-nya terus memegang nilai lama. Kalau seluruh daftarnya tidak ada, dia jalan setelah tiap gambar. React membandingkan seperti dengan amplop: object baru dianggap berbeda, walaupun isinya sama. Function pengisi state dan ref selalu sama, jadi boleh tidak ditulis.",
-        code: "useEffect(() => { … }) // setelah tiap gambar\nuseEffect(() => { … }, []) // tidak membaca yang bisa berubah\nuseEffect(() => { … }, [room]) // membaca room",
+        body: "Daftar di akhir bukan soal kapan kamu mau effect-nya jalan. Isinya semua props, state dan nilai dari render itu yang dibaca effect-nya. Kalau ada yang tidak ditulis, effect-nya terus memegang nilai lama. Kalau seluruh daftarnya tidak ada, dia jalan setelah tiap render. React membandingkan seperti dengan amplop: object baru dianggap berbeda, walaupun isinya sama. Function setter state dan ref selalu sama, jadi boleh tidak ditulis.",
+        code: "useEffect(() => { … }) // setelah tiap render\nuseEffect(() => { … }, []) // tidak membaca yang bisa berubah\nuseEffect(() => { … }, [room]) // membaca room",
       },
       {
         title: "Jam yang berhenti",
         question: "Apa yang ditampilkan jam ini setelah lima detik?",
         options: ["1", "5", "0"],
-        why: "Effect-nya jalan sekali, di gambar yang seconds-nya 0. Jadi tiap detik dia meminta 0 + 1. Daftar kosong berarti dia tidak membaca apa-apa, dan itu tidak benar",
+        why: "Effect-nya jalan sekali, di render yang seconds-nya 0. Jadi tiap detik dia meminta 0 + 1. Daftar kosong berarti dia tidak membaca apa-apa, dan itu tidak benar",
       },
       {
         title: "Biar dia jalan terus",
@@ -228,14 +228,14 @@ export const intermediate: Pick<
           "Chat-nya masuk sekali lagi, setelah huruf terakhir",
           "Dia keluar dan masuk lagi di tiap huruf",
         ],
-        why: "Tiap huruf menggambar ulang, dan tiap gambar membuat options baru. Kelihatannya sama, tapi itu object lain. Buat di dalam effect-nya, dan taruh room di daftarnya. React Compiler mungkin menjaga options tetap sama, tapi jangan mengandalkannya untuk menentukan kapan sebuah effect jalan",
+        why: "Tiap huruf menggambar ulang, dan tiap render membuat options baru. Kelihatannya sama, tapi itu object lain. Buat di dalam effect-nya, dan taruh room di daftarnya. React Compiler mungkin menjaga options tetap sama, tapi jangan mengandalkannya untuk menentukan kapan sebuah effect jalan",
       },
       {
         title: "Mengetik dengan tenang",
         prompt:
           "Sekarang perbaiki. Tulis effect-nya: dia masuk dengan object yang berisi `room`, dan mengetik tidak mengganggu chat-nya",
         hints: [
-          "Ada isi daftar yang baru di tiap gambar. Apa yang sebenarnya dibaca effect ini?",
+          "Ada isi daftar yang baru di tiap render. Apa yang sebenarnya dibaca effect ini?",
           "Buat object-nya di tempat yang tidak dilihat siapa pun. Maka dia tidak perlu ada di daftar",
           "Di dalam useEffect: connect dengan object yang dibuat di situ juga, dan function yang keluar. Daftarnya cuma berisi room",
         ],
@@ -263,7 +263,7 @@ export const intermediate: Pick<
       {
         title: "Tiga tempat",
         question: "Yang ini cocoknya ditaruh di mana?",
-        groups: ["Saat ditekan", "Di gambar", "Effect"],
+        groups: ["Saat ditekan", "Saat render", "Effect"],
         items: [
           {
             text: "Mengirim pesanan ke server setelah orang membayar",
@@ -293,7 +293,7 @@ export const intermediate: Pick<
         hint: "Apa yang membuatnya jalan: orang, data yang kamu punya, atau karena dia ada di layar?",
       },
       {
-        title: "Satu gambar cukup",
+        title: "Satu render cukup",
         prompt:
           "Versi lamanya menyimpan `shown` di state dan mengisinya di sebuah effect. Jadi tiap huruf menggambar halamannya dua kali, dan yang pertama masih dengan daftar lama. Buat `shown` tanpa state dan tanpa effect: nama-nama yang mengandung `text`",
         hints: [
@@ -318,7 +318,7 @@ export const intermediate: Pick<
         question:
           "Form-nya berisi Indonesia, Solo dan sebuah jalan, dan siap dikirim. Ada yang memilih negara lain, satu kali. Berapa kali React menggambar form-nya?",
         options: ["Sekali", "Dua kali", "Empat kali"],
-        why: "Tiap effect menunggu satu gambar, lalu meminta gambar berikutnya. Di antaranya, halamannya menampilkan negara baru dengan kota lama. Satu function untuk pilihannya mengubah keempatnya sekaligus, dalam satu gambar. (Selama kamu membangun, Strict Mode memanggil component-mu dua kali untuk masing-masing)",
+        why: "Tiap effect menunggu satu render, lalu meminta render berikutnya. Di antaranya, halamannya menampilkan negara baru dengan kota lama. Satu function untuk pilihannya mengubah keempatnya sekaligus, dalam satu render. (Selama kamu membangun, Strict Mode memanggil component-mu dua kali untuk masing-masing)",
       },
       {
         title: "Dua pesanan",
@@ -376,7 +376,7 @@ export const intermediate: Pick<
           "Effect-nya jalan lagi kalau `round` berubah. Tulis `retry` dengan itu, dan orang langsung melihat ada yang terjadi: `Loading` muncul lagi",
         hints: [
           "Ada dua hal yang berubah saat ditekan: yang dilihat orang, dan angka yang diperhatikan effect-nya",
-          "React melakukan keduanya dalam satu gambar. Urutannya tidak penting",
+          "React melakukan keduanya dalam satu render. Urutannya tidak penting",
           'Sebuah function retry yang memanggil setState dengan { is: "loading" } dan setRound dengan satu lebih banyak',
         ],
       },
@@ -458,7 +458,7 @@ export const intermediate: Pick<
           "`Header` dan `Shop` dua-duanya memanggil `useCart()`, dan di dalamnya ada `useState([])`. Shop menambah satu teh. Apa yang ditampilkan Header?",
         options: [
           "Satu teh",
-          "Satu teh, setelah gambar berikutnya",
+          "Satu teh, setelah render berikutnya",
           "Keranjang kosong",
         ],
         why: "Masing-masing punya keranjang sendiri. Hook berbagi kode, bukan state. Untuk berbagi keranjangnya, simpan di induk yang sama-sama mereka punya",
@@ -466,7 +466,7 @@ export const intermediate: Pick<
       {
         title: "Besok masih ada",
         prompt:
-          "Tulis `useSaved`. Dia bekerja seperti `useState` untuk sebuah teks, tapi juga menyimpannya di `localStorage`, yang masih ada setelah halamannya dimuat ulang. `localStorage.getItem(key)` memberi teks yang tersimpan, atau `null` kalau tidak ada, dan `localStorage.setItem(key, value)` menyimpannya. Awalnya dia memakai yang tersimpan, dan kalau tidak ada, `start`. Beri `useState` sebuah function, dan React cuma memanggilnya untuk gambar pertama",
+          "Tulis `useSaved`. Dia bekerja seperti `useState` untuk sebuah teks, tapi juga menyimpannya di `localStorage`, yang masih ada setelah halamannya dimuat ulang. `localStorage.getItem(key)` memberi teks yang tersimpan, atau `null` kalau tidak ada, dan `localStorage.setItem(key, value)` menyimpannya. Awalnya dia memakai yang tersimpan, dan kalau tidak ada, `start`. Beri `useState` sebuah function, dan React cuma memanggilnya untuk render pertama",
         hints: [
           "Dua saat: membaca yang tersimpan di awal, dan mencatatnya saat berubah. (Di halaman yang digambar server lebih dulu, membacanya harus menunggu. Itu untuk Lanjutan)",
           "localStorage hidup di luar React, jadi menjaganya seirama itu tugas effect. getItem mengembalikan null kalau tidak ada apa-apa",
@@ -479,10 +479,10 @@ export const intermediate: Pick<
           "Ini jalan, sampai orangnya keluar dari akunnya. Lalu React berhenti dengan error. Kenapa?",
         options: [
           "user.name sudah tidak ada lagi",
-          "React menghitung hook, dan gambar ini punya satu lebih sedikit dari yang tadi",
+          "React menghitung hook, dan render ini punya satu lebih sedikit dari yang tadi",
           "Satu component cuma boleh punya satu useState",
         ],
-        why: "Hook tidak punya nama, jadi React memakai urutannya: pertama, kedua, ketiga. Tiap gambar harus memanggil hook yang sama dengan urutan yang sama. Taruh semuanya di atas return pertama, atau pecah component-nya jadi dua",
+        why: "Hook tidak punya nama, jadi React memakai urutannya: pertama, kedua, ketiga. Tiap render harus memanggil hook yang sama dengan urutan yang sama. Taruh semuanya di atas return pertama, atau pecah component-nya jadi dua",
       },
       {
         title: "Selangkah di belakang",
@@ -683,7 +683,7 @@ export const intermediate: Pick<
         question:
           "Rekan setimmu menambahkan ini ke halamannya. Apa yang salah dengan masing-masing, dan apa yang harus ditulis sebagai gantinya?",
         sample:
-          "count sudah ada di dalam titles, jadi const count = titles.length sudah cukup. Dengan effect, selalu ada satu gambar dengan angka lama. Pesannya harus datang dari menekan Simpan. Effect ini jalan tiap kali daftarnya berubah, jadi dia juga bilang tersimpan setelah kamu menghapus buku, atau saat halamannya dibuka dengan daftar dari kemarin. Panggil say di function tombol Simpan, dan kedua effect itu bisa dihapus.",
+          "count sudah ada di dalam titles, jadi const count = titles.length sudah cukup. Dengan effect, selalu ada satu render dengan angka lama. Pesannya harus datang dari menekan Simpan. Effect ini jalan tiap kali daftarnya berubah, jadi dia juga bilang tersimpan setelah kamu menghapus buku, atau saat halamannya dibuka dengan daftar dari kemarin. Panggil say di function tombol Simpan, dan kedua effect itu bisa dihapus.",
       },
     ],
   },

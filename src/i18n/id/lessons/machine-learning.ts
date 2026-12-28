@@ -349,7 +349,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         {
           title: "Pilih rate-nya",
           prompt:
-            "Rumah-rumah ini lebih besar, jadi bukitnya lebih curam. Di sini 0.04 yang tadi malah terlempar, dan dengan 0.001 dia masih jauh setelah 10 langkah. Buat `rate` sendiri, supaya berakhir kurang dari 1 dari lembahnya di 200",
+            "Rumah-rumah ini lebih besar, jadi bukitnya lebih curam. Di sini 0.04 yang tadi malah terlempar, dan dengan 0.001 dia masih jauh setelah 10 langkah. Buat `rate` sendiri, supaya hasil akhirnya berjarak kurang dari 1 dari lembah di 200",
           axes: HILL,
           hints: [
             "Coba angka di antara keduanya, lalu lihat titik-titiknya. Maju sedikit-sedikit, atau melompat dari sisi ke sisi?",

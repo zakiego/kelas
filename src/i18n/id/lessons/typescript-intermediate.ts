@@ -559,7 +559,7 @@ export const intermediate: Pick<
           "Error: bisa jadi isinya teks",
           "Error: order[field] tidak boleh",
         ],
-        why: "read cuma bilang bahwa field itu salah satu namanya, bukan yang mana. Jadi yang kembali bisa isi yang mana saja: string | number. Bahwa kamu meminta total sudah dilupakan",
+        why: "read cuma bilang bahwa field itu salah satu namanya, bukan yang mana. Jadi yang kembali bisa isi yang mana saja: string | number. TypeScript sudah lupa bahwa yang kamu minta itu total",
       },
       {
         title: "Ingat yang mana",
@@ -680,7 +680,7 @@ export const intermediate: Pick<
       {
         title: "Tapi boolean lebih gampang",
         question:
-          "Rekan setim menyimpan `isLoading`, `isError`, dan `isDone` di satu object, bersama `error` opsional dan `data` opsional. Katanya itu lebih gampang dari union, dan mereka akan hati-hati. Kemarin seorang pelanggan melihat error di atas data lama. Apa yang kamu bilang ke mereka?",
+          "Seorang rekan setim menyimpan `isLoading`, `isError`, dan `isDone` di satu object, bersama `error` opsional dan `data` opsional. Katanya itu lebih gampang dari union, dan dia akan hati-hati. Kemarin seorang pelanggan melihat error di atas data lama. Apa yang kamu bilang ke dia?",
         sample:
           "Tiga boolean menghasilkan delapan kombinasi, dan cuma tiga yang masuk akal. Type-mu membolehkan kedelapannya, ditambah error yang berdampingan dengan data, jadi TypeScript tidak bisa menolong dan semuanya bergantung pada apakah semua orang selalu hati-hati. Pakai satu field yang menyebut statusnya, dan beri tiap status cuma miliknya sendiri: error kalau gagal, data kalau selesai. Dengan begitu error bersama data lama tidak lolos TypeScript, dan setelah statusnya dicek kamu bisa membaca data tanpa bertanya-tanya apakah isinya ada.",
       },
@@ -692,7 +692,7 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Kosongkan mejanya",
-        body: "Tangani kasusnya satu per satu, dan angkat masing-masing dari meja. Kalau semua selesai, mejanya kosong, dan TypeScript punya type untuk tidak ada sisa: `never`. Jadi di akhir, simpan sisanya di variabel bertipe `never`. Kalau mejanya kosong, aman. Tapi kasus baru yang belum ditangani masih tergeletak di situ, tidak muat di `never`, dan kamu dapat error.",
+        body: "Tangani kasusnya satu per satu, dan angkat masing-masing dari meja. Kalau semua selesai, mejanya kosong, dan TypeScript punya type yang artinya sudah tidak ada sisa: `never`. Jadi di akhir, simpan sisanya di variabel bertipe `never`. Kalau mejanya kosong, aman. Tapi kasus baru yang belum ditangani masih tergeletak di situ, tidak muat di `never`, dan kamu dapat error.",
       },
       {
         title: "Uang kembali",

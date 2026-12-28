@@ -6,10 +6,10 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
   {
     title: "Login lewat situs lain",
     summary:
-      "Apa yang terjadi di balik tombol Lanjutkan dengan, dan apa saja yang bisa salah",
+      'Apa yang terjadi di balik tombol "Lanjutkan dengan", dan apa saja yang bisa salah',
     levels: {
       intermediate: {
-        goal: "memasang Lanjutkan dengan dan menjelaskan tiap redirect",
+        goal: 'memasang tombol "Lanjutkan dengan" dan menjelaskan tiap redirect',
         needs: "Auth Menengah, dan isi sebuah JWT",
       },
     },
@@ -25,7 +25,7 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
           {
             title: "Apa yang didapat tokonya",
             question:
-              "Di toko itu Ana menekan Lanjutkan dengan Photos, login di situs foto, lalu menyetujui: baca foto saya, lihat nama saya. Apa yang akhirnya dipegang tokonya?",
+              'Di toko itu Ana menekan tombol "Lanjutkan dengan Photos", login di situs foto, lalu menyetujui: baca foto saya, lihat nama saya. Apa yang akhirnya dipegang tokonya?',
             groups: ["Toko punya", "Tidak pernah"],
             items: [
               {
@@ -305,7 +305,7 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
           {
             title: "Token pinjaman",
             question:
-              "Ana juga memakai aplikasi kuis lewat Lanjutkan dengan Photos. Pemiliknya mengambil access token Ana dan mengirimnya ke tokomu. Toko bertanya ke situs foto ini token siapa, dijawab Ana, lalu orang itu dimasukkan. Apa yang terlewat?",
+              'Ana juga memakai aplikasi kuis lewat tombol "Lanjutkan dengan Photos". Pemiliknya mengambil access token Ana dan mengirimnya ke tokomu. Toko bertanya ke situs foto ini token siapa, dijawab Ana, lalu orang itu dimasukkan. Apa yang terlewat?',
             options: [
               "Token itu tidak bilang apa-apa soal login di sini",
               "Token itu sudah lama kedaluwarsa sebelum sampai ke toko",
@@ -327,7 +327,7 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
           {
             title: "Alamat yang sama",
             question:
-              "Ana sudah bertahun-tahun punya akun di tokomu, dengan alamat email dan password. Sekarang ada yang masuk lewat Lanjutkan dengan, dari situs lain, dan di ID token dari situs itu tertulis alamat email yang sama. Rekan setimmu ingin langsung memasukkannya ke akun Ana. Apa yang bisa salah, dan apa yang akan kamu lakukan?",
+              'Ana sudah bertahun-tahun punya akun di tokomu, dengan alamat email dan password. Sekarang ada yang masuk lewat tombol "Lanjutkan dengan", dari situs lain, dan di ID token dari situs itu tertulis alamat email yang sama. Rekan setimmu ingin langsung memasukkannya ke akun Ana. Apa yang bisa salah, dan apa yang akan kamu lakukan?',
             sample:
               "Alamat email di token cuma berarti situs lain itu mencatatnya. Kalau situs itu tidak pernah mengeceknya, siapa pun bisa mendaftar di sana dengan alamat Ana dan masuk begitu saja ke akunnya di sini. Jadi aku akan minta orang itu login dulu ke akun lamanya, dengan password-nya. Setelah berhasil, aku simpan situs dan sub-nya di akun Ana, dan sejak itu berpegang pada dua hal itu, bukan pada alamatnya.",
           },
@@ -366,7 +366,7 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
                 why: "Dia cuma perlu memuat gambarnya. Di situs foto tidak ada yang perlu berubah",
               },
               {
-                text: "Forum dengan tombol Lanjutkan dengan Photos, cuma untuk login",
+                text: 'Forum dengan tombol "Lanjutkan dengan Photos", cuma untuk login',
                 why: "Untuk tahu siapa dia, scope openid sudah cukup. Forum ini tidak ada urusan dengan gambar-gambarnya",
               },
               {

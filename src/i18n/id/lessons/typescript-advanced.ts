@@ -551,7 +551,7 @@ export const advanced: Pick<
       {
         title: "Dengan any jalan kok",
         question:
-          "Sebuah library memanggil semua listener dengan semua event. Rekan setim punya `(event: PaidEvent) => showTotal(event.amount)` dan menyerahkannya. TypeScript menolak, jadi mereka menulis `as any`, dan di percobaan mereka jalan. Kenapa ditolak, apa yang akan salah, dan apa yang harusnya mereka tulis?",
+          "Sebuah library memanggil semua listener dengan semua event. Seorang rekan setim punya `(event: PaidEvent) => showTotal(event.amount)` dan menyerahkannya. TypeScript menolak, jadi dia menulis `as any`, dan waktu dicoba kodenya jalan. Kenapa ditolak, apa yang akan salah, dan apa yang harusnya dia tulis?",
         sample:
           'Ditolak karena library-nya tidak cuma mengirim event paid. Dia berjanji memanggil function-mu dengan semua event, sedangkan punyamu cuma bisa menerima satu jenis. Di percobaan tadi yang datang cuma event paid, jadi kelihatannya baik-baik saja. Begitu event sent pertama datang, event.amount isinya undefined dan halamannya menampilkan total yang salah. Terima AppEvent dan cek event.kind dulu: kalau paid, baru tampilkan totalnya. Lebih bagus lagi kalau library-nya membolehkanmu menyebut jenis yang kamu mau, seperti on("paid", ...), karena function-nya jadi cuma menerima itu.',
       },

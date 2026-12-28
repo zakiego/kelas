@@ -6,7 +6,7 @@ type Slug = (typeof level)["lessons"][number]["slug"]
 export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
   "what-a-draw-is": {
     title: "Biaya sekali menggambar",
-    summary: "Kenapa 500 gambar bisa mengubah satu kata saja",
+    summary: "Kenapa 500 render bisa mengubah satu kata saja",
     blocks: [
       {
         title: "Cari perbedaannya",
@@ -38,14 +38,14 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
         question:
           "Kamu mengetik satu huruf di kolom ini, dan kursornya terlempar keluar. Kenapa?",
         options: [
-          "Tiap gambar membuat Field baru, jadi React membuang input yang lama",
+          "Tiap render membuat Field baru, jadi React membuang input yang lama",
           "Input-nya tidak punya key",
           "setName mengambil fokusnya",
         ],
-        why: "React juga membandingkan component-nya yang mana. Field ini function baru di tiap gambar, jadi bagi React dia component lain. Jangan pernah membuat component di dalam component lain",
+        why: "React juga membandingkan component-nya yang mana. Field ini function baru di tiap render, jadi bagi React dia component lain. Jangan pernah membuat component di dalam component lain",
       },
       {
-        title: "Siapa yang meminta gambar",
+        title: "Siapa yang meminta render",
         question:
           "`Card` ada di halaman. Kejadian mana yang membuat React menggambarnya lagi?",
         groups: ["Digambar", "Dibiarkan"],
@@ -116,18 +116,18 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
           "Chart tidak ditulis di dalam Frame, jadi dia tidak ada di bawahnya",
           "Page yang membuat tag itu, dan Page tidak digambar. Jadi itu tag yang persis sama",
         ],
-        why: "children itu tag yang dibuat orang lain. Kalau React menemukan tag yang persis sama seperti tadi, dia berhenti di situ. Kalau Frame sendiri yang menulis <Chart />, dia membuat tag baru di tiap gambar",
+        why: "children itu tag yang dibuat orang lain. Kalau React menemukan tag yang persis sama seperti tadi, dia berhenti di situ. Kalau Frame sendiri yang menulis <Chart />, dia membuat tag baru di tiap render",
       },
       {
         title: "Lihat dulu, baru perbaiki",
         question:
           "Profiler React menampilkan ini untuk satu huruf. Kamu lihat yang mana dulu?",
         options: [
-          "40 ikonnya, karena 40 gambar percuma itu menumpuk",
+          "40 ikonnya, karena 40 render percuma itu menumpuk",
           "Report, karena waktunya habis di sana",
           "Menu, karena dia digambar padahal tidak ada yang berubah",
         ],
-        why: "Menggambar sesuatu tanpa hasil baru jadi masalah kalau lambat. Singkirkan Report, dan 210 dari 212 milidetik itu hilang. Ikonnya tidak layak ditambahi satu baris kode pun. Dan ukur seperti yang dirasakan orang: build production, di ponsel yang lambat atau dengan CPU yang diperlambat. Selama kamu membangun, semuanya lebih lambat dari aslinya",
+        why: "Menggambar sesuatu tanpa hasil baru jadi masalah kalau lambat. Singkirkan Report, dan 210 dari 212 milidetik itu hilang. Ikonnya tidak layak ditambahi satu baris kode pun. Dan ukur seperti yang dirasakan orang: build production, di HP yang lambat atau dengan CPU yang diperlambat. Selama kamu membangun, semuanya lebih lambat dari aslinya",
         code: "Mengetik satu huruf: 212 ms\n\nPage           0,2 ms\nMenu           0,4 ms   (digambar, tidak ada yang berubah)\n40 x Icon      0,8 ms   (digambar, tidak ada yang berubah)\nReport       210,0 ms   (digambar, tidak ada yang berubah)",
       },
     ],
@@ -138,8 +138,8 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
     blocks: [
       {
         title: "Penjaga pintu",
-        body: "Kadang component yang lambat terpaksa ada di bawah state yang sibuk. `memo` menaruh penjaga di pintunya. Dia membandingkan props-nya dengan yang tadi, dan baru mempersilakan React masuk kalau ada yang berbeda. Tapi dia teliti sekali: object, array, tag atau function yang dibuat saat menggambar selalu dianggap baru. Function pengisi dari `useState` tidak pernah.",
-        code: "const List = memo(function List({ items, onPick }) {\n  …\n})\n\n// Function baru di tiap gambar, jadi memo tidak berguna\n<List items={items} onPick={(id) => setPicked(id)} />\n\n// useCallback menyimpan yang pertama. Daftarnya seperti daftar effect\nconst pick = useCallback((id) => setPicked(id), [])\n<List items={items} onPick={pick} />",
+        body: "Kadang component yang lambat terpaksa ada di bawah state yang sibuk. `memo` menaruh penjaga di pintunya. Dia membandingkan props-nya dengan yang tadi, dan baru mempersilakan React masuk kalau ada yang berbeda. Tapi dia teliti sekali: object, array, tag atau function yang dibuat saat menggambar selalu dianggap baru. Function setter dari `useState` tidak pernah.",
+        code: "const List = memo(function List({ items, onPick }) {\n  …\n})\n\n// Function baru di tiap render, jadi memo tidak berguna\n<List items={items} onPick={(id) => setPicked(id)} />\n\n// useCallback menyimpan yang pertama. Daftarnya seperti daftar effect\nconst pick = useCallback((id) => setPicked(id), [])\n<List items={items} onPick={pick} />",
       },
       {
         title: "Penjaga yang melihat orang asing",
@@ -166,11 +166,11 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
         question:
           "Rekan setimmu membungkus semuanya, supaya aman. Apa untungnya baris ini?",
         options: [
-          "Teksnya tidak ditempel lagi, jadi tiap gambar sedikit lebih cepat",
+          "Teksnya tidak ditempel lagi, jadi tiap render sedikit lebih cepat",
           "Tidak ada. Membandingkan daftarnya semahal menempelkan dua teks",
           "Component yang menerima full sebagai prop tidak pernah digambar percuma",
         ],
-        why: "Tiap useMemo membuat function, menyimpan jawaban lama dan membandingkan daftarnya, di tiap gambar. Itu sepadan untuk pekerjaan yang lambat, atau supaya sebuah object tetap sama untuk memo. Teks memang dibandingkan dari isinya, jadi memo juga tidak membutuhkannya",
+        why: "Tiap useMemo membuat function, menyimpan jawaban lama dan membandingkan daftarnya, di tiap render. Itu sepadan untuk pekerjaan yang lambat, atau supaya sebuah object tetap sama untuk memo. Teks memang dibandingkan dari isinya, jadi memo juga tidak membutuhkannya",
       },
       {
         title: "Apakah penjaganya membantu",
@@ -184,7 +184,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
           },
           {
             text: "`<Chart data={rows.filter((r) => r.paid)} />`",
-            why: "filter membuat daftar baru di tiap gambar, walaupun isinya baris yang sama",
+            why: "filter membuat daftar baru di tiap render, walaupun isinya baris yang sama",
           },
           {
             text: "`<Chart data={rows} />`, dan `rows` itu state yang tidak berubah",
@@ -196,14 +196,14 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
           },
           {
             text: "`<Chart onZoom={setZoom} />`, dengan `setZoom` langsung dari `useState`",
-            why: "React memberimu function pengisi yang sama di tiap gambar",
+            why: "React memberimu function setter yang sama di tiap render",
           },
           {
             text: "`<Chart onZoom={() => setZoom(2)} />`",
             why: "Arrow function yang ditulis di sini jadi function lain tiap kali",
           },
         ],
-        hint: "Apakah tiap prop itu benda yang persis sama seperti di gambar sebelumnya?",
+        hint: "Apakah tiap prop itu benda yang persis sama seperti di render sebelumnya?",
       },
     ],
   },
@@ -236,7 +236,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
           },
           {
             text: "Sebuah effect memuat data yang sama dua kali",
-            why: "Apa yang jalan di luar gambar, dan kapan, itu urusan kodemu",
+            why: "Apa yang jalan di luar render, dan kapan, itu urusan kodemu",
           },
           {
             text: "Tiap huruf mengubah teks yang dipakai daftar lambat untuk menyaring",
@@ -252,7 +252,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
       {
         title: "Ikuti aturannya",
         prompt:
-          "Component ini mengurutkan daftar dari induknya langsung di tempat. Itu melanggar aturan bahwa sebuah gambar tidak mengubah apa pun di luar dirinya. Compiler mengandalkan aturan itu, dan belum tentu menyadarinya. Kamu bisa: `Newest` menampilkan lagu yang salah setelah diurutkan. Buat `sorted`: `songs` menurut `title`, tanpa menyentuh daftarnya sendiri. `a.title.localeCompare(b.title)` membandingkan dua judul",
+          "Component ini mengurutkan daftar dari induknya langsung di tempat. Itu melanggar aturan bahwa sebuah render tidak mengubah apa pun di luar dirinya. Compiler mengandalkan aturan itu, dan belum tentu menyadarinya. Kamu bisa: `Newest` menampilkan lagu yang salah setelah diurutkan. Buat `sorted`: `songs` menurut `title`, tanpa menyentuh daftarnya sendiri. `a.title.localeCompare(b.title)` membandingkan dua judul",
         hints: [
           "sort bekerja di daftar tempat dia dipanggil, dan di sini itu milik orang lain",
           "Di Beri React yang baru, ada dua cara mengurutkan yang tidak menyentuh daftar lama",
@@ -344,7 +344,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
     blocks: [
       {
         title: "Lukisannya bisa menunggu",
-        body: "Ada pekerjaan yang lambat dan memang harus dilakukan. Kalau begitu, sebutkan mana yang bisa menunggu. `useDeferredValue` memberimu nilainya sedikit lebih lambat: pertama React menggambar dengan yang lama, jadi hurufnya langsung tampil. Setelah itu dia mengerjakan daftarnya, component demi component, dan meninggalkannya kalau huruf berikutnya datang. Daftarnya butuh `memo`, atau gambar pertamanya ikut lambat.",
+        body: "Ada pekerjaan yang lambat dan memang harus dilakukan. Kalau begitu, sebutkan mana yang bisa menunggu. `useDeferredValue` memberimu nilainya sedikit lebih lambat: pertama React menggambar dengan yang lama, jadi hurufnya langsung tampil. Setelah itu dia mengerjakan daftarnya, component demi component, dan meninggalkannya kalau huruf berikutnya datang. Daftarnya butuh `memo`, atau render pertamanya ikut lambat.",
         code: "const late = useDeferredValue(text)\n\n<input value={text} … />\n<Results text={late} /> // dengan memo",
       },
       {
@@ -366,7 +366,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
           "Setengahnya, karena dua hal terjadi sekaligus",
           "Sama lama, atau sedikit lebih lama",
         ],
-        why: "Thread-nya tetap satu dan pekerjaannya tetap sama. React cuma memotongnya kecil-kecil dan mendahulukan orangnya. Kalau daftarnya sendiri terlalu lambat, gambar lebih sedikit. Dan React cuma bisa berhenti di antara component: satu component yang butuh 200 ms sendirian tetap menghalangi",
+        why: "Thread-nya tetap satu dan pekerjaannya tetap sama. React cuma memotongnya kecil-kecil dan mendahulukan orangnya. Kalau daftarnya sendiri terlalu lambat, render lebih sedikit. Dan React cuma bisa berhenti di antara component: satu component yang butuh 200 ms sendirian tetap menghalangi",
       },
       {
         title: "Berubah pikiran",
@@ -397,7 +397,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
     blocks: [
       {
         title: "Papan di satu pintu",
-        body: "Kalau satu kamar sedang dibersihkan, kamu menggantung papan di pintu kamar itu, dan hotelnya tetap buka. `Suspense` itu papannya. Component di dalamnya bisa menunggu sebuah promise dengan `use`, dan sementara itu orang melihat `fallback`-nya. Jangan pernah membuat promise-nya di gambar yang menunggunya: tiap percobaan akan membuat yang baru. Buat saat ditekan, atau di luar.",
+        body: "Kalau satu kamar sedang dibersihkan, kamu menggantung papan di pintu kamar itu, dan hotelnya tetap buka. `Suspense` itu papannya. Component di dalamnya bisa menunggu sebuah promise dengan `use`, dan sementara itu orang melihat `fallback`-nya. Jangan pernah membuat promise-nya di render yang menunggunya: tiap percobaan akan membuat yang baru. Buat saat ditekan, atau di luar.",
         code: "<Suspense fallback={<p>Loading</p>}>\n  <Reviews promise={reviews} />\n</Suspense>\n\nfunction Reviews({ promise }) {\n  const list = use(promise) // menunggu di sini\n  return <p>{list.length} reviews</p>\n}",
       },
       {
@@ -455,7 +455,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
       {
         title: "Sama di dua sisi",
         question:
-          "Yang mana yang mengatakan hal sama di server dan di gambar pertama di browser?",
+          "Yang mana yang mengatakan hal sama di server dan di render pertama di browser?",
         groups: ["Pasti sama", "Bisa beda"],
         items: [
           {
@@ -488,11 +488,11 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
       {
         title: "Tema pilihan mereka",
         prompt:
-          "Server tidak bisa tahu tema yang tersimpan di `localStorage`, jadi dia menggambar light. Kalau itu dibaca di `useState`, gambar pertama di browser bilang dark, dan keduanya tidak cocok. `useSyncExternalStore` dibuat untuk ini. Dia menerima tiga function: cara mendengar perubahan (di sini tidak ada yang memberi tahu, jadi `() => () => {}`), isinya di browser, dan jawaban dari server. Buat `theme` dengannya, supaya dua-duanya mulai dengan light",
+          "Server tidak bisa tahu tema yang tersimpan di `localStorage`, jadi dia menggambar light. Kalau itu dibaca di `useState`, render pertama di browser bilang dark, dan keduanya tidak cocok. `useSyncExternalStore` dibuat untuk ini. Dia menerima tiga function: cara mendengar perubahan (di sini tidak ada yang memberi tahu, jadi `() => () => {}`), isinya di browser, dan jawaban dari server. Buat `theme` dengannya, supaya dua-duanya mulai dengan light",
         cases: ["tidak ada yang tersimpan"],
         hints: [
-          "Server sama sekali tidak punya localStorage, jadi gambar pertama tidak boleh memintanya",
-          "React memakai function ketiga di server dan untuk gambar pertama di browser, lalu langsung setelahnya yang kedua. Effect yang mengisi state juga bisa, dengan satu gambar tambahan",
+          "Server sama sekali tidak punya localStorage, jadi render pertama tidak boleh memintanya",
+          "React memakai function ketiga di server dan untuk render pertama di browser, lalu langsung setelahnya yang kedua. Effect yang mengisi state juga bisa, dengan satu render tambahan",
           'useSyncExternalStore dengan () => () => {}, lalu function yang mengembalikan localStorage.getItem("theme") ?? "light", lalu satu lagi yang mengembalikan "light"',
         ],
       },
@@ -509,7 +509,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
       {
         title: "Kalau berbeda",
         question:
-          "Server mengirim selamat pagi, dan gambar pertama di browser bilang selamat malam. Apa yang dilakukan React di situs yang sudah online?",
+          "Server mengirim selamat pagi, dan render pertama di browser bilang selamat malam. Apa yang dilakukan React di situs yang sudah online?",
         options: [
           "Dia membiarkan selamat pagi sampai ada yang menekan sesuatu",
           "Halamannya kosong dan menampilkan error",
@@ -598,14 +598,14 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
     blocks: [
       {
         title: "Lambat, katanya",
-        body: "Sebuah toko punya dashboard dengan grafik, daftar pesanan dan kolom catatan. Orang yang memakainya seharian mengirimmu tiga keluhan: kolom catatannya tersendat, menekan `Like` membuat halamannya membeku, dan mencari pesanan rasanya seperti mengetik di dalam lumpur. Kamu punya kodenya dan sebuah jam. Cari tahu harga masing-masing, dan pilih perbaikan yang mengubah paling sedikit.",
+        body: "Sebuah toko punya dashboard dengan grafik, daftar pesanan dan kolom catatan. Orang yang memakainya seharian mengirimmu tiga keluhan: kolom catatannya tersendat, menekan `Like` membuat halamannya membeku, dan mencari pesanan rasanya seperti mengetik di dalam lumpur. Kamu punya kodenya dan sebuah jam. Cari tahu masing-masing makan waktu berapa lama, dan pilih perbaikan yang mengubah paling sedikit.",
       },
       {
         title: "Apa kata jamnya",
         question:
           "Ini yang ditampilkan profiler untuk tiap keluhan. Perbaikan mana yang mengubah paling sedikit?",
         code: "Satu huruf di catatan: 151 ms\n  Dashboard   0 ms   (state baru: catatannya)\n  Chart     150 ms   (digambar, tidak ada yang berubah)\n\nSatu Like: 201 ms\n  Dashboard   0 ms   (state baru: jumlah Like)\n  Orders    200 ms   (dengan memo, dua prop-nya baru)\n\nSatu huruf di pencarian: 201 ms\n  Orders      0 ms   (state baru: pencariannya)\n  100 x Row 200 ms   (tiap baris menampilkan teks lain)",
-        groups: ["Pindah state", "Prop sama", "Biar nunggu"],
+        groups: ["Pindah state", "Prop sama", "Biar menunggu"],
         items: [
           {
             text: "Catatannya. Cuma satu kolom kecil yang memakai teks itu",
@@ -625,7 +625,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
           },
           {
             text: 'Tabel besar dengan `memo` yang menerima `columns={["name", "price"]}`',
-            why: "Array itu dibuat lagi di tiap gambar, walaupun isinya sama",
+            why: "Array itu dibuat lagi di tiap render, walaupun isinya sama",
           },
         ],
         hint: "Pekerjaannya percuma, atau memang baru? Dan kalau percuma, sudah ada penjaganya belum?",
@@ -645,7 +645,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
         prompt:
           "`Orders` dibungkus `memo`, tapi tiap `Like` tetap menggambarnya, 200 milidetik. Tulis kedua const-nya, `paid` dan `open`, supaya `Orders` cuma digambar kalau pesanannya berubah. `paid` berisi pesanan yang `paid`-nya true, dan `open` mencetak `open` dan id-nya dengan `console.log`",
         hints: [
-          "Penjaganya membandingkan dua prop. Yang mana yang benda sama seperti di gambar sebelumnya?",
+          "Penjaganya membandingkan dua prop. Yang mana yang benda sama seperti di render sebelumnya?",
           "filter membuat daftar baru, dan arrow function itu function baru. Satu hook menyimpan jawaban, satu lagi menyimpan function",
           "paid itu useMemo dengan filter-nya, dan orders di daftarnya. open itu useCallback dengan arrow function-nya, dan daftar kosong",
         ],
@@ -665,7 +665,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
         question:
           "Rekan setimmu melihat tiga perbaikanmu dan bilang: kenapa ribet? Bungkus saja semua component dengan memo dan semua nilai dengan useMemo. Pakai paling sedikit dua dari tiga keluhan tadi untuk menjelaskan kenapa itu bukan jawabannya.",
         sample:
-          "Orders sudah memakai memo, dan itu tidak berguna, karena tiap kali dia menerima daftar baru dan function baru. Jadi membungkus semuanya tidak cukup, kamu harus tahu kenapa props-nya berubah. Di pencarian, tiap huruf memberi daftar lain, dan memo tidak bisa menyimpan sesuatu yang baru. Di sana yang membantu cuma urutannya: huruf dulu, daftar belakangan. Untuk catatannya, memo di sekeliling grafiknya memang bisa. Tapi state-nya cuma ada di tempat yang salah, dan memindahkannya memperbaiki semua yang lambat di sebelahnya, juga yang ditambahkan orang nanti. Tiap memo berarti satu daftar yang dibandingkan di tiap gambar, dan satu prop baru sudah cukup untuk merusaknya.",
+          "Orders sudah memakai memo, dan itu tidak berguna, karena tiap kali dia menerima daftar baru dan function baru. Jadi membungkus semuanya tidak cukup, kamu harus tahu kenapa props-nya berubah. Di pencarian, tiap huruf memberi daftar lain, dan memo tidak bisa menyimpan sesuatu yang baru. Di sana yang membantu cuma urutannya: huruf dulu, daftar belakangan. Untuk catatannya, memo di sekeliling grafiknya memang bisa. Tapi state-nya cuma ada di tempat yang salah, dan memindahkannya memperbaiki semua yang lambat di sebelahnya, juga yang ditambahkan orang nanti. Tiap memo berarti satu daftar yang dibandingkan di tiap render, dan satu prop baru sudah cukup untuk merusaknya.",
       },
     ],
   },

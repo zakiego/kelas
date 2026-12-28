@@ -326,7 +326,7 @@ export const passwords: LessonTexts["paths"]["passwords"] = {
           body: "Tanpa database-mu, pencuri cuma bisa menebak di form login, dan di sana kamu bisa menghitung. Jadi hitung percobaan yang salah di tiap akun, dan buat yang berikutnya menunggu sedikit lebih lama. Tapi jangan kunci pintunya selamanya setelah beberapa kali salah. Kedengarannya lebih aman, tapi sebentar lagi kamu lihat siapa yang sebenarnya dirugikan.",
         },
         {
-          title: "Makin lama makin menunggu",
+          title: "Makin sering salah, makin lama menunggu",
           prompt:
             "`fails` adalah jumlah percobaan salah berturut-turut di sebuah akun. Kembalikan berapa detik percobaan berikutnya harus menunggu. Tiga yang pertama gratis, tiap percobaan setelahnya menambah 30 detik, dan tidak pernah lebih dari satu jam",
           cases: [
@@ -430,7 +430,7 @@ export const passwords: LessonTexts["paths"]["passwords"] = {
         {
           title: "Tiruan yang sangat mirip",
           question:
-            "Ana sampai di halaman yang persis seperti bank-nya. Dia mengetik password dan kodenya. Halaman itu langsung meneruskan keduanya ke bank yang asli. Apakah pengaman kedua menyelamatkannya?",
+            "Ana sampai di halaman yang persis seperti banknya. Dia mengetik password dan kodenya. Halaman itu langsung meneruskan keduanya ke bank yang asli. Apakah pengaman kedua menyelamatkannya?",
           options: [
             "Ya, kodenya cuma berlaku sekali",
             "Tidak, sekarang pencuri tahu rahasia di aplikasinya",

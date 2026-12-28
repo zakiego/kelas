@@ -326,7 +326,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
       blocks: [
         {
           title: "Asisten yang menandatangani apa saja",
-          body: "Browser menyertakan cookie-mu secara otomatis, seperti asisten yang menandatangani surat apa pun yang disodorkan. Jadi situs lain bisa mengirim form tersembunyi ke bank-mu, dan cookie-mu bisa ikut terkirim. Trik ini disebut CSRF, dan `SameSite=Lax` menyuruh asisten itu untuk tidak menandatanganinya.",
+          body: "Browser menyertakan cookie-mu secara otomatis, seperti asisten yang menandatangani surat apa pun yang disodorkan. Jadi situs lain bisa mengirim form tersembunyi ke bankmu, dan cookie-mu bisa ikut terkirim. Trik ini disebut CSRF, dan `SameSite=Lax` menyuruh asisten itu untuk tidak menandatanganinya.",
         },
         {
           title: "Rancangan yang lain",
@@ -361,7 +361,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
         {
           title: "Kucing gratis",
           question:
-            "Ana mengklik link ini di situs lain. Cookie bank-nya punya SameSite=Lax, dan bank menghapus akun begitu halaman itu dibuka. Apa yang terjadi?",
+            "Ana mengklik link ini di situs lain. Cookie banknya punya SameSite=Lax, dan bank menghapus akun begitu halaman itu dibuka. Apa yang terjadi?",
           options: [
             "Cookie-nya tidak ikut, jadi tidak terjadi apa-apa",
             "Browser memblokir link-nya",
@@ -666,7 +666,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
       blocks: [
         {
           title: "Rancang supaya tahan dicuri",
-          body: "Sebuah bank kecil menyerahkan login-nya kepadamu. Login itu memakai access token yang cepat kedaluwarsa dan refresh token yang berlaku lebih lama, dan keduanya ada di cookie yang aman. Suatu hari, salah satunya tetap tersalin. Tugasmu yang terjadi setelah itu: menyadarinya, menghentikannya, dan menjelaskan untung ruginya ke pemiliknya.",
+          body: "Sebuah bank kecil menyerahkan login-nya kepadamu. Login itu memakai access token yang cepat kedaluwarsa dan refresh token yang berlaku lebih lama, dan keduanya ada di cookie yang aman. Suatu hari, tetap saja ada yang berhasil menyalin salah satunya. Tugasmu yang terjadi setelah itu: menyadarinya, menghentikannya, dan menjelaskan untung ruginya ke pemiliknya.",
         },
         {
           title: "Tukar kartu",
@@ -682,7 +682,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
         {
           title: "Keluar, sekarang juga",
           prompt:
-            "Tim bantuan harus bisa menghentikan login curian dalam sedetik. `blocked` berisi login yang sudah mereka hentikan. Tulis isi `check`, yang jalan di tiap request: kembalikan 401 mulai dari detik di `exp`, atau kalau login-nya diblokir, selain itu 200",
+            "Customer service harus bisa menghentikan login curian dalam sedetik. `blocked` berisi login yang sudah mereka hentikan. Tulis isi `check`, yang jalan di tiap request: kembalikan 401 mulai dari detik di `exp`, atau kalau login-nya diblokir, selain itu 200",
           cases: ["pass-nya habis tepat di detik ini"],
           hints: [
             "Dua alasan yang beda berujung di angka yang sama",

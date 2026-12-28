@@ -630,7 +630,7 @@ export const typescript = definePath({
           blocks: [
             {
               kind: "read",
-              title: "The parcel that weighed nothing",
+              title: "The parcel without a city",
               body: "A courier prints a label for every parcel. Last week one had no city, and another had a speed nobody offers, and the program printed them anyway. Give the parcels types, so a wrong one never gets that far.",
             },
             {
