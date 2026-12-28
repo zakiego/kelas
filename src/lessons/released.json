@@ -415,5 +415,17 @@
   "web-attacks/send-the-server": 6,
   "web-attacks/somebody-elses-code": 5,
   "web-attacks/word-of-the-day": 5,
-  "web-attacks/write-it-down": 5
+  "web-attacks/write-it-down": 5,
+  "go/append": 5,
+  "go/checkpoint-intermediate": 5,
+  "go/errors": 7,
+  "go/interfaces": 7,
+  "go/letters": 4,
+  "go/maps": 6,
+  "go/methods": 7,
+  "go/packages": 5,
+  "go/pointers": 5,
+  "go/slices": 5,
+  "go/structs": 7,
+  "go/wrap": 6
 }
