@@ -230,7 +230,8 @@ const startKit = (host) => {
 }
 
 // With a "most", the steps are counted, and the code stops when it takes more of them.
-const runScript = ({ id, src, files, most, main = "main.js", react }) => {
+const runScript = ({ id, src, files, most, main = "main.js", react, server }) => {
+  self.$server = server
   resetClock()
   lost = new Map()
   open = new Set()
@@ -329,7 +330,8 @@ const runFunction = ({ id, src, name, calls }) => {
 // --- A component someone uses for real ---
 
 // On the clock on the wall, because a person is looking.
-const runLive = ({ files, main }) => {
+const runLive = ({ files, main, server }) => {
+  self.$server = server
   const { setTimeout, setInterval, clearTimeout, clearInterval, Promise, Date, queueMicrotask } = native
   Object.assign(self, { setTimeout, setInterval, clearTimeout, clearInterval, Promise, Date, queueMicrotask })
   delete performance.now

@@ -68,7 +68,7 @@ const KEPT = [
   /\bAna (?:Dewi|Putri)\b/g,
   /\blist\[0\]/g,
   /\bphotos\.\w+/g, // scopes
-  /\bPage</g,
+  /\bPage\b/g, // a component in most lessons
   /\bfor \w+(?:, \w+)* in \w+/g,
   /https?:\/\/\S+/g, // addresses, what's after their ?, and types of content
   /\b[\w-]+=[\w&=-]+/g,
@@ -418,7 +418,7 @@ for (const [p, path] of english.paths.entries()) {
           block.lang === "html" && block.solution.replace(/<[^>]*>/g, ""),
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5") for...in any { handle(event: T): void }',
-          'div undefined null disabled={true} { is: "done", books } { is: "failed" }',
+          'div undefined null key={Math.random()} useMemo(() => work(a), [a]) slice(start, end) startTransition(() => { … }) disabled={true} { is: "done", books } { is: "failed" }',
           "toPay(80, 0)",
           'a[a > 4] DRINKS.index("latte")',
           'Response.json(value) ["", "teas", "7"] writeLog(id, text) /orders?user=budi GET Number(null) Number("abc") NaN save({ owner, text, done }) DELETE /chores/5',
