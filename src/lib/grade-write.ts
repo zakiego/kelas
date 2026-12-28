@@ -2,6 +2,7 @@ import { go, goPacks } from "./go"
 import { fixImports } from "./go-imports"
 import { FAIL_RUNTIME, faultText, type Fault } from "./fault"
 import { git } from "./git-steps"
+import { jsSlip, jsSlipText, type JsSlip } from "./js-slips"
 import { PAGE_RUNTIME } from "./page-lite"
 import { pages } from "./page"
 import type { PageFault } from "./page-lint"
@@ -62,6 +63,8 @@ export type Note =
   | { kind: "case"; at: number; got: string; error?: Fault; table?: Table }
   | { kind: "needs" }
   | { kind: "hidden"; at: number; fault?: Fault }
+  // What a mistake in JavaScript probably is.
+  | { kind: "js"; slip: JsSlip }
   // Python takes ^ for something else and says nothing.
   | { kind: "power" }
   | { kind: "slow"; steps: Steps }
@@ -342,6 +345,8 @@ export function noteText(
       const { when } = block.cases![note.at]
       return t.write.tests.hidden(when, note.fault && faultText(t, note.fault))
     }
+    case "js":
+      return jsSlipText(t, note.slip)
     case "power":
       return t.write.power
     case "slow": {
@@ -403,6 +408,22 @@ export function noteText(
   }
 }
 
+// A wrong answer in JavaScript also says what the mistake probably is. TypeScript has its
+// own messages, and in a step with tests those tell what's wrong.
+function withSlip(block: WriteBlock, src: string, grade: Grade): Grade {
+  if (block.lang !== "js" || block.tests || grade.status !== "wrong")
+    return grade
+  const { error, logs, notes } = grade
+  const slip = jsSlip({
+    whole: joinCode(block.before, src, block.after),
+    mine: src,
+    error: error && "text" in error ? error.text : undefined,
+    printed: !!logs.join("").trim(),
+    prints: !error && block.solution.includes("console.log"),
+  })
+  return slip ? { ...grade, notes: [...notes, { kind: "js", slip }] } : grade
+}
+
 // The learner's mistakes come back as values, so anything thrown here is the app's own
 // failure and never counts as a wrong answer.
 export const gradeWrite = (
@@ -413,7 +434,7 @@ export const gradeWrite = (
     ? look(block, src)
     : block.lang === "git"
       ? git()!.grade(block, src)
-      : check(block, src)
+      : check(block, src).then((grade) => withSlip(block, src, grade))
   ).catch(() => ({
     status: "offline",
     stuck: true,

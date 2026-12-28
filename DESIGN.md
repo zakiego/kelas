@@ -756,3 +756,5 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A checkpoint opened before its lessons still gives no hints, but it links to the first lesson that isn't done. Someone stuck needs a way out that isn't the back button.
   - On a phone the bottom bar hides while typing, and comes back once the step is right. Before, a solved step looked like it had no way on.
   - The line in a Python error is the line on screen, so given code that ends in an empty line isn't counted.
+  - Under what the browser says about broken JavaScript there's a sentence about the likely mistake, with the learner's own line. "Unexpected token ')'" alone made a reader distrust a bracket that was fine. What the browser says stays, because they'll meet it outside Kelas.
+  - The sentence only says what's certain from the code. No guess is better than a wrong one. The rules are in `js-slips.ts`, and `check:runner` runs them over every solution to see that they say nothing there.

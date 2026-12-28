@@ -551,6 +551,46 @@ export const en = {
     aboutPart: "About this part of the lesson:",
   },
 
+  // What a mistake in JavaScript probably is, under what the browser says about it. A
+  // `line` is the learner's own code.
+  slips: {
+    neverClosed: (open: string, line: string, close: string) =>
+      `The \`${open}\` in \`${line}\` is never closed. It needs a \`${close}\``,
+    closesNothing: (close: string, line: string) =>
+      `The \`${close}\` in \`${line}\` closes nothing. Is there one too many?`,
+    openQuote: (line: string) => `A quote in \`${line}\` is never closed`,
+    openTick: () => "A backtick is never closed",
+    apostrophe: (line: string) =>
+      `The apostrophe in \`${line}\` ends the text there. Put that text in double quotes`,
+    quotes: () =>
+      "`${ }` only works between backticks. Between normal quotes it's printed as it is",
+    gap: (line: string) =>
+      `Something is missing between two values in \`${line}\`, like a comma or a \`+\``,
+    parens: (word: string) =>
+      `What comes after \`${word}\` goes in parentheses: \`${word} (...)\``,
+    elseCheck: () =>
+      "`else` has no check of its own. For another check, write `else if (...)`",
+    elseIf: (word: string) => `JavaScript writes \`${word}\` as \`else if\``,
+    colon: () => "After the parentheses comes a `{`, not a `:`",
+    compare: () => "One `=` gives a value. To compare, use `===`",
+    fixed: (name: string) =>
+      `\`${name}\` is made with \`const\`, so it keeps its value. One that changes is made with \`let\``,
+    taken: (name: string) =>
+      `\`${name}\` already exists. To give it a new value, leave out the \`let\` or \`const\``,
+    takenConst: (name: string) =>
+      `\`${name}\` already exists. Pick another name for the new one`,
+    noValue: (name: string) =>
+      `\`const\` needs its value right away, like \`const ${name} = 1\``,
+    near: (name: string) => `Did you mean \`${name}\`?`,
+    python: (word: string, right: string) =>
+      `\`${word}\` is Python. In JavaScript it's \`${right}\``,
+    isText: (name: string) =>
+      `Nothing here is called \`${name}\`. If it's text, put it in quotes`,
+    notMade: (name: string) =>
+      `The given code uses \`${name}\`, and nothing makes it yet`,
+    silent: () => "Your code prints nothing yet. `console.log(...)` does that",
+  },
+
   // What the code runners say about code they can't run or accept.
   faults: {
     line: (line: string, _code: string, text: string) =>

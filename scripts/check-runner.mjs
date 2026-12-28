@@ -752,6 +752,149 @@ for (const src of [
 ])
   same(`${src} asks nothing`, (await typo(src)).includes("Did you mean"), false)
 
+// --- What a beginner's mistake probably is ---
+
+const { gradeWrite, noteText } = await load("/src/lib/grade-write.ts")
+const { jsSlip } = await load("/src/lib/js-slips.ts")
+const { ui: id } = await load("/src/i18n/id/ui.ts")
+const SLIPS = [
+  // The mistake, what it says, and the given code before and after it.
+  [
+    'if (n === 0) {\n  console.log("none")',
+    "The `{` in `if (n === 0) {` is never closed",
+    "const n = 0\n",
+  ],
+  ["console.log(1", "The `(` in `console.log(1` is never closed"],
+  [
+    "if (n > 1) {\n  console.log(n\n}",
+    "The `(` in `console.log(n` is never closed",
+    "let n = 2\n",
+  ],
+  ["console.log(1))", "The `)` in `console.log(1))` closes nothing"],
+  [
+    "return 1 }",
+    "The `}` in `}` closes nothing",
+    "function f() {",
+    "}\nconsole.log(f())",
+  ],
+  ['console.log("Hi)', 'A quote in `console.log("Hi)` is never closed'],
+  ["console.log(`Hi)", "A backtick is never closed"],
+  ["console.log('It's mine')", "The apostrophe in `console.log('It's mine')`"],
+  [
+    "if n === 0 {\n  console.log(1)\n}",
+    "goes in parentheses: `if (...)`",
+    "const n = 0\n",
+  ],
+  [
+    "while n < 3 {\n  n++\n}",
+    "goes in parentheses: `while (...)`",
+    "let n = 0\n",
+  ],
+  [
+    "if (n > 5) {\n  console.log(1)\n} else (n < 5) {\n  console.log(2)\n}",
+    "write `else if (...)`",
+    "const n = 0\n",
+  ],
+  [
+    "if (n > 5) {\n  console.log(1)\n} elif (n < 5) {\n  console.log(2)\n}",
+    "`elif` as `else if`",
+    "const n = 0\n",
+  ],
+  ["if (n > 5):\n  console.log(1)", "comes a `{`, not a `:`", "const n = 0\n"],
+  [
+    "if (n = 5) {\n  console.log(1)\n}",
+    "To compare, use `===`",
+    "const n = 0\n",
+  ],
+  ["if (n = 5) {\n  console.log(1)\n}", "To compare, use `===`", "let n = 0\n"],
+  [
+    "n = 5\nconsole.log(n)",
+    "`n` is made with `const`",
+    "const m = 1\nconst n = 0\n",
+  ],
+  ["let n = 5\nconsole.log(n)", "leave out the `let`", "let n = 0\n"],
+  ["const n = 5\nconsole.log(n)", "Pick another name", "const n = 0\n"],
+  ["const n\nconsole.log(n)", "like `const n = 1`"],
+  ["console.log(Total)", "Did you mean `total`?", "const total = 3\n"],
+  [
+    "console.log(prise)",
+    "Did you mean `price`?",
+    "function f(price) {\n",
+    "\n}\nf(1)",
+  ],
+  ["console.log(Coffee)", "called `Coffee`. If it's text, put it in quotes"],
+  ["", "uses `lives`, and nothing makes it yet", "", "console.log(lives)"],
+  ["console.log(visitor)", "Did you mean `visitors`?", "const visitors = 3\n"],
+  ["print(1)", "In JavaScript it's `console.log`"],
+  ["console.log(True)", "In JavaScript it's `true`"],
+  ['console.log("Total" 5)', "missing between two values"],
+  ['const n = 1\nconsole.log(n "cups")', "missing between two values"],
+  [
+    'console.log("Hi ${name}")',
+    "only works between backticks",
+    'const name = "Ana"\n',
+  ],
+  ["4 + 7", "prints nothing yet"],
+]
+for (const [src, want, before, after] of SLIPS) {
+  const block = {
+    kind: "write",
+    lang: "js",
+    before,
+    after,
+    expected: "?",
+    solution: "console.log(1)",
+  }
+  const { status, notes } = await gradeWrite(block, src)
+  const says = notes.map((n) => noteText(en, block, n)).join(" / ")
+  same(`${src} says ${want}`, status === "wrong" && says.includes(want), true)
+  if (!says.includes(want)) problems.push(`  it says: ${says || "nothing"}`)
+  // The same mistake is explained in Indonesian, in other words.
+  const local = notes.map((n) => noteText(id, block, n)).join(" / ")
+  same(`${src} in Indonesian`, !!local && local !== says, true)
+  if (process.argv.includes("--print")) console.log(`${says}\n${local}\n`)
+}
+// Nothing to say when only the output is wrong.
+for (const [src, before, after] of [
+  ["console.log(12)"],
+  ["const f = (a) => a\nconsole.log(f(1))"],
+  ["while (n) {\n  n = n - 1\n}\nconsole.log(n)", "let n = 3\n"],
+  ["foo.bar()"],
+  ["foo(1)"],
+  ["return prices.map((price) => price + 1)", "function f() {\n", "\n}\nf()"],
+  ["null.x"],
+]) {
+  const block = {
+    kind: "write",
+    lang: "js",
+    before,
+    after,
+    expected: "?",
+    solution: "console.log(1)",
+  }
+  const { notes } = await gradeWrite(block, src)
+  same(
+    `${src} gets no guess`,
+    notes.map((n) => noteText(en, block, n)).join(),
+    ""
+  )
+}
+// Code that works has none of these mistakes, whatever the browser would say about it.
+for (const path of buildLessons().paths)
+  for (const lesson of path.levels.flatMap((l) => l.lessons))
+    for (const [i, b] of lesson.blocks.entries()) {
+      if (b.kind !== "write" || b.lang !== "js" || !b.solution) continue
+      const whole = joinCode(b.before, b.solution, b.after)
+      const all = [undefined, "Unexpected token"].map((error) =>
+        jsSlip({ whole, mine: b.solution, error, printed: true, prints: true })
+      )
+      same(
+        `${path.slug}/${lesson.slug} step ${i + 1} has no mistake`,
+        JSON.stringify(all.filter(Boolean)),
+        "[]"
+      )
+    }
+
 await vite.close()
 if (problems.length) {
   console.error(problems.join("\n"))
