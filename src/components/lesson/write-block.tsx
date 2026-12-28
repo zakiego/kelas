@@ -689,7 +689,10 @@ function GoWait() {
 // plain language. Reading the first one is something Go people do all day.
 function GoFault({ error }: { error: GoError }) {
   const ui = useUi()
-  const said = go()?.sentence(error)?.[ui.lang]
+  // A pair like { } stays on one line.
+  const said = go()
+    ?.sentence(error)
+    ?.[ui.lang].replace(/([({[]) (?=[)}\]])/g, "$1\u00a0")
   return (
     <div className="flex flex-col gap-2">
       <p className="[overflow-wrap:anywhere] whitespace-pre-wrap text-bad">

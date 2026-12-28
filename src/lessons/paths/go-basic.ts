@@ -1087,7 +1087,8 @@ fmt.Println(crates, err) // 12 <nil>
 
 crates, err = strconv.Atoi("a dozen")
 if err != nil {
-	fmt.Println(err) // strconv.Atoi: parsing "a dozen": invalid syntax
+	fmt.Println(err)
+	// strconv.Atoi: parsing "a dozen": invalid syntax
 }`,
           },
         },
