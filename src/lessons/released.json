@@ -407,5 +407,15 @@
   "web-attacks/send-the-server": 6,
   "web-attacks/somebody-elses-code": 5,
   "web-attacks/word-of-the-day": 5,
-  "web-attacks/write-it-down": 5
+  "web-attacks/write-it-down": 5,
+  "machine-learning/a-few-at-a-time": 7,
+  "machine-learning/a-neuron": 7,
+  "machine-learning/a-whole-layer": 7,
+  "machine-learning/checkpoint-advanced": 7,
+  "machine-learning/layers": 6,
+  "machine-learning/many-choices": 7,
+  "machine-learning/slopes-multiply": 7,
+  "machine-learning/the-world-moves": 7,
+  "machine-learning/who-it-fails": 7,
+  "machine-learning/whose-fault": 6
 }
