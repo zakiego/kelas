@@ -652,6 +652,12 @@ Code and what it prints stay in English, comments in code are translated. When a
 - 2026-12-28, AI turned off: one setting hides Ask AI, and an essay is written first and then compared with the sample. The orchestrator thread asked for it. How it looks is the agent's pick, not Zaki's.
   - The button of the step says "Compare it yourself" from the start, and needs an answer like Check does. No line about AI being off, because nothing is wrong and there's nothing to wait for.
   - Asking the tutor too much at once gives a quiet line with Try again, not an error.
+- 2026-12-28, System design scenes for Intermediate: six more at the same fair, in `fair-grow-scenes.tsx`. The agent's pick, not Zaki's.
+  - One idea each: a clerk's own notebook and a shared book, slips on a line with cooks, a slip that's done twice after the power fails, bumper cars with a bowl of tokens, a copy that still says Ana, and a board that's wiped.
+  - A worker is a penguin with a cook's hat. The second one has a purple band around it, or people think it's the same one again.
+  - A yellow sign means the same moment told another way. Before that, readers thought the story went back in time.
+  - Facts the drawings must keep: the jar holds what Budi paid, 20 or 40. The slip is crossed out only when somebody could see that it was done. However many rabbits come, no more get in than tokens dropped.
+  - A fresh reader saw only the pictures and got five of six at once. After that the check mark for "done" fits its note, every cook has a pan, the riders carry their token, and one penguin writes the board again.
 - 2026-12-28, keyboard and contrast: the orchestrator thread asked for both, before Kelas opens to everybody. How is the agent's pick, not Zaki's.
   - Tab writes in the code editor and in the terminal, so Escape and then Tab leaves them. Screen readers say so with the field, and someone who tabs into the editor and on again sees the same line under the code. A new field that takes Tab uses `useLeaveKey()`.
   - After Continue and Back the focus is on the title of the step, without a ring, because it isn't something to press. In the Ask AI window it stays where it is.

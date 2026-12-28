@@ -73,6 +73,14 @@ export const FIGURES = {
   layout: ["two-notes", "string", "sign"],
   shapes: ["brackets", "line", "rooms", "door", "rounds", "rings"],
   fair: ["booth", "queue", "one-book", "board", "two-books"],
+  "fair-grow": [
+    "notebooks",
+    "slips-line",
+    "slip-twice",
+    "tokens",
+    "behind",
+    "wiped",
+  ],
   plans: ["window", "moving", "climb", "roads", "coins", "route"],
 } as const
 
