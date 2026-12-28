@@ -260,7 +260,7 @@ async function checkRows(where, block) {
   const { db, add, show = [], folded = [], code } = block
   const setup = [db, add].filter(Boolean).join(";\n")
   const queries = [...show, ...folded].map((name) => `SELECT * FROM ${name}`)
-  if (code?.run) queries.push(code.src)
+  if (code?.run && code.lang === "sql") queries.push(code.src)
   if (queries.length && !db) bad(where, "shows tables without a `db`")
   for (const src of queries) {
     const { error, table } = await runSql({ setup, src })
@@ -405,7 +405,7 @@ for (const [p, path] of english.paths.entries()) {
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5") for...in any { handle(event: T): void }',
-          "div undefined disabled={true}",
+          "div undefined disabled={true} main",
           "toPay(80, 0)",
           'a[a > 4] DRINKS.index("latte")',
           'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'

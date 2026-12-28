@@ -12,6 +12,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 - **Checkpoints**: every level ends with one small, real task. It's open from the start, so someone who knows the subject can pass it and move on.
 - **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, sort cards into groups, write a line or two of code from an empty editor, or explain it in your own words and have AI check it.
 - **Pages in the browser**: an HTML and CSS step shows the learner's page next to the editor while they type, and what a screen reader says about it. The page is in a frame where nothing can run or load.
+- **A terminal in the browser**: in Git steps the learner types real commands. A small Git of our own answers like the real one, and a drawing of the commits and files moves along.
 - **Code in the browser**: JavaScript, TypeScript, Python, SQL, small Go snippets, React and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
 
 ## Stack
@@ -29,7 +30,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check:lessons` checks the lessons (`--only=python` runs the code of one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), and `pnpm check:sql` the SQL runner.
+`pnpm check:lessons` checks the lessons (`--only=python` runs the code of one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), `pnpm check:sql` the SQL runner, and `pnpm check:git` the small Git, next to the real one on your computer.
 
 ## Add a path
 
@@ -37,7 +38,7 @@ pnpm dev
 2. Add it to the list in `src/lessons/all.ts` and to a stage of at least one track in `src/lessons/tracks.ts`.
 3. Write the Indonesian in `src/i18n/id/lessons/`, one file per path, and add it to `src/i18n/id/lessons/index.ts`. It holds only the words, in the same step order. `pnpm typecheck` lists whatever is missing. The glossary and the voice are in [DESIGN.md](DESIGN.md) under Languages.
 4. Draw its picture in `src/components/path-picture.tsx`: a scene, a small mark and a hue, from the path's own subject. `pnpm typecheck` fails until it's there.
-5. Run `pnpm check:lessons --save` and commit `src/lessons/released.json`. Python and SQL steps also need other right and wrong answers in `scripts/tries/`. The check looks for English left in the Indonesian text, checks that every `write` step accepts its own solution in both languages, and checks the teaching rules.
+5. Run `pnpm check:lessons --save` and commit `src/lessons/released.json`. Python, SQL and Git steps also need other right and wrong answers in `scripts/tries/`. The check looks for English left in the Indonesian text, checks that every `write` step accepts its own solution in both languages, and checks the teaching rules.
 
 What to write is in [docs/CURRICULUM.md](docs/CURRICULUM.md), and how to write it in [docs/AUTHORING.md](docs/AUTHORING.md).
 
@@ -117,6 +118,19 @@ A js step with `tests` is about tests, not about output. `import { expect, test 
 - A query stops after 2 seconds, from inside SQLite.
 - `sql-errors.ts` says each mistake in one sentence, in both languages. It matches on SQLite's own texts, so run `pnpm check:sql` after an update. `--print` shows every sentence.
 - Format is ours too (`sql-format.ts`), because it only has to move spaces. It never changes anything else, and leaves text it can't follow as it is.
+
+### How Git runs
+
+`lang: "git"` is a terminal in the page. The Git in it is ours, in `src/lib/git/`: commits, names, the staging area and the files are plain data in the tab. No program runs and nothing goes over the network, also not for `clone` and `push`. A level with Git in it gets `src/lib/git-kit.ts` with its steps (about 25 KB compressed), and other levels download none of it.
+
+- It says what real Git says, to the letter (only the lines that count up during a transfer are left out), and refuses what real Git refuses. Even the commit ids are the real ones, because it hashes the same things. `pnpm check:git` runs over 200 sessions here and in the Git on your computer, among them everything the lessons type, and compares every answer, exit code, commit, name, staged file and reflog line. `--fuzz=200` adds made-up sessions. Run it after changing anything in `src/lib/git` or a Git step.
+- What it doesn't know (`git bisect`, `rebase -i`, a pipe) it says in the app's own words. Then nothing changes, and it never counts as a wrong try. Throw it with `cant()` before anything would be different from real Git.
+- `setup` is a script that makes the project, in the same commands. The learner starts in the folder where it ends. The clock takes a minute a command, so ids are always the same. A teammate is another folder with a `user.name` of its own, and a server is an address that starts with `https://git.example/`, made with `git init --bare`.
+- `goal` holds the checks, like in an html step: `say` is what's wrong now, and `ok` asks the project, never the commands. `repo.log("main")`, `repo.at()`, `repo.folder`, `repo.start` and the rest are in `src/lib/git/look.ts`. The first one that fails gets told. Every command that makes them all true finishes the step.
+- `next` is a script that runs on a copy afterwards, like a teammate who pulls. Ask how it went with `repo.next`.
+- `see` draws a project in any step type: `graph`, `files` and `server`. A sample with `lang: "git"` and `run: true` shows what every command says. Both are worked out while building, so they can't be wrong.
+- The terminal has no editor. Where Git would open one with a message ready, that message is used as it is, and a line says so. Files are changed under Files next to it, which becomes a `cat > file <<'END'` in the session, so a draft is a list of commands.
+- In the drawing, the same letter is the same text, and a dashed dot is a commit no name leads to anymore.
 
 ### Lessons in two languages
 

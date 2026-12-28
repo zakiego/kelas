@@ -542,7 +542,7 @@ export function checkout(ctx: Ctx, args: string[]) {
     // After -- it does the same without a word.
     if (!o.paths)
       ctx.say(
-        `Updated ${n} path${n === 1 ? "" : "s"} from ${id ? short(id) : "the index"}`
+        `Updated ${n} path${n === 1 ? "" : "s"} from ${id ? short(commitAt(repo, id)!.tree) : "the index"}`
       )
   }
   if (o.paths) return give(o.paths, first)

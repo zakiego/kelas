@@ -48,7 +48,7 @@ const en = {
   empty: "This file is empty",
   notInFolder: "This file isn't in your folder",
   youSaved: (path: string) => `You changed ${path}`,
-  kelas: "Kelas:",
+  kelas: "Kelas says:",
   notes: {
     command: (what: string) =>
       `This small terminal doesn't have \`${what}\`. Nothing happened, and it isn't counted as wrong`,
@@ -142,7 +142,7 @@ const id: typeof en = {
   empty: "File ini kosong",
   notInFolder: "File ini tidak ada di foldermu",
   youSaved: (path) => `Kamu mengubah ${path}`,
-  kelas: "Kelas:",
+  kelas: "Kata Kelas:",
   notes: {
     command: (what) =>
       `Terminal kecil ini tidak punya \`${what}\`. Tidak ada yang berubah, dan ini tidak dihitung salah`,

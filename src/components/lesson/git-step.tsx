@@ -6,6 +6,7 @@ import {
   TerminalIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Kbd } from "@/components/ui/kbd"
 import { useDraft } from "@/hooks/use-draft"
 import { useUi, useWords } from "@/i18n"
 import type { Answer } from "@/lib/git/play"
@@ -55,7 +56,7 @@ const SYMBOLS = [
 
 // What a draft holds: the lines that ran, and the one that's half typed.
 type Saved = { ran: string[]; typing: string }
-const writeSaved = (saved: Saved) => JSON.stringify(saved)
+const writeSaved = ({ ran, typing }: Saved) => JSON.stringify({ ran, typing })
 function readSaved(text: string | undefined): Saved {
   try {
     const { ran, typing } = JSON.parse(text ?? "") as Saved
@@ -290,6 +291,16 @@ export function GitStep({
     )
 
   const helping = wrongs.length > 0 && !solved
+  // Side by side the terminal stays put, so new help can come into view.
+  const help = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (lack === undefined || !root.current) return
+    if (getComputedStyle(root.current).display !== "contents") return
+    help.current?.scrollIntoView({
+      block: "nearest",
+      behavior: reduceMotion() ? "instant" : "smooth",
+    })
+  }, [lack, wrongs, answer])
   return (
     // Side by side, FocusPlayer's grid holds these: the task, the drawing and the help on
     // the left, the terminal on the right.
@@ -312,7 +323,7 @@ export function GitStep({
       </div>
       <section
         aria-label={t.terminal}
-        className="flex h-96 min-w-0 flex-col overflow-hidden rounded-xl bg-code text-code-foreground ring-1 ring-foreground/10 focus-within:ring-2 focus-within:ring-ok/50 split:sticky split:top-6 split:col-start-2 split:row-span-3 split:row-start-1 split:h-[min(calc(100svh-10.5rem),34rem)] split:self-start"
+        className="relative flex h-96 min-w-0 flex-col overflow-hidden rounded-xl bg-code text-code-foreground ring-1 ring-foreground/10 focus-within:ring-2 focus-within:ring-ok/50 split:sticky split:top-6 split:col-start-2 split:row-span-3 split:row-start-1 split:h-[min(calc(100svh-10.5rem),34rem)] split:self-start"
       >
         <div className="flex h-11 shrink-0 items-center gap-2 border-b border-foreground/10 pr-1.5 pl-3 text-[0.8125rem] text-code-muted sm:pl-4">
           <TerminalIcon
@@ -347,131 +358,135 @@ export function GitStep({
             </RunKeyTip>
           </div>
         </div>
-        <div
-          ref={pane}
-          // A click anywhere goes to the prompt, but not at the end of selecting text.
-          onClick={() => {
-            if (!getSelection()?.toString()) field.current?.focus()
-          }}
-          className="relative min-h-0 flex-1 cursor-text overflow-y-auto px-3 py-3 font-mono code-text sm:px-4"
-        >
-          <div role="log" aria-label={t.history} aria-live="polite">
-            {session.answers.map((a, i) => (
-              <Told key={i} answer={a} t={t} />
-            ))}
-          </div>
-          <div className="flex gap-2 max-sm:[--code-base-line:1.5rem] max-sm:[--code-base:1rem]">
-            <span
-              className="font-mono code-text text-ok select-none"
-              aria-hidden="true"
-            >
-              $
-            </span>
-            <textarea
-              ref={field}
-              rows={1}
-              value={typing}
-              aria-label={t.type}
-              placeholder={ran.length ? undefined : t.first}
-              onChange={(e) => {
-                const el = e.target
-                const caret = plain(el.value.slice(0, el.selectionStart)).length
-                const text = plain(el.value)
-                if (text !== el.value) {
-                  el.value = text
-                  el.setSelectionRange(caret, caret)
-                }
-                type(text)
-              }}
-              onKeyDown={onKeyDown}
-              enterKeyHint="go"
-              spellCheck={false}
-              autoCapitalize="off"
-              autoCorrect="off"
-              autoComplete="off"
-              className="[field-sizing:content] min-w-0 flex-1 resize-none overflow-hidden bg-transparent font-mono code-text [overflow-wrap:anywhere] text-foreground caret-foreground outline-none placeholder:text-code-muted pointer-coarse:text-[max(1rem,var(--code-size,1rem))]"
-            />
-            <button
-              type="button"
-              aria-label={t.enter}
-              disabled={!typing.trim()}
-              // Keeps the keyboard up.
-              onPointerDown={(e) => e.preventDefault()}
-              onClick={(e) => {
-                e.stopPropagation()
-                run(splitLines(typing))
-              }}
-              className="hidden size-9 shrink-0 place-items-center rounded-md bg-foreground/8 disabled:opacity-40 pointer-coarse:grid"
-            >
-              <CornerDownLeftIcon className="size-4" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-        <div className="flex h-10 shrink-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto border-t border-foreground/10 bg-background px-1.5">
-          {typing && hints.names.length ? (
-            hints.names.map((name, i) => (
-              <button
-                key={name}
-                type="button"
-                onPointerDown={(e) => e.preventDefault()}
-                onClick={() => complete(name, true)}
-                className="h-8 shrink-0 rounded-md px-2.5 font-mono text-[0.8125rem] outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ok/50 pointer-coarse:h-9"
+        <div className="relative min-h-0 flex-1">
+          <div
+            ref={pane}
+            // A click anywhere goes to the prompt, but not at the end of selecting text.
+            onClick={() => {
+              if (!getSelection()?.toString()) field.current?.focus()
+            }}
+            className="relative h-full cursor-text overflow-y-auto px-3 pt-3 pb-14 font-mono code-text sm:px-4"
+          >
+            <div role="log" aria-label={t.history} aria-live="polite">
+              {session.answers.map((a, i) => (
+                <Told key={i} answer={a} t={t} />
+              ))}
+            </div>
+            <div className="flex gap-2 max-sm:[--code-base-line:1.5rem] max-sm:[--code-base:1rem]">
+              <span
+                className="font-mono code-text text-ok select-none"
+                aria-hidden="true"
               >
-                {name}
-                {i === 0 && hints.names.length === 1 && (
-                  <span className="ml-1.5 font-sans text-xs text-muted-foreground pointer-coarse:hidden">
-                    Tab
-                  </span>
-                )}
+                $
+              </span>
+              <textarea
+                ref={field}
+                rows={1}
+                value={typing}
+                aria-label={t.type}
+                placeholder={ran.length ? undefined : t.first}
+                onChange={(e) => {
+                  const el = e.target
+                  const caret = plain(
+                    el.value.slice(0, el.selectionStart)
+                  ).length
+                  const text = plain(el.value)
+                  if (text !== el.value) {
+                    el.value = text
+                    el.setSelectionRange(caret, caret)
+                  }
+                  type(text)
+                }}
+                onKeyDown={onKeyDown}
+                enterKeyHint="go"
+                spellCheck={false}
+                autoCapitalize="off"
+                autoCorrect="off"
+                autoComplete="off"
+                className="[field-sizing:content] min-w-0 flex-1 resize-none overflow-hidden bg-transparent font-mono code-text [overflow-wrap:anywhere] text-foreground caret-foreground outline-none placeholder:text-code-muted pointer-coarse:text-[max(1rem,var(--code-size,1rem))]"
+              />
+              <button
+                type="button"
+                aria-label={t.enter}
+                disabled={!typing.trim()}
+                // Keeps the keyboard up.
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  run(splitLines(typing))
+                }}
+                className="hidden size-9 shrink-0 place-items-center rounded-md bg-foreground/8 disabled:opacity-40 pointer-coarse:grid"
+              >
+                <CornerDownLeftIcon className="size-4" aria-hidden="true" />
               </button>
-            ))
-          ) : (
-            <div
-              role="group"
-              aria-label={ui.editor.symbols}
-              className="hidden pointer-coarse:flex"
-            >
-              {SYMBOLS.map((s) => (
+            </div>
+          </div>
+          {typing && hints.names.length > 0 && (
+            // Over the end of the terminal, so nothing moves while they type.
+            <div className="absolute inset-x-0 bottom-0 flex h-10 [scrollbar-width:none] items-center gap-1 overflow-x-auto border-t border-foreground/10 bg-background px-1.5">
+              {hints.names.map((name) => (
                 <button
-                  key={s}
+                  key={name}
                   type="button"
                   onPointerDown={(e) => e.preventDefault()}
-                  onClick={() => insert(s)}
-                  className="grid h-9 min-w-9 shrink-0 place-items-center rounded-md font-mono text-base active:bg-muted"
+                  onClick={() => complete(name, true)}
+                  className="h-8 shrink-0 rounded-md px-2.5 font-mono text-[0.8125rem] outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ok/50 pointer-coarse:h-9"
                 >
-                  {s}
+                  {name}
                 </button>
               ))}
+              <Kbd className="mr-1.5 ml-auto pointer-coarse:hidden">Tab</Kbd>
             </div>
           )}
         </div>
-        <p
-          className={cn(
-            "flex min-h-10 shrink-0 items-center gap-1.5 border-t border-foreground/10 bg-background px-3 py-2 text-[0.8125rem] sm:px-4",
-            right && "border-ok/30 bg-ok-soft"
-          )}
-          aria-live="polite"
+        <div
+          role="group"
+          aria-label={ui.editor.symbols}
+          className="hidden h-10 shrink-0 [scrollbar-width:none] items-center overflow-x-auto border-t border-foreground/10 bg-background px-1 pointer-coarse:flex"
         >
-          {right ? (
-            <>
-              <CheckIcon
-                className="size-3.5 shrink-0 text-ok"
-                aria-hidden="true"
-              />
-              {ui.common.correct}
-            </>
-          ) : lack !== undefined ? (
-            <span className="text-bad">
-              <RichText text={block.goal[lack].say} />
-            </span>
-          ) : null}
-        </p>
+          {SYMBOLS.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => insert(s)}
+              className="grid h-9 min-w-9 shrink-0 place-items-center rounded-md font-mono text-base active:bg-muted"
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+        <div aria-live="polite" className="shrink-0">
+          {(right || lack !== undefined) && (
+            <p
+              className={cn(
+                "flex items-center gap-1.5 border-t border-foreground/10 bg-background px-3 py-2.5 text-[0.8125rem] sm:px-4",
+                right && "border-ok/30 bg-ok-soft"
+              )}
+            >
+              {right ? (
+                <>
+                  <CheckIcon
+                    className="size-3.5 shrink-0 text-ok"
+                    aria-hidden="true"
+                  />
+                  {ui.common.correct}
+                </>
+              ) : (
+                <span className="text-bad">
+                  <RichText text={block.goal[lack!].say} />
+                </span>
+              )}
+            </p>
+          )}
+        </div>
       </section>
       <div ref={early} className="contents">
         {draft.early}
       </div>
       {helping && (
         <div
+          ref={help}
           className="flex scroll-mb-28 flex-col items-start gap-2 text-[0.8125rem] text-muted-foreground split:col-start-1"
           aria-live="polite"
         >

@@ -107,6 +107,11 @@ Glossary, the same in every path:
 | pile (a stack), line (a queue) | tumpukan, antrean |
 | recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
 | ring (of a search) | lingkaran |
+| commit, branch, merge, stash | commit, branch, merge, stash |
+| conflict | konflik |
+| tray (the staging area) | nampan |
+| jar, tag (a commit, a branch) | toples, label |
+| history (in Git) | riwayat |
 
 Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
 
@@ -485,3 +490,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Snapshot: a slow snail carries a copy of an old painting. The copy never changes, however long the walk takes, and that's the whole idea.
   - Keys: a balloon belongs to a place, or to a name tag. Ana looks sad when Zul has her balloon.
   - A fresh reader saw only the pictures and got the idea of all three. After that the arm comes from outside the picture, the brush doesn't cross the beak, everybody holds their balloon with a paw, and it's clear that the snail is the one talking.
+- 2026-12-28, Git steps: a terminal where the learner types real commands. The orchestrator thread asked for it, for Zaki's "Jangan cuman basic dong, desain beneran lengkap semua muanya. Di semua path". How it works is the agent's pick, not Zaki's.
+  - It answers like real Git, word for word, also the long and unfriendly answers. Learning to read those is half of not being afraid of Git. The app's own words come after them, start with "Kelas says", and look different.
+  - Enter runs a line, and the step is done as soon as the project is right. Check is for who thinks it's done and sees nothing happen: it says what isn't true yet, and that earns a hint. Looking around with `git status` never counts as a try.
+  - The drawing is next to the terminal on a wide screen and above it on a phone. Commits are a list, newest on top like in `git log`, with the names on the right. A name slides to its new commit, because "a branch is a name on a commit" is the idea people miss. Commits nobody leads to anymore stay in sight, dashed.
+  - A file is three sheets: in the commit, staged, in the folder. The same letter is the same text, so nothing rests on color.
+  - Room for the end result is there from the start, so nothing moves under the learner's hands.
+  - Up and down walk through what was typed, and Tab finishes a command, a branch or a file on screen. It never knows the solution. Touch screens get a button to run a line and a row of signs.

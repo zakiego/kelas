@@ -173,7 +173,7 @@ export function statusLines(ctx: Ctx, committing = false): string[] {
   if (track.length) out.push(...track, "")
   const doing = doingLines(repo)
   out.push(...doing)
-  if (!head) out.push("", "No commits yet", "")
+  if (!head) out.push("", committing ? "Initial commit" : "No commits yet", "")
   const undo = head
     ? '  (use "git restore --staged <file>..." to unstage)'
     : '  (use "git rm --cached <file>..." to unstage)'

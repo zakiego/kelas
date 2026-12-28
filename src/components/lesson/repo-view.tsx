@@ -305,7 +305,7 @@ export function stateOf(f: FileRow): keyof GitWords["states"] {
 }
 
 const GRID =
-  "grid grid-cols-[minmax(0,1fr)_repeat(3,3.25rem)] items-center gap-x-1"
+  "grid grid-cols-[minmax(0,1fr)_repeat(3,3.125rem)] items-center gap-x-0.5 @md:grid-cols-[minmax(0,1fr)_repeat(3,3.5rem)]"
 
 function Files({
   files,
@@ -327,7 +327,7 @@ function Files({
   return (
     <div
       className="border-t border-foreground/10 px-3 pt-2 pb-2.5"
-      style={{ minHeight: rem(38 + 34 * Math.max(rows, 1)) }}
+      style={{ minHeight: rem(38 + 36 * Math.max(rows, 1)) }}
     >
       <div className={cn(GRID, "h-5 text-[0.6875rem] text-muted-foreground")}>
         <span className="font-medium">{t.files}</span>
@@ -347,7 +347,7 @@ function Files({
           const state = stateOf(f)
           const isOpen = open === f.path
           const name = (
-            <span className="flex min-w-0 flex-1 items-baseline gap-x-2 overflow-hidden">
+            <span className="flex min-w-0 flex-1 flex-col overflow-hidden leading-tight @md:flex-row @md:items-baseline @md:gap-x-2">
               <span
                 className={cn(
                   "truncate font-mono text-[0.8125rem]",
@@ -359,7 +359,7 @@ function Files({
               {state !== "same" && (
                 <span
                   className={cn(
-                    "shrink-0 text-[0.6875rem] text-muted-foreground max-[25rem]:truncate",
+                    "shrink-0 text-[0.6875rem] text-muted-foreground",
                     state === "clash" && "font-medium text-bad"
                   )}
                 >
@@ -370,13 +370,13 @@ function Files({
           )
           return (
             <Fragment key={f.path}>
-              <li className={cn(GRID, "min-h-8.5")}>
+              <li className={cn(GRID, "min-h-9")}>
                 {onOpen ? (
                   <button
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => onOpen(isOpen ? undefined : f.path)}
-                    className="-ml-1 flex h-8.5 min-w-0 items-center gap-1 rounded-md px-1 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ok/50"
+                    className="-ml-1 flex h-9 min-w-0 items-center gap-1 rounded-md px-1 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ok/50"
                   >
                     <ChevronRightIcon
                       className={cn(
@@ -388,9 +388,7 @@ function Files({
                     {name}
                   </button>
                 ) : (
-                  <span className="flex h-8.5 min-w-0 items-center">
-                    {name}
-                  </span>
+                  <span className="flex h-9 min-w-0 items-center">{name}</span>
                 )}
                 <Place t={t} is="saved" f={f} from={2} />
                 <Place
