@@ -90,10 +90,11 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | TypeScript Advanced | TypeScript Intermediate |
 | TypeScript Intermediate | TypeScript Basic, JavaScript Intermediate |
 | HTML and CSS Basic, How the web works Basic, Hashing Basic, SQL Basic, Git Basic | Nothing |
-| React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic |
+| React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic up to Every field has a label |
 | ui-sdk | React Basic |
 | Hashing Intermediate, Hash tables Basic, Algorithms Basic | JavaScript Basic |
 | Algorithms Intermediate | Algorithms Basic |
+| Algorithms Advanced | Algorithms Intermediate |
 | Hash tables Intermediate | Hashing Intermediate |
 | JWTs | JavaScript Basic, Hashing Basic |
 | Auth Basic | JavaScript Basic, JWTs, Hash tables Basic |
@@ -459,18 +460,31 @@ What writing it showed, all the agent's picks:
 - Two reviewers took it. A learner in Indonesian passed everything, and asked for better messages. A senior engineer found that changing state in place still passed, that random keys passed, and that the first version of the status was wrong. All of that is fixed.
 - Left for later: moving the focus when the row you were on disappears. It needs a ref, and that's Intermediate.
 
-**Intermediate.** After this you can load data and structure an app without fighting React.
+**Intermediate, live.** After this you can load data and structure an app that never shows an old or impossible screen.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Work it out, don't store it | Derived values don't need state | Remove state that can go wrong |
-| Talk to the outside | An effect keeps something outside React in step | Connect and disconnect |
-| You may not need it | Most effects are an event or a calculation | Delete two effects from a component |
-| Loading data | Loading, failed, empty and done are all screens | Show all four, and ignore a late answer |
-| Your own hook | A hook shares logic, not state | Pull `useSearch` out of a page |
-| Skip the middle | Context passes a value down without props | Share the theme |
-| Many ways to change | A reducer keeps the changes in one place | Turn five `useState` calls into one |
-| Checkpoint: the search page | | Build a search with every state |
+| Work it out, don't store it | What follows from other state isn't state | Remove state that can go wrong |
+| Reach the real tag | A ref is a pocket React doesn't look in | Put the cursor back where people expect it |
+| Stay in step with the outside | An effect plugs something in, and its cleanup pulls it out | Join and leave a chat |
+| What an effect reads | The list says what it reads, not when it runs | Fix a clock that stopped |
+| You may not need one | Most effects are a press or a calculation | Delete two effects from a page |
+| Waiting is a screen too | Loading, failed, empty and done are one state | Show all four, and try again |
+| The answer that came too late | The cleanup tells an old answer that nobody waits | Search without showing old results |
+| Your own hook | A hook shares code, not state | Write `useSaved` and `useLater` |
+| Skip the middle | Context is a radio, and props come first | Share who's signed in |
+| Say what happened | A reducer keeps every change in one place | Make a wrong state impossible |
+| Checkpoint: the library search | | Build a search that never lies |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons more than planned. Refs come before effects, because focus is the first thing people need them for. What an effect reads is where everybody gets stuck, so it isn't half a lesson anymore. And a late answer is an idea of its own, next to loading.
+- Wrong ideas it aims at: an effect is a lifecycle method, the list is a schedule, Strict Mode is broken, a hook shares its state, context is for everything, a reducer is the grown-up `useState`.
+- `useEffectEvent` is in, with its rules, because otherwise people silence the linter. Suspense and `use` wait for Advanced.
+- Effects that load data are taught to show what goes wrong, and the lesson says that in a real app a framework or a library does it.
+- Most steps run in Strict Mode. Where starting twice would only confuse the output, it's off (`loose`).
+- A learner and a senior engineer took it. The engineer found a quiz with a false answer (an early `return` above every hook doesn't crash), and four steps that let a broken effect pass. The learner found that an essay's story didn't happen like that in real React. All fixed: checks now make the old answer really come last, and count how often the server is asked.
+- The checkpoint's own solution works out idle and loading from the text, and sets no state right away in an effect, like the lessons say.
 
 **Advanced, only with real React.** After this you can explain and fix a slow screen. A stand-in can't show what `memo`, transitions or hydration really do.
 
@@ -583,16 +597,27 @@ What writing it showed, all the agent's picks:
 - `shift` really is quick up to tens of thousands of items in Chrome, and then it isn't. The lesson says so, and counts steps to show what a long line costs.
 - The checkpoint is a museum and not a maze. A maze is a puzzle, and a map app is something people build.
 
-**Advanced.** After this you can see when a problem is one you already know.
+**Advanced, live.** After this you can see when a new problem is one you already know, and say what each way costs.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| The next cheapest | A heap keeps the smallest on top | Take the top 10 out of a stream |
-| Roads with lengths | Dijkstra always goes on from the nearest | Find the cheapest route |
-| Don't solve it twice | Save answers to smaller problems (dynamic programming) | Make change with the fewest coins |
-| Slow once, quick mostly | Spread one big cost over many small ones (amortized) | Say why `push` is cheap |
-| Good enough | Some problems have no quick exact answer | Say when to stop looking for one |
-| Checkpoint: the delivery route | | Pick an approach and defend it |
+| Move the window | Keep a total up to date: one in, one out | Limit an API to 3 requests a minute |
+| Slow once, quick mostly | Spread one big cost over many small ones (amortized) | Say why `push` is cheap, and find a copy in a loop |
+| The next one, always | A heap keeps the smallest on top | Show the best scores live |
+| Roads with lengths | Always go on from the nearest (Dijkstra) | Find the shortest way, and say when a heap helps |
+| What comes first | Start with what waits for nothing (topological sort) | Order tasks, and notice a circle |
+| Don't solve it twice | Write down small answers (memoization) | Price a bike whose parts share a screw |
+| Build it up from small | A table from small to big, when greedy goes wrong | Pay with the fewest coins |
+| Good enough | Some problems have no way that stays quick | Improve a route, and say how much is left to win |
+| Checkpoint: the delivery route | | Build a courier's planner and defend it |
+
+What writing it showed, all the agent's picks:
+
+- Two lessons are new. A moving window is in every rate limiter and dashboard, and putting tasks in order is in every build tool.
+- Dynamic programming is two lessons, one for each way to do it. The first starts from a function the learner can write already, the second from a pick that looks right and isn't.
+- Dijkstra comes after the heap and first works without one. Then a bigger map shows why you'd want it. That's the best trade-off in the level.
+- Never say a good route can't be proven to be the best. For 40 stops a solver often can. What can't be done is trying every order, and that's what the lesson says now.
+- The checkpoint asks which idea fits six new questions, because seeing that is the goal of the level.
 
 ### Build an API (new)
 
@@ -632,19 +657,23 @@ One bookshop for the whole path, with books, customers and orders, so tables onl
 
 That's three more than planned (the agent's pick). `AND` with `OR`, `HAVING`, and rows that show up twice after a join are each a mistake people keep making for years. `INSERT` moved to Intermediate, next to `CREATE TABLE`, because this level is about asking.
 
-**Intermediate.** After this you can design tables that stay right and fast.
+**Intermediate, live.** After this you can design tables that stay right and fast.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | Say it once | One fact lives in one place | Split a table that repeats itself |
-| Make the table | `CREATE TABLE` says what may be in it | Choose a type for every column |
-| Rows that must exist | A foreign key refuses an order for nobody | Add the rule |
+| Make the table | `CREATE TABLE` says what may be in it | Choose types and rules, and add a row |
+| Rows that must exist | A foreign key refuses an order for nobody | Decide what a delete takes along |
 | Only once | `UNIQUE` lets the database refuse a second one | Stop two people taking one name |
+| A table in between | When both sides can have many, the pair gets a table | Connect books and genres |
+| Copy it on purpose | The price now and the price then are two facts | Say when a copy is right, and what it costs |
 | Keep the ones without | `LEFT JOIN` keeps rows with no match | Find customers who never ordered |
 | Find it faster | An index is a sorted copy | Pick the column, and say what it costs |
-| All or nothing | A transaction can't stop halfway | Move money without losing any |
+| All or nothing | A transaction can't stop halfway | Move credit without losing any |
 | Never glue text in | A placeholder keeps input out of the query | Fix an SQL injection |
 | Checkpoint: the ticket sale | | Design tables that can't sell a seat twice |
+
+Two more than planned (the agent's pick). Many to many is where most first designs go wrong, and "Copy it on purpose" is there because splitting everything is as wrong as splitting nothing.
 
 **Advanced.** After this you can find out why a query is slow and what two users do to each other.
 
@@ -1067,7 +1096,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic is live. Next to that: Build an API and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
-6. **React in the worker.** Live, and React Basic too. Next: React Intermediate and Advanced. The `html` steps and HTML and CSS Basic and Intermediate are live.
+6. **React in the worker.** Live, and React Basic and Intermediate too. Next: React Advanced. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.

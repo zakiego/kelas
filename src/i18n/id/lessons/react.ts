@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { intermediate } from "./react-intermediate"
 
 export const react: LessonTexts["paths"]["react"] = {
   title: "Belajar React",
@@ -7,7 +8,11 @@ export const react: LessonTexts["paths"]["react"] = {
     basic: {
       goal: "membuat aplikasi daftar kecil yang bisa ditambah, dicentang dan disaring, juga lewat keyboard",
       needs:
-        "JavaScript Menengah sampai Bongkar isinya, dan apa itu heading, tombol dan label di HTML",
+        "JavaScript Menengah sampai Bongkar isinya, HTML dan CSS Dasar sampai Tiap kolom punya label",
+    },
+    intermediate: {
+      goal: "memuat data dan menyusun aplikasi yang tidak pernah menampilkan layar yang basi atau mustahil",
+      needs: "React Dasar, JavaScript Menengah",
     },
   },
   lessons: {
@@ -671,5 +676,6 @@ export const react: LessonTexts["paths"]["react"] = {
         },
       ],
     },
+    ...intermediate,
   },
 }
