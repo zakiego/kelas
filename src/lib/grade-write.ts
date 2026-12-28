@@ -441,7 +441,7 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
   for (const [at, c] of cases.entries()) {
     const res = await run(
       joinCode(c.before ?? before, mine, c.after ?? after),
-      c.app ? { ...block, app: c.app } : block,
+      { ...block, app: c.app ?? block.app, ssr: c.ssr ?? block.ssr },
       c.expected,
       c.files,
       c.web

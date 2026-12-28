@@ -94,6 +94,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | ui-sdk | React Basic |
 | Hashing Intermediate, Hash tables Basic, Algorithms Basic | JavaScript Basic |
 | Algorithms Intermediate | Algorithms Basic |
+| Algorithms Advanced | Algorithms Intermediate |
 | Hash tables Intermediate | Hashing Intermediate |
 | JWTs | JavaScript Basic, Hashing Basic |
 | Auth Basic | JavaScript Basic, JWTs, Hash tables Basic |
@@ -470,17 +471,29 @@ What writing it showed, all the agent's picks:
 - A learner and a senior engineer took it. The engineer found a quiz with a false answer (an early `return` above every hook doesn't crash), and four steps that let a broken effect pass. The learner found that an essay's story didn't happen like that in real React. All fixed: checks now make the old answer really come last, and count how often the server is asked.
 - The checkpoint's own solution works out idle and loading from the text, and sets no state right away in an effect, like the lessons say.
 
-**Advanced, only with real React.** After this you can explain and fix a slow screen. A stand-in can't show what `memo`, transitions or hydration really do.
+**Advanced, live.** After this you can find out why a screen is slow, and pick the fix that costs the least.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| What a render is | React calls you, compares, then touches the page | Say what a state change costs |
-| Render less | Move state down before you memoize | Fix a slow list without `memo` |
-| When memo helps | `memo` only works when its props stay the same | Spot a `memo` that does nothing |
-| Urgent and not | A transition lets typing win over drawing | Keep a field quick next to a big list |
-| Rendered twice | The server's HTML and the first render must match | Fix a hydration error |
-| Server or browser | Some components never reach the browser | Decide where a component runs |
-| Checkpoint: the slow dashboard | | Find the cause and fix it in the right order |
+| What a draw costs | React calls you, compares, then changes only what differs | Say what a state change costs |
+| Move the state down | State draws what's under it, nothing else | Fix a slow field without `memo` |
+| When memo helps | `memo` compares props, and new ones let everybody through | Spot a `memo` that does nothing |
+| The compiler does it for you | It reuses what's the same, and can't take away new work | Say what still is yours |
+| Draw less of it | The first time nothing can be reused | Show a window of a long list |
+| Let typing go first | A deferred value lets the letter win | Keep a field quick next to a slow list |
+| Wait in the right place | A boundary says what waits together | Load two things at once, and catch a failure |
+| Drawn twice | The server's page and the first draw must match | Fix a hydration mismatch |
+| Server or browser | Some components never reach the browser | Decide where one runs, and check who's calling |
+| Checkpoint: the slow dashboard | | Find three causes and pick three fixes |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons more than planned: the compiler, because it changes what people should write today, drawing less, because no memo helps the first time, and Suspense.
+- What's honest here: real React, its scheduler and its server half run in the worker, on a clock where a slow component takes as long on every device. What isn't there: layout, painting and the browser's own work. The first lesson says so.
+- The compiler and server components are taught with quizzes, sorting and an essay. The compiler is a build step and server components need a server, so running a stand-in would be a lie.
+- `useSyncExternalStore` fixes the mismatch, not an effect that sets state, because that's what React's own linter says today.
+- A senior engineer ran the real compiler on the lessons and found that it skips a component with a wrong `useMemo` list instead of repairing it, and that three steps accepted a slow or wrong answer. A learner found that the checkpoint gave each cause away, so it starts with reading a profile now. All fixed.
+- Left out: virtualizing by hand, `ViewTransition`, `Activity`, and measuring with the real profiler, which needs a real page.
 
 ### Learn ui-sdk
 
@@ -581,16 +594,27 @@ What writing it showed, all the agent's picks:
 - `shift` really is quick up to tens of thousands of items in Chrome, and then it isn't. The lesson says so, and counts steps to show what a long line costs.
 - The checkpoint is a museum and not a maze. A maze is a puzzle, and a map app is something people build.
 
-**Advanced.** After this you can see when a problem is one you already know.
+**Advanced, live.** After this you can see when a new problem is one you already know, and say what each way costs.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| The next cheapest | A heap keeps the smallest on top | Take the top 10 out of a stream |
-| Roads with lengths | Dijkstra always goes on from the nearest | Find the cheapest route |
-| Don't solve it twice | Save answers to smaller problems (dynamic programming) | Make change with the fewest coins |
-| Slow once, quick mostly | Spread one big cost over many small ones (amortized) | Say why `push` is cheap |
-| Good enough | Some problems have no quick exact answer | Say when to stop looking for one |
-| Checkpoint: the delivery route | | Pick an approach and defend it |
+| Move the window | Keep a total up to date: one in, one out | Limit an API to 3 requests a minute |
+| Slow once, quick mostly | Spread one big cost over many small ones (amortized) | Say why `push` is cheap, and find a copy in a loop |
+| The next one, always | A heap keeps the smallest on top | Show the best scores live |
+| Roads with lengths | Always go on from the nearest (Dijkstra) | Find the shortest way, and say when a heap helps |
+| What comes first | Start with what waits for nothing (topological sort) | Order tasks, and notice a circle |
+| Don't solve it twice | Write down small answers (memoization) | Price a bike whose parts share a screw |
+| Build it up from small | A table from small to big, when greedy goes wrong | Pay with the fewest coins |
+| Good enough | Some problems have no way that stays quick | Improve a route, and say how much is left to win |
+| Checkpoint: the delivery route | | Build a courier's planner and defend it |
+
+What writing it showed, all the agent's picks:
+
+- Two lessons are new. A moving window is in every rate limiter and dashboard, and putting tasks in order is in every build tool.
+- Dynamic programming is two lessons, one for each way to do it. The first starts from a function the learner can write already, the second from a pick that looks right and isn't.
+- Dijkstra comes after the heap and first works without one. Then a bigger map shows why you'd want it. That's the best trade-off in the level.
+- Never say a good route can't be proven to be the best. For 40 stops a solver often can. What can't be done is trying every order, and that's what the lesson says now.
+- The checkpoint asks which idea fits six new questions, because seeing that is the goal of the level.
 
 ### Build an API (new)
 
@@ -1078,11 +1102,11 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 6. **React in the worker.** Live, and React Basic too. Next: React Intermediate and Advanced. The `html` steps and HTML and CSS Basic are live, Intermediate is next.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
 5. **On top of that.** NumPy and given files in the Python runner, then Python Intermediate, then Machine learning Intermediate. Next to that: Build an API, Testing Basic, and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
-6. **React in the worker.** Live, and React Basic and Intermediate too. Next: React Advanced. The `html` steps and HTML and CSS Basic at the same time.
+6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. Next: **the `git` steps** and Git.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
-10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
+10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Basic and Intermediate, Deploys.
 
 Left for later, until someone needs them: System design Advanced, Testing Intermediate.
 

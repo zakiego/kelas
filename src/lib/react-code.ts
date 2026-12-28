@@ -56,7 +56,7 @@ function checkTags(src: string) {
 type Program = {
   // The given code and the learner's, together.
   src: string
-  block: Pick<WriteBlock, "app" | "sim" | "loose">
+  block: Pick<WriteBlock, "app" | "sim" | "loose" | "ssr">
   // The other files of the step.
   files: Files
   web?: string
@@ -76,9 +76,15 @@ export async function readyReact(
       production: true,
       disableESTransforms: true,
     }).code
-  const show = block.app
-    ? `\nconst app = await $mount(${block.app}, ${!block.loose})`
-    : ""
+  const { app, loose, ssr } = block
+  const on = (html = "undefined") =>
+    `\nconst app = await $mount(${app}, ${!loose}, ${html})`
+  // With `ssr` a server draws it first, and then the browser joins.
+  const show = !app
+    ? ""
+    : ssr === undefined
+      ? on()
+      : `\nconst $html = $react.onServer(${app})\n${ssr}${on("$html")}`
   const ready: Record<string, ReadyFile> = {}
   try {
     checkTags(src)
@@ -110,7 +116,12 @@ export async function runComponent(
 ): Promise<ScriptResult> {
   const made = await readyReact(program, program.block.sim)
   if (made.error) return { logs: [], error: made.error }
-  const res = await runReact(made.files, made.main, limit)
+  const res = await runReact(
+    made.files,
+    made.main,
+    limit,
+    program.block.ssr !== undefined
+  )
   if (res.error && "text" in res.error)
     res.error.text = ownNames(res.error.text)
   return res

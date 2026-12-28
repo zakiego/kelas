@@ -41,6 +41,8 @@ declare module "virtual:python-files" {
 declare module "virtual:react-file" {
   // Where React for the worker is, see scripts/react.
   export const url: string
+  // The half that draws on a server.
+  export const server: string
 }
 declare module "virtual:lesson-files" {
   import type { LevelSteps } from "@/lessons/text"

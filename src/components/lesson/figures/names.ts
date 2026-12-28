@@ -17,6 +17,7 @@ export const FIGURES = {
   python: ["hallway"],
   studio: ["notebook", "snapshot", "name-tags"],
   "studio-app": ["cord", "late", "radio"],
+  "studio-speed": ["compare", "first", "drawn-twice"],
   snakes: ["two-tags", "mold", "squeeze"],
   typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
@@ -57,6 +58,7 @@ export const FIGURES = {
   steps: ["pots", "floors", "guard", "halves", "shafts"],
   pages: ["mobile", "market", "twins", "wall"],
   shapes: ["brackets", "line", "rooms", "door", "rounds", "rings"],
+  plans: ["window", "moving", "climb", "roads", "coins", "route"],
 } as const
 
 type Groups = typeof FIGURES

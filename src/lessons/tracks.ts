@@ -54,6 +54,7 @@ export const tracks = [
         parts: [
           { path: "typescript", levels: ["intermediate", "advanced"] },
           { path: "javascript", levels: ["advanced"] },
+          { path: "react", levels: ["advanced"] },
         ],
       },
     ],
@@ -75,7 +76,7 @@ export const tracks = [
       { title: "Find things fast", parts: [{ path: "hash-tables" }] },
       {
         title: "Solve bigger problems",
-        parts: [{ path: "algorithms", levels: ["intermediate"] }],
+        parts: [{ path: "algorithms", levels: ["intermediate", "advanced"] }],
       },
     ],
   },

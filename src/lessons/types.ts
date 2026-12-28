@@ -139,9 +139,10 @@ export type WriteBlock = WriteStep &
       after?: string
       // Take the place of the files with the same name.
       files?: GivenFile[]
-      // Take the place of the step's own `web` and `app`.
+      // Take the place of the step's own `web`, `app` and `ssr`.
       web?: string
       app?: string
+      ssr?: string
       // SQL that changes the rows, after the step's own `db` and `add`.
       add?: string
       changes?: number
@@ -175,6 +176,9 @@ export type WriteBlock = WriteStep &
     // Without Strict Mode, for a step where drawing twice or starting an effect twice
     // would show.
     loose?: true
+    // Draws `app` on a server first, and lets React join that page in the browser. The
+    // code in it runs in between: what only the browser knows, like something saved.
+    ssr?: string
     // More room for what it shows.
     tall?: true
     // Hidden code that runs last and prints what the learner's code did: what a
