@@ -190,8 +190,9 @@ const base = (repo: Repo, name: string): string | undefined => {
 export function find(repo: Repo, text: string): string | undefined {
   const [, name, places] = /^(.*?)((?:\^\d*|~\d*)*)$/.exec(text)!
   let id: string | undefined
-  const at = /^(.*)@\{(.*)\}$/.exec(name)
-  const [of, inside] = [at?.[1], at?.[2]]
+  const moment = /^(.*)@\{(.*)\}$/.exec(name)
+  const of = moment?.[1] ?? ""
+  const inside = moment?.[2]
   if (inside === undefined) id = base(repo, name)
   else if (/^\d+$/.test(inside)) {
     const ref =
