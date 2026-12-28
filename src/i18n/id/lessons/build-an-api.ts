@@ -17,7 +17,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
       blocks: [
         {
           title: "Petugas di ujung tabung",
-          body: "Server terdengar seperti mesin besar, tapi bagian yang kamu tulis cuma satu function. Bayangkan petugas di ujung tabung yang panjang. Sebuah kapsul jatuh berisi pertanyaan, yaitu `Request`. Kapsul itu naik lagi berisi jawaban, yaitu `Response`. Petugasnya tidak pernah melihat siapa pengirimnya, cuma isinya. Hosting seperti Cloudflare Workers, Deno, dan Bun menjalankan function seperti ini.",
+          body: "Kata server terkesan seperti mesin besar, tapi bagian yang kamu tulis cuma satu function. Bayangkan petugas di ujung tabung yang panjang. Sebuah kapsul jatuh berisi pertanyaan, yaitu `Request`. Kapsul itu naik lagi berisi jawaban, yaitu `Response`. Petugasnya tidak pernah melihat siapa pengirimnya, cuma isinya. Cloudflare Workers, Deno, dan Bun menjalankan function seperti ini.",
         },
         {
           title: "Buka sampai jam berapa",
@@ -39,7 +39,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
             "Apa yang sedang dilihatnya di layar",
             "Semua yang pernah dia klik sebelumnya",
           ],
-          why: "Method, alamat, header, dan mungkin body: cuma itu yang dibawa sebuah request. Selebihnya harus dicari sendiri oleh kodemu, misalnya di database",
+          why: "Method, alamat, header, dan mungkin body: cuma itu yang dibawa sebuah request. Selebihnya harus dicari sendiri oleh kodemu. Dan yang disimpan di variabel hilang saat server dijalankan ulang. Untuk pelajaran ini tidak apa-apa, tapi pesanan sungguhan disimpan di database",
         },
         {
           title: "Data, bukan kalimat",
@@ -71,7 +71,8 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
       blocks: [
         {
           title: "Mau apa, dan yang mana",
-          body: "Semua request untuk toko ini keluar dari tabung yang sama. Jadi petugasnya melihat dua hal dulu: method, mau apa, dan path, yang mana. Keduanya bersama disebut route, seperti `GET /teas`. Kalau tidak ada route yang cocok, jawabannya 404. Tanpa baris terakhir itu, orang yang salah ketik alamat tidak akan mendapat jawaban sama sekali.",
+          body: "Semua request untuk toko ini keluar dari tabung yang sama. Jadi petugasnya melihat dua hal dulu: method, mau apa, dan path, yang mana. Keduanya bersama disebut route, seperti `GET /teas`. Kalau tidak ada route yang cocok, jawabannya 404. Tanpa baris terakhir itu, orang yang salah ketik alamat mendapat 500, seolah server-mu yang rusak.",
+          code: 'function handle(request) {\n  // Cuma path-nya, tanpa nama situsnya\n  const { pathname } = new URL(request.url)\n\n  if (request.method === "GET" && pathname === "/teas") {\n    return Response.json(teas)\n  }\n  return new Response("Not here", { status: 404 })\n}',
         },
         {
           title: "Dua pintu dan satu tembok",
@@ -87,7 +88,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
           ],
         },
         {
-          title: "Terbeli dua kali",
+          title: "Tab-tab kemarin",
           question:
             "Toko ini menyimpan pesanan di `GET /buy?tea=2`, karena link itu gampang. Ana membeli teh. Besok paginya, browser-nya membuka lagi tab-tab kemarin. Apa isi daftar pesanannya?",
           options: [
@@ -95,7 +96,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
             "Satu pesanan, karena GET tidak bisa menyimpan apa-apa",
             "Dua pesanan, dan dia membayar dua kali",
           ],
-          why: "Kodemu menyimpan apa pun yang kamu suruh, juga saat GET. Tapi browser, pemindai email, dan aplikasi chat membuka link lagi kapan saja mereka mau, karena GET mestinya cuma melihat. Apa pun yang mengubah sesuatu tempatnya di balik POST",
+          why: "Kodemu menyimpan apa pun yang kamu suruh, juga saat GET. Tapi browser, pemindai email, dan aplikasi chat membuka link lagi kapan saja mereka mau, karena GET mestinya cuma melihat. Apa pun yang mengubah sesuatu tidak boleh di balik GET. Di sini pakai POST",
         },
         {
           title: "Satu path, dua tugas",
@@ -124,7 +125,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
           question:
             "Rekan setimmu mengirim `PUT` ke `/likes` di server lain, dan mendapat 404. Dia menghabiskan satu jam mencari salah ketik di alamatnya. Jawaban mana yang akan menolongnya?",
           options: [
-            "405 yang menyebut method apa saja yang bisa dipakai di sana",
+            "405, dengan method yang memang bisa",
             "500, supaya dia tahu itu bukan salahnya",
             "200 tanpa isi, karena alamatnya memang benar",
           ],
@@ -138,24 +139,24 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
       blocks: [
         {
           title: "Kapsul yang tidak pernah dicek",
-          body: "Halaman toko ini punya form, dan kamu cuma bisa memilih 1 sampai 10 bungkus. Itu ramah, salah ketik langsung ketahuan. Tapi tabungnya terbuka untuk siapa saja: aplikasi versi lama, script, orang yang penasaran. Kapsul mereka tidak pernah lewat form-mu. Jadi server mengecek semuanya lagi. Cuma pengecekan ini yang tidak bisa dilewati.",
+          body: "Halaman toko ini punya form, dan kamu cuma bisa memilih 1 sampai 10 bungkus. Itu ramah, salah ketik langsung ketahuan. Tapi tabungnya terbuka untuk siapa saja: aplikasi versi lama, script, orang yang penasaran. Kapsul mereka tidak pernah lewat form-mu. Jadi server mengecek semuanya lagi. Cuma pengecekan ini yang tidak bisa diakali.",
           code: "async function handle(request) {\n  // Body datang belakangan, jadi perlu await\n  const order = await request.json()\n  console.log(order.count) // apa pun yang mereka kirim\n}",
         },
         {
           title: "Sudah dicek kok",
           question:
-            "Rekan setimmu bilang: form-nya tidak bisa mengirim lebih dari 10, jadi mengecek lagi di server itu kerja dua kali. Siapa yang bisa melewati form?",
+            "Rekan setimmu bilang: form-nya tidak bisa mengirim lebih dari 10, jadi mengecek lagi di server itu kerja dua kali. Siapa yang bisa mengakali form itu?",
           options: [
             "Orang yang mengetik 5000 di kolomnya",
             "Orang yang koneksinya lambat",
             "Orang yang mengirim request tanpa lewat halamannya",
           ],
-          why: "Yang pertama dihentikan form, memang itu tugasnya. Tapi form jalan di sisi pengunjung, dan di sana siapa saja bisa mengubah atau melewatinya. Satu baris `fetch` dengan count 5000 sudah cukup. Jadi form ada supaya enak dipakai, server ada supaya pasti",
+          why: "Yang pertama dihentikan form, memang itu tugasnya. Tapi form jalan di sisi pengunjung, dan di sana siapa saja bisa mengubahnya atau tidak memakainya. Satu baris `fetch` dengan count 5000 sudah cukup. Jadi form ada supaya enak dipakai, server ada supaya pasti",
         },
         {
           title: "Satu sampai sepuluh",
           prompt:
-            'Ada yang memesan -3 bungkus, dan malah toko yang berutang. `count` harus bilangan bulat dari 1 sampai 10. Selain itu mendapat 400, dengan teks yang menjelaskan apa yang salah dan menyebut `count`. `Number.isInteger(count)` bernilai false untuk 2.5, untuk `"2"`, dan kalau tidak ada isinya',
+            'Ada yang memesan -3 bungkus, dan malah toko yang berutang. Pesanan yang benar mendapat 201 di sini: ada sesuatu yang baru dibuat. `count` harus bilangan bulat dari 1 sampai 10. Selain itu mendapat 400, dengan teks yang menjelaskan apa yang salah dan menyebut `count`. `Number.isInteger(count)` bernilai false untuk 2.5, untuk `"2"`, dan kalau tidak ada isinya',
           cases: [
             "angkanya tepat di batas: 0, 1, 10, atau 11",
             "yang dipesan setengah bungkus, atau count-nya tidak ada",
@@ -169,12 +170,12 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
         {
           title: "Terputus di tengah jalan",
           prompt:
-            "Koneksi sebuah HP putus saat mengirim, jadi cuma separuh JSON yang sampai. `request.json()` lalu melempar error, dan pengunjungnya mendapat 500, seolah server-nya yang rusak. Taruh body-nya di `order`, dan jawab 400 kalau isinya bukan JSON",
+            "Koneksi sebuah HP putus saat mengirim, jadi cuma separuh JSON yang sampai. `request.json()` lalu melempar error, dan pengunjungnya mendapat 500, seolah server-nya yang rusak. Taruh body-nya di `order`, dan jawab 400 kalau isinya bukan JSON. Begitu juga kalau isinya cuma `null`: itu JSON juga, tapi bukan pesanan",
           cases: ["body-nya kosong, dan yang setelahnya baik-baik saja"],
           hints: [
             "Error yang dilempar bisa ditangkap. Setelah itu kodemu yang menentukan apa yang didapat pengunjung",
             "Menunggunya harus terjadi di dalam try. Kalau tidak, error-nya datang saat kamu sudah keluar dari situ",
-            "Di try, order = await request.json(). Di catch, return new Response dengan { status: 400 }",
+            "Di try, order = await request.json(). Di catch, return new Response dengan { status: 400 }. Setelah itu, return yang sama kalau order-nya tidak ada",
           ],
         },
         {
@@ -229,8 +230,8 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
       blocks: [
         {
           title: "Error juga jawaban",
-          body: "Saat ada yang salah, seseorang harus tahu apa yang dilakukan berikutnya. Angkanya bilang giliran siapa: 4xx untuk yang meminta, 5xx untuk pihakmu sendiri. Body-nya bilang persisnya apa. Pakai bentuk yang sama setiap kali, seperti formulir di satu kantor. Jadi sebuah halaman cukup punya satu potong kode untuk menampilkan error apa pun.",
-          code: '// Kode pendek untuk dicek halaman,\n// kalimat untuk orang yang membaca\nreturn Response.json(\n  { error: "sold_out", message: "No Oolong left" },\n  { status: 409 }\n)',
+          body: "Saat ada yang salah, seseorang harus tahu apa yang dilakukan berikutnya. Angkanya menunjukkan siapa yang harus bertindak: 4xx untuk yang meminta, 5xx untuk pihakmu sendiri. Body-nya bilang persisnya apa. Pakai bentuk yang sama setiap kali, seperti formulir di satu kantor. Jadi sebuah halaman cukup punya satu potong kode untuk menampilkan error apa pun.",
+          code: '// Kode pendek untuk dicek halaman,\n// kalimat untuk orang yang membaca.\n// 409: tidak bisa untuk keadaan sekarang\nreturn Response.json(\n  { error: "sold_out", message: "No Oolong left" },\n  { status: 409 }\n)',
         },
         {
           title: "Error dengan wajah ceria",
@@ -289,12 +290,12 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
         },
         {
           title: "Halaman yang terlalu banyak bicara",
-          body: "Saat kodemu sendiri yang rusak, error-nya tahu banyak: nama tabel, file, kadang password. Itu membantu kamu, dan juga orang asing yang mencari celah. Jadi pengunjung cukup mendapat 500 dan sebuah nomor, seperti struk di tempat servis. Cerita lengkapnya masuk ke log, catatan yang cuma bisa dibaca timmu, di bawah nomor yang sama.",
+          body: "Saat kodemu sendiri yang rusak, error-nya tahu banyak: nama tabel, file, server. Itu membantu kamu, dan juga orang tak dikenal yang mencari celah. Jadi pengunjung cukup mendapat 500 dan sebuah nomor, seperti struk di tempat servis. Apa yang terjadi masuk ke log, catatan yang cuma dibaca timmu, dengan nomor yang sama. Password tidak pernah ditulis di situ.",
         },
         {
           title: "Bagian pengunjung dan bagianmu",
           prompt:
-            "`route` bisa rusak, dan `error.message` lalu berisi hal yang tidak boleh dibaca orang luar. Tulis apa yang terjadi setelah itu. `writeLog(id, text)` menaruh satu baris di log. Pengunjung mendapat 500 dari `problem`, dengan nomor di `id` dalam pesannya, supaya timmu bisa menemukan barisnya",
+            "`work` bisa rusak, dan `error.message` lalu berisi hal yang tidak boleh dibaca orang luar. Tulis apa yang terjadi setelah itu. `writeLog(id, text)` menaruh satu baris di log. Pengunjung mendapat 500 dari `problem`, dengan nomor di `id` dalam pesannya, supaya timmu bisa menemukan barisnya",
           cases: ["yang rusak koneksi ke database"],
           hints: [
             "Dua pembaca, dua teks. Mana yang untuk timmu, dan mana yang untuk orang luar?",
@@ -310,7 +311,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
       blocks: [
         {
           title: "Tagihan orang lain",
-          body: "Budi login dan membuka tagihannya di `/invoices/42`. Lalu dia mengganti 42 di alamatnya jadi 41, dan muncullah milik Ana, lengkap dengan alamat rumahnya. Server bertanya: kamu siapa? Dia tidak pernah bertanya: ini milikmu? Tanpa login, jawabannya 401. Sudah login tapi meminta yang bukan miliknya, jawabannya 403.",
+          body: "Budi login dan membuka tagihannya di `/invoices/42`. Lalu dia mengganti 42 di alamatnya jadi 41, dan yang muncul malah tagihan Ana, lengkap dengan alamat rumahnya. Server bertanya: kamu siapa? Tapi server tidak pernah bertanya: ini milikmu? Tanpa login, jawabannya 401. Sudah login tapi meminta yang bukan miliknya, jawabannya 403.",
         },
         {
           title: "Pertanyaan kedua",
@@ -330,7 +331,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
           items: [
             {
               text: "Login Budi habis masa berlakunya sejam lalu, dan dia membuka pesanannya",
-              why: "Server sudah tidak tahu ini siapa. Cukup login lagi",
+              why: "Server sudah tidak tahu ini siapa. Cukup login lagi, dan header `WWW-Authenticate` menyebut caranya",
             },
             {
               text: "Siti sudah login dan mau membatalkan pesanan yang dibuat Ana",
@@ -349,7 +350,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
               why: "Mungkin pemiliknya, mungkin siapa saja. Dia harus bilang dulu dia siapa",
             },
             {
-              text: "Ana membuka tagihan yang dia bayar tiga tahun lalu",
+              text: "Ana sudah login dan membuka tagihan yang dia bayar tiga tahun lalu",
               why: "Lama atau tidak, itu miliknya, dan server tahu ini memang dia",
             },
           ],
@@ -380,7 +381,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
         {
           title: "Dua cara menolak",
           question:
-            "Budi meminta `/invoices/41`, yang milik Ana. Satu rekan setim menjawab 403, yang lain menjawab 404, seolah tagihannya tidak ada. Apa yang Budi ketahui dari 403 dan tidak dari 404?",
+            "Budi meminta `/invoices/41`, yang milik Ana. Satu rekan setim menjawab 403, yang lain menjawab 404. Apa yang jadi Budi ketahui kalau jawabannya 403, tapi tidak kalau 404?",
           options: [
             "Tidak ada, keduanya berarti dia tidak bisa mendapatkannya",
             "Tagihan itu milik siapa",
@@ -396,12 +397,12 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
       blocks: [
         {
           title: "Empat puluh ribu pesanan",
-          body: "Dengan sepuluh pesanan saat kamu mencoba, daftarnya cepat. Dua tahun kemudian isinya empat puluh ribu, dan setiap kunjungan mengirim semuanya. Seperti meminta arsip lalu datang satu truk di depan rumah. Jadi sebuah daftar memberi satu halaman dulu, dengan catatan sampai di mana berhentinya. Yang mau lanjut tinggal menyerahkan catatan itu lagi.",
+          body: "Dengan sepuluh pesanan saat kamu mencoba, daftarnya cepat. Dua tahun kemudian isinya empat puluh ribu, dan setiap kunjungan mengirim semuanya. Seperti minta satu berkas, yang datang malah satu truk arsip. Jadi sebuah daftar memberi satu halaman dulu, dengan catatan sampai di mana berhentinya. Yang mau lanjut tinggal menyerahkan catatan itu lagi.",
         },
         {
           title: "Minta sejuta",
           prompt:
-            'Buat `limit` dari yang mereka minta di `asked`. Tanpa angka, atau dengan angka di bawah 1, nilainya 20. Dan tidak pernah lebih dari 100, berapa pun yang diminta. `Number(null)` itu 0, dan `Number("abc")` itu `NaN`, yang tidak lebih besar atau lebih kecil dari apa pun',
+            'Buat `limit` dari yang mereka minta di `asked`. Tanpa angka, atau dengan angka di bawah 1, nilainya 20. Dan tidak pernah lebih dari 100, berapa pun yang diminta. `Number(null)` itu 0, dan `Number("abc")` itu `NaN`, yang kalau dibandingkan dengan > atau < hasilnya selalu false',
           cases: ["yang diminta -5, 1, 100, atau 101"],
           hints: [
             "Mulai dari yang didapat kebanyakan orang. Ubah cuma kalau angkanya masuk akal",
@@ -410,20 +411,20 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
           ],
         },
         {
-          title: "Rasanya sudah pernah lihat",
+          title: "Lanjut ke halaman 2",
           question:
             "Pesanan terbaru ada di atas, sepuluh per halaman. Siti membaca halaman 1. Lalu masuk pesanan baru, dan dia meminta halaman 2, jadi server melewati sepuluh dan memberi sepuluh berikutnya. Apa yang ada di paling atas halaman 2?",
           options: [
             "Pesanan yang baru",
             "Yang terakhir dari halaman 1, sekali lagi",
-            "Yang datang setelah halaman 1, seperti seharusnya",
+            "Yang tepat setelah yang terakhir di halaman 1",
           ],
-          why: "Pesanan baru menggeser semuanya ke bawah, jadi nomor sepuluh menjadi nomor sebelas. Meminta yang datang setelah pesanan tertentu, bukan sepuluh lebih jauh, tidak bisa meleset seperti itu",
+          why: "Pesanan baru menggeser semuanya ke bawah, jadi nomor sepuluh menjadi nomor sebelas. Meminta yang datang setelah pesanan tertentu tidak bisa meleset seperti itu. Dan di database, batasnya ditulis di query, jadi yang dibaca tidak lebih dari yang dikirim",
         },
         {
           title: "Catatan di ujung",
           prompt:
-            "`rest` berisi semua pesanan setelah yang ada di catatan. Buat `page`, berisi paling banyak `limit` pesanan. Dan buat `next`: `id` dari yang terakhir di halaman ini, atau `null` kalau tidak ada lagi setelahnya",
+            "`after` adalah catatan yang mereka serahkan, dan `rest` berisi semua pesanan yang datang setelahnya. Buat `page`, berisi paling banyak `limit` pesanan. Dan buat `next`: `id` dari yang terakhir di halaman ini, atau `null` kalau tidak ada lagi setelahnya",
           cases: ["halaman terakhirnya pas penuh"],
           hints: [
             "Bagaimana kamu tahu masih ada lagi? Lihat berapa yang tersisa, bukan seberapa penuh halaman ini",
@@ -439,12 +440,12 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
       blocks: [
         {
           title: "Aplikasinya siap, server-nya belum",
-          body: "Ana, Budi, dan Siti tinggal serumah, dan punya aplikasi untuk tugas rumah. Aplikasinya meminta `/chores`, dan belum ada yang menjawab. Kamu menulisnya dalam empat bagian. `whoIs(request)` memberi nama, atau `undefined` tanpa login. `problem(status, error, message)` membuat jawaban untuk error. Rumah ini ada di internet, jadi orang asing juga akan mengetuk.",
+          body: "Ana, Budi, dan Siti tinggal serumah, dan punya aplikasi untuk tugas rumah. Aplikasinya meminta `/chores`, dan belum ada yang menjawab. Kamu menulisnya dalam empat bagian. `whoIs(request)` memberi nama, atau `undefined` tanpa login. `problem(status, error, message)` membuat jawaban untuk error. Rumah ini ada di internet, jadi orang tak dikenal juga akan mengetuk.",
         },
         {
           title: "Tampilkan tugasku",
           prompt:
-            "Tulis isi `list`. `user` adalah nama yang sedang login. Dia cuma mendapat tugasnya sendiri, dua sekali ambil, mulai dari `id` pertama di atas `after`. Jawabannya JSON dengan `chores` dan `next`, dan `next` itu `null` kalau sudah tidak ada lagi",
+            "Tulis isi `list`. `user` adalah nama yang sedang login. Dia cuma mendapat tugasnya sendiri, paling banyak dua, dan cuma yang `id`-nya lebih besar dari `after`. Jawabannya JSON dengan `chores` dan `next`, dan `next` itu `null` kalau sudah tidak ada lagi",
           cases: ["Ana cuma punya dua"],
           hints: [
             "Pertama milik siapa, lalu lanjut dari mana, lalu berapa banyak",
@@ -455,13 +456,13 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
         {
           title: "Tambah tugas",
           prompt:
-            'Tulis isi `add`. Body yang bukan JSON mendapat 400, begitu juga `text` yang bukan teks sepanjang 1 sampai 100 karakter. `typeof text` bernilai `"string"` untuk teks. Selain itu semuanya disimpan dengan `save({ owner, text, done })`, atas nama yang sedang login dan belum selesai. `save` mengembalikan tugas barunya, dan itu dikirim sebagai JSON dengan 201',
+            'Tulis isi `add`. Body yang bukan JSON atau cuma `null` mendapat 400, begitu juga `text` yang bukan teks sepanjang 1 sampai 100 karakter. `typeof text` bernilai `"string"` untuk teks. Selain itu semuanya disimpan dengan `save({ owner, text, done })`, dengan user sebagai `owner` dan `done` berisi `false`. `save` mengembalikan tugas barunya, dan itu dikirim sebagai JSON dengan 201',
           cases: [
             "ada yang mengirim owner sendiri, dan tugas yang sudah selesai",
           ],
           hints: [
             "Tiga bagian, dengan urutan ini: bisa dibaca atau tidak, benar atau tidak, baru disimpan",
-            "Membacanya di dalam try, bersama await-nya. Lalu tolak teks yang bukan string, kosong, atau lebih dari 100. Yang kamu simpan, kamu susun sendiri",
+            "Membacanya di dalam try, bersama await-nya. null juga bukan tugas. Lalu tolak teks yang bukan string, kosong, atau lebih dari 100. Yang kamu simpan, kamu susun sendiri",
             "Setelah dua pengecekan, beri save object dengan tiga field: owner berisi user, teksnya, dan done: false. Kirim hasilnya dengan Response.json dan { status: 201 }",
           ],
         },
@@ -479,12 +480,15 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
         {
           title: "Lima request aneh",
           prompt:
-            "Satukan semuanya di `handle`. Tanpa login, semuanya mendapat 401. `GET /chores` ke `list`, `POST /chores` ke `add`, dan `DELETE` untuk sesuatu di bawah `/chores/` ke `remove`. Selain itu 404. `startsWith` bilang apakah sebuah teks diawali teks lain. Kalau salah satunya rusak, pengunjung mendapat 500 yang tidak bilang apa-apa soal isi di dalam. `list`, `add`, dan `remove` semuanya menerima request dan user, dan `add` itu async",
-          cases: ["tidak ada yang salah"],
+            "Satukan semuanya di `handle`. Tanpa login, semuanya mendapat 401. `GET /chores` ke `list`, `POST /chores` ke `add`, dan `DELETE` untuk sesuatu di bawah `/chores/` ke `remove`. Ketiganya menerima request dan user, dan sekarang semuanya async. `startsWith` bilang apakah sebuah teks diawali teks lain. Path lain mendapat 404. Kalau cuma method-nya yang salah, 404 atau 405 sama-sama boleh. Kalau ada yang rusak, pakai `writeLog` dan `newId()` seperti tadi: pengunjung mendapat 500 dengan nomornya, dan apa yang terjadi masuk ke log",
+          cases: [
+            "yang rusak bagian daftar dan bagian menghapus",
+            "tidak ada yang rusak",
+          ],
           hints: [
             "Pertama siapa, lalu ke mana. Dan semuanya di dalam sesuatu yang menangkap apa pun yang rusak",
-            'route adalah teks seperti "GET /chores". startsWith("DELETE /chores/") bernilai true untuk path yang masih ada lanjutannya. Untuk function async, await-nya harus di dalam try',
-            "Setelah 401, satu try dengan satu if per route: return list(...), return await add(...), return remove(...), dan 404 di akhir. Di catch, problem dengan 500",
+            'route adalah teks seperti "GET /chores". startsWith("DELETE /chores/") bernilai true untuk path yang masih ada lanjutannya. Dan tanpa await di dalam try, yang rusak belakangan lolos dari catch',
+            "Setelah 401, satu try dengan satu if per route: return await list(...), begitu juga add dan remove, dan 404 di akhir. Di catch: newId, writeLog, dan problem dengan 500 beserta nomornya",
           ],
         },
         {
@@ -492,7 +496,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
           question:
             "Yang menulis aplikasinya punya dua permintaan. Selalu jawab 200, dengan field `error` kalau ada yang salah, karena itu lebih gampang dibaca. Dan hapus pengecekan 100 karakter, karena aplikasinya sudah mengecek. Apa jawabanmu untuk masing-masing?",
           sample:
-            "200 artinya berhasil, dan yang melihatnya bukan cuma kodemu. Kalau gagal menyimpan tapi angkanya 200, response.ok bernilai true, jadi aplikasinya bilang tersimpan padahal tidak, dan pemantauan kita tidak melihat ada yang salah. Kamu tetap mendapat error dan message yang sama di setiap body, cuma dengan angka yang benar. Dan pengecekannya tetap ada. Yang di aplikasi itu bagus, karena orang langsung tahu apa yang salah. Tapi itu jalan di HP mereka, dan siapa saja bisa mengirim request tanpa aplikasinya, atau dengan versi lama. Server satu-satunya tempat yang pasti dilewati semua orang.",
+            "200 artinya berhasil, dan yang melihatnya bukan cuma kodemu. Kalau gagal menyimpan tapi angkanya 200, response.ok bernilai true, jadi aplikasinya bilang tersimpan padahal tidak, dan pemantauan kita tidak melihat ada yang salah. Kamu tetap mendapat error dan message yang sama di setiap body, cuma dengan angka yang benar. Dan pengecekannya tetap ada. Yang di aplikasi itu bagus, karena orang langsung tahu apa yang salah. Tapi itu jalan di HP mereka, dan siapa saja bisa mengirim request tanpa aplikasinya, atau dengan versi lama. Cuma server yang pasti dilalui semua orang.",
         },
       ],
     },

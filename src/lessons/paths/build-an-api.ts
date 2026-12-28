@@ -6,8 +6,9 @@ import { definePath } from "../types"
 // Hidden, for every step: sends the requests in `asks` and prints what comes back.
 const SEND = `
 for (const ask of asks) {
-  const { status, text } = await $web.call(handle, ask)
-  console.log(ask + ": " + status + (status === 200 ? " " + text : ""))
+  const { status, text, type } = await $web.call(handle, ask)
+  const plain = /^[[{]/.test(text) && type !== "application/json" ? ", but it says it's " + (type || "nothing") : ""
+  console.log(ask + ": " + status + (status === 200 ? " " + text + plain : ""))
 }`
 
 // Hidden, but named in the lessons that use them: who is logged in, and the one form for
@@ -21,7 +22,7 @@ const kept = (status) => (status === 403 || status === 404 ? "refused" : status)
 
 const PATHNAME = "  const { pathname } = new URL(request.url)\n"
 
-const INVOICES = `// whoIs(request) reads the login: "ana", "budi" or undefined
+const INVOICES = `// whoIs(request) reads the login in the headers: "ana", "budi" or undefined
 // problem(status, error, message) makes the answer for an error
 const invoices = [
   { id: 41, owner: "ana", total: 12 },
@@ -57,7 +58,7 @@ export const buildAnApi = definePath({
             {
               kind: "read",
               title: "A clerk at the end of a tube",
-              body: "A server sounds like a big machine, but your part is one function. Think of a clerk at the end of a tube. A capsule drops in with a question, the `Request`. It goes back up with an answer, the `Response`. The clerk never sees who sent it, only what's inside. Hosts like Cloudflare Workers, Deno and Bun run a function like this one.",
+              body: "A server sounds like a big machine, but your part is one function. Think of a clerk at the end of a tube. A capsule drops in with a question, the `Request`. It goes back up with an answer, the `Response`. The clerk never sees who sent it, only what's inside. Cloudflare Workers, Deno and Bun run a function like this one.",
               figure: "tube",
               code: {
                 lang: "js",
@@ -102,7 +103,7 @@ export const buildAnApi = definePath({
                 "Everything he clicked on before this",
               ],
               answer: 0,
-              why: "A method, an address, headers and maybe a body: that's all a request carries. Anything else your code has to look up itself, for example in a database",
+              why: "A method, an address, headers and maybe a body: that's all a request carries. Anything else your code has to look up. And what it keeps in a variable is gone when the server restarts. That's fine in these lessons, but real orders go in a database",
             },
             {
               kind: "write",
@@ -164,10 +165,10 @@ console.log(json ? JSON.stringify(json) : text)`,
             {
               kind: "read",
               title: "What to do, and with what",
-              body: "Every request for the shop drops out of the same tube. So the clerk looks at two things first: the method, what to do, and the path, with what. Together they're a route, like `GET /teas`. When no route fits, the answer is a 404. Without that last line somebody with a typo in the address would get nothing at all.",
+              body: "Every request for the shop drops out of the same tube. So the clerk looks at two things first: the method, what to do, and the path, with what. Together they're a route, like `GET /teas`. When no route fits, the answer is a 404. Without that last line, somebody with a typo gets a 500, as if your server broke.",
               code: {
                 lang: "js",
-                src: 'function handle(request) {\n  const { pathname } = new URL(request.url)\n\n  if (request.method === "GET" && pathname === "/teas") {\n    return Response.json(teas)\n  }\n  return new Response("Not here", { status: 404 })\n}',
+                src: 'function handle(request) {\n  // Only the path, without the site\n  const { pathname } = new URL(request.url)\n\n  if (request.method === "GET" && pathname === "/teas") {\n    return Response.json(teas)\n  }\n  return new Response("Not here", { status: 404 })\n}',
               },
             },
             {
@@ -202,7 +203,7 @@ console.log(json ? JSON.stringify(json) : text)`,
             },
             {
               kind: "quiz",
-              title: "Bought twice",
+              title: "Yesterday's tabs",
               question:
                 "The shop saves an order at `GET /buy?tea=2`, because a link is so easy. Ana buys a tea. The next morning her browser opens yesterday's tabs again. What's in the list of orders?",
               options: [
@@ -211,7 +212,7 @@ console.log(json ? JSON.stringify(json) : text)`,
                 "Two orders, and she pays twice",
               ],
               answer: 2,
-              why: "Your code saves whatever you tell it to, on a GET too. But browsers, mail scanners and chat apps open links again whenever they like, because a GET should only look. Whatever changes something belongs behind a POST",
+              why: "Your code saves whatever you tell it to, on a GET too. But browsers, mail scanners and chat apps open links again whenever they like, because a GET should only look. Whatever changes something never belongs behind a GET. Use POST here",
             },
             {
               kind: "write",
@@ -279,7 +280,7 @@ console.log(json ? JSON.stringify(json) : text)`,
               question:
                 "A teammate sends a `PUT` to `/likes` on another server, and gets a 404. They spend an hour looking for a typo in the address. Which answer would have helped them?",
               options: [
-                "A 405 that names the methods that work there",
+                "A 405, with the methods that do work",
                 "A 500, so they know that it isn't their fault",
                 "A 200 with nothing in it, because the address was right",
               ],
@@ -321,7 +322,7 @@ console.log(json ? JSON.stringify(json) : text)`,
               kind: "write",
               title: "One to ten",
               prompt:
-                'Someone ordered -3 packs, and the shop owed them money. `count` has to be a whole number from 1 to 10. Anything else gets a 400, with a text that says what\'s wrong and names `count`. `Number.isInteger(count)` is false for 2.5, for `"2"` and for nothing at all',
+                'Someone ordered -3 packs, and the shop owed them money. A good order gets a 201 here: something new was made. `count` has to be a whole number from 1 to 10. Anything else gets a 400, with a text that says what\'s wrong and names `count`. `Number.isInteger(count)` is false for 2.5, for `"2"` and for nothing at all',
               lang: "js",
               web: 'const bodies = [{ tea: "Sencha", count: 2 }, { tea: "Sencha", count: -3 }, { tea: "Sencha", count: 5000 }, { tea: "Sencha", count: "2" }]',
               before:
@@ -363,20 +364,20 @@ console.log("Saved: " + orders.length)`,
               kind: "write",
               title: "Cut off halfway",
               prompt:
-                "A phone lost its connection while sending, so only half of the JSON arrived. `request.json()` throws an error then, and the visitor gets a 500, as if the server broke. Put the body in `order`, and answer a 400 when it isn't JSON",
+                "A phone lost its connection while sending, so only half of the JSON arrived. `request.json()` throws an error then, and the visitor gets a 500, as if the server broke. Put the body in `order`, and answer a 400 when it isn't JSON. Do the same for a body that's only `null`: that's JSON too, but it's no order",
               lang: "js",
-              web: `const bodies = ['{"tea":"Sencha"}', '{"tea":"Sen']`,
+              web: `const bodies = ['{"tea":"Sencha"}', '{"tea":"Sen', "null"]`,
               before: "async function handle(request) {\n  let order\n",
               after: "\n  return Response.json(order, { status: 201 })\n}",
               solution:
-                '  try {\n    order = await request.json()\n  } catch (error) {\n    return new Response("The body is not JSON", { status: 400 })\n  }',
+                '  try {\n    order = await request.json()\n  } catch (error) {\n    return new Response("The body is not JSON", { status: 400 })\n  }\n  if (!order) return new Response("No order in it", { status: 400 })',
               sim: `
 for (const body of bodies) {
   const { status, text, broke } = await $web.call(handle, "POST /orders", { body, real: true })
   console.log((body || "nothing") + "\\n  " + status + (broke ? ", the server broke" : status === 201 ? " " + text : ""))
 }`,
               expected:
-                '{"tea":"Sencha"}\n  201 {"tea":"Sencha"}\n{"tea":"Sen\n  400',
+                '{"tea":"Sencha"}\n  201 {"tea":"Sencha"}\n{"tea":"Sen\n  400\nnull\n  400',
               cases: [
                 {
                   when: "the body is empty, and the one after it is fine",
@@ -388,7 +389,7 @@ for (const body of bodies) {
               hints: [
                 "An error that's thrown can be caught. Then it's your code that decides what the visitor gets",
                 "The waiting has to happen inside the try, or the error comes when you've already left it",
-                "In the try, order = await request.json(). In the catch, return a new Response with { status: 400 }",
+                "In the try, order = await request.json(). In the catch, return a new Response with { status: 400 }. After that, return the same when there's no order",
               ],
             },
             {
@@ -439,7 +440,7 @@ for (const body of bodies) {
               lang: "js",
               web: 'const json = { tea: "Oolong", count: 2, price: 0.01, paid: true, discount: 100 }',
               before:
-                'const teas = [\n  { name: "Sencha", price: 4 },\n  { name: "Oolong", price: 6 },\n]\nconst orders = []\n\nasync function handle(request) {\n  const body = await request.json()\n  const tea = teas.find((t) => t.name === body.tea)\n  if (!tea) return new Response("No such tea", { status: 400 })\n',
+                'const teas = [\n  { name: "Sencha", price: 4 },\n  { name: "Oolong", price: 6 },\n]\nconst orders = []\n\nasync function handle(request) {\n  const body = await request.json()\n  const tea = teas.find((t) => t.name === body.tea)\n  if (!tea) return new Response("No such tea", { status: 400 })\n  // The check of count is here too\n',
               after: '\n  return new Response("Saved", { status: 201 })\n}',
               solution:
                 "  orders.push({\n    tea: tea.name,\n    count: body.count,\n    price: tea.price,\n    paid: false,\n  })",
@@ -476,7 +477,7 @@ for (const order of orders) {
               body: "When something goes wrong, somebody has to know what to do next. The number says whose turn it is: a 4xx for whoever asked, a 5xx for your own side. The body says what exactly. Give it the same form every time, like the forms at one office. Then a page needs only one piece of code to show any error.",
               code: {
                 lang: "js",
-                src: '// A short code for the page to check,\n// a sentence for whoever reads it\nreturn Response.json(\n  { error: "sold_out", message: "No Oolong left" },\n  { status: 409 }\n)',
+                src: '// A short code for the page to check,\n// a sentence for whoever reads it.\n// 409: not possible the way things are now\nreturn Response.json(\n  { error: "sold_out", message: "No Oolong left" },\n  { status: 409 }\n)',
               },
             },
             {
@@ -573,7 +574,7 @@ for (const ask of asks) {
             {
               kind: "read",
               title: "The page that says too much",
-              body: "When your own code breaks, the error knows a lot: names of tables, files, sometimes a password. That helps you, and any stranger who's looking for a way in. So the visitor gets a plain 500 and a number, like the ticket at a repair shop. The whole story goes in the log, a list only your team can read, under that same number.",
+              body: "When your own code breaks, the error knows a lot: names of tables, files, servers. That helps you, and any stranger who's looking for a way in. So the visitor gets a plain 500 and a number, like the ticket at a repair shop. What happened goes in the log, a list only your team reads, under the same number. Passwords never go in there.",
               figure: "open-wall",
               code: {
                 lang: "json",
@@ -584,37 +585,37 @@ for (const ask of asks) {
               kind: "write",
               title: "The visitor's half and yours",
               prompt:
-                "`route` can break, and then `error.message` has things in it that nobody outside should read. Write what happens then. `writeLog(id, text)` puts one line in the log. The visitor gets a 500 from `problem`, with the number in `id` in its message, so your team can find the line",
+                "`work` can break, and then `error.message` has things in it that nobody outside should read. Write what happens then. `writeLog(id, text)` puts one line in the log. The visitor gets a 500 from `problem`, with the number in `id` in its message, so your team can find the line",
               lang: "js",
               web: `${HELPERS}
-let id = "8c1f", what = "no such column: totl in table customers"
+let id = "8c1f", what = "no such column: totl in table customers", inside = ["totl", "table customers"]
 const log = []
 const writeLog = (...line) => { log.push(line.join(" ")) }
 const newId = () => id
-const route = async () => { throw new Error(what) }`,
+const work = async () => { throw new Error(what) }`,
               before:
-                "async function handle(request) {\n  const id = newId()\n  try {\n    return await route(request)\n  } catch (error) {",
+                "async function handle(request) {\n  const id = newId()\n  try {\n    // Without this await, what breaks later isn't caught here\n    return await work(request)\n  } catch (error) {",
               after: "  }\n}",
               solution:
                 '    writeLog(id, error.message)\n    return problem(500, "server_error", "Something broke on our side. Number " + id)',
               sim: `
 const { status, text } = await $web.call(handle, "GET /orders", { real: true })
 console.log("Visitor: " + status + (text.includes(id) ? ", with number " + id : ", without the number"))
-if (text.includes(what) || what.split(" ").some((w) => w.length > 5 && text.includes(w))) console.log("Visitor also reads what's inside")
-console.log("Log: " + (log.join(" / ") || "empty"))`,
+if (inside.some((w) => text.includes(w)) || /:\\d+:\\d+/.test(text)) console.log("Visitor also reads what's inside")
+console.log("Log: " + (log.some((l) => l.includes(id) && l.includes(what)) ? id + ", " + what : log.join(" / ") || "empty"))`,
               expected:
-                "Visitor: 500, with number 8c1f\nLog: 8c1f no such column: totl in table customers",
+                "Visitor: 500, with number 8c1f\nLog: 8c1f, no such column: totl in table customers",
               cases: [
                 {
                   when: "it's the connection to the database",
                   web: `${HELPERS}
-let id = "77ab", what = "connect db.internal:5432 password=sunflower"
+let id = "77ab", what = "connect db.internal:5432 refused", inside = ["db.internal", "5432"]
 const log = []
 const writeLog = (...line) => { log.push(line.join(" ")) }
 const newId = () => id
-const route = async () => { throw new Error(what) }`,
+const work = async () => { throw new Error(what) }`,
                   expected:
-                    "Visitor: 500, with number 77ab\nLog: 77ab connect db.internal:5432 password=sunflower",
+                    "Visitor: 500, with number 77ab\nLog: 77ab, connect db.internal:5432 refused",
                 },
               ],
               hints: [
@@ -652,8 +653,8 @@ const route = async () => { throw new Error(what) }`,
                 '  if (invoice.owner !== user) {\n    return problem(403, "not_yours", "This invoice is not yours")\n  }\n  return Response.json(invoice)',
               sim: `
 for (const [as, id] of [["budi", 42], ["budi", 41], ["ana", 41], [undefined, 41]]) {
-  const { status, json } = await $web.call(handle, "GET /invoices/" + id, { as })
-  console.log((as ?? "nobody") + " asks for " + id + ": " + (status === 200 ? "total " + json?.total : kept(status)))
+  const { status, json, text } = await $web.call(handle, "GET /invoices/" + id, { as })
+  console.log((as ?? "nobody") + " asks for " + id + ": " + (status === 200 ? "total " + json?.total : kept(status) + (/total/.test(text) ? ", but the invoice is in the answer" : "")))
 }`,
               expected:
                 "budi asks for 42: total 8\nbudi asks for 41: refused\nana asks for 41: total 12\nnobody asks for 41: 401",
@@ -682,7 +683,7 @@ for (const [as, id] of [["budi", 42], ["budi", 41], ["ana", 41], [undefined, 41]
                 {
                   text: "Budi's login ran out an hour ago, and he opens his orders",
                   group: 0,
-                  why: "The server can't tell anymore who this is. Logging in again is all it takes",
+                  why: "The server can't tell anymore who this is. Logging in again is all it takes, and the header `WWW-Authenticate` says how",
                 },
                 {
                   text: "Siti is logged in and wants to cancel an order Ana made",
@@ -705,7 +706,7 @@ for (const [as, id] of [["budi", 42], ["budi", 41], ["ana", 41], [undefined, 41]
                   why: "It might be the owner, it might be anybody. First it has to say who it is",
                 },
                 {
-                  text: "Ana opens an invoice she paid three years ago",
+                  text: "Ana is logged in and opens an invoice she paid three years ago",
                   group: 2,
                   why: "Old or not, it's hers, and the server knows it's her",
                 },
@@ -807,7 +808,7 @@ const cancel = (order) => { orders.splice(orders.indexOf(order), 1) }`,
               kind: "quiz",
               title: "Two ways to say no",
               question:
-                "Budi asks for `/invoices/41`, which is Ana's. One teammate answers 403, another one answers 404, as if it doesn't exist. What does Budi learn from the 403 that the 404 doesn't tell him?",
+                "Budi asks for `/invoices/41`, which is Ana's. One teammate answers 403, another one answers 404. What does Budi learn from the 403 that the 404 doesn't tell him?",
               options: [
                 "Nothing, both mean that he can't have it",
                 "Who the invoice belongs to",
@@ -827,7 +828,7 @@ const cancel = (order) => { orders.splice(orders.indexOf(order), 1) }`,
             {
               kind: "read",
               title: "Forty thousand orders",
-              body: "With ten orders in your test, a list is quick. Two years later there are forty thousand, and every visit sends all of them. It's like asking for the archive and getting a truck at your door. So a list gives one page at a time, with a note that says where it stopped. Whoever wants more hands that note back.",
+              body: "With ten orders in your test, a list is quick. Two years later there are forty thousand, and every visit sends all of them. It's like asking for one file and getting a whole truck at your door. So a list gives one page at a time, with a note that says where it stopped. Whoever wants more hands that note back.",
               code: {
                 lang: "http",
                 src: 'GET /orders?limit=2&after=8 HTTP/1.1\n\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{ "orders": [{ "id": 9 }, { "id": 15 }],\n  "next": 15 }',
@@ -837,7 +838,7 @@ const cancel = (order) => { orders.splice(orders.indexOf(order), 1) }`,
               kind: "write",
               title: "Ask for a million",
               prompt:
-                "Make `limit` from what they `asked` for. Without a number, or with one below 1, it's 20. And it never gets over 100, whatever they ask. `Number(null)` is 0, and `Number(\"abc\")` is `NaN`, which isn't bigger or smaller than anything",
+                "Make `limit` from what they `asked` for. Without a number, or with one below 1, it's 20. And it never gets over 100, whatever they ask. `Number(null)` is 0, and `Number(\"abc\")` is `NaN`, and with > or < that's always false",
               lang: "js",
               web: 'const orders = Array.from({ length: 250 }, (_, i) => ({ id: i + 1 }))\nconst asks = ["", "?limit=5", "?limit=1000000", "?limit=abc"]',
               before:
@@ -868,22 +869,22 @@ for (const ask of asks) {
             },
             {
               kind: "quiz",
-              title: "Seen that one before",
+              title: "On to page 2",
               question:
                 "The newest orders come first, ten on a page. Siti reads page 1. Then a new order comes in, and she asks for page 2, so the server skips ten and gives the ten after that. What's at the top of page 2?",
               options: [
                 "The new order",
                 "The last one of page 1, once more",
-                "The one that comes after page 1, as it should",
+                "The one right after the last of page 1",
               ],
               answer: 1,
-              why: "The new order pushed everything down, so number ten became number eleven. Asking for what comes after a certain order, and not for ten further, can't slip like that",
+              why: "The new order pushed everything down, so number ten became number eleven. Asking for what comes after a certain order can't slip like that. And in a database, the limit goes in the query, so it doesn't read more than it sends",
             },
             {
               kind: "write",
               title: "The note at the end",
               prompt:
-                "`rest` has every order after the one in the note. Make `page`, with at most `limit` of them. And make `next`: the `id` of the last one on this page, or `null` when nothing comes after it",
+                "`after` is the note they handed back, and `rest` has every order that comes after it. Make `page`, with at most `limit` of them. And make `next`: the `id` of the last one on this page, or `null` when nothing comes after it",
               lang: "js",
               web: "",
               before:
@@ -935,7 +936,7 @@ console.log(ask ? "And it still goes on" : "That's all")`,
               kind: "write",
               title: "Show my chores",
               prompt:
-                "Write the inside of `list`. `user` is the name of whoever is logged in. They get only their own chores, two at a time, from the first `id` above `after`. The answer is JSON with `chores` and `next`, and `next` is `null` when there's nothing left",
+                "Write the inside of `list`. `user` is the name of whoever is logged in. They get only their own chores, two at most, and only with an `id` bigger than `after`. The answer is JSON with `chores` and `next`, and `next` is `null` when there's nothing left",
               lang: "js",
               web: HELPERS,
               before: `${CHORES}\nfunction list(request, user) {\n  const { searchParams } = new URL(request.url)\n  const after = Number(searchParams.get("after"))\n`,
@@ -971,24 +972,24 @@ for (const user of ["ana", "budi", "siti"]) {
               kind: "write",
               title: "Add a chore",
               prompt:
-                "Write the inside of `add`. A body that isn't JSON gets a 400, and so does a `text` that isn't a text of 1 to 100 characters. `typeof text` is `\"string\"` for a text. Everything else is saved with `save({ owner, text, done })`, under the name of whoever is logged in and not done yet. `save` gives back the new chore, and it goes out as JSON with a 201",
+                "Write the inside of `add`. A body that isn't JSON or is only `null` gets a 400, and so does a `text` that isn't a text of 1 to 100 characters. `typeof text` is `\"string\"` for a text. Everything else is saved with `save({ owner, text, done })`, with the user as `owner` and `done` as `false`. `save` gives back the new chore, and it goes out as JSON with a 201",
               lang: "js",
               web: `${HELPERS}
 const saved = []
 const save = (chore) => { saved.push(chore); return { id: 10 + saved.length, ...chore } }
-const bodies = ['{"text":"Fix the lamp"}', '{"text":', '{"text":""}', '{"text":"' + "a".repeat(101) + '"}', '{"text":7}']`,
+const bodies = ['{"text":"Fix the lamp"}', '{"text":', '{"text":""}', '{"text":"' + "a".repeat(101) + '"}', '{"text":7}', "null"]`,
               before: "async function add(request, user) {",
               after: "}",
               solution:
-                '  let body\n  try {\n    body = await request.json()\n  } catch (error) {\n    return problem(400, "not_json", "The body is not JSON")\n  }\n  const { text } = body\n  if (typeof text !== "string" || text.length < 1 || text.length > 100) {\n    return problem(400, "bad_text", "text needs 1 to 100 characters")\n  }\n  return Response.json(save({ owner: user, text: text, done: false }), { status: 201 })',
+                '  let body\n  try {\n    body = await request.json()\n  } catch (error) {\n    return problem(400, "not_json", "The body is not JSON")\n  }\n  if (!body) return problem(400, "empty", "There is no chore in it")\n  const { text } = body\n  if (typeof text !== "string" || text.length < 1 || text.length > 100) {\n    return problem(400, "bad_text", "text needs 1 to 100 characters")\n  }\n  return Response.json(save({ owner: user, text: text, done: false }), { status: 201 })',
               sim: `
 for (const body of bodies) {
-  const { status, broke } = await $web.call((request) => add(request, "ana"), "POST /chores", { body, real: true })
-  console.log((body.length > 40 ? body.slice(0, 12) + "..." : body) + ": " + status + (broke ? ", the server broke" : ""))
+  const { status, broke, json } = await $web.call((request) => add(request, "ana"), "POST /chores", { body, real: true })
+  console.log((body.length > 40 ? body.slice(0, 12) + "..." : body) + ": " + status + (broke ? ", the server broke" : status === 201 && !json?.id ? ", without the new chore" : ""))
 }
 for (const chore of saved) console.log("Saved: " + Object.keys(chore).sort().map((k) => k + " " + chore[k]).join(", "))`,
               expected:
-                '{"text":"Fix the lamp"}: 201\n{"text":: 400\n{"text":""}: 400\n{"text":"aaa...: 400\n{"text":7}: 400\nSaved: done false, owner ana, text Fix the lamp',
+                '{"text":"Fix the lamp"}: 201\n{"text":: 400\n{"text":""}: 400\n{"text":"aaa...: 400\n{"text":7}: 400\nnull: 400\nSaved: done false, owner ana, text Fix the lamp',
               cases: [
                 {
                   when: "someone sends an owner of their own, and a chore that's done",
@@ -1001,7 +1002,7 @@ const bodies = ['{"text":"Clean","owner":"budi","done":true,"id":1}', '{"text":"
               ],
               hints: [
                 "Three parts, in this order: can you read it, is it right, and only then save it",
-                "Reading goes in a try, with the await in it. Then refuse a text that isn't a string, is empty, or is over 100. What you save, you put together yourself",
+                "Reading goes in a try, with the await in it. null is no chore either. Then refuse a text that isn't a string, is empty, or is over 100. What you save, you put together yourself",
                 "After the two checks, give save an object with owner: user, text and done: false. Send what comes back with Response.json and { status: 201 }",
               ],
             },
@@ -1020,12 +1021,13 @@ const tries = [["budi", "/chores/5"], ["ana", "/chores/77"], ["ana", "/chores/5"
                 '  const id = Number(pathname.split("/")[2])\n  const chore = chores.find((c) => c.id === id)\n  if (!chore) return problem(404, "no_chore", "No such chore")\n  if (chore.owner !== user) return problem(403, "not_yours", "Not your chore")\n  drop(chore)\n  return new Response(null, { status: 204 })',
               sim: `
 for (const [user, path] of tries) {
+  const there = chores.some((c) => path === "/chores/" + c.id)
   const { status } = await $web.call((request) => remove(request, user), "DELETE " + path)
-  console.log(user + ", " + path + ": " + (status === 204 ? "gone" : kept(status)))
+  console.log(user + ", " + path + ": " + (status === 204 ? "gone" : there ? kept(status) : status))
 }
 console.log("Left: " + chores.map((c) => c.id).join(", "))`,
               expected:
-                "budi, /chores/5: refused\nana, /chores/77: refused\nana, /chores/5: gone\nana, /chores/5: refused\nLeft: 1, 2, 9",
+                "budi, /chores/5: refused\nana, /chores/77: 404\nana, /chores/5: gone\nana, /chores/5: 404\nLeft: 1, 2, 9",
               cases: [
                 {
                   when: "Budi takes his own, and then one of Ana's",
@@ -1046,15 +1048,18 @@ const tries = [["budi", "/chores/2"], ["budi", "/chores/1"]]`,
               kind: "write",
               title: "Five strange requests",
               prompt:
-                "Put it together in `handle`. Without a login everything gets a 401. `GET /chores` goes to `list`, `POST /chores` to `add`, and a `DELETE` on something under `/chores/` to `remove`. Anything else is a 404. `startsWith` says if a text begins with another one. When one of them breaks, the visitor gets a 500 that says nothing about the inside. `list`, `add` and `remove` all take the request and the user, and `add` is async",
+                "Put it together in `handle`. Without a login everything gets a 401. `GET /chores` goes to `list`, `POST /chores` to `add`, and a `DELETE` on something under `/chores/` to `remove`. All three take the request and the user, and they're async now. `startsWith` says if a text begins with another one. Any other path is a 404. When only the method is wrong, a 404 or a 405 are both fine. When something breaks, use `writeLog` and `newId()` like before: the visitor gets a 500 with the number, and what happened goes in the log",
               lang: "js",
               web: `${HELPERS}
-const ok = (what) => (request, user) => new Response(what + " for " + user)
-const list = ok("list"), remove = ok("remove")
-const add = async (request, user) => {
-  if (user === "siti") throw new Error("disk full on db.internal")
-  return ok("add")(request, user)
+const log = []
+const writeLog = (...line) => { log.push(line.join(" ")) }
+const newId = () => "8c1f"
+const breaks = ["add"]
+const job = (what) => async (request, user) => {
+  if (breaks.includes(what)) throw new Error("disk full on db.internal")
+  return new Response(what + " for " + user)
 }
+const list = job("list"), add = job("add"), remove = job("remove")
 const tries = [
   ["GET /chores"],
   ["GET /cake", "budi"],
@@ -1067,30 +1072,59 @@ const tries = [
                 "async function handle(request) {\n  const user = whoIs(request)\n  const { pathname } = new URL(request.url)\n  const route = `${request.method} ${pathname}`\n",
               after: "}",
               solution:
-                '  if (!user) return problem(401, "no_login", "Log in first")\n  try {\n    if (route === "GET /chores") return list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores/")) return remove(request, user)\n    return problem(404, "no_route", "Nothing lives here")\n  } catch (error) {\n    return problem(500, "server_error", "Something broke on our side")\n  }',
+                '  if (!user) return problem(401, "no_login", "Log in first")\n  try {\n    if (route === "GET /chores") return await list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores/")) return await remove(request, user)\n    return problem(404, "no_route", "Nothing lives here")\n  } catch (error) {\n    const id = newId()\n    writeLog(id, error.message)\n    return problem(500, "server_error", "Something broke on our side. Number " + id)\n  }',
               sim: `
 for (const [what, as] of tries) {
   const { status, text, broke } = await $web.call(handle, what, { as, real: true })
-  const more = broke ? ", nobody caught it" : /disk|internal/.test(text) ? ", and it tells about the inside" : status === 200 ? ", " + text : ""
-  console.log((as ?? "nobody") + ", " + what + ": " + status + more)
-}`,
+  const more = broke ? ", nobody caught it" : /disk full|db\\.internal/.test(text) ? ", and it tells about the inside" : status === 500 ? (text.includes("8c1f") ? ", with a number" : ", without a number") : status === 200 ? ", " + text : ""
+  const here = what.includes(" /chores")
+  console.log((as ?? "nobody") + ", " + what + ": " + (here && (status === 404 || status === 405) ? "not like this" : status + more))
+}
+console.log("Log: " + (log.map((l) => (/8c1f/.test(l) && /disk full/.test(l) ? "8c1f, what happened" : l)).join(" / ") || "empty"))`,
               expected:
-                "nobody, GET /chores: 401\nbudi, GET /cake: 404\nbudi, DELETE /chores: 404\nsiti, POST /chores: 500\nana, PUT /chores/5: 404\nana, GET /chores: 200, list for ana",
+                "nobody, GET /chores: 401\nbudi, GET /cake: 404\nbudi, DELETE /chores: not like this\nsiti, POST /chores: 500, with a number\nana, PUT /chores/5: not like this\nana, GET /chores: 200, list for ana\nLog: 8c1f, what happened",
               cases: [
                 {
-                  when: "nobody makes a mistake",
+                  when: "the list and the removing break",
                   web: `${HELPERS}
-const ok = (what) => (request, user) => new Response(what + " for " + user)
-const list = ok("list"), add = async (...a) => ok("add")(...a), remove = ok("remove")
-const tries = [["POST /chores", "siti"], ["DELETE /chores/2", "budi"], ["GET /chores?after=5", "ana"]]`,
+const log = []
+const writeLog = (...line) => { log.push(line.join(" ")) }
+const newId = () => "8c1f"
+const breaks = ["list", "remove"]
+const job = (what) => async (request, user) => {
+  if (breaks.includes(what)) throw new Error("disk full on db.internal")
+  return new Response(what + " for " + user)
+}
+const list = job("list"), add = job("add"), remove = job("remove")
+const tries = [
+  ["POST /chores", "siti"], ["DELETE /chores/2", "budi"], ["GET /chores?after=5", "ana"],
+]`,
                   expected:
-                    "siti, POST /chores: 200, add for siti\nbudi, DELETE /chores/2: 200, remove for budi\nana, GET /chores?after=5: 200, list for ana",
+                    "siti, POST /chores: 200, add for siti\nbudi, DELETE /chores/2: 500, with a number\nana, GET /chores?after=5: 500, with a number\nLog: 8c1f, what happened / 8c1f, what happened",
+                },
+                {
+                  when: "nothing breaks",
+                  web: `${HELPERS}
+const log = []
+const writeLog = (...line) => { log.push(line.join(" ")) }
+const newId = () => "8c1f"
+const breaks = []
+const job = (what) => async (request, user) => {
+  if (breaks.includes(what)) throw new Error("disk full on db.internal")
+  return new Response(what + " for " + user)
+}
+const list = job("list"), add = job("add"), remove = job("remove")
+const tries = [
+  ["DELETE /chores/2", "budi"], ["GET /chores", "siti"],
+]`,
+                  expected:
+                    "budi, DELETE /chores/2: 200, remove for budi\nsiti, GET /chores: 200, list for siti\nLog: empty",
                 },
               ],
               hints: [
                 "First who, then where. And all of it with something around it that catches what breaks",
-                'route is a text like "GET /chores". startsWith("DELETE /chores/") is true for a path with something behind it. For an async function the await has to be inside the try',
-                "After the 401, one try with an if per route: return list(...), return await add(...), return remove(...), and a 404 at the end. In the catch, a problem with 500",
+                'route is a text like "GET /chores". startsWith("DELETE /chores/") is true for a path with something behind it. And without an await inside the try, what breaks later slips past the catch',
+                "After the 401, one try with an if per route: return await list(...), and the same for add and remove, with a 404 at the end. In the catch: newId, writeLog, and a problem with 500 and the number",
               ],
             },
             {

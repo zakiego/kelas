@@ -38,6 +38,7 @@ export default {
     ],
     wrong: [
       '  if (pathname === "/teas") return Response.json(teas)\n  return new Response(hours)',
+      '  if (pathname === "/teas") return new Response(JSON.stringify(teas))\n  if (pathname === "/hours") return new Response(hours)\n  return new Response("Not here", { status: 404 })',
       '  if (pathname === "/teas") return Response.json(teas)\n  if (pathname === "/hours") return new Response(hours)',
       '  if (pathname === "/teas") return Response.json(teas)\n  if (pathname === "/hours") return new Response(hours)\n  return new Response("Not here")',
       '  if (pathname === "/teas") return Response.json(teas)\n  if (pathname === "/hours") return new Response(hours)\n  return new Response("404")',
@@ -94,18 +95,18 @@ export default {
   },
   "build-an-api/check-the-body step 4": {
     right: [
-      '  try {\n    order = JSON.parse(await request.text())\n  } catch {\n    return Response.json({ error: "not_json" }, { status: 400 })\n  }',
-      '  order = await request.json().catch(() => undefined)\n  if (order === undefined) return new Response("Not JSON", { status: 400 })',
-      "  try {\n    const body = await request.json()\n    order = body\n  } catch (e) {\n    return new Response(e.message, { status: 400 })\n  }",
+      '  try {\n    order = JSON.parse(await request.text())\n  } catch {\n    return Response.json({ error: "not_json" }, { status: 400 })\n  }\n  if (order === null) return Response.json({ error: "empty" }, { status: 400 })',
+      '  order = await request.json().catch(() => undefined)\n  if (!order) return new Response("Not JSON", { status: 400 })',
+      '  try {\n    order = await request.json()\n    if (!order) throw new Error("empty")\n  } catch (e) {\n    return new Response(e.message, { status: 400 })\n  }',
     ],
     wrong: [
       "  order = await request.json()",
-      '  try {\n    order = request.json()\n  } catch (error) {\n    return new Response("Not JSON", { status: 400 })\n  }',
+      '  try {\n    order = await request.json()\n  } catch (error) {\n    return new Response("Not JSON", { status: 400 })\n  }',
+      '  try {\n    order = request.json()\n  } catch (error) {\n    return new Response("Not JSON", { status: 400 })\n  }\n  if (!order) return new Response("Empty", { status: 400 })',
       '  try {\n    order = await request.json()\n  } catch (error) {\n    new Response("Not JSON", { status: 400 })\n  }',
-      '  try {\n    order = await request.json()\n  } catch (error) {\n    return new Response("Not JSON")\n  }',
-      '  try {\n    order = await request.json()\n  } catch (error) {\n    return new Response("Not JSON", { status: 500 })\n  }',
+      '  try {\n    order = await request.json()\n  } catch (error) {\n    return new Response("Not JSON", { status: 500 })\n  }\n  if (!order) return new Response("Empty", { status: 400 })',
       '  order = await request.json()\n  if (!order) return new Response("Not JSON", { status: 400 })',
-      '  try {\n    let order = await request.json()\n  } catch (error) {\n    return new Response("Not JSON", { status: 400 })\n  }',
+      '  try {\n    let order = await request.json()\n  } catch (error) {\n    return new Response("Not JSON", { status: 400 })\n  }\n  if (!order) return new Response("Empty", { status: 400 })',
     ],
   },
   "build-an-api/check-the-body step 6": {
@@ -142,6 +143,8 @@ export default {
     right: [
       '    const answer = problem(500, "broken", `Tell us this number: ${id}`)\n    writeLog(id, error.message)\n    return answer',
       '    writeLog(id, error.message)\n    return problem(500, id, "Something broke. Number " + id)',
+      '    writeLog(id, error)\n    return problem(500, "internal_error", "Sorry to all our customers. Number " + id)',
+      '    writeLog(`${id}: ${error.stack}`)\n    return new Response("Could not connect you. Number " + id, { status: 500 })',
     ],
     wrong: [
       '    return problem(500, "server_error", error.message)',
@@ -152,6 +155,7 @@ export default {
       '    writeLog(id, error.message)\n    return problem(400, "server_error", "Something broke. Number " + id)',
       '    writeLog(id, error.message)\n    return problem(500, "server_error", "Something broke. Number 8c1f")',
       "    writeLog(id, error.message)",
+      '    writeLog(id, error.message)\n    return problem(500, "server_error", id + error.stack)',
     ],
   },
   "build-an-api/whose-is-it step 2": {
@@ -162,6 +166,7 @@ export default {
     ],
     wrong: [
       "  return Response.json(invoice)",
+      "  if (invoice.owner !== user) return Response.json(invoice, { status: 403 })\n  return Response.json(invoice)",
       '  if (invoice.owner === user) return problem(403, "not_yours", "Not yours")\n  return Response.json(invoice)',
       '  if (user) return Response.json(invoice)\n  return problem(403, "not_yours", "Not yours")',
       '  if (user !== "budi") return problem(403, "not_yours", "Not yours")\n  return Response.json(invoice)',
@@ -245,11 +250,13 @@ export default {
       '  const body = await request.json().catch(() => null)\n  if (!body) return problem(400, "not_json", "Not JSON")\n  const { text } = body\n  if (typeof text === "string" && text.length >= 1 && text.length <= 100) {\n    return Response.json(save({ done: false, text, owner: user }), { status: 201 })\n  }\n  return problem(400, "bad_text", "1 to 100 characters")',
     ],
     wrong: [
+      '  let body\n  try {\n    body = await request.json()\n  } catch (error) {\n    return problem(400, "not_json", "no")\n  }\n  if (typeof body.text !== "string" || body.text.length < 1 || body.text.length > 100) return problem(400, "bad_text", "no")\n  return Response.json(save({ owner: user, text: body.text, done: false }), { status: 201 })',
+      '  let body\n  try {\n    body = await request.json()\n  } catch (error) {\n    return problem(400, "not_json", "no")\n  }\n  if (!body || typeof body.text !== "string" || body.text.length < 1 || body.text.length > 100) return problem(400, "bad_text", "no")\n  save({ owner: user, text: body.text, done: false })\n  return new Response("ok", { status: 201 })',
       "  const { text } = await request.json()\n  return Response.json(save({ owner: user, text, done: false }), { status: 201 })",
       '  const body = await request.json()\n  if (typeof body.text !== "string" || body.text.length < 1 || body.text.length > 100) return problem(400, "bad_text", "no")\n  return Response.json(save({ owner: user, text: body.text, done: false }), { status: 201 })',
-      '  let body\n  try {\n    body = await request.json()\n  } catch (error) {\n    return problem(400, "not_json", "no")\n  }\n  if (typeof body.text !== "string" || body.text.length < 1 || body.text.length > 100) return problem(400, "bad_text", "no")\n  return Response.json(save({ owner: user, done: false, ...body }), { status: 201 })',
-      '  let body\n  try {\n    body = await request.json()\n  } catch (error) {\n    return problem(400, "not_json", "no")\n  }\n  if (!body.text || body.text.length > 100) return problem(400, "bad_text", "no")\n  return Response.json(save({ owner: user, text: body.text, done: false }), { status: 201 })',
-      '  let body\n  try {\n    body = await request.json()\n  } catch (error) {\n    return problem(400, "not_json", "no")\n  }\n  if (typeof body.text !== "string" || body.text.length < 1 || body.text.length >= 100) return problem(400, "bad_text", "no")\n  return Response.json(save({ owner: user, text: body.text, done: false }), { status: 201 })',
+      '  let body\n  try {\n    body = await request.json()\n  } catch (error) {\n    return problem(400, "not_json", "no")\n  }\n  if (!body) return problem(400, "empty", "no")\n  if (typeof body.text !== "string" || body.text.length < 1 || body.text.length > 100) return problem(400, "bad_text", "no")\n  return Response.json(save({ owner: user, done: false, ...body }), { status: 201 })',
+      '  let body\n  try {\n    body = await request.json()\n  } catch (error) {\n    return problem(400, "not_json", "no")\n  }\n  if (!body) return problem(400, "empty", "no")\n  if (!body.text || body.text.length > 100) return problem(400, "bad_text", "no")\n  return Response.json(save({ owner: user, text: body.text, done: false }), { status: 201 })',
+      '  let body\n  try {\n    body = await request.json()\n  } catch (error) {\n    return problem(400, "not_json", "no")\n  }\n  if (!body) return problem(400, "empty", "no")\n  if (typeof body.text !== "string" || body.text.length < 1 || body.text.length >= 100) return problem(400, "bad_text", "no")\n  return Response.json(save({ owner: user, text: body.text, done: false }), { status: 201 })',
     ],
   },
   "build-an-api/checkpoint-basic step 4": {
@@ -259,6 +266,7 @@ export default {
     ],
     wrong: [
       '  const id = Number(pathname.split("/")[2])\n  const chore = chores.find((c) => c.id === id)\n  if (!chore) return problem(404, "no_chore", "No such chore")\n  drop(chore)\n  return new Response(null, { status: 204 })',
+      '  const id = Number(pathname.split("/")[2])\n  const chore = chores.find((c) => c.id === id)\n  if (!chore || chore.owner !== user) return problem(403, "no", "Not yours")\n  drop(chore)\n  return new Response(null, { status: 204 })',
       '  const id = Number(pathname.split("/")[2])\n  const chore = chores.find((c) => c.id === id)\n  if (!chore) return problem(404, "no_chore", "No such chore")\n  drop(chore)\n  if (chore.owner !== user) return problem(403, "not_yours", "Not yours")\n  return new Response(null, { status: 204 })',
       '  const id = Number(pathname.split("/")[2])\n  const chore = chores.find((c) => c.id === id)\n  if (chore.owner !== user) return problem(403, "not_yours", "Not yours")\n  drop(chore)\n  return new Response(null, { status: 204 })',
       '  const id = Number(pathname.split("/")[2])\n  const chore = chores.find((c) => c.id === id)\n  if (!chore) return problem(404, "no_chore", "No such chore")\n  if (chore.owner !== user) return problem(403, "not_yours", "Not yours")\n  return new Response(null, { status: 204 })',
@@ -266,15 +274,19 @@ export default {
   },
   "build-an-api/checkpoint-basic step 5": {
     right: [
-      '  if (user === undefined) return problem(401, "no_login", "Log in")\n  try {\n    if (pathname === "/chores" && request.method === "GET") return list(request, user)\n    if (pathname === "/chores" && request.method === "POST") {\n      const answer = await add(request, user)\n      return answer\n    }\n    if (request.method === "DELETE" && pathname.startsWith("/chores/")) return remove(request, user)\n  } catch {\n    return problem(500, "broken", "Sorry")\n  }\n  return problem(404, "no_route", "Not here")',
-      '  try {\n    if (!user) return problem(401, "no_login", "Log in")\n    if (route === "GET /chores") return await list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores/")) return await remove(request, user)\n    return new Response("Not here", { status: 404 })\n  } catch (error) {\n    return new Response("Sorry", { status: 500 })\n  }',
+      '  if (user === undefined) return problem(401, "no_login", "Log in")\n  try {\n    const { method } = request\n    if (pathname === "/chores") {\n      if (method === "GET") return await list(request, user)\n      if (method === "POST") {\n        const answer = await add(request, user)\n        return answer\n      }\n      return new Response(null, { status: 405, headers: { Allow: "GET, POST" } })\n    }\n    if (pathname.startsWith("/chores/")) {\n      if (method === "DELETE") return await remove(request, user)\n      return new Response(null, { status: 405, headers: { Allow: "DELETE" } })\n    }\n  } catch (error) {\n    const id = newId()\n    writeLog(id, error.message)\n    return problem(500, "server_error", "Sorry. Number " + id)\n  }\n  return problem(404, "no_route", "Not here")',
+      '  if (!user) return problem(401, "no_login", "Log in")\n  const id = newId()\n  try {\n    if (route === "GET /chores") return await list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores/")) return await remove(request, user)\n    return problem(404, "no_route", "Not here")\n  } catch (error) {\n    writeLog(id, error)\n    return new Response("internal_error " + id, { status: 500 })\n  }',
     ],
     wrong: [
-      '  if (!user) return problem(401, "no_login", "Log in")\n  if (route === "GET /chores") return list(request, user)\n  if (route === "POST /chores") return add(request, user)\n  if (route.startsWith("DELETE /chores/")) return remove(request, user)\n  return problem(404, "no_route", "Not here")',
-      '  if (!user) return problem(401, "no_login", "Log in")\n  try {\n    if (route === "GET /chores") return list(request, user)\n    if (route === "POST /chores") return add(request, user)\n    if (route.startsWith("DELETE /chores/")) return remove(request, user)\n    return problem(404, "no_route", "Not here")\n  } catch (error) {\n    return problem(500, "server_error", "Sorry")\n  }',
-      '  if (!user) return problem(401, "no_login", "Log in")\n  try {\n    if (route === "GET /chores") return list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores/")) return remove(request, user)\n    return problem(404, "no_route", "Not here")\n  } catch (error) {\n    return problem(500, "server_error", error.message)\n  }',
-      '  try {\n    if (route === "GET /chores") return list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores/")) return remove(request, user)\n    return problem(404, "no_route", "Not here")\n  } catch (error) {\n    return problem(500, "server_error", "Sorry")\n  }',
-      '  if (!user) return problem(401, "no_login", "Log in")\n  try {\n    if (route === "GET /chores") return list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores")) return remove(request, user)\n    return problem(404, "no_route", "Not here")\n  } catch (error) {\n    return problem(500, "server_error", "Sorry")\n  }',
+      '  if (!user) return problem(401, "no_login", "Log in")\n    if (route === "GET /chores") return await list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores/")) return await remove(request, user)\n    return problem(404, "no_route", "Not here")\n',
+      '  if (!user) return problem(401, "no_login", "Log in")\n  try {\n    if (route === "GET /chores") return list(request, user)\n    if (route === "POST /chores") return add(request, user)\n    if (route.startsWith("DELETE /chores/")) return remove(request, user)\n    return problem(404, "no_route", "Not here")\n  } catch (error) {\n    const id = newId()\n    writeLog(id, error.message)\n    return problem(500, "server_error", "Sorry. Number " + id)\n  }',
+      '  if (!user) return problem(401, "no_login", "Log in")\n  try {\n    if (route === "GET /chores") return list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores/")) return await remove(request, user)\n    return problem(404, "no_route", "Not here")\n  } catch (error) {\n    const id = newId()\n    writeLog(id, error.message)\n    return problem(500, "server_error", "Sorry. Number " + id)\n  }',
+      '  if (!user) return problem(401, "no_login", "Log in")\n  try {\n    if (route === "GET /chores") return await list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores/")) return await remove(request, user)\n    return problem(404, "no_route", "Not here")\n  } catch (error) {\n    const id = newId()\n    writeLog(id, error.message)\n    return problem(500, "server_error", id + error.message)\n  }',
+      '  if (!user) return problem(401, "no_login", "Log in")\n  try {\n    if (route === "GET /chores") return await list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores/")) return await remove(request, user)\n    return problem(404, "no_route", "Not here")\n  } catch (error) {\n    const id = newId()\n    return problem(500, "server_error", "Sorry. Number " + id)\n  }',
+      '  if (!user) return problem(401, "no_login", "Log in")\n  try {\n    if (route === "GET /chores") return await list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores/")) return await remove(request, user)\n    return problem(404, "no_route", "Not here")\n  } catch (error) {\n    const id = newId()\n    writeLog(id, error.message)\n    return problem(500, "server_error", "Sorry")\n  }',
+      '  try {\n    if (route === "GET /chores") return await list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores/")) return await remove(request, user)\n    return problem(404, "no_route", "Not here")\n  } catch (error) {\n    const id = newId()\n    writeLog(id, error.message)\n    return problem(500, "server_error", "Sorry. Number " + id)\n  }',
+      '  if (!user) return problem(401, "no_login", "Log in")\n  try {\n    if (route === "GET /chores") return await list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores")) return await remove(request, user)\n    return problem(404, "no_route", "Not here")\n  } catch (error) {\n    const id = newId()\n    writeLog(id, error.message)\n    return problem(500, "server_error", "Sorry. Number " + id)\n  }',
+      '  if (!user) return problem(401, "no_login", "Log in")\n  try {\n    if (route === "GET /chores") return await list(request, user)\n    if (route === "POST /chores") return await add(request, user)\n    if (route.startsWith("DELETE /chores/")) return await remove(request, user)\n    return list(request, user)\n  } catch (error) {\n    const id = newId()\n    writeLog(id, error.message)\n    return problem(500, "server_error", "Sorry. Number " + id)\n  }',
     ],
   },
 }

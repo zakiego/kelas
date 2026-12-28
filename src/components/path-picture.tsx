@@ -991,7 +991,7 @@ const ART: Record<Slug, Art> = {
 
   // A capsule goes down with a question, through one function, and up with an answer.
   "build-an-api": {
-    hue: 38,
+    hue: 70,
     scene: (
       <>
         {["stroke-(--pic-line)", "stroke-(--pic-soft)"].map((c, i) => (
