@@ -8,7 +8,7 @@ import { readSnapshot, useSnapshot } from "@/hooks/use-progress"
 import { allStats, type PathStats } from "@/lib/learner"
 
 export const Route = createFileRoute("/paths/")({
-  loader: () => ({ snapshot: readSnapshot() }),
+  loader: ({ context }) => ({ snapshot: readSnapshot(context.learner) }),
   head: ({ match }) => ({
     meta: [{ title: `${uiIn(match.context.lang).meta.paths} · Kelas` }],
   }),
