@@ -81,6 +81,7 @@ export const FIGURES = {
     "behind",
     "wiped",
   ],
+  "fair-split": ["four-books", "carousel", "two-gates", "knocking", "way-back"],
   plans: ["window", "moving", "climb", "roads", "coins", "route"],
 } as const
 
