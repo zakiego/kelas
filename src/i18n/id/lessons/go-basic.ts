@@ -91,7 +91,7 @@ func main() {
     blocks: [
       {
         title: "Semua loop di Go memakai for",
-        body: 'Loop menjalankan kode yang sama beberapa kali. Di Go, semua loop diawali `for`. Loop pertama di bawah menghitung, dan punya tiga bagian. Bagian awal, `i := 0`, jalan sekali. Syaratnya, `i < 3`, dicek sebelum setiap putaran, dan loop-nya berhenti kalau hasilnya false. Langkahnya, `i++`, menambah `i` dengan 1 setelah setiap putaran.\n\n`[]string{"Ana", "Budi"}` adalah daftar teks. Untuk menelusuri daftar, pakai `range`. Di setiap putaran kamu dapat posisi dan nilainya, jadi 0 dan Ana dulu, lalu 1 dan Budi. Kalau cuma ada satu nama sebelum `:=`, yang kamu dapat posisinya.\n\nGo menolak variabel di dalam function yang tidak pernah dipakai. Kalau posisinya tidak kamu butuhkan, tulis `_` sebagai gantinya, seperti di loop terakhir.',
+        body: 'Loop menjalankan kode yang sama beberapa kali. Di Go, semua loop diawali `for`. Yang pertama di bawah adalah loop penghitung, seperti di JavaScript Dasar tapi tanpa kurung. Ada tiga bagian. Bagian awal, `i := 0`, jalan sekali. Syaratnya, `i < 3`, dicek sebelum setiap putaran, dan loop-nya berhenti kalau hasilnya false. Langkahnya, `i++`, menambah `i` dengan 1 setelah setiap putaran.\n\n`[]string{"Ana", "Budi"}` adalah daftar teks. Untuk menelusuri daftar, pakai `range`. Di setiap putaran kamu dapat posisi dan nilainya, jadi 0 dan Ana dulu, lalu 1 dan Budi. Kalau cuma ada satu nama sebelum `:=`, yang kamu dapat posisinya.\n\nGo menolak variabel di dalam function yang tidak pernah dipakai. Kalau posisinya tidak kamu butuhkan, tulis `_` sebagai gantinya, seperti di loop terakhir.',
         code: `for i := 0; i < 3; i++ {
 	fmt.Println(i) // 0, lalu 1, lalu 2
 }

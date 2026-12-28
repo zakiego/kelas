@@ -19,7 +19,7 @@ export const intermediate: Pick<
       {
         title: "Tulis dot product untuk daftar sepanjang apa pun",
         prompt:
-          "`dot` menerima dua daftar yang sama panjang dan mengembalikan dot product-nya. Baris `for` mengisi `i` dengan nomor setiap slot. Baris itu punya tiga bagian. Awalnya, `let i = 0`, jalan satu kali. Syaratnya, `i < a.length`, dicek sebelum setiap putaran, dan loop-nya berhenti kalau hasilnya false. Langkahnya, `i = i + 1`, jalan setelah setiap putaran.\n\nTulis isi loop-nya: hitung bagian skor untuk slot `i`, lalu tambahkan ke `sum`",
+          "`dot` menerima dua daftar yang sama panjang dan mengembalikan dot product-nya. Baris `for` mengisi `i` dengan nomor setiap slot. Itu loop penghitung, yang mungkin sudah kamu kenal dari JavaScript Dasar, dan punya tiga bagian. Awalnya, `let i = 0`, jalan satu kali. Syaratnya, `i < a.length`, dicek sebelum setiap putaran, dan loop-nya berhenti kalau hasilnya false. Langkahnya, `i = i + 1`, jalan setelah setiap putaran.\n\nTulis isi loop-nya: hitung bagian skor untuk slot `i`, lalu tambahkan ke `sum`",
         cases: ["salah satu angkanya di bawah nol"],
         hints: [
           "Satu putaran mengurus satu slot. Dua angka mana yang ada di slot itu di kedua daftar?",

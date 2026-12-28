@@ -86,7 +86,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
         {
           title: "Kumpulkan kata yang muncul setelah sebuah kata",
           prompt:
-            "Kamu melatih model kecil dengan satu kalimat, dan di sini satu kata utuh adalah satu token. Loop-nya mengisi `i` dengan nomor setiap slot di `words`, kecuali yang terakhir, karena setelah itu tidak ada kata lagi.{{| Baris `for` punya tiga bagian. Awalnya, `let i = 0`, jalan satu kali. Syaratnya, `i < words.length - 1`, dicek sebelum setiap putaran, dan loop-nya berhenti kalau hasilnya false. `words.length` adalah jumlah katanya. Langkahnya, `i = i + 1`, jalan setelah setiap putaran.}}\n\nTulis isi loop-nya: setiap kali isi slot `i` sama dengan `word`, tambahkan kata yang tepat setelahnya ke `{{next_words|next}}`",
+            "Kamu melatih model kecil dengan satu kalimat, dan di sini satu kata utuh adalah satu token. Loop-nya mengisi `i` dengan nomor setiap slot di `words`, kecuali yang terakhir, karena setelah itu tidak ada kata lagi.{{| Baris `for` itu loop penghitung, yang mungkin sudah kamu kenal dari JavaScript Dasar. Ada tiga bagian. Awalnya, `let i = 0`, jalan satu kali. Syaratnya, `i < words.length - 1`, dicek sebelum setiap putaran, dan loop-nya berhenti kalau hasilnya false. `words.length` adalah jumlah katanya. Langkahnya, `i = i + 1`, jalan setelah setiap putaran.}}\n\nTulis isi loop-nya: setiap kali isi slot `i` sama dengan `word`, tambahkan kata yang tepat setelahnya ke `{{next_words|next}}`",
           cases: ["katanya cat", "teksnya soal teh"],
           hints: [
             "Di kebanyakan putaran tidak ada yang perlu dilakukan. Di putaran mana kamu menambahkan kata?",

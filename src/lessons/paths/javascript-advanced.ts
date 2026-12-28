@@ -1621,7 +1621,7 @@ for await (const found of search("cake")) {
           ],
           hints: [
             "A key press is a task. It only gets a turn when the running code is done and there are no microtasks left",
-            "So an await of something that's ready already isn't enough. What do you have to wait for? To count, you can use for (let i = 0; i < 10; i = i + 1). It starts i at 0, goes on while i is under 10, and adds 1 after every round. Here you need bigger steps",
+            "So an await of something that's ready already isn't enough. What do you have to wait for? To count, you can use the counting loop from JavaScript Basic: for (let i = 0; i < 10; i = i + 1). It starts i at 0, goes on while i is under 10, and adds 1 after every round. Here you need bigger steps",
             "Let i go from 0 in steps of 2, for as long as it's under names.length. Yield the names from names.slice(i, i + 2) that match. Then await a new Promise that a setTimeout of 0 resolves",
           ],
         },

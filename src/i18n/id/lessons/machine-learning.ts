@@ -347,7 +347,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         {
           title: "Ulangi langkahnya 10 kali",
           prompt:
-            "Tulis baris pertama di dalam loop: di setiap putaran, `perRoom` bergeser satu langkah ke loss yang lebih kecil, dengan `rate` sebagai learning rate-nya.\n\n{{`range(10)` membuat loop-nya jalan 10 kali.|Baris `for` punya tiga bagian. Awalnya, `let step = 0`, jalan satu kali. Syaratnya, `step < 10`, dicek sebelum setiap putaran, dan loop-nya berhenti kalau hasilnya false. Bagian terakhir, `step = step + 1`, jalan setelah setiap putaran. Jadi `step` berjalan dari 0 sampai 9, dan loop-nya jalan 10 kali.}} Baris setelah punyamu menambahkan nilai yang baru ke `path`, dibulatkan dengan `{{round|Math.round}}`",
+            "Tulis baris pertama di dalam loop: di setiap putaran, `perRoom` bergeser satu langkah ke loss yang lebih kecil, dengan `rate` sebagai learning rate-nya.\n\n{{`range(10)` membuat loop-nya jalan 10 kali.|Baris `for` itu loop penghitung, yang mungkin sudah kamu kenal dari JavaScript Dasar. Ada tiga bagian. Awalnya, `let step = 0`, jalan satu kali. Syaratnya, `step < 10`, dicek sebelum setiap putaran, dan loop-nya berhenti kalau hasilnya false. Bagian terakhir, `step = step + 1`, jalan setelah setiap putaran. Jadi `step` berjalan dari 0 sampai 9, dan loop-nya jalan 10 kali.}} Baris setelah punyamu menambahkan nilai yang baru ke `path`, dibulatkan dengan `{{round|Math.round}}`",
           cases: ["learning rate-nya 0,02", "kenopnya mulai di 300"],
           axes: HILL,
           hints: [

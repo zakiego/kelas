@@ -267,7 +267,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "Write a dot product for lists of any length",
           prompt:
-            "`dot` gets two lists of the same length and returns their dot product. The `for` line gives `i` the number of each slot. It has three parts. The start, `let i = 0`, runs once. The condition, `i < a.length`, is checked before every round, and the loop stops when it's false. The step, `i = i + 1`, runs after every round.\n\nWrite the inside of the loop: work out the part of the score for slot `i`, and add it to `sum`",
+            "`dot` gets two lists of the same length and returns their dot product. The `for` line gives `i` the number of each slot. It's a counting loop, which you may know from JavaScript Basic, and it has three parts. The start, `let i = 0`, runs once. The condition, `i < a.length`, is checked before every round, and the loop stops when it's false. The step, `i = i + 1`, runs after every round.\n\nWrite the inside of the loop: work out the part of the score for slot `i`, and add it to `sum`",
           lang: "js",
           before:
             "function dot(a, b) {\n  let sum = 0\n  for (let i = 0; i < a.length; i = i + 1) {",

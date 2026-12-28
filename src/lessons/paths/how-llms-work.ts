@@ -254,7 +254,7 @@ const path = definePath({
               kind: "write",
               title: "Collect the words that follow a word",
               prompt:
-                "You train a small model on one sentence, and here every whole word is a token. The loop gives `i` the number of each slot in `words` except the last, because nothing comes after that one.{{| The `for` line has three parts. The start, `let i = 0`, runs once. The condition, `i < words.length - 1`, is checked before every round, and the loop stops when it's false. `words.length` is the number of words. The step, `i = i + 1`, runs after every round.}}\n\nWrite the inside of the loop: each time slot `i` holds the same word as `word`, add the word right after it to `{{next_words|next}}`",
+                "You train a small model on one sentence, and here every whole word is a token. The loop gives `i` the number of each slot in `words` except the last, because nothing comes after that one.{{| The `for` line is a counting loop, which you may know from JavaScript Basic. It has three parts. The start, `let i = 0`, runs once. The condition, `i < words.length - 1`, is checked before every round, and the loop stops when it's false. `words.length` is the number of words. The step, `i = i + 1`, runs after every round.}}\n\nWrite the inside of the loop: each time slot `i` holds the same word as `word`, add the word right after it to `{{next_words|next}}`",
               lang: "js",
               before: collect("the"),
               after: "}\n\nconsole.log(next)",

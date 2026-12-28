@@ -122,6 +122,7 @@ Glossary, the same in every path:
 | vet for cats (variance) | dokter kucing |
 | step (of work) | langkah |
 | round (of a loop) | putaran |
+| counting loop (`for` with a start, a condition and a step) | loop penghitung (bagian awal, syarat, langkah) |
 | look (at one item) | kali lihat |
 | sorted | terurut, diurutkan |
 | nested loop, binary search | nested loop, binary search |
