@@ -55,7 +55,9 @@ export const pullProgress = createServerFn({ method: "GET" })
 
 type Push = Owned & { entries: { key: string; steps: number[] }[] }
 
-// Merges with what's stored, so two devices never erase each other's steps.
+// Merges with what's stored, so two devices never erase each other's steps. What isn't a
+// lesson or a step of one is left out without failing the rest, because a browser can
+// have progress on a lesson that's gone.
 export const pushProgress = createServerFn({ method: "POST" })
   .validator((data: Push) => {
     if (!Array.isArray(data?.entries) || data.entries.length > 200)
@@ -74,13 +76,22 @@ export const pushProgress = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const u = await learner()
     if (!u || !isTheirs(data, u.id)) return { ok: false }
-    if (!data.entries.length) return { ok: true }
+    const { env } = await import("cloudflare:workers")
+    // The browser tries again later with everything it has, so no step is lost.
+    const { success } = await env.SYNC_LIMIT.limit({ key: u.id })
+    if (!success) throw new Error("Too many saves")
+
+    const { realSteps } = await import("./real-steps")
+    const entries = data.entries
+      .map((e) => ({ key: e.key, steps: realSteps(e.key, e.steps) }))
+      .filter((e) => e.steps.length)
+    if (!entries.length) return { ok: true }
     const [{ db }, { progress }, { and, eq, inArray, sql }] = await Promise.all(
       [import("@/db/client"), import("@/db/schema"), import("drizzle-orm")]
     )
     // One read and one write for all of them, because a Worker may only make so many
     // requests.
-    const keys = data.entries.map((e) => e.key)
+    const keys = entries.map((e) => e.key)
     const rows = await db
       .select()
       .from(progress)
@@ -89,7 +100,7 @@ export const pushProgress = createServerFn({ method: "POST" })
       rows.map((r) => [r.key, JSON.parse(r.steps) as number[]])
     )
     const updatedAt = new Date()
-    const values = data.entries.map((e) => ({
+    const values = entries.map((e) => ({
       userId: u.id,
       key: e.key,
       steps: JSON.stringify(
