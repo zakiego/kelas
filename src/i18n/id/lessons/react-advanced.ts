@@ -447,13 +447,13 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
       {
         title: "Menangkap error waktu render",
         question:
-          "React tidak punya hook yang menangkap error waktu render. Untuk itu kamu masih butuh class component seperti `Catch`, namanya error boundary. Di sini promise `reviews` gagal. Apa yang dilihat orang?",
+          "`Catch` adalah error boundary: component yang menampilkan `instead` kalau ada yang melempar error di dalamnya waktu render. React tidak punya hook untuk itu, jadi kebanyakan aplikasi memakai yang sudah jadi, seperti react-error-boundary. Di sini promise `reviews` gagal. Apa yang dilihat orang?",
         options: [
           "Halaman kosong, karena satu error menghentikan semuanya",
           "Tea, dan di bawahnya No reviews right now",
           "Tea, dan di bawahnya Loading yang tidak pernah hilang",
         ],
-        why: "Waktu promise-nya gagal, `use` melempar error di dalam `Reviews`. Error itu naik sampai ketemu error boundary. Di sana `getDerivedStateFromError` mengubah `failed` jadi `true`, jadi `Catch` menampilkan `instead`, dan sisa halamannya tetap ada. Tanpa error boundary, React menghapus seluruh halaman. Kebanyakan aplikasi memakai yang sudah jadi, seperti react-error-boundary",
+        why: "Waktu promise-nya gagal, `use` melempar error di dalam `Reviews`. Error itu naik sampai ketemu error boundary. Di sini itu `Catch`, jadi `instead` ditampilkan, dan sisa halamannya tetap ada. Tanpa error boundary, React menghapus seluruh halaman. `Suspense` tidak membantu di sini: tugasnya cuma menunggu, dan promise yang gagal sudah tidak menunggu lagi",
       },
     ],
   },

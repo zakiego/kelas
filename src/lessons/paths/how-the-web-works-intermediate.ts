@@ -414,14 +414,14 @@ const cdn = $web.cdn()
 const ana = $web.browser({ cdn, cookie: "user=Ana" }), budi = $web.browser({ cdn, cookie: "user=Budi" })
 const again = (when) => console.log("Ana, " + when + ": " + (ana.open("/me").from === "copy" ? "own copy" : "has to ask again"))
 ana.open("/me")
-console.log("On the stand: " + (cdn.has("/me") ? "Ana's page" : "nothing"))
+console.log("At the CDN: " + (cdn.has("/me") ? "Ana's page" : "nothing"))
 console.log("Budi sees: " + budi.open("/me").body)
 $web.wait("4 minutes")
 again("after 4 minutes")
 $web.wait("2 minutes")
 again("after 6 minutes")`,
           expected:
-            "On the stand: nothing\nBudi sees: Hi Budi\nAna, after 4 minutes: own copy\nAna, after 6 minutes: has to ask again",
+            "At the CDN: nothing\nBudi sees: Hi Budi\nAna, after 4 minutes: own copy\nAna, after 6 minutes: has to ask again",
           hints: [
             "The CDN doesn't know who it's giving a copy to. So may it keep a page with a name on it?",
             "The header needs two values with a comma between them: one says who may keep the page, and the other for how long",

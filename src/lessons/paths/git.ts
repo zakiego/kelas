@@ -281,7 +281,7 @@ git commit -m "Coffee costs 9 now"`,
               kind: "write",
               title: "Take a file out of the staging area",
               prompt:
-                "You typed `git add .` too quickly, so the half-finished cakes.txt is in the staging area too. Take it out again without losing the file, and then commit only the new price",
+                "You typed `git add .` too quickly, so the half-finished cakes.txt is in the staging area too. Take it out again without losing the file, and then commit only the new price. `git status` tells you which command takes a file out",
               lang: "git",
               setup: `${CAFE}
 echo "tea 5" > menu.txt

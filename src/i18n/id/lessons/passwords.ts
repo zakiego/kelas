@@ -542,7 +542,7 @@ export const passwords: LessonTexts["paths"]["passwords"] = {
         {
           title: "Cek kode untuk reset",
           prompt:
-            "Penyanyi juga bisa me-reset dengan kode enam angka dari email. Tulis isi `use`. Kalau `now` sudah lewat dari `expires`, atau sudah ada 5 percobaan salah, kembalikan `ask for a new code`. Untuk kode yang benar, kembalikan `saved`. Untuk kode yang salah, tambahkan ke `fails` dan kembalikan `wrong code`.\n\nBagian lain situsnya sudah beres: kode yang terpakai dibuang, yang disimpan cuma hash kodenya, dan kode baru tidak memberi jatah percobaan baru",
+            "Penyanyi juga bisa me-reset dengan kode enam angka dari email. Tulis isi `use`. Kalau `now` sudah lewat dari `expires`, atau sudah ada 5 percobaan salah, kembalikan `ask for a new code`. Untuk kode yang benar, kembalikan `saved`. Untuk kode yang salah, tambahkan ke `fails` dan kembalikan `wrong code`.\n\nBagian lain situsnya sudah beres: kode yang terpakai dibuang, dan kode baru tidak memberi jatah percobaan baru. Supaya langkah ini singkat, `reset.code` berisi kodenya langsung. Situs yang sebenarnya cuma menyimpan hash kode itu, lalu membandingkan hash-nya",
           cases: [
             "percobaan pertama salah dan yang kedua benar",
             "kodenya benar, tapi terlambat",

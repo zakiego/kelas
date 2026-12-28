@@ -327,7 +327,7 @@ git pull --no-rebase`,
           kind: "write",
           title: "Pull while you have unsaved changes",
           prompt:
-            "You added soup to the menu and haven't committed it yet. Budi changed the price of tea in the same file, and pushed that. Get both changes in the menu, in a commit on your own `main`",
+            "You added soup to the menu and haven't committed it yet. Budi changed the price of tea in the same file, and pushed that.\n\nGet both changes in the menu, in a commit on your own `main`. With `git commit -am` and a message, you stage and commit in one command. It takes every changed file that Git already knows, so no new files",
           lang: "git",
           setup: `${TEAM}
 ${budi(`echo "tea 6" > menu.txt

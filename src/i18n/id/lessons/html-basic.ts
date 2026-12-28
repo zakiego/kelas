@@ -800,7 +800,7 @@ export const htmlBasic: Pick<
       {
         title: "Enam tombol yang tidak muat di HP",
         prompt:
-          "Orang memilih warna kertas dengan salah satu dari enam tombol ini. Di laptop semuanya muat di satu baris, tapi di HP ada yang keluar dari layar. Buat tombol yang tidak muat pindah ke baris berikutnya. Properti `flex-wrap` yang menentukan itu. Kalau tidak ditulis, nilainya `nowrap`, dan bisa diisi `wrap`. Beri juga jarak sekitar `0.75rem` di antara tombolnya, dan di antara barisnya. Coba juga dengan teks yang lebih besar",
+          "Orang memilih warna kertas dengan salah satu dari enam tombol ini. Di kode yang sudah ada, `white-space: nowrap` membuat kata-kata di satu tombol tetap di satu baris. Di laptop semuanya muat di satu baris, tapi di HP ada yang keluar dari layar.\n\nBuat tombol yang tidak muat pindah ke baris berikutnya. Properti `flex-wrap` yang menentukan itu. Kalau tidak ditulis, nilainya `nowrap`, dan bisa diisi `wrap`. Beri juga jarak sekitar `0.75rem` di antara tombolnya, dan di antara barisnya. Coba juga dengan teks yang lebih besar",
         checks: [
           "Di laptop keenam tombolnya muat di satu baris, tapi sekarang jadi lebih dari satu baris",
           "Di HP ada tombol yang keluar dari layar, jadi orang tidak melihat warna itu",

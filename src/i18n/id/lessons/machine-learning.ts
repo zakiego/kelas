@@ -451,8 +451,8 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
           title: "Kenop kedua menaikkan seluruh garis",
           body: "Model dengan satu kenop selalu menebak 0 untuk luas 0. Di bagian lain kota ini itu salah, karena di sana tanahnya saja sudah seharga 100. Jadi model ini butuh dua kenop.\n\n`start` ditambahkan ke setiap tebakan, jadi kenop ini menaikkan atau menurunkan seluruh garis. Kenop seperti ini disebut bias, atau intercept. `perSize` dikalikan dengan luas, jadi kenop ini menentukan securam apa garisnya. Kenop seperti ini disebut weight.\n\nKode di bawah menebak harga untuk luas 0,5, yaitu 100 meter persegi dibagi 200: 100 + 0,5 × 800 = 500. Kedua kenop dilatih dengan learning rate yang sama, jadi di sini luasnya harus dikecilkan dulu.",
           python:
-            "start = 100\nper_size = 800\n\n# luas 0.5, sudah dikecilkan\nprint(start + 0.5 * per_size) # 500.0",
-          code: "const start = 100\nconst perSize = 800\n\n// luas 0.5, sudah dikecilkan\nconsole.log(start + 0.5 * perSize) // 500",
+            "start = 100\nper_size = 800\n\n# 100 meter persegi / 200 = 0.5\nprint(start + 0.5 * per_size) # 500.0",
+          code: "const start = 100\nconst perSize = 800\n\n// 100 meter persegi / 200 = 0.5\nconsole.log(start + 0.5 * perSize) // 500",
         },
         {
           title: "Tulis model dengan dua kenop",

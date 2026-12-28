@@ -100,13 +100,13 @@ export const advanced: Pick<
       },
       {
         title: "Union di dalam conditional type",
-        question: "Apa isi Rest?",
+        question: "Apa isi Menu?",
         options: [
-          "never, karena di dalamnya ada string",
-          "string | number | boolean, karena union yang utuh tidak cocok dengan string",
-          "number | boolean",
+          "never, karena 5 dan true tidak cocok dengan string",
+          "string, karena itu type yang ada di pertanyaannya",
+          '"tea" | "cake"',
         ],
-        why: "TypeScript menanyakannya untuk tiap pilihan. `string` cocok, jadi berubah jadi `never`. `number` dan `boolean` tidak cocok, jadi tetap seperti semula. Di sebuah union, `never` tidak menambah apa pun, jadi yang tersisa `number | boolean`. Type bawaan `Exclude` juga bekerja seperti ini. Union cuma dipecah kalau `T` berdiri sendiri di depan `extends`. Dengan `[T] extends [string]`, pertanyaannya diajukan sekali, untuk union yang utuh",
+        why: "TypeScript menanyakannya untuk tiap pilihan. `"tea"` dan `"cake"` cocok dengan `string`, jadi tetap seperti semula. `5` dan `true` tidak cocok, jadi berubah jadi `never`. Di sebuah union, `never` tidak menambah apa pun, jadi yang tersisa cuma dua teks itu. Type bawaan `Extract` juga bekerja seperti ini, dan `Exclude` kebalikannya. Union cuma dipecah kalau `T` berdiri sendiri di depan `extends`. Dengan `[T] extends [string]`, pertanyaannya diajukan sekali, untuk union yang utuh",
       },
       {
         title: "Ambil satu event dari sebuah union",
@@ -641,7 +641,7 @@ export const advanced: Pick<
             why: "Di sebelahnya tidak ada nilai yang bisa tertukar, dan kesalahannya langsung kelihatan",
           },
           {
-            text: "Harga dalam sen, di sebelah kode yang menghitung dalam dolar",
+            text: "Harga dalam sen, di sebelah kode yang menghitung dalam euro",
             why: "Keduanya angka, dan harga yang 100 kali terlalu tinggi tetap kelihatan seperti angka biasa",
           },
           {

@@ -911,7 +911,7 @@ const path = definePath({
               body: "A model with one knob always guesses 0 for a size of 0. In another part of town that's wrong, because there the land alone costs 100. So this model needs two knobs.\n\n`start` is added to every guess, so it moves the whole line up or down. A knob like that is called the bias, or the intercept. `perSize` is multiplied by the size, so it decides how steep the line is. A knob like that is called a weight.\n\nThe code below guesses the price for a size of 0.5, which is 100 square meters divided by 200: 100 + 0.5 × 800 = 500. Both knobs are trained with the same learning rate, so the size has to be scaled here.",
               code: {
                 lang: "js",
-                src: "const start = 100\nconst perSize = 800\n\n// a size of 0.5, already shrunk\nconsole.log(start + 0.5 * perSize) // 500",
+                src: "const start = 100\nconst perSize = 800\n\n// 100 square meters / 200 = 0.5\nconsole.log(start + 0.5 * perSize) // 500",
               },
             },
             {

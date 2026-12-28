@@ -103,7 +103,7 @@ export const git: LessonTexts["paths"]["git"] = {
         {
           title: "Keluarkan file dari staging area",
           prompt:
-            "Kamu terlalu cepat mengetik `git add .`, jadi cakes.txt yang baru setengah jadi ikut masuk ke staging area. Keluarkan lagi tanpa menghilangkan filenya, lalu commit harga barunya saja",
+            "Kamu terlalu cepat mengetik `git add .`, jadi cakes.txt yang baru setengah jadi ikut masuk ke staging area. Keluarkan lagi tanpa menghilangkan filenya, lalu commit harga barunya saja. `git status` memberi tahu perintah untuk mengeluarkan file",
           goal: [
             "Halaman tentang kue hilang dari foldermu. Tekan Mulai dari awal dan coba lagi",
             "Harga baru coffee belum ada di commit",
@@ -807,7 +807,7 @@ export const git: LessonTexts["paths"]["git"] = {
         {
           title: "Pull waktu ada perubahan yang belum di-commit",
           prompt:
-            "Kamu menambahkan `soup` ke menu dan belum commit. Budi mengubah harga tea di file yang sama, dan sudah push. Buat kedua perubahan itu ada di menu, dalam sebuah commit di `main` milikmu",
+            "Kamu menambahkan `soup` ke menu dan belum commit. Budi mengubah harga tea di file yang sama, dan sudah push.\n\nBuat kedua perubahan itu ada di menu, dalam sebuah commit di `main` milikmu. Dengan `git commit -am` dan sebuah pesan, kamu men-stage dan commit sekaligus. Yang ikut adalah semua file berubah yang sudah dikenal Git, jadi file baru tidak ikut",
           goal: [
             "Commit Budi sudah tidak ada di server. Tekan Mulai dari awal",
             "Soup yang kamu tambahkan belum ada di commit di `main`",

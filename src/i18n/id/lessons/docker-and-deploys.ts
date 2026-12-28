@@ -94,7 +94,7 @@ export const dockerAndDeploys: LessonTexts["paths"]["docker-and-deploys"] = {
       blocks: [
         {
           title: "Dockerfile berisi cara membuat image",
-          body: "Dockerfile adalah file teks yang berisi cara membuat image. Docker membacanya dari atas ke bawah.\n\n`FROM` menyebut awalnya, di sini sebuah sistem yang sudah punya Node. `WORKDIR` adalah folder di dalam image tempat baris berikutnya bekerja. `COPY . .` menyalin file ke dalam image: titik pertama adalah seluruh proyekmu, dan titik kedua adalah folder dari `WORKDIR`.\n\n`CMD` menyebut program yang jalan waktu container dijalankan. Setiap kata punya tanda petik sendiri, jadi di sini `node` dengan file `server.js`. Ada satu lagi yang tidak ada di contoh ini. `RUN` menjalankan perintah waktu image-nya sedang dibuat, dan yang ditambahkannya ikut tersimpan di image.",
+          body: "Dockerfile adalah file teks yang berisi cara membuat image. Docker membacanya dari atas ke bawah.\n\n`FROM` menyebut awalnya, di sini sebuah sistem yang sudah punya Node. `WORKDIR` adalah folder di dalam image tempat baris berikutnya bekerja. `COPY . .` menyalin file ke dalam image: titik pertama adalah seluruh proyekmu, dan titik kedua adalah folder dari `WORKDIR`.\n\n`CMD` menyebut program yang jalan waktu container dijalankan. Setiap kata punya tanda petik sendiri, jadi di sini `node` dengan file `server.js`. `RUN` tidak ada di contoh ini. Isinya perintah yang dijalankan waktu image-nya sedang dibuat, dan hasilnya ikut tersimpan di image. Jadi `RUN mkdir photos` menambah satu folder.",
         },
         {
           title: "Pasang library di dalam image",
