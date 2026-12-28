@@ -8,21 +8,21 @@ export const intermediate: Pick<
   Slug
 > = {
   "last-in-first-out": {
-    title: "Masuk terakhir, keluar pertama",
-    summary: "Batalkan yang terakhir duluan, pakai stack",
+    title: "Stack",
+    summary: "Menyimpan data di tumpukan yang mengeluarkan isi terbaru duluan",
     blocks: [
       {
-        title: "Tumpukan piring",
-        body: "Undo membatalkan hal terakhir yang kamu lakukan, bukan yang pertama. Jadi editor menyimpan perubahanmu seperti tumpukan piring: yang baru ditaruh di atas, dan yang diambil selalu yang paling atas. Itu namanya stack. Array sudah bisa jadi stack. `push` menaruh di atas, `pop` mengambilnya dan memberikannya ke kamu. Keduanya satu langkah, setinggi apa pun tumpukannya.",
+        title: "Stack mengeluarkan isi terbaru duluan",
+        body: "Stack adalah daftar yang cuma ditambah dan diambil dari satu ujung, yaitu bagian atasnya. Jadi yang terakhir masuk adalah yang pertama keluar. Istilahnya last in, first out. Bayangkan tumpukan piring: piring baru ditaruh di atas, dan yang diambil juga piring paling atas.\n\nDi JavaScript, array bisa dipakai sebagai stack, dan ujung belakangnya jadi bagian atas. `push` menambah isi di situ. `pop` mengambil isi terakhir dan memberikannya ke kamu. Masing-masing cuma satu langkah, sepanjang apa pun array-nya.\n\nKode di bawah adalah undo di editor teks. Setiap perubahan disimpan di stack. Perubahan terakhirnya foto, jadi itu yang diberikan `pop`, dan dua perubahan yang lebih lama tetap ada.",
       },
       {
-        title: "Undo",
+        title: "Batalkan perubahan terakhir",
         prompt:
-          "Sebelum tiap perubahan, editor menyimpan teks lama ke `history` pakai push. Tulis isi `undo`: ambil teks terakhir dan kembalikan. Kalau sudah tidak ada yang bisa dibatalkan, kembalikan `text` apa adanya",
+          "`history` adalah stack berisi versi-versi lama dari sebuah teks. Sebelum setiap perubahan, editor memasukkan teks yang sekarang ke situ dengan push. Tulis isi `undo`: ambil versi terbaru dari stack dan kembalikan. Kalau sudah tidak ada yang bisa dibatalkan, kembalikan `text` apa adanya",
         cases: ["tidak ada yang bisa dibatalkan", "teks lamanya kosong"],
         hints: [
-          "Ada dua keadaan: masih ada isi di tumpukan, atau sudah kosong",
-          "Lihat dulu sebelum mengambil: berapa panjang history? Dan pop memberimu yang dia ambil",
+          "Ada dua keadaan: stack-nya masih berisi, atau sudah kosong",
+          "Cek dulu apakah stack-nya kosong, dengan melihat panjang history. Kalau masih berisi, pakai method yang mengambil isi terakhir dan memberikannya ke kamu",
           "Kalau history.length sama dengan 0, kembalikan teks yang masuk. Setelah itu, return history.pop()",
         ],
       },
@@ -38,172 +38,175 @@ export const intermediate: Pick<
         ],
       },
       {
-        title: "Yang masih terbuka",
-        body: "Editor menandai kurung yang lupa kamu tutup. Caranya juga pakai tumpukan. Tiap kurung buka ditaruh di atas. Kurung tutup harus cocok dengan yang paling atas, karena yang terakhir dibuka harus ditutup duluan. Di akhir tidak boleh ada yang tersisa.",
+        title: "Mencocokkan kurung dengan stack",
+        body: "Editor kode memberi peringatan kalau ada kurung yang tidak ditutup, atau ditutup dengan urutan yang salah. Itu bisa dicek dengan stack. Aturannya: kurung yang terakhir dibuka harus ditutup duluan, dan bagian atas stack selalu berisi yang terbaru.\n\nJadi kodenya dibaca dari kiri ke kanan. Kurung buka masuk ke stack. Waktu ketemu kurung tutup, ambil yang paling atas lalu bandingkan: `)` butuh `(`, dan `]` butuh `[`. Kalau tidak cocok, kodenya salah. Di akhir, stack-nya harus kosong, karena yang tersisa berarti tidak pernah ditutup.\n\nDi gambar ini, satu piring adalah satu kurung buka, dan tumpukannya adalah stack. Gambar terakhir menunjukkan kode yang salah.",
       },
       {
-        title: "Tertutup atau tidak",
+        title: "Cek apakah kurungnya cocok",
         prompt:
-          "`closes` memberi tahu apakah semua kurung di sepotong kode ditutup dengan urutan yang benar. Loop bisa menelusuri teks huruf demi huruf. Tulis yang terjadi waktu ketemu kurung tutup: ambil yang paling atas dari tumpukan, dan kembalikan `false` kalau itu bukan `partner` dari kurung ini",
+          "`closes` mengembalikan `true` kalau semua kurung di `code` ditutup dengan urutan yang benar. Loop `for` dengan `of` juga bisa dipakai untuk teks, dan `sign` jadi satu karakter setiap putaran. Loop-nya sudah memasukkan kurung buka ke `pile`. Tulis yang terjadi waktu ketemu kurung tutup: ambil yang paling atas, dan kembalikan `false` kalau itu bukan kurung buka pasangannya. `partner` memberi tahu kurung buka mana yang dibutuhkan",
         cases: [
-          "ada yang tidak pernah ditutup",
-          "diawali kurung tutup",
+          "ada kurung yang tidak pernah ditutup",
+          "teksnya diawali kurung tutup",
           "kurung bulat ditutup waktu kurung siku masih terbuka",
           "ada dua pasang yang bersebelahan",
         ],
         hints: [
-          "Waktu ketemu kurung tutup, cuma satu hal yang penting: mana yang terakhir dibuka?",
-          "pop memberimu yang paling atas, atau undefined kalau tumpukannya kosong. Yang kamu butuhkan itu partner(sign)",
+          "Waktu ketemu kurung tutup, kamu cuma perlu tahu satu hal: kurung mana yang terakhir dibuka?",
+          "pop memberimu isi paling atas, atau undefined kalau tumpukannya kosong. Bandingkan itu dengan hasil partner untuk sign ini",
           "Simpan pile.pop() di sebuah const. Kalau tidak sama dengan partner(sign), return false",
         ],
       },
       {
-        title: "Cuma dihitung",
+        title: "Menghitung kurung tanpa stack",
         question:
-          "Ada yang tidak memakai tumpukan dan cuma menghitung: jumlah ( sama dengan ), dan jumlah [ sama dengan ]. Teks mana yang lolos, padahal salah?",
+          "Ada yang mengecek kurung tanpa stack. Yang dihitung cuma jumlahnya: ( harus sama banyak dengan ), dan [ sama banyak dengan ]. Teks salah mana yang dianggap benar oleh pengecekan itu?",
         options: ["((a)", "([a)]", "[a]]"],
-        why: "Masing-masing ada satu, jadi hitungannya pas. Tapi kurung bulatnya ditutup waktu kurung siku di dalamnya masih terbuka. Untuk tahu itu kamu harus tahu urutannya, dan tumpukan menyimpannya",
+        why: "Di `([a)]` setiap kurung ada satu, jadi jumlahnya sama. Tapi kurung bulatnya ditutup waktu kurung siku di dalamnya masih terbuka. Itu tidak ketahuan kalau cuma dihitung, karena urutannya tidak dilihat. Stack menyimpan urutannya. Dua teks yang lain kelebihan satu kurung, jadi ketahuan",
       },
     ],
   },
   "first-in-first-out": {
-    title: "Masuk pertama, keluar pertama",
-    summary: "Layani sesuai giliran pakai queue, tanpa geser-geseran",
+    title: "Queue",
+    summary: "Melayani sesuai urutan datang, tanpa menggeser seluruh antrean",
     blocks: [
       {
-        title: "Giliran siapa",
-        body: "Dapur memasak pesanan sesuai urutan datangnya: masuk pertama, keluar pertama. Itu namanya queue, alias antrean. `push` menambah satu di belakang. `shift` mengambil yang paling depan, tapi semua yang di belakangnya jadi maju satu tempat. Dengan 5 pesanan itu bukan apa-apa. Dengan 100.000, geserannya panjang, untuk tiap pesanan. Jadi biarkan mereka berdiri, dan ingat saja sekarang giliran siapa.",
+        title: "Queue mengeluarkan yang paling lama menunggu",
+        body: "Queue, atau antrean, adalah daftar di mana yang baru masuk dari belakang dan yang keluar dari depan. Jadi yang datang pertama dilayani pertama. Istilahnya first in, first out. Dapur mengerjakan pesanan dengan cara ini.\n\nArray bisa melakukannya: `push` menambah di belakang, dan `shift` mengambil isi pertama lalu memberikannya ke kamu. Tapi setelah itu semua isi yang lain maju satu slot. Kalau ada 100.000 pesanan, satu `shift` bisa butuh 99.999 geseran. JavaScript punya trik supaya array pendek tetap cepat, tapi untuk yang panjang itu tidak bisa diandalkan.\n\nAda cara tanpa geser: biarkan semuanya di array, dan simpan slot pesanan berikutnya di variabel. Di gambar ini, semutnya adalah pesanan, dan benderanya adalah variabel itu.",
       },
       {
-        title: "Tidak perlu ada yang geser",
+        title: "Layani pesanan tanpa menggesernya",
         prompt:
-          "`line` tetap apa adanya, dan `turn` itu slot pesanan berikutnya. Tulis isi `serve`: kembalikan pesanan itu dan maju ke slot berikutnya, atau kembalikan `nobody` kalau semua sudah dapat giliran. Dengan 1.000 pesanan `shift` sebenarnya masih cepat, tapi langkahnya kami hitung supaya kelihatan berapa jadinya kalau antreannya lebih panjang",
+          "`line` berisi pesanan dan tidak pernah jadi lebih pendek. `turn` adalah slot pesanan berikutnya. Tulis isi `serve`: kembalikan pesanan yang sedang dapat giliran, dan ubah `turn` supaya menunjuk ke slot berikutnya. Kalau semua pesanan sudah dapat giliran, kembalikan `nobody`. Setelah itu masih bisa ada pesanan baru. Kodemu juga dijalankan dengan 1.000 pesanan dan langkahnya kami hitung, jadi jangan pakai `shift`",
         cases: ["belum ada yang memesan"],
         work: "1.000 pesanan",
         hints: [
-          "Tidak ada yang keluar dari array. Jadi apa yang berubah waktu satu pesanan selesai?",
-          "Baca pesanan di slot turn sebelum maju, atau ada yang terlewat. Lalu kapan semuanya sudah habis?",
-          "Kalau turn sama dengan line.length, return nobody. Simpan line[turn] di sebuah const, tambah turn dengan 1, lalu return const tadi",
+          "Array-nya tetap sama. Jadi variabel mana yang harus berubah waktu satu pesanan selesai?",
+          "Baca dulu pesanan di slot turn sebelum mengubah turn, supaya tidak ada yang terlewat. Lalu berapa nilai turn kalau pesanannya sudah habis?",
+          "Kalau turn sama dengan line.length, return nobody. Simpan line[turn] di sebuah const, tambah turn dengan 1, lalu return const itu",
         ],
       },
       {
-        title: "Mana yang duluan",
-        question: "Bentuk mana yang cocok untuk masing-masing?",
+        title: "Pilih stack atau queue",
+        question:
+          "Dengan urutan apa ini semua harus keluar? Pilih yang cocok untuk setiap situasi",
         groups: ["Stack", "Queue"],
         items: [
           {
             text: "Lima orang mengirim dokumen ke printer kantor di waktu yang hampir sama",
-            why: "Yang datang duluan dilayani duluan",
+            why: "Semua orang berharap dokumennya dicetak sesuai urutan kirim, jadi yang paling lama menunggu dicetak duluan",
           },
           {
             text: "Kamu menekan tombol kembali untuk melihat halaman sebelum yang ini",
-            why: "Halaman yang terakhir kamu tinggalkan justru yang pertama kamu mau",
+            why: "Kamu mau halaman yang paling baru kamu tinggalkan, baru setelah itu yang sebelumnya",
           },
           {
-            text: "Pesan menunggu HP yang sedang tidak ada sinyal, dan obrolannya harus tetap nyambung",
-            why: "Pesan paling lama harus keluar duluan, atau jawabannya sampai sebelum pertanyaannya",
+            text: "Pesan chat menunggu di HP yang sedang tidak ada sinyal, dan dikirim begitu sinyalnya kembali",
+            why: "Pesan paling lama harus dikirim duluan, atau jawabannya sampai sebelum pertanyaannya",
           },
           {
-            text: "Sebuah function memanggil function lain, yang memanggil lagi. Tiap function menunggu yang dia panggil selesai",
-            why: "Yang terakhir dipanggil selesai duluan. Baru yang menunggunya bisa lanjut",
+            text: "Sebuah function memanggil function lain, yang memanggil function lain lagi. Setiap function menunggu yang dipanggilnya selesai",
+            why: "Function yang terakhir dipanggil selesai duluan, baru yang memanggilnya bisa lanjut",
           },
           {
             text: "Jendela terbuka di atas jendela lain, dan Escape menutupnya satu per satu",
-            why: "Jendela terbaru ada di atas, dan harus ditutup dulu sebelum kamu sampai ke yang lama",
+            why: "Jendela terbaru ada paling atas, jadi harus ditutup dulu sebelum kamu sampai ke yang lebih lama",
           },
           {
-            text: "Situs video membuat versi kecil dari tiap unggahan, dan yang baru tidak pernah berhenti datang",
-            why: "Kalau yang terbaru selalu duluan, yang lama bisa menunggu selamanya",
+            text: "Situs video membuat versi kecil dari setiap unggahan, dan unggahan baru terus masuk sepanjang hari",
+            why: "Kalau unggahan terbaru selalu duluan, yang lama bisa menunggu selamanya",
           },
         ],
-        hint: "Mana yang keluar duluan: yang paling lama menunggu, atau yang paling baru?",
+        hint: "Mana yang harus keluar duluan: yang paling lama menunggu, atau yang paling baru?",
       },
       {
-        title: "Buka sepanjang tahun",
+        title: "Antrean yang jalan setahun penuh",
         question:
-          "Sebuah toko menjalankan `line` dan `turn` buatanmu selama setahun tanpa pernah dimulai ulang. Apa masalahnya?",
+          "Sebuah toko memakai `line` dan `turn` buatanmu selama setahun, dan programnya tidak pernah dimulai ulang. Apa masalahnya?",
         options: [
-          "turn jadi terlalu besar untuk dipakai sebagai slot",
-          "Pesanan baru makin lama makin lama menunggu",
-          "Semua pesanan tahun itu masih ada di array",
+          "turn jadi terlalu besar untuk dipakai sebagai nomor slot",
+          "Pesanan baru harus menunggu makin lama",
+          "Semua pesanan selama setahun itu masih ada di array",
         ],
-        why: "Tidak ada yang pernah keluar, jadi array-nya terus membesar. Itu bayaran supaya tidak ada yang bergeser. Queue sungguhan sesekali membuang bagian yang sudah selesai, sekaligus",
+        why: "`serve` tidak pernah menghapus pesanan, jadi array-nya makin panjang setiap ada pesanan dan makin banyak memakan memori. Itu harga yang dibayar supaya tidak ada yang perlu digeser. Melayani satu pesanan tetap satu langkah, jadi tidak ada yang menunggu lebih lama. Queue di program sungguhan sesekali membuang bagian yang sudah selesai sekaligus",
       },
       {
-        title: "Antre lagi",
+        title: "Beri setiap program giliran",
         prompt:
-          "Komputer menjalankan banyak program sekaligus dengan memberi giliran pendek ke masing-masing. Yang belum selesai antre lagi di belakang. Tulis yang terjadi dalam satu giliran: `left` berkurang 1. Kalau masih ada sisa, masukkan lagi ke antrean, dan kalau tidak, cetak `name`-nya",
-        cases: ["ketiganya butuh giliran yang sama banyak"],
+          "Komputer menjalankan banyak program dengan memberi giliran pendek ke masing-masing. Program yang belum selesai antre lagi di belakang. `left` adalah berapa giliran lagi yang dibutuhkan sebuah job. Tulis yang terjadi dalam satu giliran: `left` berkurang 1. Kalau job itu masih butuh giliran, taruh di belakang `line`. Kalau tidak, cetak `name`-nya",
+        cases: ["ketiganya butuh jumlah giliran yang sama"],
         hints: [
-          "Pertama, kerjanya berkurang sedikit. Setelah itu ada dua kemungkinan",
-          "Belakang antrean itu ujung array. Selama loop-nya jalan, array itu masih bisa bertambah",
+          "Pertama, job itu memakai gilirannya, jadi left berubah. Setelah itu ada dua kemungkinan",
+          "Belakang antrean itu ujung array. Loop-nya mengecek line.length sebelum setiap putaran, jadi job yang kamu tambahkan sekarang juga akan dapat giliran",
           "Kurangi job.left dengan 1. Kalau masih lebih dari 0, push job ke line. Kalau tidak, cetak job.name",
         ],
       },
     ],
   },
   "by-name": {
-    title: "Temukan lewat namanya",
-    summary: "Hitung, kelompokkan, dan pasangkan data pakai Map",
+    title: "Mencari data dengan Map",
+    summary:
+      "Menghitung, mengelompokkan, dan menggabungkan data menurut nama atau id",
     blocks: [
       {
-        title: "Laci yang ada labelnya",
-        body: "`Set` cuma tahu sesuatu pernah ada. Sering kali kamu butuh lebih: berapa banyak, berapa totalnya, yang mana saja. `Map` mungkin sudah kamu kenal dari hash table: lemari dengan label di tiap laci. `set` menaruh sesuatu di laci, `get` melihat isinya, dan `has` memberi tahu apakah lacinya ada. Masing-masing kira-kira satu langkah, sama seperti `Set`. Kalau lacinya tidak ada, `get` menghasilkan `undefined`.",
+        title: "Map menyimpan nilai untuk setiap key",
+        body: '`Set` cuma tahu apakah sebuah nilai ada di dalamnya. Sering kali kamu mau menyimpan sesuatu bersama nilai itu, misalnya jumlah stoknya. Untuk itu ada `Map`. Mungkin kamu sudah kenal dari hash table. Setiap datanya punya key, seperti label di laci, dan value, yaitu isi lacinya.\n\n`set("tea", 5)` menaruh 5 di laci berlabel tea. Kalau laci itu sudah ada isinya, isinya diganti. `get("tea")` memberikan isinya, dan `has("tea")` memberi tahu apakah lacinya ada. Masing-masing kira-kira satu langkah, seperti `has` di `Set`.\n\nDi kode ini, satu tea terjual: ambil nilai lamanya, kurangi 1, lalu simpan hasilnya dengan `set`. Kalau key-nya tidak ada, `get` menghasilkan `undefined`.',
       },
       {
-        title: "Siapa belanja berapa",
+        title: "Hitung total belanja setiap orang",
         prompt:
-          "Isi `totals`, supaya tiap nama mengarah ke total belanja orang itu. Satu orang bisa punya lebih dari satu pesanan",
+          "Isi `totals`: key-nya nama orang, dan value-nya jumlah harga semua pesanan orang itu. Satu orang bisa punya lebih dari satu pesanan",
         cases: ["eka memesan tiga kali"],
         hints: [
-          "Untuk tiap pesanan, ada satu laci yang berubah. Laci siapa?",
-          "Pertama kali, lacinya belum ada, dan undefined ditambah harga itu bukan angka. Jadi apa yang bisa kamu taruh dulu di situ?",
-          "Telusuri orders. Kalau totals belum punya namanya, isi dengan 0. Lalu isi dengan nilai lamanya ditambah price",
+          "Setiap pesanan mengubah value dari satu key. Key yang mana?",
+          "Waktu pesanan pertama seseorang, namanya belum ada di Map, dan undefined ditambah harga hasilnya bukan angka. Jadi value apa yang bisa kamu simpan dulu?",
+          "Telusuri orders. Kalau totals belum punya namanya, simpan 0 untuk nama itu. Lalu simpan nilai lamanya ditambah harganya",
         ],
       },
       {
-        title: "Semua di lacinya masing-masing",
+        title: "Kelompokkan makanan per meja",
         prompt:
-          "Dapur mau daftar makanan per meja. Isi `tables`, supaya tiap meja mengarah ke array makanannya, sesuai urutan masuknya",
+          "Dapur mau melihat makanan untuk setiap meja. Isi `tables`: key-nya meja, dan value-nya array berisi makanan meja itu, sesuai urutan masuknya",
         cases: ["meja C memesan makanan yang sama dua kali"],
         hints: [
-          "Ini mirip langkah tadi, cuma sekarang isi lacinya daftar, bukan angka",
-          "Apa yang harus ditaruh di laci baru, supaya setelah itu kamu bisa langsung push?",
-          "Kalau tables belum punya item.table, isi dengan array kosong. Lalu ambil array itu dan push item.dish",
+          "Ini mirip soal sebelumnya, cuma sekarang value setiap key itu daftar, bukan angka",
+          "Waktu makanan pertama untuk sebuah meja masuk, daftarnya belum ada. Value apa yang kamu simpan dulu, supaya setelah itu bisa langsung di-push?",
+          "Kalau tables belum punya item.table, simpan array kosong untuk itu. Lalu ambil array itu dan push item.dish ke dalamnya",
         ],
       },
       {
-        title: "Beri nama di pesanannya",
+        title: "Cari pengguna untuk setiap pesanan",
         prompt:
-          "Pesanan cuma tahu `userId`, padahal halamannya butuh nama. Untuk tiap pesanan, push nama penggunanya ke `names`. Dengan 1.000 pengguna dan 1.000 pesanan harus tetap cepat, jadi jangan mencari pengguna dari awal lagi untuk tiap pesanan",
+          "Pesanan cuma punya `userId`, padahal halamannya harus menampilkan nama. Untuk setiap pesanan, push nama penggunanya ke `names`, sesuai urutan `orders`. Kodemu juga dijalankan dengan 1.000 pengguna dan 1.000 pesanan dan langkahnya kami hitung, jadi jangan mencari di semua pengguna lagi untuk setiap pesanan",
         cases: ["tidak ada yang memesan"],
         work: "1.000 pengguna dan 1.000 pesanan",
         hints: [
-          "Pertanyaannya sama sampai seribu kali: siapa yang punya id ini? Buat itu jadi satu langkah",
-          "Telusuri dulu penggunanya satu kali dan beri tiap id satu laci. Setelah itu, telusuri pesanannya",
-          "Buat Map, dan isi tiap user.id dengan user.name. Lalu untuk tiap pesanan, push hasil get untuk order.userId",
+          "Untuk setiap pesanan, pertanyaannya sama: siapa yang punya id ini? Bagaimana supaya itu terjawab dalam kira-kira satu langkah?",
+          "Telusuri penggunanya satu kali dan simpan setiap nama dengan id-nya sebagai key. Setelah itu, telusuri pesanannya",
+          "Buat Map, dan simpan user.name dengan key user.id. Lalu untuk setiap pesanan, push hasil get untuk order.userId",
         ],
       },
       {
-        title: "Dari Maa sampai Mez",
+        title: "Cari semua nama dalam satu rentang",
         question:
-          "Customer service sering butuh semua pelanggan yang namanya di antara Maa dan Mez. Bentuk apa yang paling pas untuk data pelanggannya?",
+          "Customer service sering butuh semua pelanggan yang namanya di antara Maa dan Mez. Cara menyimpan mana yang paling pas untuk itu?",
         options: [
           "Map dari nama ke pelanggannya",
           "Array yang diurutkan menurut nama",
           "Set berisi semua nama",
         ],
-        why: "Map dan Set cuma bisa langsung ke satu nama yang persis. Di array yang terurut, Maa ketemu dengan bagi dua, dan sisanya berdiri tepat di belakangnya. Yang menentukan bentuknya itu pertanyaannya, bukan datanya",
+        why: "Di array yang terurut, binary search menemukan nama pertama mulai dari Maa, dan sisanya sampai Mez ada tepat setelahnya. Map dan Set cepat kalau kamu tahu nama persisnya, tapi tidak bisa memberi tahu nama apa saja yang ada di antara dua nama lain. Untuk itu semua key harus dilihat. Jadi pilih menurut pertanyaan yang paling sering kamu ajukan",
       },
     ],
   },
   "calls-itself": {
-    title: "Function yang memanggil dirinya",
-    summary: "Susun satu jawaban dari jawaban-jawaban yang lebih kecil",
+    title: "Rekursi",
+    summary:
+      "Menulis function yang memanggil dirinya untuk bagian masalah yang lebih kecil",
     blocks: [
       {
-        title: "Tanya ruangan sebelah",
-        body: "Ada berapa daun di sarang ini? Semut di pintu masuk menghitung daun di ruangannya, lalu bertanya hal yang sama ke semut di tiap ruangan di belakangnya. Mereka juga begitu. Kalau di belakangnya tidak ada ruangan lagi, semut itu langsung tahu jawabannya. Function bisa bekerja seperti itu dengan memanggil dirinya sendiri. Namanya rekursi, dan selalu harus ada keadaan di mana dia berhenti.",
+        title: "Rekursi: function yang memanggil dirinya",
+        body: "Function bisa memanggil dirinya sendiri, dan itu namanya rekursi. Setiap panggilan mengerjakan sebagian kecil, lalu menyerahkan masalah yang lebih kecil ke panggilan berikutnya. Harus ada keadaan di mana function-nya berhenti tanpa memanggil dirinya lagi. Itu namanya base case.\n\nDi kode ini, `countdown(3)` mencetak 3 lalu memanggil `countdown(2)`. Itu mencetak 2 lalu memanggil `countdown(1)`, dan seterusnya. `countdown(0)` adalah base case: langsung return, jadi panggilannya selesai.\n\nDi gambar ini, seekor semut mau tahu ada berapa daun di sarangnya. Setiap ruangan adalah satu panggilan function yang sama: hitung daunmu sendiri, lalu tanya ruangan di belakangmu. Ruangan yang di belakangnya kosong adalah base case. Setelah itu jawabannya kembali, dan setiap semut menambahkannya ke jumlahnya sendiri.",
       },
       {
         title: "Tempat function berhenti",
@@ -218,95 +221,96 @@ export const intermediate: Pick<
         why: "Pemeriksaan 0 harus ada sebelum baris yang memanggil `add` lagi. Setiap pemanggilan menunggu yang berikutnya: `add(3)` menunggu `add(2)`, lalu `add(1)`, lalu `add(0)` yang menghasilkan 0 dan berhenti. Tanpa itu, pemanggilan yang menunggu menumpuk di call stack sampai penuh",
       },
       {
-        title: "Hitung komentarnya",
+        title: "Hitung komentar dan semua balasannya",
         prompt:
-          "Sebuah komentar punya `replies`, dan balasannya bisa punya balasan lagi, dan seterusnya. `count` memberi tahu totalnya, termasuk komentar itu sendiri. Komentar tanpa balasan tidak punya apa-apa untuk ditelusuri, jadi di situ dia berhenti. Tulis baris di dalam loop",
+          "Setiap komentar punya daftar `replies`. Balasan juga komentar, jadi bisa punya balasan lagi. `count` mengembalikan jumlah semuanya: komentar itu sendiri, dan semua yang ada di bawahnya. `total` mulai dari 1 untuk komentar itu sendiri. Tulis baris di dalam loop. Kalau tidak ada balasan, loop-nya tidak berputar sama sekali, jadi itu base case-nya",
         cases: ["tidak ada yang membalas", "balasannya sampai empat tingkat"],
         hints: [
-          "Balasan itu komentar juga. Siapa yang sudah bisa menghitung komentar beserta semua di bawahnya?",
-          "Percaya saja pada function-nya: count memberi angka yang benar untuk komentar yang lebih kecil. Angka itu ditaruh di mana?",
+          "Balasan juga komentar. Function mana yang bisa menghitung sebuah komentar beserta semua di bawahnya?",
+          "Anggap saja count sudah jadi: untuk sebuah balasan, count mengembalikan angka yang benar. Angka itu kamu apakan?",
           "Tambahkan count(reply) ke total",
         ],
       },
       {
-        title: "Sedalam apa",
+        title: "Ukur sedalam apa balasannya",
         prompt:
-          "Di HP, balasan yang terlalu dalam tidak muat. Tulis isi `depth`: komentar tanpa balasan dalamnya 1, dan selain itu satu lebih dalam dari balasannya yang paling dalam. Kami menghitung langkahnya untuk balasan yang panjang berantai",
+          "Balasan yang terlalu dalam tidak muat di HP, jadi aplikasinya perlu tahu kedalamannya. Tulis isi `depth`. Komentar tanpa balasan kedalamannya 1. Selain itu, kedalamannya 1 lebih banyak dari balasannya yang paling dalam. Kodemu juga dijalankan dengan rantai berisi 16 komentar, dan langkahnya kami hitung",
         cases: ["balasan pertama yang paling dalam"],
         work: "rantai berisi 16 komentar",
         hints: [
-          "Tanyakan ke tiap balasan sedalam apa dia. Dari semua jawaban itu, mana yang kamu butuhkan?",
-          "Simpan yang terbesar, seperti mencari harga tertinggi di daftar. Dan tanya tiap balasan satu kali saja, karena dia harus bertanya lagi ke semua di bawahnya",
-          "Telusuri balasannya dan simpan depth(reply) di sebuah const. Kalau lebih dari deepest, itu jadi deepest yang baru. Di akhir, return deepest + 1",
+          "Cari tahu kedalaman setiap balasan. Dari angka-angka itu, mana yang kamu butuhkan?",
+          "Simpan angka terbesar, seperti waktu mencari harga tertinggi. Dan panggil depth cuma satu kali untuk setiap balasan, karena setiap panggilan menelusuri lagi semua yang ada di bawah balasan itu",
+          "Telusuri balasannya dan simpan depth(reply) di sebuah const. Kalau lebih dari deepest, itu jadi deepest yang baru. Setelah loop, return deepest + 1",
         ],
       },
       {
-        title: "Bukan tempatnya",
+        title: "Rekursi untuk daftar biasa yang panjang",
         question:
-          "Ada yang menjumlahkan daftar biasa berisi 100.000 harga dengan function yang mengambil harga pertama lalu memanggil dirinya untuk sisanya. Apa masalahnya?",
+          "Ada yang menjumlahkan daftar berisi 100.000 harga dengan rekursi. Function-nya mengambil harga pertama, lalu memanggil dirinya untuk sisa daftarnya. Apa masalahnya?",
         options: [
-          "Terlalu banyak panggilan yang menunggu panggilan berikutnya",
-          "Function-nya lupa totalnya tiap kali memanggil dirinya",
-          "Tidak ada, itu cuma cara lain untuk menulis loop",
+          "Terlalu banyak panggilan yang menunggu bersamaan",
+          "Function-nya lupa totalnya setiap kali memanggil dirinya",
+          "Tidak ada masalah, itu cuma cara lain untuk menulis loop",
         ],
-        why: "Ada 100.000 panggilan yang menunggu bertumpuk, dan kebanyakan browser sudah menyerah jauh sebelum itu. Untuk daftar biasa, pakai loop. Rekursi cocok untuk data yang di dalamnya ada bentuk yang sama, seperti balasan di dalam balasan",
+        why: "Setiap panggilan menunggu sampai panggilan berikutnya selesai, jadi bisa ada 100.000 panggilan yang menunggu di call stack. Di kebanyakan browser itu tidak muat, dan programnya berhenti dengan error. Untuk daftar biasa, pakai loop. Rekursi cocok untuk data yang berisi versi kecil dari dirinya sendiri, seperti balasan yang punya balasan",
       },
     ],
   },
   merge: {
-    title: "Gabungkan dua daftar terurut",
-    summary: "Cukup lihat yang paling depan dari masing-masing",
+    title: "Menggabungkan dua daftar terurut",
+    summary:
+      "Mengubah dua daftar terurut jadi satu dengan menelusuri masing-masing satu kali",
     blocks: [
       {
-        title: "Dua barisan, satu pintu",
-        body: "HP-mu menampilkan pesan dari dua aplikasi jadi satu daftar, diurutkan menurut waktu. Kedua daftarnya sudah terurut, jadi manfaatkan itu. Dua barisan semut berdiri dari kecil ke besar di depan satu pintu. Yang terkecil pasti salah satu dari dua yang paling depan. Yang lebih kecil masuk, lalu lihat lagi yang di depan. Sekali lihat, satu semut dapat tempatnya, jadi ini O(n).",
+        title: "Menggabungkan cukup membandingkan dua isi terdepan",
+        body: "HP-mu menampilkan pesan dari dua aplikasi dalam satu daftar, diurutkan menurut waktu. Daftar dari setiap aplikasi sudah terurut. Itu bisa dimanfaatkan untuk menggabungkannya, dan cara ini namanya merge.\n\nIsi yang terkecil pasti ada di depan salah satu daftar, karena semua yang di belakangnya lebih besar. Jadi cukup bandingkan dua isi terdepan, pindahkan yang lebih kecil ke hasilnya, lalu bandingkan lagi. Kalau satu daftar sudah habis, sisa daftar satunya tinggal menyusul apa adanya.\n\nSetiap perbandingan menempatkan satu isi di posisinya. Jadi kalau isi kedua daftar totalnya n, butuh sekitar n langkah: O(n). Di gambar ini, dua barisan semut adalah daftarnya, dan ruangan di balik pintu adalah hasilnya.",
       },
       {
-        title: "Yang lebih kecil masuk",
+        title: "Pindahkan yang lebih kecil ke hasil",
         prompt:
-          "`i` itu slot paling depan di `a` dan `j` slot paling depan di `b`. Tulis yang terjadi dalam satu putaran: yang lebih kecil masuk ke `out`, dan cuma barisan itu yang maju. Loop-nya selesai kalau salah satu barisan habis. 4 dan 9 dapat giliran di langkah berikutnya",
-        cases: ["semua isi b lebih kecil", "ada angka yang sama di keduanya"],
+          "`i` adalah slot isi pertama di `a` yang belum masuk ke hasil, dan `j` sama untuk `b`. Tulis yang terjadi dalam satu putaran: push yang lebih kecil dari dua isi itu ke `out`, dan cuma daftar itu yang maju ke slot berikutnya. Kalau keduanya sama, ambil yang mana saja. Loop-nya selesai begitu salah satu daftar habis, jadi 4 dan 9 belum masuk. Itu untuk soal berikutnya",
+        cases: [
+          "semua angka di b lebih kecil",
+          "ada angka yang sama di keduanya",
+        ],
         hints: [
-          "Bandingkan dua yang paling depan. Itu a[i] dan b[j]",
-          "Siapa pun yang masuk, barisannya maju satu. Barisan yang lain tetap",
+          "Yang dibandingkan adalah a[i] dan b[j]",
+          "Setelah sebuah isi di-push, slot daftarnya bertambah 1. Slot daftar satunya tetap, karena isinya masih menunggu",
           "Kalau a[i] <= b[j], push a[i] dan tambah i dengan 1. Kalau tidak, push b[j] dan tambah j dengan 1",
         ],
       },
       {
-        title: "Yang masih tersisa",
+        title: "Tambahkan sisa daftar yang satunya",
         prompt:
-          "4 dan 9 masih berdiri di luar. Satu barisan sudah habis, dan sisa barisan satunya sudah terurut. Biarkan sisanya masuk, barisan mana pun itu, tanpa mengurutkan apa pun",
-        cases: ["salah satu barisan kosong dari awal", "angkanya 9 dan 10"],
+          "Setelah loop itu, satu daftar sudah habis dan yang lain masih ada isinya, seperti 4 dan 9. Sisanya sudah terurut, dan tidak ada isi di hasil yang lebih besar dari itu. Push semuanya ke `out`. Yang masih bersisa bisa daftar yang mana saja. Jangan mengurutkan apa pun",
+        cases: ["salah satu daftar kosong dari awal", "angkanya 9 dan 10"],
         hints: [
-          "Sudah tidak ada yang perlu dibandingkan. Mereka tinggal masuk satu per satu",
-          "Kamu tidak tahu barisan mana yang masih ada isinya. Tapi loop untuk barisan kosong tidak melakukan apa-apa, jadi tulis satu untuk masing-masing",
-          "Selama i < a.length, push a[i] lalu lanjut. Setelah itu sama untuk j dan b",
+          "Sudah tidak ada yang perlu dibandingkan. Isinya tinggal di-push satu per satu",
+          "Kamu tidak tahu daftar mana yang masih bersisa. Tapi loop untuk daftar yang sudah habis tidak berputar sama sekali, jadi kamu bisa menulis satu loop untuk masing-masing",
+          "Selama i < a.length, push a[i] dan tambah i dengan 1. Lalu lakukan hal yang sama dengan j dan b",
         ],
       },
       {
-        title: "Urutkan saja",
+        title: "Menggabungkan atau mengurutkan 40 pesan",
         question:
-          "Rekan setimmu menaruh kedua daftar di satu array lalu mengurutkannya. Cuma satu baris kode. Isi daftarnya masing-masing sekitar 20 pesan. Kamu bilang apa?",
+          "Rekan setimmu memasukkan kedua daftar ke satu array lalu mengurutkannya. Itu cuma satu baris kode. Setiap daftar berisi sekitar 20 pesan. Apa pendapatmu?",
         options: [
-          "Itu tidak akan jalan, karena daftarnya harus digabung dulu",
-          "Ganti, karena mengurutkan butuh lebih banyak langkah",
-          "Tidak masalah, daftarnya sependek ini",
+          "Itu tidak akan jalan, karena daftarnya harus digabungkan dulu",
+          "Ganti, karena mengurutkan butuh lebih banyak langkah daripada menggabungkan",
+          "Tidak masalah, karena daftarnya pendek",
         ],
-        why: "Menggabungkan butuh lebih sedikit langkah, tapi dengan 40 pesan tidak ada yang bisa merasakan bedanya, dan satu baris lebih enak dari dua puluh. Itu baru berguna untuk daftar panjang, untuk daftar yang tidak muat di memori, dan di dalam pengurutan, seperti yang kamu lihat di pelajaran berikutnya",
+        why: "Memang benar menggabungkan butuh lebih sedikit langkah. Tapi untuk 40 pesan keduanya selesai begitu cepat sampai tidak terasa bedanya, dan satu baris lebih gampang dibaca daripada dua puluh. Menggabungkan baru berguna untuk daftar yang panjang sekali, untuk daftar yang tidak muat di memori, dan sebagai bagian dari mengurutkan, yaitu pelajaran berikutnya",
       },
       {
-        title: "Yang baru hari ini",
+        title: "Cari file yang baru di server",
         prompt:
-          "HP dan server membandingkan file mereka, dua-duanya terurut menurut nomor. `old` itu yang ada di HP, `now` yang ada di server. Telusuri keduanya satu kali, tanpa membuat salinan kedua di memori, dan push ke `added` yang cuma ada di `now`. Tulis yang terjadi dalam satu putaran. Kami menghitung langkahnya untuk 1.000 file di tiap sisi",
-        cases: [
-          "HP-nya belum punya apa-apa",
-          "ada file yang dihapus di server",
-        ],
-        work: "1.000 file di tiap sisi",
+          "Sebuah HP mau tahu file mana yang baru di server. `old` berisi nomor file di HP, `now` nomor file di server, dan keduanya terurut. Push setiap nomor yang cuma ada di `now` ke `added`. Di HP juga bisa ada file yang sudah tidak ada di server, dan itu tidak perlu dimasukkan. Tulis yang terjadi dalam satu putaran, tanpa Set atau salinan lain dari daftarnya. Kodemu juga dijalankan dengan 1.000 file di setiap sisi, dan langkahnya kami hitung",
+        cases: ["HP-nya belum punya file", "ada file yang dihapus di server"],
+        work: "1.000 file di setiap sisi",
         hints: [
-          "Bandingkan dua yang paling depan. Ada tiga kemungkinan: nomornya sama, ada yang baru, atau ada yang sudah hilang",
-          "Kalau now[j] lebih kecil dari old[i], di HP file itu tidak ada, karena semua yang setelah old[i] lebih besar lagi. Dan kalau old sudah habis, semua sisanya baru",
-          "Kalau i sama dengan old.length atau now[j] < old[i]: push now[j] dan majukan j. Kalau sama, majukan keduanya. Kalau tidak, majukan i saja",
+          "Bandingkan old[i] dengan now[j]. Ada tiga kemungkinan: nomornya sama, server punya file baru, atau server sudah menghapus satu file",
+          "Kalau now[j] lebih kecil dari old[i], file itu tidak ada di HP, karena semua yang setelah old[i] lebih besar lagi. Dan kalau old sudah habis, semua sisa di now itu baru",
+          "Kalau i sama dengan old.length atau now[j] < old[i], push now[j] dan tambah j dengan 1. Kalau keduanya sama, tambah i dan j dengan 1. Selain itu, tambah i saja dengan 1",
         ],
       },
     ],
@@ -314,311 +318,318 @@ export const intermediate: Pick<
   "sort-cost": {
     title: "Biaya mengurutkan",
     summary:
-      "Urutkan dengan menggabungkan, dan tahu kapan tidak perlu mengurutkan",
+      "Mengurutkan daftar dengan merge sort, dan menentukan kapan tidak perlu mengurutkan",
     blocks: [
       {
-        title: "Satu, dua, empat",
-        body: "Mulai dari kendi yang berdiri sendiri-sendiri. Satu kendi selalu terurut. Gabungkan jadi pasangan, pasangannya jadi empat, dan seterusnya, sampai jadi satu deretan. Tiap putaran memindahkan semua n kendi satu kali. Dan jumlah putarannya itu berapa kali n bisa dibagi dua. Jadi mengurutkan butuh sekitar n × log n langkah: O(n log n). Untuk 1.000 data itu 1.000 × 10.",
+        title: "Merge sort butuh n × log n langkah",
+        body: "Merge sort adalah cara mengurutkan daftar yang isinya cuma menggabungkan. Daftar yang isinya satu pasti sudah terurut. Jadi mulai dengan setiap isi sebagai daftar sendiri. Gabungkan dua-dua, lalu gabungkan pasangannya jadi empat, dan terus begitu sampai jadi satu daftar.\n\nSetiap putaran memindahkan semua n isi satu kali. Lalu putarannya ada berapa? Sebanyak n bisa dibagi dua, yaitu log n. Jadi totalnya sekitar n × log n langkah, dan Big O-nya O(n log n). Untuk 1.000 data, itu sekitar 1.000 × 10 = 10.000 langkah.\n\nDi gambar ini, setiap kendi adalah satu isi, setiap ruangan adalah satu daftar yang terurut, dan setiap turun satu lantai adalah satu putaran penggabungan.",
       },
       {
-        title: "Urutkan dengan menggabungkan",
+        title: "Tulis merge sort dengan rekursi",
         prompt:
-          "`merge` itu buatanmu dari pelajaran tadi. `slice` menyalin sebagian array, jadi `left` dan `right` itu kedua belahannya. Kodenya memotong daftar sampai tiap isinya sendirian, lalu menggabungkannya lagi, seperti di gambar. Lengkapi `mergeSort`: urutkan kedua belahan, lalu jadikan satu daftar yang terurut",
+          "`merge` adalah function dari pelajaran sebelumnya: dua daftar terurut dijadikan satu daftar terurut. `mergeSort` mengembalikan versi terurut dari `list`. Base case-nya sudah ada, untuk daftar yang isinya 0 atau 1. `slice` menyalin sebagian array, jadi `left` adalah paruh pertama daftarnya dan `right` paruh keduanya. Keduanya belum terurut. Lengkapi function-nya: urutkan kedua paruh itu, lalu kembalikan sebagai satu daftar yang terurut",
         cases: [
           "daftarnya sudah terurut",
           "ada angka yang sama",
           "ada angka 10",
         ],
         needs:
-          "Hasilnya terurut, tapi tidak dengan menggabungkan. Biarkan mergeSort mengurus kedua belahannya",
+          "Hasilnya terurut, tapi kamu tidak memakai rekursi. Biarkan mergeSort mengurutkan kedua paruhnya",
         hints: [
-          "merge cuma bisa kalau kedua daftarnya sudah terurut. left dan right belum",
-          "Siapa yang bisa mengurutkan daftar? Function itu sedang kamu tulis, dan dia berhenti kalau isinya tinggal satu",
+          "merge cuma bisa dipakai kalau kedua daftarnya sudah terurut, sedangkan left dan right belum",
+          "Kamu butuh function yang bisa mengurutkan daftar. Function itu sedang kamu tulis sekarang, dan berhenti di daftar yang isinya satu",
           "Return merge dari mergeSort(left) dan mergeSort(right)",
         ],
       },
       {
-        title: "Yang sudah tersedia",
-        body: 'Di kode sungguhan kamu pakai `sort`, yang jumlah langkahnya kira-kira sama. Dia butuh function yang membandingkan dua data: di bawah 0 berarti `a` duluan. `(a, b) => a - b` itu cara singkat menulis function yang mengembalikan a dikurangi b. Tanpa itu, `sort` membandingkan semuanya sebagai teks, dan "10" ada sebelum "9". Dia juga mengubah array-nya sendiri.',
+        title: "JavaScript punya method sort",
+        body: 'Di kode sungguhan kamu pakai `sort`, yang dimiliki setiap array. Langkahnya juga sekitar n × log n. `sort` mengubah array itu sendiri, bukan membuat yang baru.\n\nKamu harus memberi tahu `sort` cara membandingkan dua isi, karena tanpa itu semuanya dibandingkan sebagai teks. Teks dibandingkan karakter demi karakter, dan 1 ada sebelum 9, jadi "10" ada sebelum "9". Itu hasil pertama di kode di bawah.\n\nCaranya dengan function yang menerima dua isi, `a` dan `b`. Kalau hasilnya di bawah 0, `a` duluan. Kalau di atas 0, `b` duluan. `(a, b) => a - b` adalah cara singkat menulis function yang mengembalikan `a - b`. Untuk 1 dan 9 hasilnya -8, jadi 1 duluan.',
       },
       {
-        title: "Yang termurah duluan",
-        prompt: "Urutkan `products`, supaya yang termurah ada di paling atas",
+        title: "Urutkan produk menurut harga",
+        prompt:
+          "Urutkan `products` menurut `price`, supaya produk termurah ada di depan dan yang termahal di belakang",
         cases: ["ada harga di bawah 1"],
         hints: [
-          "sort perlu tahu mana dari dua produk yang duluan",
+          "sort perlu tahu mana yang duluan dari dua produk, jadi beri function yang membandingkannya",
           "Function-mu menerima dua produk utuh, bukan dua harga. Dan yang dikembalikan harus angka, bukan true atau false",
           "Panggil products.sort dengan function yang menerima a dan b lalu mengembalikan a.price - b.price",
         ],
       },
       {
-        title: "Cuma yang termurah",
+        title: "Cari harga termurah saja",
         question:
-          "Ada yang mau tahu harga termurah dari sejuta harga. Dia mengurutkan daftarnya lalu mengambil yang pertama. Apa yang lebih bagus?",
+          "Ada yang mau tahu harga termurah dari sejuta harga. Daftarnya diurutkan dulu, lalu diambil yang pertama. Cara apa yang lebih baik?",
         options: [
-          "Satu kali jalan sambil mengingat yang termurah",
-          "Cari dengan bagi dua, yang cuma butuh sekitar 20 langkah",
-          "Tidak ada, karena kamu butuh urutannya untuk tahu yang termurah",
+          "Telusuri harganya satu kali, dan ingat yang termurah sejauh ini",
+          "Pakai binary search, yang cuma butuh sekitar 20 langkah",
+          "Tidak ada, karena urutannya dibutuhkan untuk tahu yang termurah",
         ],
-        why: "Mengurutkan menata semuanya, padahal kamu cuma minta satu. Sekali jalan butuh sejuta langkah, mengurutkan sekitar dua puluh juta. Bagi dua baru bisa kalau daftarnya sudah terurut",
+        why: "Menelusuri daftarnya satu kali butuh sejuta langkah. Mengurutkan butuh sekitar 1.000.000 × 20 = 20 juta, karena semua harga ditempatkan sesuai urutan, padahal kamu cuma butuh satu. Binary search cuma bisa dipakai di daftar yang terurut, jadi ujung-ujungnya harus diurutkan dulu",
       },
     ],
   },
   trees: {
     title: "Tree",
-    summary: "Semuanya punya satu induk, terus sampai ke atas",
+    summary: "Mengolah data yang semua isinya punya satu induk, seperti folder",
     blocks: [
       {
-        title: "Folder di dalam folder",
-        body: "Folder ada di dalam folder, balasan ada di bawah komentar, halaman web tersusun dari bagian di dalam bagian. Bentuk itu namanya tree, alias pohon. Ada satu yang paling atas, namanya root, dan yang lain punya tepat satu induk. Ruangan di sarang semut tadi juga tree. Kalau mau melakukan sesuatu ke semuanya, lakukan untuk satu, lalu biarkan function-nya memanggil dirinya untuk anak-anaknya.",
+        title: "Di tree, semuanya punya satu induk",
+        body: "Folder bisa berisi folder lain, dan komentar bisa punya balasan yang juga punya balasan. Data seperti itu namanya tree, atau pohon. Yang paling atas namanya root. Yang lain masing-masing punya tepat satu induk (parent), yaitu tempatnya berada. Isi di dalamnya adalah anak-anaknya (children).\n\nDi kode ini, `disk` adalah root, dan anak-anaknya ada di array `folders`. `disk.folders[0]` adalah anak pertamanya, music. Bentuk anak itu sama dengan induknya: ada nama, ukuran, dan array berisi folder. Array itu kosong kalau di dalamnya tidak ada folder.\n\nKarena bentuk setiap bagian sama dengan keseluruhannya, rekursi cocok di sini. Tulis function yang mengurus satu folder, lalu biarkan function itu memanggil dirinya untuk setiap anak. Folder yang kosong adalah base case-nya.",
       },
       {
-        title: "Tadi kusimpan di mana",
+        title: "Cari jalur ke sebuah folder",
         prompt:
-          "`find` mengembalikan jalan ke sebuah folder, seperti `disk/photos/beach`, atau `undefined` kalau tidak ada. Itu yang dihasilkan function kalau selesai tanpa `return`. Folder tempatmu sekarang sudah dicek. Tulis yang terjadi untuk tiap folder di dalamnya",
-        cases: ["foldernya langsung di dalam folder paling atas"],
+          "`find` mengembalikan jalur dari `folder` ke folder yang bernama `name`, seperti `disk/photos/beach`. Kalau tidak ada, function-nya selesai tanpa `return`, dan hasilnya `undefined`. Baris pertama sudah mengecek folder itu sendiri. Tulis yang terjadi untuk setiap `child`: cari `name` di dalamnya, dan kalau ada, kembalikan seluruh jalurnya",
+        cases: ["foldernya langsung ada di dalam root"],
         hints: [
-          "Minta anaknya mencari, di dirinya sendiri dan semua di bawahnya",
-          "Anaknya mengembalikan sisa jalannya, atau undefined. Cuma salah satunya yang berarti kamu selesai. Apa yang harus ditaruh di depannya?",
-          "Simpan find(child, name) di sebuah const. Kalau bukan undefined, return folder.name, garis miring, lalu const tadi",
+          "Function mana yang bisa mencari nama di child dan di semua yang ada di bawahnya?",
+          "Untuk child, function itu mengembalikan sisa jalurnya, atau undefined kalau namanya tidak ada. Kalau kamu dapat jalurnya, apa yang masih harus ditaruh di depannya?",
+          "Simpan find(child, name) di sebuah const. Kalau bukan undefined, return folder.name, lalu garis miring, lalu const itu",
         ],
       },
       {
-        title: "Tumpukan milikmu sendiri",
+        title: "Telusuri tree dengan stack sendiri",
         prompt:
-          "Penelusuran yang sama juga bisa tanpa function yang memanggil dirinya: simpan folder yang belum dikerjakan di tumpukanmu sendiri. Tulis yang terjadi untuk satu `folder`: tambahkan `size`-nya ke `total`, dan taruh folder-folder di dalamnya ke tumpukan",
-        cases: ["disknya tidak punya folder"],
+          "Tree juga bisa ditelusuri tanpa rekursi, kalau kamu menyimpan stack berisi folder yang belum dikerjakan. Di sini itu `todo`, yang awalnya cuma berisi `disk`. Setiap putaran mengambil satu `folder`. Tulis yang terjadi untuk folder itu: tambahkan `size`-nya ke `total`, dan masukkan folder-folder di dalamnya ke stack",
+        cases: ["disk-nya tidak punya folder"],
         hints: [
-          "Dua hal: hitung folder ini, dan jangan lupakan yang ada di dalamnya",
-          "Loop-nya jalan terus selama masih ada isi di tumpukan. Jadi di sini push gunanya apa?",
-          "Tambahkan folder.size ke total. Lalu telusuri folder.folders dan push masing-masing ke todo",
+          "Ada dua hal yang harus dilakukan: hitung folder ini, dan pastikan folder di dalamnya juga dapat giliran",
+          "Loop-nya jalan terus selama todo masih ada isinya. Bagaimana folder-folder di dalam folder ini bisa masuk ke todo?",
+          "Tambahkan folder.size ke total. Lalu telusuri folder.folders dan push setiap folder ke todo",
         ],
       },
       {
-        title: "Tadi tumpukannya di mana",
+        title: "Di mana rekursi menyimpan stack-nya",
         question:
-          "Di langkah tadi tumpukannya milikmu. Waktu function-nya memanggil dirinya sendiri, tumpukannya ada di mana?",
+          "Di soal sebelumnya, kamu menyimpan folder yang belum dikerjakan di `todo`. Kalau kamu memakai rekursi, itu disimpan di mana?",
         options: [
-          "Tidak ada, function yang memanggil dirinya tidak butuh tumpukan",
-          "Di dalam array berisi folder, yang isinya habis satu per satu",
-          "Disimpan JavaScript, sebagai call stack",
+          "Tidak disimpan, karena rekursi tidak butuh stack",
+          "Di array berisi folder, yang makin lama makin pendek",
+          "Di call stack, yang diurus JavaScript untukmu",
         ],
-        why: "Cara menelusurinya sama saja. Dengan rekursi, JavaScript yang mengingat posisimu, dan kodenya lebih enak dibaca. Tumpukanmu sendiri bisa jauh lebih tinggi, sampai memorinya penuh",
+        why: "Setiap panggilan yang belum selesai menunggu di call stack, dan masih tahu anak mana yang belum dikerjakan. Jadi kedua cara itu butuh stack. Rekursi sering lebih gampang dibaca. Stack buatanmu sendiri itu array, yang bisa menampung jauh lebih banyak daripada call stack, jadi lebih aman untuk tree yang sangat dalam",
       },
       {
-        title: "Satu dari sejuta",
+        title: "Hitung tingkat sampai ke satu barang",
         question:
-          "Di sebuah tree, tiap kotak berisi 10 kotak yang lebih kecil, dan kotak paling bawah masing-masing berisi satu barang. Berapa tingkat kamu turun untuk sampai ke satu dari sejuta barang?",
+          "Di sebuah tree, setiap kotak berisi 10 kotak yang lebih kecil, dan setiap kotak paling bawah berisi satu barang. Barangnya ada sejuta. Dari root, berapa tingkat kamu turun untuk sampai ke salah satunya?",
         options: ["6", "100.000", "20"],
-        why: "Tiap tingkat jumlahnya jadi 10 kali lipat: 10, 100, 1.000, dan setelah 6 tingkat jadi sejuta. Kalau tiap kotak memberi tahu isinya, kamu cukup memilih 6 kali. Index di database menemukan satu baris dengan cara yang mirip",
+        why: "Setiap tingkat punya kotak 10 kali lebih banyak dari tingkat di atasnya: 10, 100, 1.000, 10.000, 100.000, dan 1.000.000 di tingkat 6. Kalau setiap kotak memberi tahu isinya, kamu cukup memilih satu dari 10 kotak sebanyak 6 kali, tanpa memeriksa sejuta barang. Index di database menemukan satu baris dengan cara yang mirip",
       },
     ],
   },
   graphs: {
     title: "Graph",
-    summary: "Hal-hal yang saling terhubung sesukanya",
+    summary:
+      "Menyimpan hal-hal yang saling terhubung, dan menelusurinya tanpa berputar-putar",
     blocks: [
       {
-        title: "Tidak ada yang paling atas",
-        body: "Pertemanan, jalan, halaman yang saling menautkan. Di sini tidak ada yang paling atas, satu hal bisa punya banyak induk, dan kamu bisa berputar-putar. Bentuk itu namanya graph: sekumpulan hal, dan hubungan di antaranya. Simpan daftar tetangga untuk tiap hal, di sebuah `Map`. Dan waktu menelusurinya, ingat kamu sudah ke mana saja.",
+        title: "Graph itu kumpulan hal yang terhubung",
+        body: 'Contohnya pertemanan di sebuah aplikasi, atau halaman web yang saling menautkan. Tidak ada yang paling atas, dan satu halaman bisa ditautkan dari banyak halaman lain. Data seperti itu namanya graph. Isinya disebut node, dan hubungannya disebut edge. Tree juga graph, tapi lebih ketat, karena semuanya cuma punya satu induk.\n\nGraph bisa disimpan di `Map`, dengan daftar tetangga untuk setiap node. Di kode ini, setiap orang adalah node dan setiap pertemanan adalah edge. `friends.get("ana")` memberikan array berisi teman-teman ana, jadi panjangnya 2.\n\nDi graph kamu bisa kembali ke tempat semula: dari ana ke budi, dan dari budi ke ana lagi. Jadi waktu menelusuri graph, ingat node mana yang sudah kamu datangi.',
       },
       {
-        title: "Satu induk atau banyak",
-        question: "Masing-masing ini bentuknya apa?",
+        title: "Tentukan datanya tree atau graph",
+        question:
+          "Tree juga termasuk graph, jadi pilih nama yang paling tepat. Mana yang tree, dan mana yang cuma graph?",
         groups: ["Tree", "Graph"],
         items: [
           {
             text: "File dan folder di laptopmu",
-            why: "Dari tiap file cuma ada satu jalan ke atas, dan di puncaknya ada satu folder",
+            why: "Setiap file ada di tepat satu folder, dan ada satu folder yang paling atas",
           },
           {
             text: "Halaman di sebuah situs yang saling menautkan",
-            why: "Satu halaman bisa ditautkan dari banyak halaman lain, dan tautannya bisa membawamu kembali ke awal",
+            why: "Banyak halaman bisa menautkan ke halaman yang sama, dan tautannya bisa membawamu kembali ke awal",
           },
           {
             text: "Turnamen di mana pemenang dua pertandingan bertemu di pertandingan berikutnya, sampai final",
-            why: "Tiap pertandingan mengarah ke tepat satu pertandingan berikutnya, dan semuanya berakhir di final",
+            why: "Setiap pertandingan mengarah ke tepat satu pertandingan berikutnya, dan semuanya berakhir di final",
           },
           {
             text: "Paket kode yang butuh paket lain, dan dua di antaranya butuh paket yang sama",
-            why: "Ada dua yang menunjuk ke paket itu, jadi jalan ke sana lebih dari satu",
+            why: "Dua paket menunjuk ke paket yang sama, jadi jalan ke sana lebih dari satu",
           },
           {
-            text: "Sebuah keluarga, dengan ibu dan ayah dari semua orang di dalamnya",
-            why: "Di atas tiap orang ada dua, dan sepupu yang menikah punya kakek yang sama",
+            text: "Sebuah keluarga, di mana setiap orang terhubung ke ibu dan ayahnya",
+            why: "Setiap orang punya dua orang tua, jadi jalan ke atasnya tidak cuma satu",
           },
           {
-            text: "Pertanyaan di menu telepon: tekan 1, lalu tekan 3, lalu tekan 2",
-            why: "Mulainya dari satu tempat, dan cuma ada satu jalan ke tiap pertanyaan",
+            text: "Menu waktu kamu menelepon bank: tekan 1, lalu 3, lalu 2",
+            why: "Semua orang mulai dari tempat yang sama, dan cuma ada satu jalan ke setiap pertanyaan",
           },
         ],
-        hint: "Bisa sampai ke tempat yang sama lewat dua jalan, atau berputar kembali ke awal?",
+        hint: "Apa semuanya punya tepat satu induk, atau ada yang bisa dicapai lewat lebih dari satu jalan?",
       },
       {
-        title: "Berteman itu dua arah",
+        title: "Buat graph dari pasangan nama",
         prompt:
-          "Aplikasinya menyimpan tiap pertemanan sebagai satu pasangan. `friends` punya array kosong untuk tiap orang. Isi dari `pairs`. Kalau ana kenal budi, budi juga kenal ana",
-        cases: ["yang kamu tanya cici"],
+          "Sebuah aplikasi menyimpan setiap pertemanan sebagai satu pasangan nama, `a` dan `b`. Isi `friends`, yang sudah punya array kosong untuk setiap orang: array setiap orang harus berisi nama teman-temannya. Pertemanan berlaku dua arah, jadi kalau ana teman budi, budi juga teman ana",
+        cases: ["yang dicari cici"],
         hints: [
-          "Satu pasangan mengubah dua daftar",
-          "friends.get(pair.a) itu daftar milik a. Siapa yang harus masuk ke situ? Dan daftar satunya milik siapa?",
-          "Untuk tiap pasangan, push pair.b ke daftar milik pair.a, dan pair.a ke daftar milik pair.b",
+          "Satu pasangan berarti teman baru untuk dua orang, jadi ada dua array yang berubah",
+          "friends.get(pair.a) adalah array milik orang a. Nama siapa yang harus masuk ke situ? Lalu array mana lagi yang harus berubah?",
+          "Untuk setiap pasangan, push pair.b ke array milik pair.a, dan pair.a ke array milik pair.b",
         ],
       },
       {
-        title: "Siapa saja yang dengar",
+        title: "Hitung semua yang mendengar rahasianya",
         prompt:
-          "Seseorang membocorkan rahasia, dan semua orang menceritakannya ke semua temannya. Akhirnya berapa orang yang tahu? Tulis yang terjadi untuk tiap `friend`: cuma yang belum dengar yang masuk ke `heard` dan ke tumpukan",
+          "Seseorang menceritakan rahasia ke semua temannya, dan setiap orang yang mendengarnya bercerita ke semua temannya juga. `spread` mengembalikan berapa orang yang akhirnya tahu, termasuk orang pertama. `heard` adalah Set berisi semua yang sudah tahu, dan `todo` adalah stack berisi orang yang belum bercerita. Tulis yang terjadi untuk setiap `friend`. Setiap orang mendengar dan bercerita cuma satu kali",
         cases: ["orangnya tidak punya teman"],
         hints: [
-          "Ana cerita ke budi, dan budi cerita ke semua temannya. Ana itu salah satunya",
-          "Tanya heard dulu. Orang yang sudah tahu tidak punya cerita baru",
-          "Kalau heard belum punya friend, tambahkan ke heard dan push ke todo",
+          "Ana bercerita ke budi, dan budi bercerita ke semua temannya. Ana salah satunya, tapi ana sudah tahu. Jadi apa yang harus terjadi?",
+          "Cek heard dulu. Orang yang sudah ada di situ sudah bercerita, atau sedang menunggu di todo",
+          "Kalau heard belum punya friend, tambahkan friend ke heard dan push ke todo",
         ],
       },
       {
-        title: "Lupa mengingat",
+        title: "Mengikuti link tanpa mengingat halaman",
         question:
-          "Sebuah program mengikuti tautan dari halaman ke halaman, tapi tidak mencatat halaman yang sudah dilihat. Beranda menautkan ke toko, dan toko menautkan balik ke beranda. Apa yang terjadi?",
+          "Sebuah program mengikuti link dari halaman ke halaman, tapi tidak mengingat halaman mana yang sudah dibuka. Beranda punya link ke toko, dan toko punya link kembali ke beranda. Apa yang terjadi?",
         options: [
-          "Dia membuka keduanya satu kali, lalu tidak ada yang baru lagi",
-          "Tokonya terlewat, karena dia masih sibuk dengan beranda",
-          "Dia tidak pernah berhenti",
+          "Keduanya dibuka satu kali, lalu berhenti karena tidak ada yang baru",
+          "Tokonya tidak pernah dibuka, karena berandanya belum selesai",
+          "Program itu bolak-balik di antara keduanya dan tidak pernah berhenti",
         ],
-        why: "Buat program itu, beranda selalu terlihat seperti halaman baru. Di tree kamu tidak bisa kembali ke tempat semula. Di graph bisa, jadi kamu butuh Set berisi yang sudah dilihat",
+        why: "Program itu tidak tahu kalau beranda sudah pernah dibuka, jadi beranda dibuka lagi, lalu toko, lalu beranda, tanpa akhir. Di tree itu tidak bisa terjadi, karena turun ke bawah tidak pernah membawamu kembali. Di graph bisa, jadi simpan Set berisi node yang sudah didatangi",
       },
     ],
   },
   "ring-by-ring": {
-    title: "Lingkaran demi lingkaran",
-    summary: "Temukan jalan dengan langkah paling sedikit",
+    title: "Mencari dengan breadth-first search",
+    summary: "Menemukan jalan dengan langkah paling sedikit di sebuah graph",
     blocks: [
       {
-        title: "Seperti tetesan air di kolam",
-        body: "Jalan keluar mana yang melewati paling sedikit ruangan? Maju lingkaran demi lingkaran. Pertama semua ruangan di sebelahmu, lalu semua ruangan di sebelah ruangan itu. Queue melakukannya dengan sendirinya: ruangan yang ketemu duluan dapat giliran duluan. Jadi waktu pertama kali sampai di sebuah ruangan, itu lewat jalan terpendek. Namanya breadth-first search, atau BFS.",
+        title: "Breadth-first search mendatangi yang terdekat dulu",
+        body: "Kamu mau mencari jalan keluar dari sarang semut yang melewati paling sedikit ruangan. Sarang itu sebuah graph: ruangannya node, dan terowongannya edge.\n\nBreadth-first search, atau BFS, mendatangi semua ruangan yang jaraknya 1 langkah dulu, lalu semua yang jaraknya 2 langkah, dan seterusnya. Urutan itu diatur oleh queue. Waktu sebuah ruangan dapat giliran, tetangganya masuk ke belakang antrean. Jadi semua ruangan dengan jarak 1 dapat giliran sebelum yang jaraknya 2.\n\nSetiap ruangan diberi angka waktu pertama kali dicapai, dan yang lebih dekat selalu duluan. Jadi angka itu adalah jarak terpendeknya. Di gambar ini, angkanya adalah jarak itu, dan garis merah di akhir adalah jalan keluar terpendek.",
       },
       {
-        title: "Berapa kali jabat tangan",
+        title: "Hitung langkah di antara dua orang",
         prompt:
-          "`steps` mengarah dari nama ke jarak orang itu dari titik awal. Tulis yang terjadi untuk tiap `friend`: yang belum punya angka diberi angka, satu lebih banyak dari angka orang yang sedang dapat giliran, lalu ikut antre",
+          "`distance` mengembalikan berapa pertemanan yang harus dilewati dari `start` sampai `goal`. `steps` adalah Map: key-nya nama, dan value-nya jarak orang itu dari `start`. `line` adalah queue-nya, dan `name` adalah orang yang sedang dapat giliran. Tulis yang terjadi untuk setiap `friend`: yang belum ada di `steps` diberi jarak lalu masuk ke antrean. Jaraknya 1 lebih banyak dari jarak `name`",
         cases: [
-          "orangnya sama",
-          "tidak ada jalan ke sana",
-          "ada jalan memutar dan ada jalan pendek",
+          "start dan goal-nya orang yang sama",
+          "kedua orangnya tidak terhubung",
+          "ada jalan yang panjang dan ada yang pendek",
         ],
         hints: [
-          "Ini mirip rahasia tadi, cuma sekarang kamu mencatat sudah sejauh apa",
-          "Sudah punya angka berarti sudah pernah dilihat. Dan angka barunya tergantung pada orang yang sedang dapat giliran",
-          "Kalau steps belum punya friend, isi friend dengan steps.get(name) + 1, lalu push friend ke line",
+          "Ini mirip menghitung siapa yang mendengar rahasia, cuma sekarang kamu juga menyimpan sejauh apa rahasianya berjalan",
+          "Orang yang sudah punya jarak berarti sudah dicapai lebih dulu, jadi biarkan saja. Untuk yang baru, cari tahu dulu jarak milik name",
+          "Kalau steps belum punya friend, simpan steps.get(name) + 1 untuk friend, lalu push friend ke line",
         ],
       },
       {
-        title: "Tumpukan, bukan antrean",
+        title: "Mencari dengan stack, bukan queue",
         question:
-          "Ada yang mengganti queue dengan stack, jadi yang diambil selalu yang terbaru. Sisanya sama. Apa yang jadi salah?",
+          "Ada yang mengganti queue dengan stack, jadi giliran berikutnya selalu untuk orang yang paling baru masuk. Kode yang lain tetap sama. Apa yang jadi salah?",
         options: [
-          "Ada orang yang bisa dapat angka terlalu besar",
-          "Tidak ada, karena semua teman dari semua teman tetap ditanya",
-          "Dia tidak pernah berhenti, karena tumpukannya tidak pernah kosong",
+          "Ada orang yang bisa dapat jarak terlalu besar",
+          "Tidak ada, karena semua teman dari semua teman tetap dapat giliran",
+          "Pencariannya tidak pernah berhenti, karena stack-nya tidak pernah kosong",
         ],
-        why: "Stack jalan terus dari yang terakhir ketemu, sementara yang lain menunggu. Temanmu sendiri tetap dapat angka 1. Tapi orang yang lebih jauh bisa tercapai lewat jalan memutar duluan, dan angka itulah yang dicatat. Kalau cuma mau tahu siapa saja yang bisa dicapai, stack boleh",
+        why: "Dengan stack, pencariannya lanjut dari orang yang terakhir ditemukan, sementara yang lain menunggu. Jadi seseorang bisa dicapai lewat jalan memutar duluan, dan jarak yang lebih panjang itulah yang disimpan. Cuma teman langsung dari start yang selalu dapat 1. Semua orang tetap tercapai, jadi stack boleh dipakai kalau kamu cuma mau tahu siapa saja yang terhubung",
       },
       {
-        title: "Jalannya sendiri",
+        title: "Cari jalan mundur dari tujuan",
         prompt:
-          "Sekarang kamu mau jalannya, bukan cuma panjangnya. Waktu mencari, `cameFrom` mencatat siapa yang pertama menemukan siapa. Ana itu titik awalnya, jadi dia datang dari `null`, yang artinya memang sengaja kosong. Mulai dari `goal`, push tiap nama ke `way`, dan berjalan mundur sampai tidak ada siapa-siapa lagi sebelumnya. Baris terakhir membaliknya",
-        cases: ["cuma satu langkah", "kamu sudah ada di sana"],
+          "Sekarang kamu mau jalannya, bukan cuma panjangnya. Selama pencarian, `cameFrom` menyimpan untuk setiap orang siapa yang pertama menemukannya. Ana adalah titik awalnya, jadi nilainya `null`, yang artinya tidak ada siapa-siapa sebelum dia. Tulis loop-nya: mulai dari `goal`, push setiap nama ke `way`, dan mundur sampai titik awalnya juga sudah masuk. Hasilnya nama dari tujuan ke titik awal, dan `way.reverse()` membalik urutannya",
+        cases: [
+          "jalannya cuma satu langkah",
+          "tujuannya sama dengan titik awal",
+        ],
         hints: [
-          "Kamu tidak tahu harus mundur berapa langkah, cuma tahu berhentinya di mana",
-          "cameFrom.get(here) itu orang sebelum ini. Catat dulu posisimu sekarang, baru pindah ke sana",
+          "Kamu tidak tahu harus mundur berapa langkah, cuma tahu kapan harus berhenti. Loop mana yang cocok untuk itu?",
+          "cameFrom.get(here) adalah orang sebelum here. Simpan dulu posisimu sekarang, baru pindah ke orang itu",
           "Selama here bukan null: push here ke way, lalu ubah here jadi cameFrom.get(here)",
         ],
       },
       {
-        title: "Di peta jalan",
+        title: "Breadth-first search di peta jalan",
         question:
-          "Cara ini kamu pakai untuk peta jalan. Satu jalan melewati 2 kota dan panjangnya 200 km. Jalan lain melewati 5 kota dan panjangnya 60 km. Mana yang ditemukan?",
+          "Kamu memakai breadth-first search di peta jalan, dengan kota sebagai node dan jalan sebagai edge. Satu rute melewati 2 kota dan panjangnya 200 km. Rute lain melewati 5 kota dan panjangnya 60 km. Mana yang ditemukan?",
         options: [
           "Yang 60 km, karena itu yang terpendek",
-          "Yang lewat 2 kota",
+          "Yang melewati 2 kota",
           "Dua-duanya, karena tujuannya sama",
         ],
-        why: "Di sini tiap hubungan dihitung satu langkah, panjang atau pendek. Itu pas untuk jabat tangan dan ruangan, tapi tidak untuk jalan. Jalan yang punya panjang butuh cara lain untuk memilih giliran berikutnya, dan itu ada di level Lanjutan",
+        why: "BFS menghitung setiap edge sebagai satu langkah, entah jalannya 5 km atau 100 km. Jadi yang ditemukan adalah rute dengan jalan paling sedikit, yaitu yang melewati 2 kota. Itu pas untuk pertemanan dan ruangan, tapi tidak untuk jalan. Di level Lanjutan ada pencarian yang menjumlahkan panjangnya",
       },
     ],
   },
   "checkpoint-intermediate": {
     title: "Peta museum",
-    summary: "Tunjukkan jalan terpendek melewati istana tua",
+    summary:
+      "Tunjukkan ke pengunjung museum jalan yang melewati paling sedikit ruangan",
     blocks: [
       {
-        title: "Tersesat di antara lukisan",
-        body: "Sebuah museum di istana tua punya 60 ruangan, dan pengunjungnya sering tersesat. Ana membuat peta untuk HP mereka. Yang dia punya cuma daftar pintu, dan dua ruangan yang dihubungkan tiap pintu. Aplikasinya harus menunjukkan jalan yang melewati paling sedikit ruangan, dan sayap gedung mana yang paling banyak isinya. Kamu membuatnya bagian demi bagian.",
+        title: "Pengunjung tersesat di museum",
+        body: "Sebuah museum di istana tua punya 60 ruangan, dan pengunjungnya sering tersesat. Ana membuat peta untuk HP mereka, tapi yang dia punya cuma daftar pintu. Untuk setiap pintu, tertulis dua ruangan yang dihubungkannya.\n\nAplikasinya butuh dua hal. Pertama, menunjukkan jalan ke ruangan mana pun lewat sesedikit mungkin ruangan. Kedua, menampilkan daftar sayap istana, mulai dari yang koleksinya paling banyak. Di checkpoint ini kamu menulis keduanya, satu function setiap kali. Di akhir, kamu menjelaskan ke rekan setim kenapa perubahan yang dia buat membuat orang jalan memutar.",
       },
       {
-        title: "Dari pintu ke ruangan",
+        title: "Ubah daftar pintu jadi peta ruangan",
         prompt:
-          "Tulis isi `roomsNextTo`. Hasilnya `Map` di mana tiap ruangan mengarah ke array berisi ruangan di sebelahnya. Pintu bisa dilewati dari dua arah, dan belum ada ruangan yang punya daftar",
-        cases: ["ada tiga ruangan yang melingkar"],
+          "Tulis isi `roomsNextTo`. Function ini menerima daftar pintu, dan setiap pintu menghubungkan ruangan `a` dan ruangan `b`. Isi `next`: key-nya ruangan, dan value-nya array berisi ruangan di sebelahnya, sesuai urutan pintunya. Pintu bisa dilewati dari dua arah. `next` awalnya kosong, jadi belum ada ruangan yang punya array",
+        cases: ["tiga ruangan terhubung melingkar"],
         hints: [
-          "Satu pintu itu kabar untuk dua ruangan",
-          "Sebelum bisa push ke daftar sebuah ruangan, daftarnya harus ada dulu. Itu berlaku untuk kedua sisi pintunya",
-          "Untuk tiap pintu: kalau next belum punya a atau b, isi dengan array kosong. Lalu push b ke daftar milik a, dan a ke daftar milik b",
+          "Satu pintu mengubah array milik dua ruangan",
+          "Sebelum bisa push ke array sebuah ruangan, array itu harus ada dulu. Itu berlaku untuk ruangan di kedua sisi pintunya",
+          "Untuk setiap pintu: kalau next belum punya a atau b, simpan array kosong untuk itu. Lalu push b ke array milik a, dan a ke array milik b",
         ],
       },
       {
-        title: "Cari di seluruh istana",
+        title: "Cari semua ruangan dari titik awal",
         prompt:
-          "Sekarang pencariannya, lingkaran demi lingkaran. `cameFrom` memberi tahu untuk tiap ruangan yang kamu capai, dari ruangan mana kamu pertama kali sampai ke situ. Ruangan awal datangnya dari `null`. Tulis yang terjadi setelah sebuah ruangan dapat giliran. `next` itu Map yang barusan kamu buat",
-        cases: ["ada ruangan yang tidak punya pintu"],
+          "Lengkapi `search`, supaya menemukan jalan dengan ruangan paling sedikit dari `start` ke setiap ruangan. `next` adalah Map dari soal sebelumnya. Di `cameFrom`, key-nya ruangan, dan value-nya ruangan asal waktu kamu pertama kali mencapainya. Untuk titik awal, value-nya `null`. `line` adalah queue-nya. Tulis yang terjadi waktu `room` dapat giliran",
+        cases: ["ada satu ruangan tanpa pintu"],
         hints: [
-          "Sebuah ruangan dapat giliran. Dari situ kamu bisa ke mana saja?",
-          "Sebagian ruangan itu sudah pernah kamu lihat, dan catatannya jangan diubah. Bagaimana cameFrom bisa memberi tahu itu?",
-          "Telusuri next.get(room). Kalau cameFrom belum punya ruangan itu, isi dengan room, lalu push ke line",
+          "Waktu sebuah ruangan dapat giliran, lihat semua ruangan yang bisa kamu datangi dari situ",
+          "Sebagian ruangan itu sudah pernah kamu capai, dan value-nya di cameFrom harus tetap. Bagaimana cameFrom bisa memberi tahu yang mana?",
+          "Telusuri next.get(room). Kalau cameFrom belum punya ruangan itu, simpan room sebagai value-nya, lalu push ruangan itu ke line",
         ],
       },
       {
-        title: "Tunjukkan jalannya",
+        title: "Tunjukkan jalan ke sebuah ruangan",
         prompt:
-          "Tulis isi `wayTo`: array berisi ruangan, dari awal sampai ke `goal`. Ruangan awal itu yang datangnya dari `null`. Kalau goal tidak pernah tercapai, kembalikan `no way`",
-        cases: ["kamu sudah ada di sana", "kamu mulai dari gerbang"],
+          "Tulis isi `wayTo`. Function ini menerima `cameFrom` hasil pencarianmu, dan mengembalikan array berisi ruangan yang dilewati, dari titik awal sampai `goal`, termasuk keduanya. Titik awal adalah ruangan yang value-nya `null`. Kalau pencariannya tidak pernah mencapai `goal`, kembalikan `no way`",
+        cases: ["tujuannya sama dengan titik awal", "titik awalnya gerbang"],
         hints: [
-          "Kamu cuma bisa berjalan mundur dari goal, satu ruangan setiap kali. Cek dulu apakah kamu bisa mulai",
-          "Jalan terus sampai here jadi null. Setelah itu urutannya terbalik, tapi array punya reverse",
-          "Kalau cameFrom tidak punya goal, return no way. Selama here bukan null: push here, lalu pindah ke cameFrom.get(here). Return way.reverse()",
+          "Kamu cuma bisa mundur dari goal, satu ruangan setiap kali. Cek dulu apakah goal memang ada di cameFrom",
+          "Terus mundur sampai here jadi null. Setelah itu urutan ruangannya terbalik, dan array punya method untuk itu",
+          "Kalau cameFrom tidak punya goal, return no way. Selama here bukan null: push here, lalu ubah here jadi cameFrom.get(here). Return way.reverse()",
         ],
       },
       {
-        title: "Isi satu sayap gedung",
+        title: "Hitung semua koleksi di satu sayap",
         prompt:
-          "Satu sayap berisi ruangan, ruangan berisi lemari, dan lemari bisa berisi kotak. Masing-masing punya jumlah `objects` sendiri dan daftar bernama `inside`. Tulis isi `countAll`: semua benda di dalamnya, sedalam apa pun",
+          "Satu sayap berisi ruangan, ruangan berisi lemari, dan lemari bisa berisi kotak. Masing-masing punya jumlah `objects` sendiri, dan array bernama `inside` berisi yang ada di dalamnya. Tulis isi `countAll`: kembalikan jumlah koleksi di `place` beserta semua yang ada di dalamnya, sedalam apa pun",
         cases: [
-          "lemarinya tidak berisi kotak",
+          "di dalamnya tidak ada apa-apa",
           "dalamnya sampai empat tingkat",
         ],
         hints: [
-          "Tiap bagian bentuknya sama dengan keseluruhannya: ada benda, dan ada bagian lagi",
-          "Kamu tidak perlu tahu sedalam apa. Biarkan tiap bagian menghitung dirinya, beserta semua di dalamnya",
-          "Mulai total dari place.objects. Untuk tiap bagian di place.inside, tambahkan countAll(part). Return total",
+          "Bentuk setiap bagian sama dengan keseluruhannya: jumlah koleksi, dan array berisi bagian-bagian lagi",
+          "Kamu tidak perlu tahu sedalam apa. Function mana yang bisa menghitung satu bagian beserta semua isinya?",
+          "Mulai total dari place.objects. Untuk setiap bagian di place.inside, tambahkan countAll(part). Return totalnya",
         ],
       },
       {
-        title: "Sayap paling penuh duluan",
+        title: "Taruh sayap yang paling penuh di depan",
         prompt:
-          "Layar pertama menampilkan sayap-sayap gedungnya, yang isinya paling banyak di atas. `countAll` itu buatanmu. Urutkan `wings` seperti itu",
-        cases: ["bendanya ada jauh di dalam"],
+          "Layar pertama aplikasi ini menampilkan daftar sayap. Urutkan `wings`, supaya sayap dengan koleksi paling banyak ada di depan dan yang paling sedikit di belakang. Semua yang ada di dalam sayapnya ikut dihitung. `countAll` dari soal sebelumnya sudah tersedia",
+        cases: ["sebagian besar koleksinya ada jauh di dalam"],
         hints: [
-          "sort butuh function yang bilang mana dari dua sayap yang duluan",
-          "Yang diterima dua sayap utuh. Angka apa yang kamu mau dari masing-masing? Dan kali ini yang terbesar harus duluan",
-          "Panggil wings.sort dengan function yang menerima a dan b, dan mengembalikan countAll(b) - countAll(a)",
+          "sort butuh function yang membandingkan dua sayap dan memberi tahu mana yang duluan",
+          "Function-mu menerima dua sayap utuh. Angka apa yang kamu butuhkan dari masing-masing? Dan kali ini angka terbesar harus duluan",
+          "Panggil wings.sort dengan function yang menerima a dan b lalu mengembalikan countAll(b) - countAll(a)",
         ],
       },
       {
-        title: "Jalan yang memutar",
+        title: "Jelaskan kenapa pengunjung jalan memutar",
         question:
-          "Rekan setimmu membaca kalau `shift` itu lambat, lalu mengubah pencarianmu: sekarang ruangan berikutnya diambil pakai `pop`, dari ujung antrean. Semua pengunjung tetap menemukan kafenya, tapi ada yang disuruh memutari separuh istana. Jelaskan apa yang terjadi, dan apa yang seharusnya dia lakukan.",
+          "Pencarianmu mengambil ruangan berikutnya dari depan queue pakai `shift`. Rekan setimmu membaca kalau `shift` itu lambat, lalu menggantinya dengan `pop`, yang mengambil ruangan dari belakang. Semua pengunjung tetap sampai ke kafe, tapi ada yang harus mengelilingi setengah istana. Jelaskan apa yang terjadi sekarang, dan apa yang seharusnya dilakukan rekan setimmu.",
         sample:
-          "Dengan pop, antreannya jadi tumpukan. Yang diambil ruangan yang terakhir ketemu, jadi dia menyusuri satu lorong sementara ruangan lain masih menunggu. Semua ruangan tetap tercapai, tapi yang dicatat itu jalan pertama yang ketemu, dan jalan itu bisa memutari separuh istana. Yang kamu butuhkan ruangan yang paling lama menunggu, karena dengan begitu kamu maju lingkaran demi lingkaran, dan jalan pertama ke sebuah ruangan itu yang melewati paling sedikit ruangan. Jadi ambil dari depan lagi. Istana ini cuma punya 60 ruangan, dan di situ shift tidak terasa. Kalau nanti antreannya benar-benar panjang, biarkan semuanya di tempatnya dan simpan angka untuk giliran siapa sekarang.",
+          "Dengan pop, queue-nya berubah jadi stack. Pencariannya selalu lanjut dari ruangan yang terakhir ditemukan, jadi satu jalan diikuti sampai ujung sementara ruangan lain masih menunggu. Semua ruangan memang tercapai, tapi yang disimpan adalah jalan pertama yang ditemukan, dan itu bisa memutar lewat setengah istana. Di sini kamu butuh queue, di mana ruangan yang paling lama menunggu dapat giliran duluan. Dengan begitu kamu mendatangi semua ruangan yang jaraknya 1 langkah, lalu semua yang jaraknya 2 langkah, dan seterusnya. Jadi jalan pertama yang ditemukan ke sebuah ruangan adalah yang melewati paling sedikit ruangan. Ambil lagi ruangan berikutnya dari depan. Istana ini cuma punya 60 ruangan, jadi geseran karena shift tidak akan terasa. Kalau nanti antreannya benar-benar panjang, biarkan ruangannya di array dan simpan slot ruangan berikutnya di variabel.",
       },
     ],
   },

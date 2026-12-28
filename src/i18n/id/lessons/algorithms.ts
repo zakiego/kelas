@@ -13,11 +13,11 @@ export const algorithms: LessonTexts["paths"]["algorithms"] = {
       needs: "JavaScript Dasar",
     },
     intermediate: {
-      goal: "menyelesaikan masalah dengan memilih bentuk yang pas untuk datanya",
+      goal: "memilih stack, queue, Map, tree, atau graph untuk sebuah masalah, dan mencari di dalamnya dengan sedikit langkah",
       needs: "Algoritma Dasar",
     },
     advanced: {
-      goal: "melihat kapan masalah baru sebenarnya masalah yang sudah kamu kenal, dan menyebutkan biaya tiap cara",
+      goal: "memilih algoritma yang cocok untuk masalah baru, dan menjelaskan biayanya",
       needs: "Algoritma Menengah",
     },
   },
