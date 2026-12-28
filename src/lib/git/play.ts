@@ -11,7 +11,15 @@ import {
   push,
   remote,
 } from "./remote"
-import { HOME, newRepo, newWorld, type Folder, type World } from "./repo"
+import { closeTo, isReal } from "./names"
+import {
+  copyWorld,
+  HOME,
+  newRepo,
+  newWorld,
+  type Folder,
+  type World,
+} from "./repo"
 import { commit, config, tag } from "./save"
 import { pattern, readLine, splitLines, type Command } from "./shell"
 import { stash } from "./stash"
@@ -52,6 +60,7 @@ const GIT: Record<string, (ctx: Ctx, args: string[]) => unknown> = {
   revert: (ctx, args) => pick(ctx, "revert", args),
   rm: removeFiles,
   show,
+  stage: add,
   stash,
   status,
   switch: switchTo,
@@ -59,49 +68,29 @@ const GIT: Record<string, (ctx: Ctx, args: string[]) => unknown> = {
 }
 export const GIT_COMMANDS = [...Object.keys(GIT), "clone", "init"].sort()
 
-// Real ones that this terminal doesn't have, so nobody thinks they made it up.
-const REAL =
-  "am apply archive bisect blame bundle describe difftool filter-branch format-patch fsck gc grep gui help lfs ls-files mergetool notes range-diff rerere rev-list rev-parse shortlog show-branch submodule subtree update-index whatchanged worktree cat-file hash-object maintenance sparse-checkout symbolic-ref update-ref for-each-ref ls-remote ls-tree".split(
-    " "
-  )
-
-// How many letters are off, to find the command someone meant.
-function off(a: string, b: string) {
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i)
-  for (let i = 1; i <= a.length; i++) {
-    const next = [i]
-    for (let j = 1; j <= b.length; j++)
-      next[j] = Math.min(
-        row[j] + 1,
-        next[j - 1] + 1,
-        row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
-      )
-    row = next
-  }
-  return row[b.length]
-}
-
 type Out = Pick<Ctx, "say" | "note">
 
 function runGit(world: World, folder: Folder, args: string[], out: Out) {
   const name = args.at(0)
   const rest = args.slice(1)
-  if (name === undefined) throw new Unknown("command", "git")
+  if (name === undefined) throw new Unknown("cant", "gitAlone")
   if (name === "--version" || name === "version")
     return out.say("git version 2.54.0")
   if (name.startsWith("-")) throw new Unknown("option", name, "git")
   if (name === "init") return init(world, folder, rest, out)
   if (name === "clone") return clone(world, rest, out.say)
-  if (REAL.includes(name)) throw new Unknown("command", `git ${name}`)
   if (!Object.hasOwn(GIT, name)) {
-    const close = GIT_COMMANDS.filter((c) => off(name, c) <= 2)
-      .sort((a, b) => off(name, a) - off(name, b))
-      .slice(0, 1)
+    if (isReal(name)) throw new Unknown("command", `git ${name}`)
+    const close = closeTo(name)
     throw new Stop(
       [
         `git: '${name}' is not a git command. See 'git --help'.`,
         ...(close.length
-          ? ["", "The most similar command is", ...close.map((c) => `\t${c}`)]
+          ? [
+              "",
+              `The most similar command${close.length > 1 ? "s are" : " is"}`,
+              ...close.map((c) => `\t${c}`),
+            ]
           : []),
       ],
       1
@@ -158,8 +147,14 @@ function write(folder: Folder, path: string, text: string, program: string) {
     throw new Stop([`${program}: ${path}: Is a directory`], 1)
   if (path.includes("/") && !isDir(folder, dirOf(path)))
     throw new Stop([`${program}: ${path}: No such file or directory`], 1)
+  if (!/^[\w./+@=-]+$/.test(path)) throw new Unknown("cant", "fileName")
+  if (text.length > MOST_TEXT || text.split("\n").length > MOST_LINES)
+    throw new Unknown("cant", "fileSize")
   folder.files.set(path, text)
 }
+// Comparing two files looks at every line of one next to every line of the other.
+const MOST_TEXT = 40_000
+const MOST_LINES = 800
 
 type Program = (
   world: World,
@@ -318,8 +313,9 @@ const EDITORS = ["nano", "vim", "vi", "code", "emacs", "pico", "subl", "open"]
 function spread(folder: Folder, { words, quoted }: Command) {
   return words.flatMap((word, i) => {
     if (!i || quoted[i] || !/[*?]/.test(word)) return [word]
+    const fits = pattern(word)
     const all = [...folder.files.keys(), ...folder.dirs].filter(
-      (p) => pattern(word).test(p) && (!p.startsWith(".") || word[0] === ".")
+      (p) => fits(p) && (!p.startsWith(".") || word[0] === ".")
     )
     return all.length ? [...new Set(all)].sort() : [word]
   })
@@ -373,16 +369,20 @@ export function runLine(world: World, typed: string): Answer {
     answer.notes.push(
       commands.is === "open"
         ? { key: "openQuote", args: [commands.quote] }
-        : {
-            key: commands.sign === "$" ? "dollar" : "sign",
-            args: [commands.sign],
-          }
+        : commands.is === "prompt"
+          ? { key: "prompt", args: [] }
+          : commands.is === "number"
+            ? { key: "number", args: [commands.sign] }
+            : {
+                key: commands.sign === "$" ? "dollar" : "sign",
+                args: [commands.sign],
+              }
     )
     return answer
   }
   if (!commands.length) return answer
   // What it doesn't know changes nothing, however far it got.
-  const before = structuredClone(world)
+  const before = copyWorld(world)
   const undo = () => void Object.assign(world, before)
   world.now += 60
   try {

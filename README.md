@@ -46,7 +46,7 @@ What to write is in [docs/CURRICULUM.md](docs/CURRICULUM.md), and how to write i
 
 Progress is saved as `path/lesson` with step numbers, in the browser, a cookie and the account. So a live lesson never gains a step, and `released.json` holds what's live so the check can tell. When a lesson moves or gets another slug, give it `was: ["old-path/old-lesson"]`: the old link redirects, and its progress stays under the first address. `src/lib/learner.ts` works out what's open, passed and next.
 
-The browser's copy has an owner (`src/lib/owner.ts`): the account's id, or nobody's. Anything personal you keep in the browser has to go in `handOver()` too, which clears it on sign-out and when another account signs in. The server only takes and gives steps when the browser says whose they are and that's the one signed in.
+The browser's copy has an owner (`src/lib/owner.ts`): the account's id, or nobody's. Anything personal you keep in the browser has to go in `handOver()` too, which clears it on sign-out and when another account signs in. The server only takes and gives steps when the browser says whose they are and that's the one signed in. It only takes steps of real lessons (`src/lib/real-steps.ts`), under any address a lesson has or had, and at most 60 saves a minute from one person. What it refuses stays in the browser and is tried again.
 
 Changing the words of an existing step means changing both files. Text outside the lessons (buttons, error messages) is in `src/i18n/en.ts` and `src/i18n/id/ui.ts`. Get it with `useUi()`.
 
@@ -57,7 +57,7 @@ Never import `src/lessons/all.ts` in the app, because it holds every lesson. `sc
 - An outline per language: titles, summaries, minutes and step counts. Every page has it, through `useLessons()`.
 - One file per level and language with the steps, the colors of the code and the figures that level uses. A lesson page loads it in `beforeLoad` with `loadSteps()`, and reads it with `stepsOf()`.
 
-A figure lives in a file in `src/components/lesson/figures/`, with its name in `names.ts` and its words in `words/`, in both languages. Give a new level a file of its own, so others don't download it.
+A figure lives in a file in `src/components/lesson/figures/`, with its name in `names.ts` and its words in `words/`, in both languages. A name exists only once over all files, and the lesson check and the build refuse a second one. Give a new level a file of its own, so others don't download it.
 
 Progress is mirrored in the `kelas_progress` cookie, so the server can render it. A cookie can't be over 4 KB, so a lesson is four characters in it, worked out from its key. 300 lessons take about 2 KB. `pnpm check:lessons` fails when two lessons get the same four.
 
