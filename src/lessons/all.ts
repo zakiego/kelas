@@ -9,6 +9,7 @@ import {
 } from "@/i18n/lesson-text"
 import { algorithms } from "./paths/algorithms"
 import { auth } from "./paths/auth"
+import { git } from "./paths/git"
 import { go } from "./paths/go"
 import { hashTables } from "./paths/hash-tables"
 import { hashing } from "./paths/hashing"
@@ -34,6 +35,7 @@ const paths = [
   javascript,
   python,
   howTheWebWorks,
+  git,
   sql,
   typescript,
   react,

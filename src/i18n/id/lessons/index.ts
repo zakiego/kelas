@@ -1,6 +1,7 @@
 import type { LessonTexts } from "@/lessons/all"
 import { algorithms } from "./algorithms"
 import { auth } from "./auth"
+import { git } from "./git"
 import { go } from "./go"
 import { hashTables } from "./hash-tables"
 import { hashing } from "./hashing"
@@ -89,6 +90,7 @@ export const lessons: LessonTexts = {
   paths: {
     javascript,
     python,
+    git,
     sql,
     "how-the-web-works": howTheWebWorks,
     typescript,

@@ -45,6 +45,7 @@ export const FIGURES = {
     "permission",
   ],
   shop: ["photos", "price-stamp"],
+  jars: ["jars", "tray", "old-key", "labels", "two-roofs"],
   steps: ["pots", "floors", "guard", "halves", "shafts"],
   shapes: ["brackets", "line", "rooms", "door", "rounds", "rings"],
 } as const
