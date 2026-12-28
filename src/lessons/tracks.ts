@@ -106,6 +106,7 @@ export const tracks = [
         parts: [
           { path: "auth", levels: ["advanced"] },
           { path: "log-in-with-another-site" },
+          { path: "passkeys" },
         ],
       },
     ],

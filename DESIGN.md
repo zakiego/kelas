@@ -102,11 +102,13 @@ Glossary, the same in every path:
 | pile, group (of GROUP BY) | tumpukan, kelompok |
 | order, customer, stock (of the bookshop) | pesanan, pelanggan, stok |
 | rows a query gives | hasil |
+| stamp, its mark, a picture of it (a passkey) | cap, bekas cap, gambarnya |
+| way back in (recovery) | jalan masuk cadangan |
 | pile (a stack), line (a queue) | tumpukan, antrean |
 | recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
 | ring (of a search) | lingkaran |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -467,6 +469,12 @@ Code and what it prints stay in English, comments in code are translated. When a
   - One idea each: the same truck finds a plank somebody replaced, a lamp that's green because it was never connected, a barrier that's right about 3 and 30 tons and wrong about exactly 10, an inspector who steps on every plank with a blindfold, and a list of planks that's worth nothing once the bridge is steel.
   - A check mark is always a result. So the inspector leaves footprints, not check marks, on the planks he only stepped on.
   - A fresh reader saw only the pictures, without captions, and got the idea of all five. After that the hammer got a builder, the plug and the crack got bigger, the boards got a post or a hand, and the list of planks ends up in the river.
+- 2026-12-28, passkey scenes: three drawn scenes on the street of the auth world, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The street, its stalls and the browser on his feet are in `auth-street.tsx` now, shared with the scenes about logging in with another site.
+  - One idea each: a stamp in a phone and a picture of its mark at the shop, a number on the bank's board that's only good today, and a cabinet with a drawer for every site's name. Ana's mark is a cat, so anyone sees when a mark isn't hers.
+  - Facts the drawings must keep: the site never gets the stamp, only the picture. The thief's copy of a signed slip has Ana's real mark, only the number is old. The copy of the bank passes on a real number, and what stops it is the name, never Ana. No drawer opens for a name that isn't on it.
+  - The copy of the bank has a cardboard clerk with the thief behind him, or it looks like Ana is blind.
+  - A fresh reader saw only the pictures and got the idea of all three. After that the marks got bigger, and the slips visibly come from the phone and go through the copy.
 - 2026-12-28, a component you can use: React steps show the learner's component next to the code, and it reacts to their own finger. The orchestrator thread asked for that ("Learners should also see and use their component"). How it looks and works is the agent's pick, not Zaki's.
   - It's a card called "Your page", under the task on a desktop and under the output on a phone, so it's in sight after Run. Its height is fixed from the start and says Press Run, so nothing moves. Restart gives the component a new life.
   - Learners write no CSS here, so plain tags look like a finished app: blue buttons, soft rows, a thick orange ring for the focus. That's in `live-css.ts`, for every React step.

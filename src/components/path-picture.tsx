@@ -921,6 +921,74 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // Two keys that belong together: one stays in the phone, the other goes out.
+  passkeys: {
+    hue: 105,
+    scene: (
+      <>
+        <rect x={62} y={34} width={112} height={192} rx={22} className={ink} />
+        <rect
+          x={72}
+          y={50}
+          width={92}
+          height={160}
+          rx={12}
+          className="fill-card"
+        />
+        <g transform="translate(118 122) rotate(90)">
+          <Key x={-4} y={0} s={1.25} />
+        </g>
+        <path
+          d="M192 130h34m-10-10 10 10-10 10"
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+        <rect
+          x={246}
+          y={72}
+          width={96}
+          height={116}
+          rx={14}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <g
+          transform="translate(294 126) rotate(90)"
+          strokeWidth={5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="1 9"
+          className={line}
+        >
+          <circle cx={-20} cy={0} r={13} />
+          <path d="M-6 0H30M18 0v11M30 0v13" />
+        </g>
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={5} y={6} width={20} height={36} rx={5.5} className={ink} />
+        <rect
+          x={9}
+          y={11}
+          width={12}
+          height={24}
+          rx={2.5}
+          className="fill-card"
+        />
+        <circle cx={35} cy={19} r={6} className={mid} />
+        <path
+          d="M35 25v15M35 33h5M35 39h5"
+          strokeWidth={3}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+      </>
+    ),
+  },
+
   // One loop, three times around.
   go: {
     hue: 220,
