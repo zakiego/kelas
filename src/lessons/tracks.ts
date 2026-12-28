@@ -169,7 +169,7 @@ export const tracks = [
       },
       {
         title: "Learn from examples",
-        parts: [{ path: "machine-learning" }],
+        parts: [{ path: "machine-learning", levels: ["basic"] }],
       },
       // The path after it is written in JavaScript.
       {
@@ -191,6 +191,10 @@ export const tracks = [
       {
         title: "Write Python for data",
         parts: [{ path: "python", levels: ["intermediate"] }],
+      },
+      {
+        title: "Trust the numbers",
+        parts: [{ path: "machine-learning", levels: ["intermediate"] }],
       },
     ],
   },
