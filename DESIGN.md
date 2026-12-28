@@ -631,3 +631,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Guest book: the burglar stays in the book, also in the last picture. Escaping happens on the way into the page, never in what's saved.
   - Curtain: it only hangs there for Zed. In the end it's gone, because the clerk at the door is what stops him.
   - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that the red writing came, the burglar holds a mask of Ana's face, and the sign at the empty cage is struck through.
+- 2026-12-28, scenes for Web attacks Intermediate: three more in the shelter, in `damage-scenes.tsx`. The agent's pick, not Zaki's.
+  - Guest list: the browser is the helper with a window for a head, as in the auth scenes. The hole in the page stays open in every picture, also in the last one, because a policy doesn't close it. The list has a tag that says server, or it looks like the browser made it up.
+  - Messenger: the wall stops Zed and the slot doesn't, because the server lives inside. What it finds goes back out to Zed, as a gold key.
+  - New cook: the good way comes first, the new box waits shut. Then comes what happens when nobody looks. The other way around it seemed as if stolen keys come back.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that the guard got a cap, the burglar in the page a warning sign instead of a cross, and the order of the cook changed.
