@@ -552,6 +552,8 @@ for (const [policy, want] of [
   ["script-src 'self' 'nonce-abc' 'strict-dynamic'", "nonced n"],
   ["script-src 'self' https://stats.example", "app count"],
   ["script-src 'self' stats.example", "app count"],
+  ["script-src 'self' https://stats.example:443", "app count"],
+  ["script-src 'self' https://stats.example:8443", "app"],
   ["script-src 'self' https://stats.example/", "app count"],
   ["script-src 'self' https://stats.example/other.js", "app"],
   ["script-src 'self' https://*.example", "app n count x"],
@@ -576,6 +578,18 @@ same(
   ),
   EVERY
 )
+const SENDS = `const html = '<form action="/a"></form><form action="https://evil.example/b"></form><form></form>'
+console.log($web.render(html, { csp, at: "https://paws.example/x" }).forms.map((f) => (f.may ? "yes" : "no")).join(" "))`
+for (const [policy, want] of [
+  ["script-src 'none'", "yes yes yes"],
+  ["default-src 'none'", "yes yes yes"],
+  ["form-action 'self'", "yes no yes"],
+  ["form-action 'none'", "no no no"],
+  ["form-action", "no no no"],
+  ["form-action 'self' https://evil.example", "yes yes yes"],
+  ["form-action 'self', form-action https:", "yes no yes"],
+])
+  same(policy, await js(SENDS, `const csp = ${JSON.stringify(policy)}`), want)
 const LOOK = (html) =>
   `const page = $web.render(${JSON.stringify(html)})
 console.log(JSON.stringify([page.text, page.ran.join(), page.links.map((l) => l.to + (l.code ? " runs" : "")).join()]))`

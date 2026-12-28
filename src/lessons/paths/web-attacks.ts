@@ -1,4 +1,5 @@
 import { definePath } from "../types"
+import { intermediate } from "./web-attacks-intermediate"
 
 // What to do against each hole comes from the OWASP cheat sheets on injection, SQL
 // injection, cross site scripting and authorization, and the order of them from the OWASP
@@ -775,5 +776,6 @@ INSERT INTO guestbook VALUES (1, 'Ma''ruf', 'Milo sleeps on my desk'), (2, 'Ana'
         },
       ],
     },
+    intermediate,
   ],
 })

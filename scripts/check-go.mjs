@@ -65,6 +65,16 @@ func two() (int, error)  { return 1, nil }
 `
 // Code in main, what Go has to say, a part of our sentence, and what's above main.
 const MISTAKES = [
+  ["\tconst n = 1\n\tn = 2", "neither addressable", "is a const"],
+  ['\ts := fmt.Printf("%d", 1)\n\tfmt.Println(s)', "mismatch", "Sprintf"],
+  ["\tvar n := 1\n\tfmt.Println(n)", "unexpected :=", "without var"],
+  ["\tif n = 1; n > 0 {\n\t}", "undefined: n", ":= makes it"],
+  ["\tfor _, n = range []int{1} {\n\t}", "undefined: n", ":= makes it"],
+  ["\tfor {\n\t\tif true break\n\t}", "expected {", "always wants"],
+  ["\tswitch 1 {\n\tcase 1\n\t}", "expected :", "ends with a :"],
+  ["\tif false {\n\t} elseif true {\n\t}", "elseif", "two words"],
+  ["\tm := []int\n\tfmt.Println(m)", "not an expression", "only the type"],
+  ["\tgo func() { fmt.Println(1) }", "must be function call", "at the end"],
   ["\tx := 5", "declared and not used: x", "nothing reads it"],
   ["\tconsole.log(1)", "undefined: console", "fmt.Println"],
   ["\tlet x = 1", "syntax error", "no let"],
@@ -80,16 +90,11 @@ const MISTAKES = [
   ["\tn := 1\n\tf := 1.5\n\tfmt.Println(n * f)", "mismatched", "float64(n)"],
   ["\tn := 1\n\tif n {\n\t}", "non-boolean condition", "Only true or false"],
   ["\tn := 1\n\tn := 2\n\tfmt.Println(n)", "no new var", "without the colon"],
-  [
-    "\tn := two()\n\tfmt.Println(n)",
-    "assignment mismatch",
-    "room for 1",
-    TYPES,
-  ],
+  ["\tn := two()\n\tfmt.Println(n)", "assignment mismatch", "take both", TYPES],
   [
     "\tvar s Shape = Box{1}\n\tfmt.Println(s)",
     "pointer rec",
-    "Put an &",
+    "put an &",
     TYPES,
   ],
   ["\tvar s Shape = 5\n\tfmt.Println(s)", "missing method", "asks for", TYPES],
@@ -174,6 +179,41 @@ const WHOLE = [
     "in front of the method",
   ],
   [withFunc("func f(n &int) int { return 1 }"), "unexpected &", "has a star"],
+  [withFunc("func f(n number) int { return 1 }"), "undefined", "type int"],
+  [withFunc("func f(n int) text { return 1 }"), "undefined", "type string"],
+  [withFunc("func f(n int[]) int { return 1 }"), "unexpected ]", "[]int"],
+  [withFunc("func f([]int n) int { return 1 }"), "unexpected", "n []int"],
+  [
+    withFunc("func f(n int) int bool { return n, true }"),
+    "unexpected name bool",
+    "(int, bool)",
+  ],
+  [
+    withFunc("func f(n int) (int, bool) { \n\treturn (n, true)\n}"),
+    "unexpected comma",
+    "without ( )",
+  ],
+  [
+    withFunc(
+      "type A interface {\n\tfunc B() int\n}\n\nfunc f(n int) int { return n }"
+    ),
+    "expected (",
+    "no word func",
+  ],
+  [
+    withFunc(
+      "type A interface{ B() }\n\nfunc g(a *A) { a.B() }\n\nfunc f(n int) int { return n }"
+    ),
+    "pointer to interface",
+    "need a star",
+  ],
+  [
+    withFunc(
+      "func g() int { return 1 }\n\nfunc f(n int) int { n = g; return n }"
+    ),
+    "as int value",
+    "Call it first",
+  ],
   [
     withFunc("func g(n *int) {}\n\nfunc f(n int) int { g(n); return n }"),
     "*int",
@@ -259,7 +299,10 @@ const CRASHES = [
   ["\tvar x any = 1\n\tfmt.Println(x.(string))", "panic", "two results"],
   ["\tc := make(chan int)\n\tclose(c)\n\tc <- 1", "panic", "closed this"],
   ["\tc := make(chan int)\n\tclose(c)\n\tclose(c)", "panic", "closed once"],
-  ["\tc := make(chan int)\n\tc <- 1", "deadlock", "Every goroutine"],
+  ["\tc := make(chan int)\n\tc <- 1", "deadlock", "nobody left who takes"],
+  ["\tc := make(chan int)\n\tfmt.Println(<-c)", "deadlock", "who sends it"],
+  ["\tc := make(chan int)\n\tfor range c {\n\t}", "deadlock", "nobody closes"],
+  ["\tselect {}", "deadlock", "Every goroutine"],
   [
     "\tvar f func(int) int\n\tf = func(n int) int { return f(n+1) + 1 }\n\tfmt.Println(f(0))",
     "stack",

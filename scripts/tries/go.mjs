@@ -1,6 +1,6 @@
-// Other answers to the steps of Learn Go. Every right one has to pass and every wrong one
-// has to be refused. Most come from the release audit of 2026-12-28, where the stand-in
-// Kelas had before real Go got many of them wrong.
+// Other answers to the steps of Go Basic. Every right one has to pass and every wrong one
+// has to be refused. Those of the first three lessons come from the release audit of
+// 2026-12-28, where the stand-in Kelas had before real Go got many of them wrong.
 const answers = {
   "hello step 3": {
     right: [
@@ -95,6 +95,251 @@ const answers = {
       "total = sum(nums)",
     ],
   },
+  "until step 3": {
+    right: [
+      "for ; jar < price; weeks++ {\n\tjar += weekly\n}",
+      "for {\n\tif jar >= price {\n\t\tbreak\n\t}\n\tjar = jar + weekly\n\tweeks = weeks + 1\n}",
+      "for weeks = 0; jar < price; weeks++ {\n\tjar += weekly\n}",
+      "for !(jar >= price) {\n\tweeks++\n\tjar += weekly\n}",
+    ],
+    wrong: [
+      "for jar <= price {\n\tjar += weekly\n\tweeks++\n}",
+      "while jar < price {\n\tjar += weekly\n\tweeks++\n}",
+      "weeks = price / weekly\njar = price",
+      "for jar < price {\n\tjar += weekly\n}\nweeks++",
+      "for jar < price {\n\tweeks++\n}",
+      "for jar := 0; jar < price; jar += weekly {\n\tweeks++\n}",
+      "weeks = 5\n_ = price\n_ = weekly\n_ = jar",
+    ],
+  },
+  "until step 4": {
+    right: [
+      "for _, g := range groups {\n\tif seated+g <= 40 {\n\t\tseated += g\n\t} else {\n\t\tbreak\n\t}\n}",
+      "for i := 0; i < len(groups) && seated+groups[i] <= 40; i++ {\n\tseated += groups[i]\n}",
+      "for _, g := range groups {\n\tseated += g\n\tif seated > 40 {\n\t\tseated -= g\n\t\tbreak\n\t}\n}",
+      "seats := 40\nfor _, g := range groups {\n\tif g > seats-seated {\n\t\tbreak\n\t}\n\tseated = seated + g\n}",
+    ],
+    wrong: [
+      "for _, g := range groups {\n\tif seated >= 30 {\n\t\tbreak\n\t}\n\tseated += g\n}",
+      "for _, g := range groups[:2] {\n\tseated += g\n}",
+      "for _, g := range groups {\n\tif seated+g > 40 {\n\t\tcontinue\n\t}\n\tseated += g\n}",
+      "for _, g := range groups {\n\tif seated+g <= 40 {\n\t\tseated += g\n\t}\n}",
+      "for _, g := range groups {\n\tseated += g\n\tif seated > 40 {\n\t\tbreak\n\t}\n}",
+      "for _, g := range groups {\n\tif seated+g >= 40 {\n\t\tbreak\n\t}\n\tseated += g\n}",
+      "for _, g := range groups {\n\tif seated > 40 {\n\t\tbreak\n\t}\n\tseated += g\n}",
+      "seated = groups[0] + groups[1]",
+    ],
+  },
+  "decisions step 3": {
+    right: [
+      'if score < 50 {\n\tfmt.Println("Again")\n} else if score < 80 {\n\tfmt.Println("Passed")\n} else {\n\tfmt.Println("Great")\n}',
+      'word := "Again"\nif score >= 50 {\n\tword = "Passed"\n}\nif score >= 80 {\n\tword = "Great"\n}\nfmt.Println(word)',
+      'switch {\ncase score >= 80:\n\tfmt.Println("Great")\ncase score >= 50:\n\tfmt.Println("Passed")\ndefault:\n\tfmt.Println("Again")\n}',
+      'if (score >= 80) {\n\tfmt.Println("Great")\n} else if (score >= 50) {\n\tfmt.Println("Passed")\n} else {\n\tfmt.Println("Again")\n}',
+    ],
+    wrong: [
+      'if score > 80 {\n\tfmt.Println("Great")\n} else if score > 50 {\n\tfmt.Println("Passed")\n} else {\n\tfmt.Println("Again")\n}',
+      'if score >= 80 {\n\tfmt.Println("Great")\n}\nif score >= 50 {\n\tfmt.Println("Passed")\n} else {\n\tfmt.Println("Again")\n}',
+      'if score >= 80 {\n\tfmt.Println("Great")\n}\nelse if score >= 50 {\n\tfmt.Println("Passed")\n}\nelse {\n\tfmt.Println("Again")\n}',
+      'if score >= 50 {\n\tfmt.Println("Passed")\n} else if score >= 80 {\n\tfmt.Println("Great")\n} else {\n\tfmt.Println("Again")\n}',
+      'score >= 80 ? fmt.Println("Great") : fmt.Println("Passed")',
+      'if (score >= 80)\n\tfmt.Println("Great")',
+    ],
+  },
+  "decisions step 5": {
+    right: [
+      'if paid >= price {\n\tfmt.Println("Change", paid-price)\n} else {\n\tfmt.Println("Missing", price-paid)\n}',
+      'left := paid - price\nif left < 0 {\n\tfmt.Println("Missing", -left)\n} else {\n\tfmt.Println("Change", left)\n}',
+      'if missing := price - paid; missing > 0 {\n\tfmt.Println("Missing", missing)\n} else {\n\tfmt.Println("Change", -missing)\n}',
+    ],
+    wrong: [
+      'change := paid - price\nif change >= 0 {\n\tfmt.Println("Change", change)\n} else {\n\tfmt.Println("Missing", -change)\n}',
+      'if change := paid - price; change > 0 {\n\tfmt.Println("Change", change)\n} else {\n\tfmt.Println("Missing", -change)\n}',
+      'if change := paid - price; change >= 0 {\n\tfmt.Println("Change", change)\n} else {\n\tfmt.Println("Missing", change)\n}',
+      'if change := paid - price {\n\tfmt.Println("Change", change)\n}',
+      'if (change := paid - price; change >= 0) {\n\tfmt.Println("Change", change)\n}',
+      'fmt.Println("Change", paid-price)',
+    ],
+  },
+  "switch step 3": {
+    right: [
+      'if kind == "car" || kind == "van" {\n\tprice = 5\n} else if kind == "motorbike" {\n\tprice = 2\n} else if kind == "bike" {\n\tprice = 0\n}',
+      'switch kind {\ncase "car":\n\tprice = 5\ncase "van":\n\tprice = 5\ncase "motorbike":\n\tprice = 2\ncase "bike":\n\tprice = 0\ndefault:\n\tprice = 10\n}',
+      'switch {\ncase kind == "car", kind == "van":\n\tprice = 5\ncase kind == "motorbike":\n\tprice = 2\ncase kind == "bike":\n\tprice = 0\n}',
+      'switch kind {\ncase "car":\n\tfallthrough\ncase "van":\n\tprice = 5\ncase "motorbike":\n\tprice = 2\ncase "bike":\n\tprice = 0\n}',
+      'switch kind {\ncase "car", "van":\n\tprice = 5\n\tbreak\ncase "motorbike":\n\tprice = 2\n\tbreak\ncase "bike":\n\tprice = 0\n}',
+    ],
+    wrong: [
+      'switch kind {\ncase "car":\ncase "van":\n\tprice = 5\ncase "motorbike":\n\tprice = 2\ncase "bike":\n\tprice = 0\n}',
+      'switch kind {\ncase "car", "van":\n\tprice := 5\ncase "motorbike":\n\tprice := 2\ncase "bike":\n\tprice := 0\n}',
+      'switch kind {\ncase "car" || "van":\n\tprice = 5\n}',
+      'switch (kind) {\n\tcase "van": price = 5; break;\n}',
+      'switch kind {\ncase "car", "van":\n\tprice = 5\ncase "motorbike":\n\tprice = 2\ndefault:\n\tprice = 0\n}',
+      "price = 5",
+    ],
+  },
+  "numbers step 3": {
+    right: [
+      "var total float64 = price * float64(cups)",
+      "total := 0.0\nfor range cups {\n\ttotal += price\n}",
+      "amount := float64(cups)\ntotal := amount * price",
+    ],
+    wrong: [
+      "total := cups * price",
+      "total := cups * int(price)",
+      "total := float64(cups * price)",
+      "total := float64(cups) + price",
+      "total := 7.5\n_ = cups\n_ = price",
+      "total = float64(cups) * price",
+    ],
+  },
+  "numbers step 4": {
+    right: [
+      "average := float64(total) / float64(days) * 1",
+      "t, d := float64(total), float64(days)\naverage := t / d",
+      "var average float64\naverage = float64(total)\naverage /= float64(days)",
+    ],
+    wrong: [
+      "average := total / days",
+      "average := float64(total / days)",
+      "average := float64(total) / days",
+      "var average float64 = total / days",
+      "average := total / float64(days)",
+      "average := 8.5\n_ = total\n_ = days",
+    ],
+  },
+  "numbers step 6": {
+    right: [
+      'h := minutes / 60\nm := minutes - h*60\nfmt.Println(h, "h", m, "min")',
+      'fmt.Printf("%d h %d min\\n", minutes/60, minutes%60)',
+      'hours := 0\nfor minutes >= 60 {\n\thours++\n\tminutes -= 60\n}\nfmt.Println(hours, "h", minutes, "min")',
+    ],
+    wrong: [
+      'fmt.Println(minutes/60, "h", minutes, "min")',
+      'fmt.Println(minutes%60, "h", minutes/60, "min")',
+      'fmt.Println(float64(minutes)/60, "h", minutes%60, "min")',
+      'fmt.Println("2 h 15 min")',
+      'fmt.Println("2 h 15 min", minutes)',
+      'fmt.Println(minutes/60 + "h" + minutes%60 + "min")',
+    ],
+  },
+  "printf step 2": {
+    right: [
+      'fmt.Println(fmt.Sprintf("%d x %s = $%.2f", cups, item, float64(cups)*price))',
+      'total := float64(cups) * price\nfmt.Printf("%v x %v = $%.2f", cups, item, total)',
+      'fmt.Print(cups, " x ", item, " = $")\nfmt.Printf("%.2f\\n", price*float64(cups))',
+    ],
+    wrong: [
+      'fmt.Println(cups, "x", item, "= $", float64(cups)*price)',
+      'fmt.Printf("%d x %s = $%.2f\\n", item, cups, float64(cups)*price)',
+      'fmt.Printf("%d x %s = $%.2f\\n", cups, item, cups*price)',
+      'fmt.Printf("%d x %s = $%.2f\\n", cups, item, price)',
+      'fmt.Printf("%d x %s = $%v\\n", cups, item, float64(cups)*price)',
+      'fmt.Printf("${cups} x ${item} = $7.50")',
+      'fmt.Println("%d x %s = $%.2f", cups, item, float64(cups)*price)',
+    ],
+  },
+  "printf step 5": {
+    right: [
+      'name := fmt.Sprint(place, "-", i, ".jpg")',
+      'name := place + "-" + strconv.Itoa(i) + ".jpg"',
+      'var name string = fmt.Sprintf("%v-%v.jpg", place, i)',
+    ],
+    wrong: [
+      'name := fmt.Printf("%s-%d.jpg", place, i)',
+      'name := place + "-" + i + ".jpg"',
+      'name := fmt.Sprintf("%s-%d.jpg", i, place)',
+      'name := "beach-1.jpg"',
+      'name := fmt.Sprintf("%s-%d.jpg", place, i-1)',
+      'name = fmt.Sprintf("%s-%d.jpg", place, i)',
+      'name := place + "-" + string(rune(i)) + ".jpg"',
+    ],
+  },
+  "functions step 2": {
+    right: [
+      "func double(x int) int { return x + x }",
+      "func double(n int) (result int) {\n\tresult = 2 * n\n\treturn\n}",
+      "var double = func(n int) int { return n * 2 }",
+    ],
+    wrong: [
+      "func double(n float64) float64 {\n\treturn n * 2\n}",
+      "func double(n) {\n\treturn n * 2\n}",
+      "func double(n int) {\n\treturn n * 2\n}",
+      "func double(n int) int {\n\tfmt.Println(n * 2)\n}",
+      "function double(n) { return n * 2 }",
+      "func double(int n) int {\n\treturn n * 2\n}",
+      "func double(n int) int {\n\treturn n * n\n}",
+      "func double(n int): int {\n\treturn n * 2\n}",
+      "double := func(n int) int { return n * 2 }",
+    ],
+  },
+  "functions step 3": {
+    right: [
+      "func ticket(age int) int {\n\tif age >= 12 {\n\t\treturn 9\n\t}\n\treturn 5\n}",
+      "func ticket(age int) int {\n\tif age < 12 {\n\t\treturn 5\n\t} else {\n\t\treturn 9\n\t}\n}",
+      "func ticket(age int) int {\n\tprice := 9\n\tif age < 12 {\n\t\tprice = 5\n\t}\n\treturn price\n}",
+      "func ticket(age int) int {\n\tswitch {\n\tcase age < 12:\n\t\treturn 5\n\tdefault:\n\t\treturn 9\n\t}\n}",
+    ],
+    wrong: [
+      'func ticket(age int) string {\n\tif age < 12 {\n\t\treturn "5"\n\t}\n\treturn "9"\n}',
+      "func ticket(age int) int {\n\tif age <= 12 {\n\t\treturn 5\n\t}\n\treturn 9\n}",
+      "func ticket(age int) int {\n\tif age < 12 {\n\t\treturn 5\n\t} else if age >= 12 {\n\t\treturn 9\n\t}\n}",
+      "func ticket(age int) int {\n\tprice := 9\n\tif age < 12 {\n\t\tprice := 5\n\t}\n\treturn price\n}",
+      "func ticket(age int) {\n\tif age < 12 {\n\t\tfmt.Println(5)\n\t}\n\tfmt.Println(9)\n}",
+      "func ticket(age int) int {\n\treturn age < 12 ? 5 : 9\n}",
+    ],
+  },
+  "functions step 6": {
+    right: [
+      "func highest(nums []int) (top int) {\n\ttop = nums[0]\n\tfor _, n := range nums {\n\t\ttop = max(top, n)\n\t}\n\treturn\n}",
+      "func highest(list []int) int {\n\tbest := list[0]\n\tfor i := 1; i < len(list); i++ {\n\t\tif list[i] > best {\n\t\t\tbest = list[i]\n\t\t}\n\t}\n\treturn best\n}",
+      "func highest(nums []int) int {\n\treturn slices.Max(nums)\n}",
+      "func highest(nums []int) int {\n\tat := 0\n\tfor i, n := range nums {\n\t\tif n >= nums[at] {\n\t\t\tat = i\n\t\t}\n\t}\n\treturn nums[at]\n}",
+      "func highest(nums []int) int {\n\tslices.Sort(nums)\n\treturn nums[len(nums)-1]\n}",
+    ],
+    wrong: [
+      "func highest(nums []int) int {\n\ttop := 0\n\tfor _, n := range nums {\n\t\tif n > top {\n\t\t\ttop = n\n\t\t}\n\t}\n\treturn top\n}",
+      "func highest(nums []int) int {\n\ttop := nums[0]\n\tfor _, n := range nums {\n\t\tif n > top {\n\t\t\ttop := n\n\t\t}\n\t}\n\treturn top\n}",
+      "func highest(nums []int) int {\n\ttop := nums[0]\n\tfor _, n := range nums {\n\t\tif n > top {\n\t\t\treturn n\n\t\t}\n\t}\n\treturn top\n}",
+      "func highest(nums []int) int {\n\ttop := nums[0]\n\tfor i := range nums {\n\t\tif i > top {\n\t\t\ttop = i\n\t\t}\n\t}\n\treturn top\n}",
+      "func highest(nums int[]) int {\n\treturn nums[0]\n}",
+      "func highest(nums []int) int {\n\treturn nums[len(nums)-1]\n}",
+      "func highest(nums []int) int {\n\treturn nums[1]\n}",
+    ],
+  },
+  "two-results step 3": {
+    right: [
+      "func share(total int, people int) (int, bool) {\n\tif people != 0 {\n\t\treturn total / people, true\n\t}\n\treturn 0, false\n}",
+      "func share(total, people int) (each int, ok bool) {\n\tif people > 0 {\n\t\teach = total / people\n\t\tok = true\n\t}\n\treturn\n}",
+      "func share(total, people int) (int, bool) {\n\tif people < 1 {\n\t\treturn 0, false\n\t}\n\teach := total / people\n\treturn each, true\n}",
+    ],
+    wrong: [
+      "func share(total, people float64) (float64, bool) {\n\tif people == 0 {\n\t\treturn 0, false\n\t}\n\treturn total / people, true\n}",
+      "func share(total, people int) (int, bool) {\n\treturn total / people, people != 0\n}",
+      "func share(total, people int) (int, bool) {\n\teach := total / people\n\tif people == 0 {\n\t\treturn 0, false\n\t}\n\treturn each, true\n}",
+      "func share(total, people int) int, bool {\n\tif people == 0 {\n\t\treturn 0, false\n\t}\n\treturn total / people, true\n}",
+      "func share(total, people int) (int, bool) {\n\tif people == 0 {\n\t\treturn false\n\t}\n\treturn total / people, true\n}",
+      "func share(total, people int) (int, bool) {\n\tif total == 0 || people == 0 {\n\t\treturn 0, false\n\t}\n\treturn total / people, true\n}",
+      "func share(total, people int) (int, bool) {\n\tif people == 0 {\n\t\treturn [0, false]\n\t}\n\treturn [total / people, true]\n}",
+    ],
+  },
+  "two-results step 5": {
+    right: [
+      'if age, err := strconv.Atoi(typed); err != nil {\n\tfmt.Println("Not a number")\n} else {\n\tfmt.Println("Next year:", age+1)\n}',
+      'n, err := strconv.Atoi(typed)\nif err == nil {\n\tfmt.Println("Next year:", n+1)\n} else {\n\tfmt.Println("Not a number")\n}',
+      'n, err := strconv.Atoi(typed)\nif err != nil {\n\tfmt.Println("Not a number")\n} else {\n\tfmt.Printf("Next year: %d\\n", n+1)\n}',
+    ],
+    wrong: [
+      'age := strconv.Atoi(typed)\nfmt.Println("Next year:", age+1)',
+      'age, _ := strconv.Atoi(typed)\nfmt.Println("Next year:", age+1)',
+      'age, _ := strconv.Atoi(typed)\nif age == 0 {\n\tfmt.Println("Not a number")\n\treturn\n}\nfmt.Println("Next year:", age+1)',
+      'age, err := strconv.Atoi(typed)\nif err != nil {\n\tfmt.Println("Not a number")\n}\nfmt.Println("Next year:", age+1)',
+      'age, ok := strconv.Atoi(typed)\nif !ok {\n\tfmt.Println("Not a number")\n\treturn\n}\nfmt.Println("Next year:", age+1)',
+      'try {\n\tage := strconv.Atoi(typed)\n} catch {\n\tfmt.Println("Not a number")\n}',
+      'age, err := strconv.Atoi(typed)\nif err {\n\tfmt.Println("Not a number")\n\treturn\n}\nfmt.Println("Next year:", age+1)',
+      'fmt.Println("Next year:", typed+1)',
+    ],
+  },
   "checkpoint-basic step 2": {
     right: [
       '\tfor i, s := range steps {\n\t\tfmt.Println("Day", i+1, s)\n\t}',
@@ -136,43 +381,33 @@ const answers = {
   },
   "checkpoint-basic step 3": {
     right: [
-      '\ttotal := 0\n\tfor _, s := range steps {\n\t\ttotal += s\n\t}\n\tfmt.Println("Total", total)',
-      'var sum int\nfor i := 0; i < len(steps); i++ {\n\tsum = sum + steps[i]\n}\nfmt.Printf("Total %d\\n", sum)',
-      'var total = 0\n\nfor _, s := range steps {\n\ttotal = total + s\n}\n\nfmt.Println("Total", total)',
-      'total := 0\nfor i := range steps {\n\ttotal += steps[i]\n}\nfmt.Println("Total", total)',
-      'total, i := 0, 0\nfor i < len(steps) {\n\ttotal += steps[i]\n\ti++\n}\nfmt.Println("Total", total)',
-      'var total int = 0\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Print("Total ", total)',
-      'var total float64\nfor _, s := range steps {\n\ttotal += float64(s)\n}\nfmt.Println("Total", total)',
-      'total := 0\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Println("Total", total, )',
-      'total := 0\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Println("Total " + fmt.Sprint(total))',
-      'total := 0\nfor _, s := range steps {\n\ttotal += s\n}\navg := total / 7\n_ = avg\nfmt.Println("Total", total)',
+      "func week(steps []int, goal int) (total, days int) {\n\tfor i := range steps {\n\t\ttotal += steps[i]\n\t\tif steps[i] >= goal {\n\t\t\tdays++\n\t\t}\n\t}\n\treturn\n}",
+      "func week(steps []int, goal int) (int, int) {\n\tvar sum, good int\n\tfor _, s := range steps {\n\t\tsum += s\n\t\tif s < goal {\n\t\t\tcontinue\n\t\t}\n\t\tgood++\n\t}\n\treturn sum, good\n}",
+      "func total(steps []int) int {\n\tt := 0\n\tfor _, s := range steps {\n\t\tt += s\n\t}\n\treturn t\n}\n\nfunc week(steps []int, goal int) (int, int) {\n\tgood := 0\n\tfor _, s := range steps {\n\t\tif !(s < goal) {\n\t\t\tgood++\n\t\t}\n\t}\n\treturn total(steps), good\n}",
     ],
     wrong: [
-      'total := 0\nfor _, s := range steps {\n\ttotal += s\n\tfmt.Println("Total", total)\n}',
-      'fmt.Println("Total", 17700)',
-      'fmt.Println("Total", steps[0]+steps[1]+steps[2])',
-      'for _, s := range steps {\n\ttotal := 0\n\ttotal += s\n}\nfmt.Println("Total", total)',
-      'total := 0\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Println("Total:", total)',
-      'total = 0\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Println("Total", total)',
-      'total := 0\ncount := 0\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Println("Total", total)',
-      'var total int\nfor _, s := range steps {\n\ttotal = s\n}\nfmt.Println("Total", total)',
-      'total := 0\nfor _, total := range steps {\n\ttotal += total\n}\nfmt.Println("Total", total)',
-      'var total float64\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Println("Total", total)',
-      'total := 0\ntotal := 0\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Println("Total", total)',
-      'avg := (4000 + 7500 + 6200) / 7\ntotal := avg*7 + 4\nfor _, s := range steps {\n\ts++\n}\nfmt.Println("Total", total)',
-      'total := 0\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Println("Total " + total)',
-      'var total int\nfor i := 0; i < len(steps); ++i {\n\ttotal += steps[i]\n}\nfmt.Println("Total " + total)',
-      "total := 0\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Println('Total', total);",
-      'total := 0\nfor _, s := range steps {\n\ttotal += s\n}\nconsole.log("Total", total)',
-      'total := 0\nsteps.forEach(s => total += s)\nfmt.Println("Total", total)',
-      'total := ""\ntotal = 0\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Println("Total", total)',
-      'total := 0\nfor _, s := range steps {\n\ttotal += s\n}\nif total == 17700 {\n\tfmt.Println("Total", total)\n}',
-      'text := "Total"\ntotal := 0\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Println(text + " " + total)',
-      'total := 0\nfor _, s := range steps {\n\ttotal += s\n}\nresult := "Total " + total\nfmt.Println(result)',
-      'total := 0\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Println("Total " + (total))',
-      'total := 0\nfor _, s := range steps {\n\ttotal += s\n}\nhalf := total / 7\nfmt.Println("Total", half*7+4)',
-      'total := 0\nfor i := range steps {\n\ttotal = total + steps[i]\n}\nfmt.Println("Total ", total)',
-      'var total string\nfor _, s := range steps {\n\ttotal += s\n}\nfmt.Println("Total", total)',
+      "func week(steps []int, goal int) (int, int) {\n\ttotal, good := 0, 0\n\tfor _, n := range steps {\n\t\ttotal += n\n\t\tif n >= 6000 {\n\t\t\tgood++\n\t\t}\n\t}\n\treturn total, good\n}",
+      "func week(steps []int, goal int) (int, int) {\n\ttotal, good := 0, 0\n\tfor _, n := range steps {\n\t\ttotal += n\n\t\tif n > goal {\n\t\t\tgood++\n\t\t}\n\t}\n\treturn total, good\n}",
+      "func week(steps []int, goal int) (int, int) {\n\ttotal, good := 0, 0\n\tfor _, n := range steps {\n\t\ttotal += n\n\t\tif total >= goal {\n\t\t\tgood++\n\t\t}\n\t}\n\treturn total, good\n}",
+      "func week(steps []int, goal int) (int, int) {\n\ttotal, good := 0, 0\n\tfor _, n := range steps {\n\t\tif n >= goal {\n\t\t\ttotal += n\n\t\t\tgood++\n\t\t}\n\t}\n\treturn total, good\n}",
+      "func week(steps []int, goal int) int {\n\ttotal := 0\n\tfor _, n := range steps {\n\t\ttotal += n\n\t}\n\treturn total\n}",
+      "func week(steps []int, goal int) (int, int) {\n\treturn 17700, 2\n}",
+    ],
+  },
+  "checkpoint-basic step 4": {
+    right: [
+      'func report(total int, days int) string {\n\tif days > 0 {\n\t\taverage := float64(total) / float64(days)\n\t\treturn fmt.Sprintf("%.1f steps a day", average)\n\t}\n\treturn "No days yet"\n}',
+      'func report(total, days int) string {\n\tswitch days {\n\tcase 0:\n\t\treturn "No days yet"\n\t}\n\treturn fmt.Sprintf("%.1f", float64(total)/float64(days)) + " steps a day"\n}',
+      'func report(total, days int) (text string) {\n\ttext = "No days yet"\n\tif days != 0 {\n\t\ttext = fmt.Sprintf("%.1f steps a day", float64(total)/float64(days))\n\t}\n\treturn text\n}',
+    ],
+    wrong: [
+      'func report(total, days int) string {\n\tif days == 0 {\n\t\tfmt.Print("No days yet")\n\t\treturn ""\n\t}\n\tfmt.Printf("%.1f steps a day", float64(total)/float64(days))\n\treturn ""\n}',
+      'func report(total, days int) string {\n\tif days == 0 {\n\t\treturn "No days yet"\n\t}\n\treturn fmt.Sprintf("%.1f steps a day", float64(total/days))\n}',
+      'func report(total, days int) string {\n\tif total == 0 {\n\t\treturn "No days yet"\n\t}\n\treturn fmt.Sprintf("%.1f steps a day", float64(total)/float64(days))\n}',
+      'func report(total, days int) string {\n\treturn fmt.Sprintf("%.1f steps a day", float64(total)/float64(days))\n}',
+      'func report(total, days int) string {\n\tif days == 0 {\n\t\treturn "No days yet"\n\t}\n\treturn fmt.Sprintf("%.1f steps a day", total/days)\n}',
+      'func report(total, days int) {\n\tfmt.Printf("%.1f steps a day\\n", float64(total)/float64(days))\n}',
+      'func report(total, days int) string {\n\tif days == 0 {\n\t\treturn "No days yet"\n\t}\n\treturn fmt.Sprint(float64(total)/float64(days), " steps a day")\n}',
     ],
   },
 }
