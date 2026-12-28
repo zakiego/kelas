@@ -40,6 +40,7 @@ export default {
       "id INTEGER PRIMARY KEY, reader TEXT, stars INTEGER, note TEXT",
       "id INTEGER PRIMARY KEY, reader TEXT NOT NULL, stars INTEGER NOT NULL, note TEXT NOT NULL",
       "id INTEGER PRIMARY KEY, reader TEXT NOT NULL, stars TEXT NOT NULL, note TEXT",
+      "id INTEGER PRIMARY KEY, reader TEXT NOT NULL, stars REAL NOT NULL, note TEXT",
       "id INTEGER NOT NULL, reader TEXT NOT NULL, stars INTEGER NOT NULL, note TEXT",
       "id, reader, stars, note",
       "id INTEGER PRIMARY KEY, reader TEXT NOT NULL, stars INTEGER NOT NULL, note TEXT,",
@@ -69,6 +70,9 @@ export default {
     wrong: [
       "stars INTEGER CHECK (stars >= 1 AND stars <= 5)",
       "stars INTEGER NOT NULL CHECK (stars <= 5)",
+      "stars REAL NOT NULL CHECK (stars >= 1 AND stars <= 5)",
+      "stars INTEGER NOT NULL CHECK (stars IN (1, 5))",
+      "stars INTEGER NOT NULL CHECK (stars > 0 AND stars < 10)",
       "stars INTEGER NOT NULL CHECK (stars >= 1 OR stars <= 5)",
       "stars INTEGER NOT NULL CHECK (stars > 1 AND stars < 5)",
       "stars INTEGER NOT NULL",
@@ -76,28 +80,31 @@ export default {
   },
   "sql/foreign-key step 2": {
     right: [
-      "customer_id INTEGER REFERENCES customers (id) NOT NULL,",
-      "customer_id INTEGER NOT NULL REFERENCES customers,",
-      "customer_id INTEGER NOT NULL REFERENCES customers (id) ON DELETE RESTRICT,",
+      "customer_id INTEGER REFERENCES customers (id) NOT NULL",
+      "customer_id INTEGER NOT NULL REFERENCES customers",
+      "customer_id INTEGER NOT NULL, FOREIGN KEY (customer_id) REFERENCES customers (id)",
     ],
     wrong: [
-      "customer_id INTEGER NOT NULL,",
-      "customer_id INTEGER REFERENCES customers (id),",
-      "customer_id INTEGER NOT NULL REFERENCES customers (id)",
-      "customer_id INTEGER NOT NULL UNIQUE REFERENCES customers (id),",
-      "customer_id INTEGER NOT NULL REFERENCES customers (name),",
+      "customer_id INTEGER NOT NULL",
+      "customer_id INTEGER REFERENCES customers (id)",
+      "customer_id INTEGER NOT NULL REFERENCES customers (id),",
+      "customer_id INTEGER NOT NULL UNIQUE REFERENCES customers (id)",
+      "customer_id INTEGER NOT NULL REFERENCES customers (name)",
+      "customer_id INTEGER NOT NULL REFERENCES customer (id)",
+      "customer_id TEXT NOT NULL REFERENCES customers (id)",
     ],
   },
   "sql/foreign-key step 6": {
     right: [
-      "book_id INTEGER NOT NULL REFERENCES books (id), order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE,",
-      "order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE, book_id INTEGER NOT NULL REFERENCES books (id) ON DELETE RESTRICT,",
+      "book_id INTEGER NOT NULL REFERENCES books (id), order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE",
+      "order_id INTEGER NOT NULL, book_id INTEGER NOT NULL, FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE, FOREIGN KEY (book_id) REFERENCES books (id) ON DELETE RESTRICT",
     ],
     wrong: [
-      "order_id INTEGER NOT NULL REFERENCES orders (id), book_id INTEGER NOT NULL REFERENCES books (id),",
-      "order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE, book_id INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,",
-      "order_id INTEGER NOT NULL REFERENCES orders (id), book_id INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,",
-      "order_id INTEGER REFERENCES orders (id) ON DELETE CASCADE, book_id INTEGER REFERENCES books (id),",
+      "order_id INTEGER NOT NULL REFERENCES orders (id), book_id INTEGER NOT NULL REFERENCES books (id)",
+      "order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE, book_id INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE",
+      "order_id INTEGER NOT NULL REFERENCES orders (id), book_id INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE",
+      "order_id INTEGER REFERENCES orders (id) ON DELETE CASCADE, book_id INTEGER NOT NULL REFERENCES books (id)",
+      "order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE, book_id INTEGER REFERENCES books (id)",
     ],
   },
   "sql/unique step 3": {
@@ -126,23 +133,26 @@ export default {
   },
   "sql/between step 3": {
     right: [
-      `SELECT title, quantity ${ITEMS} WHERE order_id = 1`,
-      "SELECT b.title, i.quantity FROM books b JOIN order_items i ON i.book_id = b.id AND i.order_id = 1",
+      "genre_id INTEGER NOT NULL REFERENCES genres (id), book_id INTEGER NOT NULL REFERENCES books (id), PRIMARY KEY (genre_id, book_id)",
+      "book_id INTEGER NOT NULL, genre_id INTEGER NOT NULL, PRIMARY KEY (book_id, genre_id), FOREIGN KEY (book_id) REFERENCES books (id), FOREIGN KEY (genre_id) REFERENCES genres (id)",
+      "id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL REFERENCES books (id), genre_id INTEGER NOT NULL REFERENCES genres (id), UNIQUE (book_id, genre_id)",
     ],
     wrong: [
-      `SELECT title, quantity ${ITEMS}`,
-      `SELECT title, quantity ${ITEMS} WHERE book_id = 1`,
-      "SELECT book_id, quantity FROM order_items WHERE order_id = 1",
-      "SELECT title, quantity FROM order_items JOIN books ON books.id = order_id WHERE order_id = 1",
+      "book_id INTEGER PRIMARY KEY REFERENCES books (id), genre_id INTEGER NOT NULL REFERENCES genres (id)",
+      "book_id INTEGER PRIMARY KEY REFERENCES books (id), genre_id INTEGER PRIMARY KEY REFERENCES genres (id)",
+      "book_id INTEGER NOT NULL REFERENCES books (id), genre_id INTEGER NOT NULL REFERENCES genres (id)",
+      "book_id INTEGER NOT NULL, genre_id INTEGER NOT NULL, PRIMARY KEY (book_id, genre_id)",
+      "book_id INTEGER NOT NULL REFERENCES books (id), genre_id INTEGER NOT NULL REFERENCES genres (id), UNIQUE (book_id), UNIQUE (genre_id)",
     ],
   },
   "sql/between step 4": {
     right: [
-      `SELECT title, SUM(quantity) ${ITEMS} GROUP BY title`,
+      `SELECT title, SUM(quantity) ${ITEMS} GROUP BY book_id, title`,
       `SELECT title, SUM(quantity) AS n ${ITEMS} GROUP BY books.id ORDER BY n DESC`,
     ],
     wrong: [
-      `SELECT title, COUNT(*) ${ITEMS} GROUP BY title`,
+      `SELECT title, SUM(quantity) ${ITEMS} GROUP BY title`,
+      `SELECT title, COUNT(*) ${ITEMS} GROUP BY books.id`,
       `SELECT title, quantity ${ITEMS}`,
       `SELECT title, SUM(quantity) ${ITEMS}`,
       "SELECT title, SUM(quantity) FROM books LEFT JOIN order_items ON books.id = book_id GROUP BY books.id, title",
@@ -227,9 +237,10 @@ export default {
   "sql/index step 2": {
     right: [
       "CREATE INDEX i ON orders (customer_id, day);",
-      "CREATE INDEX IF NOT EXISTS my_orders ON orders(customer_id DESC);",
+      "CREATE INDEX IF NOT EXISTS my_orders ON orders(customer_id DESC)",
     ],
     slow: [
+      "CREATE INDEX i ON orders (customer_id) WHERE customer_id = 42;",
       "CREATE INDEX i ON orders (id);",
       "CREATE INDEX i ON orders (day, total);",
       "CREATE INDEX i ON orders (day, customer_id);",
@@ -259,6 +270,8 @@ export default {
   "sql/transaction step 2": {
     right: [
       "BEGIN TRANSACTION; UPDATE cards SET credit = credit + 20 WHERE name = 'Budi'; UPDATE cards SET credit = credit - 20 WHERE name = 'Ana'; COMMIT;",
+      "UPDATE cards SET credit = CASE id WHEN 1 THEN credit - 20 ELSE credit + 20 END WHERE id IN (1, 2)",
+      "/* Ana's gift */ START TRANSACTION; UPDATE cards SET credit = credit - 20 WHERE id = 1; UPDATE cards SET credit = credit + 20 WHERE id = 2; COMMIT;",
       "begin;\nupdate cards set credit = credit - 20 where id = 1;\nupdate cards set credit = credit + 20 where id = 2;\ncommit",
     ],
     wrong: [
@@ -267,6 +280,7 @@ export default {
       "BEGIN; UPDATE cards SET credit = 30 WHERE id = 1; UPDATE cards SET credit = 30 WHERE id = 2; COMMIT;",
       "BEGIN; UPDATE cards SET credit = credit - 20 WHERE id = 1; UPDATE cards SET credit = credit + 20 WHERE id = 2; ROLLBACK;",
       "BEGIN; UPDATE cards SET credit = credit - 20 WHERE id = 1; COMMIT; UPDATE cards SET credit = credit + 20 WHERE id = 2;",
+      "BEGIN; UPDATE cards SET credit = credit - 20 WHERE id = 1; COMMIT; BEGIN; UPDATE cards SET credit = credit + 20 WHERE id = 2; COMMIT;",
     ],
   },
   "sql/transaction step 5": {
@@ -279,6 +293,8 @@ export default {
       "BEGIN; INSERT INTO order_items VALUES (8, 1, 1, 8); INSERT INTO orders VALUES (8, 3, '2026-03-10', 8, NULL); UPDATE books SET stock = stock - 1 WHERE id = 1; COMMIT;",
       "BEGIN; INSERT INTO orders VALUES (8, 3, '2026-03-10', 8, NULL); INSERT INTO order_items VALUES (8, 1, 1, 8); UPDATE books SET stock = stock - 1; COMMIT;",
       "BEGIN; INSERT INTO orders VALUES (8, 3, '2026-03-10', 8, NULL); INSERT INTO order_items VALUES (8, 1, 1, 8); UPDATE books SET stock = 4 WHERE id = 1; COMMIT;",
+      "BEGIN; INSERT INTO orders VALUES (8, 3, '2026-03-10', 8, NULL); COMMIT; BEGIN; INSERT INTO order_items VALUES (8, 1, 1, 8); UPDATE books SET stock = stock - 1 WHERE id = 1; COMMIT;",
+      "BEGIN; INSERT INTO orders VALUES (8, 3, '2026-03-10', 8, NULL); INSERT INTO order_items VALUES (8, 1, 1, 8); UPDATE books SET stock = stock - 1, price = 99 WHERE id = 1; COMMIT;",
       "BEGIN; INSERT INTO orders VALUES (8, 3, 2026-03-10, 8, NULL); INSERT INTO order_items VALUES (8, 1, 1, 8); UPDATE books SET stock = stock - 1 WHERE id = 1; COMMIT;",
     ],
   },
@@ -290,6 +306,7 @@ export default {
     wrong: [
       "SELECT title, price FROM books WHERE title = '?'",
       "SELECT title, price FROM books WHERE title = 'Emma'",
+      "SELECT title, price FROM books WHERE title LIKE ?",
       "SELECT title, price FROM books WHERE ?",
       "SELECT title, price FROM books WHERE title = typed",
     ],
@@ -305,6 +322,9 @@ export default {
       "SELECT title, price FROM books WHERE author = ? AND price < ? ORDER BY price",
       "SELECT title, price FROM books WHERE author = ? OR price <= ? ORDER BY price",
       "SELECT title, price FROM books WHERE author = ? AND price <= ? ORDER BY price DESC",
+      "SELECT title, price FROM books WHERE author = ? AND price <= ?",
+      "SELECT title, price FROM books WHERE author = ? AND price <= ? ORDER BY title",
+      "SELECT title, price FROM books WHERE author = ? AND price <= ? AND stock > 0 ORDER BY price",
     ],
   },
   "sql/checkpoint-intermediate step 2": {
@@ -317,6 +337,8 @@ export default {
       "show_id INTEGER NOT NULL REFERENCES shows (id), seat TEXT NOT NULL, visitor_id INTEGER NOT NULL REFERENCES visitors (id)",
       "show_id INTEGER NOT NULL REFERENCES shows (id), seat TEXT NOT NULL, visitor_id INTEGER NOT NULL REFERENCES visitors (id), UNIQUE (show_id, seat, visitor_id)",
       "show_id INTEGER NOT NULL, seat TEXT NOT NULL, visitor_id INTEGER NOT NULL, UNIQUE (show_id, seat)",
+      "show_id TEXT NOT NULL REFERENCES shows (id), seat TEXT NOT NULL, visitor_id INTEGER NOT NULL REFERENCES visitors (id), UNIQUE (show_id, seat)",
+      "show_id INTEGER NOT NULL REFERENCES shows (id), seat TEXT NOT NULL, visitor_id INTEGER NOT NULL REFERENCES visitors (id), UNIQUE (show_id, seat), UNIQUE (show_id, visitor_id)",
       "show_id INTEGER REFERENCES shows (id), seat TEXT, visitor_id INTEGER REFERENCES visitors (id), UNIQUE (show_id, seat)",
     ],
   },
@@ -348,9 +370,10 @@ export default {
   "sql/checkpoint-intermediate step 5": {
     right: [
       "CREATE INDEX i ON tickets (visitor_id, show_id, seat);",
-      "CREATE INDEX by_visitor ON tickets(visitor_id);",
+      "CREATE INDEX by_visitor ON tickets(visitor_id)",
     ],
     slow: [
+      "CREATE INDEX i ON tickets (visitor_id) WHERE visitor_id = 2;",
       "CREATE INDEX i ON tickets (seat);",
       "CREATE INDEX i ON tickets (show_id, visitor_id);",
     ],
@@ -367,6 +390,7 @@ export default {
     wrong: [
       "SELECT seat FROM tickets JOIN visitors ON visitors.id = visitor_id WHERE name = '?' AND show_id = 1",
       "SELECT seat FROM tickets JOIN visitors ON visitors.id = visitor_id WHERE name = ?",
+      "SELECT seat FROM tickets WHERE show_id = 1 AND visitor_id = (SELECT id FROM visitors WHERE name = ?)",
       "SELECT seat FROM tickets JOIN visitors ON visitors.id = visitor_id WHERE name = 'Budi' AND show_id = 1",
       "SELECT seat FROM tickets JOIN visitors ON visitors.id = visitor_id WHERE show_id = 1",
     ],

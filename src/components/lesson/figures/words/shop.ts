@@ -31,7 +31,7 @@ const en = {
   drawer: {
     captions: [
       "Ana wants a book by Thoreau. New books just go in the next free place, so they could be anywhere",
-      "Without an index, every single book has to be looked at",
+      "Without an index, every single book has to be looked at. Even after the first hit, because there could be another Thoreau",
       "The drawer has a card for every book, by the alphabet. So the card of Thoreau is quick to find, and it says 9",
       "Now it's one walk, straight to place 9",
       "A new book goes in the next free place. But its card has to go in the right spot too, so adding a book is more work",
@@ -50,9 +50,9 @@ const en = {
       "Ana gives Budi 20 of her credit. A coin is 10, and together they have 60",
       "The coins are out of her jar, and right then the power fails",
       "The light is back. Ana has 30, Budi still has 10, and 20 is gone",
-      "Now as a transaction. Both changes go on the board first, and nobody touches the jars",
+      "Again from the start, and Ana has 50. Now as a transaction: both changes go on the board first, and nobody touches the jars",
       "The power fails again. The board is wiped, and the jars still have 50 and 10",
-      "This time it gets to COMMIT, and both jars change at once. Together it's still 60",
+      "One more time from the start. It gets to COMMIT, and both jars change at once. Together it's still 60",
     ],
     actions: [
       "Take the coins",
@@ -104,7 +104,7 @@ const id: typeof en = {
   drawer: {
     captions: [
       "Ana mencari buku karya Thoreau. Buku baru ditaruh di tempat kosong berikutnya, jadi letaknya bisa di mana saja",
-      "Tanpa index, semua buku harus dilihat satu per satu",
+      "Tanpa index, semua buku harus dilihat satu per satu. Setelah ketemu pun lanjut, karena bisa saja ada Thoreau lain",
       "Laci ini punya satu kartu untuk setiap buku, urut abjad. Jadi kartu Thoreau cepat ketemu, dan tulisannya 9",
       "Sekarang cukup sekali jalan, langsung ke tempat 9",
       "Buku baru ditaruh di tempat kosong berikutnya. Tapi kartunya harus diselipkan di tempat yang tepat juga, jadi menambah buku lebih repot",
@@ -123,9 +123,9 @@ const id: typeof en = {
       "Ana memberi Budi 20 dari kreditnya. Satu koin nilainya 10, dan total mereka 60",
       "Koinnya sudah diambil dari stoples Ana, dan tepat saat itu listrik mati",
       "Lampu menyala lagi. Ana punya 30, Budi tetap 10, dan 20 hilang",
-      "Sekarang pakai transaction. Kedua perubahan ditulis dulu di papan, dan stoplesnya belum disentuh",
+      "Ulang dari awal, dan Ana punya 50 lagi. Sekarang pakai transaction: kedua perubahan ditulis dulu di papan, dan stoplesnya belum disentuh",
       "Listrik mati lagi. Papannya terhapus, dan isi stoplesnya tetap 50 dan 10",
-      "Kali ini sampai ke COMMIT, dan kedua stoples berubah sekaligus. Totalnya tetap 60",
+      "Sekali lagi dari awal. Kali ini sampai ke COMMIT, dan kedua stoples berubah sekaligus. Totalnya tetap 60",
     ],
     actions: [
       "Ambil koinnya",

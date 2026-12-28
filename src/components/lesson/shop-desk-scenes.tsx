@@ -127,7 +127,7 @@ const Card = ({
 // Drawer: without an index every book is looked at. The drawer has a card for each one,
 // by the alphabet, and a card says where to walk. A new book needs a new card too.
 function DrawerScene({ at, wide }: SceneProps) {
-  const [w, h] = wide ? [640, 336] : [320, 540]
+  const [w, h] = wide ? [640, 350] : [320, 540]
   const floor = wide ? 272 : 250
   const across = 6
   const spot = (i: number): Point => [
@@ -144,9 +144,9 @@ function DrawerScene({ at, wide }: SceneProps) {
   const target = spot(WANTED)
   const beside = target[0] + 34
   const clerk: Point = wide
-    ? [at === 1 ? 300 : at === 3 ? beside : 366, 312]
+    ? [at === 1 ? 300 : at === 3 ? beside : 366, 330]
     : [at === 1 ? 206 : 226, 526]
-  const ask: Point = wide ? [590, 318] : [286, 526]
+  const ask: Point = wide ? [590, 334] : [286, 526]
 
   return (
     <>
@@ -264,7 +264,7 @@ export function DrawerFigure() {
     <SceneFigure
       scene={DrawerScene}
       narrow={[320, 540]}
-      wide={[640, 336]}
+      wide={[640, 350]}
       text={useWords(words).drawer}
     />
   )

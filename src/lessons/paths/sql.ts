@@ -60,14 +60,12 @@ export const sql = definePath({
               db: SHOP,
               show: ["books"],
               solution: "SELECT title, price FROM books",
-              expected:
-                "title | price\nEmma | 8\nDracula | 12\nPersuasion | 9\nMoby Dick | 15\nFrankenstein | 12\nWalden | 7",
+              expected: "title | price\nEmma | 8\nDracula | 12\nPersuasion | 9\nMoby Dick | 15\nFrankenstein | 12\nWalden | 7",
               cases: [
                 {
                   when: "a new book comes in",
                   add: "INSERT INTO books VALUES (7, 'Middlemarch', 'Eliot', 14, 2)",
-                  expected:
-                    "title | price\nEmma | 8\nDracula | 12\nPersuasion | 9\nMoby Dick | 15\nFrankenstein | 12\nWalden | 7\nMiddlemarch | 14",
+                  expected: "title | price\nEmma | 8\nDracula | 12\nPersuasion | 9\nMoby Dick | 15\nFrankenstein | 12\nWalden | 7\nMiddlemarch | 14",
                 },
               ],
               hints: [
@@ -188,8 +186,7 @@ export const sql = definePath({
                 {
                   when: "the shop gets one more book by Austen",
                   add: "INSERT INTO books VALUES (7, 'Mansfield Park', 'Austen', 10, 6)",
-                  expected:
-                    "title | stock\nEmma | 5\nPersuasion | 2\nMansfield Park | 6",
+                  expected: "title | stock\nEmma | 5\nPersuasion | 2\nMansfield Park | 6",
                 },
               ],
               hints: [
@@ -207,14 +204,12 @@ export const sql = definePath({
               db: SHOP,
               show: ["books"],
               solution: "SELECT title, price FROM books WHERE price <= 12",
-              expected:
-                "title | price\nEmma | 8\nDracula | 12\nPersuasion | 9\nFrankenstein | 12\nWalden | 7",
+              expected: "title | price\nEmma | 8\nDracula | 12\nPersuasion | 9\nFrankenstein | 12\nWalden | 7",
               cases: [
                 {
                   when: "there's a book of 11 and one of 13",
                   add: "INSERT INTO books VALUES (7, 'Middlemarch', 'Eliot', 13, 2), (8, 'Villette', 'Brontë', 11, 2)",
-                  expected:
-                    "title | price\nEmma | 8\nDracula | 12\nPersuasion | 9\nFrankenstein | 12\nWalden | 7\nVillette | 11",
+                  expected: "title | price\nEmma | 8\nDracula | 12\nPersuasion | 9\nFrankenstein | 12\nWalden | 7\nVillette | 11",
                 },
               ],
               hints: [
@@ -253,14 +248,12 @@ export const sql = definePath({
               show: ["books"],
               solution:
                 "SELECT title, price\nFROM books\nWHERE price <= 12 AND stock > 0",
-              expected:
-                "title | price\nEmma | 8\nPersuasion | 9\nFrankenstein | 12\nWalden | 7",
+              expected: "title | price\nEmma | 8\nPersuasion | 9\nFrankenstein | 12\nWalden | 7",
               cases: [
                 {
                   when: "Emma sells out and Dracula is back",
                   add: "UPDATE books SET stock = 0 WHERE id = 1; UPDATE books SET stock = 2 WHERE id = 2",
-                  expected:
-                    "title | price\nDracula | 12\nPersuasion | 9\nFrankenstein | 12\nWalden | 7",
+                  expected: "title | price\nDracula | 12\nPersuasion | 9\nFrankenstein | 12\nWalden | 7",
                 },
               ],
               hints: [
@@ -279,14 +272,12 @@ export const sql = definePath({
               show: ["customers"],
               solution:
                 "SELECT name, city\nFROM customers\nWHERE city = 'Bandung' OR city = 'Medan'",
-              expected:
-                "name | city\nAna | Bandung\nBudi | Medan\nCitra | Bandung",
+              expected: "name | city\nAna | Bandung\nBudi | Medan\nCitra | Bandung",
               cases: [
                 {
                   when: "more people sign up",
                   add: "INSERT INTO customers VALUES (6, 'Fitri', 'Medan'), (7, 'Gilang', 'Solo')",
-                  expected:
-                    "name | city\nAna | Bandung\nBudi | Medan\nCitra | Bandung\nFitri | Medan",
+                  expected: "name | city\nAna | Bandung\nBudi | Medan\nCitra | Bandung\nFitri | Medan",
                 },
               ],
               hints: [
@@ -457,15 +448,13 @@ export const sql = definePath({
               show: ["orders"],
               solution:
                 "SELECT id, day\nFROM orders\nORDER BY day DESC\nLIMIT 3",
-              expected:
-                "id | day\n7 | 2026-03-09\n6 | 2026-03-08\n5 | 2026-03-07",
+              expected: "id | day\n7 | 2026-03-09\n6 | 2026-03-08\n5 | 2026-03-07",
               ordered: true,
               cases: [
                 {
                   when: "an old order is typed in late, so ids don't follow the days",
                   add: "INSERT INTO orders VALUES (8, 4, '2026-03-01', 9, NULL), (9, 2, '2026-03-12', 9, NULL)",
-                  expected:
-                    "id | day\n9 | 2026-03-12\n7 | 2026-03-09\n6 | 2026-03-08",
+                  expected: "id | day\n9 | 2026-03-12\n7 | 2026-03-09\n6 | 2026-03-08",
                 },
               ],
               hints: [
@@ -499,15 +488,13 @@ export const sql = definePath({
               add: "UPDATE books SET title = 'Villette', author = 'Brontë' WHERE id = 2",
               solution:
                 "SELECT title, price\nFROM books\nORDER BY price, title",
-              expected:
-                "title | price\nWalden | 7\nEmma | 8\nPersuasion | 9\nFrankenstein | 12\nVillette | 12\nMoby Dick | 15",
+              expected: "title | price\nWalden | 7\nEmma | 8\nPersuasion | 9\nFrankenstein | 12\nVillette | 12\nMoby Dick | 15",
               ordered: true,
               cases: [
                 {
                   when: "three books cost 9",
                   add: "INSERT INTO books VALUES (7, 'Ivanhoe', 'Scott', 9, 2), (8, 'Agnes Grey', 'Brontë', 9, 2)",
-                  expected:
-                    "title | price\nWalden | 7\nEmma | 8\nAgnes Grey | 9\nIvanhoe | 9\nPersuasion | 9\nFrankenstein | 12\nVillette | 12\nMoby Dick | 15",
+                  expected: "title | price\nWalden | 7\nEmma | 8\nAgnes Grey | 9\nIvanhoe | 9\nPersuasion | 9\nFrankenstein | 12\nVillette | 12\nMoby Dick | 15",
                 },
               ],
               hints: [
@@ -626,14 +613,12 @@ export const sql = definePath({
               show: ["orders"],
               solution:
                 "SELECT customer_id, COUNT(*) AS orders, SUM(total) AS money\nFROM orders\nGROUP BY customer_id",
-              expected:
-                "customer_id | orders | money\n1 | 3 | 39\n2 | 2 | 27\n3 | 2 | 35",
+              expected: "customer_id | orders | money\n1 | 3 | 39\n2 | 2 | 27\n3 | 2 | 35",
               cases: [
                 {
                   when: "customer 4 orders twice on one day",
                   add: "INSERT INTO orders VALUES (8, 4, '2026-03-10', 30, NULL), (9, 4, '2026-03-10', 30, NULL)",
-                  expected:
-                    "customer_id | orders | money\n1 | 3 | 39\n2 | 2 | 27\n3 | 2 | 35\n4 | 2 | 60",
+                  expected: "customer_id | orders | money\n1 | 3 | 39\n2 | 2 | 27\n3 | 2 | 35\n4 | 2 | 60",
                 },
               ],
               hints: [
@@ -652,14 +637,12 @@ export const sql = definePath({
               show: ["orders"],
               solution:
                 "SELECT customer_id, COUNT(*) AS orders, COUNT(paid_on) AS paid\nFROM orders\nGROUP BY customer_id",
-              expected:
-                "customer_id | orders | paid\n1 | 3 | 2\n2 | 2 | 1\n3 | 2 | 1",
+              expected: "customer_id | orders | paid\n1 | 3 | 2\n2 | 2 | 1\n3 | 2 | 1",
               cases: [
                 {
                   when: "someone hasn't paid yet, and someone else pays twice on one day",
                   add: "INSERT INTO orders VALUES (8, 4, '2026-03-10', 30, NULL), (9, 2, '2026-03-10', 5, '2026-03-05')",
-                  expected:
-                    "customer_id | orders | paid\n1 | 3 | 2\n2 | 3 | 2\n3 | 2 | 1\n4 | 1 | 0",
+                  expected: "customer_id | orders | paid\n1 | 3 | 2\n2 | 3 | 2\n3 | 2 | 1\n4 | 1 | 0",
                 },
               ],
               hints: [
@@ -823,14 +806,12 @@ export const sql = definePath({
               show: ["orders", "customers"],
               solution:
                 "SELECT orders.id, customers.name, customers.city\nFROM orders\nJOIN customers ON customers.id = orders.customer_id",
-              expected:
-                "id | name | city\n1 | Ana | Bandung\n2 | Citra | Bandung\n3 | Ana | Bandung\n4 | Budi | Medan\n5 | Citra | Bandung\n6 | Ana | Bandung\n7 | Budi | Medan",
+              expected: "id | name | city\n1 | Ana | Bandung\n2 | Citra | Bandung\n3 | Ana | Bandung\n4 | Budi | Medan\n5 | Citra | Bandung\n6 | Ana | Bandung\n7 | Budi | Medan",
               cases: [
                 {
                   when: "Eko orders something",
                   add: "INSERT INTO orders VALUES (8, 5, '2026-03-10', 30, NULL)",
-                  expected:
-                    "id | name | city\n1 | Ana | Bandung\n2 | Citra | Bandung\n3 | Ana | Bandung\n4 | Budi | Medan\n5 | Citra | Bandung\n6 | Ana | Bandung\n7 | Budi | Medan\n8 | Eko | NULL",
+                  expected: "id | name | city\n1 | Ana | Bandung\n2 | Citra | Bandung\n3 | Ana | Bandung\n4 | Budi | Medan\n5 | Citra | Bandung\n6 | Ana | Bandung\n7 | Budi | Medan\n8 | Eko | NULL",
                 },
               ],
               hints: [
@@ -899,8 +880,7 @@ export const sql = definePath({
                 {
                   when: "Dewi from Makassar orders the same thing twice",
                   add: "INSERT INTO orders VALUES (8, 4, '2026-03-10', 30, NULL), (9, 4, '2026-03-11', 30, NULL)",
-                  expected:
-                    "city | money\nBandung | 74\nMakassar | 60\nMedan | 27",
+                  expected: "city | money\nBandung | 74\nMakassar | 60\nMedan | 27",
                 },
               ],
               hints: [
@@ -964,14 +944,12 @@ export const sql = definePath({
               show: ["customers", "orders"],
               solution:
                 "SELECT customers.id, customers.name, COUNT(*) AS orders\nFROM customers\nJOIN orders ON orders.customer_id = customers.id\nGROUP BY customers.id, customers.name",
-              expected:
-                "id | name | orders\n1 | Ana | 3\n2 | Budi | 2\n3 | Citra | 2",
+              expected: "id | name | orders\n1 | Ana | 3\n2 | Budi | 2\n3 | Citra | 2",
               cases: [
                 {
                   when: "a second Ana orders something",
                   add: "INSERT INTO customers VALUES (6, 'Ana', 'Solo'); INSERT INTO orders VALUES (8, 6, '2026-03-10', 30, NULL)",
-                  expected:
-                    "id | name | orders\n1 | Ana | 3\n2 | Budi | 2\n3 | Citra | 2\n6 | Ana | 1",
+                  expected: "id | name | orders\n1 | Ana | 3\n2 | Budi | 2\n3 | Citra | 2\n6 | Ana | 1",
                 },
               ],
               hints: [
@@ -995,8 +973,7 @@ export const sql = definePath({
                 {
                   when: "Dewi and a second Budi from Medan order too",
                   add: "INSERT INTO customers VALUES (6, 'Budi', 'Medan'); INSERT INTO orders VALUES (8, 6, '2026-03-10', 30, NULL), (9, 4, '2026-03-11', 9, NULL)",
-                  expected:
-                    "city | buyers\nBandung | 2\nMakassar | 1\nMedan | 2",
+                  expected: "city | buyers\nBandung | 2\nMakassar | 1\nMedan | 2",
                 },
               ],
               hints: [
@@ -1033,14 +1010,12 @@ export const sql = definePath({
               show: ["books"],
               solution: "UPDATE books SET price = 5 WHERE id = 6",
               sim: "SELECT id, title, price FROM books",
-              expected:
-                "id | title | price\n1 | Emma | 8\n2 | Dracula | 12\n3 | Persuasion | 9\n4 | Moby Dick | 15\n5 | Frankenstein | 12\n6 | Walden | 5",
+              expected: "id | title | price\n1 | Emma | 8\n2 | Dracula | 12\n3 | Persuasion | 9\n4 | Moby Dick | 15\n5 | Frankenstein | 12\n6 | Walden | 5",
               cases: [
                 {
                   when: "there's another edition of Walden",
                   add: "INSERT INTO books VALUES (7, 'Walden', 'Thoreau', 7, 2)",
-                  expected:
-                    "id | title | price\n1 | Emma | 8\n2 | Dracula | 12\n3 | Persuasion | 9\n4 | Moby Dick | 15\n5 | Frankenstein | 12\n6 | Walden | 5\n7 | Walden | 7",
+                  expected: "id | title | price\n1 | Emma | 8\n2 | Dracula | 12\n3 | Persuasion | 9\n4 | Moby Dick | 15\n5 | Frankenstein | 12\n6 | Walden | 5\n7 | Walden | 7",
                 },
               ],
               hints: [
@@ -1074,14 +1049,12 @@ export const sql = definePath({
               show: ["books"],
               solution: "UPDATE books SET stock = stock - 1 WHERE id = 4",
               sim: "SELECT id, title, price, stock FROM books",
-              expected:
-                "id | title | price | stock\n1 | Emma | 8 | 5\n2 | Dracula | 12 | 0\n3 | Persuasion | 9 | 2\n4 | Moby Dick | 15 | 2\n5 | Frankenstein | 12 | 1\n6 | Walden | 7 | 4",
+              expected: "id | title | price | stock\n1 | Emma | 8 | 5\n2 | Dracula | 12 | 0\n3 | Persuasion | 9 | 2\n4 | Moby Dick | 15 | 2\n5 | Frankenstein | 12 | 1\n6 | Walden | 7 | 4",
               cases: [
                 {
                   when: "there are 13 now, and there's another edition of Moby Dick",
                   add: "UPDATE books SET stock = 13 WHERE id = 4; INSERT INTO books VALUES (7, 'Moby Dick', 'Melville', 9, 8)",
-                  expected:
-                    "id | title | price | stock\n1 | Emma | 8 | 5\n2 | Dracula | 12 | 0\n3 | Persuasion | 9 | 2\n4 | Moby Dick | 15 | 12\n5 | Frankenstein | 12 | 1\n6 | Walden | 7 | 4\n7 | Moby Dick | 9 | 8",
+                  expected: "id | title | price | stock\n1 | Emma | 8 | 5\n2 | Dracula | 12 | 0\n3 | Persuasion | 9 | 2\n4 | Moby Dick | 15 | 12\n5 | Frankenstein | 12 | 1\n6 | Walden | 7 | 4\n7 | Moby Dick | 9 | 8",
                 },
               ],
               hints: [
@@ -1110,14 +1083,12 @@ export const sql = definePath({
               solution:
                 "DELETE FROM orders\nWHERE paid_on IS NULL AND day < '2026-03-08'",
               sim: "SELECT id, day, paid_on FROM orders",
-              expected:
-                "id | day | paid_on\n1 | 2026-03-02 | 2026-03-02\n2 | 2026-03-03 | 2026-03-05\n4 | 2026-03-05 | 2026-03-05\n6 | 2026-03-08 | 2026-03-08\n7 | 2026-03-09 | NULL",
+              expected: "id | day | paid_on\n1 | 2026-03-02 | 2026-03-02\n2 | 2026-03-03 | 2026-03-05\n4 | 2026-03-05 | 2026-03-05\n6 | 2026-03-08 | 2026-03-08\n7 | 2026-03-09 | NULL",
               cases: [
                 {
                   when: "an order from 8 March isn't paid, and an old one was typed in late",
                   add: "UPDATE orders SET paid_on = NULL WHERE id = 6; INSERT INTO orders VALUES (8, 2, '2026-03-01', 5, NULL)",
-                  expected:
-                    "id | day | paid_on\n1 | 2026-03-02 | 2026-03-02\n2 | 2026-03-03 | 2026-03-05\n4 | 2026-03-05 | 2026-03-05\n6 | 2026-03-08 | NULL\n7 | 2026-03-09 | NULL",
+                  expected: "id | day | paid_on\n1 | 2026-03-02 | 2026-03-02\n2 | 2026-03-03 | 2026-03-05\n4 | 2026-03-05 | 2026-03-05\n6 | 2026-03-08 | NULL\n7 | 2026-03-09 | NULL",
                 },
               ],
               hints: [
@@ -1151,15 +1122,13 @@ export const sql = definePath({
               add: "UPDATE books SET stock = 1 WHERE id = 4; UPDATE books SET stock = 1 WHERE id = 1",
               solution:
                 "SELECT title, stock\nFROM books\nWHERE stock <= 2 AND price <= 12\nORDER BY stock, title",
-              expected:
-                "title | stock\nDracula | 0\nEmma | 1\nFrankenstein | 1\nPersuasion | 2",
+              expected: "title | stock\nDracula | 0\nEmma | 1\nFrankenstein | 1\nPersuasion | 2",
               ordered: true,
               cases: [
                 {
                   when: "other books are almost gone",
                   add: "UPDATE books SET stock = 2 WHERE id IN (2, 6); UPDATE books SET stock = 9 WHERE id = 5; INSERT INTO books VALUES (7, 'Middlemarch', 'Eliot', 13, 1), (8, 'Agnes Grey', 'Brontë', 10, 1)",
-                  expected:
-                    "title | stock\nAgnes Grey | 1\nEmma | 1\nDracula | 2\nPersuasion | 2\nWalden | 2",
+                  expected: "title | stock\nAgnes Grey | 1\nEmma | 1\nDracula | 2\nPersuasion | 2\nWalden | 2",
                 },
               ],
               hints: [
@@ -1184,8 +1153,7 @@ export const sql = definePath({
                 {
                   when: "Ana has a second order open, and another customer is called Ana too",
                   add: "UPDATE orders SET paid_on = NULL WHERE id = 1; INSERT INTO customers VALUES (6, 'Ana', 'Solo'); INSERT INTO orders VALUES (8, 6, '2026-03-10', 14, NULL)",
-                  expected:
-                    "name | owes\nAna | 32\nCitra | 27\nAna | 14\nBudi | 12",
+                  expected: "name | owes\nAna | 32\nCitra | 27\nAna | 14\nBudi | 12",
                 },
               ],
               hints: [
@@ -1228,14 +1196,12 @@ export const sql = definePath({
               show: ["customers"],
               solution: "UPDATE customers SET city = 'Bandung' WHERE id = 4",
               sim: "SELECT * FROM customers",
-              expected:
-                "id | name | city\n1 | Ana | Bandung\n2 | Budi | Medan\n3 | Citra | Bandung\n4 | Dewi | Bandung\n5 | Eko | NULL",
+              expected: "id | name | city\n1 | Ana | Bandung\n2 | Budi | Medan\n3 | Citra | Bandung\n4 | Dewi | Bandung\n5 | Eko | NULL",
               cases: [
                 {
                   when: "there's another Dewi",
                   add: "INSERT INTO customers VALUES (6, 'Dewi', 'Solo')",
-                  expected:
-                    "id | name | city\n1 | Ana | Bandung\n2 | Budi | Medan\n3 | Citra | Bandung\n4 | Dewi | Bandung\n5 | Eko | NULL\n6 | Dewi | Solo",
+                  expected: "id | name | city\n1 | Ana | Bandung\n2 | Budi | Medan\n3 | Citra | Bandung\n4 | Dewi | Bandung\n5 | Eko | NULL\n6 | Dewi | Solo",
                 },
               ],
               hints: [

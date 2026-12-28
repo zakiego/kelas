@@ -125,7 +125,7 @@ export const intermediate = defineLevel({
               why: "Every parcel has its own day, and it says nothing about anything else",
             },
             {
-              text: "The address it was sent to, as it was that day",
+              text: "The address it was brought to",
               group: 0,
               why: "People move. Where this one went doesn't change when they do",
             },
@@ -153,13 +153,13 @@ export const intermediate = defineLevel({
           question:
             "After the split, a sale has to point at a customer. Why with the `id`, and not with the name?",
           options: [
-            "A number takes less space, and that's the main reason",
+            "A number takes less space than a name, and tables should be small",
             "Databases can only compare numbers between tables",
-            "Names can change, and two people can have the same one. The `id` does neither",
+            "Names can change, and two people can have the same one",
             "Then nobody who sees the sales can find out who bought something",
           ],
           answer: 2,
-          why: "Pointing with a name brings the old problem back: when someone changes their name, all their sales have to change too. And with two Budis, you don't know whose sale it is. An `id` means nothing, so it never has to change.",
+          why: "Pointing with a name brings the old problem back: when someone changes their name, all their sales have to change too. And with two Budis, you don't know whose sale it is. An `id` belongs to one person and means nothing, so it never has to change.",
         },
         {
           kind: "write",
@@ -199,7 +199,7 @@ export const intermediate = defineLevel({
         {
           kind: "read",
           title: "Rules for every row",
-          body: "`CREATE TABLE` names the columns and gives each one a type: `INTEGER` for whole numbers, `TEXT` for text, `REAL` for numbers with a point. `NOT NULL` means it can't be left empty. `PRIMARY KEY` makes a column the one that points out a row. SQLite only checks the types when you add `STRICT`. Postgres and MySQL check them too, and have more, like `DATE`.",
+          body: "`CREATE TABLE` gives every column a name and a type: `INTEGER` for whole numbers, `TEXT` for text, `REAL` for measurements like 12.5. Don't keep money in a `REAL`, because it rounds. `NOT NULL` means it can't be left empty, and `PRIMARY KEY` is the column that points out a row. SQLite only checks the types when you add `STRICT`. Most other databases always check them.",
           code: {
             lang: "sql",
             src: "CREATE TABLE shelves (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  height REAL\n) STRICT",
@@ -221,6 +221,8 @@ INSERT INTO reviews (reader, stars, note) VALUES ('Ana', 5, 'Read it twice');
 INSERT INTO reviews (reader, stars) VALUES ('Budi', 3);
 -- Citra, no stars
 INSERT INTO reviews (reader, note) VALUES ('Citra', 'Nice');
+-- Eko, 4.5 stars
+INSERT INTO reviews (reader, stars) VALUES ('Eko', 4.5);
 -- Dewi, five as a word
 INSERT INTO reviews (reader, stars) VALUES ('Dewi', 'five');
 -- 4 stars from nobody
@@ -230,7 +232,7 @@ INSERT INTO reviews (id, reader, stars) VALUES (1, 'Eko', 4);
 -- The notes that are in there
 SELECT note FROM reviews ORDER BY id`,
           expected:
-            "what | result\nAna, 5 stars, with a note | done\nBudi, 3 stars, no note | done\nCitra, no stars | refused\nDewi, five as a word | refused\n4 stars from nobody | refused\nEko, with an id that's taken | refused\nThe notes that are in there | Read it twice; NULL",
+            "what | result\nAna, 5 stars, with a note | done\nBudi, 3 stars, no note | done\nCitra, no stars | refused\nEko, 4.5 stars | refused\nDewi, five as a word | refused\n4 stars from nobody | refused\nEko, with an id that's taken | refused\nThe notes that are in there | Read it twice; NULL",
           hints: [
             "Four columns with commas between them. After each name comes its type, and then its rules",
             "Which of these can't be left empty? The id has a rule of its own",
@@ -240,7 +242,7 @@ SELECT note FROM reviews ORDER BY id`,
         {
           kind: "read",
           title: "Put a row in",
-          body: "`INSERT INTO` adds a row. Name the columns you fill, then give the values in the same order. What you leave out becomes `NULL`, or is refused when that's not allowed. SQLite numbers an `INTEGER PRIMARY KEY` by itself, so nobody has to think of a free number. In Postgres you ask for that when you make the table, with `GENERATED ALWAYS AS IDENTITY`.",
+          body: "`INSERT INTO` adds a row. Name the columns you fill, then give the values in the same order. What you leave out gets the column's `DEFAULT`, or `NULL` when it has none. SQLite numbers an `INTEGER PRIMARY KEY` by itself, so nobody has to think of a free number. Postgres and MySQL do that too, once you ask for it when you make the table.",
           db: REVIEWS,
           show: ["reviews"],
           code: {
@@ -278,7 +280,7 @@ SELECT note FROM reviews ORDER BY id`,
           kind: "quiz",
           title: "A rule of your own",
           question:
-            "With `CHECK` you write a rule yourself. Which of these prices does this column refuse?",
+            "With `CHECK` you write a rule yourself, and a row is refused when the rule is false for it. Which of these prices does this column refuse?",
           code: { lang: "sql", src: "price INTEGER CHECK (price > 0)" },
           options: [
             "0, -5 and NULL",
@@ -304,6 +306,12 @@ SELECT note FROM reviews ORDER BY id`,
 INSERT INTO reviews (reader, stars) VALUES ('Ana', 1);
 -- 5 stars
 INSERT INTO reviews (reader, stars) VALUES ('Budi', 5);
+-- 3 stars
+INSERT INTO reviews (reader, stars) VALUES ('Citra', 3);
+-- 2.5 stars
+INSERT INTO reviews (reader, stars) VALUES ('Citra', 2.5);
+-- 6 stars
+INSERT INTO reviews (reader, stars) VALUES ('Dewi', 6);
 -- 0 stars
 INSERT INTO reviews (reader, stars) VALUES ('Citra', 0);
 -- 11 stars
@@ -311,7 +319,7 @@ INSERT INTO reviews (reader, stars) VALUES ('Dewi', 11);
 -- No stars
 INSERT INTO reviews (reader) VALUES ('Eko')`,
           expected:
-            "what | result\n1 star | done\n5 stars | done\n0 stars | refused\n11 stars | refused\nNo stars | refused",
+            "what | result\n1 star | done\n5 stars | done\n3 stars | done\n2.5 stars | refused\n6 stars | refused\n0 stars | refused\n11 stars | refused\nNo stars | refused",
           hints: [
             "There are two sides to it: not too low, and not too high",
             "Leaving it out isn't caught by a CHECK. That needs a word of its own",
@@ -329,7 +337,7 @@ INSERT INTO reviews (reader) VALUES ('Eko')`,
         {
           kind: "read",
           title: "Customer 99",
-          body: "What if an order says customer 99, and nobody has that number? A join leaves the order out, so nobody notices the missing money. `REFERENCES customers (id)` makes the column a foreign key: the number has to be in that table, or the row is refused. SQLite only checks this when a program turns it on, like Kelas does. Other databases always check.",
+          body: "An order says customer 99, and nobody has that number. A join leaves it out, and the money seems gone. `REFERENCES customers (id)` makes the column a foreign key: the number has to be in that table, or the row is refused. Postgres always checks it. SQLite does when a program turns it on, like Kelas. MySQL before 9 wants it on its own line.",
           db: SHOP,
           folded: ["customers"],
           code: {
@@ -341,13 +349,14 @@ INSERT INTO reviews (reader) VALUES ('Eko')`,
           kind: "write",
           title: "Always someone's order",
           prompt:
-            "The table of orders is made again. Write the column `customer_id`: a whole number that's always there, and always the number of a real customer. End it with a comma, because another column follows",
+            "The table of orders is made again. Write the column `customer_id`: a whole number that's always there, and always the number of a real customer",
           lang: "sql",
           db: `CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL) STRICT; INSERT INTO customers VALUES (1, 'Ana'), (2, 'Budi')`,
           show: ["customers"],
-          before: "CREATE TABLE orders (\n  id INTEGER PRIMARY KEY,",
-          after: "  day TEXT NOT NULL\n) STRICT;",
-          solution: "  customer_id INTEGER NOT NULL REFERENCES customers (id),",
+          before:
+            "CREATE TABLE orders (\n  id INTEGER PRIMARY KEY,\n  day TEXT NOT NULL,",
+          after: ") STRICT;",
+          solution: "  customer_id INTEGER NOT NULL REFERENCES customers (id)",
           sim: `-- An order for Ana
 INSERT INTO orders (customer_id, day) VALUES (1, '2026-03-02');
 -- Another one for Ana
@@ -421,7 +430,7 @@ INSERT INTO orders (day) VALUES ('2026-03-04')`,
               why: "Money that moved has to be explained. If this could disappear, nobody could",
             },
             {
-              text: "A colleague, and the tasks given to them",
+              text: "Someone who quits, and the work that's still waiting with their name on it",
               group: 2,
               why: "The work still has to be done, by someone who isn't known yet",
             },
@@ -432,14 +441,15 @@ INSERT INTO orders (day) VALUES ('2026-03-04')`,
           kind: "write",
           title: "The lines of an order",
           prompt:
-            "An order gets lines: which book, and how many. Write both columns that point somewhere, `order_id` and `book_id`. Neither is ever empty. When an order is deleted its lines go too, but a book that was sold can't be deleted. End both with a comma",
+            "An order gets lines: which book, and how many. Write both columns that point somewhere, `order_id` and `book_id`. Neither is ever empty. When an order is deleted its lines go too, but a book that was sold can't be deleted",
           lang: "sql",
           db: `CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT NOT NULL) STRICT; INSERT INTO books VALUES (1, 'Emma'), (2, 'Dracula'), (3, 'Walden'); CREATE TABLE orders (id INTEGER PRIMARY KEY, day TEXT NOT NULL) STRICT; INSERT INTO orders VALUES (1, '2026-03-02'), (2, '2026-03-03')`,
           show: ["orders", "books"],
-          before: "CREATE TABLE order_items (",
-          after: "  quantity INTEGER NOT NULL\n) STRICT;",
+          before:
+            "CREATE TABLE order_items (\n  id INTEGER PRIMARY KEY,\n  quantity INTEGER NOT NULL,",
+          after: ") STRICT;",
           solution:
-            "  order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE,\n  book_id INTEGER NOT NULL REFERENCES books (id),",
+            "  order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE,\n  book_id INTEGER NOT NULL REFERENCES books (id)",
           sim: `-- Order 1 has two lines
 INSERT INTO order_items (order_id, book_id, quantity) VALUES (1, 1, 1), (1, 2, 3);
 -- Order 2 has one
@@ -448,6 +458,8 @@ INSERT INTO order_items (order_id, book_id, quantity) VALUES (2, 2, 1);
 INSERT INTO order_items (order_id, book_id, quantity) VALUES (9, 1, 1);
 -- A line for book 9
 INSERT INTO order_items (order_id, book_id, quantity) VALUES (1, 9, 1);
+-- A line without an order
+INSERT INTO order_items (book_id, quantity) VALUES (1, 1);
 -- A line without a book
 INSERT INTO order_items (order_id, quantity) VALUES (1, 1);
 -- Delete Dracula
@@ -457,7 +469,7 @@ DELETE FROM orders WHERE id = 1;
 -- Lines that are left
 SELECT COUNT(*) FROM order_items`,
           expected:
-            "what | result\nOrder 1 has two lines | done\nOrder 2 has one | done\nA line for order 9 | refused\nA line for book 9 | refused\nA line without a book | refused\nDelete Dracula | refused\nDelete order 1 | done\nLines that are left | 1",
+            "what | result\nOrder 1 has two lines | done\nOrder 2 has one | done\nA line for order 9 | refused\nA line for book 9 | refused\nA line without an order | refused\nA line without a book | refused\nDelete Dracula | refused\nDelete order 1 | done\nLines that are left | 1",
           hints: [
             "Two columns with the same start: a whole number, never empty, pointing at another table",
             "Only one of the two gets the extra part. Which of the two things may take the lines along?",
@@ -539,11 +551,11 @@ SELECT COUNT(*) FROM accounts`,
           options: [
             "It's refused, because it's the same name",
             "The database changes it to `luna`, and then refuses it",
-            "It's taken, but logging in as `luna` finds both",
-            "It's taken. For them those are two different texts",
+            "It's accepted, but logging in as `luna` finds both",
+            "It's accepted. For them those are two different texts",
           ],
           answer: 3,
-          why: "`UNIQUE` compares like `=` does, and there a capital counts. MySQL doesn't mind capitals unless you ask it to, so it would refuse this one. If `Luna` and `luna` should be one person, save every name in small letters before it goes in.",
+          why: "`UNIQUE` compares like `=` does, and there a capital counts. MySQL doesn't mind capitals unless you ask it to, so it would refuse this one. If `Luna` and `luna` should be one person, save every name in small letters before it goes in. MySQL also wants a length for a text that's `UNIQUE`, like `VARCHAR(50)`.",
         },
         {
           kind: "write",
@@ -595,43 +607,53 @@ SELECT COUNT(*) FROM wishes`,
           question:
             "A colleague wants `orders.book_ids`, with a text like `'1, 2'`, because it saves a table. What's the first thing that goes wrong?",
           options: [
-            "Text can't hold more than one number",
-            "Orders with many books get too slow to open",
+            "A cell can only hold one number, so the second book is lost",
+            "It works, but orders with many books get slow to open",
             "The numbers get sorted, so you lose which book came first",
-            "Nothing checks that those books exist, and `book_ids = 1` misses this order",
+            "Nothing checks that those books exist, and you can't join on it",
           ],
           answer: 3,
-          why: "For the database it's just a text. It can't be a foreign key, and finding Emma means searching inside every text, where a 1 is also in 12. One value per cell is what makes all the rest work.",
+          why: "For the database it's just a text. It can't be a foreign key, and finding book 1 means searching inside every text, where a 1 is also in 12. One value per cell is what makes all the rest work.",
         },
         {
           kind: "write",
-          title: "What to pack",
+          title: "Books and genres",
           prompt:
-            "Order 1 has to be packed. Give the title and the quantity of every book in it",
+            "A book can have more than one genre, and a genre has many books. Write the table in between: `book_id` and `genre_id`, each pointing at a row that exists. The pair is the key, so a book can't get the same genre twice",
           lang: "sql",
-          db: LINES,
-          show: ["order_items", "books"],
+          db: `CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT NOT NULL) STRICT; INSERT INTO books VALUES (1, 'Emma'), (2, 'Dracula'), (3, 'Frankenstein'); CREATE TABLE genres (id INTEGER PRIMARY KEY, name TEXT NOT NULL) STRICT; INSERT INTO genres VALUES (1, 'Romance'), (2, 'Horror'), (3, 'Classic')`,
+          show: ["books", "genres"],
+          before: "CREATE TABLE book_genres (",
+          after: ") STRICT;",
           solution:
-            "SELECT books.title, order_items.quantity\nFROM order_items\nJOIN books ON books.id = order_items.book_id\nWHERE order_items.order_id = 1",
-          expected: "title | quantity\nEmma | 1\nDracula | 1",
-          cases: [
-            {
-              when: "a third book is added to order 1",
-              add: "INSERT INTO order_items VALUES (1, 6, 2, 7)",
-              expected: "title | quantity\nEmma | 1\nDracula | 1\nWalden | 2",
-            },
-          ],
+            "  book_id INTEGER NOT NULL REFERENCES books (id),\n  genre_id INTEGER NOT NULL REFERENCES genres (id),\n  PRIMARY KEY (book_id, genre_id)",
+          sim: `-- Emma is a romance
+INSERT INTO book_genres (book_id, genre_id) VALUES (1, 1);
+-- Emma is a classic
+INSERT INTO book_genres (book_id, genre_id) VALUES (1, 3);
+-- Dracula is a classic
+INSERT INTO book_genres (book_id, genre_id) VALUES (2, 3);
+-- Emma is a classic again
+INSERT INTO book_genres (book_id, genre_id) VALUES (1, 3);
+-- Emma has genre 9
+INSERT INTO book_genres (book_id, genre_id) VALUES (1, 9);
+-- Book 9 is horror
+INSERT INTO book_genres (book_id, genre_id) VALUES (9, 2);
+-- A genre for no book
+INSERT INTO book_genres (genre_id) VALUES (2)`,
+          expected:
+            "what | result\nEmma is a romance | done\nEmma is a classic | done\nDracula is a classic | done\nEmma is a classic again | refused\nEmma has genre 9 | refused\nBook 9 is horror | refused\nA genre for no book | refused",
           hints: [
-            "The table in between knows which books and how many. Only the titles are somewhere else",
-            "You don't need the table with the orders at all. Its number is already in the lines",
-            "FROM order_items, JOIN the books, WHERE the order is 1",
+            "Two columns that point at another table, like in the lesson about foreign keys. Then one line for the key",
+            "Emma can be in there many times and so can Classic, so neither column can be the key alone",
+            "After both columns with their REFERENCES comes PRIMARY KEY, with the two names in the same brackets",
           ],
         },
         {
           kind: "write",
           title: "The best sellers",
           prompt:
-            "Give every title that was ever sold, and how many copies. Someone can buy two of the same book in one order",
+            "Give the title of every book that was ever sold, and how many copies. Someone can buy two of the same book in one order, and two different books can have the same title",
           lang: "sql",
           db: LINES,
           show: ["order_items"],
@@ -642,10 +664,10 @@ SELECT COUNT(*) FROM wishes`,
             "title | copies\nEmma | 2\nDracula | 2\nMoby Dick | 2\nFrankenstein | 3\nWalden | 1",
           cases: [
             {
-              when: "a school buys thirty",
-              add: "INSERT INTO order_items VALUES (6, 3, 30, 9)",
+              when: "a school buys thirty, and there's another book called Emma",
+              add: "INSERT INTO books VALUES (7, 'Emma', 'McCall Smith', 11, 4); INSERT INTO order_items VALUES (6, 3, 30, 9), (6, 7, 5, 11)",
               expected:
-                "title | copies\nEmma | 2\nDracula | 2\nPersuasion | 30\nMoby Dick | 2\nFrankenstein | 3\nWalden | 1",
+                "title | copies\nEmma | 2\nDracula | 2\nPersuasion | 30\nMoby Dick | 2\nFrankenstein | 3\nWalden | 1\nEmma | 5",
             },
           ],
           hints: [
@@ -690,7 +712,7 @@ SELECT COUNT(*) FROM wishes`,
         {
           kind: "read",
           title: "Last month's price",
-          body: "Emma costs 8 today. In March someone paid 6 for it. Look at `order_items`: it has a `price` too. Isn't that saying it twice? No. The price in `books` says what it costs now, and the one in the line says what was paid then. If a receipt took its price from `books`, every old receipt would change with the next sale.",
+          body: "Emma costs 8 today. In March someone paid 6 for it. `order_items` has a `price` too, but that isn't saying it twice. The price in `books` is what it costs now, and the one in the line is what was paid then. If a receipt used `books`, every old receipt would change with it. `*` means times, so a line costs `quantity * price`.",
           db: `${LINES}; UPDATE order_items SET price = 6 WHERE book_id = 1`,
           show: ["order_items"],
           folded: ["books"],
@@ -730,7 +752,7 @@ SELECT COUNT(*) FROM wishes`,
           groups: ["Own copy", "Look it up"],
           items: [
             {
-              text: "The address the customer had when they bought it",
+              text: "The address it was billed to",
               group: 0,
               why: "They may move next year, and the paper still has to say where they lived",
             },
@@ -740,7 +762,7 @@ SELECT COUNT(*) FROM wishes`,
               why: "An old number helps nobody. You want the one that works today",
             },
             {
-              text: "The tax rate of that day",
+              text: "The tax rate",
               group: 0,
               why: "Next year's rate has nothing to do with what was paid this year",
             },
@@ -886,13 +908,13 @@ SELECT COUNT(*) FROM wishes`,
             run: true,
           },
           options: [
-            "Nobody, a `LEFT JOIN` keeps everyone",
-            "Dewi and Eko. `WHERE` runs after the join, and their day is `NULL`",
+            "Nobody, because a `LEFT JOIN` keeps every customer",
+            "Dewi and Eko, because their day is `NULL`",
             "Only Eko, because he has no city",
             "The customers whose first order was before 5 March",
           ],
           answer: 1,
-          why: "The join did keep them. Then `WHERE` asked if `NULL` is on or after 5 March, and unknown isn't true, so they were thrown out after all. A condition on the second table in `WHERE` turns a `LEFT JOIN` back into a plain one.",
+          why: "The join did keep them. Then `WHERE` asked if `NULL` is on or after 5 March, and unknown isn't true, so they were thrown out after all. Comparing a column of the second table in `WHERE` turns a `LEFT JOIN` back into a plain one.",
         },
         {
           kind: "write",
@@ -931,7 +953,7 @@ SELECT COUNT(*) FROM wishes`,
         {
           kind: "read",
           title: "The drawer with cards",
-          body: "To find one customer's orders, the database reads every order there is. That's fine for ten, and slow for ten million. An index is a sorted copy of a column, and every entry knows where its row is. Because it's sorted, the database can jump to the right place, like you in a dictionary. You make it once, and queries use it by themselves.",
+          body: "To find one customer's orders, the database reads every order there is. With ten million that's slow. An index is a sorted copy of a column, and every entry knows where its row is. So the database can jump to the right place, like in a dictionary. You make it once, and queries use it by themselves. A primary key and `UNIQUE` have one already.",
           figure: "drawer",
           code: {
             lang: "sql",
@@ -951,10 +973,12 @@ SELECT COUNT(*) FROM wishes`,
           expected:
             "id | day | total\n1 | 2026-03-02 | 20\n3 | 2026-03-04 | 12",
           work: {
-            when: "10,000 orders",
+            when: "10,000 orders and another customer",
+            after:
+              "SELECT id, day, total\nFROM orders\nWHERE customer_id = 1043;",
             data: `DELETE FROM orders; INSERT INTO orders (customer_id, day, total) WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < 9999) SELECT i * 7 % 2000 + 1, '2026-03-02', i % 40 + 5 FROM n`,
             expected:
-              "id | day | total\n864 | 2026-03-02 | 28\n2864 | 2026-03-02 | 28\n4864 | 2026-03-02 | 28\n6864 | 2026-03-02 | 28\n8864 | 2026-03-02 | 28",
+              "id | day | total\n1007 | 2026-03-02 | 11\n3007 | 2026-03-02 | 11\n5007 | 2026-03-02 | 11\n7007 | 2026-03-02 | 11\n9007 | 2026-03-02 | 11",
             enough: 43,
             most: 400,
           },
@@ -972,11 +996,11 @@ SELECT COUNT(*) FROM wishes`,
           options: [
             "Nothing, an index that isn't used just sits there",
             "Only space on the disk, and that's cheap",
-            "Every new order has to be written into every index too, so saving gets slower",
-            "Queries get slower, because the database reads all the indexes first",
+            "Every new order has to be written into every index too",
+            "Every query gets slower, because the database reads all the indexes first",
           ],
           answer: 2,
-          why: "An index has to stay sorted and right, so every `INSERT` and `DELETE` changes all of them, and an `UPDATE` the ones with that column in it. They take space as well. Make one for a query you have, not for one you might get.",
+          why: "An index has to stay sorted and right, so every `INSERT` and `DELETE` changes all of them, and an `UPDATE` at least the ones with that column in it. They take space as well. Make one for a query you have, not for one you might get.",
         },
         {
           kind: "sort",
@@ -997,7 +1021,7 @@ SELECT COUNT(*) FROM wishes`,
             {
               text: "Looking up an order by its id",
               group: 1,
-              why: "A primary key can already be found quickly, without doing anything",
+              why: "That's the primary key, and it already has a sorted copy",
             },
             {
               text: "Every order page fetches its lines by order_id, from millions of lines",
@@ -1021,7 +1045,7 @@ SELECT COUNT(*) FROM wishes`,
           kind: "write",
           title: "Which one helps",
           prompt:
-            "The warehouse has a screen with the big orders of one day. The query is below. Out of all orders, about 27 are from the same day, and more than half are over 20. Make the one index that helps the most",
+            "The warehouse has a screen with the big orders of one day. The query is below. The shop has 10,000 orders from a whole year, and their totals go from 5 to 44. Make an index on the one column that helps the most",
           lang: "sql",
           db: `CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, day TEXT NOT NULL, total INTEGER NOT NULL) STRICT; INSERT INTO orders VALUES (1, 42, '2026-03-02', 20), (2, 7, '2026-03-03', 38), (3, 42, '2026-03-03', 12), (4, 9, '2026-03-03', 25)`,
           show: ["orders"],
@@ -1038,8 +1062,8 @@ SELECT COUNT(*) FROM wishes`,
             most: 900,
           },
           hints: [
-            "Both columns are in WHERE. Which one leaves the fewest rows to look at?",
-            "An index on the total still leaves more than half of all orders",
+            "Both columns are in WHERE. How many of the 10,000 orders are left after each condition?",
+            "A year has 365 days. And how many orders would be over 20?",
             "CREATE INDEX on orders, with the day in brackets",
           ],
         },
@@ -1054,11 +1078,11 @@ SELECT COUNT(*) FROM wishes`,
         {
           kind: "read",
           title: "Between two steps",
-          body: "Ana gives Budi 20 of the credit on her shop card. That's two changes: hers goes down, his goes up. If the power fails in between, 20 is gone. Put both in a transaction: `BEGIN` starts it, and `COMMIT` makes everything final at once. Before that nobody else sees any of it, and if anything stops, it's like nothing happened.",
+          body: "Ana gives Budi 20 of the credit on her shop card. That's two changes: hers goes down, his goes up. If the power fails in between, 20 is gone. Put both in a transaction: `BEGIN` starts it, and `COMMIT` makes everything final at once. If it stops before that, none of it happened. `ROLLBACK` takes it all back yourself. The code moves books.",
           figure: "halfway",
           code: {
             lang: "sql",
-            src: "BEGIN;\nUPDATE cards SET credit = 0 WHERE id = 7;\nUPDATE cards SET credit = 30 WHERE id = 8;\nCOMMIT;",
+            src: "BEGIN;\nUPDATE shop SET stock = stock - 3\nWHERE book_id = 7;\nUPDATE warehouse SET stock = stock + 3\nWHERE book_id = 7;\nCOMMIT;",
           },
         },
         {
@@ -1082,11 +1106,7 @@ SELECT COUNT(*) FROM wishes`,
                 "id | name | credit\n1 | Ana | 80\n2 | Budi | 120\n3 | Citra | 100",
             },
           ],
-          needs: {
-            match:
-              /\bbegin\b[\s\S]*\bupdate\b[\s\S]*\bupdate\b[\s\S]*\b(?:commit|end)\b/i,
-            say: "The amounts are right, but if the power fails between the two changes, 20 is gone. Make them one transaction",
-          },
+          together: true,
           hints: [
             "Four lines: a start, two changes and an end",
             "Take it off one card and add it to the other, using what's there now",
@@ -1149,7 +1169,7 @@ SELECT COUNT(*) FROM wishes`,
           kind: "write",
           title: "Sell a book",
           prompt:
-            "Citra, customer 3, buys one Emma, book 1, for 8, on 2026-03-10. Save it as order 8, with its line, and take one copy off the stock. Either all three happen or none",
+            "Citra, customer 3, buys one Emma, book 1, for 8, on 2026-03-10. The app already has a number for it: order 8. Save the order with its line, and take one copy off the stock. Either all three happen or none",
           lang: "sql",
           db: LINES,
           show: ["order_items"],
@@ -1160,25 +1180,23 @@ SELECT COUNT(*) FROM wishes`,
 SELECT customer_id, day, total FROM orders WHERE id = 8;
 -- Its lines
 SELECT book_id, quantity, price FROM order_items WHERE order_id = 8;
--- Copies of Emma left
-SELECT stock FROM books WHERE id = 1;
--- Copies of all other books
-SELECT SUM(stock) FROM books WHERE id <> 1`,
+-- Copies of Emma left, and its price
+SELECT stock, price FROM books WHERE id = 1;
+-- Copies of all other books, and their prices
+SELECT SUM(stock), SUM(price) FROM books WHERE id <> 1;
+-- Lines of all other orders
+SELECT COUNT(*) FROM order_items WHERE order_id <> 8`,
           expected:
-            "what | result\nOrder 8 | 3, 2026-03-10, 8\nIts lines | 1, 1, 8\nCopies of Emma left | 4\nCopies of all other books | 10",
+            "what | result\nOrder 8 | 3, 2026-03-10, 8\nIts lines | 1, 1, 8\nCopies of Emma left, and its price | 4, 8\nCopies of all other books, and their prices | 10, 55\nLines of all other orders | 9",
           cases: [
             {
               when: "there are other copies in stock",
               add: "UPDATE books SET stock = 12 WHERE id = 1",
               expected:
-                "what | result\nOrder 8 | 3, 2026-03-10, 8\nIts lines | 1, 1, 8\nCopies of Emma left | 11\nCopies of all other books | 10",
+                "what | result\nOrder 8 | 3, 2026-03-10, 8\nIts lines | 1, 1, 8\nCopies of Emma left, and its price | 11, 8\nCopies of all other books, and their prices | 10, 55\nLines of all other orders | 9",
             },
           ],
-          needs: {
-            match:
-              /\bbegin\b[\s\S]*(?:\b(?:insert|update)\b[\s\S]*){3}\b(?:commit|end)\b/i,
-            say: "All three are right, but nothing keeps them together yet. Put them in one transaction",
-          },
+          together: true,
           hints: [
             "Three tables change: the orders, the lines and the books",
             "The line points at the order, so the order has to be there first",
@@ -1196,31 +1214,31 @@ SELECT SUM(stock) FROM books WHERE id <> 1`,
         {
           kind: "read",
           title: "What someone types",
-          body: "A shop has a search box. The app glues what you type into a query, between two quotes. That works for `Emma`. But then someone types a quote of their own. The database can't see where the app's text ends and the visitor's begins, so the rest of what they typed is read as SQL. This is SQL injection, and it still empties whole databases.",
+          body: "A shop has a search box. The app glues what you type into a query, between two quotes. That works for `Emma`. But then someone types a quote of their own. The database can't see where the app's text ends and the visitor's begins, so the rest is read as SQL. This is SQL injection, and it still empties whole databases.",
           code: {
             lang: "text",
-            src: "what the app does\n  \"SELECT title FROM books WHERE title = '\" + typed + \"'\"\n\nsomeone types\n  x' OR 1 = 1 --\n\nwhat the database gets\n  SELECT title FROM books WHERE title = 'x' OR 1 = 1 --'",
+            src: "what the app does\n  \"SELECT title FROM books WHERE title = '\" + typed + \"'\"\n\nsomeone types\n  x' OR 'a' = 'a\n\nwhat the database gets\n  SELECT title FROM books WHERE title = 'x' OR 'a' = 'a'",
           },
         },
         {
           kind: "quiz",
-          title: "Somebody else's orders",
+          title: "Somebody else's address",
           question:
-            "A page shows your orders by your name. Someone types the text from the last step instead of a name, and the app glues it in. What do they see?",
+            "You type your name, and a page shows the city you gave. Someone types the text from the last step instead of a name, and the app glues it in. What do they see?",
           db: SHOP,
           folded: ["customers"],
           code: {
             lang: "sql",
-            src: "SELECT id, total\nFROM orders\nWHERE customer_id = (\n  SELECT id FROM customers\n  WHERE name = 'x'\n)\nOR 1 = 1 --')",
+            src: "SELECT name, city\nFROM customers\nWHERE name = 'x' OR 'a' = 'a'",
           },
           options: [
-            "Nothing, there's no customer called x",
-            "An error, because there's a quote too many",
-            "Their own orders",
-            "All the orders of everyone",
+            "Nothing, because there's no customer called x",
+            "An error, because they typed a quote too many",
+            "Only the first customer in the table",
+            "The name and the city of every customer",
           ],
           answer: 3,
-          why: "`1 = 1` is true for every row, so every row comes back. The `--` makes a comment of the quote that was left over, so there's not even an error.",
+          why: "`'a' = 'a'` is true for every row, so every row comes back. They left their last quote open on purpose, and the app's own quote closes it. So there's not even an error.",
         },
         {
           kind: "write",
@@ -1235,8 +1253,13 @@ SELECT SUM(stock) FROM books WHERE id <> 1`,
           expected: "title | price\nEmma | 8",
           cases: [
             {
-              when: "someone types x' OR 1 = 1 --",
-              values: ["x' OR 1 = 1 --"],
+              when: "someone types x' OR 'a' = 'a",
+              values: ["x' OR 'a' = 'a"],
+              expected: "title | price",
+            },
+            {
+              when: "someone types %",
+              values: ["%"],
               expected: "title | price",
             },
             {
@@ -1259,12 +1282,12 @@ SELECT SUM(stock) FROM books WHERE id <> 1`,
             "A colleague wants to keep gluing, but take out every quote and the word `OR` first. What do you say?",
           options: [
             "Good, without quotes nobody can get out of the text",
-            "It also has to take out `AND`, `DROP` and `--`",
-            "It breaks names like O'Neill, and one trick you didn't think of is enough. A `?` needs no list",
-            "That's fine as long as the page is only for people who are logged in",
+            "It's a start, but it also has to take out `AND`, `DROP` and `--`",
+            "It breaks names like O'Neill, and one trick you missed is enough",
+            "That's fine as long as only people who are logged in can use it",
           ],
           answer: 2,
-          why: "A list of forbidden words is always one word short, and a number like `customer_id = 1 OR 1 = 1` needs no quotes at all. With a placeholder there's nothing to clean, because the value is never read as SQL.",
+          why: "A list of forbidden words is always one word short, and a number like `customer_id = 1 OR 1 = 1` needs no quotes at all. With a placeholder there's nothing to clean, because the value is never read as SQL. Some databases write it another way, like `$1` in Postgres.",
         },
         {
           kind: "write",
@@ -1281,13 +1304,14 @@ SELECT SUM(stock) FROM books WHERE id <> 1`,
           ordered: true,
           cases: [
             {
-              when: "someone wants to pay up to 20",
+              when: "someone wants to pay up to 20, and there's a cheap one that's sold out",
+              add: "INSERT INTO books VALUES (7, 'Sanditon', 'Austen', 5, 0)",
               values: ["Austen", 20],
-              expected: "title | price\nEmma | 8\nPersuasion | 9",
+              expected: "title | price\nSanditon | 5\nEmma | 8\nPersuasion | 9",
             },
             {
-              when: "the writer is x' OR 1 = 1 --",
-              values: ["x' OR 1 = 1 --", 20],
+              when: "the writer is x' OR 'a' = 'a",
+              values: ["x' OR 'a' = 'a", 20],
               expected: "title | price",
             },
           ],
@@ -1327,7 +1351,7 @@ SELECT SUM(stock) FROM books WHERE id <> 1`,
         {
           kind: "read",
           title: "Opening night",
-          body: "A small theater sells its tickets on paper, and last month two families had the same seats. They want a website before the new season, and you make its database. There are shows, and there are visitors with credit on their account to pay with. What's missing is the tickets. On opening night hundreds of people will press the button at the same moment.",
+          body: "A small theater sells its tickets on paper, and last month two families had the same seats. They want a website before the new season, and you make its database. There are shows, and there are visitors with credit on their account to pay with. What's missing is the tickets. On opening night hundreds of people will buy at the same moment.",
         },
         {
           kind: "write",
@@ -1349,6 +1373,8 @@ INSERT INTO tickets (show_id, seat, visitor_id) VALUES (1, 'A1', 2);
 INSERT INTO tickets (show_id, seat, visitor_id) VALUES (1, 'A2', 2);
 -- Budi, show 2, seat A1
 INSERT INTO tickets (show_id, seat, visitor_id) VALUES (2, 'A1', 2);
+-- Ana takes a second seat, A6
+INSERT INTO tickets (show_id, seat, visitor_id) VALUES (1, 'A6', 1);
 -- A show that doesn't exist
 INSERT INTO tickets (show_id, seat, visitor_id) VALUES (9, 'A1', 1);
 -- A visitor that doesn't exist
@@ -1360,7 +1386,7 @@ INSERT INTO tickets (show_id, seat) VALUES (1, 'A4');
 -- No show
 INSERT INTO tickets (seat, visitor_id) VALUES ('A5', 1)`,
           expected:
-            "what | result\nAna, show 1, seat A1 | done\nBudi, show 1, seat A1 | refused\nBudi, show 1, seat A2 | done\nBudi, show 2, seat A1 | done\nA show that doesn't exist | refused\nA visitor that doesn't exist | refused\nNo seat | refused\nNo visitor | refused\nNo show | refused",
+            "what | result\nAna, show 1, seat A1 | done\nBudi, show 1, seat A1 | refused\nBudi, show 1, seat A2 | done\nBudi, show 2, seat A1 | done\nAna takes a second seat, A6 | done\nA show that doesn't exist | refused\nA visitor that doesn't exist | refused\nNo seat | refused\nNo visitor | refused\nNo show | refused",
           hints: [
             "Three columns with their types and rules, and one line for the rule about seats",
             "A seat number comes back for every show, so what's really there only once?",
@@ -1393,11 +1419,7 @@ SELECT name, credit FROM visitors ORDER BY id`,
                 "what | result\nWho has B2 in show 1 | 3\nTickets sold | 5\nEveryone's credit | Ana, 60; Budi, 25; Citra, 170",
             },
           ],
-          needs: {
-            match:
-              /\bbegin\b[\s\S]*(?:\b(?:insert|update)\b[\s\S]*){2}\b(?:commit|end)\b/i,
-            say: "Both changes are right, but the website can still stop between them",
-          },
+          together: true,
           hints: [
             "Two changes in two tables, and something around them",
             "Take the 30 off whatever she has now",
@@ -1434,7 +1456,7 @@ SELECT name, credit FROM visitors ORDER BY id`,
           kind: "write",
           title: "My tickets",
           prompt:
-            'The page "My tickets" runs the query below for whoever is logged in, and it gets slower every week. The rule that a seat is sold only once already made an index, but it starts with the show. Make the one that\'s missing',
+            'The page "My tickets" runs the query below for whoever is logged in, and it gets slower every week. The index that came with your rule about seats doesn\'t help here. Make the one that does',
           lang: "sql",
           db: TICKETS,
           show: ["tickets"],
@@ -1443,10 +1465,11 @@ SELECT name, credit FROM visitors ORDER BY id`,
           after: "SELECT show_id, seat\nFROM tickets\nWHERE visitor_id = ?;",
           expected: "show_id | seat\n1 | A2",
           work: {
-            when: "10,000 tickets",
+            when: "10,000 tickets and another visitor",
+            values: [1043],
             data: PLENTY,
-            expected: "show_id | seat\n1 | A2",
-            enough: 16,
+            expected: "show_id | seat\n14 | B39\n44 | B39\n74 | B39",
+            enough: 28,
             most: 300,
           },
           hints: [
@@ -1459,7 +1482,7 @@ SELECT name, credit FROM visitors ORDER BY id`,
           kind: "write",
           title: "Find my name",
           prompt:
-            "At the door someone types a name, and sees the seats that person has tonight, in show 1. Write the query, with a `?` for the name. Give only the `seat`",
+            "At the door someone types a name, and sees the seats for that name tonight, in show 1. Write the query, with a `?` for the name. Give only the `seat`",
           lang: "sql",
           db: TICKETS,
           show: ["tickets", "visitors"],
@@ -1469,14 +1492,20 @@ SELECT name, credit FROM visitors ORDER BY id`,
           expected: "seat\nA2",
           cases: [
             {
+              when: "there's a second Budi with a ticket",
+              add: "INSERT INTO visitors VALUES (4, 'Budi', 0); INSERT INTO tickets VALUES (4, 1, 'C7', 4)",
+              values: ["Budi"],
+              expected: "seat\nA2\nC7",
+            },
+            {
               when: "Citra has a ticket for show 1 too",
               add: "INSERT INTO tickets VALUES (4, 1, 'B2', 3), (5, 1, 'B3', 3)",
               values: ["Citra"],
               expected: "seat\nB2\nB3",
             },
             {
-              when: "someone types x' OR 1 = 1 --",
-              values: ["x' OR 1 = 1 --"],
+              when: "someone types x' OR 'a' = 'a",
+              values: ["x' OR 'a' = 'a"],
               expected: "seat",
             },
           ],
