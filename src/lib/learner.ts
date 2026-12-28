@@ -105,6 +105,9 @@ export function pathStats(path: CatalogPath, snap: Snapshot): PathStats {
   }
 }
 
+export const minutesOf = (level: CatalogLevel) =>
+  level.lessons.reduce((n, l) => n + l.minutes, 0)
+
 export const allStats = (paths: CatalogPath[], snap: Snapshot) =>
   paths.map((p) => pathStats(p, snap))
 

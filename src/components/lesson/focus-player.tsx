@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react"
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
@@ -31,7 +37,10 @@ type Props = {
   progressKey: string
   // Steps already done, from the route's snapshot, so the server renders the right step.
   initialDone?: number[]
-  onExit: () => void
+  // A link to the page above, which is where the X goes, and that page's name. The
+  // short one is for when the rest is right next to it.
+  up: ReactElement
+  page: { name: string; short: string }
   // The finish screen's only action.
   next: ReactNode
   finishTitle: string
@@ -53,7 +62,8 @@ export function FocusPlayer({
   blocks,
   progressKey,
   initialDone,
-  onExit,
+  up,
+  page,
   next,
   finishTitle,
   finishNote,
@@ -200,11 +210,14 @@ export function FocusPlayer({
         >
           <Button
             variant="ghost"
-            size="icon"
-            aria-label={t.player.leave}
-            onClick={onExit}
+            className="min-w-0 px-2 text-muted-foreground sm:max-w-[45%]"
+            aria-label={t.path.backTo(page.name)}
+            render={up}
           >
-            <XIcon />
+            <XIcon className="text-foreground" />
+            <span className="truncate text-[0.8125rem] max-sm:hidden">
+              {page.name}
+            </span>
           </Button>
           <Progress
             value={(Math.min(index, total) / total) * 100}
@@ -261,11 +274,18 @@ export function FocusPlayer({
               <Button
                 variant="ghost"
                 size="lg"
+                className="h-auto min-h-11 max-w-full py-2 text-[0.9375rem] whitespace-normal text-muted-foreground"
+                render={up}
+              >
+                {t.path.backTo(page.short)}
+              </Button>
+              <Button
+                variant="ghost"
+                size="lg"
                 className="h-11 text-[0.9375rem] text-muted-foreground"
                 onClick={back}
               >
-                <ArrowLeftIcon data-icon="inline-start" />
-                {t.common.back}
+                {t.path.lastStep}
               </Button>
             </div>
           </main>

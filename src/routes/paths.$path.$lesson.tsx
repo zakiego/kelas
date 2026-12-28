@@ -4,10 +4,10 @@ import {
   createFileRoute,
   notFound,
   redirect,
-  useNavigate,
 } from "@tanstack/react-router"
 import { LockIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { UpLink } from "@/components/up-link"
 import { FinishLink, FocusPlayer } from "@/components/lesson/focus-player"
 import { Unseen } from "@/components/lesson/no-hints"
 import { lessonsIn, useLang, useLessons, useUi } from "@/i18n"
@@ -17,6 +17,7 @@ import { readSnapshot, saveLast, useSnapshot } from "@/hooks/use-progress"
 import { afterLesson, allStats } from "@/lib/learner"
 import { readCode, saveCode } from "@/lib/code-lang"
 import { readTrack } from "@/lib/track"
+import { levelLink } from "@/lib/way-up"
 
 export const Route = createFileRoute("/paths/$path/$lesson")({
   // Before every render, also when going back after a change of language. Nothing to
@@ -65,7 +66,6 @@ function PathLessonPage() {
 
 function PathLesson() {
   const params = Route.useLoaderData()
-  const navigate = useNavigate()
   const ui = useUi()
   const t = ui.path
   const lang = useLang()
@@ -79,11 +79,15 @@ function PathLesson() {
   const at = level.lessons.findIndex((l) => l.lesson === lesson)
   const mine = level.lessons[at]
   const prev = level.lessons.at(at - 1)!.lesson
-  const toPath = () =>
-    navigate({ to: "/paths/$path", params: { path: path.slug } })
+  // The page above, with the lessons of this level.
+  const up = <UpLink to={levelLink(path, level.level.id)} />
 
   const next = afterLesson(tracks, params.track, all, stats, lesson.slug)
   const name = ui.levels.names[level.level.id]
+  const page =
+    path.levels.length > 1
+      ? { name: `${path.title} · ${name}`, short: name }
+      : { name: path.title, short: path.title }
   const skipped = level.lessons.some((l) => !l.finished && l !== mine)
 
   // Someone skipping ahead gets no help, see FocusPlayer.
@@ -110,8 +114,8 @@ function PathLesson() {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={t.backToPath}
-            onClick={toPath}
+            aria-label={t.backTo(page.name)}
+            render={up}
           >
             <XIcon />
           </Button>
@@ -159,7 +163,8 @@ function PathLesson() {
         initialDone={params.snapshot.progress[lesson.key] ?? []}
         solo={solo}
         mustPass={lesson.checkpoint}
-        onExit={toPath}
+        up={up}
+        page={page}
         finishTitle={
           !lesson.checkpoint
             ? t.lessonComplete
@@ -191,11 +196,7 @@ function PathLesson() {
           ) : next ? (
             <FinishLink
               render={
-                <Link
-                  to="/paths/$path"
-                  params={{ path: next.stats.path.slug }}
-                  search={{ level: next.at?.level.id }}
-                />
+                <Link {...levelLink(next.stats.path, next.at?.level.id)} />
               }
             >
               {t.startPath(next.stats.path.title)}

@@ -25,6 +25,7 @@ export const ui: Ui = {
     sidebar: "Sidebar",
     sidebarAbout: "Link ke semua halaman",
     toggleSidebar: "Buka tutup sidebar",
+    backTo: "Kembali ke",
   },
 
   common: {
@@ -49,6 +50,7 @@ export const ui: Ui = {
         : `${(Math.round(n / 30) / 2).toLocaleString("id")} jam`,
     lessons: (n) => `${n} pelajaran`,
     pathProgress: "Progres materi",
+    levelProgress: "Progres level",
     roadmapProgress: "Progres roadmap",
   },
 
@@ -164,7 +166,6 @@ export const ui: Ui = {
     skipped: (n) => `${n} dilewati`,
     pick: "Pilih tujuanmu",
     others: "Tujuan lain",
-    all: "Semua tujuan",
     mine: "Tujuanmu",
     choose: "Jadikan tujuanku",
     nextLesson: "Pelajaran berikutnya",
@@ -181,7 +182,11 @@ export const ui: Ui = {
     nextOnRoadmap: "Berikutnya di roadmap",
     python:
       "Kode di sini jalan dengan Python. Itu unduhan 5 MB, cuma sekali, jadi lebih enak pakai wifi",
-    backToPath: "Kembali ke materi",
+    levels: "Level",
+    comingUp: "Selanjutnya",
+    opens: "Tiap pelajaran terbuka setelah yang sebelumnya selesai",
+    backTo: (page) => `Kembali ke ${page}`,
+    lastStep: "Lihat langkah terakhir",
     finishFirst: (title) => `Selesaikan ${title} dulu`,
     lessonComplete: "Pelajaran selesai",
     pathComplete: "Materi selesai",
