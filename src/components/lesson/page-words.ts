@@ -20,6 +20,7 @@ const en = {
   level: (n: number) => `heading level ${n}`,
   items: (n: number) => (n === 1 ? "list, 1 item" : `list, ${n} items`),
   roles: {
+    page: "page",
     heading: "heading",
     link: "link",
     button: "button",
@@ -68,6 +69,14 @@ const en = {
       value
         ? `${what} can't be ${value}, so the browser skips that line`
         : `${what} has no value yet`,
+    crossed: (what: string, value: string) =>
+      `</${value}> comes before </${what}>. What's opened last is closed first`,
+    noClosing: (what: string) =>
+      `<${what}> has no closing tag, because nothing goes in it`,
+    noSemicolon: (what: string) => `There's no ; after ${what}`,
+    noMatch: (what: string) => `Nothing on the page fits ${what}`,
+    noDot: (what: string) =>
+      `A class starts with a dot, so ${what} is .${what}`,
     noBrace: () => "A { or a } is missing",
     noSelector: () => "A rule starts with what it's about, and then { and }",
   },
@@ -79,7 +88,7 @@ const id: typeof en = {
   laptop: "Laptop",
   screenWidth: "Lebar layar",
   px: (n) => `${n}px`,
-  bigText: "Huruf besar",
+  bigText: "Perbesar teks",
   screenReader: "Yang diucapkan screen reader",
   listen: "Dengarkan",
   stop: "Berhenti",
@@ -89,6 +98,7 @@ const id: typeof en = {
   level: (n) => `judul tingkat ${n}`,
   items: (n) => `daftar, ${n} isi`,
   roles: {
+    page: "halaman",
     heading: "judul",
     link: "link",
     button: "tombol",
@@ -138,6 +148,14 @@ const id: typeof en = {
       value
         ? `${what} tidak bisa diisi ${value}, jadi baris itu dilewati browser`
         : `${what} belum punya nilai`,
+    crossed: (what, value) =>
+      `</${value}> datang sebelum </${what}>. Yang terakhir dibuka, ditutup duluan`,
+    noClosing: (what) =>
+      `<${what}> tidak punya tag penutup, karena tidak ada isi di dalamnya`,
+    noSemicolon: (what) => `Belum ada ; setelah ${what}`,
+    noMatch: (what) => `Tidak ada apa pun di halaman yang cocok dengan ${what}`,
+    noDot: (what) =>
+      `Class dimulai dengan titik, jadi ${what} ditulis .${what}`,
     noBrace: () => "Ada { atau } yang kurang",
     noSelector: () => "Aturan dimulai dengan apa yang mau diatur, baru { dan }",
   },

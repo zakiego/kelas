@@ -14,8 +14,11 @@ export const tracks = [
         parts: [{ path: "javascript", levels: ["basic"] }],
       },
       {
-        title: "See how the web works",
-        parts: [{ path: "how-the-web-works", levels: ["basic"] }],
+        title: "Make a page",
+        parts: [
+          { path: "html", levels: ["basic"] },
+          { path: "how-the-web-works", levels: ["basic"] },
+        ],
       },
       {
         title: "Write real programs",

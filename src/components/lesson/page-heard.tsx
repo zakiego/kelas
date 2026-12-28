@@ -42,12 +42,23 @@ function inWords(t: PageWords, line: Heard) {
 export function PageHeard({
   // The frame's document, in a new object every time there's another page in it.
   shown,
+  // Says the page's name first, for a step about the whole file.
+  named,
 }: {
   shown?: { doc: Document }
+  named?: boolean
 }) {
   const t = useWords(words)
   const lang = useLang()
-  const lines = useMemo(() => (shown ? readAloud(shown.doc.body) : []), [shown])
+  const lines = useMemo(() => {
+    if (!shown) return []
+    const { body, title } = shown.doc
+    const all = readAloud(body)
+    // Without a name, browsers fall back on the address.
+    return named
+      ? [{ el: body, role: "page", name: title || "index.html" }, ...all]
+      : all
+  }, [shown, named])
   const [at, setAt] = useState(-1)
   const list = useRef<HTMLOListElement>(null)
   const run = useRef(0)
@@ -71,7 +82,7 @@ export function PageHeard({
 
   useEffect(() => {
     const el = lines.at(at)?.el
-    if (at < 0 || !el) return
+    if (at < 0 || !el || lines[at].role === "page") return
     el.setAttribute(MARK, "")
     const win = el.ownerDocument.defaultView
     const { top, bottom } = el.getBoundingClientRect()

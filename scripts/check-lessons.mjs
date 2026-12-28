@@ -208,13 +208,19 @@ const defined = (o) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined))
 const bareCode = (src) =>
   src
+    .replace(/\/\*.*?\*\//g, "")
     .split("\n")
     .map((l) => l.replace(/(^|\s)(?:\/\/|#|--) .*/, "").trimEnd())
     .join("\n")
 const comments = (src) =>
   src
     .split("\n")
-    .flatMap((l) => /(?:^|\s)(?:\/\/|#|--) (.*)/.exec(l)?.[1] ?? [])
+    .flatMap(
+      (l) =>
+        /(?:^|\s)(?:\/\/|#) (.*)/.exec(l)?.[1] ??
+        /\/\* (.*?) \*\//.exec(l)?.[1].replace(/<.*>/, "") ??
+        []
+    )
 
 // A sorting step has to fit a phone and can't give itself away.
 function checkSort(where, { groups, items, hint }) {
@@ -396,12 +402,14 @@ for (const [p, path] of english.paths.entries()) {
           block.web,
           block.app,
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
+          // What a page says, without its tags.
+          block.lang === "html" && block.solution.replace(/<[^>]*>/g, ""),
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5") for...in any { handle(event: T): void }',
           "div undefined disabled={true}",
           "toPay(80, 0)",
           'a[a > 4] DRINKS.index("latte")',
-          'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
+          '#000 #fff break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))

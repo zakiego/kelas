@@ -87,6 +87,12 @@ Glossary, the same in every path:
 | sealed parcel, inspector (`unknown`, `satisfies`) | paket tersegel, petugas pemeriksa |
 | gate, mold (a conditional type, `infer`) | gerbang, cetakan |
 | tag on a key (a brand) | gantungan kunci |
+| heading, level 2 (of a page) | judul, tingkat 2 |
+| field (of a form) | kolom |
+| sign, stall (headings) | papan nama, lapak |
+| rule (CSS), property, value | aturan, properti, nilai |
+| row, next to each other | jajaran, berjajar |
+| bigger text (the browser's setting) | teks yang lebih besar (never "huruf besar", that's capitals) |
 | vet for cats (variance) | dokter kucing |
 | step (of work) | langkah |
 | round (of a loop) | putaran |
@@ -108,7 +114,7 @@ Glossary, the same in every path:
 | recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
 | ring (of a search) | lingkaran |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, HTML, CSS, tag, element names, attribute names, placeholder, label (of a field), class, selector, padding, margin, border, flex, layout, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -485,3 +491,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Snapshot: a slow snail carries a copy of an old painting. The copy never changes, however long the walk takes, and that's the whole idea.
   - Keys: a balloon belongs to a place, or to a name tag. Ana looks sad when Zul has her balloon.
   - A fresh reader saw only the pictures and got the idea of all three. After that the arm comes from outside the picture, the brush doesn't cross the beak, everybody holds their balloon with a paw, and it's clear that the snail is the one talking.
+- 2026-12-28, HTML and CSS scenes: four drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a kite maker's yard under a sea green sky, in `kite-world.tsx`. The path's own hue is 205, because two others have 170 already. Pak Tarno wears a straw hat. Bamboo is what something is, paper is how it looks. Names from the code hang on paper tags.
+  - Budi is blind in this path: dark glasses, a white cane and one earphone. He's never lost because of that, only because of the page. With signs he's as quick as anyone.
+  - Mobile: parts hang from the part they're in. The list moves and its kites come along, which no diagram of boxes shows as well.
+  - Market: with `h2` signs two jumps are enough. Without them the same words are still there, painted big on the cloth, and he has to pass everything.
+  - Twins: from the front `button` and `div` are the same kite. The back and the wind tell the difference.
+  - Wall: padding has the color of the frame's inside, margin is only wall.
+  - A picture is only for an idea the live page can't show by itself. The other lessons have none, because the page next to the editor already does it.

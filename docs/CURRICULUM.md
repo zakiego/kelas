@@ -322,19 +322,33 @@ What writing it showed, all the agent's picks:
 - Type tests are checked by breaking the thing they test: `again` compiles the learner's tests next to a function that gives back `any`, and they have to fail.
 - Left out: declaration merging, `this` types, decorators, and publishing itself. The first three are rare, and the last one is a path of its own.
 
-### HTML and CSS (new)
+### HTML and CSS
 
-**Basic, next.** After this you can build a page that reads well on a phone and with a screen reader.
+**Basic, live.** After this you can build a page that reads well on a phone and with a screen reader.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A page is a tree | Elements sit inside elements | Write a heading, text and a list |
-| Say what it is | The right element does half the work | Pick button, link or heading |
-| Forms | A label belongs to a field | Build a sign-up form anyone can use |
-| Pick and paint | A selector finds elements, a rule styles them | Style one kind of thing |
-| Every element is a box | Space inside, a border, space outside | Fix a gap that's in the wrong place |
-| In a row | Flexbox shares out a line | Put a logo left and a menu right |
-| Checkpoint: the profile card | | Build a card from a drawing |
+| A page is a tree | Tags say what a piece is, and elements hang from each other | Write a heading, text and a list |
+| Headings are a map | The number says where a part belongs, not how big it is | Give a long page signs to jump to |
+| Link or button | One goes somewhere, the other does something here | Say who a clickable `div` leaves out |
+| Pictures in words | `alt` says the same as the picture, or nothing at all | Describe a photo in one sentence |
+| Every field has a label | `for` and `id` tie words to a field | Build a sign-up form anyone can fill in |
+| Name the big areas | `main`, `nav`, `header` and `footer` let people skip | Put what people came for where they can jump to it |
+| What goes around the page | A title, a language and the viewport line | Write the top of a real file |
+| Pick and paint | A selector finds elements, a rule gives them their looks | Style one kind of thing, in colors people can read |
+| Sizes people can change | `rem` starts from the size somebody chose | Let text grow, and keep lines short enough |
+| Every element is a box | Padding is inside the frame, margin is wall | Say which of two gaps is wrong |
+| In a row | The box around things decides how they stand | Put a name left and a menu right, on a phone too |
+| Checkpoint: the bicycle doctor | | Build a page a blind customer and someone in the sun can both use |
+
+What writing it showed, all the agent's picks:
+
+- Five lessons more than planned. Say what it is was four ideas: headings, links and buttons, pictures, and the big areas. Sizes people can change and What goes around the page weren't in the plan, and without them a page is tiny on a phone or deaf to somebody's text size.
+- One page grows through the level, for Pak Tarno, who makes kites by hand. What the learner wrote is given in the next step.
+- Meaning comes before looks: the first six lessons have no CSS. The page looks like 1995 until then, on purpose.
+- Accessibility is in every lesson because the screen reader's words are on screen while they type. The checks say who a page leaves out, not which rule it breaks.
+- The wrong ideas it aims at, each with its own step: big text is a heading, heading levels are font sizes, a `div` with a click is a button, `alt` is optional or always needed, a placeholder is a label, red says enough, `px` is precise, margin is space for the words, and flex goes on the things that have to move.
+- Left out: tables, inline styles, ids as selectors, and history like floats and `<b>`.
 
 **Intermediate, next.** After this you can lay out a real page at any width.
 
@@ -1038,9 +1052,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic is live. Next to that: Build an API and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
-6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
-5. **On top of that.** NumPy and given files in the Python runner, then Python Intermediate, then Machine learning Intermediate. Next to that: Build an API, Testing Basic, and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
-6. **React in the worker.** Live, and React Basic too. Next: React Intermediate and Advanced. The `html` steps and HTML and CSS Basic at the same time.
+6. **React in the worker.** Live, and React Basic too. Next: React Intermediate and Advanced. The `html` steps and HTML and CSS Basic are live, Intermediate is next.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
