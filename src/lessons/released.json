@@ -446,5 +446,17 @@
   "system-design/split-the-data": 5,
   "system-design/the-slowest-of-many": 5,
   "system-design/try-again-gently": 6,
-  "system-design/when-the-network-splits": 5
+  "system-design/when-the-network-splits": 5,
+  "go/channels": 5,
+  "go/checkpoint-advanced": 5,
+  "go/close": 7,
+  "go/context": 4,
+  "go/generics": 6,
+  "go/goroutines": 4,
+  "go/handlers": 5,
+  "go/json": 5,
+  "go/nil": 4,
+  "go/races": 5,
+  "go/select": 4,
+  "go/tests": 4
 }
