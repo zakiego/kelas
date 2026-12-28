@@ -96,7 +96,7 @@ export const htmlIntermediate = defineLevel({
           kind: "read",
           title: "Two notes for one kite",
           body: "Two rules can want something else for the same element. Then the more exact selector wins. One class beats any number of tags, and two classes beat one. `.card .sale` has two: the space means a `.sale` somewhere in a `.card`. Only on a tie does the later rule win. The line that loses isn't an error. It's skipped without a word.",
-          figure: "notes",
+          figure: "two-notes",
         },
         {
           kind: "quiz",

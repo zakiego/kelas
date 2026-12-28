@@ -45,7 +45,7 @@ const en = {
       "The clock says 12:00 again, and the barrier is open",
     ],
   },
-  halves: {
+  "half-bridges": {
     captions: [
       "Ana builds the left half. She tests it against a cardboard right half: fine",
       "Budi builds the right half, and tests it against a cardboard left half: fine",
@@ -127,7 +127,7 @@ const id: typeof en = {
       "Jamnya menunjukkan 12:00 lagi, dan palangnya terbuka",
     ],
   },
-  halves: {
+  "half-bridges": {
     captions: [
       "Ana membangun separuh kiri. Dia mengujinya dengan separuh kanan dari karton: aman",
       "Budi membangun separuh kanan, dan mengujinya dengan separuh kiri dari karton: aman",
