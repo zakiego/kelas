@@ -42,7 +42,14 @@ echo "juice 6" >> menu.txt
 git commit -am "Tea costs 6"`
 
 // The checkpoint, one step after the other.
-const FRIDAY = `${CAFE}
+const FRIDAY = `${OPEN}
+${MENU}
+git add .
+git commit -m "Add the menu"
+echo "monday to friday 7 to 6" > hours.txt
+echo "saturday 9 to 2" >> hours.txt
+git add .
+git commit -m "Add the opening hours"
 git switch -c catering
 echo "We cook for your party. Prices" > catering.txt
 git add .
@@ -88,13 +95,13 @@ export const git = definePath({
         {
           slug: "save-points",
           title: "Save points",
-          summary: "A commit keeps every file the way it is now",
-          minutes: 7,
+          summary: "A commit keeps a copy of your whole project",
+          minutes: 8,
           blocks: [
             {
               kind: "read",
               title: "A jar for every version",
-              body: "You know the folder with menu.txt, menu-new.txt and menu-final-2.txt. Git keeps old versions without the mess. Picture your project as a little town on a table. A commit puts a copy of the whole town in a jar, with a note about what's new. Break something on the table, and the jar still has it.",
+              body: "You know the folder with menu-new.txt and menu-final-2.txt. Git keeps old versions without the mess. Picture your project as a little town on a table. A commit puts a copy of the whole town in a jar. It takes two commands: `git add .` takes everything along, the dot means all of it. `git commit -m` makes the jar, with your note between quotes.",
               figure: "jars",
               setup: `${OPEN}
 ${MENU}`,
@@ -109,7 +116,7 @@ git commit -m "Add the menu"`,
               kind: "write",
               title: "Your first commit",
               prompt:
-                "This is a terminal: you type a line and press Enter. Save the opening hours of your café in a commit, with a note of your own about what's new",
+                "This is a terminal: type what comes after the `$` and press Enter. Save the opening hours of your café in a commit, with a note of your own about what's new",
               lang: "git",
               setup: `${OPEN}
 ${HOURS}`,
@@ -163,7 +170,7 @@ git add .
 git commit -m "Tea costs 6 now"`,
               goal: [
                 {
-                  say: "The menu in your folder doesn't say `tea 6` yet",
+                  say: "The menu in your folder doesn't say `tea 6` yet, with a small t",
                   ok: (repo) =>
                     /^tea 6 *$/m.test(repo.folder["menu.txt"] ?? ""),
                 },
@@ -198,6 +205,20 @@ git commit -m "Tea costs 6 now"`,
               answer: 0,
               why: "Git only keeps what you commit, and it never does that by itself. So make small commits, every time something works. It's the cheapest insurance there is",
             },
+            {
+              kind: "read",
+              title: "On your own computer",
+              body: "In here Git knows you already. On your own computer it asks who you are before the first commit, because your name goes on every one. Tell it once. The third line calls your first branch `main`, like in these lessons, because some versions still say master. Then `git init` starts Git in a folder, once per project.",
+              code: {
+                lang: "bash",
+                src: `git config --global user.name "Ana"
+git config --global user.email "ana@kelas.example"
+git config --global init.defaultBranch main
+
+cd my-project
+git init`,
+              },
+            },
           ],
         },
         {
@@ -209,13 +230,17 @@ git commit -m "Tea costs 6 now"`,
             {
               kind: "read",
               title: "The tray",
-              body: "You fixed a price, and you're halfway through a page about cakes. The price should be saved now, the page isn't ready. That's why there's a tray in between. `git add` puts a file on it, and a commit takes only what's on the tray. Git calls it the staging area. `git status` says what's on it, and how to take something off.",
+              body: "You fixed a price, and you're halfway through a page about cakes. The price should be saved now, the page isn't ready. So there's a tray in between, with your last commit on it. `git add` with a name puts the new version of that file there, and a commit saves the tray. Git calls it the staging area. `git status` says what's new on it.",
               figure: "tray",
               setup: `${CAFE}
 echo "open 9 to 5" > hours.txt
-echo "We're looking for a cook" > jobs.txt
-git add hours.txt`,
-              code: { lang: "git", run: true, src: "git status" },
+echo "We're looking for a cook" > jobs.txt`,
+              code: {
+                lang: "git",
+                run: true,
+                src: `git add hours.txt
+git status`,
+              },
             },
             {
               kind: "write",
@@ -350,7 +375,7 @@ echo "tea 7" > menu.txt`,
             {
               kind: "read",
               title: "Look before you save",
-              body: "Not sure where you are? Three commands tell you, and none of them changes anything. `git status`: which files changed, and what's on the tray. `git diff`: which lines. A minus went away, a plus is new, so a changed line shows up as both. `git log`: every commit, newest first. With `--oneline` each one is a line.",
+              body: "Not sure where you are? Three commands tell you, and they never change anything. `git status`: which files changed, and what's on the tray. `git diff`: which lines. A minus went away, a plus is new, so a changed line shows up as both. `git log`: the commits that led to where you are, newest first. With `--oneline` each one is a line.",
               setup: `${CAFE}
 echo "open 9 to 5" > hours.txt`,
               code: {
@@ -384,11 +409,16 @@ git commit -m "Juice costs 7 now"`,
                     /^juice 7 *$/m.test(repo.at()?.files["menu.txt"] ?? ""),
                 },
                 {
-                  say: "The cat's work is in a commit too",
+                  say: "The cat's work got into a commit. Press Start over and leave it out",
                   ok: (repo) =>
                     repo
                       .log()
-                      .every((c) => !/jj/.test(c.files["hours.txt"] ?? "")),
+                      .every(
+                        (c) =>
+                          c.files["hours.txt"] ===
+                            repo.start.at()?.files["hours.txt"] ||
+                          repo.start.has("HEAD", c.id)
+                      ),
                 },
               ],
               hints: [
@@ -436,10 +466,10 @@ git add .`,
               question:
                 "In May someone asks why coffee got more expensive in March. You look in the log. Which note helps you most?",
               options: [
-                "Changed the menu",
-                "Fix",
+                "New prices for March",
+                "Change coffee 8 to coffee 9 in menu.txt",
                 "Coffee costs 9, beans got more expensive",
-                "Changed coffee 8 to coffee 9 on line 2",
+                "Fix the price of coffee",
               ],
               answer: 2,
               why: "Git can always show you which lines changed, and in which file. Why you did it is the one thing only you know. That's what the note is for",
@@ -490,6 +520,10 @@ echo "open 9 to 6" > hours.txt`,
                     repo.start.at()?.files["menu.txt"],
                 },
                 {
+                  say: "Your commits changed, and here only the file had to. Press Start over",
+                  ok: (repo) => repo.at()?.id === repo.start.at()?.id,
+                },
+                {
                   say: "The menu on the tray is still the messy one",
                   ok: (repo) =>
                     repo.staged["menu.txt"] === repo.folder["menu.txt"],
@@ -536,7 +570,7 @@ rm hours.txt`,
                   why: "Yesterday's commit has the whole file",
                 },
                 {
-                  text: "You wrote two pages of text, never staged them, and typed `git restore .`",
+                  text: "You added two pages to the committed menu, never staged them, and typed `git restore .`",
                   group: 1,
                   why: "Git put the old files over your text, and it never had a copy of what you wrote",
                 },
@@ -551,12 +585,12 @@ rm hours.txt`,
                   why: "The newest commit doesn't have the file, but the one before it still does",
                 },
                 {
-                  text: "You committed at noon, changed ten lines after that, and restored the file",
+                  text: "Ten lines you changed after your commit of noon, before you restored that file",
                   group: 1,
-                  why: "The version of noon is there, but the ten lines were never in a commit",
+                  why: "The version of noon is there, but those ten lines were never staged or committed",
                 },
               ],
-              hint: "Was exactly this ever in a commit?",
+              hint: "Did Git ever get a copy of exactly this?",
             },
             {
               kind: "write",
@@ -585,8 +619,8 @@ git restore menu.txt`,
                     repo.start.at()?.files["menu.txt"],
                 },
                 {
-                  say: "There's a new commit, and nothing had to be saved here",
-                  ok: (repo) => repo.log().length === repo.start.log().length,
+                  say: "Your commits changed, and here nothing had to be saved or removed. Press Start over",
+                  ok: (repo) => repo.at()?.id === repo.start.at()?.id,
                 },
               ],
               hints: [
@@ -678,9 +712,9 @@ git commit -m "Bring back the cakes"`,
             },
             {
               kind: "write",
-              title: "Before the bad idea",
+              title: "One price for everything",
               prompt:
-                "Something went wrong with the menu, a few commits ago. It should be the one from right before that again, and the rest of the site has to stay the way it is now. Save it when it's right",
+                "Since one of the last commits, the menu has a single price for everything. Find out which commit did that. The menu should be the one from right before it again, and the rest of the site has to stay the way it is now. Save it when it's right",
               lang: "git",
               setup: `${CAFE}
 echo "tea 6" > menu.txt
@@ -688,7 +722,7 @@ echo "coffee 9" >> menu.txt
 echo "juice 7" >> menu.txt
 git commit -am "New prices for this year"
 echo "everything 20" > menu.txt
-git commit -am "One price for everything, a bad idea"
+git commit -am "Make the menu simpler"
 echo "Jalan Melati 12" > address.txt
 git add .
 git commit -m "Add the address"
@@ -704,13 +738,15 @@ git commit -am "Back to a price for every drink"`,
                     !/everything/.test(repo.folder["menu.txt"] ?? "every"),
                 },
                 {
-                  say: "That's an older menu. The one from right before the bad idea has the new prices of this year",
-                  ok: (repo) => /tea 6/.test(repo.folder["menu.txt"] ?? ""),
+                  say: "That's not the menu from right before it. It had the new prices of this year, for tea, coffee and juice",
+                  ok: (repo) =>
+                    repo.folder["menu.txt"]?.trim() ===
+                    "tea 6\ncoffee 9\njuice 7",
                 },
                 {
                   say: "The menu is right in your folder, but not in a commit yet",
                   ok: (repo) =>
-                    /tea 6/.test(repo.at()?.files["menu.txt"] ?? ""),
+                    /juice 7/.test(repo.at()?.files["menu.txt"] ?? ""),
                 },
                 {
                   say: "The address or the opening hours changed too, and they had to stay",
@@ -724,8 +760,8 @@ git commit -am "Back to a price for every drink"`,
                 },
               ],
               hints: [
-                "The commit where it went wrong already has the bad menu. Which commit do you need then?",
-                "In the log, the one right below the bad idea is the one before it",
+                "git show with the name of a commit and menu.txt tells you what the menu was then. The commit where it went wrong already has the bad one, so which do you need?",
+                "In the log, the one right below it is the one before it",
                 "git restore --source with the short name of New prices for this year, then menu.txt. Then commit",
               ],
             },
@@ -751,23 +787,23 @@ git commit -m "Oops, remove the password"`,
               code: {
                 lang: "git",
                 run: true,
-                src: `ls
-git show HEAD~1:bank.txt`,
+                src: `git log --oneline
+git show c793a65:bank.txt`,
               },
             },
             {
               kind: "quiz",
-              title: "Ten minutes ago",
+              title: "Only ten minutes",
               question:
-                "Ten minutes ago you put a key on a public site for code. Whoever has it can pay with your account. What do you do first?",
+                "By accident you put a key for payments on a public site for code. After ten minutes you see it, and remove it with a new commit. Nobody wrote to you about it. Can you go on using that key?",
               options: [
-                "Delete the file and commit that quickly",
-                "Make the project private",
-                "Ask for a new key and switch the old one off",
-                "Look in the log if anybody has seen it",
+                "Yes, in ten minutes nobody finds one line in all that code",
+                "Yes, as long as the log shows that nobody copied it",
+                "No, somebody may have it by now, and the old commit still shows it",
+                "Yes, if you make the project private now",
               ],
               answer: 2,
-              why: "Programs look through public code all day and find a key in minutes. Only a key that doesn't work anymore is safe. The other three leave the old one working. And no log tells you who read it",
+              why: "Programs read all new public code, day and night, and find a key within minutes. They don't write to you, and no log tells you who looked. Making it private only stops the next one. So ask for a new key and switch the old one off",
             },
             {
               kind: "read",
@@ -775,13 +811,12 @@ git show HEAD~1:bank.txt`,
               body: "Better not to commit it at all. In a file called `.gitignore` you list what Git shouldn't see, one a line. A folder ends with a slash, and `*.log` means every file that ends in .log. This only works for files Git doesn't know yet. If one is in a commit already, `git rm --cached` makes Git let go of it, and your file stays.",
               setup: `${CAFE}
 echo "wifi: kopi-enak-123" > secret.txt
-echo "We're looking for a cook" > jobs.txt
-echo "secret.txt" > .gitignore`,
+echo "We're looking for a cook" > jobs.txt`,
               code: {
                 lang: "git",
                 run: true,
-                src: `cat .gitignore
-git status --short`,
+                src: `echo "secret.txt" > .gitignore
+git status`,
               },
             },
             {
@@ -804,9 +839,11 @@ git commit --allow-empty -m "Next week"`,
                   ok: (repo) => /7731/.test(repo.folder["key.txt"] ?? ""),
                 },
                 {
-                  say: "The key is in a commit",
+                  say: "The key got into a commit, and it stays in the history. Press Start over",
                   ok: (repo) =>
-                    repo.log().every((c) => !("key.txt" in c.files)),
+                    repo.branches.every((name) =>
+                      repo.log(name).every((c) => !("key.txt" in c.files))
+                    ),
                 },
                 {
                   say: "The address isn't in a commit yet",
@@ -852,7 +889,7 @@ git commit --allow-empty -m "Next week"`,
                     /x9-Rk2/.test(repo.folder["settings.txt"] ?? ""),
                 },
                 {
-                  say: "The new password is in a commit now",
+                  say: "The new password got into a commit, and it stays in the history. Press Start over",
                   ok: (repo) =>
                     repo
                       .log()
@@ -875,6 +912,16 @@ git commit --allow-empty -m "Next week"`,
                       "settings.txt" in (repo.next.in("cafe").at()?.files ?? {})
                     ),
                 },
+                {
+                  say: "Your list of what to leave out isn't in a commit, so nobody else has it",
+                  ok: (repo) => ".gitignore" in (repo.at()?.files ?? {}),
+                },
+                {
+                  say: "Another file is gone from your commit too, and only settings.txt had to go",
+                  ok: (repo) =>
+                    "menu.txt" in (repo.at()?.files ?? {}) &&
+                    "hours.txt" in (repo.at()?.files ?? {}),
+                },
               ],
               hints: [
                 "Two things have to happen: Git has to let go of the file, and it shouldn't take it up again",
@@ -886,7 +933,7 @@ git commit --allow-empty -m "Next week"`,
               kind: "essay",
               title: "It's gone, isn't it",
               question:
-                "A friend writes: I pushed my email password to our shared project by accident. But I deleted it in the next commit, so it's fine. What do you tell your friend, and what should happen now?",
+                "A friend writes: my email password got into our shared project by accident. But I deleted it in the next commit, so it's fine. What do you tell your friend, and what should happen now?",
               points: [
                 "The older commit still has the password, and everyone who has the project can read it there",
                 "The password has to be replaced, and that comes before any cleaning up",
@@ -905,7 +952,7 @@ git commit --allow-empty -m "Next week"`,
             {
               kind: "read",
               title: "A label on a jar",
-              body: "You want to try cakes, and the site has to stay right in the meantime. Make a branch. It's not a copy of your folder. It's a name on a commit, like a label on a jar. `git switch -c` makes one and goes there. From then on, that label moves along with every commit you make. The others stay where they are.",
+              body: "Customers see what's on `main`. You want to try cakes, and `main` has to stay right in the meantime. So make a branch. It's not a copy of your folder, but a name on a commit, like a label on a jar. `git switch -c` makes one and goes there. From then on that label moves along with your commits, and the others stay.",
               figure: "labels",
               setup: CAFE,
               code: {
@@ -984,12 +1031,22 @@ git commit -am "Tea costs 6 now"`,
                     /^tea 6 *$/m.test(repo.at("main")?.files["menu.txt"] ?? ""),
                 },
                 {
+                  say: "Coffee or juice is gone from the menu on `main`, and only tea had to change",
+                  ok: (repo) =>
+                    (repo.at("main")?.files["menu.txt"] ?? "")
+                      .split("\n")
+                      .map((l) => l.trim())
+                      .filter(Boolean)
+                      .sort()
+                      .join() === "coffee 8,juice 6,tea 6",
+                },
+                {
                   say: "There's cake on `main` now",
                   ok: (repo) =>
                     !("cakes.txt" in (repo.at("main")?.files ?? {})),
                 },
                 {
-                  say: "The branch `cakes` changed, and it had to stay the way it was",
+                  say: "The branch `cakes` changed, and it had to stay the way it was. Press Start over",
                   ok: (repo) =>
                     repo.at("cakes")?.id === repo.start.at("cakes")?.id,
                 },
@@ -1004,19 +1061,19 @@ git commit -am "Tea costs 6 now"`,
               kind: "quiz",
               title: "Git says no",
               question:
-                "You changed the menu on `prices` and want to go to `main`, but Git refuses. What do you do?",
+                "You changed the menu on `prices` and want to go to `main`, but Git refuses. What is it protecting?",
               setup: `${TWO_PRICES}
 git switch prices
 echo "tea 7" > menu.txt
 echo "coffee 9" >> menu.txt`,
               code: { lang: "git", run: true, src: "git switch main" },
               options: [
-                "Make a commit on `prices` first, then go",
-                "Delete menu.txt, so it isn't in the way",
-                "Look for an option to force it",
+                "Your change, because it's only in your folder and nowhere else",
+                "`main`, because nobody may change the menu there",
+                "`prices`, because that branch has to be merged first",
               ],
               answer: 0,
-              why: "Git would have to put another menu over the one you're working on, and nobody has a copy of that. It stops to protect you. A commit on your own branch is the safe place for half a job. You can always go on from there",
+              why: "Git would have to put the menu of `main` over the one you're working on, and nobody has a copy of that. So don't look for a way to force it. Make a commit on your own branch first, that's the safe place for half a job. Then go, and come back to it later",
             },
           ],
         },
@@ -1029,7 +1086,7 @@ echo "coffee 9" >> menu.txt`,
             {
               kind: "read",
               title: "Two lines become one",
-              body: "The cakes are done. Go to the branch that should get them, and merge. If `main` stood still in the meantime, its name only has to move forward. If `main` went on too, Git makes a new commit that has the work of both. It's the only kind of commit with two commits before it. The branch you merged doesn't change.",
+              body: "The cakes are done. Go to the branch that should get them, and merge. If `main` stood still in the meantime, its name only has to move forward. If `main` got new commits too, Git makes one more that joins them: a merge commit, with a line to the last commit of each branch. The branch you merged doesn't change.",
               setup: `${WITH_CAKES}
 git switch main
 echo "open 9 to 5" > hours.txt
@@ -1056,7 +1113,7 @@ git merge cakes`,
                   ok: (repo) => "cakes.txt" in (repo.at("main")?.files ?? {}),
                 },
                 {
-                  say: "The page is on `main`, but not the commit from `cakes`. Join the two branches",
+                  say: "The page is on `main`, but the branch `cakes` isn't joined with it yet",
                   ok: (repo) => repo.has("main", repo.start.at("cakes")?.id),
                 },
               ],
@@ -1108,10 +1165,6 @@ git branch -d cakes`,
                     /9 to 5/.test(repo.at("main")?.files["hours.txt"] ?? ""),
                 },
                 {
-                  say: "The commit with the cakes isn't in the history of `main`. Join the two branches",
-                  ok: (repo) => repo.has("main", repo.start.at("cakes")?.id),
-                },
-                {
                   say: "The branch `cakes` is still there",
                   ok: (repo) => !repo.branches.includes("cakes"),
                 },
@@ -1132,11 +1185,11 @@ git switch main`,
               code: { lang: "git", run: true, src: "git branch -d cakes" },
               options: [
                 "The branch is broken and needs to be repaired",
-                "There's work on it that no other branch has",
+                "`main` doesn't have the cakes, so they'd be hard to find again",
                 "You have to be on the branch to remove it",
               ],
               answer: 1,
-              why: "Removing a branch only removes a name. But when that's the last name that leads to a commit, you won't find the commit anymore. So Git asks if you're sure. After a merge, `main` leads to it too, and `-d` works without a word",
+              why: "Removing a branch only removes a name. But when no other name leads to its commits, they're hard to find again. Git looks if the branch you're on has them, and stops when it doesn't. After a merge `main` has them too, and `-d` just works",
             },
           ],
         },
@@ -1149,7 +1202,7 @@ git switch main`,
             {
               kind: "read",
               title: "Git asks you",
-              body: "On `main` tea costs 6 now, and on the branch it costs 7. Git can join a lot, but not this: only a person knows the right price. So it stops halfway and asks. That's a conflict. Nothing is broken and nothing is lost. The file has both versions in it, between lines with arrows. And `git merge --abort` takes you back.",
+              body: "On `main` tea costs 6 now, and on the branch it costs 7. Only a person knows which is right, so Git stops halfway and asks. That's a conflict. Nothing is broken, and no commit is lost. The file has both versions, between marker lines. Make it right, then `git add` says it's solved and `git commit` finishes. Or `git merge --abort` takes you back.",
               figure: "two-roofs",
               setup: TWO_PRICES,
               code: {
@@ -1163,13 +1216,24 @@ cat menu.txt`,
               kind: "quiz",
               title: "Whose line is it",
               question:
-                "You're on `main` and merged `prices`. Which price was on `main`?",
-              setup: `${TWO_PRICES}
-git merge prices`,
+                "This time you're on `prices`, and merged `main` into it. Which price for coffee was on `main`?",
+              setup: `${CAFE}
+git switch -c prices
+echo "tea 5" > menu.txt
+echo "coffee 11" >> menu.txt
+echo "juice 6" >> menu.txt
+git commit -am "Coffee costs 11"
+git switch main
+echo "tea 5" > menu.txt
+echo "coffee 9" >> menu.txt
+echo "juice 6" >> menu.txt
+git commit -am "Coffee costs 9"
+git switch prices
+git merge main`,
               code: { lang: "git", run: true, src: "cat menu.txt" },
-              options: ["6", "7", "Neither, Git made both up"],
+              options: ["9", "11", "8, like in the first commit"],
               answer: 0,
-              why: "Above the line with ======= is the branch you're on, which Git calls HEAD. Below it is the one you're bringing in, with its name at the end. The lines without arrows around them, coffee and juice, are fine already",
+              why: "Above the line with ======= is the branch you're on, and Git calls that HEAD. Below it is the one you're bringing in, with its name at the end. So what's on top isn't always `main`. The lines outside the markers, tea and juice, are fine already",
             },
             {
               kind: "write",
@@ -1188,12 +1252,16 @@ git add menu.txt
 git commit -m "Merge the new prices"`,
               goal: [
                 {
-                  say: "The two branches aren't joined yet",
+                  say: "`prices` isn't joined with `main` yet",
                   ok: (repo) =>
                     repo.busy || repo.has("main", repo.start.at("prices")?.id),
                 },
                 {
-                  say: "There are still lines with arrows or ======= in the menu",
+                  say: "A commit is gone from `main`. Press Start over and join the two",
+                  ok: (repo) => repo.has("main", repo.start.at("main")?.id),
+                },
+                {
+                  say: "There are still marker lines in the menu, with <<<<<<<, ======= or >>>>>>>",
                   ok: (repo) =>
                     !/^(?:<<<<<<<|=======|>>>>>>>)/m.test(
                       repo.folder["menu.txt"] ?? ""
@@ -1210,13 +1278,16 @@ git commit -m "Merge the new prices"`,
                       .join() === "coffee 8,juice 6,tea 7",
                 },
                 {
-                  say: "The menu is right, but the merge isn't finished. Tell Git that you're done with the file, and commit",
-                  ok: (repo) => !repo.busy,
+                  say: "The menu is right in your folder, but not in a commit on `main`. Tell Git that you're done with the file, and commit",
+                  ok: (repo) =>
+                    !repo.busy &&
+                    repo.at("main")?.files["menu.txt"] ===
+                      repo.folder["menu.txt"],
                 },
               ],
               hints: [
                 "After the merge stops, the file is yours to fix. What should be in it when a customer reads it?",
-                "Open menu.txt under Files. Keep the right line for tea, and remove the other one and the three lines that aren't about drinks",
+                "Open menu.txt under Files. Keep the right line for tea, and remove the other one and the three marker lines",
                 "When the file looks like a normal menu: git add menu.txt says it's solved, and git commit with a note finishes the merge",
               ],
             },
@@ -1235,7 +1306,7 @@ git merge prices`,
                   ok: (repo) => !repo.busy,
                 },
                 {
-                  say: "There's a new commit on `main`, and you wanted to go back to before the merge",
+                  say: "There's a new commit on `main`, and you wanted to go back to before the merge. Press Start over",
                   ok: (repo) =>
                     repo.at("main")?.id === repo.start.at("main")?.id,
                 },
@@ -1260,10 +1331,10 @@ git merge prices`,
               options: [
                 "The old menu, because the conflict isn't solved",
                 "The menu of the branch that was merged, because it's newer",
-                "A menu with both prices and the lines with arrows in it",
+                "A menu with both prices and the marker lines in it",
               ],
               answer: 2,
-              why: "`git add` tells Git that you solved it, and Git believes you. It doesn't look in the file. So search for the arrows before you add, and read what you're about to commit with `git diff --staged`",
+              why: "`git add` tells Git that you solved it, and Git believes you. It doesn't look in the file. So look for the markers before you add, and read what you're about to commit with `git diff --staged`",
             },
           ],
         },
@@ -1298,12 +1369,18 @@ git commit -m "Add the summer drinks"`,
                     ),
                 },
                 {
-                  say: "Your own note is in the commit too",
+                  say: "The menu in your commit isn't the one that was in the folder. Press Start over",
+                  ok: (repo) =>
+                    repo.at("summer")?.files["menu.txt"] ===
+                    repo.start.folder["menu.txt"],
+                },
+                {
+                  say: "Your own note got into a commit too. Press Start over",
                   ok: (repo) =>
                     repo.log("summer").every((c) => !("notes.txt" in c.files)),
                 },
                 {
-                  say: "Something changed on `main` or `catering`, and that's not for now",
+                  say: "Something changed on `main` or `catering`, and that's not for now. Press Start over",
                   ok: (repo) =>
                     repo.at("main")?.id === repo.start.at("main")?.id &&
                     repo.at("catering")?.id === repo.start.at("catering")?.id,
@@ -1336,10 +1413,14 @@ git commit -m "Merge the summer drinks"`,
                   say: "`main` doesn't have the summer drinks yet",
                   ok: (repo) =>
                     (repo.busy && repo.branch === "main") ||
-                    repo.has("main", repo.start.at("summer")?.id),
+                    /iced tea/.test(repo.at("main")?.files["menu.txt"] ?? ""),
                 },
                 {
-                  say: "Customers would see lines with arrows or ======= in the menu",
+                  say: "A commit is gone from `main`. Press Start over and join the two",
+                  ok: (repo) => repo.has("main", repo.start.at("main")?.id),
+                },
+                {
+                  say: "Customers would see marker lines in the menu, with <<<<<<<, ======= or >>>>>>>",
                   ok: (repo) =>
                     !/^(?:<<<<<<<|=======|>>>>>>>)/m.test(
                       repo.folder["menu.txt"] ?? ""
@@ -1359,13 +1440,14 @@ git commit -m "Merge the summer drinks"`,
                   say: "The menu is right, but it isn't in a commit on `main` yet",
                   ok: (repo) =>
                     !repo.busy &&
-                    /juice 5/.test(repo.at("main")?.files["menu.txt"] ?? "") &&
-                    /iced tea 6/.test(repo.at("main")?.files["menu.txt"] ?? ""),
+                    repo.at("main")?.files["menu.txt"] ===
+                      repo.folder["menu.txt"],
                 },
                 {
-                  say: "The half page about catering is on the site",
+                  say: "The half page about catering or your own note is on the site. Press Start over",
                   ok: (repo) =>
-                    !("catering.txt" in (repo.at("main")?.files ?? {})),
+                    !("catering.txt" in (repo.at("main")?.files ?? {})) &&
+                    !("notes.txt" in (repo.at("main")?.files ?? {})),
                 },
               ],
               hints: [
@@ -1378,7 +1460,7 @@ git commit -m "Merge the summer drinks"`,
               kind: "write",
               title: "We're not closed",
               prompt:
-                "The phone again: the site says the café is closed! It has said that for a few commits. Bring back the opening hours from before that, and leave everything else the way it is. It has to be on `main`",
+                "The phone again: the site says the café is closed! Somebody changed the hours a few commits ago. Bring back the ones from before that, and leave everything else the way it is. It has to be on `main`",
               lang: "git",
               setup: SUMMER_LIVE,
               solution: `git log --oneline
@@ -1388,15 +1470,23 @@ git commit -am "Bring back the opening hours"`,
                 {
                   say: "`main` still says that the café is closed",
                   ok: (repo) =>
-                    /open 8 to 5/.test(
-                      repo.at("main")?.files["hours.txt"] ?? ""
+                    !/closed/.test(
+                      repo.at("main")?.files["hours.txt"] ?? "closed"
                     ),
                 },
                 {
-                  say: "The terrace or the summer drinks are gone from `main`, and they had to stay",
+                  say: "Those aren't the hours from before. Take the file out of the last commit that had it right",
                   ok: (repo) =>
-                    "terrace.txt" in (repo.at("main")?.files ?? {}) &&
-                    /iced tea/.test(repo.at("main")?.files["menu.txt"] ?? ""),
+                    repo.at("main")?.files["hours.txt"] ===
+                    repo.start.log()[3]?.files["hours.txt"],
+                },
+                {
+                  say: "Something else changed on `main` too. The terrace, the drinks and the rest had to stay. Press Start over",
+                  ok: (repo) =>
+                    Object.keys(repo.at("main")?.files ?? {}).join() ===
+                      Object.keys(repo.start.at("main")?.files ?? {}).join() &&
+                    repo.at("main")?.files["menu.txt"] ===
+                      repo.start.at("main")?.files["menu.txt"],
                 },
                 {
                   say: "Commits are gone from `main`. Press Start over and leave them where they are",

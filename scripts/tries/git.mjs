@@ -2,8 +2,7 @@
 // number of the check that should tell them. `pnpm check:git` runs all of them in the real
 // Git too.
 
-const menu = (...lines) =>
-  `cat > menu.txt <<'END'\n${lines.join("\n")}\nEND`
+const menu = (...lines) => `cat > menu.txt <<'END'\n${lines.join("\n")}\nEND`
 
 export default {
   "git/save-points step 2": {
@@ -92,6 +91,7 @@ export default {
       { src: "git reset --hard", say: 0 },
       { src: "git restore --staged menu.txt", say: 1 },
       { src: "rm menu.txt", say: 1 },
+      { src: "git restore menu.txt\ngit reset --soft HEAD~1", say: 2 },
     ],
   },
   "git/take-back step 3": {
@@ -154,6 +154,7 @@ export default {
       { src: "git restore --source HEAD~2 menu.txt", say: 0 },
       { src: "git restore --source HEAD~3 menu.txt", say: 2 },
       { src: "git reset --hard HEAD~3", say: 3 },
+      { src: `echo "tea 6" > menu.txt\ngit commit -am "Menu"`, say: 1 },
     ],
   },
   "git/keep-secrets-out step 4": {
@@ -173,6 +174,14 @@ export default {
       {
         src: `echo "key.txt" > .gitignore\ngit add address.txt\ngit commit -m "Address"`,
         say: 4,
+      },
+      {
+        src: `git switch -c x\ngit add key.txt\ngit commit -m "Key"\ngit switch main\necho "key.txt" > .gitignore\ngit add .\ngit commit -m "Address"`,
+        say: 0,
+      },
+      {
+        src: `git switch -c x\ngit add key.txt\ngit commit -m "Key"\ngit switch main\ngit show x:key.txt > key.txt\necho "key.txt" > .gitignore\ngit add .\ngit commit -m "Address"`,
+        say: 1,
       },
     ],
   },
@@ -195,6 +204,14 @@ export default {
         say: 3,
       },
       { src: `git rm -f settings.txt\ngit commit -m "Stop"`, say: 0 },
+      {
+        src: `git rm --cached settings.txt\necho "settings.txt" > .gitignore\ngit commit -m "Stop"`,
+        say: 4,
+      },
+      {
+        src: `echo "*" > .gitignore\ngit rm -r --cached .\ngit add -f .gitignore\ngit commit -m "Stop"`,
+        say: 5,
+      },
     ],
   },
   "git/branch step 2": {
@@ -222,11 +239,19 @@ export default {
       },
       {
         src: `${menu("tea 6", "coffee 8", "juice 6")}\ngit commit -am "Tea"\ngit switch main\ngit merge cakes`,
-        say: 1,
+        say: 2,
       },
       {
         src: `git switch main\n${menu("tea 6", "coffee 8", "juice 6")}`,
         say: 0,
+      },
+      {
+        src: `git switch main\necho "tea 6" > menu.txt\ngit commit -am "Tea"`,
+        say: 1,
+      },
+      {
+        src: `${menu("tea 6", "coffee 8", "juice 6")}\ngit commit -am "Tea"\ngit switch main\n${menu("tea 6", "coffee 8", "juice 6")}\ngit commit -am "Tea"`,
+        say: 3,
       },
     ],
   },
@@ -249,16 +274,14 @@ export default {
     right: [
       `git merge cakes -m "Cakes and hours"\ngit branch --delete cakes`,
       "git switch cakes\ngit merge main\ngit switch main\ngit merge cakes\ngit branch -d cakes",
+      "git switch cakes\ngit rebase main\ngit switch main\ngit merge cakes\ngit branch -d cakes",
+      "git cherry-pick cakes\ngit branch -D cakes",
     ],
     wrong: [
       { src: "git branch -d cakes", say: 0 },
       { src: "git branch -D cakes", say: 0 },
-      { src: "git merge cakes", say: 3 },
+      { src: "git merge cakes", say: 2 },
       { src: "git reset --hard cakes\ngit branch -d cakes", say: 1 },
-      {
-        src: `git cherry-pick cakes\ngit branch -D cakes`,
-        say: 2,
-      },
     ],
   },
   "git/conflict step 3": {
@@ -268,23 +291,28 @@ export default {
       `git merge prices\ngit restore --theirs menu.txt\ngit add menu.txt\ngit merge --continue`,
     ],
     wrong: [
-      { src: "git merge prices", say: 1 },
+      { src: "git reset --hard prices", say: 1 },
+      {
+        src: `git merge prices\ngit add .\ngit commit -m "Merge"\n${menu("tea 7", "coffee 8", "juice 6")}`,
+        say: 4,
+      },
+      { src: "git merge prices", say: 2 },
       {
         src: `git merge prices\ngit add .\ngit commit -m "Merge"`,
-        say: 1,
+        say: 2,
       },
       { src: "git merge prices\ngit merge --abort", say: 0 },
       {
         src: `git merge prices\n${menu("tea 6", "tea 7", "coffee 8", "juice 6")}\ngit commit -am "Merge"`,
-        say: 2,
-      },
-      {
-        src: `git merge prices\n${menu("tea 7", "coffee 8", "juice 6")}`,
         say: 3,
       },
       {
+        src: `git merge prices\n${menu("tea 7", "coffee 8", "juice 6")}`,
+        say: 4,
+      },
+      {
         src: `git merge prices\ngit checkout --ours menu.txt\ngit commit -am "Merge"`,
-        say: 2,
+        say: 3,
       },
     ],
   },
@@ -304,7 +332,8 @@ export default {
       `echo "notes.txt" > .gitignore\ngit add .\ngit commit -m "Summer"`,
     ],
     wrong: [
-      { src: `git add .\ngit commit -m "Summer"`, say: 1 },
+      { src: `echo "iced tea 6" > menu.txt\ngit commit -am "Summer"`, say: 1 },
+      { src: `git add .\ngit commit -m "Summer"`, say: 2 },
       { src: "git add menu.txt", say: 0 },
       {
         src: `git add menu.txt\ngit switch main\ngit commit -m "Summer"`,
@@ -312,7 +341,7 @@ export default {
       },
       {
         src: `git add menu.txt\ngit commit -m "Summer"\ngit switch main\ngit merge summer`,
-        say: 2,
+        say: 3,
       },
     ],
   },
@@ -322,18 +351,26 @@ export default {
       `git switch summer\ngit merge main\n${menu("tea 5", "coffee 8", "juice 5", "iced tea 6")}\ngit commit -am "Join"\ngit switch main\ngit merge summer`,
     ],
     wrong: [
-      { src: "git merge summer", say: 1 },
       {
-        src: `git merge summer\ngit checkout --theirs menu.txt\ngit commit -am "Summer"`,
-        say: 2,
+        src: `git reset --hard summer\n${menu("tea 5", "coffee 8", "juice 5", "iced tea 6")}\ngit commit -am "Summer"`,
+        say: 1,
       },
       {
-        src: `git merge summer\n${menu("tea 5", "coffee 8", "juice 5", "iced tea 6")}`,
+        src: `git merge summer\n${menu("tea 5", "coffee 8", "juice 5", "iced tea 6")}\ngit add .\ngit commit -m "Summer"`,
+        say: 5,
+      },
+      { src: "git merge summer", say: 2 },
+      {
+        src: `git merge summer\ngit checkout --theirs menu.txt\ngit commit -am "Summer"`,
         say: 3,
       },
       {
-        src: `git merge catering\ngit merge summer\n${menu("tea 5", "coffee 8", "juice 5", "iced tea 6")}\ngit commit -am "Summer"`,
+        src: `git merge summer\n${menu("tea 5", "coffee 8", "juice 5", "iced tea 6")}`,
         say: 4,
+      },
+      {
+        src: `git merge catering\ngit merge summer\n${menu("tea 5", "coffee 8", "juice 5", "iced tea 6")}\ngit commit -am "Summer"`,
+        say: 5,
       },
       { src: "git switch summer\ngit merge main", say: 0 },
     ],
@@ -342,18 +379,28 @@ export default {
     right: [
       `git checkout HEAD~2 -- hours.txt\ngit commit -m "Hours"`,
       "git revert --no-edit HEAD~1",
-      `echo "open 8 to 5" > hours.txt\ngit commit -am "Hours"`,
+      `git show HEAD~2:hours.txt > hours.txt\ngit commit -am "Hours"`,
+      `git checkout HEAD~2 -- .\ngit commit -m "Hours"`,
     ],
     wrong: [
-      { src: "git reset --hard HEAD~2", say: 1 },
+      { src: "git reset --hard HEAD~2", say: 2 },
       { src: "git restore --source HEAD~2 hours.txt", say: 0 },
       {
         src: `git restore --source HEAD~1 hours.txt\ngit commit -am "Hours"`,
         say: 0,
       },
       {
-        src: `git restore --source HEAD~4 .\ngit commit -am "Hours"`,
-        say: 1,
+        src: `git restore --source HEAD~2 .\ngit commit -am "Hours"`,
+        say: 2,
+      },
+      { src: `echo "open 8 to 5" > hours.txt\ngit commit -am "Hours"`, say: 1 },
+      {
+        src: `echo "saturday 9 to 2" >> hours.txt\ngit commit -am "Hours"`,
+        say: 0,
+      },
+      {
+        src: `git restore --source HEAD~2 hours.txt\ngit add .\ngit commit -m "Hours"\ngit merge catering`,
+        say: 2,
       },
     ],
   },

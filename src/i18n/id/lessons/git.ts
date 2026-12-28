@@ -12,16 +12,16 @@ export const git: LessonTexts["paths"]["git"] = {
   lessons: {
     "save-points": {
       title: "Titik simpan",
-      summary: "Commit menyimpan semua file seperti keadaannya sekarang",
+      summary: "Commit menyimpan salinan seluruh proyekmu",
       blocks: [
         {
           title: "Satu toples untuk tiap versi",
-          body: "Kamu pasti kenal folder berisi menu.txt, menu-baru.txt, dan menu-final-2.txt. Git menyimpan versi lama tanpa berantakan begitu. Bayangkan proyekmu sebagai kota kecil di atas meja. Commit menaruh salinan seluruh kota itu ke dalam toples, dengan catatan tentang apa yang baru. Kalau ada yang rusak di meja, di toples masih ada.",
+          body: "Kamu pasti kenal folder berisi menu-baru.txt dan menu-final-2.txt. Git menyimpan versi lama tanpa berantakan. Bayangkan proyekmu sebagai kota kecil di atas meja. Commit menaruh salinan seluruh kota itu di dalam toples. Perintahnya dua: `git add .` membawa semuanya, titik artinya semua. `git commit -m` membuat toplesnya, dengan catatanmu di antara tanda petik.",
         },
         {
           title: "Commit pertamamu",
           prompt:
-            "Ini terminal: ketik satu baris, lalu tekan Enter. Simpan jam buka kafemu dalam sebuah commit, dengan catatanmu sendiri tentang apa yang baru",
+            "Ini terminal: ketik yang datang setelah `$`, lalu tekan Enter. Simpan jam buka kafemu dalam sebuah commit, dengan catatanmu sendiri tentang apa yang baru",
           goal: ["Belum ada commit", "Di commit-mu tidak ada hours.txt"],
           hints: [
             "Butuh dua baris: satu untuk bilang file mana yang ikut, dan satu untuk membuat commit-nya",
@@ -45,7 +45,7 @@ export const git: LessonTexts["paths"]["git"] = {
           prompt:
             "Mulai sekarang harga teh (`tea`) 6. Ubah di menu, lalu simpan sebagai commit baru. Untuk mengubah file, buka di bagian File, lalu tekan Ubah",
           goal: [
-            "Menu di foldermu belum berisi `tea 6`",
+            "Menu di foldermu belum berisi `tea 6`, dengan huruf t kecil",
             "Harga barunya sudah ada di foldermu, tapi belum ada di commit",
             "Coffee atau juice hilang dari menu, padahal cuma tea yang harus berubah",
           ],
@@ -66,6 +66,10 @@ export const git: LessonTexts["paths"]["git"] = {
           ],
           why: "Git cuma menyimpan yang kamu jadikan commit, dan dia tidak pernah melakukannya sendiri. Jadi buatlah commit kecil-kecil, setiap kali ada yang sudah jalan. Tidak ada asuransi yang lebih murah dari itu",
         },
+        {
+          title: "Di komputermu sendiri",
+          body: "Di sini Git sudah kenal kamu. Di komputermu sendiri dia bertanya dulu siapa kamu sebelum commit pertama, karena namamu tertulis di setiap commit. Jadi beri tahu sekali saja. Baris ketiga memastikan branch pertamamu bernama `main`, seperti di pelajaran ini, karena ada versi yang masih memakai master. Setelah itu `git init` memulai Git di sebuah folder, cukup sekali untuk tiap proyek.",
+        },
       ],
     },
     choose: {
@@ -74,7 +78,7 @@ export const git: LessonTexts["paths"]["git"] = {
       blocks: [
         {
           title: "Nampan",
-          body: "Kamu sudah membetulkan sebuah harga, dan halaman tentang kue baru setengah jadi. Harganya mau disimpan sekarang, halamannya belum siap. Makanya ada nampan di antaranya. `git add` menaruh file di atasnya, dan commit cuma mengambil yang ada di nampan. Git menyebutnya staging area. `git status` bilang apa saja isinya, dan cara menurunkannya lagi.",
+          body: "Kamu sudah membetulkan sebuah harga, dan halaman tentang kue baru setengah jadi. Harganya mau disimpan sekarang, halamannya belum siap. Makanya ada nampan di antaranya, berisi salinan commit terakhirmu. `git add` dengan nama file menaruh versi baru file itu di sana. Commit menyimpan nampannya, bukan foldermu. Git menyebutnya staging area. `git status` bilang apa yang baru di nampan, dan cara menurunkannya lagi.",
         },
         {
           title: "Cuma harganya",
@@ -92,7 +96,7 @@ export const git: LessonTexts["paths"]["git"] = {
           ],
         },
         {
-          title: "Kebanyakan satu",
+          title: "Kelebihan satu",
           prompt:
             "Kamu terlalu cepat: dengan `git add .` halaman kue yang setengah jadi ikut naik ke nampan. Turunkan lagi tanpa menghilangkannya, lalu simpan harganya saja",
           goal: [
@@ -154,7 +158,7 @@ export const git: LessonTexts["paths"]["git"] = {
       blocks: [
         {
           title: "Lihat dulu sebelum menyimpan",
-          body: "Bingung sedang di mana? Tiga perintah ini memberi tahu, dan tidak ada yang mengubah apa-apa. `git status`: file mana yang berubah, dan apa isi nampannya. `git diff`: baris mana. Minus berarti hilang, plus berarti baru, jadi baris yang diubah muncul sebagai keduanya. `git log`: semua commit, yang terbaru di atas. Dengan `--oneline` masing-masing jadi satu baris.",
+          body: "Bingung sedang di mana? Tiga perintah ini memberi tahu, tanpa mengubah apa-apa. `git status`: file mana yang berubah, dan apa isi nampannya. `git diff`: baris mana. Minus berarti hilang, plus berarti baru, jadi baris yang diubah muncul sebagai keduanya. `git log`: commit yang membawamu sampai ke sini, yang terbaru di atas. Dengan `--oneline` masing-masing jadi satu baris.",
         },
         {
           title: "Kucing di atas keyboard",
@@ -162,7 +166,7 @@ export const git: LessonTexts["paths"]["git"] = {
             "Kamu mengubah satu harga. Waktu kamu ambil kopi, kucing lewat di atas keyboard. Cari tahu apa yang berubah, dan simpan cuma yang kamu lakukan sendiri: harga `juice` sekarang 7",
           goal: [
             "Harga baru juice belum ada di commit",
-            "Hasil kerja kucing ikut masuk ke commit",
+            "Hasil kerja kucing ikut masuk ke commit. Tekan Mulai dari awal dan jangan bawa",
           ],
           hints: [
             "Cari tahu dulu file mana yang berubah, lalu baris mana di dalamnya. Kamu sudah tahu perintah untuk keduanya",
@@ -196,22 +200,22 @@ export const git: LessonTexts["paths"]["git"] = {
           question:
             "Bulan Mei ada yang bertanya kenapa harga kopi naik di bulan Maret. Kamu melihat log. Catatan mana yang paling membantu?",
           options: [
-            "Menu diubah",
-            "Perbaikan",
+            "Harga baru untuk bulan Maret",
+            "Mengubah coffee 8 jadi coffee 9 di menu.txt",
             "Harga coffee jadi 9, biji kopi lebih mahal",
-            "Mengubah coffee 8 jadi coffee 9 di baris 2",
+            "Perbaiki harga coffee",
           ],
           why: "Git selalu bisa menunjukkan baris mana yang berubah, dan di file mana. Kenapa kamu melakukannya, cuma kamu yang tahu. Untuk itulah catatannya",
         },
       ],
     },
     "take-back": {
-      title: "Batalkan lagi",
-      summary: "Batalkan yang belum disimpan, dan tahu apa ongkosnya",
+      title: "Batalkan perubahan",
+      summary: "Batalkan yang belum disimpan, dan tahu risikonya",
       blocks: [
         {
           title: "Kembali ke simpanan terakhir",
-          body: "Kamu mencoba sesuatu, dan sekarang menunya berantakan. `git restore menu.txt` mengembalikan file itu ke keadaan terakhir kali kamu taruh di nampan atau jadikan commit. Ini ongkosnya: yang kamu ketik sejak itu hilang, dan Git tidak bisa mengembalikannya, karena dia tidak pernah punya. Jadi baca dulu `git diff`. Itulah yang sebentar lagi hilang.",
+          body: "Kamu mencoba sesuatu, dan sekarang menunya berantakan. `git restore menu.txt` mengembalikan file itu ke keadaan terakhir kali kamu taruh di nampan atau jadikan commit. Ini risikonya: yang kamu ketik sejak itu hilang, dan Git tidak bisa mengembalikannya, karena dia tidak pernah punya. Jadi baca dulu `git diff`. Itulah yang sebentar lagi hilang.",
         },
         {
           title: "Satu berantakan, satu bagus",
@@ -220,6 +224,7 @@ export const git: LessonTexts["paths"]["git"] = {
           goal: [
             "Jam buka barumu hilang. Tekan Mulai dari awal dan coba lagi",
             "Menu di foldermu belum yang dari commit terakhir",
+            "Commit-mu berubah, padahal di sini cuma filenya yang perlu berubah. Tekan Mulai dari awal",
             "Menu di nampan masih yang berantakan",
           ],
           hints: [
@@ -243,7 +248,7 @@ export const git: LessonTexts["paths"]["git"] = {
         },
         {
           title: "Bisakah Git mengembalikannya",
-          question: "Ada yang tidak ada lagi. Bisakah Git mengembalikannya?",
+          question: "Ada yang lenyap. Bisakah Git mengembalikannya?",
           groups: ["Git masih punya", "Hilang selamanya"],
           items: [
             {
@@ -251,7 +256,7 @@ export const git: LessonTexts["paths"]["git"] = {
               why: "Commit kemarin punya seluruh filenya",
             },
             {
-              text: "Kamu menulis dua halaman, belum pernah kamu taruh di nampan, lalu mengetik `git restore .`",
+              text: "Kamu menambah dua halaman ke menu yang sudah di-commit, tidak menaruhnya di nampan, lalu mengetik `git restore .`",
               why: "Git menimpa tulisanmu dengan file lama, dan dia belum pernah punya salinan tulisanmu",
             },
             {
@@ -263,11 +268,11 @@ export const git: LessonTexts["paths"]["git"] = {
               why: "Commit terbaru tidak punya filenya, tapi commit sebelumnya masih punya",
             },
             {
-              text: "Jam dua belas kamu commit, setelah itu mengubah sepuluh baris, lalu mengembalikan filenya",
-              why: "Versi jam dua belas masih ada, tapi sepuluh baris itu belum pernah masuk commit",
+              text: "Sepuluh baris yang kamu ubah setelah commit jam dua belas, sebelum file itu kamu kembalikan",
+              why: "Versi jam dua belas masih ada, tapi sepuluh baris itu belum pernah ada di nampan atau commit",
             },
           ],
-          hint: "Apakah persis yang ini pernah ada di sebuah commit?",
+          hint: "Apakah Git pernah mendapat salinan persis yang ini?",
         },
         {
           title: "Sudah di atas nampan",
@@ -276,7 +281,7 @@ export const git: LessonTexts["paths"]["git"] = {
           goal: [
             "Menu yang salah masih di nampan, jadi akan ikut ke commit berikutnya",
             "Nampannya sudah benar, tapi menu di foldermu belum",
-            "Ada commit baru, padahal di sini tidak ada yang perlu disimpan",
+            "Commit-mu berubah, padahal di sini tidak ada yang perlu disimpan atau dibuang. Tekan Mulai dari awal",
           ],
           hints: [
             "git restore mengambil versi yang ada di nampan. Versi mana yang sekarang ada di sana?",
@@ -292,17 +297,17 @@ export const git: LessonTexts["paths"]["git"] = {
       blocks: [
         {
           title: "Semua toples masih ada",
-          body: "Kesalahannya bisa lebih tua dari commit terakhirmu. Setiap commit punya nama pendek di `git log --oneline`, dan setiap commit punya semua file. Jadi sebutkan commit dan filenya: `git show` mencetak versi itu, dan `git restore --source` menaruhnya di foldermu. Lalu jadikan commit, sebagai sesuatu yang baru. Semua yang di antaranya tetap ada di riwayat.",
+          body: "Bisa jadi salahnya sudah ada sebelum commit terakhirmu. Setiap commit punya nama pendek di `git log --oneline`, dan setiap commit punya semua file. Jadi sebutkan commit dan filenya: `git show` mencetak versi itu, dan `git restore --source` menaruhnya di foldermu. Lalu jadikan commit, sebagai sesuatu yang baru. Semua yang di antaranya tetap ada di riwayat.",
         },
         {
           title: "Kuenya kembali ke menu",
           prompt:
-            "Beberapa waktu lalu ada yang membuang halaman tentang kue dari situs. Pelanggan mau halaman itu kembali, persis seperti dulu. Cari commit terakhir yang masih punya cakes.txt, dan buat commit baru yang memilikinya lagi",
+            "Beberapa waktu lalu ada yang membuang halaman tentang kue dari situs. Pelanggan mau halaman itu kembali, persis seperti dulu. Cari commit terakhir yang masih punya cakes.txt, dan buat commit baru yang berisi file itu lagi",
           goal: [
             "cakes.txt belum ada di foldermu, atau isinya tidak seperti dulu",
             "Kuenya sudah ada di foldermu, tapi belum ada di commit",
             "Jam bukanya ikut kembali ke masa lalu, padahal harus tetap",
-            "Commit yang lebih lama hilang dari branch-mu. Tekan Mulai dari awal dan biarkan mereka di tempatnya",
+            "Commit yang lebih lama hilang dari branch-mu. Tekan Mulai dari awal dan jangan diutak-atik",
           ],
           hints: [
             "Baca catatan di log. Setelah commit mana kuenya hilang, dan commit mana yang ada sebelum itu?",
@@ -322,19 +327,19 @@ export const git: LessonTexts["paths"]["git"] = {
           why: "Commit tidak pernah berubah. Kamu membuat yang baru, dan kebetulan isinya menu lama. Kalau ternyata menu hari Senin juga salah, menu hari Rabu masih ada untuk diambil",
         },
         {
-          title: "Sebelum ide buruk itu",
+          title: "Satu harga untuk semuanya",
           prompt:
-            "Beberapa commit yang lalu menunya jadi kacau. Menunya harus kembali ke yang tepat sebelum itu, dan bagian lain dari situs harus tetap seperti sekarang. Simpan kalau sudah benar",
+            "Sejak salah satu commit terakhir, menunya cuma punya satu harga untuk semuanya. Cari tahu commit mana yang melakukannya. Menunya harus kembali ke yang tepat sebelum itu, dan bagian lain dari situs harus tetap seperti sekarang. Simpan kalau sudah benar",
           goal: [
             "Menunya masih punya satu harga untuk semuanya",
-            "Itu menu yang lebih lama. Menu tepat sebelum ide buruk itu punya harga baru tahun ini",
+            "Itu bukan menu yang tepat sebelumnya. Di sana ada harga baru tahun ini, untuk tea, coffee, dan juice",
             "Menunya sudah benar di foldermu, tapi belum ada di commit",
             "Alamat atau jam bukanya ikut berubah, padahal harus tetap",
-            "Commit yang lebih lama hilang dari branch-mu. Tekan Mulai dari awal dan biarkan mereka di tempatnya",
+            "Commit yang lebih lama hilang dari branch-mu. Tekan Mulai dari awal dan jangan diutak-atik",
           ],
           hints: [
-            "Commit tempat semuanya jadi kacau sudah punya menu yang buruk. Jadi commit mana yang kamu butuhkan?",
-            "Di log, yang tepat di bawah ide buruk itu adalah yang sebelumnya",
+            "git show dengan nama sebuah commit dan menu.txt memberi tahu isi menunya waktu itu. Commit yang mengacaukannya sudah punya menu yang buruk, jadi kamu butuh yang mana?",
+            "Di log, yang tepat di bawahnya adalah yang sebelumnya",
             "git restore --source dengan nama pendek dari New prices for this year, lalu menu.txt. Setelah itu commit",
           ],
         },
@@ -349,16 +354,16 @@ export const git: LessonTexts["paths"]["git"] = {
           body: "Kamu membuat commit berisi file dengan password. Kamu sadar, menghapus filenya, dan membuat commit lagi. Aman? Tidak. Toples terbaru memang tidak punya, tapi yang sebelumnya masih. Dan siapa pun yang menerima proyekmu menerima semua toplesnya. Jadi password yang pernah dibagikan itu password yang diketahui orang. Ganti dulu. Bersih-bersihnya belakangan.",
         },
         {
-          title: "Sepuluh menit yang lalu",
+          title: "Cuma sepuluh menit",
           question:
-            "Sepuluh menit yang lalu kamu menaruh sebuah kunci di situs kode yang terbuka untuk umum. Siapa pun yang punya bisa membayar pakai akunmu. Apa yang kamu lakukan pertama?",
+            "Kamu tidak sengaja menaruh kunci pembayaran di situs kode yang terbuka untuk umum. Sepuluh menit kemudian kamu sadar, dan membuangnya dengan commit baru. Tidak ada yang menghubungimu. Bolehkah kunci itu tetap dipakai?",
           options: [
-            "Hapus filenya dan cepat-cepat commit",
-            "Jadikan proyeknya privat",
-            "Minta kunci baru dan matikan yang lama",
-            "Lihat di log apakah sudah ada yang melihatnya",
+            "Boleh, dalam sepuluh menit tidak ada yang menemukan satu baris di antara kode sebanyak itu",
+            "Boleh, asalkan log menunjukkan bahwa tidak ada yang menyalinnya",
+            "Tidak, bisa saja sudah ada yang punya, dan commit lamanya masih menunjukkannya",
+            "Boleh, kalau proyeknya sekarang dijadikan privat",
           ],
-          why: "Seharian ada program yang menyisir kode publik, dan kunci ditemukan dalam hitungan menit. Yang aman cuma kunci yang sudah tidak berfungsi. Tiga pilihan lain membiarkan kunci lama tetap berfungsi. Dan tidak ada log yang memberi tahu siapa yang sudah membacanya",
+          why: "Ada program yang membaca semua kode publik baru siang dan malam, dan menemukan kunci dalam hitungan menit. Mereka tidak menghubungimu, dan tidak ada log yang memberi tahu siapa yang melihat. Menjadikannya privat cuma menghentikan yang berikutnya. Jadi minta kunci baru dan matikan yang lama",
         },
         {
           title: "Daftar yang tinggal di rumah",
@@ -367,10 +372,10 @@ export const git: LessonTexts["paths"]["git"] = {
         {
           title: "Semuanya kecuali kuncinya",
           prompt:
-            "`key.txt` membuka laci kasir, dan programmu butuh file itu di folder ini. Jadikan commit semua hal baru lainnya. Dan pastikan `git add .` tidak pernah membawa kuncinya, juga minggu depan",
+            "`key.txt` membuka laci kasir, dan programmu butuh file itu di folder ini. Jadikan commit semua hal baru lainnya. Dan pastikan `git add .` tidak pernah membawa kuncinya, termasuk minggu depan",
           goal: [
             "Kuncinya hilang dari foldermu, padahal programmu butuh. Tekan Mulai dari awal",
-            "Kuncinya ada di sebuah commit",
+            "Kuncinya masuk ke sebuah commit, dan tetap ada di riwayat. Tekan Mulai dari awal",
             "Alamatnya belum ada di commit",
             "Minggu depan ada yang mengetik `git add .`, dan kuncinya akhirnya masuk commit juga",
             "Daftar yang harus ditinggal belum ada di commit, jadi orang lain tidak punya",
@@ -387,9 +392,11 @@ export const git: LessonTexts["paths"]["git"] = {
             "`settings.txt` berisi password printer, dan Git sudah lama menyimpannya. Sekarang printernya sudah punya password baru. Mulai sekarang Git harus membiarkan file ini, dan filenya harus tetap ada di foldermu. Buat commit-nya",
           goal: [
             "settings.txt hilang dari foldermu, atau password barunya tidak ada di sana. Tekan Mulai dari awal",
-            "Password barunya sekarang ada di sebuah commit",
+            "Password barunya masuk ke sebuah commit, dan tetap ada di riwayat. Tekan Mulai dari awal",
             "Commit terbaru masih punya settings.txt",
             "Minggu depan ada yang mengetik `git add .`, dan filenya masuk commit lagi",
+            "Daftar yang harus ditinggal belum ada di commit, jadi orang lain tidak punya",
+            "Ada file lain yang ikut hilang dari commit-mu, padahal cuma settings.txt yang harus pergi",
           ],
           hints: [
             "Ada dua hal yang harus terjadi: Git harus melepas filenya, dan tidak boleh mengambilnya lagi",
@@ -412,7 +419,7 @@ export const git: LessonTexts["paths"]["git"] = {
       blocks: [
         {
           title: "Label di sebuah toples",
-          body: "Kamu mau mencoba kue, dan sementara itu situsnya harus tetap benar. Buatlah branch. Itu bukan salinan foldermu. Itu nama di sebuah commit, seperti label di toples. `git switch -c` membuatnya dan langsung pindah ke sana. Mulai saat itu, label tempatmu berada ikut maju dengan tiap commit yang kamu buat. Yang lain tetap di tempatnya.",
+          body: "Pelanggan melihat yang ada di `main`. Kamu mau mencoba kue, dan sementara itu `main` harus tetap benar. Jadi buatlah branch. Itu bukan salinan foldermu, tapi nama di sebuah commit, seperti label di toples. `git switch -c` membuatnya dan langsung pindah ke sana. Mulai saat itu, label branch yang sedang kamu pakai ikut maju dengan commit-mu, dan yang lain tetap.",
         },
         {
           title: "Coba sesuatu yang baru",
@@ -446,8 +453,9 @@ export const git: LessonTexts["paths"]["git"] = {
             "Kamu sedang mengerjakan kue ketika ada yang menelepon: harga `tea` sekarang 6, dan itu tidak bisa menunggu. Simpan harga barunya di `main`, tanpa seremah kue pun di dalamnya",
           goal: [
             "Di `main`, harga tea belum 6",
+            "Coffee atau juice hilang dari menu di `main`, padahal cuma tea yang harus berubah",
             "Sekarang ada kue di `main`",
-            "Branch `cakes` berubah, padahal harus tetap seperti tadi",
+            "Branch `cakes` berubah, padahal harus tetap seperti tadi. Tekan Mulai dari awal",
           ],
           hints: [
             "Sekarang kamu di branch mana, dan branch mana yang harus mendapat harganya?",
@@ -458,13 +466,13 @@ export const git: LessonTexts["paths"]["git"] = {
         {
           title: "Git bilang tidak",
           question:
-            "Kamu mengubah menu di `prices` dan mau pindah ke `main`, tapi Git menolak. Apa yang kamu lakukan?",
+            "Kamu mengubah menu di `prices` dan mau pindah ke `main`, tapi Git menolak. Apa yang sedang dia lindungi?",
           options: [
-            "Buat commit dulu di `prices`, baru pindah",
-            "Hapus menu.txt, supaya tidak menghalangi",
-            "Cari pilihan untuk memaksanya",
+            "Perubahanmu, karena cuma ada di foldermu dan tidak di tempat lain",
+            "`main`, karena tidak ada yang boleh mengubah menu di sana",
+            "`prices`, karena branch itu harus digabungkan dulu",
           ],
-          why: "Git harus menimpa menu yang sedang kamu kerjakan dengan menu lain, dan tidak ada yang punya salinannya. Dia berhenti untuk melindungimu. Commit di branch-mu sendiri adalah tempat aman untuk pekerjaan setengah jadi. Kamu selalu bisa melanjutkan dari sana",
+          why: "Git harus menimpa menu yang sedang kamu kerjakan dengan menu dari `main`, dan tidak ada yang punya salinannya. Jadi jangan cari cara untuk memaksanya. Buat commit dulu di branch-mu sendiri, itu tempat aman untuk pekerjaan setengah jadi. Baru pindah, dan lanjutkan nanti",
         },
       ],
     },
@@ -474,7 +482,7 @@ export const git: LessonTexts["paths"]["git"] = {
       blocks: [
         {
           title: "Dua jalur jadi satu",
-          body: "Kuenya sudah jadi. Pindah ke branch yang harus menerimanya, lalu merge. Kalau `main` diam saja selama itu, namanya tinggal maju. Kalau `main` juga berjalan terus, Git membuat commit baru yang berisi pekerjaan keduanya. Cuma jenis commit ini yang punya dua commit sebelumnya. Branch yang kamu gabungkan tidak berubah.",
+          body: "Kuenya sudah jadi. Pindah ke branch yang harus menerimanya, lalu merge. Kalau `main` diam saja selama itu, namanya tinggal maju. Kalau di `main` juga ada commit baru, Git membuat satu lagi yang menggabungkannya: merge commit, dengan garis ke commit terakhir dari tiap branch. Branch yang kamu gabungkan tidak berubah.",
         },
         {
           title: "Kuenya sudah jadi",
@@ -482,7 +490,7 @@ export const git: LessonTexts["paths"]["git"] = {
             "Halaman tentang kue sudah selesai. Bawa ke `main`, supaya ada di situs",
           goal: [
             "`main` belum punya halaman tentang kue",
-            "Halamannya ada di `main`, tapi bukan commit dari `cakes`. Gabungkan kedua branch-nya",
+            "Halamannya ada di `main`, tapi branch `cakes` belum digabungkan ke sana",
           ],
           hints: [
             "Merge mengubah branch tempatmu berada. Sekarang itu yang mana?",
@@ -502,13 +510,12 @@ export const git: LessonTexts["paths"]["git"] = {
           why: "Yang berubah adalah branch tempatmu berada. Nama setelah merge itu asal pekerjaannya. Ini cara yang bagus supaya pekerjaan panjang tidak ketinggalan dari main, tapi kuenya belum jadi ada di situs",
         },
         {
-          title: "Dua-duanya berjalan",
+          title: "Di dua-duanya ada yang baru",
           prompt:
             "Selama kamu mengerjakan kue, ada yang mengubah jam buka di `main`. Buat keduanya ada di `main`. Setelah itu nama `cakes` tidak dibutuhkan lagi, jadi hapus branch-nya. `git branch -d` dengan namanya melakukan itu",
           goal: [
             "`main` belum punya halaman tentang kue",
             "Jam yang baru hilang dari `main`",
-            "Commit yang berisi kue tidak ada di riwayat `main`. Gabungkan kedua branch-nya",
             "Branch `cakes` masih ada",
           ],
           hints: [
@@ -520,13 +527,13 @@ export const git: LessonTexts["paths"]["git"] = {
         {
           title: "Belum digabung semua",
           question:
-            "Kamu mau menghapus sebuah branch dan Git tidak mau. Apa yang sedang dia bilang?",
+            "Kamu mau menghapus sebuah branch dan Git tidak mau. Maksudnya apa?",
           options: [
             "Branch-nya rusak dan harus diperbaiki",
-            "Ada pekerjaan di sana yang tidak dimiliki branch lain",
+            "`main` belum punya kuenya, jadi nanti susah ditemukan lagi",
             "Kamu harus berada di branch itu untuk menghapusnya",
           ],
-          why: "Menghapus branch cuma menghapus sebuah nama. Tapi kalau itu nama terakhir yang menuju ke sebuah commit, commit itu tidak akan kamu temukan lagi. Makanya Git bertanya apakah kamu yakin. Setelah merge, `main` juga menuju ke sana, dan `-d` langsung jalan tanpa protes",
+          why: "Menghapus branch cuma menghapus sebuah nama. Tapi kalau tidak ada nama lain yang menuju ke commit-nya, commit itu susah ditemukan lagi. Git melihat apakah branch tempatmu berada punya commit itu, dan berhenti kalau tidak. Setelah merge `main` juga punya, dan `-d` langsung jalan",
         },
       ],
     },
@@ -536,28 +543,29 @@ export const git: LessonTexts["paths"]["git"] = {
       blocks: [
         {
           title: "Git bertanya padamu",
-          body: "Di `main` harga tea sekarang 6, dan di branch 7. Git bisa menggabungkan banyak hal, tapi tidak yang ini: cuma manusia yang tahu harga yang benar. Jadi dia berhenti di tengah jalan dan bertanya. Itulah konflik. Tidak ada yang rusak dan tidak ada yang hilang. Kedua versi ada di filenya, di antara baris-baris dengan tanda panah. Dan `git merge --abort` membawamu kembali.",
+          body: "Di `main` harga tea sekarang 6, dan di branch 7. Cuma manusia yang tahu mana yang benar, jadi Git berhenti di tengah jalan dan bertanya. Itulah konflik. Tidak ada yang rusak, dan tidak ada commit yang hilang. Filenya berisi kedua versi, di antara tiga baris penanda. Betulkan isinya, lalu `git add` bilang sudah beres dan `git commit` menyelesaikannya. Atau `git merge --abort` membawamu kembali ke sebelumnya.",
         },
         {
           title: "Baris ini punya siapa",
           question:
-            "Kamu di `main` dan menggabungkan `prices`. Harga mana yang ada di `main`?",
-          options: ["6", "7", "Bukan keduanya, Git mengarangnya"],
-          why: "Di atas baris ======= itu branch tempatmu berada, yang oleh Git disebut HEAD. Di bawahnya yang sedang kamu bawa masuk, dengan namanya di akhir. Baris yang tidak diapit panah, coffee dan juice, sudah beres",
+            "Kali ini kamu di `prices`, dan menggabungkan `main` ke dalamnya. Harga coffee mana yang ada di `main`?",
+          options: ["9", "11", "8, seperti di commit pertama"],
+          why: "Di atas baris ======= itu branch tempatmu berada, dan Git menyebutnya HEAD. Di bawahnya yang sedang kamu bawa masuk, dengan namanya di akhir. Jadi yang di atas tidak selalu `main`. Baris di luar penanda, tea dan juice, sudah beres",
         },
         {
           title: "Kamu yang memutuskan",
           prompt:
             "Gabungkan `prices` ke `main`. Kamu sudah bertanya ke pemilik: harga tea 7, dan coffee dan juice tetap sama. Bersihkan menunya dan selesaikan merge-nya",
           goal: [
-            "Kedua branch belum digabungkan",
-            "Masih ada baris dengan panah atau ======= di menu",
+            "`prices` belum digabungkan ke `main`",
+            "Ada commit yang hilang dari `main`. Tekan Mulai dari awal dan gabungkan keduanya",
+            "Masih ada baris penanda di menu, dengan <<<<<<<, =======, atau >>>>>>>",
             "Menunya belum seperti kata pemilik: tea 7, coffee 8, dan juice 6, masing-masing satu kali",
-            "Menunya sudah benar, tapi merge-nya belum selesai. Bilang ke Git bahwa filenya sudah beres, lalu commit",
+            "Menunya sudah benar di foldermu, tapi belum di commit di `main`. Bilang ke Git bahwa filenya sudah beres, lalu commit",
           ],
           hints: [
             "Setelah merge berhenti, filenya jadi tugasmu. Apa yang harus ada di sana kalau dibaca pelanggan?",
-            "Buka menu.txt di bagian File. Simpan baris tea yang benar, dan hapus yang satunya serta tiga baris yang bukan tentang minuman",
+            "Buka menu.txt di bagian File. Simpan baris tea yang benar, dan hapus yang satunya serta tiga baris penandanya",
             "Kalau filenya sudah seperti menu biasa: git add menu.txt bilang bahwa sudah beres, dan git commit dengan catatan menyelesaikan merge-nya",
           ],
         },
@@ -567,7 +575,7 @@ export const git: LessonTexts["paths"]["git"] = {
             "Kamu di tengah merge yang konflik, dan pelanggan sudah antre di pintu. Kembalikan semuanya seperti sebelum merge. Nanti malam saja dikerjakan",
           goal: [
             "Git masih di tengah merge",
-            "Ada commit baru di `main`, padahal kamu mau kembali ke sebelum merge",
+            "Ada commit baru di `main`, padahal kamu mau kembali ke sebelum merge. Tekan Mulai dari awal",
             "Menunya bukan yang dari sebelum merge",
           ],
           hints: [
@@ -583,9 +591,9 @@ export const git: LessonTexts["paths"]["git"] = {
           options: [
             "Menu yang lama, karena konfliknya belum beres",
             "Menu dari branch yang digabungkan, karena lebih baru",
-            "Menu dengan kedua harga dan baris-baris panah di dalamnya",
+            "Menu dengan kedua harga dan baris-baris penanda di dalamnya",
           ],
-          why: "`git add` bilang ke Git bahwa kamu sudah membereskannya, dan Git percaya. Dia tidak melihat isi filenya. Jadi cari dulu tanda panahnya sebelum menambahkan, dan baca apa yang akan kamu simpan dengan `git diff --staged`",
+          why: "`git add` bilang ke Git bahwa kamu sudah membereskannya, dan Git percaya. Dia tidak melihat isi filenya. Jadi cari dulu penandanya sebelum menambahkan, dan baca apa yang akan kamu simpan dengan `git diff --staged`",
         },
       ],
     },
@@ -595,16 +603,17 @@ export const git: LessonTexts["paths"]["git"] = {
       blocks: [
         {
           title: "Hari Jumat di kafe",
-          body: "Hari Jumat sore. Minuman musim panas harus ada di situs hari ini. Semuanya di branch `summer`. Halaman tentang katering ada di branch `catering`, dan berhenti di tengah kalimat, jadi harus menunggu. Dan `main` itu yang dilihat pelanggan. Pemilik menelepon setiap sepuluh menit.",
+          body: "Hari Jumat sore. Minuman dingin yang baru harus ada di situs hari ini. Semuanya di branch `summer`. Halaman tentang katering ada di branch `catering`, dan berhenti di tengah kalimat, jadi harus menunggu. Dan `main` itu yang dilihat pelanggan. Pemilik menelepon setiap sepuluh menit.",
         },
         {
           title: "Simpan minumannya",
           prompt:
-            "Kamu di `summer`. Menu dengan minuman musim panas sudah selesai, dan belum disimpan. Di foldernya juga ada catatan untuk dirimu sendiri, dan itu bukan urusan orang lain. Buat commit dengan yang dibutuhkan",
+            "Kamu di `summer`. Menu dengan minuman dinginnya sudah selesai, dan belum disimpan. Di foldernya juga ada catatan untuk dirimu sendiri, dan itu bukan urusan orang lain. Buat commit dengan yang dibutuhkan",
           goal: [
             "Iced tea belum ada di commit di `summer`",
-            "Catatan pribadimu ikut masuk commit",
-            "Ada yang berubah di `main` atau `catering`, dan itu bukan untuk sekarang",
+            "Menu di commit-mu bukan yang tadi ada di folder. Tekan Mulai dari awal",
+            "Catatan pribadimu ikut masuk commit. Tekan Mulai dari awal",
+            "Ada yang berubah di `main` atau `catering`, dan itu bukan untuk sekarang. Tekan Mulai dari awal",
           ],
           hints: [
             "Tidak semua yang ada di folder harus ikut",
@@ -615,13 +624,14 @@ export const git: LessonTexts["paths"]["git"] = {
         {
           title: "Taruh di situs",
           prompt:
-            "Buat minuman musim panas ada di `main`. Sementara itu ada yang mengubah harga juice di sana. Kata pemilik di telepon: juice 5, iced tea 6, dan yang lain tetap. Katering masih harus menunggu",
+            "Masukkan minuman dinginnya ke `main`. Sementara itu ada yang mengubah harga juice di sana. Kata pemilik di telepon: juice 5, iced tea 6, dan yang lain tetap. Katering masih harus menunggu",
           goal: [
-            "`main` belum punya minuman musim panas",
-            "Pelanggan akan melihat baris dengan panah atau ======= di menu",
+            "`main` belum punya minuman dingin",
+            "Ada commit yang hilang dari `main`. Tekan Mulai dari awal dan gabungkan keduanya",
+            "Pelanggan akan melihat baris penanda di menu, dengan <<<<<<<, =======, atau >>>>>>>",
             "Menunya belum seperti kata pemilik: tea 5, coffee 8, juice 5, dan iced tea 6, masing-masing satu kali",
             "Menunya sudah benar, tapi belum ada di commit di `main`",
-            "Halaman katering yang setengah jadi ada di situs",
+            "Halaman katering yang setengah jadi atau catatan pribadimu ada di situs. Tekan Mulai dari awal",
           ],
           hints: [
             "Branch mana yang harus berubah, dan apakah kamu ada di sana?",
@@ -632,11 +642,12 @@ export const git: LessonTexts["paths"]["git"] = {
         {
           title: "Kita tidak tutup",
           prompt:
-            "Telepon lagi: situsnya bilang kafenya tutup! Sudah beberapa commit begitu. Kembalikan jam buka dari sebelum itu, dan biarkan yang lain seperti sekarang. Harus ada di `main`",
+            "Telepon lagi: situsnya bilang kafenya tutup! Beberapa commit yang lalu ada yang mengubah jamnya. Kembalikan jam dari sebelum itu, dan biarkan yang lain seperti sekarang. Harus ada di `main`",
           goal: [
             "`main` masih bilang kafenya tutup",
-            "Terasnya atau minuman musim panasnya hilang dari `main`, padahal harus tetap",
-            "Ada commit yang hilang dari `main`. Tekan Mulai dari awal dan biarkan mereka di tempatnya",
+            "Itu bukan jam yang tadinya. Ambil filenya dari commit terakhir yang masih benar",
+            "Ada hal lain yang ikut berubah di `main`. Teras, minuman, dan yang lain harus tetap. Tekan Mulai dari awal",
+            "Ada commit yang hilang dari `main`. Tekan Mulai dari awal dan jangan diutak-atik",
           ],
           hints: [
             "Jamnya ada di commit yang lebih lama. Mana yang terakhir masih benar?",
