@@ -1017,8 +1017,8 @@ const BUILD: Rule[] = [
     /^syntax error: non-declaration statement outside function body/,
     () =>
       both(
-        "Outside a function only declarations are allowed, like func, var and type. := isn't one of them",
-        "Di luar function cuma boleh ada deklarasi, seperti func, var, dan type. := tidak termasuk"
+        "Outside a function only declarations are allowed, like func, var and type. A line that does something goes inside one, and := does too",
+        "Di luar function cuma boleh ada deklarasi, seperti func, var, dan type. Baris yang melakukan sesuatu ditulis di dalam function, dan := juga"
       ),
   ],
   [

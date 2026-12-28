@@ -442,7 +442,7 @@ const Hook = () => (
 function RingScene({ at, wide }: SceneProps) {
   const [w, h] = wide ? [640, 280] : [320, 400]
   // The quay is on the left here, seen from the side, with the ring on its wall.
-  const wall = wide ? 210 : 104
+  const wall = wide ? 256 : 104
   const top = wide ? 128 : 176
   const ring: Point = [wall + 8, top + 48]
   const dock: Point = [wall + 86, top + 60]
@@ -506,7 +506,7 @@ function RingScene({ at, wide }: SceneProps) {
         strokeWidth={4.5}
       />
       {/* What the ring asks for. */}
-      <g transform={`translate(${wide ? 108 : 56} ${top - (wide ? 94 : 122)})`}>
+      <g transform={`translate(${wide ? 78 : 56} ${top - (wide ? 94 : 122)})`}>
         <path
           d={`M0 20V${wide ? 94 : 122}`}
           stroke={ink.plank}
@@ -532,7 +532,7 @@ function RingScene({ at, wide }: SceneProps) {
         </g>
       </g>
       <g
-        transform={`translate(${wide ? 170 : 74} ${top})${wide ? "" : " scale(.86)"}`}
+        transform={`translate(${wide ? 208 : 74} ${top})${wide ? "" : " scale(.86)"}`}
       >
         <Pelican
           cap={ink.red}
