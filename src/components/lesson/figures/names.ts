@@ -59,6 +59,7 @@ export const FIGURES = {
     "permission",
   ],
   jars: ["jars", "tray", "old-key", "labels", "two-roofs"],
+  market: ["kitchen-box", "cake-layers", "two-stalls"],
   shelves: ["two-shelves", "undo", "redo-on-top", "diary"],
   harbor: ["two-hands"],
   shop: [
@@ -84,6 +85,7 @@ export const FIGURES = {
     "behind",
     "wiped",
   ],
+  "fair-split": ["four-books", "carousel", "two-gates", "knocking", "way-back"],
   plans: ["window", "moving", "climb", "roads", "coins", "route"],
 } as const
 

@@ -36,7 +36,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 5. Build UI: React Basic, ui-sdk, React Intermediate
 6. Talk to a server: How the web works Intermediate
 7. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth Basic and Intermediate
-8. Ship it: Git Intermediate, Testing Basic, Deploys, HTML and CSS Intermediate
+8. Ship it: Git Intermediate, Testing Basic, Docker and deploys, HTML and CSS Intermediate
 9. Go deeper: TypeScript Intermediate, JavaScript Advanced, TypeScript Advanced, Testing Intermediate
 
 **Computer science basics.** Why some code stays fast when there's more data.
@@ -60,7 +60,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 2. Answer requests: How the web works, Build an API
 3. Keep data: SQL Basic, SQL Intermediate
 4. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth
-5. Ship it: Git, Testing, Deploys
+5. Ship it: Git, Testing, Docker and deploys
 6. Grow: SQL Advanced, System design, Go Intermediate
 
 **AI and machine learning.** From fitting a line to knowing what a chatbot really does.
@@ -109,9 +109,10 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Testing Basic | JavaScript Intermediate |
 | Testing Intermediate | Testing Basic |
 | Git Intermediate | Git Basic |
-| Deploys | How the web works Basic, Git Basic |
+| Docker and deploys | How the web works Basic, Git Basic |
 | System design Basic | How the web works Basic, SQL Basic, Hash tables Basic |
 | System design Intermediate | System design Basic, JavaScript Intermediate |
+| System design Advanced | System design Intermediate |
 | Machine learning Basic | Python Basic or JavaScript Basic |
 | Machine learning Intermediate | Machine learning Basic, Python Intermediate |
 | LLMs Intermediate | JavaScript Intermediate, LLMs Basic |
@@ -120,7 +121,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 
 ## What the steps can teach today
 
-The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `py`, `sql`, `go` or `http` in a worker with a time limit, shows an `html` page in a frame, or is a terminal with `git`. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
+The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `py`, `sql`, `go` or `http` in a worker with a time limit, shows an `html` page in a frame, or is a terminal with `git`. A `docker` step takes a Dockerfile or a .dockerignore. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
 
 | Path | Ready today? | Build first |
 | --- | --- | --- |
@@ -134,10 +135,10 @@ The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` 
 | ui-sdk | Yes, the real library since 2026-12-28 | Nothing |
 | SQL | Yes. `sql` steps run on real SQLite, 0.5 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
 | Git | Yes. `git` steps are a terminal with a small Git of our own, that answers like the real one and draws the commits, the names and the three places a file is in. isomorphic-git was no use: it has no commands and needs a file system, and what Git prints is most of the work. `git bisect`, `rebase -i`, `add -p` and worktrees aren't in it | Nothing |
+| Docker and deploys | The files, yes. `src/lib/docker-lite.ts` reads a Dockerfile or a .dockerignore, keeps track of which file ends up where, and says in a sentence if the image can be made, if the app starts and what's made again after a change. No container runs, and the lessons say so. A container needs a Linux system, and one in the browser would be a download of many MB for files of six lines | Nothing |
 | Algorithms | Yes. `work` on a `write` step counts steps, so "it gives the right answer but takes too many steps" can be told | Nothing |
 | Testing | Yes. `tests` on a `write` step runs a learner's tests on the code and on other copies of it, with `vi` for stand-ins and a clock to turn, see the README | Nothing |
 | System design | Yes. `load` steps put a crowd on a design the learner changes, next to `js` steps and essays | Nothing |
-| Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
 | Passwords, Log in with another site, Passkeys | Live, with `js` steps and essays | Nothing |
 | Web attacks | Yes, with `js`, `http`, `sql` and essays. Cookies, CORS, redirects and a `Content-Security-Policy` work in `http`, and `$web.render` says what a page shows and runs | Nothing |
 | Go | Yes, with the real Go compiler, 9.6 MB. Goroutines, channels, deadlocks, tests and an HTTP server work. One thread, so no `-race` | Nothing |
@@ -872,30 +873,56 @@ What writing it showed, all the agent's picks:
 
 Sources: AWS on [at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html). Stripe on [idempotency](https://stripe.com/blog/idempotency). PostgreSQL's docs on [standby servers](https://www.postgresql.org/docs/current/warm-standby.html), for how far a copy is behind. Nishtala and others, [Scaling Memcache at Facebook](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf), NSDI 2013, for the stampede: letting one fetch took the peak from 17,000 to 1,300 questions a second. Discord on [asking once for many](https://discord.com/blog/how-discord-stores-trillions-of-messages). RFC 6585 for 429 and RFC 9110 for `Retry-After` and 503. [The Twelve-Factor App](https://12factor.net/processes) on sticky sessions.
 
-**Advanced.** After this you can name what each choice costs.
+**Advanced, live.** After this you can name what each choice costs, and read an outage well enough to change the design.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Split the data | A shard key decides everything | Pick one, and say what gets hard |
-| Move as little as you can | Consistent hashing moves few keys | Add a server |
-| When the network splits | You answer or you stay right, not both | Pick per feature |
-| Try again, gently | Retries can finish off a sick server | Add backoff and a breaker |
-| Checkpoint: the outage | | Read what happened and change the design |
+| Split the data | The key you split by decides what gets hard | Pick a key, and say which questions go to every database |
+| Move as little as you can | Consistent hashing moves few keys | Add a database, and say who gets what another one leaves behind |
+| When the network splits | Go on or stay right | Choose per feature, and find the way in between |
+| How many must agree | Every copy you wait for makes it safer and slower | Say what a quorum gives you, and what it doesn't |
+| Try again, gently | Retries can finish off a sick server | Get a system out of an overload that keeps itself going |
+| The slowest of many | One in a hundred is rare until you ask a hundred | Read p95, and say when to ask twice |
+| One app or many | You swap waiting for people for problems between machines | Say if cutting solves this problem |
+| Half done in two places | No transaction covers two services | Give every step a way back, and send a message for sure |
+| Checkpoint: the outage | | Explain 47 minutes, and change the design |
+
+What writing it showed, all the agent's picks:
+
+- Four lessons are new: how many copies must agree, the slowest of many, service borders, and one change over two services. Together they're where most of the cost of a big design sits.
+- CAP is taught as one question: the network is cut, do you go on or stop? "Pick two of three" is the wrong answer in a quiz.
+- The simulation shows an overload that keeps itself going after its cause is gone. Pausing longer doesn't fix it, letting fewer people in does. That's the heart of the level.
+- A senior reviewer found that the quorum lesson made two copies sound like enough for a paid seat. It isn't: two buyers can both write. The lesson says now that one copy has to decide who was first.
+- The limit in the checkpoint holds for an outage of 12 seconds. For minutes it doesn't, and the hint and the sample answer say so.
+- Essays accept both sides. The key points ask for a reason and a cost, never for a choice.
+
+Sources: DeCandia and others, [Dynamo](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf), SOSP 2007, for the ring, places many times on it, and R + W > N. Karger and others, Consistent hashing and random trees, STOC 1997. Brewer, [CAP twelve years later](https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/), and Abadi, Consistency tradeoffs in modern distributed database system design, IEEE Computer 2012. GitHub's [analysis of October 21, 2018](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/): 43 seconds, 24 hours and 11 minutes. Bronson and others, [Metastable failures](https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf), HotOS 2021. Google's SRE book on [cascading failures](https://sre.google/sre-book/addressing-cascading-failures/) (4 tries in 3 layers is 64). Brooker at AWS on [retries and jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) and on [budgets and breakers](https://brooker.co.za/blog/2022/02/28/retries.html). Dean and Barroso, The tail at scale, CACM 2013: 63 in 100. Fowler, [MicroservicePremium](https://martinfowler.com/bliki/MicroservicePremium.html). Garcia-Molina and Salem, Sagas, SIGMOD 1987.
 
 ### Docker and deploys (new)
 
-**Basic, next.** After this you can say what happens between a merge and a live site. No containers run in the browser, so this stays reading, quizzes, small files to fix and essays.
+**Basic, live.** After this you can say what happens between a merge and a live site, and find out where it went wrong.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Works on my machine | A container packs the app with what it needs | Say what's in one, and what isn't |
-| Layers | A Dockerfile is a stack, and order decides what's rebuilt | Reorder one so builds are quick |
-| Settings and secrets | Config comes from outside | Keep a key out of the image |
-| The line to live | Check, build, ship, in that order | Say which step should have caught a bug |
-| Swap without a gap | New starts before old stops | Say why old and new run together |
-| Checkpoint: the failed deploy | | Find the cause and plan the way back |
+| Works on my machine | A container brings along what the app needs | Say what belongs in an image, and what's gone when a container goes |
+| The recipe | A Dockerfile says how to make the image, line by line | Write one for a small site |
+| Layers | What changes often goes at the end | Keep a typo from installing everything again |
+| Settings and secrets | The image is the same everywhere, the settings aren't | Keep a key out of an image, and out of its layers |
+| The line to live | Check, make, ship, and stop at the first problem | Read the last line of a red deploy and say where it stopped |
+| Swap without a gap | The new version starts before the old one stops | Say what a health check does, and which database change breaks the swap |
+| The way back | First get the site up again, then find out why | Go back, and know what doesn't come back |
+| Checkpoint: the failed deploy | | Repair the files, replace a leaked key and plan the way back |
 
-Kubernetes, cloud consoles and running containers are cut. They can't be practiced here, and reading about buttons doesn't teach them.
+What writing it showed, all the agent's picks:
+
+- Two lessons more than the plan had: writing a Dockerfile, because layers mean nothing to someone who never wrote one, and the way back, because that's what you need at the worst moment.
+- Only six steps are written in files, because only there typing teaches something. The rest is about judgment: what do you tell the owner, where did it stop, what do you do first.
+- The runner knows where every file lands, so `COPY . app` gets the message that npm finds no package.json because it's at /app/app. A `RUN` with a server in it never ends, and it says so.
+- The checkpoint has a leaked key that keeping the file out of the next image doesn't repair. The key has to be replaced, like in Git Basic.
+- The wrong ideas it aims at, each with its own step: a container is a small computer, what a container writes is kept, `RUN` and `CMD` are the same, only the changed file is made again, a removed file is gone from the image, .dockerignore works like .gitignore, green means it works, the same commit gives the same image, a rollback brings the data back, after a rollback the work is done.
+- Left out on purpose: more than one `FROM`, Compose, networks, Kubernetes and cloud consoles. None of them is needed to understand a deploy, and reading about buttons doesn't teach them.
+
+Sources: Docker's docs on [what a container is](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/), [the build cache](https://docs.docker.com/build/cache/), [the build context and .dockerignore](https://docs.docker.com/build/concepts/context/), [build secrets](https://docs.docker.com/build/building/secrets/) and [storage](https://docs.docker.com/engine/storage/).
 
 ### Learn Go
 
@@ -1256,9 +1283,9 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** NumPy and given files in the Python runner, Python Intermediate and Machine learning Intermediate, live. Testing Basic and Intermediate and Build an API Basic are live. How LLMs work Basic can be done in Python too. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
-7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic and Intermediate are live.
+7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic and Intermediate are live. **The `docker` steps** and Docker and deploys Basic are live.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Web attacks Intermediate is live.
 9. **Real Go.** Live, and Go Basic too. Next: Go Intermediate and Advanced.
-10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Advanced (Basic and Intermediate are live), Deploys.
+10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced. System design is live in all three levels.
 
 That's 25 paths and about 365 lessons with their checkpoints.
