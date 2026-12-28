@@ -398,7 +398,10 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
               )}
               {phase === "ready" && (
                 // Over the end of a long program, so a phone always shows it.
-                <div className="sticky bottom-[4.5rem] flex h-(--ask) items-center gap-3 bg-code pr-3 pl-9 font-sans">
+                <div
+                  style={{ gridRow: 2 * lines.length + 1 }}
+                  className="sticky bottom-[4.5rem] flex h-(--ask) items-center gap-3 bg-code pr-3 pl-9 font-sans"
+                >
                   <RunKeyTip>
                     <Button onClick={start}>{t.start}</Button>
                   </RunKeyTip>
@@ -571,15 +574,11 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                       ? t.first(firstTry, asks.length)
                       : ui.common.correct}
                   </span>
-                  {missed.size > 0 && ` ${t.missed}`}
                 </span>
               </p>
-              <Button variant="outline" size="sm" onClick={start}>
-                <RotateCcwIcon data-icon="inline-start" />
-                {t.again}
-              </Button>
               {missed.size > 0 && (
                 <ul className="flex basis-full flex-col gap-2 pl-[1.375rem] text-sm leading-snug">
+                  <li className="text-muted-foreground">{t.missed}</li>
                   {asks.map(
                     (a, i) =>
                       isMissed(i) && (
@@ -600,6 +599,10 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                   )}
                 </ul>
               )}
+              <Button variant="outline" size="sm" onClick={start}>
+                <RotateCcwIcon data-icon="inline-start" />
+                {t.again}
+              </Button>
             </div>
           )}
         </div>

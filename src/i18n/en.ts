@@ -253,7 +253,7 @@ export const en = {
   },
 
   order: {
-    how: "Drag the cards into order, then run them. Or press a card and use the arrows",
+    how: "Drag the cards, or press one and use the arrows",
     howUnused: 'What doesn\'t belong goes under "Not needed"',
     run: "Run it",
     running: "Running",

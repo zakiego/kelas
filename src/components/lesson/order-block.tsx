@@ -59,6 +59,8 @@ const MOST_MS = 2000
 const SEE_RESULT = 500
 // How far next to the list a card can be let go and still land in it.
 const ROOM = 60
+// What the bar and the arrows above it cover at the bottom of the screen.
+const UNDER = 150
 
 // What the last run did.
 type Result = Played & {
@@ -147,10 +149,20 @@ export function OrderBlock({ block, draftKey, done = false, ...props }: Props) {
   const stepped = useRef<number>(undefined)
   useEffect(() => {
     if (stepped.current === undefined) return
-    list.current
-      ?.querySelector(`[data-flip="${stepped.current}"]`)
-      ?.scrollIntoView({ block: "nearest" })
+    const row = list.current?.querySelector<HTMLElement>(
+      `[data-flip="${stepped.current}"]`
+    )
     stepped.current = undefined
+    if (!row) return
+    // Where it's going, because it's still sliding there.
+    const top = list.current!.getBoundingClientRect().top + row.offsetTop
+    const low = top + row.offsetHeight - (window.innerHeight - UNDER)
+    const by = low > 0 ? low : Math.min(0, top - 16)
+    if (by)
+      window.scrollBy({
+        top: by,
+        behavior: reduceMotion() ? "instant" : "smooth",
+      })
   }, [order])
 
   // Where every row is when nothing moves, so the others can make room.

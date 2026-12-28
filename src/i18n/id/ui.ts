@@ -245,7 +245,7 @@ export const ui: Ui = {
   },
 
   order: {
-    how: "Seret kartunya sampai urut, lalu jalankan. Atau tekan satu kartu dan pakai panahnya",
+    how: "Seret kartunya, atau tekan satu kartu lalu pakai panahnya",
     howUnused: 'Yang tidak cocok ditaruh di bawah "Tidak dipakai"',
     run: "Jalankan",
     running: "Sedang berjalan",
