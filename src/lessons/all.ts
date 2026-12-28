@@ -24,6 +24,7 @@ import { passwords } from "./paths/passwords"
 import { python } from "./paths/python"
 import { react } from "./paths/react"
 import { sql } from "./paths/sql"
+import { systemDesign } from "./paths/system-design"
 import { testing } from "./paths/testing"
 import { typescript } from "./paths/typescript"
 import { uiSdk } from "./paths/ui-sdk"
@@ -49,6 +50,7 @@ const paths = [
   auth,
   logInWithAnotherSite,
   passkeys,
+  systemDesign,
   go,
   howLlmsWork,
   machineLearning,
