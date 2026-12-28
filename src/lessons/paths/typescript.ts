@@ -5,22 +5,22 @@ import { intermediate } from "./typescript-intermediate"
 export const typescript = definePath({
   slug: "typescript",
   title: "Learn TypeScript",
-  summary: "Add types to JavaScript and run every example right here",
+  summary: "Add types to JavaScript, so mistakes show up before your code runs",
   levels: [
     {
       id: "basic",
-      goal: "put types on data and functions, and handle a value that can be two things",
+      goal: "write types for variables, functions and objects, and handle a value that can be text or a number",
       needs: "JavaScript Basic",
       lessons: [
         {
           slug: "types",
-          title: "Types you write",
-          summary: "Say what a value can hold",
+          title: "Types for variables",
+          summary: "Say which kind of value a variable can hold",
           blocks: [
             {
               kind: "read",
-              title: "JavaScript plus types",
-              body: "A variable is a labeled box, and the type after the colon says what fits inside. A box marked `number` won't take text, and a box marked `string` only takes text.",
+              title: "A type says which values are allowed",
+              body: "TypeScript is JavaScript with types. A type says which kind of value is allowed in a certain place. The type `string` is for text, and `number` is for numbers. You write it after the name of the variable, with a colon in between: `const age: number = 30`.\n\nTypeScript checks the types before your code runs. When a value doesn't fit its type, you see an error right away. In JavaScript, you'd only find out later, when the program does something strange.\n\nIn the drawing, each box is a variable, and the type on it says what fits. Also try to put a value in the wrong box. The code below makes the same two variables, and the last line prints both.",
               figure: "box",
               code: {
                 lang: "tsx",
@@ -29,9 +29,9 @@ export const typescript = definePath({
             },
             {
               kind: "write",
-              title: "Two typed boxes",
+              title: "Make two variables with a type",
               prompt:
-                "Make the two variables the last line needs, each with its type written on it. The city is Bogor, and it has 5 rivers",
+                "The last line prints a sentence with `city` and `rivers`. Make those two variables, and write the type of each one after its name. The city is Bogor, and it has 5 rivers",
               lang: "ts",
               after: "console.log(`${city} has ${rivers} rivers`)",
               solution:
@@ -42,46 +42,50 @@ export const typescript = definePath({
                 probes: [
                   {
                     code: "const t: string = city; const n: number = rivers",
-                    say: "One of the types doesn't match its value",
+                    say: "city should be usable as text and rivers as a number. One of the two types doesn't allow that",
                   },
                   {
                     code: "const n: number = city",
                     bad: true,
-                    say: "The type on city lets anything in",
+                    say: "You can use city as a number now, so its type allows too much",
                   },
                   {
                     code: "const t: string = rivers",
                     bad: true,
-                    say: "The type on rivers lets anything in",
+                    say: "You can use rivers as text now, so its type allows too much",
                   },
                 ],
               },
               hints: [
-                "One of these holds text and the other holds a number",
-                "The type goes between the name and the equals sign, after a colon",
-                "Write const, the name, a colon, the type, an equals sign and the value. Do it twice",
+                "Look at the two values. One of them is text and the other is a number",
+                "In the reading step, the type comes after the name of the variable and before the equals sign",
+                "Write const, the name, a colon, the type, an equals sign and the value. Do that once for each variable",
               ],
             },
             {
               kind: "quiz",
-              title: "Check yourself",
+              title: "Check a value against its type",
               question: "What does TypeScript say about this line?",
               code: { lang: "tsx", src: 'const age: number = "30"' },
-              options: ["It's an error", "age becomes 30", "Nothing"],
+              options: [
+                "It's an error",
+                "It's fine, and age becomes the number 30",
+                "It's fine, and age holds the text 30",
+              ],
               answer: 0,
-              why: '"30" is a string, and age only takes a number',
+              why: 'The quotes make "30" a string, and `age` only accepts a number. TypeScript doesn\'t turn text into a number for you, even when the text only has digits. It reports the mistake, and you fix it by removing the quotes',
             },
           ],
         },
         {
           slug: "functions",
-          title: "Typed functions",
-          summary: "Type the inputs and the result",
+          title: "Types for functions",
+          summary: "Say what goes into a function and what comes out",
           blocks: [
             {
               kind: "read",
-              title: "Inputs and output",
-              body: "Type each parameter, and the return type after the `)`. TypeScript then checks every call.",
+              title: "Give the parameters and the result a type",
+              body: 'Every parameter of a function gets a type, written the same way as with a variable: the name, a colon and the type. After the closing `)` comes one more type. That\'s the return type, and it says which kind of value the function gives back.\n\nIn the code, `add` takes two numbers, `a` and `b`, and returns a number. TypeScript checks this in two places. Inside the function, the value after `return` has to be a number. And wherever you call `add`, both values have to be numbers. So `add(2, 3)` is fine, and `add("2", 3)` is an error.\n\nThis also helps the people who use your function. The first line tells them what to pass and what they get back.',
               code: {
                 lang: "tsx",
                 src: "function add(a: number, b: number): number {\n  return a + b\n}\n\nconsole.log(add(2, 3)) // 5",
@@ -89,9 +93,9 @@ export const typescript = definePath({
             },
             {
               kind: "write",
-              title: "Type the first line",
+              title: "Write the first line of a function",
               prompt:
-                "Write the first line of `echo`, up to its `{`. It takes `word`, some text, and `times`, a number, and gives back text",
+                "`echo` repeats a word: `word.repeat(times)` gives that text as many times in a row as you ask. Write the first line of the function, up to and including its `{`. It takes `word`, which is text, and `times`, which is a number, and it returns text",
               lang: "ts",
               after:
                 '  return word.repeat(times)\n}\n\nconsole.log(echo("ha", 3))',
@@ -102,22 +106,22 @@ export const typescript = definePath({
                 probes: [
                   {
                     code: 'echo("a", 2).toUpperCase()',
-                    say: "echo should give back text",
+                    say: "The result of echo should be usable as text",
                   },
                   {
                     code: "echo(1 as number, 2)",
                     bad: true,
-                    say: "word still lets a number in",
+                    say: "word still accepts a number",
                   },
                   {
                     code: 'echo("a", "b" as string)',
                     bad: true,
-                    say: "times still lets text in",
+                    say: "times still accepts text",
                   },
                   {
                     code: 'const n: number = echo("a", 2)',
                     bad: true,
-                    say: "echo should give back text, nothing else",
+                    say: "The result of echo can be used as a number, so its return type allows too much",
                   },
                 ],
               },
@@ -130,16 +134,16 @@ export const typescript = definePath({
                 },
               ],
               hints: [
-                "Three things need a type here: both inputs and what comes back",
-                "Each input gets its type right after its name. The result gets its type after the closing )",
-                "It has the same order as add in the reading step, but the types aren't all number",
+                "Three things need a type here: the two parameters, and the value that comes back",
+                "Each parameter gets its type right after its name. The return type comes after the closing )",
+                "The line looks like the first line of add in the reading step. Only the names are different, and not every type is number",
               ],
             },
             {
               kind: "write",
-              title: "Keep the promise",
+              title: "Return what the return type asks for",
               prompt:
-                "The first line promises a number, but both inputs are text. Give back how many letters they have together",
+                "`letters` takes two texts, and its return type is `number`. Write the inside of the function: return how many letters the two texts have together",
               lang: "ts",
               before: "function letters(a: string, b: string): number {",
               after: '}\n\nconsole.log(letters("Ana", "Budi"))',
@@ -153,8 +157,8 @@ export const typescript = definePath({
                 },
               ],
               hints: [
-                "What would a + b give you when both are text? TypeScript won't accept that here",
-                "Each text can tell you its own letter count",
+                "When a and b are both text, a + b joins them into one longer text. The return type doesn't allow text here",
+                "You need the number of letters in each text. In JavaScript Basic you got that with something you write after the text",
                 "Return the length of a plus the length of b",
               ],
             },
@@ -162,13 +166,13 @@ export const typescript = definePath({
         },
         {
           slug: "arrays",
-          title: "Typed lists",
-          summary: "A list where every item has the same type",
+          title: "Types for arrays",
+          summary: "Say which kind of items an array holds",
           blocks: [
             {
               kind: "read",
-              title: "One kind of item",
-              body: "An array type is like an egg carton: it holds many eggs, but only eggs. `number[]` is a list of numbers, and `string[]` is a list of text.",
+              title: "An array type names the type of its items",
+              body: "The type of an array says which kind of item is in it. You write the type of one item, with `[]` after it. So `number[]` is an array of numbers, and `string[]` is an array of strings. How many items there are doesn't matter, and the array can also be empty.\n\nIn the code, `scores` holds three numbers and `names` holds two strings. TypeScript compares every item with the type, and it does the same when you add one later with `push`.\n\nIt also helps when you take an item out. In `for (const name of names)`, TypeScript knows that `name` is a string, so you can use `name.length` without writing a type for it.",
               code: {
                 lang: "tsx",
                 src: 'const scores: number[] = [90, 75, 100]\nconst names: string[] = ["Ana", "Bo"]',
@@ -176,9 +180,9 @@ export const typescript = definePath({
             },
             {
               kind: "write",
-              title: "Start with an empty list",
+              title: "Give an empty array a type",
               prompt:
-                "Make `names`, a list that starts empty and only ever takes text",
+                "Make `names`, an array that's empty at the start. The type has to make sure that only text can be added to it",
               lang: "ts",
               after:
                 'names.push("Ana")\nnames.push("Budi")\nconsole.log(names.length)',
@@ -188,12 +192,12 @@ export const typescript = definePath({
                 probes: [
                   {
                     code: 'names.push("Citra")',
-                    say: "names should take text",
+                    say: "names doesn't accept text yet",
                   },
                   {
                     code: "names.push(5)",
                     bad: true,
-                    say: "names still lets a number in. Write its type",
+                    say: "names still accepts a number. Write a type for it",
                   },
                 ],
               },
@@ -206,29 +210,29 @@ export const typescript = definePath({
                 },
               ],
               hints: [
-                "An empty list doesn't show what goes in it, so TypeScript needs you to say it",
-                "The type of a list is the type of one item, plus a mark that means many",
-                "After names comes a colon, the list type for text, an equals sign and empty square brackets",
+                "TypeScript can't look at the items of an empty array. So you have to say which kind of items will come",
+                "The type of an array is the type of one item, with two square brackets after it",
+                "Write const names, a colon, the type for an array of text, an equals sign and an empty array",
               ],
             },
             {
               kind: "quiz",
-              title: "Check yourself",
+              title: "Check the items of an array",
               question: "What does TypeScript say about this line?",
               code: { lang: "tsx", src: 'const names: string[] = ["Ana", 42]' },
               options: [
-                "Nothing, it runs",
+                "Nothing, an array can hold anything",
                 "It's an error",
-                "names drops the 42",
+                "Nothing, but the 42 is left out of names",
               ],
               answer: 1,
-              why: "42 is a number, and every item must be a string",
+              why: "`string[]` means that every item has to be a string, and 42 is a number. In JavaScript you can mix them in one array, so there this line is fine. TypeScript reports the item that doesn't fit, and it never leaves one out for you",
             },
             {
               kind: "write",
-              title: "Find the longest",
+              title: "Find the length of the longest word",
               prompt:
-                "Go through `words` and leave the letter count of the longest one in `max`",
+                "`longest` gets an array of words and returns how many letters the longest one has. Write the part in the middle, so that `max` holds that number at the end. For an empty array it stays 0",
               lang: "ts",
               before:
                 "function longest(words: string[]): number {\n  let max = 0",
@@ -251,22 +255,23 @@ export const typescript = definePath({
                 },
               ],
               hints: [
-                "max starts at 0. When you look at a word, when should max change?",
-                "Loop over the words, and compare each word's letter count with max",
-                "When a word has more letters than max, its count becomes the new max",
+                "max starts at 0. Think about one word at a time: when does max have to change?",
+                "Go through words with a loop, and compare the number of letters in each word with max",
+                "When a word has more letters than max, set max to the number of letters in that word",
               ],
             },
           ],
         },
         {
           slug: "objects",
-          title: "Shapes of objects",
-          summary: "Name an object's shape once with type",
+          title: "Types for objects",
+          summary:
+            "Write down which fields an object has, and use that type again",
           blocks: [
             {
               kind: "read",
-              title: "A form with fixed fields",
-              body: "A `type` is like a sign-up form: every user fills in the same fields. Write the shape once, then every object marked with it must match.",
+              title: "Describe an object with your own type",
+              body: "With the word `type` you make a type of your own and give it a name. For an object, you list its fields between curly braces, and after each colon comes a type instead of a value. This list is called the shape of the object.\n\nIn the code, `User` is a type with two fields: `name` is a string and `age` is a number. By habit, the name of a type starts with a capital letter. `const ana: User` says that `ana` has to have this shape, so TypeScript compares the object with the list, field by field.\n\nYou write the shape once and use it for every user in your program. When you mistype a field, like `ana.nmae`, that's an error too.",
               code: {
                 lang: "tsx",
                 src: 'type User = {\n  name: string\n  age: number\n}\n\nconst ana: User = { name: "Ana", age: 30 }',
@@ -274,9 +279,9 @@ export const typescript = definePath({
             },
             {
               kind: "write",
-              title: "Write the shape",
+              title: "Write the type of a book",
               prompt:
-                "`dune` says it's a Book, but nobody wrote down what a Book is. Write its shape",
+                "`dune` says it's a `Book`, but that type doesn't exist yet. Write it. Every book has to have a title and a number of pages",
               lang: "ts",
               after:
                 'const dune: Book = { title: "Dune", pages: 412 }\nconsole.log(dune.title, dune.pages)',
@@ -286,53 +291,57 @@ export const typescript = definePath({
                 probes: [
                   {
                     code: 'const b: Book = { title: "Emma", pages: 1 }',
-                    say: "Another book with a title and pages should fit too",
+                    say: "Another book with a title and pages should fit too, not only dune",
                   },
                   {
                     code: "const b: Book = { pages: 1 }",
                     bad: true,
-                    say: "A Book without a title still gets in",
+                    say: "A Book without a title is still accepted",
                   },
                   {
                     code: 'const b: Book = { title: "Emma" }',
                     bad: true,
-                    say: "A Book without pages still gets in",
+                    say: "A Book without pages is still accepted",
                   },
                   {
                     code: 'const b: Book = { title: "Emma", pages: "1" }',
                     bad: true,
-                    say: "pages still lets text in",
+                    say: "pages still accepts text",
                   },
                   {
                     code: "const b: Book = { title: 5, pages: 1 }",
                     bad: true,
-                    say: "title still lets a number in",
+                    say: "title still accepts a number",
                   },
                 ],
               },
               hints: [
-                "Look at what dune holds. The shape is the list of its fields",
-                "Every field in dune needs a line in the shape, with a type instead of a value",
-                "It starts with type Book = { and has one line for title and one for pages",
+                "Look at the object in dune. Which fields does it have, and which kind of value is in each one?",
+                "Every field of dune gets its own line in the type. After the colon you write a type, where dune has a value",
+                "Start with type Book = and an opening curly brace. Then write one line for title and one for pages, and close the brace",
               ],
             },
             {
               kind: "quiz",
-              title: "A missing field",
+              title: "Check an object against its type",
               question: "What does TypeScript say about bo?",
               code: {
                 lang: "tsx",
                 src: 'type User = {\n  name: string\n  age: number\n}\n\nconst bo: User = { name: "Bo" }',
               },
-              options: ["age becomes 0", "Nothing", "It's an error"],
+              options: [
+                "Nothing, and age becomes 0",
+                "Nothing, and age is undefined",
+                "It's an error",
+              ],
               answer: 2,
-              why: "A User needs every field the type lists, and age is missing",
+              why: "`User` lists two fields, and an object has to have both. `bo` has no `age`, so TypeScript reports it. In JavaScript, `bo.age` would be `undefined` and nobody would tell you. TypeScript doesn't fill in a value for you either",
             },
             {
               kind: "write",
-              title: "Use the fields",
+              title: "Use the fields of any user",
               prompt:
-                "Give back a sentence like the one below, for whichever user comes in",
+                "Write the inside of `intro`: return a sentence with the name and the age of the user, like `Ana is 31`. It has to work for any user",
               lang: "ts",
               before:
                 "type User = {\n  name: string\n  age: number\n}\n\nfunction intro(user: User): string {",
@@ -341,15 +350,15 @@ export const typescript = definePath({
               expected: "Ana is 31",
               cases: [
                 {
-                  when: "Budi, 9, comes in",
+                  when: "the user is Budi, who is 9",
                   after: '}\n\nconsole.log(intro({ name: "Budi", age: 9 }))',
                   expected: "Budi is 9",
                 },
               ],
               hints: [
-                "Only the name and the age change. Both live inside user",
-                "The Book step read a title with dune.title. A user's fields work the same way",
-                "Return a template string with user.name in one blank and user.age in the other",
+                "Only the name and the age are different for each user. Both are fields of user",
+                "In the exercise with the book, dune.title read the title. The fields of user work the same way",
+                "Return a template string, with user.name in the first place and user.age in the second",
               ],
             },
           ],
@@ -357,12 +366,12 @@ export const typescript = definePath({
         {
           slug: "optional",
           title: "Optional fields",
-          summary: "Fields you can leave out",
+          summary: "Allow a field to be missing, and choose what to use then",
           blocks: [
             {
               kind: "read",
-              title: "Leave it blank",
-              body: "Some form fields say optional, like a nickname. A `?` after the field name means you can leave it out, and then it's `undefined`. Use `??` to fall back to something else.",
+              title: "A question mark makes a field optional",
+              body: 'Sometimes a field isn\'t always there. One user has a nickname and another doesn\'t. With a `?` after the name of a field you make it optional, so an object may leave it out. In the code, `ana` has no `nickname`, and TypeScript accepts that. Without the `?` it would be an error.\n\nWhen you use an optional field, you have to think about both situations. The operator `??` helps with that. It gives the value on its left when there is one, and otherwise the value on its right. For example, `ana.nickname ?? "none"` gives the nickname of `ana`, or the text `"none"` when she doesn\'t have one.',
               code: {
                 lang: "tsx",
                 src: 'type User = {\n  name: string\n  nickname?: string\n}\n\nconst ana: User = { name: "Ana" } // fine',
@@ -370,9 +379,9 @@ export const typescript = definePath({
             },
             {
               kind: "write",
-              title: "Allow a missing field",
+              title: "Allow a pet without an age",
               prompt:
-                "Both pets below are fine, even though Tom's age is unknown. Write the Pet type that allows them",
+                "Nobody knows how old Tom is, so `tom` has no `age`. Write the `Pet` type so that both pets are accepted. Every pet has to have a name",
               lang: "ts",
               after:
                 'const rex: Pet = { name: "Rex", age: 3 }\nconst tom: Pet = { name: "Tom" }\nconsole.log(rex.age, tom.age)',
@@ -383,39 +392,40 @@ export const typescript = definePath({
                   {
                     code: "const p: Pet = { age: 3 }",
                     bad: true,
-                    say: "A Pet without a name still gets in",
+                    say: "A Pet without a name is still accepted",
                   },
                   {
                     code: 'const p: Pet = { name: "Bo", age: "3" }',
                     bad: true,
-                    say: "age still lets text in",
+                    say: "age still accepts text",
                   },
                   {
                     code: "const p: Pet = { name: 5 }",
                     bad: true,
-                    say: "name still lets a number in",
+                    say: "name still accepts a number",
                   },
                 ],
               },
               hints: [
-                "Compare the two pets. Which field do both have, and which one can be missing?",
-                "The reading step has a nickname you can leave out. What did it add to the field's name?",
-                "name is a normal text field. age holds a number, with a ? right after its name",
+                "Compare rex and tom. Which field do both have, and which one is missing in one of them?",
+                "In the reading step, a user can leave out the nickname. Look at what's behind the name of that field",
+                "name is a normal field with text. age is a number, and there's a question mark right after its name",
               ],
             },
             {
               kind: "quiz",
-              title: "Check yourself",
-              question: "ana has no nickname. What is ana.nickname?",
+              title: "Read a field that was left out",
+              question:
+                "In the reading step, `ana` has no nickname. What do you get when you read `ana.nickname`?",
               options: ["An empty string", "undefined", "An error"],
               answer: 1,
-              why: "A field you leave out is undefined",
+              why: "Reading a field that isn't there gives `undefined`, just like in JavaScript. The `?` makes TypeScript accept that, but it doesn't put a value in the field. `??` takes the value on its right when the left side is `undefined` or `null`. An empty string is a real value, so `??` keeps it",
             },
             {
               kind: "write",
-              title: "Fall back",
+              title: "Greet people by their nickname",
               prompt:
-                "Greet people by their nickname. When someone has none, use their name",
+                "Write the inside of `hello`: return a greeting with the nickname, like `Hi, Nana`. When the user has no nickname, use the name",
               lang: "ts",
               before:
                 "type User = {\n  name: string\n  nickname?: string\n}\n\nfunction hello(user: User): string {",
@@ -431,22 +441,22 @@ export const typescript = definePath({
                 },
               ],
               hints: [
-                "Budi has no nickname, so user.nickname is undefined for him",
-                "The reading step has a mark that means use this one, or else that one",
-                "Return a greeting whose blank tries user.nickname first and falls back to user.name with ??",
+                "Budi has no nickname, so for him user.nickname is undefined",
+                "The reading step has an operator that takes a second value when the first one is missing",
+                "Return a template string with Hi and a comma. In its open place, write user.nickname, then ?? and then user.name",
               ],
             },
           ],
         },
         {
           slug: "unions",
-          title: "One of a few",
-          summary: "Allow only the values you list",
+          title: "Union types",
+          summary: "List exactly what a value is allowed to be",
           blocks: [
             {
               kind: "read",
-              title: "Pick from the menu",
-              body: "A union is like a coffee menu: small, medium or large, nothing else. The `|` means or, so the type lists every value allowed.",
+              title: "A union lists everything a value can be",
+              body: 'A union type is a list of options, with a `|` between them. You read `|` as "or". The options can be exact values. In the code, `Size` is a union of three texts, so a `Size` is `"small"`, `"medium"` or `"large"`. The variable `cup` starts as one of them and changes to another.\n\nYou could also give `cup` the type `string`, but then every text is allowed. A typing mistake like `"smal"` would be accepted too, and you\'d only notice it later.\n\nThe options can also be whole types. `number | boolean` accepts any number, and also `true` and `false`, because `boolean` is the type of those two values.',
               code: {
                 lang: "tsx",
                 src: 'type Size = "small" | "medium" | "large"\n\nlet cup: Size = "small"\ncup = "large" // fine',
@@ -454,7 +464,7 @@ export const typescript = definePath({
             },
             {
               kind: "quiz",
-              title: "Off the menu",
+              title: "Give cup a new value",
               question: "What does TypeScript say about the last line?",
               code: {
                 lang: "tsx",
@@ -462,17 +472,17 @@ export const typescript = definePath({
               },
               options: [
                 "It's an error",
-                "cup becomes huge",
-                "cup becomes large",
+                "It's fine, and cup becomes huge",
+                "It's fine, and cup becomes large, the closest size",
               ],
               answer: 0,
-              why: "huge isn't one of the sizes",
+              why: "`\"huge\"` isn't one of the three options in `Size`, so TypeScript reports an error. It's text, just like the others, but a union of exact values only accepts the texts in the list",
             },
             {
               kind: "write",
-              title: "Text or a number",
+              title: "Make a variable for text or a number",
               prompt:
-                "`id` starts as text and turns into a number later. Declare it so both lines are fine, but nothing else fits",
+                "The given lines first put text in `id`, and then a number. Make the variable `id` before that, without a value. Its type accepts any text and any number, and nothing else",
               lang: "ts",
               after: 'id = "a1"\nid = 42\nconsole.log(id)',
               solution: "let id: string | number",
@@ -482,25 +492,25 @@ export const typescript = definePath({
                   {
                     code: "id = true",
                     bad: true,
-                    say: "id still lets true and false in. Say which two types it can hold",
+                    say: "id still accepts true and false, so its type allows too much",
                   },
                   {
                     code: 'id = "b2"; id = 7',
-                    say: "id should take any text and any number",
+                    say: "id should accept any text and any number, not only the two values below",
                   },
                 ],
               },
               hints: [
-                "id changes, so think about which word makes the box. Its type has to allow two kinds of value",
-                "The menu in the reading step lists its choices with a mark that means or. It works for whole types too",
-                "Write let id, a colon, then the two types with | between them",
+                "id gets a new value later, so think about const and let. And its type needs two options",
+                "In the reading step, number | boolean is a union of two whole types. Which two do you need here?",
+                "Write let id, a colon, and then the type for text and the type for numbers with | between them. Leave out the equals sign and the value",
               ],
             },
             {
               kind: "write",
-              title: "Write the menu",
+              title: "Write the type of a traffic light",
               prompt:
-                "A traffic light is red, yellow or green, never anything else. Write the `Light` type, then make `now`, a Light that's red",
+                "A traffic light is `red`, `yellow` or `green`, and nothing else. Write the type `Light` for that. Then make `now`, a variable of type `Light` with the value `red`",
               lang: "ts",
               after: "console.log(now)",
               solution:
@@ -511,16 +521,16 @@ export const typescript = definePath({
                 probes: [
                   {
                     code: 'const a: Light = "yellow"; const b: Light = "green"; const c: Light = "red"',
-                    say: "Light should allow red, yellow and green",
+                    say: "Light should accept red, yellow and green",
                   },
                   {
                     code: 'const f = (l: Light): "red" | "yellow" | "green" => l',
-                    say: "Light still lets something else in, like blue",
+                    say: "Light still accepts something else, like blue",
                   },
                   {
                     code: 'const a: Light = "blue"',
                     bad: true,
-                    say: "Light still lets blue in",
+                    say: "Light still accepts blue",
                   },
                   {
                     code: "const a: Light = now",
@@ -529,27 +539,27 @@ export const typescript = definePath({
                   {
                     code: "const a: 5 = now",
                     bad: true,
-                    say: "The type on now lets anything in",
+                    say: "The type of now allows too much. Give it the type you just made",
                   },
                 ],
               },
               hints: [
-                "string would let any text in. You want only three exact words",
-                "A type can list exact values, like the cup sizes in the reading step",
-                "First type Light = and the three words in quotes with | between them. Then now, with Light as its type",
+                "The type string would accept any text. Here only three exact texts are allowed",
+                "Look at Size in the reading step. It's also a union of three exact texts",
+                "First write type Light = and the three words, each in quotes, with | between them. Then make now, with Light after its colon",
               ],
             },
           ],
         },
         {
           slug: "narrowing",
-          title: "Check before you use",
-          summary: "Find out which type you have",
+          title: "Narrowing",
+          summary: "Find out which type of a union you have before you use it",
           blocks: [
             {
               kind: "read",
-              title: "Open the box first",
-              body: "A `string | number` is like a wrapped gift: you don't know what's inside yet. Check with `typeof` in an `if`, and inside that `if` TypeScript knows the type.",
+              title: "Check the type of a value with typeof",
+              body: 'A `string | number` can be text or a number, and some things only work for one of them. `toFixed(2)` writes a number with two decimals, and `toUpperCase()` turns text into capitals. So first you find out which one you have.\n\n`typeof id` gives the kind of value as text, like `"number"` or `"string"`. In the code, the `if` compares it with `"number"`. TypeScript understands that check: inside the `if`, it knows that `id` is a number.\n\nThe `return` in the `if` ends the function for every number. So the code can only get below the `if` with a string, and TypeScript knows that too. Going from a union to a smaller type like this is called narrowing.',
               code: {
                 lang: "tsx",
                 src: 'function show(id: string | number) {\n  if (typeof id === "number") {\n    return id.toFixed(2) // a number here\n  }\n  return id.toUpperCase() // a string here\n}',
@@ -557,25 +567,25 @@ export const typescript = definePath({
             },
             {
               kind: "quiz",
-              title: "Check yourself",
+              title: "Use a value without a check",
               question: "What does TypeScript say about this function?",
               code: {
                 lang: "tsx",
                 src: "function shout(x: string | number) {\n  return x.toUpperCase()\n}",
               },
               options: [
-                "Fine, it runs",
-                "x becomes a string",
+                "Nothing, the function is fine",
+                "Nothing, because x is turned into a string first",
                 "Error: x might be a number",
               ],
               answer: 2,
-              why: "Numbers have no toUpperCase. Check typeof x first",
+              why: "`x` can also be a number, and a number has no `toUpperCase`. On a union, TypeScript only allows what works for every type in it. So you first need an `if` with `typeof x`, and then you can use `toUpperCase` where `x` is a string",
             },
             {
               kind: "write",
-              title: "Check, then use",
+              title: "Return a size for text and for numbers",
               prompt:
-                "Text gives back its letter count. A number gives back itself. Write the inside of `size`",
+                "`size` gets text or a number, and always returns a number. For text, that's how many letters it has. For a number, it's the number itself. Write the inside of the function",
               lang: "ts",
               before: "function size(x: string | number): number {",
               after: '}\n\nconsole.log(size("kelas"))\nconsole.log(size(7))',
@@ -590,16 +600,16 @@ export const typescript = definePath({
                 },
               ],
               hints: [
-                "Only text has a length, so TypeScript wants you to find out what x is first",
-                "typeof x tells you the kind as a word. Use it in an if",
-                'If typeof x is "string", return its length. After that if, x can only be a number',
+                "Only text has a length. So before you use it, you have to know what x is",
+                "typeof x gives the kind of value as text. Compare it in an if, like in the reading step",
+                'If typeof x is "string", return the length of x. Below that if, x can only be a number, so return x',
               ],
             },
             {
               kind: "write",
-              title: "Two kinds, two answers",
+              title: "Change text and numbers in a different way",
               prompt:
-                "A number comes back doubled. Text comes back in capitals with a ! on the end. Write the inside of `boost`",
+                "`boost` gets text or a number. A number comes back times two. Text comes back in capitals, with a `!` at the end. Write the inside of the function",
               lang: "ts",
               before: "function boost(x: string | number): string | number {",
               after: '}\n\nconsole.log(boost("hey"))\nconsole.log(boost(7))',
@@ -615,9 +625,9 @@ export const typescript = definePath({
                 },
               ],
               hints: [
-                "Doubling only makes sense for one kind, and capitals only for the other",
-                "Split the two kinds with typeof. The reading step also shows how text becomes capitals",
-                'For a number return x * 2. For text return x.toUpperCase() with "!" added to it',
+                "You can only multiply a number, and only text can be turned into capitals. So the two kinds need different code",
+                "Tell the two kinds apart with typeof. The reading step also shows how to turn text into capitals",
+                'If x is a number, return x * 2. Below the if, return x.toUpperCase() with "!" joined to it',
               ],
             },
           ],
@@ -625,19 +635,20 @@ export const typescript = definePath({
         {
           slug: "checkpoint-basic",
           title: "The delivery label",
-          summary: "Type a parcel and handle every kind that comes in",
+          summary:
+            "Write the types and functions that print labels for a courier",
           checkpoint: true,
           blocks: [
             {
               kind: "read",
-              title: "The parcel without a city",
-              body: "A courier prints a label for every parcel. Last week one had no city, and another had a speed nobody offers, and the program printed them anyway. Give the parcels types, so a wrong one never gets that far.",
+              title: "A courier prints labels with mistakes",
+              body: "A courier prints a label for every parcel. Last week one parcel had no city, and another had a speed that the courier doesn't offer. The program printed both labels anyway.\n\nYou write a type for the parcels, so TypeScript finds mistakes like these before the program runs. Then you write three small functions. The first adds up the weight of all parcels in the van. The second writes every weight in the same way, for old and new orders. The third makes the text of the label.",
             },
             {
               kind: "write",
-              title: "Write the shape",
+              title: "Write the type of a parcel",
               prompt:
-                "Write the `Parcel` type. Every parcel has a city, a weight in kilos and a speed, which is normal or fast and nothing else. A note can be missing",
+                "Write the type `Parcel`, with the fields `city`, `weight`, `speed` and `note`. The weight is a number of kilos. The speed is `normal` or `fast`, and nothing else. A parcel can be without a note, but it always has the other three fields",
               lang: "ts",
               after:
                 'const first: Parcel = { city: "Bogor", weight: 2, speed: "fast" }\nconst second: Parcel = {\n  city: "Solo",\n  weight: 5,\n  speed: "normal",\n  note: "Fragile",\n}\nconsole.log(first.city, second.note)',
@@ -649,46 +660,46 @@ export const typescript = definePath({
                   {
                     code: 'const p: Parcel = { weight: 1, speed: "fast" }',
                     bad: true,
-                    say: "A parcel without a city still gets in",
+                    say: "A parcel without a city is still accepted",
                   },
                   {
                     code: 'const p: Parcel = { city: "Solo", speed: "fast" }',
                     bad: true,
-                    say: "A parcel without a weight still gets in",
+                    say: "A parcel without a weight is still accepted",
                   },
                   {
                     code: 'const p: Parcel = { city: "Solo", weight: "1", speed: "fast" }',
                     bad: true,
-                    say: "weight still lets text in",
+                    say: "weight still accepts text",
                   },
                   {
                     code: 'const p: Parcel = { city: "Solo", weight: 1, speed: "slow" }',
                     bad: true,
-                    say: "speed still lets slow in",
+                    say: "speed still accepts slow, which the courier doesn't offer",
                   },
                   {
                     code: 'const p: Parcel = { city: "Solo", weight: 1, speed: "fast", note: 5 }',
                     bad: true,
-                    say: "note still lets a number in",
+                    say: "note still accepts a number",
                   },
                   {
                     code: 'const p: Parcel = { city: 5, weight: 1, speed: "fast" }',
                     bad: true,
-                    say: "city still lets a number in",
+                    say: "city still accepts a number",
                   },
                 ],
               },
               hints: [
-                "There are four fields, and two of them are special: one has only two possible values, one can be left out",
-                "A menu of exact words uses |, and a field you can leave out has a mark after its name",
+                "There are four fields, and two of them need something extra. One only allows two exact texts, and one can be left out",
+                "Exact texts are listed with | between them. A field that can be left out has a sign right after its name",
                 'speed is "normal" | "fast", and note gets a ? before its colon. city and weight are plain types',
               ],
             },
             {
               kind: "write",
-              title: "Weigh the van",
+              title: "Add up the weight in the van",
               prompt:
-                "Write the whole function `loadWeight`, with a type for what goes in and one for what comes out. It takes a list of parcels and gives back how many kilos they weigh together",
+                "Write the whole function `loadWeight`, with a type for what goes in and for what comes out. It takes an array of parcels and returns how many kilos they weigh together. For an empty van that's 0",
               lang: "ts",
               before:
                 'type Parcel = {\n  city: string\n  weight: number\n  speed: "normal" | "fast"\n  note?: string\n}',
@@ -702,17 +713,17 @@ export const typescript = definePath({
                 probes: [
                   {
                     code: "const n: number = loadWeight([])",
-                    say: "loadWeight should give back a number",
+                    say: "The result of loadWeight should be usable as a number",
                   },
                   {
                     code: "const t: string = loadWeight([])",
                     bad: true,
-                    say: "loadWeight should give back a number, nothing else",
+                    say: "The result of loadWeight can be used as text, so its return type allows too much",
                   },
                   {
                     code: 'loadWeight([{ city: "Solo" }])',
                     bad: true,
-                    say: "loadWeight still takes things that aren't parcels",
+                    say: "loadWeight still accepts things that aren't parcels",
                   },
                 ],
               },
@@ -724,16 +735,16 @@ export const typescript = definePath({
                 },
               ],
               hints: [
-                "The first line needs two types: what comes in and what goes out",
-                "One parcel has the type Parcel. What do you add for a list of them?",
-                "It starts with function loadWeight(parcels: Parcel[]): number {. Inside, loop and add up each parcel.weight",
+                "The first line needs two types: one for the parameter and one for the result",
+                "One parcel has the type Parcel. What do you add to that for an array of them?",
+                "It starts with function loadWeight(parcels: Parcel[]): number {. Inside, start a sum at 0 and add parcel.weight in every round of a loop",
               ],
             },
             {
               kind: "write",
-              title: "Old orders",
+              title: "Write every weight in the same way",
               prompt:
-                "Old orders have the weight as text, like 2 kg, and new ones have a number. Write the inside of `showWeight`, so both come out the same way",
+                "In old orders the weight is text, like `2 kg`. In new orders it's a number of kilos, like `5`. Write the inside of `showWeight`: it always returns text that looks like the weight of an old order",
               lang: "ts",
               before: "function showWeight(weight: string | number): string {",
               after:
@@ -754,16 +765,16 @@ export const typescript = definePath({
                 },
               ],
               hints: [
-                "One of the two kinds is already right. Which one still needs work?",
-                "Find out which kind you have before you change anything",
-                'If typeof weight is "number", return it in a template string with kg after it. After the if, return weight',
+                "One of the two kinds already looks right. Which one do you still have to change?",
+                "Before you change anything, check which kind of value weight is",
+                'If typeof weight is "number", return a template string with the weight, a space and kg. Below the if, return weight',
               ],
             },
             {
               kind: "write",
-              title: "Print the label",
+              title: "Make the text of the label",
               prompt:
-                "Write the inside of `label`. It gives back the city and the note, or No note when the parcel has none",
+                "Write the inside of `label`: return the city, a colon and the note, like `Solo: Fragile`. When the parcel has no note, `No note` takes its place",
               lang: "ts",
               before:
                 'type Parcel = {\n  city: string\n  weight: number\n  speed: "normal" | "fast"\n  note?: string\n}\n\nfunction label(parcel: Parcel): string {',
@@ -787,8 +798,8 @@ export const typescript = definePath({
                 },
               ],
               hints: [
-                "The city is always there. What is parcel.note when nobody wrote one?",
-                "There's a mark that means use this, or else that",
+                "The city is always there, but the note can be missing. What do you get when you read parcel.note then?",
+                "You know an operator that takes a second value when the first one is missing",
                 'Return a template string with parcel.city, a colon, and parcel.note ?? "No note"',
               ],
             },
