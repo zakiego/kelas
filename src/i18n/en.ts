@@ -608,6 +608,8 @@ export const en = {
       `"${line}" can't be a first line. A request starts like GET /menu, an answer like HTTP/1.1 200 OK`,
     noRequest: () => "There's no request yet. It starts like GET /menu",
     noAnswer: () => "There's no answer yet. It starts like HTTP/1.1 200 OK",
+    noResponse: (name: string) =>
+      `${name} didn't give back a Response, so there's nothing to send`,
     methodCase: (method: string) =>
       `${method} isn't a method servers know. Methods are in capitals, like GET`,
     spaceBeforeColon: (name: string) =>
