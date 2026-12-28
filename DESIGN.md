@@ -46,6 +46,8 @@ Glossary, the same in every path:
 | the parent (of a component) | induk |
 | to plug in, to pull out (an effect) | memasang, mencabut |
 | cleanup | pembersihan |
+| doorman (`memo`) | penjaga pintu |
+| kitchen, table (server, browser) | dapur, meja |
 | pocket (a ref) | saku |
 | slip (an action) | slip |
 | both, either, not | dan, atau, bukan |
@@ -507,3 +509,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Effect: a phone on a cord. Without a cleanup two plugs are in, and two rooms talk at once. With one, the old plug comes out before the new one goes in, and that's a step of its own.
   - Late answer: two snails with a sign, te and tea. What the page shows is written in it, in green when it fits the field and in red when it doesn't. The duck with the flag is the cleanup.
   - Context: a letter that goes through every paw, or a radio that only the bear listens to.
+- 2026-12-28, React scenes for Advanced: three more in the same attic, in `studio-speed-scenes.tsx`. The agent's pick, not Zaki's.
+  - A draw: the whole table is sketched again on paper, and only the second apple goes on the wall.
+  - Typing first: a small sign with the letters and a big wall of tiles. The duck drops the half wall for te when an a comes, and starts again for tea.
+  - Drawn twice: the server's painting comes with a stamp, and the duck lays its own on top. When one shows the morning and the other the night, the duck paints it again.

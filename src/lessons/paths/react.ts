@@ -1,4 +1,5 @@
 import { defineLevel, definePath } from "../types"
+import { advanced } from "./react-advanced"
 import { intermediate } from "./react-intermediate"
 
 const STATE = 'import { useState } from "react"\n\n'
@@ -1300,5 +1301,5 @@ export const react = definePath({
   slug: "react",
   title: "Learn React",
   summary: "Build screens that change when people use them",
-  levels: [basic, intermediate],
+  levels: [basic, intermediate, advanced],
 })
