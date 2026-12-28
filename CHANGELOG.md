@@ -2,6 +2,24 @@
 
 What changed in [Kelas](https://kelas.zakiego.com), newest day first, with a link to the pull request behind each change. Days are in UTC+8. How to add to it is in [docs/CHANGELOG-RULES.md](docs/CHANGELOG-RULES.md).
 
+## 2026-12-29
+
+### Lessons
+
+- The text of every path is rewritten in English and Indonesian. It says what a thing is and how it works first, with its real name and real numbers, and long exercises are split into short paragraphs ([#144](https://github.com/zakiego/kelas/pull/144), [#145](https://github.com/zakiego/kelas/pull/145), [#147](https://github.com/zakiego/kelas/pull/147), [#148](https://github.com/zakiego/kelas/pull/148), [#149](https://github.com/zakiego/kelas/pull/149), [#150](https://github.com/zakiego/kelas/pull/150), [#151](https://github.com/zakiego/kelas/pull/151), [#152](https://github.com/zakiego/kelas/pull/152), [#155](https://github.com/zakiego/kelas/pull/155), [#157](https://github.com/zakiego/kelas/pull/157), [#158](https://github.com/zakiego/kelas/pull/158), [#159](https://github.com/zakiego/kelas/pull/159), [#162](https://github.com/zakiego/kelas/pull/162), [#163](https://github.com/zakiego/kelas/pull/163), [#164](https://github.com/zakiego/kelas/pull/164), [#166](https://github.com/zakiego/kelas/pull/166))
+- Two new kinds of steps, in 22 places. In "Be the computer" you follow a program line by line and say what a value is now, and in "Put it in order" you arrange events or code and run them ([#146](https://github.com/zakiego/kelas/pull/146), [#153](https://github.com/zakiego/kelas/pull/153), [#156](https://github.com/zakiego/kelas/pull/156), [#160](https://github.com/zakiego/kelas/pull/160))
+- JavaScript Basic has a new lesson about counting loops, right before the checkpoint ([#167](https://github.com/zakiego/kelas/pull/167))
+
+### App
+
+- Kelas has a dark mode. It follows your device, or you pick Light or Dark yourself ([#161](https://github.com/zakiego/kelas/pull/161), [#165](https://github.com/zakiego/kelas/pull/165))
+- In paths with more than one level, each level has its own page with its lessons as cards. An arrow at the top takes you back to the page above ([#154](https://github.com/zakiego/kelas/pull/154))
+
+### Fixes
+
+- Steps where the text and the code disagreed now match, and numbers in the lessons that were off are corrected ([#168](https://github.com/zakiego/kelas/pull/168))
+- Decimals in Indonesian have a comma in sentences and a dot in code. Type a comma in your code by mistake, and Kelas says what's wrong ([#169](https://github.com/zakiego/kelas/pull/169))
+
 ## 2026-12-28
 
 ### Lessons
@@ -36,6 +54,7 @@ What changed in [Kelas](https://kelas.zakiego.com), newest day first, with a lin
 - Every goal on the Roadmap has its own page, and Home follows the goal you picked ([#106](https://github.com/zakiego/kelas/pull/106), [#108](https://github.com/zakiego/kelas/pull/108))
 - The Paths page has groups, starting with "Start here", and says what each path is about. A typo in your code gets a "Did you mean" ([#137](https://github.com/zakiego/kelas/pull/137))
 - When your JavaScript doesn't work, Kelas says what the mistake probably is, with your own line in it ([#140](https://github.com/zakiego/kelas/pull/140))
+- Cards you sort can be dragged into a group, with a mouse or on a touch screen. Pressing a group still works too ([#143](https://github.com/zakiego/kelas/pull/143))
 - Lessons and checkpoints say how long they really take ([#133](https://github.com/zakiego/kelas/pull/133))
 - Comments inside exercises are in Indonesian too when you pick Indonesian ([#135](https://github.com/zakiego/kelas/pull/135))
 - Ask AI and the essay check have a limit on questions in a row, and lessons keep working when AI is turned off ([#112](https://github.com/zakiego/kelas/pull/112))
