@@ -415,5 +415,14 @@
   "web-attacks/send-the-server": 6,
   "web-attacks/somebody-elses-code": 5,
   "web-attacks/word-of-the-day": 5,
-  "web-attacks/write-it-down": 5
+  "web-attacks/write-it-down": 5,
+  "system-design/checkpoint-advanced": 5,
+  "system-design/half-done-in-two-places": 5,
+  "system-design/how-many-must-agree": 6,
+  "system-design/move-as-little-as-you-can": 5,
+  "system-design/one-app-or-many": 5,
+  "system-design/split-the-data": 5,
+  "system-design/the-slowest-of-many": 5,
+  "system-design/try-again-gently": 6,
+  "system-design/when-the-network-splits": 5
 }
