@@ -25,11 +25,17 @@ export default {
     right: [
       `test("yes", async () => { expect(await pay(50, 50)).toBe(0) })
        test("no", async () => { await expect(pay(1, 2)).rejects.toThrow(/not enough/i) })`,
-      `test("yes", async () => { await expect(pay(9, 4)).resolves.toBe(5) })
+      `test("yes", async () => { await expect(pay(9, 9)).resolves.toBe(0) })
        test("no", () => expect(pay(1, 2)).rejects.toThrow("Not enough money"))`,
     ],
     wrong: [
       `test("yes", async () => { expect(await pay(100, 30)).toBe(70) })`,
+      // Right, but nobody waits
+      `test("yes", async () => { expect(await pay(100, 100)).toBe(0) })
+       test("no", () => { expect(pay(1, 2)).rejects.toThrow("Not enough money") })`,
+      // Never spends the last coin
+      `test("yes", async () => { expect(await pay(100, 30)).toBe(70) })
+       test("no", async () => { await expect(pay(1, 2)).rejects.toThrow("Not enough money") })`,
       // Any error is fine
       `test("yes", async () => { expect(await pay(100, 30)).toBe(70) })
        test("no", async () => { await expect(pay(1, 2)).rejects.toThrow() })`,
@@ -64,9 +70,9 @@ export default {
     right: [
       `test("late", () => {
          let sent = ""
-         const send = (to) => { sent = sent + to + " " }
+         const send = (to, text) => { sent = sent + to + text + " " }
          remind([{ email: "a", paid: false }, { email: "b", paid: false }, { email: "c", paid: true }], send)
-         expect(sent).toBe("a b ")
+         expect(sent).toBe("aPlease pay bPlease pay ")
        })`,
       `test("late", () => {
          const bag = []
@@ -113,14 +119,14 @@ export default {
        })
        test("empty", () => {
          const out = make()
-         placeOrder({ name: "Budi", items: [] }, out)
+         expect(placeOrder({ name: "Budi", items: [] }, out)).toBe(false)
          expect(out.save).toHaveBeenCalledTimes(0)
          expect(out.tell).toHaveBeenCalledTimes(0)
        })`,
       `test("both", () => {
          const calls = []
          const out = { save: (o) => calls.push(o.name), tell: (text) => calls.push(text) }
-         placeOrder({ name: "A", items: [] }, out)
+         expect(placeOrder({ name: "A", items: [] }, out)).toBeFalsy()
          expect(calls).toEqual([])
          placeOrder({ name: "A", items: [1] }, out)
          expect(calls).toHaveLength(2)
@@ -307,7 +313,7 @@ export default {
        })`,
     ],
   },
-  [at("turn-the-clock step 5")]: {
+  [at("timers step 2")]: {
     right: [
       `test("hides", () => {
          const seen = []
@@ -315,6 +321,8 @@ export default {
          vi.advanceTimersByTime(2999)
          expect(seen).toEqual(["Hi"])
          vi.advanceTimersByTime(1)
+         expect(seen).toEqual(["Hi", "gone"])
+         vi.advanceTimersByTime(99999)
          expect(seen).toEqual(["Hi", "gone"])
        })`,
       `test("shows", () => {
@@ -327,8 +335,8 @@ export default {
          showMessage("Hi", { show: () => {}, hide })
          vi.advanceTimersByTime(2999)
          expect(hide).not.toHaveBeenCalled()
-         vi.advanceTimersByTime(10)
-         expect(hide).toHaveBeenCalled()
+         vi.advanceTimersByTime(10000)
+         expect(hide).toHaveBeenCalledOnce()
        })`,
     ],
     wrong: [
@@ -353,6 +361,45 @@ export default {
        })`,
     ],
   },
+  [at("timers step 4")]: {
+    right: [
+      `test("in time", async () => {
+         const slow = () => new Promise((done) => setTimeout(() => done("tea"), 2999))
+         const answer = inTime(slow)
+         await vi.advanceTimersByTimeAsync(2999)
+         expect(await answer).toBe("tea")
+       })
+       test("too late", async () => {
+         const answer = inTime(() => new Promise(() => {}))
+         vi.advanceTimersByTime(3000)
+         expect(await answer).toBe("Too slow")
+       })`,
+      `test("both", async () => {
+         expect(await inTime(async () => 1)).toBe(1)
+         const late = expect(inTime(() => new Promise(() => {}))).resolves.toBe("Too slow")
+         await vi.advanceTimersByTimeAsync(3000)
+         await late
+       })`,
+    ],
+    wrong: [
+      // Nobody turns the clock
+      `test("too late", async () => {
+         expect(await inTime(() => new Promise(() => {}))).toBe("Too slow")
+       })`,
+      `test("in time", async () => { expect(await inTime(async () => "tea")).toBe("tea") })`,
+      `test("too late", async () => {
+         const answer = inTime(() => new Promise(() => {}))
+         await vi.advanceTimersByTimeAsync(3000)
+         expect(await answer).toBe("Too slow")
+       })`,
+      `test("in time", async () => { expect(await inTime(async () => "tea")).toBe("tea") })
+       test("too late", async () => {
+         const answer = inTime(() => new Promise(() => {}))
+         await vi.advanceTimersByTimeAsync(60000)
+         expect(await answer).toBe("Too slow")
+       })`,
+    ],
+  },
   [at("where-parts-meet step 3")]: {
     right: [
       `test("dollars", () => {
@@ -373,13 +420,16 @@ export default {
     ],
   },
   [at("sometimes-red step 3")]: {
-    right: [`beforeEach(clear)`, `beforeEach(async () => { await clear() })`],
+    right: [
+      `beforeEach(clear)`,
+      `beforeEach(async () => { await clear() })`,
+      `beforeEach(() => clear)`,
+    ],
     wrong: [
       // Once is not enough
       `clear()`,
       `beforeEach(clear())`,
       `beforeEach(() => { count() })`,
-      `beforeEach(() => clear)`,
     ],
   },
   [at("checkpoint-intermediate step 2")]: {
@@ -434,7 +484,7 @@ export default {
          const charge = vi.fn(async () => {}), send = vi.fn()
          await confirm(booking, { charge, send })
          expect(charge.mock.calls).toEqual([["4242", 30]])
-         expect(send).toHaveBeenCalledWith("budi@mail.com", expect.stringContaining("red bike"))
+         expect(send).toHaveBeenCalledExactlyOnceWith("budi@mail.com", expect.stringContaining("red bike"))
        })
        test("no", async () => {
          const charge = vi.fn().mockRejectedValue(new Error("Refused")), send = vi.fn()
@@ -523,6 +573,12 @@ export default {
              if (!paid && now - at >= 600000) send(email, "Your bike is free again")
            } catch (error) {}
          }
+       }`,
+      // Done before the mails are
+      `export async function remindLate(bookings, now, send) {
+         bookings.forEach(async ({ email, at, paid }) => {
+           if (!paid && now - at >= 600000) await send(email, "Your bike is free again").catch(() => {})
+         })
        }`,
       // Looks at the clock itself
       `export async function remindLate(bookings, now, send) {

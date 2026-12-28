@@ -9,10 +9,10 @@ export const intermediate: Pick<
 > = {
   "wait-for-it": {
     title: "Tunggu dulu, baru cek",
-    summary: "Test yang tidak menunggu selalu hijau",
+    summary: "Test yang tidak menunggu melewatkan kesalahannya",
     blocks: [
       {
-        title: "Kecepatan tanda tangan",
+        title: "Buru-buru tanda tangan",
         body: "Pengawas menandatangani bahwa truknya sampai di seberang, lalu pulang. Padahal truknya baru setengah jalan. Test juga begitu kalau tidak menunggu promise: function-nya selesai, tidak ada yang gagal, jadi hijau. Yang salah setelah itu sudah bukan urusan test ini. Jadi buat function-nya `async`, dan `await` apa pun yang memberi promise.",
       },
       {
@@ -24,7 +24,7 @@ export const intermediate: Pick<
           "Hijau, test-nya selesai sebelum jawabannya datang",
           "Menunggu satu detik, lalu merah",
         ],
-        why: "Tidak ada yang menyuruhnya menunggu: tidak ada await, dan promise-nya juga tidak dikembalikan. Paling-paling, Vitest nanti mengeluh soal error yang bukan milik test mana pun",
+        why: "Tidak ada yang menyuruhnya menunggu: tidak ada await, dan promise-nya juga tidak dikembalikan. Paling-paling, Vitest nanti mengeluh soal error yang bukan milik test mana pun. (Tanpa .then, expect(totalOf(7)) akan merah karena alasan lain: promise bukan 31)",
       },
       {
         title: "Dua teh dan satu kue",
@@ -42,29 +42,30 @@ export const intermediate: Pick<
       },
       {
         title: "Harusnya ditolak",
-        body: "Kadang sebuah promise memang harus gagal, dan itu juga perlu test. `rejects` menunggu sampai dia gagal, lalu meneruskan error-nya. Kali ini beri `expect` promise-nya langsung, bukan function: panggilannya tidak melempar error, dia memberimu struk yang gagal belakangan. Dan `await` di depannya jangan sampai lupa, atau kamu lagi-lagi kecepatan tanda tangan.",
+        body: "Kadang sebuah promise memang harus gagal, dan itu juga perlu test. `rejects` menunggu sampai dia gagal, lalu meneruskan error-nya. Kali ini beri `expect` promise-nya langsung, bukan function: panggilannya tidak melempar error, dia memberimu struk yang gagal belakangan. Dan `await` di depannya jangan sampai lupa: tanpa itu, Vitest membuat test-nya merah untuk memperingatkanmu.",
       },
       {
         title: "Bank bilang tidak",
         prompt:
-          "`pay` bertanya ke bank, dan itu butuh satu detik, lalu mengembalikan sisa uangnya. Kalau uangnya kurang, dia gagal dengan `Not enough money`. Tulis test untuk keduanya, dan cek juga isi pesannya",
+          "`pay` bertanya ke bank, dan itu butuh satu detik, lalu mengembalikan sisa uangnya. Uangnya boleh dihabiskan semua. Kalau uangnya kurang, dia gagal dengan `Not enough money`. Tulis test untuk keduanya, dan cek juga isi pesannya",
         copies: [
           "sama, tapi pakai .then",
           "dia membayar dengan uang yang tidak ada",
+          "uang terakhirnya tidak bisa dipakai",
           "bank selalu menolak",
           "pesan error-nya cuma Error 17",
         ],
         hints: [
           "Satu test untuk yang diterima dan satu untuk yang ditolak. Dua-duanya harus menunggu",
           "Yang pertama mirip pesanan tadi. Yang kedua ada di langkah bacaan tepat sebelum ini",
-          'Harapkan await pay(100, 30) jadi 70. Lalu await expect(pay(100, 130)).rejects.toThrow("Not enough money")',
+          'Harapkan await pay(100, 30) jadi 70, dan pay(100, 100) jadi 0. Lalu await expect(pay(100, 130)).rejects.toThrow("Not enough money")',
         ],
       },
       {
         title: "Tidak ada lagi yang menolak",
         question:
-          "`loadUser(99)` harusnya gagal. Ada yang merusaknya, dan sekarang hasilnya null. Semua ini ada di dalam test `async`. Mana yang sadar?",
-        groups: ["Jadi merah", "Tetap hijau"],
+          "`loadUser(99)` harusnya gagal. Ada yang merusaknya, dan sekarang hasilnya null. Semua ini ada di dalam test `async`. Sekarang warnanya apa?",
+        groups: ["Merah", "Hijau"],
         items: [
           {
             text: '`await expect(loadUser(99)).rejects.toThrow("No user")`',
@@ -97,14 +98,14 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Tukang pos dari karton",
-        body: "Tiap ada yang menyeberangi jembatan, wali kota menerima surat. Diuji seratus kali sehari, dia menerima seratus surat. Jadi untuk test kamu menaruh tukang pos dari karton di situ. Suratnya tetap di tasnya, dan kamu bisa membacanya. Itu cuma bisa kalau kodenya membiarkanmu memilih siapa yang membawa suratnya. Jadi serahkan dia dari luar.",
+        body: "Tiap ada yang menyeberangi jembatan, wali kota menerima surat. Diuji seratus kali sehari, dia menerima seratus surat. Jadi untuk test kamu menaruh tukang pos dari karton di situ. Suratnya tetap di tasnya, dan kamu bisa membacanya. Paling gampang kalau kodenya membiarkanmu memilih siapa yang membawa suratnya. Jadi serahkan dia dari luar.",
         code: '// Selalu pos yang asli\nconst welcomeUser = (user) =>\n  sendMail(user.email, "Hi")\n\n// Pemanggilnya yang memilih\nconst welcome = (user, send) =>\n  send(user.email, "Hi")',
       },
       {
         title: "Dan pemenangnya adalah",
         question: "Kamu mau membuat test untuk ini. Apa yang menghalangi?",
         options: [
-          "Hasilnya teks, padahal test butuh angka",
+          "Test tidak boleh memanggil Math.random",
           "Panjang daftar namanya bisa berapa saja",
           "Tiap dijalankan pemenangnya lain, dan kamu tidak bisa memilih siapa",
         ],
@@ -124,17 +125,18 @@ export const intermediate: Pick<
       {
         title: "Siapa yang belum bayar",
         prompt:
-          "`remind` mengirim satu email ke semua orang yang belum bayar, dan tidak ke yang lain. Buat tukang pos kartonmu sendiri dan tulis test-nya",
+          "`remind` mengirim satu email berisi `Please pay` ke semua orang yang belum bayar, dan tidak ke yang lain. Buat tukang pos kartonmu sendiri dan tulis test-nya",
         copies: [
           "sama, tapi pakai filter",
           "yang sudah bayar juga dikirimi email",
+          "email-nya kosong",
           "berhenti setelah email pertama",
           "semua orang dikirimi dua kali",
         ],
         hints: [
           "Kamu butuh pesanan dari kedua jenis, dan sesuatu yang mengingat siapa yang dikirimi email",
-          "Daftar kosong itu tasnya. Function yang kamu serahkan menaruh alamatnya di situ. Setelah itu bandingkan seluruh isi tasnya",
-          "Buat tiga pesanan, dua di antaranya belum dibayar. Panggil remind dengan itu dan function yang melakukan push ke sebuah daftar. Harapkan daftarnya toEqual kedua alamat itu",
+          "Daftar kosong itu tasnya. Function yang kamu serahkan menaruh alamat dan teksnya di situ. Setelah itu bandingkan seluruh isi tasnya",
+          "Buat tiga pesanan, dua di antaranya belum dibayar. Panggil remind dengan itu dan function yang melakukan push ke sebuah daftar. Harapkan daftarnya toEqual apa yang harus diterima kedua orang itu",
         ],
       },
       {
@@ -177,19 +179,21 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Tasnya sudah termasuk",
-        body: "Tukang pos kartonmu butuh tas baru di tiap test. `vi.fn()` membuat satu yang tasnya sudah termasuk. Serahkan dia seperti function biasa: dia tidak melakukan apa-apa, tapi mencatat tiap panggilan. Setelah itu kamu tanya: berapa kali kamu dipanggil, dan dengan apa? Dengan `.not` di depannya, kamu bertanya apakah sesuatu memang tidak terjadi.",
-        code: 'import { expect, test, vi } from "vitest"\n\ntest("says hi by name", () => {\n  const send = vi.fn()\n  welcome(ana, send)\n\n  expect(send)\n    .toHaveBeenCalledTimes(1)\n  expect(send).toHaveBeenCalledWith(\n    "ana@mail.com",\n    "Hi Ana"\n  )\n})\n\n// Tidak ada yang dipanggil\nexpect(send).not.toHaveBeenCalled()',
+        body: "Tukang pos kartonmu butuh tas baru di tiap test. `vi.fn()` membuat satu yang tasnya sudah termasuk, disebut juga mock. Serahkan dia seperti function biasa: dia tidak melakukan apa-apa, tapi mencatat tiap panggilan. Setelah itu kamu tanya: berapa kali kamu dipanggil, dan dengan apa? Dengan `.not` di depannya, kamu bertanya apakah sesuatu memang tidak terjadi.",
+        code: 'import { expect, test, vi } from "vitest"\n\ntest("says hi by name", () => {\n  const send = vi.fn()\n  welcome(ana, send)\n\n  expect(send)\n    .toHaveBeenCalledTimes(1)\n  expect(send).toHaveBeenCalledWith(\n    "ana@mail.com",\n    "Hi Ana"\n  )\n})\n\n// Di test lain\nconst tell = vi.fn()\nexpect(tell).not.toHaveBeenCalled()',
       },
       {
         title: "Kabari dapur",
         prompt:
-          "`placeOrder` menyimpan pesanannya sekali, memberi tahu dapur itu pesanan siapa, dan mengembalikan true. Pesanan tanpa barang tidak disimpan dan tidak dikabarkan, dan hasilnya false. Tulis test-nya, dengan `vi.fn()` untuk `save` dan `tell`",
+          "`placeOrder` menyimpan pesanannya sekali, memberi tahu dapur sekali itu pesanan siapa, dan mengembalikan true. Pesanan tanpa barang tidak disimpan dan tidak dikabarkan, dan hasilnya false. Tulis test-nya, dengan `vi.fn()` untuk `save` dan `tell`",
         copies: [
           "dapur dikabari dulu, baru disimpan",
           "pesanan kosong ikut disimpan",
           "dapur dikabari soal pesanan kosong",
           "dapur mendengar Order for undefined",
           "tiap pesanan disimpan dua kali",
+          "dapur mendengarnya dua kali",
+          "hasilnya true untuk pesanan kosong",
         ],
         hints: [
           "Ada dua jenis pesanan, dan dua pengganti yang bisa ditanya di tiap test",
@@ -223,11 +227,11 @@ export const intermediate: Pick<
             why: "Itu pembantu di dalam. Dari luar tidak ada yang tahu mana yang dipakai",
           },
           {
-            text: "Apakah email-nya sampai ke orang yang membeli?",
+            text: "Apakah email-nya dikirim ke orang yang membeli?",
             why: "Itu janjinya, dan orang yang salah pasti sadar",
           },
           {
-            text: "Apakah kodenya melihat catatannya sendiri dulu sebelum bertanya ke toko?",
+            text: "Apakah kodenya memanggil `sum` miliknya sekali atau dua kali?",
             why: "Cara dia sampai ke situ urusannya sendiri, selama jawabannya benar",
           },
           {
@@ -245,7 +249,7 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Kipas di sebelah jembatan",
-        body: "Kamu tidak bisa memesan badai untuk hari Selasa jam sepuluh. Jadi para insinyur menaruh kipas raksasa di sebelah jembatan, lalu menyalakannya. Pengganti juga bisa begitu: dia memberi jawaban pilihanmu, juga jawaban yang cuma keluar di hari terburuk aslinya. Jadi kamu bisa melihat apa yang dilakukan kodemu saat server mati, padahal server-nya tidak mati.",
+        body: "Kamu tidak bisa memesan badai untuk hari Selasa jam sepuluh. Jadi para insinyur menaruh kipas raksasa di sebelah jembatan, lalu menyalakannya. Pengganti juga bisa begitu: dia memberi jawaban pilihanmu, juga jawaban yang cuma diberikan aslinya di hari terburuk. Jadi kamu bisa melihat apa yang dilakukan kodemu saat server mati, padahal server-nya tidak mati.",
         code: '// Promise berisi jawaban\nconst good = vi.fn()\ngood.mockResolvedValue({ name: "Ana" })\n\n// Promise yang gagal\nconst down = vi.fn()\ndown.mockRejectedValue(new Error("Down"))\n\n// Gagal sekali, lalu berhasil\nconst shaky = vi.fn()\nshaky.mockRejectedValueOnce(\n  new Error("Busy")\n)\nshaky.mockResolvedValue("saved")',
       },
       {
@@ -256,7 +260,7 @@ export const intermediate: Pick<
           "sama, tapi pakai .then dan .catch",
           "saat server mati, halamannya rusak",
           "catch-nya melewatkannya, karena ada await yang hilang",
-          "yang dimuat selalu pengguna 1",
+          "yang dimuat pengguna berikutnya, bukan yang kamu minta",
         ],
         hints: [
           "Kamu yang memilih jawaban load. Dua jawaban mana yang kamu butuhkan?",
@@ -278,7 +282,7 @@ export const intermediate: Pick<
       {
         title: "Coba sekali lagi",
         prompt:
-          "Menyimpan kadang gagal. Kalau begitu `saveSafe` mencoba sekali lagi. Kalau itu juga gagal, dia gagal dengan error-nya. Dan pesanan yang sudah tersimpan tidak pernah disimpan lagi. Tulis test-nya",
+          "Menyimpan kadang gagal. Kalau begitu `saveSafe` mencoba sekali lagi. Kalau itu juga gagal, dia gagal dengan error-nya. Dan kalau menyimpan berhasil, dia tidak menyimpan lagi. Tulis test-nya",
         copies: [
           "sama, tapi pakai loop",
           "tidak pernah mencoba lagi",
@@ -291,6 +295,17 @@ export const intermediate: Pick<
           "Langkah bacaan punya pengganti untuk tiap hari itu. Selain jawabannya, tanya save berapa kali dia dipanggil",
           'Berhasil: harapkan "saved" dan 1 panggilan. Gagal sekali: mockRejectedValueOnce, lalu mockResolvedValue. Mati: await expect(saveSafe(order, save)).rejects.toThrow("Down"), dan 2 panggilan',
         ],
+      },
+      {
+        title: "Jawabannya hilang",
+        question:
+          "Semua test `saveSafe` hijau. Di kereta, sebuah pesanan sampai di toko dan tersimpan, tapi koneksinya putus sebelum jawabannya kembali. Apa yang dilakukan `saveSafe`?",
+        options: [
+          "Menyimpan pesanan itu sekali lagi",
+          "Melihat bahwa pesanannya sudah ada",
+          "Langsung gagal",
+        ],
+        why: "Bagi saveSafe, jawaban yang hilang terlihat seperti gagal, jadi dia mencoba lagi. Toko sungguhan mengirim nomor pesanan juga, dan server-nya bilang: yang itu sudah ada. Pengganti yang menyimpan lalu gagal akan menunjukkannya",
       },
     ],
   },
@@ -325,17 +340,18 @@ export const intermediate: Pick<
         options: [
           "Tetap hijau, kodenya tidak ada yang mengubah",
           "Suatu hari jadi merah, padahal tidak ada yang menyentuh apa pun",
-          "Merah di komputer yang jamnya berbeda",
+          "Jadi merah kalau terlalu sering dijalankan",
         ],
         why: "Tanggal 1 Januari 2030 akan ada yang kaget. Test yang bergantung pada hari ini cuma jalan sampai hari tertentu. Putar jamnya ke tanggal pilihanmu, atau serahkan waktunya dari luar",
       },
       {
         title: "Setengah jam tanpa menunggu",
         prompt:
-          "Pas 30 menit sebuah session habis, tidak lebih cepat sedikit pun. Kode ini melihat jam sendiri. Baris di atas kodemu menukar jamnya sebelum tiap test dan mengembalikannya setelah itu. Putar dengan `vi.advanceTimersByTime(ms)`, dan tulis test-nya",
+          "Pas 30 menit sebuah session habis, tidak lebih cepat sedikit pun. Kode ini melihat jam sendiri. Function di `beforeEach` jalan sebelum tiap test dan menukar jamnya, yang di `afterEach` mengembalikannya. Putar dengan `vi.advanceTimersByTime(ms)`, dan tulis test-nya",
         copies: [
           "sama, tapi pakai timer, bukan jam",
           "sudah habis setelah 30 detik",
+          "sudah habis setelah 29 menit",
           "pas 30 menit masih berlanjut",
           "tidak pernah habis, karena mulai lagi tiap kali dilihat",
         ],
@@ -345,20 +361,58 @@ export const intermediate: Pick<
           "Mulai session. Majukan 30 * 60 * 1000 - 1 dan harapkan isOver() jadi false. Majukan 1 lagi dan harapkan true",
         ],
       },
+    ],
+  },
+  timers: {
+    title: "Tidak ada yang memutar jamnya",
+    summary: "Uji timer dan jawaban yang lambat tanpa menunggu",
+    blocks: [
+      {
+        title: "Jamnya diam",
+        body: "`setTimeout(hide, 3000)` memanggil `hide` setelah tiga detik. Jammu ikut memutarnya, tapi jam itu diam sampai kamu putar. Jadi test yang menunggu jawaban lambat dulu akan menunggu selamanya: tidak ada yang memutar jamnya. Mulai pekerjaannya, putar dengan `advanceTimersByTimeAsync`, yang juga memberi jalan untuk promise, baru `await` jawabannya.",
+        code: "vi.useFakeTimers()\n\n// Butuh satu detik untuk menjawab\nconst total = totalOf(7)\nawait vi.advanceTimersByTimeAsync(1000)\nexpect(await total).toBe(31)\n\nvi.useRealTimers()",
+      },
       {
         title: "Hilang setelah tiga detik",
         prompt:
-          "`showMessage` langsung menampilkan sebuah teks dan menyembunyikannya sekali, pas setelah 3 detik. `setTimeout(hide, 3000)` memanggil `hide` setelah 3000 milidetik, dan jammu juga memutar yang itu. Tulis test-nya, dengan pengganti untuk `show` dan `hide`",
+          "`showMessage` langsung menampilkan sebuah teks dan menyembunyikannya sekali, pas setelah 3 detik. Tulis test-nya, dengan pengganti untuk `show` dan `hide`",
         copies: [
           "langsung disembunyikan",
           "disembunyikan setelah 30 detik",
           "disembunyikan setelah 1 detik",
+          "disembunyikan terus-menerus, tiap 3 detik",
           "yang tampil undefined",
         ],
         hints: [
-          "Ada tiga saat: langsung, tepat sebelumnya, dan pas di situ. Apa yang kamu tanyakan di masing-masing?",
+          "Ada empat saat: langsung, tepat sebelumnya, pas di situ, dan beberapa lama setelahnya. Apa yang kamu tanyakan di masing-masing?",
           "Dua pengganti dan satu jam. Putar dulu sampai satu milidetik sebelum habis, dan tanya apakah hide masih diam",
-          'Buat show dan hide dengan vi.fn(). Harapkan show toHaveBeenCalledWith("Saved"). Majukan 2999, harapkan hide .not.toHaveBeenCalled(). Majukan 1, harapkan toHaveBeenCalledTimes(1)',
+          'Buat show dan hide dengan vi.fn(). Harapkan show toHaveBeenCalledWith("Saved"). Majukan 2999, harapkan hide .not.toHaveBeenCalled(). Majukan 1, harapkan toHaveBeenCalledTimes(1). Majukan semenit lagi, dan jumlahnya tetap 1',
+        ],
+      },
+      {
+        title: "Cuma lebih cepat, kan",
+        question:
+          "`totalOf` menunggu satu detik dengan timer. Ada yang mau test ini lebih cepat. Apa yang terjadi?",
+        options: [
+          "Langsung hijau",
+          "Merah setelah 5 detik, karena jawabannya tidak pernah datang",
+          "Hijau setelah satu detik, seperti sebelumnya",
+        ],
+        why: "Test-nya menunggu jawaban, jawabannya menunggu jam, dan jamnya menunggu test. Setelah 5 detik Vitest menyerah. Putar jamnya di antara panggilan dan await",
+      },
+      {
+        title: "Server yang tidak pernah menjawab",
+        prompt:
+          "`inTime` mengembalikan jawaban `load`. Kalau setelah 3 detik belum ada jawaban, hasilnya `Too slow`. Uji dua-duanya, tanpa menunggu. `() => new Promise(() => {})` itu server yang tidak pernah menjawab",
+        copies: [
+          "dia menunggu selamanya",
+          "baru menyerah setelah 30 detik",
+          "selalu bilang Too slow",
+        ],
+        hints: [
+          "Ada dua server: satu yang langsung menjawab, dan satu yang tidak pernah. Yang mana yang butuh jam?",
+          "Untuk yang lambat: panggil dulu dan simpan promise-nya, lalu putar jamnya, baru tunggu promise itu",
+          'const answer = inTime(() => new Promise(() => {})), lalu await vi.advanceTimersByTimeAsync(3000), lalu expect(await answer).toBe("Too slow"). Untuk yang cepat, sebuah load dengan mockResolvedValue',
         ],
       },
     ],
@@ -385,7 +439,7 @@ export const intermediate: Pick<
       {
         title: "Apakah keduanya bertemu",
         prompt:
-          "Keranjang dan bank masing-masing punya test yang hijau. Digabung, ada yang tidak beres. Tulis test untuk `checkout` dengan kedua bagian aslinya: orang yang belanja membayar persis harga barangnya, dalam dolar. Sekarang test-nya harus merah",
+          "Keranjang dan bank masing-masing punya test yang hijau. Digabung, ada yang tidak beres. Tulis test untuk `checkout` dengan kedua bagian aslinya: orang yang membeli beberapa barang membayar persis harganya. Hasilnya object berisi `dollars`. Sekarang test-nya harus merah",
         copies: [
           "diperbaiki di tempat keduanya bertemu",
           "diperbaiki di keranjang, yang sekarang menghitung dalam sen",
@@ -399,7 +453,7 @@ export const intermediate: Pick<
       },
       {
         title: "Berapa banyak masing-masing",
-        body: "Test kecil jalan dalam satu milidetik dan langsung menunjuk tempatnya. Test lewat seluruh aplikasi, dengan browser sungguhan, butuh beberapa detik dan bisa gagal karena sepuluh alasan, tapi cuma itu yang menunjukkan semuanya bertemu. Jadi tulis banyak yang kecil, lebih sedikit untuk tempat dua bagian bertemu, dan segelintir yang melakukan apa yang dilakukan pelanggan, seperti memesan dan membayar.",
+        body: "Test kecil jalan dalam satu milidetik dan langsung menunjuk tempatnya. Test lewat seluruh aplikasi, dengan browser sungguhan, butuh beberapa detik dan bisa gagal karena sepuluh alasan, tapi cuma itu yang menunjukkan semuanya bertemu. Jadi tulis banyak yang kecil (unit test), lebih sedikit untuk tempat dua bagian bertemu (integration), dan segelintir yang memesan dan membayar seperti pelanggan (end-to-end).",
       },
       {
         title: "Yang terkecil yang bisa tahu",
@@ -407,7 +461,7 @@ export const intermediate: Pick<
         groups: ["Kecil", "Dua bagian", "Seluruhnya"],
         items: [
           {
-            text: "Pesanan 99, 100, dan 101 dapat potongan yang benar",
+            text: "Belanja seharga 99, 100, dan 101 dapat potongan yang benar",
             why: "Ini satu function dengan tiga angka. Lewat browser untuk ini seribu kali lebih lama",
           },
           {
@@ -444,7 +498,7 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Peti di atas jembatan",
-        body: "Sebuah truk menjatuhkan peti di jembatan, dan truk berikutnya menabraknya. Kirim truk kedua itu sendirian, dan dia lewat dengan mulus. Test yang sekarang hijau dan nanti merah, dengan kode yang sama, disebut flaky. Jarang itu cuma nasib sial. Ada yang tertinggal, atau test-nya bergantung pada jam, pada keberuntungan, atau pada siapa yang duluan.",
+        body: "Sebuah truk menjatuhkan peti di jembatan, dan truk berikutnya menabraknya. Kirim truk itu sendirian, dan dia lewat dengan mulus. Jadi hasilnya tergantung siapa yang lewat sebelumnya. Test lain bergantung pada jam, pada keberuntungan, atau pada server yang lambat. Kalau sekarang hijau dan nanti merah, dengan kode yang sama, itu disebut flaky. Itu jarang cuma nasib sial.",
       },
       {
         title: "Kalau sendirian baik-baik saja",
@@ -460,7 +514,6 @@ export const intermediate: Pick<
         title: "Sapu jembatannya",
         prompt:
           "File ini menyimpan pesanannya di luar function-nya, jadi tiap test melihat apa yang ditinggalkan test sebelumnya. Tulis baris yang membersihkannya, supaya kedua test di bawah lolos, dengan urutan apa pun. `beforeEach` menerima function dan menjalankannya sebelum tiap test",
-        copies: ["satu pesanan dihitung dua kali"],
         hints: [
           "Apa yang harus benar di awal tiap test? Dan siapa yang membuatnya begitu?",
           "Memanggil clear sekali di atas tidak cukup. Harus terjadi lagi sebelum test kedua",
@@ -481,7 +534,7 @@ export const intermediate: Pick<
             why: "Ada unsur untung-untungan, tapi yang dicek berlaku untuk tiap lemparan",
           },
           {
-            text: "Dia mengharapkan tanggal besok satu lebih besar dari tanggal hari ini",
+            text: "Dia mengharapkan angka tanggal besok satu lebih besar dari angka tanggal hari ini",
             why: "Di hari terakhir tiap bulan, besok itu tanggal 1",
           },
           {
@@ -489,11 +542,11 @@ export const intermediate: Pick<
             why: "Sengaja gagal bukan untung-untungan. Hasilnya begitu terus",
           },
           {
-            text: "Dia mengharapkan pengguna yang dibuat oleh test di atasnya",
-            why: "Dijalankan sendirian, atau dengan urutan lain, pengguna itu tidak ada",
+            text: "Dia butuh pengguna dari test lain, dan urutan test-nya diacak",
+            why: "Kalau test yang lain itu kebetulan jalan belakangan, penggunanya belum ada",
           },
           {
-            text: "Dia memutar jamnya sendiri ke 31 Desember, dan sehari kemudian mengharapkan tahun baru",
+            text: "Dia memutar jamnya sendiri ke 31 Desember siang, dan sehari kemudian mengharapkan tahun baru",
             why: "Tanggalnya dipilih oleh test-nya, jadi tanggal hari ini tidak berpengaruh",
           },
         ],
@@ -506,9 +559,9 @@ export const intermediate: Pick<
         options: [
           "Tidak ada, test hijau ya test hijau",
           "Cuma sedikit waktu",
-          "Mungkin bug sungguhan, yang sekarang ditemui pelanggan sekali dari dua puluh kali",
+          "Mungkin bug sungguhan, yang tetap ditemui pelanggan dan tidak ada yang melihat",
         ],
-        why: "Test seperti itu punya kesalahan, atau kodenya yang punya. Mencoba lagi menyembunyikan dua-duanya. Cari dulu dia bergantung pada apa. Kalau tidak bisa sekarang, keluarkan test-nya dan catat bahwa dia belum ada",
+        why: "Test seperti itu punya kesalahan, atau kodenya yang punya. Mencoba lagi menyembunyikan dua-duanya. Cari tahu dia bergantung pada apa. Belum sempat? Lewati test-nya, dan catat siapa yang memperbaiki dan kapan",
       },
     ],
   },
@@ -518,17 +571,16 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Ada orang lain di sepedaku",
-        body: "Ana menyewakan sepeda. Sepeda yang dipesan disimpan 10 menit, dan yang belum bayar sampai saat itu kehilangan sepedanya. Minggu lalu ada dua orang berdiri di depan sepeda yang sama. Ada juga yang menerima email selamat bersepeda, padahal bank menolak kartunya. Test-nya ada, tapi butuh 10 menit dan memakai kartu sungguhan. Jadi tidak ada yang menjalankannya. Tulis yang lebih baik.",
+        body: "Ana menyewakan sepeda. Sepeda yang dipesan ditahan 10 menit, dan yang belum bayar sampai saat itu kehilangan sepedanya. Minggu lalu ada dua orang berdiri di depan sepeda yang sama. Ada juga yang menerima email selamat bersepeda, padahal bank menolak kartunya. Test-nya ada, tapi butuh 10 menit dan memakai kartu sungguhan. Jadi tidak ada yang menjalankannya. Tulis yang lebih baik.",
       },
       {
         title: "Sepuluh menit dalam sekejap",
         prompt:
-          "`hold` menyimpan sepeda selama 10 menit. Pas 10 menit sepedanya bebas lagi, tidak lebih cepat. Tulis test-nya, tanpa menunggu. Kali ini kamu sendiri yang menukar jamnya, dan mengembalikannya",
+          "`hold` menahan sepeda selama 10 menit. Pas 10 menit sepedanya bisa dipesan lagi, tidak lebih cepat. Tulis test-nya, tanpa menunggu. Kali ini kamu sendiri yang menukar jamnya, dan mengembalikannya",
         copies: [
-          "sama, tapi pakai timer",
-          "sudah bebas setelah 9 menit, jadi dua orang datang untuk satu sepeda",
-          "pas 10 menit masih disimpan",
-          "tidak pernah bebas lagi",
+          "sudah bisa dipesan lagi setelah 9 menit, jadi dua orang datang untuk satu sepeda",
+          "pas 10 menit masih ditahan",
+          "tidak pernah bisa dipesan lagi",
         ],
         hints: [
           "Tidak ada yang mau menunggu 10 menit. Siapa yang memutar jamnya?",
@@ -539,12 +591,14 @@ export const intermediate: Pick<
       {
         title: "Uang dulu, baru email",
         prompt:
-          "`confirm` menagih kartunya sekali, dengan harga yang benar, lalu mengirim satu email ke pemesannya. Kalau bank menolak, tidak ada email, dan error-nya diteruskan ke yang memanggil. Uji tanpa bank dan tanpa email",
+          "`confirm` menagih kartunya sekali, dengan harga yang benar, lalu mengirim satu email ke pemesannya. `charge` dan `send` memberi promise. Kalau bank menolak, tidak ada email, dan error-nya diteruskan ke yang memanggil. Uji tanpa bank dan tanpa email",
         copies: [
           "sama, tapi pakai .then",
           "email-nya terkirim sebelum bank menjawab",
           "kalau bank menolak, tidak ada yang tahu",
           "kartunya ditagih dua kali",
+          "kartunya ditagih kelebihan 1",
+          "dua email terkirim",
           "email-nya dikirim ke undefined",
         ],
         hints: [
@@ -556,8 +610,9 @@ export const intermediate: Pick<
       {
         title: "Satu alamat yang salah",
         prompt:
-          "Tulis `remindLate`. Semua yang memesan 10 menit lalu atau lebih dan belum bayar menerima satu email dengan teks `Your bike is free again`. Waktu dan tukang posnya diserahkan dari luar, lihat test-nya. Kalau satu email gagal, yang lain tetap menerima miliknya",
+          "Tulis `remindLate`. Semua yang memesan 10 menit lalu atau lebih dan belum bayar menerima satu email dengan teks `Your bike is free again`. Waktu dan tukang posnya diserahkan dari luar, lihat test-nya. Kalau satu email gagal, yang lain tetap dikirimi, dan `remindLate` sendiri tidak gagal. Dia baru selesai setelah semua email selesai",
         cases: [
+          "tukang posnya lambat",
           "alamat pertama tidak bisa dikirimi",
           "ada yang memesan sesaat kurang dari 10 menit yang lalu",
         ],
@@ -568,11 +623,11 @@ export const intermediate: Pick<
         ],
       },
       {
-        title: "Bisakah buka besok",
+        title: "Besok bisa buka",
         question:
           "Semua test hijau, dan cuma butuh satu detik. Bank dan email-nya pengganti, dan jamnya diputar dengan tangan. Ana bertanya: jadi semuanya jalan, besok bisa buka? Apa yang dibuktikan test-test ini, apa yang tidak, dan satu atau dua test apa yang akan kamu tambahkan sebelum buka?",
         sample:
-          "Test ini membuktikan bahwa kode kita melakukan yang seharusnya: sepeda bebas pas setelah 10 menit, dan tidak ada yang menerima email kalau bank menolak. Tapi jawaban bank-nya kita tulis sendiri. Kalau yang asli minta sen atau menjawab dengan bentuk lain, test ini tetap hijau. Jadi sebelum buka aku akan menambah satu yang memesan sepeda lewat seluruh aplikasi dan membayar dengan kartu uji coba dari bank, dan satu yang mengirim email sungguhan ke alamat kita sendiri. Kalau itu juga jalan, kita bisa buka.",
+          "Test ini membuktikan bahwa kode kita melakukan yang seharusnya: sepeda bisa dipesan lagi pas setelah 10 menit, dan tidak ada yang menerima email kalau bank menolak. Tapi jawaban bank-nya kita tulis sendiri. Kalau yang asli minta sen atau menjawab dengan bentuk lain, test ini tetap hijau. Jadi sebelum buka aku akan menambah satu yang memesan sepeda lewat seluruh aplikasi dan membayar dengan kartu uji coba dari bank, dan satu yang mengirim email sungguhan ke alamat kita sendiri. Kalau itu juga jalan, kita bisa buka.",
       },
     ],
   },
