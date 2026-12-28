@@ -435,7 +435,7 @@ export const advanced: Pick<
       {
         title: "Cache menyimpan jawaban untuk nanti",
         body: "Ada jawaban yang butuh waktu, misalnya jawaban dari server. Kalau jawaban yang sama dibutuhkan lagi, lebih cepat memakai yang sudah kamu punya. Tempat untuk menyimpan jawaban seperti itu disebut cache.\n\n`Map` cocok untuk dijadikan cache. Mungkin kamu sudah kenal `Map` dari hash table. Isinya satu nilai untuk tiap key: `set` memasukkan, `has` mengecek apakah key-nya ada, `get` memberi nilainya, dan `delete` menghapusnya. Di kode ini, key-nya nama dan nilainya nomor telepon.\n\nCache cuma tahu apa yang benar waktu disimpan. Kalau nomor Ana ganti, cache tetap memberi nomor lama, dan tidak kelihatan kalau itu salah. Jadi selalu tentukan kapan sebuah jawaban harus dibuang.",
-        code: 'const notes = new Map()\nnotes.set("Ana", "0812")\nnotes.has("Ana") // true\nnotes.get("Ana") // 0812\nnotes.delete("Ana")\nnotes.get("Ana") // undefined\nnotes.clear() // lupa semuanya',
+        code: 'const cache = new Map()\ncache.set("Ana", "0812")\ncache.has("Ana") // true\ncache.get("Ana") // 0812\ncache.delete("Ana")\ncache.get("Ana") // undefined\ncache.clear() // lupa semuanya',
       },
       {
         title: "Kerjakan sekali untuk tiap pertanyaan",
@@ -466,7 +466,7 @@ export const advanced: Pick<
       {
         title: "Hapus jawaban yang gagal dari cache",
         prompt:
-          "Tulis isi `load`. Function ini mengembalikan promise untuk pesanan dengan `id` itu, dan memakai `notes` sebagai cache. Kalau beberapa orang meminta pesanan yang sama, cuma satu pertanyaan yang pergi ke server, juga kalau mereka meminta di saat yang sama. Kalau sebuah pertanyaan gagal, kegagalannya tidak disimpan, jadi panggilan berikutnya bertanya lagi ke server",
+          "Tulis isi `load`. Function ini mengembalikan promise untuk pesanan dengan `id` itu, dan menyimpan promise-nya di `cache`. Kalau beberapa orang meminta pesanan yang sama, cuma satu pertanyaan yang pergi ke server, juga kalau mereka meminta di saat yang sama. Kalau sebuah pertanyaan gagal, kegagalannya tidak disimpan, jadi panggilan berikutnya bertanya lagi ke server",
         cases: ["sebuah pesanan diminta lagi belakangan"],
         hints: [
           "Orang kedua bertanya sebelum jawaban pertama sampai. Jadi mana yang sudah bisa disimpan, pesanannya atau promise-nya?",
@@ -477,15 +477,15 @@ export const advanced: Pick<
       {
         title: "Simpan harga selama satu menit",
         prompt:
-          "Harga kadang berubah, jadi harga lama tidak boleh ada di cache selamanya. Tulis isi `priceOf`. Kalau harga di `notes` umurnya kurang dari 60.000 milidetik, harga itu yang dikembalikan. Kalau pas 60.000, sudah terlalu lama. Kalau harganya belum ada atau sudah terlalu lama, ambil yang baru dari `loadPrice` dan simpan",
+          "Harga kadang berubah, jadi harga lama tidak boleh ada di cache selamanya. Tulis isi `priceOf`. Kalau harga di `cache` umurnya kurang dari 60.000 milidetik, harga itu yang dikembalikan. Kalau pas 60.000, sudah terlalu lama. Kalau harganya belum ada atau sudah terlalu lama, ambil yang baru dari `loadPrice` dan simpan",
         cases: [
           "ada yang bertanya soal cake juga, lalu bertanya lagi dua menit kemudian",
-          "catatannya berumur tepat satu menit",
+          "harganya berumur tepat satu menit",
         ],
         hints: [
           "Dari sebuah harga tidak kelihatan sudah berapa lama umurnya. Apa lagi yang harus kamu simpan bersamanya?",
           "Simpan object berisi harga dan waktu kamu mendapatkannya. Date.now() dikurangi waktu itu adalah umur harganya",
-          "Ambil object-nya dari notes. Kalau ada dan Date.now() - note.at < 60000, return harganya. Kalau tidak, await loadPrice(id), simpan object berisi price dan at: Date.now(), lalu return harganya",
+          "Ambil object-nya dari cache. Kalau ada dan Date.now() - saved.at < 60000, return harganya. Kalau tidak, await loadPrice(id), simpan object berisi price dan at: Date.now(), lalu return harganya",
         ],
       },
       {
@@ -613,7 +613,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Jawaban yang lambat bisa menimpa yang lebih baru",
-        body: "Ana mengetik te lalu tea, dan halamannya bertanya ke server untuk keduanya. Jawaban tidak selalu kembali sesuai urutan bertanya. Kalau jawaban untuk te lebih lambat, jawaban itu datang terakhir dan menimpa hasil yang benar. Ini disebut race condition.\n\nDengan `AbortController`, pertanyaan yang lama bisa dihentikan. `signal`-nya kamu berikan ke pekerjaan itu. Waktu `abort()` dipanggil, pekerjaan dengan signal itu berhenti, dan promise-nya gagal dengan `AbortError`.\n\nDi kode ini, `fetch` bertanya ke server dan menerima signal-nya. `{ signal }` adalah cara pendek menulis `{ signal: signal }`. `button.abort()` menghentikannya, jadi `.catch` mencetak AbortError.\n\nDi gambar ini, tiap kurir adalah satu pertanyaan yang pergi ke server.",
+        body: "Ana mengetik te lalu tea, dan halamannya bertanya ke server untuk keduanya. Jawaban tidak selalu kembali sesuai urutan bertanya. Kalau jawaban untuk te lebih lambat, jawaban itu datang terakhir dan menimpa hasil yang benar. Ini disebut race condition.\n\nDengan `AbortController`, pertanyaan yang lama bisa dihentikan. `signal`-nya kamu berikan ke pekerjaan itu. Waktu `abort()` dipanggil, pekerjaan dengan signal itu berhenti, dan promise-nya gagal dengan `AbortError`.\n\nDi kode ini, `fetch` bertanya ke server dan menerima signal-nya. `{ signal }` adalah cara pendek menulis `{ signal: signal }`. `controller.abort()` menghentikannya, jadi `.catch` mencetak AbortError.\n\nDi gambar ini, tiap kurir adalah satu pertanyaan yang pergi ke server.",
       },
       {
         title: "Membuka dua pesanan dengan cepat",
@@ -650,8 +650,8 @@ export const advanced: Pick<
         ],
         hints: [
           "Setelah abort() dipanggil di sebuah controller, signal-nya tetap berhenti. Jadi apa yang dibutuhkan setiap pencarian baru?",
-          "Panggil abort di controller yang lama, isi button dengan yang baru, dan berikan signal-nya ke find. Kalau sebuah pencarian dihentikan, promise-nya gagal, jadi await-nya melempar error",
-          'Panggil button.abort(), lalu isi button dengan new AbortController(). Di dalam try, cetak await find(text, button.signal). Di dalam catch, cetak Sorry kalau error.name !== "AbortError"',
+          "Panggil abort di controller yang lama, isi variabel controller dengan yang baru, dan berikan signal-nya ke find. Kalau sebuah pencarian dihentikan, promise-nya gagal, jadi await-nya melempar error",
+          'Panggil controller.abort(), lalu isi controller dengan new AbortController(). Di dalam try, cetak await find(text, controller.signal). Di dalam catch, cetak Sorry kalau error.name !== "AbortError"',
         ],
       },
       {
@@ -713,7 +713,7 @@ export const advanced: Pick<
       {
         title: "Simpan jawabannya di cache",
         prompt:
-          "`find` mengembalikan promise untuk hasil sebuah teks. Tulis dua function yang memakai `notes` sebagai cache. `ask` mengembalikan promise yang sama seperti `find`, tapi cuma bertanya sekali untuk tiap teks, juga kalau jawaban pertamanya belum sampai. Kalau sebuah pertanyaan gagal, `ask` berikutnya untuk teks itu bertanya lagi. `priceChanged` memastikan bahwa setelah itu tidak ada yang mendapat harga lama dari cache",
+          "`find` mengembalikan promise untuk hasil sebuah teks. Tulis dua function yang memakai cache di `cache`. `ask` mengembalikan promise yang sama seperti `find`, tapi cuma bertanya sekali untuk tiap teks, juga kalau jawaban pertamanya belum sampai. Kalau sebuah pertanyaan gagal, `ask` berikutnya untuk teks itu bertanya lagi. `priceChanged` memastikan bahwa setelah itu tidak ada yang mendapat harga lama dari cache",
         cases: [
           "orang mencari dua hal",
           "tokonya mati saat pertama kali ada yang mencari milk",
@@ -721,7 +721,7 @@ export const advanced: Pick<
         hints: [
           "Pertanyaan kedua bisa datang sebelum jawaban pertama. Jadi apa yang sudah bisa kamu simpan saat itu?",
           "Simpan promise-nya sendiri, bukan hasilnya. Apa yang harus dihapus kalau satu pertanyaan gagal, dan apa yang dihapus kalau harganya berubah?",
-          "Di ask, kalau teksnya belum ada di notes, simpan promise dari find(text) di situ, dan beri promise itu .catch yang menghapusnya dari notes. Lalu return isi notes untuk teks itu. priceChanged mengosongkan notes",
+          "Di ask, kalau teksnya belum ada di cache, simpan promise dari find(text) di situ, dan beri promise itu .catch yang menghapusnya dari cache. Lalu return isi cache untuk teks itu. priceChanged mengosongkan cache",
         ],
       },
       {
@@ -732,7 +732,7 @@ export const advanced: Pick<
         hints: [
           "Sebagian terjadi di setiap ketikan, dan sebagian baru setelah jeda. Jadi kamu butuh dua function",
           "Kalau pencarian lama baru dihentikan setelah jeda, jawabannya masih bisa datang dalam 300 ms itu. Jadi panggil abort di luar debounce, dan buat controller baru di dalamnya",
-          'Buat search dengan debounce(async (text) => ..., 300). Di dalamnya, isi button dengan controller baru, dan di dalam try cetak await find(text, button.signal). Di dalam catch, cetak Sorry kalau error.name !== "AbortError". onType memanggil button.abort() lalu search(text)',
+          'Buat search dengan debounce(async (text) => ..., 300). Di dalamnya, isi controller dengan new AbortController(), dan di dalam try cetak await find(text, controller.signal). Di dalam catch, cetak Sorry kalau error.name !== "AbortError". onType memanggil controller.abort() lalu search(text)',
         ],
       },
       {

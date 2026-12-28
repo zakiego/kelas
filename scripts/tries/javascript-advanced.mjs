@@ -335,16 +335,16 @@ export default {
   },
   [at("cache step 2")]: {
     right: [
-      `const notes = {}
+      `const cache = {}
        return (q) => {
-         if (!(q in notes)) notes[q] = work(q)
-         return notes[q]
+         if (!(q in cache)) cache[q] = work(q)
+         return cache[q]
        }`,
-      `const notes = new Map()
+      `const cache = new Map()
        return function (q) {
-         if (notes.has(q)) return notes.get(q)
+         if (cache.has(q)) return cache.get(q)
          const answer = work(q)
-         notes.set(q, answer)
+         cache.set(q, answer)
          return answer
        }`,
     ],
@@ -361,27 +361,27 @@ return (q) => {
       `let note
 return (q) => {
   if (note?.q === q) return note.a
-  note = { q, a: work(q) }
+  saved = { q, a: work(q) }
   return note.a
 }`,
       `return (q) => work(q)`,
       // 0 and undefined look like no note
-      `const notes = new Map()
+      `const cache = new Map()
        return (q) => {
-         if (!notes.get(q)) notes.set(q, work(q))
-         return notes.get(q)
+         if (!cache.get(q)) cache.set(q, work(q))
+         return cache.get(q)
        }`,
-      `const notes = new Map()
+      `const cache = new Map()
        return (q) => {
-         const answer = notes.get(q) ?? work(q)
-         notes.set(q, answer)
+         const answer = cache.get(q) ?? work(q)
+         cache.set(q, answer)
          return answer
        }`,
       // Starts over with every question
       `return (q) => {
-         const notes = new Map()
-         if (!notes.has(q)) notes.set(q, work(q))
-         return notes.get(q)
+         const cache = new Map()
+         if (!cache.has(q)) cache.set(q, work(q))
+         return cache.get(q)
        }`,
       // Keeps one answer for all questions
       `let done = false, answer
@@ -393,84 +393,84 @@ return (q) => {
   },
   [at("cache step 4")]: {
     right: [
-      `const known = notes.get(id)
+      `const known = cache.get(id)
        if (known) return known
        const answer = loadOrder(id).catch((error) => {
-         notes.delete(id)
+         cache.delete(id)
          throw error
        })
-       notes.set(id, answer)
+       cache.set(id, answer)
        return answer`,
-      `if (!notes.has(id)) {
+      `if (!cache.has(id)) {
          const ask = async () => {
            try { return await loadOrder(id) }
-           catch (error) { notes.delete(id); throw error }
+           catch (error) { cache.delete(id); throw error }
          }
-         notes.set(id, ask())
+         cache.set(id, ask())
        }
-       return notes.get(id)`,
+       return cache.get(id)`,
     ],
     wrong: [
       `return loadOrder(id)`,
       // The failure stays
-      `if (!notes.has(id)) notes.set(id, loadOrder(id))
-       return notes.get(id)`,
+      `if (!cache.has(id)) cache.set(id, loadOrder(id))
+       return cache.get(id)`,
       // Two at once ask twice
-      `if (notes.has(id)) return Promise.resolve(notes.get(id))
-       return loadOrder(id).then((order) => { notes.set(id, order); return order })`,
+      `if (cache.has(id)) return Promise.resolve(cache.get(id))
+       return loadOrder(id).then((order) => { cache.set(id, order); return order })`,
       // Swallows the error
-      `if (!notes.has(id)) notes.set(id, loadOrder(id).catch(() => { notes.delete(id) }))
-       return notes.get(id)`,
+      `if (!cache.has(id)) cache.set(id, loadOrder(id).catch(() => { cache.delete(id) }))
+       return cache.get(id)`,
       // Forgets everything
       `const answer = loadOrder(id)
-       notes.set(id, answer)
-       answer.catch(() => {}).then(() => notes.delete(id))
+       cache.set(id, answer)
+       answer.catch(() => {}).then(() => cache.delete(id))
        return answer`,
     ],
   },
   [at("cache step 5")]: {
     right: [
-      `if (!notes.has(id) || Date.now() - notes.get(id).at >= 60000) {
-         notes.set(id, { price: await loadPrice(id), at: Date.now() })
+      `if (!cache.has(id) || Date.now() - cache.get(id).at >= 60000) {
+         cache.set(id, { price: await loadPrice(id), at: Date.now() })
        }
-       return notes.get(id).price`,
-      `const note = notes.get(id)
-       if (note && note.until > Date.now()) return note.price
+       return cache.get(id).price`,
+      `const saved = cache.get(id)
+       if (saved && saved.until > Date.now()) return saved.price
        const price = await loadPrice(id)
-       notes.set(id, { price, until: Date.now() + 60_000 })
+       cache.set(id, { price, until: Date.now() + 60_000 })
        return price`,
-      `if (!notes.has(id)) {
-         notes.set(id, await loadPrice(id))
-         setTimeout(() => notes.delete(id), 60000)
+      `if (!cache.has(id)) {
+         cache.set(id, await loadPrice(id))
+         setTimeout(() => cache.delete(id), 60000)
        }
-       return notes.get(id)`,
+       return cache.get(id)`,
     ],
     wrong: [
-      `const note = notes.get(id)
-if (note && Date.now() - note.at <= 60000) return note.price
+      `const saved = cache.get(id)
+if (saved && Date.now() - saved.at <= 60000) return saved.price
 const price = await loadPrice(id)
-notes.set(id, { price: price, at: Date.now() })
+cache.set(id, { price: price, at: Date.now() })
 return price`,
       `return await loadPrice(id)`,
       // Never throws it away
-      `if (!notes.has(id)) notes.set(id, await loadPrice(id))
-       return notes.get(id)`,
+      `if (!cache.has(id)) cache.set(id, await loadPrice(id))
+       return cache.get(id)`,
       // One time for all prices
-      `if (notes.has("at") && Date.now() - notes.get("at") < 60000) return notes.get("price")
+      `if (cache.has("at") && Date.now() - cache.get("at") < 60000) return cache.get("price")
        const price = await loadPrice(id)
-       notes.set("price", price); notes.set("at", Date.now())
+       cache.set("price", price); cache.set("at", Date.now())
        return price`,
       // Every look makes it young again
-      `const note = notes.get(id)
-       if (note && Date.now() - note.at < 60000) { note.at = Date.now(); return note.price }
+      `const saved = cache.get(id)
+       if (saved && Date.now() - saved.at < 60000) { saved.at = Date.now(); return saved.price }
        const price = await loadPrice(id)
-       notes.set(id, { price, at: Date.now() })
+       cache.set(id, { price, at: Date.now() })
        return price`,
       // Seconds instead of milliseconds
-      `const note = notes.get(id)
-       if (note && Date.now() - note.at < 60) return note.price
+      `const saved = cache.get(id)
+       if (saved && Date.now() - saved.at < 60) return saved.price
        const price = await loadPrice(id)
-       notes.set(id, { price, at: Date.now() })
+       cache.set(id, { price, at: Date.now() })
        return price`,
     ],
   },
@@ -501,15 +501,15 @@ return price`,
   },
   [at("cancel step 4")]: {
     right: [
-      `button.abort()
+      `controller.abort()
        const mine = new AbortController()
-       button = mine
+       controller = mine
        await find(text, mine.signal)
          .then((r) => console.log(r))
          .catch((e) => { if (e.name !== "AbortError") console.log("Sorry") })`,
-      `button.abort()
-       button = new AbortController()
-       const { signal } = button
+      `controller.abort()
+       controller = new AbortController()
+       const { signal } = controller
        try {
          const results = await find(text, signal)
          console.log(results)
@@ -518,29 +518,29 @@ return price`,
        }`,
     ],
     wrong: [
-      // The same button, already pressed
-      `button.abort()
-       try { console.log(await find(text, button.signal)) }
+      // The same controller, already stopped
+      `controller.abort()
+       try { console.log(await find(text, controller.signal)) }
        catch (error) { if (error.name !== "AbortError") console.log("Sorry") }`,
       // Never stops anything
-      `button = new AbortController()
-       try { console.log(await find(text, button.signal)) }
+      `controller = new AbortController()
+       try { console.log(await find(text, controller.signal)) }
        catch (error) { if (error.name !== "AbortError") console.log("Sorry") }`,
       // Nobody catches the stop
-      `button.abort()
-       button = new AbortController()
-       console.log(await find(text, button.signal))`,
+      `controller.abort()
+       controller = new AbortController()
+       console.log(await find(text, controller.signal))`,
       // Says sorry for a search it stopped itself
-      `button.abort()
-       button = new AbortController()
-       try { console.log(await find(text, button.signal)) } catch { console.log("Sorry") }`,
+      `controller.abort()
+       controller = new AbortController()
+       try { console.log(await find(text, controller.signal)) } catch { console.log("Sorry") }`,
       // Hides real problems
-      `button.abort()
-       button = new AbortController()
-       try { console.log(await find(text, button.signal)) } catch {}`,
-      // Hands over the button instead of the wire
-      `button.abort()
-       button = new AbortController()
+      `controller.abort()
+       controller = new AbortController()
+       try { console.log(await find(text, controller.signal)) } catch {}`,
+      // Hands over the controller instead of its signal
+      `controller.abort()
+       controller = new AbortController()
        try { console.log(await find(text)) }
        catch (error) { if (error.name !== "AbortError") console.log("Sorry") }`,
     ],
@@ -632,40 +632,40 @@ return price`,
   [at("checkpoint-advanced step 4")]: {
     right: [
       `const ask = (text) => {
-         const known = notes.get(text)
+         const known = cache.get(text)
          if (known) return known
-         const fresh = find(text).catch((error) => { notes.delete(text); throw error })
-         notes.set(text, fresh)
+         const fresh = find(text).catch((error) => { cache.delete(text); throw error })
+         cache.set(text, fresh)
          return fresh
        }
-       const priceChanged = () => notes.clear()`,
+       const priceChanged = () => cache.clear()`,
       `async function ask(text) {
-         if (!notes.has(text)) notes.set(text, find(text))
-         try { return await notes.get(text) }
-         catch (error) { notes.delete(text); throw error }
+         if (!cache.has(text)) cache.set(text, find(text))
+         try { return await cache.get(text) }
+         catch (error) { cache.delete(text); throw error }
        }
-       function priceChanged() { for (const key of [...notes.keys()]) notes.delete(key) }`,
+       function priceChanged() { for (const key of [...cache.keys()]) cache.delete(key) }`,
     ],
     wrong: [
       // The second question comes before the first answer
       `async function ask(text) {
-         if (!notes.has(text)) notes.set(text, await find(text))
-         return notes.get(text)
+         if (!cache.has(text)) cache.set(text, await find(text))
+         return cache.get(text)
        }
-       function priceChanged() { notes.clear() }`,
+       function priceChanged() { cache.clear() }`,
       // A failure stays forever
       `function ask(text) {
-         if (!notes.has(text)) notes.set(text, find(text))
-         return notes.get(text)
+         if (!cache.has(text)) cache.set(text, find(text))
+         return cache.get(text)
        }
-       function priceChanged() { notes.clear() }`,
+       function priceChanged() { cache.clear() }`,
       // Old prices stay
       `function ask(text) {
-         if (!notes.has(text)) {
-           notes.set(text, find(text))
-           notes.get(text).catch(() => notes.delete(text))
+         if (!cache.has(text)) {
+           cache.set(text, find(text))
+           cache.get(text).catch(() => cache.delete(text))
          }
-         return notes.get(text)
+         return cache.get(text)
        }
        function priceChanged() {}`,
       `function ask(text) { return find(text) }
@@ -676,44 +676,44 @@ return price`,
     right: [
       `const later = debounce((text) => {
          const mine = new AbortController()
-         button = mine
+         controller = mine
          find(text, mine.signal)
            .then((r) => console.log(r))
            .catch(() => { if (!mine.signal.aborted) console.log("Sorry") })
        }, 300)
-       const onType = (text) => { button.abort(); later(text) }`,
+       const onType = (text) => { controller.abort(); later(text) }`,
       `async function show(text) {
-         try { console.log(await find(text, button.signal)) }
+         try { console.log(await find(text, controller.signal)) }
          catch (e) { if (e.name === "AbortError") return; console.log("Sorry") }
        }
        const slowShow = debounce(show, 300)
        function onType(text) {
-         button.abort()
-         button = new AbortController()
+         controller.abort()
+         controller = new AbortController()
          slowShow(text)
        }`,
     ],
     wrong: [
       // An old answer can still land during the pause
       `const onType = debounce(async (text) => {
-         button.abort()
-         button = new AbortController()
-         try { console.log(await find(text, button.signal)) }
+         controller.abort()
+         controller = new AbortController()
+         try { console.log(await find(text, controller.signal)) }
          catch (e) { if (e.name !== "AbortError") console.log("Sorry") }
        }, 300)`,
       // Asks for every letter
       `const onType = async (text) => {
-         button.abort()
-         button = new AbortController()
-         try { console.log(await find(text, button.signal)) }
+         controller.abort()
+         controller = new AbortController()
+         try { console.log(await find(text, controller.signal)) }
          catch (e) { if (e.name !== "AbortError") console.log("Sorry") }
        }`,
       // A new debounce every time
       `const onType = (text) => {
-         button.abort()
-         button = new AbortController()
+         controller.abort()
+         controller = new AbortController()
          debounce(async (t) => {
-           try { console.log(await find(t, button.signal)) }
+           try { console.log(await find(t, controller.signal)) }
            catch (e) { if (e.name !== "AbortError") console.log("Sorry") }
          }, 300)(text)
        }`,
@@ -723,10 +723,10 @@ return price`,
        }, 300)`,
       // Says sorry when it stopped the search itself
       `const later = debounce(async (text) => {
-         button = new AbortController()
-         try { console.log(await find(text, button.signal)) } catch { console.log("Sorry") }
+         controller = new AbortController()
+         try { console.log(await find(text, controller.signal)) } catch { console.log("Sorry") }
        }, 300)
-       function onType(text) { button.abort(); later(text) }`,
+       function onType(text) { controller.abort(); later(text) }`,
     ],
   },
 }
