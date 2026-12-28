@@ -10,6 +10,7 @@ import {
   runFiles,
   runScript,
   type Steps,
+  type TestResult,
 } from "./run-code"
 import { sql } from "./sql"
 import type { Table } from "./sql-table"
@@ -29,6 +30,12 @@ export type Grade = {
   error?: Fault
   // Why it's wrong, when the output alone doesn't show it.
   notes: Note[]
+  // What became of each test, in a step with tests.
+  tests?: TestResult[]
+  // What the learner's tests made of every copy of the code, in order: right is a pass
+  // on one that works and a failure on a bad one. None when they don't pass on the
+  // step's own code yet.
+  copies?: { right: boolean; failed?: TestResult }[]
   // What React says in the console, in its own words. The code still runs.
   warnings?: string[]
   // How much work it was, for a step that counts it and an answer that's right.
@@ -44,6 +51,7 @@ export type Note =
   | { kind: "again"; at: number }
   | { kind: "case"; at: number; got: string; error?: Fault; table?: Table }
   | { kind: "needs" }
+  | { kind: "hidden"; at: number; fault?: Fault }
   // Python takes ^ for something else and says nothing.
   | { kind: "power" }
   | { kind: "slow"; steps: Steps }
@@ -130,6 +138,14 @@ function start(
   if (lang === "jsx")
     return react()!.run({ src, block, files: Object.fromEntries(given), web })
   if (block.files) {
+    if (block.tests) {
+      const all: Record<string, string> = Object.fromEntries([
+        ...given,
+        [block.file, src],
+      ])
+      const entry = Object.keys(all).find((name) => name.endsWith(".test.js"))!
+      return runFiles({ ...all, "main.js": all[entry] }, undefined, true)
+    }
     return runFiles({
       ...Object.fromEntries(given),
       [block.file ?? "main.js"]: src,
@@ -232,6 +248,10 @@ export function noteText(t: Ui, block: WriteBlock | PageBlock, note: Note) {
       return block.types?.again?.[note.at].say ?? ""
     case "needs":
       return block.needs?.say ?? ""
+    case "hidden": {
+      const { when } = block.cases![note.at]
+      return t.write.tests.hidden(when, note.fault && faultText(t, note.fault))
+    }
     case "power":
       return t.write.power
     case "slow": {
@@ -300,6 +320,45 @@ export const gradeWrite = (
     notes: [],
   }))
 
+// A step with tests. Nothing is compared with what it prints, only the tests count.
+async function checkTests(block: WriteBlock, src: string): Promise<Grade> {
+  const code = joinCode(block.before, guard(src), block.after)
+  const go = async (files?: GivenFile[]) => {
+    const { logs, error, tests } = await start(code, block, files)
+    const failed = tests?.find((t) => t.fault)
+    return {
+      logs,
+      error,
+      tests,
+      failed,
+      fine: !error && !!tests?.length && !failed,
+    }
+  }
+  const { logs, error, tests, failed, fine } = await go()
+  const main = { logs, error, tests: tests ?? [] }
+  if (block.red ? !!error || !failed : !fine)
+    return { ...main, status: "wrong", notes: [] }
+  if (block.needs && !block.needs.match.test(bare(src, "js")))
+    return { ...main, status: "wrong", notes: [{ kind: "needs" }] }
+
+  for (const [at, c] of (block.cases ?? []).entries()) {
+    const res = await go(c.files)
+    if (!res.fine)
+      return {
+        ...main,
+        status: "wrong",
+        notes: [{ kind: "hidden", at, fault: res.error ?? res.failed?.fault }],
+      }
+  }
+  const copies: Grade["copies"] = []
+  for (const { bad, files } of block.copies ?? []) {
+    const res = await go(files)
+    copies.push({ right: res.fine === !bad, failed: res.failed })
+  }
+  const right = copies.every((c) => c.right)
+  return { ...main, copies, status: right ? "right" : "wrong", notes: [] }
+}
+
 async function look(block: PageBlock, src: string): Promise<Grade> {
   const found = await pages()!.check(block, src)
   if (found.ok) return { status: "right", logs: [], notes: [] }
@@ -315,6 +374,7 @@ async function look(block: PageBlock, src: string): Promise<Grade> {
 }
 
 async function check(block: WriteBlock, src: string): Promise<Grade> {
+  if (block.tests) return checkTests(block, src)
   const { lang, before, after, expected, cases = [], types } = block
   if (lang === "sql") {
     const grade = await sql()!.grade(block, src)
