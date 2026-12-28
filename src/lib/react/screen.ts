@@ -94,7 +94,9 @@ export function nameOf(node: PageElement): string {
   } else if (node.localName === "img")
     return tidy(node.getAttribute("alt") ?? "")
   else {
-    const text = tidy(wordsIn(node))
+    // A label goes before what's in the button itself, like in a browser.
+    const text =
+      (node.localName === "button" && labelsOf(node)) || tidy(wordsIn(node))
     if (text) return text
   }
   return tidy(

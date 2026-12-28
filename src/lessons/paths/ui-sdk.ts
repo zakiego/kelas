@@ -80,7 +80,7 @@ export const uiSdk = definePath({
               expected:
                 "Screen readers say Search\nType shoes: the box shows shoes, query is shoes",
               app: "<SearchBox />",
-              sim: 'const box = app.part("Input")\nconsole.log(`Screen readers say ${app.name(box) || "no name"}`)\nawait app.type(box, "shoes")\nconsole.log(`Type shoes: the box shows ${app.part("Input").value || "nothing"}, query is ${app.state() || "empty"}`)',
+              sim: 'const box = app.part("Input")\nconsole.log(`Screen readers say ${app.name(box) || "no name"}`)\nawait app.type(box, "shoes")\nconsole.log(`Type shoes: the box shows ${app.part("Input").value || "nothing"}, query is ${app.state() || "empty"}`)\nawait app.setState("tea")\nif (app.part("Input").value !== "tea") __fail("ignoresState", "Input", "query")',
               hints: [
                 "query has to go into the input, and every change has to come back out to query",
                 "You need three props: what it shows, what to call when it changes, and a name",
@@ -140,7 +140,7 @@ export const uiSdk = definePath({
               expected:
                 "Press 1: the switch is off, on is false\nPress 2: the switch is on, on is true",
               app: "<Alerts />",
-              sim: 'app.part("Switch")\nif (!app.hasPart("SwitchThumb")) __fail("noThumb")\nfor (const n of [1, 2]) {\n  await app.press(app.part("Switch"))\n  console.log(`Press ${n}: the switch is ${app.ticked(app.part("Switch")) ? "on" : "off"}, on is ${app.state()}`)\n}',
+              sim: 'app.part("Switch")\nif (!app.hasPart("SwitchThumb")) __fail("noThumb")\nconst is = () => app.ticked(app.part("Switch"))\nconst was = is()\nawait app.setState(!app.state())\nif (is() === was) __fail("ignoresState", "Switch", "on")\nawait app.setState(!app.state())\nfor (const n of [1, 2]) {\n  await app.press(app.part("Switch"))\n  console.log(`Press ${n}: the switch is ${app.ticked(app.part("Switch")) ? "on" : "off"}, on is ${app.state()}`)\n}',
               hints: [
                 "on decides what the switch shows, so the switch can't keep its own state",
                 "It has to be told its value, and it has to ask you when someone presses it",
@@ -342,7 +342,7 @@ export const uiSdk = definePath({
               expected:
                 "Screen readers say Email me\nPress 1: the switch is on, on is true\nPress 2: the switch is off, on is false",
               app: "<EmailSwitch />",
-              sim: 'const button = app.part("Switch")\nif (!app.hasPart("SwitchThumb")) __fail("noThumb")\nconsole.log(`Screen readers say ${app.name(button) || "no name"}`)\nfor (const n of [1, 2]) {\n  await app.press(app.part("Switch"))\n  console.log(`Press ${n}: the switch is ${app.ticked(app.part("Switch")) ? "on" : "off"}, on is ${app.state()}`)\n}',
+              sim: 'const button = app.part("Switch")\nif (!app.hasPart("SwitchThumb")) __fail("noThumb")\nconsole.log(`Screen readers say ${app.name(button) || "no name"}`)\nconst is = () => app.ticked(app.part("Switch"))\nconst was = is()\nawait app.setState(!app.state())\nif (is() === was) __fail("ignoresState", "Switch", "on")\nawait app.setState(!app.state())\nfor (const n of [1, 2]) {\n  await app.press(app.part("Switch"))\n  console.log(`Press ${n}: the switch is ${app.ticked(app.part("Switch")) ? "on" : "off"}, on is ${app.state()}`)\n}',
               hints: [
                 "It needs three things: what it shows, what to do when it's pressed, and a name",
                 "You hold the state here, so the switch asks you to change it. And without text on screen, the name goes in an attribute",
