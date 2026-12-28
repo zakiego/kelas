@@ -16,6 +16,7 @@ export const FIGURES = {
   testing: ["truck", "lamp", "limit", "planks", "rebuild"],
   python: ["hallway"],
   studio: ["notebook", "snapshot", "name-tags"],
+  "studio-app": ["cord", "late", "radio"],
   snakes: ["two-tags", "mold", "squeeze"],
   typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],

@@ -27,7 +27,11 @@ export const tracks = [
       },
       {
         title: "Build UI",
-        parts: [{ path: "react", levels: ["basic"] }, { path: "ui-sdk" }],
+        parts: [
+          { path: "react", levels: ["basic"] },
+          { path: "ui-sdk" },
+          { path: "react", levels: ["intermediate"] },
+        ],
       },
       {
         title: "Talk to a server",
