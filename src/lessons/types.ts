@@ -108,6 +108,11 @@ export type WriteBlock = WriteStep &
     expected: string
     // The order of the rows counts too, because the task asks for one. Only for sql.
     ordered?: true
+    // Everything the learner changes has to happen in one transaction. Only for sql.
+    together?: true
+    // The comments in `sim` in another language, in the same order. Learners read them
+    // next to what happened. Only a translation has them.
+    outcomes?: readonly string[]
     // What each `?` in the learner's SQL stands for, in order. It's on screen too.
     values?: readonly (string | number)[]
     // The same code again with other given code, so an answer that only fits the
@@ -190,6 +195,7 @@ export type Work = {
   // Take the place of the step's own given code.
   before?: string
   after?: string
+  values?: readonly (string | number)[]
   expected: string
   // The steps the solution takes. `pnpm check:lessons` counts them.
   enough: number

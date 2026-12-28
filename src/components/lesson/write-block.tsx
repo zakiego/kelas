@@ -38,6 +38,7 @@ import { react } from "@/lib/react"
 import { recover } from "@/lib/release"
 import { warmCounter, warmRunner } from "@/lib/run-code"
 import { sql } from "@/lib/sql"
+import { readTable } from "@/lib/sql-table"
 import { warmTypes } from "@/lib/type-check"
 import type { PageBlock, WriteBlock as CodeBlock } from "@/lessons/types"
 import { cn } from "@/lib/utils"
@@ -283,7 +284,7 @@ export function WriteBlock({
             {lang !== "sql" ? t.yours : block.sim ? t.afterYours : t.rowsYours}
           </Label>
           {grade.table ? (
-            <Rows rows={grade.table} />
+            <Rows rows={grade.table} outcomes={block.outcomes} />
           ) : (
             grade.logs.map((l, i) => (
               <p
@@ -332,7 +333,7 @@ export function WriteBlock({
       </Label>
       {lang === "sql" ? (
         <div aria-live="polite">
-          <Rows rows={program.expected} />
+          <Rows rows={program.expected} outcomes={block.outcomes} />
         </div>
       ) : (
         <p
@@ -484,12 +485,15 @@ export function WriteBlock({
                         <Label>
                           {program.sim ? t.afterYours : t.rowsYours}
                         </Label>
-                        <Rows rows={note.table} />
+                        <Rows rows={note.table} outcomes={block.outcomes} />
                         <div className="h-3" />
                         <Label>
                           {program.sim ? t.afterShould : t.rowsShould}
                         </Label>
-                        <Rows rows={program.cases![note.at].expected} />
+                        <Rows
+                          rows={program.cases![note.at].expected}
+                          outcomes={block.outcomes}
+                        />
                       </div>
                     )}
                   </Fragment>
@@ -524,12 +528,30 @@ export function WriteBlock({
 }
 
 // Rows in a frame of their own, so it's clear where a wide table is cut off.
-const Rows = ({ rows }: Pick<ComponentProps<typeof RowsTable>, "rows">) => (
-  <RowsTable
-    rows={rows}
-    className="rounded-lg bg-card ring-1 ring-foreground/10"
-  />
-)
+function Rows({
+  rows,
+  outcomes = [],
+}: Pick<ComponentProps<typeof RowsTable>, "rows"> & Pick<Block, "outcomes">) {
+  const t = useUi().write
+  const table = typeof rows === "string" ? readTable(rows) : rows
+  // What was tried afterwards is in English in the lesson, and so is how it went.
+  const said =
+    table.columns.join() === "what,result"
+      ? {
+          columns: [t.tried, t.result],
+          rows: table.rows.map(([what, result], i) => [
+            outcomes.at(i) ?? what,
+            t.outcomes[result ?? ""] ?? result,
+          ]),
+        }
+      : table
+  return (
+    <RowsTable
+      rows={said}
+      className="rounded-lg bg-card ring-1 ring-foreground/10"
+    />
+  )
+}
 
 // What the learner's `?` stand for, like a text someone typed in a search box.
 function Values({ values }: { values: readonly (string | number)[] }) {

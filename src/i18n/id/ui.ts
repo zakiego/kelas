@@ -279,6 +279,16 @@ export const ui: Ui = {
     rowOrder: "Barisnya sudah benar, tapi urutannya beda",
     unfinished:
       "BEGIN-nya tidak pernah diikuti COMMIT, jadi database membuang semua perubahannya",
+    apart:
+      "Barisnya sudah benar, tapi listrik masih bisa mati di antara perubahannya. Masukkan ke dalam satu transaction",
+    tried: "Yang dicoba",
+    result: "Hasil",
+    outcomes: {
+      done: "berhasil",
+      refused: "ditolak",
+      nothing: "kosong",
+      "nothing changed": "tidak ada yang berubah",
+    },
     alsoRows: (when) =>
       `Dengan baris ini sudah benar, tapi tidak kalau ${when}`,
     alsoRowsError: (when, error) =>
