@@ -256,7 +256,7 @@ func main() {
         body: "Dua petugas menghitung pengunjung di satu papan tulis. Keduanya membaca 7. Keduanya menambah satu. Keduanya menulis 8, dan satu pengunjung hilang. Itulah data race: dua goroutine memakai variabel yang sama, minimal satu mengubahnya, dan tidak ada yang mengatur siapa duluan. Di browser ini goroutine bergantian, jadi race sering tidak kelihatan. Ini hasilnya di komputer biasa untuk 1.000 pengunjung, dijalankan tiga kali.",
         code: `visitors := 0
 var wg sync.WaitGroup
-for range 1000 {
+for range 1000 { // 1.000 kali
 	wg.Go(func() { visitors++ }) // baca, tambah, tulis
 }
 wg.Wait()
@@ -267,7 +267,7 @@ fmt.Println(visitors)
       },
       {
         title: "Kapurnya cuma satu",
-        body: "Beri mereka satu kapur saja, dan cuma yang memegangnya yang boleh memakai papan. Itulah `sync.Mutex`: `Lock` mengambil kapurnya dan `Unlock` mengembalikannya. Dengan `defer` kapurnya kembali, bagaimana pun function-nya selesai. Untuk menemukan race, pakai `go run -race` atau `go test -race`. Dia menyebutkan barisnya, tapi cuma untuk kode yang benar-benar jalan.",
+        body: "Beri mereka satu kapur saja, dan cuma yang memegangnya yang boleh memakai papan. Itulah `sync.Mutex`: `Lock` mengambil kapurnya dan `Unlock` mengembalikannya. Dengan `defer` kapurnya kembali, bagaimanapun function-nya selesai. Untuk menemukan race, pakai `go run -race` atau `go test -race`. Dia menyebutkan barisnya, tapi cuma untuk kode yang benar-benar jalan.",
         code: `type Counter struct {
 	mu sync.Mutex // menjaga n
 	n  int
@@ -292,6 +292,8 @@ func (c *Counter) Add() {
           "semua orang membayar dua kali",
           "bunyi bip-nya melihat apakah ada yang memegang kunci",
         ],
+        needs:
+          "Di sini tidak ada yang hilang, tapi kamu melihat sum sebelum memegang kuncinya. Di server, orang lain bisa sedang mengubahnya saat itu juga, dan itu race juga. Ambil kuncinya dulu",
         hints: [
           "Dari membaca sampai menulis, tidak boleh ada orang lain di kasir itu. Jadi satu kunci untuk keduanya",
           "Kapurnya sudah ada: t.mu. Ambil sebelum kamu membaca. Kata apa yang mengembalikannya di akhir, lewat jalan mana pun function-nya selesai?",
@@ -367,13 +369,13 @@ func (c *Counter) Add() {
         title: "Dibagi dua",
         prompt:
           "Biarkan sebuah goroutine menjumlahkan separuh pertama `nums` sementara `main` menjumlahkan separuh kedua. `sum` sudah ada. Cetak gabungan kedua jumlahnya",
-        cases: ["banyaknya ganjil"],
+        cases: ["banyaknya ganjil", "menjumlahkan separuhnya butuh satu detik"],
         needs:
-          "Jumlahnya benar. Sekarang biarkan sebuah goroutine mengerjakan separuh pertama",
+          "Jumlahnya benar. Sekarang biarkan sebuah goroutine mengerjakan separuh pertama, dan menyerahkan jumlahnya lewat channel. Tidur sebentar atau mengecek berulang-ulang bukan cara menunggu: di server, dua goroutine di satu variabel itu race",
         hints: [
           "Goroutine-nya harus menyampaikan jawabannya ke main dengan suatu cara",
           "Buat channel untuk satu angka. Goroutine-nya mengirim jumlahnya ke situ, dan main mengambilnya setelah separuhnya sendiri selesai",
-          "ch := make(chan int), lalu go func() { ch <- sum(nums[:half]) }(). Di akhir, cetak <-ch + sum(nums[half:])",
+          "ch := make(chan int), lalu go func() { ch <- sum(nums[:half]) }(). Lalu second := sum(nums[half:]), dan di akhir cetak <-ch + second",
         ],
       },
       {
@@ -382,7 +384,7 @@ func (c *Counter) Add() {
           "Tanyakan harga ke semua `shops` bersamaan lewat `ask`, dan cetak yang terendah. Waktunya paling lama sama dengan toko yang paling lambat, yaitu 6 detik",
         cases: ["tokonya cuma satu"],
         needs:
-          "Harganya benar di sini, karena goroutine di browser ini bergantian. Di server mereka mengubah satu variabel di saat yang sama, dan itu race. Kirim tiap harga lewat channel",
+          "Harganya benar di sini, karena goroutine di browser ini bergantian. Di server mereka mengubah satu variabel di saat yang sama, dan itu race. Kirim tiap harga lewat channel, dan jangan menebak berapa lama mereka butuh",
         hints: [
           "Mulai semuanya dulu, baru setelah itu ambil jawabannya",
           "Jawaban yang datang sebanyak tokonya, dengan urutan apa saja. Kamu tidak perlu tahu siapa yang mengirim yang mana",
@@ -432,6 +434,8 @@ func main() {
         prompt:
           "Tulis `countdown`. Dia mengembalikan channel berisi angka dari `n` turun sampai 1, satu per satu, lalu tidak ada lagi",
         cases: ["mulainya dari 0"],
+        needs:
+          "Di sini angkanya keluar berurutan, karena goroutine di browser ini bergantian. Dengan satu goroutine untuk tiap angka, tidak ada yang mengatur siapa duluan. Biarkan satu goroutine mengirim semuanya",
         hints: [
           "Yang mengisi channel-nya tidak boleh sama dengan yang mengembalikannya, atau dia menunggu selamanya",
           "Buat channel-nya, mulai goroutine yang mengirim, dan langsung kembalikan channel-nya. Dari mana loop di main tahu sudah selesai?",
@@ -579,6 +583,7 @@ wg.Wait() // 9 tugas masing-masing sedetik, selesai dalam 3 detik`,
 }
 
 func main() {
+	// Kalau angkanya ada di n: time.Duration(n) * time.Second.
 	// Background tidak pernah berbunyi. Yang ini berbunyi setelah 2 detik, atau
 	// saat kamu memanggil cancel. Selalu defer, atau jamnya jalan terus.
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
@@ -716,7 +721,8 @@ func main() {
 func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /hello/{name}", hello)
-	// Server sungguhan: log.Fatal(http.ListenAndServe(":8080", mux))
+	// Server sungguhan, dengan ReadHeaderTimeout di http.Server untuk pengunjung yang lambat:
+	// log.Fatal(http.ListenAndServe(":8080", mux))
 
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest("GET", "/hello/ana", nil))

@@ -75,6 +75,7 @@ const answers = {
       ),
     ],
     wrong: [
+      "func (t *Till) Pay(amount int) {\n\tif t.sum < 0 {\n\t\treturn\n\t}\n\tt.mu.Lock()\n\tdefer t.mu.Unlock()\n\tsum := t.sum\n\tbeep()\n\tt.sum = sum + amount\n}",
       "func (t *Till) Pay(amount int) {\n\tbeep()\n\tt.sum += amount\n}",
       "func (t *Till) Pay(amount int) {\n\tt.sum += amount\n\tbeep()\n}",
       "func (t *Till) Pay(amount int) {\n\tvar mu sync.Mutex\n\tmu.Lock()\n\tdefer mu.Unlock()\n\tbeep()\n\tt.sum += amount\n}",
@@ -101,11 +102,13 @@ const answers = {
   "channels step 3": {
     right: [
       "var first int\nvar wg sync.WaitGroup\nwg.Go(func() { first = sum(nums[:half]) })\nsecond := sum(nums[half:])\nwg.Wait()\nfmt.Println(first + second)",
-      "ch := make(chan int)\ngo func() {\n\tch <- sum(nums[:half])\n}()\nfirst, second := <-ch, sum(nums[half:])\nfmt.Println(first + second)",
       "ch := make(chan int, 1)\ngo func(part []int) { ch <- sum(part) }(nums[:half])\nfmt.Println(sum(nums[half:]) + <-ch)",
       "first := 0\nvar wg sync.WaitGroup\nwg.Add(1)\ngo func() {\n\tdefer wg.Done()\n\tfirst = sum(nums[:half])\n}()\nsecond := sum(nums[half:])\nwg.Wait()\nfmt.Println(first + second)",
     ],
     wrong: [
+      "ch := make(chan int)\ngo func() {\n\tch <- sum(nums[:half])\n}()\nfirst, second := <-ch, sum(nums[half:])\nfmt.Println(first + second)",
+      "first := 0\ngo func() { first = sum(nums[:half]) }()\nsecond := sum(nums[half:])\ntime.Sleep(time.Second)\nfmt.Println(first + second)",
+      "first := 0\ngo func() { first = sum(nums[:half]) }()\nfor first == 0 {\n\ttime.Sleep(time.Millisecond)\n}\nfmt.Println(first + sum(nums[half:]))",
       "fmt.Println(sum(nums[:half]) + sum(nums[half:]))",
       "ch := make(chan int)\nch <- sum(nums[:half])\nfmt.Println(<-ch + sum(nums[half:]))",
       "first := 0\ngo func() { first = sum(nums[:half]) }()\nfmt.Println(first + sum(nums[half:]))",
@@ -121,6 +124,7 @@ const answers = {
       "ch := make(chan int, len(shops))\nfor _, s := range shops {\n\tgo func() { ch <- ask(s) }()\n}\nvar lowest int\nfor i := range shops {\n\tif p := <-ch; i == 0 || p < lowest {\n\t\tlowest = p\n\t}\n}\nfmt.Println(lowest)",
     ],
     wrong: [
+      "prices := make([]int, len(shops))\nfor i, s := range shops {\n\tgo func() { prices[i] = ask(s) }()\n}\ntime.Sleep(6100 * time.Millisecond)\nfmt.Println(slices.Min(prices))",
       "lowest := 1000\nvar wg sync.WaitGroup\nfor _, shop := range shops {\n\twg.Go(func() {\n\t\tif p := ask(shop); p < lowest {\n\t\t\tlowest = p\n\t\t}\n\t})\n}\nwg.Wait()\nfmt.Println(lowest)",
       "var prices []int\nvar wg sync.WaitGroup\nfor _, shop := range shops {\n\twg.Go(func() { prices = append(prices, ask(shop)) })\n}\nwg.Wait()\nfmt.Println(slices.Min(prices))",
       "lowest := ask(shops[0])\nfor _, s := range shops[1:] {\n\tlowest = min(lowest, ask(s))\n}\nfmt.Println(lowest)",
@@ -132,10 +136,13 @@ const answers = {
   },
   "close step 2": {
     right: [
+      "func countdown(n int) <-chan int {\n\tch := make(chan int)\n\tsend := func() {\n\t\tfor i := range n {\n\t\t\tch <- n - i\n\t\t}\n\t\tclose(ch)\n\t}\n\tgo send()\n\treturn ch\n}",
       "func countdown(n int) <-chan int {\n\tch := make(chan int)\n\tgo func() {\n\t\tfor i := n; i >= 1; i-- {\n\t\t\tch <- i\n\t\t}\n\t\tclose(ch)\n\t}()\n\treturn ch\n}",
       "func countdown(n int) chan int {\n\tch := make(chan int, n)\n\tfor i := n; i > 0; i-- {\n\t\tch <- i\n\t}\n\tclose(ch)\n\treturn ch\n}",
     ],
     wrong: [
+      "func countdown(n int) <-chan int {\n\tch := make(chan int)\n\tvar wg sync.WaitGroup\n\tfor i := n; i > 0; i-- {\n\t\twg.Go(func() { ch <- i })\n\t}\n\tgo func() {\n\t\twg.Wait()\n\t\tclose(ch)\n\t}()\n\treturn ch\n}",
+      "func countdown(n int) <-chan int {\n\tch := make(chan int)\n\tfor i := n; i > 0; i-- {\n\t\tnum := i\n\t\tgo func() { ch <- num }()\n\t}\n\tgo func() {\n\t\ttime.Sleep(time.Second)\n\t\tclose(ch)\n\t}()\n\treturn ch\n}",
       "func countdown(n int) <-chan int {\n\tch := make(chan int)\n\tgo func() {\n\t\tfor i := n; i > 0; i-- {\n\t\t\tch <- i\n\t\t}\n\t}()\n\treturn ch\n}",
       "func countdown(n int) <-chan int {\n\tch := make(chan int)\n\tfor i := n; i > 0; i-- {\n\t\tch <- i\n\t}\n\tclose(ch)\n\treturn ch\n}",
       "func countdown(n int) <-chan int {\n\tch := make(chan int)\n\tgo func() {\n\t\tfor i := n; i > 0; i-- {\n\t\t\tch <- i\n\t\t}\n\t}()\n\tclose(ch)\n\treturn ch\n}",
@@ -172,6 +179,7 @@ const answers = {
       'timer := time.NewTimer(2 * time.Second)\ndefer timer.Stop()\nselect {\ncase answer, ok := <-ch:\n\tfmt.Println(answer)\n\t_ = ok\ncase <-timer.C:\n\tfmt.Println("too slow")\n}',
     ],
     wrong: [
+      'time.Sleep(2 * time.Second)\nselect {\ncase a := <-ch:\n\tfmt.Println(a)\ndefault:\n\tfmt.Println("too slow")\n}',
       'select {\ncase w := <-ch:\n\tfmt.Println(w)\ncase <-time.After(4 * time.Second):\n\tfmt.Println("too slow")\n}',
       "fmt.Println(<-ch)",
       'select {\ncase w := <-ch:\n\tfmt.Println(w)\ndefault:\n\tfmt.Println("too slow")\n}',
@@ -305,10 +313,13 @@ const answers = {
   },
   "json step 5": {
     right: [
+      'func add(w http.ResponseWriter, r *http.Request) {\n\tvar b Book\n\tmu.Lock()\n\tdefer mu.Unlock()\n\tif json.NewDecoder(r.Body).Decode(&b) != nil || b.Title == "" {\n\t\thttp.Error(w, "bad", http.StatusBadRequest)\n\t\treturn\n\t}\n\tbooks = append(books, b)\n\tw.WriteHeader(http.StatusCreated)\n}',
+      'func add(w http.ResponseWriter, r *http.Request) {\n\tvar b Book\n\terr := json.NewDecoder(r.Body).Decode(&b)\n\tmu.Lock()\n\tif err != nil || b.Title == "" {\n\t\tmu.Unlock()\n\t\thttp.Error(w, "bad", http.StatusBadRequest)\n\t\treturn\n\t}\n\tbooks = append(books, b)\n\tmu.Unlock()\n\tw.WriteHeader(http.StatusCreated)\n}',
       'func add(w http.ResponseWriter, r *http.Request) {\n\tvar b Book\n\terr := json.NewDecoder(r.Body).Decode(&b)\n\tif err != nil || b.Title == "" {\n\t\thttp.Error(w, "bad book", http.StatusBadRequest)\n\t\treturn\n\t}\n\tmu.Lock()\n\tdefer mu.Unlock()\n\tbooks = append(books, b)\n\tw.WriteHeader(http.StatusCreated)\n\tfmt.Fprintln(w, "added")\n}',
       "func add(w http.ResponseWriter, r *http.Request) {\n\tb := new(Book)\n\tif json.NewDecoder(r.Body).Decode(b) != nil || len(b.Title) == 0 {\n\t\tw.WriteHeader(400)\n\t\treturn\n\t}\n\tmu.Lock()\n\tbooks = append(books, *b)\n\tmu.Unlock()\n\tw.WriteHeader(201)\n}",
     ],
     wrong: [
+      'func add(w http.ResponseWriter, r *http.Request) {\n\tvar b Book\n\tmu.Lock()\n\terr := json.NewDecoder(r.Body).Decode(&b)\n\tmu.Unlock()\n\tif err != nil || b.Title == "" {\n\t\thttp.Error(w, "bad", http.StatusBadRequest)\n\t\treturn\n\t}\n\tbooks = append(books, b)\n\tw.WriteHeader(http.StatusCreated)\n}',
       'func add(w http.ResponseWriter, r *http.Request) {\n\tvar b Book\n\tif err := json.NewDecoder(r.Body).Decode(&b); err != nil || b.Title == "" {\n\t\thttp.Error(w, "bad book", http.StatusBadRequest)\n\t\treturn\n\t}\n\tmu.Lock()\n\tmu.Unlock()\n\tbooks = append(books, b)\n\tw.WriteHeader(http.StatusCreated)\n}',
       'func add(w http.ResponseWriter, r *http.Request) {\n\tvar b Book\n\tif err := json.NewDecoder(r.Body).Decode(&b); err != nil {\n\t\thttp.Error(w, "bad book", http.StatusBadRequest)\n\t\treturn\n\t}\n\tmu.Lock()\n\tdefer mu.Unlock()\n\tbooks = append(books, b)\n\tw.WriteHeader(http.StatusCreated)\n}',
       'func add(w http.ResponseWriter, r *http.Request) {\n\tvar b Book\n\tif err := json.NewDecoder(r.Body).Decode(b); err != nil {\n\t\thttp.Error(w, "bad book", http.StatusBadRequest)\n\t\treturn\n\t}\n\tmu.Lock()\n\tdefer mu.Unlock()\n\tbooks = append(books, b)\n\tw.WriteHeader(http.StatusCreated)\n}',

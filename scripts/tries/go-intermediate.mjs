@@ -341,9 +341,10 @@ const answers = {
     right: [
       "func visit(room string) error {\n\terr := open(room)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer func() { shut(room) }()\n\treturn search(room)\n}",
       "func visit(room string) (err error) {\n\tif err = open(room); err != nil {\n\t\treturn\n\t}\n\tdefer shut(room)\n\terr = search(room)\n\treturn\n}",
-      "func visit(room string) error {\n\tif err := open(room); err != nil {\n\t\treturn err\n\t}\n\terr := search(room)\n\tshut(room)\n\treturn err\n}",
     ],
     wrong: [
+      "func visit(room string) error {\n\tif err := open(room); err != nil {\n\t\treturn err\n\t}\n\terr := search(room)\n\tshut(room)\n\treturn err\n}",
+      "func visit(room string) error {\n\tif err := open(room); err != nil {\n\t\treturn err\n\t}\n\terr := search(room)\n\tdefer shut(room)\n\treturn err\n}",
       "func visit(room string) error {\n\tdefer shut(room)\n\tif err := open(room); err != nil {\n\t\treturn err\n\t}\n\treturn search(room)\n}",
       "func visit(room string) error {\n\tif err := open(room); err != nil {\n\t\treturn err\n\t}\n\treturn search(room)\n\tshut(room)\n}",
       "func visit(room string) error {\n\topen(room)\n\tdefer shut(room)\n\treturn search(room)\n}",
@@ -372,6 +373,7 @@ const answers = {
       'if errors.Is(err, ErrSoldOut) {\n\tfmt.Println("Try again tomorrow")\n\treturn\n}\nif err != nil {\n\tfmt.Println("Call us")\n\treturn\n}\nfmt.Println("Coming up")',
     ],
     wrong: [
+      'if err == nil {\n\tfmt.Println("Coming up")\n} else if strings.Contains(err.Error(), "sold out") {\n\tfmt.Println("Try again tomorrow")\n} else {\n\tfmt.Println("Call us")\n}',
       'if err == nil {\n\tfmt.Println("Coming up")\n} else if err == ErrSoldOut {\n\tfmt.Println("Try again tomorrow")\n} else {\n\tfmt.Println("Call us")\n}',
       'switch err {\ncase nil:\n\tfmt.Println("Coming up")\ncase ErrSoldOut:\n\tfmt.Println("Try again tomorrow")\ndefault:\n\tfmt.Println("Call us")\n}',
       'if err != nil {\n\tfmt.Println("Call us")\n} else if errors.Is(err, ErrSoldOut) {\n\tfmt.Println("Try again tomorrow")\n} else {\n\tfmt.Println("Coming up")\n}',
@@ -414,6 +416,7 @@ const answers = {
       "type Lock struct{ code int }\n\nfunc New(code int) *Lock {\n\tvar l Lock\n\tl.code = code\n\treturn &l\n}\n\nfunc (l *Lock) Open(code int) bool {\n\tif l.code == code {\n\t\treturn true\n\t}\n\treturn false\n}",
     ],
     wrong: [
+      "type Lock struct{ code int }\n\nfunc New(code int) *Lock { return &Lock{code} }\n\nfunc (l *Lock) Open(code int) bool { return l.code == code }\n\nfunc (l *Lock) Code() int { return l.code }",
       "type Lock struct {\n\tCode int\n}\n\nfunc New(code int) *Lock {\n\treturn &Lock{Code: code}\n}\n\nfunc (l *Lock) Open(code int) bool {\n\treturn code == l.Code\n}",
       "type Lock struct {\n\tcode int\n}\n\nfunc new(code int) *Lock {\n\treturn &Lock{code: code}\n}\n\nfunc (l *Lock) Open(code int) bool {\n\treturn code == l.code\n}",
       "type Lock struct {\n\tcode int\n}\n\nfunc New(code int) *Lock {\n\treturn &Lock{code: code}\n}\n\nfunc (l *Lock) open(code int) bool {\n\treturn code == l.code\n}",

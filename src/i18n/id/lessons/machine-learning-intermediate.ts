@@ -586,7 +586,7 @@ export const intermediate: Pick<
           },
           {
             text: "Garis lurus untuk harga yang naik, lalu turun lagi",
-            why: "Diputar bagaimana pun kenopnya, garis lurus tidak bisa menekuk. Latihan lebih lama tidak mengubah itu",
+            why: "Diputar bagaimanapun kenopnya, garis lurus tidak bisa menekuk. Latihan lebih lama tidak mengubah itu",
           },
           {
             text: "Pohon yang kebanyakan kelompok akhirnya berisi satu orang",
