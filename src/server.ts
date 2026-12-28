@@ -1,14 +1,16 @@
 import { env } from "cloudflare:workers"
 import handler from "@tanstack/react-start/server-entry"
 import { oldPage } from "@/lib/old-site"
+import { NONCE, policy } from "@/lib/policy"
 
 // The one frame in the app holds a learner's page, and it's made by the app itself. So
 // no frame may ever go to an address, whatever is in it.
-function withPolicy(answer: Response) {
+function withPolicy(answer: Response, nonce: string) {
   if (!answer.headers.get("content-type")?.startsWith("text/html"))
     return answer
   const headers = new Headers(answer.headers)
   headers.append("content-security-policy", "frame-src 'none'")
+  headers.append("content-security-policy-report-only", policy(nonce))
   return new Response(answer.body, {
     status: answer.status,
     statusText: answer.statusText,
@@ -48,6 +50,12 @@ export default {
         headers: { "cache-control": "no-store" },
       })
     }
-    return withPolicy(await handler.fetch(request))
+    const nonce = btoa(
+      String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))
+    )
+    const headers = new Headers(request.headers)
+    headers.set(NONCE, nonce)
+    const answer = await handler.fetch(new Request(request, { headers }))
+    return withPolicy(answer, nonce)
   },
 }

@@ -294,6 +294,14 @@ solution: "Cache-Control: max-age=31536000",
 expected: "The next day: copy",
 ```
 
+### What a page may load
+
+`src/lib/policy.ts` is the Content-Security-Policy of the app: its own files, inline scripts with the nonce of that answer, workers, and pictures of accounts. Only `frame-src 'none'` is switched on. The rest is `Content-Security-Policy-Report-Only`, so nothing is blocked, and what would be is in the Worker's logs as "policy report".
+
+- An inline script goes through `<ScriptOnce>`, which puts the nonce on it. One without it would be blocked.
+- A new address in a page, like another place for pictures, has to be in the list.
+- `'unsafe-eval'` is there because the workers for JavaScript and React steps are made from a blob and a data address. Those get the page's rules, and they run what learners write. Before the policy is switched on, give them a file with rules of its own, and take it out.
+
 ## Lazy imports
 
 A release renames the files in `/assets/`, and Safari never tries a failed `import()` again until the page reloads. So every lazy import in the browser can fail, and that failure is the app's, never the learner's:
