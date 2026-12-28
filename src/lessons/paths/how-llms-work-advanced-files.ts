@@ -1,0 +1,92 @@
+// The tiny transformer of How LLMs work Advanced. We trained it ourselves, on 192,000
+// made-up lists like "hat red . cup blue . cup blue .", with 2 to 4 things in random
+// colors and four things that come up again. docs/CURRICULUM.md says how. The numbers are
+// squeezed to 87 steps for each table, and it still gets 900 of 900 lists right that it was never trained on.
+// Change something here, and run every step again.
+
+export const WEIGHTS = `import numpy as np
+
+# 4,864 numbers, learned from made-up lists. You don't have to read this file.
+WORDS = ". red blue green black hat cup kite ball".split()
+
+# A table on each line: rows, columns, what one step is worth, and a letter a number.
+LINES = """
+9 16 0.0582 A[=BB_@Q>YIP[ALL3UGUUV^]TC_}QZZo=uSR6QE:bQBCE>IV?U2oXn=b[9H?,YCNeP6KBlKZt;OIER[udBHZ]7fQyiQd?GE9STW[]<RoEN>EXPSb]KeURjGbALSIFz_9PZW2]NTKOKFSaW.2
+24 16 0.0577 ]<FikE^GWQNTxQH=KfUTcEZ>SVhC9ZSQTOHHcPAmNd|CM53cc[NZ=NCDenVZeQ6h<RM_<WQNWMRQMRQLH<R,A@MMETaTlQ^wP^UH7ei[_nQRCSW9]HlhMUI=P8mZ@GE8M@XSWXH;CdQW;_>[YTNH;TpR9QUMQ^1TO_dQXN:NR0wKRbAFHZIILPkJGXSL0WZCeAf?ZRY<=OaHuMfE_kOH<R#JNRqgCD?XJUDOLVcIN^TH3]W>c/gOVWYRLENPOOA8dFR|HA3K@DhVP[XYAV@K9arQBbLQOSeHI>OSeSQQcZA9[RIGNKQiBQVCKNgAP@[cYQDKY;Q;0VSe_YOLHcU>f^tcRKa2XbPWTSTYIzcY[H[UgFDUBSHTUWyh{FYQs1]P
+16 16 0.0202 pQQPHEWCPGJBX@=R?GM=bPMcXf;e>h[EbMYJRDURN]_5c%,FNVQ[]ELE]RYQHRNWn?LALYjhM*_Be/Nj=XUHkN_EZoVIieREGO<5_SL=TjF9O;ABZNLOV]W[PP0J7HXAI[N]QPFSVOTP@GNFgOG:JA[T3]#H;SaOq<nab1riX8FjD_LLSeIaTK8>e^KGGQTC_VHWFRXY]7[PI;WaB^MA@W:dWWTAh8NYGL?AThW?BJcEXM_nKPb_IDGbe>eS?hNO
+16 16 0.0204 LNLLSVLSZ^XMM@IHR^OeKDKHEWDbLQgUlM^jKVcWYaQK@]NEZR??HQXLVF^CK>IWaFWCGEWP4MBVRPMTcOO]QEcI9o=7]:AECV]J_C^FdGZWdZPMTmYnT<6EbUZUYE;BI[>-PbR<HSlLcMIe)gHVR]#,ZdUYEeR>oY@A>[LIQ[T9b(CL>R=?Vi<BMgQPMVeVOMSY=GQ^EJ/i+gb93D]lIfH^Wl4AUAF0XDGYMPW8TWm?b25[CW^T4ZB[Z+_WJJLY
+16 16 0.0139 A]0EO/s:Fp;]9H<oLZe=^qHBT:m0h]KhjOAQJ3Z15qSN5[KVfLD#LFSPPQZBP@eEPNDMHcDbXAXHXGLGBhS_rl]DrgK_aTI/@eM]IQV[GPKF9dDiZIh425pbXLTLc]QDUEKV?F3PTSS_EJO|9FLcNQt]]NKPW?_I7NUbj_FNPN^ab]0FBJB^HERYQGV6<HOc<UT@VH^5e]MN]Y?ZCRc:ylx#@sNK42^Fs7V>EPVSiZDMZEN[sGoCGQLh^PK_IIHA
+16 16 0.0174 KEOWDbcIS<o7SZ:mDFVSTJR[[]>YIAMKSi^R_NZGPT_-X<XbBd7Ig7JHMACTIN}<TXWMkfkGLOFII9ZOQXXPb]fMCOP1U6_EbjX[XVAX^mFlDN?XLiNPV7AQG?[8q]XEJGcTULJUOMHY@<5_Th=Tj=YXMlYTCt^K[KWNPaNNNPSFQDYOMQ]VdCVGMKXL4DFYbEd_XRRP@YLVA79iSD^KJKSLOPBEFLRlCMJOK^QSYRbXWSNBQMGGGDGJT;E@tkhJ
+16 32 0.018 BOnFDLSHEODHlMVdZ=NNbcN]UTNVDL=GSSIMBAH[ZB[H:M5DFcPK?FCO?_UIa;bM?]M>RSTJWKR<pFjpGKQbOWSHO_wCcKBM^TWbZULSWPePmuWUPjgLEOeWS]@i_fAR@HiJOP]>GE9GRLZXR>KKPCGLE[RN:7FSiE4QWI6PG79XeXN2S[AVU.CSVFPWHXUWgcfUwS[KYLCIM7O;D[KERXVZRJmAOPF^V>jcgXCKELP[DRUCPQ4MKjPXLS[UGN?ZXQNdS<CNk_]SBJFY[[oYhH_VVS_WXODOHDPBKF?AK^1NM08L%JWaCNI8B/6BKNJGCO;xR[hnXPeTRJK?T?iYZ^HbPGYS;PtmaUbYIY5K@QRKRDAIQ_RLMTarNN8R7d:ZWcZSGWkVZ;Q[TFS}Jr?ONQFLO?I>MB^WTbYOKQaDfc]MrDN;GNR[P>LKG0KNHPWPZOKET7[RGSEQJSPPfWB^S9JgRtRONCkQe[EcoZcTqa[^<FhaQ]RQ[ZNfZHBdTaOU
+1 32 0.0116 CE@9SPHL+MCJ@+KK=@B%CH/B#5C0)>d,
+32 16 0.0152 h]ZM[JUEEChQ<JTJHSbL^NJXRNOZ<IGPabUb@KUYuV7ZjiJ:XcYJBUAI=ScSf=JFj7YUXRVddQ_J[QHLVhYWNLbOQRSGJSkNVI^TYfDdfUCaE:<uIXUXDK?E@gNNb:J_V7_HY^EQDOQWdA10UWV]Lc^NDMQKnHTJS8aVZF4A;>aMfFGBMMWTN@HLFb_O@CQd4T]=GGboQe0_XnQ?I_-gUJGVQcX+O^FqKDVgP=Sa^OBVPWcTV]FQrPOl?M+?l]]QWO>1H?8CWJNGE_cXdSaOqHJ3K@lY)VMSBCJK>efB?HT3hHBYQQ_R]MRbGV@KQWD<aUL>LRK=SMZP[FTMUg^[JDZJBYBHfRzLJ]fQW@WOMTZDcB[fd[W;^PFLKTgUZDaVZWNGPVLRQTaASCOGD_DHFFhM^_GNAZxhS#G@>7eV]V?fhQNQfWEH]Z3KYKe3QC?^RJy_SSJ?UOQWOHNaX_UPlUbT^JcFA7HDYG][J;^SAU6ZJ9LoIX[FLVRM:XZSUGSZ
+1 16 0.0101 SFXG>Me^BS5E}>ZJ
+16 16 0.0329 [Q;ZMLOGUJ=MfEAO;OX[L@c?GRbfRYEALUbSIYLc_PCMbGIGQSAY<?#QNOVZUUTY^PQLdWLR^]ILh@VJFTtKXbEUJV_P@^iQa^:QKXU]USGP[QUMQDXA9U,ND8@GFC08_G8hQIePJFU]UQBMSYKDKGW=YVRFMGLGT@MgSUOR61OZLWVSZRKJTKWJHYYSDTQORKJU[SMJb@@VaNFIGV_;PUDbURGLYGGPGS>PTK2RNTNWKSTQBIFSDIELJ9KSLZTV
+16 16 0.0279 ?WUIEHNPBCQPA^SQg_Y<QYONXUGGSG:AMYYH<NKa[TNKEPGEWKKPNNEYBE]N?XfXSZORNY]l>0<VFSRVHWj8RV%iQWTONHGI>[r;EWAPMJV_QWP]?LZGNKU@>DZM8VJEXUYDXeJUDUd[NT^[.EtGOOP:CLJKKA7IQK@OKX8QSjW5=UkdPSNPZTMQBU^aUWNRVS/cA?C>Qc[OPJWCM_CBOCYL]]ZSSTSVdX_Qo[}Wc?2ShHANMGYbHWIbPKGGUIFI
+16 16 0.0242 0hdTAjKvWYRBFDJScBNWP>OUH@?BJSPbp9JV)S3@_KOJEX=GZ<GIt8I@ULUHFLKPBA1_^evAOPQOATQQJ^KB]NZX^RS<WVEGKWBH2YM6XF[=JERS:XG^ajcIUWVSKMNEJj[PWJMaJRXICHU^SE[MPEDS]AWNQPHdDI4dC]jbVPLPbcT_d2#{;fCfOTYRLBWPLONR6XMTRaS^EWWGOVMQ_LlVJUTOEOFLLOJR<ePe:HBNKOMQNWU[CVPbLLMGVWRD
+16 16 0.0261 j6DPJ[ROPI_F_WQZ3saceEfCEZNRJOEJ7JQRXXj9?:V^IbBQZFPKOB5c_TLO@JVi:UmSGeZ8ONTs}:0ST]JV[>Jea^FN6HWNIcbTUFDSLg1HX=Q=R?fUm@?QJMIS4LGcaJXL]>HCMPSIPFBiQSG]KHMHY_cIX]D[RcUIWUFACTSKIKNWDWPVHMLU^JVYM_?KXHIVMOLScPI]WHF^M?KUT=ZW_MPSdTDbGKSVJTUVXUVTSQKGQJS@B_YOJ@KFNKIU
+16 32 0.0363 MWaS6O>>U?SHTDWO]]YJWG?WEBZXGVS[VXVcLMFM^SYTSnSa4URRi]VNId_Me[ZOKNRaJPwr^DG=bfLQVYKM_V=W?NZUWbSBOIS@_O_W^QNYbbEZPRMUYTKFK^UIQ[PMQFYIUNU}SGkKTLZIP[I@aIFFFVWFKWMUXWLmVao?aKXIUaRR]EROYdJROCOWOSLFZQU:^IUVIN{TbdUCXRVS??PVQPWDI7U[LIALMUDQPSJFCEFQGQEK#@ENKHJS]TSTTY_5IJfU[DNTGXOaSZHFZBQTHSKNMS_ODURKFZADGOM:WS[M7RRZCDPRYVKWeRSEIJD[YRdL]IMd[UKQeK]Ef[GUEBMRGgVc;U8GYXfQLH*P;QYMJNKCDSQNIL:aP@MPQP^7M@R+BcA7LMJHPQUOG>JTNJQ[OZ?DAPSS_DGRMP?fOVBRbQ^JHS^ZKVOWEIShRZNgZGBQNU[YN=H_SRTUj]YPPPU^O>YTKCW<NKULOJJTRHPWUKLLHEDNWKLGKQSO
+1 32 0.011 @<>4N>S#b6HF>cWuPARDZxE?f9<?92/D
+32 16 0.0379 QOP^MHPNLERDLHNYKQSTSNVTHHGGTVOUPLRFIVSYN[KYUYS@OOZT=IER%YSPfjYJbJ^C[VFPKWTQMPTOGB@NMGMZULLYGRPUOhbKGbRLB[QMlIUKFfVTp7WIMBOS#XWH[WOIW[MLPEZKPMXLTK[QXYKOQQVQ=ER]HNPiMC_TVB;:]MDhkI^I_jdGUUYXC8NeHKCJQNPOZKOWTNQULTCIQDG[pJHETMTFCLGQNJORLH[RRWWXQaUKU[THM<ZGYUQCH>4CMW[LTFYQSd_JLSMLJPYVUMIPXZQGNMMUSGPUSSH[JOIRMJJNOSLLLOZVIII[cRSMZN1PJ<d62bhKTWUOMO>K;OWJZXZGYIbWNONSD]RKPIIePRRSQOTUVIGPUZPMKHPRMMFGINZUFIG^U?MKM[RSLJWPRTUUKLSYRQbT[LFRVWHQMQPSZMYN[CJHSMGRJBGORRWDQIZVIUIWRLZ]UKeF@NDO@_dXTXZRUWQOTOMIZNOIWKYIaZ]MZYJaPDOO
+1 16 0.0049 U^M<[WpN%4a:cOhJ
+16 9 0.0156 pnZYROH4T}[SlgHHMMVSGe]>:6TOKOQW<MTSVSKGa@I<DqKPQBUO@L=Jhdb5M;G8lW^YJEIDVgTT]9K62<UL^KcTT^i6E79_MPL:ERZTnbTTAZ_hQ@=GDC^rWhG6IBfUYRTOFLKB@@<?[hbi
+""".strip().split("\\n")
+INK = "#%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}~"
+
+def table(line):
+    rows, columns, step, letters = line.split(" ")
+    numbers = np.array([INK.index(letter) - 43 for letter in letters])
+    return numbers.reshape(int(rows), int(columns)) * float(step)
+
+tables = [table(line) for line in LINES]
+NAMES = ["Q", "K", "V", "O", "W1", "start1", "W2", "start2"]
+
+WORD, PLACE = tables[0], tables[1]
+BLOCKS = [dict(zip(NAMES, tables[2:10])), dict(zip(NAMES, tables[10:18]))]
+OUT = tables[18]
+`
+
+// The same model with all its parts, for the lessons before the checkpoint.
+export const TINY = `import numpy as np
+from weights import WORDS, WORD, PLACE, BLOCKS, OUT
+
+def softmax(scores):
+    parts = np.exp(scores - scores.max(axis=-1, keepdims=True))
+    return parts / parts.sum(axis=-1, keepdims=True)
+
+def norm(x):
+    return x / np.sqrt(np.mean(x ** 2, axis=1, keepdims=True))
+
+# The shares of each of the two heads, and the mix they make.
+def look(x, block):
+    later = np.triu(np.ones((len(x), len(x))), 1)
+    shares, mixes = [], []
+    for head in [slice(0, 8), slice(8, 16)]:
+        Q, K, V = [x @ block[name][:, head] for name in "QKV"]
+        scores = np.where(later == 1, -np.inf, Q @ K.T / np.sqrt(8))
+        shares.append(softmax(scores))
+        mixes.append(shares[-1] @ V)
+    return shares, np.concatenate(mixes, axis=1) @ block["O"]
+
+def attention(x, block):
+    return look(x, block)[1]
+
+def network(x, block):
+    hidden = np.maximum(0, x @ block["W1"] + block["start1"])
+    return hidden @ block["W2"] + block["start2"]
+
+def numbers(text):
+    return np.array([WORDS.index(word) for word in text.split()])
+
+# Where every head of every block looks, for a text.
+def looks(text):
+    ids = numbers(text)
+    x = WORD[ids] + PLACE[: len(ids)]
+    seen = []
+    for block in BLOCKS:
+        shares, mix = look(norm(x), block)
+        seen.append(shares)
+        x = x + mix
+        x = x + network(norm(x), block)
+    return seen
+`
