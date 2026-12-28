@@ -622,3 +622,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Facts the drawings must keep: the tree is a real search tree. Smaller numbers are on the left at every fork, and 60 is found in three looks. The ladder at the castle is too short.
   - Old links with `?track=` go to the goal's page.
   - A reader who had never seen the app knew what to press on every page and what all five drawings mean. They took the lesson's name next to Continue for stray text, so "Next lesson" stands above it now.
+- 2026-12-28, Git scenes: five drawn scenes for Basic in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a pink workshop, in `jar-world.tsx`. The path's own hue is 337. A squirrel builds a little town on a table and keeps copies of it in jars. The town is the project, the table is the folder, a jar is a commit, a tray is the staging area, and a tag on a string is a branch. The tag you're on is dark, like in the drawing next to the terminal.
+  - A jar always holds the whole town, also the house nobody touched. That's the idea of the whole path, so never draw one with only what's new in it.
+  - Making a jar leaves the town on the table, and taking one back leaves the jar full. Nothing in the picture may look like it was moved away.
+  - The key stays in jar 2 until the end. What helps is another lock, never a cleaner jar.
+  - A fresh reader saw only the pictures and got the idea of all five. After that half a bridge became half a wall of bricks, because nobody could tell what it was, jar 2 got a shelf of its own, and the raccoon holds his magnifier.
