@@ -83,6 +83,7 @@ export const ui: Ui = {
   notFound: {
     title: "Halaman tidak ditemukan",
     back: "Kembali ke pelajaran",
+    start: "Ke halaman depan",
   },
 
   loadFailed: {
