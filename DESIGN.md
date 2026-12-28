@@ -658,3 +658,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A yellow sign means the same moment told another way. Before that, readers thought the story went back in time.
   - Facts the drawings must keep: the jar holds what Budi paid, 20 or 40. The slip is crossed out only when somebody could see that it was done. However many rabbits come, no more get in than tokens dropped.
   - A fresh reader saw only the pictures and got five of six at once. After that the check mark for "done" fits its note, every cook has a pan, the riders carry their token, and one penguin writes the board again.
+- 2026-12-28, System design scenes for Advanced: five more at the fair, in `fair-split-scenes.tsx`. The agent's pick, not Zaki's.
+  - One idea each: twelve slips sorted into four books by two rules, a carousel from above whose riders walk on to the next database, two gates with a dead phone line, a clerk who's back and still buried in old knocks, and three stops that are turned around from the back.
+  - Facts the drawings must keep: which slip or key goes where is worked out by the code, with the rule from the lesson. Nine of twelve slips are for one show. Two of twelve keys move when the green one comes, and it gets all four of blue's when blue leaves. The clerk has 18 knocks from three visitors.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all five. After that every slip stays visible with only the red ones bright, a dashed place shows where blue was, the penguins at the gates hold their phones, one visitor goes past the barrier, and the jar has a lid.
+

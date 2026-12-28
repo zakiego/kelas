@@ -110,6 +110,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Deploys | How the web works Basic, Git Basic |
 | System design Basic | How the web works Basic, SQL Basic, Hash tables Basic |
 | System design Intermediate | System design Basic, JavaScript Intermediate |
+| System design Advanced | System design Intermediate |
 | Machine learning Basic | Python Basic or JavaScript Basic |
 | Machine learning Intermediate | Machine learning Basic, Python Intermediate |
 | LLMs Intermediate | JavaScript Intermediate, LLMs Basic |
@@ -859,15 +860,30 @@ What writing it showed, all the agent's picks:
 
 Sources: AWS on [at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html). Stripe on [idempotency](https://stripe.com/blog/idempotency). PostgreSQL's docs on [standby servers](https://www.postgresql.org/docs/current/warm-standby.html), for how far a copy is behind. Nishtala and others, [Scaling Memcache at Facebook](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf), NSDI 2013, for the stampede: letting one fetch took the peak from 17,000 to 1,300 questions a second. Discord on [asking once for many](https://discord.com/blog/how-discord-stores-trillions-of-messages). RFC 6585 for 429 and RFC 9110 for `Retry-After` and 503. [The Twelve-Factor App](https://12factor.net/processes) on sticky sessions.
 
-**Advanced.** After this you can name what each choice costs.
+**Advanced, live.** After this you can name what each choice costs, and read an outage well enough to change the design.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Split the data | A shard key decides everything | Pick one, and say what gets hard |
-| Move as little as you can | Consistent hashing moves few keys | Add a server |
-| When the network splits | You answer or you stay right, not both | Pick per feature |
-| Try again, gently | Retries can finish off a sick server | Add backoff and a breaker |
-| Checkpoint: the outage | | Read what happened and change the design |
+| Split the data | The key you split by decides what gets hard | Pick a key, and say which questions go to every database |
+| Move as little as you can | Consistent hashing moves few keys | Add a database, and say who gets what another one leaves behind |
+| When the network splits | Go on or stay right | Choose per feature, and find the way in between |
+| How many must agree | Every copy you wait for makes it safer and slower | Say what a quorum gives you, and what it doesn't |
+| Try again, gently | Retries can finish off a sick server | Get a system out of an overload that keeps itself going |
+| The slowest of many | One in a hundred is rare until you ask a hundred | Read p95, and say when to ask twice |
+| One app or many | You swap waiting for people for problems between machines | Say if cutting solves this problem |
+| Half done in two places | No transaction covers two services | Give every step a way back, and send a message for sure |
+| Checkpoint: the outage | | Explain 47 minutes, and change the design |
+
+What writing it showed, all the agent's picks:
+
+- Four lessons are new: how many copies must agree, the slowest of many, service borders, and one change over two services. Together they're where most of the cost of a big design sits.
+- CAP is taught as one question: the network is cut, do you go on or stop? "Pick two of three" is the wrong answer in a quiz.
+- The simulation shows an overload that keeps itself going after its cause is gone. Pausing longer doesn't fix it, letting fewer people in does. That's the heart of the level.
+- A senior reviewer found that the quorum lesson made two copies sound like enough for a paid seat. It isn't: two buyers can both write. The lesson says now that one copy has to decide who was first.
+- The limit in the checkpoint holds for an outage of 12 seconds. For minutes it doesn't, and the hint and the sample answer say so.
+- Essays accept both sides. The key points ask for a reason and a cost, never for a choice.
+
+Sources: DeCandia and others, [Dynamo](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf), SOSP 2007, for the ring, places many times on it, and R + W > N. Karger and others, Consistent hashing and random trees, STOC 1997. Brewer, [CAP twelve years later](https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/), and Abadi, Consistency tradeoffs in modern distributed database system design, IEEE Computer 2012. GitHub's [analysis of October 21, 2018](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/): 43 seconds, 24 hours and 11 minutes. Bronson and others, [Metastable failures](https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf), HotOS 2021. Google's SRE book on [cascading failures](https://sre.google/sre-book/addressing-cascading-failures/) (4 tries in 3 layers is 64). Brooker at AWS on [retries and jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) and on [budgets and breakers](https://brooker.co.za/blog/2022/02/28/retries.html). Dean and Barroso, The tail at scale, CACM 2013: 63 in 100. Fowler, [MicroservicePremium](https://martinfowler.com/bliki/MicroservicePremium.html). Garcia-Molina and Salem, Sagas, SIGMOD 1987.
 
 ### Docker and deploys (new)
 
@@ -1224,6 +1240,6 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic are live. Next: Git Intermediate.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Real Go.** Live. Next: the rest of Go Basic, Intermediate and Advanced.
-10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Advanced (Basic and Intermediate are live), Deploys.
+10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, Deploys. System design is live in all three levels.
 
 That's 25 paths and about 365 lessons with their checkpoints.
