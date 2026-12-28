@@ -90,7 +90,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | TypeScript Advanced | TypeScript Intermediate |
 | TypeScript Intermediate | TypeScript Basic, JavaScript Intermediate |
 | HTML and CSS Basic, How the web works Basic, Hashing Basic, SQL Basic, Git Basic | Nothing |
-| React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic |
+| React Basic | JavaScript Intermediate up to Take it apart, HTML and CSS Basic up to Every field has a label |
 | ui-sdk | React Basic |
 | Hashing Intermediate, Hash tables Basic, Algorithms Basic | JavaScript Basic |
 | Algorithms Intermediate | Algorithms Basic |
@@ -444,18 +444,31 @@ What writing it showed, all the agent's picks:
 - Two reviewers took it. A learner in Indonesian passed everything, and asked for better messages. A senior engineer found that changing state in place still passed, that random keys passed, and that the first version of the status was wrong. All of that is fixed.
 - Left for later: moving the focus when the row you were on disappears. It needs a ref, and that's Intermediate.
 
-**Intermediate.** After this you can load data and structure an app without fighting React.
+**Intermediate, live.** After this you can load data and structure an app that never shows an old or impossible screen.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Work it out, don't store it | Derived values don't need state | Remove state that can go wrong |
-| Talk to the outside | An effect keeps something outside React in step | Connect and disconnect |
-| You may not need it | Most effects are an event or a calculation | Delete two effects from a component |
-| Loading data | Loading, failed, empty and done are all screens | Show all four, and ignore a late answer |
-| Your own hook | A hook shares logic, not state | Pull `useSearch` out of a page |
-| Skip the middle | Context passes a value down without props | Share the theme |
-| Many ways to change | A reducer keeps the changes in one place | Turn five `useState` calls into one |
-| Checkpoint: the search page | | Build a search with every state |
+| Work it out, don't store it | What follows from other state isn't state | Remove state that can go wrong |
+| Reach the real tag | A ref is a pocket React doesn't look in | Put the cursor back where people expect it |
+| Stay in step with the outside | An effect plugs something in, and its cleanup pulls it out | Join and leave a chat |
+| What an effect reads | The list says what it reads, not when it runs | Fix a clock that stopped |
+| You may not need one | Most effects are a press or a calculation | Delete two effects from a page |
+| Waiting is a screen too | Loading, failed, empty and done are one state | Show all four, and try again |
+| The answer that came too late | The cleanup tells an old answer that nobody waits | Search without showing old results |
+| Your own hook | A hook shares code, not state | Write `useSaved` and `useLater` |
+| Skip the middle | Context is a radio, and props come first | Share who's signed in |
+| Say what happened | A reducer keeps every change in one place | Make a wrong state impossible |
+| Checkpoint: the library search | | Build a search that never lies |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons more than planned. Refs come before effects, because focus is the first thing people need them for. What an effect reads is where everybody gets stuck, so it isn't half a lesson anymore. And a late answer is an idea of its own, next to loading.
+- Wrong ideas it aims at: an effect is a lifecycle method, the list is a schedule, Strict Mode is broken, a hook shares its state, context is for everything, a reducer is the grown-up `useState`.
+- `useEffectEvent` is in, with its rules, because otherwise people silence the linter. Suspense and `use` wait for Advanced.
+- Effects that load data are taught to show what goes wrong, and the lesson says that in a real app a framework or a library does it.
+- Most steps run in Strict Mode. Where starting twice would only confuse the output, it's off (`loose`).
+- A learner and a senior engineer took it. The engineer found a quiz with a false answer (an early `return` above every hook doesn't crash), and four steps that let a broken effect pass. The learner found that an essay's story didn't happen like that in real React. All fixed: checks now make the old answer really come last, and count how often the server is asked.
+- The checkpoint's own solution works out idle and loading from the text, and sets no state right away in an effect, like the lessons say.
 
 **Advanced, only with real React.** After this you can explain and fix a slow screen. A stand-in can't show what `memo`, transitions or hydration really do.
 
@@ -1057,6 +1070,9 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic is live. Next to that: Build an API and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React Basic too. Next: React Intermediate and Advanced. The `html` steps and HTML and CSS Basic are live, Intermediate is next.
+6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
+5. **On top of that.** NumPy and given files in the Python runner, then Python Intermediate, then Machine learning Intermediate. Next to that: Build an API, Testing Basic, and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
+6. **React in the worker.** Live, and React Basic and Intermediate too. Next: React Advanced. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
