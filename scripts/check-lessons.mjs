@@ -77,7 +77,7 @@ let inPython = false
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|Stack|Queue|Trees?|Graphs?|[()[\]a]+|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|\{.*\}|[\w.]+\(.*\)|Precision [\d.]+, recall [\d.]+|[a-d](?: [a-d])+)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|Stack|Queue|Trees?|Graphs?|[()[\]a]+|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|\{.*\}|[\w.]+\(.*\)|(?:Training|Validation|Test) set|Precision [\d.]+, recall [\d.]+|[a-d](?: [a-d])+)$/
 
 // The same for what a program prints, as the options of a quiz.
 const PRINTS = /^I'm \w+$|^(?:[a-e]|\d|timer|end)(?: (?:[a-e]|\d|timer|end))+$/

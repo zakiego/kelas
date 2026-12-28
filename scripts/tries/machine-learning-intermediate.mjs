@@ -45,6 +45,8 @@ const answers = {
       "    misses = chances - spam\n    start = start - rate * np.mean(misses)",
       "    misses = chances - spam\n    start = rate * np.mean(misses)\n    per_link = rate * np.mean(misses * links)",
       "    start = -2.7\n    per_link = 0.8",
+      "    misses = chances - spam\n    start = start - np.mean(misses)\n    per_link = per_link - rate * np.mean(misses * links)",
+      "    misses = chances - spam\n    start = start - 2 * rate * np.mean(misses)\n    per_link = per_link - 2 * rate * np.mean(misses * links)",
     ],
   },
   "when-99-is-bad step 2": {
@@ -99,10 +101,12 @@ const answers = {
   },
   "where-to-cut step 2": {
     right: [
+      '    p, r = scores(chances >= cut, sick)\n    print(f"{cut} {p:.2f} {r:.2f}")',
       "    guess = chances >= cut\n    p, r = scores(guess, sick)\n    print(cut, round(p, 2), round(r, 2))",
       "    guess = np.where(chances >= cut, 1, 0)\n    p = sick[guess == 1].mean()\n    r = guess[sick == 1].mean()\n    print(cut, round(p, 2), round(r, 2))",
     ],
     wrong: [
+      "    p, r = scores(sick >= cut, chances)\n    print(cut, round(p, 2), round(r, 2))",
       "    p, r = scores(chances > cut, sick)\n    print(cut, round(p, 2), round(r, 2))",
       "    p, r = scores(chances, sick)\n    print(cut, round(p, 2), round(r, 2))",
       "    p, r = scores(chances >= 0.5, sick)\n    print(cut, round(p, 2), round(r, 2))",
@@ -120,6 +124,8 @@ const answers = {
       "    missed = np.sum((chances < cut) & (sick == 1))\n    alarms = np.sum((chances >= cut) & (sick == 0))\n    return missed * 5 + alarms * 50",
       "    missed = np.sum(chances < cut and sick == 1)\n    alarms = np.sum(chances >= cut and sick == 0)\n    return missed * 50 + alarms * 5",
       "    missed = np.sum(chances < cut & sick == 1)\n    alarms = np.sum(chances >= cut & sick == 0)\n    return missed * 50 + alarms * 5",
+      "    missed = np.sum((chances <= cut) & (sick == 1))\n    alarms = np.sum((chances >= cut) & (sick == 0))\n    return missed * 50 + alarms * 5",
+      "    missed = np.sum((chances <= cut) & (sick == 1))\n    alarms = np.sum((chances > cut) & (sick == 0))\n    return missed * 50 + alarms * 5",
       "    missed = np.sum(chances < cut)\n    alarms = np.sum(chances >= cut)\n    return missed * 50 + alarms * 5",
       "    return np.sum((chances < cut) & (sick == 1)) * 50",
     ],
@@ -213,6 +219,7 @@ const answers = {
       "    return len(group) - group.sum()",
       "    ones = group.sum()\n    return max(ones, len(group) - ones)",
       "    return min(group)",
+      "    return np.sum(group != group[0])",
       "    ones = group.sum()\n    return abs(len(group) - ones)",
     ],
   },
@@ -227,6 +234,7 @@ const answers = {
       "totals = [mistakes(hours[hours < cut]) + mistakes(hours[hours >= cut]) for cut in cuts]\nbest = np.argmin(totals)\nprint(cuts[best], totals[best])",
       "totals = [mistakes(stopped[hours < cut]) + mistakes(stopped[hours > cut]) for cut in cuts]\nbest = np.argmin(totals)\nprint(cuts[best], totals[best])",
       "print(7, 2)",
+      "totals = [np.sum(stopped[hours < c] == 0) + np.sum(stopped[hours >= c] == 1) for c in cuts]\nprint(cuts[np.argmin(totals)], min(totals))",
     ],
   },
   "twenty-questions step 5": {
@@ -263,6 +271,7 @@ const answers = {
     wrong: [
       "for depth in range(10):\n    tree = grow(X_train, y_train, depth)\n    seen.append([depth, np.mean(predict(tree, X_train) != y_train)])\n    fresh.append([depth, np.mean(predict(tree, X_check) != y_check)])",
       "for depth in range(1, 11):\n    seen.append([depth, np.mean(predict(grow(X_train, y_train, depth), X_train) != y_train)])\n    fresh.append([depth, np.mean(predict(grow(X_check, y_check, depth), X_check) != y_check)])",
+      "for depth in range(10):\n    tree = grow(X_train, y_train, depth + 1)\n    seen.append([depth, np.mean(predict(tree, X_train) != y_train)])\n    fresh.append([depth, np.mean(predict(tree, X_check) != y_check)])",
       "for depth in range(1, 10):\n    tree = grow(X_train, y_train, depth)\n    seen.append([depth, np.mean(predict(tree, X_train) != y_train)])\n    fresh.append([depth, np.mean(predict(tree, X_check) != y_check)])",
       "for depth in range(1, 11):\n    tree = grow(X_train, y_train, depth)\n    seen.append(np.mean(predict(tree, X_train) != y_train))\n    fresh.append(np.mean(predict(tree, X_check) != y_check))",
     ],
@@ -288,6 +297,7 @@ const answers = {
       "live = rows\nlive[:, 2] = 0\nprint(model(rows)[sick == 1].mean())\nprint(model(live)[sick == 1].mean())",
       `${load}print(np.mean(model(live) == sick))`,
       "print(model(rows)[sick == 1].mean())\nlive = rows\nlive[:, 2] = 0\nprint(model(live)[sick == 1].mean())",
+      "live = np.zeros_like(rows)\nprint(model(rows)[sick == 1].mean())\nprint(model(live)[sick == 1].mean())",
       "live = rows.copy()\nlive[2] = 0\nprint(model(rows)[sick == 1].mean())\nprint(model(live)[sick == 1].mean())",
     ],
   },
@@ -355,6 +365,7 @@ const answers = {
         "        bill = cost(chances(X_check, k), y_check)\n        if best is None or bill < best[0]:\n            best = [bill, k, cut]"
       ) + "\nprint(best[0], best[1], best[2])",
       "print(40, 5, 0.1)",
+      "bills = [[cost(chances(X_check, 5) >= cut, y_check), 5, cut] for cut in [0.1, 0.3, 0.5, 0.7]]\nprint(*min(bills))",
     ],
   },
   "checkpoint-intermediate step 5": {

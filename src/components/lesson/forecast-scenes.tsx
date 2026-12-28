@@ -81,15 +81,12 @@ function WindowsScene({ at, wide }: SceneProps) {
             rx={2}
             fill={i === ILL ? more.ill : more.pane}
           />
-          {/* Somebody at every window, and one with a thermometer. */}
+          {/* Somebody at every window. */}
           <circle cy={-0.5} r={3.6} fill={i === ILL ? ink.pale : more.block} />
           <path
             d="M-5.500 9a5.500 5.500 0 0 1 11 0Z"
             fill={i === ILL ? ink.pale : more.block}
           />
-          {i === ILL && (
-            <path d="M2 1.500 7-3" stroke={ink.dark} strokeWidth={1.6} />
-          )}
           <Move
             to={[0, 0]}
             show={at > 0}
@@ -481,6 +478,9 @@ function EnvelopeScene({ at, wide }: SceneProps) {
         rx={16}
         fill={more.basket}
       />
+      <Move to={spots[2]} show={at > 0} delay={at === 1 ? 300 : 0} ease="pop">
+        <Envelope open={at === 4} />
+      </Move>
       {Array.from({ length: 10 }, (_, i) => {
         const deck: Point = [start[0] - 34 + i * 7.5, start[1] - i * 0.8]
         const dealt = at > 0
@@ -500,9 +500,6 @@ function EnvelopeScene({ at, wide }: SceneProps) {
           </Move>
         )
       })}
-      <Move to={spots[2]} show={at > 0} delay={at === 1 ? 300 : 0} ease="pop">
-        <Envelope open={at === 4} />
-      </Move>
       {/* Three models, and the one that did best on the second pile. */}
       {[-1, 0, 1].map((n) => {
         const y = spots[1][1] - (wide ? 86 : 0)
@@ -849,6 +846,18 @@ function ByHeartScene({ at, wide }: SceneProps) {
 
 // --- A letter from tomorrow ---
 
+const Rays = () =>
+  Array.from({ length: 8 }, (_, i) => (
+    <path
+      key={i}
+      d="M0-20V-26"
+      stroke={ink.lamp}
+      strokeWidth={3.4}
+      strokeLinecap="round"
+      transform={`rotate(${i * 45})`}
+    />
+  ))
+
 // Three columns of a patient's form. The last one is filled in by tomorrow.
 const Form = ({ pills }: { pills: boolean }) => (
   <g>
@@ -917,6 +926,10 @@ const Form = ({ pills }: { pills: boolean }) => (
       />
     ))}
     <Move to={[40, 19]} show={pills} ease="pop" scale={pills ? 1 : 0.3}>
+      <g transform="scale(.82)">
+        <Rays />
+        <circle r={15} fill={ink.lamp} />
+      </g>
       <path
         d="M-5 0-1 4 6-5"
         fill="none"
@@ -927,22 +940,6 @@ const Form = ({ pills }: { pills: boolean }) => (
       />
     </Move>
   </g>
-)
-
-const Sun = ({ up }: { up: boolean }) => (
-  <Move to={[0, up ? 0 : 40]} show={up}>
-    <circle r={15} fill={ink.lamp} />
-    {Array.from({ length: 8 }, (_, i) => (
-      <path
-        key={i}
-        d="M0-20V-26"
-        stroke={ink.lamp}
-        strokeWidth={3.4}
-        strokeLinecap="round"
-        transform={`rotate(${i * 45})`}
-      />
-    ))}
-  </Move>
 )
 
 function TomorrowScene({ at, wide }: SceneProps) {
@@ -984,12 +981,31 @@ function TomorrowScene({ at, wide }: SceneProps) {
         strokeLinecap="round"
       />
       {/* The moon of tonight and the sun of tomorrow say which half is which. */}
-      <g transform={wide ? "translate(286 42)" : "translate(288 38)"}>
+      <g transform={wide ? "translate(270 42)" : "translate(288 38)"}>
         <path d="M5-14A15 15 0 1 0 14 7 12 12 0 0 1 5-14Z" fill={ink.pale} />
       </g>
-      <g transform={wide ? "translate(354 44)" : "translate(288 250)"}>
-        <Sun up />
+      <g transform={wide ? "translate(376 46)" : "translate(288 250)"}>
+        <Rays />
+        <circle r={15} fill={ink.lamp} />
       </g>
+      <Move to={[0, 0]} show={at === 2} delay={at === 2 ? 600 : 0}>
+        <path
+          d={wide ? "M446 108Q330 40 226 104" : "M250 296Q306 210 236 120"}
+          fill="none"
+          stroke={ink.lamp}
+          strokeWidth={3.5}
+          strokeDasharray="2 8"
+          strokeLinecap="round"
+        />
+        <path
+          d={wide ? "M238 88 224 105 244 109" : "M240 138 235 118 254 126"}
+          fill="none"
+          stroke={ink.lamp}
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Move>
       <g transform={`translate(${doctor.join(" ")})`}>
         <path d="M-17 0V-26a17 17 0 0 1 34 0V0Z" fill={ink.pale} />
         <path
@@ -1000,6 +1016,8 @@ function TomorrowScene({ at, wide }: SceneProps) {
         />
         <circle cy={-54} r={12} fill={more.skin} />
         <path d="M-12-57a12 12 0 0 1 24 0Z" fill={ink.dark} />
+        <circle cx={-5} cy={-53} r={1.7} fill={ink.dark} />
+        <circle cx={3} cy={-53} r={1.7} fill={ink.dark} />
       </g>
       <Move
         to={form}

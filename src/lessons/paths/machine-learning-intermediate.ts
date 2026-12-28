@@ -27,7 +27,7 @@ def sigmoid(score):
 
 const mails = (links: number[], spam: number[]) =>
   `links = np.array([${links.join(", ")}])\nspam = np.array([${spam.join(", ")}])`
-const WALK = (rows: string) =>
+const WALK = (rows: string, rounds = 2000) =>
   `${SIGMOID}
 
 ${rows}
@@ -35,7 +35,7 @@ ${rows}
 rate = 0.3
 start = 0.0
 per_link = 0.0
-for _ in range(2000):
+for _ in range(${rounds}):
     chances = sigmoid(start + per_link * links)`
 const MAIL_CHART = {
   kind: "plot",
@@ -212,6 +212,7 @@ export const intermediate = defineLevel({
             lang: "python",
             src: `${SIGMOID}
 
+# np.exp(x) is 2.718 to the power of x
 print(sigmoid(0)) # 0.5
 print(round(sigmoid(3), 2)) # 0.95
 print(round(sigmoid(-3), 2)) # 0.05`,
@@ -262,14 +263,14 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           body: "For prices the loss was the miss times itself. That isn't the only one. Here a miss is never more than 1, so being completely sure and wrong would hardly count. Log loss looks at the chance you gave to what really happened. Close to 1 costs almost nothing. The closer to 0, the higher the bill, without an end.",
           code: {
             lang: "python",
-            src: "import numpy as np\n\n# the chance given to what really happened\nprint(round(-np.log(0.9), 2)) # 0.11\nprint(round(-np.log(0.5), 2)) # 0.69\nprint(round(-np.log(0.01), 2)) # 4.61",
+            src: "import numpy as np\n\n# np.log undoes np.exp, and below 1 it goes under 0\n# the chance given to what really happened\nprint(round(-np.log(0.9), 2)) # 0.11\nprint(round(-np.log(0.5), 2)) # 0.69\nprint(round(-np.log(0.01), 2)) # 4.61",
           },
         },
         {
           kind: "write",
           title: "A bill for four mails",
           prompt:
-            "Print the log loss, rounded to 2 decimals: the mean of the bills. `chances` are for spam, so for a mail that's fine, the model gave the rest, 1 minus that. `np.where(check, a, b)` takes `a` where the check is true and `b` everywhere else",
+            "Print the log loss, rounded to 2 decimals: the mean of the bills. `chances` are for spam, so for a mail that's fine, use 1 minus the chance. `np.where(check, a, b)` takes `a` where the check is true and `b` everywhere else",
           lang: "py",
           before: `${NP}\nchances = np.array([0.9, 0.2, 0.6, 0.05])\nspam = np.array([1, 0, 0, 1])\n`,
           solution:
@@ -297,7 +298,7 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           kind: "write",
           title: "Let it learn",
           prompt:
-            "For log loss the two slopes are short. For `start` it's the mean of all misses, chance minus real. For `per_link` it's the mean of the misses times the links. Finish the round: work out both slopes, then move both knobs downhill with the same `rate`",
+            "For log loss, the formulas for the two slopes are short. For `start` it's the mean of all misses, chance minus real. For `per_link` it's the mean of the misses times the links. Finish the round: work out both slopes first, then move both knobs downhill with the same `rate`",
           lang: "py",
           fold: SIGMOID,
           before: WALK(mails(MAILS.links, MAILS.spam)),
@@ -310,6 +311,11 @@ print(round(sigmoid(-3), 2)) # 0.05`,
               when: "the mails are different",
               before: WALK(mails([1, 2, 3, 4, 6, 8], [0, 1, 0, 0, 1, 1])),
               expected: "-2.4 0.6",
+            },
+            {
+              when: "it only gets 5 rounds",
+              before: WALK(mails(MAILS.links, MAILS.spam), 5),
+              expected: "-0.2 0.2",
             },
           ],
           visual: { ...MAIL_CHART, line: "sigmoid(start + per_link * x)" },
@@ -465,7 +471,7 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           hints: [
             "Only what's in the basket counts here. What stayed in the forest doesn't",
             "Last lesson you kept the guesses of the sick people. Now it's the other way around: which ones do you keep, and what do you ask about them?",
-            "Print the mean of good[picked == 1]",
+            "Print the mean of good[picked == 1]. The == 1 makes it a check, because plain 0s and 1s would be slots",
           ],
         },
         {
@@ -551,14 +557,14 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           kind: "essay",
           title: "Excellent on paper",
           question:
-            "Your boss writes: \"Our heart check has a precision of 0.98! That's excellent, we launch on Monday.\" You looked it up: of the 50 people with a heart problem, it found 12. Explain what the 0.98 does and doesn't say, and what you'd do before Monday",
+            "Your boss writes: \"Our heart check has a precision of 0.98! That's excellent, we launch on Monday.\" You looked it up: of the 200 people with a heart problem, it found 48. Explain what the 0.98 does and doesn't say, and what you'd do before Monday",
           points: [
             "A precision of 0.98 only says that the people it calls sick almost always are. It says nothing about the people it didn't call",
-            "It misses 38 of the 50 sick people, so its recall is only 0.24, and those people are sent home thinking they're fine",
+            "It misses 152 of the 200 sick people, so its recall is only 0.24, and those people are sent home thinking they're fine",
             "For a heart check a missed person is worse than a needless second look, so recall has to go up before launch, even if precision drops",
           ],
           sample:
-            "The 0.98 means that when it says you have a problem, that's almost always true. It doesn't say how many people it misses. We know that: it found 12 of 50, so 38 people with a heart problem would go home and feel safe. That's a recall of 0.24. A healthy person who gets a second look loses an afternoon, but a sick one we miss can die. So I'd make it warn much sooner, accept more false alarms, and look at both numbers again before we launch.",
+            "The 0.98 means that when it says you have a problem, that's almost always true. It doesn't say how many people it misses. We know that: it found 48 of 200, so 152 people with a heart problem would go home and feel safe. That's a recall of 0.24. A healthy person who gets a second look loses an afternoon, but a sick one we miss can die. So I'd make it warn much sooner, accept more false alarms, and look at both numbers again before we launch.",
         },
       ],
     },
@@ -608,13 +614,13 @@ print(round(sigmoid(-3), 2)) # 0.05`,
             "Recall drops",
           ],
           answer: 2,
-          why: "Everyone who was above 0.5 is still above 0.2, so nobody who was found gets lost. The people who come on top can be sick or healthy, and that's what moves precision",
+          why: "Everyone who was above 0.5 is still above 0.2, so nobody who was found gets lost. The people who come on top can be sick or healthy, so precision can go either way. In the last step it rose with every cut, but from 0.5 to 0.6 it would have dropped to 0.75",
         },
         {
           kind: "write",
           title: "Send the bill",
           prompt:
-            "A sick person you miss costs 50. A healthy person you call in costs 5. Write the inside of `cost`, so it gives back the whole bill for a cut. Between two checks on arrays, `&` means and, and each check needs its own parentheses, like `(a > 1) & (b == 0)`",
+            "A sick person you miss costs 50. A healthy person you call in costs 5. Someone is called in at the cut or above it. Write the inside of `cost`, so it gives back the whole bill for a cut. Between two checks on arrays, `&` means and, and each check needs its own parentheses, like `(a > 1) & (b == 0)`",
           lang: "py",
           fold: CHECKUP,
           before: `${CHECKUP}\n\ndef cost(cut):`,
@@ -632,6 +638,11 @@ print(round(sigmoid(-3), 2)) # 0.05`,
               when: "everybody is called in",
               after: "\nprint(cost(0))",
               expected: "40",
+            },
+            {
+              when: "somebody's chance is exactly at the cut",
+              after: "\nprint(cost(0.41))\nprint(cost(0.46))",
+              expected: "60\n110",
             },
           ],
           visual: {
@@ -695,7 +706,7 @@ print(round(sigmoid(-3), 2)) # 0.05`,
         {
           kind: "read",
           title: "The luckiest one wins",
-          body: "You tried nine cuts and kept the best. Don't show that bill to anyone yet: the winner was also the luckiest on exactly these people. So make three piles. Learn from the training pile. Choose with the validation pile. The test pile stays in its envelope, and you open it once, when there's nothing left to choose.",
+          body: "You tried nine cuts and kept the best. Don't show that bill to anyone yet: the winner was also the luckiest on exactly these people. So make three piles. Learn from the training set. Choose with the validation set. The test set stays in its envelope, and you open it once, when there's nothing left to choose.",
           figure: "envelope",
         },
         {
@@ -726,7 +737,7 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           kind: "write",
           title: "Fifty coin flips",
           prompt:
-            "These 50 models know nothing, they flip coins. `on_validation` has the accuracy of each on 20 people, and `on_test` that of the same 50 on 200 other people. Pick the model that did best on the validation pile. Print its accuracy there, and then its accuracy on the test pile. `np.argmax` gives the slot of the highest number",
+            "These 50 models know nothing, they flip coins. `on_validation` has the accuracy of each on 20 people, and `on_test` that of the same 50 on 200 other people. Pick the model that did best on the validation set. Print its accuracy there, and then its accuracy on the test set. `np.argmax` gives the slot of the highest number",
           lang: "py",
           before: coins(58),
           solution:
@@ -749,14 +760,14 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           kind: "quiz",
           title: "One more look",
           question:
-            "On the test pile your model scores 0.71. You change something, test again, and get 0.74. So you change something else, and now it says 0.77. What's that 0.77 worth?",
+            "On the test set your model scores 0.71. You change something, test again, and get 0.74. So you change something else, and now it says 0.77. What's that 0.77 worth?",
           options: [
             "It's honest, because the model never learned from those rows",
-            "Less than it says, because the test pile helped you choose",
+            "Less than it says, because the test set helped you choose",
             "Nothing changed, a pile doesn't wear out",
           ],
           answer: 1,
-          why: "You kept the changes that happened to work on these rows, like picking the luckiest coin. It's a second validation pile now. For an honest number you need rows nobody has looked at",
+          why: "You kept the changes that happened to work on these rows, like picking the luckiest coin. It's a second validation set now. For an honest number you need rows nobody has looked at",
         },
         {
           kind: "sort",
@@ -879,7 +890,7 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           kind: "write",
           title: "The same ruler for both",
           prompt:
-            "Do it again, but divide every column by its biggest value before you measure, for `people` and for `new`. Then look at the border",
+            "For someone of 50, the last step asked people of 31, 39 and 52. Do it again, but divide every column by its biggest value before you measure, for `people` and for `new`. Then look at the border",
           lang: "py",
           fold: SHOP,
           before: `${SHOP}\n\nbiggest = people.max(axis=0)\n\ndef chance(new):`,
@@ -909,7 +920,7 @@ print(round(sigmoid(-3), 2)) # 0.05`,
         {
           kind: "read",
           title: "The same with a library",
-          body: "In scikit-learn every model has `fit` and `predict`. For neighbors, `fit` only keeps the table. `predict_proba` gives a chance for each kind, first for 0 and then for 1. It doesn't scale for you, so people who forget it get the flat border and no error.",
+          body: "Scaled, the person of 50 is compared with people of 46, 48 and 52. In scikit-learn every model has `fit` and `predict`. For neighbors, `fit` only keeps the table. `predict_proba` gives a chance for each kind, first for 0 and then for 1. It doesn't scale for you, so if you forget it, you get the flat border and no error.",
           code: {
             lang: "python",
             src: "from sklearn.neighbors import KNeighborsClassifier\n\nmodel = KNeighborsClassifier(n_neighbors=3)\nmodel.fit(people / biggest, bought)\n\nnew = np.array([[50, 4600], [28, 4000]])\nprint(model.predict_proba(new / biggest))\n# [[1.         0.        ]\n#  [0.66666667 0.33333333]]",
@@ -922,7 +933,7 @@ print(round(sigmoid(-3), 2)) # 0.05`,
             "We gave a neighbor model 40 extra columns of random numbers. On people it hadn't seen, its accuracy went from 88% to 74%. Why didn't it just ignore them?",
           options: [
             "Every column counts in the distance, so near doesn't mean alike anymore",
-            "With more columns it needs exactly as many neighbors",
+            "It asked only 5 neighbors, and with 42 columns it needs at least 42",
             "It did ignore them, new people are always harder",
           ],
           answer: 0,
@@ -939,7 +950,7 @@ print(round(sigmoid(-3), 2)) # 0.05`,
         {
           kind: "read",
           title: "One good question at a time",
-          body: "A music app wants to know who's about to cancel. A decision tree plays twenty questions: did you listen less than 7 hours? Are you with us for over a year? Every question splits people in two groups. A good one leaves groups where almost everybody did the same. The tree tries every question, keeps the best, and does that again inside each group.",
+          body: "A music app wants to know who's about to cancel. A decision tree plays twenty questions: did you listen less than 7 hours? Have you been with us for over a year? Every question splits people in two groups. A good one leaves groups where almost everybody did the same. The tree tries every question, keeps the best, and does that again inside each group.",
         },
         {
           kind: "write",
@@ -959,6 +970,11 @@ print(round(sigmoid(-3), 2)) # 0.05`,
               after:
                 "\nprint(mistakes(np.array([0, 0, 0])))\nprint(mistakes(np.array([1, 1])))",
               expected: "0\n0",
+            },
+            {
+              when: "only the first one stopped",
+              after: "\nprint(mistakes(np.array([1, 0, 0, 0, 0])))",
+              expected: "1",
             },
             {
               when: "it's exactly half and half",
@@ -985,8 +1001,8 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           expected: "7 2",
           cases: [
             {
-              when: "it's about other people",
-              before: `${NP}\n${MISTAKES}\n\nhours = np.array([1, 2, 3, 4, 9, 12])\nstopped = np.array([1, 1, 1, 0, 0, 0])\ncuts = np.arange(1, 13)\n`,
+              when: "it's the people with many hours who stopped",
+              before: `${NP}\n${MISTAKES}\n\nhours = np.array([1, 2, 3, 4, 9, 12])\nstopped = np.array([0, 0, 0, 1, 1, 1])\ncuts = np.arange(1, 13)\n`,
               expected: "4 0",
             },
           ],
@@ -1050,7 +1066,7 @@ print(round(sigmoid(-3), 2)) # 0.05`,
         {
           kind: "read",
           title: "What a library finds",
-          body: "scikit-learn finds the same questions in the same people, and it can print them. It doesn't count mistakes. It uses a number for how mixed a group is, called Gini, which also sees small steps forward. Look at `max_depth`: that's how many questions in a row it may ask, and it's yours to choose.",
+          body: "scikit-learn finds the same questions, and it can print them. It doesn't count mistakes, it measures how mixed a group is with a number called Gini. It asks for 7 hours or less, so only at exactly 7 it goes the other way than yours. Look at `max_depth`: that's how many questions in a row it may ask, and it's yours to choose.",
           code: {
             lang: "python",
             src: 'from sklearn.tree import DecisionTreeClassifier, export_text\n\nmodel = DecisionTreeClassifier(max_depth=2, random_state=0)\nmodel.fit(X, stopped)\nprint(export_text(model, feature_names=["hours", "months"]))\n# |--- hours <= 7.00\n# |   |--- months <= 12.00\n# |   |   |--- class: 1\n# |   |--- months >  12.00\n# |   |   |--- class: 0\n# |--- hours >  7.00\n# |   |--- class: 0',
@@ -1067,14 +1083,14 @@ print(round(sigmoid(-3), 2)) # 0.05`,
         {
           kind: "read",
           title: "Right about everyone it knows",
-          body: "A tree can keep asking until everybody has a group of their own. Then it makes no mistakes on the training pile, because it learned everyone by heart, also the odd ones. That's called overfitting. New people have other oddities, so there it does worse than a simple tree. The training pile can't show you that. The validation pile can.",
+          body: "A tree can keep asking until everybody has a group of their own. Then it makes no mistakes on the training set, because it learned everyone by heart, also the odd ones. That's called overfitting. New people have other oddities, so there it does worse than a simple tree. The training set can't show you that. The validation set can.",
           figure: "by-heart",
         },
         {
           kind: "write",
           title: "Ten questions deep",
           prompt:
-            "`grow` builds a tree and `predict` gives its guesses for a table. Grow one on the training pile that may ask 10 questions in a row. Print which part of the training pile it gets wrong, and then which part of the validation pile, both rounded to 2 decimals",
+            "`grow` builds a tree and `predict` gives its guesses for a table, and you don't have to read how. Grow one on the training set that may ask 10 questions in a row. Print which part of the training set it gets wrong, and then which part of the validation set, both rounded to 2 decimals",
           lang: "py",
           files: [
             { name: "tree.py", src: TREE, folded: true },
@@ -1083,12 +1099,12 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           before: `${NP}from app import X_train, y_train, X_check, y_check\nfrom tree import grow, predict\n`,
           solution:
             "tree = grow(X_train, y_train, 10)\nprint(round(np.mean(predict(tree, X_train) != y_train), 2))\nprint(round(np.mean(predict(tree, X_check) != y_check), 2))",
-          expected: "0.02\n0.32",
+          expected: "0.0\n0.35",
           visual: {
             kind: "plot",
             axes: ["hours last week", "months with the app"],
-            x: [0, 9.3],
-            y: [0, 23.5],
+            x: [0, 8.6],
+            y: [0, 21.5],
             points: CROWD,
             kinds: ["Stayed", "Stopped"],
             side: "predict(tree, np.array([[x, y]]))[0]",
@@ -1096,14 +1112,14 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           hints: [
             "One tree, two piles to look at",
             "Wrong is where the guess isn't the real answer. The mean of that check is the part that's wrong",
-            "tree is grow(X_train, y_train, 10). Print np.mean(predict(tree, X_train) != y_train), rounded, and the same for the check pile",
+            "tree is grow(X_train, y_train, 10). Print np.mean(predict(tree, X_train) != y_train), rounded, and the same for the validation set",
           ],
         },
         {
           kind: "write",
           title: "Two curves",
           prompt:
-            "Grow a tree for every depth from 1 to 10. Add a pair to `seen` with the depth and the part of the training pile it gets wrong, and one to `fresh` with the depth and the part of the validation pile",
+            "Grow a tree for every depth from 1 to 10. Add a pair to `seen` with the depth and the part of the training set it gets wrong, and one to `fresh` with the depth and the part of the validation set",
           lang: "py",
           files: [
             { name: "tree.py", src: TREE, folded: true },
@@ -1111,37 +1127,41 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           ],
           before: `${NP}from app import X_train, y_train, X_check, y_check\nfrom tree import grow, predict\n\nseen = []\nfresh = []\n`,
           after:
-            "\nprint([round(float(wrong), 2) for depth, wrong in seen])\nprint([round(float(wrong), 2) for depth, wrong in fresh])",
+            "\nprint(seen[0][0], fresh[-1][0])\nprint([round(float(wrong), 2) for depth, wrong in seen])\nprint([round(float(wrong), 2) for depth, wrong in fresh])",
           solution:
             "for depth in range(1, 11):\n    tree = grow(X_train, y_train, depth)\n    seen.append([depth, np.mean(predict(tree, X_train) != y_train)])\n    fresh.append([depth, np.mean(predict(tree, X_check) != y_check)])",
           expected:
-            "[0.27, 0.27, 0.23, 0.17, 0.15, 0.11, 0.07, 0.04, 0.04, 0.02]\n[0.2, 0.2, 0.15, 0.23, 0.22, 0.28, 0.27, 0.32, 0.33, 0.32]",
+            "1 10\n[0.19, 0.19, 0.14, 0.11, 0.06, 0.03, 0.01, 0.0, 0.0, 0.0]\n[0.3, 0.3, 0.26, 0.29, 0.35, 0.32, 0.36, 0.35, 0.35, 0.35]",
           visual: {
             kind: "plot",
             axes: ["questions in a row", "part that's wrong"],
             x: [0, 11],
             y: [0, 0.4],
-            kinds: ["Training pile", "Validation pile"],
+            kinds: ["Training set", "Validation set"],
             curves: "[seen, fresh]",
           },
           hints: [
             "It's the step before, ten times, and you keep the numbers instead of printing them",
             "range(1, 11) gives the depths. In every round, grow one tree and append one pair to each list",
-            "In the loop: tree = grow(X_train, y_train, depth). Then append [depth, np.mean(predict(tree, X_train) != y_train)] to seen, and the same with the check pile to fresh",
+            "In the loop: tree = grow(X_train, y_train, depth). Then append [depth, np.mean(predict(tree, X_train) != y_train)] to seen, and the same with the validation set to fresh",
           ],
         },
         {
           kind: "quiz",
           title: "Read the two curves",
           question:
-            "On the training pile it gets better all the way to 10 questions. On the validation pile it's best at 3, and worse after that. How deep do you make the tree?",
+            "These are the two curves you just drew, as numbers. How deep do you make the tree?",
+          code: {
+            lang: "text",
+            src: "questions    1    2    3    4    5   10\ntraining   .19  .19  .14  .11  .06    0\nvalidation .30  .30  .26  .29  .35  .35",
+          },
           options: [
-            "10 deep, because it makes the fewest mistakes there overall",
-            "3 deep, because from there on it only learns these people by heart",
+            "10 deep, because then it makes no mistakes on the training set",
+            "3 deep, because it does best on people it hasn't seen",
             "1 deep, because the simplest tree is always the safest",
           ],
           answer: 1,
-          why: "Where the two curves part, it stops learning something that also goes for others. One question is too simple: it's worse on both piles than three",
+          why: "Past 3 the training set still gets better and new people get worse. So from there on it only learns these 100 people by heart. One question is too simple: it's worse on both than three",
         },
         {
           kind: "sort",
@@ -1150,19 +1170,19 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           groups: ["By heart", "Too simple"],
           items: [
             {
-              text: "2% wrong on the training pile and 32% on new people",
+              text: "0% wrong on the training set and 35% on new people",
               group: 0,
               why: "That gap is the sign. What it knows only goes for the people it has seen",
             },
             {
-              text: "31% wrong on both piles, and other models get 15%",
+              text: "31% wrong on both sets, and other models get 15%",
               group: 1,
               why: "It's bad at people it has seen too. So it can't even describe what's in front of it",
             },
             {
               text: "It asks one neighbor, and the two kinds are mixed up in the data",
               group: 0,
-              why: "In the training pile everyone's nearest neighbor is themselves, so it's always right there. One odd person also decides for everybody around them",
+              why: "In the training set everyone's nearest neighbor is themselves, so it's always right there. One odd person also decides for everybody around them",
             },
             {
               text: "A straight line for prices that go up, and then down again",
@@ -1175,7 +1195,7 @@ print(round(sigmoid(-3), 2)) # 0.05`,
               why: "A rule for one person isn't a rule. It has written down names, in a roundabout way",
             },
           ],
-          hint: "Compare the training pile with new people. Is there a big gap, or is it bad at both?",
+          hint: "Compare the training set with new people. Is there a big gap, or is it bad at both?",
         },
         {
           kind: "quiz",
@@ -1185,7 +1205,7 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           options: [
             "If it can go deeper, so it gets even smarter",
             "How it does on rows it has never seen",
-            "Which library they used",
+            "If 5,000 rows are enough for a model",
           ],
           answer: 1,
           why: "Being right about everyone it learned from says nothing yet, a list with 5,000 answers can do that too. A deep tree isn't a smart tree",
@@ -1244,10 +1264,10 @@ print(round(sigmoid(-3), 2)) # 0.05`,
 def model(table):
     return table[:, 2]
 `,
-          after: "\nprint(rows[0])",
+          after: "\nprint(rows[0], live.sum(axis=0))",
           solution:
             "live = rows.copy()\nlive[:, 2] = 0\nprint(model(rows)[sick == 1].mean())\nprint(model(live)[sick == 1].mean())",
-          expected: "0.875\n0.0\n[1 1 1]",
+          expected: "0.875\n0.0\n[1 1 1] [8 9 0]",
           cases: [
             {
               when: "there are only 4 patients",
@@ -1260,7 +1280,7 @@ def model(table):
 def model(table):
     return table[:, 2]
 `,
-              expected: "0.5\n0.0\n[1 0 1]",
+              expected: "0.5\n0.0\n[1 0 1] [2 2 0]",
             },
           ],
           hints: [
@@ -1310,12 +1330,12 @@ def model(table):
           question:
             "There are 5,000 skin photos of 1,000 patients, five of each. Someone shuffles the photos and keeps 1,000 back for the test. The score is great. In another hospital it's much worse. What's the likeliest leak?",
           options: [
-            "The test pile was too small to say anything",
+            "The test set was too small to say anything",
             "Shuffling destroyed the order of the photos",
             "The same patients are in both piles, so it can recognize them",
           ],
           answer: 2,
-          why: "Nearly every patient in the test also has photos in the training pile. So it can learn whose skin it is instead of what's wrong with it. Split by patient, not by photo",
+          why: "Nearly every patient in the test also has photos in the training set. So it can learn whose skin it is instead of what's wrong with it. Split by patient, not by photo",
         },
         {
           kind: "quiz",
@@ -1328,7 +1348,7 @@ def model(table):
             "A loss that goes up instead of down",
           ],
           answer: 0,
-          why: "Nothing breaks, and everybody is happy. So when a number is suddenly great, don't celebrate yet. Ask which column did it, and when that column gets filled in",
+          why: "Nothing breaks, and everybody is happy. So when a number is suddenly great, don't celebrate yet. Ask which column did it, and when it gets filled in. A column can be honestly good too, so the timing decides and not the score",
         },
       ],
     },
@@ -1342,13 +1362,13 @@ def model(table):
         {
           kind: "read",
           title: "Bima's gym",
-          body: "Every month some members quit Bima's gym. A phone call in time keeps them, but who to call? A call to someone who'd stay anyway costs 5, and a member he loses costs 60. His nephew made a model that's right about 98% of the time. It ran for a month and never warned him about anybody. Find out why, and make one that works.",
+          body: "Every month some members quit Bima's gym. A phone call in time keeps them, but who to call? A call to someone who'd stay anyway costs 5, and a member he loses costs 60. His nephew made a model that's right about 99% of the time. It ran for a month and never warned him about anybody. Find out why, and make one that works.",
         },
         {
           kind: "write",
           title: "What did it look at",
           prompt:
-            "`members.csv` has a row per member: visits last month, months as a member, money paid back, and if they left. `alone` tells how often you'd be right with one question about one column. For each column but the last, print its name and what `alone` gives for it, rounded to 2 decimals",
+            "`members.csv` has a row per member. Their visits and their months as a member were written down on the first of the month. The money paid back and if they left were added at the end. `np.loadtxt` makes a table of it. `alone` tells how often you'd be right with the best single question about one column. For each column but the last, print its name and what `alone` gives for it, rounded to 2 decimals",
           lang: "py",
           files: [{ name: "members.csv", src: MEMBERS, folded: true }],
           before: `${OPEN}
@@ -1409,7 +1429,7 @@ names = ["visits", "months", "refund"]
           kind: "write",
           title: "Choose with the second pile",
           prompt:
-            "`chances(rows, k)` asks the `k` nearest members of the training pile, on the same scale. `cost(guess, real)` gives Bima's bill. Try every `k` in 1, 5 and 15 with every cut in 0.1, 0.3, 0.5 and 0.7, where a member gets a call at the cut or above it. Print the lowest bill on the pile you choose with, and then the `k` and the cut that gave it",
+            "`chances(rows, k)` asks the `k` nearest members of the training set, and it scales for you. `cost(guess, real)` gives Bima's bill. Try every `k` in 1, 5 and 15 with every cut in 0.1, 0.3, 0.5 and 0.7, where a member gets a call at the cut or above it. Print the lowest bill on the pile you choose with, and then the `k` and the cut that gave it",
           lang: "py",
           files: [{ name: "members.csv", src: MEMBERS, folded: true }],
           fold: PILES,
@@ -1423,6 +1443,11 @@ names = ["visits", "months", "refund"]
               files: [members(ROWS.toReversed())],
               expected: "30 5 0.3",
             },
+            {
+              when: "the last 100 members come first",
+              files: [members([...ROWS.slice(140), ...ROWS.slice(0, 140)])],
+              expected: "35 15 0.3",
+            },
           ],
           hints: [
             "Two choices at once, so it's a loop inside a loop. Keep the best one you've seen so far",
@@ -1434,7 +1459,7 @@ names = ["visits", "months", "refund"]
           kind: "write",
           title: "Open the envelope",
           prompt:
-            "You chose `k` and `cut`, so now you may open the last pile, once. Print four things on lines of their own: the precision and the recall, both rounded to 2 decimals, the bill, and what the bill would be if Bima just called everybody, so a guess of all ones, `np.ones(60)`",
+            "You chose `k` and `cut`, so now you may open the last pile, once. Expect a higher bill than the 40 you chose with, because that one was partly luck. Print four things on lines of their own: the precision and the recall, both rounded to 2 decimals, the bill, and what the bill would be if Bima just called everybody, so a guess of all ones, `np.ones(60)`",
           lang: "py",
           files: [{ name: "members.csv", src: MEMBERS, folded: true }],
           fold: PILES,
@@ -1450,23 +1475,23 @@ names = ["visits", "months", "refund"]
             },
           ],
           hints: [
-            "Make the guesses for the test pile first. Everything else is a question about them",
+            "Make the guesses for the test set first. Everything else is a question about them",
             "Precision looks at who gets a call, recall at who really left. Calling everybody is one more guess for the same 60 people, and cost takes that too",
             "guess is chances(X_test, k) >= cut. Precision is y_test[guess].mean(), recall is guess[y_test == 1].mean(). The last line is cost(np.ones(60), y_test)",
           ],
         },
         {
           kind: "essay",
-          title: "Mine was 98% right",
+          title: "Mine was 99% right",
           question:
-            'Bima\'s nephew writes: "Mine was right 98% of the time, and yours is wrong about 5 of the 60 people. Why would my uncle use yours?" Explain to him why his score fell apart in real life, and why your model is the better one for Bima, with the numbers of the last step',
+            'Bima\'s nephew writes: "Mine was right 99% of the time, and yours is wrong about 5 of the 60 people. Why would my uncle use yours?" Explain to him why his score fell apart in real life, and why your model is the better one for Bima, with the numbers of the last step',
           points: [
             "His model used the money that was paid back, and that's only known after someone has left. For members who are still there it's always empty, so it can't warn about anybody",
-            "The new numbers come from members it never saw and that didn't help to choose anything, so they say what will happen in real life (recall 0.95, precision 0.82)",
+            "The new numbers come from members it never saw and that didn't help to choose anything, so they're a fair estimate for real life (recall 0.95, precision 0.82). That 60 people is few and the numbers can move is a bonus, not needed",
             "What counts is the bill: a lost member costs 60 and a needless call 5. This model costs 80, and calling everybody costs 205, so a few needless calls are worth it",
           ],
           sample:
-            "Your model looked at the refunds. Those are only paid after someone has quit, so in the old table they gave the answer away. For members who are still here that column is always 0, so your model says everybody stays. I left it out and tested on 60 members that I hadn't used for anything else. Of the people who left, it finds 95%, and 82% of the calls go to someone who really was about to leave. It does make a few needless calls, but those cost 5 each and a lost member costs 60. All in all the bill is 80, against 205 if your uncle calls everybody.",
+            "Your model looked at the refunds. Those are only paid after someone has quit, so in the old table they gave the answer away. For members who are still here that column is always 0, so your model says everybody stays. I left it out and tested on 60 members that I hadn't used for anything else. Of the people who left, it finds 95%, and 82% of the calls go to someone who really was about to leave. It does make a few needless calls, but those cost 5 each and a lost member costs 60. All in all the bill is 80, against 205 if your uncle calls everybody. It's only 60 people, so next month the numbers will be a bit different, but not by that much.",
         },
       ],
     },

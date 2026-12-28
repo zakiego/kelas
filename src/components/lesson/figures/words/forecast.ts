@@ -9,7 +9,7 @@ const en = {
     ],
     actions: ["Let it judge", "See its score", "See who's ill"],
     alt: [
-      "A block of flats at night with a hundred windows and somebody in each. One window is red, with a thermometer. The robot stands next to it",
+      "A block of flats at night with a hundred windows and somebody in each. One window is red. The robot stands next to it",
       "Every window has a green check mark now, the red one too",
       "The robot is happy and says 99%",
       "A yellow ring is around the red window, which still has its check mark. The robot looks shocked and shows a sick person with 0 of 1",
@@ -92,15 +92,15 @@ const en = {
   tomorrow: {
     captions: [
       "Tonight a patient comes in with a fever and a cough. The box for pills is empty",
-      "The next day the doctor finds pneumonia, and only then ticks the pills",
+      "The next day the doctor finds pneumonia, and only then ticks the pills. That tick is from tomorrow",
       "The robot learns from old forms, with that tick already on them. Of course it's always right",
       "A new patient, tonight. The box is empty, and that's what the robot was looking at",
     ],
     actions: ["Go to tomorrow", "Learn from it", "A new patient"],
     alt: [
       "Two halves, tonight with a moon and tomorrow with a sun. In tonight's half the robot looks at a form with a thermometer, a cough and a pill. The first two boxes are ticked and the pill's box is empty. A doctor stands in tomorrow's half",
-      "The form is with the doctor in tomorrow's half, and the pill's box has a red tick",
-      "The form with the red tick is back in tonight's half. The robot is happy, and there's a check mark",
+      "The form is with the doctor in tomorrow's half, and the pill's box has a red tick with a sun behind it",
+      "A dotted arrow shows the form going back to tonight's half, with the sun and the tick still on it. The robot is happy, and there's a check mark",
       "A form with an empty pill's box. The robot looks shocked, and there's a question mark",
     ],
   },
@@ -116,7 +116,7 @@ const id: typeof en = {
     ],
     actions: ["Biarkan dia menilai", "Lihat skornya", "Lihat siapa yang sakit"],
     alt: [
-      "Gedung apartemen di malam hari dengan seratus jendela dan satu orang di tiap jendela. Satu jendela merah, dengan termometer. Robotnya berdiri di sebelahnya",
+      "Gedung apartemen di malam hari dengan seratus jendela dan satu orang di tiap jendela. Satu jendela merah. Robotnya berdiri di sebelahnya",
       "Semua jendela sekarang punya tanda centang hijau, yang merah juga",
       "Robotnya senang dan bilang 99%",
       "Ada lingkaran kuning di sekitar jendela merah, yang masih bercentang. Robotnya kaget dan menunjukkan orang sakit dengan 0 dari 1",
@@ -194,15 +194,15 @@ const id: typeof en = {
   tomorrow: {
     captions: [
       "Malam ini pasien datang dengan demam dan batuk. Kotak untuk obatnya kosong",
-      "Besoknya dokter menemukan pneumonia, dan baru saat itu mencentang obatnya",
+      "Besoknya dokter menemukan pneumonia, dan baru saat itu mencentang obatnya. Centang itu dari besok",
       "Robotnya belajar dari formulir lama, yang sudah ada centangnya. Tentu saja dia selalu benar",
       "Pasien baru, malam ini. Kotaknya kosong, padahal itu yang dilihat robotnya",
     ],
     actions: ["Pergi ke besok", "Belajar dari situ", "Pasien baru"],
     alt: [
       "Dua bagian, malam ini dengan bulan dan besok dengan matahari. Di bagian malam ini, robotnya melihat formulir bergambar termometer, batuk, dan pil. Dua kotak pertama dicentang dan kotak pil kosong. Seorang dokter berdiri di bagian besok",
-      "Formulirnya ada di dokter di bagian besok, dan kotak pil punya centang merah",
-      "Formulir dengan centang merah itu kembali ke bagian malam ini. Robotnya senang, dan ada tanda centang",
+      "Formulirnya ada di dokter di bagian besok, dan kotak pil punya centang merah dengan matahari di belakangnya",
+      "Panah titik-titik menunjukkan formulir itu kembali ke bagian malam ini, lengkap dengan matahari dan centangnya. Robotnya senang, dan ada tanda centang",
       "Formulir dengan kotak pil yang kosong. Robotnya kaget, dan ada tanda tanya",
     ],
   },

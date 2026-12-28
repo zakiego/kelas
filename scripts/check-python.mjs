@@ -351,6 +351,11 @@ for (const [body, en, id] of [
   ["np.array([1, 2, 3]) + np.array([1, 2])", "one is (3,)", "yang satu (3,)"],
   ["np.array([[1, 2], [3]])", "equally long", "sama panjang"],
   ["if np.array([1, 2]) > 1:\n    pass", "for every item", "untuk tiap isi"],
+  [
+    "np.array([0.2]) < 0.5 & np.array([1]) == 1",
+    "its own parentheses",
+    "kurungnya sendiri",
+  ],
   ["np.array([1, 2])[5]", "no number 5", "nomor 5 tidak ada"],
   ["np.array([[1, 2]])[:, 5]", "2 columns", "2 kolom"],
   ["np.array([1, 2])[0, 1]", "one row of numbers", "satu deret"],

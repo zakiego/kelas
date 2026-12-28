@@ -21,6 +21,7 @@ export const intermediate: Pick<
       {
         title: "Garis yang kebablasan",
         body: "Apakah email ini spam? Jawabannya ya atau tidak, jadi 1 atau 0. Garis lurus tidak berhenti di 1: kalau link-nya cukup banyak, dia bilang 1.4, dan tidak ada yang tahu artinya. Karena itu skornya dilewatkan ke sigmoid, kurva yang memampatkan angka apa pun jadi peluang antara 0 dan 1. Skor 0 jadi setengah. Ini disebut logistic regression.",
+        code: "import numpy as np\n\ndef sigmoid(score):\n    return 1 / (1 + np.exp(-score))\n\n# np.exp(x) itu 2.718 pangkat x\nprint(sigmoid(0)) # 0.5\nprint(round(sigmoid(3), 2)) # 0.95\nprint(round(sigmoid(-3), 2)) # 0.05",
       },
       {
         title: "Dari link jadi peluang",
@@ -49,12 +50,12 @@ export const intermediate: Pick<
       {
         title: "Yakin tapi salah",
         body: "Untuk harga, loss-nya selisih yang dikuadratkan. Itu bukan satu-satunya loss. Di sini selisihnya tidak pernah lebih dari 1, jadi yakin sekali tapi salah hampir tidak terasa. Log loss melihat peluang yang kamu beri ke kejadian yang sebenarnya. Dekat 1 hampir gratis. Makin dekat ke 0, tagihannya makin tinggi, tanpa batas.",
-        code: "import numpy as np\n\n# peluang untuk yang benar-benar terjadi\nprint(round(-np.log(0.9), 2)) # 0.11\nprint(round(-np.log(0.5), 2)) # 0.69\nprint(round(-np.log(0.01), 2)) # 4.61",
+        code: "import numpy as np\n\n# np.log membatalkan np.exp, dan di bawah 1 hasilnya di bawah 0\n# peluang untuk yang benar-benar terjadi\nprint(round(-np.log(0.9), 2)) # 0.11\nprint(round(-np.log(0.5), 2)) # 0.69\nprint(round(-np.log(0.01), 2)) # 4.61",
       },
       {
         title: "Tagihan untuk empat email",
         prompt:
-          "Cetak log loss-nya, dibulatkan 2 desimal: rata-rata dari semua tagihan. `chances` itu peluang spam, jadi untuk email yang aman, model memberi sisanya, 1 dikurangi angka itu. `np.where(check, a, b)` mengambil `a` di tempat yang syaratnya benar dan `b` di tempat lain",
+          "Cetak log loss-nya, dibulatkan 2 desimal: rata-rata dari semua tagihan. `chances` itu peluang spam, jadi untuk email yang aman, pakai 1 dikurangi peluangnya. `np.where(check, a, b)` mengambil `a` di tempat yang syaratnya benar dan `b` di tempat lain",
         cases: [
           "modelnya ragu soal semuanya",
           "dia hampir yakin dan selalu benar",
@@ -68,8 +69,8 @@ export const intermediate: Pick<
       {
         title: "Biarkan dia belajar",
         prompt:
-          "Untuk log loss, kedua kemiringannya pendek. Untuk `start`, itu rata-rata semua selisih, peluang dikurangi yang asli. Untuk `per_link`, itu rata-rata selisih dikali link. Selesaikan putarannya: hitung kedua kemiringan, lalu geser kedua kenop menuruni bukit dengan `rate` yang sama",
-        cases: ["email-nya lain"],
+          "Untuk log loss, rumus kedua kemiringannya pendek. Untuk `start`, itu rata-rata semua selisih, peluang dikurangi yang asli. Untuk `per_link`, itu rata-rata selisih dikali link. Selesaikan putarannya: hitung dulu kedua kemiringan, baru geser kedua kenop menuruni bukit dengan `rate` yang sama",
+        cases: ["email-nya lain", "putarannya cuma 5"],
         axes: MAILS,
         kinds: MAIL_KINDS,
         hints: [
@@ -82,7 +83,7 @@ export const intermediate: Pick<
   },
   "when-99-is-bad": {
     title: "Saat 99% itu jelek",
-    summary: "Kenapa benar hampir selalu bisa tidak ada gunanya",
+    summary: "Kenapa hampir selalu benar pun bisa tidak berguna",
     blocks: [
       {
         title: "Model yang tidak pernah berusaha",
@@ -124,8 +125,8 @@ export const intermediate: Pick<
       {
         title: "Apakah akurasi cukup",
         question:
-          "Kamu cuma boleh melihat akurasinya. Untuk mana saja itu sudah cukup memberi tahu?",
-        groups: ["Sudah cukup", "Banyak yang ketutup"],
+          "Kamu cuma boleh melihat akurasinya. Di kasus mana itu sudah cukup?",
+        groups: ["Memang cukup", "Menutupi banyak hal"],
         items: [
           {
             text: "Kucing atau anjing di foto, separuh-separuh, dan tertukar yang mana pun sama saja",
@@ -171,7 +172,7 @@ export const intermediate: Pick<
         hints: [
           "Yang dihitung di sini cuma isi keranjang. Yang tertinggal di hutan tidak",
           "Di pelajaran lalu kamu menyisakan tebakan untuk orang sakit. Sekarang kebalikannya: mana yang kamu sisakan, dan apa yang kamu tanyakan soal mereka?",
-          "Cetak rata-rata good[picked == 1]",
+          "Cetak rata-rata good[picked == 1]. Tulisan == 1 menjadikannya syarat, karena angka 0 dan 1 saja dibaca sebagai nomor slot",
         ],
       },
       {
@@ -223,7 +224,7 @@ export const intermediate: Pick<
           },
           {
             text: "Aplikasi memberi tahu apakah jamur di fotomu beracun",
-            why: "Membuang jamur yang aman cuma rugi camilan. Memakan yang sebaliknya bisa merenggut nyawa",
+            why: "Membuang jamur yang aman cuma rugi camilan. Memakan yang beracun bisa merenggut nyawa",
           },
         ],
         hint: "Ucapkan siapa yang rugi kalau model bilang ya padahal salah, dan siapa yang rugi kalau dia diam padahal salah",
@@ -231,9 +232,9 @@ export const intermediate: Pick<
       {
         title: "Bagus di atas kertas",
         question:
-          'Bosmu menulis: "Precision cek jantung kita 0.98! Bagus sekali, Senin kita rilis." Kamu sudah mengeceknya: dari 50 orang yang punya masalah jantung, yang ditemukan 12. Jelaskan apa yang dikatakan dan tidak dikatakan angka 0.98 itu, dan apa yang kamu lakukan sebelum Senin',
+          'Bosmu menulis: "Precision cek jantung kita 0.98! Bagus sekali, Senin kita rilis." Kamu sudah mengeceknya: dari 200 orang yang punya masalah jantung, yang ditemukan 48. Jelaskan apa yang dikatakan dan tidak dikatakan angka 0.98 itu, dan apa yang kamu lakukan sebelum Senin',
         sample:
-          "Angka 0.98 artinya kalau dia bilang kamu punya masalah, itu hampir selalu benar. Angka itu tidak bilang berapa orang yang terlewat. Itu sudah kita tahu: dia menemukan 12 dari 50, jadi 38 orang dengan masalah jantung bakal pulang dan merasa aman. Recall-nya cuma 0.24. Orang sehat yang diperiksa ulang rugi satu sore, tapi orang sakit yang terlewat bisa meninggal. Jadi aku mau dia lebih cepat memberi peringatan, menerima lebih banyak alarm palsu, dan melihat kedua angka itu lagi sebelum rilis.",
+          "Angka 0.98 artinya kalau dia bilang kamu punya masalah, itu hampir selalu benar. Angka itu tidak bilang berapa orang yang terlewat. Itu sudah kita tahu: dia menemukan 48 dari 200, jadi 152 orang dengan masalah jantung bakal pulang dan merasa aman. Recall-nya cuma 0.24. Orang sehat yang diperiksa ulang rugi satu sore, tapi orang sakit yang terlewat bisa meninggal. Jadi aku mau dia lebih cepat memberi peringatan, menerima lebih banyak alarm palsu, dan melihat kedua angka itu lagi sebelum rilis.",
       },
     ],
   },
@@ -265,15 +266,16 @@ export const intermediate: Pick<
           "Precision turun",
           "Recall turun",
         ],
-        why: "Semua yang di atas 0.5 juga masih di atas 0.2, jadi tidak ada temuan yang hilang. Orang yang bertambah bisa sakit bisa sehat, dan itu yang menggeser precision",
+        why: "Semua yang di atas 0.5 juga masih di atas 0.2, jadi tidak ada temuan yang hilang. Orang yang bertambah bisa sakit bisa sehat, jadi precision bisa bergerak ke dua arah. Di langkah tadi dia naik di tiap batas, tapi dari 0.5 ke 0.6 dia justru turun ke 0.75",
       },
       {
         title: "Kirim tagihannya",
         prompt:
-          "Orang sakit yang terlewat biayanya 50. Orang sehat yang dipanggil biayanya 5. Tulis isi `cost`, supaya dia mengembalikan seluruh tagihan untuk sebuah batas. Di antara dua syarat untuk array, `&` artinya dan, dan tiap syarat butuh kurungnya sendiri, misalnya `(a > 1) & (b == 0)`",
+          "Orang sakit yang terlewat biayanya 50. Orang sehat yang dipanggil biayanya 5. Orang dipanggil kalau peluangnya di batas itu atau lebih. Tulis isi `cost`, supaya dia mengembalikan seluruh tagihan untuk sebuah batas. Di antara dua syarat untuk array, `&` artinya dan, dan tiap syarat butuh kurungnya sendiri, misalnya `(a > 1) & (b == 0)`",
         cases: [
-          "batasnya setinggi itu sampai tidak ada yang dipanggil",
+          "batasnya begitu tinggi sampai tidak ada yang dipanggil",
           "semua orang dipanggil",
+          "ada peluang yang pas di batasnya",
         ],
         axes: ["batas", "biaya"],
         hints: [
@@ -370,7 +372,7 @@ export const intermediate: Pick<
           },
           {
             text: "Memilih yang lebih baik dari dua model yang sudah jadi",
-            why: "Memilih itu sebagian kecilnya soal untung-untungan, jadi baris ini tidak bisa dipakai untuk laporanmu",
+            why: "Dalam memilih selalu ada sedikit faktor keberuntungan, jadi baris ini tidak bisa dipakai untuk laporanmu",
           },
         ],
         hint: "Di sini modelnya belajar sesuatu, kamu memilih sesuatu, atau kamu cuma mau tahu sebagus apa dia?",
@@ -413,9 +415,9 @@ export const intermediate: Pick<
         ],
       },
       {
-        title: "Batas yang rebah",
+        title: "Garis batas yang mendatar",
         question:
-          "Di gambar langkah tadi, batasnya hampir mendatar. Untuk model ini, umur 25 atau 55 hampir tidak ada bedanya. Kenapa?",
+          "Di gambar langkah tadi, garis batasnya hampir mendatar. Untuk model ini, umur 25 atau 55 hampir tidak ada bedanya. Kenapa?",
         options: [
           "Umur tidak ada hubungannya dengan membeli sepeda",
           "Tiga tetangga terlalu sedikit untuk melihatnya",
@@ -426,7 +428,7 @@ export const intermediate: Pick<
       {
         title: "Penggaris yang sama untuk keduanya",
         prompt:
-          "Lakukan sekali lagi, tapi bagi tiap kolom dengan nilai terbesarnya sebelum mengukur, untuk `people` dan juga untuk `new`. Lalu lihat batasnya",
+          "Untuk orang berumur 50, langkah tadi bertanya ke orang berumur 31, 39, dan 52. Lakukan sekali lagi, tapi bagi tiap kolom dengan nilai terbesarnya sebelum mengukur, untuk `people` dan juga untuk `new`. Lalu lihat garis batasnya",
         cases: [
           "orangnya umur 28 dengan penghasilan 4000",
           "orangnya umur 33 dengan penghasilan 5500",
@@ -441,7 +443,7 @@ export const intermediate: Pick<
       },
       {
         title: "Sama dengan library",
-        body: "Di scikit-learn tiap model punya `fit` dan `predict`. Untuk tetangga, `fit` cuma menyimpan tabelnya. `predict_proba` memberi peluang untuk tiap jenis, pertama untuk 0 lalu untuk 1. Dia tidak melakukan scaling untukmu, jadi orang yang lupa bakal dapat batas yang rebah tadi, tanpa error.",
+        body: "Setelah di-scaling, orang berumur 50 itu dibandingkan dengan orang berumur 46, 48, dan 52. Di scikit-learn tiap model punya `fit` dan `predict`. Untuk tetangga, `fit` cuma menyimpan tabelnya. `predict_proba` memberi peluang untuk tiap jenis, pertama untuk 0 lalu untuk 1. Dia tidak melakukan scaling untukmu, jadi kalau lupa, kamu dapat garis batas yang mendatar tadi, tanpa error.",
       },
       {
         title: "Tambah empat puluh kolom",
@@ -449,7 +451,7 @@ export const intermediate: Pick<
           "Kami memberi model tetangga 40 kolom tambahan berisi angka acak. Untuk orang yang belum pernah dia lihat, akurasinya turun dari 88% ke 74%. Kenapa kolom itu tidak dia abaikan saja?",
         options: [
           "Semua kolom ikut dihitung di jaraknya, jadi dekat tidak lagi berarti mirip",
-          "Kalau kolomnya bertambah, tetangganya harus sebanyak itu juga",
+          "Dia cuma bertanya ke 5 tetangga, padahal dengan 42 kolom butuh paling sedikit 42",
           "Sudah dia abaikan, orang baru memang selalu lebih susah",
         ],
         why: "Dua orang yang mirip di hal yang penting sekarang berjauhan di 40 hal yang tidak penting. Kolom tambahan cuma bagus kalau memberi tahu sesuatu soal jawabannya",
@@ -468,7 +470,11 @@ export const intermediate: Pick<
         title: "Seberapa campur kelompoknya",
         prompt:
           "Di sebuah kelompok, angka 1 berarti orangnya berhenti. Pohon menebak apa yang dilakukan kebanyakan orang di sana. Tulis isi `mistakes`, supaya dia mengembalikan berapa orang yang salah ditebak",
-        cases: ["semuanya melakukan hal yang sama", "pas separuh-separuh"],
+        cases: [
+          "semuanya melakukan hal yang sama",
+          "cuma yang pertama berhenti",
+          "pas separuh-separuh",
+        ],
         hints: [
           "Kalau kebanyakan berhenti, dia salah soal yang bertahan. Dan sebaliknya",
           "Hitung angka 1 dan angka 0-nya. Yang lebih sedikit itulah yang salah ditebak",
@@ -479,7 +485,7 @@ export const intermediate: Pick<
         title: "Pertanyaan pertama",
         prompt:
           "Pertanyaannya selalu: kurang dari `cut` jam? Untuk tiap batas, hitung berapa kesalahan kedua kelompok kalau digabung. Cetak batas terbaiknya dan jumlah kesalahannya",
-        cases: ["orang-orangnya lain"],
+        cases: ["yang berhenti justru yang jamnya banyak"],
         hints: [
           "Satu batas membuat dua kelompok. Skornya kesalahan yang satu ditambah kesalahan yang lain",
           "stopped[hours < cut] itu kelompok pertama. Lakukan untuk tiap batas, seperti tagihan tadi, lalu cari yang terendah",
@@ -513,7 +519,7 @@ export const intermediate: Pick<
       },
       {
         title: "Yang ditemukan library",
-        body: "scikit-learn menemukan pertanyaan yang sama di orang-orang yang sama, dan bisa mencetaknya. Dia tidak menghitung kesalahan. Dia memakai angka untuk seberapa campur sebuah kelompok, namanya Gini, yang juga melihat kemajuan kecil. Perhatikan `max_depth`: itu jumlah pertanyaan berturut-turut yang boleh dia tanyakan, dan kamu yang memilihnya.",
+        body: "scikit-learn menemukan pertanyaan yang sama di orang-orang yang sama, dan bisa mencetaknya. Dia tidak menghitung kesalahan. Dia mengukur seberapa campur sebuah kelompok dengan angka bernama Gini. Dia bertanya 7 jam atau kurang, jadi cuma di pas 7 jam jawabannya beda dengan punyamu. Perhatikan `max_depth`: itu jumlah pertanyaan berturut-turut yang boleh dia tanyakan, dan kamu yang memilihnya.",
       },
     ],
   },
@@ -528,7 +534,7 @@ export const intermediate: Pick<
       {
         title: "Sepuluh pertanyaan berturut-turut",
         prompt:
-          "`grow` membuat sebuah pohon dan `predict` memberi tebakannya untuk sebuah tabel. Buat satu pohon dari training set yang boleh bertanya 10 kali berturut-turut. Cetak bagian training set yang salah dia tebak, lalu bagian validation set yang salah, keduanya dibulatkan 2 desimal",
+          "`grow` membuat sebuah pohon dan `predict` memberi tebakannya untuk sebuah tabel, dan kamu tidak perlu membaca caranya. Buat satu pohon dari training set yang boleh bertanya 10 kali berturut-turut. Cetak bagian training set yang salah dia tebak, lalu bagian validation set yang salah, keduanya dibulatkan 2 desimal",
         axes: APP,
         kinds: APP_KINDS,
         hints: [
@@ -552,13 +558,14 @@ export const intermediate: Pick<
       {
         title: "Baca kedua kurvanya",
         question:
-          "Di training set dia terus membaik sampai 10 pertanyaan. Di validation set dia paling bagus di 3, dan setelah itu memburuk. Sedalam apa pohonnya kamu buat?",
+          "Ini kedua kurva yang baru kamu gambar, dalam angka. Sedalam apa pohonnya kamu buat?",
+        code: "pertanyaan   1    2    3    4    5   10\ntraining   .19  .19  .14  .11  .06    0\nvalidation .30  .30  .26  .29  .35  .35",
         options: [
-          "10, karena di sana total kesalahannya paling sedikit",
-          "3, karena setelah itu dia cuma menghafal orang-orang ini",
+          "10, karena di sana dia tidak pernah salah di training set",
+          "3, karena dia paling bagus untuk orang yang belum pernah dia lihat",
           "1, karena pohon paling sederhana selalu paling aman",
         ],
-        why: "Di tempat kedua kurva berpisah, dia berhenti belajar hal yang juga berlaku untuk orang lain. Satu pertanyaan terlalu sederhana: di kedua tumpukan hasilnya lebih buruk dari tiga",
+        why: "Setelah 3, training set masih membaik tapi orang baru memburuk. Jadi mulai dari sana dia cuma menghafal 100 orang ini. Satu pertanyaan terlalu sederhana: di keduanya hasilnya lebih buruk dari tiga",
       },
       {
         title: "Kebanyakan atau kekurangan",
@@ -566,8 +573,8 @@ export const intermediate: Pick<
         groups: ["Menghafal", "Terlalu sederhana"],
         items: [
           {
-            text: "Salah 2% di training set dan 32% untuk orang baru",
-            why: "Jarak sejauh itu tandanya. Yang dia tahu cuma berlaku untuk orang yang sudah dia lihat",
+            text: "Salah 0% di training set dan 35% untuk orang baru",
+            why: "Selisih sebesar itulah tandanya. Yang dia tahu cuma berlaku untuk orang yang sudah dia lihat",
           },
           {
             text: "Salah 31% di kedua tumpukan, padahal model lain cuma 15%",
@@ -586,7 +593,7 @@ export const intermediate: Pick<
             why: "Aturan untuk satu orang itu bukan aturan. Dia cuma mencatat nama, dengan cara berputar-putar",
           },
         ],
-        hint: "Bandingkan training set dengan orang baru. Jaraknya jauh, atau dia payah di dua-duanya?",
+        hint: "Bandingkan training set dengan orang baru. Selisihnya besar, atau dia payah di dua-duanya?",
       },
       {
         title: "Seratus persen",
@@ -595,7 +602,7 @@ export const intermediate: Pick<
         options: [
           "Apa bisa lebih dalam lagi, supaya makin pintar",
           "Bagaimana hasilnya di baris yang belum pernah dia lihat",
-          "Library apa yang dipakai",
+          "Apakah 5.000 baris cukup untuk sebuah model",
         ],
         why: "Benar soal semua yang dia pelajari belum berarti apa-apa, daftar berisi 5.000 jawaban juga bisa begitu. Pohon yang dalam bukan pohon yang pintar",
       },
@@ -606,7 +613,7 @@ export const intermediate: Pick<
     summary: "Temukan kolom yang tahu terlalu banyak",
     blocks: [
       {
-        title: "Surat dari besok",
+        title: "Surat dari masa depan",
         body: "Sebuah rumah sakit punya model yang hampir selalu benar menemukan pneumonia. Dia menemukan satu kolom yang bagus sekali: siapa yang diberi antibiotik. Padahal dokter baru mencatat itu setelah pneumonianya ketahuan. Ini bocoran (leak): kolom yang diisi saat jawabannya sudah diketahui. Tidak ada error dan tidak ada peringatan, cuma skor yang terlalu bagus. Saat pasien baru datang, kolom itu masih kosong.",
       },
       {
@@ -635,7 +642,7 @@ export const intermediate: Pick<
         title: "Sudah tahu saat itu",
         question:
           "Tiap Senin, sebuah aplikasi menebak siapa yang bakal berhenti minggu itu. Dia belajar dari tabel tahun lalu. Kolom mana yang boleh dipakai?",
-        groups: ["Tahu di hari Senin", "Datang terlambat"],
+        groups: ["Tahu di hari Senin", "Baru ada belakangan"],
         items: [
           {
             text: "Berapa lagu yang mereka putar di minggu sebelumnya",
@@ -680,7 +687,7 @@ export const intermediate: Pick<
           "Error soal kolom yang tidak cocok",
           "Loss yang naik, bukannya turun",
         ],
-        why: "Tidak ada yang rusak, dan semua orang senang. Jadi kalau sebuah angka tiba-tiba bagus sekali, jangan dirayakan dulu. Tanya kolom mana yang membuatnya begitu, dan kapan kolom itu diisi",
+        why: "Tidak ada yang rusak, dan semua orang senang. Jadi kalau sebuah angka tiba-tiba bagus sekali, jangan dirayakan dulu. Tanya kolom mana yang membuatnya begitu, dan kapan kolom itu diisi. Kolom yang jujur juga bisa sebagus itu, jadi yang menentukan waktunya, bukan skornya",
       },
     ],
   },
@@ -690,17 +697,17 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Gym milik Bima",
-        body: "Tiap bulan ada member yang keluar dari gym Bima. Telepon di saat yang tepat bisa menahan mereka, jadi dia mau tahu siapa yang harus ditelepon. Menelepon orang yang memang bertahan biayanya 5. Kehilangan satu member biayanya 60. Keponakannya membuat model yang benar sekitar 98%. Sudah sebulan dipakai, dan tidak pernah memperingatkan soal siapa pun. Kamu bakal mencari tahu kenapa, lalu membuat yang bisa dipakai.",
+        body: "Tiap bulan ada member yang keluar dari gym Bima. Telepon di saat yang tepat bisa menahan mereka, jadi dia mau tahu siapa yang harus ditelepon. Menelepon orang yang memang bertahan biayanya 5. Kehilangan satu member biayanya 60. Keponakannya membuat model yang benar sekitar 99%. Sudah sebulan dipakai, dan tidak pernah memperingatkan soal siapa pun. Kamu bakal mencari tahu kenapa, lalu membuat yang bisa dipakai.",
       },
       {
         title: "Dia melihat apa",
         prompt:
-          "`members.csv` berisi satu baris per member: kunjungan bulan lalu, lama jadi member dalam bulan, uang yang dikembalikan, dan apakah dia pergi. `alone` memberi tahu seberapa sering kamu benar dengan satu pertanyaan soal satu kolom. Untuk tiap kolom selain yang terakhir, cetak namanya dan hasil `alone`, dibulatkan 2 desimal",
+          "`members.csv` berisi satu baris per member. Kunjungan dan lamanya jadi member dalam bulan dicatat di tanggal satu. Uang yang dikembalikan dan apakah dia pergi ditambahkan di akhir. `np.loadtxt` menjadikannya tabel. `alone` memberi tahu seberapa sering kamu benar dengan satu pertanyaan terbaik soal satu kolom. Untuk tiap kolom selain yang terakhir, cetak namanya dan hasil `alone`, dibulatkan 2 desimal",
         cases: ["file-nya cuma berisi 40 member pertama"],
         hints: [
           "Pertanyaannya sama untuk ketiga kolom",
           "Buat loop untuk nomor kolomnya. Tiap nomor memberimu sebuah nama dan satu kolom dari members",
-          "For i in range(len(names)), cetak names[i] dan alone(members[:, i]), dibulatkan",
+          "Di dalam for i in range(len(names)), cetak names[i] dan alone(members[:, i]), dibulatkan",
         ],
       },
       {
@@ -717,8 +724,8 @@ export const intermediate: Pick<
       {
         title: "Memilih pakai tumpukan kedua",
         prompt:
-          "`chances(rows, k)` bertanya ke `k` member terdekat di training set, dengan skala yang sama. `cost(guess, real)` memberi tagihan Bima. Coba tiap `k` dari 1, 5, dan 15 dengan tiap batas dari 0.1, 0.3, 0.5, dan 0.7, dan member ditelepon kalau peluangnya di batas itu atau lebih. Cetak tagihan terendah di tumpukan untuk memilih, lalu `k` dan batas yang menghasilkannya",
-        cases: ["urutan member-nya lain"],
+          "`chances(rows, k)` bertanya ke `k` member terdekat di training set, dan scaling-nya sudah diurus. `cost(guess, real)` memberi tagihan Bima. Coba tiap `k` dari 1, 5, dan 15 dengan tiap batas dari 0.1, 0.3, 0.5, dan 0.7, dan member ditelepon kalau peluangnya di batas itu atau lebih. Cetak tagihan terendah di tumpukan untuk memilih, lalu `k` dan batas yang menghasilkannya",
+        cases: ["urutan member-nya lain", "100 member terakhir ada di depan"],
         hints: [
           "Ada dua pilihan sekaligus, jadi ini loop di dalam loop. Simpan yang terbaik sejauh ini",
           "Untuk satu pasangan, tebakannya chances(X_check, k) >= cut, dan cost membandingkannya dengan y_check. Kalau tagihannya di bawah yang terendah sejauh ini, ingat ketiganya",
@@ -728,7 +735,7 @@ export const intermediate: Pick<
       {
         title: "Buka amplopnya",
         prompt:
-          "`k` dan `cut` sudah kamu pilih, jadi sekarang tumpukan terakhir boleh dibuka, sekali. Cetak empat hal, masing-masing di barisnya sendiri: precision dan recall, keduanya dibulatkan 2 desimal, tagihannya, dan berapa tagihannya kalau Bima menelepon semua orang saja, jadi tebakan yang isinya 1 semua, `np.ones(60)`",
+          "`k` dan `cut` sudah kamu pilih, jadi sekarang tumpukan terakhir boleh dibuka, sekali. Jangan kaget kalau tagihannya di atas 40 yang tadi, karena yang itu sebagian soal keberuntungan. Cetak empat hal, masing-masing di barisnya sendiri: precision dan recall, keduanya dibulatkan 2 desimal, tagihannya, dan berapa tagihannya kalau Bima menelepon semua orang saja, jadi tebakan yang isinya 1 semua, `np.ones(60)`",
         cases: ["kamu memilih 15 tetangga dan batas di 0.3"],
         hints: [
           "Buat dulu tebakan untuk test set. Sisanya cuma pertanyaan soal tebakan itu",
@@ -737,11 +744,11 @@ export const intermediate: Pick<
         ],
       },
       {
-        title: "Punyaku benar 98%",
+        title: "Punyaku benar 99%",
         question:
-          'Keponakan Bima menulis: "Punyaku benar 98%, dan punyamu salah soal sekitar 5 dari 60 orang. Kenapa pamanku harus pakai punyamu?" Jelaskan ke dia kenapa skornya runtuh saat dipakai sungguhan, dan kenapa modelmu lebih baik untuk Bima, dengan angka dari langkah terakhir',
+          'Keponakan Bima menulis: "Punyaku benar 99%, dan punyamu salah soal sekitar 5 dari 60 orang. Kenapa pamanku harus pakai punyamu?" Jelaskan ke dia kenapa skornya runtuh saat dipakai sungguhan, dan kenapa modelmu lebih baik untuk Bima, dengan angka dari langkah terakhir',
         sample:
-          "Modelmu melihat uang yang dikembalikan. Itu baru dibayar setelah orangnya keluar, jadi di tabel lama kolom itu membocorkan jawabannya. Untuk member yang masih ada, isinya selalu 0, jadi modelmu bilang semua orang bertahan. Aku membuangnya dan menguji dengan 60 member yang tidak kupakai untuk hal lain. Dari orang yang pergi, 95% ditemukan, dan 82% teleponnya sampai ke orang yang memang mau pergi. Memang ada beberapa telepon yang tidak perlu, tapi itu cuma 5 per telepon, sedangkan kehilangan member 60. Total tagihannya 80, dibanding 205 kalau pamanmu menelepon semua orang.",
+          "Modelmu melihat uang yang dikembalikan. Itu baru dibayar setelah orangnya keluar, jadi di tabel lama kolom itu membocorkan jawabannya. Untuk member yang masih ada, isinya selalu 0, jadi modelmu bilang semua orang bertahan. Aku membuangnya dan menguji dengan 60 member yang tidak kupakai untuk hal lain. Dari orang yang pergi, 95% ditemukan, dan 82% teleponnya sampai ke orang yang memang mau pergi. Memang ada beberapa telepon yang tidak perlu, tapi itu cuma 5 per telepon, sedangkan kehilangan member 60. Total tagihannya 80, dibanding 205 kalau pamanmu menelepon semua orang. Ini baru 60 orang, jadi bulan depan angkanya bakal sedikit beda, tapi tidak sejauh itu.",
       },
     ],
   },
