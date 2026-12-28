@@ -4,7 +4,7 @@
 
 Kelas is in English and Indonesian. The English text is written in the lesson files and `src/i18n/en.ts`, the Indonesian in `src/i18n/id/`. How to add a path in both is in README.md.
 
-Indonesian voice: a friend explaining to a beginner. Casual words (cuma, kalau, gampang, soal), always "kamu", always "tidak" (not "nggak" or "tak"). Say the idea again in Indonesian, don't translate word for word, and swap an analogy that doesn't land: the coat check became penitipan barang, the smoothie jus. When a figure acts out an analogy, both languages use that one. Headlines and buttons are one phrase with no full stop, and there are no long dashes. Security claims in the auth and JWT paths have to mean exactly the same in both.
+Indonesian voice: a good teacher explaining to a beginner, relaxed and clear. Casual words (cuma, kalau, gampang, soal), always "kamu", always "tidak" (not "nggak" or "tak"). Say the idea again in Indonesian, don't translate word for word, and swap an analogy that doesn't land: the coat check became penitipan barang, the smoothie jus. When a figure acts out an analogy, both languages use that one. Headlines and buttons are one phrase with no full stop, and there are no long dashes. Security claims in the auth and JWT paths have to mean exactly the same in both.
 
 Glossary, the same in every path:
 
@@ -122,6 +122,8 @@ Glossary, the same in every path:
 | round (of a loop) | putaran |
 | look (at one item) | kali lihat |
 | sorted | terurut, diurutkan |
+| nested loop, binary search | nested loop, binary search |
+| to skip (half of a list) | mengabaikan, never melewati: that's also to go past each one |
 | print (a hash as a fingerprint) | sidik jari |
 | lock (what protects an account) | pengaman, because kunci is also the key |
 | reset link, spare key | link reset, kunci cadangan |
@@ -760,3 +762,12 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The line in a Python error is the line on screen, so given code that ends in an empty line isn't counted.
   - Under what the browser says about broken JavaScript there's a sentence about the likely mistake, with the learner's own line. "Unexpected token ')'" alone made a reader distrust a bracket that was fine. What the browser says stays, because they'll meet it outside Kelas.
   - The sentence only says what's certain from the code. No guess is better than a wrong one. The rules are in `js-slips.ts`, and `check:runner` runs them over every solution to see that they say nothing there.
+- 2026-12-28, lesson text explains: every text a learner reads says the idea directly, with its real name, and then shows it with real values. Zaki: "Setelah gue baca banyak teks, kayaknya teks penjelasan masih ai slop, perlu better writing as materi. Karena banyak teks itu teks untuk hero landing page yang puitis. Sementara untuk materi kamu perlu menjelaskan, bukan puitis", with a screenshot of "A floor for every photo" in Algorithms Basic. The rest of this entry is the agent's pick, not Zaki's.
+  - The old rules asked for it: open with an analogy from daily life, in 65 words at most. So the picture came instead of the explanation, and short clever sentences were the only way to fit. This changes the 2026-12-05 entries about analogies. The drawn scenes stay, and they still move one step per tap, but the explanation comes first and says what each part of the drawing stands for.
+  - A reading step has up to 130 words, in paragraphs of up to 65. The rewritten level needed 99 to 125 in English and 84 to 109 in Indonesian, in two or three paragraphs. On a phone that's about one screen of text.
+  - Titles say what you'll find out or do, and never need the lesson to be understood. Captions, prompts, hints and the reason after an answer follow the same rule.
+  - The rules and a before and after are in docs/AUTHORING.md under Explain it. Fresh readers check it: they get only the text and have to explain the idea back.
+- 2026-12-28, tables in lessons: a comparison in a lesson is a real table. Zaki: "create table project", with a screenshot of numbers lined up with spaces in a code box, which the orchestrator thread read as "create a proper table". The rest of this entry is the agent's pick, not Zaki's.
+  - It reads like the text around it: the same type, words that wrap, a quiet line between rows and a caption above it. `RowsTable` stays for rows from a database, because there code type and one line per row are right.
+  - Columns of numbers go to the right. The first column names the rows, for screen readers too. Up to four columns fit at 320px, and a wider one scrolls inside its own frame.
+  - Terminals, headers, logs and files stay in a code box, because that's what they look like at work.

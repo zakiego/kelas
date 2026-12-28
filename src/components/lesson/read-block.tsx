@@ -6,10 +6,11 @@ import { useUi } from "@/i18n"
 import { GivenRepo } from "./given-repo"
 import { GivenTables } from "./rows-table"
 import { CodeSnippet, RichText } from "./snippet"
+import { TextTable } from "./text-table"
 import { figureOf } from "@/lessons/text"
-import type { OnDatabase, OnRepo, Snippet } from "@/lessons/types"
+import type { OnDatabase, OnRepo, OnTable, Snippet } from "@/lessons/types"
 
-type Props = {
+type Props = OnTable & {
   body: string
   figure?: FigureName
   code?: Snippet
@@ -24,6 +25,7 @@ export function ReadBlock({
   body,
   figure,
   code,
+  table,
   tables,
   repo,
   done,
@@ -36,10 +38,16 @@ export function ReadBlock({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[0.9375rem] leading-relaxed text-foreground/90">
-        <RichText text={body} />
-      </p>
+      {body.split("\n\n").map((paragraph, i) => (
+        <p
+          key={i}
+          className="text-[0.9375rem] leading-relaxed text-foreground/90"
+        >
+          <RichText text={paragraph} />
+        </p>
+      ))}
       {Figure && <Figure />}
+      <TextTable table={table} />
       <GivenTables tables={tables} />
       <GivenRepo repo={repo} />
       {code && <CodeSnippet code={code} />}

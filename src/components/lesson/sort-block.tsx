@@ -8,6 +8,7 @@ import { GivenRepo } from "./given-repo"
 import { NoHints } from "./no-hints"
 import { GivenTables } from "./rows-table"
 import { CodeSnippet, RichText } from "./snippet"
+import { TextTable } from "./text-table"
 import type { SortBlock as Block } from "@/lessons/types"
 import { earlySort, readSort, writeSort, type Sorted } from "@/lib/drafts"
 import { reduceMotion } from "@/lib/motion"
@@ -205,6 +206,11 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
       <p id={`${id}-question`} className="font-medium">
         <RichText text={block.question} />
       </p>
+      {block.table && (
+        <div className="mt-3">
+          <TextTable table={block.table} />
+        </div>
+      )}
       <GivenTables tables={block.tables} />
       <GivenRepo repo={block} />
       {block.code && (

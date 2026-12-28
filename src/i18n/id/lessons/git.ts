@@ -547,7 +547,7 @@ export const git: LessonTexts["paths"]["git"] = {
       blocks: [
         {
           title: "Git bertanya padamu",
-          body: "Di `main` harga tea sekarang 6, dan di branch 7. Cuma manusia yang tahu mana yang benar, jadi Git berhenti di tengah jalan dan bertanya. Itulah konflik. Tidak ada yang rusak, dan tidak ada commit yang hilang. Filenya berisi kedua versi, di antara tiga baris penanda. Betulkan isinya, lalu `git add` bilang sudah beres dan `git commit` menyelesaikannya. Atau `git merge --abort` membawamu kembali ke sebelumnya.",
+          body: "Di `main` harga tea sekarang 6, dan di branch 7. Cuma manusia yang tahu mana yang benar, jadi Git berhenti di tengah jalan dan bertanya. Itulah konflik. Tidak ada yang rusak, dan tidak ada commit yang hilang.\n\nFilenya berisi kedua versi, di antara tiga baris penanda. Betulkan isinya, lalu `git add` bilang sudah beres dan `git commit` menyelesaikannya. Atau `git merge --abort` membawamu kembali ke sebelumnya.",
         },
         {
           title: "Baris ini punya siapa",
@@ -1151,7 +1151,7 @@ export const git: LessonTexts["paths"]["git"] = {
       blocks: [
         {
           title: "Toples tanpa label",
-          body: "Kamu menghapus sebuah branch, atau reset-mu kebablasan. Commit-nya masih ada, kira-kira sebulan. Cuma tidak ada nama yang menuju ke sana. `git reflog` itu buku harian semua tempat yang pernah kamu datangi, yang terbaru di atas. Nama pendek di depan tiap baris itu commit-nya. Ketik `git branch catering` dengan nama itu di belakangnya, dan branch-nya kembali. Isinya cuma yang pernah jadi commit, dan cuma di salinanmu sendiri.",
+          body: "Kamu menghapus sebuah branch, atau reset-mu kebablasan. Commit-nya masih ada, kira-kira sebulan. Cuma tidak ada nama yang menuju ke sana. `git reflog` itu buku harian semua tempat yang pernah kamu datangi, yang terbaru di atas.\n\nNama pendek di depan tiap baris itu commit-nya. Ketik `git branch catering` dengan nama itu di belakangnya, dan branch-nya kembali. Isinya cuma yang pernah jadi commit, dan cuma di salinanmu sendiri.",
         },
         {
           title: "Salah hapus branch",

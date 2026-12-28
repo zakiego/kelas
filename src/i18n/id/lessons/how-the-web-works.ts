@@ -515,7 +515,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
       blocks: [
         {
           title: "Kartu pos atau kotak terkunci",
-          body: "Request-mu lewat di tangan orang lain: wifi kafe, penyedia internetmu, kabel di dasar laut. Dengan `http` dia seperti kartu pos: siapa pun di jalan bisa membaca atau mengubahnya. Dengan `https` semuanya, header juga, masuk kotak yang cuma bisa dibuka server yang benar. Sebelum itu server membuktikan namanya, dan pemilik nama apa pun bisa dapat bukti itu. Sebagian browser menandainya dengan gembok, yang lain cuma memperingatkan kalau tidak ada.",
+          body: "Request-mu lewat di tangan orang lain: wifi kafe, penyedia internetmu, kabel di dasar laut. Dengan `http` dia seperti kartu pos: siapa pun di jalan bisa membaca atau mengubahnya.\n\nDengan `https` semuanya, header juga, masuk kotak yang cuma bisa dibuka server yang benar. Sebelum itu server membuktikan namanya, dan pemilik nama apa pun bisa dapat bukti itu. Sebagian browser menandainya dengan gembok, yang lain cuma memperingatkan kalau tidak ada.",
         },
         {
           title: "Yang dilihat kafenya",

@@ -388,7 +388,7 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Dua yang sedang di jalan",
-        body: "Kamu mengetik te lalu tea. Sekarang ada dua pertanyaan di jalan, dan tidak ada yang menjamin jawabannya kembali dengan urutan yang sama. Kalau jawaban untuk te datang terakhir, dia yang menang, dan daftarnya salah. Jadi beri tiap effect bendera sendiri. Pembersihannya mengangkat bendera itu, dan jawaban yang terlambat tahu tidak ada yang menunggunya. Di aplikasi sungguhan ini tugas framework atau library seperti TanStack Query, yang juga mengingat jawabannya. Di sini kamu melihat masalah yang mereka selesaikan.",
+        body: "Kamu mengetik te lalu tea. Sekarang ada dua pertanyaan di jalan, dan tidak ada yang menjamin jawabannya kembali dengan urutan yang sama. Kalau jawaban untuk te datang terakhir, dia yang menang, dan daftarnya salah. Jadi beri tiap effect bendera sendiri.\n\nPembersihannya mengangkat bendera itu, dan jawaban yang terlambat tahu tidak ada yang menunggunya. Di aplikasi sungguhan ini tugas framework atau library seperti TanStack Query, yang juga mengingat jawabannya. Di sini kamu melihat masalah yang mereka selesaikan.",
       },
       {
         title: "Siapa yang menang",

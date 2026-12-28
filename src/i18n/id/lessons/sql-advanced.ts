@@ -197,7 +197,7 @@ export const advanced: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> = {
       },
       {
         title: "Kalau ada dua yang sama",
-        body: "Kalau diurutkan menurut hari, satu kolom tidak cukup: ada 27 pesanan di hari yang sama, dan halamannya bisa berakhir di tengah-tengahnya. Jadi urutkan juga dengan kolom kedua yang tidak pernah sama, dan ingat dua-duanya. SQL bisa membandingkan pasangan. `(day, id) < ('2026-03-03', 1675)` artinya hari yang lebih awal, atau hari yang sama dengan id yang lebih kecil. MySQL lambat dengan pasangan. Di sana tulis lengkap dengan `OR`.",
+        body: "Kalau diurutkan menurut hari, satu kolom tidak cukup: ada 27 pesanan di hari yang sama, dan halamannya bisa berakhir di tengah-tengahnya. Jadi urutkan juga dengan kolom kedua yang tidak pernah sama, dan ingat dua-duanya.\n\nSQL bisa membandingkan pasangan. `(day, id) < ('2026-03-03', 1675)` artinya hari yang lebih awal, atau hari yang sama dengan id yang lebih kecil. MySQL lambat dengan pasangan. Di sana tulis lengkap dengan `OR`.",
       },
       {
         title: "Yang paling besar",
@@ -543,7 +543,7 @@ export const advanced: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> = {
     blocks: [
       {
         title: "Barisnya sedang dipakai",
-        body: "Kalau sebuah transaction mengubah sebuah baris, baris itu dipegangnya sampai selesai. Orang lain yang mau mengubah baris yang sama harus menunggu. Yang membaca tidak menunggu, mereka melihat versi lamanya. Kalau kamu mau memegang sebuah baris sebelum mengubahnya, Postgres dan MySQL punya `SELECT ... FOR UPDATE`. SQLite tidak punya: di sana cuma satu yang bisa menulis dalam satu waktu, di seluruh database. Jadi yang di sini urutan kejadian, bukan hasil sungguhan.",
+        body: "Kalau sebuah transaction mengubah sebuah baris, baris itu dipegangnya sampai selesai. Orang lain yang mau mengubah baris yang sama harus menunggu. Yang membaca tidak menunggu, mereka melihat versi lamanya.\n\nKalau kamu mau memegang sebuah baris sebelum mengubahnya, Postgres dan MySQL punya `SELECT ... FOR UPDATE`. SQLite tidak punya: di sana cuma satu yang bisa menulis dalam satu waktu, di seluruh database. Jadi yang di sini urutan kejadian, bukan hasil sungguhan.",
         code: "Ana                Budi\nBEGIN\nubah pesanan 5\n                   ubah pesanan 5\n                   (menunggu)\nCOMMIT\n                   (lanjut)",
       },
       {
