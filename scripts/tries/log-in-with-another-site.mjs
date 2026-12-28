@@ -44,9 +44,9 @@ export default {
     right: [
       '  if (token.iss === site && token.aud === "prints" && token.exp > now) return token.sub\n  return "no"',
       '  if (token.iss !== site || token.aud !== "prints" || token.exp <= now) {\n    return "no"\n  }\n  return token.sub',
-      '  if (token.iss !== site) return "no"\n  if (token.aud !== "prints") return "no"\n  if (now > token.exp) return "no"\n  return token.sub',
     ],
     wrong: [
+      '  if (token.iss !== site) return "no"\n  if (token.aud !== "prints") return "no"\n  if (now > token.exp) return "no"\n  return token.sub',
       `if (!token.iss.includes("photos.example")) return "no"
 if (token.aud !== "prints") return "no"
 if (token.exp <= now) return "no"

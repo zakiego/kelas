@@ -510,7 +510,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
       ],
     },
     https: {
-      title: "Tersegel di jalan",
+      title: "Terkunci di jalan",
       summary: "Apa yang dilindungi gembok itu, dan apa yang tidak",
       blocks: [
         {
@@ -541,7 +541,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
             },
             {
               text: "Password yang kamu pakai untuk login",
-              why: "Itu termasuk isi, sama seperti halamannya, dan sudah disegel sebelum keluar dari HP-mu",
+              why: "Itu termasuk isi, sama seperti halamannya, dan sudah dikunci sebelum keluar dari HP-mu",
             },
           ],
           hint: "Ini bisa diketahui dari luar kotaknya tidak, tanpa membukanya?",

@@ -184,11 +184,11 @@ export const jwt = definePath({
             {
               kind: "read",
               title: "How the server checks",
-              body: "When a token comes back, the server seals the header and payload again with its secret. It's like a gatekeeper with the only stamp, who puts a fresh seal next to yours: same pattern, it's real. Then it checks `exp`, the time the token stops working.",
+              body: "When a token comes back, the server seals the header and payload again with its secret. It's like a gatekeeper with the only stamp, who puts a fresh seal next to yours: same pattern, it's real. Then it checks `exp`, the time the token stops working. On a real site a library does all this.",
               figure: "check-token",
               code: {
                 lang: "js",
-                src: '{ "name": "Ana", "exp": 1767225600 }\n// exp is a time in seconds. After it, the token is refused',
+                src: '{ "name": "Ana", "exp": 1767225600 }\n// exp is a time in seconds. From then on, the token is refused',
               },
             },
             {
@@ -202,13 +202,13 @@ export const jwt = definePath({
                 "Refuses the token",
               ],
               answer: 2,
-              why: "A different signature means the token was changed or faked",
+              why: "A different signature means the token was changed or faked. The header says which way of sealing was used, but the server only takes the one it chose itself, or a faker could write down an easier one",
             },
             {
               kind: "write",
               title: "Still valid?",
               prompt:
-                "Write the inside of `check`. It gives back ok while the token still works, and expired once its time has passed",
+                "Write the inside of `check`. It gives back ok while the token still works, and expired from the second in `exp` on",
               lang: "js",
               before: "function check(payload, now) {",
               after:
@@ -221,6 +221,11 @@ export const jwt = definePath({
                   when: "it runs out one second from now",
                   after: "}\n\nconsole.log(check({ exp: 101 }, 100))",
                   expected: "ok",
+                },
+                {
+                  when: "it runs out this very second",
+                  after: "}\n\nconsole.log(check({ exp: 100 }, 100))",
+                  expected: "expired",
                 },
               ],
               hints: [
@@ -239,7 +244,7 @@ export const jwt = definePath({
                 "Anyone who reads the token",
               ],
               answer: 0,
-              why: "If users had the secret, they could seal their own fake tokens",
+              why: "If users had the secret, they could seal their own fake tokens. So it's also long and random: with one token in hand, a short secret can be guessed at home",
             },
           ],
         },
@@ -283,7 +288,7 @@ export const jwt = definePath({
               kind: "write",
               title: "Open or stay shut",
               prompt:
-                "The scanner sealed the token again and got `seal`. Write the inside of `gate`: give back fake when the token's own signature is another one, expired when its time has passed, and come in for the rest",
+                "The scanner sealed the token again and got `seal`. Write the inside of `gate`: give back fake when the token's own signature is another one, expired from the second in `exp` on, and come in for the rest",
               lang: "js",
               before: "function gate(token, seal, exp, now) {",
               after:

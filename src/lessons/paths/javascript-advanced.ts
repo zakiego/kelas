@@ -904,7 +904,7 @@ console.log(\`\${asked()} pages\`)`,
         {
           kind: "read",
           title: "The elevator door",
-          body: "A search box that asks the server on every letter sends six questions for teapot, and five are for nothing. An elevator does it better: every new person makes the door wait again, and it leaves once nobody came for a moment. That's a debounce. `setTimeout` gives you a number for its timer, and `clearTimeout` with that number stops it.",
+          body: "A search box that asks the server on every letter sends six questions for teapot, and five are for nothing. An elevator does it better: every new person makes the door wait again, and it leaves once nobody came for a moment. That's a debounce, maybe familiar from React. `setTimeout` gives you a number for its timer, and `clearTimeout` with that number stops it.",
           code: {
             lang: "js",
             src: 'const timer = setTimeout(ring, 1000)\nclearTimeout(timer) // it never rings\n// Fine, this does nothing\nclearTimeout(undefined)\n\n// What you\'ll build\nconst search = debounce(ask, 300)\nsearch("t")\nsearch("te")\nsearch("tea")\n// 300 ms later: ask("tea"), once',
@@ -1046,7 +1046,7 @@ city("Bogor")`,
         {
           kind: "read",
           title: "A note on the fridge",
-          body: "You look up a phone number, write it down and next time you read your note. That's a cache. A `Map` holds the notes: a question on one side, the answer on the other. But a note says what was true back then. When the number changes, it's wrong and doesn't tell you. Throwing it away in time is the hard part.",
+          body: "You look up a phone number, write it down and next time you read your note. That's a cache. A `Map`, like in hash tables, holds the notes: a question on one side, the answer on the other. But a note says what was true then. When the number changes, it's wrong and doesn't tell you. Throwing it away in time is the hard part.",
           code: {
             lang: "js",
             src: 'const notes = new Map()\nnotes.set("Ana", "0812")\nnotes.has("Ana") // true\nnotes.get("Ana") // 0812\nnotes.delete("Ana")\nnotes.get("Ana") // undefined\nnotes.clear() // forgets all',
@@ -1422,7 +1422,7 @@ console.log(\`\${page.count()} listeners\`)`,
         {
           kind: "read",
           title: "The answer that came too late",
-          body: "Type te, then tea. Two questions are on their way, and nothing says they come back in that order. If te is slower, it lands last and replaces the right results. An `AbortController` is a stop button with a wire. Give the wire, `signal`, to the work, and press with `abort()`. Work that listens to it stops, and fails with an `AbortError`.",
+          body: "Type te, then tea. Two questions are on their way, and nothing says they come back in that order. If te is slower, it replaces the right results. In React you ignored it. An `AbortController` goes further: a stop button with a wire. Give the wire, `signal`, to the work, and press with `abort()`. Work that listens to it stops, and fails with an `AbortError`.",
           figure: "late-answer",
           code: {
             lang: "js",

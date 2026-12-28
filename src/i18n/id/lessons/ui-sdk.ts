@@ -141,7 +141,7 @@ export const uiSdk: LessonTexts["paths"]["ui-sdk"] = {
       blocks: [
         {
           title: "Papan di pintu toko",
-          body: "Toko membalik papannya antara Buka dan Tutup, dan kamu tinggal membacanya. Part ui-sdk melakukan hal yang sama lewat attribute seperti `data-open` atau `data-checked`, dan CSS-mu yang membacanya.",
+          body: "Toko membalik papannya antara Buka dan Tutup, dan kamu tinggal membacanya. Part ui-sdk melakukan hal yang sama lewat attribute seperti `data-open` atau `data-checked`, dan CSS-mu yang membacanya. Class di sini dari Tailwind, tiap class itu satu baris CSS, dan `data-checked:` di depannya berarti cuma saat itu. React menulis `className` untuk `class`.",
         },
         {
           title: "Style saat terbuka",

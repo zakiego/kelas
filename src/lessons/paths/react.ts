@@ -210,7 +210,7 @@ const basic = defineLevel({
           kind: "write",
           title: "Hand it over",
           prompt:
-            "`Shelf` knows everything about the `tea`. Give back a `Price` for it, so it shows the right amount and says when it's on sale",
+            "`Shelf` knows everything about the `tea`. Give back a `Price` for it, so it shows the right amount and says when it's on sale. In `Price`, the part with `?` and `:` is a short if: the first text when `sale` is true, and else the second",
           lang: "jsx",
           before:
             'function Price({ amount, sale }) {\n  return <p>{amount} {sale ? "(sale)" : ""}</p>\n}\n\nfunction Shelf() {\n  const tea = { cost: 8, onSale: true }',
@@ -474,7 +474,7 @@ const basic = defineLevel({
         {
           kind: "read",
           title: "A notebook per component",
-          body: "React calls your function again for every draw, and then its variables start over. To remember something, a component needs state: a page in a notebook that React keeps. `useState(0)` gives you what's written there now, and a function that writes something new. Writing asks React for a new draw, and that draw reads the new page.",
+          body: "React calls your function again for every draw, called a render in the docs, and then its variables start over. To remember something, a component needs state: a page in a notebook that React keeps. `useState(0)` gives you what's written there now, and a function that writes something new. Writing asks React for a new draw, and that draw reads the new page.",
           figure: "notebook",
           code: {
             lang: "jsx",
@@ -691,7 +691,7 @@ const basic = defineLevel({
           kind: "quiz",
           title: "A to Z",
           question:
-            "This button should put the names in order. Nothing happens on the screen. Why?",
+            "`sort` puts a list in order. This button should do that with the names. Nothing happens on the screen. Why?",
           code: {
             lang: "jsx",
             src: "const sortNames = () => {\n  const sorted = names.sort()\n  setNames(sorted)\n}",

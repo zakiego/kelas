@@ -25,7 +25,7 @@ export const auth = definePath({
             {
               kind: "read",
               title: "Front desk, then doors",
-              body: "At an office, the front desk checks your ID, then your badge decides which doors open. Checking who you are is authentication. Deciding what you may do is authorization, and each one has its own way to say no.",
+              body: "At an office, the front desk checks your ID, then your badge decides which doors open. Checking who you are is authentication. Deciding what you may do is authorization, and each one has its own way to say no. You may know both numbers from status codes.",
               code: {
                 lang: "js",
                 src: "401 // Who are you? Log in first\n403 // I know you, but it's not allowed",
@@ -199,7 +199,7 @@ export const auth = definePath({
             {
               kind: "read",
               title: "Three places for a key",
-              body: "A token is a house key. `localStorage` is a hook by the door, where any script on the page can take it with `getItem`. A variable is your hand, empty again after a reload. An `HttpOnly` cookie is a locked box the browser carries for you, and for most web apps that's where a JWT belongs.",
+              body: "A token is a house key. `localStorage` is a hook by the door, where any script on the page can take it with `getItem`. A variable is your hand, empty again after a reload. A cookie is a note the browser sends along to its site. An `HttpOnly` one is a locked box no script can open. For most web apps, a JWT belongs there.",
               figure: "storage",
             },
             {
@@ -340,6 +340,7 @@ export const auth = definePath({
     {
       id: "intermediate",
       goal: "protect a login from bad scripts and other sites",
+      needs: "Auth Basic",
       lessons: [
         {
           slug: "steal",
@@ -753,6 +754,7 @@ export const auth = definePath({
     {
       id: "advanced",
       goal: "design a login and defend every choice",
+      needs: "Auth Intermediate",
       lessons: [
         {
           slug: "refresh",
@@ -791,7 +793,7 @@ export const auth = definePath({
               kind: "write",
               title: "Pass, card or password",
               prompt:
-                "`pass` is the short token and `card` is the refresh token. Give back ok while the pass works, refresh when only the card still works, and log in when both ran out",
+                "`pass` is the short token and `card` is the refresh token. Give back ok while the pass works, refresh when only the card still works, and log in when both ran out. A token works up to the second in its `exp`, and from then on it doesn't",
               lang: "js",
               before: "function next(pass, card, now) {",
               after:
@@ -811,6 +813,12 @@ export const auth = definePath({
                   after:
                     "}\n\nconsole.log(next({ exp: 900 }, { exp: 500 }, 600))",
                   expected: "ok",
+                },
+                {
+                  when: "the pass and then the card run out this very second",
+                  after:
+                    "}\n\nconst pass = { exp: 900 }\nconst card = { exp: 5000 }\nconsole.log(next(pass, card, 900))\nconsole.log(next(pass, card, 5000))",
+                  expected: "refresh\nlog in",
                 },
               ],
               hints: [
@@ -1085,7 +1093,7 @@ export const auth = definePath({
               kind: "write",
               title: "Out, right now",
               prompt:
-                "Support has to be able to stop a stolen login within a second. `blocked` holds the logins they stopped. Write the inside of `check`, which runs on every request: give back 401 when the pass has expired or its login is blocked, else 200",
+                "Support has to be able to stop a stolen login within a second. `blocked` holds the logins they stopped. Write the inside of `check`, which runs on every request: give back 401 from the second in `exp` on, or when its login is blocked, else 200",
               lang: "js",
               before:
                 'const blocked = new Map()\nblocked.set("login_7", true)\n\nfunction check(pass, now) {',

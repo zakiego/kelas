@@ -120,7 +120,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "The open note",
           prompt:
-            "The page used to keep a copy of the open note in state. After a rename it still showed the old name. Now it only keeps `openId`. Make `open`, the note with that `id`",
+            "The page used to keep a copy of the open note in state. After a rename it still showed the old name. Now it only keeps `openId`. Make `open`, the note with that `id`. `find` works like filter, but gives back only the first item you say yes to",
           lang: "jsx",
           before:
             'import { useState } from "react"\n\nfunction Notes() {\n  const [notes, setNotes] = useState([\n    { id: 1, name: "Shopping" },\n    { id: 2, name: "Trip" },\n  ])\n  const [openId, setOpenId] = useState(1)',

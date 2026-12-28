@@ -34,7 +34,7 @@ export const javascript = definePath({
             {
               kind: "read",
               title: "Numbers and text",
-              body: "Code works with values, like a calculator works with numbers. Text goes inside quotes and is called a string, and `console.log` prints a value so you can see it.",
+              body: "Code works with values, like a calculator works with numbers. Text goes inside quotes and is called a string, and `console.log` prints a value so you can see it. `*` means times. What's after `//` is a note for people, and the computer skips it.",
               code: {
                 lang: "js",
                 src: 'console.log(42)\nconsole.log("hello")\nconsole.log(2 + 3) // 5\nconsole.log(4 * 3) // 12',
@@ -76,7 +76,7 @@ export const javascript = definePath({
             {
               kind: "read",
               title: "A labeled box",
-              body: "A variable is a box with a label on it. Put a value in once with `const`, or use `let` when you plan to swap what's inside later.",
+              body: "A variable is a box with a label on it. Put a value in once with `const`, or use `let` when you plan to swap what's inside later. With a comma, `console.log` prints two values next to each other.",
               figure: "box",
               code: {
                 lang: "js",
@@ -216,7 +216,7 @@ export const javascript = definePath({
             {
               kind: "read",
               title: "If this, do that",
-              body: "`if` is a fork in the road: when the check is true, the code goes one way, and `else` takes the other way. `===` checks if two values are the same.",
+              body: "`if` is a fork in the road: when the check is true, the code goes one way, and `else` takes the other way. `===` checks if two values are the same, `>=` if the first is as big or bigger. For a third way, put `else if (...)` in between. When only one line belongs to the `if`, it can do without the braces.",
               code: {
                 lang: "js",
                 src: 'const age = 20\nif (age >= 18) {\n  console.log("Welcome")\n} else {\n  console.log("Too young")\n}',
@@ -290,7 +290,7 @@ export const javascript = definePath({
             {
               kind: "read",
               title: "A shelf of values",
-              body: "An array is a shelf with numbered slots, and the first slot is 0, not 1. `.push` puts a new item at the end, and `.length` tells you how many there are. `const` seals the name on the shelf, not what's on it, so you can still add to it.",
+              body: "An array is a shelf with numbered slots. The number of a slot is its index, and the first one is 0, not 1. `.push` puts a new item at the end, and `.length` tells you how many there are. `const` seals the name on the shelf, not what's on it, so you can still add to it.",
               figure: "shelf",
               code: {
                 lang: "js",
@@ -467,7 +467,7 @@ export const javascript = definePath({
             {
               kind: "read",
               title: "A recipe you can reuse",
-              body: "A function is a recipe: write the steps once, then cook it with different ingredients. The ingredients are parameters, and `return` hands back the dish.",
+              body: "A function is a recipe: write the steps once, then cook it with different ingredients. The ingredients are parameters, and `return` hands back the dish. The recipe ends right there: what's below a `return` that ran doesn't run anymore.",
               code: {
                 lang: "js",
                 src: "function add(a, b) {\n  return a + b\n}\n\nconsole.log(add(2, 3)) // 5\nconsole.log(add(10, 1)) // 11",

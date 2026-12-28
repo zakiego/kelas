@@ -327,7 +327,7 @@ export const intermediate = defineLevel({
         {
           kind: "read",
           title: "Drawers with a label",
-          body: "A `Set` knows that something was there. Often you need more: how many, how much, which ones. A `Map` is a cabinet with a label on every drawer. `set` puts something in a drawer, `get` looks inside, and `has` says if there is one. Each takes about one step, like with a `Set`. Without that drawer, `get` gives `undefined`.",
+          body: "A `Set` knows that something was there. Often you need more: how many, how much, which ones. You may know `Map` from hash tables: a cabinet with a label on every drawer. `set` puts something in a drawer, `get` looks inside, and `has` says if there is one. Each takes about one step, like with a `Set`. Without that drawer, `get` gives `undefined`.",
           code: {
             lang: "js",
             src: 'const stock = new Map()\nstock.set("tea", 5)\nstock.set("tea", stock.get("tea") - 1)\n\nconsole.log(stock.get("tea")) // 4\nconsole.log(stock.has("cake")) // false',

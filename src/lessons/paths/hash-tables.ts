@@ -249,7 +249,7 @@ export const hashTables = definePath({
               kind: "write",
               title: "Turn letters into numbers",
               prompt:
-                "Every key sits in bucket 0 because `sum` never grows. Add the number of every letter in `key` to it. `charCodeAt(0)` gives a letter's number",
+                "This is the small hash from How hashing works, now inside a table. Every key sits in bucket 0 because `sum` never grows. Add the number of every letter in `key` to it. `charCodeAt(0)` gives a letter's number",
               lang: "js",
               before: "function bucket(key, size) {\n  let sum = 0",
               after: '  return sum % size\n}\n\nconsole.log(bucket("cat", 5))',

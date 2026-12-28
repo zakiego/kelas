@@ -629,7 +629,7 @@ export const howTheWebWorks = definePath({
         },
         {
           slug: "https",
-          title: "Sealed on the way",
+          title: "Locked on the way",
           summary: "What the lock protects, and what it doesn't",
           blocks: [
             {
@@ -668,7 +668,7 @@ export const howTheWebWorks = definePath({
                 {
                   text: "The password you log in with",
                   group: 1,
-                  why: "It's content, like the page itself, and it's sealed before it leaves your phone",
+                  why: "It's content, like the page itself, and it's locked before it leaves your phone",
                 },
               ],
               hint: "Could you tell this from the outside of the boxes, without opening one?",
@@ -803,11 +803,11 @@ export const howTheWebWorks = definePath({
                 "A customer paid for a cake at https://sari-cakes.example.orders.example and never got it. He says: it had your photos, and https too. Sari asks you three things. Was that my site? What was the https good for, then? And my own site is still on http, with a form for names, addresses and phone numbers: should I change that?",
               points: [
                 "It wasn't Sari's site: the owner is at the end of the name, so it belongs to orders.example",
-                "https only means that the message went sealed to the site with that name. It doesn't say that its owner is honest",
+                "https only means that the message went locked to the site with that name. It doesn't say that its owner is honest",
                 "She should turn https on, because with http anyone on the way can read or change what customers send",
               ],
               sample:
-                "That wasn't your site. Read the name from the end: it belongs to orders.example, and they can write sari-cakes.example in front of it. The https only sealed the way, so nobody else could read his payment, and it went straight to the thief. And yes, turn it on for your own site. Right now a customer on a café's wifi sends you a postcard: others can read where they live, or change the order on the way.",
+                "That wasn't your site. Read the name from the end: it belongs to orders.example, and they can write sari-cakes.example in front of it. The https only locked the way there, so nobody else could read his payment, and it went straight to the thief. And yes, turn it on for your own site. Right now a customer on a café's wifi sends you a postcard: others can read where they live, or change the order on the way.",
             },
           ],
         },

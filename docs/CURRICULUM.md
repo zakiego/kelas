@@ -33,8 +33,8 @@ Written as path and level. A path without a level means all of it. Parts that do
 2. Make a page: HTML and CSS Basic, How the web works Basic
 3. Write real programs: JavaScript Intermediate, Git Basic
 4. Add types: TypeScript Basic
-5. Build UI: React Basic, ui-sdk, React Intermediate
-6. Talk to a server: How the web works Intermediate
+5. Talk to a server: How the web works Intermediate, before React loads its first data
+6. Build UI: React Basic, ui-sdk, React Intermediate
 7. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth Basic and Intermediate
 8. Ship it: Git Intermediate, Testing Basic, Docker and deploys, HTML and CSS Intermediate
 9. Go deeper: TypeScript Intermediate, JavaScript Advanced, TypeScript Advanced, Testing Intermediate
@@ -59,7 +59,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 1. Write code: JavaScript Basic, JavaScript Intermediate
 2. Answer requests: How the web works, Build an API
 3. Keep data: SQL Basic, SQL Intermediate
-4. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth
+4. Log people in: Hashing, Hash tables, Passwords, JWTs, Auth
 5. Ship it: Git, Testing, Docker and deploys
 6. Learn a language for servers: Go
 7. Grow: SQL Advanced, System design

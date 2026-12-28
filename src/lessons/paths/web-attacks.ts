@@ -284,7 +284,7 @@ export const webAttacks = definePath({
               figure: "guest-book",
               code: {
                 lang: "html",
-                src: '<!-- There is no picture x, so the\n     browser runs what is in onerror.\n     steal() is whatever Zed wants -->\n<p>\n  <b>Zed</b>\n  Hi <img src="x" onerror="steal()">\n</p>',
+                src: '<!-- What is between < and > is a tag:\n     <b> makes bold, <img> shows a picture.\n     There is no picture x, so the\n     browser runs what is in onerror.\n     steal() is whatever Zed wants -->\n<p>\n  <b>Zed</b>\n  Hi <img src="x" onerror="steal()">\n</p>',
               },
             },
             {

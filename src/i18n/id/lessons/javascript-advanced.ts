@@ -347,7 +347,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Pintu lift",
-        body: "Kotak pencarian yang bertanya ke server di tiap huruf mengirim enam pertanyaan untuk teapot, dan lima di antaranya sia-sia. Lift lebih pintar: tiap orang baru membuat pintunya menunggu lagi, dan dia baru berangkat setelah tidak ada yang datang sebentar. Itu namanya debounce. `setTimeout` memberimu nomor timernya, dan `clearTimeout` dengan nomor itu menghentikannya.",
+        body: "Kotak pencarian yang bertanya ke server di tiap huruf mengirim enam pertanyaan untuk teapot, dan lima di antaranya sia-sia. Lift lebih pintar: tiap orang baru membuat pintunya menunggu lagi, dan dia baru berangkat setelah tidak ada yang datang sebentar. Itu namanya debounce, dan mungkin kamu sudah pernah membuatnya di React. `setTimeout` memberimu nomor timernya, dan `clearTimeout` dengan nomor itu menghentikannya.",
         code: 'const timer = setTimeout(ring, 1000)\nclearTimeout(timer) // batal\n// Boleh, tidak terjadi apa-apa\nclearTimeout(undefined)\n\n// Yang akan kamu buat\nconst search = debounce(ask, 300)\nsearch("t")\nsearch("te")\nsearch("tea")\n// 300 ms kemudian: ask("tea"), sekali',
       },
       {
@@ -427,7 +427,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Catatan di pintu kulkas",
-        body: "Kamu mencari nomor telepon, menulisnya di catatan, dan lain kali tinggal membaca catatannya. Itu cache. `Map` memegang catatannya: pertanyaan di satu sisi, jawaban di sisi lain. Tapi catatan itu berisi apa yang benar saat kamu menulisnya. Kalau nomornya ganti, catatannya salah dan dia tidak bilang apa-apa. Membuangnya tepat waktu, itu yang sulit.",
+        body: "Kamu mencari nomor telepon, menulisnya di catatan, dan lain kali tinggal membaca catatannya. Itu cache. `Map`, yang mungkin kamu kenal dari hash table, memegang catatannya: pertanyaan di satu sisi, jawaban di sisi lain. Tapi catatan itu berisi apa yang benar saat kamu menulisnya. Kalau nomornya ganti, catatannya salah dan dia tidak bilang apa-apa. Membuangnya tepat waktu, itu yang sulit.",
         code: 'const notes = new Map()\nnotes.set("Ana", "0812")\nnotes.has("Ana") // true\nnotes.get("Ana") // 0812\nnotes.delete("Ana")\nnotes.get("Ana") // undefined\nnotes.clear() // lupa semuanya',
       },
       {
@@ -606,7 +606,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Jawaban yang datang terlambat",
-        body: "Ketik te, lalu tea. Dua pertanyaan berangkat, dan tidak ada yang menjamin mereka pulang sesuai urutan. Kalau te lebih lambat, dia sampai terakhir dan menimpa hasil yang benar. `AbortController` itu tombol stop dengan kabel. Berikan kabelnya, `signal`, ke pekerjaannya, dan tekan dengan `abort()`. Pekerjaan yang mendengarkannya berhenti, dan gagal dengan `AbortError`.",
+        body: "Ketik te, lalu tea. Dua pertanyaan berangkat, dan tidak ada yang menjamin mereka pulang sesuai urutan. Kalau te lebih lambat, dia sampai terakhir dan menimpa hasil yang benar. Di React, jawaban yang terlambat cuma diabaikan. `AbortController` lebih jauh lagi: tombol stop dengan kabel. Berikan kabelnya, `signal`, ke pekerjaannya, dan tekan dengan `abort()`. Pekerjaan yang mendengarkannya berhenti, dan gagal dengan `AbortError`.",
       },
       {
         title: "Nama yang salah",

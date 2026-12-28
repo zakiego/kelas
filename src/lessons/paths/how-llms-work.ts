@@ -254,7 +254,7 @@ const path = definePath({
               kind: "write",
               title: "What came after",
               prompt:
-                "Train a tiny model on one sentence, with whole words as tokens. `i` counts through the slots, all but the last. Each time `words` has `word` in slot `i`, add the word right after it to `{{next_words|next}}`",
+                "Train a tiny model on one sentence, with whole words as tokens. `i` counts through the slots, all but the last.{{| The `for` line has a part for each: where `i` starts, how long to go on, and what happens to `i` after a round.}} Each time `words` has `word` in slot `i`, add the word right after it to `{{next_words|next}}`",
               lang: "js",
               before: collect("the"),
               after: "}\n\nconsole.log(next)",

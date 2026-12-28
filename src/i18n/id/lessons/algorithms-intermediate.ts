@@ -144,7 +144,7 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Laci yang ada labelnya",
-        body: "`Set` cuma tahu sesuatu pernah ada. Sering kali kamu butuh lebih: berapa banyak, berapa totalnya, yang mana saja. `Map` itu lemari dengan label di tiap laci. `set` menaruh sesuatu di laci, `get` melihat isinya, dan `has` memberi tahu apakah lacinya ada. Masing-masing kira-kira satu langkah, sama seperti `Set`. Kalau lacinya tidak ada, `get` menghasilkan `undefined`.",
+        body: "`Set` cuma tahu sesuatu pernah ada. Sering kali kamu butuh lebih: berapa banyak, berapa totalnya, yang mana saja. `Map` mungkin sudah kamu kenal dari hash table: lemari dengan label di tiap laci. `set` menaruh sesuatu di laci, `get` melihat isinya, dan `has` memberi tahu apakah lacinya ada. Masing-masing kira-kira satu langkah, sama seperti `Set`. Kalau lacinya tidak ada, `get` menghasilkan `undefined`.",
       },
       {
         title: "Siapa belanja berapa",

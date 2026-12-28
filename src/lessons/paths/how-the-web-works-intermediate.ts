@@ -39,7 +39,7 @@ export const intermediate = defineLevel({
         {
           kind: "read",
           title: "Three things to wait for",
-          body: "You wait for the trip there and back, for the server to think, and for the download. The trip is distance: Jakarta to Frankfurt and back is about 200 ms, however fast the server is. A first visit makes it about three times: to say hello, to agree on the seal, and then to ask. Your browser's developer tools draw it like this, under Network.",
+          body: "You wait for the trip there and back, for the server to think, and for the download. The trip is distance: Jakarta to Frankfurt and back is about 200 ms, however fast the server is. A first visit makes it about three times: to say hello, to agree on a key, and then to ask. Your browser's developer tools draw it like this, under Network.",
           code: {
             lang: "text",
             src: "/          ....====\nstyle.css          ..=\ncake.jpg           ..========\n\n.  waiting for the first byte\n=  downloading",
@@ -78,7 +78,7 @@ export const intermediate = defineLevel({
             {
               text: "The first page on a new site feels slow. The second, with just as many new files, doesn't",
               group: 0,
-              why: "Saying hello and agreeing on the seal happens once. After that the connection stays open",
+              why: "Saying hello and agreeing on a key happens once. After that the connection stays open",
             },
             {
               text: "Search got slower each month since there are more products",

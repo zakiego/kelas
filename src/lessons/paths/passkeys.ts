@@ -63,7 +63,7 @@ export const passkeys = definePath({
               kind: "quiz",
               title: "Somewhere safe",
               question:
-                "A shop is getting ready for passkeys. The owner asks: where do we keep all those fingerprints safely?",
+                "A shop is getting ready for passkeys. The owner asks: where do we keep the scans of all those fingers safely?",
               options: [
                 "Nowhere, the shop never gets to see one",
                 "In a table of their own, hashed with a salt",

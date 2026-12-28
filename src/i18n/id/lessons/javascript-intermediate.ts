@@ -183,7 +183,7 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Dua catatan, satu rumah",
-        body: "Variabel tidak menyimpan object-nya. Dia menyimpan jalan ke sana, seperti catatan berisi alamat. `const b = a` menyalin catatannya, bukan rumahnya. Kalau rumahnya dicat lewat satu catatan, yang datang lewat catatan lain juga melihat warna barunya. Angka dan teks lebih sederhana: itu benar-benar disalin.",
+        body: "Kotak berlabel itu agak terlalu sederhana. Kalau isinya object, variabel cuma menyimpan jalan ke sana, seperti catatan berisi alamat. `const b = a` menyalin catatannya, bukan rumahnya. Kalau rumahnya dicat lewat satu catatan, yang datang lewat catatan lain juga melihat warna barunya. Angka dan teks lebih sederhana: itu benar-benar disalin.",
       },
       {
         title: "Cadangan",

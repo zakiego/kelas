@@ -11,8 +11,14 @@ export const auth: LessonTexts["paths"]["auth"] = {
       goal: "mengenali siapa yang meminta dan memilih tempat menyimpan login",
       needs: "JavaScript Dasar, apa itu JWT, dan cara memakai Map",
     },
-    intermediate: { goal: "melindungi login dari script jahat dan situs lain" },
-    advanced: { goal: "merancang login dan menjelaskan alasan tiap pilihan" },
+    intermediate: {
+      goal: "melindungi login dari script jahat dan situs lain",
+      needs: "Auth Dasar",
+    },
+    advanced: {
+      goal: "merancang login dan menjelaskan alasan tiap pilihan",
+      needs: "Auth Menengah",
+    },
   },
   lessons: {
     who: {
@@ -21,7 +27,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
       blocks: [
         {
           title: "Resepsionis dulu, baru pintunya",
-          body: "Di kantor, resepsionis mengecek KTP-mu, lalu kartu aksesmu menentukan pintu mana yang terbuka. Mengecek siapa kamu disebut autentikasi. Menentukan kamu boleh apa disebut otorisasi. Masing-masing punya cara sendiri untuk menolak.",
+          body: "Di kantor, resepsionis mengecek KTP-mu, lalu kartu aksesmu menentukan pintu mana yang terbuka. Mengecek siapa kamu disebut autentikasi. Menentukan kamu boleh apa disebut otorisasi. Masing-masing punya cara sendiri untuk menolak. Dua angkanya mungkin sudah kamu kenal dari kode status.",
           code: "401 // Kamu siapa? Login dulu\n403 // Aku kenal kamu, tapi tidak boleh",
         },
         {
@@ -118,7 +124,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
       blocks: [
         {
           title: "Tiga tempat untuk kunci",
-          body: "Token itu kunci rumah. `localStorage` itu gantungan di dekat pintu, script mana pun di halaman bisa mengambilnya dengan `getItem`. Variabel itu tanganmu, kosong lagi setelah reload. Cookie `HttpOnly` itu kotak terkunci yang dibawakan browser untukmu, dan untuk kebanyakan aplikasi web, di situlah JWT seharusnya disimpan.",
+          body: "Token itu kunci rumah. `localStorage` itu gantungan di dekat pintu, script mana pun di halaman bisa mengambilnya dengan `getItem`. Variabel itu tanganmu, kosong lagi setelah reload. Cookie itu catatan yang disimpan browser dan ikut dikirim ke situsnya. Yang `HttpOnly` seperti kotak terkunci yang tidak bisa dibuka script. Untuk kebanyakan aplikasi web, di situlah JWT seharusnya disimpan.",
         },
         {
           title: "Script mana pun bisa",
@@ -387,10 +393,11 @@ export const auth: LessonTexts["paths"]["auth"] = {
         {
           title: "Tiket, kartu, atau password",
           prompt:
-            "`pass` itu token yang pendek dan `card` itu refresh token. Kembalikan `ok` selama pass masih berlaku, `refresh` kalau tinggal card yang berlaku, dan `log in` kalau keduanya sudah habis",
+            "`pass` itu token yang pendek dan `card` itu refresh token. Kembalikan `ok` selama pass masih berlaku, `refresh` kalau tinggal card yang berlaku, dan `log in` kalau keduanya sudah habis. Token berlaku sebelum detik di `exp`-nya, dan mulai detik itu tidak lagi",
           cases: [
             "pass habis di 300 dan card di 600",
             "card habis lebih dulu daripada pass",
+            "pass lalu card habis tepat di detik ini",
           ],
           hints: [
             "Browser mencoba yang gampang dulu. Dari keduanya, mana yang lebih dia pilih?",
@@ -675,7 +682,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
         {
           title: "Keluar, sekarang juga",
           prompt:
-            "Tim bantuan harus bisa menghentikan login curian dalam sedetik. `blocked` berisi login yang sudah mereka hentikan. Tulis isi `check`, yang jalan di tiap request: kembalikan 401 kalau pass-nya kedaluwarsa atau login-nya diblokir, selain itu 200",
+            "Tim bantuan harus bisa menghentikan login curian dalam sedetik. `blocked` berisi login yang sudah mereka hentikan. Tulis isi `check`, yang jalan di tiap request: kembalikan 401 mulai dari detik di `exp`, atau kalau login-nya diblokir, selain itu 200",
           cases: ["pass-nya habis tepat di detik ini"],
           hints: [
             "Dua alasan yang beda berujung di angka yang sama",

@@ -889,7 +889,7 @@ export const intermediate = defineLevel({
           figure: "slips",
           code: {
             lang: "js",
-            src: '// 2 on Friday, or else 0\nconst tools = {\n  freeRooms: ({ day }) => (day === "Friday" ? 2 : 0),\n}\n// what the model wrote on the slip\nconst call = { name: "freeRooms", input: { day: "Friday" } }\n\n// square brackets find a field by a name you have in a variable\nconst tool = tools[call.name]\nconsole.log(tool(call.input)) // 2',
+            src: '// a short if: 2 on Friday, or else 0\nconst tools = {\n  freeRooms: ({ day }) => (day === "Friday" ? 2 : 0),\n}\n// what the model wrote on the slip\nconst call = { name: "freeRooms", input: { day: "Friday" } }\n\n// square brackets find a field by a name you have in a variable\nconst tool = tools[call.name]\nconsole.log(tool(call.input)) // 2',
           },
         },
         {

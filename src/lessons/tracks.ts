@@ -31,6 +31,11 @@ export const tracks = [
         title: "Add types",
         parts: [{ path: "typescript", levels: ["basic"] }],
       },
+      // Before React Intermediate, which loads data.
+      {
+        title: "Talk to a server",
+        parts: [{ path: "how-the-web-works", levels: ["intermediate"] }],
+      },
       {
         title: "Build UI",
         parts: [
@@ -40,12 +45,11 @@ export const tracks = [
         ],
       },
       {
-        title: "Talk to a server",
-        parts: [{ path: "how-the-web-works", levels: ["intermediate"] }],
-      },
-      {
         title: "How the web keeps data",
-        parts: [{ path: "hashing" }, { path: "hash-tables" }],
+        parts: [
+          { path: "hashing", levels: ["basic"] },
+          { path: "hash-tables", levels: ["basic"] },
+        ],
       },
       {
         title: "Log people in",
@@ -150,10 +154,8 @@ export const tracks = [
       { title: "Keep data", parts: [{ path: "sql" }] },
       {
         title: "Find data fast",
-        parts: [
-          { path: "hashing", levels: ["basic"] },
-          { path: "hash-tables" },
-        ],
+        // Hash tables Intermediate builds on Hashing Intermediate.
+        parts: [{ path: "hashing" }, { path: "hash-tables" }],
       },
       {
         title: "Log people in",
