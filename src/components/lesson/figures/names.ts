@@ -46,7 +46,6 @@ export const FIGURES = {
     "permission",
   ],
   shop: ["photos", "price-stamp", "drawer", "halfway"],
-  shop: ["photos", "price-stamp"],
   api: ["tube", "side-door", "open-wall", "wrong-invoice"],
   steps: ["pots", "floors", "guard", "halves", "shafts"],
   pages: ["mobile", "market", "twins", "wall"],
