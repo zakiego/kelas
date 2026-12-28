@@ -168,25 +168,12 @@ export const tracks = [
         parts: [{ path: "python", levels: ["basic"] }],
       },
       {
-        title: "Learn from examples",
-        parts: [{ path: "machine-learning", levels: ["basic"] }],
-      },
-      // The path after it is written in JavaScript.
-      {
-        title: "Add JavaScript",
-        parts: [{ path: "javascript", levels: ["basic"] }],
-      },
-      {
         title: "Use it well",
         parts: [{ path: "how-llms-work", levels: ["basic"] }],
       },
       {
-        title: "Write real programs",
-        parts: [{ path: "javascript", levels: ["intermediate"] }],
-      },
-      {
-        title: "Build with LLMs",
-        parts: [{ path: "how-llms-work", levels: ["intermediate"] }],
+        title: "Learn from examples",
+        parts: [{ path: "machine-learning", levels: ["basic"] }],
       },
       {
         title: "Write Python for data",
@@ -195,6 +182,19 @@ export const tracks = [
       {
         title: "Trust the numbers",
         parts: [{ path: "machine-learning", levels: ["intermediate"] }],
+      },
+      // Only the last level is written in JavaScript.
+      {
+        title: "Add JavaScript",
+        parts: [{ path: "javascript", levels: ["basic"] }],
+      },
+      {
+        title: "Write real programs",
+        parts: [{ path: "javascript", levels: ["intermediate"] }],
+      },
+      {
+        title: "Build with LLMs",
+        parts: [{ path: "how-llms-work", levels: ["intermediate"] }],
       },
     ],
   },
