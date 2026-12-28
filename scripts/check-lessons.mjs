@@ -418,13 +418,12 @@ for (const [p, path] of english.paths.entries()) {
           // What a page says, without its tags.
           block.lang === "html" && block.solution.replace(/<[^>]*>/g, ""),
           block.types?.probes?.map((p) => p.code).join("\n"),
+          'Response.json(value) ["", "teas", "7"] writeLog(id, text) /orders?user=budi GET Number(null) Number("abc") NaN save({ owner, text, done }) DELETE /chores/5',
           'String(5) Number("5") for...in any { handle(event: T): void }',
           'div undefined null key={Math.random()} useMemo(() => work(a), [a]) slice(start, end) startTransition(() => { … }) disabled={true} { is: "done", books } { is: "failed" }',
           "toPay(80, 0) vi.advanceTimersByTime(ms)",
           'a[a > 4] DRINKS.index("latte")',
           '#000 #fff !important normal 3.5rem 14rem break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
-          'Response.json(value) ["", "teas", "7"] writeLog(id, text) /orders?user=budi GET Number(null) Number("abc") NaN save({ owner, text, done }) DELETE /chores/5',
-          '#000 #fff break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))
