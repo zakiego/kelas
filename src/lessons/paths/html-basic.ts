@@ -981,7 +981,7 @@ export const htmlBasic = defineLevel({
         {
           kind: "read",
           title: "Facts about the page",
-          body: "A whole file has more than what's on the page. The first line says it's a page of today. Then comes `html`, the trunk of the tree, with its language in `lang`. It has two parts: `head` has facts about the page, like its name in `title`, and `body` has what you see. The line with `charset` makes sure every letter shows, also é and ñ.",
+          body: "A whole file has more than what's on the page. The first line says it's a page of today. Then comes `html`, the trunk of the tree, with its language in `lang`. It has two parts: `head` has facts about the page, like its name in `title`, and `body` has what you see. The line with `charset` makes every letter show, also é and ñ.",
           code: {
             lang: "html",
             src: '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>Sari\'s cakes</title>\n</head>\n<body>\n  <h1>Fresh every morning</h1>\n</body>\n</html>',

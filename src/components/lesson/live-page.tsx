@@ -52,7 +52,10 @@ export function LivePage({
     return readPage(swapped(html, swap))
   }, [html, swap])
 
-  const styles = useMemo(() => withText(css, text), [css, text])
+  const styles = useMemo(
+    () => [withText(css, text), HEARD].join("\n"),
+    [css, text]
+  )
 
   const show = () => {
     if (!doc.current || !page) return
@@ -102,9 +105,7 @@ export function LivePage({
       <PageFrame
         title={t.yourPage}
         width={width}
-        css={`
-          ${settings(text)}\n${css}\n${HEARD}
-        `}
+        css={styles}
         onReady={(ready) => {
           doc.current = ready
           show()
