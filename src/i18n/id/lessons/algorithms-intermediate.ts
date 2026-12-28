@@ -27,11 +27,15 @@ export const intermediate: Pick<
         ],
       },
       {
-        title: "Kembali, lalu lanjut",
-        question:
-          "Browser menyimpan halaman yang sudah kamu lewati di tumpukan. Kamu dari beranda ke sepatu lalu ke keranjang. Kamu tekan kembali satu kali, buka promo, lalu tekan kembali lagi. Kamu ada di mana?",
-        options: ["Keranjang", "Sepatu", "Beranda"],
-        why: "Di keranjang, isi tumpukannya beranda lalu sepatu. Tombol kembali mengambil sepatu dan menampilkannya. Waktu promo dibuka, sepatu ditaruh lagi di atas, jadi tombol kembali membawamu ke situ",
+        title: "Tombol Back adalah stack",
+        prompt:
+          "Browser menyimpan halaman di belakangmu di array `back`. Kamu membuka tiga halaman, menekan Back, membuka satu lagi, lalu menekan Back lagi. Isi nilainya",
+        asks: [
+          "Setiap `push` menaruh satu halaman di atas stack, dan ini `push` kedua",
+          "`pop` mengambil halaman yang paling akhir di-`push`. Yang ada di bawahnya tetap di sana",
+          "`pop` tadi mengambil satu halaman, dan `push` ini menaruh satu lagi",
+          "Sebelum membuka halaman terakhir, halaman tempat kamu berada ditaruh di stack. `pop` mengembalikan yang paling akhir di-`push`",
+        ],
       },
       {
         title: "Yang masih terbuka",

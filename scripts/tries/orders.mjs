@@ -48,4 +48,41 @@ export default {
       { order: [0, 1, 3, 2], stops: 3 },
     ],
   },
+  "how-the-web-works/headers step 5": {
+    wrong: [
+      // The cart comes without the cookie
+      { order: [0, 1, 3, 2, 4], stops: 3 },
+      // The server knows her by her wifi
+      { order: [0, 5, 1, 2, 3, 4], stops: 5 },
+    ],
+  },
+  "passwords/reset step 4": {
+    // The mail can be on its way before the hash is saved.
+    right: [
+      [0, 2, 1, 3, 4, 5],
+      [0, 2, 3, 1, 4, 5],
+    ],
+    wrong: [
+      // The new password is saved before anybody looks at the token
+      { order: [0, 1, 2, 3, 5, 4], stops: 5 },
+      { order: [0, 6, 2, 3, 4, 5], stops: 6 },
+      { order: [0, 2, 3, 4, 1, 5], stops: 4 },
+    ],
+  },
+  "auth/refresh step 5": {
+    wrong: [
+      // The browser knows by itself that the token ran out
+      { order: [0, 2, 1, 3, 4, 5], stops: 2 },
+      { order: [0, 1, 6, 2, 3, 4, 5], stops: 6 },
+      { order: [0, 1, 2, 4, 3, 5], stops: 4 },
+    ],
+  },
+  "passkeys/sign-this step 3": {
+    wrong: [
+      // The phone signs before there's a challenge
+      { order: [2, 0, 1, 3, 4, 5], stops: 2 },
+      { order: [0, 1, 6, 2, 3, 4, 5], stops: 6 },
+      { order: [0, 1, 2, 3, 5, 4], stops: 5 },
+    ],
+  },
 }

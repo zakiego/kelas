@@ -417,15 +417,46 @@ export const auth: LessonTexts["paths"]["auth"] = {
           why: "Server tidak bisa tahu mana yang Ana. Yang dia tahu, kartunya dipakai dua kali, jadi keduanya dihentikan, dan cuma Ana yang punya password-nya",
         },
         {
-          title: "Yang tertinggal",
-          question:
-            "Rekan setimmu menyimpan access token di cookie HttpOnly, tapi menaruh refresh token di localStorage karena lebih jarang dipakai. Ada script jahat yang masuk. Lalu bagaimana?",
-          options: [
-            "Tidak terlalu bahaya, refresh token tidak membuka apa-apa",
-            "Aman, access token-nya terlindungi",
-            "Pencuri bisa terus membuat tiket baru",
+          title: "Saat access token kedaluwarsa",
+          prompt:
+            "Ana membuka daftar pesanannya, tapi access token-nya kedaluwarsa semenit yang lalu. Dia tidak merasakan apa-apa. Susun langkahnya. Satu di antaranya adalah kesalahan",
+          actors: ["Browser", "Server"],
+          pieces: [
+            { text: "Meminta daftar pesanan dengan access token yang lama" },
+            {
+              text: "Melihat `exp` token itu sudah lewat, lalu menjawab 401",
+              early:
+                "Server belum menerima token, jadi belum ada `exp` yang bisa dilihat",
+            },
+            {
+              text: "Meminta access token baru, dengan refresh token dari cookie HttpOnly",
+              early:
+                "Browser belum tahu access token-nya kedaluwarsa. Jawaban 401 yang memberi tahu",
+            },
+            {
+              text: "Mengirim access token baru, dan refresh token baru untuk nanti",
+              early:
+                "Belum ada yang menunjukkan refresh token ke server, jadi server belum tahu siapa yang boleh mendapat token baru",
+            },
+            {
+              text: "Meminta daftar pesanan lagi dengan access token yang baru",
+              early:
+                "Browser belum punya access token baru, jadi jawabannya cuma 401 lagi",
+            },
+            {
+              text: "Mengirim daftar pesanan",
+              early:
+                "Server belum melihat access token yang masih berlaku untuk permintaan ini, jadi pesanan Ana belum boleh dikirim",
+            },
           ],
-          why: "Refresh token justru lebih berharga, karena umurnya lebih panjang dan bisa membuat tiket baru. Tempatnya di cookie HttpOnly juga",
+          extra: [
+            {
+              text: "Menyalin refresh token ke `localStorage`, supaya mudah dicari",
+              why: "Semua script di halaman bisa membaca `localStorage`. Script jahat bisa mengambil refresh token itu dan terus membuat access token baru. Di cookie HttpOnly, tidak ada script yang bisa membacanya",
+            },
+          ],
+          hint: "Token mana yang dibutuhkan tiap langkah, dan langkah mana yang membawa token itu?",
+          why: "Access token ikut di setiap permintaan, jadi umurnya dibuat pendek: kalau dicuri, sebentar lagi tidak berlaku. Refresh token umurnya lebih panjang dan bisa membuat access token baru. Karena itu refresh token lebih berharga untuk pencuri, disimpan di cookie HttpOnly, dan diganti setiap kali dipakai",
         },
       ],
     },

@@ -72,4 +72,57 @@ export default {
       ["0", "1", "5", "[5 8]"],
     ],
   },
+  "javascript/strings step 4": {
+    right: [["6", '"51"', "2"]],
+    wrong: [
+      // text with a digit in it is a number
+      ["51", "6", "1"],
+      // the quotes don't matter
+      ['"6"', "51", "3"],
+    ],
+  },
+  "javascript/closures step 2": {
+    right: [["1", "2", "1", "1"]],
+    wrong: [
+      // one count for everybody
+      [null, null, "3", "3"],
+      // count starts again at every call
+      ["0", "1", "0", "2"],
+    ],
+  },
+  "python/classes step 4": {
+    right: [["0", "15", "15"]],
+    wrong: [
+      // the class has the water, not the object
+      ["10", "17", "17"],
+      // c = a makes a second tank
+      [null, "10", "5"],
+    ],
+  },
+  "go/until step 2": {
+    right: [["70", "2", "10", "10  3"]],
+    wrong: [
+      // it goes on until the water is gone
+      [null, null, "0", "-20 4"],
+      // it stops one round early
+      ["30", "1", "40", "40 2"],
+    ],
+  },
+  "go/append step 3": {
+    right: [["99", "7", "7"]],
+    wrong: [
+      // first has a row of its own
+      ["3", "1", "8"],
+      ["2", "99", "1"],
+    ],
+  },
+  "algorithms/last-in-first-out step 3": {
+    right: [["2", "shoes", "2", "'shoes'"]],
+    wrong: [
+      // back goes to the first page
+      ["3", "home", "3", "home"],
+      // pop gives the page they're on
+      ["1", "cart", "1", "sale"],
+    ],
+  },
 }
