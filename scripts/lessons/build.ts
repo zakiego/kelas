@@ -223,6 +223,9 @@ function levelFile({ lessons }: Level) {
     ...(lessons.some((l) => l.blocks.some(hasSql))
       ? [`export { sqlKit } from "/src/lib/sql-kit.ts"`]
       : []),
+    ...(lessons.some((l) => l.blocks.some((b) => b.kind === "load"))
+      ? [`export { loadKit } from "/src/lib/load-kit.ts"`]
+      : []),
     ...(Object.values(steps).some((blocks) => blocks.some(usesGit))
       ? [`export { gitKit } from "/src/lib/git-kit.ts"`]
       : []),
