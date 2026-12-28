@@ -13,8 +13,15 @@ export const CODE_NAMES: Record<CodeLang, string> = {
 export const isCode = (v: unknown): v is CodeLang =>
   CODES.includes(v as CodeLang)
 
-export const inBoth = (blocks: Block[]) =>
+const inBoth = (blocks: Block[]) =>
   blocks.some((b) => "python" in b && b.python)
+
+// Whether a lesson can be done in either language. Its level has Python next to its
+// JavaScript, and so has every step of this lesson that's code. A lesson with only
+// quizzes gets the switch too, so it's always in the same place.
+export const canSwitch = (level: Block[][], lesson: Block[]) =>
+  level.some(inBoth) &&
+  lesson.every((b) => b.kind !== "write" || ("python" in b && !!b.python))
 
 // `{{len(train)|train.length}}` is what differs in a sentence, Python first. A name like
 // perRoom needs nothing, because Python people write every name as per_room.
