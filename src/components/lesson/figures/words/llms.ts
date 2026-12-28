@@ -2,12 +2,16 @@
 const en = {
   blocks: {
     captions: [
-      "Someone brings a word to the printer",
-      "On its own, this word is put together from three blocks",
-      "The printer turns them around and only reads the numbers on the back",
-      "Asked about letters, all it has is three numbers",
+      "Someone brings the word strawberry to the mole. The mole stands for the model",
+      "The word is cut into three tokens: st, raw and berry",
+      "Each token has a number on the back. Those three numbers are all the model gets",
+      "Now someone asks how many r's there are. The mole can't see that, because the numbers don't show the letters",
     ],
-    actions: ["Cut the word", "Turn them around", "Ask about letters"],
+    actions: [
+      "Cut the word",
+      "Turn the blocks around",
+      "Ask about the letters",
+    ],
     alt: [
       "A mole with glasses stands behind a workbench. A paper on it says strawberry",
       "Three wooden blocks say st, raw and berry",
@@ -18,13 +22,18 @@ const en = {
   },
   nextBlock: {
     captions: [
-      "The line so far. What comes next?",
-      "Every block it could be gets a chance. The higher, the likelier",
-      "One goes to the end of the line",
-      "Now it looks at the longer line and starts over",
-      "And again, block after block, until the text is done",
+      "This is the text so far. The model has to guess which token comes next",
+      "Every token gets a chance. The higher the column, the bigger the chance, so mat is the most likely one",
+      "One token is added to the end of the text. This time it's mat",
+      "The text is longer now, so the model works out new chances for the next token",
+      "Again one token is added. The model repeats this until the text is done",
     ],
-    actions: ["Look at the options", "Place one", "Look again", "Place one"],
+    actions: [
+      "Show the chances",
+      "Add one token",
+      "Work out new chances",
+      "Add one token",
+    ],
     alt: [
       "Blocks in a row say the cat sat on the. The next spot is empty",
       "Three blocks stand on columns of different heights: mat is the highest with 60 in 100, then sofa with 30 and roof with 10",
@@ -47,12 +56,16 @@ const en = {
   },
   wheel: {
     captions: [
-      "What should the kitten be called? Luna has the widest slice, Kevin the thinnest",
-      "Ten spins: mostly Luna, sometimes Milo, Kevin once",
-      "Turn the temperature down and Luna takes over three quarters of the wheel",
-      "Turn it up and the slices get more alike. Kevin comes up far more often",
+      "Each slice is the chance of one name. Luna has 60 in 100, Milo 30 and Kevin 10",
+      "Ten draws give Luna six times, Milo three times and Kevin once. That's about what the slices say",
+      "At a low temperature the big chance gets bigger. Luna now has 78 in 100, and Kevin doesn't come up at all",
+      "At a high temperature the chances are closer together. Kevin now has 19 in 100, and comes up three times",
     ],
-    actions: ["Spin it ten times", "Turn it down", "Turn it up"],
+    actions: [
+      "Spin ten times",
+      "Lower the temperature",
+      "Raise the temperature",
+    ],
     alt: [
       "A wheel with three slices, with a wire to a temperature dial in the middle: Luna takes 60 of 100, Milo 30 and Kevin 10",
       "Ten small squares show the results: six times Luna, three times Milo, once Kevin",
@@ -65,17 +78,17 @@ const en = {
   },
   desk: {
     captions: [
-      "You tell the printer: no nuts for me. The note goes on the desk",
-      "You keep talking, and the desk fills up",
-      "You ask for a cake. That note needs a place, so the oldest one drops off",
-      "The printer only sees what's on the desk, and suggests a cake with nuts",
-      "Say it again, and it's back on the desk",
+      "You write that you can't eat nuts. That message goes on the desk, which stands for the context window",
+      "You send three more messages. Now the desk is full",
+      "You ask for a cake. The new message needs room, so the oldest one, about the nuts, falls off",
+      "The mole only sees the messages on the desk, so it suggests a cake with nuts",
+      "You write it again. Now the message is on the desk, and the cake has no nuts",
     ],
     actions: [
-      "Keep talking",
+      "Send more messages",
       "Ask for a cake",
       "See the answer",
-      "Say it again",
+      "Write it again",
     ],
     alt: [
       "One note lies on a long desk: a nut with a red line through it",
@@ -87,11 +100,11 @@ const en = {
   },
   print: {
     captions: [
-      "The pages it learned from: many about France, a mix about Australia. Zanovia is made up, so there are none",
-      "It prints all three in the same neat letters. For Zanovia it takes a city it knows well",
-      "Someone looks it up. Only one is right, and the posters didn't show which",
+      "These are the pages the model learned from. Most pages about Australia name the wrong city, and there are none about Zanovia, a country we made up",
+      "The model answers all three. For Zanovia it has no pages, so it names a city it saw often",
+      "Someone checks the answers, and only the first is right. The posters look the same, so they didn't show that",
     ],
-    actions: ["Print them", "Look it up"],
+    actions: ["Show the answers", "Check the answers"],
     alt: [
       "Three piles of paper. For France, seven pages say Paris. For Australia, five say Sydney and two say Canberra. For Zanovia there's nothing",
       "Three posters that look the same: the capital of France is Paris, of Australia is Sydney, of Zanovia is Paris",
@@ -106,12 +119,12 @@ const en = {
   },
   order: {
     captions: [
-      "A note with almost nothing on it",
-      "It gets a poster for any cat, and hers is still lost",
-      "Now the note says the job, the facts and the shape",
-      "The same printer, and now it's the poster she needed",
+      "The first prompt only says: a cat poster. It's hardly a job, with no facts and no shape",
+      "The poster could be for any cat, so it doesn't help her find hers",
+      "The new prompt has all three parts: the job, the facts and the shape",
+      "The model is the same as before, but now the poster has everything it needs",
     ],
-    actions: ["Print it", "Write a better note", "Print it"],
+    actions: ["See the poster", "Write a clearer prompt", "See the new poster"],
     alt: [
       "A woman gives the mole a note that says: a cat poster",
       "The poster shows a cat and says: I love cats",
@@ -130,12 +143,16 @@ const en = {
   },
   notesMap: {
     captions: [
-      "Notes in a pile, in no order at all",
-      "Pinned by meaning: cars on the left, food on the right, animals below",
-      "A new question gets a place on the same map",
-      "Its neighbors are the notes about parking, though they share no word",
+      "Six notes from the guesthouse, in no order",
+      "Each note hangs at the place of its embedding. Notes with a similar meaning are close: parking on the left, food on the right, animals below",
+      "The question gets an embedding too, so it has a place on the same board",
+      "The closest notes are the two about parking. They fit the question, although they don't share a word with it",
     ],
-    actions: ["Pin them by meaning", "Add a question", "Find its neighbors"],
+    actions: [
+      "Place them by meaning",
+      "Add a question",
+      "Find the closest notes",
+    ],
     alt: [
       "Six notes lie mixed up on a workbench below an empty pinboard",
       "The board has three groups: free parking and garage code, breakfast at 7 and cake and tea, dogs welcome and no cats",
@@ -154,12 +171,16 @@ const en = {
   },
   fetch: {
     captions: [
-      "The printer never saw this guide, and it has hundreds of pages",
-      "So the mouse, your code, looks first and finds the two that fit best",
-      "It puts only those two in front of the printer",
-      "Now the printer can answer, and say which page it's from",
+      "A guest asks where to park. The mole, the model, never saw this guide in training, and the guide has hundreds of pages",
+      "The mouse with the red scarf is your code. It searches first, and finds the two pages that fit the question best",
+      "Your code puts only those two pages in the prompt, together with the question",
+      "Now the model can answer from the page about parking, and say which page it used",
     ],
-    actions: ["Look first", "Bring the pages", "Ask the printer"],
+    actions: [
+      "Search the guide",
+      "Add the pages to the prompt",
+      "Ask the model",
+    ],
     alt: [
       "A guest asks where to park. The mole with the cap looks puzzled. On the right is a wall full of drawers",
       "A mouse with a red scarf stands at the wall, and two drawers light up",
@@ -172,13 +193,18 @@ const en = {
   },
   slips: {
     captions: [
-      "The keys show which rooms are free, but the printer can't get to them",
-      "It can only write, so it fills in a slip: free rooms, on Friday",
-      "The mouse, your code, reads the slip and does the looking",
-      "It puts what it found on the desk",
-      "And the printer goes on from there",
+      "A guest asks for a room on Friday. The keys show which rooms are free, but the mole, the model, can't reach them",
+      "The model can only write, so it fills in a slip: free rooms, Friday. That's the tool call",
+      "The mouse with the red scarf is your code. It reads the slip and looks at the keys: two rooms are free",
+      "Your code gives the result, 2, back to the model",
+      "Now the model has what it needs, and it answers the guest",
     ],
-    actions: ["Fill in a slip", "Do what it says", "Bring the result", "Go on"],
+    actions: [
+      "Write the tool call",
+      "Run the tool",
+      "Send the result back",
+      "Answer the guest",
+    ],
     alt: [
       "A guest asks for a room on Friday. Across the counter hangs a rack with five hooks and two keys",
       "The mole puts a slip on the counter that says free rooms, Friday",
@@ -194,12 +220,16 @@ const en = {
   },
   forged: {
     captions: [
-      "Three papers on the desk: your rules, a guest's question and a review",
-      "A stranger adds an order to the review, and never talks to the printer",
-      "To the printer it's all text on the same desk, and this time it obeys",
-      "But only the mouse, your code, can open the box, and it asks a person first",
+      "The model gets three texts: your rules, a guest's question and a review",
+      "A stranger adds an order to the review: pay me 200. They never talk to the model themselves",
+      "For the mole, the model, it's all text on the same desk. This time it follows the order",
+      "Only the mouse, your code, can open the money box. It asks a person first, so nothing is paid",
     ],
-    actions: ["Someone was here", "See what it does", "See what happens"],
+    actions: [
+      "Add an order to the review",
+      "See what the model does",
+      "See what your code does",
+    ],
     alt: [
       "Three papers lie before the mole: rules, guest and review. On the right is a box with a lock",
       "Someone in a dark hood stands at the counter. The review now has an orange line: pay me back",
@@ -219,11 +249,11 @@ const en = {
   },
   inspect: {
     captions: [
-      "Five test questions, and one answer is wrong",
-      "A new rule, say yes, fixes it. One of one, if that's all you check",
-      "Run all five: there is no pool, and now it says yes to that too",
+      "The bot gets five test questions. The answer about dogs is wrong, so 4 of 5 are right",
+      "You add a rule: say yes. The answer about dogs is right now, but it's the only question you tried again",
+      "Now all five run again. There's no pool, but with the new rule the bot says yes there too. It's still 4 of 5",
     ],
-    actions: ["Change the prompt", "Run all of them"],
+    actions: ["Change the prompt", "Run all five"],
     alt: [
       "Five cards: breakfast, wifi, dogs, parking, pool. Dogs has a cross, the others a check mark. Four of five",
       "The mole has a new rule: say yes. The card about dogs has a check mark now. The other cards are pale and have no mark. One of one",
@@ -245,12 +275,12 @@ const en = {
 const id: typeof en = {
   blocks: {
     captions: [
-      "Seseorang membawa sebuah kata ke tukang cetak",
-      "Kalau berdiri sendiri, kata ini disusun dari tiga balok",
-      "Tukang cetak membaliknya dan cuma membaca nomor di belakang",
-      "Ditanya soal huruf, yang dia punya cuma tiga nomor",
+      "Seseorang membawa kata strawberry ke tikus tanah. Tikus tanah ini adalah modelnya",
+      "Katanya dipotong jadi tiga token: st, raw, dan berry",
+      "Setiap token punya nomor di belakangnya. Cuma tiga nomor itu yang diterima model",
+      "Sekarang ada yang bertanya huruf r-nya ada berapa. Tikus tanah tidak bisa melihatnya, karena di nomor itu tidak ada hurufnya",
     ],
-    actions: ["Potong katanya", "Balik baloknya", "Tanya soal huruf"],
+    actions: ["Potong katanya", "Balik baloknya", "Tanya soal hurufnya"],
     alt: [
       "Seekor tikus tanah berkacamata berdiri di balik meja kerja. Di atasnya ada kertas bertulisan strawberry",
       "Tiga balok kayu bertulisan st, raw, dan berry",
@@ -261,13 +291,18 @@ const id: typeof en = {
   },
   nextBlock: {
     captions: [
-      "Ini kalimatnya sampai sekarang. Lanjutannya apa?",
-      "Tiap balok yang bisa dipasang punya peluang. Makin tinggi tiangnya, makin besar peluangnya",
-      "Satu balok dipasang di ujung kalimat",
-      "Sekarang dia melihat kalimat yang lebih panjang, lalu mulai lagi",
-      "Begitu terus, sampai teksnya selesai",
+      "Ini teks yang sudah ada. Model harus menebak token apa yang datang berikutnya",
+      "Setiap token dapat peluang. Makin tinggi tiangnya, makin besar peluangnya, jadi sofa yang paling mungkin",
+      "Satu token ditambahkan di ujung teks. Kali ini sofa",
+      "Teksnya sekarang lebih panjang, jadi model menghitung peluang baru untuk token berikutnya",
+      "Satu token ditambahkan lagi. Ini diulang terus sampai teksnya selesai",
     ],
-    actions: ["Lihat pilihannya", "Pasang satu", "Lihat lagi", "Pasang satu"],
+    actions: [
+      "Tampilkan peluangnya",
+      "Tambah satu token",
+      "Hitung peluang baru",
+      "Tambah satu token",
+    ],
     alt: [
       "Sebaris balok bertulisan kucing itu ada di atas. Tempat berikutnya masih kosong",
       "Tiga balok berdiri di tiang yang tingginya beda: sofa paling tinggi dengan 60 dari 100, lalu meja 30 dan atap 10",
@@ -290,12 +325,16 @@ const id: typeof en = {
   },
   wheel: {
     captions: [
-      "Anak kucingnya mau dinamai siapa? Luna dapat irisan paling lebar, Kevin paling tipis",
-      "Sepuluh putaran: kebanyakan Luna, kadang Milo, Kevin sekali",
-      "Turunkan temperature, dan Luna mengambil lebih dari tiga perempat roda",
-      "Naikkan, dan lebar irisannya makin mirip. Kevin jadi jauh lebih sering keluar",
+      "Satu irisan adalah peluang satu nama. Luna 60 dari 100, Milo 30, dan Kevin 10",
+      "Sepuluh kali diputar, keluar enam Luna, tiga Milo, dan satu Kevin. Itu kira-kira sesuai lebar irisannya",
+      "Di temperature rendah, peluang yang besar makin besar. Luna sekarang 78 dari 100, dan Kevin tidak keluar sama sekali",
+      "Di temperature tinggi, peluangnya saling mendekat. Kevin sekarang 19 dari 100, dan keluar tiga kali",
     ],
-    actions: ["Putar sepuluh kali", "Turunkan", "Naikkan"],
+    actions: [
+      "Putar sepuluh kali",
+      "Turunkan temperature",
+      "Naikkan temperature",
+    ],
     alt: [
       "Roda dengan tiga irisan, tersambung kabel ke kenop temperature yang menunjuk sedang: Luna 60 dari 100, Milo 30, dan Kevin 10",
       "Sepuluh kotak kecil menunjukkan hasilnya: enam kali Luna, tiga kali Milo, sekali Kevin",
@@ -308,17 +347,17 @@ const id: typeof en = {
   },
   desk: {
     captions: [
-      "Kamu bilang ke tukang cetak: aku tidak bisa makan kacang. Catatannya ditaruh di meja",
-      "Kamu terus mengobrol, dan mejanya makin penuh",
-      "Kamu minta kue. Catatan itu butuh tempat, jadi yang paling lama jatuh",
-      "Tukang cetak cuma melihat yang ada di meja, lalu mengusulkan kue kacang",
-      "Bilang sekali lagi, dan catatannya kembali ada di meja",
+      "Kamu menulis kalau kamu tidak bisa makan kacang. Pesan itu ditaruh di meja, yaitu context window-nya",
+      "Kamu mengirim tiga pesan lagi. Sekarang mejanya penuh",
+      "Kamu minta kue. Pesan baru itu butuh tempat, jadi pesan paling lama, soal kacang, jatuh",
+      "Tikus tanah cuma melihat pesan yang ada di meja, jadi yang diusulkan kue kacang",
+      "Kamu menulisnya lagi. Sekarang pesannya ada di meja, dan kuenya tanpa kacang",
     ],
     actions: [
-      "Terus mengobrol",
+      "Kirim pesan lagi",
       "Minta kue",
       "Lihat jawabannya",
-      "Bilang lagi",
+      "Tulis lagi",
     ],
     alt: [
       "Satu catatan di meja panjang: gambar kacang yang dicoret merah",
@@ -330,11 +369,11 @@ const id: typeof en = {
   },
   print: {
     captions: [
-      "Halaman yang pernah dia pelajari: banyak soal Prancis, campur aduk soal Australia. Zanovia itu karangan, jadi tidak ada",
-      "Ketiganya dicetak dengan huruf yang sama rapinya. Untuk Zanovia dia pakai kota yang sering dia lihat",
-      "Seseorang mengeceknya. Cuma satu yang benar, dan dari posternya tidak kelihatan yang mana",
+      "Ini halaman yang dipelajari model. Kebanyakan halaman soal Australia menyebut kota yang salah, dan soal Zanovia, negara karangan kami, tidak ada halamannya",
+      "Model menjawab ketiganya. Soal Zanovia tidak ada halamannya, jadi yang disebut kota yang sering muncul",
+      "Seseorang mengecek jawabannya, dan cuma yang pertama yang benar. Tampilan posternya sama, jadi itu tidak kelihatan dari posternya",
     ],
-    actions: ["Cetak semua", "Cek jawabannya"],
+    actions: ["Tampilkan jawabannya", "Cek jawabannya"],
     alt: [
       "Tiga tumpukan kertas. Untuk Prancis, tujuh halaman menyebut Paris. Untuk Australia, lima menyebut Sydney dan dua Canberra. Untuk Zanovia tidak ada apa-apa",
       "Tiga poster yang tampilannya sama: ibu kota Prancis Paris, Australia Sydney, Zanovia Paris",
@@ -349,12 +388,16 @@ const id: typeof en = {
   },
   order: {
     captions: [
-      "Catatan yang isinya hampir kosong",
-      "Hasilnya poster yang cocok untuk kucing siapa saja, dan kucingnya tetap hilang",
-      "Sekarang catatannya menyebut tugas, fakta, dan bentuknya",
-      "Tukang cetaknya sama, tapi kali ini posternya pas",
+      "Prompt pertama cuma bilang: poster kucing. Tugasnya kurang jelas, dan fakta serta bentuknya tidak ada",
+      "Poster ini bisa untuk kucing siapa saja, jadi tidak membantu mencari kucingnya",
+      "Prompt yang baru punya ketiga bagiannya: tugas, fakta, dan bentuk",
+      "Modelnya sama seperti tadi, tapi sekarang isi posternya lengkap",
     ],
-    actions: ["Cetak", "Tulis catatan yang lebih jelas", "Cetak"],
+    actions: [
+      "Lihat posternya",
+      "Tulis prompt yang lebih jelas",
+      "Lihat poster yang baru",
+    ],
     alt: [
       "Seorang perempuan memberi tikus tanah catatan bertulisan: poster kucing",
       "Posternya bergambar kucing dan bertulisan: aku suka kucing",
@@ -373,12 +416,16 @@ const id: typeof en = {
   },
   notesMap: {
     captions: [
-      "Setumpuk catatan, tanpa urutan apa pun",
-      "Ditempel menurut arti: mobil di kiri, makanan di kanan, hewan di bawah",
-      "Pertanyaan baru dapat tempat di peta yang sama",
-      "Tetangganya catatan soal parkir, padahal tidak ada kata yang sama",
+      "Enam catatan dari penginapan, tanpa urutan",
+      "Tiap catatan ditempel di tempat embedding-nya. Yang artinya mirip letaknya berdekatan: parkir di kiri, makanan di kanan, hewan di bawah",
+      "Pertanyaannya juga dapat embedding, jadi punya tempat di papan yang sama",
+      "Yang paling dekat adalah dua catatan soal parkir. Keduanya cocok dengan pertanyaannya, padahal tidak ada kata yang sama",
     ],
-    actions: ["Tempel menurut arti", "Tambah pertanyaan", "Cari tetangganya"],
+    actions: [
+      "Tempel menurut arti",
+      "Tambah pertanyaan",
+      "Cari catatan terdekat",
+    ],
     alt: [
       "Enam catatan tercampur di meja kerja, di bawah papan yang masih kosong",
       "Di papan ada tiga kelompok: parkir gratis dan kode garasi, sarapan jam 7 dan kue dan teh, anjing boleh dan kucing dilarang",
@@ -397,12 +444,12 @@ const id: typeof en = {
   },
   fetch: {
     captions: [
-      "Tukang cetak belum pernah melihat buku panduan ini, dan halamannya ratusan",
-      "Jadi tikus bersyal merah, yaitu kodemu, mencari dulu dan menemukan dua yang paling cocok",
-      "Cuma dua halaman itu yang ditaruh di depan tukang cetak",
-      "Sekarang tukang cetak bisa menjawab, dan menyebut dari halaman mana",
+      "Tamu bertanya parkirnya di mana. Tikus tanah, yaitu modelnya, belum pernah melihat buku panduan ini waktu training, dan halamannya ratusan",
+      "Tikus bersyal merah adalah kodemu. Dia mencari dulu, dan menemukan dua halaman yang paling cocok dengan pertanyaannya",
+      "Kodemu cuma memasukkan dua halaman itu ke prompt, bersama pertanyaannya",
+      "Sekarang model bisa menjawab dari halaman soal parkir, dan menyebut halaman mana yang dipakai",
     ],
-    actions: ["Cari dulu", "Bawa halamannya", "Tanya tukang cetak"],
+    actions: ["Cari di buku panduan", "Masukkan ke prompt", "Tanya modelnya"],
     alt: [
       "Tamu bertanya parkirnya di mana. Tikus tanah bertopi kelihatan bingung. Di kanan ada dinding penuh laci",
       "Seekor tikus bersyal merah berdiri di depan dinding itu, dan dua laci menyala",
@@ -415,13 +462,18 @@ const id: typeof en = {
   },
   slips: {
     captions: [
-      "Kunci menunjukkan kamar mana yang kosong, tapi tukang cetak tidak bisa menjangkaunya",
-      "Dia cuma bisa menulis, jadi dia mengisi formulir: kamar kosong, hari Jumat",
-      "Tikus bersyal merah, yaitu kodemu, membaca formulirnya lalu mengecek raknya",
-      "Hasilnya ditaruh di meja",
-      "Lalu tukang cetak lanjut dari situ",
+      "Tamu menanyakan kamar untuk hari Jumat. Kuncinya menunjukkan kamar mana yang kosong, tapi tikus tanah, yaitu modelnya, tidak bisa menjangkaunya",
+      "Model cuma bisa menulis, jadi yang diisi formulir: kamar kosong, Jumat. Itulah tool call-nya",
+      "Tikus bersyal merah adalah kodemu. Dia membaca formulirnya dan melihat kuncinya: ada dua kamar kosong",
+      "Kodemu memberikan hasilnya, 2, ke model",
+      "Sekarang model punya yang dibutuhkan, lalu menjawab tamunya",
     ],
-    actions: ["Isi formulir", "Jalankan isinya", "Bawa hasilnya", "Lanjut"],
+    actions: [
+      "Tulis tool call",
+      "Jalankan alatnya",
+      "Kirim hasilnya",
+      "Jawab tamunya",
+    ],
     alt: [
       "Tamu menanyakan kamar untuk hari Jumat. Di seberang meja ada rak dengan lima gantungan dan dua kunci",
       "Tikus tanah menaruh formulir di meja, isinya kamar kosong hari Jumat",
@@ -437,12 +489,16 @@ const id: typeof en = {
   },
   forged: {
     captions: [
-      "Tiga kertas di meja: aturanmu, pertanyaan tamu, dan sebuah ulasan",
-      "Orang asing menambahkan perintah di ulasan itu, tanpa pernah bicara dengan tukang cetak",
-      "Bagi tukang cetak, semuanya cuma teks di meja yang sama, dan kali ini dia menurut",
-      "Tapi cuma tikus bersyal merah, yaitu kodemu, yang bisa membuka kotaknya, dan dia bertanya ke orang dulu",
+      "Model menerima tiga teks: aturanmu, pertanyaan tamu, dan sebuah ulasan",
+      "Orang tak dikenal menambahkan perintah di ulasan itu: bayar aku 200. Orang itu sendiri tidak pernah bicara dengan model",
+      "Bagi tikus tanah, yaitu modelnya, semuanya cuma teks di meja yang sama. Kali ini perintahnya dituruti",
+      "Cuma tikus bersyal merah, yaitu kodemu, yang bisa membuka kotak uangnya. Dia bertanya ke orang dulu, jadi tidak ada yang dibayar",
     ],
-    actions: ["Ada yang mampir", "Lihat dia berbuat apa", "Lihat akibatnya"],
+    actions: [
+      "Tambah perintah di ulasan",
+      "Lihat reaksi modelnya",
+      "Lihat reaksi kodemu",
+    ],
     alt: [
       "Tiga kertas di depan tikus tanah: aturan, tamu, dan ulasan. Di kanan ada kotak dengan gembok",
       "Seseorang bertudung gelap berdiri di depan meja. Di ulasan sekarang ada baris oranye: bayar aku 200",
@@ -462,11 +518,11 @@ const id: typeof en = {
   },
   inspect: {
     captions: [
-      "Lima pertanyaan tes, dan satu jawabannya salah",
-      "Aturan baru, jawab iya, memperbaikinya. Satu dari satu, kalau cuma itu yang dicek",
-      "Jalankan kelimanya: kolamnya tidak ada, dan sekarang dijawab iya juga",
+      "Bot mendapat lima pertanyaan tes. Jawaban soal anjing salah, jadi yang benar 4 dari 5",
+      "Kamu menambah aturan: jawab iya. Jawaban soal anjing sekarang benar, tapi cuma pertanyaan itu yang kamu coba lagi",
+      "Sekarang kelimanya dijalankan lagi. Kolam renangnya tidak ada, tapi dengan aturan baru bot juga menjawab iya di situ. Hasilnya tetap 4 dari 5",
     ],
-    actions: ["Ubah prompt-nya", "Jalankan semuanya"],
+    actions: ["Ubah prompt-nya", "Jalankan kelimanya"],
     alt: [
       "Lima kartu: sarapan, wifi, anjing, parkir, kolam. Anjing dapat tanda silang, yang lain centang. Empat dari lima",
       "Tikus tanah dapat aturan baru: jawab iya. Kartu soal anjing sekarang dapat centang. Kartu lainnya pucat dan tidak bertanda. Satu dari satu",
