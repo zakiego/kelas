@@ -212,6 +212,7 @@ export const en = {
       "token-lab": "Try it",
       quiz: "Check",
       sort: "Sort it",
+      trace: "Be the computer",
       load: "Try it out",
       essay: "Explain it",
       code: "Write code",
@@ -242,6 +243,33 @@ export const en = {
     raised: "raised",
     isRight: "right",
     isWrong: "wrong",
+  },
+
+  trace: {
+    start: "Run it",
+    again: "Run it again",
+    values: "Values now",
+    output: "Output",
+    after: "After this line",
+    prints: "This line prints",
+    round: (n: number) => `Round ${n}`,
+    not: (typed: string) => `Not ${typed}.`,
+    needsQuotes: "This is text, so it has quotes around it",
+    noQuotes: "This is a number, so it has no quotes",
+    show: "Show the value",
+    right: (value: string) => `Right, ${value}`,
+    was: (value: string) => `It's ${value}`,
+    // The values someone got at the first try.
+    first: (right: number, total: number) =>
+      right === total
+        ? `All ${total} right at the first try`
+        : `${right} of ${total} right at the first try`,
+    missed: "The marked lines are the ones to look at again",
+    // Only spoken by screen readers.
+    line: (n: number, code: string) => `Line ${n}: ${code}`,
+    none: "no value",
+    old: (values: string) => `before that ${values}`,
+    missedLine: "missed at the first try",
   },
 
   editor: {

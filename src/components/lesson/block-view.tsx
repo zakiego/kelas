@@ -7,6 +7,7 @@ import type { Kept } from "./kept"
 import { Quiz } from "./quiz"
 import { ReadBlock } from "./read-block"
 import { SortBlock } from "./sort-block"
+import { TraceBlock } from "./trace-block"
 import { TokenLab } from "./token-lab"
 import { WriteBlock } from "./write-block"
 import { useLang } from "@/i18n"
@@ -142,6 +143,17 @@ export function BlockView({
           done={done}
           solo={solo}
           onDone={onDone}
+        />
+      )
+    case "trace":
+      return (
+        <TraceBlock
+          block={block}
+          draftKey={draftKey}
+          done={done}
+          solo={solo}
+          onDone={onDone}
+          onNext={onNext}
         />
       )
     case "load": {

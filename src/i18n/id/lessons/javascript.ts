@@ -219,14 +219,14 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
           ],
         },
         {
-          title: "Jumlahkan harga di keranjang",
+          title: "Menjumlahkan di dalam loop",
           prompt:
-            "`prices` berisi harga semua barang di keranjang belanja. Jumlahkan semuanya, supaya `total` berisi jumlahnya waktu dicetak di baris terakhir. Kalau keranjangnya kosong, hasilnya 0",
-          cases: ["harganya 7 dan 3", "keranjangnya kosong"],
-          hints: [
-            "total mulai dari 0. Apa yang harus terjadi padanya untuk setiap harga?",
-            "Telusuri prices dengan loop, dan beri total nilai baru di setiap putaran",
-            "Di dalam loop, total diisi dengan total yang lama ditambah harga di putaran itu",
+            "Kode ini menjumlahkan harga di keranjang. Jalankan baris demi baris dan isi nilainya",
+          asks: [
+            "Sisi kanan dihitung dulu: `total` yang lama ditambah `price`. Di sini `total` masih 0",
+            "Tiap putaran, `price` berisi item array berikutnya. Ini putaran kedua",
+            "`total` masih menyimpan nilai dari putaran sebelumnya. Baris ini menambahkan `price` ke situ, lalu menyimpan hasilnya",
+            "Barisnya melakukan hal yang sama tiap putaran: `total` yang lama ditambah `price` di putaran ini",
           ],
         },
         {
@@ -274,10 +274,15 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
           ],
         },
         {
-          title: "Ikuti sebuah nilai ke dalam function",
-          question: "Apa yang dicetak kode ini?",
-          options: ["Hi, name", "Hi, Budi", "greet"],
-          why: 'Panggilan `greet("Budi")` mengisi parameter `name` dengan Budi. Template string menaruh nilai itu di tempat `${name}`, lalu `return` mengembalikan teksnya ke `console.log`. Kata name sendiri tidak pernah muncul, karena itu cuma nama untuk nilainya',
+          title: "Ikuti pemanggilan function",
+          prompt:
+            "`addTip` menambahkan 2 ke tagihan. Ikuti apa yang masuk ke function dan apa yang dikembalikan",
+          asks: [
+            "`amount` mendapat nilai `bill`, yaitu 10. Baris ini menambahkan 2",
+            "Function-nya selesai. Nilai yang dikembalikan menjadi nilai `addTip(bill)`, lalu disimpan di `paid`",
+            "Function tadi mengubah `amount`, bukan `bill`. Jadi sebelum baris ini `bill` masih 10, lalu ditambah 5",
+            "Baris ini mencetak kedua nilai dengan spasi di antaranya. `paid` disimpan sebelum `bill` berubah, dan setelah itu tidak ada yang mengubah `paid`",
+          ],
         },
       ],
     },

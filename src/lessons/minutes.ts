@@ -100,6 +100,9 @@ function seconds(b: Block, r: Rules) {
       return reading + r.quiz + FEEDBACK
     case "sort":
       return reading + r.card * b.items.length + 30
+    // The lines in between run by themselves.
+    case "trace":
+      return reading + r.quiz * b.asks.length + r.retry
     case "write": {
       const src = b.solution.trim()
       return (

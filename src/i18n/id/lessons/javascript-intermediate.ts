@@ -189,11 +189,14 @@ export const intermediate: Pick<
         body: 'Untuk angka dan teks, `const b = a` menyalin nilainya. Untuk object dan array tidak begitu. Di situ variabelnya berisi referensi, yang cuma menunjukkan di mana object-nya berada. `const b = a` menyalin referensi itu, jadi kedua variabel menuju object yang sama.\n\nDi kode ini, `a` dan `b` adalah dua nama untuk satu object. `b.door = "blue"` mengubah object itu, jadi `a.door` juga jadi blue.\n\nDi gambar ini, rumahnya adalah object, dan tiap catatan berisi alamat adalah variabel. Budi menyalin catatan Ana, bukan rumahnya. Waktu dia mengecat pintunya, Ana juga melihat pintu biru. Setelah itu ada salinan sungguhan, yaitu rumah kedua. Yang membuatnya `{ ...a }`, dan titik-titik itu dijelaskan di langkah bacaan berikutnya.',
       },
       {
-        title: "Cadangan isi keranjang",
-        question:
-          "Seseorang mau menyimpan cadangan sebelum mengubah keranjangnya. Apa yang dicetak kode ini?",
-        options: ["1", "2", "Error"],
-        why: "Array juga object. Jadi `const backup = cart` cuma menyalin referensinya, dan kedua variabel menuju array yang sama. Kue yang masuk ke `cart` juga ada di `backup`, jadi panjangnya 2. Dari awal ini bukan cadangan sungguhan",
+        title: "Dua nama untuk satu array",
+        prompt:
+          "Ada yang menyimpan cadangan keranjang, lalu cadangan sebuah harga. Isi nilainya selagi kodenya berjalan",
+        asks: [
+          "`const backup = cart` tidak menyalin array-nya. `cart` dan `backup` adalah dua nama untuk array yang sama, jadi item yang ditambahkan lewat satu nama juga ada di nama lainnya",
+          "Array-nya cuma satu. Isinya sudah dua item, dan baris ini menambah satu lagi",
+          "Angka itu disalin. `oldPrice` punya salinannya sendiri, dan baris ini cuma mengubah `price`",
+        ],
       },
       {
         title: "Tiga titik membuat salinan sungguhan",
