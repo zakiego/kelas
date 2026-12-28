@@ -95,7 +95,7 @@ export function ThemeButton() {
           <Button
             variant="ghost"
             size="icon-sm"
-            className="text-muted-foreground"
+            className="relative text-muted-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-2"
             aria-label={`${t.theme}: ${t.themes[theme]}`}
           />
         }

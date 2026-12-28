@@ -151,7 +151,7 @@ export function Landing() {
             {ui.nav.home}
           </Button>
         )}
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1 pointer-coarse:gap-2">
           <ThemeButton />
           <LanguageButton />
           <AccountButton />

@@ -3,7 +3,7 @@ import type { CatalogLevel } from "@/lessons"
 import { LEVELS, type LevelId } from "@/lessons/types"
 import { cn } from "@/lib/utils"
 
-// Three steps of a staircase, dark up to the level. The name always stands next to
+// Three steps of a staircase, filled up to the level. The name always stands next to
 // it.
 export function LevelMark({
   level,

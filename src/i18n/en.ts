@@ -146,7 +146,7 @@ export const en = {
       intermediate: "Build it yourself",
       advanced: "Defend your choices",
     } satisfies Record<LevelId, string> as Record<LevelId, string>,
-    art: "Three white steps with a blue ball on one of them",
+    art: "Three steps with a blue ball on one of them",
     // One headline in two tones.
     tools: "The tools change every year",
     ideas: "and the ideas under them stay",

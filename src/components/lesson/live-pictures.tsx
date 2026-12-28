@@ -175,7 +175,9 @@ function Picture({ dots, numbers }: { dots: string; numbers?: true }) {
                 textAnchor="middle"
                 className={cn(
                   "font-mono",
-                  ink > FULL / 2 ? "fill-background" : "fill-foreground"
+                  // Halfway, white is the one that stands out in both themes.
+                  ink >= FULL / 2 ? "fill-white" : "fill-black",
+                  ink > FULL / 2 ? "dark:fill-black" : "dark:fill-white"
                 )}
               >
                 {ink}

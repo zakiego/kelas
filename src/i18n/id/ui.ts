@@ -141,7 +141,7 @@ export const ui: Ui = {
       intermediate: "Bangun sendiri",
       advanced: "Jelaskan alasan pilihanmu",
     },
-    art: "Tiga anak tangga putih dengan bola biru di salah satunya",
+    art: "Tiga anak tangga dengan bola biru di salah satunya",
     tools: "Alatnya ganti tiap tahun",
     ideas: "tapi ide di baliknya tetap",
     tryTitle: "Ubah satu huruf dan lihat apa yang terjadi",

@@ -330,7 +330,7 @@ const ART: Record<Slug, Art> = {
                 strokeWidth={2.6}
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="fill-none stroke-card"
+                className="fill-none stroke-(--pic-card)"
               />
             )}
             <rect
@@ -794,7 +794,7 @@ const ART: Record<Slug, Art> = {
           strokeWidth={5}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="fill-none stroke-card"
+          className="fill-none stroke-(--pic-card)"
         />
       </>
     ),
@@ -1506,7 +1506,7 @@ const ART: Record<Slug, Art> = {
             d="M214 32 276 92 214 196 152 92ZM214 32V196M152 92H276"
             strokeWidth={4}
             strokeLinejoin="round"
-            className="fill-none stroke-card"
+            className="fill-none stroke-(--pic-card)"
           />
         </g>
         <Text x={318} y={70} size={34}>
@@ -1584,7 +1584,7 @@ const ART: Record<Slug, Art> = {
           strokeWidth={2.8}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="fill-none stroke-card"
+          className="fill-none stroke-(--pic-card)"
         />
       </>
     ),
@@ -1624,7 +1624,7 @@ const ART: Record<Slug, Art> = {
                 cy={y}
                 r={12}
                 strokeWidth={2}
-                className={i % 3 ? card : `${ink} stroke-card`}
+                className={i % 3 ? card : `${ink} stroke-(--pic-card)`}
               />
             </g>
           )

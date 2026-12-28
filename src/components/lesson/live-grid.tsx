@@ -9,7 +9,7 @@ const isNumber = (v: unknown): v is number => Number.isFinite(v)
 // With more columns than this there's no room for a number in a square.
 const ROOM = 5
 
-// A table of shares from the learner's code, as squares that are darker for more. Its
+// A table of shares from the learner's code, as squares with a stronger color for more. Its
 // rows and columns are there from the start, so nothing moves when it fills up.
 export function LiveGrid({
   grid,
@@ -116,7 +116,10 @@ export function LiveGrid({
                   <span
                     className={cn(
                       "relative font-mono tabular-nums",
-                      share > 0.55 ? "text-background" : "text-foreground"
+                      // Black or white, whichever stands out: the other one is under
+                      // 4.5 to 1 from here on.
+                      share >= 0.94 ? "text-white" : "text-black",
+                      share >= 0.62 ? "dark:text-black" : "dark:text-white"
                     )}
                   >
                     {number(share)}

@@ -109,7 +109,7 @@ function Login() {
             <XIcon />
           </Button>
         )}
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1 pointer-coarse:gap-2">
           <ThemeButton />
           <LanguageButton />
         </div>

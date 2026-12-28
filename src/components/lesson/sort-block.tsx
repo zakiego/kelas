@@ -244,7 +244,7 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
                   HEAD,
                   LOOK[n],
                   TINT,
-                  "whitespace-normal transition-[scale,filter,opacity,border-color] duration-150 hover:bg-(--tint) active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 aria-disabled:opacity-60 aria-disabled:active:scale-100 data-over:border-(--edge) data-over:opacity-100 [@media(hover:hover)]:hover:brightness-[0.97]"
+                  "whitespace-normal transition-[scale,filter,opacity,border-color] duration-150 hover:bg-(--tint) active:scale-[0.97] active:not-aria-[haspopup]:translate-y-0 aria-disabled:opacity-60 aria-disabled:active:scale-100 data-over:border-(--edge) data-over:opacity-100 dark:hover:brightness-115 [@media(hover:hover)]:hover:brightness-[0.97]"
                 )}
               >
                 {name}
