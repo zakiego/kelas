@@ -153,6 +153,16 @@
   "machine-learning/when-99-is-bad": 5,
   "machine-learning/where-to-cut": 6,
   "machine-learning/yes-or-no": 6,
+  "machine-learning/a-few-at-a-time": 7,
+  "machine-learning/a-neuron": 7,
+  "machine-learning/a-whole-layer": 7,
+  "machine-learning/checkpoint-advanced": 7,
+  "machine-learning/layers": 6,
+  "machine-learning/many-choices": 7,
+  "machine-learning/slopes-multiply": 7,
+  "machine-learning/the-world-moves": 7,
+  "machine-learning/who-it-fails": 7,
+  "machine-learning/whose-fault": 6,
   "passwords/checkpoint-basic": 5,
   "passwords/plain-hash": 4,
   "passwords/reset": 5,
@@ -416,18 +426,6 @@
   "web-attacks/somebody-elses-code": 5,
   "web-attacks/word-of-the-day": 5,
   "web-attacks/write-it-down": 5,
-<<<<<<< HEAD
-  "machine-learning/a-few-at-a-time": 7,
-  "machine-learning/a-neuron": 7,
-  "machine-learning/a-whole-layer": 7,
-  "machine-learning/checkpoint-advanced": 7,
-  "machine-learning/layers": 6,
-  "machine-learning/many-choices": 7,
-  "machine-learning/slopes-multiply": 7,
-  "machine-learning/the-world-moves": 7,
-  "machine-learning/who-it-fails": 7,
-  "machine-learning/whose-fault": 6
-=======
   "system-design/checkpoint-advanced": 5,
   "system-design/half-done-in-two-places": 5,
   "system-design/how-many-must-agree": 6,
@@ -437,5 +435,4 @@
   "system-design/the-slowest-of-many": 5,
   "system-design/try-again-gently": 6,
   "system-design/when-the-network-splits": 5
->>>>>>> origin/main
 }
