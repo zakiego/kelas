@@ -1,6 +1,6 @@
 // The words in the drawings of HTML and CSS Intermediate.
 const en = {
-  notes: {
+  "two-notes": {
     captions: [
       "One note for all kites: p, blue. So all three are blue",
       "A second note is only about the kite with .sale on it. That's more exact, so that one gets red paper",
@@ -46,7 +46,7 @@ const en = {
 }
 
 const id: typeof en = {
-  notes: {
+  "two-notes": {
     captions: [
       "Satu catatan untuk semua layangan: p, biru. Jadi ketiganya biru",
       "Catatan kedua cuma soal layangan yang punya .sale. Itu lebih spesifik, jadi yang itu dapat kertas merah",

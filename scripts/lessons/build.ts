@@ -236,6 +236,11 @@ function levelFile({ lessons }: Level) {
 }
 
 export function buildFiles() {
+  // The lesson check says which one it is.
+  const drawings = Object.values(FIGURES).flat()
+  if (new Set(drawings).size < drawings.length)
+    throw new Error("Two figures have the same name, see figures/names.ts")
+
   const langs = { en: buildLessons(), id: buildLessons(indonesian) }
   const modules: Record<string, string> = {}
   const files: string[] = []
