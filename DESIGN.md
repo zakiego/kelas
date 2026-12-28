@@ -476,6 +476,16 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A strip of paper at the bottom holds the line of code the picture is about, so nobody has to guess which line did it.
   - Facts the drawings must keep: `b = a` never makes a nest. The mold is still there and still empty at the end, and only the cake that was called gets a cherry. Limes stay with limes for `axis=0`, and with `axis=1` every glass is a mix. 12 and 60, and 13, 25 and 34, are the real sums.
   - A fresh reader saw only the pictures, without captions, and named the idea of all three. After that the cakes got their lemon, and the snake stopped standing on the count.
+- 2026-12-28, the chart for yes or no: the chart next to a `write` step can show two kinds of points, the border the learner's code draws between them, and two curves. The orchestrator thread asked for the border. How it looks is the agent's pick, not Zaki's.
+  - One kind is an open circle and the other a filled one, so it doesn't rest on color. The side where the code says yes is tinted, and the border is where its chance crosses a half.
+  - The border comes from asking the learner's code at 925 places. So a wrong answer draws a wrong border, and a deep tree draws islands around single people.
+  - The sentence above it counts the points on the wrong side, and says if that's better than the last run. The last border stays as a dashed line.
+  - With two curves, the first is thin and dashed and the second thick, and the sentence says where the second one is lowest.
+- 2026-12-28, scenes for judging a model: six more in the robot's town, for Machine learning Intermediate, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - They're in `forecast-scenes.tsx`. One idea each: a block of flats where the robot says healthy to everyone, a forest with a basket, a sealed envelope, a ring that grows around somebody new, a fence around every single sheep, and a tick that comes from tomorrow.
+  - Facts the drawings must keep: 99 of 100 is counted, with one red window. Precision is on the card with the basket and recall on the one with the tree, 3/4 and 3/6, then 6/10 and 6/6. The envelope stays sealed until nothing is left to choose. The three neighbors are worked out from where people stand. The new sheep that go wrong are the ones where an odd one stood.
+  - A fresh reader saw only the pictures, without captions, and named the idea of all six. The leak was the hardest, so the tick now carries tomorrow's sun with it, and an arrow shows the form going back.
+=======
 - 2026-12-28, steps with tests: the orchestrator thread asked for a check where the learner's test passes on good code and fails on broken code, and shows which bug slipped through. How it looks is the agent's pick, not Zaki's.
   - The place where other steps show their output has two lists: every test with what it wanted and what it got, and what the tests have to do. Before the first run the second one only says how many broken copies there are. After it, each copy has a line of its own: Caught, or Slipped through, with what was wrong in it.
   - Naming what slipped through isn't giving the answer away. It's the moment where someone sees what their test didn't look at, and that's the lesson. It costs a try like any wrong answer.
@@ -534,12 +544,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Cardboard is always brown with a dashed cut line, for the postman and for half a bridge. So a stand-in looks like one without a word.
   - A step that's another run, not the next moment, says run 2 on a yellow sign. A fresh reader thought the inspector had come back.
   - A fresh reader saw only the pictures, without captions, and got the idea of all five.
-- 2026-12-28, the chart for yes or no: the chart next to a `write` step can show two kinds of points, the border the learner's code draws between them, and two curves. The orchestrator thread asked for the border. How it looks is the agent's pick, not Zaki's.
-  - One kind is an open circle and the other a filled one, so it doesn't rest on color. The side where the code says yes is tinted, and the border is where its chance crosses a half.
-  - The border comes from asking the learner's code at 925 places. So a wrong answer draws a wrong border, and a deep tree draws islands around single people.
-  - The sentence above it counts the points on the wrong side, and says if that's better than the last run. The last border stays as a dashed line.
-  - With two curves, the first is thin and dashed and the second thick, and the sentence says where the second one is lowest.
-- 2026-12-28, scenes for judging a model: six more in the robot's town, for Machine learning Intermediate, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
-  - They're in `forecast-scenes.tsx`. One idea each: a block of flats where the robot says healthy to everyone, a forest with a basket, a sealed envelope, a ring that grows around somebody new, a fence around every single sheep, and a tick that comes from tomorrow.
-  - Facts the drawings must keep: 99 of 100 is counted, with one red window. Precision is on the card with the basket and recall on the one with the tree, 3/4 and 3/6, then 6/10 and 6/6. The envelope stays sealed until nothing is left to choose. The three neighbors are worked out from where people stand. The new sheep that go wrong are the ones where an odd one stood.
-  - A fresh reader saw only the pictures, without captions, and named the idea of all six. The leak was the hardest, so the tick now carries tomorrow's sun with it, and an arrow shows the form going back.
+- 2026-12-28, SQL scenes for Advanced: three more in the bookshop, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - Scattered: the drawer again, now with a city and a name on every card. A city is one piece of it, a name alone is spread over all of it, and at the end the same cards sort themselves by name. So the learner sees that it isn't about which columns are in an index, but which one comes first.
+  - Lost update: the board is what the database says, the books on the shelf are what's really there, and a yellow note is what someone read. Two notes with a 5 on them are the whole problem. With "one less" on the notes the tortoise does the sums herself.
+  - Skew: nobody writes over anything, and still the shop is empty. The rule hangs on the wall, because that's the thing the database doesn't know about.
+  - The last two have two people at once, which one SQLite can't do. The text next to them says it's a drawing. Never let one of these look like a real run.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that every search has its eyes, so the looks can be compared, the notes say `5-1=4` and "1 less" because -1 looked like a stock, and Budi's old answer gets a cross before he looks again.

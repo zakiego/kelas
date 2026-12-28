@@ -82,12 +82,20 @@ export async function gradeSql(block: WriteBlock, src: string): Promise<Grade> {
   if (main.off) return grade("wrong", why(main, block.expected))
   if (block.together && (main.goes ?? 0) > 1)
     return grade("wrong", [{ kind: "apart" }])
+  if (block.changes !== undefined && main.changed !== block.changes)
+    return grade("wrong", [
+      { kind: "changes", got: main.changed ?? 0, want: block.changes },
+    ])
 
   for (const [at, c] of cases.entries()) {
-    const { error, table, off } = await run(c.expected, c, c.add)
+    const { error, table, off, changed = 0 } = await run(c.expected, c, c.add)
     if (error || off)
       return grade("wrong", [
         { kind: "case", at, got: table ? writeTable(table) : "", error, table },
+      ])
+    if (c.changes !== undefined && changed !== c.changes)
+      return grade("wrong", [
+        { kind: "changes", at, got: changed, want: c.changes },
       ])
   }
 
