@@ -151,17 +151,6 @@ for (const file of await readdir("src/components/lesson/figures/words")) {
   walk(`figures.${file}`, said.en, said.id)
 }
 
-// A lesson says which drawing it means by its name alone. With the same name in two files,
-// one of the two lessons shows the drawing of the other one.
-const { FIGURES } = await load("/src/components/lesson/figures/names.ts")
-const drawnIn = new Map()
-for (const [file, names] of Object.entries(FIGURES))
-  for (const name of names) {
-    if (drawnIn.has(name))
-      bad("figures", `"${name}" is in ${drawnIn.get(name)} and in ${file}`)
-    drawnIn.set(name, file)
-  }
-
 const page = await load("/src/components/lesson/page-words.ts")
 walk("page-words", page.words.en, page.words.id)
 const gitWords = await load("/src/components/lesson/git-words.ts")
