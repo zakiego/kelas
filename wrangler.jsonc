@@ -5,6 +5,8 @@
   "compatibility_date": "2026-11-28",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/server.ts",
+  // So the server can send the files of Go with the right header, see src/server.ts.
+  "assets": { "binding": "ASSETS" },
   "observability": { "enabled": true },
   "vars": {
     "LUMBUNG_URL": "https://lumbung.zakiego.com",

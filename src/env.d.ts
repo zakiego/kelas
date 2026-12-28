@@ -1,6 +1,8 @@
 // Secrets set with `wrangler secret put`. They don't show up in `wrangler types`.
 declare namespace Cloudflare {
   interface Env {
+    // The files in /assets/, see src/server.ts.
+    ASSETS: Fetcher
     LUMBUNG_TOKEN: string
     BETTER_AUTH_SECRET: string
     GITHUB_CLIENT_ID?: string
@@ -37,6 +39,11 @@ declare module "virtual:python-files" {
   export const files: PythonFiles
   export const numpy: PythonFile
   export const info: Lockfile["info"]
+}
+declare module "virtual:go-files" {
+  // Go's compiler and packages, see scripts/go/plugin.ts. `size` is after unpacking.
+  export type GoFile = { url: string; size: number; download: number }
+  export const files: Record<"tool" | "std" | "test" | "http", GoFile>
 }
 declare module "virtual:react-file" {
   // Where React for the worker is, see scripts/react.

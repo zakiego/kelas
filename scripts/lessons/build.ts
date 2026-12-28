@@ -150,6 +150,7 @@ const hasPython = (b: Block) =>
 const hasPage = (b: Block) => b.kind === "write" && b.lang === "html"
 const hasReact = (b: Block) => b.kind === "write" && b.lang === "jsx"
 const hasSql = (b: Block) => b.kind === "write" && b.lang === "sql"
+const hasGo = (b: Block) => b.kind === "write" && b.lang === "go"
 
 // One file per level and language: its steps, and an import for each figure file they
 // need, so the browser gets both at once.
@@ -181,6 +182,9 @@ function levelFile({ lessons }: Level) {
       : []),
     ...(lessons.some((l) => l.blocks.some(hasSql))
       ? [`export { sqlKit } from "/src/lib/sql-kit.ts"`]
+      : []),
+    ...(lessons.some((l) => l.blocks.some(hasGo))
+      ? [`export { goKit } from "/src/lib/go-kit.ts"`]
       : []),
     `export const figures = { ${groups.map((_, i) => `...f${i}`).join(", ")} }`,
     `export const steps = ${toCode(steps)}`,

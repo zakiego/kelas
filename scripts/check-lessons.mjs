@@ -8,6 +8,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises"
 import {
   dropConnection,
   load,
+  loadGo,
   loadPython,
   loadReact,
   loadSql,
@@ -29,6 +30,7 @@ const { CODES, inBoth, inCode } = await load("/src/lessons/in-code.ts")
 await loadPython()
 await loadReact()
 await loadSql()
+await loadGo()
 const { lessons } = await load("/src/i18n/id/lessons/index.ts")
 const indonesian = buildLessons(lessons)
 
@@ -732,6 +734,7 @@ const broken = await load("/src/lib/grade-write.ts")
 await loadPython()
 await loadReact()
 await loadSql()
+await loadGo()
 for (const [path, code] of english.paths.flatMap((p) =>
   codesOf(p).map((c) => [p, c])
 )) {
@@ -743,7 +746,7 @@ for (const [path, code] of english.paths.flatMap((p) =>
       if (block.kind !== "write" || block.lang === "html") continue
       const where = `${place(path, lesson, i, code)}, offline`
       const lazy =
-        ["ts", "tsx", "jsx", "py", "sql"].includes(block.lang) ||
+        ["ts", "tsx", "jsx", "py", "sql", "go"].includes(block.lang) ||
         !!block.files ||
         !!block.work
       const { status, logs, error } = await broken

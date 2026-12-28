@@ -1,0 +1,61 @@
+{
+  "go": "go1.27.5",
+  "packages": {
+    "std": [
+      "bufio",
+      "bytes",
+      "cmp",
+      "context",
+      "errors",
+      "fmt",
+      "io",
+      "iter",
+      "log",
+      "maps",
+      "math",
+      "math/rand",
+      "math/rand/v2",
+      "os",
+      "slices",
+      "sort",
+      "strconv",
+      "strings",
+      "sync",
+      "sync/atomic",
+      "time",
+      "unicode",
+      "unicode/utf8"
+    ],
+    "test": [
+      "testing"
+    ],
+    "http": [
+      "encoding/json",
+      "net/http",
+      "net/http/httptest",
+      "net/url"
+    ]
+  },
+  "files": {
+    "tool": {
+      "size": 38275125,
+      "download": 5875574,
+      "sha256": "17a244c04665fb4ac9fee1572d2dd8b9230d1defff3d1b1cf24c7b36cbc3fab3"
+    },
+    "std": {
+      "size": 25089004,
+      "download": 3673006,
+      "sha256": "85cfc7a21d3efb72e96044653d8b2baf13f3c0ec6caf740fbd8b668746919a07"
+    },
+    "test": {
+      "size": 3238052,
+      "download": 502970,
+      "sha256": "9ba0868e1392de040642a9de416b2f125b4ca05eee995ae41994c18f092d9017"
+    },
+    "http": {
+      "size": 46603264,
+      "download": 6528551,
+      "sha256": "a1a3e7bf758cc7f78360cd3de3029ae3d8989d3d4d141eca412af9eb56b80ee5"
+    }
+  }
+}

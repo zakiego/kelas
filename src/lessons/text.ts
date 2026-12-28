@@ -2,6 +2,8 @@ import { files } from "virtual:lesson-files"
 import type { ComponentType } from "react"
 import type { FigureName } from "@/components/lesson/figures/names"
 import type { Lang } from "@/i18n/lang"
+import { setGo } from "@/lib/go"
+import type { goKit } from "@/lib/go-kit"
 import { setPageKit } from "@/lib/page"
 import type { pageKit } from "@/lib/page-kit"
 import { setPython } from "@/lib/python"
@@ -24,6 +26,8 @@ export type LevelSteps = {
   reactKit?: typeof reactKit
   // The same for SQL.
   sqlKit?: typeof sqlKit
+  // The same for Go.
+  goKit?: typeof goKit
   // Only in a level with html steps.
   pageKit?: typeof pageKit
 }
@@ -53,6 +57,7 @@ export function loadSteps(
     if (got.pythonKit) setPython(got.pythonKit)
     if (got.reactKit) setReact(got.reactKit)
     if (got.sqlKit) setSql(got.sqlKit)
+    if (got.goKit) setGo(got.goKit)
     if (got.pageKit) setPageKit(got.pageKit)
   })
 }

@@ -6,6 +6,7 @@ import { Worker as Thread } from "node:worker_threads"
 import startSqlite from "@sqlite.org/sqlite-wasm"
 import { createServer } from "vite"
 import { loadPyodide } from "pyodide"
+import { startGo } from "./go/here.mjs"
 import { lessonFiles } from "./lessons/plugin.ts"
 import { pythonFiles } from "./python/build-lib.ts"
 import { reactFile, serverFile } from "./react/build.ts"
@@ -146,6 +147,24 @@ const sqlBoot = {
       : undefined,
 }
 
+// Go runs in a thread, because only that can be stopped when a program never ends.
+globalThis.goHere = () => {
+  if (!offline) return startGo()
+  const gone = () => Promise.reject(new Error("Failed to fetch"))
+  return { ready: gone, ask: gone }
+}
+const goBoot = {
+  name: "go-here",
+  enforce: "pre",
+  resolveId: (id) => (id === "./go-boot" ? "\0go-boot" : undefined),
+  load: (id) =>
+    id === "\0go-boot"
+      ? `export const sizeOf = () => 1
+         export const downloadOf = () => 1
+         export const startGo = () => goHere()`
+      : undefined,
+}
+
 // Makes every lazy import in src/lib fail, like on a dropped connection or after a
 // release took the file away.
 let offline = false
@@ -173,6 +192,7 @@ export const vite = await createServer({
     pythonBoot,
     reactHere,
     sqlBoot,
+    goBoot,
     failImports,
     lessonFiles(),
   ],
@@ -196,6 +216,12 @@ export async function loadSql() {
   const { setSql } = await load("/src/lib/sql.ts")
   setSql(sqlKit)
   return sqlKit
+}
+export async function loadGo() {
+  const { goKit } = await load("/src/lib/go-kit.ts")
+  const { setGo } = await load("/src/lib/go.ts")
+  setGo(goKit)
+  return goKit
 }
 export const dropConnection = () => {
   offline = true

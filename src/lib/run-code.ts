@@ -1,7 +1,6 @@
 import type { WriteLang } from "@/lessons/types"
 import { headersToJs } from "./cookie-lite"
 import { FAIL_RUNTIME, faultOf, type Fault } from "./fault"
-import { goToJs } from "./go-lite"
 import { SCRIPT_RUNNER } from "./script-runner"
 import { TEST_RUNTIME } from "./test-lite"
 import { UI_RUNTIME } from "./ui-lite"
@@ -110,9 +109,8 @@ export function warmRunner(lang: WriteLang, files = false) {
   if (lang === "jsx") react()?.warm()
 }
 
-// Python doesn't come through here, see python-runner.ts.
+// Python and Go don't come through here, see python-runner.ts and go-runner.ts.
 function toJs(src: string, lang: WriteLang, sucrase?: Sucrase, web?: string) {
-  if (lang === "go") return goToJs(src)
   // Without `web` a step is only about where a cookie goes.
   if (lang === "http")
     return web === undefined
