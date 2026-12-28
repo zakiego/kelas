@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { intermediate } from "./web-attacks-intermediate"
 
 // The security claims here have to say exactly what the English ones say. Check both files
 // together before changing one.
@@ -11,8 +12,13 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
       needs:
         "JavaScript Dasar, sedikit HTML, cara kerja web, dan apa itu login",
     },
+    intermediate: {
+      goal: "membatasi kerusakan dari celah yang terlewat",
+      needs: "Serangan di web Dasar, dan apa itu header",
+    },
   },
   lessons: {
+    ...intermediate,
     "text-that-orders": {
       title: "Teks yang jadi perintah",
       summary: "Apa yang salah kalau teks ditempel begitu saja",
