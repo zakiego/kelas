@@ -125,6 +125,9 @@ Glossary, the same in every path:
 | window (over a list) | jendela |
 | stop (on a route) | tujuan |
 | clerk, capsule, tube (of the post room) | petugas, kapsul, tabung |
+| hole (in security) | celah |
+| blank (in a query) | isian, `?` |
+| boss (of the shelter) | pengelola, never kepalanya: that's also his head |
 | get around (a check) | mengakali, never melewati: that's also to pass through |
 | stranger (someone unknown) | orang tak dikenal, never orang asing: that's a foreigner |
 | commit, branch, merge, stash | commit, branch, merge, stash |
@@ -397,6 +400,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Someone who picks JavaScript never downloads Python.
   - Python prints `325.0` where JavaScript prints `325`. The lessons show what Python really prints, but 750 and 750.0 both count, because that isn't what a step is about.
   - scikit-learn is only shown to read. It would be another 21.6 MB to download, for two lines.
+- 2026-12-28, How LLMs work Basic in Python: the same switch as in Machine learning Basic, for all 12 code steps. The orchestrator thread asked for Python versions, so this path could move up in the AI track. The rest is the agent's pick, not Zaki's.
+  - In Python the list of words that came after is `next_words`, because `next` is one of Python's own functions. The key in the pairs is still "next".
+  - Intermediate has no switch. Half of it waits for a model, and a switch that disappears halfway a level helps nobody.
+  - The AI track is now Python, How LLMs work, machine learning, more Python, more machine learning, and only then JavaScript for the level that needs it. Nobody loses progress, because a track is only an order.
 - 2026-12-28, web scenes: six drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is a snowy valley at dawn (hue 325), in `web-world.tsx`. A browser is a window on legs with its eyes in the bar on top, and what it shows is the page. The server is a bear behind a bakery's counter. What travels between them hangs in a cable car, so distance and "on the way" are something you see.
   - One role each, the same in every scene: the owl with the book is DNS and only has the number, the fox is whoever reads along. A request is an envelope or a slip, an answer is the page itself. Ana's browser is blue and Budi's is green, with their names next to them.
@@ -622,6 +629,15 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Facts the drawings must keep: the tree is a real search tree. Smaller numbers are on the left at every fork, and 60 is found in three looks. The ladder at the castle is too short.
   - Old links with `?track=` go to the goal's page.
   - A reader who had never seen the app knew what to press on every page and what all five drawings mean. They took the lesson's name next to Continue for stray text, so "Next lesson" stands above it now.
+- 2026-12-28, Web attacks scenes: three drawn scenes in the auth world, in `attack-scenes.tsx`, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The place is a cat shelter. The attacker is the same as in the auth scenes and is called Zed here, so the lessons can talk about him. The bad script is still the burglar. The path's own hue is 97, the yellow green of a warning sign.
+  - Note: what a visitor writes is red and slanted, so we see where it starts. The helper doesn't, and that's the point. In the end everything Zed wrote sits in one box, and the helper only wonders who's called that.
+  - Guest book: the burglar stays in the book, also in the last picture. Escaping happens on the way into the page, never in what's saved.
+  - Curtain: it only hangs there for Zed. In the end it's gone, because the clerk at the door is what stops him.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that the red writing came, the burglar holds a mask of Ana's face, and the sign at the empty cage is struck through.
+- 2026-12-28, AI turned off: one setting hides Ask AI, and an essay is written first and then compared with the sample. The orchestrator thread asked for it. How it looks is the agent's pick, not Zaki's.
+  - The button of the step says "Compare it yourself" from the start, and needs an answer like Check does. No line about AI being off, because nothing is wrong and there's nothing to wait for.
+  - Asking the tutor too much at once gives a quiet line with Try again, not an error.
 - 2026-12-28, System design scenes for Intermediate: six more at the same fair, in `fair-grow-scenes.tsx`. The agent's pick, not Zaki's.
   - One idea each: a clerk's own notebook and a shared book, slips on a line with cooks, a slip that's done twice after the power fails, bumper cars with a bowl of tokens, a copy that still says Ana, and a board that's wiped.
   - A worker is a penguin with a cook's hat. The second one has a purple band around it, or people think it's the same one again.

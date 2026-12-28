@@ -21,6 +21,7 @@ import { systemDesign } from "./system-design"
 import { testing } from "./testing"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
+import { webAttacks } from "./web-attacks"
 
 export const lessons: LessonTexts = {
   tracks: {
@@ -81,13 +82,13 @@ export const lessons: LessonTexts = {
         "Dari baris kode pertamamu sampai model yang belajar dari contoh",
       stages: [
         "Tulis kode",
-        "Belajar dari contoh",
-        "Tambah JavaScript",
         "Pakai dengan paham",
-        "Tulis program sungguhan",
-        "Bangun dengan LLM",
+        "Belajar dari contoh",
         "Python untuk data",
         "Percaya angkanya",
+        "Tambah JavaScript",
+        "Tulis program sungguhan",
+        "Bangun dengan LLM",
       ],
     },
   },
@@ -108,6 +109,7 @@ export const lessons: LessonTexts = {
     passwords,
     jwt,
     auth,
+    "web-attacks": webAttacks,
     "log-in-with-another-site": logInWithAnotherSite,
     passkeys,
     "system-design": systemDesign,

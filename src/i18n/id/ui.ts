@@ -472,6 +472,7 @@ export const ui: Ui = {
     thinking: "Berpikir…",
     stopped: "Dihentikan",
     failed: "Gagal membalas",
+    busy: "Pertanyaannya banyak sekali sekaligus. Tunggu sebentar, lalu coba lagi",
     refused: "Yang ini tidak bisa kubantu",
     simplerThis: "Jelaskan ini lebih sederhana",
     simplerStep: "Jelaskan langkah ini lebih sederhana",
@@ -581,6 +582,7 @@ export const ui: Ui = {
       `"${line}" tidak bisa jadi baris pertama. Request diawali seperti GET /menu, jawaban seperti HTTP/1.1 200 OK`,
     noRequest: () => "Request-nya belum ada. Awalnya seperti GET /menu",
     noAnswer: () => "Jawabannya belum ada. Awalnya seperti HTTP/1.1 200 OK",
+    noHtml: () => "Belum ada HTML yang bisa dilihat. Sudah mengembalikan teks?",
     noResponse: (name: string) =>
       `${name} tidak mengembalikan Response, jadi tidak ada yang bisa dikirim`,
     methodCase: (method) =>

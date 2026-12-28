@@ -8,6 +8,7 @@ export const FIGURES = {
   tables: ["pile", "collide", "look-up"],
   jwt: ["token", "check-token"],
   auth: ["storage", "steal", "http-only", "csrf", "refresh"],
+  attacks: ["blank-note", "guest-book", "curtain"],
   passwords: ["same-print", "salted", "slow-lock", "spare-key"],
   oauth: ["guest-key", "round-trip", "half-ticket", "own-finger"],
   passkeys: ["stamp", "fresh-number", "other-name"],

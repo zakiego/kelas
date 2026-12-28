@@ -240,6 +240,7 @@ solution: { servers: 2 },
 
 - In an `http` step, everything on screen is read as real messages: a request line or a status line, headers, an empty line, content. `$web.answer()` and `$web.request()` are what the learner wrote, and `sim` prints what happens with it: who asked the server again, who got a page from the CDN, which page may read the answer. So `max-age=60`, `MAX-AGE=60, public` and a header order of their own all pass.
 - In a `js` step, `fetch` asks those servers. It answers on the runner's clock, a 404 isn't an error and a lost connection is, like in a browser.
+- `$web.render(html)` says what a browser makes of a piece of HTML: the text people see, its links, and which code ran. `$web.browser().visit(path)` opens a page and does the same, and follows its `Content-Security-Policy` (`script-src` with sites, `'self'`, a nonce, `'unsafe-inline'` and `'strict-dynamic'`, and images). It was compared with Chrome, and the cases are in `check:web`.
 - In a `js` step where the learner writes the server, `await $web.call(handle, "POST /orders", { json, as })` sends their function a real `Request` and gives back what's in the `Response`. `as` is who's logged in, as a bearer token. What the code throws is the learner's error, like anywhere else. With `real: true` it's a 500, for a step about what a visitor gets then.
 - `carry` works next to it, for a step with a cookie and other headers. An `http` step without `web` is only about cookies and runs as before.
 - A case can have a `web` of its own, for a server that answers differently.
@@ -275,6 +276,18 @@ Accounts and progress are in a database on a computer at home, so it will be awa
 - Someone who was signed in stays in for a day, with a signed `kelas_pass` cookie. It's only read when a check failed, only works with the session cookie it was made for, and the allow list still counts. So with the database up, a deleted session is out within 5 minutes, as before.
 - Progress is in the browser first. When a sync fails, `src/lib/retrier.ts` tries again until it's in the account.
 - Log failures with `reasonOf()` from `src/lib/reason.ts`. A whole database error holds the values of its query, like session tokens and emails.
+
+## AI
+
+Ask AI and the essay check go through Simpang (`src/lib/ai.server.ts`). Each person can check 6 essays and ask 10 questions a minute, set in `wrangler.jsonc`. A question takes at most 12,000 letters of the chat along (`src/lib/tutor.ts`).
+
+To turn AI off for everybody, without a deploy:
+
+```bash
+echo off | wrangler secret put AI_SWITCH
+```
+
+Ask AI is gone then, and essays go to "Compare it yourself". `wrangler secret delete AI_SWITCH` turns it on again. It's a secret and not in `wrangler.jsonc`, because every merge deploys that file and would turn AI back on.
 
 ## Deploy
 
