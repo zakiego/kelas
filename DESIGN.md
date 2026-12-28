@@ -209,7 +209,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Each page has one job. Home says what to do now, Roadmap shows how far the whole goal is, Paths is for browsing. So of these three, only Roadmap has a progress bar, only Home has a Continue button, and Paths shows how long a path takes and only marks finished ones.
   - Home has three parts, each with its own shape: the lesson to do now, the line of lessons in its path (ending in the path that follows), and the other paths left open, named by the lesson they stopped at. No fact shows twice, so the current stop on the line says "Now" and not the title again. A part with nothing to say isn't there.
   - Every path has its own picture and hue, from its own subject (values in slots for JavaScript, a hash of "hello" for hashing, a key in a cookie for auth). They're in `path-picture.tsx`, as plain shapes and code, so both languages share them. Only the hue differs, never how strong the color is, so they stay calm together. A new path needs one, and the typecheck asks for it. The pictures don't move, because Home is opened many times a day.
-  - Right after a path is finished, Home says so and offers a path that's already started, else the next one on the roadmap. When everything is finished it shows all the pictures and a way to review.
+  - Right after a path is finished, Home says so and offers a path that's already started, else the next one on the roadmap. Changed on 2026-12-28 for people who picked a goal, see the end of this list. When everything is finished it shows all the pictures and a way to review.
   - The sidebar no longer lists every path, because Paths does that, and it's narrower. All app pages share one wider column, so desktop screens are better filled. The path overview only got the wider column and its small picture.
   - Sidebar rows (2026-12-27): there's always a gap between them. The page you're on has a green icon, like in the phone bar, and a darker fill than hover, so the two never look alike. The logo and the icons stay on one line when it's collapsed.
 - 2026-12-26, Ask AI window: Ask AI is a window that floats over the lesson, not a sheet docked to the side. Zaki: "ask ai jangan as sheet, tapi window, dan ask about this step tidak center". The rest of this entry is the agent's pick, not Zaki's.
@@ -565,3 +565,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A file is three sheets: in the commit, staged, in the folder. The same letter is the same text, so nothing rests on color.
   - Room for the end result is there from the start, so nothing moves under the learner's hands.
   - Up and down walk through what was typed, and Tab finishes a command, a branch or a file on screen. It never knows the solution. Touch screens get a button to run a line and a row of signs.
+- 2026-12-28, home follows the goal: a release audit found that someone who picked AI got JavaScript on Home. The rules are the agent's pick.
+  - With a goal picked, the next thing is the first level in the goal's order that isn't passed. Home, "You're here" and the finish screens ask the same function in `learner.ts`, so they can't disagree. `pnpm check:home` walks every goal.
+  - Someone halfway a level stays in it, also when it isn't part of the goal, because they opened it themselves. Only opening a lesson isn't enough, one step has to be done. After a level outside the goal, its own path goes on first.
+  - A level below one they've already started waits till the end, so a checkpoint nobody did never pulls them back.
+  - "Also started" only lists levels that are halfway. Passing JavaScript Basic doesn't leave JavaScript open.
+  - Without a goal everything goes by path, as before.

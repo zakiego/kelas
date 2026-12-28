@@ -13,7 +13,7 @@ import { lessonsIn, useLang, useLessons, useUi } from "@/i18n"
 import { english } from "@/lessons"
 import { hasBoth, loadSteps, stepsOf } from "@/lessons/text"
 import { readSnapshot, saveLast, useSnapshot } from "@/hooks/use-progress"
-import { allStats, nextLesson, pathAfter, trackFor } from "@/lib/learner"
+import { afterLesson, allStats } from "@/lib/learner"
 import { readCode, saveCode } from "@/lib/code-lang"
 import { readTrack } from "@/lib/track"
 
@@ -81,32 +81,26 @@ function PathLesson() {
   const toPath = () =>
     navigate({ to: "/paths/$path", params: { path: path.slug } })
 
-  const next = nextLesson(stats, lesson.slug)
-  // The next lesson starts another level.
-  const up = stats.levels.find(
-    (l) => l !== level && next && l.level.lessons.includes(next)
-  )
-  const after = pathAfter(
-    trackFor(tracks, params.track, path.slug),
-    all,
-    path.slug,
-    true
-  )
+  const next = afterLesson(tracks, params.track, all, stats, lesson.slug)
   const name = ui.levels.names[level.level.id]
   const skipped = level.lessons.some((l) => !l.finished && l !== mine)
 
   // Someone skipping ahead gets no help, see FocusPlayer.
   const solo = !!lesson.checkpoint && !mine.finished && skipped
 
+  // Looking at a locked lesson isn't being on it.
+  const { open } = mine
   useEffect(() => {
-    saveLast(path.slug, lesson.slug)
-  }, [path.slug, lesson.slug])
+    if (open) saveLast(path.slug, lesson.slug)
+  }, [open, path.slug, lesson.slug])
 
   // Another level has a file of its own, so it's on its way before Next is pressed.
-  const nextSlug = next?.slug
+  const nextPath = next?.stats.path.slug
+  const nextSlug = next?.lesson?.slug
   useEffect(() => {
-    if (nextSlug) void loadSteps(lang, path.slug, nextSlug)?.catch(() => {})
-  }, [lang, path.slug, nextSlug])
+    if (nextPath && nextSlug)
+      void loadSteps(lang, nextPath, nextSlug)?.catch(() => {})
+  }, [lang, nextPath, nextSlug])
 
   if (!mine.open) {
     return (
@@ -172,26 +166,26 @@ function PathLesson() {
           : `${path.title} · ${name} · ${ui.levels.doneOf(level.done, level.lessons.length)}`
       }
       next={
-        next ? (
+        next?.lesson && next.stats.path === path ? (
           <FinishLink
             render={
               <Link
                 to="/paths/$path/$lesson"
-                params={{ path: path.slug, lesson: next.slug }}
+                params={{ path: path.slug, lesson: next.lesson.slug }}
               />
             }
           >
-            {up && !up.started
-              ? t.startLevel(ui.levels.names[up.level.id])
+            {next.at && !next.at.started
+              ? t.startLevel(ui.levels.names[next.at.level.id])
               : t.next}
           </FinishLink>
-        ) : after ? (
+        ) : next ? (
           <FinishLink
             render={
-              <Link to="/paths/$path" params={{ path: after.path.slug }} />
+              <Link to="/paths/$path" params={{ path: next.stats.path.slug }} />
             }
           >
-            {t.startPath(after.path.title)}
+            {t.startPath(next.stats.path.title)}
           </FinishLink>
         ) : (
           <FinishLink render={<Link to="/paths" />}>{t.findAnother}</FinishLink>
