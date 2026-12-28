@@ -117,6 +117,78 @@ async function pages() {
     [32, 20, 40, 36]
   )
   same(
+    "a breakpoint in rem moves along with bigger text",
+    await Promise.all(
+      ["40rem", "40em", "640px"].map((width) =>
+        ask(
+          "<p>x</p>",
+          `p { width: 1px } @media (width >= ${width}) { p { width: 2px } }`,
+          (p) => p.px(p.one("p"), "width"),
+          { text: 2, at: 700 }
+        )
+      )
+    ),
+    [1, 1, 2]
+  )
+  same(
+    "a link jumps to where scroll-padding says",
+    await ask(
+      `<p id="a">a</p><p id="b">b</p>`,
+      "html { scroll-padding-top: 50px } p { margin: 0; height: 2000px }",
+      (p) => p.jumped(p.one("#b"), () => Math.round(p.seen(p.one("#b")).top))
+    ),
+    50
+  )
+  same(
+    "a card asks its own box how wide it is",
+    await ask(
+      `<div class="wide"><p>x</p></div><div class="thin"><p>x</p></div>`,
+      ".wide, .thin { container-type: inline-size } .wide { width: 600px } .thin { width: 200px } @container (width >= 25rem) { p { color: rgb(1, 2, 3) } }",
+      (p) => p.all("p").map((el) => p.css(el, "color") === "rgb(1, 2, 3)"),
+      { at: 800 }
+    ),
+    [true, false]
+  )
+  const ring = (css: string) =>
+    ask("<p><a href='/x'>x</a></p>", `a { outline: none } ${css}`, (p) => {
+      const { px, contrast, always } = p.ring(p.one("a"))
+      return [px, Math.round(contrast), always]
+    })
+  same(
+    "a ring for the keyboard, however it's made",
+    [
+      await ring("a:focus-visible { outline: 3px solid black }"),
+      await ring("a:focus { box-shadow: 0 0 0 4px #000 }"),
+      await ring("a:focus-visible { outline: revert }"),
+      await ring("a:focus-visible { border: 2px solid black }"),
+      await ring("a { outline: 3px solid black }"),
+      await ring("a:focus-visible { outline: 3px solid rgb(0 0 0 / 0.05) }"),
+      await ring("a:hover { outline: 3px solid black }"),
+    ],
+    [
+      [3, 21, false],
+      [4, 21, false],
+      [3, 21, false],
+      [2, 21, false],
+      [3, 21, true],
+      [3, 1, false],
+      [0, 9, true],
+    ]
+  )
+  same(
+    "something behind the rest isn't on top",
+    await Promise.all(
+      ["1", "-1"].map((z) =>
+        ask(
+          `<div class="a">a</div><div class="b">b</div>`,
+          `.a { position: absolute; inset: 0 0 auto; height: 50px; z-index: ${z} } .b { height: 50px; background: red }`,
+          (p) => p.onTop(p.one(".a"))
+        )
+      )
+    ),
+    [true, false]
+  )
+  same(
     "faint text has less contrast",
     await ask(
       "<p>x</p>",
@@ -381,6 +453,9 @@ function slips() {
     ["@media (width >= 40rem) { p { gap: 1rem; } }", undefined],
     ["/* p { */ p { margin: 0 !important }", undefined],
     ["a:hover { color: red }", undefined],
+    ["@media (width >= 40rem) { width: auto; }", "noSelector "],
+    ["@media (width >= 40rem) { p { width: auto } }", undefined],
+    ["p { @media (width >= 40rem) { width: auto; } }", undefined],
   ]
   for (const [src, want] of css) {
     const [f] = findFaults(src, "css") as (

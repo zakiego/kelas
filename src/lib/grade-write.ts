@@ -76,6 +76,8 @@ export type Note =
   | { kind: "repo"; at: number }
   // Changes that belong together, but can still stop halfway.
   | { kind: "apart" }
+  // Another number of changed rows than an app would have to see. `at` is the case.
+  | { kind: "changes"; got: number; want: number; at?: number }
 
 const norm = (s: string) =>
   s
@@ -295,6 +297,12 @@ export function noteText(
       return t.write.unfinished
     case "apart":
       return t.write.apart
+    case "changes":
+      return t.write.changesOff(
+        note.at === undefined ? undefined : block.cases![note.at].when,
+        note.got,
+        note.want
+      )
     case "work": {
       const { when, expected } = block.work!
       if (block.lang === "sql")
