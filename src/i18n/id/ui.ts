@@ -264,7 +264,7 @@ export const ui: Ui = {
       both: "Menyalakan Python dan NumPy",
     },
     power: "^ bukan pangkat di Python. Pangkat ditulis **, misalnya 3 ** 2",
-    sqlLoading: "Mengambil database. Ukurannya 0,4 MB, dan cuma sekali ini",
+    sqlLoading: "Mengambil database. Ukurannya 0,5 MB, dan cuma sekali ini",
     boundOne: "Isi tanda ?",
     boundMany: "Isi setiap tanda ?, sesuai urutan",
     rowsYours: "Hasil punyamu",
@@ -281,6 +281,8 @@ export const ui: Ui = {
       "BEGIN-nya tidak pernah diikuti COMMIT, jadi database membuang semua perubahannya",
     apart:
       "Barisnya sudah benar, tapi listrik masih bisa mati di antara perubahannya. Masukkan ke dalam satu transaction",
+    changesOff: (when, got, want) =>
+      `${when ? `Kalau ${when}, barisnya` : "Barisnya"} sudah benar, tapi menurut database ada ${got} baris yang berubah, padahal harusnya ${want}. Dari angka itu aplikasinya tahu berhasil atau tidak`,
     tried: "Yang dicoba",
     triedYours: "Punyamu",
     triedShould: "Harusnya",
