@@ -56,12 +56,15 @@ Written as path and level. A path without a level means all of it. Parts that do
 
 **Backend.** Build the part users never see.
 
-1. Write code: JavaScript Basic, JavaScript Intermediate, Go Basic
+1. Write code: JavaScript Basic, JavaScript Intermediate
 2. Answer requests: How the web works, Build an API
 3. Keep data: SQL Basic, SQL Intermediate
 4. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth
 5. Ship it: Git, Testing, Docker and deploys
-6. Grow: SQL Advanced, System design, Go Intermediate
+6. Learn a language for servers: Go
+7. Grow: SQL Advanced, System design
+
+Go comes late on purpose. By then a learner knows what a request, a test and a database are, and Go Advanced builds on all three.
 
 **AI and machine learning.** From fitting a line to knowing what a chatbot really does.
 
@@ -97,6 +100,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Algorithms Intermediate | Algorithms Basic |
 | Algorithms Advanced | Algorithms Intermediate |
 | Hash tables Intermediate | Hashing Intermediate |
+| Go Intermediate | Go Basic |
 | JWTs | JavaScript Basic, Hashing Basic |
 | Auth Basic | JavaScript Basic, JWTs, Hash tables Basic |
 | How the web works Intermediate | JavaScript Intermediate, How the web works Basic |
@@ -942,17 +946,22 @@ Sources: Docker's docs on [what a container is](https://docs.docker.com/get-star
 | Two answers at once | A result, and whether it worked | Turn what someone typed into a number |
 | Checkpoint: the step counter | | Turn a week of numbers into a report |
 
-**Intermediate, next.** After this you can model real data the way Go likes it.
+**Intermediate, live.** After this you can model real data in Go, and say clearly what went wrong when it doesn't fit.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Slices | A slice is a window on an array | Say when two slices share |
-| Maps | Ask with two results to know if it's there | Count words |
-| Structs | Facts that belong together | Model a book |
-| Methods and pointers | A pointer lets a method change its struct | Pick value or pointer |
-| Errors are values | Check it, add to it, hand it back | Wrap an error |
-| Interfaces | What it can do, not what it is | Take anything that can be read |
-| Checkpoint: the bank account | | Refuse a bad transfer with a clear error |
+| A window on a row | A slice is a frame on a row of values | Say when two slices share |
+| When the quay is full | `append` gives a new frame back | Take a name off a list without a trace |
+| Look it up by name | Ask with two results to know if it's there | Count votes |
+| Letters and bytes | `len` counts bytes, a rune is a letter | Cut a title without breaking an é |
+| Things that belong together | A struct is a value, so `=` copies it | Model a song, and change one in a map |
+| Where it lives | A pointer leads to the real one | Let a function change your struct |
+| What a thing can do | The thing in front of the dot goes in as a copy too | Give a type its own methods, or those of another |
+| Anything that fits | A type fits by what it can do, and nobody declares it | Write one function for many types |
+| Errors are values | Check it, and hand it back | Stop at the first bad price, and still close the door |
+| Say where it went wrong | `%w` adds words and keeps the error | Tell which item had the bad price |
+| What others may see | A capital letter opens a name to others | Hide a lock's code in a package |
+| Checkpoint: the village bank | | Move money, or say exactly why not |
 
 **Advanced, next.** It was parked until real Go could run in the browser, and now it does.
 
@@ -1309,7 +1318,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic and Intermediate are live. **The `docker` steps** and Docker and deploys Basic are live.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Web attacks Intermediate is live.
-9. **Real Go.** Live, and Go Basic too. Next: Go Intermediate and Advanced.
+9. **Real Go.** Live, and Go Basic and Intermediate too. Next: Go Advanced.
 10. **Going deep.** JavaScript Advanced and Machine learning Advanced are live. How LLMs work Advanced, Algorithms Intermediate and Advanced. System design is live in all three levels.
 
 That's 25 paths and about 365 lessons with their checkpoints.

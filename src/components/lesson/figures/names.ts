@@ -63,6 +63,7 @@ export const FIGURES = {
   market: ["kitchen-box", "cake-layers", "two-stalls"],
   shelves: ["two-shelves", "undo", "redo-on-top", "diary"],
   harbor: ["two-hands"],
+  "harbor-crates": ["frames", "new-quay", "rope", "ring"],
   shop: [
     "photos",
     "price-stamp",

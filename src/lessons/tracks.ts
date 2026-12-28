@@ -141,10 +141,7 @@ export const tracks = [
     stages: [
       {
         title: "Write code",
-        parts: [
-          { path: "javascript", levels: ["basic", "intermediate"] },
-          { path: "go" },
-        ],
+        parts: [{ path: "javascript", levels: ["basic", "intermediate"] }],
       },
       {
         title: "Answer requests",
@@ -170,6 +167,7 @@ export const tracks = [
           { path: "docker-and-deploys" },
         ],
       },
+      { title: "Learn a language for servers", parts: [{ path: "go" }] },
       { title: "Grow", parts: [{ path: "system-design" }] },
     ],
   },
