@@ -632,9 +632,11 @@ const RULES: Rule[] = [
   ],
   [
     "FileNotFoundError",
-    /: '(.+)'$/,
-    ([, a]) =>
-      both(`there's no file called ${a}`, `tidak ada file bernama ${a}`),
+    /(?:: '(.+)'|^(.+) not found\.)$/,
+    ([, name, other]) => {
+      const a = name || other
+      return both(`there's no file called ${a}`, `tidak ada file bernama ${a}`)
+    },
   ],
   [
     "ValueError",

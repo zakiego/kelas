@@ -409,6 +409,24 @@ same(
   ).logs,
   ["9"]
 )
+same(
+  "NumPy reads and writes a file",
+  (
+    await python.run(
+      "import numpy as np\nt = np.loadtxt('n.csv', delimiter=',', skiprows=1)\nprint(t.sum())\nnp.savetxt('m.csv', t)\nprint(np.loadtxt('m.csv').shape)",
+      { numpy: true, files: [{ name: "n.csv", src: "a,b\n1,2\n3,4\n" }] }
+    )
+  ).logs,
+  ["10.0", "(2, 2)"]
+)
+same(
+  "NumPy can't find a file",
+  await say("import numpy as np\nnp.loadtxt('no.csv')", { numpy: true }),
+  [
+    "Line 2, FileNotFoundError: there's no file called no.csv",
+    "Baris 2, FileNotFoundError: tidak ada file bernama no.csv",
+  ]
+)
 for (const src of ["import shop", "open('new.txt')"])
   if (!(await python.run(src)).error)
     problems.push(`left over from the run before: ${src}`)
