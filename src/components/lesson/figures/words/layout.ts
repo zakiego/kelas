@@ -2,11 +2,11 @@
 const en = {
   "two-notes": {
     captions: [
-      "One note for all kites: p, blue. So all three are blue",
-      "A second note is only about the kite with .sale on it. That's more exact, so that one gets red paper",
-      "Later somebody hangs up the first note again. It comes last, and still the red one stays red",
+      "There's one rule on the board: p gets blue. All three kites are p elements, so all three are blue",
+      "The second rule is for .sale. The kite in the middle has that class, and a class is more specific than a tag, so it turns red",
+      "The rule for p is added again, below the others. The kite in the middle stays red, because the order only counts when two selectors are equally specific",
     ],
-    actions: ["Hang up .sale", "Hang up p again"],
+    actions: ["Add the rule for .sale", "Add the rule for p again"],
     alt: [
       "Three blue kites hang from a pole. On a board next to them is a note: p with a blue dot. The kite in the middle has a tag that says .sale",
       "Below it is a second note: .sale with a red dot. The kite in the middle is red now, the others are blue",
@@ -15,11 +15,11 @@ const en = {
   },
   string: {
     captions: [
-      "Three kites on one string: 1, 2, 3. Ana looks, Budi follows the string with his ear",
-      "CSS lets them fly somewhere else. The string didn't change",
-      "Which one is first? Budi's string says 1. Ana sees 2 on the left",
+      "Three kites on one string, and the string goes to 1, then 2, then 3. That's the order in the HTML. On the screen they're in the same order, so Ana and Budi agree",
+      "CSS moved the kites, so from left to right Ana now sees 2, 3, 1. The string still goes to 1, then 2, then 3, because the HTML didn't change",
+      "Which kite comes first? Budi's screen reader follows the string and says 1. Ana looks at the screen and says 2",
     ],
-    actions: ["Move the kites", "Ask for the first"],
+    actions: ["Move the kites with CSS", "Ask which one is first"],
     one: "1",
     two: "2",
     alt: [
@@ -30,11 +30,11 @@ const en = {
   },
   sign: {
     captions: [
-      "The board was sawn for one short word. It fits exactly",
-      "Then a kite with a long name comes. The board stays as high as it was, and the words run off it",
-      "This board grows with its words. At least as high as before, and higher when it has to be",
+      "This board has a fixed height, enough for one line. The short name Fish fits",
+      "A longer name needs four lines, but the board stays as high as it was. Three of the lines come out at the bottom",
+      "This board has a least height instead of a fixed one. It gets higher when the name needs more lines, so the whole name fits",
     ],
-    actions: ["Write the long name", "Let the board grow"],
+    actions: ["Write a longer name", "Use a least height"],
     short: "Fish",
     long: ["The Great", "Dragon of the", "Southern", "Sea"],
     alt: [
@@ -48,11 +48,11 @@ const en = {
 const id: typeof en = {
   "two-notes": {
     captions: [
-      "Satu catatan untuk semua layangan: p, biru. Jadi ketiganya biru",
-      "Catatan kedua cuma soal layangan yang punya .sale. Itu lebih spesifik, jadi yang itu dapat kertas merah",
-      "Belakangan ada yang memasang catatan pertama lagi. Dia yang terakhir, dan yang merah tetap merah",
+      "Ada satu aturan di papan: p jadi biru. Ketiga layangan adalah elemen p, jadi ketiganya biru",
+      "Aturan kedua untuk .sale. Layangan yang di tengah punya class itu, dan class lebih spesifik daripada tag, jadi warnanya berubah merah",
+      "Aturan untuk p ditambahkan lagi, di bawah yang lain. Layangan yang di tengah tetap merah, karena urutan cuma berlaku kalau dua selector sama spesifiknya",
     ],
-    actions: ["Pasang .sale", "Pasang p lagi"],
+    actions: ["Tambah aturan untuk .sale", "Tambah lagi aturan untuk p"],
     alt: [
       "Tiga layangan biru tergantung di sebuah batang. Di papan sebelahnya ada catatan: p dengan titik biru. Layangan yang di tengah punya label .sale",
       "Di bawahnya ada catatan kedua: .sale dengan titik merah. Layangan yang di tengah sekarang merah, yang lain biru",
@@ -61,11 +61,11 @@ const id: typeof en = {
   },
   string: {
     captions: [
-      "Tiga layangan di satu benang: 1, 2, 3. Ana melihat, Budi mengikuti benangnya dengan telinga",
-      "CSS membuat mereka terbang di tempat lain. Benangnya tidak berubah",
-      "Mana yang pertama? Benang Budi bilang 1. Ana melihat 2 di paling kiri",
+      "Tiga layangan di satu benang, dan benangnya menuju 1, lalu 2, lalu 3. Itu urutan di HTML. Di layar urutannya sama, jadi Ana dan Budi sepakat",
+      "CSS memindahkan layangannya, jadi dari kiri ke kanan Ana sekarang melihat 2, 3, 1. Benangnya tetap menuju 1, lalu 2, lalu 3, karena HTML-nya tidak berubah",
+      "Layangan mana yang pertama? Screen reader Budi mengikuti benangnya dan bilang 1. Ana melihat layarnya dan bilang 2",
     ],
-    actions: ["Pindahkan layangannya", "Tanya yang pertama"],
+    actions: ["Pindahkan layangannya dengan CSS", "Tanya mana yang pertama"],
     one: "1",
     two: "2",
     alt: [
@@ -76,11 +76,11 @@ const id: typeof en = {
   },
   sign: {
     captions: [
-      "Papannya digergaji untuk satu kata pendek. Pas sekali",
-      "Lalu datang layangan dengan nama panjang. Tinggi papannya tetap, dan kata-katanya keluar dari papan",
-      "Papan ini tumbuh mengikuti kata-katanya. Paling tidak setinggi tadi, dan lebih tinggi kalau perlu",
+      "Tinggi papan ini tetap, cukup untuk satu baris. Nama yang pendek, Ikan, muat di situ",
+      "Nama yang lebih panjang butuh empat baris, tapi tinggi papannya tidak berubah. Tiga barisnya keluar di bawah",
+      "Papan ini punya tinggi minimal, bukan tinggi yang tetap. Papannya bertambah tinggi kalau namanya butuh lebih banyak baris, jadi seluruh namanya muat",
     ],
-    actions: ["Tulis nama panjangnya", "Biarkan papannya tumbuh"],
+    actions: ["Tulis nama yang lebih panjang", "Pakai tinggi minimal"],
     short: "Ikan",
     long: ["Naga Agung", "Penguasa", "Laut", "Selatan"],
     alt: [

@@ -2,11 +2,11 @@
 const en = {
   mobile: {
     captions: [
-      "Every part of a page hangs from the part it's in. The list, ul, holds three kites, and each of them is an li",
-      "Move the list, and everything in it comes along",
-      "Take one li away, and only that one is gone",
+      "The list, ul, hangs from the body pole, and three kites hang from the list. In HTML that means three li elements inside one ul",
+      "The list moved to another place, and its three kites came along. Everything inside an element moves with it",
+      "He took one li off the list. The other two are still there, because they aren't inside the one he took",
     ],
-    actions: ["Move the list", "Take one away"],
+    actions: ["Move the list", "Take one kite off"],
     alt: [
       "Kites hang from a bamboo pole called body: a big one called h1, a shorter pole called ul with three small kites called li, and a strip of paper called p. Pak Tarno stands next to them",
       "The ul pole and the strip changed places. The three small kites still hang from their pole",
@@ -15,12 +15,16 @@ const en = {
   },
   market: {
     captions: [
-      "Three stalls with a sign each. Budi can't see them, but his phone reads him the signs",
-      "He wants to know when it's open. Two jumps, from sign to sign, and he's there",
-      "Now the words are only painted big on the cloth. No signs, so nothing to jump to",
-      "He has to go past every single thing at every stall, and listen to all of it",
+      "Three stalls, each with a sign. Every sign is an h2 heading. Budi can't see them, but his phone reads them to him",
+      "He wants to know the opening hours. His phone jumps from heading to heading, so after two jumps he's at the right part",
+      "The signs are gone, and the names are painted on the cloth. That's big text without a heading tag, so his phone can't jump to it",
+      "Now his phone has to read everything in order, every kite and every price, before it gets to the hours",
     ],
-    actions: ["Jump to the hours", "Take the signs down", "Find the hours"],
+    actions: [
+      "Jump to the opening hours",
+      "Take the signs down",
+      "Find the hours without signs",
+    ],
     signs: ["Kites", "Prices", "Hours"],
     says: ["Kites", "Hours", "...", "$12, $15, $30"],
     alt: [
@@ -32,9 +36,9 @@ const en = {
   },
   twins: {
     captions: [
-      "Two kites. From the front you can't tell them apart",
-      "Turn them around: one has a frame of bamboo, the other only has tape",
-      "Then the wind comes. One of them does what a kite does",
+      "One kite is a button element, the other is a div. From the front they look exactly the same",
+      "The back is different. The button has a bamboo frame, which stands for what the browser gives it: Tab, Enter and the word button. The div has none of that",
+      "The wind stands for people without a mouse. The button works for them too, and the div doesn't",
     ],
     actions: ["Turn them around", "Let the wind blow"],
     alt: [
@@ -45,9 +49,9 @@ const en = {
   },
   wall: {
     captions: [
-      "Two pictures, right up against their frames. The frames touch each other too",
-      "Space inside the frame is padding. The frame gets bigger, and it's still the same color inside",
-      "Space between the frames is margin. That's just wall",
+      "Two pictures in frames. There's no padding, so each picture touches its frame. There's no margin, so the frames touch each other",
+      "The yellow space inside the frames is padding. It's part of the box, so both boxes got bigger. The frames still touch",
+      "The space between the frames is margin. It's outside the boxes, so you see the wall there, and the boxes keep their size",
     ],
     actions: ["Add padding", "Add margin"],
     alt: [
@@ -61,11 +65,11 @@ const en = {
 const id: typeof en = {
   mobile: {
     captions: [
-      "Tiap bagian halaman tergantung di bagian yang menampungnya. Daftarnya, ul, menampung tiga layangan, dan masing-masing adalah li",
-      "Pindahkan daftarnya, dan semua isinya ikut",
-      "Ambil satu li, dan cuma itu yang hilang",
+      "Daftarnya, ul, tergantung di batang body, dan tiga layangan tergantung di daftar itu. Di HTML, artinya ada tiga elemen li di dalam satu ul",
+      "Daftarnya pindah tempat, dan tiga layangannya ikut. Semua yang ada di dalam sebuah elemen ikut pindah bersamanya",
+      "Satu li diambil dari daftarnya. Dua yang lain tetap di sana, karena keduanya tidak ada di dalam li yang diambil",
     ],
-    actions: ["Pindahkan daftarnya", "Ambil satu"],
+    actions: ["Pindahkan daftarnya", "Ambil satu layangan"],
     alt: [
       "Beberapa layangan tergantung di batang bambu bernama body: satu yang besar bernama h1, batang yang lebih pendek bernama ul dengan tiga layangan kecil bernama li, dan secarik kertas bernama p. Pak Tarno berdiri di sebelahnya",
       "Batang ul dan kertasnya bertukar tempat. Tiga layangan kecilnya tetap tergantung di batang mereka",
@@ -74,12 +78,16 @@ const id: typeof en = {
   },
   market: {
     captions: [
-      "Tiga lapak, masing-masing punya papan nama. Budi tidak bisa melihatnya, tapi HP-nya membacakan papan itu",
-      "Dia mau tahu jam bukanya. Dua lompatan, dari papan ke papan, dan dia sampai",
-      "Sekarang tulisannya cuma dicat besar di kain. Tidak ada papan, jadi tidak ada tujuan lompat",
-      "Dia harus melewati semua barang di tiap lapak, dan mendengarkan semuanya",
+      "Tiga lapak, masing-masing dengan papan nama. Setiap papan adalah judul h2. Budi tidak bisa melihatnya, tapi HP-nya membacakannya",
+      "Dia mau tahu jam bukanya. HP-nya melompat dari judul ke judul, jadi setelah dua lompatan dia sampai di bagian yang tepat",
+      "Papannya hilang, dan namanya dicat di kain lapak. Itu tulisan besar tanpa tag judul, jadi HP-nya tidak bisa melompat ke situ",
+      "Sekarang HP-nya harus membacakan semuanya berurutan, setiap layangan dan setiap harga, sebelum sampai ke jam buka",
     ],
-    actions: ["Lompat ke jam buka", "Turunkan papannya", "Cari jam bukanya"],
+    actions: [
+      "Lompat ke jam buka",
+      "Turunkan papannya",
+      "Cari jam buka tanpa papan",
+    ],
     signs: ["Layangan", "Harga", "Jam buka"],
     says: ["Layangan", "Jam buka", "...", "$12, $15, $30"],
     alt: [
@@ -91,9 +99,9 @@ const id: typeof en = {
   },
   twins: {
     captions: [
-      "Dua layangan. Dari depan, keduanya tidak bisa dibedakan",
-      "Balik keduanya: yang satu punya rangka bambu, yang lain cuma selotip",
-      "Lalu angin datang. Cuma satu yang bisa melakukan tugas layangan",
+      "Satu layangan adalah elemen button, yang satunya div. Dari depan, keduanya kelihatan persis sama",
+      "Bagian belakangnya beda. button punya rangka bambu, yaitu semua yang diberikan browser: Tab, Enter, dan sebutan tombol. div tidak punya itu",
+      "Anginnya adalah orang yang tidak memakai mouse. Untuk mereka button tetap bisa dipakai, dan div tidak",
     ],
     actions: ["Balik keduanya", "Tiupkan angin"],
     alt: [
@@ -104,9 +112,9 @@ const id: typeof en = {
   },
   wall: {
     captions: [
-      "Dua gambar, menempel di bingkainya. Bingkainya juga saling menempel",
-      "Ruang di dalam bingkai namanya padding. Bingkainya jadi lebih besar, dan warna di dalamnya tetap sama",
-      "Ruang di antara bingkai namanya margin. Itu cuma tembok",
+      "Dua lukisan berbingkai. Tidak ada padding, jadi lukisannya menempel di bingkai. Tidak ada margin, jadi bingkainya saling menempel",
+      "Ruang kuning di dalam bingkai adalah padding. Itu bagian dari kotaknya, jadi kedua kotak membesar. Bingkainya masih menempel",
+      "Ruang di antara bingkai adalah margin. Letaknya di luar kotak, jadi yang kelihatan temboknya, dan ukuran kotaknya tetap",
     ],
     actions: ["Tambah padding", "Tambah margin"],
     alt: [

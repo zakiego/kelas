@@ -1,238 +1,256 @@
 import type { LessonTexts } from "@/lessons/all"
 
 export const uiSdk: LessonTexts["paths"]["ui-sdk"] = {
-  title: "Belajar ui-sdk",
-  summary: "Bangun UI yang aksesibel dari perilaku yang kamu beri gaya sendiri",
+  title: "Komponen React dengan ui-sdk",
+  summary:
+    "Buat dialog, switch, dan formulir yang bisa dipakai dengan keyboard dan screen reader, dengan gayamu sendiri",
   levels: {
     basic: {
-      goal: "membuat kontrol yang bisa dipakai lewat keyboard dan screen reader",
+      goal: "membuat dialog pengaturan yang bisa dipakai cuma dengan keyboard atau screen reader",
       needs: "Komponen dan state di React",
     },
   },
   lessons: {
     intro: {
-      title: "Apa itu ui-sdk",
-      summary: "Perilakunya sudah ada, gayanya dari kamu",
+      title: "Apa yang diberikan ui-sdk",
+      summary:
+        "Pakai komponen yang sudah punya perilaku, dan tambahkan gayanya sendiri",
       blocks: [
         {
-          title: "Perilaku tanpa tampilan",
-          body: "Komponen ui-sdk itu seperti mobil yang mesinnya sudah jalan tapi belum dicat. Dia mengurus keyboard, focus, pilihan, cara menutup, dan ARIA (penanda untuk screen reader) yang dibutuhkan. Dia tidak membawa style sama sekali, jadi tampilannya terserah kamu. Tiap komponen punya alamat import sendiri, seperti `@ui-sdk/react/select`.",
+          title: "Komponen ui-sdk punya perilaku, tapi tanpa gaya",
+          body: "ui-sdk adalah library berisi komponen, seperti switch, dialog, dan menu. Perilakunya sudah ada: komponennya merespons keyboard, memindahkan focus, serta membuka dan menutup. Komponennya juga memasang ARIA, atribut yang memberi tahu screen reader sesuatu itu apa, misalnya bahwa sebuah switch menyala. Gayanya tidak ada, jadi tampilannya kamu yang menentukan. Library seperti ini disebut headless.\n\nIni menghemat kerja, karena tanpa itu kamu harus menulis dan mengetes perilakunya sendiri untuk setiap kontrol.\n\nPerintah di bawah memasang dua package: `@ui-sdk/react` berisi komponen React, dan `@ui-sdk/core` berisi perilaku yang jadi dasarnya. Setiap komponen di-import dari alamatnya sendiri, misalnya `@ui-sdk/react/select`.",
         },
         {
-          title: "Cek pemahamanmu",
-          question: "Apa yang kamu dapat dari komponen ui-sdk?",
+          title: "Switch tanpa CSS",
+          question:
+            "Kamu menaruh Switch dari ui-sdk di sebuah halaman dan tidak menulis CSS sama sekali. Apa yang kamu dapat?",
           options: [
-            "Perilaku dan ARIA, tanpa style",
-            "Tema yang sudah jadi",
-            "Cuma type TypeScript",
+            "Switch yang bisa dipakai dengan keyboard dan screen reader, tapi belum punya desain",
+            "Switch dengan tema bawaan ui-sdk",
+            "Cuma type TypeScript, dan switch-nya kamu tulis sendiri",
           ],
-          why: "Yang dibawa cuma perilakunya. Tampilannya urusanmu",
+          why: "Perilaku dan ARIA-nya ada di dalam komponen, jadi switch-nya langsung bisa dipakai. Tema bawaan tidak ada, karena ui-sdk menyerahkan semua gayanya ke kamu. Jadi langkah berikutnya adalah menulis CSS-nya",
         },
         {
-          title: "Import",
-          question: "Dialog di-import dari mana?",
+          title: "Import sebuah dialog",
+          question:
+            "Kamu mau memakai Dialog di aplikasi React. Dari mana kamu meng-import-nya?",
           options: [
             "@ui-sdk/react",
             "@ui-sdk/react/dialog",
             "@ui-sdk/core/internal/dialog",
           ],
-          why: "Tiap komponen punya alamat import sendiri. Jangan pernah import dari path internal",
+          why: "Setiap komponen punya alamat sendiri: `@ui-sdk/react/` lalu namanya. Dari `@ui-sdk/react` saja tidak ada yang bisa di-import. Path yang berisi `internal` tidak dibuat untuk aplikasi, jadi bisa berubah atau hilang di update mana pun",
         },
       ],
     },
     compose: {
-      title: "Rakit sebuah komponen",
-      summary: "Root, part, render, dan onValueChange",
+      title: "Menyusun komponen dari part",
+      summary: "Beri nilai, terima perubahannya, dan pilih elemennya",
       blocks: [
         {
-          title: "Root dan part",
-          body: "Sebuah komponen terdiri dari satu root dan beberapa part, seperti lampu meja yang kamu rakit dari dudukan, bohlam, dan sakelar. Mulai dengan `defaultValue`, atau kendalikan dengan `value` dan `onValueChange`. Kalau mau mengganti elemen sebuah part, pakai `render`, bukan prop `as`.",
+          title: "Part, nilai, dan elemen",
+          body: "Banyak komponen ui-sdk tersusun dari beberapa part yang ditaruh di dalam part lain. Part yang paling luar disebut root. Misalnya, `Dialog` adalah root, dan `DialogTitle` adalah part di dalamnya. Komponen sederhana seperti `Input` cuma punya satu part.\n\nDengan `defaultValue` kamu cuma memilih nilai awalnya, dan komponennya mengingat perubahannya sendiri. Dengan `value` kamu memberi nilai dari state-mu, dan `onValueChange` menerima setiap nilai baru. Di kode di bawah, input-nya menampilkan `url`, dan `setUrl` menyimpan yang diketik orang. `aria-label` adalah nama yang disebut screen reader.\n\nSetiap part jadi elemen HTML di halaman. Dengan prop `render` kamu bisa memilih elemen lain.",
         },
         {
-          title: "Kendalikan input",
+          title: "Hubungkan input dengan state-mu",
           prompt:
-            "Return sebuah Input yang menampilkan `query` dan terus memperbaruinya saat orang mengetik. Screen reader harus menyebutnya `Search`",
+            "Return sebuah `Input` yang selalu menampilkan `query`. Waktu orang mengetik, `query` harus ikut berubah. Screen reader harus menyebut input ini `Search`",
           hints: [
-            "query harus masuk ke input, dan tiap perubahan harus kembali ke query",
-            "Kamu butuh tiga prop: apa yang ditampilkan, apa yang dipanggil saat berubah, dan namanya",
+            "Input-nya harus menampilkan state, dan state-nya harus tahu setiap perubahan",
+            "Input di langkah bacaan punya tiga prop: untuk yang ditampilkan, untuk yang terjadi waktu berubah, dan untuk namanya",
             "Isi value dengan query, onValueChange dengan setQuery, dan aria-label dengan namanya",
           ],
         },
         {
-          title: "Ganti elemennya",
-          question: "Kamu mau Button tampil sebagai link. Apa yang kamu pakai?",
-          options: ["Prop as", "Bungkus dengan <a>", "Prop render"],
-          why: 'render mengganti elemennya dan perilakunya tetap ada: render={<a href="/docs" />}',
+          title: "Tombol yang harus jadi link",
+          question:
+            "Sebuah Button harus membawa orang ke `/docs`, jadi di halaman elemennya harus link. Bagaimana caranya?",
+          options: [
+            'Dengan prop `as="a"`',
+            "Taruh Button di dalam `<a>`",
+            "Dengan prop `render`",
+          ],
+          why: '`render={<a href="/docs" />}` membuat part itu jadi `<a>`, bukan `<button>`, dan perilaku part-nya tetap ada. Library lain sering memakai `as`, tapi ui-sdk tidak punya prop itu. Kalau Button dibungkus `<a>`, ada kontrol di dalam kontrol lain, dan itu tidak boleh di HTML',
         },
       ],
     },
     control: {
-      title: "Default atau dikendalikan",
-      summary: "Biarkan dia menyimpan state-nya, atau kamu yang pegang",
+      title: "Siapa yang menyimpan state switch",
+      summary: "Pilih antara komponen uncontrolled dan controlled",
       blocks: [
         {
-          title: "Atur sekali, lalu biarkan",
-          body: "`defaultChecked` itu seperti menyetel alarm sekali lalu membiarkannya jalan. Switch mulai dari situ, dan setelahnya dia menyimpan state-nya sendiri.",
+          title: "Switch uncontrolled menyimpan state-nya sendiri",
+          body: "Sebuah switch menyala atau mati, dan harus ada yang mengingatnya. Kalau itu diserahkan ke switch-nya, namanya uncontrolled. Kamu cuma menyebut keadaan awalnya.\n\nDi kode di bawah, `defaultChecked` artinya switch-nya menyala di awal. Waktu ditekan, switch itu mematikan dirinya sendiri dan mengingatnya. Kamu tidak menulis state apa pun untuk itu.\n\n`SwitchThumb` adalah bulatan yang bergeser. `label` di sekeliling switch memberinya nama, `Airplane mode`. Pakai cara ini kalau bagian lain di halamanmu tidak perlu tahu switch-nya menyala atau tidak.",
         },
         {
-          title: "Pegang setirnya",
-          body: "Memberi `checked` itu seperti memegang setir sendiri. Switch minta izin berubah lewat `onCheckedChange`, dan cuma state-mu yang menentukan apa yang tampil.",
+          title: "Switch controlled menampilkan state-mu",
+          body: "Kadang bagian lain di halaman perlu tahu apakah switch-nya menyala, misalnya untuk menyimpannya. Kalau begitu, kamu yang memegang state-nya dan memberikannya ke switch. Ini disebut controlled.\n\n`checked={on}` memberi tahu switch apa yang harus ditampilkan. Waktu ditekan, switch-nya tidak mengubah dirinya sendiri. Switch memanggil `onCheckedChange` dengan nilai barunya, `true` atau `false`. Di kode di bawah itu `setOn`, jadi `on` berubah, React me-render lagi, dan switch-nya menampilkan nilai yang baru.\n\nKamu butuh kedua prop itu. `checked` menentukan apa yang dilihat orang, dan tanpa `onCheckedChange` tidak ada yang mengubah state-mu.",
         },
         {
-          title: "Pegang switch-nya",
+          title: "Hubungkan switch dengan state-mu",
           prompt:
-            "Return sebuah Switch, lengkap dengan thumb di dalamnya, yang selalu mengikuti `on` dan mengubahnya saat ditekan",
+            "Return sebuah `Switch` dengan `SwitchThumb` di dalamnya. Switch itu selalu menampilkan nilai `on`, dan kalau ditekan, `on` ikut berubah",
           hints: [
-            "on yang menentukan tampilan switch, jadi switch-nya tidak boleh menyimpan state sendiri",
-            "Dia harus diberi tahu nilainya, dan harus bertanya padamu saat ditekan",
+            "State-nya sudah ada, yaitu on. Jadi switch-nya tidak boleh menyimpan state sendiri",
+            "Kamu butuh satu prop untuk yang ditampilkan switch, dan satu untuk yang terjadi waktu switch ditekan",
             "Isi checked dengan on dan onCheckedChange dengan setOn. SwitchThumb ditaruh di antara tag-nya",
           ],
         },
         {
-          title: "Switch macet",
+          title: "Switch dengan nilai yang tetap",
           question:
-            "Kamu memberi checked={false} dan tidak pernah memperbaruinya. Apa yang terjadi saat diklik?",
-          options: ["Tetap menyala", "Tetap mati", "Muncul error"],
-          why: "Switch cuma meminta. Yang tampil adalah nilaimu, jadi dia tetap mati",
+            "Kamu menulis `checked={false}` di sebuah Switch, dan tidak ada yang mengubah nilai itu. Apa yang terjadi waktu switch-nya ditekan?",
+          options: [
+            "Menyala, karena ditekan",
+            "Tetap mati",
+            "React menampilkan error, dan switch-nya hilang",
+          ],
+          why: "Dengan `checked`, switch menampilkan nilaimu dan tidak mengubah dirinya sendiri. Nilaimu selalu `false`, jadi switch-nya tetap mati. Kalau kamu cuma mau switch-nya mati di awal, jangan tulis `checked`, dan switch-nya akan menyimpan state-nya sendiri",
         },
       ],
     },
     dialog: {
-      title: "Buka dialog",
-      summary: "Trigger, isi, dan cara menutup yang sudah disediakan",
+      title: "Membuka dan menutup dialog",
+      summary: "Pakai part-part dialog dan pegang state-nya sendiri",
       blocks: [
         {
-          title: "Ruangan dengan satu pintu",
-          body: "Dialog itu seperti kamar pas: kamu masuk, tokonya menunggu di luar, dan kamu keluar lewat pintu yang sama. `DialogTrigger` membukanya, `DialogContent` membungkus isinya, dan `DialogTitle` memberinya nama. Setelah ditutup, focus kembali ke trigger. `onOpenChange` mendengar tiap perubahan, lengkap dengan `reason`-nya.",
+          title: "Yang dilakukan dialog dengan sendirinya",
+          body: "Dialog adalah jendela kecil di atas halaman. `DialogTrigger` adalah tombol yang membukanya, `DialogContent` adalah jendelanya, `DialogTitle` adalah nama yang disebut screen reader, dan `DialogClose` adalah tombol untuk menutupnya.\n\nSelama terbuka, tombol Tab tetap di dalam dialog. Orang bisa menutupnya dengan Escape atau dengan menekan di luarnya. Setelah itu focus kembali ke trigger, jadi orang yang memakai keyboard bisa lanjut dari tempatnya tadi.\n\n`Dialog` menyimpan state-nya sendiri, seperti switch uncontrolled. Ada juga `onOpenChange`, yang menerima nilai baru dan `details`. Di `details.reason` tertulis kenapa berubah, misalnya `trigger-press` kalau orang menekan trigger-nya.",
         },
         {
-          title: "Keluar ruangan",
+          title: "Focus setelah Escape",
           question:
-            "Seseorang cuma memakai keyboard. Tombol kesepuluh di halaman membuka dialog, lalu dia menutupnya dengan Escape. Tab berikutnya membawanya ke mana?",
+            "Seseorang cuma memakai keyboard. Tombol kesepuluh di halaman membuka dialog, lalu dia menutupnya dengan Escape. Setelah itu dia menekan Tab. Dia sampai di mana?",
           options: [
-            "Ke link pertama di halaman",
-            "Tidak ke mana-mana, focus-nya hilang",
-            "Ke tombol kesebelas",
+            "Di link pertama di halaman",
+            "Tidak ke mana-mana, karena focus-nya hilang",
+            "Di tombol kesebelas",
           ],
-          why: "Focus sudah kembali ke tombol kesepuluh, jadi dia lanjut dari sana dan tidak kehilangan posisi",
+          why: "Waktu dialognya ditutup, focus kembali ke trigger-nya, yaitu tombol kesepuluh. Tab berikutnya lanjut dari sana. Tanpa itu, dia sering harus mulai lagi dari atas halaman dan menekan Tab sepuluh kali",
         },
         {
-          title: "Kendalikan dialog",
+          title: "Hubungkan dialog dengan state-mu",
           prompt:
-            "Tulis tag pembuka Dialog, supaya `open` menentukan dialognya tampil atau tidak, dan trigger serta Escape tetap bisa mengubah `open`",
+            "Tulis tag pembuka `Dialog`. Dialognya terbuka kalau `open` true, dan tertutup kalau false. Waktu orang menekan trigger atau Escape, `open` juga harus berubah",
           hints: [
-            "Aturannya sama dengan switch: kamu yang memegang state, dan dialog meminta izin untuk mengubahnya",
-            "Switch punya checked dan onCheckedChange. Nilai milik dialog namanya open, jadi callback-nya apa?",
-            "Beri Dialog dua prop: open, dan callback yang namanya mirip onCheckedChange tapi untuk open",
+            "Caranya seperti switch controlled: kamu yang memegang state, dan komponennya memanggil sebuah function kalau state itu harus berubah",
+            "Switch punya checked dan onCheckedChange. Di sini nilainya bernama open. Apa nama function yang menerima nilai baru di langkah bacaan?",
+            "Beri Dialog dua prop. Prop open berisi state-nya, dan onOpenChange berisi function yang mengubahnya",
           ],
         },
         {
-          title: "Kenapa tertutup",
+          title: "Cari tahu kenapa dialog tertutup",
           question:
-            "onOpenChange menerima (open, details). details.reason mana yang artinya ditutup dengan Escape?",
-          options: ["escape-key", "close-press", "outside-press"],
-          why: "close-press itu dari part Close, outside-press itu klik di luar",
+            'Sebuah formulir ada di dalam dialog. Kamu mau bertanya "Buang perubahanmu?" cuma kalau orang menutupnya dengan Escape. Nilai `details.reason` mana yang kamu cari?',
+          options: ["`escape-key`", "`close-press`", "`outside-press`"],
+          why: "`escape-key` artinya dialognya tertutup karena tombol Escape. Kamu dapat `close-press` kalau orang menekan `DialogClose`, dan `outside-press` kalau orang menekan di luar dialog",
         },
       ],
     },
     style: {
-      title: "Style dari state",
-      summary: "Baca data attribute yang dipasangnya",
+      title: "Mengatur gaya menurut state",
+      summary: "Pakai atribut yang dipasang ui-sdk di setiap part",
       blocks: [
         {
-          title: "Papan di pintu toko",
-          body: "Toko membalik papannya antara Buka dan Tutup, dan kamu tinggal membacanya. Part ui-sdk melakukan hal yang sama lewat attribute seperti `data-open` atau `data-checked`, dan CSS-mu yang membacanya. Class di sini dari Tailwind, tiap class itu satu baris CSS, dan `data-checked:` di depannya berarti cuma saat itu. React menulis `className` untuk `class`.",
+          title: "Atribut menunjukkan state sebuah part",
+          body: "ui-sdk memasang atribut di elemen yang dibuatnya. `data-slot` berisi nama part-nya, misalnya `switch`. Atribut lain cuma ada di keadaan tertentu: switch yang menyala punya `data-checked`, dan part dari dialog yang terbuka punya `data-open`. CSS-mu bisa memilih atribut itu, jadi kamu tidak butuh state tambahan untuk gayanya.\n\nClass di bawah dari Tailwind, di mana setiap class adalah satu potongan kecil CSS. `bg-gray-300` membuat latarnya abu-abu. Dengan `data-checked:` di depannya, class cuma berlaku kalau elemennya punya atribut itu, jadi switch-nya jadi hijau waktu menyala.\n\nDi React kamu menulis `className`, bukan `class`.",
         },
         {
-          title: "Style saat terbuka",
+          title: "Warna lain selama dialog terbuka",
           prompt:
-            "Return sebuah DialogTrigger bertuliskan `Share`. Class-nya `bg-white`, dan jadi `bg-gray-100` selama dialognya terbuka",
+            "Return sebuah `DialogTrigger` dengan teks `Share`. Latarnya `bg-white`, dan berubah jadi `bg-gray-100` selama dialognya terbuka. Pakai class saja, tanpa state",
           hints: [
-            "Kamu tidak butuh state untuk ini. Part-nya sudah membawa papan yang memberi tahu dia terbuka",
-            "Switch di langkah bacaan memakai data-checked: di depan sebuah class. Papan milik dialog memakai kata lain",
-            "Satu className dengan dua class: bg-white, dan bg-gray-100 dengan data-open: di depannya",
+            "Trigger-nya sudah punya atribut yang memberi tahu bahwa dialognya terbuka. Kamu cuma perlu memakainya di sebuah class",
+            "Di langkah bacaan, data-checked: ada di depan sebuah class. Atribut apa yang dimiliki part dari dialog yang terbuka?",
+            "Tulis satu className dengan dua class: bg-white, dan bg-gray-100 dengan data-open: di depannya",
           ],
         },
         {
-          title: "Temukan part-nya",
+          title: "Satu aturan CSS untuk semua dialog",
           question:
-            "Tiap part punya attribute tetap yang bisa kamu pilih di CSS. Yang mana?",
-          options: ["id yang dibuat otomatis", "data-slot", "Inline style-nya"],
-          why: "data-slot menyebut nama part-nya, misalnya dialog-content. id otomatis bisa berubah",
+            "Kamu mau satu aturan di file CSS yang mengatur gaya isi semua dialog di aplikasimu. Kamu memilihnya lewat apa?",
+          options: [
+            "`id` yang dibuat otomatis oleh ui-sdk",
+            "`data-slot` miliknya",
+            "`style` inline miliknya",
+          ],
+          why: '`data-slot` berisi nama part-nya, jadi `[data-slot="dialog-content"]` memilih isi semua dialog. Kurung siku memilih elemen lewat atributnya. `id` yang dibuat otomatis beda di setiap dialog dan bisa berubah',
         },
       ],
     },
     names: {
-      title: "Beri nama tiap kontrol",
-      summary: "Label, dan tombol keyboard yang sudah disediakan",
+      title: "Memberi nama setiap kontrol",
+      summary: "Tambahkan label yang bisa disebut screen reader",
       blocks: [
         {
-          title: "Label di sakelar",
-          body: "Sederet sakelar lampu tanpa label bikin orang main tebak-tebakan. Screen reader dan agent menemukan kontrol dari namanya, jadi beri label di tiap kontrol: `FieldLabel` di dalam `Field`, atau `aria-label` kalau tidak ada teks yang terlihat. Tombol keyboard sudah disediakan: Tab pindah ke sebuah kontrol, dan Space menekannya.",
+          title: "Screen reader mengenali kontrol dari namanya",
+          body: "Kontrol adalah sesuatu yang dipakai orang, seperti input, tombol, atau switch. Screen reader menyebut namanya, jadi tanpa nama orang cuma mendengar kolom isian atau tombol. Agent AI yang mengoperasikan halaman juga memakai nama itu.\n\nAda dua cara memberinya. Kalau namanya kelihatan di halaman, taruh `FieldLabel` dan kontrolnya bersama di dalam `Field`. ui-sdk menghubungkan keduanya, jadi kamu tidak butuh `for` dan `id`. Kalau tidak ada teks yang kelihatan, misalnya di tombol yang cuma berisi ikon, pakai `aria-label`.\n\nDi kode di bawah, nama input-nya `Username`. Kamu cuma menambahkan namanya. Tombol keyboard sudah diurus ui-sdk, seperti Tab untuk sampai ke sebuah kontrol dan Space untuk menekan tombol atau switch.",
         },
         {
-          title: "Beri nama tombol ikon",
+          title: "Beri nama tombol yang cuma berisi ikon",
           prompt:
-            "Return sebuah DialogClose yang cuma menampilkan XIcon. Screen reader harus menyebutnya `Close`",
+            "Return sebuah `DialogClose` yang cuma menampilkan `XIcon`, tanpa teks di layar. Screen reader harus menyebut tombolnya `Close`",
           hints: [
-            "Ikon tidak punya kata-kata, jadi tidak ada yang bisa dibacakan screen reader",
-            "Langkah bacaan menyebut dua cara memberi label. Mana yang bisa dipakai tanpa teks yang terlihat?",
-            "Taruh XIcon di dalam DialogClose, dan beri DialogClose sebuah aria-label",
+            "Screen reader tidak bisa membaca ikon, jadi namanya harus datang dari tempat lain",
+            "Langkah bacaan punya dua cara memberi nama kontrol. Mana yang untuk kontrol tanpa teks yang kelihatan?",
+            "Taruh XIcon di antara tag DialogClose, dan beri DialogClose aria-label berisi namanya",
           ],
         },
         {
-          title: "Tombol keyboard gratis",
+          title: "Memakai switch dengan keyboard",
           question:
-            "Sebuah Switch sedang mendapat focus. Tombol apa yang menyalakan atau mematikannya?",
+            "Orang yang tidak memakai mouse sudah sampai di sebuah Switch, jadi switch itu punya focus. Tombol apa yang menyalakan atau mematikannya?",
           options: ["Space", "Tab", "Escape"],
-          why: "Space membalik keadaannya. Handler-nya sudah ditulis ui-sdk, bukan kamu",
+          why: "Space menekan kontrol yang sedang punya focus, jadi switch-nya menyala atau mati. Tab memindahkan focus ke kontrol berikutnya, dan Escape menutup sesuatu, misalnya dialog. ui-sdk yang mengurus tombol-tombol ini, jadi kamu tidak menulis kode untuk itu",
         },
       ],
     },
     "checkpoint-basic": {
-      title: "Dialog pengaturan",
-      summary: "Dialog yang bisa dipakai tanpa mouse dan tanpa melihat layar",
+      title: "Buat dialog pengaturan",
+      summary:
+        "Buat dialog yang bisa dipakai tanpa mouse dan tanpa melihat layar",
       blocks: [
         {
-          title: "Pengaturan untuk semua orang",
-          body: "Sebuah aplikasi butuh dialog pengaturan pertamanya: satu tombol membukanya, satu switch menyalakan email, dan satu ikon menutupnya. Sebagian penggunanya tidak pernah memegang mouse, dan sebagian tidak pernah melihat layarnya. Buat bagian demi bagian, supaya mereka juga bisa memakainya.",
+          title: "Yang dibutuhkan dialog pengaturan",
+          body: "Sebuah aplikasi yang mengirim email belum punya pengaturan, jadi orang tidak bisa mematikan emailnya. Timnya mau dialog untuk itu. Tombol bertuliskan `Settings` membukanya, sebuah switch menyalakan atau mematikan emailnya, dan tombol yang cuma berisi ikon menutupnya.\n\nSebagian pengguna aplikasi ini cuma memakai keyboard. Sebagian lagi tunanetra dan memakai screen reader. Dialognya harus bisa dipakai oleh mereka semua.\n\nDi checkpoint ini kamu membuat switch-nya, lalu dialog dengan trigger-nya, lalu judul dan tombol tutupnya. Di akhir, kamu menjelaskan ke rekan setim kenapa kamu tidak memakai div.",
         },
         {
-          title: "Switch-nya",
+          title: "Buat switch untuk email",
           prompt:
-            "Return sebuah Switch, dengan thumb di dalamnya, yang selalu sama dengan `on` dan mengubahnya saat ditekan. Tidak ada teks di sebelahnya, dan screen reader harus menyebutnya `Email me`",
+            "Return sebuah `Switch` dengan `SwitchThumb` di dalamnya. Switch itu selalu menampilkan nilai `on`, dan kalau ditekan, `on` ikut berubah. Tidak ada teks di sebelahnya, tapi screen reader harus menyebutnya `Email me`",
           hints: [
-            "Dia butuh tiga hal: apa yang ditampilkan, apa yang dilakukan saat ditekan, dan nama",
-            "Di sini kamu yang memegang state, jadi switch minta kamu yang mengubahnya. Dan tanpa teks di layar, namanya ditaruh di atribut",
+            "Switch-nya perlu tahu apa yang ditampilkan, apa yang dilakukan waktu ditekan, dan apa namanya",
+            "State-nya sudah ada, jadi ini switch controlled. Tidak ada teks yang kelihatan, jadi namanya ditulis di mana?",
             "Beri Switch checked, onCheckedChange, dan aria-label, lalu taruh SwitchThumb di antara tag-nya",
           ],
         },
         {
-          title: "Jalan masuk",
+          title: "Buka dialognya dengan tombol",
           prompt:
-            "Tulis tag pembuka Dialog yang dikendalikan `open`, dan trigger bertuliskan `Settings`. Trigger-nya punya class `bg-white`, dan `bg-gray-100` selama dialognya terbuka",
+            "Tulis tag pembuka `Dialog` dan `DialogTrigger` di dalamnya. Dialognya terbuka kalau `open` true, dan trigger serta Escape harus mengubah `open`. Teks trigger-nya `Settings`. Latarnya `bg-white`, dan `bg-gray-100` selama dialognya terbuka",
           hints: [
-            "Dua tag: satu memegang state, dan satu di dalamnya yang ditekan orang",
-            "Aturan dialog sama dengan switch, cuma nilainya bernama open. Warna trigger bisa membaca tanda yang sudah ada di part itu",
-            "Dialog dapat open dan onOpenChange. DialogTrigger dapat satu className berisi bg-white dan data-open:bg-gray-100",
+            "Kamu menulis dua tag: Dialog, yang menerima state, dan di dalamnya tombol yang ditekan orang",
+            "Dialog butuh nilainya dan function untuk perubahannya, seperti switch controlled. Untuk warnanya, pakai atribut yang dipasang di trigger waktu dialognya terbuka",
+            "Beri Dialog prop open dan onOpenChange. Beri DialogTrigger satu className berisi bg-white dan data-open:bg-gray-100",
           ],
         },
         {
-          title: "Jalan keluar",
+          title: "Tambahkan judul dan tombol tutup",
           prompt:
-            "Tulis isi DialogContent: judul bertuliskan `Settings`, dan tombol tutup yang cuma menampilkan XIcon. Screen reader harus menyebutnya `Close settings`",
+            "Tulis dua part di dalam `DialogContent`. Pertama judulnya, dengan teks `Settings`. Setelah itu tombol yang menutup dialog dan cuma menampilkan `XIcon`. Screen reader harus menyebut tombol itu `Close settings`",
           hints: [
-            "Dua part, berurutan. Nama keduanya sudah ada di import",
-            "Yang satu berisi kata. Yang lain cuma ikon, jadi namanya dari mana?",
-            "DialogTitle berisi kata Settings. DialogClose dapat aria-label dan berisi XIcon",
+            "Kamu butuh dua part, yang satu setelah yang lain. Namanya bisa kamu lihat di import di bagian atas",
+            "Judulnya berisi teks. Tombolnya cuma berisi ikon, jadi dari mana screen reader tahu namanya?",
+            "Tulis Settings di antara tag DialogTitle. Beri DialogClose aria-label, dan taruh XIcon di dalamnya",
           ],
         },
         {
-          title: "Kelihatannya sama",
+          title: "Jelaskan kenapa div tidak cukup",
           question:
-            "Seorang rekan setim mau mengganti Switch dengan div yang punya click handler, karena kelihatannya persis sama. Siapa yang jadi tidak bisa memakai pengaturannya, dan apa yang tadinya dikerjakan Switch untuk mereka?",
+            "Seorang rekan setim mau mengganti Switch dengan div yang punya click handler, karena tampilannya persis sama. Jelaskan siapa yang tidak bisa memakai pengaturannya lagi, dan apa yang dilakukan Switch untuk mereka.",
           sample:
-            "Orang yang memakai keyboard jadi tidak bisa apa-apa: div tidak dapat focus waktu mereka menekan Tab, dan Space tidak melakukan apa-apa. Orang yang memakai screen reader tidak mendengar bahwa ada switch, atau apakah switch itu menyala. Semua itu dikerjakan Switch sendiri, jadi dengan div kita harus membuatnya lagi dari awal.",
+            "Orang yang cuma memakai keyboard tidak bisa memakainya lagi. Sebuah div tidak dapat focus waktu mereka menekan Tab, dan menekan Space tidak berefek apa-apa. Orang yang memakai screen reader tidak mendengar bahwa itu switch, dan juga tidak tahu apakah switch-nya menyala atau mati. Semua itu dilakukan Switch dengan sendirinya. Dengan div, kita harus membuat dan mengetesnya sendiri.",
         },
       ],
     },
