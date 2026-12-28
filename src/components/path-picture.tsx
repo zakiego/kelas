@@ -1293,6 +1293,70 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A line of commits, and one that goes its own way and comes back.
+  git: {
+    hue: 337,
+    scene: (
+      <>
+        <path
+          d="M36 178H364"
+          strokeWidth={7}
+          strokeLinecap="round"
+          className={line}
+        />
+        <path
+          d="M108 178C140 178 132 92 172 92H228C268 92 260 178 292 178"
+          strokeWidth={7}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        {[
+          [108, 178],
+          [200, 178],
+          [292, 178],
+        ].map(([x, y]) => (
+          <circle
+            key={x}
+            cx={x}
+            cy={y}
+            r={17}
+            strokeWidth={6}
+            className="fill-card stroke-(--pic-ink)"
+          />
+        ))}
+        {[172, 228].map((x) => (
+          <circle
+            key={x}
+            cx={x}
+            cy={92}
+            r={14}
+            strokeWidth={5}
+            className="fill-card stroke-(--pic-mid)"
+          />
+        ))}
+        <Chip x={292} y={224} w={72}>
+          main
+        </Chip>
+        <Chip x={200} y={44} w={80}>
+          cakes
+        </Chip>
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M13 12V36M13 30C13 22 34 27 34 17"
+          strokeWidth={4}
+          strokeLinecap="round"
+          className={line}
+        />
+        <circle cx={13} cy={11} r={5} className={ink} />
+        <circle cx={13} cy={37} r={5} className={ink} />
+        <circle cx={34} cy={14} r={5} className={mid} />
+      </>
+    ),
+  },
+
   // Two mountains, a cable between them and an envelope on its way.
   html: {
     hue: 205,
