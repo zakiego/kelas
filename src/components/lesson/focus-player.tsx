@@ -166,6 +166,13 @@ export function FocusPlayer({
   // A step slides in when the learner moves to it, but a lesson that was just
   // opened is there right away.
   const [moved, setMoved] = useState(false)
+  const title = useRef<HTMLHeadingElement>(null)
+  // The button they pressed is gone or off now, so the focus would be lost. On the title
+  // a screen reader reads it, and Tab goes on from there.
+  useEffect(() => {
+    if (!moved || document.activeElement?.closest("[data-tutor]")) return
+    title.current?.focus({ preventScroll: true })
+  }, [index, moved])
 
   const go = () => {
     setMoved(true)
@@ -238,7 +245,11 @@ export function FocusPlayer({
               <CheckIcon className="size-9" strokeWidth={3} />
             </span>
             <div className="flex animate-rise flex-col gap-1.5">
-              <h1 className="text-2xl font-semibold tracking-tight">
+              <h1
+                ref={title}
+                tabIndex={-1}
+                className="text-2xl font-semibold tracking-tight outline-none"
+              >
                 {finishTitle}
               </h1>
               {finishNote && (
@@ -299,7 +310,11 @@ export function FocusPlayer({
                     />
                   )}
                 </div>
-                <h1 className="text-2xl leading-tight font-semibold tracking-tight">
+                <h1
+                  ref={title}
+                  tabIndex={-1}
+                  className="text-2xl leading-tight font-semibold tracking-tight outline-none"
+                >
                   {block.title}
                 </h1>
                 {alone && index === 0 && (
