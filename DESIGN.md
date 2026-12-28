@@ -387,6 +387,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Someone who picks JavaScript never downloads Python.
   - Python prints `325.0` where JavaScript prints `325`. The lessons show what Python really prints, but 750 and 750.0 both count, because that isn't what a step is about.
   - scikit-learn is only shown to read. It would be another 21.6 MB to download, for two lines.
+- 2026-12-28, How LLMs work Basic in Python: the same switch as in Machine learning Basic, for all 12 code steps. The orchestrator thread asked for Python versions, so this path could move up in the AI track. The rest is the agent's pick, not Zaki's.
+  - In Python the list of words that came after is `next_words`, because `next` is one of Python's own functions. The key in the pairs is still "next".
+  - Intermediate has no switch. Half of it waits for a model, and a switch that disappears halfway a level helps nobody.
+  - The AI track is now Python, How LLMs work, machine learning, more Python, more machine learning, and only then JavaScript for the level that needs it. Nobody loses progress, because a track is only an order.
 - 2026-12-28, web scenes: six drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is a snowy valley at dawn (hue 325), in `web-world.tsx`. A browser is a window on legs with its eyes in the bar on top, and what it shows is the page. The server is a bear behind a bakery's counter. What travels between them hangs in a cable car, so distance and "on the way" are something you see.
   - One role each, the same in every scene: the owl with the book is DNS and only has the number, the fox is whoever reads along. A request is an envelope or a slip, an answer is the page itself. Ana's browser is blue and Budi's is green, with their names next to them.
