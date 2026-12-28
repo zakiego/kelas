@@ -32,6 +32,7 @@ export const FIGURES = {
     "by-heart",
     "tomorrow",
   ],
+  network: ["fold", "cogs", "blame", "cake", "carts", "books"],
   llms: [
     "blocks",
     "next-block",

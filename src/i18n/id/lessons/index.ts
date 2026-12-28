@@ -90,6 +90,7 @@ export const lessons: LessonTexts = {
         "Tambah JavaScript",
         "Tulis program sungguhan",
         "Bangun dengan LLM",
+        "Lihat isinya",
       ],
     },
   },
