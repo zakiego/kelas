@@ -436,3 +436,12 @@
 ::highlight(tutor-quote) {
   background-color: color-mix(in oklch, var(--brand) 20%, transparent);
 }
+
+/* The header and the tab bar lie over the page, so a jump or the Tab key stops next to
+   them and not behind them. */
+html:has([data-tab-bar]) {
+  scroll-padding-top: 4rem;
+  @media (width < 48rem) {
+    scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}

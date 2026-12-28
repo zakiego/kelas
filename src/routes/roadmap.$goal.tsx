@@ -22,7 +22,10 @@ import { cn } from "@/lib/utils"
 export const Route = createFileRoute("/roadmap/$goal")({
   loader: ({ params, context }) => {
     if (!english.tracks.some((t) => t.slug === params.goal)) throw notFound()
-    return { snapshot: readSnapshot(context.learner), saved: readTrack() }
+    return {
+      snapshot: readSnapshot(context.learner),
+      saved: readTrack(context.learner),
+    }
   },
   head: ({ params, match }) => {
     const track = lessonsIn(match.context.lang).tracks.find(
@@ -194,6 +197,10 @@ function PartRow({
   here: boolean
 }) {
   const { path, levels } = part
+  // The row can name levels the learner isn't in. Of the ones it names, open the one they
+  // would work on.
+  const left = levels.filter((l) => !l.passed)
+  const open = left.findLast((l) => l.started) ?? left.at(0) ?? levels[0]
   return (
     <li
       aria-current={here ? "step" : undefined}
@@ -204,6 +211,7 @@ function PartRow({
         <Link
           to="/paths/$path"
           params={{ path: path.slug }}
+          search={{ level: open.level.id }}
           className="font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-foreground/50"
         >
           {path.title}

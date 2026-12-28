@@ -79,6 +79,14 @@ Glossary, the same in every path:
 | the trip (network time) | perjalanan |
 | knock (preflight) | mengetuk |
 | slope (of the loss) | kemiringan |
+| bend (of a neuron) | tekukan |
+| start (of a neuron, its bias) | nilai awal |
+| to nudge (a knob) | menyenggol, senggolan |
+| the walk back (backpropagation) | jalan mundur |
+| asleep, awake (a neuron with ReLU) | tertidur, bangun |
+| to turn a table (`.T`) | merebahkan |
+| cut (of a cake, a paper) | potongan |
+| to pay back (a loan) | melunasi |
 | scaling, baseline | scaling, baseline |
 | valley, hill | lembah, bukit |
 | piece (of a word) | potongan |
@@ -146,7 +154,7 @@ Glossary, the same in every path:
 | worker (of a queue) | worker |
 | copy (of a database) | salinan |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, HTML, CSS, tag, element names, attribute names, placeholder, label (of a field), class, selector, padding, margin, border, flex, layout, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, balancer, bottleneck, microservices, worker, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, neuron, layer, backpropagation, softmax, cross-entropy, batch, epoch, drift, ReLU, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, HTML, CSS, tag, element names, attribute names, placeholder, label (of a field), class, selector, padding, margin, border, flex, layout, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, balancer, bottleneck, microservices, worker, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -515,6 +523,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - They're in `forecast-scenes.tsx`. One idea each: a block of flats where the robot says healthy to everyone, a forest with a basket, a sealed envelope, a ring that grows around somebody new, a fence around every single sheep, and a tick that comes from tomorrow.
   - Facts the drawings must keep: 99 of 100 is counted, with one red window. Precision is on the card with the basket and recall on the one with the tree, 3/4 and 3/6, then 6/10 and 6/6. The envelope stays sealed until nothing is left to choose. The three neighbors are worked out from where people stand. The new sheep that go wrong are the ones where an odd one stood.
   - A fresh reader saw only the pictures, without captions, and named the idea of all six. The leak was the hardest, so the tick now carries tomorrow's sun with it, and an arrow shows the form going back.
+- 2026-12-28, scenes inside a network: six more in the robot's town, for Machine learning Advanced, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - They're in `network-scenes.tsx`. One idea each: a cloth that gets folded so one rope is enough, three cogs that multiply a turn, a note that walks back past two robots, a cake that always gets shared out completely, a second ice cream cart, and a bank's old book.
+  - Facts the drawings must keep: the cogs have 36, 12 and 6 teeth, so 3 and 2 times are real. The note goes from -4 to -2, and the knobs get -24 and -4, the numbers of the lesson, and with a step of 0.01 the ball ends at 4.5. The slices are worked out from the scores 2, 1 and 0, and add up to 100. The cloth folds the two dark lamps onto each other, and the code of that lesson folds another way, so the lesson says so.
+  - In the book scene both people look the same and have as many coins. Only where they live differs. The robot never smiles there, and the bus numbers are in the book from the start, so it can be seen how a covered column still gets through.
+  - A fresh reader saw only the pictures and named the idea of all six. After that the robots got their rule under their feet (× 3 and × 0.5), and the bus numbers went into the book.
 - 2026-12-28, steps with tests: the orchestrator thread asked for a check where the learner's test passes on good code and fails on broken code, and shows which bug slipped through. How it looks is the agent's pick, not Zaki's.
   - The place where other steps show their output has two lists: every test with what it wanted and what it got, and what the tests have to do. Before the first run the second one only says how many broken copies there are. After it, each copy has a line of its own: Caught, or Slipped through, with what was wrong in it.
   - Naming what slipped through isn't giving the answer away. It's the moment where someone sees what their test didn't look at, and that's the lesson. It costs a try like any wrong answer.
@@ -663,7 +676,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Steps made without an account belong to whoever signs in first, as before.
   - Signing out saves first. When that doesn't work, or someone else signs in after a session ran out, the steps are set aside in this browser under the account's id. Nobody else sees them, and they come back when that person signs in again.
   - Other open tabs start again right away, because what they show isn't theirs anymore.
-  - The language, the code size and the chosen track stay. They're settings of the device, and the account doesn't have them, so clearing them would lose them.
+  - The chosen goal goes with the progress. The account doesn't have it, so it's set aside like unsaved steps and comes back with its owner.
+  - The language and the code size stay. They're settings of the device.
 - 2026-12-28, Roadmap goals: `/roadmap` shows the goals themselves, and a click opens one on its own page, `/roadmap/<goal>`. Zaki: "UI roadmap ini aneh, jangan pakai top sidebar gini, ya klik aja", with a desktop screenshot of the row of five tabs. The rest of this entry is the agents' pick, not Zaki's.
   - No tabs, no filter and no menu to switch goals. The way from one goal to another is back to all of them.
   - A goal is a place you walk to, drawn from what you can do there: a web page being built like a house, a tree that splits in two at every fork, a castle whose gate is a lock, a shop with its machine room under the ground, a robot that puts pictures in the right place. They're in `goal-picture.tsx`, and the typecheck asks for one when a goal is added.
@@ -694,6 +708,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Tab writes in the code editor and in the terminal, so Escape and then Tab leaves them. Screen readers say so with the field, and someone who tabs into the editor and on again sees the same line under the code. A new field that takes Tab uses `useLeaveKey()`.
   - After Continue and Back the focus is on the title of the step, without a ring, because it isn't something to press. In the Ask AI window it stays where it is.
   - Text stands out at least 4.5 to 1. `text-ok`, `text-bad` and `bg-ok-strong` (under white text, like Run) are darker than `bg-ok`, and code colors go through `readable()`, for samples and the editor alike. Comments were at 2.1, and they often hold the answer.
+  - The focus ring of a button is half the text color, about 3.8 to 1. The gray one couldn't be seen on a button without a border.
+  - The header and the tab bar lie over the page, so `scroll-padding` keeps what Tab reaches out from under them. A new bar like that needs the same.
 - 2026-12-28, scenes for Web attacks Intermediate: three more in the shelter, in `damage-scenes.tsx`. The agent's pick, not Zaki's.
   - Guest list: the browser is the helper with a window for a head, as in the auth scenes. The hole in the page stays open in every picture, also in the last one, because a policy doesn't close it. The list has a tag that says server, or it looks like the browser made it up.
   - Messenger: the wall stops Zed and the slot doesn't, because the server lives inside. What it finds goes back out to Zed, as a gold key.

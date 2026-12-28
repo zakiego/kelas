@@ -36,7 +36,7 @@ export const Route = createFileRoute("/paths/$path/$lesson")({
     path: params.path,
     lesson: params.lesson,
     snapshot: readSnapshot(context.learner),
-    track: readTrack(),
+    track: readTrack(context.learner),
     code: readCode(),
   }),
   head: ({ params, match }) => {

@@ -158,13 +158,13 @@ function Picture({ dots, numbers }: { dots: string; numbers?: true }) {
             <rect
               x={x}
               y={y}
-              width={10}
-              height={10}
-              fillOpacity={ink / FULL}
-              className={cn(
-                "fill-foreground",
-                numbers && "stroke-foreground/15"
-              )}
+              // A bit over the next one, or Safari shows a light line between them.
+              width={numbers ? 10 : 10.4}
+              height={numbers ? 10 : 10.4}
+              style={{
+                fill: `color-mix(in oklab, var(--foreground) ${(ink / FULL) * 100}%, var(--background))`,
+              }}
+              className={cn(numbers && "stroke-foreground/15")}
               strokeWidth={0.2}
             />
             {numbers && (
