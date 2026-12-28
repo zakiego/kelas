@@ -132,6 +132,7 @@ export const ui: Ui = {
     unchanged: "Ini hash dari hello",
     goals: "Pilih arah yang kamu mau",
     end: "Mulai dari langkah pertama",
+    licenses: "Lisensi",
     madeBy: "Dibuat oleh Zakiego",
   },
 

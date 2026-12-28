@@ -157,9 +157,14 @@ export function Landing() {
         <span className="text-foreground">
           <Brand />
         </span>
-        <a href="https://zakiego.com" className="hover:text-foreground">
-          {t.madeBy}
-        </a>
+        <span className="flex gap-5">
+          <a href="/licenses.txt" className="hover:text-foreground">
+            {t.licenses}
+          </a>
+          <a href="https://zakiego.com" className="hover:text-foreground">
+            {t.madeBy}
+          </a>
+        </span>
       </footer>
     </div>
   )
