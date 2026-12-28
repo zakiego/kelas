@@ -294,15 +294,43 @@ export const passwords: LessonTexts["paths"]["passwords"] = {
           why: "Dua jawaban lain memberi tahu orang asing siapa yang punya akun di sini dan siapa yang tidak. Untuk klinik atau situs kencan, itu saja sudah kebocoran",
         },
         {
-          title: "Ikut membaca",
-          question:
-            "Token di link reset-mu berisi 64 karakter acak. Database-mu menyimpan tiap token persis seperti yang dikirim. Pencuri bisa membaca database, tapi tidak bisa membaca email. Apa yang bisa dia lakukan?",
-          options: [
-            "Tidak ada, 64 karakter acak tidak bisa ditebak",
-            "Minta reset password Ana, lalu pakai token yang dia lihat",
-            "Mencari tahu password lama Ana, tapi tidak bisa menggantinya",
+          title: "Reset password yang lupa",
+          prompt:
+            "Ana lupa password dan meminta link reset. Susun langkahnya, dari permintaan sampai password baru. Satu di antaranya adalah kesalahan",
+          actors: ["Situs", "Ana"],
+          pieces: [
+            { text: "Membuat token acak yang panjang" },
+            {
+              text: "Menyimpan hash dari token itu, beserta waktu kedaluwarsanya",
+              early: "Belum ada token yang bisa di-hash",
+            },
+            {
+              text: "Mengirim email ke Ana berisi link dengan token itu",
+              early: "Belum ada token yang bisa dimasukkan ke link",
+            },
+            {
+              text: "Membuka link dan mengetik password baru",
+              early: "Ana belum punya link. Link itu baru datang lewat email",
+            },
+            {
+              text: "Meng-hash token dari link, lalu mencari hash itu dan waktunya",
+              early:
+                "Situs butuh dua hal untuk dibandingkan: token dari link Ana, dan hash yang disimpan sebelumnya. Salah satunya belum ada",
+            },
+            {
+              text: "Menyimpan hash password baru, dan membuat link tidak bisa dipakai lagi",
+              early:
+                "Situs belum memeriksa token, jadi siapa pun bisa membuat password baru untuk Ana",
+            },
           ],
-          why: "Yang bisa dibaca tidak perlu ditebak. Jadi simpan hash dari token-nya saja. Hash yang cepat sudah cukup, karena 64 karakter acak tidak bisa ditebak",
+          extra: [
+            {
+              text: "Menyimpan token aslinya di database",
+              why: "Siapa pun yang bisa membaca database bisa meminta reset password Ana, membaca token di sana, lalu memakainya. Kalau di database cuma ada hash, itu tidak bisa",
+            },
+          ],
+          hint: "Ikuti token-nya: siapa yang membuatnya, siapa yang memegangnya sekarang, dan kapan situs perlu mengenalinya?",
+          why: "Link itu sama kuatnya dengan password, jadi situs memperlakukan token seperti password: yang disimpan cuma hash-nya. Hash yang cepat sudah cukup, karena token acak yang panjang tidak bisa ditebak. Pemeriksaannya terjadi sebelum password diganti, dan setelah itu link-nya tidak bisa dipakai lagi",
         },
         {
           title: "Sudah di dalam",

@@ -116,10 +116,14 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
           ],
         },
         {
-          title: "Panjang sebuah kata",
-          question: "Apa yang dicetak kode ini?",
-          options: ["cat", "3", "1"],
-          why: '`.length` memberi jumlah karakter di string itu. "cat" punya tiga: c, a, dan t. Katanya sendiri tidak dicetak, karena yang kamu cetak itu panjangnya, bukan string-nya',
+          title: "Menjumlahkan angka atau menyambung teks",
+          prompt:
+            "`+` menjumlahkan dua angka. Kalau salah satunya teks, `+` menyambung keduanya jadi satu teks yang lebih panjang. Isi nilainya, dan apit teks dengan tanda kutip",
+          asks: [
+            "`age` itu angka, dan 1 juga. Jadi `+` menjumlahkan keduanya",
+            "`word` diapit tanda kutip, jadi isinya teks. Di sini `+` tidak menjumlahkan: angka 1 ditaruh di belakang teks yang sudah ada",
+            "`.length` menghitung jumlah karakter di teks. Lihat isi `word` sekarang, tanpa tanda kutipnya. Hasilnya angka",
+          ],
         },
       ],
     },

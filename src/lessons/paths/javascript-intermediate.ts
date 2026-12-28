@@ -745,17 +745,40 @@ export const intermediate = defineLevel({
           },
         },
         {
-          kind: "quiz",
-          title: "Count the visitors at two doors",
-          question:
-            "Two doors count their visitors with `makeCounter` from the reading step. What does the last line print?",
+          kind: "trace",
+          title: "Two counters from one function",
+          prompt:
+            "`makeCounter` gives back a function that counts. `front` and `back` count the visitors of two doors. Fill in the values",
           code: {
             lang: "js",
-            src: "const front = makeCounter()\nconst back = makeCounter()\nfront()\nfront()\nconsole.log(back())",
+            src: "function makeCounter() {\n  let count = 0\n  return () => {\n    count = count + 1\n    return count\n  }\n}\n\nconst front = makeCounter()\nconst back = makeCounter()\nconst a = front()\nconst b = front()\nconst c = back()",
           },
-          options: ["1", "3", "0"],
-          answer: 0,
-          why: "`makeCounter` is called twice, so there are two variables called `count`, one for each function. The two calls of `front` only change its own `count`. `back` is called for the first time here, so it gives 1",
+          watch: ["count", "a", "b", "c"],
+          asks: [
+            {
+              line: 4,
+              round: 1,
+              value: "count",
+              why: "`front` still has the `count` that was made when `makeCounter` ran for it. It was 0, and this line adds 1",
+            },
+            {
+              line: 4,
+              round: 2,
+              value: "count",
+              why: "It's `front` again, so it's the same `count` as in the call before. It kept its value in between",
+            },
+            {
+              line: 4,
+              round: 3,
+              value: "count",
+              why: "This is `back`. `makeCounter` ran a second time for it, so it has a `count` of its own, and nobody added to that one yet",
+            },
+            {
+              line: 13,
+              value: "c",
+              why: "`c` gets what `back` returned, and that's the `count` of `back` only",
+            },
+          ],
         },
         {
           kind: "write",
