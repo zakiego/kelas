@@ -8,25 +8,26 @@ const HASH = `function hash(text) {
 
 export const advanced = defineLevel({
   id: "advanced",
-  goal: "name what each choice costs, and read an outage well enough to change the design",
+  goal: "explain the pros and cons of each design choice, and find the cause of an outage in its logs",
   needs: "System design Intermediate",
   lessons: [
     {
       slug: "split-the-data",
-      title: "Split the data",
-      summary: "The key you split by decides what gets easy and what gets hard",
+      title: "Sharding",
+      summary:
+        "Split data over several databases, and choose the key to split by",
       blocks: [
         {
           kind: "read",
-          title: "Four books instead of one",
-          body: "Every drink at the fair is paid in Loket now, and one database can't write that fast. Copies don't help: each has to do every write too. So split the data over several databases, called shards. A rule says what goes where, like the letter a name starts with. Pick it badly, and one of them still does nearly everything.",
+          title: "Sharding splits the data over databases",
+          body: "Every drink at the fair is paid in Loket now, and one database can't save the payments fast enough. Replicas don't help, because each of them has to save every payment too. Another way is to split the data over several databases, so each one has only a part. That's called sharding, and each part is a shard.\n\nA rule decides which shard a row goes to. It looks at one field, the shard key, like the show or the buyer. If you split by show and one show is much more popular, one shard still gets nearly all the work.\n\nIn the drawing, each turtle with a book is a shard, and each paper slip is a sale. The color says which show it's for.",
           figure: "four-books",
         },
         {
           kind: "load",
-          title: "Which rule",
+          title: "Choose the shard key",
           prompt:
-            "280 payments a second at eight shows, and the bar at one show sells far more than the rest. You can split the payments by show or by buyer. Try both with the same number of databases, and look at the fullest one. (A database of this fair writes 100 a second. Real ones do far more, so measure before you split)",
+            "280 payments a second come in for eight shows, and one show sells far more drinks than the others. You can split the payments by show or by buyer. Try both with the same number of databases, and look at how busy the busiest one is. Then change the design until every goal is reached. A database in this exercise can save 100 payments a second. Real ones can do far more, so always measure before you split",
           world: {
             seconds: 60,
             crowd: [
@@ -49,16 +50,16 @@ export const advanced = defineLevel({
           ],
           solution: { shards: 4, key: 1 },
           hints: [
-            "Add databases while you split by show. Does the fullest one get any quieter?",
-            "All payments of one show land in the same database, however many you have. Is there something that's more spread out?",
-            "Four databases, split by buyer. No buyer is as busy as a famous show",
+            "Split by show, and add databases one by one. Does the busiest database get less to do?",
+            "All payments for one show go to the same database, however many there are. Which other key spreads the payments better?",
+            "No buyer buys as much as a whole popular show sells. With that key, work out how many databases you need for 280 payments, with some room left",
           ],
         },
         {
           kind: "write",
-          title: "Everything of one buyer together",
+          title: "Work out the shard for an order",
           prompt:
-            "Write the inside of `shardOf`: in which of `count` databases does this order go? All orders of one buyer have to end up in the same one. `hash` turns a text into a number, always the same one for the same text",
+            "Write the inside of `shardOf`: return the number of the database that this order goes to. The databases are numbered from 0 up to, but not including, `count`. All orders of one buyer have to go to the same database, and different buyers should be spread over all of them. `hash` turns a text into a big number, and the same text always gives the same number",
           lang: "js",
           before: `${HASH}\n\nfunction shardOf(order, count) {`,
           after:
@@ -67,90 +68,90 @@ export const advanced = defineLevel({
           expected: "true false",
           cases: [
             {
-              when: "a hundred people buy the same show",
+              when: "a hundred people buy a ticket for the same show",
               after:
                 '}\n\nconst used = new Set()\nlet wrong = 0\nfor (let i = 0; i < 100; i++) {\n  const shard = shardOf({ id: i, buyer: `guest ${i}`, show: "Magic" }, 5)\n  used.add(shard)\n  if (!(shard >= 0 && shard < 5)) wrong = wrong + 1\n}\nconsole.log(used.size, wrong)',
               expected: "5 0",
             },
             {
-              when: "one person buys a hundred things",
+              when: "one person buys a ticket for a hundred shows",
               after:
                 '}\n\nconst used = new Set()\nfor (let i = 0; i < 100; i++) used.add(shardOf({ id: i, buyer: "siti", show: `show ${i}` }, 5))\nconsole.log(used.size)',
               expected: "1",
             },
           ],
           hints: [
-            "What do two orders of the same buyer have in common? That's what the rule has to look at",
-            "The hash of the buyer is a big number. You need one from 0 up to count, like a bucket in a hash table",
+            "What do two orders of the same buyer have in common? That's the field your rule has to look at",
+            "The hash of that field is a big number, and you need one below count. A hash table finds its bucket in the same way",
             "Return hash(order.buyer) % count",
           ],
         },
         {
           kind: "sort",
-          title: "One database or all of them",
+          title: "Count the shards a question needs",
           question:
-            "The payments and tickets are split by buyer now. How many databases does each question have to go to?",
+            "The payments and the tickets are now split by buyer. How many shards does each question have to go to?",
           groups: ["Just one", "All of them"],
           items: [
             {
               text: "Show Ana her tickets",
               group: 0,
-              why: "Her name says where to look, and everything of hers is there",
+              why: "The name says which shard to ask, and all her tickets are in there",
             },
             {
-              text: "How many tickets has the magic show sold?",
+              text: "Count how many tickets the magic show has sold",
               group: 1,
-              why: "Its buyers are spread out, so everybody has to count their own part, and then you add it up",
+              why: "The buyers of that show are spread out, so every shard counts its own part, and you add those up",
             },
             {
-              text: "Who has seat 14 of the magic show?",
+              text: "Find out who has seat 14 of the magic show",
               group: 1,
-              why: "You know the seat and not the person. So seats are better split by show, or two databases could each sell this one",
+              why: "You know the seat, but not the buyer. That's why seats are better split by show, or two shards could both sell this one",
             },
             {
-              text: "Put another drink on Budi's bill",
+              text: "Add another drink to Budi's bill",
               group: 0,
-              why: "It's about one buyer, and his bill is in one place",
+              why: "This is about one buyer, and his whole bill is in the same place",
             },
             {
-              text: "The ten people who spent most tonight",
+              text: "Find the ten people who spent the most tonight",
               group: 1,
-              why: "Each part has a top ten of its own, and only together do they make the real one",
+              why: "Each shard only knows its own top ten, so you have to put those together",
             },
           ],
           hint: "Does the question say which buyer it's about?",
         },
         {
           kind: "essay",
-          title: "Split it now",
+          title: "Advise when to start sharding",
           question:
-            'Loket has one database, 40% busy at its peak, and grows about 10% a year. A teammate wants to split it into eight shards now, "because later it\'s harder". What do you advise? And when would you do it, and by which key?',
+            "Loket has one database. It's 40% busy at the busiest moment, and its work grows by about 10% a year. A teammate wants to split it into eight shards now, \"because it's harder later\". What do you advise? Also say when you would do it, and by which key.",
           points: [
-            "Gives a reason that fits the numbers: at 40% and 10% a year there's room for years (a cheaper step first also counts). Choosing the key now and splitting later is fine too",
-            "Names something that splitting costs every day, like questions that go to all shards, changes that touch two shards, or more to run",
-            "Names when to do it, like when the writes don't fit in one machine anymore, and a key with a reason why it spreads the work or keeps together what belongs together",
+            "Gives a reason that fits the numbers: at 40% busy and 10% more a year, there's room for years. A cheaper step first also counts. Choosing the key now and splitting later is fine too",
+            "Names something that sharding costs every day, like questions that go to all shards, changes that touch two shards, or more databases to run",
+            "Says when to do it, like when one machine can't save all the changes anymore, and names a key with a reason why it spreads the work or keeps together what belongs together",
           ],
           sample:
-            "I'd wait. At 40% and 10% growth a year this takes years to fill up, and before that we can get a bigger machine or ask it less. Splitting isn't free. A report over all shows then has to ask eight databases, and that every day. I'd do it when the writes really don't fit in one machine anymore, because copies don't help with that. Then I'd split the payments by buyer, because no buyer is as busy as a famous show. The seats I'd keep together per show, or two shards could sell the same one.",
+            "I'd wait. At 40% busy and 10% more each year, it takes years until this database is full. Before that, we can get a bigger machine, or ask the database less. Sharding also has a price every day. For example, a report about all shows would have to ask eight databases and add up the answers. I'd do it when one machine can't save all the changes anymore, because replicas don't help with that. Then I'd split the payments by buyer, because no single buyer is as busy as a popular show. I'd split the seats by show, so all seats of a show stay together. Otherwise two shards could sell the same seat.",
         },
       ],
     },
     {
       slug: "move-as-little-as-you-can",
-      title: "Move as little as you can",
-      summary: "Add a database without carrying everything around",
+      title: "Consistent hashing",
+      summary: "Add a database without moving nearly all the data",
       blocks: [
         {
           kind: "read",
-          title: "A carousel with names",
-          body: "Four databases are full, so you add a fifth. With `hash % 5` instead of `hash % 4` nearly everything belongs somewhere else, and has to move. So think of a carousel. The databases stand around it, and each key walks on to the first one it meets. Put a new one in between, and only the keys right before it move. That's consistent hashing.",
+          title: "A new shard shouldn't move everything",
+          body: "With four shards, `hash % 4` says where a key lives. When you add a fifth, the rule becomes `hash % 5`, and that gives another answer for most keys. A key with hash 10 goes from shard 2 to shard 0. So nearly all the data has to move.\n\nConsistent hashing uses another rule. Picture a circle, called a ring, where every database has a place. A key gets a place on the ring too, and belongs to the first database after it, going clockwise. When you put a new database on the ring, only the keys right before it change owner.\n\nIn the drawing, the ring is a carousel seen from above. The databases stand around it, and each key has the color of its database.",
           figure: "carousel",
         },
         {
           kind: "write",
-          title: "How many have to move",
+          title: "Count the keys that have to move",
           prompt:
-            "Write what comes in the loop. A key lives in database `key % old`, and after the change in `key % next`. Count the keys that end up somewhere else",
+            "In this exercise the keys are numbers. With `old` databases, a key is in the database with the number `key % old`. With `next` databases, it belongs in number `key % next`. `moved` returns how many keys belong in another database after the change. Write the inside of the loop",
           lang: "js",
           before:
             "function moved(keys, old, next) {\n  let count = 0\n  for (const key of keys) {",
@@ -166,23 +167,23 @@ export const advanced = defineLevel({
               expected: "500",
             },
             {
-              when: "nothing changes",
+              when: "the number of databases stays the same",
               after:
                 "  }\n  return count\n}\n\nconst keys = Array.from({ length: 1000 }, (_, i) => i)\nconsole.log(moved(keys, 4, 4))",
               expected: "0",
             },
           ],
           hints: [
-            "For each key: where was it, and where should it be now?",
-            "It only has to move when those two aren't the same",
-            "If key % old is not key % next, make count 1 bigger",
+            "For each key, where was it before, and where does it belong now?",
+            "A key only has to move when those two numbers are different",
+            "If key % old isn't equal to key % next, add 1 to count",
           ],
         },
         {
           kind: "write",
-          title: "Walk to the next one",
+          title: "Find the owner of a place on the ring",
           prompt:
-            "The carousel has places 0 to 99. `ring` has the databases, sorted by their place `at`. A key belongs to the first one at its own `spot` or after it. Past the last one, it goes around to the first. Write the inside of `ownerOf`, so it gives back the `name`",
+            "This ring has the places 0 to 99. `ring` is an array with the databases, sorted by their place, `at`. A key has the place `spot`. It belongs to the first database whose place is `spot` or higher. When there's none, go around the ring, back to the first database. Write the inside of `ownerOf`: return the `name` of the database",
           lang: "js",
           before:
             'const ring = [\n  { at: 12, name: "red" },\n  { at: 45, name: "blue" },\n  { at: 80, name: "gold" },\n]\n\nfunction ownerOf(spot) {',
@@ -193,115 +194,115 @@ export const advanced = defineLevel({
           expected: "blue blue gold red",
           cases: [
             {
-              when: "a new one stands at 60",
+              when: "there's a new database at 60",
               before:
                 'const ring = [\n  { at: 12, name: "red" },\n  { at: 45, name: "blue" },\n  { at: 60, name: "pink" },\n  { at: 80, name: "gold" },\n]\n\nfunction ownerOf(spot) {',
               expected: "blue blue pink red",
             },
             {
-              when: "it's right at the start",
+              when: "the key is at the start, or at the very end",
               after: "}\n\nconsole.log(ownerOf(0), ownerOf(12), ownerOf(99))",
               expected: "red red red",
             },
           ],
           hints: [
-            "Walk along the ring from the start. When can you stop?",
-            "The first one with an at that isn't before your spot is the one. And what if you get to the end without finding any?",
-            "Loop over ring and return db.name as soon as db.at >= spot. After the loop, return ring[0].name",
+            "Go through the ring from the start. When have you found the owner?",
+            "The owner is the first database with an at that's not less than spot. And what do you return when the loop ends without finding one?",
+            "Loop over ring, and return db.name as soon as db.at >= spot. After the loop, return ring[0].name",
           ],
         },
         {
           kind: "quiz",
-          title: "One of them leaves",
+          title: "A database leaves the ring",
           question:
-            "Five databases stand on the ring, each at one place. One breaks and is taken out. Who gets its keys?",
+            "Five databases are on the ring, each at one place. One of them breaks and is removed. Which database gets its keys?",
           options: [
-            "The other four, and each of them gets about a quarter",
-            "The one that had the fewest keys, so that it evens out",
-            "The next one on the ring, which has twice as much now",
+            "All four others, and each gets about a quarter of them",
+            "The one with the fewest keys, so the work is spread evenly",
+            "Only the next one on the ring, which then has about twice as many",
           ],
           answer: 2,
-          why: "Its keys walk on, and all of them meet the same one, which may be the next to break. So every database stands on the ring many times, in lots of small places. Then what it leaves behind is spread over all the others, and a new one helps all of them. The ring only says who's next. The data itself is only there if you kept a copy",
+          why: "Each of those keys goes on to the next database on the ring, and that's the same one for all of them. It can get so busy that it breaks too. So in practice every database gets many places on the ring, called virtual nodes. Then its keys are spread over all the others. The ring only says who has to have the data now. You still need a copy of it",
         },
         {
           kind: "quiz",
-          title: "Do you need a ring",
+          title: "Compare a ring with a list of pieces",
           question:
-            "Many databases don't use a ring. They cut the data in, say, 1,000 small pieces, and keep a list of which piece is where. What does that list give you, and what does it cost?",
+            "Many databases don't use a ring. They cut the data into, say, 1,000 small pieces, and keep a list that says which database has which piece. What's good about that list, and what's the downside?",
           options: [
-            "You can move one busy piece, but everybody needs the right list",
-            "You save the trip to the database, but the list has to fit in memory",
-            "You can add a database without moving data, but the list keeps growing",
+            "You can move one busy piece, but everybody needs the newest list",
+            "You don't have to ask the database anymore, but the list has to fit in memory",
+            "You can add a database without moving any data, but the list keeps growing",
           ],
           answer: 0,
-          why: "Both ways move only a small part. With a list you choose what moves, for example the piece with the famous show. With a ring the rule decides and there's no list. But whoever has an old list asks in the wrong place, so somebody has to keep it and hand it out",
+          why: "Both ways move only a small part of the data. With a list, you choose what moves, for example the piece with the popular show. With a ring, the rule decides that, but nobody has to keep a list. A server with an old list asks the wrong database, so something has to keep the list and send it to everybody",
         },
       ],
     },
     {
       slug: "when-the-network-splits",
-      title: "When the network splits",
-      summary: "Go on and risk being wrong, or stop and be right",
+      title: "Network partitions",
+      summary: "Choose what an app does when its parts can't reach each other",
       blocks: [
         {
           kind: "read",
-          title: "Two gates and a dead phone",
-          body: "The fair has two gates, and they phone each other for every ticket. Then the line goes dead. Somebody shows a ticket. Let them in, and maybe that ticket was used at the other gate already. Send them away, and maybe you refuse an honest visitor. That's a partition, and it happens to databases too. Either you go on, or you stay right.",
+          title: "A partition forces you to choose",
+          body: "The fair has two gates. For every ticket, a gate calls the other one, so both know it was used. Then the phone line breaks. Somebody shows a ticket at the right gate, and that gate can't find out if it was already used at the left one.\n\nNow there are two choices. The gate keeps letting people in, and some tickets may be used twice. Or it stops until the line works again, and honest visitors wait outside.\n\nDatabases have this problem too. When two parts of a system both run but can't reach each other, that's a network partition. Then you choose between availability, so everybody gets an answer, and consistency, so no answer is out of date. In the drawing, each gate is such a part.",
           figure: "two-gates",
         },
         {
           kind: "quiz",
-          title: "Pick two of three",
+          title: 'What "pick two of three" really means',
           question:
-            'You may have heard: consistent (everybody reads the newest), available (everybody gets an answer), or safe against a cut network, pick two. "We pick the first two," says a teammate. "Our network is good." What do you say?',
+            'You may have heard of the CAP theorem: consistency (everybody reads the newest data), availability (everybody gets an answer) and partition tolerance (it works when the network is cut), pick two. A teammate says: "We pick the first two, because our network is good." What do you say?',
           options: [
-            "That's right, as long as you pay for a good network",
-            "The cut isn't yours to pick, only what you do then",
-            "It's better to pick the last two, because those are safest",
+            "That's right, as long as we pay for a good network",
+            "We can't choose if the network gets cut, only what we do when it happens",
+            "It's better to pick the last two, because those are the safest",
           ],
           answer: 1,
-          why: "Cables, switches and settings fail in every network. As long as it works you can be right and available. The choice only comes when two halves can't reach each other, and then each question gets an old answer or none. In 2018 a cut of 43 seconds gave GitHub 24 hours of trouble, because both sides had taken changes the other one didn't have",
+          why: "Cables, machines and settings can fail in every network, so a partition will happen some day. While the network works, you can have both consistency and availability. Only during a partition you have to choose, and that can be different for each question. In 2018, a cut of 43 seconds gave GitHub more than 24 hours of trouble, because both sides had saved changes that the other one didn't have",
         },
         {
           kind: "sort",
-          title: "For each one apart",
+          title: "Choose for each part of the app",
           question:
-            "Loket runs in two places, and they can't reach each other. What do you want in both of them, for each part, until the line is back?",
-          groups: ["Keep going", "Better stop"],
+            "Loket runs in two places, and right now they can't reach each other. For each part of the app, should both places keep going, or is it better to stop until they can reach each other again?",
+          groups: ["Keep going", "Stop for now"],
           items: [
             {
-              text: "Reading the program of tonight",
+              text: "Showing the program of tonight",
               group: 0,
-              why: "An hour-old program helps people a lot more than an error",
+              why: "A program from an hour ago helps visitors much more than an error",
             },
             {
               text: "Selling the very last seat of the magic show",
               group: 1,
-              why: "The other place has the same one, and you can't make a second chair",
+              why: "Both places have the same seat, so they could both sell it, and there's only one chair",
             },
             {
-              text: "Putting things in a cart",
+              text: "Putting tickets in a cart",
               group: 0,
-              why: "Two carts can be put together later, and it gets checked again when somebody pays",
+              why: "You can put two carts together later, and the seats are checked again when somebody pays",
             },
             {
-              text: "Hearts for a photo",
+              text: "Counting the likes of a photo",
               group: 0,
-              why: "Both halves count their own, and later you add them up",
+              why: "Each place can count its own likes, and you add them up later",
             },
             {
-              text: "Changing the bank account that the band gets paid to",
+              text: "Changing the bank account that the band is paid on",
               group: 1,
-              why: "Money to the wrong account is hard to get back, and nobody minds if this waits an hour",
+              why: "Money that goes to the wrong account is hard to get back, and it's no problem if this waits an hour",
             },
           ],
-          hint: "Can you put it right later, and what does that cost compared with an hour of nothing?",
+          hint: "If the two places do different things, can you correct that later without much harm?",
         },
         {
           kind: "write",
-          title: "Something in between",
+          title: "Keep selling with a limit",
           prompt:
-            "There's often a third way: go on, but with a limit. All booths know that there were `left` seats at the last moment the line worked. Until it's back, every booth may sell its own equal share of those, and not one more. Write the inside of `maySell`, for a booth that `sold` this many since then. `Math.floor` rounds down",
+            "Often you can also keep going with a limit. Several booths sell the same seats. When the line broke, all of them knew that `left` seats were left. Until it works again, each booth can sell an equal share of those seats, so together they never sell too many. Write the inside of `maySell`: return `true` when a booth that already `sold` this many since then can sell one more, and `false` when it can't. `booths` is the number of booths. `Math.floor` rounds down",
           lang: "js",
           before: "function maySell(sold, left, booths) {",
           after: "}\n\nconsole.log(maySell(19, 40, 2), maySell(20, 40, 2))",
@@ -309,7 +310,7 @@ export const advanced = defineLevel({
           expected: "true false",
           cases: [
             {
-              when: "it doesn't divide evenly",
+              when: "the seats can't be divided evenly",
               after: "}\n\nconsole.log(maySell(3, 11, 3), maySell(2, 11, 3))",
               expected: "false true",
             },
@@ -320,41 +321,41 @@ export const advanced = defineLevel({
             },
           ],
           hints: [
-            "How many may one booth sell, when they share what's left?",
-            "It's left divided by booths. With 11 seats and 3 booths, rounding up would sell 12",
+            "How many seats can one booth sell, when all booths share what's left?",
+            "A share is left divided by booths, rounded down. With 11 seats and 3 booths that's 3 each. If you rounded up, they could sell 12 seats together",
             "Return whether sold is less than Math.floor(left / booths)",
           ],
         },
         {
           kind: "essay",
-          title: "The gate decides",
+          title: "Write the rule for the two gates",
           question:
-            "You write the rules for the two gates. The line is dead, there are 3,000 people in front, and each gate has a list from five minutes ago with all sold tickets, and which were used. Do you let people in or not? Give your rule, what can go wrong with it, and what you do when the line is back.",
+            "You write the rule for the two gates when the line is broken. There are 3,000 people waiting. Each gate has a list from five minutes ago, with all the tickets that were sold, and which of them were used. Do you let people in or not? Give your rule and the reason for it, what can go wrong with it, and what you do when the line works again.",
           points: [
             "Makes a choice and gives the reason, by comparing what goes wrong when you let people in with what goes wrong when you stop. Both are fine",
             "Names something that can go wrong with their own choice, like one ticket used at both gates, a ticket that was sold in the last five minutes and isn't on the list, or thousands of honest people waiting outside",
-            "Says what happens when the line is back, like comparing the two lists and dealing with tickets that were used twice, or letting everybody in if they had stopped",
+            "Says what happens when the line works again, like comparing the two lists and dealing with tickets that were used twice, or letting everybody in if they had stopped",
           ],
           sample:
-            "I let people in if their ticket is on the list and wasn't used at my gate. A few could get in twice with one ticket, one at each gate. That costs us a few seats of standing room. Stopping would leave 3,000 people outside, and nearly all of them are honest. Each gate writes down every ticket it let in, with the time. When the line is back we put the lists together and see which tickets were used twice, and call those buyers. If this were a bank safe and not a fair, I'd stop.",
+            "I let people in when their ticket is on the list, and it hasn't been used at my own gate. What can go wrong is that somebody uses one ticket twice, once at each gate. That means a few extra people inside, and we can live with that. If we stopped, 3,000 people would have to wait outside, and nearly all of them are honest. Each gate writes down every ticket it lets in, with the time. When the line works again, we put the two lists together and see which tickets were used twice. Then we can call those buyers. If this was the safe of a bank and not a fair, I'd stop, because then one mistake costs far more than waiting.",
         },
       ],
     },
     {
       slug: "how-many-must-agree",
-      title: "How many must agree",
-      summary: "Every copy you wait for makes it safer and slower",
+      title: "Quorums",
+      summary: "Decide how many copies have to save a change before it counts",
       blocks: [
         {
           kind: "read",
-          title: "Ask more than one",
-          body: "Databases die, so Loket keeps each order in three. When is it saved: once one has it, or all three? If two write it down, and you ask two when you read, one of those always knows the newest: two groups of two can't fit in three without sharing one. That's a quorum. With a cut network, the side with two can go on.",
+          title: "A quorum makes reads and writes overlap",
+          body: "Loket keeps every order in three databases, because one of them can break. When does a change count as saved? If you wait for all three, one broken database stops everything. If you wait for only one, a read from another database can miss the change.\n\nThe solution in between is a quorum. A change counts once two of the three have it, and a read also asks two. Say A and B saved a change. When you read, you ask A and B, A and C, or B and C. One of them always has the newest data, because any two groups of two out of three share a database.\n\nDuring a partition, the side with two databases can go on, and the side with only one can't.",
         },
         {
           kind: "write",
-          title: "Do they meet",
+          title: "Check if reads always see the newest",
           prompt:
-            "There are `copies` in total. A change is saved once `writes` of them have it, and to read you ask `reads` of them. Write the inside of `meets`: is there always at least one in both groups?",
+            "A change is saved once `writes` of the `copies` databases have it. A read asks `reads` of them. Write the inside of `meets`: return `true` when every possible group you read from shares at least one database with every possible group that saved the change, and `false` when they can miss each other",
           lang: "js",
           before: "function meets(copies, writes, reads) {",
           after:
@@ -363,23 +364,23 @@ export const advanced = defineLevel({
           expected: "true false true",
           cases: [
             {
-              when: "there are five",
+              when: "there are five databases",
               after:
                 "}\n\nconsole.log(meets(5, 3, 3), meets(5, 3, 2), meets(5, 1, 5))",
               expected: "true false true",
             },
           ],
           hints: [
-            "Draw three circles, and pick two and then two again. Can you do it without picking one twice?",
-            "If both groups fit next to each other, they don't have to meet. When don't they fit?",
+            "Draw three circles. Choose the circles you write to, and then the ones you read from. Can you choose them so that no circle is in both groups?",
+            "When both groups fit next to each other in the row of databases, they can miss each other. When don't they fit?",
             "Return whether writes + reads is more than copies",
           ],
         },
         {
           kind: "write",
-          title: "Who's the newest",
+          title: "Choose the newest answer",
           prompt:
-            "You asked two, and they say different things. Every change gets a higher `version`. Write what comes in the loop, so `best` ends up as the answer with the highest version",
+            "You asked two or more databases about a seat, and their answers are different. Every change of the seat gets a higher `version`. Write the inside of the loop, so that `best` ends up as the answer with the highest `version`. The answers can be in any order",
           lang: "js",
           before:
             "function newest(answers) {\n  let best = answers[0]\n  for (const answer of answers) {",
@@ -389,98 +390,98 @@ export const advanced = defineLevel({
           expected: "Ana",
           cases: [
             {
-              when: "the newest comes first",
+              when: "the newest answer comes first",
               after:
                 '  }\n  return best.seat\n}\n\nconsole.log(newest([\n  { seat: "Budi", version: 12 },\n  { seat: "free", version: 9 },\n  { seat: "Ana", version: 11 },\n]))',
               expected: "Budi",
             },
             {
-              when: "the newest is in the middle",
+              when: "the newest answer is in the middle",
               after:
                 '  }\n  return best.seat\n}\n\nconsole.log(newest([\n  { seat: "free", version: 5 },\n  { seat: "Ana", version: 8 },\n  { seat: "Budi", version: 6 },\n]))',
               expected: "Ana",
             },
           ],
           hints: [
-            "Compare each answer with the best one so far. A higher version was written later",
-            "What tells you that one is newer than another? Not the order they came in",
-            "If answer.version is more than best.version, make best this answer",
+            "Compare each answer with the best one so far",
+            "The order in which the answers come in says nothing about which one is newer. Which field does?",
+            "If answer.version is more than best.version, set best to answer",
           ],
         },
         {
           kind: "quiz",
-          title: "All three, to be sure",
+          title: "Wait for all three copies",
           question:
-            "A teammate wants a change to be saved only when all three copies have it. Reading can then ask just one. What does that cost?",
+            "A teammate wants a change to count only when all three databases have it. Then a read has to ask only one. What's the downside?",
           options: [
-            "Reading gets slower, because you never know which copy is the newest",
-            "More room, because every change is now kept three times and not two",
-            "One copy that's down is enough to stop every change",
+            "Reads get slower, because you don't know which copy is the newest",
+            "It takes more space, because every change is kept three times and not twice",
+            "When one copy is down, no change can be saved anymore",
           ],
           answer: 2,
-          why: "Every change waits for the slowest of the three, and any one that's down stops them all. With two of three, one may be missing. It's a dial: more to wait for when you write is less when you read, and the other way around",
+          why: "Every change has to wait for all three, so it's as slow as the slowest one, and it can't be saved at all when one is down. With two out of three, one can be missing. So you choose: when a write waits for more copies, a read can ask fewer, and the other way around",
         },
         {
           kind: "quiz",
-          title: "Far away",
+          title: "Keep the copies far apart",
           question:
-            "The three copies are in Jakarta, Tokyo and London, so a fire can't take them all. A change made in Jakarta counts once Jakarta and one other have it. Tokyo answers after 70 milliseconds. What did you buy?",
+            "The three copies are in Jakarta, Tokyo and London, so one fire can't destroy them all. A change made in Jakarta counts once Jakarta and one other city have it. Tokyo is the fastest to answer, after 70 milliseconds. What does this give you, and what does it cost?",
           options: [
-            "Safety, and every change takes at least 70 ms longer",
-            "Safety, and it takes 70 ms longer only on the day of a fire",
-            "Speed, because changes are spread over three places",
+            "It's safer, and every change takes at least 70 ms longer",
+            "It's safer, and changes only take 70 ms longer on the day of a fire",
+            "It's faster, because the changes are spread over three cities",
           ],
           answer: 0,
-          why: "The price is paid on every change, not only on the bad day. If you don't wait for Tokyo, changes are quick, and when Jakarta burns down you lose the last moment. People argue about partitions, but this trade between quick and sure is there all day long",
+          why: "Every change waits for the answer from Tokyo, also on a normal day. If you don't wait for Tokyo, changes are fast, but you lose the last ones when the machine in Jakarta burns down. So you choose between fast and safe all the time, and not only during a partition",
         },
         {
           kind: "sort",
-          title: "Turn the dial",
+          title: "Choose one copy or two",
           question:
-            "Three copies. You can write to one and read from one, which is quick. Or write to two and read from two, so one may die and you still find the newest. What fits?",
+            "There are three copies. You can write to one and read from one, and that's fast. Or you write to two and read from two, so one can break and you still find the newest data. What do you choose for each of these?",
           groups: ["One is enough", "Two and two"],
           items: [
             {
-              text: "Somebody tapped a heart under a photo",
+              text: "Somebody likes a photo",
               group: 0,
-              why: "If one gets lost when a machine dies, nobody will ever know",
+              why: "If a like gets lost because a machine breaks, nobody will notice",
             },
             {
               text: "Somebody paid for a drink",
               group: 1,
-              why: "Forgetting this means money that's gone. For the last seat even this isn't enough: there one copy has to decide who was first",
+              why: "Losing this means losing money. For a last seat even this isn't enough, because one copy has to decide who was first",
             },
             {
-              text: "Where a visitor stands on the map, sent every five seconds",
+              text: "A visitor's place on the map, sent every five seconds",
               group: 0,
-              why: "The next one is on its way already, so losing one changes nothing",
+              why: "The next place comes five seconds later, so it doesn't matter if this one is lost",
             },
             {
-              text: "A new password",
+              text: "Somebody changes their password",
               group: 1,
-              why: "Read from one that missed it, and the old password still works for the thief it was changed for",
+              why: "A copy that missed the change still accepts the old password, also from the thief it was changed for",
             },
           ],
-          hint: "What happens if the last second of this gets lost?",
+          hint: "Is it a problem when this change gets lost, or when somebody still reads the old value?",
         },
       ],
     },
     {
       slug: "try-again-gently",
-      title: "Try again, gently",
-      summary: "Retries can save a request, or finish off a sick server",
+      title: "Retries and circuit breakers",
+      summary: "Try a failed request again without making an outage worse",
       blocks: [
         {
           kind: "read",
-          title: "Everybody knocks harder",
-          body: "The clerk faints for a few seconds. Everybody in line knocks again, and again. When she's back there are five times as many knocks as people, and she does them all, also for who already left. So nobody gets help in time, and they knock on. Why she fell is long over, but it stays broken by itself. Only fewer knocks end it.",
+          title: "Retries can keep a server down",
+          body: "When a request fails, an app can send it again. That's a retry, and it helps when the problem is short. But when a server is too busy, every retry gives it even more work.\n\nSay a server is gone for a few seconds, and every app tries 5 more times. Then one visitor can cause 6 requests. When the server is back, it also has to do the old requests, although those apps gave up long ago.\n\nSo the new ones wait too long, their apps retry as well, and the server never catches up. This is called a metastable failure: the first problem is over, but the retries keep the system down.\n\nIn the drawing, a knock is a request, and the clerk is the server.",
           figure: "knocking",
         },
         {
           kind: "load",
-          title: "A short hiccup",
+          title: "Get through an outage of 4 seconds",
           prompt:
-            "The only server is gone for 4 seconds, and comes back. There's no money for a second one. Without retries, whoever came in those seconds is lost. Find out how the app has to try again, so that hardly anybody notices. These people only look around, so it's safe to ask twice",
+            "There's only one server, and there's no money for a second one. It's gone for 4 seconds and then comes back. Without retries, everybody who comes in those seconds gets no answer. Choose how often the app tries again, and if it waits before each try, until every goal is reached. These visitors only look at pages, so sending a request twice does no harm",
           world: {
             seconds: 90,
             crowd: [[0, 60]],
@@ -497,16 +498,16 @@ export const advanced = defineLevel({
           ],
           solution: { retries: 3, pause: 1, servers: 1 },
           hints: [
-            "Try again a few times first. How long do those tries last together, without a pause?",
-            "Five tries within half a second are all over before the server is back",
-            "Three tries, with a pause that gets longer each time",
+            "Let the app try again a few times, without a pause. How long does it take until all those tries are used up?",
+            "Without a pause, even five tries are over within half a second. The server is gone for 4 seconds",
+            "The last try has to come after the server is back. So let the app wait longer each time, and give it enough tries for that",
           ],
         },
         {
           kind: "write",
-          title: "Not all at the same time",
+          title: "Work out how long to wait",
           prompt:
-            "Write the inside of `pause`: how many seconds to wait before the next try. After 0 tries that's at most 1 second, and it doubles every time: 2, 4, 8, but never more than `MOST`. Then take a random part of that, so not everybody comes back at once: `dice` is a number from 0 to 1. `2 ** 3` is 2 times 2 times 2",
+            "Write the inside of `pause`: return how many seconds the app waits before its next try. After 0 tries the longest wait is 1 second, and it doubles with every try: 2, 4, 8. It's never more than `MOST` seconds. This is called exponential backoff. If all apps waited equally long, they'd all come back at the same moment. So multiply the longest wait by `dice`, a random number from 0 to 1. That's called jitter. `2 ** 3` means 2 × 2 × 2",
           lang: "js",
           before: "const MOST = 20\n\nfunction pause(tries, dice) {",
           after: "}\n\nconsole.log(pause(0, 1), pause(3, 1), pause(3, 0.5))",
@@ -514,23 +515,23 @@ export const advanced = defineLevel({
           expected: "1 8 4",
           cases: [
             {
-              when: "it has failed many times",
+              when: "the app has tried many times",
               after:
                 "}\n\nconsole.log(pause(10, 1), pause(10, 0.25), pause(5, 0.5))",
               expected: "20 5 10",
             },
           ],
           hints: [
-            "Three parts: doubling, a limit, and a random part of it",
-            "Doubling is 2 ** tries. Math.min(a, b) keeps it under the limit. Do the limit first, then the dice",
+            "There are three parts: double the wait for every try, keep it under the limit, and take a random part of it",
+            "2 ** tries gives 1, 2, 4, 8 and so on. Math.min(a, b) gives the smaller of two numbers, so you can use it for the limit. Do that before you multiply by dice",
             "Return Math.min(MOST, 2 ** tries) times dice",
           ],
         },
         {
           kind: "load",
-          title: "It stays broken",
+          title: "Get a server out of its retries",
           prompt:
-            "The server can do 100 a second, and 75 come. For ten seconds it's 260, and then it's 75 again. But it never gets better, because every app tries five more times. Find out what gets it out of there, and what doesn't. What you pay is in the goals: some people are told to come back later",
+            "One server does 100 requests a second, and normally 75 people a second come. For ten seconds it's 260, and after that it's 75 again. But the server doesn't recover, because every app tries five more times. Find out what helps and what doesn't, until every goal is reached. One goal allows you to tell some people to come back later",
           world: {
             seconds: 120,
             crowd: [
@@ -551,50 +552,60 @@ export const advanced = defineLevel({
           ],
           solution: { retries: 3, limit: 90 },
           hints: [
-            "Turn the retries down first. Does the server get rid of its line in time?",
-            "The apps wait longer each time already, and it doesn't help: a longer pause moves the work, it doesn't make less of it. The server has to get less than it can do",
-            "Only let 90 a second in. Who's told to come back later doesn't stand in line",
+            "First choose fewer retries. Does the server get through its queue before the end?",
+            "The apps already wait longer each time, but that only moves the retries to a later moment. The server has to get fewer requests than it can do",
+            "Limit how many requests come in each second, a bit below what the server can do. People who are refused don't wait in the queue",
           ],
         },
         {
           kind: "quiz",
-          title: "Three layers deep",
+          title: "Retries in three layers",
           question:
-            "The app tries 4 times. For each try the server asks the ticket service up to 4 times, and that one asks the database up to 4 times. The database is sick. How many questions can one tap cause?",
+            "The app tries a request 4 times. For each try, the server asks the ticket service up to 4 times, and for each of those the ticket service asks the database up to 4 times. The database is down. How many questions to the database can one press of a button cause?",
           options: ["12", "64", "16"],
           answer: 1,
-          why: "Each layer multiplies the one above it: 4 times 4 times 4. So a sick database gets the most work exactly when it can do the least. Let one layer do the retrying, and let the others just say that it failed",
+          why: "The layers multiply: 4 × 4 × 4 = 64. It isn't 4 + 4 + 4 = 12, because every try in one layer starts 4 new ones in the next. So the database gets the most work exactly when it can do the least. Let only one layer do the retries, and let the others report the error",
         },
         {
           kind: "quiz",
-          title: "Stop asking for a while",
+          title: "A circuit breaker in front of four shards",
           question:
-            "A circuit breaker watches for failures. When, say, 1 in 5 fails, it stops asking for 30 seconds, and then tries one. You put one in front of the database, which has four shards. One shard goes down. What does the breaker do?",
+            "A circuit breaker is code that counts how many requests to another part fail. When too many fail, say 1 in 5, it stops sending requests for 30 seconds, and then tries one. You put one circuit breaker in front of a database with four shards. One shard goes down. What does the breaker do?",
           options: [
-            "It stops the questions for that one shard, and lets the rest through",
-            "It stays closed, because three of the four shards still work",
-            "It stops all questions, so all four are down for visitors",
+            "It only stops the requests to that shard, and sends on the rest",
+            "It does nothing, because three of the four shards still work",
+            "It stops all requests, so visitors can't use any of the shards",
           ],
           answer: 2,
-          why: "A breaker only knows what you count. A quarter fails, so it switches off the other three quarters too. One for each shard is better. There's a calmer choice as well, a budget: at most one retry for every ten requests. That stops retries from piling up, but first tries still go to the sick one, and only a breaker stops those",
+          why: "One of the four shards is down, so about 1 in 4 requests fails, and that's more than 1 in 5. The breaker counts all the shards together, so it stops everything. Use one breaker for each shard. Another way is a retry budget, for example at most one retry for every ten requests. That keeps the number of retries small, but the first tries still go to the broken shard",
         },
       ],
     },
     {
       slug: "the-slowest-of-many",
-      title: "The slowest of many",
-      summary: "One in a hundred is rare, until you ask a hundred",
+      title: "Tail latency",
+      summary: "See why a few slow answers make many pages slow",
       blocks: [
         {
           kind: "read",
-          title: "On average it's quick",
-          body: "Loket's servers answer in 10 milliseconds, and 1 in 100 takes a second. That's nothing, right? But the first page asks 100 parts of the system at once and waits for all. Like a group photo, it's only taken when the last one looks. So for most visitors at least one of the hundred is slow, and the page is as slow as that.",
+          title: "A page waits for its slowest part",
+          table: {
+            caption: "How often a page is slow, when 1 in 100 answers is slow",
+            head: ["Parts the page waits for", "Slow pages"],
+            rows: [
+              ["1", "1 of 100"],
+              ["10", "about 10 of 100"],
+              ["100", "about 63 of 100"],
+              ["300", "about 95 of 100"],
+            ],
+          },
+          body: "The time until an answer comes is called latency. Loket's servers usually answer in 10 milliseconds, but 1 answer in 100 takes a whole second. That sounds rare. But the first page asks 100 parts of the system at the same time, and it can only show up when all of them have answered. So one slow part makes the whole page slow.\n\nThe more parts a page waits for, the bigger the chance that at least one is slow. The table shows how often that happens. With 100 parts, about 63 of 100 pages take a second.\n\nThese few slow answers are called tail latency. For a page like this they matter more than the average.",
         },
         {
           kind: "write",
-          title: "All of them quick",
+          title: "Work out the chance of a slow page",
           prompt:
-            "Each part has the same chance to be quick, like `0.99`. They're slow by chance, each on its own. Write the inside of `slowPage`: how big is the chance that a page waits for at least one slow part, when it asks `parts` of them? `chance ** parts` is the chance times itself that many times. It's printed as so many out of 100",
+            "Write the inside of `slowPage`. A page asks `parts` parts of the system. Each part has the same `chance` to be fast, for example 0.99, and whether one is slow has nothing to do with the others. Return the chance that at least one of them is slow, as a number from 0 to 1. `**` multiplies a number by itself: `chance ** parts` is the chance that all of them are fast. The last lines turn your answer into a number out of 100",
           lang: "js",
           before: "function slowPage(chance, parts) {",
           after:
@@ -609,23 +620,23 @@ export const advanced = defineLevel({
               expected: "10",
             },
             {
-              when: "the parts get ten times better",
+              when: "only 1 in 1,000 answers is slow",
               after:
                 "}\n\nconst of100 = (slow) => Math.round(slow * 100)\nconsole.log(of100(slowPage(0.999, 100)))",
               expected: "10",
             },
           ],
           hints: [
-            "It's easier to work out how often all of them are quick",
-            "All quick is chance ** parts. In every other case at least one is slow",
+            "There are only two possibilities: all parts are fast, or at least one is slow. Which one do you already know?",
+            "Together, the two chances are 1, so that's 100%. All parts are fast with a chance of chance ** parts",
             "Return 1 - chance ** parts",
           ],
         },
         {
           kind: "write",
-          title: "Not the average",
+          title: "Find the p95 of a list of times",
           prompt:
-            "An average hides the slow ones. So sort the times and look near the end: 95 out of 100 were at least as quick as the one you find there. `[...times].sort((a, b) => a - b)` gives a sorted copy. Write the inside of `slowest`: `share` is 0.95 for that. `Math.ceil` rounds up. With 20 times and 0.95, it's the 19th. On a dashboard this one is called p95",
+            "An average hides the slow answers. So teams look at the p95: 95 out of 100 answers were as fast as this time, or faster. To find it, sort the times from fast to slow and take the one that's 95% of the way. With 20 times, that's the 19th. Write the inside of `slowest`: `times` are the times, and `share` is the part, so 0.95 for the p95. `[...times].sort((a, b) => a - b)` gives a sorted copy, and `Math.ceil` rounds up to a whole number",
           lang: "js",
           before: "function slowest(times, share) {",
           after:
@@ -635,148 +646,149 @@ export const advanced = defineLevel({
           expected: "10 13 900",
           cases: [
             {
-              when: "there are 20 times",
+              when: "there are 20 times, and you want the p95",
               after:
                 "}\n\nconst times = Array.from({ length: 20 }, (_, i) => 100 - i)\nconsole.log(slowest(times, 0.95), times[0])",
               expected: "99 100",
             },
           ],
           hints: [
-            "First put them in order, from quick to slow. Numbers need a compare function",
-            "The 19th of a list is in slot 18. Which one you need is Math.ceil(times.length * share)",
+            "First sort a copy of the times from fast to slow",
+            "Math.ceil(times.length * share) says which one you need, like the 19th. Slots start at 0, so in which slot is the 19th?",
             "Sort a copy with (a, b) => a - b, and return the one in slot Math.ceil(times.length * share) - 1",
           ],
         },
         {
           kind: "quiz",
-          title: "The dashboard is green",
+          title: "A good average, but slow pages",
           question:
-            "The average is 20 ms, as it has been all week. Support gets complaints about pages that take seconds. Both are true. What do you look at?",
+            "The dashboard says that the average answer takes 20 ms, just like the rest of the week. But visitors complain about pages that take seconds. Both are true. What do you look at next?",
           options: [
-            "The slowest 1 in 100, and how many answers a page waits for",
+            "The slowest 1 in 100 answers, and how many answers one page waits for",
             "The internet at the visitors' homes, because the servers are fine",
-            "The average of every single hour, because a day hides the busy ones",
+            "The average of each hour, because a whole day hides the busy hours",
           ],
           answer: 0,
-          why: "99 answers of 10 ms and one of a second make an average of 20 ms, and that looks healthy. An average of every hour hides them just as well. And whoever opens the most pages meets the slow ones most often, so it's your best visitors who complain",
+          why: "Say 99 answers take 10 ms and one takes 1,000 ms. Then the average is (990 + 1,000) / 100 = about 20 ms, and that looks fine. An average for each hour hides the slow one in the same way. A page that waits for many answers does notice it. And people who open the most pages meet slow ones most often, so your best visitors are the first to complain",
         },
         {
           kind: "quiz",
-          title: "Ask a second one",
+          title: "Send a second request when the first is slow",
           question:
-            "There are two copies. When one hasn't answered after the time that 95 in 100 make, you also ask the other one, and take whoever is first. What does it cost, and when do you leave it?",
+            "There are two copies of the data. When the first copy hasn't answered within the p95, so the time that 95 of 100 answers make, you also ask the second one. Then you use the answer that comes first. How much extra work is that, and when is it a bad idea?",
           options: [
-            "Twice the work for each request, so only when it's quiet",
-            "About 5% more work, so not when everything is slow",
-            "No extra work, so always, as long as it's only for reading",
+            "Twice as much work, so only do it when there are few visitors",
+            "About 5% more work, but it's a bad idea when everything is slow",
+            "No extra work, so always do it, as long as you only read",
           ],
           answer: 1,
-          why: "You only ask twice for the slowest 5 in 100, so it's little work for a much better worst case. But when all copies are slow because they're full, everybody asks twice, and you make it worse. So put a hard limit on it, because nobody switches it off in time. And only do it for reading, because buying twice isn't the same as once",
+          why: "This is called a hedged request. You only ask twice for the slowest 5 of 100, so it's about 5% more work. But when both copies are slow because they're too busy, nearly every request is sent twice, and that makes it worse. So put a fixed limit on the number of second requests. And only do it for reading, because buying something twice isn't the same as buying it once",
         },
       ],
     },
     {
       slug: "one-app-or-many",
-      title: "One app or many",
-      summary: "What you win when you cut an app in pieces, and what you pay",
+      title: "Microservices or one app",
+      summary: "Know what you win and what you lose when you split an app",
       blocks: [
         {
           kind: "read",
-          title: "Who's waiting for whom",
-          body: "Loket is one program, and 60 people work on it. The photo team can't ship because a test of the payment team is red. So they want to cut it into services, each with its own data and releases. That can help. But a function call becomes a message over a network: slow, lost or twice. You swap waiting for people for problems between machines.",
+          title: "Splitting an app has pros and cons",
+          body: "Loket is one program, and 60 people work on it. That's called a monolith. All changes go live together, so when a test of the payment team fails, the photo team has to wait too.\n\nThey could split Loket into microservices. Each service is a program of its own, with its own data, and its team can release it whenever they want. A mistake in the photo service then doesn't have to stop the ticket sale.\n\nBut services talk over a network. What used to be a call to a function is now a message, and that can be slow, get lost or arrive twice. So you wait less for other teams, but you get new technical problems. That's only worth it when the waiting is the bigger problem.",
         },
         {
           kind: "sort",
-          title: "A reason to cut",
+          title: "Decide if splitting solves the problem",
           question:
-            "Somebody gives this as the reason to make it a service of its own. Does cutting solve it?",
-          groups: ["Cutting helps", "It doesn't"],
+            "Each of these is a reason somebody gives for making a separate service. Does that solve the problem?",
+          groups: ["Splitting helps", "It doesn't help"],
           items: [
             {
-              text: "Making films of the photos needs special machines, and a team of its own that knows how",
+              text: "Making films of the photos needs special machines, and a team that knows how to do it",
               group: 0,
-              why: "It can have its own machines and its own releases, and nobody else has to know how it works",
+              why: "It can run on its own machines, and only that team has to know how it works",
             },
             {
-              text: "The code is a mess, and nobody knows what calls what",
+              text: "The code is a mess, and nobody knows which part calls which",
               group: 1,
-              why: "Then you get the same mess with a network in it. Draw the borders inside the program first",
+              why: "You'd have the same mess, but with a network in between. First make clear parts inside the program",
             },
             {
-              text: "Two teams work on different things, but can only release together",
+              text: "Two teams work on different things, but they can only release together",
               group: 0,
-              why: "With an agreement about the messages in between, each one can ship when it's ready",
+              why: "When they agree on the messages between them, each team can release when it's ready",
             },
             {
-              text: "The page with the shows is slow",
+              text: "The page with all the shows is slow",
               group: 1,
-              why: "A trip over the network gets added, and the slow question is still as slow",
+              why: "The slow question to the database stays as slow as it was, and a call over the network is added",
             },
             {
-              text: "Payments have to follow strict rules, and only three people may touch them",
+              text: "Payments have to follow strict rules, and only three people may work on that code",
               group: 0,
-              why: "A small part with its own border is easier to guard and to check than the whole thing",
+              why: "A small program of its own is easier to protect and to check than the whole app",
             },
           ],
-          hint: "Is the problem between people or machines that need different things, or is it in the code itself?",
+          hint: "Do teams or machines need different things here, or is the problem in the code itself?",
         },
         {
           kind: "quiz",
-          title: "Eight services, one release",
+          title: "Services that always change together",
           question:
-            "A year later there are eight services. For nearly every new feature, five of them have to be released at the same evening, in the right order. What do you have?",
+            "A year later there are eight services. For nearly every new feature, five of them have to be released on the same evening, in the right order. What does the team have now?",
           options: [
-            "Microservices as they should be, because each one is small",
-            "Services that are still too big, so each has to be cut again",
-            "One app with a network in the middle, so all of the cost",
+            "Good microservices, because each of them is small",
+            "Services that are still too big, so they have to be split again",
+            "One app with a network in it, so the downsides without the benefit",
           ],
           answer: 2,
-          why: "The point was that each could ship alone. If they always change together, the border is in the wrong place, and cutting smaller makes it worse. Put together what changes together",
+          why: "The benefit of services is that each one can be released on its own, and these can't. People call this a distributed monolith. The app was split in the wrong places, and smaller services would have to be released together even more often. Put the parts that always change together back in one service",
         },
         {
           kind: "quiz",
-          title: "They share a database",
+          title: "Two services with the same tables",
           question:
-            "The photo service and the ticket service each have their own code, but read and write the same tables. What goes wrong first?",
+            "The photo service and the ticket service each have their own code, but they read and write the same tables. What goes wrong first?",
           options: [
-            "One changes a column, and the other one breaks",
-            "The database gets confused by two programs at once",
-            "One gets slower, because the other one uses up its room",
+            "One team changes a column, and the other service breaks",
+            "The database gets confused, because two programs use it at once",
+            "One service gets slower, because the other one uses up its space",
           ],
           answer: 0,
-          why: "The table is now an agreement that nobody wrote down. So a service keeps its data to itself, and others ask for it with a message. That costs you too: no JOIN between them anymore, and no transaction over both",
+          why: "Both services depend on the names and types of the columns, so neither team can change a table without asking the other. That's why a service keeps its own data, and other services ask for it with a message. This has a downside too: you can't use a JOIN or a transaction over both databases anymore",
         },
         {
           kind: "essay",
-          title: "Cut it or not",
+          title: "Advise about a separate photo service",
           question:
-            "Loket is one program with 12 developers in two teams. The photo team ships ten times a day, the ticket team once a week and very carefully. Now each release goes out with everything in it, and last month a photo change broke the ticket sale. Would you make photos a service of its own? Say what you'd win, what you'd pay, and what you'd try first or instead.",
+            "Loket is one program, with 12 developers in two teams. The photo team releases ten times a day. The ticket team releases once a week, and very carefully. Every release contains the work of both teams, and last month a change to the photos broke the ticket sale. Would you make the photos a separate service? Say what you'd win, what you'd lose, and what you'd try first or instead.",
           points: [
-            "What it wins: photos can ship on their own, and a mistake there can't take the ticket sale down so easily",
-            "What it costs, at least one: calls over a network that can fail or be slow, data that's split so no JOIN or transaction over both, or more to run and to watch",
-            "Makes a choice with a reason that fits this case, and names something to try first or instead, like clear borders inside the program or being able to switch a change off",
+            "What it wins: the photo team can release on its own, and a mistake there doesn't take the ticket sale down so easily",
+            "What it costs, at least one: calls over a network that can fail or be slow, data that's split so there's no JOIN or transaction over both, or more to run and to watch",
+            "Makes a choice with a reason that fits this case, and names something to try first or instead, like clear parts inside the program, or being able to switch a change off",
           ],
           sample:
-            "I would, but only photos. The two teams want different things: one ships all day, the other one has to be careful, and now each release puts the sale at risk. With a service of its own, a broken photo wall is only a broken photo wall. We pay for it with a network in between, so the ticket page has to work when photos don't answer. We also can't join their tables anymore, and it's one more thing to watch at night. First I'd draw the border inside the program: photos in their own folder with their own tables. If that turns out to be hard, cutting it would have been a disaster.",
+            "Yes, but only the photos. The two teams need different things. One releases all day, and the other one has to be careful, but now every photo release can break the ticket sale. If the photos are a separate service, a mistake there only breaks the photo wall. There are downsides. The services talk over a network, so the ticket page has to keep working when the photo service doesn't answer. We can't JOIN their tables anymore, and we have one more program to watch. So first I'd make clear parts inside the program: the photos in their own folder, with their own tables. If even that is hard to do, splitting it into two services would go wrong for sure.",
         },
       ],
     },
     {
       slug: "half-done-in-two-places",
-      title: "Half done in two places",
-      summary: "One change over two systems, without a transaction for both",
+      title: "Sagas",
+      summary:
+        "Undo the earlier steps when a later one fails in another system",
       blocks: [
         {
           kind: "read",
-          title: "Paid, but no seat",
-          body: "Buying a ticket touches two services: payments takes the money, tickets gives the seat. If the second fails after the first worked, Ana has paid for nothing, and no transaction covers both. In one database it would, so keep things together when you can. If you can't, give every step an opposite: the money goes back. Such a list of steps is a saga.",
+          title: "A saga undoes the steps that were done",
+          body: "Buying a ticket uses two services. The payment service takes the money, and the ticket service gives the seat. When the first works and the second fails, Ana has paid but has no ticket. In one database, a transaction would undo everything. But a transaction doesn't work over two separate services.\n\nA saga is the solution for that. It's a list of steps, and every step has another step that undoes it. For \"take the money\" that's \"give the money back\". When a step fails, you undo the ones that were done, starting with the last.\n\nIt's extra work, so keep data that belongs together in one database when you can. The drawing has three services: Ana gets a seat, she pays, and then printing the ticket fails.",
           figure: "way-back",
         },
         {
           kind: "write",
-          title: "The way back",
+          title: "Undo the steps when one fails",
           prompt:
-            'Every step has `run()`, which gives back `true` when it worked, and `undo()`. Write what comes in the loop. When a step worked, remember it in `done`. When one fails, undo what\'s done, the last one first, and give back `"undone"`. `done.reverse()` turns the list around. (A real one also saves every step first, because it can crash itself. And no answer means maybe, so it finds out before it goes on)',
+            '`buy` runs a list of steps. `run()` does a step, and returns `true` when it worked and `false` when it failed. `undo()` undoes a step. Write the inside of the loop. When a step works, save it in `done`. When a step fails, undo all the steps in `done`, starting with the last one, and return `"undone"`. The failed step itself doesn\'t have to be undone. `done.reverse()` turns the order of the list around. A real saga also saves its progress in a database, because the program can crash halfway. And when a step gives no answer, it first has to find out if the step worked',
           lang: "js",
           before:
             "function buy(steps) {\n  const done = []\n  for (const step of steps) {",
@@ -794,115 +806,115 @@ export const advanced = defineLevel({
               expected: "hold seat\ncharge\nbought",
             },
             {
-              when: "the very first one fails",
+              when: "the first step fails",
               after:
                 '  }\n  return "bought"\n}\n\nconst step = (name, works) => ({\n  run() {\n    console.log(name)\n    return works\n  },\n  undo() {\n    console.log("undo " + name)\n  },\n})\nconsole.log(buy([step("hold seat", false), step("charge", true)]))',
               expected: "hold seat\nundone",
             },
           ],
           hints: [
-            "Two roads: it worked, or it didn't. Only in one of them do you go on to the next step",
-            "If step.run() is true, push the step to done. If it isn't, go through done from back to front",
-            'If step.run(), push step to done. Else loop over done.reverse(), call undo() on each, and return "undone"',
+            "There are two possibilities: the step worked, or it failed. In which one does the loop go on?",
+            "Call step.run() once and look at what it returns. When it's false, you need a second loop that goes through done from back to front",
+            'If step.run() is true, push step to done. Otherwise, loop over done.reverse(), call undo() on each one, and return "undone"',
           ],
         },
         {
           kind: "sort",
-          title: "Can you take it back",
+          title: "Decide which steps can be undone",
           question:
-            "For a way back, each step needs an opposite. Which of these have one?",
-          groups: ["Has an opposite", "Gone is gone"],
+            "In a saga, every step needs a way to undo it. Which of these steps can you undo?",
+          groups: ["Can be undone", "Too late"],
           items: [
             {
               text: "Holding seat 14 for Ana for ten minutes",
               group: 0,
-              why: "You let it go again, and nobody ever noticed",
+              why: "You release the seat, and it's free for others again",
             },
             {
-              text: "Sending an email that says: it's yours",
+              text: "Sending Ana an email that says the ticket is hers",
               group: 1,
-              why: "She has read it. You can only send another one that says sorry",
+              why: "She may have read it already. You can only send another email to say sorry",
             },
             {
-              text: "Taking 50 from her card",
+              text: "Taking 50 dollars from her card",
               group: 0,
-              why: "You pay it back. She may see both on her account, but it adds up again",
+              why: "You pay the 50 back. She can see both payments, but the amount is right again",
             },
             {
-              text: "Opening the gate for somebody",
+              text: "Letting somebody in at the gate",
               group: 1,
-              why: "They're inside, and the first song is playing",
+              why: "They're inside and watching the show, and you can't take that back",
             },
             {
-              text: "Adding one to the number of sold tickets",
+              text: "Adding 1 to the number of tickets sold",
               group: 0,
-              why: "Take one off again. In between somebody may have seen one too many",
+              why: "You subtract 1 again. Somebody may have seen the wrong number for a moment, but it does no harm",
             },
           ],
-          hint: "Can you make it right again for the person it's about?",
+          hint: "Is there an action that makes everything right again for the person it's about?",
         },
         {
           kind: "quiz",
-          title: "In which order",
+          title: "Choose the best order for the steps",
           question:
-            "You can hold a seat, take the money, and send the email. What's the best order, and why?",
+            "To sell a ticket, you hold a seat, take the money, and send the email. In which order do you do that, and why?",
           options: [
-            "Email, money, seat, so that Ana hears something right away",
-            "Seat, money, email, so what can't be undone comes last",
-            "Money, seat, email, so that nobody holds a seat for free",
+            "Email, money, seat, so Ana hears something right away",
+            "Seat, money, email, so the step you can't undo comes last",
+            "Money, seat, email, so nobody holds a seat without paying",
           ],
           answer: 1,
-          why: "Start with what's easy to turn around, and end with what isn't. If the money fails, you let go of the seat and nobody is hurt. With the money first, every sold-out seat means paying people back",
+          why: "Holding a seat is the easiest to undo, and an email can't be undone at all. When the payment fails, you only have to release the seat. If the money came first, you'd have to pay it back every time that the seat turns out to be gone. And with the email first, Ana could read that she has a ticket, while the payment still has to work",
         },
         {
           kind: "quiz",
-          title: "Saved, but nobody knows",
+          title: "A crash before the message is sent",
           question:
-            "The ticket service saves the order in its database, and then sends a message to payments. It crashes in between. The order is there, and payments never hears about it. What fixes this for good?",
+            "The ticket service saves an order in its database, and then sends a message to the payment service. It crashes between those two steps. The order is saved, but the payment service never hears about it. How do you prevent that?",
           options: [
-            "Send the message first, and save the order when that has worked",
-            "Try three times to send it, with a longer pause each time",
-            "Save the message together with the order, and send it later",
+            "Send the message first, and save the order when that worked",
+            "Try to send the message three times, with a longer wait each time",
+            "Save the message in the database together with the order, and send it later",
           ],
           answer: 2,
-          why: "Turned around, a crash leaves a message about an order that doesn't exist. And who crashed doesn't try again. But one database can save two things in one transaction. So the message goes in a table next to the orders, called an outbox, and a worker sends what's not sent yet. That can happen twice, so the other side has to be able to handle that, and you know how",
+          why: "The order and the message go in the same database, so one transaction saves both of them or neither. The table with messages is called an outbox, and a worker sends the ones that aren't sent yet. A message can go out twice then, so the payment service has to be idempotent. With the message first, a crash leaves a message for an order that doesn't exist. And a service that has crashed can't try again",
         },
       ],
     },
     {
       slug: "checkpoint-advanced",
-      title: "The outage",
+      title: "The outage on Saturday",
       summary:
-        "Find out what happened on the busiest night, and change the design",
+        "Find out why Loket was down for 47 minutes, and change the design",
       checkpoint: true,
       blocks: [
         {
           kind: "read",
-          title: "Saturday night",
-          body: "Loket was down for 47 minutes on Saturday, in the middle of the biggest sale of the year. It began with one server that restarted, for 12 seconds. The rest of the time nothing was broken, and still nobody could buy anything. There's no money for more servers. On Monday you tell the team what happened, and what you're going to change.",
+          title: "Loket was down for 47 minutes",
+          body: "On Saturday, during the biggest sale of the year, nobody could buy a ticket for 47 minutes. It started when one of the two servers restarted. That took only 12 seconds. After that all parts were running again, but the app still didn't work.\n\nOn Monday you have to explain this to the team, and say what you're going to change. There's no money for more servers.\n\nIn this checkpoint you first read the logs, and explain what happened. Then you write a better rule for when the app tries again, and test a new design with the same evening. At the end you give advice about three ideas from the team.",
         },
         {
           kind: "essay",
-          title: "What happened",
+          title: "Explain the 47 minutes",
           question:
-            "This is what the graphs and logs say. Explain why it stayed down for 47 minutes after a problem of 12 seconds, and why it came back when it did.",
+            "These are the facts from the graphs and logs. Explain why Loket stayed down for 47 minutes after a problem of only 12 seconds. Also explain why it started working again at that moment.",
           code: {
             lang: "text",
             src: "21:04:10  170 people a second, 2 servers, 85% busy\n21:04:12  server 2 restarts\n21:04:24  server 2 is back\n21:05:00  servers 100% busy, 1,000 requests a second\n          the app tries 5 times, without a pause\n          answers take 9 s, the app gives up after 4 s\n21:51:00  somebody blocks 9 in 10 requests at the door\n21:52:00  servers 40% busy, answers take 0.1 s\n21:55:00  everybody is let in again, all is well",
           },
           points: [
-            "While one server was gone the other got more than it could do, so a line built up and people's apps gave up and tried again",
-            "The retries kept it going: many more requests than people, and the servers spent their time on answers nobody was waiting for anymore, so it couldn't recover by itself",
-            "It came back because fewer requests were let in, so the servers could get rid of the line, and not because anything was repaired",
+            "While one server was gone, the other one got more requests than it could do. So a queue built up, and the apps gave up and tried again",
+            "The retries kept it down: there were many more requests than people, and the servers worked on answers that nobody was waiting for anymore. So it couldn't recover by itself",
+            "It came back because fewer requests were let in, so the servers could get through the queue, and not because something was repaired",
           ],
           sample:
-            "For 12 seconds one server had to do the work of two, so a line built up. The apps gave up after 4 seconds and tried again, up to five times and right away. So 170 people became about 1,000 requests a second. The servers were working all the time, but on requests of people whose app had given up already, so those tried again too. Server 2 was back long before, only that didn't matter anymore, because the retries themselves were the problem now. It ended when somebody let only 1 in 10 in. Then the servers got through their line, answers were quick again, and nobody had a reason to retry.",
+            "For 12 seconds, one server had to do the work of two, so a queue built up. The apps gave up after 4 seconds and tried again right away, up to 5 times. That turned 170 people a second into about 1,000 requests a second. The servers were busy all the time, but an answer took 9 seconds, and by then the app had already given up. So nearly all their work was for nothing, and those apps tried again too. Server 2 was back after 12 seconds, but that didn't help, because the retries themselves were the problem by then. At 21:51 somebody blocked 9 in 10 requests. Then the servers could finish the queue, answers were fast again, and the apps had no reason to retry. That's why everybody could be let in again a few minutes later.",
         },
         {
           kind: "write",
-          title: "When to try again",
+          title: "Decide when the app tries again",
           prompt:
-            "Write the inside of `mayRetry` for the new app. It only tries again when the request is `safe` to send twice, when there were fewer than 2 `tries` so far, and when the server was the problem: there was no answer (`status` is 0), or it's 500 or higher. Give back `true` or `false`",
+            "Write the inside of `mayRetry`: return `true` when the app may send a request again, and `false` when it may not. All of these have to be true. The request is `safe` to send twice. The app has made fewer than 2 `tries` so far. And the server was the problem: there was no answer, so `status` is 0, or `status` is 500 or higher",
           lang: "js",
           before: "function mayRetry({ status, tries, safe }) {",
           after:
@@ -912,23 +924,23 @@ export const advanced = defineLevel({
           expected: "true\nfalse\nfalse\nfalse",
           cases: [
             {
-              when: "it's the last allowed try",
+              when: "one more try is allowed, or the server says 429",
               after:
                 "}\n\nconsole.log(mayRetry({ status: 500, tries: 1, safe: true }))\nconsole.log(mayRetry({ status: 429, tries: 1, safe: true }))\nconsole.log(mayRetry({ status: 0, tries: 0, safe: false }))",
               expected: "true\nfalse\nfalse",
             },
           ],
           hints: [
-            "Three things have to be true, and the third one has two ways to be true. (A 429 means come back later, so not right away)",
-            "First send away what's not safe or has had its tries. What's left depends on status",
+            "Three things have to be true, and for the third there are two ways. A 429 means that there were too many requests, so it doesn't count as a problem of the server",
+            "First return false for a request that isn't safe, or that has used up its tries. After that, only status decides",
             "If not safe, or tries is 2 or more, return false. Otherwise return status === 0 || status >= 500",
           ],
         },
         {
           kind: "load",
-          title: "The same night again",
+          title: "Test a new design with the same evening",
           prompt:
-            "The same night: 170 people a second, and one server that's gone for 12 seconds. Change the design so that hardly anybody notices. There's no money for a third server",
+            "This is Saturday evening again: 170 people a second, two servers, and one of them is gone for 12 seconds. There's no money for a third server. Change the design until every goal is reached, so that hardly any visitor notices the restart",
           world: {
             seconds: 150,
             crowd: [[0, 170]],
@@ -951,23 +963,23 @@ export const advanced = defineLevel({
           ],
           solution: { servers: 2, limit: 170, retries: 1, pause: 1 },
           hints: [
-            "Press the button without changing anything, and look at the line after second 42. The server is back by then",
-            "Two servers do 200 a second when both are there. The door should never let in more than that, whatever the apps do",
-            "Let in 170 a second, and keep at least one retry for whoever came at the wrong moment. It's enough for 12 seconds. For an outage of minutes the limit has to go down with the servers that are left",
+            "First run it without changing anything. The server is back at second 42, so look at what the queue does after that",
+            "Together, two servers do 200 requests a second. Make sure that no more than that can come in, whatever the apps do",
+            "Set a limit that lets in all 170 people but no crowd of retries. Then give the app at least one retry, for people who came at the wrong moment, and a pause before it",
           ],
         },
         {
           kind: "essay",
-          title: "What you won't change",
+          title: "Give advice about three ideas",
           question:
-            "After your talk, three ideas come up: split the database into shards, cut Loket into services, and turn off retries completely. Take the last one and one of the others, and tell the team for each what it costs and whether it would have helped on Saturday.",
+            "After your talk, the team has three ideas: split the database into shards, split Loket into services, and turn off retries completely. Choose the idea about retries and one of the other two. For both, tell the team what it costs, and whether it would have helped on Saturday.",
           points: [
             "Says for both ideas whether it would have helped on Saturday, with a reason that fits what happened: the servers were full because of retries. Shards don't help with that, less retrying does, and services only if the answer says how they would have kept the damage small",
             "Names a real cost for both, like questions over all shards, a network that can fail, or a short hiccup that every visitor notices without retries",
-            "Comes to a clear advice for both, which may also be: not now, but when this or that changes",
+            "Gives clear advice for both, which may also be: not now, but when this or that changes",
           ],
           sample:
-            "Shards first: the database wasn't the problem, the servers were full. Splitting would have changed nothing on Saturday. And from then on every report has to ask all the shards. I'd come back to it when the writes don't fit in one database. Turning off retries would have helped, because without them the 1,000 requests would have been 170, and the line would have been gone soon after the server was back. But then every tiny hiccup is an error on somebody's screen, and we have those every week. So I'd keep one retry, with a pause, and only for things that are safe to repeat. Together with a limit at the door that would have held on Saturday. For a longer outage the limit has to go down with the servers that are left.",
+            "Sharding wouldn't have helped on Saturday, because the database wasn't the problem. The servers were full. And sharding has a price: every report over all buyers would have to ask all the shards. I'd only come back to it when one database can't save all the changes anymore. Turning off retries would have helped. Without them there would have been 170 requests a second instead of 1,000, and the queue would have been gone soon after the server came back. But then visitors see an error at every short problem, and we have those every week. So my advice is to keep one retry, with a pause before it, and only for requests that are safe to send twice. Together with a limit on how many requests come in, that would have been enough on Saturday. If a server is ever gone for longer, we have to lower that limit to what the other server can do.",
         },
       ],
     },
