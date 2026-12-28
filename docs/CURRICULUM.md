@@ -472,17 +472,29 @@ What writing it showed, all the agent's picks:
 - A learner and a senior engineer took it. The engineer found a quiz with a false answer (an early `return` above every hook doesn't crash), and four steps that let a broken effect pass. The learner found that an essay's story didn't happen like that in real React. All fixed: checks now make the old answer really come last, and count how often the server is asked.
 - The checkpoint's own solution works out idle and loading from the text, and sets no state right away in an effect, like the lessons say.
 
-**Advanced, only with real React.** After this you can explain and fix a slow screen. A stand-in can't show what `memo`, transitions or hydration really do.
+**Advanced, live.** After this you can find out why a screen is slow, and pick the fix that costs the least.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| What a render is | React calls you, compares, then touches the page | Say what a state change costs |
-| Render less | Move state down before you memoize | Fix a slow list without `memo` |
-| When memo helps | `memo` only works when its props stay the same | Spot a `memo` that does nothing |
-| Urgent and not | A transition lets typing win over drawing | Keep a field quick next to a big list |
-| Rendered twice | The server's HTML and the first render must match | Fix a hydration error |
-| Server or browser | Some components never reach the browser | Decide where a component runs |
-| Checkpoint: the slow dashboard | | Find the cause and fix it in the right order |
+| What a draw costs | React calls you, compares, then changes only what differs | Say what a state change costs |
+| Move the state down | State draws what's under it, nothing else | Fix a slow field without `memo` |
+| When memo helps | `memo` compares props, and new ones let everybody through | Spot a `memo` that does nothing |
+| The compiler does it for you | It reuses what's the same, and can't take away new work | Say what still is yours |
+| Draw less of it | The first time nothing can be reused | Show a window of a long list |
+| Let typing go first | A deferred value lets the letter win | Keep a field quick next to a slow list |
+| Wait in the right place | A boundary says what waits together | Load two things at once, and catch a failure |
+| Drawn twice | The server's page and the first draw must match | Fix a hydration mismatch |
+| Server or browser | Some components never reach the browser | Decide where one runs, and check who's calling |
+| Checkpoint: the slow dashboard | | Find three causes and pick three fixes |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons more than planned: the compiler, because it changes what people should write today, drawing less, because no memo helps the first time, and Suspense.
+- What's honest here: real React, its scheduler and its server half run in the worker, on a clock where a slow component takes as long on every device. What isn't there: layout, painting and the browser's own work. The first lesson says so.
+- The compiler and server components are taught with quizzes, sorting and an essay. The compiler is a build step and server components need a server, so running a stand-in would be a lie.
+- `useSyncExternalStore` fixes the mismatch, not an effect that sets state, because that's what React's own linter says today.
+- A senior engineer ran the real compiler on the lessons and found that it skips a component with a wrong `useMemo` list instead of repairing it, and that three steps accepted a slow or wrong answer. A learner found that the checkpoint gave each cause away, so it starts with reading a profile now. All fixed.
+- Left out: virtualizing by hand, `ViewTransition`, `Activity`, and measuring with the real profiler, which needs a real page.
 
 ### Learn ui-sdk
 
@@ -1094,11 +1106,11 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic and Intermediate are live. Next to that: Build an API and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
-6. **React in the worker.** Live, and React Basic and Intermediate too. Next: React Advanced. HTML and CSS Basic is live with the `html` steps, Intermediate is next.
+6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
-10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
+10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Basic and Intermediate, Deploys.
 
 Left for later, until someone needs them: System design Advanced, SQL Advanced.
 

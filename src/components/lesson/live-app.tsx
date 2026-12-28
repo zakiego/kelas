@@ -49,10 +49,15 @@ export function LiveApp({
       const made = await readyReact({ src, block: step.current, files, web })
       if (isOver()) return
       if (made.error) return setFault(made.error)
-      const opened = await openLive(made.files, made.main, {
-        changes: copy.apply,
-        flaw: setFault,
-      })
+      const opened = await openLive(
+        made.files,
+        made.main,
+        step.current.ssr !== undefined,
+        {
+          changes: copy.apply,
+          flaw: setFault,
+        }
+      )
       if (isOver()) return opened.close()
       page = opened
       setState({ is: "on" })

@@ -451,15 +451,19 @@ export const Says = ({
   // How far the bubble is to the right of its point.
   side?: number
   children: ReactNode
-}) => (
-  <>
-    <path
-      d={`M${side - w / 2 + 11}-46H${side + w / 2 - 11}a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H${side > 0 ? 18 : 7}L0 0${side > 0 ? " 6" : "-7"}-12H${side - w / 2 + 11}a10 10 0 0 1-10-10v-14a10 10 0 0 1 10-10Z`}
-      fill={ink.white}
-      stroke={ink.dark}
-      strokeWidth={1.8}
-      strokeLinejoin="round"
-    />
-    <g transform={at0([side, -29])}>{children}</g>
-  </>
-)
+}) => {
+  // Where the point leaves the bubble, always along its straight edge.
+  const tail = Math.min(Math.max(0, side - w / 2 + 20), side + w / 2 - 20)
+  return (
+    <>
+      <path
+        d={`M${side - w / 2 + 11}-46H${side + w / 2 - 11}a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H${tail + 7}L0 0 ${tail - 7}-12H${side - w / 2 + 11}a10 10 0 0 1-10-10v-14a10 10 0 0 1 10-10Z`}
+        fill={ink.white}
+        stroke={ink.dark}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <g transform={at0([side, -29])}>{children}</g>
+    </>
+  )
+}

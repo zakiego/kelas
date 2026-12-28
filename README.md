@@ -141,6 +141,9 @@ A path can be done in Python and in JavaScript, like machine learning. The learn
 - Print what happens: `console.log("Press Add: " + app.line())`. Then any markup that shows the same passes. `app.changes()` says what React changed on the page, and `app.warnings()` what it said in the console. The learner sees those warnings too.
 - Time is the runner's clock, so a slow component has to use it up: `while (performance.now() < end) {}`. Then a slow draw takes as long on every device, and a transition gives way at the same moment.
 - A component that keeps drawing is stopped after 300 draws for one press.
+- `ssr` lets a server draw it first: `renderToString`, with no `window` or anything else of a browser around, and then React joins that page. Its own text is code that runs in between, for what only a browser knows. `app.first` is what the server said, and `app.matched()` whether both said the same. That half of React is another 54 KB, only for lessons that use it.
+- Every step runs in Strict Mode. `loose` turns that off, where drawing or starting twice would only confuse the output.
+- What's in state is frozen after every draw, so changing it in place is an error. React itself says nothing then. The page a learner uses for real doesn't freeze anything.
 - `files` are other modules, and `web` gives the step a `fetch`, see below.
 - After changing any of it, run `pnpm check:react`.
 
