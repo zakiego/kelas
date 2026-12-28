@@ -39,6 +39,15 @@ Glossary, the same in every path:
 | feature, label | fitur, label |
 | guess, miss, times itself | tebakan, selisih (meleset for being off), dikuadratkan |
 | object, field | object, field (KTP dan baris-barisnya) |
+| draw, draw again (a render) | gambar, menggambar ulang |
+| snapshot | potret |
+| notebook (state) | buku catatan |
+| name tag (a `key`) | tanda pengenal |
+| the parent (of a component) | induk |
+| to plug in, to pull out (an effect) | memasang, mencabut |
+| cleanup | pembersihan |
+| pocket (a ref) | saku |
+| slip (an action) | slip |
 | both, either, not | dan, atau, bukan |
 | canceled | dibatalkan |
 | copy, original | salinan, yang asli |
@@ -49,6 +58,11 @@ Glossary, the same in every path:
 | notes on his board (microtasks) | catatan di papannya |
 | string (of a balloon, a reference) | tali |
 | leak | kebocoran memori |
+| test (noun), to test | test, menguji |
+| caught, slipped through (a mistake) | tertangkap, tidak ketahuan (never "lolos", that's a test that passes) |
+| broken copy, rewrite | salinan yang rusak, ditulis ulang |
+| edge, limit | batas |
+| plank, barrier (of the bridge) | papan, palang |
 | load (from a server) | muat, memuat |
 | address (of a page) | alamat |
 | answer (of a server) | jawaban |
@@ -77,6 +91,12 @@ Glossary, the same in every path:
 | sealed parcel, inspector (`unknown`, `satisfies`) | paket tersegel, petugas pemeriksa |
 | gate, mold (a conditional type, `infer`) | gerbang, cetakan |
 | tag on a key (a brand) | gantungan kunci |
+| heading, level 2 (of a page) | judul, tingkat 2 |
+| field (of a form) | kolom |
+| sign, stall (headings) | papan nama, lapak |
+| rule (CSS), property, value | aturan, properti, nilai |
+| row, next to each other | jajaran, berjajar |
+| bigger text (the browser's setting) | teks yang lebih besar (never "huruf besar", that's capitals) |
 | vet for cats (variance) | dokter kucing |
 | step (of work) | langkah |
 | round (of a loop) | putaran |
@@ -92,13 +112,15 @@ Glossary, the same in every path:
 | pile, group (of GROUP BY) | tumpukan, kelompok |
 | order, customer, stock (of the bookshop) | pesanan, pelanggan, stok |
 | rows a query gives | hasil |
+| stamp, its mark, a picture of it (a passkey) | cap, bekas cap, gambarnya |
+| way back in (recovery) | jalan masuk cadangan |
 | pile (a stack), line (a queue) | tumpukan, antrean |
 | recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
 | ring (of a search) | lingkaran |
 | window (over a list) | jendela |
 | stop (on a route) | tujuan |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, HTML, CSS, tag, element names, attribute names, placeholder, label (of a field), class, selector, padding, margin, border, flex, layout, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -449,6 +471,44 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A strip of paper at the bottom holds the line of code the picture is about, so nobody has to guess which line did it.
   - Facts the drawings must keep: `b = a` never makes a nest. The mold is still there and still empty at the end, and only the cake that was called gets a cherry. Limes stay with limes for `axis=0`, and with `axis=1` every glass is a mix. 12 and 60, and 13, 25 and 34, are the real sums.
   - A fresh reader saw only the pictures, without captions, and named the idea of all three. After that the cakes got their lemon, and the snake stopped standing on the count.
+- 2026-12-28, steps with tests: the orchestrator thread asked for a check where the learner's test passes on good code and fails on broken code, and shows which bug slipped through. How it looks is the agent's pick, not Zaki's.
+  - The place where other steps show their output has two lists: every test with what it wanted and what it got, and what the tests have to do. Before the first run the second one only says how many broken copies there are. After it, each copy has a line of its own: Caught, or Slipped through, with what was wrong in it.
+  - Naming what slipped through isn't giving the answer away. It's the moment where someone sees what their test didn't look at, and that's the lesson. It costs a try like any wrong answer.
+  - A copy that still works and fails anyway says "Fails, but this copy works", because the test is what's wrong then.
+  - A check, a cross and an open circle, never color alone, and screen readers hear Passed, Failed or Not checked yet.
+- 2026-12-28, Testing scenes: five drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a bridge over a river between orange cliffs (hue 38), in `bridge-world.tsx`. The bridge is the code, and a truck that says test drives over it before anyone else may. Ana and Budi look the same as on Ana's street, and the inspector is always in purple.
+  - One idea each: the same truck finds a plank somebody replaced, a lamp that's green because it was never connected, a barrier that's right about 3 and 30 tons and wrong about exactly 10, an inspector who steps on every plank with a blindfold, and a list of planks that's worth nothing once the bridge is steel.
+  - A check mark is always a result. So the inspector leaves footprints, not check marks, on the planks he only stepped on.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all five. After that the hammer got a builder, the plug and the crack got bigger, the boards got a post or a hand, and the list of planks ends up in the river.
+- 2026-12-28, passkey scenes: three drawn scenes on the street of the auth world, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The street, its stalls and the browser on his feet are in `auth-street.tsx` now, shared with the scenes about logging in with another site.
+  - One idea each: a stamp in a phone and a picture of its mark at the shop, a number on the bank's board that's only good today, and a cabinet with a drawer for every site's name. Ana's mark is a cat, so anyone sees when a mark isn't hers.
+  - Facts the drawings must keep: the site never gets the stamp, only the picture. The thief's copy of a signed slip has Ana's real mark, only the number is old. The copy of the bank passes on a real number, and what stops it is the name, never Ana. No drawer opens for a name that isn't on it.
+  - The copy of the bank has a cardboard clerk with the thief behind him, or it looks like Ana is blind.
+  - A fresh reader saw only the pictures and got the idea of all three. After that the marks got bigger, and the slips visibly come from the phone and go through the copy.
+- 2026-12-28, a component you can use: React steps show the learner's component next to the code, and it reacts to their own finger. The orchestrator thread asked for that ("Learners should also see and use their component"). How it looks and works is the agent's pick, not Zaki's.
+  - It's a card called "Your page", under the task on a desktop and under the output on a phone, so it's in sight after Run. Its height is fixed from the start and says Press Run, so nothing moves. Restart gives the component a new life.
+  - Learners write no CSS here, so plain tags look like a finished app: blue buttons, soft rows, a thick orange ring for the focus. That's in `live-css.ts`, for every React step.
+  - What's graded is a text of what happens: "Press Add: 3 seats". Never the code, and never how it's laid out.
+  - What React says in its console shows under the output, in its own words, also when the answer is right. People have to learn to read those.
+- 2026-12-28, React scenes: three drawn scenes for Basic in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The attic of a painter (hue 170), in `studio-world.tsx`. The duck is React: it never decides anything, it only paints what the notebook says, and the painting on the wall is all that visitors see. State is the notebook. A paw presses the bell and never touches the painting.
+  - Snapshot: a slow snail carries a copy of an old painting. The copy never changes, however long the walk takes, and that's the whole idea.
+  - Keys: a balloon belongs to a place, or to a name tag. Ana looks sad when Zul has her balloon.
+  - A fresh reader saw only the pictures and got the idea of all three. After that the arm comes from outside the picture, the brush doesn't cross the beak, everybody holds their balloon with a paw, and it's clear that the snail is the one talking.
+- 2026-12-28, HTML and CSS scenes: four drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a kite maker's yard under a sea green sky, in `kite-world.tsx`. The path's own hue is 205, because two others have 170 already. Pak Tarno wears a straw hat. Bamboo is what something is, paper is how it looks. Names from the code hang on paper tags.
+  - Budi is blind in this path: dark glasses, a white cane and one earphone. He's never lost because of that, only because of the page. With signs he's as quick as anyone.
+  - Mobile: parts hang from the part they're in. The list moves and its kites come along, which no diagram of boxes shows as well.
+  - Market: with `h2` signs two jumps are enough. Without them the same words are still there, painted big on the cloth, and he has to pass everything.
+  - Twins: from the front `button` and `div` are the same kite. The back and the wind tell the difference.
+  - Wall: padding has the color of the frame's inside, margin is only wall.
+  - A picture is only for an idea the live page can't show by itself. The other lessons have none, because the page next to the editor already does it.
+- 2026-12-28, React scenes for Intermediate: three more in the same attic, in `studio-app-scenes.tsx`. The agent's pick, not Zaki's.
+  - Effect: a phone on a cord. Without a cleanup two plugs are in, and two rooms talk at once. With one, the old plug comes out before the new one goes in, and that's a step of its own.
+  - Late answer: two snails with a sign, te and tea. What the page shows is written in it, in green when it fits the field and in red when it doesn't. The duck with the flag is the cleanup.
+  - Context: a letter that goes through every paw, or a radio that only the bear listens to.
 - 2026-12-28, scenes for planning: six more scenes in the ant hill, for Algorithms Advanced. The agent's pick, not Zaki's.
   - One idea each: a frame that slides over piles, pots that move to a room twice as big, a number that climbs and one that sinks, roads where a crossed out number shows a shorter way, coins next to a table, and three routes for the same seven stops.
   - Facts the drawings must keep: all of them are worked out by the real algorithm, also the best of the 5,040 routes. The stops are picked so that turning pieces around does not end at the best route. With most maps it does, and then the picture teaches that small changes always get there.
