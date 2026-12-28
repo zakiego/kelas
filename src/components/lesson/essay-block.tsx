@@ -34,7 +34,7 @@ type Props = {
   check: (answer: string, signal: AbortSignal) => Promise<EssayReply>
   done?: boolean
   onDone: () => void
-  // Never offers the sample answer.
+  // Never offers the sample answer for wrong tries. A check that fails isn't one.
   solo?: boolean
   // The sample can be read after some tries, but the learner still has to write
   // their own.
@@ -225,8 +225,8 @@ export function EssayBlock({
                 : ui.common.check}
           </Button>
           {/* When the check itself is down, comparing finishes the step, so it never
- holds anyone up. Someone skipping ahead still has the lessons. */}
-          {!checking && fails >= FAILS && !solo ? (
+              holds anyone up, someone skipping ahead included. */}
+          {!checking && fails >= FAILS ? (
             <Button variant="ghost" type="button" onClick={finish}>
               {t.compare}
             </Button>

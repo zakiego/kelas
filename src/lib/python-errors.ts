@@ -632,9 +632,11 @@ const RULES: Rule[] = [
   ],
   [
     "FileNotFoundError",
-    /: '(.+)'$/,
-    ([, a]) =>
-      both(`there's no file called ${a}`, `tidak ada file bernama ${a}`),
+    /(?:: '(.+)'|^(.+) not found\.)$/,
+    ([, name, other]) => {
+      const a = name || other
+      return both(`there's no file called ${a}`, `tidak ada file bernama ${a}`)
+    },
   ],
   [
     "ValueError",
@@ -652,6 +654,15 @@ const RULES: Rule[] = [
   ],
 
   // --- NumPy ---
+  [
+    "TypeError",
+    /^ufunc 'bitwise_(?:and|or)' not supported/,
+    () =>
+      both(
+        "around & and |, each check needs its own parentheses, like (a > 1) & (b == 0)",
+        "di sekitar & dan |, tiap syarat butuh kurungnya sendiri, misalnya (a > 1) & (b == 0)"
+      ),
+  ],
   [
     "ValueError",
     /^operands could not be broadcast together with shapes (\(.*?\)) (\(.*?\))/,

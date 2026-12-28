@@ -11,6 +11,7 @@ import {
   TOWN,
   type Rows,
 } from "./machine-learning-data"
+import { intermediate } from "./machine-learning-intermediate"
 import { pythonSteps } from "./machine-learning-python"
 
 // Two rows on a line, so a phone shows them without wrapping.
@@ -1300,6 +1301,7 @@ const path = definePath({
         },
       ],
     },
+    intermediate,
   ],
 })
 

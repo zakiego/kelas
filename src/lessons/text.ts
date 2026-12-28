@@ -15,7 +15,7 @@ import type { reactKit } from "@/lib/react-kit"
 import { setSql } from "@/lib/sql"
 import type { sqlKit } from "@/lib/sql-kit"
 import { english } from "./index"
-import { inBoth, inCode, type CodeLang } from "./in-code"
+import { canSwitch, inCode, type CodeLang } from "./in-code"
 import type { Block } from "./types"
 
 // The steps of one level in one language, with the figures it uses.
@@ -91,10 +91,10 @@ export function stepsOf(
   return mine
 }
 
-// Whether the learner can choose what to write in, anywhere in this lesson's level.
-export const hasBoth = (lang: Lang, path: string, lesson: string) =>
-  Object.values(loaded.get(`${lang}/${fileOf(path, lesson)}`) ?? {}).some(
-    inBoth
-  )
+// Whether the learner can choose what to write in.
+export const hasBoth = (lang: Lang, path: string, lesson: string) => {
+  const level = loaded.get(`${lang}/${fileOf(path, lesson)}`)
+  return !!level?.[lesson] && canSwitch(Object.values(level), level[lesson])
+}
 
 export const figureOf = (name: FigureName) => figures[name]

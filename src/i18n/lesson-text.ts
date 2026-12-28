@@ -33,6 +33,9 @@ type WriteText<TBlock> = {
   (TBlock extends { goal: infer G } ? { goal: Each<G> } : unknown) &
   (TBlock extends { visual: { axes: unknown } }
     ? { axes: [x: string, y: string] }
+    : unknown) &
+  (TBlock extends { visual: { kinds: unknown } }
+    ? { kinds: [zero: string, one: string] }
     : unknown)
 
 type BlockText<TBlock> = TBlock extends { kind: "write" }
@@ -125,6 +128,7 @@ type AnyBlockText = {
   checks?: string[]
   goal?: string[]
   axes?: [x: string, y: string]
+  kinds?: [zero: string, one: string]
 }
 export type AnyPathText = Omit<PathText<Path>, "levels" | "lessons"> & {
   levels: Partial<Record<LevelId, { goal: string; needs?: string }>>
@@ -145,6 +149,7 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
     work,
     copies,
     axes,
+    kinds,
     code,
     python,
     items,
@@ -179,7 +184,7 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
     if (out.copies && copies)
       out.copies = out.copies.map((c, i) => ({ ...c, say: copies[i] }))
     if (out.visual?.kind === "plot" && axes)
-      out.visual = { ...out.visual, axes }
+      out.visual = { ...out.visual, axes, ...(kinds && { kinds }) }
   }
   if (out.kind === "sort" && items)
     out.items = out.items.map((item, i) => ({ ...item, ...items[i] }))

@@ -108,7 +108,7 @@ export const passkeys = definePath({
               kind: "write",
               title: "Is it today's number",
               prompt:
-                "`session.challenge` is the number the bank just gave this browser. `answer.challenge` is the number that was signed, and `answer.valid` says if the signature is Ana's. Write the inside of `check`: give back `welcome` or `no`. Every number works once, and no number at all never works",
+                "`session.challenge` is the number the bank just gave this browser. `answer.challenge` is the number that was signed, and `answer.valid` says if the signature is Ana's. Write the inside of `check`: give back `welcome` or `no`. Every number works once. When the bank gave out none, `session.challenge` is `undefined`, and then nothing works",
               lang: "js",
               before: "function check(answer, session) {",
               after:
@@ -131,8 +131,7 @@ export const passkeys = definePath({
                 },
                 {
                   when: "the bank gave out no number, and the answer has none either",
-                  after:
-                    "}\n\nconsole.log(check({ challenge: null, valid: true }, { challenge: null }))",
+                  after: "}\n\nconsole.log(check({ valid: true }, {}))",
                   expected: "no",
                 },
               ],
@@ -470,7 +469,7 @@ export const passkeys = definePath({
               kind: "write",
               title: "The new login",
               prompt:
-                "`answer.valid` says if the signature is good and the device checked a finger, face or PIN. `answer.origin` is the address the browser signed for. Write the inside of `login`: give back `welcome` only for a good signature, for `site` itself, under the number this browser was given, and only once per number. Otherwise `no`, also when no number was given",
+                "`answer.valid` says if the signature is good and the device checked a finger, face or PIN. `answer.origin` is the address the browser signed for. Write the inside of `login`: give back `welcome` only for a good signature, for `site` itself, under the number this browser was given, and only once per number. Otherwise `no`, also when no number was given and `session.challenge` is `undefined`",
               lang: "js",
               before:
                 'const site = "https://clinic.example"\n\nfunction login(answer, session) {',
@@ -495,8 +494,14 @@ export const passkeys = definePath({
                 {
                   when: "nobody was given a number",
                   after:
-                    "}\n\nconsole.log(login({ valid: true, origin: site, challenge: null }, { challenge: null }))",
+                    "}\n\nconsole.log(login({ valid: true, origin: site }, {}))",
                   expected: "no",
+                },
+                {
+                  when: "a fake address only starts or ends like the clinic's",
+                  after:
+                    '}\n\nfor (const origin of ["https://clinic.example.evil.example", "https://notclinic.example", "http://clinic.example"]) {\n  console.log(login({ valid: true, origin, challenge: "n8" }, { challenge: "n8" }))\n}',
+                  expected: "no\nno\nno",
                 },
               ],
               hints: [

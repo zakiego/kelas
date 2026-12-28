@@ -22,6 +22,14 @@ export const FIGURES = {
   snakes: ["two-tags", "mold", "squeeze"],
   typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
+  forecast: [
+    "windows",
+    "mushrooms",
+    "envelope",
+    "neighbors",
+    "by-heart",
+    "tomorrow",
+  ],
   llms: [
     "blocks",
     "next-block",
