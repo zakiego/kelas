@@ -116,10 +116,41 @@ const MISTAKES = [
   ["\tn := 1\n\tfmt.Println(n === 1)", "syntax error", "only has =="],
   ["\tvar p *int = null\n\tfmt.Println(p)", "undefined: null", "nil"],
   ["\tfor i := range 1.5 {\n\t\tfmt.Println(i)\n\t}", "range over", "walks"],
+  ["\terr := error(nil)\n\tif !err {\n\t}", "operator !", "err != nil"],
+  ["\tif x := 1 {\n\t}", "as value", "comes a ;"],
+  ['\tswitch "a" {\n\tcase "a" || "b":\n\t}', "operator ||", "several values"],
   ["\tfmt.Println(two(1))", "too many arguments", "more values", TYPES],
 ]
+const withFunc = (code) =>
+  `package main\n\nimport "fmt"\n\n${code}\n\nfunc main() {\n\tfmt.Println(f(1))\n}\n`
 // Whole programs, for what isn't inside main.
 const WHOLE = [
+  [withFunc("func f(n) int {\n\treturn n\n}"), "undefined: n", "its type"],
+  [
+    withFunc("func f(int n) int {\n\treturn n\n}"),
+    "undefined: n",
+    "name comes",
+  ],
+  [
+    withFunc("func f(n int) {\n\tfmt.Print(n)\n}"),
+    "used as value",
+    "nothing back",
+  ],
+  [
+    withFunc("func f(n int): int {\n\treturn n\n}"),
+    "unexpected :",
+    "no : in front",
+  ],
+  [
+    withFunc("func f(n int) int, bool {\n\treturn n, true\n}"),
+    "unexpected comma",
+    "between ( )",
+  ],
+  [
+    withFunc("func f(n int) (int, bool) {\n\treturn [n, true]\n}"),
+    "syntax error",
+    "only a comma",
+  ],
   [
     'package main\n\nimport "fmt"\n\nx := 1\n\nfunc main() {\n\tfmt.Println(x)\n}\n',
     "outside function body",

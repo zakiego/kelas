@@ -5,7 +5,7 @@ import type { GoError } from "./go-engine"
 // learning Go. Under it comes one sentence about what it means and what to look at.
 // What isn't here stays with only Go's words.
 
-type Say = (m: string[], e: GoError) => Record<Lang, string>
+type Say = (m: string[], e: GoError) => Record<Lang, string> | undefined
 type Rule = [text: RegExp, say: Say]
 
 const both = (en: string, id: string) => ({ en, id })
@@ -108,6 +108,14 @@ const HABITS: Rule[] = [
 
 HABITS.push(
   [
+    /^return\s*\[/,
+    () =>
+      both(
+        "Two results go back with only a comma between them: return 0, false",
+        "Dua hasil dikembalikan cuma dengan koma di antaranya: return 0, false"
+      ),
+  ],
+  [
     /\+\+\w|--\w|[(,=]\s*\w+(?:\+\+|--)/,
     () =>
       both(
@@ -139,6 +147,71 @@ HABITS.push(
 
 // The compiler's messages. The first one that fits is used.
 const BUILD: Rule[] = [
+  [
+    /^undefined: (\w+)$/,
+    ([, x], e) =>
+      /^func\b/.test(e.code)
+        ? /\(\s*(?:int|string|float64|bool)\s+\w+/.test(e.code)
+          ? both(
+              "The name comes first and the type after it: func double(n int) int",
+              "Namanya dulu, baru type-nya: func double(n int) int"
+            )
+          : both(
+              `Go looked for a type called ${x}. Behind every name between the ( ) comes its type, like n int`,
+              `Go mencari type bernama ${x}. Di belakang tiap nama di dalam ( ) ada type-nya, misalnya n int`
+            )
+        : undefined,
+  ],
+  [
+    /\(no value\) used as value/,
+    () =>
+      both(
+        "This function gives nothing back. What comes out of it has to be behind the ( ) in its func line, and it needs a return",
+        "Function ini tidak mengembalikan apa-apa. Type hasilnya harus ditulis setelah ( ) di baris func-nya, dan dia butuh return"
+      ),
+  ],
+  [
+    /operator ! not defined/,
+    () =>
+      both(
+        "! only turns around a true or false. Compare it instead, like err != nil or n == 0",
+        "! cuma membalik true atau false. Bandingkan saja, misalnya err != nil atau n == 0"
+      ),
+  ],
+  [
+    /operator (?:\|\||&&) not defined/,
+    ([], e) =>
+      /^case\b/.test(e.code)
+        ? both(
+            "One case can have several values, with commas between them",
+            "Satu case bisa punya beberapa nilai, dipisah koma"
+          )
+        : both(
+            "Both sides have to be a yes or no of their own, like a > 0 && b > 0",
+            "Kedua sisinya harus ya atau tidak sendiri-sendiri, misalnya a > 0 && b > 0"
+          ),
+  ],
+  [
+    /unexpected (?:comma|:) after top level declaration/,
+    ([m]) =>
+      m.includes("comma")
+        ? both(
+            "Two results go between ( ), like (int, bool)",
+            "Dua hasil ditulis di dalam ( ), misalnya (int, bool)"
+          )
+        : both(
+            "There's no : in front of the type of the result, only a space",
+            "Tidak ada : sebelum type hasilnya, cukup spasi"
+          ),
+  ],
+  [
+    /cannot use \w+(?:, \w+)* := .* as value/,
+    () =>
+      both(
+        "After making the variable comes a ; and then the condition: if n := a - b; n > 0",
+        "Setelah membuat variabelnya, beri ; lalu syaratnya: if n := a - b; n > 0"
+      ),
+  ],
   [
     /^declared and not used: (\w+)/,
     ([, x], e) =>
@@ -639,7 +712,8 @@ const bare = (code: string) =>
 const find = (rules: Rule[], text: string, e: GoError) => {
   for (const [match, say] of rules) {
     const m = match.exec(text)
-    if (m) return say(m, e)
+    const said = m && say(m, e)
+    if (said) return said
   }
 }
 
