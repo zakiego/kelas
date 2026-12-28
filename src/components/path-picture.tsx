@@ -1415,6 +1415,77 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A crane puts the next box on the dock. The whole kitchen of an app is in it.
+  "docker-and-deploys": {
+    hue: 258,
+    scene: (
+      <>
+        <path
+          d="M40 232H360"
+          strokeWidth={7}
+          strokeLinecap="round"
+          className={line}
+        />
+        <path
+          d="M76 232V40H262V66"
+          strokeWidth={7}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+        <path d="M76 84L122 40" strokeWidth={5} className={line} />
+        <path
+          d="M262 66L212 96M262 66L312 96"
+          strokeWidth={3}
+          strokeLinecap="round"
+          className={line}
+        />
+        {[
+          { x: 196, y: 96, tone: mid },
+          { x: 98, y: 180, tone: soft },
+          { x: 230, y: 180, tone: soft },
+        ].map(({ x, y, tone }) => (
+          <g key={x}>
+            <rect
+              x={x}
+              y={y}
+              width={x === 196 ? 132 : 126}
+              height={52}
+              rx={5}
+              strokeWidth={4}
+              className={cn(tone, "stroke-(--pic-ink)")}
+            />
+            <path
+              d={[22, 44, 66, 88, 110]
+                .map((n) => `M${x + n - 2} ${y + 10}V${y + 42}`)
+                .join("")}
+              strokeWidth={3}
+              strokeLinecap="round"
+              className={line}
+            />
+          </g>
+        ))}
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M24 4V11M24 11L13 19M24 11L35 19"
+          strokeWidth={3}
+          strokeLinecap="round"
+          className={line}
+        />
+        <rect x={6} y={19} width={36} height={22} rx={3} className={mid} />
+        <path
+          d="M15 24V36M24 24V36M33 24V36"
+          strokeWidth={3}
+          strokeLinecap="round"
+          className={line}
+        />
+      </>
+    ),
+  },
+
   // Two mountains, a cable between them and an envelope on its way.
   html: {
     hue: 205,

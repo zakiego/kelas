@@ -29,6 +29,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { useUi } from "@/i18n"
+import { docker } from "@/lib/docker"
 import { canFormat, loadFormatter } from "@/lib/format-code"
 import { pages } from "@/lib/page"
 import { python } from "@/lib/python"
@@ -175,6 +176,7 @@ const SQL_SYMBOLS = [
 const HTML_SYMBOLS = words('< > / = " - . # ! ( ) & : ;')
 const GO_SYMBOLS = words('( ) { } " : = [ ] , . < > - & * ! + _ %')
 const CSS_SYMBOLS = words("{ } : ; . - ( ) # % , @ * > / =")
+const DOCKER_SYMBOLS = words('. / * - " [ ] , = & # : _ @')
 const symbolsOf = (ext?: string) =>
   ext === "py"
     ? PYTHON_SYMBOLS
@@ -184,9 +186,11 @@ const symbolsOf = (ext?: string) =>
         ? CSS_SYMBOLS
         : ext === "sql"
           ? SQL_SYMBOLS
-          : ext === "go"
-            ? GO_SYMBOLS
-            : SYMBOLS
+          : ext === "Dockerfile" || ext === "dockerignore"
+            ? DOCKER_SYMBOLS
+            : ext === "go"
+              ? GO_SYMBOLS
+              : SYMBOLS
 
 // Phone keyboards swap in curly quotes, long dashes and one-character dots, which
 // no language can read. Straightens them in place, so the caret stays put.
@@ -218,7 +222,7 @@ export function Colored({ src, ext }: { src: string; ext?: string }) {
   const lines = useMemo(
     () =>
       // Read as code, the slash in Path=/ would start a regex.
-      ext && ["http", "csv", "txt"].includes(ext)
+      ext && ["http", "csv", "txt", "dockerignore"].includes(ext)
         ? null
         : parse(
             src,
@@ -230,7 +234,9 @@ export function Colored({ src, ext }: { src: string; ext?: string }) {
                   ? (pages()!.languages[ext] as ParseOptions)
                   : ext === "sql"
                     ? sql()!.language
-                    : { tokenize }
+                    : ext === "Dockerfile"
+                      ? docker()!.language
+                      : { tokenize }
           ).lines,
     [src, ext]
   )

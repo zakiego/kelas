@@ -608,6 +608,13 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A copy travels and the jar it came from stays. Only a tag ever moves.
   - A mistake is a town that's knocked over. After a revert the new jar looks like the first one, and the knocked over one is still between them.
   - What nobody leads to anymore gets dusty, but stays where it was. It's never thrown away in the picture, because that's the idea people miss.
+- 2026-12-28, Docker scenes: three drawn scenes at a market by the sea, in `market-scenes.tsx`, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". All of it is the agent's pick, not Zaki's.
+  - The cook is a penguin who sells cake. The cake is the app, a kitchen in a yellow box is a container, customers are visitors, and a stall with a number is a version. The path's own hue is 258.
+  - The cake always stands on what baked it. A burnt one keeps its cherry and icing, so it's still a cake.
+  - Layers: the bottom is the first line of the file. A pencil shows what somebody changed, and only what's above it comes off.
+  - Stalls: customers are never sent to a shutter that's down, and the old stall is folded, not thrown away. That's the way back.
+  - A fresh reader saw only the pictures and got the idea of all three. After that the burnt cake got its icing, the pencil and the arrows of the swap came, and the folded stall became a roll on planks, because it looked like a mat.
+- 2026-12-28, docker steps: the editor is the one of the other steps, with the file's name on top. What comes out is said in sentences and never dressed up as Docker's own output, because nothing really ran. The agent's pick.
 - 2026-12-28, Go is real Go: steps in Go run on Go's own compiler. The orchestrator thread asked for a decision with numbers. All of it is the agent's pick, not Zaki's.
   - Until now a small translator of ours turned Go into JavaScript. The release audit found that it added text to numbers, printed 2026.5 for `4053 / 2` and refused `fmt.Sprintf`. For a path that says "Learn Go" that's teaching something wrong.
   - Go's compiler and linker compiled to WebAssembly are 9.6 MB with the packages for most lessons. That's twice Python, and worth it: of Go's own 726 tests of the language that only need packages Kelas has, all pass. A program is built and started in 0.1 seconds on a laptop and in half a second on slow cores.

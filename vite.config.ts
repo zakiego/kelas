@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite"
 import { goAssets } from "./scripts/go/plugin"
 import { keepFiles } from "./scripts/keep-files"
 import { lessonFiles } from "./scripts/lessons/plugin"
+import { licenses, notePackages } from "./scripts/licenses/plugin"
 import { pythonAssets } from "./scripts/python/plugin"
 import { reactAsset } from "./scripts/react/plugin"
 
@@ -21,5 +22,8 @@ export default defineConfig({
     tanstackStart(),
     viteReact(),
     keepFiles(),
+    notePackages(),
+    licenses(),
   ],
+  worker: { plugins: () => [notePackages()] },
 })
