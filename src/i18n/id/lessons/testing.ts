@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { intermediate } from "./testing-intermediate"
 
 export const testing: LessonTexts["paths"]["testing"] = {
   title: "Testing",
@@ -7,6 +8,10 @@ export const testing: LessonTexts["paths"]["testing"] = {
     basic: {
       goal: "menulis test yang menangkap kesalahan sungguhan, dan tahu mana yang tidak akan pernah menangkap apa-apa",
       needs: "JavaScript Menengah",
+    },
+    intermediate: {
+      goal: "menguji kode yang menunggu, mengirim, membayar, dan melihat jam, tanpa server atau keberuntungan",
+      needs: "Testing Dasar",
     },
   },
   lessons: {
@@ -530,5 +535,6 @@ export const testing: LessonTexts["paths"]["testing"] = {
         },
       ],
     },
+    ...intermediate,
   },
 }
