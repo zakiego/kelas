@@ -19,8 +19,13 @@ import { changePage } from "@/lib/release"
 import appCss from "../styles.css?url"
 import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
 
+// Written down, because working it out goes around in a circle: `matches` has it too.
+type Context = Awaited<ReturnType<typeof langContext>> & {
+  learner: string | null
+}
+
 export const Route = createRootRoute({
-  beforeLoad: async ({ location, preload, matches }) => {
+  beforeLoad: async ({ location, preload, matches }): Promise<Context> => {
     if (typeof window !== "undefined" && !preload)
       await changePage(location.pathname)
     const [context, learner] = await Promise.all([
