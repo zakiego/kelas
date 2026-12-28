@@ -263,12 +263,12 @@ function CogsScene({ at, wide }: SceneProps) {
   const third: Point = [second[0] + 36, second[1]]
   const loose = at === 3
   // How far each has turned since the start, in turns of the first one.
-  const turns = [0, 1, 1 + 1 / 6, 1 + 2 / 6][at]
+  const turns = [0, 1, 1 + 1 / 6, 2 + 1 / 6][at]
   const driven = loose ? 1 + 1 / 6 : turns
   const ms = at === 1 ? 2600 : 900
   const robot: Point = wide ? [112, 266] : [40, 384]
   const tags = [
-    { at: first, says: ["", "1", "1/6", "1/6"], y: wide ? 104 : 106 },
+    { at: first, says: ["", "1", "1/6", "1"], y: wide ? 104 : 106 },
     {
       at: second,
       says: ["", "3", "1/2", "0"],
@@ -492,6 +492,23 @@ function BlameScene({ at, wide }: SceneProps) {
           </Move>
         </g>
       ))}
+      {/* What every robot does, before and after its knob turned. */}
+      {[one, two].map((p, i) =>
+        ["× 3", "× 0.5", "× 3.04", "× 0.74"].map(
+          (rule, k) =>
+            k % 2 === i && (
+              <Move
+                key={rule}
+                to={[p[0], p[1] + 21]}
+                show={k > 1 === at > (i ? 1 : 2)}
+              >
+                <Label at={[0, 0]} size={15} fill={ink.pale} mono>
+                  {rule}
+                </Label>
+              </Move>
+            )
+        )
+      )}
       {/* What every robot makes of it. */}
       {[
         ["6", over(one), 1],
@@ -627,10 +644,10 @@ const Shoe = () => (
 const KINDS = [Button, Parasol, Trumpet]
 const SLICES = [more.button, more.copper, more.brass]
 // How the cake is shared for each thing on the table. The first one is worked out from
-// the scores 2, 1 and -1, and the shoe is what the model in the lesson says.
+// the scores 2, 1 and 0, and the shoe is what the model in the lesson says.
 const SHARES = [
-  [71, 26, 4],
-  [71, 26, 4],
+  [67, 24, 9],
+  [67, 24, 9],
   [1, 4, 95],
   [0, 100, 0],
 ]
@@ -647,7 +664,7 @@ function CakeScene({ at, wide }: SceneProps) {
   const shares = SHARES[at]
   const total = shares.reduce((a, b) => a + b, 0)
   const robot: Point = wide ? [76, 226] : [38, 220]
-  const guest: Point = wide ? [172, 214] : [102, 236]
+  const guest: Point = wide ? [158, 236] : [102, 240]
   const plates: Point[] = wide
     ? [0, 1, 2].map((i) => [456 + i * 68, 236])
     : [0, 1, 2].map((i) => [62 + i * 98, 340])
@@ -1024,15 +1041,33 @@ const Page = ({ covered }: { covered: boolean }) => (
         {[-1, 1].map((side) => {
           const yes = side < 0 ? r !== 2 : r === 1
           return (
-            <g
-              key={side}
-              transform={`translate(${side * 33} ${-14 + r * 14}) scale(.42)`}
-            >
-              <Badge
-                kind={yes ? "yes" : "no"}
-                fill={yes ? more.yes : more.no}
-                line={yes ? ink.dark : ink.pale}
+            <g key={side} transform={`translate(${side * 33} ${-14 + r * 14})`}>
+              <g transform="translate(13 0) scale(.42)">
+                <Badge
+                  kind={yes ? "yes" : "no"}
+                  fill={yes ? more.yes : more.no}
+                  line={yes ? ink.dark : ink.pale}
+                />
+              </g>
+              <rect
+                x={-20}
+                y={-5.5}
+                width={20}
+                height={11}
+                rx={2.5}
+                fill={ink.lamp}
               />
+              <rect
+                x={-17}
+                y={-2.5}
+                width={7}
+                height={5}
+                rx={1}
+                fill={ink.dark}
+              />
+              <Label at={[-4.5, 3.8]} size={10} fill={ink.dark} mono>
+                {side < 0 ? [2, 1, 4, 2][r] : [7, 5, 8, 7][r]}
+              </Label>
             </g>
           )
         })}
@@ -1140,7 +1175,7 @@ function BooksScene({ at, wide }: SceneProps) {
             <Coins />
           </g>
           <Move
-            to={wide ? [i ? 40 : -44, -76] : [0, 18]}
+            to={wide ? [i ? 44 : -44, -30] : [0, 18]}
             show={at === 3}
             delay={300}
             ease="pop"
@@ -1167,10 +1202,7 @@ function BooksScene({ at, wide }: SceneProps) {
       </Move>
       <g transform={at0(desk)}>
         <Move to={wide ? [0, 34] : [-108, 14]} show={at > 0}>
-          <Robot
-            look={at > 1 ? 0 : wide ? 0 : 1}
-            mood={at === 1 ? "calm" : at > 1 ? "happy" : "calm"}
-          />
+          <Robot look={at > 1 ? 0 : wide ? 0 : 1} mood="calm" />
         </Move>
       </g>
     </>

@@ -393,7 +393,7 @@ export const advanced: Pick<
       {
         title: "Semuanya tambah lima",
         question:
-          "Skornya tadi 2, 1, dan -1. Sekarang 7, 6, dan 4. Apa yang terjadi dengan peluangnya?",
+          "Skornya tadi 2, 1, dan 0. Sekarang 7, 6, dan 5. Apa yang terjadi dengan peluangnya?",
         options: [
           "Tidak berubah sama sekali, yang dihitung cuma selisih antar skor",
           "Ketiganya naik, karena ketiga skornya naik",
@@ -603,7 +603,7 @@ export const advanced: Pick<
             why: "Kulit sehat tetap kulit sehat. Tapi angka di tiap foto lebih rendah dari waktu latihan",
           },
           {
-            text: 'Email bilang "invoice terlampir". Dulu itu hampir selalu aman, dan sekarang penipu mengirim kalimat yang sama',
+            text: 'Email bilang "invoice terlampir". Dulu itu hampir selalu aman. Sekarang penipu juga mengirimnya',
             why: "Kata demi kata emailnya sama, dan sekarang orang yang mengirimnya kemungkinan besar lain",
           },
           {

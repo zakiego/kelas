@@ -969,10 +969,10 @@ print(round(np.mean((chances > 0.5) == real), 2), round(np.mean(-np.log(given)),
             lang: "python",
             src: `import numpy as np
 
-parts = np.exp(np.array([2, 1, -1]))
-print(parts.round(2)) # [7.39 2.72 0.37]
-print(round(parts.sum(), 2)) # 10.48
-print(round(7.39 / 10.48, 2)) # 0.71`,
+parts = np.exp(np.array([2, 1, 0]))
+print(parts.round(2)) # [7.39 2.72 1.  ]
+print(round(parts.sum(), 2)) # 11.11
+print(round(7.39 / 11.11, 2)) # 0.67`,
           },
         },
         {
@@ -983,10 +983,10 @@ print(round(7.39 / 10.48, 2)) # 0.71`,
           lang: "py",
           before: `${NP}\ndef softmax(scores):`,
           after:
-            "\nprint(softmax(np.array([2, 1, -1])).round(2))\nprint(softmax(np.array([0, 0])).round(2))",
+            "\nprint(softmax(np.array([2, 1, 0])).round(2))\nprint(softmax(np.array([0, 0])).round(2))",
           solution:
             "    parts = np.exp(scores)\n    return parts / parts.sum()",
-          expected: "[0.71 0.26 0.04]\n[0.5 0.5]",
+          expected: "[0.67 0.24 0.09]\n[0.5 0.5]",
           cases: [
             {
               when: "there are four scores, and all are below zero",
@@ -1004,7 +1004,7 @@ print(round(7.39 / 10.48, 2)) # 0.71`,
           kind: "quiz",
           title: "Five more for everyone",
           question:
-            "The scores were 2, 1 and -1. Now they're 7, 6 and 4. What happens to the chances?",
+            "The scores were 2, 1 and 0. Now they're 7, 6 and 5. What happens to the chances?",
           options: [
             "Nothing at all, only the differences between them count",
             "All three go up, because all three scores went up",
@@ -1377,7 +1377,7 @@ def moved(old, new):`,
               why: "Healthy skin is still healthy skin. But the numbers in every photo are lower than in training",
             },
             {
-              text: 'A mail says "your invoice is attached". That was nearly always fine, and now thieves send the same line',
+              text: 'A mail says "your invoice is attached". That was nearly always fine. Now thieves send it too',
               group: 1,
               why: "Word for word the same mail, and now another kind of person is likely to have sent it",
             },
