@@ -6,7 +6,7 @@ import { useUi } from "@/i18n"
 import { faultText, type Fault } from "@/lib/fault"
 import { LIVE_CSS } from "@/lib/live-css"
 import { startCopy } from "@/lib/live-copy"
-import { readyReact } from "@/lib/react-code"
+import { needsOf, readyReact } from "@/lib/react-code"
 import { openLive, type LivePage } from "@/lib/react-runner"
 import { cn } from "@/lib/utils"
 import type { WriteBlock } from "@/lessons/types"
@@ -52,7 +52,7 @@ export function LiveApp({
       const opened = await openLive(
         made.files,
         made.main,
-        step.current.ssr !== undefined,
+        needsOf(step.current),
         {
           changes: copy.apply,
           flaw: setFault,

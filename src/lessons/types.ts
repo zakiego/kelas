@@ -200,9 +200,11 @@ export type WriteBlock = WriteStep &
     // read as whole messages then, and a js step gets a `fetch` that asks those servers.
     // Leave it empty when `sim` does it all. Not for steps with files.
     web?: string
-    // The component a jsx step shows, as JSX: "<Counter start={3} />". The learner can use
+    // The component a jsx or tsx step shows, as JSX: "<Counter start={3} />". The learner can use
     // it after every Run, and `sim` gets it as `app`, see src/lib/react/engine.ts.
     app?: string
+    // Imports that only `app` needs. The learner doesn't see them.
+    uses?: string
     // Without Strict Mode, for a step where drawing twice or starting an effect twice
     // would show.
     loose?: true

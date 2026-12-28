@@ -73,7 +73,11 @@ watchPage({
 
 // The parts of React's own bookkeeping where state is. A hook with a queue is a
 // useState or a useReducer.
-type Hook = { memoizedState: unknown; queue: unknown; next: Hook | null }
+type Hook = {
+  memoizedState: unknown
+  queue: { dispatch?: ((value: unknown) => void) | null } | null
+  next: Hook | null
+}
 type Fiber = {
   tag: number
   memoizedState: Hook | null
@@ -90,12 +94,23 @@ function freeze(value: unknown) {
   Object.freeze(value)
   Object.values(value).forEach(freeze)
 }
+// Only functions have hooks: a component, one with a ref, and one in memo.
+const HAS_HOOKS = new Set([0, 11, 14, 15])
+let drawn: Fiber | undefined
+// From the top of the page down, so it's the one of the component a step shows.
+export function firstState(at: Fiber | null = drawn ?? null): Hook | undefined {
+  if (!at) return
+  if (HAS_HOOKS.has(at.tag))
+    for (let hook = at.memoizedState; hook; hook = hook.next)
+      if (hook.queue?.dispatch) return hook
+  return firstState(at.child) ?? firstState(at.sibling)
+}
+
 // Changing what's in state is the mistake React never tells anybody about. Here it's
 // an error on the spot. The page a learner uses for real doesn't do this.
 function freezeState(from: Fiber) {
   for (let at: Fiber | null = from; at; at = at.sibling) {
-    // Only functions have hooks: a component, one with a ref, and one in memo.
-    if (at.tag === 0 || at.tag === 11 || at.tag === 14 || at.tag === 15)
+    if (HAS_HOOKS.has(at.tag))
       for (let hook = at.memoizedState; hook; hook = hook.next)
         if (hook.queue) freeze(hook.memoizedState)
     if (at.child) freezeState(at.child)
@@ -159,6 +174,16 @@ const place = {
   search: "",
   hash: "",
 }
+// The class of one kind of element, for code that asks `instanceof`.
+const kind = (tag: string, from: typeof PageElement = PageElement) => {
+  const Kind = () => {}
+  Kind.prototype = from.prototype
+  Object.defineProperty(Kind, Symbol.hasInstance, {
+    value: (n: unknown) => n instanceof PageElement && n.localName === tag,
+  })
+  return Kind
+}
+
 const view = page.defaultView
 const own = {
   document: page,
@@ -188,7 +213,25 @@ const own = {
   Node: PageNode,
   Element: PageElement,
   HTMLElement: PageElement,
-  HTMLInputElement: PageField,
+  HTMLInputElement: kind("input", PageField),
+  HTMLTextAreaElement: kind("textarea", PageField),
+  HTMLSelectElement: kind("select", PageField),
+  HTMLButtonElement: kind("button"),
+  HTMLFieldSetElement: kind("fieldset"),
+  HTMLFormElement: kind("form"),
+  HTMLLabelElement: kind("label"),
+  HTMLAnchorElement: kind("a"),
+  HTMLImageElement: kind("img"),
+  HTMLDialogElement: kind("dialog"),
+  HTMLSlotElement: kind("slot"),
+  HTMLOutputElement: kind("output"),
+  HTMLMeterElement: kind("meter"),
+  HTMLProgressElement: kind("progress"),
+  ShadowRoot: class {},
+  CSS: {
+    escape: (text: string) => text.replace(/[^\w-]/g, "\\$&"),
+    supports: () => false,
+  },
   HTMLIFrameElement: class {},
   SVGElement: class {},
   Text: PageText,
@@ -260,6 +303,7 @@ put(self, "__REACT_DEVTOOLS_GLOBAL_HOOK__", {
   onPostCommitFiberRoot: () => {},
   onCommitFiberRoot: (_: number, root: { current: Fiber }) => {
     if (host.careful) freezeState(root.current)
+    drawn = root.current
     draws++
     watchers.forEach((fn) => fn())
     host.drawn()

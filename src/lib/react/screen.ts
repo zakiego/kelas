@@ -94,7 +94,9 @@ export function nameOf(node: PageElement): string {
   } else if (node.localName === "img")
     return tidy(node.getAttribute("alt") ?? "")
   else {
-    const text = tidy(wordsIn(node))
+    // A label goes before what's in the button itself, like in a browser.
+    const text =
+      (node.localName === "button" && labelsOf(node)) || tidy(wordsIn(node))
     if (text) return text
   }
   return tidy(
@@ -131,6 +133,7 @@ export function linesOf(root: PageNode) {
     }
     const own = node.classList
     if (isHidden(node) || own.contains("sr-only")) return
+    if (node.style.getPropertyValue("opacity") === "0") return
     if (/^(?:script|style|title|head|datalist)$/.test(node.localName)) return
     const block = BLOCKS.test(node.localName)
     // A label next to its field is read together with that field.
@@ -190,3 +193,31 @@ export function seen(node: PageNode): string {
 // A button's own brackets don't belong in what's written on it.
 const wrap = (node: PageNode) =>
   ({ nodeType: 11, childNodes: node.childNodes }) as PageNode
+
+// What Tailwind puts in front of a class, as a question about the element. What needs a
+// mouse or another screen isn't true here.
+function holds(node: PageElement, variant: string): boolean {
+  if (variant.startsWith("not-")) return !holds(node, variant.slice(4))
+  if (variant === "open") return node.hasAttribute("open")
+  const own = /^\[&(\[.+\])\]$/.exec(variant)
+  if (own) return node.matches(own[1])
+  const [, kind, name] =
+    /^(data|aria)-\[?([^\]]+)\]?$/.exec(variant) ?? ([] as string[])
+  if (!kind) return false
+  const [key, value] = name.split("=") as [string, string?]
+  const is = node.getAttribute(`${kind}-${key}`)
+  if (value !== undefined) return is === value.replace(/["']/g, "")
+  return kind === "aria" ? is === "true" : is !== null
+}
+export function backgroundOf(node: PageElement) {
+  let plain = "none"
+  let special: string | undefined
+  for (const one of node.className.split(/\s+/)) {
+    const variants = one.replace(/^!|!$/g, "").split(/:(?![^[]*\])/)
+    const last = variants.pop()!.replace(/^!/, "")
+    if (!last.startsWith("bg-")) continue
+    if (!variants.length) plain = last
+    else if (variants.every((v) => holds(node, v))) special = last
+  }
+  return special ?? plain
+}
