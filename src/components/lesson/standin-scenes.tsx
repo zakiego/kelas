@@ -690,7 +690,11 @@ export function HandsFigure() {
 }
 export function HalvesFigure() {
   return (
-    <SceneFigure scene={HalvesScene} {...sizes} text={useWords(words).halves} />
+    <SceneFigure
+      scene={HalvesScene}
+      {...sizes}
+      text={useWords(words)["half-bridges"]}
+    />
   )
 }
 export function CrateFigure() {
