@@ -828,7 +828,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "One asks for all",
           prompt:
-            "`database(page)` takes 2 seconds. When somebody asks for a `page` that's already on its way, let them wait for that same answer. Write the inside of `load`. `coming` is a `Map` of promises. When it's over, take the page out again, also when the database failed, or that error stays forever. `promise.finally(go)` calls `go` in both cases",
+            "`database(page)` takes 2 seconds. When somebody asks for a `page` that's already on its way, let them wait for that same answer. Write the inside of `load`. `coming` is a `Map` of promises. When it's over, take the page out again with `coming.delete(page)`, also when the database failed, or that error stays forever. `promise.finally(go)` calls `go` in both cases",
           lang: "js",
           before:
             'let asked = 0\nasync function database(page) {\n  asked = asked + 1\n  await new Promise((done) => setTimeout(done, 2000))\n  return page + " " + asked\n}\n\nconst coming = new Map()\n\nasync function load(page) {',

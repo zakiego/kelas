@@ -345,7 +345,7 @@ export const intermediate: Pick<
         hints: [
           "Dua hal harus benar di saat yang sama",
           "Yang satu soal seat.buyer. Yang lain membandingkan seat.heldUntil dengan now",
-          "Return seat.buyer === null && seat.heldUntil <= now",
+          "Kembalikan seat.buyer === null && seat.heldUntil <= now",
         ],
       },
     ],
@@ -495,7 +495,7 @@ export const intermediate: Pick<
       {
         title: "Satu mewakili semua",
         prompt:
-          "`database(page)` butuh 2 detik. Kalau ada yang meminta `page` yang sudah dalam perjalanan, biarkan dia menunggu jawaban yang sama. Tulis isi `load`. `coming` itu `Map` berisi promise. Kalau sudah selesai, keluarkan lagi halamannya, juga kalau databasenya gagal, supaya error itu tidak tinggal selamanya. `promise.finally(go)` memanggil `go` di kedua keadaan",
+          "`database(page)` butuh 2 detik. Kalau ada yang meminta `page` yang sudah dalam perjalanan, biarkan dia menunggu jawaban yang sama. Tulis isi `load`. `coming` itu `Map` berisi promise. Kalau sudah selesai, keluarkan lagi halamannya dengan `coming.delete(page)`, juga kalau databasenya gagal, supaya error itu tidak tinggal selamanya. `promise.finally(go)` memanggil `go` di kedua keadaan",
         cases: [
           "mereka mau halaman yang berbeda",
           "databasenya gagal di kali pertama",
