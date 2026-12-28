@@ -499,17 +499,32 @@ export const intermediate = defineLevel({
           },
         },
         {
-          kind: "quiz",
-          title: "The backup",
-          question:
-            "Someone keeps a backup before changing the cart. What does this print?",
+          kind: "trace",
+          title: "Two names for one array",
+          prompt:
+            "Someone keeps a backup of the cart, and later of a price. Fill in the values while the code runs",
           code: {
             lang: "js",
-            src: 'const cart = ["tea"]\nconst backup = cart\ncart.push("cake")\nconsole.log(backup.length)',
+            src: 'const cart = ["tea"]\nconst backup = cart\ncart.push("cake")\nbackup.push("milk")\n\nlet price = 4\nconst oldPrice = price\nprice = 6',
           },
-          options: ["1", "2", "It's an error"],
-          answer: 1,
-          why: "An array is an object too, so backup is a second note to the same cart. It was never a backup",
+          watch: ["cart.length", "backup.length", "price", "oldPrice"],
+          asks: [
+            {
+              line: 3,
+              value: "backup.length",
+              why: "`const backup = cart` doesn't copy the array. `cart` and `backup` are two names for the same array, so an item added through one is there through the other",
+            },
+            {
+              line: 4,
+              value: "cart.length",
+              why: "There's only one array. It had two items, and this line adds one more",
+            },
+            {
+              line: 8,
+              value: "oldPrice",
+              why: "A number is copied. `oldPrice` got its own copy, and this line only changes `price`",
+            },
+          ],
         },
         {
           kind: "read",

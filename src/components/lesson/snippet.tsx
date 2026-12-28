@@ -57,6 +57,17 @@ function colored({ src, colors }: Snippet) {
   )
 }
 
+// The same, one list for every line.
+export function codeLines(code: Snippet) {
+  const lines: [text: string, color: string][][] = [[]]
+  for (const [text, color] of colored(code) ?? [[code.src, ""] as const])
+    text.split("\n").forEach((part, i) => {
+      if (i > 0) lines.push([])
+      if (part) lines.at(-1)!.push([part, color])
+    })
+  return lines
+}
+
 // Body text supports `inline code` and nothing else.
 export function RichText({ text }: { text: string }) {
   return (

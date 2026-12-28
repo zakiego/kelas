@@ -17,6 +17,8 @@ import {
   loseNumpy,
   vite,
 } from "./app.mjs"
+import { record } from "./traces/record.mjs"
+import { runWith } from "./traces/run.mjs"
 
 const only = process.argv
   .find((a) => a.startsWith("--only="))
@@ -186,6 +188,7 @@ function text(b) {
     items: b.items?.map((i) => [i.text, i.why]),
     hint: b.hint,
     why: b.why,
+    asks: b.asks?.map((a) => a.why),
     sample: b.sample,
     table: b.table,
     hints: b.hints,
@@ -244,6 +247,7 @@ const logic = (b) =>
       options: b.options?.length,
       groups: b.groups?.length,
       items: b.items?.map((i) => i.group),
+      asks: b.asks?.map((a) => ({ ...a, why: 0 })),
       hints: b.hints?.length,
       goal: Array.isArray(b.goal) ? b.goal.map((c) => String(c.ok)) : b.goal,
       look: b.look && {
@@ -357,6 +361,76 @@ function checkLoad(where, { world, start, knobs, goals, solution }) {
   const right = all.filter((d) => holds(d)).length
   if (right / all.length > 0.4)
     bad(where, `${right} of ${all.length} designs hold, so trying is enough`)
+}
+
+// What a trace step asks comes from a real run, so the code runs again here. And every
+// question has to catch somebody.
+const { askedAt, judge, wantAt } = await load("/src/lib/trace.ts")
+const { traceKey } = await load("/scripts/traces/key.ts")
+const traces = JSON.parse(await readFile("src/lessons/traces.json", "utf8"))
+const traced = new Set()
+const runTrace = await runWith({ load, loadGo, loadPython })
+async function checkTrace(where, block, twin, tries) {
+  const key = traceKey(block)
+  traced.add(key)
+  let moments
+  try {
+    moments = await record(block, runTrace)
+  } catch (err) {
+    return bad(where, err.message)
+  }
+  if (JSON.stringify(moments) !== JSON.stringify(traces[key]))
+    return bad(where, "ran another way than saved. Run `pnpm record:traces`")
+  const { asks, watch, code } = block
+  const lines = code.src.split("\n")
+  if (asks.length < 3 || asks.length > 6)
+    bad(where, `has ${asks.length} questions, not 3 to 6`)
+  if (lines.length > 14) bad(where, `has ${lines.length} lines, not 14`)
+  if (moments.length > 40) bad(where, `runs ${moments.length} lines, not 40`)
+  if (watch.length > 4 || watch.some((w) => w.length > 14))
+    bad(where, "watches at most 4 values, with names up to 14 letters")
+  for (const line of lines)
+    if (line.replace(/\t/g, "  ").length > 40)
+      bad(where, `this line is too long for a phone: ${line.trim()}`)
+  const at = askedAt(block, moments)
+  if (at.some((n, i) => n <= (at[i - 1] ?? -1)))
+    bad(where, "asks about lines that never run, or in another order")
+  const wants = asks.map((a, i) =>
+    at[i] < 0 ? null : wantAt(block, moments[at[i]], a.value)
+  )
+  for (const [i, want] of wants.entries()) {
+    const ask = `${where} question ${i + 1}`
+    if (want === null) {
+      bad(ask, `there's no ${asks[i].value} after line ${asks[i].line}`)
+      continue
+    }
+    if (want.length > 16) bad(ask, `${want} is too long to type`)
+    if (lines[asks[i].line - 1].trim().endsWith(`= ${want}`))
+      bad(ask, "the value is right there on the line")
+    const alone = new RegExp(
+      `(?<![\\w.])${want.replace(/[^\w\s]/g, "\\$&")}(?![\\w])`
+    )
+    for (const { why } of [asks[i], twin.asks[i]])
+      if (alone.test(why)) bad(ask, `the reason says the value ${want}`)
+  }
+  if (!tries?.right?.length || !(tries.wrong?.length > 1))
+    return bad(where, "needs a right row and two wrong ones in scripts/tries")
+  const caught = new Set()
+  for (const row of [...tries.right, ...tries.wrong]) {
+    if (row.length !== asks.length)
+      bad(where, `a row in scripts/tries needs ${asks.length} values: ${row}`)
+    for (const [i, typed] of row.entries()) {
+      if (typed === null || wants[i] === null) continue
+      const is = judge(typed, wants[i], block.strict)
+      const right = tries.right.includes(row)
+      if (right !== (is === "right"))
+        bad(where, `question ${i + 1} calls ${typed} ${is}`)
+      if (!right) caught.add(i)
+    }
+  }
+  for (const i of asks.keys())
+    if (!caught.has(i))
+      bad(where, `question ${i + 1} has no wrong value in scripts/tries`)
 }
 
 // The SQL a step shows has to run, and its tables have to exist.
@@ -507,6 +581,10 @@ for (const [p, path] of english.paths.entries()) {
       if (block.kind === "sort")
         for (const b of [block, mine]) checkSort(where, b)
       if (block.kind === "load") checkLoad(where, block)
+      if (block.kind === "trace") {
+        await checkTrace(where, block, mine, TRIES[where])
+        tried.add(where)
+      }
       if (block.kind !== "write") continue
       for (const src of [
         mine.before,
@@ -656,7 +734,7 @@ const LEVELS = ["basic", "intermediate", "advanced"]
 const own = (b) => b.kind === "write" || b.kind === "essay" || b.kind === "code"
 
 // Passed by choosing, so it never carries a level.
-const picked = (b) => b.kind === "quiz" || b.kind === "sort"
+const picked = (b) => ["quiz", "sort", "trace"].includes(b.kind)
 
 for (const path of english.paths) {
   const ids = path.levels.map((l) => LEVELS.indexOf(l.id))
@@ -691,7 +769,10 @@ for (const path of english.paths) {
         "the checkpoint needs two steps in the learner's own code or words"
       )
     if (last.blocks.filter(picked).length > 2)
-      bad(at, "the checkpoint has more than two quizzes and sorting steps")
+      bad(
+        at,
+        "the checkpoint has more than two steps that aren't their own code or words"
+      )
 
     const places = level.lessons.flatMap((l) =>
       l.blocks.flatMap((b) => (b.kind === "quiz" ? [b.answer] : []))
@@ -853,6 +934,11 @@ for (const [path, code] of english.paths.flatMap((p) =>
     }
   }
 }
+
+if (!only)
+  for (const key of Object.keys(traces))
+    if (!traced.has(key))
+      bad("traces.json", `${key} isn't in a lesson. Run \`pnpm record:traces\``)
 
 // --- Progress ---
 

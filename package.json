@@ -12,6 +12,7 @@
     "check": "prettier --check \"**/*.{ts,tsx,js,jsx}\"",
     "typecheck": "tsc --noEmit",
     "check:lessons": "node scripts/check-lessons.mjs",
+    "record:traces": "node scripts/record-traces.mjs",
     "check:runner": "node scripts/check-runner.mjs",
     "check:react": "node scripts/check-react.mjs",
     "check:web": "node scripts/check-web.mjs",

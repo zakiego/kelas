@@ -74,6 +74,11 @@ function question(block: Block) {
     // Another crowd or another goal makes it another question.
     case "load":
       return JSON.stringify([block.world, block.goals, block.knobs])
+    case "trace":
+      return JSON.stringify([
+        block.code.src,
+        block.asks.map((a) => [a.line, a.round, a.value]),
+      ])
     case "hash-lab":
       return `${block.goal} ${block.word}`
     case "token-lab":

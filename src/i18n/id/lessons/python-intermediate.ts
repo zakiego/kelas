@@ -212,10 +212,14 @@ export const intermediate: Pick<
         ],
       },
       {
-        title: "Dua variabel untuk satu angka",
-        question: "Apa yang dicetak kode ini?",
-        options: ["5", "6", "Error"],
-        why: "Setelah `b = a`, dua-duanya nama untuk 5. `b + 1` membuat angka baru, yaitu 6, dan `b` jadi nama untuk angka itu. `a` tetap 5. `append` berbeda, karena yang diubah list-nya sendiri, dan kedua nama itu menunjuk ke list tersebut",
+        title: "Diubah atau diganti",
+        prompt:
+          "`b = a` memberi satu nilai dua nama. Isi nilainya untuk melihat kapan kedua nama ikut berubah",
+        asks: [
+          "`b + 1` membuat angka baru, dan cuma nama `b` yang pindah ke situ. `a` tetap di angka yang lama",
+          "`append` mengubah list-nya sendiri. `first` dan `second` adalah dua nama untuk list yang sama",
+          "`+` membuat list baru, dan cuma nama `second` yang pindah ke situ. List yang lama tidak berubah di baris ini",
+        ],
       },
       {
         title: "List sebagai nilai bawaan dipakai semua panggilan",

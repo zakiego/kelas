@@ -398,10 +398,15 @@ export const python: LessonTexts["paths"]["python"] = {
           ],
         },
         {
-          title: "Mencetak di dalam loop",
-          question: "Apa yang dicetak kode ini, satu angka per baris?",
-          options: ["6", "1, 2, dan 3", "1, 3, dan 6"],
-          why: "`print` diawali 4 spasi, jadi ada di dalam loop dan jalan di setiap putaran. Totalnya 0 + 1 = 1, lalu 1 + 2 = 3, lalu 3 + 3 = 6. Kalau `print` mulai dari tepi kiri, baris itu cuma jalan sekali setelah loop, dan yang tercetak cuma 6",
+          title: "Total yang dicetak tiap putaran",
+          prompt:
+            "Di sini `print` ada di dalam loop. Jalankan kodenya baris demi baris dan isi nilainya",
+          asks: [
+            "Sisi kanan dihitung dulu: `total` yang lama, yaitu 0, ditambah `n`",
+            "Baris ini diawali 4 spasi seperti baris di atasnya, jadi ada di dalam loop dan jalan di setiap putaran. Yang dicetak adalah nilai `total` saat itu",
+            "Nilai `total` tetap tersimpan antarputaran. Baris ini menambahkan `n` dari putaran ketiga",
+            "Loop-nya sudah selesai, tapi `n` masih ada. Isinya nilai dari putaran terakhir",
+          ],
         },
       ],
     },

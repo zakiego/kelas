@@ -219,14 +219,14 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
           ],
         },
         {
-          title: "Hitung totalnya",
+          title: "Menjumlahkan di dalam loop",
           prompt:
-            "Jumlahkan semua harga di keranjang, supaya `total` sudah benar saat dicetak",
-          cases: ["harganya 7 dan 3", "keranjangnya kosong"],
-          hints: [
-            "total mulai dari 0 dan harus bertambah di tiap harga",
-            "Datangi tiap harga dengan loop, dan ubah total di dalam loop",
-            "Di dalam loop, masukkan total ditambah harga ini kembali ke total",
+            "Kode ini menjumlahkan harga di keranjang. Jalankan baris demi baris dan isi nilainya",
+          asks: [
+            "Sisi kanan dihitung dulu: `total` yang lama ditambah `price`. Di sini `total` masih 0",
+            "Tiap putaran, `price` berisi item array berikutnya. Ini putaran kedua",
+            "`total` masih menyimpan nilai dari putaran sebelumnya. Baris ini menambahkan `price` ke situ, lalu menyimpan hasilnya",
+            "Barisnya melakukan hal yang sama tiap putaran: `total` yang lama ditambah `price` di putaran ini",
           ],
         },
         {
@@ -273,10 +273,15 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
           ],
         },
         {
-          title: "Cek pemahamanmu",
-          question: "Apa yang dicetak kode ini?",
-          options: ["Hi, name", "Hi, Budi", "greet"],
-          why: '"Budi" masuk sebagai name, jadi bagian kosongnya terisi Budi',
+          title: "Ikuti pemanggilan function",
+          prompt:
+            "`addTip` menambahkan 2 ke tagihan. Ikuti apa yang masuk ke function dan apa yang dikembalikan",
+          asks: [
+            "`amount` mendapat nilai `bill`, yaitu 10. Baris ini menambahkan 2",
+            "Function-nya selesai. Nilai yang dikembalikan menjadi nilai `addTip(bill)`, lalu disimpan di `paid`",
+            "Function tadi mengubah `amount`, bukan `bill`. Jadi sebelum baris ini `bill` masih 10, lalu ditambah 5",
+            "Baris ini mencetak kedua nilai dengan spasi di antaranya. `paid` disimpan sebelum `bill` berubah, dan setelah itu tidak ada yang mengubah `paid`",
+          ],
         },
       ],
     },

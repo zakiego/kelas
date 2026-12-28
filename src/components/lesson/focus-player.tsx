@@ -288,6 +288,8 @@ export function FocusPlayer({
                   "split:grid-rows-[auto_auto_auto_auto_1fr]",
                 // Wide enough for the cards of a sorting step to take one or two lines.
                 block.kind === "sort" && "split:max-w-4xl",
+                // The code next to its values.
+                block.kind === "trace" && "split:max-w-5xl",
                 // The design next to what happened to it.
                 block.kind === "load" && "split:max-w-5xl",
                 // The tutor's card can't be moved on a phone, so this leaves room
@@ -353,7 +355,7 @@ export function FocusPlayer({
               hidden={typing && !(stepDone && !isRead)}
               praised={stepDone && !isRead}
               canGo={canGo}
-              runKey={shown && block.kind === "write"}
+              runKey={shown && ["write", "trace"].includes(block.kind)}
               onContinue={go}
               onBack={index > 0 ? back : undefined}
             />
