@@ -104,9 +104,9 @@ export const advanced: Pick<
         options: [
           "never, karena 5 dan true tidak cocok dengan string",
           "string, karena itu type yang ada di pertanyaannya",
-          '"tea" | "cake"',
+          '`"tea" | "cake"`',
         ],
-        why: "TypeScript menanyakannya untuk tiap pilihan. `"tea"` dan `"cake"` cocok dengan `string`, jadi tetap seperti semula. `5` dan `true` tidak cocok, jadi berubah jadi `never`. Di sebuah union, `never` tidak menambah apa pun, jadi yang tersisa cuma dua teks itu. Type bawaan `Extract` juga bekerja seperti ini, dan `Exclude` kebalikannya. Union cuma dipecah kalau `T` berdiri sendiri di depan `extends`. Dengan `[T] extends [string]`, pertanyaannya diajukan sekali, untuk union yang utuh",
+        why: 'TypeScript menanyakannya untuk tiap pilihan. `"tea"` dan `"cake"` cocok dengan `string`, jadi tetap seperti semula. `5` dan `true` tidak cocok, jadi berubah jadi `never`. Di sebuah union, `never` tidak menambah apa pun, jadi yang tersisa cuma dua teks itu. Type bawaan `Extract` juga bekerja seperti ini, dan `Exclude` kebalikannya. Union cuma dipecah kalau `T` berdiri sendiri di depan `extends`. Dengan `[T] extends [string]`, pertanyaannya diajukan sekali, untuk union yang utuh',
       },
       {
         title: "Ambil satu event dari sebuah union",

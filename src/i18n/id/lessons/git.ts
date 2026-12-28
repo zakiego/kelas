@@ -103,7 +103,7 @@ export const git: LessonTexts["paths"]["git"] = {
         {
           title: "Keluarkan file dari staging area",
           prompt:
-            "Kamu terlalu cepat mengetik `git add .`, jadi cakes.txt yang baru setengah jadi ikut masuk ke staging area. Keluarkan lagi tanpa menghilangkan filenya, lalu commit harga barunya saja. `git status` memberi tahu perintah untuk mengeluarkan file",
+            "Kamu terlalu cepat mengetik `git add .`, jadi cakes.txt yang baru setengah jadi ikut masuk ke staging area. Keluarkan lagi tanpa menghilangkan filenya, lalu commit harga barunya saja. Tanyakan status-nya ke Git, dan jawabannya menyebut perintah untuk mengeluarkan file",
           goal: [
             "Halaman tentang kue hilang dari foldermu. Tekan Mulai dari awal dan coba lagi",
             "Harga baru coffee belum ada di commit",

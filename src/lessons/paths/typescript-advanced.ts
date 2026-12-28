@@ -253,10 +253,10 @@ export const advanced = defineLevel({
           options: [
             "never, because 5 and true don't fit in string",
             "string, because that's the type in the question",
-            '"tea" | "cake"',
+            '`"tea" | "cake"`',
           ],
           answer: 2,
-          why: "TypeScript asks the question for each option. `"tea"` and `"cake"` fit in `string`, so they stay what they are. `5` and `true` don't fit, so they become `never`. In a union, `never` adds nothing, so only the two texts are left. The built-in type `Extract` works like this too, and `Exclude` does the opposite. A union is only split when `T` stands alone before `extends`. With `[T] extends [string]`, TypeScript asks the question once, for the whole union",
+          why: 'TypeScript asks the question for each option. `"tea"` and `"cake"` fit in `string`, so they stay what they are. `5` and `true` don\'t fit, so they become `never`. In a union, `never` adds nothing, so only the two texts are left. The built-in type `Extract` works like this too, and `Exclude` does the opposite. A union is only split when `T` stands alone before `extends`. With `[T] extends [string]`, TypeScript asks the question once, for the whole union',
         },
         {
           kind: "write",
