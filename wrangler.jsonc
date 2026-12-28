@@ -30,6 +30,12 @@
       "name": "SYNC_LIMIT",
       "namespace_id": "1227",
       "simple": { "limit": 60, "period": 60 }
+    },
+    // What the policy would have blocked, from everybody together.
+    {
+      "name": "REPORT_LIMIT",
+      "namespace_id": "1228",
+      "simple": { "limit": 30, "period": 60 }
     }
   ],
   "routes": [{ "pattern": "kelas.zakiego.com", "custom_domain": true }]
