@@ -61,7 +61,7 @@ function RoadmapPage() {
               <Place
                 key={g.track.slug}
                 goal={g}
-                tall={!!mine}
+                layout={mine ? "column" : i < 2 ? "row" : "desktop column"}
                 className={cn(
                   !mine && (i < 2 ? "lg:col-span-3" : "lg:col-span-2")
                 )}
@@ -108,12 +108,13 @@ function Mine({ goal }: { goal: GoalStats }) {
 
 function Place({
   goal,
-  tall,
+  layout,
   className,
 }: {
   goal: GoalStats
-  // Picture above the words from the first wider screen on, not only on a desktop.
-  tall: boolean
+  // Where the picture goes on wider screens: above the words, or beside them. On a
+  // phone it's always beside them.
+  layout: "row" | "column" | "desktop column"
   className?: string
 }) {
   const t = useUi().common
@@ -122,9 +123,8 @@ function Place({
     <li
       className={cn(
         "relative flex items-center gap-4 transition-transform duration-150 ease-out active:scale-[0.98] sm:gap-6",
-        tall
-          ? "sm:flex-col sm:items-stretch sm:gap-3"
-          : "lg:flex-col lg:items-stretch lg:gap-3",
+        layout === "column" && "sm:flex-col sm:items-stretch sm:gap-3",
+        layout === "desktop column" && "lg:flex-col lg:items-stretch lg:gap-3",
         className
       )}
     >
@@ -132,9 +132,9 @@ function Place({
         slug={track.slug}
         className={cn(
           "w-32 shrink-0",
-          tall
-            ? "sm:w-full"
-            : "sm:w-48 lg:h-40 lg:w-auto lg:max-w-full lg:self-start"
+          layout === "column" ? "sm:w-full" : "sm:w-48",
+          layout === "row" && "lg:w-36 xl:w-48",
+          layout === "desktop column" && "lg:w-full lg:max-w-56"
         )}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
