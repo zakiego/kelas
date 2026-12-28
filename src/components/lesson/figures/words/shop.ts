@@ -2,12 +2,12 @@
 const en = {
   photos: {
     captions: [
-      "Every parcel is an order. It only has the number of its customer",
-      "The first one says 1, and that's Ana. The two go in a photo together",
-      "Every parcel gets one photo with its owner. Ana has two parcels, so she's in two",
-      "No parcel has number 4 on it, so there's no photo of Dewi",
+      "Each parcel is an order. The only thing it says about the customer is a number",
+      "The first parcel has number 1, and that's Ana. The two go in one photo, and that's one row of the answer",
+      "Every parcel gets one photo with its customer. Ana has two parcels, so she's in two photos",
+      "No parcel has number 4, so there's no photo of Dewi. She isn't in the answer",
     ],
-    actions: ["Find the owner", "Do the rest", "Where's Dewi"],
+    actions: ["Find the customer", "Take the other photos", "Where's Dewi"],
     alt: [
       "A bookshop. Four customers stand in a row with a number on their chest: Ana 1, Budi 2, Citra 3 and Dewi 4. On the floor is a pile of four parcels with the numbers 1, 3, 1 and 2. A tortoise in an apron holds a camera",
       "Ana waves and the first parcel is next to her. A photo of Ana with the parcel hangs on a line",
@@ -17,11 +17,11 @@ const en = {
   },
   "price-stamp": {
     captions: [
-      "Six books, each with its own price. The note says what to do",
-      "WHERE points at one book, so one price changes",
-      "The line with WHERE is gone, so every book fits. All the old prices are covered, and nobody asked if that's right",
+      "Six books, each with its own price. The query is on the note",
+      "Only the third book fits WHERE id = 3, so only its price changes, from 9 to 10",
+      "Without WHERE, every book fits. Now all six cost 10, and the old prices are gone",
     ],
-    actions: ["Do what it says", "Tear off WHERE"],
+    actions: ["Run the query", "Run it without WHERE"],
     alt: [
       "Six books on a shelf cost 8, 12, 9, 15, 12 and 7. A tortoise in an apron holds a price stamp. The note next to her says UPDATE books SET price = 10 WHERE id = 3",
       "The third book, Persuasion, has a light behind it and a new price of 10. The others still have their own price",
@@ -30,13 +30,18 @@ const en = {
   },
   drawer: {
     captions: [
-      "Ana wants a book by Thoreau. New books just go in the next free place, so they could be anywhere",
-      "Without an index, every single book has to be looked at. Even after the first hit, because there could be another Thoreau",
-      "The drawer has a card for every book, by the alphabet. So the card of Thoreau is quick to find, and it says 9",
-      "Now it's one walk, straight to place 9",
-      "A new book goes in the next free place. But its card has to go in the right spot too, so adding a book is more work",
+      "Ana wants the books by Thoreau. New books go in the next free place, so they can be anywhere",
+      "Without an index, the shop looks at all 12 books. It can't stop at the first one by Thoreau, because there could be another",
+      "The drawer has a card for every book, sorted by writer. So the card of Thoreau is easy to find, and it says 9",
+      "Now the shop goes straight to place 9, and looks at only one book",
+      "A new book by Joyce goes in the next free place, 13. But its card has to go between Hugo and Kafka, so adding a book is more work",
     ],
-    actions: ["Look for it", "Try the drawer", "Walk there", "Add a book"],
+    actions: [
+      "Look at every book",
+      "Look in the drawer",
+      "Go to place 9",
+      "Add a book",
+    ],
     alt: [
       "Two shelves with twelve books by different writers in no order, on places 1 to 12. Next to them is a cabinet with a drawer of cards. Ana asks for Thoreau, and a tortoise in an apron listens",
       "There is an eye above every one of the twelve books. The one by Thoreau, on place 9, is lit up",
@@ -47,18 +52,18 @@ const en = {
   },
   halfway: {
     captions: [
-      "Ana gives Budi 20 of her credit. A coin is 10, and together they have 60",
-      "The coins are out of her jar, and right then the power fails",
-      "The light is back. Ana has 30, Budi still has 10, and 20 is gone",
-      "Again from the start, and Ana has 50. Now as a transaction: both changes go on the board first, and nobody touches the jars",
-      "The power fails again. The board is wiped, and the jars still have 50 and 10",
-      "One more time from the start. It gets to COMMIT, and both jars change at once. Together it's still 60",
+      "Ana wants to give Budi 20 of her credit. Each coin is worth 10, and together they have 60",
+      "The 20 is out of Ana's jar. Right then the power fails, before Budi gets it",
+      "The light is back on. Ana has 30 and Budi still has 10, so 20 is gone",
+      "Again from the start, now in a transaction. The two changes are only on the board, and the jars still have 50 and 10",
+      "The power fails again, before the COMMIT. The changes on the board are gone, and the jars still have 50 and 10",
+      "Once more from the start. This time it gets to the COMMIT, and both jars change at once. Together it's still 60",
     ],
     actions: [
-      "Take the coins",
+      "Take 20 from Ana",
       "Turn the light on",
       "Start over with BEGIN",
-      "Fail again",
+      "Let the power fail",
       "Try once more",
     ],
     alt: [
@@ -72,13 +77,18 @@ const en = {
   },
   scattered: {
     captions: [
-      "An index on two columns. The cards are sorted by city, and inside a city by name",
-      "Everyone from Bandung is one piece of the drawer. Find the first card and read on",
-      "Budi from Bandung is easy too, because inside Bandung the names are in order",
-      "But everyone called Budi is spread over the whole drawer. Every card has to be looked at",
-      "Another index, with the name first, is the other way around: all the Budis are together, and the cities are spread out",
+      "Every card is one entry of the index. The cards are sorted by city, and inside each city by name",
+      "Everyone from Bandung is together. The database finds the first card and reads on from there",
+      "Budi from Bandung is easy to find too, because the names inside Bandung are sorted",
+      "But people called Budi are spread over all cities. Without a city, the database has to look at every card",
+      "This is another index, with the name first. Now all people called Budi are together, but the ones from Bandung are spread out",
     ],
-    actions: ["Find a city", "Add a name", "Only a name", "Name first"],
+    actions: [
+      "Find everyone in Bandung",
+      "Find Budi in Bandung",
+      "Find every Budi",
+      "Put the name first",
+    ],
     alt: [
       "A cabinet with eleven cards. Each has a city and a name: first four from Bandung, then Makassar, Medan and Solo. A tortoise in an apron stands on the left, and Ana on the right",
       "Ana asks for Bandung. The first four cards are lit up, right under each other",
@@ -90,18 +100,18 @@ const en = {
   "lost-update": {
     less: "1 less",
     captions: [
-      "Five books on the shelf, and the board says 5",
-      "Ana and Budi both want to sell one. They read the board at the same moment and note down 5",
-      "Ana sells one. She works out 5 minus 1 on her note, and writes 4 on the board",
-      "Budi sells one too. His note still said 5, so he also writes 4. Three books are left, and the board says 4",
-      "Start over. This time nobody notes down the stock. They only say: one less",
-      "The database takes one off, and then another one, from what's on the board at that moment. Now it's right",
+      "There are 5 books on the shelf, and the stock on the board is 5",
+      "Ana and Budi both want to sell a copy. They read the board at the same moment, and both note down 5",
+      "Ana sells a copy. On her note she works out 5 - 1 = 4, and she writes 4 on the board",
+      "Budi sells one too. His note still said 5, so he also writes 4. There are 3 books left, but the board says 4",
+      "Again from the start. This time nobody writes down a number, and both only ask the database to make it 1 less",
+      "The database takes 1 off what's on the board, twice: from 5 to 4, and from 4 to 3. Now the board is right",
     ],
     actions: [
       "Read the board",
       "Ana sells",
       "Budi sells",
-      "Say one less",
+      "Start over with 1 less",
       "Sell both",
     ],
     alt: [
@@ -118,14 +128,20 @@ const en = {
     sees: ["Budi is here", "Ana is here"],
     nobody: "Nobody else here",
     captions: [
-      "The shop has one rule: someone always stays. Ana and Budi both want to go home",
-      "They look at the same moment, and both see that the other one is there. So both may go",
-      "They both leave, and Citra finds an empty shop. Each of them was right about what they saw",
-      "Start over, with Serializable. It has to end as if they went one after the other. Ana looks, and goes",
-      "Now the database refuses Budi, because what he saw is too old. Ana isn't here anymore",
-      "He looks again and sees that he's the only one, so he stays. The rule holds",
+      "The shop has a rule: someone always stays. Ana and Budi both want to go home",
+      "They check at the same moment. Ana sees Budi and Budi sees Ana, so both think they can go",
+      "Both leave, and Citra finds an empty shop. What each of them saw was right, but the rule is broken",
+      "Again from the start, now with Serializable. The result has to be the same as when they go one after the other. Ana checks, and goes first",
+      "Budi wants to go too, but the database refuses. He decided with what he saw before, and Ana isn't there anymore",
+      "Budi checks again, and sees that nobody else is there. So he stays, and the rule is kept",
     ],
-    actions: ["Both look", "Both go", "One by one", "Now Budi", "What happens"],
+    actions: [
+      "Both check",
+      "Both leave",
+      "Use Serializable",
+      "Budi wants to go too",
+      "Budi checks again",
+    ],
     alt: [
       "A shop with a door on the left and on the right. A sign says someone always stays. Ana and Budi stand next to each other in the middle",
       "Above Ana it says Budi is here, above Budi it says Ana is here",
@@ -140,12 +156,12 @@ const en = {
 const id: typeof en = {
   photos: {
     captions: [
-      "Satu paket adalah satu pesanan. Di paketnya cuma ada nomor pelanggan",
-      "Yang pertama bernomor 1, dan itu Ana. Keduanya difoto bersama",
-      "Setiap paket dapat satu foto bersama pemiliknya. Ana punya dua paket, jadi dia ada di dua foto",
-      "Tidak ada paket yang bernomor 4, jadi tidak ada foto Dewi",
+      "Setiap paket adalah satu pesanan. Yang tertulis tentang pelanggannya cuma sebuah nomor",
+      "Paket pertama bernomor 1, dan itu Ana. Keduanya masuk satu foto, dan itu satu baris di hasilnya",
+      "Setiap paket mendapat satu foto bersama pelanggannya. Ana punya dua paket, jadi dia ada di dua foto",
+      "Tidak ada paket bernomor 4, jadi tidak ada foto Dewi. Dia tidak muncul di hasilnya",
     ],
-    actions: ["Cari pemiliknya", "Lanjutkan sisanya", "Dewi di mana"],
+    actions: ["Cari pelanggannya", "Ambil foto yang lain", "Dewi di mana"],
     alt: [
       "Sebuah toko buku. Empat pelanggan berdiri berjajar dengan nomor di dada: Ana 1, Budi 2, Citra 3, dan Dewi 4. Di lantai ada tumpukan empat paket bernomor 1, 3, 1, dan 2. Seekor kura-kura bercelemek memegang kamera",
       "Ana melambaikan tangan dan paket pertama ada di sebelahnya. Foto Ana dengan paket itu tergantung di tali",
@@ -155,11 +171,11 @@ const id: typeof en = {
   },
   "price-stamp": {
     captions: [
-      "Enam buku, masing-masing punya harga sendiri. Kertas itu berisi perintahnya",
-      "WHERE menunjuk satu buku, jadi satu harga yang berubah",
-      "Baris WHERE-nya hilang, jadi semua buku cocok. Semua harga lama tertutup, dan tidak ada yang bertanya apakah itu benar",
+      "Enam buku, masing-masing dengan harganya sendiri. Query-nya tertulis di kertas",
+      "Cuma buku ketiga yang cocok dengan WHERE id = 3, jadi cuma harganya yang berubah, dari 9 jadi 10",
+      "Tanpa WHERE, semua buku cocok. Sekarang keenamnya berharga 10, dan harga lamanya hilang",
     ],
-    actions: ["Kerjakan", "Sobek WHERE-nya"],
+    actions: ["Jalankan query-nya", "Jalankan tanpa WHERE"],
     alt: [
       "Enam buku di rak berharga 8, 12, 9, 15, 12, dan 7. Seekor kura-kura bercelemek memegang stempel harga. Kertas di sebelahnya bertuliskan UPDATE books SET price = 10 WHERE id = 3",
       "Buku ketiga, Persuasion, disorot cahaya dan punya harga baru 10. Yang lain masih dengan harganya sendiri",
@@ -169,12 +185,17 @@ const id: typeof en = {
   drawer: {
     captions: [
       "Ana mencari buku karya Thoreau. Buku baru ditaruh di tempat kosong berikutnya, jadi letaknya bisa di mana saja",
-      "Tanpa index, semua buku harus dilihat satu per satu. Setelah ketemu pun lanjut, karena bisa saja ada Thoreau lain",
-      "Laci ini punya satu kartu untuk setiap buku, urut abjad. Jadi kartu Thoreau cepat ketemu, dan tulisannya 9",
-      "Sekarang cukup sekali jalan, langsung ke tempat 9",
-      "Buku baru ditaruh di tempat kosong berikutnya. Tapi kartunya harus diselipkan di tempat yang tepat juga, jadi menambah buku lebih repot",
+      "Tanpa index, ke-12 buku harus dilihat semua. Setelah ketemu satu buku Thoreau pun belum boleh berhenti, karena bisa saja ada yang lain",
+      "Lacinya punya satu kartu untuk setiap buku, diurutkan menurut penulis. Jadi kartu Thoreau gampang dicari, dan tulisannya 9",
+      "Sekarang bisa langsung ke tempat 9, dan cuma satu buku yang dilihat",
+      "Buku baru karya Joyce ditaruh di tempat kosong berikutnya, nomor 13. Tapi kartunya harus masuk di antara Hugo dan Kafka, jadi menambah buku butuh lebih banyak kerja",
     ],
-    actions: ["Cari bukunya", "Coba lacinya", "Jalan ke sana", "Tambah buku"],
+    actions: [
+      "Lihat semua buku",
+      "Lihat di laci",
+      "Ke tempat 9",
+      "Tambah buku",
+    ],
     alt: [
       "Dua rak berisi dua belas buku dari penulis yang berbeda tanpa urutan, di tempat 1 sampai 12. Di sebelahnya ada lemari dengan laci kartu. Ana menanyakan Thoreau, dan seekor kura-kura bercelemek mendengarkan",
       "Ada gambar mata di atas kedua belas buku. Buku Thoreau, di tempat 9, disorot cahaya",
@@ -185,18 +206,18 @@ const id: typeof en = {
   },
   halfway: {
     captions: [
-      "Ana memberi Budi 20 dari kreditnya. Satu koin nilainya 10, dan total mereka 60",
-      "Koinnya sudah diambil dari stoples Ana, dan tepat saat itu listrik mati",
-      "Lampu menyala lagi. Ana punya 30, Budi tetap 10, dan 20 hilang",
-      "Ulang dari awal, dan Ana punya 50 lagi. Sekarang pakai transaction: kedua perubahan ditulis dulu di papan, dan stoplesnya belum disentuh",
-      "Listrik mati lagi. Papannya terhapus, dan isi stoplesnya tetap 50 dan 10",
-      "Sekali lagi dari awal. Kali ini sampai ke COMMIT, dan kedua stoples berubah sekaligus. Totalnya tetap 60",
+      "Ana mau memberi Budi 20 dari saldonya. Satu koin nilainya 10, dan kalau dijumlahkan mereka punya 60",
+      "20 sudah diambil dari stoples Ana. Tepat saat itu listrik mati, sebelum Budi menerimanya",
+      "Lampunya menyala lagi. Ana punya 30 dan Budi tetap 10, jadi 20 hilang",
+      "Ulang dari awal, sekarang di dalam transaction. Kedua perubahannya baru ditulis di papan, dan isi stoplesnya tetap 50 dan 10",
+      "Listrik mati lagi, sebelum COMMIT. Perubahan di papan hilang, dan isi stoplesnya tetap 50 dan 10",
+      "Sekali lagi dari awal. Kali ini sampai ke COMMIT, dan kedua stoples berubah sekaligus. Kalau dijumlahkan tetap 60",
     ],
     actions: [
-      "Ambil koinnya",
+      "Ambil 20 dari Ana",
       "Nyalakan lampu",
       "Ulangi dengan BEGIN",
-      "Matikan lagi",
+      "Matikan listriknya",
       "Coba sekali lagi",
     ],
     alt: [
@@ -210,13 +231,18 @@ const id: typeof en = {
   },
   scattered: {
     captions: [
-      "Index dengan dua kolom. Kartunya diurutkan menurut kota, dan di dalam satu kota menurut nama",
-      "Semua orang Bandung ada di satu bagian laci. Temukan kartu pertamanya, lalu baca terus",
-      "Budi dari Bandung juga gampang, karena di dalam Bandung namanya sudah urut",
-      "Tapi semua yang bernama Budi tersebar di seluruh laci. Setiap kartu harus dilihat",
-      "Index lain, dengan nama duluan, jadinya terbalik: semua Budi berkumpul, dan kotanya yang tersebar",
+      "Setiap kartu adalah satu isi index. Kartunya diurutkan menurut kota, dan di dalam setiap kota menurut nama",
+      "Semua orang dari Bandung berkumpul. Database mencari kartu pertamanya, lalu lanjut membaca dari situ",
+      "Budi dari Bandung juga gampang dicari, karena nama-nama di dalam Bandung sudah terurut",
+      "Tapi orang bernama Budi tersebar di semua kota. Tanpa kota, database harus melihat setiap kartu",
+      "Ini index lain, dengan nama duluan. Sekarang semua orang bernama Budi berkumpul, tapi yang dari Bandung tersebar",
     ],
-    actions: ["Cari kota", "Tambah nama", "Nama saja", "Nama duluan"],
+    actions: [
+      "Cari semua di Bandung",
+      "Cari Budi di Bandung",
+      "Cari semua Budi",
+      "Taruh nama duluan",
+    ],
     alt: [
       "Lemari berisi sebelas kartu. Masing-masing berisi kota dan nama: empat dari Bandung dulu, lalu Makassar, Medan, dan Solo. Seekor kura-kura bercelemek berdiri di kiri, dan Ana di kanan",
       "Ana menanyakan Bandung. Empat kartu pertama menyala, tepat berurutan",
@@ -228,18 +254,18 @@ const id: typeof en = {
   "lost-update": {
     less: "kurang 1",
     captions: [
-      "Ada lima buku di rak, dan papannya bilang 5",
-      "Ana dan Budi sama-sama mau menjual satu. Mereka membaca papan di saat yang sama dan mencatat 5",
-      "Ana menjual satu. Dia menghitung 5 dikurangi 1 di catatannya, lalu menulis 4 di papan",
-      "Budi juga menjual satu. Di catatannya masih 5, jadi dia menulis 4 juga. Sisa bukunya tiga, tapi papannya bilang 4",
-      "Ulang dari awal. Kali ini tidak ada yang mencatat stoknya. Mereka cuma bilang: kurangi satu",
-      "Database mengurangi satu, lalu satu lagi, dari angka yang ada di papan saat itu. Sekarang benar",
+      "Ada 5 buku di rak, dan stok di papan juga 5",
+      "Ana dan Budi sama-sama mau menjual satu eksemplar. Mereka membaca papannya di saat yang sama, dan dua-duanya mencatat 5",
+      "Ana menjual satu eksemplar. Di catatannya dia menghitung 5 - 1 = 4, lalu menulis 4 di papan",
+      "Budi juga menjual satu. Di catatannya masih 5, jadi dia juga menulis 4. Sisa bukunya 3, tapi di papan tertulis 4",
+      "Ulang dari awal. Kali ini tidak ada yang menulis angka, dan dua-duanya cuma meminta database menguranginya 1",
+      "Database mengurangi angka di papan dua kali: dari 5 jadi 4, lalu dari 4 jadi 3. Sekarang papannya benar",
     ],
     actions: [
       "Baca papannya",
       "Ana menjual",
       "Budi menjual",
-      "Bilang kurangi satu",
+      "Ulangi dengan kurang 1",
       "Jual dua-duanya",
     ],
     alt: [
@@ -256,19 +282,19 @@ const id: typeof en = {
     sees: ["Ada Budi", "Ada Ana"],
     nobody: "Tinggal aku",
     captions: [
-      "Toko ini punya satu aturan: harus selalu ada yang jaga. Ana dan Budi sama-sama mau pulang",
-      "Mereka mengecek di saat yang sama, dan sama-sama melihat yang satunya ada. Jadi dua-duanya boleh pulang",
-      "Mereka berdua pergi, dan Citra menemukan toko yang kosong. Padahal yang mereka lihat masing-masing benar",
-      "Ulang dari awal, dengan Serializable. Hasilnya harus sama seperti kalau mereka pergi bergantian. Ana mengecek, lalu pulang",
-      "Sekarang database menolak Budi, karena yang dia lihat tadi sudah basi. Ana sudah tidak ada",
-      "Dia mengecek lagi dan melihat tinggal dia sendiri, jadi dia tetap di sini. Aturannya terjaga",
+      "Toko ini punya aturan: harus selalu ada yang jaga. Ana dan Budi sama-sama mau pulang",
+      "Mereka mengecek di saat yang sama. Ana melihat Budi dan Budi melihat Ana, jadi dua-duanya mengira boleh pulang",
+      "Dua-duanya pulang, dan Citra menemukan toko yang kosong. Yang mereka lihat masing-masing benar, tapi aturannya dilanggar",
+      "Ulang dari awal, sekarang dengan Serializable. Hasilnya harus sama seperti kalau mereka pulang bergantian. Ana mengecek, lalu pulang duluan",
+      "Budi juga mau pulang, tapi database menolak. Keputusannya dari yang dia lihat tadi, padahal Ana sudah tidak ada",
+      "Budi mengecek lagi, dan melihat tidak ada orang lain. Jadi dia tetap di toko, dan aturannya terpenuhi",
     ],
     actions: [
       "Dua-duanya mengecek",
       "Dua-duanya pulang",
-      "Satu per satu",
-      "Sekarang Budi",
-      "Lihat hasilnya",
+      "Pakai Serializable",
+      "Budi juga mau pulang",
+      "Budi mengecek lagi",
     ],
     alt: [
       "Sebuah toko dengan pintu di kiri dan di kanan. Papannya bertuliskan harus ada yang jaga. Ana dan Budi berdiri bersebelahan di tengah",
