@@ -8,203 +8,207 @@ export const intermediate: Pick<
   Slug
 > = {
   "list-in-one-line": {
-    title: "List dalam satu baris",
-    summary: "Ringkas loop yang mengisi list jadi satu baris",
+    title: "List comprehension",
+    summary: "Membuat list baru dari list lama, dalam satu baris",
     blocks: [
       {
-        title: "Loop-nya pindah ke dalam",
-        body: "Kamu sering membuat list baru dari list lama: mulai kosong, loop, append. Python punya cara singkatnya, namanya list comprehension. Bacanya mulai dari `for`: untuk tiap price di `prices`, masukkan `price * 2` ke list baru. List lamanya tidak berubah. Dengan `if` di ujung, cuma sebagian isi yang masuk.",
+        title: "List comprehension membuat list dalam satu baris",
+        body: "Kamu sering membuat list baru dari list lama. Mulainya dari list kosong, lalu list lama ditelusuri dengan loop, dan di setiap putaran satu nilai baru ditambahkan dengan append. Python punya cara yang lebih singkat, namanya list comprehension.\n\nSemuanya ditulis di dalam kurung siku. `price * 2` ditulis duluan: itu nilai yang masuk ke list baru. Setelah itu loop-nya, `for price in prices`. Jadi 3, 8, dan 5 menjadi 6, 16, dan 10. List lamanya tidak berubah.\n\nDengan `if` di ujung, cuma sebagian isinya yang masuk ke list baru. `cheap` berisi harga yang memenuhi `p < 6`, jadi 8 tidak ikut.",
         code: "prices = [3, 8, 5]\n\n# cara panjang\ndoubled = []\nfor price in prices:\n    doubled.append(price * 2)\n\n# sama saja, dalam satu baris\ndoubled = [price * 2 for price in prices]\nprint(doubled) # [6, 16, 10]\n\ncheap = [p for p in prices if p < 6]\nprint(cheap) # [3, 5]",
       },
       {
-        title: "Kartu nama untuk tamu",
+        title: "Buat tanda nama untuk setiap tamu",
         prompt:
-          "Tiap tamu dapat kartu nama berisi sapaan. Buat list `badges` dari `guests`, dalam satu baris",
+          "Setiap tamu dapat tanda nama berisi sapaan, seperti `Hi Ana`. Buat list `badges` dari nama-nama di `guests`, dengan urutan yang sama. Pakai list comprehension",
         needs:
-          "Isi list-nya sudah benar. Sekarang tulis jadi satu baris, dengan loop di dalam kurung siku",
+          "Isi list-nya sudah benar. Sekarang tulis dalam satu baris, dengan loop di dalam kurung siku",
         cases: ["yang datang cuma Dodi"],
         hints: [
-          "Yang masuk sebuah nama, yang keluar teks yang sedikit lebih panjang",
-          "Di dalam kurung siku, tulis dulu apa yang mau masuk ke list baru, baru loop-nya",
-          "Tulis badges = [ ], dan di dalamnya f-string dengan bagian kosong untuk name, lalu for name in guests",
+          "Untuk setiap nama di list lama, ada satu teks yang masuk ke list baru",
+          "Di dalam kurung siku, tulis dulu nilai yang masuk ke list baru, lalu loop-nya",
+          "Isi badges dengan sepasang kurung siku. Di dalamnya ada f-string dengan Hi dan namanya, lalu for name in guests",
         ],
       },
       {
-        title: "Di depan atau di belakang",
-        question: "Apa yang dicetak kode ini?",
+        title: "Perbandingan di depan",
+        question:
+          "Di sini perbandingannya ditulis sebelum `for`. Apa yang dicetak kode ini?",
         options: ["[4, 19]", "[True, True, False]", "[False, False, True]"],
-        why: "Yang ditulis di depan for itulah yang masuk ke list, dan di sini isinya jawaban dari sebuah syarat. Kalau mau umurnya sendiri, syaratnya ditulis di belakang, setelah if",
+        why: "Yang ditulis sebelum `for` itulah yang masuk ke list baru. Di sini itu hasil dari `age > 3`, jadi kamu mendapat `True` untuk 4, `True` untuk 19, dan `False` untuk 2. Kalau yang kamu mau umurnya, tulis `[age for age in ages if age > 3]`",
       },
       {
-        title: "Lari jauh dalam meter",
+        title: "Simpan lari yang jauh, dalam meter",
         prompt:
-          "`runs` ditulis dalam kilometer. Buat `far`, isinya cuma lari yang lebih dari 5 kilometer, masing-masing dalam meter",
+          "`runs` berisi jarak setiap lari dalam kilometer. Buat list `far` yang isinya cuma lari lebih dari 5 kilometer, dan ubah jaraknya jadi meter. Tulis sebagai satu list comprehension",
         cases: [
-          "tidak ada yang lari jauh",
-          "lari pertama justru yang paling jauh",
+          "tidak ada lari yang lebih dari 5 kilometer",
+          "lari pertama yang paling jauh",
         ],
         hints: [
-          "Ada dua hal yang terjadi pada tiap lari: ikut masuk atau tidak, dan berubah jadi apa?",
-          "Perubahannya ditulis di depan for, dan syaratnya setelah if di ujung. Syarat itu masih melihat kilometer",
-          "Isinya run * 1000, lalu for run in runs, lalu if run > 5, semuanya di dalam kurung siku",
+          "Ada dua hal yang harus terjadi: sebagian lari tidak ikut, dan sisanya diubah jadi meter",
+          "Nilai untuk list baru ditulis sebelum for, dan syaratnya setelah if di ujung. Di syarat itu, run masih dalam kilometer",
+          "Di dalam kurung siku ada run * 1000, lalu for run in runs, lalu if dengan run > 5",
         ],
       },
       {
-        title: "Kapan loop lebih cocok",
-        question: "Masing-masing ini lebih enak ditulis dengan apa?",
+        title: "Pilih comprehension atau loop",
+        question: "Cara menulis mana yang cocok untuk setiap tugas ini?",
         groups: ["Comprehension", "Loop biasa"],
         items: [
           {
             text: "Mencetak sapaan untuk tiap tamu",
-            why: "Di sini ada yang dikerjakan, tapi tidak ada yang dibuat. Sisanya malah list penuh None",
+            why: "Kamu cuma mau sesuatu tampil di layar. List baru tidak dibutuhkan, dan isinya cuma akan penuh None",
           },
           {
-            text: "Mengambil alamat email tiap user dari list berisi dictionary",
-            why: "Satu nilai baru untuk tiap user, urutannya sama, dan semuanya jadi sebuah list",
+            text: "Mengambil alamat email setiap user, dari list berisi dictionary",
+            why: "Setiap user memberi satu nilai, dan semua nilai itu bersama-sama jadi list baru yang kamu mau",
           },
           {
-            text: "Mencoba password satu per satu, lalu berhenti di yang pertama cocok",
-            why: "Di sini kamu berhenti di tengah jalan, sedangkan list di dalam kurung siku selalu menelusuri semuanya",
+            text: "Mencoba password satu per satu, dan berhenti di yang pertama cocok",
+            why: "Kamu harus berhenti di tengah. Cara satu baris selalu menelusuri seluruh list",
           },
           {
-            text: "Menyimpan cuma nama yang lebih dari lima huruf",
-            why: "Isinya tidak berubah, dan satu syarat menentukan siapa yang ikut",
+            text: "Menyimpan nama yang lebih dari lima huruf saja",
+            why: "Kamu mau list baru dengan sebagian nilai lama, dan satu syarat menentukan yang mana",
           },
           {
-            text: "Mengikuti saldo rekening melewati seratus pembayaran",
-            why: "Tiap putaran butuh hasil dari putaran sebelumnya",
+            text: "Menghitung saldo rekening setelah setiap pembayaran, sampai seratus pembayaran",
+            why: "Setiap saldo baru bergantung pada saldo sebelumnya, jadi setiap putaran butuh hasil dari putaran yang tadi",
           },
         ],
-        hint: "Apakah tiap isi berubah jadi paling banyak satu nilai di list baru, tanpa melihat isi yang lain?",
+        hint: "Apakah kamu mau list baru, dengan setiap nilainya berasal dari satu isi saja, tanpa melihat isi yang lain?",
       },
     ],
   },
   "two-at-once": {
-    title: "Dua sekaligus",
-    summary: "Telusuri pasangan nilai dan kembalikan dua jawaban",
+    title: "Tuple dan pasangan nilai",
+    summary:
+      "Memberi nama ke dua nilai sekaligus, dan mengembalikan dua nilai dari function",
     blocks: [
       {
-        title: "Nilai yang selalu bareng",
-        body: "Tuple itu beberapa nilai yang satu paket, dipisah koma. Mirip list, tapi tidak bisa diubah. Tulis nama sebanyak nilainya, dan paketnya terbuka. Ini disebut unpacking, dan `for` juga bisa: `.items()` memberi tiap key bersama nilainya, dan `zip` berjalan di dua list secara berdampingan.",
+        title: "Unpacking memberi nama ke setiap nilai di tuple",
+        body: "Tuple adalah beberapa nilai yang jadi satu, dipisahkan koma, misalnya `(3, 7)`. Mirip list, tapi isinya tidak bisa diubah setelah dibuat.\n\n`row, seat = spot` memberi nama ke setiap nilai di tuple itu: `row` isinya 3 dan `seat` isinya 7. Ini namanya unpacking, dan jumlah namanya harus sama dengan jumlah nilainya.\n\nLoop `for` juga bisa melakukan unpacking. `stock.items()` memberi key dan nilai dari setiap data di dictionary, jadi setiap putaran punya `name` dan `left`. `zip(names, ages)` menelusuri dua list bersamaan: pertama kedua nilai pertama, lalu kedua nilai kedua. Jadi Ana berpasangan dengan 31, dan Budi dengan 28.",
         code: 'spot = (3, 7)\nrow, seat = spot\nprint(seat) # 7\n\nstock = {"tea": 4, "milk": 0}\nfor name, left in stock.items():\n    print(name, left) # tea 4, lalu milk 0\n\nnames = ["Ana", "Budi"]\nages = [31, 28]\nfor name, age in zip(names, ages):\n    print(name, age) # Ana 31, lalu Budi 28',
       },
       {
-        title: "Apa yang harus dibeli lagi",
+        title: "Cari barang yang hampir habis",
         prompt:
-          "Cetak nama tiap barang yang sisanya kurang dari 3, masing-masing di barisnya sendiri",
-        cases: ["semua barang sisa pas 3", "cuma gelas yang hampir habis"],
+          "`stock` berisi sisa setiap barang. Cetak nama setiap barang yang sisanya kurang dari 3, masing-masing di barisnya sendiri. Pas 3 masih cukup",
+        cases: ["semua barang sisanya pas 3", "cuma gelas yang hampir habis"],
         hints: [
-          "Angkanya untuk memutuskan, namanya untuk dicetak",
-          "Di bacaan tadi, .items() memberi keduanya sekaligus, dan for punya nama untuk masing-masing",
-          "Tulis for name, left in stock.items(), lalu if untuk left, dan cetak name di dalamnya",
+          "Kamu butuh angkanya untuk syarat, dan namanya untuk dicetak",
+          "Di bacaan tadi, .items() memberi key dan nilainya sekaligus ke loop. for-nya punya nama untuk masing-masing",
+          "Buat loop dengan for name, left in stock.items(). Kalau left kurang dari 3, cetak name",
         ],
       },
       {
-        title: "Meleset berapa",
+        title: "Bandingkan tebakan dengan harga asli",
         prompt:
-          "Slot demi slot, `guesses` berpasangan dengan `real`. Buat list `misses`, isinya tiap tebakan dikurangi harga aslinya",
-        cases: ["ada tebakan yang pas"],
+          "Tebakan pertama berpasangan dengan harga asli pertama, tebakan kedua dengan harga kedua, dan seterusnya. Buat list `misses` yang berisi selisih setiap pasangan: tebakan dikurangi harga asli",
+        cases: ["satu tebakan tepat"],
         hints: [
-          "Kamu butuh isi pertama dari kedua list, lalu isi kedua dari keduanya, dan seterusnya",
-          "zip memberimu sepasang nilai untuk tiap slot, dan kedua bagiannya bisa kamu beri nama",
-          "Di dalam kurung siku: g - r, lalu for g, r in zip(guesses, real)",
+          "Kamu butuh tebakan pertama dengan harga pertama, lalu tebakan kedua dengan harga kedua",
+          "zip memberimu pasangan itu. Setiap pasangan bisa diberi dua nama, juga di dalam list comprehension",
+          "Di dalam kurung siku ada g - r, lalu for g, r in zip dengan kedua list itu",
         ],
       },
       {
-        title: "Satu list lebih panjang",
+        title: "Pakai zip untuk list yang panjangnya beda",
         question:
-          "Ada tiga nama, tapi cuma dua umur. Berapa kali loop-nya berjalan?",
+          "`names` punya tiga nilai dan `ages` cuma dua. Loop-nya berputar berapa kali?",
         options: [
           "Tidak sama sekali, ini error",
           "Tiga kali, dan umur Citra jadi None",
           "Dua kali, dan Citra tidak ikut",
         ],
-        why: "zip berhenti di ujung list yang paling pendek, dan tidak bilang apa-apa. zip(names, ages, strict=True) membuatnya jadi error, dan itu lebih aman kalau panjangnya memang harus sama",
+        why: "`zip` berhenti kalau list yang paling pendek sudah habis. Setelah dua putaran tidak ada umur lagi, jadi Citra tidak pernah muncul, dan tidak ada peringatan. Kalau panjang kedua list harusnya sama, tulis `zip(names, ages, strict=True)`. Dengan itu, panjang yang berbeda jadi error",
       },
       {
-        title: "Dua jawaban dari satu function",
+        title: "Kembalikan harga terendah dan tertinggi",
         prompt:
-          "`min` memberi nilai terkecil dari sebuah list dan `max` yang terbesar. Tulis isi `ends`, supaya baris-baris terakhir dapat keduanya",
+          "`min` memberi nilai terkecil di sebuah list, dan `max` yang terbesar. Tulis isi `ends`. Function ini menerima list harga, lalu mengembalikan yang terendah dan yang tertinggi, dengan urutan itu",
         cases: ["harganya cuma satu"],
         hints: [
-          "Baris di bawahnya membuka hasilnya jadi dua nama. Jadi apa yang harus dikembalikan?",
-          "Function berhenti di return pertama, jadi kedua nilai harus ada di return yang sama",
-          "Cukup satu return, isinya yang terkecil, koma, lalu yang terbesar",
+          "Baris yang memanggil ends memberi dua nama ke hasilnya. Jadi hasilnya harus berisi berapa nilai?",
+          "Function berhenti di return pertama, jadi kedua nilai harus ditulis setelah return yang sama",
+          "Tulis return, lalu harga terkecil, koma, dan harga terbesar",
         ],
       },
     ],
   },
   "named-arguments": {
-    title: "Sebut namanya",
-    summary: "Beri nama ke nilai saat memanggil function",
+    title: "Keyword argument dan nilai bawaan",
+    summary:
+      "Memberi nama ke nilai saat memanggil function, dan tidak menulis nilai yang tetap sama",
     blocks: [
       {
-        title: "True di sini artinya apa",
-        body: '`book("Ana", 2, True)` memang jalan, tapi tidak ada yang tahu `True` itu untuk apa. Jadi sebutkan: `window=True`. Nilai yang punya nama ditulis belakangan, urutannya bebas. Di baris `def`, parameter juga bisa diberi nilai bawaan, jadi boleh tidak diisi. Alat machine learning punya puluhan, dan orang cuma menulis yang mereka ubah.',
+        title: "Sebut nama parameter untuk sebuah nilai",
+        body: 'Nilai yang kamu berikan ke function disebut argument. Di `book("Ana", 2, True)`, tidak kelihatan `True` itu untuk apa. Kamu bisa menulis nama parameternya juga, `window=True`, dan ini disebut keyword argument. Letaknya setelah nilai yang tanpa nama, dan urutannya bebas.\n\nDi baris `def`, parameter bisa diberi nilai bawaan (default), yaitu nilai yang dipakai kalau tidak diisi saat memanggil. Di kode di bawah, `people` itu 2 dan `window` itu `False`, kecuali kamu mengisinya. Jadi `book("Ana")` mencetak `Ana 2 False`.\n\n`book("Citra", window=True)` cuma mengubah jendelanya. Alat machine learning sering punya puluhan pengaturan, dan di sana kamu cuma menulis yang mau diubah.',
       },
       {
-        title: "Kopi seperti biasa",
+        title: "Isi nilai bawaan untuk pesanan kopi",
         prompt:
-          "Kebanyakan orang mau satu shot dan tanpa gula, jadi mereka tidak perlu menyebutnya. Tulis baris pertama `coffee`, supaya ketiga panggilannya jalan",
-        cases: ["ada yang menyebut ketiganya dengan urutan lain"],
+          "Tulis baris pertama function `coffee`. Parameternya `size`, `shots`, dan `sugar`. Kebanyakan orang mau 1 shot tanpa gula, jadi itu yang mereka dapat kalau tidak menyebut apa-apa. Ukurannya harus selalu diisi",
+        cases: ["ada yang menyebut nama ketiganya dengan urutan lain"],
         hints: [
-          "Baris print memakai tiga nama. Mana yang selalu diisi di tiap panggilan?",
-          "Nilai bawaan ditulis di baris def, pakai tanda sama dengan tepat setelah namanya",
-          "Mulai dengan def coffee(size, lalu beri shots nilai bawaan 1 dan sugar nilai bawaan False. Akhiri dengan titik dua",
+          "Lihat ketiga panggilannya. Parameter mana yang selalu diisi?",
+          "Nilai bawaan ditulis di baris def, dengan tanda sama dengan tepat setelah nama parameternya",
+          "Mulai dengan def coffee(size, lalu beri shots nilai bawaan 1 dan sugar nilai bawaan False. Barisnya diakhiri titik dua",
         ],
       },
       {
-        title: "Cukup tandai mendesak",
+        title: "Ubah satu pengaturan saja",
         prompt:
-          "Kirim teks `Server is down` ke tim sebagai pesan mendesak, dan biarkan pengaturan lain seperti adanya. Orang yang membaca kodemu harus bisa melihat apa yang dinyalakan",
+          "Panggil `send` dengan teks `Server is down`, dan tandai sebagai mendesak. Biarkan pengaturan lain memakai nilai bawaannya, dan tulis panggilannya supaya pembaca tahu apa yang kamu nyalakan",
         needs:
-          "Ini jalan, tapi pembaca tidak tahu True itu untuk apa. Sebut namanya, dan jangan tulis yang tidak berubah",
+          "Ini jalan, tapi pembaca tidak tahu True itu untuk apa. Tulis juga nama pengaturannya, dan jangan tulis pengaturan yang tidak berubah",
         hints: [
-          "Dari empat pengaturan, cuma dua yang perlu kamu isi",
-          "Tanpa nama, nilai kedua akan masuk ke to. Padahal yang itu mau kamu lewati",
-          "Panggil send dengan teksnya, lalu setelah koma urgent=True",
+          "Lihat baris def-nya. Parameter mana yang nilai bawaannya sudah sesuai?",
+          "Tanpa nama, nilai keduamu akan masuk ke parameter to. Jadi bagaimana cara menyebut parameter yang kamu maksud?",
+          "Panggil send dengan teksnya, lalu koma, lalu urgent dengan nilai True",
         ],
       },
       {
-        title: "Panggilan yang error",
-        question: "Mana dari panggilan ini yang error?",
+        title: "Cari panggilan yang error",
+        question: "Panggilan mana yang menghasilkan error?",
         options: [
           'trip("Solo", hotel=True)',
           'trip(days=2, city="Solo")',
           'trip(days=5, "Solo")',
         ],
-        why: "Nilai tanpa nama dibaca dari urutannya, jadi harus ditulis duluan. Setelah ada nilai yang pakai nama, Python tidak bisa tahu lagi urutan berikutnya yang mana",
+        why: 'Nilai tanpa nama dimasukkan Python ke parameternya dari kiri ke kanan, jadi harus ditulis duluan. Di `trip(days=5, "Solo")` nilai tanpa nama ada setelah nilai yang punya nama, dan itu tidak boleh. Di panggilan kedua semua nilainya punya nama, jadi urutannya bebas',
       },
       {
-        title: "Baca kode orang lain",
+        title: "Baca sebaris kode machine learning",
         question:
-          "Baris ini dari sebuah program machine learning. Alatnya punya lebih dari sepuluh pengaturan. Apa yang bisa kamu tahu dari baris ini?",
+          "Baris ini membuat sebuah model machine learning. Alatnya punya lebih dari sepuluh pengaturan, dan cuma dua yang ditulis di sini. Apa artinya?",
         options: [
           "Kebanyakan pengaturannya belum diisi, jadi belum bisa jalan",
           "Semua pengaturan lain memakai nilai bawaannya",
           "max_depth harus ditulis pertama, karena paling penting",
         ],
-        why: "Semua pengaturan punya nilai bawaan, jadi yang tertulis cuma yang sengaja dipilih orang. Kalau pakai nama, urutannya tidak berarti apa-apa",
+        why: "Semua pengaturan alat ini punya nilai bawaan, jadi yang tertulis cuma yang sengaja dipilih orang. Programnya tetap jalan tanpa yang lain. Dan karena kedua nilainya punya nama, tidak masalah mana yang ditulis duluan",
       },
     ],
   },
   "two-tags": {
-    title: "Dua label di satu list",
-    summary: "Cari tahu kenapa sebuah list berubah sendiri",
+    title: "Dua variabel untuk satu list",
+    summary:
+      "Mencari tahu kenapa sebuah list bisa berubah padahal tidak kamu sentuh",
     blocks: [
       {
-        title: "Label baru bukan list baru",
-        body: "Variabel itu label nama. `b = a` menempelkan label kedua di list yang sama, bukan membuat list baru. Jadi yang kamu tambahkan lewat `b` juga ada di `a`. `a.copy()` baru membuat list lain, dengan isi yang sama. Angka dan teks tidak bisa diubah, jadi di sana kamu tidak pernah merasakannya: yang pindah cuma labelnya.",
+        title: "b = a tidak menyalin list",
+        body: "Variabel adalah nama untuk sebuah nilai. Waktu kamu menulis `b = a`, Python tidak menyalin list-nya. List yang sama cuma mendapat nama kedua. Jadi kalau kamu menambahkan 3 lewat `b`, angka itu juga kelihatan lewat `a`, karena list-nya cuma satu.\n\nKalau kamu mau list kedua, tulis `a.copy()`. Itu membuat list baru dengan isi yang sama. Di kode di bawah, `c` mendapat angka 4, dan `a` tidak berubah.\n\nDi gambar ini, sarangnya adalah list, telurnya adalah isinya, dan labelnya adalah variabel.\n\nDengan angka dan teks, ini tidak terasa, karena keduanya tidak bisa diubah. Kamu cuma bisa memberi variabelnya nilai lain.",
       },
       {
-        title: "Besok ada sup",
+        title: "Buat menu baru dari menu lama",
         prompt:
-          "Menu besok sama dengan menu hari ini, ditambah `soup` di ujungnya. Buat `tomorrow`, dan jangan ubah menu hari ini",
+          "Menu besok sama dengan menu hari ini, ditambah `soup` di akhir. Buat list `tomorrow`. List `today` tidak boleh berubah",
         cases: ["hari ini cuma ada mi"],
         hints: [
-          "Kalau today ikut berubah, berarti kedua nama itu menempel di list yang sama",
-          "Buat dulu list sendiri untuk besok. Caranya ada di bacaan tadi",
-          "Isi tomorrow dengan today.copy(). append tidak mengembalikan apa-apa, jadi supnya masuk di baris sendiri: tomorrow.append",
+          "Kalau today ikut berubah, berarti kedua variabel itu nama untuk list yang sama",
+          "Menu besok butuh list sendiri dulu. Cara membuatnya ada di bacaan tadi",
+          "Isi tomorrow dengan salinan dari today. append tidak mengembalikan apa-apa, jadi tambahkan supnya di baris sendiri",
         ],
       },
       {
@@ -218,516 +222,531 @@ export const intermediate: Pick<
         ],
       },
       {
-        title: "List yang ingat terus",
-        body: "Python membuat nilai bawaan cuma sekali, waktu membaca baris `def`, bukan tiap kali function dipanggil. Kalau nilai bawaannya list, semua panggilan memakai list yang sama itu, dan isinya terus bertambah. Karena itu orang memakai `None`, lalu membuat list baru di dalamnya. `is None` mengecek apakah sebuah nilai itu `None`.",
+        title: "List sebagai nilai bawaan dipakai semua panggilan",
+        body: "Python membuat nilai bawaan satu kali, waktu membaca baris `def`. Nilai itu tidak dibuat lagi untuk setiap panggilan. Untuk angka itu tidak masalah, tapi list bisa berubah.\n\nDi kode di bawah, `notes=[]` membuat satu list, dan setiap panggilan yang tidak memberi list memakai list itu. Panggilan pertama menambahkan `call Ana`. Panggilan kedua menambahkan `buy tea` ke list yang sama, jadi yang dikembalikan dua catatan.\n\nSolusi yang biasa dipakai: nilai bawaannya `None`. Lalu function-nya sendiri yang membuat list baru, setiap kali tidak diberi list. Untuk mengeceknya, tulis `is None`. Misalnya, `notes is None` hasilnya `True` kalau tidak ada list yang diberikan.",
         code: "# salah: satu list untuk semua panggilan\ndef note(text, notes=[]):\n    notes.append(text)\n    return notes\n\nprint(note(\"call Ana\")) # ['call Ana']\nprint(note(\"buy tea\")) # ['call Ana', 'buy tea']",
       },
       {
-        title: "Keranjang baru untuk tiap orang",
+        title: "Beri setiap pelanggan keranjang kosong",
         prompt:
-          "Orang yang datang tanpa keranjang dapat keranjang baru yang kosong. Yang membawa keranjang tetap memakai miliknya. Tulis baris yang kurang",
-        cases: ["ada yang membawa keranjang kosong sendiri"],
+          "`add` memasukkan barang ke keranjang, lalu mengembalikan keranjangnya. Kalau panggilannya tidak memberi `cart`, pelanggan itu harus mendapat keranjang baru yang kosong. Kalau diberi, keranjang itulah yang dipakai, juga kalau masih kosong. Tulis baris yang kurang",
+        cases: ["panggilannya memberi keranjang kosong"],
         hints: [
-          "Dari dua jenis panggilan itu, cuma satu yang butuh list baru",
-          "Apa isi cart kalau tidak ada yang mengisinya? Cek persis nilai itu, karena keranjang kosong juga keranjang",
-          "Pakai if untuk mengecek apakah cart itu None, dan di dalamnya isi cart dengan list kosong baru",
+          "Ada panggilan yang memberi keranjang dan ada yang tidak. Untuk yang mana kamu harus membuat list baru?",
+          "Apa isi cart kalau tidak diberikan saat memanggil? Cek persis nilai itu, karena keranjang kosong juga keranjang",
+          "Tulis if yang mengecek apakah cart itu None. Di dalamnya, isi cart dengan list kosong yang baru",
         ],
       },
     ],
   },
   "read-a-file": {
-    title: "Baca file",
-    summary: "Ambil baris dari file dan angka dari teks",
+    title: "Membaca file CSV",
+    summary: "Menelusuri baris di sebuah file, dan mengubah teksnya jadi angka",
     blocks: [
       {
-        title: "Tabel dari teks biasa",
-        body: "File .csv itu tabel dalam bentuk teks: satu baris per data, dipisah koma, dan nama kolomnya di paling atas. `import csv` mengambil alat untuk membacanya. `with open` membuka file, lalu menutupnya lagi saat bloknya selesai. `DictReader` mengubah tiap baris jadi dictionary. Semua isinya teks, jadi harus diubah jadi angka dengan `int` dan `float`.",
+        title: "File CSV adalah tabel yang ditulis sebagai teks",
+        body: 'Spreadsheet bisa menyimpan tabel sebagai file .csv. Setiap baris tabel jadi satu baris teks, dengan koma di antara nilainya, dan baris pertama berisi nama kolomnya.\n\n`import csv` memuat kode bawaan Python untuk file seperti ini. `with open("team.csv") as f` membuka file itu dan memberinya nama `f`. Setelah baris-baris di dalam `with` selesai, Python menutup file-nya untukmu. `csv.DictReader(f)` membuat satu dictionary dari setiap baris, dengan nama kolom sebagai key. Jadi `row["name"]` itu Ana.\n\nSemua isi file adalah teks, umurnya juga. `int` mengubah teks jadi bilangan bulat, dan `float` jadi angka dengan titik desimal. Makanya `int(row["age"]) + 1` hasilnya 32.',
         code: '# team.csv diawali dengan:\n# name,age\n# Ana,31\nimport csv\n\nwith open("team.csv") as f:\n    for row in csv.DictReader(f):\n        print(row["name"]) # Ana\n        print(int(row["age"]) + 1) # 32',
       },
       {
-        title: "Bacakan menunya",
+        title: "Cetak menu dari sebuah file",
         prompt:
-          "Cetak tiap minuman di menu dengan harga di belakangnya, masing-masing di barisnya sendiri",
-        cases: ["minumannya bertambah satu", "harganya ada di kolom pertama"],
+          "File `menu.csv` punya kolom drink dan price. Cetak satu baris untuk setiap minuman, namanya dulu lalu harganya. Urutan kolom di file-nya bisa berbeda",
+        cases: ["ada minuman ketiga", "harganya ada di kolom pertama"],
         hints: [
-          "Buka file-nya, lalu datangi barisnya satu per satu. Tiap baris mengenal isinya lewat nama di baris pertama file",
-          "Bacaan tadi melakukan hal yang sama dengan file lain. Perhatikan spasinya: loop ada di dalam with, dan print ada di dalam loop",
-          'with open("menu.csv") as f, di dalamnya for row in csv.DictReader(f), lalu di dalamnya lagi cetak row["drink"] dan row["price"]',
+          "Buka dulu file-nya, lalu telusuri barisnya dengan loop. Nilai di sebuah baris diambil lewat nama kolomnya",
+          "Kode di bacaan tadi melakukan ini dengan file lain. Perhatikan spasinya: loop ada di dalam with, dan print ada di dalam loop",
+          "Buka menu.csv dengan with open dan beri nama f. Di dalamnya, buat loop untuk csv.DictReader(f), lalu cetak drink dan price dari setiap baris",
         ],
       },
       {
-        title: "Dua kali harganya",
-        question: "Di file itu harga teh 3. Apa yang dicetak kode ini?",
+        title: "Kalikan harga dari file dengan 2",
+        question:
+          "Di file itu harga teh 3. Apa yang dicetak kode ini untuk teh?",
         options: ["6", "33", "Error"],
-        why: "Yang keluar dari file itu teks, dan teks dikali 2 berarti teksnya ditulis dua kali. Tidak ada error, cuma angkanya salah, jadi ubah dulu jadi angka",
+        why: 'Nilai dari file berupa teks, jadi harganya `"3"`, bukan angka 3. Kalau teks dikali 2, Python mengulang teksnya, dan hasilnya 33. Tidak ada error, cuma harganya yang salah. Dengan `float(row["price"]) * 2` hasilnya 6.0',
       },
       {
-        title: "Pemasukan hari itu",
+        title: "Jumlahkan pesanan di sebuah file",
         prompt:
-          "Tiap baris di file adalah satu pesanan. Jumlahkan pemasukan semuanya, yaitu harga dikali jumlah gelasnya",
-        cases: ["harinya sepi", "ada tiga pesanan"],
+          "Setiap baris di `orders.csv` adalah satu pesanan, dengan kolom drink, price, dan cups. Pemasukan satu pesanan adalah harga dikali jumlah gelasnya. Jumlahkan pemasukan semua pesanan, dan simpan di `total`",
+        cases: ["cuma ada satu pesanan", "ada tiga pesanan"],
         hints: [
-          "Ini total yang bertambah di dalam loop, dan loop-nya menelusuri baris file",
-          "Kedua kolom itu teks. Harga bisa punya titik, jumlah gelas tidak",
-          'Di dalam loop, tambahkan float(row["price"]) dikali int(row["cups"]) ke total',
+          "Kamu sudah pernah menjumlahkan total di dalam loop. Kali ini loop-nya menelusuri baris di sebuah file",
+          "Kedua kolom itu teks, jadi harus diubah jadi angka. Harga bisa punya titik desimal, jumlah gelas tidak",
+          "Di dalam loop, ubah harganya jadi angka dengan float dan jumlah gelasnya dengan int. Kalikan, lalu tambahkan hasilnya ke total",
         ],
       },
       {
-        title: "Setelah bloknya selesai",
-        question: "Loop-nya tidak ada di dalam `with`. Apa yang terjadi?",
+        title: "Loop setelah file-nya ditutup",
+        question:
+          "Di sini loop-nya ditulis setelah `with`, bukan di dalamnya. Apa yang terjadi?",
         options: ["Error", "Mencetak semua minuman", "Tidak mencetak apa-apa"],
-        why: "DictReader baru membaca sebuah baris saat loop memintanya, dan waktu itu file-nya sudah ditutup. Taruh loop-nya di dalam with, atau simpan dulu semua baris dengan list(csv.DictReader(f))",
+        why: "`DictReader` tidak membaca seluruh file sekaligus. Satu baris baru dibaca waktu loop memintanya. Waktu loop ini mulai, `with`-nya sudah selesai dan file-nya sudah ditutup, jadi Python berhenti dengan error. Taruh loop-nya di dalam `with`, atau simpan dulu semua barisnya dengan `rows = list(csv.DictReader(f))`",
       },
     ],
   },
   "when-it-goes-wrong": {
-    title: "Saat ada yang salah",
-    summary: "Lewati satu baris rusak tanpa menutupi kesalahan asli",
+    title: "Menangani error",
+    summary:
+      "Mengabaikan nilai yang rusak tanpa menutupi kesalahan lain, dan berhenti dengan error buatan sendiri",
     blocks: [
       {
-        title: "Jaring di bawah satu langkah",
-        body: '`float("n/a")` menghentikan seluruh programmu dengan `ValueError`. Taruh baris itu di dalam `try`, dan Python melompat ke `except`, lalu lanjut ke baris di bawahnya. Tulis nama error yang kamu duga di sana, karena cuma jenis itu yang ditangkap. `except` tanpa nama ikut menangkap salah ketikmu sendiri, dan tidak ada yang bakal tahu.',
+        title: "Dengan try dan except, program tetap jalan setelah error",
+        body: '`float("n/a")` tidak mungkin berhasil, karena teks itu bukan angka. Python menghentikan seluruh program dengan error bernama `ValueError`.\n\nKamu bisa mencegahnya. Taruh baris yang bisa gagal di dalam `try`. Kalau baris itu menghasilkan error, sisa isi `try` diabaikan dan yang dijalankan adalah baris di bawah `except`. Setelah itu programnya lanjut. Di kode di bawah, `n/a` mencetak `skipped n/a`, dan loop-nya tetap sampai ke 4.\n\nSetelah `except` ada nama error yang kamu perkirakan. Cuma jenis itu yang ditangkap, dan error lain tetap menghentikan program. Namanya boleh tidak ditulis, tapi semua error jadi ditangkap, termasuk yang berasal dari salah ketik di kodemu sendiri. Kesalahan itu jadi tidak kelihatan.',
         code: 'for text in ["3.5", "n/a", "4"]:\n    try:\n        print(float(text))\n    except ValueError:\n        print("skipped", text)\n# 3.5\n# skipped n/a\n# 4.0',
       },
       {
-        title: "Jumlahkan yang bisa dijumlahkan",
+        title: "Jumlahkan harga yang berupa angka",
         prompt:
-          "Ada harga yang tidak pernah diisi. Jumlahkan yang berupa angka, dan hitung sisanya di `skipped`",
+          "Teks di `prices` harusnya angka, tapi ada yang kosong atau berisi `n/a`. Jumlahkan yang berupa angka di `total`, dan hitung di `skipped` ada berapa yang bukan angka",
         needs:
-          "Angkanya sudah benar, tapi jaring ini juga menangkap salah ketikmu sendiri. Tulis nama error yang kamu duga",
-        cases: ["semua harganya beres", "yang pertama rusak"],
+          "Angkanya sudah benar, tapi except ini juga menangkap salah ketik di kodemu sendiri. Tulis nama error yang kamu perkirakan",
+        cases: ["semua harganya angka", "harga pertama bukan angka"],
         hints: [
-          "Satu harga rusak tidak boleh menghentikan yang lain. Jadi jaringnya dipasang di luar loop atau di dalamnya?",
-          "Di dalam loop, coba tambahkan angkanya. Hitungan yang dilewati terjadi di except",
-          "for text in prices, lalu try dengan total += float(text), lalu except ValueError dengan skipped += 1",
+          "Satu harga yang rusak tidak boleh menghentikan penjumlahan yang lain. Jadi try-nya ditulis di luar loop, atau di dalamnya?",
+          "Di dalam loop, coba ubah teksnya jadi angka lalu tambahkan. Apa yang harus terjadi kalau itu gagal?",
+          "Buat loop untuk prices. Di dalam try, tambahkan float(text) ke total. Di dalam except untuk ValueError, tambah skipped dengan 1",
         ],
       },
       {
-        title: "Uangnya ke mana",
+        title: "Salah ketik di dalam try",
         question:
-          "Ada salah ketik di kode ini, dan `pass` artinya tidak melakukan apa-apa. Apa yang kamu lihat waktu dijalankan?",
+          "Ada yang mengetik `flaot`, padahal harusnya `float`. `pass` adalah baris yang tidak melakukan apa-apa. Apa yang kamu lihat waktu kode ini jalan?",
         options: ["3.0", "Error soal flaot", "0"],
-        why: "Tiap putaran gagal karena salah ketik itu, dan except tanpa nama menyembunyikannya. Dengan except ValueError, error-nya langsung kelihatan",
+        why: "Python tidak mengenal `flaot`, jadi setiap putaran menghasilkan error. `except`-nya tidak punya nama, jadi error itu juga ditangkap, dan `pass` tidak melakukan apa-apa. Totalnya tetap 0, dan tidak ada yang memberi tahu kenapa. Dengan `except ValueError`, programnya berhenti dan menunjuk ke `flaot`",
       },
       {
-        title: "Berhenti sebelum makin parah",
-        body: "Ada kesalahan yang tidak merusak apa-apa. Diskon 500 persen cuma menghasilkan harga di bawah nol, dan baru ketahuan sebulan kemudian. `raise` langsung berhenti di situ, dengan error buatanmu dan teks yang menjelaskan apa yang salah. Yang memanggil function-mu bisa menangkapnya, atau memperbaiki nilai yang dikirim.",
+        title: "raise berhenti dengan error buatanmu sendiri",
+        body: 'Ada nilai salah yang tidak menghasilkan error dengan sendirinya. Kalau seseorang memesan meja untuk 0 orang, Python lanjut saja dengan angka 0 itu, dan kesalahannya baru ketahuan jauh setelahnya, di tempat lain.\n\nDengan `raise`, kamu sendiri yang menghentikan function-nya. Kamu menulis jenis error-nya dan teks yang menjelaskan apa yang salah, misalnya `raise ValueError("too few people")`. `ValueError` biasa dipakai untuk nilai yang tidak mungkin benar.\n\nDi kode di bawah, `book(0)` berhenti dengan error itu, jadi tidak sampai ke `return`. Untuk `book(4)` syaratnya salah, jadi yang dikembalikan 4. Kode yang memanggil function ini bisa menangkap error-nya dengan `except`. Kalau tidak, programnya berhenti dan menampilkan teksnya.',
       },
       {
-        title: "Diskon yang masuk akal",
+        title: "Tolak diskon yang tidak mungkin benar",
         prompt:
-          "Diskon itu antara 0 dan 100, dan kedua ujungnya boleh. Selain itu, berhenti dengan ValueError yang bilang `not a discount`. Di bawahnya, `as error` memberi nama ke error itu, supaya teksnya bisa dicetak",
+          "`price_after` memberi harga setelah diskon sebesar `percent`. Diskon harus di antara 0 dan 100, dan 0 maupun 100 boleh. Untuk angka lain, berhenti dengan `ValueError` yang bertuliskan `not a discount`. Kode di bawahnya menangkap error itu: `as error` memberinya nama, supaya teksnya bisa dicetak",
         cases: [
           "diskonnya 0, 100, -1, atau 101 persen",
           "diskonnya 12.5 persen",
         ],
         hints: [
-          "Cek nilainya sebelum baris yang memakainya",
-          "Diskon bisa salah dengan dua cara: terlalu rendah atau terlalu tinggi. Lalu raise, seperti di bacaan tadi",
-          'Kalau percent di bawah 0 atau di atas 100, raise ValueError("not a discount")',
+          "Pengecekannya harus ada sebelum baris yang memakai diskonnya",
+          "Diskon bisa salah dengan dua cara, terlalu rendah atau terlalu tinggi. Salah satunya saja sudah cukup untuk berhenti",
+          "Tulis if untuk percent di bawah 0 atau di atas 100. Di dalamnya, raise ValueError dengan teks not a discount",
         ],
       },
       {
-        title: "Tangkap atau biarkan",
+        title: "Abaikan barisnya atau hentikan program",
         question:
-          "Kamu membaca file berisi 900 pesanan untuk sebuah laporan. Apa yang kamu lakukan dengan masing-masing ini?",
-        groups: ["Lewati dan hitung", "Biarkan berhenti"],
+          "Programmu membuat laporan dari file berisi 900 pesanan. Apa yang harus dilakukan di setiap situasi ini?",
+        groups: ["Abaikan dan hitung", "Hentikan program"],
         items: [
           {
-            text: "Satu pesanan berisi tanda tanya di tempat harganya",
-            why: "Dari 900 baris cuma satu yang rusak, dan kamu tahu persis error-nya apa. Laporannya bisa bilang ada yang kurang",
+            text: "Di satu pesanan ada tanda tanya di tempat harganya",
+            why: "Cuma satu dari 900 baris yang rusak, dan kamu tahu error apa yang muncul. Laporannya bisa menyebut ada satu pesanan yang kurang",
           },
           {
-            text: "Kolom yang kamu baca ternyata bernama `cost` di file ini",
-            why: "Ini gagal di semua 900 baris, jadi laporannya kosong tapi kelihatan selesai",
+            text: "Kolom yang berisi harga punya nama lain di file ini",
+            why: "Ini salah di semua 900 baris. Hasilnya laporan kosong yang kelihatannya sudah selesai",
           },
           {
-            text: "Ada tanggal yang isinya 30 Februari",
-            why: "Ada yang salah ketik di satu baris. Sisanya tetap bagus, asal kamu bilang berapa yang tidak ikut",
+            text: "Tanggal satu pesanan adalah 30 Februari",
+            why: "Ada yang salah mengisi satu baris. Pesanan lain tetap bisa dipakai, asal laporannya menyebut ada satu yang kurang",
           },
           {
             text: "File-nya tidak ada",
-            why: "Tidak ada yang bisa dilaporkan, jadi error adalah jawaban yang jujur",
+            why: "Pesanannya tidak ada sama sekali, jadi laporan tanpa peringatan itu salah",
           },
           {
             text: "Kodemu sendiri memanggil function dengan nama yang salah",
-            why: "Ini bug, bukan data yang rusak. Kamu mau langsung tahu",
+            why: "Ini kesalahan di kode, bukan di data, jadi kamu mau langsung melihatnya",
           },
         ],
-        hint: "Yang rusak cuma satu baris, atau seluruh pekerjaannya?",
+        hint: "Yang salah cuma satu baris, atau seluruh file atau kodenya?",
       },
     ],
   },
   "use-whats-there": {
-    title: "Pakai yang sudah ada",
-    summary: "Ambil kode yang sudah ditulis orang lain",
+    title: "Mengimpor modul",
+    summary: "Memakai kode bawaan Python, dan kode dari file lain",
     blocks: [
       {
-        title: "Satu kotak alat untuk tiap urusan",
-        body: "Modul itu file berisi kode siap pakai, dan Python membawa sekitar 200. `import statistics` mengambil satu kotak penuh, dan namanya kamu tulis di depan tiap alatnya. `from collections import Counter` mengambil satu alat saja, tanpa kotaknya. `Counter` menghitung berapa kali tiap nilai muncul di list. Tanggal yang dibuat dari teks bisa memberi tahu bulannya.",
+        title: "Modul berisi kode yang bisa diimpor",
+        body: "Modul adalah file berisi kode yang bisa dipakai program lain. Python membawa sekitar 200 modul. `import statistics` memuat satu modul, dan namanya ditulis di depan yang kamu pakai, misalnya `statistics.median`. Median adalah nilai yang di tengah kalau angkanya diurutkan. Dengan `from collections import Counter` kamu cuma mengambil `Counter`, tanpa perlu menulis nama modulnya di depan.\n\n`Counter` menghitung berapa kali setiap nilai muncul di list. `most_common(1)` memberi list berisi nilai yang paling sering muncul, beserta jumlahnya.\n\n`date.fromisoformat` mengubah teks jadi tanggal. Tanggal bisa dipakai menghitung, dan Python tahu bagian-bagiannya, jadi `day.month` itu 3.",
       },
       {
-        title: "Yang paling laku",
+        title: "Cari minuman yang paling banyak terjual",
         prompt:
-          "Cetak minuman yang paling banyak terjual, dan berapa kali. `most_common` dari bacaan tadi memberi list berisi satu pasangan",
-        cases: ["yang paling laku cokelat"],
+          "`sold` berisi setiap minuman yang terjual hari ini. Cetak yang paling banyak terjual, dan berapa kali. `most_common` memberi list, dan pasangan yang kamu butuhkan adalah nilai pertamanya",
+        cases: ["cokelat yang paling banyak terjual"],
         hints: [
-          "Menghitung sendiri butuh dictionary dan loop. Untuk ini sudah ada alatnya, tapi harus diambil dulu",
-          "most_common(1) itu list, isi pertamanya sepasang nilai, dan pasangan bisa dibuka jadi dua nama",
-          "Import Counter dari collections. Lalu name, times = Counter(sold).most_common(1)[0], dan cetak keduanya",
+          "Kamu tidak perlu menghitung sendiri. Di bacaan tadi ada alat untuk ini, dan harus diimpor dulu",
+          "most_common(1) memberi list berisi satu pasangan. Ambil pasangan itu dari slot 0, lalu beri nama ke kedua nilainya",
+          "Import Counter dari collections. Ambil slot 0 dari Counter(sold).most_common(1), beri nama ke kedua nilainya, lalu cetak keduanya",
         ],
       },
       {
-        title: "Satu pesanan besar",
+        title: "Rata-rata atau median untuk penjualan biasa",
         question:
-          "Empat orang membeli minuman dan satu orang membeli mesin kopi. Angka mana yang menggambarkan penjualan biasa?",
+          "Empat pelanggan membeli minuman, dan satu pelanggan membeli mesin kopi seharga 90. Rata-rata (mean) adalah totalnya dibagi jumlah penjualan. Angka mana yang paling menggambarkan penjualan biasa?",
         options: [
           "Rata-ratanya, 20.4",
           "Mediannya, 3",
           "Dua-duanya, artinya sama saja",
         ],
-        why: "Tidak ada yang membayar sekitar 20.4. Satu nilai besar menarik rata-ratanya ke atas, sedangkan median cuma melihat siapa yang di tengah",
+        why: "Median adalah nilai yang di tengah, yaitu 3, dan itu dekat dengan yang dibayar empat dari lima pelanggan. Rata-ratanya (2 + 3 + 3 + 4 + 90) / 5 = 20.4, padahal tidak ada yang membayar sekitar itu. Satu nilai yang sangat besar menarik rata-ratanya ke atas, tapi hampir tidak mengubah median",
       },
       {
-        title: "Berapa hari di jalan",
+        title: "Hitung lama perjalanan sebuah paket",
         prompt:
-          "Cetak berapa hari paketnya di jalan. Tanggal dikurangi tanggal menghasilkan rentang waktu, dan `.days` adalah jumlah harinya, tanpa tanda kurung",
+          "`sent` dan `arrived` adalah tanggal yang ditulis sebagai teks. Cetak berapa hari paketnya di jalan. Kalau satu tanggal dikurangi tanggal lain, hasilnya rentang waktu, dan `.days` memberi jumlah harinya. Itu nilai, bukan function, jadi tanpa tanda kurung",
         cases: [
-          "tahunnya 2024, saat Februari punya 29 hari",
-          "paketnya sampai di hari yang sama",
+          "tahunnya 2024, waktu Februari punya 29 hari",
+          "paketnya sampai di hari pengirimannya",
         ],
         hints: [
-          "Menghitung hari tiap bulan sendiri bakal meleset di Februari. Biarkan tanggalnya yang menghitung",
-          "sent dan arrived masih berupa teks. Bacaan tadi mengubah teks seperti itu jadi tanggal",
-          "Kurangi date.fromisoformat(arrived) dengan date.fromisoformat(sent), lalu cetak .days dari hasilnya",
+          "Menghitung harinya sendiri itu susah, karena panjang bulan berbeda-beda. Tanggal di Python sudah memperhitungkan itu",
+          "sent dan arrived masih berupa teks, dan teks tidak bisa dikurangi. Bacaan tadi menunjukkan cara mengubah teks seperti itu jadi tanggal",
+          "Ubah kedua teks jadi tanggal dengan date.fromisoformat. Kurangi arrived dengan sent, lalu cetak days dari hasilnya",
         ],
       },
       {
-        title: "File buatanmu sendiri",
+        title: "Impor file buatanmu sendiri",
         prompt:
-          "`tax.py` juga modul, karena file Python mana pun di sebelah file-mu bisa di-import. Pakai function di dalamnya untuk mencetak harga barang 50 setelah pajak",
-        cases: ["pajaknya naik jadi 20"],
+          "Setiap file Python adalah modul, jadi programmu bisa mengimpor file lain di folder yang sama. `tax.py` punya function yang menambahkan pajak ke sebuah harga. Pakai itu untuk mencetak harga barang 50 setelah kena pajak",
+        cases: ["pajaknya 20 persen"],
         hints: [
-          "Caranya sama dengan modul bawaan Python. Namanya nama file tanpa .py",
-          "Setelah import tax, function-nya masih di dalam kotak. Bagaimana cara memakai alat yang ada di dalam kotak?",
-          "Import tax, lalu cetak tax.with_tax(50)",
+          "File buatanmu diimpor dengan cara yang sama seperti modul bawaan Python. Namanya adalah nama file tanpa .py",
+          "Setelah import tax, nama modulnya ditulis di depan function, sama seperti di statistics.median",
+          "Import tax. Lalu cetak hasil with_tax dari modul itu, dengan 50 di dalam kurung",
         ],
       },
     ],
   },
   classes: {
-    title: "Object buatanmu sendiri",
-    summary: "Satukan data dengan kode yang mengolahnya",
+    title: "Class",
+    summary: "Menyatukan nilai dengan function yang mengolahnya",
     blocks: [
       {
-        title: "Satu cetakan banyak kue",
-        body: "Class itu cetakan kue. Kamu menulisnya sekali, dan tiap kali dipanggil kamu dapat object dengan isinya sendiri. `__init__` jalan saat sebuah object dibuat dan menaruh nilai awalnya. `self` adalah object yang sedang kamu pegang. Function di dalam class disebut method, dan `self` diisikan oleh Python.",
+        title: "Class membuat object dengan nilainya sendiri",
+        body: 'Class menjelaskan satu jenis object: nilai apa saja yang dimilikinya, dan apa yang bisa kamu lakukan dengannya. Kalau class dipanggil, kamu mendapat object. `Cake("lemon")` membuat satu kue, jadi `a` dan `b` itu dua kue, masing-masing dengan nilainya sendiri.\n\n`__init__` jalan setiap kali sebuah object dibuat. `self` adalah object itu, jadi `self.cherries = 0` menyimpan angka 0 di kuenya sendiri. Kamu membacanya dengan `a.cherries`.\n\nFunction di dalam class disebut method. Waktu kamu memanggil `a.add()`, Python mengisi `self` dengan `a`, jadi cuma ceri milik `a` yang bertambah.\n\nDi gambar ini, cetakannya adalah class, setiap kue adalah object, dan labelnya adalah variabel.',
       },
       {
-        title: "Tangki air baru",
+        title: "Tulis class untuk tangki air",
         prompt:
-          "Tulis class `Tank`. Tangki baru diberi `size` dan mengingatnya, dan isinya mulai dari 0 `liters`",
+          "Tulis class `Tank`. Tangki dibuat dengan menyebut ukurannya, seperti di kode di bawah. Angka itu disimpan di `size`, dan setiap tangki baru punya 0 di `liters`, karena belum ada airnya",
         cases: ["ada dua tangki"],
         hints: [
-          "Bentuknya sama dengan kue di bacaan tadi: satu baris class, dan di dalamnya function yang jalan saat sebuah object dibuat",
-          "size = size saja akan hilang begitu function selesai. Nilai baru bertahan kalau ditaruh di object-nya",
-          "class Tank, di dalamnya def __init__(self, size), dan di dalamnya lagi dua baris: size ke self.size dan 0 ke self.liters",
+          "Lihat class Cake di bacaan tadi. Function mana yang jalan waktu sebuah object dibuat?",
+          "Baris seperti size = size tidak menyimpan apa-apa, karena nama itu hilang begitu function selesai. Nilainya harus ditaruh di self",
+          "Tulis class Tank, dan di dalamnya __init__ dengan self dan size. Isinya dua baris: satu menyimpan size di self, satu lagi mengisi self.liters dengan 0",
         ],
       },
       {
-        title: "Tidak pernah meluap",
+        title: "Isi tangki tanpa melebihi ukurannya",
         prompt:
-          "Tulis isi `fill`, supaya air di tangki bertambah. Yang tidak muat tumpah, jadi isinya tidak pernah lebih dari ukurannya",
-        cases: ["ada dua tangki", "dua ember kecil ternyata kebanyakan"],
+          "Tulis isi method `fill`. Method ini menambahkan `amount` ke air di tangki. Tangki tidak bisa menampung lebih dari ukurannya, jadi kalau airnya kebanyakan, `liters` jadi sama dengan `size`",
+        cases: [
+          "ada dua tangki",
+          "diisi dua kali jadi lebih dari yang bisa ditampung",
+        ],
         hints: [
-          "Ada dua hal yang mengubah airnya: ada yang masuk, dan ada yang tumpah",
-          "Air dan ukurannya sama-sama ada di self. Nama tanpa self cuma ada di dalam function ini",
-          "Tambahkan amount ke self.liters. Kalau lebih dari self.size, isi self.liters dengan self.size",
+          "Tambahkan dulu airnya, lalu cek apakah masih muat",
+          "Air dan ukurannya disimpan di object-nya, jadi kamu butuh self untuk dua-duanya",
+          "Tambahkan amount ke self.liters. Kalau hasilnya lebih dari self.size, isi self.liters dengan nilai self.size",
         ],
       },
       {
-        title: "Tangki yang satunya",
-        question: "Apa yang dicetak kode ini?",
+        title: "Isi satu dari dua tangki",
+        question:
+          "Kode ini memakai class dari soal sebelumnya. Apa yang dicetak?",
         options: ["10", "Error", "0"],
-        why: "Tiap kali Tank dipanggil, jadi object baru dengan liters sendiri. Baru kalau ditulis b = a, satu tangki punya dua nama",
+        why: "`Tank(40)` dipanggil dua kali, jadi ada dua object, dan masing-masing punya `liters` sendiri. `a.fill(10)` cuma mengubah air di `a`, dan `b` tetap 0. Hasilnya 10 kalau baris kedua berbunyi `b = a`, karena dua-duanya jadi nama untuk satu tangki",
       },
       {
-        title: "Model itu object",
+        title: "Tulis method predict untuk sebuah model",
         prompt:
-          "Alat machine learning bentuknya begini: `fit` mempelajari sesuatu lalu menyimpannya, `predict` memakainya nanti. Yang ini malas dan menebak rata-rata untuk semua rumah. Alat begini minta tabel, jadi tiap rumah punya barisnya sendiri. Tulis isi `predict`, supaya dia mengembalikan list berisi satu tebakan untuk tiap rumah",
-        cases: ["dia belajar dari harga lain dan menebak untuk satu rumah"],
+          "Model machine learning di Python sering berupa object dengan dua method. `fit` belajar dari contoh dan menyimpan hasilnya, dan `predict` memakainya nanti. Model yang sangat sederhana ini cuma mempelajari harga rata-rata, dan itu tebakannya untuk setiap rumah. Setiap rumah adalah satu baris di `rows`. Tulis isi `predict`: kembalikan list dengan satu tebakan untuk setiap baris",
+        cases: [
+          "modelnya belajar dari harga lain dan menebak untuk satu rumah",
+        ],
         hints: [
-          "Yang ditemukan fit masih tersimpan di object-nya",
-          "Tebakannya selalu sama, sebanyak jumlah barisnya. Kamu sudah tahu cara singkat membuat list dari list lain",
-          "Return sebuah list dalam satu baris: self.average, for row in rows",
+          "Lihat apa yang disimpan fit. Waktu predict jalan, nilai itu masih ada di object-nya",
+          "Tebakannya sama untuk setiap baris, jadi angka itu dibutuhkan sebanyak jumlah barisnya. Cara singkat apa yang kamu tahu untuk membuat list?",
+          "Return sebuah list comprehension. Yang masuk ke list baru self.average, untuk setiap row di rows",
         ],
       },
       {
-        title: "Class atau dictionary",
-        question: "Masing-masing ini lebih cocok pakai apa?",
+        title: "Pilih dictionary atau class",
+        question: "Mana yang paling cocok untuk masing-masing ini?",
         groups: ["Dictionary", "Class"],
         items: [
           {
-            text: "Satu baris dari file, yang dibaca sekali lalu dicetak",
-            why: "Cuma beberapa nilai yang punya nama. Tidak ada yang butuh kode sendiri",
+            text: "Satu baris dari file, yang kamu baca sekali lalu cetak",
+            why: "Ini beberapa nilai yang punya nama, dan cuma perlu dicetak. Tidak butuh method untuk itu",
           },
           {
-            text: "Keranjang yang bisa ditambah, dikurangi, dan ditotal, dipakai di seluruh program",
-            why: "Data yang sama selalu datang bersama tiga tindakan yang sama, jadi semuanya cocok di satu tempat",
+            text: "Keranjang belanja yang barangnya bisa ditambah, dibuang, dan dijumlahkan, dipakai di banyak bagian program",
+            why: "Keranjang selalu butuh tiga function yang sama, jadi enak kalau disimpan bersama isinya",
           },
           {
-            text: "Sisa stok untuk tiap barang",
-            why: "Kamu mencari angka lewat nama yang baru diketahui saat program jalan",
+            text: "Berapa sisa stok setiap barang di toko",
+            why: "Kamu mencari angka lewat nama barang, dan barang baru bisa ditambahkan kapan saja",
           },
           {
-            text: "Sesuatu yang belajar dulu dari data, lalu menjawab pertanyaan",
-            why: "Dia harus ingat apa yang dipelajarinya di antara dua panggilan, dan jumlahnya bisa lebih dari satu",
+            text: "Model yang belajar dari data dulu, lalu membuat tebakan",
+            why: "Yang sudah dipelajari harus tersimpan di antara dua panggilan, dan ada function seperti fit dan predict yang menyertainya",
           },
           {
-            text: "Jawaban dari server: nama, kota, dan umur",
-            why: "Datangnya sudah berupa nama dengan nilai, dan kamu cuma membacanya",
+            text: "Jawaban dari server, berisi nama, kota, dan umur",
+            why: "Isinya nama dengan nilai, dan kamu cuma membacanya",
           },
         ],
-        hint: "Apakah ini cuma nilai yang punya nama, atau selalu ada tindakan yang ikut bersamanya?",
+        hint: "Apakah di sini kamu cuma menyimpan dan membaca nilai, atau selalu ada function yang sama yang menyertainya?",
       },
     ],
   },
   "numbers-in-bulk": {
-    title: "Banyak angka sekaligus",
-    summary: "Lakukan hal yang sama ke semua angka sekaligus",
+    title: "Array NumPy",
+    summary: "Menghitung sederet angka sekaligus, tanpa loop",
     blocks: [
       {
-        title: "Sekali gerak untuk semuanya",
-        body: "NumPy itu kotak alat yang jadi dasar sebagian besar machine learning di Python. Array-nya adalah deretan angka yang dihitung sekaligus: `prices * 2` menggandakan semuanya, tanpa loop. Syarat juga dicek untuk tiap angka. `True` dihitung 1 dan `False` 0, jadi rata-rata sebuah syarat adalah porsi yang lolos, dan 0.5 berarti separuhnya. Namanya biasa disingkat `np`.",
+        title: "Seluruh array bisa dihitung sekaligus",
+        body: "NumPy adalah paket kode untuk menghitung banyak angka. Sebagian besar machine learning di Python dibangun di atasnya, dan orang mengimpornya dengan nama singkat `np`.\n\nArray mirip list berisi angka, tapi semua angkanya bisa dihitung sekaligus. `prices * 2` mengalikan setiap angka dengan 2, tanpa loop. `max()` memberi angka terbesar, dan `mean()` memberi rata-ratanya.\n\nPerbandingan juga dilakukan untuk setiap angka. `prices > 4` menghasilkan array berisi `True` atau `False` untuk setiap harga. Kalau dipakai menghitung, `True` dihitung 1 dan `False` dihitung 0. Jadi rata-ratanya memberi tahu berapa bagian dari harga itu yang lebih dari 4. Di sini 2 dari 4, jadi 0.5.",
       },
       {
-        title: "List dan array",
-        question: "Apa yang dicetak kedua baris ini?",
+        title: "Kalikan list dan array dengan 2",
+        question:
+          "Baris pertama memakai list biasa, baris kedua memakai array NumPy. Apa yang dicetak?",
         options: [
           "[1, 2, 1, 2], lalu [2 4]",
           "[2, 4], lalu [2 4]",
           "[1, 2, 1, 2] dua-duanya",
         ],
-        why: "List itu rak untuk apa saja, jadi dikali 2 artinya raknya jadi dua. Array itu angka, jadi dikali 2 ya dihitung. Kalau hasil cetaknya tanpa koma, itu array",
+        why: "List bisa berisi apa saja, teks juga, jadi Python tidak menghitung isinya. `* 2` mengulang seluruh list. Array berisi angka, jadi `* 2` mengalikan setiap angkanya. Bedanya juga kelihatan di hasil cetaknya, karena NumPy mencetak array tanpa koma",
       },
       {
-        title: "Kecilkan ukurannya",
+        title: "Ubah ukuran jadi angka antara 0 dan 1",
         prompt:
-          "Buat `small`, isinya tiap ukuran dibagi ukuran terbesar, supaya semuanya ada di antara 0 dan 1",
-        cases: ["yang terbesar ada di depan"],
+          "Banyak model belajar lebih baik dari angka yang kecil. Buat array `small`, isinya setiap angka di `sizes` dibagi angka yang terbesar. Ukuran terbesar jadi 1, dan yang lain jadi angka di antara 0 dan 1",
+        cases: ["ukuran terbesar ada di depan"],
         hints: [
-          "Pembagiannya berlaku untuk semuanya sekaligus, jadi di sini tidak ada loop",
-          "Bacaan tadi menunjukkan cara menanyakan angka terbesar ke sebuah array",
-          "small itu sizes dibagi sizes.max()",
+          "Seluruh array bisa dibagi dengan satu angka, jadi kamu tidak butuh loop",
+          "Bacaan tadi menunjukkan cara mendapatkan angka terbesar dari sebuah array",
+          "Bagi sizes dengan max() dari sizes, lalu simpan hasilnya di small",
         ],
       },
       {
-        title: "Meleset berapa dalam satu angka",
+        title: "Hitung loss dari empat tebakan",
         prompt:
-          "Cetak seberapa meleset semua tebakan ini dalam satu angka: rata-rata dari tiap selisih yang dikuadratkan. Dua array dikurangkan slot demi slot, dan `** 2` mengalikan sebuah angka dengan dirinya sendiri",
-        cases: ["semua tebakannya pas", "satu tebakan 10 terlalu tinggi"],
+          "Di machine learning, ada satu angka yang memberi tahu seberapa salah semua tebakan. Namanya loss. Ambil selisih setiap tebakan dengan harga aslinya, kuadratkan setiap selisih, lalu cetak rata-ratanya. Dua array yang sama panjang dikurangkan slot demi slot, dan `** 2` mengkuadratkan angka, artinya mengalikannya dengan dirinya sendiri",
+        cases: ["semua tebakannya benar", "satu tebakan 10 terlalu tinggi"],
         hints: [
-          "Ada tiga langkah kecil: selisihnya, masing-masing dikuadratkan, lalu rata-ratanya",
-          "Pengurangannya duluan, jadi butuh tanda kurung sendiri sebelum ** 2",
-          "Cetak np.mean dari (guesses - real) ** 2",
+          "Ada tiga hitungan: selisihnya, kuadrat dari setiap selisih, lalu rata-ratanya",
+          "Python menghitung ** sebelum tanda kurang. Taruh pengurangannya di dalam kurung, supaya dihitung duluan",
+          "Kurangi guesses dengan real di dalam kurung, tulis ** 2 setelahnya, dan masukkan semuanya ke np.mean",
         ],
       },
       {
-        title: "Cuma telepon yang lama",
+        title: "Ambil telepon yang lama saja",
         prompt:
-          "Di dalam kurung siku, sebuah syarat menyisakan cuma yang lolos: `a[a > 4]`. Cetak berapa telepon yang lebih dari 10 menit, lalu rata-rata lamanya",
-        cases: ["hampir semua orang menelepon lama"],
+          "Dengan syarat di dalam kurung siku, kamu cuma mengambil angka yang memenuhi syarat itu. Untuk array `a`, `a[a > 4]` memberi semua angka di atas 4. `calls` berisi lama telepon dalam menit. Cetak ada berapa telepon yang lebih dari 10 menit, dan di baris berikutnya rata-rata lamanya",
+        cases: ["tiga dari empat telepon itu lama"],
         hints: [
-          "Ambil dulu array berisi yang lama-lama. Setelah itu tinggal dua pertanyaan pendek",
-          "Syaratnya masuk ke dalam kurung siku, dan nama array-nya ditulis lagi di sana",
-          "Simpan calls[calls > 10] di variabel. Cetak len-nya, lalu .mean()-nya",
+          "Buat dulu array yang isinya cuma telepon yang lama. Setelah itu kedua angkanya gampang didapat",
+          "Syarat di dalam kurung siku juga butuh nama array-nya, jadi calls ditulis dua kali",
+          "Simpan telepon di atas 10 di variabel. Cetak len-nya, lalu di baris berikutnya mean()-nya",
         ],
       },
       {
-        title: "Satu yang bukan angka",
+        title: "Rata-rata array yang berisi nan",
         question:
-          "Ada yang mengetik `nan` di sebuah file. `float` menerimanya, dan artinya bukan angka. Apa yang dicetak kode ini?",
+          "Satu tinggi badan tidak ada datanya, dan di file tertulis `nan`. Kepanjangannya not a number, artinya bukan angka, dan `float` menerimanya. Apa yang dicetak kode ini?",
         options: ["3.0", "nan", "Error"],
-        why: "Apa pun yang dihitung dengan nan jadi nan, tanpa error, jadi try tidak menangkapnya. np.isnan(heights) memberi tahu letaknya. Cari dulu sebelum percaya pada sebuah rata-rata",
+        why: "Semua hitungan dengan `nan` hasilnya `nan`, jadi satu nilai yang hilang membuat seluruh rata-ratanya `nan`. Ini bukan error, jadi `try` tidak membantu. `np.isnan(heights)` memberi `True` untuk slot yang berisi `nan`, jadi kamu bisa mencarinya sebelum menghitung",
       },
       {
-        title: "Tiga lawan dua",
-        question: "Apa yang dicetak kode ini?",
+        title: "Jumlahkan array yang panjangnya beda",
+        question:
+          "`a` berisi tiga angka dan `b` dua angka. Apa yang terjadi kalau kode ini dijalankan?",
         options: ["[11 22  3]", "Error", "[11 22]"],
-        why: "Array dijumlahkan slot demi slot, dan angka 3 tidak punya pasangan. zip akan membuangnya diam-diam, sedangkan NumPy berhenti dan menyebut kedua ukurannya. Ada ukuran lain yang tetap cocok, dan itu dibahas di Ukuran yang cocok",
+        why: "Array dijumlahkan slot demi slot, dan angka 3 tidak punya pasangan. NumPy tidak menebak, jadi berhenti dengan error yang menyebut kedua ukurannya. `zip` akan membuang angka 3 itu tanpa memberi tahu. Ada ukuran berbeda yang tetap bisa dihitung bersama, dan itu ada di pelajaran Ukuran array",
       },
     ],
   },
   "rows-and-columns": {
-    title: "Baris dan kolom",
-    summary: "Ambil satu kolom dan peras tabel ke arah yang benar",
+    title: "Tabel dengan baris dan kolom",
+    summary:
+      "Mengambil satu kolom dari tabel, dan menjumlahkan baris atau kolomnya",
     blocks: [
       {
-        title: "Diperas ke arah mana",
-        body: "Tabel itu array berisi baris, dan `shape` memberi tahu jumlah baris dan kolomnya. `t[0]` baris pertama. `t[:, 1]` kolom 1, karena `:` artinya semua baris. Menjumlahkan bisa ke dua arah. `axis=0` memeras semua baris jadi satu, jadi hasilnya satu angka per kolom. `axis=1` memeras kolomnya, jadi hasilnya satu angka per baris.",
+        title: "axis menentukan baris atau kolom yang dijumlahkan",
+        body: "Array juga bisa jadi tabel yang berisi beberapa baris. `shape` memberi jumlah baris lalu jumlah kolom, di sini 3 dan 2. `t[0]` adalah baris pertama. Di `t[:, 1]`, baris ditulis sebelum koma dan kolom setelahnya. `:` artinya semua, jadi ini kolom 1 dari setiap baris.\n\n`sum` bisa ke dua arah. `axis=0` menjumlahkan antarbaris, jadi hasilnya satu angka per kolom: 3 + 5 + 4 = 12. `axis=1` menjumlahkan antarkolom, jadi hasilnya satu angka per baris: 3 + 10 = 13.\n\nGambar ini menunjukkan tabel yang sama, sebagai peti berisi buah. Sebuah papan memeras buahnya ke satu arah, dan setiap gelas adalah satu jumlah.",
         code: "import numpy as np\n\n# satu baris per hari: teh, latte\nt = np.array([[3, 10], [5, 20], [4, 30]])\nprint(t.shape) # (3, 2)\nprint(t[0]) # [ 3 10]\nprint(t[:, 1]) # [10 20 30]\nprint(t.sum(axis=0)) # [12 60]\nprint(t.sum(axis=1)) # [13 25 34]",
       },
       {
-        title: "Jadi berapa angka",
+        title: "Jumlah rata-rata dari sebuah tabel",
         question:
           "`houses` punya 200 baris dan 3 kolom: ukuran, kamar, dan harga. `houses.mean(axis=0)` menghasilkan berapa angka?",
         options: ["1", "3", "200"],
-        why: "axis=0 memeras 200 baris jadi satu, jadi yang tersisa rata-rata tiap kolom. axis=1 akan mencampur ukuran, kamar, dan harga satu rumah, dan itu tidak ada artinya",
+        why: "`axis=0` menggabungkan 200 baris, jadi tersisa satu angka untuk masing-masing dari 3 kolom: rata-rata ukuran, rata-rata jumlah kamar, dan rata-rata harga. `axis=1` memberi 200 angka, tapi setiap angka mencampur ukuran, kamar, dan harga satu rumah, dan itu tidak ada artinya",
       },
       {
-        title: "Harga per meter persegi",
+        title: "Hitung harga per meter persegi",
         prompt:
-          "Kolomnya ukuran, kamar, dan harga. Cetak harga per meter persegi tiap rumah, semuanya sekaligus",
-        cases: ["ada dua rumah lain"],
+          "Setiap baris di `houses` adalah satu rumah, dan kolomnya ukuran, kamar, dan harga. Cetak harga per meter persegi setiap rumah, yaitu harga dibagi ukuran. Hitung semua rumah sekaligus, tanpa loop",
+        cases: ["tabelnya berisi dua rumah lain"],
         hints: [
-          "Ini satu kolom dibagi kolom lain",
-          "houses[2] itu satu rumah utuh. Untuk kolom, tulis dulu semua baris, baru nomor kolomnya",
-          "Cetak houses[:, 2] dibagi houses[:, 0]",
+          "Kamu butuh dua kolom dari tabel itu, dan yang satu dibagi yang lain",
+          "houses[2] memberi satu baris, jadi satu rumah utuh. Untuk kolom, tulis titik dua untuk semua baris, koma, lalu nomor kolomnya",
+          "Kolom 2 itu harga dan kolom 0 itu ukuran. Cetak yang pertama dibagi yang kedua",
         ],
       },
       {
-        title: "Skala sendiri untuk tiap kolom",
+        title: "Bagi setiap kolom dengan angka terbesarnya",
         prompt:
-          "Ukurannya sampai 200 dan kamarnya sampai 4. Buat `scaled`, dengan tiap kolom dibagi angka terbesarnya sendiri. Baris yang berisi satu angka per kolom dipakai NumPy untuk tiap baris tabel",
-        cases: ["angkanya lain"],
+          "Di `table`, ukurannya sampai 200 dan jumlah kamarnya sampai 4. Buat `scaled`, isinya setiap angka dibagi angka terbesar di kolomnya sendiri. Kalau sebuah tabel dibagi baris yang berisi satu angka per kolom, NumPy memakai baris itu untuk setiap baris di tabel",
+        cases: ["angka di tabelnya lain"],
         hints: [
-          "Kamu butuh dua angka terbesar, satu untuk tiap kolom",
-          "max juga menerima axis, sama seperti sum. Mana yang menyisakan satu angka per kolom?",
-          "scaled itu table dibagi table.max(axis=0)",
+          "Di sini kamu butuh dua angka terbesar, satu untuk ukuran dan satu untuk kamar",
+          "max juga bisa diberi axis, sama seperti sum. Dengan axis mana kamu mendapat satu angka per kolom?",
+          "Bagi table dengan max-nya, pakai axis=0, lalu simpan hasilnya di scaled",
         ],
       },
       {
-        title: "Hujan per minggu",
+        title: "Jumlahkan hujan setiap minggu",
         question:
-          "`rain` punya satu baris per minggu dan satu kolom per hari. Kamu mau total tiap minggu. Mana yang benar?",
+          "`rain` punya satu baris untuk setiap minggu dan satu kolom untuk setiap hari. Kamu mau satu total untuk setiap minggu. Baris kode mana yang menghasilkan itu?",
         options: ["rain.sum(axis=1)", "rain.sum(axis=0)", "rain.sum()"],
-        why: "Yang harus diperas jadi satu itu harinya, dan hari ada di kolom. axis=0 malah menjumlahkan semua hari Senin, semua hari Selasa, dan seterusnya",
+        why: "Untuk total satu minggu, tujuh hari di satu baris harus dijumlahkan. Harinya ada di kolom, jadi pakai `axis=1`. Dengan `axis=0` yang dijumlahkan minggunya, dan hasilnya satu total untuk semua hari Senin, satu untuk semua hari Selasa, dan seterusnya",
       },
       {
-        title: "Baris yang lolos",
+        title: "Ambil rumah yang kamarnya cukup",
         prompt:
-          "Syarat untuk satu kolom bisa memilih baris utuh. Cetak rata-rata harga rumah yang punya 3 kamar atau lebih. Kolomnya ukuran, kamar, dan harga",
-        cases: ["rumah terbesarnya justru kamarnya sedikit"],
+          "Kamu juga bisa mengambil baris utuh dari tabel dengan syarat untuk salah satu kolomnya. Cetak rata-rata harga rumah yang punya 3 kamar atau lebih. Kolom di `houses` adalah ukuran, kamar, dan harga",
+        cases: ["rumah terbesarnya cuma punya 2 kamar"],
         hints: [
-          "Sisakan dulu baris yang kamu butuhkan, baru lihat satu kolomnya",
-          "Syaratnya soal kamar, jadi soal houses[:, 1]. Tulis di dalam kurung siku setelah houses",
-          "Simpan houses[houses[:, 1] >= 3] di variabel, lalu cetak rata-rata kolom 2-nya",
+          "Ambil dulu baris yang kamu butuhkan. Setelah itu, ambil harganya dari baris-baris itu",
+          "Syaratnya soal kolom kamar, houses[:, 1]. Tulis di dalam kurung siku setelah houses, seperti di soal telepon tadi",
+          "Simpan baris yang houses[:, 1]-nya 3 atau lebih di variabel. Cetak rata-rata kolom 2 dari variabel itu",
         ],
       },
     ],
   },
   "shapes-that-fit": {
-    title: "Ukuran yang cocok",
-    summary: "Potong tabel untuk model dan temukan ukuran yang salah",
+    title: "Ukuran array",
+    summary:
+      "Memotong tabel untuk sebuah model, dan menemukan kesalahan di ukurannya",
     blocks: [
       {
-        title: "Yang diketahui dan yang ditebak",
-        body: "Model butuh dua hal: tabel berisi yang kamu tahu, dan sederet angka berisi jawabannya. Biasanya diberi nama `X` dan `y`. Keduanya dipotong dari satu tabel dengan `:`. `t[:2]` semua baris sebelum baris 2, dan `t[:, :2]` semua kolom sebelum kolom 2. Menghitung dari belakang juga bisa, jadi `:-1` artinya semua kecuali yang terakhir.",
+        title: "Memotong tabel jadi data dan jawaban",
+        body: "Model belajar dari dua hal: tabel berisi yang kamu tahu tentang setiap contoh, dan sederet jawaban yang benar. Biasanya keduanya dinamai `X` dan `y`. Untuk rumah, `X` berisi ukuran dan kamar, dan `y` berisi harganya.\n\nSering kali kamu mulai dari satu tabel, lalu memotongnya dengan `:`. Ini namanya slicing. `t[:2]` memberi baris sebelum baris 2, jadi baris 0 dan 1. `t[:, :2]` memberi semua baris, tapi cuma kolom sebelum kolom 2.\n\nKamu juga bisa menghitung dari belakang. `t[:, -1]` adalah kolom terakhir, dan `:-1` artinya semua sebelum yang terakhir. Satu kolom yang diambil sendiri jadi sederet angka biasa. Makanya ukurannya `(3,)`.",
         code: "import numpy as np\n\n# ukuran, kamar, harga\nt = np.array([\n    [50, 2, 200],\n    [90, 3, 350],\n    [70, 3, 280],\n])\nprint(t[:2]) # dua rumah pertama\nprint(t[:, :2]) # ukuran dan kamar\nprint(t[:, -1]) # [200 350 280]\nprint(t[:, -1].shape) # (3,)",
       },
       {
-        title: "Siap untuk model",
+        title: "Potong tabel jadi X dan y",
         prompt:
-          "Kolom terakhir itu harga, dan sisanya yang kamu tahu soal rumahnya. Potong `houses` jadi `X` dan `y`, untuk tabel dengan jumlah kolom berapa pun",
-        cases: ["kolomnya bertambah satu"],
+          "Di `houses`, kolom terakhir berisi harga, dan semua kolom sebelumnya berisi yang kamu tahu tentang rumahnya. Taruh kolom-kolom itu di `X`, dan harganya di `y`. Kodemu harus benar untuk tabel dengan jumlah kolom berapa pun",
+        cases: ["tabelnya punya satu kolom lagi"],
         hints: [
-          "Keduanya mengambil semua baris. Bedanya cuma di kolom",
-          "Tabelnya bisa melebar, jadi hitung dari belakang. Yang satu cuma satu kolom, yang lain semua kolom sebelum itu",
-          "X itu houses[:, :-1] dan y itu houses[:, -1]",
+          "X dan y sama-sama butuh semua baris. Kolom mana yang dibutuhkan masing-masing?",
+          "Kamu tidak tahu ada berapa kolom, jadi hitung dari belakang. y cuma kolom terakhir, dan X semua kolom sebelumnya",
+          "Setelah titik dua dan koma, X mendapat :-1 dan y mendapat -1",
         ],
       },
       {
-        title: "Angka 1 bisa melar",
-        body: "NumPy membandingkan dua ukuran dari kanan. Tiap pasang harus sama, atau salah satunya 1, dan yang 1 itu dipakai berulang-ulang. Jadi tabel `(200, 3)` cocok dengan baris `(3,)`. Akibatnya, ukuran yang tertukar bisa lolos tanpa error. `(3, 1)` itu tabel dengan satu kolom, dan `(3,)` itu sebuah baris. Kalau digabung, keduanya melar jadi tabel 3 kali 3.",
+        title: "NumPy mengulang sisi yang ukurannya 1",
+        body: "NumPy bisa menghitung dua array yang ukurannya berbeda, asal cocok. Ini namanya broadcasting. Ukurannya dibandingkan dari kanan ke kiri. Dua angka cocok kalau sama, atau kalau salah satunya 1. Sisi yang 1 itu lalu diulang sampai sama panjang dengan yang lain. Kalau salah satu ukuran sudah tidak punya angka lagi, itu juga dihitung 1.\n\nJadi tabel `(200, 3)` cocok dengan baris `(3,)`: baris itu dipakai untuk semua 200 baris.\n\nIni juga bisa salah tanpa ada error. Di kode di bawah, `a` adalah satu kolom dengan ukuran `(3, 1)`, dan `b` adalah satu baris dengan ukuran `(3,)`. Keduanya diulang, dan `a - b` jadi tabel 3 kali 3, bukan tiga angka.",
       },
       {
-        title: "Tebakannya pas tapi masih ada loss",
+        title: "Tebakan benar tapi loss-nya bukan 0",
         question:
-          "Semua tebakan di sini persis benar, tapi loss-nya bukan 0. Apa yang terjadi?",
+          "Ketiga tebakan ini persis benar, jadi loss-nya harusnya 0. Kenapa kode ini mencetak 1.333...?",
         options: [
           "Angkanya dibulatkan, jadi loss tidak pernah pas 0",
           "np.mean butuh axis kalau isinya tabel",
           "Tiap tebakan dibandingkan dengan semua angka asli",
         ],
-        why: "Kedua ukuran itu melar jadi 9 selisih, dan cuma 3 di antaranya yang membandingkan tebakan dengan jawabannya sendiri. Tidak ada error, cuma angkanya salah. Kalau sebuah loss terasa aneh, cetak dulu kedua ukurannya",
+        why: "Ukurannya `(3, 1)` dan `(3,)`, jadi NumPy mengulang keduanya dan membuat tabel 3 kali 3. Itu 9 selisih, dan cuma 3 yang membandingkan tebakan dengan jawabannya sendiri. Yang 6 lainnya bukan 0, jadi rata-ratanya juga bukan 0. Kalau sebuah loss terlihat aneh, cetak dulu kedua ukurannya",
       },
       {
-        title: "Pasangan yang benar",
+        title: "Perbaiki ukurannya sebelum menghitung loss",
         prompt:
-          "Ada alat yang memberi tebakannya sebagai tabel satu kolom. Cetak lagi loss-nya, dengan tiap tebakan cuma dipasangkan dengan harga aslinya sendiri",
+          "Ada alat yang memberi tebakannya sebagai tabel dengan satu kolom, seperti `guesses` di sini. Cetak loss-nya: rata-rata dari semua selisih yang dikuadratkan. Setiap tebakan cuma boleh dibandingkan dengan harganya sendiri di `real`",
         cases: ["semua tebakannya benar"],
         hints: [
-          "Yang satu tabel dan yang lain sebuah baris. Keduanya harus dibuat sejenis dulu",
-          "Tabelnya cuma punya satu kolom. Ambil kolom itu, dan kamu dapat sederet angka",
-          "Pakai guesses[:, 0], bukan guesses. Sisanya rata-rata dari tiap selisih yang dikuadratkan",
+          "Ukuran guesses itu (3, 1) dan ukuran real itu (3,). Buat dulu ukurannya sama",
+          "Kalau kamu mengambil satu kolom dari sebuah tabel, hasilnya sederet angka biasa",
+          "Pakai kolom 0 dari guesses. Kurangi dengan real, kuadratkan selisihnya dengan ** 2, lalu cetak np.mean dari hasilnya",
         ],
       },
       {
-        title: "Potongan dari tabel",
-        question: "Apa yang dicetak kode ini?",
+        title: "Ubah kolom yang sudah dipotong",
+        question:
+          "`prices` dipotong dari tabel `t`, lalu angka pertamanya diubah. Apa yang dicetak kode ini?",
         options: ["[ 1 99]", "[ 1 10]", "Error"],
-        why: "Potongan yang diambil dengan : itu label kedua di angka yang sama, bukan salinan, jadi tabelnya ikut berubah. Tulis t[:, 1].copy() kalau mau mengubahnya sendiri",
+        why: "Memotong dengan `:` tidak menyalin angkanya. `prices` memakai angka yang sama dengan `t`, seperti dua nama untuk satu list, jadi angka 99 itu juga ada di tabelnya. Kalau kamu mau mengubah kolomnya tanpa mengubah tabel, buat dulu salinannya dengan `t[:, 1].copy()`",
       },
     ],
   },
   "checkpoint-intermediate": {
-    title: "File penjualan yang berantakan",
-    summary: "Baca, lewati baris rusak, dan laporkan per bulan",
+    title: "Laporan penjualan dari file yang berantakan",
+    summary:
+      "Membaca file yang berisi kesalahan, dan melaporkan penjualan setiap bulan",
     blocks: [
       {
-        title: "Gerobak kopi Dewi",
-        body: "Dewi jualan minuman dari gerobak. Sepupunya mengetik penjualan tiga bulan ke sebuah file, larut malam. Di sana-sini ada harga yang kosong, dan ada satu tanggal yang tidak pernah ada. Dewi mau tahu pemasukan tiap bulan dan minuman mana yang paling menghasilkan. Dia juga mau tahu berapa baris yang terpaksa kamu lewati, karena total yang menyembunyikan itu tidak jujur.",
+        title: "Yang mau diketahui Dewi",
+        body: "Dewi menjual minuman dari gerobak kopi. Sepupunya mengetik penjualan tiga bulan ke file CSV, dan ada beberapa kesalahan: satu harga kosong, satu tanggal tidak ada di kalender, dan satu jumlah gelas ditulis dengan kata. Karena itu, isi file-nya tidak bisa langsung dijumlahkan.\n\nDewi mau tahu berapa uang yang masuk setiap bulan, dan minuman mana yang paling banyak menghasilkan uang. Dewi juga mau tahu berapa baris yang tidak ikut, karena tanpa baris itu totalnya terlalu rendah.\n\nKamu menulis function yang membaca satu baris, dan function yang membaca seluruh file. Setelah itu penjualannya kamu susun jadi tabel, lalu kamu buat laporannya. Terakhir, kamu menjelaskan apa yang salah di program buatan sepupunya.",
       },
       {
-        title: "Satu baris dulu",
+        title: "Baca satu baris dari file",
         prompt:
-          "Semua nilai di `row` berupa teks. Tulis isi `read`, supaya dia mengembalikan tiga nilai: nomor bulannya, minumannya, dan uang yang masuk. Kurang dari 1 gelas berarti salah, jadi berhenti dengan ValueError yang bilang `no cups`",
-        cases: ["ada 10 teh di bulan Desember", "gelasnya -3"],
+          "`read` menerima satu `row` dari file sebagai dictionary, dan semua nilainya teks. Tulis isinya, supaya mengembalikan tiga nilai: nomor bulannya, minumannya, dan uang yang masuk, yaitu harga dikali jumlah gelas. Baris dengan kurang dari 1 gelas itu salah. Kalau begitu, berhenti dengan `ValueError` yang bertuliskan `no cups`",
+        cases: ["10 teh terjual di bulan Desember", "jumlah gelasnya -3"],
         hints: [
-          "Yang masuk empat teks, dan yang keluar tiga nilai sekaligus",
-          "Ubah dulu jumlah gelasnya jadi angka, karena pengecekannya butuh itu. Tanggal yang dibuat dari teks tahu bulannya sendiri",
-          'Raise ValueError("no cups") kalau int(row["cups"]) di bawah 1. Lalu return date.fromisoformat(row["date"]).month, minumannya, dan float(row["price"]) dikali gelasnya',
+          "Tanggal, harga, dan jumlah gelasnya berupa teks. Masing-masing harus diubah jadi apa sebelum bisa dipakai?",
+          "Mulai dari jumlah gelasnya, karena itu harus dicek. Untuk bulannya, ubah dulu teksnya jadi tanggal",
+          "Raise ValueError kalau int dari jumlah gelasnya di bawah 1. Lalu return tiga nilai yang dipisahkan koma: bulan dari tanggalnya, minumannya, dan float dari harga dikali jumlah gelas",
         ],
       },
       {
-        title: "Baca sampai habis",
+        title: "Baca seluruh file dan abaikan baris rusak",
         prompt:
-          "Tulis isi `load`. Dia membaca file bernama `name`, lalu mengembalikan list berisi hasil `read` untuk tiap baris yang bagus, dan jumlah baris yang nilainya salah. Kalau satu kolom hilang sama sekali, error-nya harus tetap muncul",
-        cases: ["baris pertama rusak dan sisanya bagus"],
+          "Tulis isi `load`. Function ini membuka file bernama `name` dan mengembalikan dua hal: list berisi hasil `read` untuk setiap baris yang benar, dan jumlah baris yang nilainya salah. Kalau satu kolom tidak ada sama sekali, jangan disembunyikan. Error-nya harus menghentikan program",
+        cases: ["cuma baris pertama yang rusak"],
         hints: [
-          "Ini loop untuk sebuah file, dengan jaring di dalamnya, dan dua hal untuk dikembalikan",
-          "read berhenti dengan ValueError untuk harga kosong, tanggal yang tidak ada, dan 0 gelas. Kolom yang hilang itu KeyError. Mana yang kamu tangkap?",
-          "Mulai rows sebagai list kosong dan skipped dari 0. Di dalam with open(name) dan loop-nya, coba append read(row), dan kalau ValueError tambah skipped dengan 1. Return keduanya setelah with",
+          "Kamu butuh loop untuk baris di sebuah file. Satu baris yang rusak tidak boleh menghentikan yang lain",
+          "Harga yang kosong, tanggal yang tidak ada, dan 0 gelas semuanya menghasilkan ValueError. Kolom yang hilang menghasilkan KeyError. Mana yang harus ditangkap?",
+          "Mulai dengan list kosong dan hitungan 0. Di dalam loop, coba tambahkan hasil read ke list, dan tambah hitungannya dengan 1 kalau ada ValueError. Return keduanya setelah loop",
         ],
       },
       {
-        title: "Susun jadi tabel",
+        title: "Susun penjualannya jadi tabel",
         prompt:
-          '`table` punya satu baris per bulan dan satu kolom per minuman. Telusuri `rows` dan tambahkan uang tiap barisnya ke tempatnya. Januari masuk ke baris 0, dan `DRINKS.index("latte")` memberi nomor kolom latte',
-        cases: ["satu minuman terjual dua kali di bulan yang sama"],
+          'Awalnya isi `table` cuma nol. Ada satu baris untuk setiap bulan dan satu kolom untuk setiap minuman, dan Januari ada di baris 0. Telusuri `rows`, lalu tambahkan uang dari setiap penjualan ke tempat yang tepat di tabel. `DRINKS.index("latte")` memberi nomor kolom untuk latte',
+        cases: ["minuman yang sama terjual dua kali dalam sebulan"],
         hints: [
-          "Tiap baris punya tiga bagian, dan dua di antaranya menentukan tempat untuk yang ketiga",
-          "Buka ketiganya di for. Bulan dihitung dari 1, sedangkan baris tabel dari 0",
-          "Di dalam loop, tambahkan money ke table[month - 1, DRINKS.index(drink)]. Kalau cuma pakai tanda sama dengan, penjualan kedua menghapus yang pertama",
+          "Setiap penjualan punya bulan, minuman, dan jumlah uang. Dua di antaranya memberi tahu tempat untuk yang ketiga",
+          "Beri nama ke ketiga nilainya di baris for. Januari itu bulan 1, tapi barisnya di tabel 0",
+          "Di dalam loop, pakai += untuk slot dengan baris month - 1 dan kolom minumannya. Kalau cuma =, uang dari penjualan sebelumnya hilang",
         ],
       },
       {
-        title: "Laporan untuk tiap bulan",
+        title: "Tulis class untuk laporannya",
         prompt:
-          "Tulis class `Report`. Dia dibuat dari sebuah tabel dan nama kolom-kolomnya. `months()` mengembalikan total tiap bulan. `best()` mengembalikan nama minuman yang paling banyak menghasilkan. Untuk array, `.argmax()` memberi tahu angka terbesarnya ada di slot berapa",
-        cases: ["ada dua laporan bersebelahan"],
+          "Tulis class `Report`. Laporan dibuat dari sebuah tabel dan nama kolom-kolomnya. Method `months()` mengembalikan total setiap bulan, dan `best()` mengembalikan nama minuman yang menghasilkan uang paling banyak. `.argmax()` di sebuah array memberi nomor slot angka terbesarnya",
+        cases: ["ada dua laporan sekaligus"],
         hints: [
-          "Kedua method butuh tabelnya, jadi tabel itu harus tersimpan di object-nya",
-          "Total per bulan memeras kolom, dan total per minuman memeras baris. Untuk yang terbaik, cari dulu slotnya, baru namanya",
-          "Simpan kedua nilainya di self. months mengembalikan self.table.sum(axis=1). best memakai self.table.sum(axis=0).argmax() sebagai slot di self.drinks",
+          "Kedua method butuh tabelnya, dan salah satunya juga butuh nama kolomnya. Jadi object-nya harus menyimpan dua-duanya",
+          "Untuk total sebulan, yang dijumlahkan kolomnya, dan untuk total satu minuman, yang dijumlahkan barisnya. Untuk best, cari dulu slotnya, lalu nama di slot itu",
+          "Di __init__, simpan tabel dan nama kolomnya di self. months mengembalikan sum dengan axis=1. best mengambil sum dengan axis=0, lalu argmax dari hasilnya dipakai sebagai slot di daftar nama",
         ],
       },
       {
-        title: "Laporan yang isinya nol",
+        title: "Jelaskan laporan yang isinya cuma nol",
         question:
-          "Sepupu Dewi menulis versinya sendiri. Bulan April Dewi mengganti nama kolom `price` jadi `cost` di file-nya, dan sejak itu laporannya bilang 0 untuk semua bulan, tanpa error sama sekali. Jelaskan ke dia kenapa tidak ada yang melihat error, dan apa yang harus dia ubah",
+          "Sepupu Dewi menulis `load` versinya sendiri. Di bulan April, Dewi mengganti nama kolom `price` jadi `cost` di file-nya. Sejak itu laporannya berisi 0 untuk setiap bulan, dan tidak ada error. Jelaskan ke sepupunya kenapa tidak ada yang melihat error, dan apa yang harus diubah.",
         sample:
-          "except-mu tidak punya nama, jadi semua error ditangkap. Setelah kolomnya ganti nama, read gagal dengan KeyError di tiap baris, dan kodemu diam-diam melewati semuanya. Jadi list-nya tetap kosong dan tiap bulan jadi 0. Tulis except ValueError. Baris dengan harga rusak tetap dilewati, tapi kolom yang hilang menghentikan program dengan error yang bisa dibaca. Hitung juga baris yang dilewati dan tampilkan angkanya, supaya langsung kelihatan kalau ada yang aneh.",
+          "`except` di kodemu tidak punya nama, jadi semua jenis error ditangkap. Setelah nama kolomnya diganti, `read` menghasilkan `KeyError` untuk setiap baris, karena `price` sudah tidak ada. Kodemu menangkap error itu dan tidak melakukan apa-apa, jadi list-nya tetap kosong dan setiap bulan jadi 0. Tulis `except ValueError`. Baris dengan harga yang rusak tetap diabaikan, tapi kolom yang hilang menghentikan programnya, dan kamu bisa membaca apa yang salah. Hitung juga baris yang diabaikan, lalu tampilkan jumlahnya di laporan. Kalau ternyata semua baris diabaikan, Dewi langsung tahu ada yang salah.",
       },
     ],
   },
