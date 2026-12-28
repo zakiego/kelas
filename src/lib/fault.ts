@@ -1,4 +1,5 @@
 import type { Ui } from "@/i18n/en"
+import { meant } from "./did-you-mean"
 import { go } from "./go"
 import type { GoError } from "./go-engine"
 import { python } from "./python"
@@ -45,7 +46,11 @@ const __fail = (key, ...args) => { throw Object.assign(new Error(key), { fault: 
 `
 
 export function faultText(t: Ui, fault: Fault) {
-  if ("text" in fault) return t.engine(fault.text)
+  if ("text" in fault) {
+    const said = t.engine(fault.text)
+    const name = meant(fault.text)
+    return name ? `${said}. ${t.write.didYouMean(name)}` : said
+  }
   if ("python" in fault)
     return python()?.explain(t.lang, fault.python) ?? fault.python.text
   if ("sql" in fault)

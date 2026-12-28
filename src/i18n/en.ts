@@ -87,6 +87,16 @@ export const en = {
     roadmap: (title: string) => `${title} roadmap`,
   },
 
+  // The groups on the Paths page.
+  groups: {
+    start: "Start here",
+    build: "Build things",
+    login: "Logins and security",
+    think: "How computers find things",
+    ai: "AI and data",
+    more: "More",
+  },
+
   notFound: {
     title: "Page not found",
     back: "Back to lessons",
@@ -174,6 +184,8 @@ export const en = {
     review: "Review",
     open: "Open",
     nextOnRoadmap: "Next on the roadmap",
+    python:
+      "The code here runs in Python. That's a 5 MB download, only once, so wifi helps",
     backToPath: "Back to path",
     finishFirst: (title: string) => `Finish ${title} first`,
     lessonComplete: "Lesson complete",
@@ -329,6 +341,7 @@ export const en = {
     alsoRowsError: (when: string, error: string) =>
       `Right with these rows, but when ${when} it's an error: ${error}`,
     oneWay: "One way to write it. Now type it in yourself",
+    didYouMean: (name: string) => `Did you mean ${name}?`,
     untyped: (name: string) =>
       `Write a type on ${name}. For a function, that's also the type of what it gives back, after the parentheses`,
     // `when` comes from the lesson. The outputs are what the code prints, and an

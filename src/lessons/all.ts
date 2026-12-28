@@ -105,6 +105,15 @@ const english = (n: number): Path => paths[n]
 export const outlineOf = (all: ReturnType<typeof buildLessons>): Outline => ({
   paths: all.paths.map((p, n) => ({
     ...p,
+    ...(p.levels.some((v) =>
+      v.lessons.some((l) =>
+        l.blocks.some(
+          (b) =>
+            b.kind === "write" &&
+            (b.lang === "py" || ("python" in b && !!b.python))
+        )
+      )
+    ) && { python: true as const }),
     levels: p.levels.map((level, v): LevelOutline => ({
       ...level,
       lessons: level.lessons.map(({ blocks, ...l }, i) => ({

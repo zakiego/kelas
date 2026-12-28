@@ -747,3 +747,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Minutes come from the steps while building, with one set of rules in `minutes.ts`. They're estimates and not measurements, so above ten they're rounded to five.
   - A checkpoint may say 30 or 40. That's honest, and it can be done in parts.
   - From an hour and a half on it's in hours, by the half hour. "4.5 h" is easier to plan than "280 min".
+- 2026-12-28, groups on Paths: 25 paths in one grid was a wall, and a newcomer couldn't tell where to begin. All of this is the agent's pick, after the release audit.
+  - Five groups, in `groups.ts`: start here, build things, logins and security, how computers find things, AI and data. The typecheck asks for real paths, and a path nobody put in a group is listed at the end under More.
+  - The line that says what a path is about is on phones too. "Passkeys" alone means nothing to someone new.
+  - A path in Python says before the first lesson that it downloads 5 MB, and stops saying it once someone has started.
+  - A name one letter off from something the browser has gets "Did you mean console?". Only names nobody would pick for a variable, so `cost` never becomes `const`.

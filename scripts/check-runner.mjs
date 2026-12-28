@@ -725,6 +725,33 @@ same(
   `a: ok | ! ${en.faults.testLate()}`
 )
 
+// --- A name with a typo ---
+
+const typo = async (src) => said(await runScript(src, "js"))
+for (const [src, name] of [
+  ["consol.log(1)", "console"],
+  ["Console.log(1)", "console"],
+  ["cosnole.log(1)", "console"],
+  ["console.lgo(1)", "console.log"],
+  ["Math.flor(2.5)", "Math.floor"],
+  ["Json.stringify(1)", "JSON"],
+])
+  same(
+    `${src} asks if they meant ${name}`,
+    (await typo(src)).endsWith(en.write.didYouMean(name)),
+    true
+  )
+// Names people pick themselves say nothing about another one.
+for (const src of [
+  "cost + 1",
+  "lte",
+  "form",
+  "text",
+  "date",
+  "price.toFixd(2)",
+])
+  same(`${src} asks nothing`, (await typo(src)).includes("Did you mean"), false)
+
 await vite.close()
 if (problems.length) {
   console.error(problems.join("\n"))

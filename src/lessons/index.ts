@@ -14,6 +14,7 @@ export type CatalogPath = {
   summary: string
   levels: CatalogLevel[]
   minutes: number
+  python?: true
 }
 
 // A lesson that moved keeps the address it had first, so nobody's progress is lost.

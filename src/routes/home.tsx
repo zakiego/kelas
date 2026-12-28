@@ -246,6 +246,7 @@ function Track({ stats, after }: { stats: PathStats; after?: PathStats }) {
             <Link
               to="/paths/$path"
               params={{ path: after.path.slug }}
+              search={{ level: after.at?.level.id }}
               className={cn(link, "text-muted-foreground")}
             >
               {up ? t.levels.names[up.level.id] : after.path.title}
