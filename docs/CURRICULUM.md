@@ -352,16 +352,31 @@ What writing it showed, all the agent's picks:
 - The wrong ideas it aims at, each with its own step: big text is a heading, heading levels are font sizes, a `div` with a click is a button, `alt` is optional or always needed, a placeholder is a label, red says enough, `px` is precise, margin is space for the words, and flex goes on the things that have to move.
 - Left out: tables, inline styles, ids as selectors, and history like floats and `<b>`.
 
-**Intermediate, next.** After this you can lay out a real page at any width.
+**Intermediate, live.** After this you can lay out a real page at any width, for anyone who opens it.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Who wins | The cascade decides between two rules | Fix a style that does nothing |
-| Rows and columns | Grid lays out both ways | Build a gallery that fits any width |
-| Smaller screens | Start narrow, add when there's room | Change a layout at one width |
-| Stay in view | `sticky` keeps its place in the flow, `fixed` leaves it | Keep a header in view without covering the text |
-| States you can see | `:focus-visible` and friends | Show where the keyboard is |
-| Checkpoint: the product page | | Fix a page that breaks at 320px |
+| Who wins | The more exact selector wins, and the order only decides a tie | Fix a style that does nothing, without `!important` |
+| A color with a name | Some properties are handed down, and so are your own | Change the look of a site in one place |
+| Photos that fit | Never wider than its box, in a shape you choose | Let any photo behave, before it has arrived too |
+| Rows and columns | Grid lines things up both ways | Divide a page in shares |
+| As many as fit | Say how small a column may get, and the browser counts | Build a gallery that fits any width with one rule |
+| When there's more room | Start narrow, and add in `@media` | Change a layout at the width where the content asks for it |
+| Ask the box, not the screen | `@container` asks what's around a card | Use one card in a wide place and a narrow one |
+| The order you hear | CSS moves the picture, not the Tab key or the voice | Say what `order` does to somebody with a keyboard |
+| Room for other words | Words decide how high a box is, and start and end turn along | Survive long names, translations and bigger text |
+| Stay in view | `sticky` keeps its place, `fixed` gives it away | Keep a header in view without covering a heading |
+| Show where you are | A ring for the keyboard, and room for a thumb | Make focus visible, and links big enough |
+| Checkpoint: Dewi's plants | | Fix a page that only works on its maker's laptop |
+
+What writing it showed, all the agent's picks:
+
+- Six lessons more than planned. Photos, long words and the order you hear are what breaks real pages, and none of them was in the plan. Rows and columns was two ideas: dividing a page, and letting the browser count.
+- Every layout step is checked at a phone's width, a laptop's and right around the breakpoint, and most of them with text twice as big. Several also with other words, or from right to left. That's how a page meets people.
+- The wrong ideas it aims at, each with its own step: the last rule always wins, `!important` fixes it, a breakpoint is the width of a phone, `@media` knows how wide a card is, `order` changes the order for everybody, a box is as high as today's words, `sticky` works without an edge, the focus ring is ugly and can go, and hover is enough.
+- `@media` in `rem` moves along with bigger text here, like in a real browser.
+- Safari and Chrome differ on what a plain button accepts, so a ring made with only `box-shadow` is refused in Safari. That's what people there would see.
+- Left for a later level: `@layer`, nesting, `:has()`, subgrid, `clamp()`, dark mode, motion and `prefers-reduced-motion`.
 
 ### How the web works (new)
 
@@ -1130,7 +1145,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic and Intermediate are live. Next to that: Build an API and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
-6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic at the same time.
+6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. Next: **the `git` steps** and Git.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.

@@ -6,6 +6,7 @@ import { EssayBlock } from "@/components/lesson/essay-block"
 import { figures as auth } from "@/components/lesson/figures/auth"
 import { figures as basics } from "@/components/lesson/figures/basics"
 import { figures as jwt } from "@/components/lesson/figures/jwt"
+import { figures as layoutFigures } from "@/components/lesson/figures/layout"
 import { figures as pagesFigures } from "@/components/lesson/figures/pages"
 import { figures as tables } from "@/components/lesson/figures/tables"
 import { LessonFooter } from "@/components/lesson/focus-player"
@@ -281,11 +282,14 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
     title: "Hash table and JWT figures",
     body: (
       <div className="flex max-w-2xl flex-col gap-6">
-        {Object.entries({ ...pagesFigures, ...tables, ...jwt }).map(
-          ([name, Figure]) => (
-            <Figure key={name} />
-          )
-        )}
+        {Object.entries({
+          ...pagesFigures,
+          ...layoutFigures,
+          ...tables,
+          ...jwt,
+        }).map(([name, Figure]) => (
+          <Figure key={name} />
+        ))}
       </div>
     ),
   },
