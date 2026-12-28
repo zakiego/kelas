@@ -453,7 +453,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Three marks: red dots are what an attacker does, teal is the shop, gold is the photo site handing something out.
   - A fresh reader saw only the pictures and got the idea of all four. After that the browser holds the print up himself, the code visibly comes from the photo site, and the key in the last scene has a step of its own, because it looked like it came before the check.
 - 2026-12-28, NumPy: the lessons that calculate with a lot of numbers use the real NumPy, next to the real Python. The orchestrator thread asked for it. How it works is the agent's pick, not Zaki's.
-  - It's 2.1 MB instead of the 2.9 it has for everyone, because its tests, its tools for C and Fortran and a few parts no lesson uses are left out. Only a lesson that imports it downloads it, so nobody waits for it in Python Basic.
+  - It's 2.2 MB instead of the 2.9 it has for everyone, because its tests, its tools for C and Fortran and a few parts no lesson uses are left out. Only a lesson that imports it downloads it, so nobody waits for it in Python Basic.
   - It starts together with Python on the first step, which is one to read. The line under Run says what's still coming and how big it is: Python, NumPy or both. The percentage never goes back.
   - When only NumPy doesn't come, the learner gets the same line as for any part of the app that didn't load, and Run tries again.
   - Every run starts with a fresh NumPy: print settings and a name someone overwrote are gone.

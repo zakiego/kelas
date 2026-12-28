@@ -990,7 +990,7 @@ function TomorrowScene({ at, wide }: SceneProps) {
       </g>
       <Move to={[0, 0]} show={at === 2} delay={at === 2 ? 600 : 0}>
         <path
-          d={wide ? "M446 108Q330 40 226 104" : "M250 296Q306 210 236 120"}
+          d={wide ? "M446 108Q330 40 226 104" : "M226 296Q258 210 236 122"}
           fill="none"
           stroke={ink.lamp}
           strokeWidth={3.5}
