@@ -11,6 +11,7 @@ import {
   type Last,
   type Snapshot,
 } from "@/lib/progress-cookie"
+import { realSteps } from "@/lib/real-steps"
 import { retrier } from "@/lib/retrier"
 import { pullProgress, pushProgress } from "@/lib/sync"
 
@@ -186,7 +187,9 @@ export async function syncProgress(id: string | null) {
     const theirs = remote[k] ?? []
     const merged = [...new Set([...mine, ...theirs])].sort((a, b) => a - b)
     if (merged.length !== mine.length) write(k, merged)
-    if (merged.length !== theirs.length) toPush.push({ key: k, steps: merged })
+    // The account only takes steps that exist, so asking again for others is no use.
+    const news = realSteps(k, mine).filter((n) => !theirs.includes(n))
+    if (news.length) toPush.push({ key: k, steps: news })
   }
   notify()
   return push(toPush)

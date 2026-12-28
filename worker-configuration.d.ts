@@ -4,6 +4,7 @@
 interface __BaseEnv_Env {
 	ESSAY_LIMIT: RateLimit;
 	TUTOR_LIMIT: RateLimit;
+	SYNC_LIMIT: RateLimit;
 	LUMBUNG_URL: "https://lumbung.zakiego.com";
 	BETTER_AUTH_URL: "https://kelas.zakiego.com";
 	AI_BASE_URL: "https://simpang.zakiego.com/api";
