@@ -849,7 +849,7 @@ export function GoalRoad({
                 className={cn(
                   "fill-(--g-paper) stroke-(--g-mid)",
                   passed && "fill-ok stroke-ok",
-                  i === at && "fill-foreground stroke-foreground"
+                  i === at && "fill-(--g-here) stroke-(--g-here)"
                 )}
               />
               {passed && i !== at && (

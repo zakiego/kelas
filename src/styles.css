@@ -389,6 +389,12 @@
   --g-ink: oklch(0.33 0.055 var(--g-hue));
   --g-pop: oklch(0.79 0.14 var(--g-hue-pop));
   --g-pop-ink: oklch(0.56 0.12 var(--g-hue-pop));
+  /* The stop the learner is at. The road is light in both themes. */
+  --g-here: oklch(0.145 0 0);
+  /* The places stand right on the page, so what's dark in them has to show there too. */
+  @variant dark {
+    --g-ink: oklch(0.42 0.06 var(--g-hue));
+  }
 }
 
 /* A path's own color. Each picture sets only its hue, so all of them stay equally calm. */
