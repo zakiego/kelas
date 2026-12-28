@@ -779,3 +779,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A wrong value says what the line did, never the value. After two, they can ask for it. The line stays marked in red until the end, also for a value they asked for, because those are the lines to look at again.
   - Quotes and spaces don't count, because the idea is the value and not how to write it. After a right one the box shows how the language writes it.
   - The values come from a real run that's saved with the lessons, so a trace works before Python or Go is downloaded.
+- 2026-12-29, put it in order: a step where the learner puts events or lines of code in order and then runs them. Zaki picked it together with being the computer ("Pilih 2 teratas"). The rest of this entry is the agent's pick, not Zaki's.
+  - It's one list that's already full, not an empty list next to a pile of cards. On a phone everything fits in one column, and moving a card is one short drag.
+  - A run follows the line from the top and puts a check at every card that works. It stops at the first one that comes too early, and that card opens and says what happens then. Marking all wrong cards at once would show the answer.
+  - Orders that are equally right all pass. For code it's what the program prints that counts, and for Git the commands really run.
+  - When more than one party is involved, each has a color and a side, so a login reads like a conversation between two sites.
+  - Pieces that don't belong go under a line, "Not needed". Using one shows why it's a mistake.
+  - Cards are dragged like in a sorting step. Pressing one raises it and shows two arrows, and the up and down keys do the same.
