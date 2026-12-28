@@ -3,6 +3,7 @@
 // Runtime types generated with workerd@1.20261129.1 2026-11-28 nodejs_compat
 interface __BaseEnv_Env {
 	ESSAY_LIMIT: RateLimit;
+	TUTOR_LIMIT: RateLimit;
 	LUMBUNG_URL: "https://lumbung.zakiego.com";
 	BETTER_AUTH_URL: "https://kelas.zakiego.com";
 	AI_BASE_URL: "https://simpang.zakiego.com/api";

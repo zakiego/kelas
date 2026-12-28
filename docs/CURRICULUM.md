@@ -66,16 +66,16 @@ Written as path and level. A path without a level means all of it. Parts that do
 **AI and machine learning.** From fitting a line to knowing what a chatbot really does.
 
 1. Write code: Python Basic
-2. Learn from examples: Machine learning Basic
-3. Add JavaScript: JavaScript Basic
-4. Use it well: How LLMs work Basic
-5. Write real programs: JavaScript Intermediate
-6. Build with LLMs: How LLMs work Intermediate
-7. Write Python for data: Python Intermediate
-8. Trust the numbers: Machine learning Intermediate
+2. Use it well: How LLMs work Basic
+3. Learn from examples: Machine learning Basic
+4. Write Python for data: Python Intermediate
+5. Trust the numbers: Machine learning Intermediate
+6. Add JavaScript: JavaScript Basic
+7. Write real programs: JavaScript Intermediate
+8. Build with LLMs: How LLMs work Intermediate
 9. Look inside: Machine learning Advanced, How LLMs work Advanced
 
-This is the one track that starts with Python, because that's the language of machine learning. LLMs Basic is a better second stage: everyone has used a chatbot, and it needs no math. But its steps are in JavaScript, so for now it waits until JavaScript Basic is done. Once its code can be written in Python too, it goes back to second place, and both JavaScript levels move behind it.
+This is the one track that starts with Python, because that's the language of machine learning. LLMs Basic comes right after it: everyone has used a chatbot, it needs no math, and its steps can be done in Python. JavaScript waits until the one level that needs it, because half of LLMs Intermediate waits for a model with `await`.
 
 ## What comes before what
 
@@ -85,7 +85,8 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | --- | --- |
 | Python Basic | Nothing |
 | Python Intermediate | Python Basic |
-| JavaScript Intermediate, Go Basic, LLMs Basic | JavaScript Basic |
+| JavaScript Intermediate, Go Basic | JavaScript Basic |
+| LLMs Basic | Python Basic or JavaScript Basic |
 | TypeScript Basic | JavaScript Basic |
 | TypeScript Advanced | TypeScript Intermediate |
 | TypeScript Intermediate | TypeScript Basic, JavaScript Intermediate |
@@ -1030,7 +1031,8 @@ Which levels can be done in JavaScript too, the agent's picks:
 | --- | --- | --- |
 | Machine learning Basic | Python, or JavaScript by choice | It was live in JavaScript, and Zaki had started it. Plain loops and lists look alike in both, so the words fit both |
 | Machine learning Intermediate and Advanced | Python only | They need NumPy, and JavaScript has nothing like it that people use. Loops by hand would teach another subject |
-| How LLMs work Basic and Intermediate | JavaScript today, Python next to it later | The code is lists and counting, so the switch from Machine learning Basic fits. Intermediate waits for a model with `await`, and that part stays JavaScript |
+| How LLMs work Basic | Python, or JavaScript by choice | The code is lists and counting, so the switch from Machine learning Basic fits |
+| How LLMs work Intermediate | JavaScript only | 5 of its 10 lessons wait for a model with `await`, the checkpoint too. Python for the other half would leave someone who only knows Python stuck at the end |
 | How LLMs work Advanced | Python only | Attention is rows times columns, so it needs NumPy, like Machine learning Advanced |
 
 **Basic, live.** After this you can train a small model and say how wrong it is.
@@ -1204,7 +1206,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
 3. **New with today's steps.** How the web works Basic, Algorithms Basic, Passwords and Web attacks Basic are live.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** NumPy and given files in the Python runner, Python Intermediate and Machine learning Intermediate, live. Testing Basic and Intermediate and Build an API Basic are live. Next to that: How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
+5. **On top of that.** NumPy and given files in the Python runner, Python Intermediate and Machine learning Intermediate, live. Testing Basic and Intermediate and Build an API Basic are live. How LLMs work Basic can be done in Python too. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic are live. Next: Git Intermediate.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.

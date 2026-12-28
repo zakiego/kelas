@@ -1,3 +1,4 @@
+import { useAi } from "@/lib/ai-switch"
 import { checkEssay } from "@/lib/essay"
 import { CodeExercise } from "./code-exercise"
 import { EssayBlock } from "./essay-block"
@@ -47,6 +48,7 @@ export function BlockView({
   mustPass,
 }: Props) {
   const lang = useLang()
+  const ai = useAi()
   const draftKey = stepDraftKey(lessonKey, index, block)
   switch (block.kind) {
     case "read":
@@ -166,6 +168,7 @@ export function BlockView({
           draftKey={draftKey}
           kept={kept}
           onKeep={onKeep}
+          unchecked={!ai}
           check={(answer, signal) =>
             checkEssay({ lesson: lessonKey, step: index, answer, lang }, signal)
           }

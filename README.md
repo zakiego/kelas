@@ -277,6 +277,18 @@ Accounts and progress are in a database on a computer at home, so it will be awa
 - Progress is in the browser first. When a sync fails, `src/lib/retrier.ts` tries again until it's in the account.
 - Log failures with `reasonOf()` from `src/lib/reason.ts`. A whole database error holds the values of its query, like session tokens and emails.
 
+## AI
+
+Ask AI and the essay check go through Simpang (`src/lib/ai.server.ts`). Each person can check 6 essays and ask 10 questions a minute, set in `wrangler.jsonc`. A question takes at most 12,000 letters of the chat along (`src/lib/tutor.ts`).
+
+To turn AI off for everybody, without a deploy:
+
+```bash
+echo off | wrangler secret put AI_SWITCH
+```
+
+Ask AI is gone then, and essays go to "Compare it yourself". `wrangler secret delete AI_SWITCH` turns it on again. It's a secret and not in `wrangler.jsonc`, because every merge deploys that file and would turn AI back on.
+
 ## Deploy
 
 ```bash
