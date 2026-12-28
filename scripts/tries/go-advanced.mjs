@@ -145,10 +145,20 @@ const answers = {
   },
   "close step 6": {
     right: [
+      "var wg sync.WaitGroup\nfor h := range 2 {\n\twg.Go(func() {\n\t\tfor i := h; i < len(photos); i += 2 {\n\t\t\tsmall[i] = shrink(photos[i])\n\t\t}\n\t})\n}\nwg.Wait()",
+      "var wg sync.WaitGroup\nmid := (len(photos) + 1) / 2\nwg.Go(func() {\n\tfor i := 0; i < mid; i++ {\n\t\tsmall[i] = shrink(photos[i])\n\t}\n})\nwg.Go(func() {\n\tfor i := mid; i < len(photos); i++ {\n\t\tsmall[i] = shrink(photos[i])\n\t}\n})\nwg.Wait()",
+      "var wg sync.WaitGroup\nvar mu sync.Mutex\nnext := 0\nfor range 2 {\n\twg.Go(func() {\n\t\tfor {\n\t\t\tmu.Lock()\n\t\t\ti := next\n\t\t\tnext++\n\t\t\tmu.Unlock()\n\t\t\tif i >= len(photos) {\n\t\t\t\treturn\n\t\t\t}\n\t\t\tsmall[i] = shrink(photos[i])\n\t\t}\n\t})\n}\nwg.Wait()",
+      "var wg sync.WaitGroup\nvar next atomic.Int64\nfor range 2 {\n\twg.Go(func() {\n\t\tfor {\n\t\t\ti := int(next.Add(1)) - 1\n\t\t\tif i >= len(photos) {\n\t\t\t\treturn\n\t\t\t}\n\t\t\tsmall[i] = shrink(photos[i])\n\t\t}\n\t})\n}\nwg.Wait()",
+      "for i := 0; i < len(photos); i += 2 {\n\tvar wg sync.WaitGroup\n\twg.Go(func() { small[i] = shrink(photos[i]) })\n\tif i+1 < len(photos) {\n\t\twg.Go(func() { small[i+1] = shrink(photos[i+1]) })\n\t}\n\twg.Wait()\n}",
       "room := make(chan bool, 2)\nvar wg sync.WaitGroup\nfor i, p := range photos {\n\troom <- true\n\twg.Go(func() {\n\t\tdefer func() { <-room }()\n\t\tsmall[i] = shrink(p)\n\t})\n}\nwg.Wait()",
       "type job struct{ slot, photo int }\njobs := make(chan job, len(photos))\nfor i, p := range photos {\n\tjobs <- job{i, p}\n}\nclose(jobs)\nvar wg sync.WaitGroup\nfor range 2 {\n\twg.Go(func() {\n\t\tfor j := range jobs {\n\t\t\tsmall[j.slot] = shrink(j.photo)\n\t\t}\n\t})\n}\nwg.Wait()",
     ],
     wrong: [
+      "var wg sync.WaitGroup\nnext := 0\nfor range 2 {\n\twg.Go(func() {\n\t\tfor next < len(photos) {\n\t\t\ti := next\n\t\t\tnext++\n\t\t\tsmall[i] = shrink(photos[i])\n\t\t}\n\t})\n}\nwg.Wait()",
+      "var wg sync.WaitGroup\nvar next int\nfor range 2 {\n\twg.Go(func() {\n\t\tfor next < len(photos) {\n\t\t\ti := next\n\t\t\tnext = next + 1\n\t\t\tsmall[i] = shrink(photos[i])\n\t\t}\n\t})\n}\nwg.Wait()",
+      "slots := make(chan int)\nfor range 2 {\n\tgo func() {\n\t\tfor i := range slots {\n\t\t\tsmall[i] = shrink(photos[i])\n\t\t}\n\t}()\n}\nfor i := range photos {\n\tslots <- i\n}\nclose(slots)\ntime.Sleep(time.Second)",
+      "slots := make(chan int, len(photos))\nfor range 2 {\n\tgo func() {\n\t\tfor i := range slots {\n\t\t\tsmall[i] = shrink(photos[i])\n\t\t}\n\t}()\n}\nfor i := range photos {\n\tslots <- i\n}\nclose(slots)\ntime.Sleep(3 * time.Second)",
+      "slots := make(chan int, len(photos))\nfor range 2 {\n\tgo func() {\n\t\tfor i := range slots {\n\t\t\tsmall[i] = shrink(photos[i])\n\t\t}\n\t}()\n}\nfor i := range photos {\n\tslots <- i\n}\nclose(slots)\ntime.Sleep(time.Duration((len(photos)+1)/2) * time.Second)",
       "var wg sync.WaitGroup\nfor i, p := range photos {\n\twg.Go(func() { small[i] = shrink(p) })\n}\nwg.Wait()",
       "for i, p := range photos {\n\tsmall[i] = shrink(p)\n}",
       "slots := make(chan int)\nvar wg sync.WaitGroup\nfor range 2 {\n\twg.Go(func() {\n\t\tfor i := range slots {\n\t\t\tsmall[i] = shrink(photos[i])\n\t\t}\n\t})\n}\nfor i := range photos {\n\tslots <- i\n}\nwg.Wait()",
