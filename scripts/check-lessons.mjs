@@ -89,7 +89,8 @@ const PRINTS =
   /^I'm \w+$|^`expect\(.*\)`$|^(?:[a-e]|\d|timer|end)(?: (?:[a-e]|\d|timer|end))+$/
 
 function words(where, english, other) {
-  if (/[\u2013\u2014]|--(?!\w)/.test(other))
+  // In SQL -- starts a comment, so it can be code or what an attacker types.
+  if (/[\u2013\u2014]|--(?!\w)/.test(other.replace(/`[^`]*`|= 1 --/g, "")))
     bad(where, `has a long dash: ${other}`)
   if ((other.match(/`/g) ?? []).length % 2)
     bad(where, `odd backticks: ${other}`)
@@ -182,6 +183,8 @@ const logic = (b) =>
   JSON.stringify({
     ...b,
     ...Object.fromEntries(Object.keys(text(b)).map((k) => [k, undefined])),
+    // Compared with the comments in `sim` further down.
+    outcomes: undefined,
     code: b.code && b.code.lang,
     cases: b.cases?.map((c) => ({ ...c, when: 0 })),
     probes: b.types?.probes?.map((p) => ({ ...p, say: 0 })),
@@ -383,6 +386,13 @@ for (const [p, path] of english.paths.entries()) {
         }
       }
       await checkRows(where, block)
+      // Learners read what was tried afterwards.
+      const attempts = [
+        ...((block.lang === "sql" && block.sim) || "").matchAll(/^-- (.+)$/gm),
+      ].map((m) => m[1])
+      if (attempts.length !== (mine.outcomes?.length ?? 0))
+        bad(where, `needs ${attempts.length} \`outcomes\` in the translation`)
+      else walk(`${where} outcomes`, attempts, mine.outcomes ?? [])
       if (block.kind === "sort")
         for (const b of [block, mine]) checkSort(where, b)
       if (block.kind !== "write") continue

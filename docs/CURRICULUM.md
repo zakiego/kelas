@@ -630,19 +630,23 @@ One bookshop for the whole path, with books, customers and orders, so tables onl
 
 That's three more than planned (the agent's pick). `AND` with `OR`, `HAVING`, and rows that show up twice after a join are each a mistake people keep making for years. `INSERT` moved to Intermediate, next to `CREATE TABLE`, because this level is about asking.
 
-**Intermediate.** After this you can design tables that stay right and fast.
+**Intermediate, live.** After this you can design tables that stay right and fast.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | Say it once | One fact lives in one place | Split a table that repeats itself |
-| Make the table | `CREATE TABLE` says what may be in it | Choose a type for every column |
-| Rows that must exist | A foreign key refuses an order for nobody | Add the rule |
+| Make the table | `CREATE TABLE` says what may be in it | Choose types and rules, and add a row |
+| Rows that must exist | A foreign key refuses an order for nobody | Decide what a delete takes along |
 | Only once | `UNIQUE` lets the database refuse a second one | Stop two people taking one name |
+| A table in between | When both sides can have many, the pair gets a table | Connect books and genres |
+| Copy it on purpose | The price now and the price then are two facts | Say when a copy is right, and what it costs |
 | Keep the ones without | `LEFT JOIN` keeps rows with no match | Find customers who never ordered |
 | Find it faster | An index is a sorted copy | Pick the column, and say what it costs |
-| All or nothing | A transaction can't stop halfway | Move money without losing any |
+| All or nothing | A transaction can't stop halfway | Move credit without losing any |
 | Never glue text in | A placeholder keeps input out of the query | Fix an SQL injection |
 | Checkpoint: the ticket sale | | Design tables that can't sell a seat twice |
+
+Two more than planned (the agent's pick). Many to many is where most first designs go wrong, and "Copy it on purpose" is there because splitting everything is as wrong as splitting nothing.
 
 **Advanced.** After this you can find out why a query is slow and what two users do to each other.
 
