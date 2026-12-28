@@ -456,10 +456,14 @@ func main() {
         ],
       },
       {
-        title: "Berubah atau tidak",
-        question: "Apa yang dicetak kode ini?",
-        options: ["30", "31", "Tidak ada, birthday tidak punya return"],
-        why: "birthday mendapat salinan dari 30 dan mengubah salinan itu jadi 31. Untuk mengeluarkan sesuatu dari function, kembalikan lalu simpan: age = birthday(age)",
+        title: "Function menerima salinan",
+        prompt:
+          "`birthday` menambah satu tahun ke umur yang diterimanya. Isi apa yang terjadi di dalam dan di luar function",
+        asks: [
+          "Nilai awal `age` sama dengan `ana`, yaitu 30. `age++` menambahkan 1",
+          "Yang masuk ke function cuma salinan angkanya. Salinan itu yang bertambah, dan sekarang sudah hilang karena function-nya selesai",
+          "Baris ini menambahkan 5 ke `ana` sendiri. Pemanggilan sebelumnya tidak mengubah `ana`",
+        ],
       },
       {
         title: "Daftar juga bisa masuk",

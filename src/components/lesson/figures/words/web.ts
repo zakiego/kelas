@@ -2,12 +2,12 @@
 const en = {
   cable: {
     captions: [
-      "Someone typed bakery.example/menu. Nothing of that page is on this side",
-      "The browser sends a request across: can I have the menu?",
-      "The server reads it and looks for that page",
-      "The response comes back, and only now there's something to show",
+      "Someone typed bakery.example/menu. The page is still on the server, so the screen of the browser is empty",
+      "The browser sends a request to the server. It asks for the page /menu",
+      "The server reads the request and gets the page that goes with it",
+      "The response arrives with the page in it. Now the browser can show the menu",
     ],
-    actions: ["Send the request", "Let the server work", "Send the response"],
+    actions: ["Send the request", "Find the page", "Send the response"],
     alt: [
       "A browser with an empty screen stands on one mountain. On the other is a bakery called bakery.example, with a bear behind the counter. A cable hangs between them",
       "A cable car with an envelope arrives at the bakery, and the bear reaches for it",
@@ -17,12 +17,16 @@ const en = {
   },
   parts: {
     captions: [
-      "The first answer is here: the words, and a list of what's still missing",
-      "The browser goes down the list. One request for colors, one for a button, one for a photo",
-      "Two of them are back, and the page fills in while the third is still away",
-      "The photo isn't there. One gap, and the rest of the page still works",
+      "The first response has arrived. The browser has the text, and it knows which other files the page needs",
+      "The browser sends three requests at the same time: one for the colors, one for the button and one for the photo",
+      "The colors and the button have arrived, so the page already shows them. The photo is still on its way",
+      "The server doesn't have the photo. Only that part of the page stays empty, and the rest works",
     ],
-    actions: ["Ask for the parts", "Wait a moment", "Wait for the photo"],
+    actions: [
+      "Request the other files",
+      "Wait for the first files",
+      "Wait for the photo",
+    ],
     alt: [
       "The browser shows a plain page: a few black lines and an empty square",
       "Three cable cars are on their way to the bakery, each with a slip that asks for one part",
@@ -32,16 +36,16 @@ const en = {
   },
   moved: {
     captions: [
-      "Budi's browser only knows a name. It asks DNS, which knows the numbers",
-      "It writes the number down, so it doesn't have to ask each time, and finds the bakery",
-      "The bakery moves to another server. The book has the new number, the note still has the old one",
-      "Ana's browser asks today and finds the bakery. Budi's trusts its note",
-      "The note was only good for a few hours. Budi's browser asks again and finds it too",
+      "Budi's browser knows the name bakery.example, but not its number. It asks DNS, and the number is in the book",
+      "The browser keeps the number on a note, so it doesn't have to ask again each time. With the number, it reaches the bakery",
+      "The bakery moves to a server with another number. DNS has the new number, but the note of Budi's browser still has the old one",
+      "Ana's browser asks DNS now, so it gets the new number and finds the bakery. Budi's browser uses its note and ends up at the old server",
+      "The number could only be kept for a few hours. Budi's browser has to ask again, gets the new number, and finds the bakery too",
     ],
     actions: [
-      "Get the number",
-      "Move the bakery",
-      "Let Ana open it",
+      "Get the number from DNS",
+      "Move to another server",
+      "Open it on Ana's browser",
       "Wait a few hours",
     ],
     alt: [
@@ -54,12 +58,16 @@ const en = {
   },
   twice: {
     captions: [
-      "GET: show me the cakes. The bear shows them, and that's all",
-      "Reload, and reload again. Looking three times changes nothing",
-      "POST: here's an order. Now something is different: a line on the list, and a cake",
-      "The same POST once more. Nothing on it says that only one was meant",
+      "GET /cakes asks to see the cakes. The server shows them, and the list of orders on the wall stays empty",
+      "The page is loaded two more times. That's three GET requests, and the list of orders is still empty",
+      "POST /orders sends an order. The server writes it on the list, so now something has changed: there's one cake",
+      "The same POST again. The server can't see that it's a repeat, so it makes a second order",
     ],
-    actions: ["Reload twice", "Order a cake", "Send it again"],
+    actions: [
+      "Load the page two more times",
+      "Order one cake",
+      "Send the same POST again",
+    ],
     alt: [
       "The browser says GET /cakes at the bakery's counter. The order list on the wall is empty",
       "It says GET /cakes three times. The order list is still empty",
@@ -69,12 +77,12 @@ const en = {
   },
   signs: {
     captions: [
-      "200: here's what you asked for",
-      "404: the bear is right there. It looked, and it has no pizza",
-      "500: asking for a cake was fine. The oven broke, so this one is on the bear",
-      "Nobody's there, so there's no number. The browser writes this message itself",
+      "200 means it worked. The browser asks for /cakes, the server has that page and sends it",
+      "404 means there's nothing at this address. The server has looked for /pizza, but it doesn't have that",
+      "500 means something went wrong on the server. The request for /cakes was fine, but the oven is broken",
+      "Nobody answers, so there's no status code. The message on the screen comes from the browser itself",
     ],
-    actions: ["Ask for pizza", "Break the oven", "Close the bakery"],
+    actions: ["Ask for /pizza", "Break the oven", "Close the bakery"],
     alt: [
       "The browser asks for /cakes. The bear holds up a green 200, and the browser shows the page",
       "The browser asks for /pizza. The shelf is empty, and the bear holds up an orange 404",
@@ -84,12 +92,16 @@ const en = {
   },
   postcard: {
     captions: [
-      "http is a postcard. A fox on the way reads the password",
-      "With https the browser first asks who's there. Only the real bakery can show this badge",
-      "Then everything goes in a locked box. The fox still sees where it goes, but not what's inside",
-      "But a fox can open a shop too, with a lock that's just as real. The name on the sign gives it away",
+      "With http, a request is like a postcard. The fox is on the way between the browser and the server, and can read the password",
+      "With https, the server first shows its certificate. That proves that the name bakery.example belongs to it",
+      "Now the request is encrypted, like a letter in a locked box. The fox can see which site it goes to, but not what's in it",
+      "The fox has a site too, with a real certificate for its own name. So also check the name: this is bakery-win.example, and not the bakery",
     ],
-    actions: ["Switch to https", "Lock the box", "Visit another site"],
+    actions: [
+      "Switch to https",
+      "Send it encrypted",
+      "Visit the site of the fox",
+    ],
     alt: [
       "An open postcard hangs in the cable car. A fox with binoculars says lemon-cake7, which is the password",
       "The bear holds up a badge with a bear and a green check mark, and the browser shows the same badge",
@@ -99,12 +111,16 @@ const en = {
   },
   shelf: {
     captions: [
-      "At 10:00 the page arrives with a date on it: good until 10:10",
-      "At 10:05 it's opened again. Still good, so nobody goes anywhere",
-      "At 10:07 the bakery changes the page. The browser doesn't know, and nobody can tell it",
-      "At 10:12 the date has passed. It asks again, and gets the new page with a new date",
+      "At 10:00 the page arrives with max-age=600. So the browser may use its copy until 10:10",
+      "At 10:05 the page is opened again. The copy is still good, so the browser shows it and sends no request",
+      "At 10:07 the page changes on the server. The browser still shows its old copy, because it doesn't ask before 10:10",
+      "At 10:12 the copy has expired. The browser asks again and gets the new page, which is good until 10:22",
     ],
-    actions: ["Open it again", "Change the page", "Wait until 10:12"],
+    actions: [
+      "Open it again",
+      "Change the page on the server",
+      "Wait until 10:12",
+    ],
     alt: [
       "The clock says 10:00. The browser shows a red page, with a tag that says 10:10",
       "The clock says 10:05. The browser shows the same page, and the cable car sleeps",
@@ -114,15 +130,15 @@ const en = {
   },
   stand: {
     captions: [
-      "Ana is the first in her city who wants this page. The stand doesn't have it yet",
-      "The stand gets it from far away, hands it over and keeps a copy",
-      "Budi wants the same page. For him it's around the corner",
-      "Now Ana's own page. Nobody wrote that it's only hers, so the stand keeps that too, and Budi gets it",
-      "With private, the stand passes it on and keeps nothing. Everyone gets their own",
+      "Ana is the first in her city who opens this page. The CDN has no copy of it yet, so its shelf is empty",
+      "The CDN gets the page from the server far away, gives it to Ana, and keeps a copy",
+      "Budi opens the same page. The CDN gives him the copy, so nothing has to come from far away",
+      "Now Ana opens a page with her own name. The header doesn't say it's private, so the CDN keeps it and gives it to Budi too",
+      "With private, the CDN passes the page on and keeps no copy. Ana and Budi each get their own page",
     ],
     actions: [
-      "Get it from far away",
-      "Let Budi ask",
+      "Get it from the server",
+      "Open it on Budi's browser",
       "Open Ana's own page",
       "Make it private",
     ],
@@ -136,17 +152,17 @@ const en = {
   },
   receipt: {
     captions: [
-      "The payment arrives, and the bakery takes the money",
-      "The receipt falls off on the way back. All the browser knows is that nothing came",
-      "It pays again, and the bakery takes the money again",
-      "Another day, now with a key: #7. The bakery writes it down, and the receipt gets lost again",
-      "It sends #7 once more. The bakery finds it on its note, takes nothing and sends a new receipt",
+      "A payment without a key. The request arrives, and the server takes the money",
+      "The answer gets lost on the way back. The browser doesn't know if the payment worked, because nothing came back",
+      "The browser sends the payment again. The server sees a new payment, and takes the money a second time",
+      "Another day, now with the key #7. The server takes the money and writes the key down. The answer gets lost again",
+      "The browser sends the payment with #7 again. The server knows that key, so it takes no money and sends the receipt",
     ],
     actions: [
-      "Send the receipt",
-      "Pay again",
-      "Start over with a key",
-      "Pay with #7 again",
+      "Send the answer back",
+      "Send the payment again",
+      "Start again with a key",
+      "Send #7 again",
     ],
     alt: [
       "The browser says POST /payments. A cable car with a coin reaches the bakery, and there's one coin in the jar",
@@ -158,17 +174,17 @@ const en = {
   },
   permission: {
     captions: [
-      "A page on app.example asks api.example for something. The request arrives",
-      "The answer comes all the way back. Where it says who may read it, nothing is filled in",
-      "So the browser keeps it outside. The page can't see what's in it",
-      "Now the server wrote app.example on it. That's this page, so the browser hands it over",
-      "Without a browser nobody looks at the name. A fox reads the same answer",
+      "A page on app.example sends a request to api.example. The request arrives at the server",
+      "The answer comes back to the browser. But the server didn't say which site may read it, so the line for the name is empty",
+      "The browser doesn't give the answer to the page. In your code, this is a CORS error",
+      "Now the answer has Access-Control-Allow-Origin with app.example. That's the site of this page, so the browser gives it the answer",
+      "A program outside a browser sends the same request. Nothing checks the name there, so the fox can read the answer",
     ],
     actions: [
-      "Send the answer",
-      "Give it to the page",
-      "Write down who may read it",
-      "Take away the browser",
+      "Send the answer back",
+      "Try to read the answer",
+      "Give permission on the server",
+      "Ask without a browser",
     ],
     alt: [
       "A big browser window with app.example in its bar and a small page standing inside. A cable car with an envelope reaches a bakery called api.example",
@@ -183,16 +199,12 @@ const en = {
 const id: typeof en = {
   cable: {
     captions: [
-      "Ada yang mengetik bakery.example/menu. Di sisi ini belum ada apa-apa dari halaman itu",
-      "Browser mengirim request ke seberang: boleh minta menunya?",
-      "Server membacanya dan mencari halaman itu",
-      "Response-nya datang, dan baru sekarang ada yang bisa ditampilkan",
+      "Ada yang mengetik bakery.example/menu. Halamannya masih ada di server, jadi layar browser masih kosong",
+      "Browser mengirim request ke server. Yang diminta halaman /menu",
+      "Server membaca request itu dan mengambil halaman yang diminta",
+      "Response-nya sampai, dan halamannya ada di dalamnya. Sekarang browser bisa menampilkan menunya",
     ],
-    actions: [
-      "Kirim request-nya",
-      "Biarkan server kerja",
-      "Kirim response-nya",
-    ],
+    actions: ["Kirim request-nya", "Cari halamannya", "Kirim response-nya"],
     alt: [
       "Sebuah browser dengan layar kosong berdiri di satu gunung. Di gunung seberang ada toko roti bernama bakery.example, dengan beruang di balik meja. Di antaranya terbentang kabel",
       "Kereta gantung berisi amplop sampai di toko roti, dan beruangnya meraih amplop itu",
@@ -202,12 +214,12 @@ const id: typeof en = {
   },
   parts: {
     captions: [
-      "Jawaban pertama sudah sampai: teksnya, dan daftar apa saja yang masih kurang",
-      "Browser menjalankan daftarnya. Satu request untuk warna, satu untuk tombol, satu untuk foto",
-      "Dua sudah kembali, dan halamannya mulai terisi sementara yang ketiga masih di jalan",
-      "Fotonya tidak ada. Satu bagian kosong, dan sisa halamannya tetap berfungsi",
+      "Response pertama sudah sampai. Browser punya teksnya, dan tahu file apa lagi yang dibutuhkan halaman ini",
+      "Browser mengirim tiga request sekaligus: satu untuk warna, satu untuk tombol, dan satu untuk foto",
+      "Warna dan tombolnya sudah sampai, jadi langsung ditampilkan di halaman. Fotonya masih di jalan",
+      "Server tidak punya fotonya. Cuma bagian itu yang tetap kosong, dan sisanya berfungsi",
     ],
-    actions: ["Minta bagian-bagiannya", "Tunggu sebentar", "Tunggu fotonya"],
+    actions: ["Minta file lainnya", "Tunggu file pertama", "Tunggu fotonya"],
     alt: [
       "Browser menampilkan halaman polos: beberapa garis hitam dan kotak kosong",
       "Tiga kereta gantung berangkat ke toko roti, masing-masing membawa kertas yang meminta satu bagian",
@@ -217,16 +229,16 @@ const id: typeof en = {
   },
   moved: {
     captions: [
-      "Browser Budi cuma tahu nama. Dia bertanya ke DNS, yang tahu nomornya",
-      "Nomornya dicatat supaya tidak perlu tanya terus, dan toko rotinya ketemu",
-      "Toko rotinya pindah ke server lain. Bukunya sudah pakai nomor baru, catatan Budi masih nomor lama",
-      "Browser Ana baru bertanya hari ini dan langsung ketemu. Browser Budi percaya catatannya",
-      "Catatan itu cuma berlaku beberapa jam. Browser Budi bertanya lagi, dan akhirnya ketemu juga",
+      "Browser Budi tahu nama bakery.example, tapi tidak tahu nomornya. Browser itu bertanya ke DNS, dan nomornya ada di buku",
+      "Browser menyimpan nomor itu di catatan, supaya tidak perlu bertanya setiap kali. Dengan nomor itu, toko rotinya ketemu",
+      "Toko rotinya pindah ke server dengan nomor lain. DNS sudah punya nomor baru, tapi catatan browser Budi masih berisi nomor lama",
+      "Browser Ana baru sekarang bertanya ke DNS, jadi dapat nomor baru dan tokonya ketemu. Browser Budi memakai catatannya dan sampai di server lama",
+      "Nomor itu cuma boleh disimpan beberapa jam. Browser Budi harus bertanya lagi, dapat nomor baru, dan tokonya juga ketemu",
     ],
     actions: [
-      "Minta nomornya",
-      "Pindahkan tokonya",
-      "Biarkan Ana membukanya",
+      "Minta nomornya ke DNS",
+      "Pindah ke server lain",
+      "Buka di browser Ana",
       "Tunggu beberapa jam",
     ],
     alt: [
@@ -239,12 +251,16 @@ const id: typeof en = {
   },
   twice: {
     captions: [
-      "GET: coba lihat kuenya. Beruangnya memperlihatkan, sudah, itu saja",
-      "Muat ulang, lalu muat ulang lagi. Lihat tiga kali pun tidak ada yang berubah",
-      "POST: ini pesananku. Sekarang ada yang berubah: satu baris di daftar, dan satu kue",
-      "POST yang sama sekali lagi. Tidak ada tulisan kalau maksudnya cuma satu",
+      "GET /cakes meminta server memperlihatkan kue-kuenya. Server menampilkannya, dan daftar pesanan di dinding tetap kosong",
+      "Halamannya dimuat dua kali lagi. Jadi ada tiga request GET, dan daftar pesanannya masih kosong",
+      "POST /orders mengirim sebuah pesanan. Server menulisnya di daftar, jadi sekarang ada yang berubah: ada satu kue",
+      "POST yang sama dikirim lagi. Server tidak tahu kalau itu pengulangan, jadi dibuat pesanan kedua",
     ],
-    actions: ["Muat ulang dua kali", "Pesan kue", "Kirim lagi"],
+    actions: [
+      "Muat halamannya dua kali lagi",
+      "Pesan satu kue",
+      "Kirim POST yang sama lagi",
+    ],
     alt: [
       "Browser bilang GET /cakes di depan meja toko roti. Daftar pesanan di dinding kosong",
       "Browser bilang GET /cakes tiga kali. Daftar pesanannya tetap kosong",
@@ -254,12 +270,12 @@ const id: typeof en = {
   },
   signs: {
     captions: [
-      "200: ini yang kamu minta",
-      "404: beruangnya ada di situ. Dia sudah mencari, dan memang tidak ada pizza",
-      "500: tidak ada yang salah dengan minta kue. Ovennya rusak, jadi ini urusan si beruang",
-      "Tidak ada siapa-siapa, jadi tidak ada nomornya. Pesan ini ditulis browser sendiri",
+      "200 artinya berhasil. Browser meminta /cakes, server punya halaman itu dan mengirimnya",
+      "404 artinya tidak ada apa-apa di alamat ini. Server sudah mencari /pizza, tapi tidak punya",
+      "500 artinya ada yang salah di server. Request ke /cakes tidak salah, tapi ovennya rusak",
+      "Tidak ada yang menjawab, jadi tidak ada status code. Pesan di layar berasal dari browser sendiri",
     ],
-    actions: ["Minta pizza", "Rusakkan ovennya", "Tutup tokonya"],
+    actions: ["Minta /pizza", "Rusakkan ovennya", "Tutup tokonya"],
     alt: [
       "Browser minta /cakes. Beruangnya mengangkat papan hijau 200, dan browser menampilkan halamannya",
       "Browser minta /pizza. Raknya kosong, dan beruangnya mengangkat papan oranye 404",
@@ -269,12 +285,12 @@ const id: typeof en = {
   },
   postcard: {
     captions: [
-      "http itu kartu pos. Rubah di tengah jalan bisa membaca passwordnya",
-      "Dengan https, browser bertanya dulu siapa di sana. Cuma toko roti yang asli yang punya kartu ini",
-      "Lalu semuanya masuk kotak terkunci. Rubahnya masih tahu kotak itu ke mana, tapi tidak tahu isinya",
-      "Tapi rubah juga bisa buka toko, dengan gembok yang sama aslinya. Nama di papannya yang membongkar",
+      "Dengan http, request itu seperti kartu pos. Rubahnya ada di jalan antara browser dan server, dan bisa membaca password-nya",
+      "Dengan https, server menunjukkan sertifikatnya dulu. Itu membuktikan kalau nama bakery.example memang miliknya",
+      "Sekarang request-nya dienkripsi, seperti surat di dalam kotak terkunci. Rubahnya bisa melihat situs mana yang dituju, tapi tidak bisa melihat isinya",
+      "Rubahnya juga punya situs, dengan sertifikat asli untuk namanya sendiri. Jadi cek juga namanya: ini bakery-win.example, bukan toko roti tadi",
     ],
-    actions: ["Ganti ke https", "Kunci kotaknya", "Buka situs lain"],
+    actions: ["Ganti ke https", "Kirim terenkripsi", "Buka situs si rubah"],
     alt: [
       "Kartu pos yang terbuka tergantung di kereta gantung. Rubah dengan teropong bilang lemon-cake7, yaitu passwordnya",
       "Beruangnya mengangkat kartu bergambar beruang dan tanda centang hijau, dan browser menampilkan kartu yang sama",
@@ -284,12 +300,12 @@ const id: typeof en = {
   },
   shelf: {
     captions: [
-      "Jam 10:00 halamannya sampai, lengkap dengan tanggal: berlaku sampai 10:10",
-      "Jam 10:05 dibuka lagi. Masih berlaku, jadi tidak ada yang perlu pergi ke mana-mana",
-      "Jam 10:07 toko rotinya mengubah halaman itu. Browser tidak tahu, dan tidak ada yang bisa memberi tahu dia",
-      "Jam 10:12 tanggalnya sudah lewat. Dia bertanya lagi, dan dapat halaman baru dengan tanggal baru",
+      "Jam 10:00 halamannya sampai dengan max-age=600. Jadi browser boleh memakai salinannya sampai 10:10",
+      "Jam 10:05 halamannya dibuka lagi. Salinannya masih berlaku, jadi browser menampilkannya tanpa mengirim request",
+      "Jam 10:07 halamannya berubah di server. Browser masih menampilkan salinan lama, karena tidak bertanya sebelum 10:10",
+      "Jam 10:12 salinannya sudah kedaluwarsa. Browser bertanya lagi dan mendapat halaman baru, yang berlaku sampai 10:22",
     ],
-    actions: ["Buka lagi", "Ubah halamannya", "Tunggu sampai 10:12"],
+    actions: ["Buka lagi", "Ubah halaman di server", "Tunggu sampai 10:12"],
     alt: [
       "Jam menunjukkan 10:00. Browser menampilkan halaman merah, dengan label bertuliskan 10:10",
       "Jam menunjukkan 10:05. Browser menampilkan halaman yang sama, dan kereta gantungnya tidur",
@@ -299,15 +315,15 @@ const id: typeof en = {
   },
   stand: {
     captions: [
-      "Ana orang pertama di kotanya yang mau halaman ini. Kiosnya belum punya",
-      "Kiosnya mengambil dari jauh, menyerahkannya, dan menyimpan satu salinan",
-      "Budi mau halaman yang sama. Buat dia, jaraknya tinggal selangkah",
-      "Sekarang halaman milik Ana sendiri. Tidak ada yang menulis kalau ini cuma untuk Ana, jadi kiosnya ikut menyimpan, dan Budi yang dapat",
-      "Dengan private, kiosnya cuma meneruskan dan tidak menyimpan apa-apa. Semua orang dapat miliknya sendiri",
+      "Ana orang pertama di kotanya yang membuka halaman ini. CDN belum punya salinannya, jadi raknya kosong",
+      "CDN mengambil halamannya dari server yang jauh, memberikannya ke Ana, dan menyimpan satu salinan",
+      "Budi membuka halaman yang sama. CDN memberinya salinan itu, jadi tidak ada yang harus datang dari jauh",
+      "Sekarang Ana membuka halaman yang berisi namanya. Header-nya tidak bilang private, jadi CDN menyimpannya dan memberikannya juga ke Budi",
+      "Dengan private, CDN cuma meneruskan halamannya dan tidak menyimpan salinan. Ana dan Budi masing-masing mendapat halamannya sendiri",
     ],
     actions: [
-      "Ambil dari jauh",
-      "Biarkan Budi bertanya",
+      "Ambil dari server",
+      "Buka di browser Budi",
       "Buka halaman milik Ana",
       "Jadikan private",
     ],
@@ -321,17 +337,17 @@ const id: typeof en = {
   },
   receipt: {
     captions: [
-      "Pembayarannya sampai, dan toko rotinya mengambil uangnya",
-      "Struknya jatuh di jalan pulang. Yang diketahui browser cuma: tidak ada yang datang",
-      "Dia bayar lagi, dan toko rotinya mengambil uangnya lagi",
-      "Di hari lain, kali ini pakai key: #7. Toko rotinya mencatatnya, dan struknya hilang lagi",
-      "Dia mengirim #7 sekali lagi. Toko rotinya menemukannya di catatan, tidak mengambil apa-apa, dan mengirim struk baru",
+      "Pembayaran tanpa key. Request-nya sampai, dan server mengambil uangnya",
+      "Jawabannya hilang di jalan kembali. Browser tidak tahu apakah pembayarannya berhasil, karena tidak ada yang datang",
+      "Browser mengirim pembayarannya lagi. Buat server itu pembayaran baru, jadi uangnya diambil untuk kedua kalinya",
+      "Di hari lain, sekarang dengan key #7. Server mengambil uangnya dan mencatat key itu. Jawabannya hilang lagi",
+      "Browser mengirim pembayaran dengan #7 lagi. Server mengenal key itu, jadi tidak ada uang yang diambil, dan struknya dikirim",
     ],
     actions: [
-      "Kirim struknya",
-      "Bayar lagi",
-      "Ulangi dari awal pakai key",
-      "Bayar lagi dengan #7",
+      "Kirim jawabannya kembali",
+      "Kirim pembayarannya lagi",
+      "Ulangi dengan key",
+      "Kirim #7 lagi",
     ],
     alt: [
       "Browser bilang POST /payments. Kereta gantung berisi koin sampai di toko roti, dan di stoplesnya ada satu koin",
@@ -343,17 +359,17 @@ const id: typeof en = {
   },
   permission: {
     captions: [
-      "Halaman di app.example meminta sesuatu ke api.example. Request-nya sampai",
-      "Jawabannya sampai kembali ke browser. Tapi di bagian siapa yang boleh membacanya, belum ada nama",
-      "Jadi browser menahannya di luar. Halamannya tidak bisa melihat isinya",
-      "Sekarang server menulis app.example di situ. Itu halaman ini, jadi browser memberikannya",
-      "Tanpa browser, tidak ada yang melihat namanya. Seekor rubah membaca jawaban yang sama",
+      "Halaman di app.example mengirim request ke api.example. Request-nya sampai di server",
+      "Jawabannya kembali ke browser. Tapi server tidak menyebut situs mana yang boleh membacanya, jadi tempat namanya kosong",
+      "Browser tidak memberikan jawabannya ke halaman itu. Di kodemu, ini error CORS",
+      "Sekarang jawabannya punya Access-Control-Allow-Origin berisi app.example. Itu situs halaman ini, jadi browser memberikan jawabannya",
+      "Sebuah program di luar browser mengirim request yang sama. Di situ tidak ada yang mengecek namanya, jadi rubahnya bisa membaca jawabannya",
     ],
     actions: [
-      "Kirim jawabannya",
-      "Berikan ke halamannya",
-      "Tulis siapa yang boleh baca",
-      "Singkirkan browsernya",
+      "Kirim jawabannya kembali",
+      "Coba baca jawabannya",
+      "Beri izin di server",
+      "Minta tanpa browser",
     ],
     alt: [
       "Jendela browser besar dengan app.example di bilahnya, dan halaman kecil berdiri di dalamnya. Kereta gantung berisi amplop sampai di toko bernama api.example",

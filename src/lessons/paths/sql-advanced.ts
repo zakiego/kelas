@@ -36,18 +36,18 @@ INSERT INTO parcels VALUES
 
 export const advanced = defineLevel({
   id: "advanced",
-  goal: "find out why a query is slow, and what two users do to each other",
+  goal: "find out why a query is slow, and keep changes right when many people use the database at once",
   needs: "SQL Intermediate",
   lessons: [
     {
       slug: "plan",
-      title: "Read the plan",
-      summary: "The database tells you how it will look",
+      title: "See how the database runs a query",
+      summary: "Read a query plan to find out why a query is slow",
       blocks: [
         {
           kind: "read",
-          title: "How, and not what",
-          body: "You say what you want, and the database decides how to get it. `EXPLAIN QUERY PLAN` in front of a query shows that decision instead of the rows. `SCAN` means it goes through the table row by row. `SEARCH` means it jumps to a place first, here with an index. In Postgres and MySQL it's `EXPLAIN`. There a scan is called Seq Scan or ALL.",
+          title: "EXPLAIN shows the plan of a query",
+          body: "In SQL you say which rows you want, and the database decides how to find them. That decision is called the query plan. With `EXPLAIN QUERY PLAN` in front of a query, you get its plan and not its rows.\n\nLook for two words in it. `SCAN` means that the database reads the whole table, row by row. `SEARCH` means that it goes straight to the right place, for example with an index.\n\nThe shop has 10,000 orders now, and an index on `customer_id`. The plan below says `SEARCH`, so this query reads only the orders of customer 42.\n\nIn Postgres and MySQL you write `EXPLAIN`. There, a scan is called Seq Scan or ALL.",
           db: BIG,
           add: BY_CUSTOMER,
           show: ["orders"],
@@ -59,9 +59,9 @@ export const advanced = defineLevel({
         },
         {
           kind: "quiz",
-          title: "Over sixty",
+          title: "How many rows this query reads",
           question:
-            "The same 10,000 orders, with the same index on `customer_id`. This query gives back 666 orders. How many does the database read for it?",
+            "These are the same 10,000 orders, with the same index on `customer_id`. The query gives you 666 orders. How many orders does the database read to find them?",
           db: BIG,
           add: BY_CUSTOMER,
           code: {
@@ -70,19 +70,19 @@ export const advanced = defineLevel({
             run: true,
           },
           options: [
-            "666, because that's how many it gives back",
-            "20, because that's how many a customer has",
-            "10,000, and it throws most of them away",
-            "None, it only needs the index",
+            "666, because that's how many you get",
+            "20, because every customer has 20 orders",
+            "10,000, and it leaves most of them out of the answer",
+            "None, because it only reads the index",
           ],
           answer: 2,
-          why: "The plan says `SCAN`. The index is sorted by customer and says nothing about the total, so there's no place to jump to. What comes back says nothing about how much was read.",
+          why: "The plan says `SCAN`, so the database reads all 10,000 orders and checks the total of each one. The index can't help here. It's sorted by customer, and orders with a high total can be anywhere in it. So the number of rows in the answer doesn't tell you how many were read",
         },
         {
           kind: "quiz",
-          title: "The index is right there",
+          title: "An index that isn't used",
           question:
-            "Now there's an index on `day`. Someone wants the orders of March, and the plan still says `SCAN`. Why?",
+            "Now there's an index on `day`. This query asks for the orders of March. `substr(day, 1, 7)` takes the first 7 characters of the day, like 2026-03. The plan still says `SCAN`. Why?",
           db: BIG,
           add: BY_DAY,
           code: {
@@ -91,19 +91,19 @@ export const advanced = defineLevel({
             run: true,
           },
           options: [
-            "It's sorted by `day`, and the query asks about something worked out from it",
-            "An index only works with `=` on a whole number, and a day is a text",
-            "March has too many orders for an index",
-            "The index is new, and the database still has to get used to it",
+            "The index is sorted by `day`, but the query compares something that's worked out from `day`",
+            "An index only works with `=` and a whole number, but a day is a text",
+            "There are too many orders in March for an index",
+            "The index is new, so the database doesn't use it yet",
           ],
           answer: 0,
-          why: "`substr(day, 1, 7)` takes the first 7 letters, and the database doesn't know that this keeps the order. So it works that out for every row. Leave the column alone on its side of the comparison, and the index can be used.",
+          why: "The database has to work out `substr(day, 1, 7)` for each row before it can compare. It doesn't know that these short texts are in the same order as the days, so it can't look them up in the sorted index. An index on a column helps when the column is alone on its side of the comparison, without a function around it",
         },
         {
           kind: "write",
-          title: "March, but quick",
+          title: "Get the numbers of March with the index",
           prompt:
-            "How many orders were there in March 2026, and what do they add up to? Give both numbers in one row. The index on `day` is there, so write it in a way that can use it",
+            "Give the number of orders in March 2026, and the sum of their totals, as two columns in one row. The query has to be fast. So write it in a way that uses the index on `day`, and only reads the orders of March",
           lang: "sql",
           db: BIG,
           add: BY_DAY,
@@ -113,7 +113,7 @@ export const advanced = defineLevel({
           expected: "orders | money\n849 | 29238",
           cases: [
             {
-              when: "some days of March have other totals",
+              when: "the orders on the last day of March have other totals",
               add: "UPDATE orders SET total = 100 WHERE day = '2026-03-31'",
               expected: "orders | money\n849 | 31035",
             },
@@ -125,56 +125,58 @@ export const advanced = defineLevel({
             most: 9000,
           },
           hints: [
-            "March is a piece out of a sorted list of days. Where does it start, and where does it end?",
-            "Any function around `day` turns the index off again",
-            "Two comparisons with AND: from '2026-03-01' on, and before '2026-04-01'",
+            "In the index, all days are sorted, so the days of March are next to each other. What's the first day you need, and where do you stop?",
+            "With a function like substr around the column, the index isn't used. So compare the column itself",
+            "You need two comparisons with AND: the day is '2026-03-01' or later, and it's before '2026-04-01'",
           ],
         },
         {
           kind: "sort",
-          title: "Is a scan bad",
-          question: "The plan says `SCAN`. Is that worth a fix?",
+          title: "Decide if a scan is a problem",
+          question:
+            "For each of these, the plan says `SCAN`. Would you do something about it?",
           groups: ["Fix it", "Leave it"],
           items: [
             {
-              text: "Every visitor's home page looks for one coupon in a table of 2 million",
+              text: "For every visitor, the home page looks up one coupon in a table of 2 million",
               group: 0,
-              why: "One row is needed, and 2 million are read, for every single visitor",
+              why: "The page needs one row, but the database reads 2 million of them, for each visitor again",
             },
             {
-              text: "At night a program adds up every order ever made",
+              text: "Every night, a program adds up all orders that were ever made",
               group: 1,
-              why: "It needs all the rows anyway, so there's nothing to jump over",
+              why: "The program needs every row anyway, so there's nothing it could skip",
             },
             {
-              text: "A list of 34 provinces, filtered by island",
+              text: "A page filters a list of 38 provinces by island",
               group: 1,
-              why: "It fits in one small read. An index would only add a detour",
+              why: "Reading 38 rows takes almost no time, so an index wouldn't make it faster",
             },
             {
-              text: "A phone app asks for new messages every 5 seconds, from 8 million",
+              text: "Every 5 seconds, a phone app looks for new messages in a table of 8 million",
               group: 0,
-              why: "It picks a few rows, and it does so all day long for everyone",
+              why: "The app needs only a few rows, and this query runs all day for every phone",
             },
             {
-              text: "98 in 100 orders are paid, and a program exports the paid ones with all their columns",
+              text: "A program exports all paid orders with every column, and 98 of 100 orders are paid",
               group: 1,
-              why: "It needs nearly every row. Walking to each one through an index would take longer than just reading",
+              why: "It needs almost every row. Finding each of them through an index takes longer than reading the whole table",
             },
           ],
-          hint: "How many of the rows it reads does it really need, and how often does it run?",
+          hint: "How many of the rows that are read does the query really need? And how often does it run?",
         },
       ],
     },
     {
       slug: "index-order",
-      title: "Two columns, one index",
-      summary: "The first column decides what an index is good for",
+      title: "Make one index on two columns",
+      summary:
+        "See why the order of the columns decides which queries it helps",
       blocks: [
         {
           kind: "read",
-          title: "City first, then name",
-          body: "An index can have more than one column, and their order matters. Think of cards sorted by city, and inside a city by name. Everyone from Bandung is together, and Budi from Bandung is easy too. But everyone called Budi is spread over the whole drawer. So put first what a query compares with `=`. A range, like `day > ...`, comes after it.",
+          title: "An index is sorted by its first column first",
+          body: "An index can have more than one column, and their order matters. The index in the code is sorted by `city`, and inside each city by `name`.\n\nSo everyone from Bandung is in one place, and that's fast to find. Budi from Bandung is fast too, because the names inside Bandung are sorted. But people called Budi are in every city, so for only a name, the database has to go through the whole index.\n\nMany queries have one condition with `=` and one with a range, like `day > ...`. Then put the column with `=` first in the index, and the range after it. That way, all rows you need are next to each other.\n\nIn the drawing, each card is one entry of the index.",
           figure: "scattered",
           code: {
             lang: "sql",
@@ -183,44 +185,44 @@ export const advanced = defineLevel({
         },
         {
           kind: "sort",
-          title: "What it can jump to",
+          title: "Which queries this index helps",
           question:
-            "There's one index on `orders`: `(customer_id, day)`. Which of these can jump straight to their rows with it?",
-          groups: ["Jumps", "Reads it all"],
+            "The table `orders` has one index: `(customer_id, day)`. With which of these can the database go straight to the rows it needs?",
+          groups: ["Goes straight there", "Reads everything"],
           items: [
             {
               text: "`WHERE customer_id = 42`",
               group: 0,
-              why: "The first column alone is enough. All cards of 42 are next to each other",
+              why: "The index is sorted by customer first, so all orders of customer 42 are next to each other",
             },
             {
               text: "`WHERE day = '2026-03-03'`",
               group: 1,
-              why: "That day can be in the piece of every customer. Some databases hop from piece to piece, but don't count on it",
+              why: "Orders from this day are spread over all customers. Some databases can skip from customer to customer, but you can't count on that",
             },
             {
               text: "`WHERE day > '2026-03-01' AND customer_id = 42`",
               group: 0,
-              why: "It doesn't matter in which order you write the conditions. Both columns are there",
+              why: "It doesn't matter which condition you write first. The orders of customer 42 are together, and sorted by day",
             },
             {
               text: "`WHERE customer_id > 0 AND day = '2026-03-03'`",
               group: 1,
-              why: "The first condition fits everyone, so it still goes past every card",
+              why: "Every customer has a number above 0, so the first condition doesn't leave out a single row",
             },
             {
               text: "`WHERE customer_id = 42 ORDER BY day`",
               group: 0,
-              why: "Inside one customer the cards are already by day, so there's not even anything to sort",
+              why: "The orders of customer 42 are together, and sorted by day already. So the database doesn't even have to sort them",
             },
           ],
-          hint: "Picture the cards. Are the ones you need next to each other?",
+          hint: "The index is sorted by customer, and then by day. Are the rows you need next to each other in it?",
         },
         {
           kind: "write",
-          title: "Open orders of December",
+          title: "Make an index for the open orders of December",
           prompt:
-            "The shop wants to know every morning how much of December is still open. The query is below. 200 of the 10,000 orders are open, and about 850 are from December. Make one index that uses both columns as well as it can",
+            "Every morning, the shop runs the query below to see how much is still open from December. There are 10,000 orders. 200 of them are open, and about 850 are from December. Make one index with both columns, so that the query has to read as few rows as possible",
           lang: "sql",
           db: BIG,
           show: ["orders"],
@@ -235,16 +237,16 @@ export const advanced = defineLevel({
             most: 500,
           },
           hints: [
-            "One of the two is an exact match, and the other is a range",
-            "The order of the conditions in WHERE says nothing. With the range first in the index, the open ones are spread through all of December",
-            "CREATE INDEX on orders, with status and then day in brackets",
+            "One condition compares with =, and the other one is a range. Which of the two is which?",
+            "The order of the conditions in WHERE doesn't matter, but the order in the index does. With the range first, the open orders are spread over all days of December",
+            "Write CREATE INDEX on orders, with status first and then day between the brackets",
           ],
         },
         {
           kind: "write",
-          title: "Already in order",
+          title: "Find the largest open orders without sorting",
           prompt:
-            "The query below shows the five largest orders that are still open. Now it finds all the open ones and sorts them, to keep five. With the right index it can start at the largest and stop after five. Make that index",
+            "The query below gives the five largest orders that are still open. Now the database finds all open orders, sorts them, and keeps only five. With the right index, it can start at the largest open order and stop after five. Make that index",
           lang: "sql",
           db: BIG,
           // Open orders are small here, and the five largest are all different.
@@ -264,16 +266,16 @@ export const advanced = defineLevel({
             most: 200,
           },
           hints: [
-            "Inside the open ones, how should the cards be sorted so that the first five are the answer?",
-            "An index can be read from both ends, so largest first isn't a problem",
-            "The column with = first, then the one in ORDER BY",
+            "In the index, all open orders should be together. How do they have to be sorted, so that the first five are the answer?",
+            "The database can read an index from both ends, so it's no problem that you want the largest first",
+            "First write the column that you compare with =, and then the one in ORDER BY",
           ],
         },
         {
           kind: "quiz",
-          title: "It never opened the table",
+          title: "What COVERING INDEX in a plan means",
           question:
-            "With the index `(customer_id, day)` this plan says `COVERING INDEX`. What does that mean?",
+            "There's an index on `(customer_id, day)`, and the plan of this query says `COVERING INDEX`. What does that mean?",
           db: BIG,
           add: "CREATE INDEX orders_customer_day ON orders (customer_id, day)",
           code: {
@@ -282,39 +284,39 @@ export const advanced = defineLevel({
             run: true,
           },
           options: [
-            "The index covers every customer in the table, so no one is missing",
-            "Everything the query needs is on the cards",
-            "The index is hidden behind another one that's used first",
-            "The database made this index by itself, for this query",
+            "The index has every customer of the table in it",
+            "Everything this query needs is in the index itself",
+            "Another index covers this one, and is used first",
+            "The database made this index itself, for this query",
           ],
           answer: 1,
-          why: "The days are on the cards themselves. Ask for `total` too, and it has to walk to every row again. Postgres calls this an Index Only Scan, and still looks at rows that changed a moment ago. It's one more reason to ask only for the columns you need.",
+          why: "The query needs `customer_id` and `day`, and both are in the index. So the database doesn't have to read the table at all. If you ask for `total` too, it has to find each row in the table again. Postgres calls this an Index Only Scan, and it still checks rows in the table that were changed a moment ago. So only ask for the columns that you need",
         },
         {
           kind: "quiz",
-          title: "One too many",
+          title: "Remove an index you don't need",
           question:
-            "A table has three indexes: `(customer_id)`, `(customer_id, day)` and `(day)`. Every insert has to update all three. Which one can go without making a query slow?",
+            "A table has three indexes: `(customer_id)`, `(customer_id, day)` and `(day)`. Every new row has to be written in all three. Which one can you remove without making a query slow?",
           options: [
-            "`(day)`, because the second one has the day in it",
-            "`(customer_id, day)`, because the other two have both columns",
-            "None, all three are different",
-            "`(customer_id)`, because the second one starts with it",
+            "`(day)`, because the second one has the day in it too",
+            "`(customer_id, day)`, because the other two already have these columns",
+            "None, because all three are different",
+            "`(customer_id)`, because the second one starts with that column",
           ],
           answer: 3,
-          why: "Everything you can find with `(customer_id)` you can find with `(customer_id, day)` too. The other way around doesn't work: two separate indexes aren't sorted by the pair, and the day in the second one is only sorted inside a customer.",
+          why: "The index `(customer_id, day)` is sorted by customer first, so it finds the orders of one customer just as well as `(customer_id)`. You do need the other two. In the second index, the days are only sorted inside each customer, so it doesn't help to find one day. And two separate indexes aren't sorted by customer and day together",
         },
       ],
     },
     {
       slug: "next-page",
-      title: "The next page",
-      summary: "OFFSET reads everything it skips",
+      title: "Get the next page quickly",
+      summary: "See why OFFSET gets slow, and what you can use instead",
       blocks: [
         {
           kind: "read",
-          title: "Skip, skip, skip",
-          body: "A list with thousands of rows comes in pages. `LIMIT 3 OFFSET 6` skips six rows and gives the next three. It works, but skipping isn't free: the database can't know where row 7 is, so it goes past the first six one by one and throws them away. On page 2 nobody notices. On page 500 it reads 500 pages to show you one.",
+          title: "OFFSET reads every row that it skips",
+          body: "You usually show a long list in pages. With `LIMIT 3 OFFSET 6`, the database skips the first 6 rows and gives the next 3. When a page has 3 rows, this is page 3.\n\nSkipping takes work. The database doesn't know where row 7 is, so it reads the first 6 rows one by one and throws them away. You don't notice that on page 3. But for page 500, it has to skip 499 pages. That's 499 × 3 = 1,497 rows, only to show you 3.\n\nSo the further someone goes in the list, the slower the query gets.",
           db: BIG,
           folded: ["orders"],
           code: {
@@ -325,23 +327,23 @@ export const advanced = defineLevel({
         },
         {
           kind: "quiz",
-          title: "Seen it before",
+          title: "Two new orders between page 1 and page 2",
           question:
-            "You read page 1 of the newest orders. While you read, two new orders come in. Then you ask for page 2, with `OFFSET`. What do you see?",
+            "You're reading page 1 of a list with the newest orders on top. Two new orders come in. Then you open page 2, and the query uses `OFFSET`. What do you see there?",
           options: [
-            "Exactly what comes after page 1",
-            "The last two of page 1 again, on top",
+            "Exactly the orders that come after page 1",
+            "The last two orders of page 1, once more",
             "The two new orders",
-            "Two orders are missing between the pages",
+            "The orders after page 1, but with two of them missing",
           ],
           answer: 1,
-          why: "`OFFSET` counts from the top, and the top moved down by two. When orders are deleted it goes the other way, and you miss some without knowing. So it's not only slow, it's also not quite right.",
+          why: "The two new orders go on top, so all others move down two places. `OFFSET` still skips the same number of rows, so the last two orders of page 1 are now the first two of page 2. When orders are deleted, the others move up, and then you miss some without knowing it. So `OFFSET` can be slow, and it can also give you the wrong rows",
         },
         {
           kind: "write",
-          title: "From here on",
+          title: "Go on after the last order",
           prompt:
-            "Don't count, remember where you were. The list has the newest orders first, by `id`. The last one on screen was the order with the `id` in `?`. Give the `id` and the `day` of the next five",
+            "This time, the app remembers the last order it showed. The list has the newest orders on top, sorted by `id`. The `?` is the `id` of the last order on the screen. Give the `id` and the `day` of the next five orders in the list",
           lang: "sql",
           db: BIG,
           show: ["orders"],
@@ -353,7 +355,7 @@ export const advanced = defineLevel({
           ordered: true,
           cases: [
             {
-              when: "some orders were deleted, and the last one was 200",
+              when: "some orders were deleted, and the last order on the screen was 200",
               add: "DELETE FROM orders WHERE id IN (199, 198, 190)",
               values: [200],
               expected:
@@ -368,15 +370,15 @@ export const advanced = defineLevel({
             most: 200,
           },
           hints: [
-            "The next ones are older. What does that say about their id?",
-            "A condition on the id lets the database jump there. No OFFSET needed",
-            "WHERE the id is smaller than ?, then ORDER BY and LIMIT",
+            "The next orders are older than the last one on the screen. So is their id higher or lower?",
+            "With a condition on the id, the database can go straight to the right place. Then you don't need OFFSET",
+            "Write WHERE with an id that's smaller than ?, and then ORDER BY and LIMIT",
           ],
         },
         {
           kind: "read",
-          title: "When two are the same",
-          body: "Sorted by day, one column isn't enough: 27 orders share a day, and a page can end in the middle of them. Sort by a second column too that's never the same. SQL compares pairs: `(day, id) < ('2026-03-03', 1675)` means an earlier day, or the same day with a smaller id. In MySQL that's slow, so there you write it out with `OR`.",
+          title: "Compare two columns when values repeat",
+          body: "Now the list is sorted by `day`. There are 27 orders on 3 March, so a page can end in the middle of a day. If you only remember the day, you don't know which of its orders were on the screen already.\n\nSo you sort by a second column that's different for every row, the `id`, and remember both. SQL can compare two columns at once: `(day, id) < ('2026-03-03', 1675)`. That's true for every earlier day. It's also true for the same day with a smaller `id`. The query below gives the 4 orders that come after order 1675.\n\nIn MySQL, this comparison is slow. There you write it as separate conditions with `OR`.",
           db: BIG,
           code: {
             lang: "sql",
@@ -386,9 +388,9 @@ export const advanced = defineLevel({
         },
         {
           kind: "write",
-          title: "The biggest ones",
+          title: "Go on in a list with the largest totals",
           prompt:
-            "This list has the largest `total` on top, and the largest `id` first when the total is the same. There's an index on `(total, id)`, so it doesn't have to sort. The last one on screen had the total and the id in the two `?`. Give the `id` and `total` of the next five",
+            "This list has the largest `total` on top. When totals are the same, the largest `id` goes first. There's an index on `(total, id)`, so the database doesn't have to sort. The two `?` are the total and the id of the last order on the screen, in that order. Give the `id` and the `total` of the next five orders",
           lang: "sql",
           db: BIG,
           add: "CREATE INDEX orders_total ON orders (total, id)",
@@ -401,14 +403,14 @@ export const advanced = defineLevel({
           ordered: true,
           cases: [
             {
-              when: "the index is gone",
+              when: "there's no index",
               add: "DROP INDEX orders_total",
               values: [30, 5000],
               expected:
                 "id | total\n4946 | 30\n4886 | 30\n4826 | 30\n4766 | 30\n4706 | 30",
             },
             {
-              when: "the page ended at the last one with 64",
+              when: "the last order on the screen is the last one with a total of 64",
               values: [64, 48],
               expected:
                 "id | total\n9995 | 63\n9935 | 63\n9875 | 63\n9815 | 63\n9755 | 63",
@@ -422,22 +424,22 @@ export const advanced = defineLevel({
             most: 300,
           },
           hints: [
-            "What comes after it: a smaller total, or the same total with a smaller id",
-            "Compare the pair in one go, in the same order as you sort",
-            "WHERE (total, id) < (?, ?), and then the ORDER BY with both going down",
+            "Which orders come next? They have a smaller total, or the same total and a smaller id",
+            "Compare both columns at once, and write them in the same order as you sort by",
+            "Write WHERE (total, id) < (?, ?). Then sort by both columns, each with DESC",
           ],
         },
       ],
     },
     {
       slug: "ask-once",
-      title: "Ask once",
-      summary: "A hundred quick queries are slow, and one join can count twice",
+      title: "Use one query in place of a hundred",
+      summary: "Take queries out of a loop, and add up correctly after a join",
       blocks: [
         {
           kind: "read",
-          title: "Quick, a hundred times",
-          body: "A page lists 50 orders with the name of the customer. The code asks for the orders, and then in a loop for each customer. Every query is quick in the database. But each one also travels to the server and back, one after the other. Nothing stands out in the list of slow queries, yet the page is slow. It's called the N+1 problem.",
+          title: "A query in a loop is the N+1 problem",
+          body: "A page shows 50 orders with the names of the customers. The code below first gets the orders with one query. Then a loop runs one more query for every order, to find the name. That's 1 + 50 = 51 queries. This is called the N+1 problem, because a list of N rows needs N extra queries.\n\nEach of these queries is fast in the database. But each one also has to travel to the database and back, and the next one only starts after that. So the page waits 51 times.\n\nMany databases can keep a list of slow queries, but you won't find this problem in it. None of the 51 is slow by itself.",
           code: {
             lang: "text",
             src: "SELECT * FROM orders\nORDER BY id DESC LIMIT 50\n\nand then, for every order:\n  SELECT name FROM customers\n  WHERE id = 1\n  SELECT name FROM customers\n  WHERE id = 3\n  ...",
@@ -445,23 +447,23 @@ export const advanced = defineLevel({
         },
         {
           kind: "quiz",
-          title: "Count the trips",
+          title: "How long all the trips take",
           question:
-            "A page shows 40 orders. For each one the code asks for the customer, and then for the lines of the order. A trip to the database takes 5 milliseconds. How long are they on the road?",
+            "A page shows 40 orders. For every order, the code runs one query for the customer, and one for the lines of the order. One trip to the database and back takes 5 milliseconds. How long do all the trips take together?",
           options: [
-            "10 milliseconds, there are only two kinds of question",
+            "10 milliseconds, because there are two kinds of queries",
             "About 200 milliseconds",
-            "15 milliseconds, one for every table",
+            "15 milliseconds, one trip for each table",
             "About 400 milliseconds",
           ],
           answer: 3,
-          why: "One for the list, and then 40 times two: 81 trips of 5 milliseconds. With a join, or with one query for each table, it's one or three trips, for 40 orders or for 400.",
+          why: "There's 1 query for the list, and then 2 for each of the 40 orders: 1 + 40 × 2 = 81 trips. That's 81 × 5 = 405 milliseconds. With one join it's 1 trip, and with one query for each table it's 3. That number stays the same when the page shows 400 orders",
         },
         {
           kind: "write",
-          title: "In one go",
+          title: "Replace the loop with one query",
           prompt:
-            "Replace the loop with one query. For the three newest orders, give the `id`, the name of the customer, and how many copies of books are in it. The newest goes on top, and a later order has a higher `id`",
+            "Write one query that gives everything the page needs. For the three newest orders, give the `id` of the order, the name of the customer, and the number of copies in it. A newer order has a higher `id`, and the newest one goes on top",
           lang: "sql",
           db: LINES,
           show: ["orders", "order_items"],
@@ -473,23 +475,23 @@ export const advanced = defineLevel({
           ordered: true,
           cases: [
             {
-              when: "a new order has three kinds of books",
+              when: "there's a new order with three different books",
               add: "INSERT INTO orders VALUES (8, 4, '2026-03-09', 60, NULL); INSERT INTO order_items VALUES (8, 1, 2, 8), (8, 3, 4, 9), (8, 6, 1, 7)",
               expected:
                 "id | name | copies\n8 | Dewi | 7\n7 | Budi | 1\n6 | Ana | 1",
             },
           ],
           hints: [
-            "Three tables: the order, who made it, and what's in it",
-            "An order with two lines is there twice after the join, so you need one pile per order",
-            "Two joins, GROUP BY the id and the name, SUM of the quantity, then ORDER BY and LIMIT",
+            "You need three tables: the orders, the customers who made them, and the lines",
+            "After the join, an order with two lines has two rows. So you need one group for each order",
+            "Write two joins, GROUP BY with the id and the name, and SUM of the quantity. Then add ORDER BY and LIMIT",
           ],
         },
         {
           kind: "quiz",
-          title: "Ana spent too much",
+          title: "A sum that's 20 too high",
           question:
-            "Ana's three orders are 20, 24 and 7, so 51 together. This says 71. Where does the 20 extra come from?",
+            "Ana (customer 1) has three orders, of 20, 24 and 7. Together that's 51. But this query says 71 for her. Where do the extra 20 come from?",
           db: LINES,
           folded: ["orders", "order_items"],
           code: {
@@ -498,18 +500,18 @@ export const advanced = defineLevel({
             run: true,
           },
           options: [
-            "Order 1 has two lines, so its total is in there twice",
-            "`SUM` adds the quantity to the money when both are in one query",
-            "Someone else's order is in her pile, because the ids match",
-            "The prices went up since she ordered, and it uses the new ones",
+            "Order 1 has two lines, so its total is counted twice",
+            "`SUM` adds the copies to the money when both are in one query",
+            "An order of someone else is in her group, because the numbers match",
+            "The books got more expensive after she ordered, and the query uses the new prices",
           ],
           answer: 0,
-          why: "The join makes a row for every line. Order 1 has two, and each of those rows has the 20 in it. The copies are right, because every line is there once. Adding up something from the side that got repeated is always too much.",
+          why: "The join makes one row for every line. Order 1 has two lines, so it has two rows, and both have the total of 20 in them. So `SUM` gives 20 + 20 + 24 + 7 = 71. The number of copies is right, because every line is there only once. So after a join, don't add up a column from the table whose rows are repeated",
         },
         {
           kind: "read",
-          title: "One pile first",
-          body: "The way out: make one row per order before you join. `WITH` gives a query a name, and after that you use it like a table. Here `per_order` has one row for every order, so joining it doesn't repeat anything. It also makes a long query easier to read, because you can follow it from top to bottom.",
+          title: "WITH gives a query a name",
+          body: "The sum was too high because an order with two lines became two rows. To prevent that, you first make one row for each order, and only then join.\n\n`WITH` helps you do that. It gives a query a name, and after that you can use its answer like a table. This is called a common table expression, or CTE. The first query below is called `per_order`. It adds up the copies, and has one row for every `order_id`.\n\nThe second query joins `orders` with `per_order`. Now every order has only one match, so no total is repeated. You can also read such a query step by step, from top to bottom.",
           db: LINES,
           code: {
             lang: "sql",
@@ -519,9 +521,9 @@ export const advanced = defineLevel({
         },
         {
           kind: "write",
-          title: "Both numbers right",
+          title: "Money and copies for each customer",
           prompt:
-            "Give for every customer who ordered: the `customer_id`, what their orders add up to, and how many copies they bought. An order can still be empty, and its total counts too",
+            "For every customer who ordered, give the `customer_id`, the sum of the totals of their orders, and the number of copies they bought. Both numbers have to be right. An order can also have no lines yet, and then its total still counts",
           lang: "sql",
           db: LINES,
           show: ["orders", "order_items"],
@@ -531,35 +533,36 @@ export const advanced = defineLevel({
             "customer_id | money | copies\n1 | 51 | 5\n2 | 27 | 2\n3 | 35 | 3",
           cases: [
             {
-              when: "Citra has an order that's still empty",
+              when: "Citra has an order without any lines",
               add: "INSERT INTO orders VALUES (8, 3, '2026-03-10', 5, NULL)",
               expected:
                 "customer_id | money | copies\n1 | 51 | 5\n2 | 27 | 2\n3 | 40 | 3",
             },
             {
-              when: "Budi gets a discount on three kinds of books, and two orders cost the same",
+              when: "Budi gets a discount on an order with three books, and two of his orders cost the same",
               add: "INSERT INTO orders VALUES (8, 2, '2026-03-10', 15, NULL); INSERT INTO order_items VALUES (8, 1, 1, 8), (8, 6, 1, 7), (8, 3, 2, 9)",
               expected:
                 "customer_id | money | copies\n1 | 51 | 5\n2 | 42 | 6\n3 | 35 | 3",
             },
           ],
           hints: [
-            "The copies come from the lines and the money from the orders. Only one of the two may be repeated by a join",
-            "First one row per order with its copies, like in the last step. Then add up per customer. And which join keeps an order without lines?",
-            "WITH per_order, LEFT JOIN it to orders, GROUP BY the customer, and SUM both columns",
+            "The money is in orders and the copies are in order_items. After a plain join, which of the two is counted too often?",
+            "First make one row for each order with its copies, like in the text. Then add up for each customer. Which join also keeps an order without lines?",
+            "Write per_order in a WITH, and LEFT JOIN it to orders. Then GROUP BY the customer, and take the SUM of both columns",
           ],
         },
       ],
     },
     {
       slug: "windows",
-      title: "Keep the detail",
-      summary: "Window functions add up without squeezing the rows",
+      title: "Add a number next to every row",
+      summary:
+        "Rank rows and add them up with window functions, without losing a row",
       blocks: [
         {
           kind: "read",
-          title: "Look around you",
-          body: "`GROUP BY` squeezes a pile into one row, and the single orders are gone. Sometimes you want both: every order, and next to it what that customer spent in all. That's a window function. `OVER` says which rows to look at, and `PARTITION BY` keeps it to the rows with the same customer. Every row stays, and gets the answer next to it.",
+          title: "A window function keeps every row",
+          body: "`GROUP BY` makes one row out of a whole group, so you no longer see the single orders. Sometimes you want both: every order, and next to it what that customer spent in total. That's what a window function is for.\n\nYou recognize it by the word `OVER`. `SUM(total) OVER (...)` adds up the totals of several rows, and puts the result next to each of them. `PARTITION BY customer_id` says which rows are added up together: the ones with the same customer.\n\nThe answer below still has all 7 orders. Customer 1 has orders of 20, 24 and 7, so each of those three rows has 51 in `of_customer`.",
           db: LINES,
           folded: ["orders"],
           code: {
@@ -570,9 +573,9 @@ export const advanced = defineLevel({
         },
         {
           kind: "write",
-          title: "Dearer than usual",
+          title: "Show the highest price of each author",
           prompt:
-            "Give the title, the author and the price of every book, and next to it the highest price of any book by that author",
+            "Give the title, the author and the price of every book. Next to them, give the highest price of all books by the same author",
           lang: "sql",
           db: SHOP,
           show: ["books"],
@@ -589,15 +592,15 @@ export const advanced = defineLevel({
             },
           ],
           hints: [
-            "All six books have to stay, so there's no GROUP BY",
-            "It's the largest one, and it only looks at books by the same author",
-            "MAX(price), then OVER with PARTITION BY author in its brackets",
+            "All six books have to be in the answer, so you can't use GROUP BY",
+            "Which function gives the highest value? And which rows does it have to look at for each book?",
+            "Write MAX(price), then OVER, with PARTITION BY author between its brackets",
           ],
         },
         {
           kind: "read",
-          title: "First, second, third",
-          body: "`RANK()` gives every row a place, and the `ORDER BY` inside `OVER` says what the places go by. Two equal rows share a place. `ROW_NUMBER()` never shares, it just picks one first. `WHERE` runs before the places are known, so to pick by place you put the query in a `WITH`. Add `PARTITION BY`, and every group has its own first place.",
+          title: "RANK gives every row a place",
+          body: "`RANK()` numbers the rows: 1, 2 and so on. The `ORDER BY` inside `OVER` says what the place depends on, here the price, with the highest first. Rows with the same price share a place. So Moby Dick (15) is first, and Dracula and Frankenstein (both 12) are both second. `ROW_NUMBER()` also numbers the rows, but it never gives the same number twice.\n\n`WHERE` runs before the places are worked out, so it can't use them in the same query. That's why the first query is in a `WITH`, and the second one chooses the rows by `place`.\n\nWhen you add `PARTITION BY`, every group has its own first place.",
           db: LINES,
           folded: ["books"],
           code: {
@@ -608,9 +611,9 @@ export const advanced = defineLevel({
         },
         {
           kind: "write",
-          title: "The best of each",
+          title: "Find the largest order of every customer",
           prompt:
-            "Give the largest order of every customer: `customer_id`, the `id` of the order, and its `total`. If someone has two orders that are both the largest, give both",
+            "For every customer who ordered, give their largest order: the `customer_id`, the `id` of the order, and its `total`. When a customer has two orders that are both the largest, give both",
           lang: "sql",
           db: LINES,
           show: ["orders"],
@@ -627,16 +630,16 @@ export const advanced = defineLevel({
             },
           ],
           hints: [
-            "Give every order its place among the orders of the same customer first, and then keep only the first places",
-            "WHERE can't see the place in the same query. In the query around it, it can",
-            "WITH ranked AS, with RANK() OVER (PARTITION BY the customer ORDER BY the total, going down), then WHERE place = 1",
+            "First give each order a place among the orders of the same customer. Then keep only the first places",
+            "WHERE can't use the place in the same query, but it can in the query after the WITH",
+            "Write WITH ranked AS, and in it RANK() OVER, with PARTITION BY the customer and ORDER BY the total with DESC. After it, use WHERE place = 1",
           ],
         },
         {
           kind: "write",
-          title: "Running total",
+          title: "Make a running total",
           prompt:
-            "The owner wants to see the money grow, order by order. Give the `id`, the `total`, and what all orders up to and including this one add up to, going by `id`. With an ORDER BY inside `OVER`, a SUM adds up from the first row to this one, and rows that tie are added together",
+            "The owner wants to see how the money grows with every order. For every order, give its `id`, its `total`, and the sum of all orders up to and including this one, in the order of `id`. When there's an ORDER BY inside `OVER`, `SUM` adds up from the first row to the current one. Rows with the same value in the ORDER BY are added at the same time",
           lang: "sql",
           db: LINES,
           show: ["orders"],
@@ -646,29 +649,29 @@ export const advanced = defineLevel({
             "id | total | so_far\n1 | 20 | 20\n2 | 8 | 28\n3 | 24 | 52\n4 | 15 | 67\n5 | 27 | 94\n6 | 7 | 101\n7 | 12 | 113",
           cases: [
             {
-              when: "there's an index on the total, and an order was typed in for an earlier day",
+              when: "there's an index on the total, and the last order that was typed in is from an earlier day",
               add: "CREATE INDEX orders_total ON orders (total); INSERT INTO orders VALUES (8, 4, '2026-03-01', 10, NULL)",
               expected:
                 "id | total | so_far\n1 | 20 | 20\n2 | 8 | 28\n3 | 24 | 52\n4 | 15 | 67\n5 | 27 | 94\n6 | 7 | 101\n7 | 12 | 113\n8 | 10 | 123",
             },
             {
-              when: "there's one more order, from the same day as the last",
+              when: "there's one more order, from the same day as the last one",
               add: "INSERT INTO orders VALUES (8, 4, '2026-03-09', 10, NULL)",
               expected:
                 "id | total | so_far\n1 | 20 | 20\n2 | 8 | 28\n3 | 24 | 52\n4 | 15 | 67\n5 | 27 | 94\n6 | 7 | 101\n7 | 12 | 113\n8 | 10 | 123",
             },
           ],
           hints: [
-            "It's one long line of orders, so there's nothing to PARTITION",
-            "The same SUM as before, but now the order of the rows matters",
-            "SUM(total) OVER, with ORDER BY id in the brackets",
+            "All orders are in one long row here, so you don't need PARTITION BY",
+            "It's a SUM with OVER, like before. What do you write between the brackets to say in which order it adds up?",
+            "Write SUM(total) OVER, with ORDER BY id between the brackets",
           ],
         },
         {
           kind: "write",
-          title: "Two steps in a row",
+          title: "Rank customers by what they spent",
           prompt:
-            "Who spent the most? Give every `customer_id` who ordered, what they spent in all, and their place. That's two steps, and `WITH` can hold both: write a comma after the first query, then the name of the second one. The second can read from the first",
+            "Who spent the most? For every `customer_id` that ordered, give the sum of their totals, and their place, with 1 for the highest sum. You need two queries for this, and you can put both in one `WITH`: write a comma after the first one, and then the name of the second. The second query can use the first one like a table",
           lang: "sql",
           db: LINES,
           show: ["orders"],
@@ -678,89 +681,96 @@ export const advanced = defineLevel({
             "customer_id | money | place\n1 | 51 | 1\n3 | 35 | 2\n2 | 27 | 3",
           cases: [
             {
-              when: "two customers spent the same",
+              when: "two customers spent the same amount",
               add: "INSERT INTO orders VALUES (8, 4, '2026-03-10', 27, NULL)",
               expected:
                 "customer_id | money | place\n1 | 51 | 1\n3 | 35 | 2\n2 | 27 | 3\n4 | 27 | 3",
             },
           ],
           hints: [
-            "First one row per customer with their total. Only then is there something to rank",
-            "The second query reads from the name of the first one, like from a table",
-            "WITH spent AS, a SUM with GROUP BY, a comma, then a query from spent with RANK() OVER (ORDER BY the money, going down)",
+            "You can only give places when you know the sums. So what should the first query give?",
+            "After FROM in the second query, write the name of the first one",
+            "The first query, spent, is a SUM with GROUP BY. The second one uses RANK() OVER, with ORDER BY the sum and DESC, FROM spent",
           ],
         },
         {
           kind: "sort",
-          title: "Squeeze or keep",
+          title: "Choose between one row and all rows",
           question:
-            "What do these questions need: one row for a whole group, or every row with something next to it?",
+            "For some of these questions you need one row for each group. For others you need every row, with a number next to it. Which one do you use?",
           groups: ["GROUP BY", "OVER"],
           items: [
             {
               text: "How much did each city spend?",
               group: 0,
-              why: "One line for a city is the whole answer. Nobody asks about single orders",
+              why: "One row for each city is the whole answer, and nobody asks for single orders",
             },
             {
-              text: "Every order, with what part it is of the day's sales",
+              text: "Which part of the sales of its day is every order?",
               group: 1,
-              why: "All orders are in the answer, and each needs a number about its day",
+              why: "Every order has to be in the answer, and next to it you need the sum of its day",
             },
             {
-              text: "The three cheapest books of every author",
+              text: "What are the three cheapest books of every author?",
               group: 1,
-              why: "You need places inside an author, and then the books themselves",
+              why: "You want the books themselves, so each one needs a place among the books of its author",
             },
             {
-              text: "Which customers ordered more than five times?",
+              text: "Which customers ordered more than 5 times?",
               group: 0,
-              why: "You count, and then keep or drop someone as a whole",
+              why: "You only need one count for each customer, and then you keep some of the customers",
             },
             {
-              text: "Every month's sales, next to the month before",
+              text: "What did we sell in every month, and in the month before it?",
               group: 1,
-              why: "A row has to look at the row before it, and all months stay",
+              why: "All months are in the answer, and each one also needs a number from another row",
             },
           ],
-          hint: "Do the single rows still have to be in the answer?",
+          hint: "Do the single rows have to be in the answer, or is one row for the whole group enough?",
         },
       ],
     },
     {
       slug: "lost-update",
-      title: "At the same time",
-      summary: "Read, think, write back, and someone's change is gone",
+      title: "Two changes at the same moment",
+      summary:
+        "See how one change can overwrite another, and how to prevent it",
       blocks: [
         {
           kind: "read",
-          title: "Both saw five",
-          body: "Two people sell the same book in the same second. The code reads the stock, takes one off, and writes it back. Both read 5, and both write 4. Two books are gone, the database says one, and there's no error. It's called a lost update. The SQLite in your browser has no second person, so this is a drawing, not a real run.",
+          title: "In a lost update, one change overwrites another",
+          body: "Two people sell a copy of the same book at the same moment. The code of the shop reads the stock, takes one off, and writes the new number back. Both read 5, both work out 4, and both write 4. Two books are sold, but the database says it was only one. There's no error. This is called a lost update.\n\nIn the drawing, the board is the stock in the database. The yellow notes are the numbers that Ana and Budi have read and worked out.\n\nYou need two people at the same time for this, and the SQLite in your browser only has you. So this is a drawing, and not a query that really ran.",
           figure: "lost-update",
         },
         {
           kind: "quiz",
-          title: "But it's in a transaction",
+          title: "The same two sales in transactions",
           question:
-            "A colleague puts the reading and the writing between `BEGIN` and `COMMIT`. In Postgres and MySQL, the way they come out of the box, what does that change?",
-          code: {
-            lang: "text",
-            src: "Ana                Budi\nBEGIN\n                   BEGIN\nreads stock: 5\n                   reads stock: 5\nwrites 4\nCOMMIT\n                   writes 4\n                   COMMIT",
+            "A colleague puts the reading and the writing between `BEGIN` and `COMMIT`. Read the table from top to bottom: every row is one moment, and Ana and Budi each have their own column. Two books were sold. What stock does the database have after that, in Postgres and MySQL with their normal settings?",
+          table: {
+            caption: "Two transactions that sell the same book",
+            head: ["Moment", "Ana", "Budi"],
+            rows: [
+              ["1", "BEGIN", "BEGIN"],
+              ["2", "Reads the stock: 5", "Reads the stock: 5"],
+              ["3", "Writes 4, then COMMIT", "Works out 5 - 1 = 4"],
+              ["4", "Is done", "Writes 4, then COMMIT"],
+            ],
           },
           options: [
-            "Nothing. Both still read 5, and the last one to write wins",
-            "Budi can't read the stock before Ana is done, so he reads 4",
-            "Budi's `COMMIT` fails, because the row changed since he read it",
-            "The database sees that there were two sales, and makes it 3",
+            "4, because the last one to write overwrites the first",
+            "3, because Budi has to wait until Ana is done, and then reads again",
+            "4, because Budi's `COMMIT` is refused and only Ana's sale counts",
+            "3, because the database sees that there were two sales",
           ],
           answer: 0,
-          why: "All or nothing isn't the same as one at a time. A plain read doesn't stop anyone, so Budi writes down what he worked out from an old number. How much a transaction shields you from others is a setting, and that's the next lesson.",
+          why: "Both sales are saved, but the stock is 4 where it should be 3. In a transaction, all your changes happen or none of them do. That doesn't mean that others wait until you're done. Reading a row doesn't stop anyone else, so Budi writes a number that he worked out from an old stock. How much a transaction protects you from others is a setting, and that's what the next lesson is about",
         },
         {
           kind: "write",
-          title: "Say what changes",
+          title: "Sell a copy without losing a sale",
           prompt:
-            "Sell one copy of the book with the `id` in `?`. Don't write a number down, say what has to change, so that two sales at once both count. And when there's nothing left, nothing should change",
+            "Sell one copy of the book with the `id` in `?`. When two people do this at the same moment, both sales have to count. So let the database work out the new stock, and don't write a fixed number. When there are no copies left, nothing may change",
           lang: "sql",
           db: STOCK,
           show: ["books"],
@@ -773,14 +783,14 @@ export const advanced = defineLevel({
             "id | title | stock\n1 | Emma | 5\n2 | Dracula | 0\n3 | Persuasion | 0",
           cases: [
             {
-              when: "it's Dracula, and that's sold out",
+              when: "it's Dracula, which is sold out",
               values: [2],
               changes: 0,
               expected:
                 "id | title | stock\n1 | Emma | 5\n2 | Dracula | 0\n3 | Persuasion | 1",
             },
             {
-              when: "it's Emma, with 5 left",
+              when: "it's Emma, with 5 copies left",
               values: [1],
               changes: 1,
               expected:
@@ -788,30 +798,30 @@ export const advanced = defineLevel({
             },
           ],
           hints: [
-            "The database can do the sum itself, with whatever the stock is at that moment",
-            "Checking the stock in a SELECT first opens the same gap again. Where else can the check go?",
-            "SET stock to stock - 1, WHERE the id is ? AND the stock is above 0",
+            "The database can take 1 off the stock itself, using the number that's there at that moment",
+            "If you check the stock with a SELECT first, someone else can still sell a copy before your UPDATE. Where else can you put that check?",
+            "SET stock to stock - 1, WHERE the id is ?, AND the stock is more than 0",
           ],
         },
         {
           kind: "quiz",
-          title: "Did it work",
+          title: "Who got the last copy",
           question:
-            "Two people buy the last copy at once, both with that `UPDATE`. How does the app know who got it?",
+            "Two people buy the last copy at the same moment, and both run the `UPDATE` from the last exercise. How does the app know which of them got it?",
           options: [
-            "One of them gets an error, because the book is gone",
-            "It reads the stock again afterwards, and sees if it went down",
-            "The database says how many rows changed",
-            "It can't know that, so it has to apologize later",
+            "One of them gets an error, because there are no copies left",
+            "The app reads the stock again, and sees if it went down",
+            "The database says how many rows were changed",
+            "The app can't know, so it has to say sorry to one of them later",
           ],
           answer: 2,
-          why: "With one row changed the book is yours, with none it isn't. The second one waits for the first, looks at the row again, and finds a stock of 0, so nothing fits its `WHERE`. That's not an error, so the app has to look at the number. Reading the stock again could show someone else's sale.",
+          why: "The second `UPDATE` waits for the first one, and then looks at the row again. The stock is 0 now, so the row doesn't fit the `WHERE` anymore, and 0 rows are changed. That's not an error, so the app has to look at the number: with 1 the book is yours, and with 0 it isn't. Reading the stock again doesn't work, because it could be another sale that made it go down",
         },
         {
           kind: "write",
-          title: "Someone was faster",
+          title: "Save a page only if nobody else did",
           prompt:
-            "Two people edit the same page for minutes, so taking one off is no help here. The page has a `version`. Save the new text, make the version one higher, but only if it's still the version you opened. The `?` are the new `body`, the `id` and the version you opened, in that order",
+            "Two people can have the same page open for minutes, and each of them writes a new text. The database can't work out that text itself. So every page has a `version`. Save the new text and make the version 1 higher, but only when the page still has the version you opened. This is called optimistic locking. The `?` are the new `body`, the `id`, and the version you opened, in that order",
           lang: "sql",
           db: TEXTS,
           show: ["pages"],
@@ -831,7 +841,7 @@ export const advanced = defineLevel({
                 "id | body | version\n1 | Open from 9 to 5 | 3\n2 | Free tea on Monday | 8",
             },
             {
-              when: "someone else saved it first",
+              when: "someone else saved the page before you",
               changes: 0,
               add: "UPDATE pages SET body = 'Closed today', version = 4 WHERE id = 1",
               expected:
@@ -839,67 +849,71 @@ export const advanced = defineLevel({
             },
           ],
           hints: [
-            "If someone saved in between, the version isn't what you opened anymore",
-            "Then no row should fit, and the app can say that someone was faster",
-            "SET the body and version + 1, WHERE the id AND the version are the ones in the last two ?",
+            "When someone else saved the page after you opened it, what's different about the version?",
+            "In that case, no row may fit your query. The app then sees that 0 rows were changed, and can tell you",
+            "SET the body to ? and the version to version + 1. After WHERE, compare the id AND the version with the last two ?",
           ],
         },
         {
           kind: "sort",
-          title: "Can it get lost",
+          title: "Can one of two changes get lost",
           question:
-            "Two of these run at the same moment. Can a change get lost?",
+            "Two people do each of these at the same moment. Can the change of one of them get lost?",
           groups: ["Can get lost", "Safe"],
           items: [
             {
               text: "`UPDATE posts SET likes = likes + 1 WHERE id = 9`",
               group: 1,
-              why: "The database adds to whatever is there, and does the second one after the first",
+              why: "The database adds 1 to the number that's there, and does the second one after the first",
             },
             {
-              text: "The app reads 10 likes, and sends `SET likes = 11`",
+              text: "The app reads that there are 10 likes, and sends `SET likes = 11`",
               group: 0,
-              why: "The number was worked out before the other one's change was there",
+              why: "Both apps read 10, so both send 11, and the second one overwrites the first",
             },
             {
-              text: "Both add a row with `INSERT INTO likes`, and the page counts the rows",
+              text: "Every like is a new row with `INSERT INTO likes`, and the page counts the rows",
               group: 1,
-              why: "Nobody writes over anything. Two rows are two likes",
+              why: "Two likes are two rows here, so nobody overwrites anything",
             },
             {
-              text: "A form loads the whole address, you change the street, and it saves every field",
+              text: "A form loads a customer, you change the street, and it saves all the fields",
               group: 0,
-              why: "It also writes back the old phone number, which someone may have just changed",
+              why: "The form also writes back the old phone number, and someone else may have just changed that",
             },
             {
               text: "`UPDATE seats SET buyer = 7 WHERE id = 3 AND buyer IS NULL`",
               group: 1,
-              why: "The second one finds a seat that has a buyer, so nothing fits anymore",
+              why: "For the second one, `buyer` isn't `NULL` anymore. So 0 rows are changed, and the first buyer keeps the seat",
             },
           ],
-          hint: "Does what gets written depend on something that was read earlier?",
+          hint: "Does someone write a value that comes from what they read earlier?",
         },
       ],
     },
     {
       slug: "isolation",
-      title: "What others see",
-      summary: "Isolation decides how alone you are",
+      title: "What you see of other people's changes",
+      summary: "Choose an isolation level for a transaction",
       blocks: [
         {
           kind: "read",
-          title: "Alone, or almost",
-          body: "While your transaction runs, others keep saving. Do you see that? Isolation decides. With Read Committed, every query sees what's saved at that moment. With Repeatable Read, you keep seeing the data as it was at your first query. Postgres starts with the first and MySQL with the second. SQLite lets one write at a time, so this can't be shown here for real.",
-          code: {
-            lang: "text",
-            src: "Read Committed\n\nowner              Budi\nBEGIN\nopen orders: 51\n                   pays 12\n                   COMMIT\nopen orders: 39\nCOMMIT",
+          title: "The isolation level decides what a query sees",
+          body: "While your transaction runs, other people keep saving changes. The isolation level is a setting that decides if you see those changes.\n\nIn the table, the owner asks twice in one transaction how much is still open. Between the two queries, Budi pays 12. With Read Committed, every query sees what's saved at that moment, so the second answer is 51. With Repeatable Read, you keep seeing the data as it was at your first query, so the owner gets 63 again.\n\nPostgres normally uses Read Committed, and MySQL Repeatable Read. In SQLite, only one person can write at a time, so you can't try this here.",
+          table: {
+            caption: "Money that's still open, in one transaction of the owner",
+            head: ["What the owner asks", "Read Committed", "Repeatable Read"],
+            rows: [
+              ["First query, before Budi pays", "63", "63"],
+              ["Second query, after Budi paid 12", "51", "63"],
+            ],
           },
         },
         {
           kind: "write",
-          title: "One moment",
+          title: "Get two sums from the same moment",
           prompt:
-            "A report asks what's open, and then what's paid. Budi pays 12 in between, and now those 12 are in both numbers. But one query always looks at one moment, also with Read Committed. Give both in one row: what's open, and what's paid. `CASE WHEN paid_on IS NULL THEN total ELSE 0 END` is the total for an open order, and 0 for the others",
+            "A report first asks what's still open, and then what's paid, with two queries. When Budi pays 12 between them, those 12 are in both numbers. But one query always sees the data of one moment, also with Read Committed. So give both sums with one query, in one row: first what's open, and then what's paid. `CASE WHEN paid_on IS NULL THEN total ELSE 0 END` gives the total of an order that's still open, and 0 for an order that's paid",
           lang: "sql",
           db: LINES,
           show: ["orders"],
@@ -914,183 +928,194 @@ export const advanced = defineLevel({
             },
           ],
           hints: [
-            "Every order counts in one of the two numbers. The other gets a 0 for it",
-            "You need two sums next to each other, and no WHERE, or half of the orders is gone",
-            "SUM around the CASE from the task, and a second SUM where the total and the 0 have changed places",
+            "Every order belongs to one of the two sums. What should it add to the other one?",
+            "You need two sums next to each other. With a WHERE, you'd lose the orders for one of them",
+            "Put the CASE from the prompt in a SUM. For the second SUM, use the same CASE, but swap total and 0",
           ],
         },
         {
           kind: "read",
-          title: "Someone has to stay",
-          body: "The shop has one rule: somebody always stays. Ana checks: Budi is here, so she can go. In the same moment Budi checks: Ana is here, so he can go. Each of them was right about what they saw, and they changed different rows. So nothing was overwritten, and still nobody is left. This is called write skew, and it's a drawing again.",
+          title: "Write skew: both checks are right, the result isn't",
+          body: "A shop has a rule: someone always has to stay. Ana checks who's there and sees Budi, so she can go. At the same moment, Budi checks and sees Ana, so he can go too. Now nobody is left.\n\nThis isn't a lost update. Ana changed her own row and Budi changed his, so nothing was overwritten. But each of them made a decision with something that the other one was changing. This is called write skew.\n\nIn the drawing, the text above Ana and Budi is what they saw when they checked. The second half shows the same with another isolation level, Serializable. It's a drawing again, because it takes two people.",
           figure: "skew",
         },
         {
           kind: "quiz",
-          title: "What stops it",
+          title: "Make sure someone stays in the shop",
           question:
-            "Which of these makes sure that somebody stays, also when both press at the same moment?",
+            "With which of these is there always someone in the shop, also when Ana and Budi want to leave at the same moment?",
           options: [
             "Repeatable Read, because then both keep seeing two people",
-            "Checking a second time, right before saving",
-            "A `UNIQUE` rule on the names of who's in the shop",
-            "Serializable, where it ends as if one came after the other",
+            "A second check, right before the change is saved",
+            "A `UNIQUE` rule on the names of the people in the shop",
+            "Serializable, because the result is then the same as when one goes after the other",
           ],
           answer: 3,
-          why: "Whoever goes first, one after the other never ends with an empty shop. So under Serializable one of the two gets an error. The app catches that and tries again, and then sees that nobody else is there. Repeatable Read lets both through in Postgres and MySQL, because they changed different rows. Serializable costs speed and those retries, so it's not the default.",
+          why: "When they go one after the other, the second one sees that nobody else is there, and stays. Serializable only allows such results, so one of the two gets an error. The app has to catch that and try again. With Repeatable Read, both can leave in Postgres and MySQL, because they change different rows. Serializable is slower and needs these new tries, so it isn't the normal setting",
         },
         {
           kind: "sort",
-          title: "How alone",
+          title: "Decide if Read Committed is enough",
           question:
-            "The database runs with Read Committed, like Postgres does by default. Is that enough here?",
+            "The database uses Read Committed, the normal setting of Postgres. Is that enough for each of these?",
           groups: ["Enough", "Needs more"],
           items: [
             {
-              text: "`SET stock = stock - 1` for one sold book",
+              text: "Sell one copy with `SET stock = stock - 1`",
               group: 0,
-              why: "One statement that does its own sum. The second one waits and uses the new number",
+              why: "The database works out the new stock itself. A second sale waits, and then uses the new number",
             },
             {
-              text: "Count the bookings of a room, and add one if there are fewer than 20",
+              text: "Count the sign-ups for a room, and add one when there are fewer than 20",
               group: 1,
-              why: "Two people can both count 19 before either booking is there",
+              why: "Two people can both count 19 before one of the sign-ups is saved, and then there are 21",
             },
             {
-              text: "Show a list of books on a page",
+              text: "Show the list of all books on a page",
               group: 0,
-              why: "One query, and a book that was added a moment later isn't a problem",
+              why: "This is only one query. When someone adds a book right after it, the page is just a bit older",
             },
             {
-              text: "A yearly report with ten queries that have to add up",
+              text: "Make a yearly report with ten queries, and their numbers have to add up",
               group: 1,
-              why: "Each query looks at another moment, so the parts may not fit together",
+              why: "Each of the ten queries sees another moment, so a payment can be in one number and not in the other",
             },
             {
-              text: "Two people sign up with one username, and there's a `UNIQUE` rule",
+              text: "Two people sign up with the same username, and the column is `UNIQUE`",
               group: 0,
-              why: "The rule is checked for every row that comes in, whatever the setting is",
+              why: "The database checks a `UNIQUE` rule for each new row, with any isolation level",
             },
           ],
-          hint: "Is a decision made with something that someone else can change in the meantime?",
+          hint: "Does the code use something it read before, while someone else can change that in the meantime?",
         },
         {
           kind: "essay",
-          title: "The course with 21",
+          title: "Explain 21 people in a course for 20",
           question:
-            "A course has 20 places. The code counts the sign-ups in a transaction, and adds one when there are fewer than 20. Everything runs in Read Committed. Last night 21 people got in, and there was no error. Explain to a colleague how that happened, and give one way to stop it. What does your way cost?",
+            "A course has 20 places. In one transaction, the code counts the sign-ups, and adds one when there are fewer than 20. The database uses Read Committed. Last night 21 people got in, and there was no error. Explain to a colleague how that happened, and describe one way to prevent it. What's the downside of your way?",
           points: [
             "Two transactions counted 19 at the same moment, before either sign-up was committed, so both decided there was room",
             "They added different rows, so nothing was overwritten and no rule was broken that the database knew about",
             "A way that works with its price: Serializable with retries, or locking the course row first so others wait, or a counter on the course changed with UPDATE ... WHERE places > 0 and looking at the number of changed rows",
           ],
           sample:
-            "Two people signed up in the same moment. Both transactions counted 19, because the other one's row wasn't saved yet, and both thought there was room. They each added their own row, so nothing was overwritten, and the database doesn't know our rule about 20. We could keep the number of free places on the course itself, and start the transaction with UPDATE courses SET places = places - 1 WHERE id = 4 AND places > 0. Only when that changes a row do we add the sign-up. The second one waits, and gets 0 changed rows when it's full. The price is that everyone who signs up for that course waits for each other for a moment, and we have to keep that number right when someone cancels. Serializable would work too, but then the code has to catch the error and try again.",
+            "Two people signed up at the same moment. Both transactions counted 19, because the sign-up of the other one wasn't saved yet. So both thought that there was a place left, and each added a row of their own. Nothing was overwritten, and the database doesn't know our rule about 20, so there was no error. To prevent it, we can store the number of free places in the row of the course. Every sign-up then starts with UPDATE courses SET places = places - 1 WHERE id = 4 AND places > 0. Only when that changes a row, we add the sign-up. The second person has to wait for the first, and gets 0 changed rows when the course is full. The downside is that people who sign up for the same course have to wait for each other for a moment. We also have to raise the number again when someone cancels. Serializable would work too, but then our code has to catch the error and try again.",
         },
       ],
     },
     {
       slug: "locks",
-      title: "Wait your turn",
-      summary: "A changed row is locked until COMMIT",
+      title: "Wait for a locked row",
+      summary: "See who has to wait for whom, and keep the waiting short",
       blocks: [
         {
           kind: "read",
-          title: "The row is taken",
-          body: "A transaction that changes a row holds it until it's done. Whoever else wants to change it waits. Readers don't wait, they see the old version. To hold a row before you change it, Postgres and MySQL have `SELECT ... FOR UPDATE`. SQLite doesn't: only one can write at a time, in the whole database. So this is a timeline, not a real run.",
-          code: {
-            lang: "text",
-            src: "Ana                Budi\nBEGIN\nchanges order 5\n                   changes order 5\n                   (waits)\nCOMMIT\n                   (goes on)",
+          title: "A changed row is locked until the transaction ends",
+          body: "When a transaction changes a row, it locks that row until the `COMMIT` or the `ROLLBACK`. Anyone else who wants to change the same row has to wait. People who only read it don't wait, they see the old version.\n\nThe table shows this from top to bottom. Every row is one moment, and Ana and Budi each have their own column. Budi can only go on after Ana's `COMMIT`.\n\nIn Postgres and MySQL, `SELECT ... FOR UPDATE` locks a row before you change it. SQLite doesn't have that, because only one transaction can write at a time in the whole database. So the table is an example, and not a query that really ran.",
+          table: {
+            caption: "Two transactions that change the same order",
+            head: ["Moment", "Ana", "Budi"],
+            rows: [
+              ["1", "BEGIN, changes order 5", "BEGIN"],
+              ["2", "Still has the lock", "Wants to change order 5, and waits"],
+              ["3", "COMMIT", "His change can go on"],
+            ],
           },
         },
         {
           kind: "quiz",
-          title: "The slow payment",
+          title: "A transaction that waits for the bank",
           question:
-            "Buying a book does this: `BEGIN`, take one off the stock, ask the bank for the money, `COMMIT`. The bank takes 8 seconds today. What do the others notice who want the same book?",
+            "When someone buys a book, the code does this: `BEGIN`, take one off the stock, ask the bank for the money, `COMMIT`. Today the bank needs 8 seconds to answer. What happens to other people who buy the same book in that time?",
           options: [
-            "Nothing, because each of them has their own transaction",
-            "They get an error right away, and have to press again",
-            "They can't see the book anymore until the bank answers",
-            "Their purchase hangs until the first one is done",
+            "Nothing, because everyone has their own transaction",
+            "They get an error at once, and have to try again",
+            "They can't see the book on the site until the bank answers",
+            "They have to wait until the first purchase is done",
           ],
           answer: 3,
-          why: "The row with the stock is held for all 8 seconds, and everyone who buys that book stands in line. So keep a transaction short, and never wait for something outside the database while it's open.",
+          why: "The first purchase changed the row with the stock, so that row is locked until its `COMMIT`, for all 8 seconds. Every other purchase of this book has to change the same row, so they all wait. Keep a transaction short, and never wait for something outside the database while it's open",
         },
         {
           kind: "read",
-          title: "After you, no, after you",
-          body: "Ana gives Budi credit, and at the same moment Budi gives Ana some. Ana's transaction holds card 1 and wants card 2. Budi's holds card 2 and wants card 1. Neither can go on, and waiting doesn't help. That's a deadlock. The database notices it, stops one of the two with an error, and the other goes on.",
-          code: {
-            lang: "text",
-            src: "Ana                Budi\nBEGIN\n                   BEGIN\nchanges card 1\n                   changes card 2\nwants card 2\n(waits)\n                   wants card 1\n                   (waits)",
+          title: "In a deadlock, two transactions wait for each other",
+          body: "Ana gives Budi some of the credit on her card, card 1. At the same moment, Budi gives Ana some of his, card 2. In the table, every row is one moment again.\n\nAfter moment 2, Ana's transaction has locked card 1, and Budi's has locked card 2. Then each of them needs the card that the other one has locked. Neither can go on, and waiting longer doesn't help, because both only release their lock at the end. This is called a deadlock.\n\nThe database notices it. It stops one of the two with an error, and then the other one can go on.",
+          table: {
+            caption: "Two transactions that each change both cards",
+            head: ["Moment", "Ana's transaction", "Budi's transaction"],
+            rows: [
+              ["1", "BEGIN", "BEGIN"],
+              ["2", "Changes card 1", "Changes card 2"],
+              ["3", "Wants card 2, and waits", "Wants card 1, and waits"],
+            ],
           },
         },
         {
           kind: "quiz",
-          title: "Never again",
+          title: "Prevent the deadlock between two cards",
           question:
-            "This happens a few times a week now. What makes it stop, without making things slower for everyone?",
+            "This deadlock now happens a few times a week. What prevents it, without making it slower for everyone?",
           options: [
-            "Always change the card with the lowest `id` first, whoever gives",
-            "Use a transaction for every single `UPDATE`",
-            "Let both wait longer before they give up",
-            "Read both cards before changing one",
+            "Always change the card with the lowest `id` first, whoever gives the credit",
+            "Give each `UPDATE` a transaction of its own",
+            "Let both transactions wait longer before they give up",
+            "Read both cards before you change one of them",
           ],
           answer: 0,
-          why: "If everyone starts with card 1, the second one already waits there and holds nothing the first one needs. Splitting it up brings back the credit that disappears halfway. And still catch the error and try again, because in a big app one always slips through.",
+          why: "Then both transactions start with card 1. The second one has to wait there, and it hasn't locked anything that the first one needs, so the first can finish. With a transaction for each `UPDATE`, credit can disappear halfway again. Do still catch the error and try again, because in a big app there's always a deadlock you didn't think of",
         },
         {
           kind: "sort",
-          title: "In or out",
+          title: "Decide what belongs in the transaction",
           question:
-            "Someone buys a ticket. What belongs between `BEGIN` and `COMMIT`?",
+            "Someone buys a ticket. Which of these should the code do between `BEGIN` and `COMMIT`?",
           groups: ["Inside", "Outside"],
           items: [
             {
               text: "Mark the seat as sold",
               group: 0,
-              why: "It has to happen together with the payment being written down, or not at all",
+              why: "The sold seat and the payment have to be saved together, or not at all",
             },
             {
-              text: "Send the confirmation email",
+              text: "Send an email that says the ticket is bought",
               group: 1,
-              why: "It can't be taken back when something fails after it, and the mail server can be slow",
+              why: "You can't take an email back when something fails after it. And the mail server can be slow",
             },
             {
-              text: "Take the price off their credit",
+              text: "Take the price of the ticket off their credit",
               group: 0,
-              why: "Without the seat this would be money for nothing, so the two can't come apart",
+              why: "Without the seat, they'd pay for nothing. So both changes have to happen, or none",
             },
             {
-              text: "Draw a PDF of the ticket",
+              text: "Make a PDF of the ticket",
               group: 1,
-              why: "It takes seconds, and nobody else should stand in line for it",
+              why: "This takes a few seconds, and other buyers shouldn't have to wait for it",
             },
             {
-              text: "Write down who bought it and when",
+              text: "Save who bought the seat, and when",
               group: 0,
-              why: "A sold seat without a buyer would be half a sale",
+              why: "A seat that's sold, but not to anyone, is a wrong row in your database",
             },
             {
-              text: "Wait until they've read the terms and press OK",
+              text: "Wait until they've read the terms and pressed OK",
               group: 1,
-              why: "People go and get coffee. Everyone else would wait for them",
+              why: "That can take minutes, and all that time the row of the seat would be locked",
             },
           ],
-          hint: "Does the database have to undo this when the rest fails, and is it quick?",
+          hint: "When a later part fails, does the database have to undo this one? And is it quick?",
         },
       ],
     },
     {
       slug: "migration",
-      title: "Change it while it runs",
-      summary: "A new table design has to work with the old code too",
+      title: "Change a table while the app runs",
+      summary:
+        "Rename a column in steps, so that old and new code both keep working",
       blocks: [
         {
           kind: "read",
-          title: "Two versions at once",
-          body: "A new version of an app doesn't arrive in one moment. For a while old and new code run side by side, on the same database. A change to a table has to work for both, and renaming a column never does. So: add the new column, write to both, copy the old rows, read the new one, and drop the old one last.",
+          title: "Old and new code use the same table for a while",
+          body: "A new version of an app doesn't reach all servers at the same moment. For a while, old and new code run next to each other, on the same database. So a change to a table has to work for both. Renaming a column never does, because the old code asks for the old name and the new code for the new one.\n\nSo you do it in steps. First add the new column. Then let the code write to both columns, and copy the old rows. After that, let the code read the new column. Drop the old one last, when nothing uses it anymore.\n\nThe code shows how you add a column, here `phone`. Rows that are there already get `NULL` in it.",
           code: {
             lang: "sql",
             src: "ALTER TABLE customers\nADD COLUMN phone TEXT",
@@ -1098,27 +1123,27 @@ export const advanced = defineLevel({
         },
         {
           kind: "quiz",
-          title: "Just rename it",
+          title: "The first minutes after a rename",
           question:
-            "`day` should be called `ordered_on`. Someone runs this, and the new code goes live 2 minutes later. What happens in those 2 minutes?",
+            "The column `day` should be called `ordered_on`. Someone runs this on the busy shop, and the new code goes live 2 minutes later. What happens in those 2 minutes?",
           code: {
             lang: "sql",
             src: "ALTER TABLE orders\nRENAME COLUMN day TO ordered_on",
           },
           options: [
-            "Nothing, the database remembers the old name for a while",
-            "Every order fails",
-            "New orders go in, but without a day, so they have to be fixed",
-            "It's refused, because the app is still running",
+            "Nothing, because the database remembers the old name for a while",
+            "Every order fails with an error",
+            "New orders are saved without a day, so someone has to fill it in later",
+            "The rename is refused, because the app is still using the table",
           ],
           answer: 1,
-          why: "The running code asks for a column that's gone. The rename itself takes a blink, and that's what makes it look safe. Putting the new code live first fails the other way around. And in a busy database even a quick `ALTER TABLE` waits for whoever is using the table, with everyone else waiting behind it.",
+          why: "The old code still asks for `day`, and that column doesn't exist anymore, so each of its queries gives an error. If you put the new code live first, it fails too, because `ordered_on` isn't there yet. The rename itself is very fast, and that makes it look safe. But in a busy database, even a fast `ALTER TABLE` has to wait for everyone who's using the table, and all new queries wait behind it",
         },
         {
           kind: "write",
-          title: "Step one",
+          title: "Add a column that the old code doesn't know",
           prompt:
-            "Add the column `ordered_on` to `orders`, in a way that the old code, which has never heard of it, can keep adding orders",
+            "This is the first step. Add the column `ordered_on` to `orders`. The old code doesn't know this column, and it still has to be able to add orders",
           lang: "sql",
           db: OLD,
           show: ["orders"],
@@ -1136,16 +1161,16 @@ SELECT COUNT(*) FROM orders WHERE ordered_on IS NULL`,
           expected:
             "what | result\nThe old code adds an order | done\nThe new code adds one | done\nThe old code reads | 2026-03-05\nThe new code reads | 2026-03-07\nRows that still have to be copied | 4",
           hints: [
-            "Look at what the old code sends. It leaves something out, and that has to be fine",
-            "A rule like NOT NULL would refuse every order from the old code",
-            "ALTER TABLE orders ADD COLUMN, the name, and only a type",
+            "The old code only sends a day and a total. What does the new column get then, and is that allowed?",
+            "With a rule like NOT NULL, every order from the old code would be refused",
+            "Write ALTER TABLE orders ADD COLUMN, the name, and a type, without any rules",
           ],
         },
         {
           kind: "write",
-          title: "Copy the old ones",
+          title: "Copy the days to the new column",
           prompt:
-            "The new code writes both columns now. Fill `ordered_on` for the orders that don't have it yet, with what's in `day`. Leave the others alone",
+            "The new code now writes both columns, but older orders have nothing in `ordered_on` yet. Fill it in for those orders, with the value from `day`. Orders that have an `ordered_on` already must stay as they are",
           lang: "sql",
           db: HALF,
           show: ["orders"],
@@ -1156,84 +1181,85 @@ SELECT COUNT(*) FROM orders WHERE ordered_on IS NULL`,
             "id | day | total | ordered_on\n1 | 2026-03-02 | 20 | 2026-03-02\n2 | 2026-03-03 | 8 | 2026-03-03\n3 | 2026-03-04 | 24 | 2026-03-04\n4 | 2026-03-05 | 15 | 2026-03-05\n5 | 2026-03-07 | 27 | 2026-03-07",
           cases: [
             {
-              when: "someone already corrected the new column",
+              when: "someone has corrected the new column of one order",
               add: "UPDATE orders SET ordered_on = '2026-03-01' WHERE id = 2",
               expected:
                 "id | day | total | ordered_on\n1 | 2026-03-02 | 20 | 2026-03-02\n2 | 2026-03-03 | 8 | 2026-03-01\n3 | 2026-03-04 | 24 | 2026-03-04\n4 | 2026-03-05 | 15 | 2026-03-05\n5 | 2026-03-07 | 27 | 2026-03-07",
             },
           ],
           hints: [
-            "Every row can get its value from its own other column",
-            "Which rows still need it? There's nothing in there yet",
-            "UPDATE, SET the new column to day, WHERE the new one IS NULL",
+            "In an UPDATE, a column can get its value from another column of the same row",
+            "Which orders still need a value? The new column is empty there",
+            "UPDATE orders, SET ordered_on to day, WHERE ordered_on IS NULL",
           ],
         },
         {
           kind: "sort",
-          title: "When is it safe",
+          title: "What you can do while old code still runs",
           question:
-            "Old and new code run next to each other for an hour. Which of these can you do in that hour, and which have to wait until the old code is gone?",
-          groups: ["Go ahead", "Has to wait"],
+            "Old and new code run next to each other for an hour. Which of these can you do during that hour? And which ones only when the old code is gone?",
+          groups: ["Now is fine", "Only later"],
           items: [
             {
-              text: "Add a column that may be empty",
+              text: "Add a column that's allowed to be empty",
               group: 0,
-              why: "Code that doesn't know it just leaves it out, and that's allowed",
+              why: "The old code doesn't fill in this column, and the database accepts that",
             },
             {
               text: "Drop the column `day`",
               group: 1,
-              why: "Something still reads it, and would fail at the next request",
+              why: "The old code still reads and writes this column, so its queries would fail",
             },
             {
-              text: "Make `ordered_on` NOT NULL",
+              text: "Add the rule NOT NULL to `ordered_on`",
               group: 1,
-              why: "Some of the running code leaves it out, and those orders would be refused",
+              why: "The old code adds orders without this column, and all of those would be refused",
             },
             {
-              text: "Copy the values in small batches, a thousand rows at a time",
+              text: "Copy the values to the new column, 1,000 rows at a time",
               group: 0,
-              why: "No row is held for long. Do it once more at the end, because the old code keeps adding rows without it",
+              why: "Rows are only locked for a short time. Do it once more at the end, because the old code keeps adding rows",
             },
             {
-              text: "Add a new table that only the new code uses",
+              text: "Make a new table that only the new code uses",
               group: 0,
-              why: "Nothing that runs already asks for it, so nothing can break",
+              why: "The old code never asks for this table, so nothing changes for it",
             },
           ],
-          hint: "Picture the old code doing its next INSERT or SELECT. Does it still work?",
+          hint: "Think of the next INSERT or SELECT from the old code. Does it still work after this change?",
         },
         {
           kind: "essay",
-          title: "It takes one second",
+          title: "Explain why a rename takes more than one release",
           question:
-            "A colleague wants to rename a column at lunch: \"It takes one second, and I'll put the new code live right after it.\" Explain what goes wrong, in which order you'd do it instead, and why that needs more than one release.",
+            'A colleague wants to rename a column during lunch: "It takes one second, and right after it I\'ll put the new code live." Explain what goes wrong. In which order would you do it, and why does that take more than one release?',
           points: [
             "While the new code goes live, old code still runs and asks for the old name, so its queries fail (and the other way around if the code goes first)",
             "The order: add the new column that may be empty, write both, copy the old rows, read from the new one, drop the old one last",
             "Each step has to work with the code of the release before and after it, so the old column can only go once nothing that runs still uses it",
           ],
           sample:
-            "The rename is quick, but the code isn't replaced in the same second. Until every server has the new version, the old one keeps asking for the old name and every order fails. If we put the code live first, it fails too, because the new name isn't there yet. So first add the new column, and let it be empty, because the old code won't fill it. Then release code that writes both. Copy the old rows, in small batches. Then release code that reads the new column. Before any code stops filling the old one, it has to be allowed to be empty. Only when nothing uses it anymore, drop it. That's a few releases, because every step has to work with the version before it and the one after it.",
+            "The rename takes a second, but the code on all servers isn't replaced in that same second. As long as old code runs, it asks for the old name, and every order fails. If we put the new code live first, that fails too, because the new name isn't there yet. I'd first add the new column, and allow it to be empty, because the old code doesn't fill it in. Then we release code that writes both columns. After that we copy the old rows, in small batches. Then we release code that reads the new column. Before any code stops writing the old column, that one has to be allowed to be empty as well. When nothing uses the old column anymore, we drop it. This takes a few releases, because every step has to work with the code from before it and the code after it.",
         },
       ],
     },
     {
       slug: "checkpoint-advanced",
-      title: "The slow report",
-      summary: "A shop that grew, and a report that didn't",
+      title: "The slow morning report",
+      summary:
+        "Make a report fast again, and stop two people from packing the same parcel",
       checkpoint: true,
       blocks: [
         {
           kind: "read",
-          title: "Ten thousand orders later",
-          body: "The bookshop grew: 500 customers in five cities, 10,000 orders, six people packing parcels. Every morning the owner opens a report, and it takes longer every week. Yesterday two people packed the same parcel. She asks you to look. The tables are right, so don't change what's in them. Look at how they're asked, and at what happens when two people ask at once.",
+          title: "The bookshop has two problems",
+          body: "The bookshop has grown. It has 500 customers in five cities, 10,000 orders, and six people who pack the parcels.\n\nTwo things go wrong now. Every morning the owner opens a report, and it gets slower every week. And yesterday, two people packed the same parcel. She asks you to solve both.\n\nThe data in the tables is right, so leave it as it is. The problems are in the queries. First you work on the three pages of the report: the sales of November, the oldest open orders, and the best customers in each city. After that, you write the query that gives a parcel to one person only.",
         },
         {
           kind: "write",
-          title: "November by city",
+          title: "Add up the orders of November by city",
           prompt:
-            "The first page of the report says how much every city ordered in November 2026: the city and the amount. The old query picked the month with substr(day, 1, 7) = '2026-11'. There's an index on `day` and on both `id` columns. Write it so that it only reads November",
+            "The first page of the report shows how much was ordered in every city in November 2026. Give the city and the sum of the totals. The old query chose the month with substr(day, 1, 7) = '2026-11', and that made it slow. There's an index on `day`, and one on the `id` of both tables. Write the query so that it only reads the orders of November",
           lang: "sql",
           db: BIG,
           add: BY_DAY,
@@ -1244,7 +1270,7 @@ SELECT COUNT(*) FROM orders WHERE ordered_on IS NULL`,
             "city | money\nBandung | 8308\nJakarta | 2748\nMakassar | 4892\nMedan | 7469\nSolo | 4906",
           cases: [
             {
-              when: "the last day of November was busy",
+              when: "the orders on the last day of November have higher totals",
               add: "UPDATE orders SET total = total + 100 WHERE day = '2026-11-30'",
               expected:
                 "city | money\nBandung | 10208\nJakarta | 3548\nMakassar | 4892\nMedan | 7469\nSolo | 4906",
@@ -1258,16 +1284,16 @@ SELECT COUNT(*) FROM orders WHERE ordered_on IS NULL`,
             most: 40000,
           },
           hints: [
-            "The function around the column is what makes it read everything",
-            "November is one piece of a sorted list, with a first day and an end",
-            "Join, a WHERE from '2026-11-01' up to but not including '2026-12-01', and GROUP BY the city",
+            "Why did the old query read all the orders? Look at what's around the column day",
+            "In the index, the days of November are next to each other. What's the first one, and where do you stop?",
+            "Join the tables. Use WHERE for days from '2026-11-01' on and before '2026-12-01', and GROUP BY the city",
           ],
         },
         {
           kind: "write",
-          title: "What's open longest",
+          title: "Find the oldest open orders fast",
           prompt:
-            "The second page has the five oldest orders that are still open. The query is below. There's an index on `day` already, and it isn't enough. Make one that lets it stop after five",
+            "The second page shows the five oldest orders that are still open, with the query below. There's an index on `day` already, but the query still reads thousands of orders. Make an index with which it can stop after five",
           lang: "sql",
           db: BIG,
           add: `${BY_DAY}; UPDATE orders SET status = 'paid' WHERE id < 9000`,
@@ -1285,16 +1311,16 @@ SELECT COUNT(*) FROM orders WHERE ordered_on IS NULL`,
             most: 150,
           },
           hints: [
-            "All open orders should be together, and inside them the oldest first",
-            "The column with = goes first",
-            "CREATE INDEX on orders, with status and then day",
+            "In the index, all open orders should be next to each other. In which order should they be?",
+            "You need two columns. The one that you compare with = goes first",
+            "Write CREATE INDEX on orders, with status first and then day between the brackets",
           ],
         },
         {
           kind: "write",
-          title: "Two from every city",
+          title: "Find the two best customers in each city",
           prompt:
-            "The third page is new: the two customers who spent the most, in every city. Give the city, the name and what they spent in all. If two share second place, give both",
+            "The third page is new. It shows the two customers who spent the most in every city. Give the city, the name, and the sum of their totals. When two customers share second place, give both",
           lang: "sql",
           db: LINES,
           add: "INSERT INTO customers VALUES (6, 'Fitri', 'Medan'), (7, 'Gilang', 'Bandung'); INSERT INTO orders VALUES (8, 6, '2026-03-10', 40, NULL), (9, 7, '2026-03-10', 30, NULL), (10, 4, '2026-03-11', 9, NULL)",
@@ -1305,29 +1331,29 @@ SELECT COUNT(*) FROM orders WHERE ordered_on IS NULL`,
             "city | name | money\nBandung | Ana | 51\nBandung | Citra | 35\nMakassar | Dewi | 9\nMedan | Fitri | 40\nMedan | Budi | 27",
           cases: [
             {
-              when: "two people in Bandung share second place, and have the same name",
+              when: "two customers in Bandung share second place, and they have the same name",
               add: "UPDATE orders SET total = 35 WHERE id = 9; UPDATE customers SET name = 'Citra' WHERE id = 7",
               expected:
                 "city | name | money\nBandung | Ana | 51\nBandung | Citra | 35\nBandung | Citra | 35\nMakassar | Dewi | 9\nMedan | Fitri | 40\nMedan | Budi | 27",
             },
             {
-              when: "two people in Bandung share first place",
+              when: "two customers in Bandung share first place",
               add: "UPDATE orders SET total = 43 WHERE id = 5",
               expected:
                 "city | name | money\nBandung | Ana | 51\nBandung | Citra | 51\nMakassar | Dewi | 9\nMedan | Fitri | 40\nMedan | Budi | 27",
             },
           ],
           hints: [
-            "It's two steps: what did everyone spend, and then which place is that in their city?",
-            "WITH can have two queries, with a comma between them. The second one reads from the first",
-            "First SUM with GROUP BY the customer, then RANK with PARTITION BY city, then WHERE the place is 2 or lower",
+            "You need two steps. How much did every customer spend? And what place is that in their own city?",
+            "You can put two queries in one WITH, with a comma between them. The second one reads from the first",
+            "In the first query, use SUM and GROUP BY the customer. In the second, use RANK with PARTITION BY city. After the WITH, keep the places up to 2",
           ],
         },
         {
           kind: "write",
-          title: "This one is mine",
+          title: "Take a parcel that nobody else has",
           prompt:
-            "To take a parcel, the app looked if it was free and then wrote a name down. That's how two people got the same one. Do it in one statement that can never take a parcel from someone. The first `?` is the name of the packer, the second the `id`",
+            "When someone takes a parcel, the old code first checked if it was free, and then wrote their name in `packer`. So two people could get the same one. Write one query that does both. It must never take a parcel away from someone who has it already. The first `?` is the name of the packer, and the second one is the `id` of the parcel",
           lang: "sql",
           db: PACKING,
           show: ["parcels"],
@@ -1340,7 +1366,7 @@ SELECT COUNT(*) FROM orders WHERE ordered_on IS NULL`,
             "id | city | packer\n1 | Bandung | Budi\n2 | Medan | Citra\n3 | Bandung | NULL",
           cases: [
             {
-              when: "Budi already has it",
+              when: "Budi has the parcel already",
               changes: 0,
               values: ["Citra", 1],
               expected:
@@ -1348,23 +1374,23 @@ SELECT COUNT(*) FROM orders WHERE ordered_on IS NULL`,
             },
           ],
           hints: [
-            "The check and the change have to be the same statement",
-            "A free parcel has nothing in `packer`. Make that part of which row fits",
-            "UPDATE, SET the packer to ?, WHERE the id is ? AND the packer IS NULL",
+            "Checking and changing have to happen in the same query, so nobody can come in between",
+            "What's in `packer` when a parcel is still free? Use that in your condition",
+            "UPDATE parcels, SET the packer to ?, WHERE the id is ? AND the packer IS NULL",
           ],
         },
         {
           kind: "essay",
-          title: "Just add a transaction",
+          title: "Explain why a transaction isn't enough",
           question:
-            "A colleague looks at the old code for taking a parcel: a `SELECT` to see if it's free, then an `UPDATE` with the name. \"Put BEGIN and COMMIT around it and it's fixed.\" The database is Postgres with its normal settings. Explain why two people can still get the same parcel, what your one statement does differently, and how the app knows who got it.",
+            'A colleague looks at the old code for taking a parcel. It has a `SELECT` to see if the parcel is free, and then an `UPDATE` with the name. The colleague says: "Put BEGIN and COMMIT around it, and it\'s fixed." The database is Postgres with its normal settings. Explain why two people can still get the same parcel, and what your single query does differently. How does the app know who got the parcel?',
           points: [
             "Both transactions can do the SELECT before either has saved, so both see it's free. BEGIN and COMMIT make it all or nothing, not one at a time",
             "The one UPDATE checks and changes together: the second one waits for the row, looks again, and no longer fits the WHERE",
             "The database reports how many rows changed: 1 means you have it, 0 means someone was faster, and the app has to look at that",
           ],
           sample:
-            "A transaction makes sure that all of it happens or none of it. It doesn't make the others wait while you look. Both can run the SELECT in the same moment, both see that parcel 2 is free, and then both write their name. The last one wins, and both start packing. In the one UPDATE the check is part of the change. The second one has to wait until the first is saved, then looks at the row again, and there's a name in it, so nothing fits. The database says how many rows it changed. With 1 the parcel is yours, with 0 the app says that someone was faster and shows the next one.",
+            "A transaction makes sure that all changes happen or none of them. It doesn't make other people wait while you only read. So two people can run the SELECT at the same moment, and both see that parcel 2 is free. Then both write their name. The last one overwrites the first, and both start packing. In my query, the check is part of the UPDATE. The second person has to wait until the first change is saved. Then the database looks at the row again, finds a name in it, and changes nothing. The database also says how many rows were changed. With 1, the parcel is yours. With 0, someone else was first, and the app can tell you that and show the next parcel.",
         },
       ],
     },

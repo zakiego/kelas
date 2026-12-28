@@ -1,4 +1,10 @@
-import type { Block, LevelId, Path, PythonVersion } from "@/lessons/types"
+import type {
+  Block,
+  LevelId,
+  Path,
+  PythonVersion,
+  TextTable,
+} from "@/lessons/types"
 
 // The words of a lesson, without its code. The types below read the English path,
 // so a translation with a missing step, option, hint or case doesn't typecheck.
@@ -41,7 +47,45 @@ type WriteText<TBlock> = {
     ? { rows: Each<R>; cols: Each<C> }
     : unknown)
 
-type BlockText<TBlock> = TBlock extends { kind: "write" }
+// The numbers in it have to be the same ones, only written the way people there do.
+type TableText<TBlock> = TBlock extends {
+  table: { head: infer H; rows: infer R }
+}
+  ? {
+      table: {
+        caption: string
+        head: Each<H>
+        rows: { -readonly [K in keyof R]: Each<R[K]> }
+      }
+    }
+  : unknown
+
+// Code keeps its own words, so only its hint and its reason are translated.
+type OrderText<TBlock, TPieces> = {
+  title: string
+  prompt: string
+  hint: string
+  why: string
+} & (TBlock extends { run: object }
+  ? unknown
+  : {
+      pieces: {
+        -readonly [K in keyof TPieces]: TPieces[K] extends { early: string }
+          ? { text: string; early: string }
+          : { text: string }
+      }
+    }) &
+  // What goes wrong with every command. Empty for the ones that never do.
+  (TBlock extends { run: { lang: "git" }; pieces: infer P }
+    ? { early: Each<P> }
+    : unknown) &
+  (TBlock extends { actors: infer A } ? { actors: Each<A> } : unknown) &
+  (TBlock extends { extra: infer X }
+    ? { extra: { -readonly [K in keyof X]: { text?: string; why: string } } }
+    : unknown)
+
+type BlockText<TBlock> = TableText<TBlock> & StepText<TBlock>
+type StepText<TBlock> = TBlock extends { kind: "write" }
   ? WriteText<TBlock>
   : TBlock extends { kind: "read" }
     ? // `code` is only for a snippet with words in it, like comments.
@@ -63,13 +107,26 @@ type BlockText<TBlock> = TBlock extends { kind: "write" }
             hint: string
             code?: string
           }
-        : TBlock extends { kind: "load" }
-          ? { title: string; prompt: string; hints: [string, string, string] }
-          : TBlock extends { kind: "essay" }
-            ? // The key points stay in English. Only the grader reads them, so an
-              // answer is checked the same way in every language.
-              { title: string; question: string; sample: string; code?: string }
-            : { title: string }
+        : TBlock extends { kind: "order"; pieces: infer P }
+          ? OrderText<TBlock, P>
+          : TBlock extends { kind: "trace"; asks: infer A }
+            ? { title: string; prompt: string; asks: Each<A> }
+            : TBlock extends { kind: "load" }
+              ? {
+                  title: string
+                  prompt: string
+                  hints: [string, string, string]
+                }
+              : TBlock extends { kind: "essay" }
+                ? // The key points stay in English. Only the grader reads them, so an
+                  // answer is checked the same way in every language.
+                  {
+                    title: string
+                    question: string
+                    sample: string
+                    code?: string
+                  }
+                : { title: string }
 
 type LessonText<TLesson> = TLesson extends { blocks: infer B }
   ? {
@@ -114,6 +171,7 @@ type AnyBlockText = {
   question?: string
   why?: string
   sample?: string
+  table?: TextTable
   code?: string
   python?: string
   options?: string[]
@@ -129,6 +187,11 @@ type AnyBlockText = {
   work?: string
   copies?: string[]
   checks?: string[]
+  asks?: string[]
+  actors?: string[]
+  pieces?: { text: string; early?: string }[]
+  early?: string[]
+  extra?: { text?: string; why: string }[]
   goal?: string[]
   axes?: [x: string, y: string]
   rows?: string[]
@@ -204,6 +267,10 @@ function translateBlock(
     python,
     items,
     checks,
+    asks,
+    pieces,
+    early,
+    extra,
     goal,
     ...words
   } = text
@@ -242,6 +309,17 @@ function translateBlock(
       out.visual = { ...out.visual, axes, ...(kinds && { kinds }) }
     if (out.visual?.kind === "grid" && rows && cols)
       out.visual = { ...out.visual, rows, cols }
+  }
+  if (out.kind === "trace" && asks)
+    out.asks = out.asks.map((a, i) => ({ ...a, why: asks[i] }))
+  if (out.kind === "order") {
+    if (pieces) out.pieces = out.pieces.map((p, i) => ({ ...p, ...pieces[i] }))
+    if (early)
+      out.pieces = out.pieces.map((p, i) => ({
+        ...p,
+        early: early[i] || undefined,
+      }))
+    if (extra) out.extra = out.extra?.map((e, i) => ({ ...e, ...extra[i] }))
   }
   if (out.kind === "sort" && items)
     out.items = out.items.map((item, i) => ({ ...item, ...items[i] }))

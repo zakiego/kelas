@@ -83,42 +83,42 @@ const PLANT = `<main>
 
 export const htmlIntermediate = defineLevel({
   id: "intermediate",
-  goal: "lay out a real page at any width, for anyone who opens it",
+  goal: "lay out a page that works on every width, with longer text, bigger text and only a keyboard",
   needs: "HTML and CSS Basic",
   lessons: [
     {
       slug: "who-wins",
-      title: "Who wins",
-      summary: "Why a style sometimes does nothing, and what to do about it",
+      title: "Which CSS rule wins",
+      summary: "Find out why a rule does nothing, and write one that works",
       blocks: [
         {
           kind: "read",
-          title: "Two notes for one kite",
-          body: "Two rules can want something else for the same element. Then the more exact selector wins. One class beats any number of tags, and two classes beat one. `.card .sale` has two: the space means a `.sale` somewhere in a `.card`. Only on a tie does the later rule win. The line that loses isn't an error. It's skipped without a word.",
+          title: "The more specific selector wins",
+          body: "Two rules can give the same element a different color. The browser uses the rule with the more specific selector, and this is called specificity. It doesn't show an error for the other rule, so it looks as if that rule does nothing.\n\nCount the classes first. One class beats any number of tags, and two classes beat one. `.card .sale` has two classes. The space means: an element with the class `sale`, somewhere inside an element with the class `card`. If two selectors are equally specific, the rule that comes later wins.\n\nIn the drawing, the notes on the board are rules and the kites are `p` elements. The kite in the middle also has the class `sale`.",
           figure: "two-notes",
         },
         {
           kind: "quiz",
-          title: "Green or black",
+          title: "Predict the color of the price",
           question:
-            'The page has `<p class="price">$12</p>`. What color is it?',
+            'The page has `<p class="price">$12</p>`, and these are the two rules for it. What color is the price?',
           code: {
             lang: "css",
             src: ".price {\n  color: green;\n}\np {\n  color: black;\n}",
           },
           options: [
             "Black, because the last rule always wins",
-            "Green, because a class is more exact than a tag",
-            "Neither, because the two rules cancel each other out",
+            "Green, because a class is more specific than a tag",
+            "Neither of them, because the two rules cancel each other out",
           ],
           answer: 1,
-          why: "Being later only helps when two selectors are equally exact. This is why moving a rule to the end of the file often changes nothing. An `id` is more exact still, so hardly anybody uses one for looks",
+          why: "`.price` has a class and `p` is only a tag, so `.price` wins, wherever it is in the file. Coming later only helps when two selectors are equally specific. That's why moving a rule to the end of the file often changes nothing. An `id` in a selector is even more specific than a class, so for styles most people avoid it",
         },
         {
           kind: "write",
-          title: "The sale nobody sees",
+          title: "Fix a rule that does nothing",
           prompt:
-            "The dragon is on sale, so its price has to be `#b00020`, a dark red. The rule at the bottom of the given code tries, and nothing happens. Write one that works, without `!important`",
+            "The Dragon is on sale, so its price should be dark red, `#b00020`. The rule for `.sale` in the given code tries that, but the price stays gray. Write a rule below it that works, and leave the price of the Fish gray. Don't use `!important`, which makes a value win from all normal rules",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: SALE }],
@@ -129,7 +129,7 @@ export const htmlIntermediate = defineLevel({
             quiet: true,
             checks: [
               {
-                say: "The price of the dragon is still gray. A more exact rule wins, or yours doesn't find the price",
+                say: "The price of the Dragon is still gray. Another rule is more specific, or yours doesn't select this price",
                 ok: (page) =>
                   page.css(page.one(".sale"), "color") !== "rgb(68, 68, 68)",
               },
@@ -139,7 +139,7 @@ export const htmlIntermediate = defineLevel({
                   page.css(page.one(".sale"), "color") === "rgb(176, 0, 32)",
               },
               {
-                say: "Now the fish looks like it's on sale too",
+                say: "The price of the Fish is red now too, and the Fish isn't on sale",
                 ok: (page) =>
                   page
                     .all(".price:not(.sale)")
@@ -152,82 +152,82 @@ export const htmlIntermediate = defineLevel({
                     'class="price sale" style="color: rgb(1, 2, 3)"',
                   ],
                 ],
-                say: "It works, but with !important. The next person who wants another color has to shout even louder",
+                say: "The price is red, but only because of !important. A later rule for another color would then need it too",
                 ok: (page) =>
                   page.css(page.one(".sale"), "color") === "rgb(1, 2, 3)",
               },
             ],
           },
           hints: [
-            "Count the classes in the selector that wins now",
-            "It has two classes, and the one for the sale has one. Make yours just as exact, and it wins because it comes later",
-            "The selector .card .sale has two classes too. Or .price.sale, without a space: both classes on one element",
+            "The gray comes from the first rule. How many classes does its selector have?",
+            "That selector has two classes, and .sale is only one. If yours has two as well, it wins because it comes later",
+            "Put the class of the card before .sale, with a space between them. You can also write .price.sale without a space, for one element with both classes",
           ],
         },
         {
           kind: "sort",
-          title: "Which one counts",
+          title: "Compare two selectors",
           question:
-            "On each card are two rules about the same price, in this order. Which one wins?",
+            "Each card shows the selectors of two rules that color the same price, in the order they're in the file. Which rule wins?",
           groups: ["The top one", "The bottom one"],
           items: [
             {
               text: "`p`, and below it `.price`",
               group: 1,
-              why: "A class is more exact than a tag. It would win from either place",
+              why: "One has a class and the other is only a tag. The class wins, wherever it is in the file",
             },
             {
               text: "`.card .price`, and below it `.price`",
               group: 0,
-              why: "Two classes against one. Coming later doesn't help",
+              why: "It's two classes against one, so the order in the file doesn't matter",
             },
             {
               text: "`.price`, and below it another `.price`",
               group: 1,
-              why: "Equally exact, so now the order in the file decides",
+              why: "Both have one class, so they're equally specific. Then the one that comes later wins",
             },
             {
               text: "`.card .sale`, and below it `.card p`",
               group: 0,
-              why: "Two classes against one class and a tag",
+              why: "It's two classes against one class and a tag, so the order in the file doesn't matter",
             },
             {
               text: "`main div p`, and below it `.sale`",
               group: 1,
-              why: "Three tags sound like a lot, but one class beats any number of them",
+              why: "It's three tags against one class, and one class beats any number of tags",
             },
             {
               text: "`.card p`, and below it `.card p`",
               group: 1,
-              why: "A tie, whatever they're made of. Then the order decides",
+              why: "The selectors are the same, so they're equally specific. Then the one that comes later wins",
             },
           ],
-          hint: "Count the classes first. Only on a tie count the tags, and only then look at the order",
+          hint: "Compare the number of classes first. If that's equal, compare the number of tags. If that's equal too, the order in the file decides",
         },
         {
           kind: "quiz",
-          title: "The loudest rule",
+          title: "Using !important every time",
           question:
-            "A teammate adds `!important` to every rule that does nothing, and it always works. What happens in the long run?",
+            "When a rule does nothing, a teammate adds `!important` to it, and then it works. They do that every time. What happens after a while?",
           options: [
-            "The page gets slower with every important rule",
-            "Nothing, because an important rule wins anyway",
-            "The next rule needs it too, and nobody can tell anymore why something wins",
+            "The page gets slower with every `!important`",
+            "Nothing, because the rules keep working",
+            "New rules need `!important` too, and nobody can tell why a rule wins",
           ],
           answer: 2,
-          why: "It beats every normal rule, so only another !important can beat it. It hides the question that would have helped: which selector wins now, and why?",
+          why: "A value with `!important` beats every normal rule. So whoever wants another color later has to write `!important` too, and then specificity decides again between those. It's better to look up which selector wins now, and to write one that's just as specific",
         },
       ],
     },
     {
       slug: "one-place",
-      title: "A color with a name",
-      summary: "Change the look of a whole site in one place",
+      title: "Colors and fonts in one place",
+      summary: "Use inheritance and variables to change a whole site at once",
       blocks: [
         {
           kind: "read",
-          title: "Handed down",
-          body: "Some properties are handed down. Set `color` or `font-family` on `body`, and everything in it has them. `padding` and `border` stay where you put them. A property you make up is handed down too. Its name starts with two dashes. Put it on `:root`, the trunk of the page, and use it anywhere with `var()`.",
+          title: "Elements inherit values from the element around them",
+          body: "When you set `color` on `body`, the text in all elements inside it gets that color. This is called inheritance. Properties for text, like `color` and `font-family`, are inherited. Properties for the box, like `padding` and `border`, aren't.\n\nYou can also make a property of your own, a CSS variable. Its name starts with two dashes, and it's inherited too. So if you set it on `:root`, which is the `html` element, every element on the page can use it. You read its value with `var()`.\n\nIn the code below, `--leaf` is set once and the `h2` headings use it. When you change `darkgreen`, everything with `var(--leaf)` gets the new color.",
           code: {
             lang: "css",
             src: ":root {\n  --leaf: darkgreen;\n}\nh2 {\n  color: var(--leaf);\n}",
@@ -235,9 +235,9 @@ export const htmlIntermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "His own color",
+          title: "Give the shop its color",
           prompt:
-            "The header, the prices and the buttons all use `var(--brand)`, and nobody ever said what that is. Pick a color for the whole page. The words on it are white, so it has to be dark enough",
+            "The header, the price and the buttons all use `var(--brand)`, but nothing sets `--brand` yet. In the given code, a comma between two selectors means that the rule is for both. Set `--brand` once for the whole page, to a color you like. The header and the buttons have white text, so choose a color dark enough for a contrast of at least 4.5",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: BRAND, folded: true }],
@@ -248,14 +248,14 @@ export const htmlIntermediate = defineLevel({
             quiet: true,
             checks: [
               {
-                say: "The header has no color yet",
+                say: "The header has no background color yet",
                 ok: (page) =>
                   !/^rgba\(.*, 0\)$/.test(
                     page.css(page.one(".top"), "background-color")
                   ),
               },
               {
-                say: "The header has your color, but the price or a button doesn't. It has to come from a place that's around all of them",
+                say: "The header has your color, but the price or a button doesn't. Set it on an element that's around all of them",
                 ok: (page) => {
                   const brand = page.css(page.one(".top"), "background-color")
                   return (
@@ -271,7 +271,7 @@ export const htmlIntermediate = defineLevel({
                 },
               },
               {
-                say: "White words on this color are hard to read. Their contrast is under 4.5",
+                say: "White text on this color is hard to read. Its contrast is under 4.5",
                 ok: (page) =>
                   [...page.all(".top a"), ...page.all("button")].every(
                     (el) => page.contrast(el) >= 4.5
@@ -280,29 +280,29 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "The name is used in three places. It needs a value in one place, above all of them",
-            "In the reading step, --leaf gets its color at the very top of the page",
-            "A rule for :root with --brand, a colon and a dark color",
+            "Every element that uses the variable has to be inside the element that sets it",
+            "In the reading step, --leaf is set in the first rule. Which element is that rule for?",
+            "Write a rule for :root, with --brand, a colon and a dark color",
           ],
         },
         {
           kind: "quiz",
-          title: "What comes along",
+          title: "Color and border on the body",
           question:
             "A page has only headings and paragraphs. You give `body` two lines: `color: teal` and `border: 1px solid`. What do you see?",
           options: [
-            "All text is teal, and only the page as a whole has a border",
-            "All text is teal, and every element has a border",
-            "Only text that's directly in body is teal, and the page has a border",
+            "All text is teal, and there's one border around the whole page",
+            "All text is teal, and every element has a border of its own",
+            "Only text directly in `body` is teal, and there's one border around the whole page",
           ],
           answer: 0,
-          why: "What's about text is handed down, or you'd have to repeat it for every element. What's about the box isn't, or a page would be full of frames",
+          why: "`color` is a property for text, so the headings and paragraphs inherit it. `border` is a property for the box, so only `body` gets it. If borders were inherited too, there would be a line around every heading and every paragraph",
         },
         {
           kind: "write",
-          title: "Red for the sale",
+          title: "Another color inside one card",
           prompt:
-            "The price and the button on the card with the class `sale` should be dark red. You need only one line in one rule, because both of them already ask for `--brand`",
+            "The Dragon is on sale. Its card has the class `sale`, and in that card the price and the button should be dark red. Both already use `--brand`, so one rule with one property is enough. The rest of the shop keeps its color",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: BRAND, folded: true }],
@@ -327,7 +327,7 @@ export const htmlIntermediate = defineLevel({
                   page.css(page.one(".sale .price"), "color"),
               },
               {
-                say: "They changed, but this isn't red",
+                say: "The color changed, but it isn't red",
                 ok: (page) => {
                   const [r, g, b] = (
                     page.behind(page.one(".sale button")).match(/\d+/g) ?? []
@@ -336,7 +336,7 @@ export const htmlIntermediate = defineLevel({
                 },
               },
               {
-                say: "The price can't be read on this background",
+                say: "The price is hard to read on this background",
                 ok: (page) => page.contrast(page.one(".sale .price")) >= 4.5,
               },
               {
@@ -348,22 +348,22 @@ export const htmlIntermediate = defineLevel({
                     "rgb(11, 107, 99)",
               },
               {
-                say: "White words on this red are hard to read. Their contrast is under 4.5",
+                say: "White text on this red is hard to read. Its contrast is under 4.5",
                 ok: (page) => page.contrast(page.one(".sale button")) >= 4.5,
               },
             ],
           },
           hints: [
-            "Something that's handed down can be changed halfway",
-            "Everything in the sale card takes --brand from the nearest element that sets it",
-            "A rule for .sale with --brand and a dark red like #b00020",
+            "A variable can be set again on an element further down the page. What does that change for the elements inside it?",
+            "Everything in the sale card inherits --brand from the nearest element around it that sets it",
+            "Write a rule for .sale that sets --brand to a dark red like #b00020",
           ],
         },
         {
           kind: "write",
-          title: "The button that doesn't listen",
+          title: "Make a button use the font of the page",
           prompt:
-            "The text has a size and a font of its own, but the button doesn't follow, because browsers give buttons their own `font`. The value `inherit` means: take it from what's around you",
+            "The text in `main` has its own font and size, but the button doesn't use them. That's because browsers give buttons a `font` of their own. The value `inherit` tells a property to use the value of the element around it. Make the button use the same font and the same size as the text above it",
           lang: "html",
           file: "style.css",
           files: [
@@ -379,26 +379,26 @@ export const htmlIntermediate = defineLevel({
             quiet: true,
             checks: [
               {
-                say: "The letters on the button are still smaller than the text above it",
+                say: "The text on the button is still smaller than the text above it",
                 ok: (page) =>
                   page.px(page.one("button"), "font-size") >=
                   page.px(page.one("p"), "font-size") - 0.5,
               },
               {
-                say: "The size is right, but the button still has its own font",
+                say: "The size is right, but the button still has a different font",
                 ok: (page) =>
                   page.css(page.one("button"), "font-family") ===
                   page.css(page.one("p"), "font-family"),
               },
               {
-                say: "The heading lost its size. Only the button should change",
+                say: "The heading changed its size. Only the button should change",
                 ok: (page) =>
                   page.px(page.one("h1"), "font-size") >
                   page.px(page.one("p"), "font-size") * 1.2,
               },
               {
                 text: 2,
-                say: "Somebody has their text twice as big, and the button stays small",
+                say: "For someone who made the text in their browser twice as big, the text on the button stays small",
                 ok: (page) =>
                   page.px(page.one("button"), "font-size") >=
                   page.px(page.one("p"), "font-size") - 0.5,
@@ -406,22 +406,22 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "The text is handed down to everything, but the button got something else from the browser",
-            "You don't have to repeat the size and the name of the font. One word says: the same as around me",
-            "A rule for button with font set to inherit",
+            "The button doesn't inherit the font by itself, because the browser already set one for it",
+            "You don't have to repeat Georgia and 1.25rem. Which value means: use what the element around it has?",
+            "Write a rule for button that sets font to inherit",
           ],
         },
       ],
     },
     {
       slug: "photos-that-fit",
-      title: "Photos that fit",
-      summary: "Let any photo behave, whatever size it was made in",
+      title: "Photos that fit every screen",
+      summary: "Make photos shrink without changing how they look",
       blocks: [
         {
           kind: "read",
-          title: "As wide as it was made",
-          body: "A photo shows as wide as it was made. One from a camera is wider than any phone, and pushes the whole page sideways. `max-width: 100%` says: never wider than the box you're in. The page also needs to know the shape before the photo arrives, or the text jumps down when it does. That's what `width` and `height` in the HTML are for.",
+          title: "A photo can be wider than the page",
+          body: "Without any CSS, a photo is shown in its own size. A photo from a camera is often thousands of pixels wide, so it sticks out of a phone, and people have to scroll sideways. With `max-width: 100%` a photo never gets wider than the box it's in.\n\nThe `width` and `height` in the HTML have another job. They tell the browser the shape of the photo before the file has arrived, so it can keep that space free. Without them, the text moves down when the photo appears, just when people started to read.\n\nIn the code below, the photo is 1200 pixels wide and 900 high, so the browser knows the shape is 4 to 3.",
           code: {
             lang: "html",
             src: '<img src="lemon.jpg" alt="Lemon cake"\n  width="1200" height="900">',
@@ -429,9 +429,9 @@ export const htmlIntermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "Straight from the camera",
+          title: "Make a big photo fit",
           prompt:
-            "This photo is 1600 wide, so people have to scroll sideways to see it all. Make every photo fit in its box, without squeezing it. Its height is in the HTML too, and with `height: auto` it follows the width",
+            "This photo is 1600 pixels wide, so it sticks out of the page. Write a rule for all photos: they never get wider than their box, and the kite keeps its shape. The HTML also sets a height of 1200, and that stays the same when only the width shrinks. With `height: auto` the height follows the width",
           lang: "html",
           file: "style.css",
           files: [
@@ -452,12 +452,12 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 at: 800,
-                say: "On a laptop there's room for a much bigger photo. A fixed width is only right on one screen",
+                say: "On a laptop there's room for a much bigger photo. A fixed width is only right for one screen",
                 ok: (page) =>
                   page.box(page.one("img")).width > page.width * 0.8,
               },
               {
-                say: "It fits, but the kite is squeezed. The height didn't follow the width",
+                say: "The photo fits, but the kite looks squeezed, because the height didn't shrink along with the width",
                 ok: (page) => {
                   const { width, height } = page.box(page.one("img"))
                   return Math.abs(width / height - 4 / 3) < 0.05
@@ -466,32 +466,32 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "There are two problems: how wide it may get, and what the height does then",
-            "The width has a property that means never wider than. The height has to follow by itself",
-            "A rule for img with max-width 100% and height auto",
+            "Two things have to change: how wide the photo can get, and what its height does then",
+            "Which property from the reading step keeps a photo inside its box? And how does the height follow?",
+            "Write a rule for img with max-width 100% and height auto",
           ],
         },
         {
           kind: "quiz",
-          title: "Wider than all of it",
+          title: "A box that's too wide for the page",
           question:
-            "This box should be exactly as wide as its page. On a phone it sticks out a little on the right. Why?",
+            "This box should be exactly as wide as the page, but on a phone it sticks out a little on the right. Why?",
           code: {
             lang: "css",
             src: ".story {\n  width: 100%;\n  padding: 1rem;\n}",
           },
           options: [
-            "100% is the width of the screen, not of the page",
-            "The width is only for what's inside, and the padding comes on top",
-            "Padding pushes the page itself to the right",
+            "`100%` is the width of the screen, and not of the page",
+            "The `width` is only for the content, and the padding is added to it",
+            "The padding pushes the whole page to the right",
           ],
           answer: 1,
-          why: "With `box-sizing: border-box`, the width is the whole box, padding and border too. Most sites give it to everything, with `* { box-sizing: border-box; }` on top of the file. The star means every element",
+          why: "On a page of 320 pixels, the content is 320 wide. The padding adds 16 pixels on each side, so the box is 320 + 32 = 352 wide. With `box-sizing: border-box` the width includes the padding and the border, so the box stays 320. Many sites set that for every element, with `* { box-sizing: border-box; }`. The `*` selects all elements",
         },
         {
           kind: "read",
-          title: "One shape for all",
-          body: "Not every photo has the same shape, and next to each other that looks messy. `aspect-ratio` gives a box a shape, like `4 / 3`. It needs `height: auto`, or the height in the HTML wins. A photo gets squeezed into it, unless you add `object-fit: cover`. Then it fills the box, and what sticks out is cut off.",
+          title: "Give every photo the same shape",
+          body: "Photos often have different shapes, and in a list that looks messy. `aspect-ratio` sets the shape of the box: `4 / 3` is 4 wide and 3 high, and `1` is a square. It only works with `height: auto`, because otherwise the height from the HTML is used.\n\nA photo with another shape gets stretched or squeezed to fill that box. With `object-fit: cover` it keeps its own shape. It becomes just big enough to fill the box, and the browser cuts off what sticks out.\n\nSo the code below makes every `.portrait` as wide as the element around it, and square. The face isn't squeezed, but the edges of the photo can be missing.",
           code: {
             lang: "css",
             src: ".portrait {\n  width: 100%;\n  height: auto;\n  aspect-ratio: 1;\n  object-fit: cover;\n}",
@@ -499,9 +499,9 @@ export const htmlIntermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "One of them is tall",
+          title: "Two photos with different shapes",
           prompt:
-            "Two photos, and one was made with the phone held upright. Give both the shape `4 / 3`, as wide as their card, without squeezing a kite",
+            "One of these photos is wide and the other is tall. Make both as wide as their card, with the shape `4 / 3`. The kites shouldn't look stretched or squeezed, but a part of the photo can be cut off",
           lang: "html",
           file: "style.css",
           files: [
@@ -531,7 +531,7 @@ export const htmlIntermediate = defineLevel({
                     ),
               },
               {
-                say: "The photos don't have the same shape yet, 4 wide and 3 high",
+                say: "The photos don't both have the shape 4 / 3 yet, 4 wide and 3 high",
                 ok: (page) =>
                   page
                     .all("img")
@@ -543,7 +543,7 @@ export const htmlIntermediate = defineLevel({
                     ),
               },
               {
-                say: "The purple kite is squeezed flat now",
+                say: "The purple kite looks squeezed, because its photo has another shape than the box",
                 ok: (page) =>
                   page
                     .all("img")
@@ -554,22 +554,22 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "How wide, how high, what shape, and what to do when the photo has another one",
-            "The portrait in the reading step has the same four lines, with another shape",
-            "A rule for img with width 100%, height auto, aspect-ratio 4 / 3 and object-fit cover",
+            "Think of four things: the width, the height, the shape, and what happens to a photo with another shape",
+            "The rule for .portrait in the last reading step has the same four properties. Which value is different here?",
+            "Write a rule for img with width 100%, height auto, aspect-ratio 4 / 3 and object-fit cover",
           ],
         },
       ],
     },
     {
       slug: "rows-and-columns",
-      title: "Rows and columns",
-      summary: "Lay things out in both directions at once",
+      title: "Rows and columns with grid",
+      summary: "Line things up next to each other and below each other",
       blocks: [
         {
           kind: "read",
-          title: "A sheet with lines on it",
-          body: "Flexbox makes one row. Grid is a sheet with lines on it: things line up next to each other and below each other. `grid-template-columns` lists the columns. `1fr` is one share of the space there is. So `1fr 1fr` makes two equal columns, as long as what's in them can shrink. In `2fr 1fr` the first is twice as wide.",
+          title: "Grid divides a box into columns",
+          body: "Flex puts things in one row. With `display: grid` you make rows and columns, so things also line up with what's below them. Like flex, you set it on the element around them.\n\n`grid-template-columns` lists the width of each column. The unit `fr` is a share of the space that's there. `1fr 1fr` makes two columns with one share each, so they're equally wide. In `2fr 1fr` the first column gets two of the three shares, so it's twice as wide as the second.\n\nIn the code below, the first two elements in `.menu-card` form the first row, the next two form the second row, and so on. `gap` is the space between the columns and between the rows.",
           code: {
             lang: "css",
             src: ".menu-card {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 1rem;\n}",
@@ -577,9 +577,9 @@ export const htmlIntermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "Six kites, three columns",
+          title: "Show six kites in three columns",
           prompt:
-            "Show the kites in three columns of the same width, with about `1rem` between them, also between the rows",
+            "The six kites are below each other. Show them in three columns of the same width, so there are two rows of three. Put about `1rem` of space between the columns and between the rows",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: KITES, folded: true }],
@@ -596,7 +596,7 @@ export const htmlIntermediate = defineLevel({
                 ok: (page) => page.row(page.all(".card").slice(0, 3)),
               },
               {
-                say: "The fourth kite should start a new row, right below the first",
+                say: "The fourth kite should start a new row, right below the first kite",
                 ok: (page) => {
                   const cards = page.all(".card")
                   return (
@@ -613,7 +613,7 @@ export const htmlIntermediate = defineLevel({
                 },
               },
               {
-                say: "There's too little space between the kites. Look between the rows too",
+                say: "There's too little space between the kites. Look at the space between the rows too",
                 ok: (page) => {
                   const [a, b, , d] = page.all(".card")
                   return page.gap(a, b) >= 8 && page.gap(a, d) >= 8
@@ -626,25 +626,25 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "The box around the kites decides. It needs to be a grid, with three columns",
-            "In the reading step there are two equal columns. What do you add for a third?",
-            "A rule for .kites with display grid, grid-template-columns 1fr 1fr 1fr and a gap",
+            "You set the columns on the element that's around all the kites, and not on the kites",
+            "The code in the reading step makes two equal columns. What do you add for a third one?",
+            "Write a rule for .kites with display grid, grid-template-columns 1fr 1fr 1fr and a gap of 1rem",
           ],
         },
         {
           kind: "quiz",
-          title: "What's left",
+          title: "Calculate the width of a column",
           question:
-            "A box is 800px wide, without a gap. It says `grid-template-columns: 200px 1fr 2fr`. How wide is the last column?",
+            "A box is 800px wide, and there's no gap. Its columns are `grid-template-columns: 200px 1fr 2fr`. How wide is the last column?",
           options: ["533px", "600px", "400px"],
           answer: 2,
-          why: "The fixed column takes its 200px first. The 600px that are left make three shares of 200px, and the last column gets two of them",
+          why: "The column of 200px is taken off first, so 800 - 200 = 600px is left. `1fr` and `2fr` are three shares together, and each share is 600 / 3 = 200px. The last column gets two shares, so 400px. For 533px you'd divide the full 800px into three shares, but `fr` only divides what's left",
         },
         {
           kind: "write",
-          title: "The photo gets more",
+          title: "A photo that's twice as wide as the text",
           prompt:
-            "On the page of one kite, the photo and the words stand next to each other. Give the photo twice as much room as the words, with a gap of `1rem`",
+            "Put the photo of the Dragon next to its heading and text, with the photo on the left. The column of the photo is twice as wide as the column of the text, and there's `1rem` of space between them",
           lang: "html",
           file: "style.css",
           files: [
@@ -660,11 +660,11 @@ export const htmlIntermediate = defineLevel({
             widths: [800],
             checks: [
               {
-                say: "The photo and the words aren't next to each other",
+                say: "The photo and the text aren't next to each other yet",
                 ok: (page) => page.row([page.one("img"), page.one("div")]),
               },
               {
-                say: "The photo doesn't have twice as much room as the words",
+                say: "The column of the photo isn't twice as wide as the column of the text",
                 ok: (page) => {
                   const ratio =
                     page.box(page.one("img")).width /
@@ -673,7 +673,7 @@ export const htmlIntermediate = defineLevel({
                 },
               },
               {
-                say: "The words are stuck to the photo",
+                say: "The text touches the photo",
                 ok: (page) =>
                   page.gap(page.one("img"), page.one("div")) +
                     page.room(page.one("div")).left >=
@@ -686,16 +686,16 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "Two columns, and the first one gets two shares",
-            "Which element is directly around the photo and the words?",
-            "A rule for .kite with display grid, grid-template-columns 2fr 1fr and a gap",
+            "You need two columns. How many shares does each of them get?",
+            "Look at the HTML. Which element has both the photo and the div with the text directly inside it?",
+            "Write a rule for .kite with display grid, grid-template-columns 2fr 1fr and a gap of 1rem",
           ],
         },
         {
           kind: "write",
-          title: "From edge to edge",
+          title: "A heading over both columns",
           prompt:
-            "The heading is in the same grid now, so it sits in the first column only. Let it go across both. `grid-column` says from which line to which line: `1 / -1` is from the first to the last",
+            "The heading is directly inside the grid now, so it only gets the first column, and the photo and the text moved. Let the heading go over both columns, with the photo and the text below it. `grid-column` says at which line of the grid an element starts and ends. Lines are counted from the left, from 1, and `-1` is the last one. So `1 / -1` goes from the first line to the last",
           lang: "html",
           file: "style.css",
           files: [
@@ -711,13 +711,13 @@ export const htmlIntermediate = defineLevel({
             widths: [800],
             checks: [
               {
-                say: "The heading still has only one column",
+                say: "The heading is still in only one column",
                 ok: (page) =>
                   page.box(page.one("h1")).width >
                   page.box(page.one(".kite")).width - 4,
               },
               {
-                say: "The photo and the words should still be next to each other, below the heading",
+                say: "The photo and the text should be next to each other, below the heading",
                 ok: (page) =>
                   page.row([page.one("img"), page.one("p")]) &&
                   page.column([page.one("h1"), page.one("img")]),
@@ -725,22 +725,22 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "This time it's about one thing in the grid, not about the grid itself",
-            "A grid with two columns has three lines: left, middle and right. The heading goes from the first to the last",
-            "A rule for h1 with grid-column set to 1 / -1",
+            "This time you style one element inside the grid. The grid itself can stay as it is",
+            "Two columns have three lines: one on the left, one between them and one on the right. Where does the heading start, and where does it end?",
+            "Write a rule for h1 that sets grid-column to 1 / -1",
           ],
         },
       ],
     },
     {
       slug: "as-many-as-fit",
-      title: "As many as fit",
-      summary: "One rule for a phone, a laptop and everything in between",
+      title: "As many columns as fit",
+      summary: "Write one grid rule that works on a phone and on a laptop",
       blocks: [
         {
           kind: "read",
-          title: "Let the browser count",
-          body: "Three columns are nice on a laptop and far too thin on a phone. Say how wide a column has to be at least, and the browser works out how many fit. `minmax(12rem, 1fr)` is a column of at least `12rem` that takes a share of what's left. `repeat(auto-fit, ...)` makes as many of those as there's room for.",
+          title: "The browser can work out the number of columns",
+          body: "Three columns look fine on a laptop, but on a phone they're much too narrow. So instead of the number of columns, you tell the browser how wide a column has to be at least.\n\n`minmax(12rem, 1fr)` is a column that's at least `12rem` wide and takes a share of the space that's left. `repeat(auto-fit, ...)` makes as many of those columns as fit next to each other.\n\nNormally `12rem` is 12 × 16 = 192 pixels. In a box of 600 pixels without a gap, three of them fit, because 3 × 192 = 576. The 24 pixels that are left get divided, so each column is 200 wide. In a box of 320 pixels only one fits.",
           code: {
             lang: "css",
             src: ".cakes {\n  display: grid;\n  grid-template-columns:\n    repeat(auto-fit, minmax(12rem, 1fr));\n}",
@@ -748,9 +748,9 @@ export const htmlIntermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "On any screen",
+          title: "A gallery for every screen",
           prompt:
-            "Let the browser decide how many kites go next to each other: columns of at least `14rem`, with a gap of `1rem`. Drag the screen and watch them move",
+            "Let the browser work out how many kites fit next to each other. Each column is at least `14rem` wide, the columns share the space that's left, and the gap is `1rem`. Drag the edge of the screen to see the number of columns change",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: KITES, folded: true }],
@@ -768,7 +768,7 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 at: 800,
-                say: "On a wide screen there's room for three next to each other",
+                say: "On a wide screen three kites should fit next to each other",
                 ok: (page) => {
                   const cards = page.all(".card")
                   return (
@@ -784,7 +784,7 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 at: 560,
-                say: "In between, two should fit next to each other",
+                say: "On a screen between those two, two kites should fit next to each other",
                 ok: (page) => {
                   const cards = page.all(".card")
                   return (
@@ -804,29 +804,29 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "You don't say how many columns there are, only how small one may get",
-            "The cakes in the reading step do the same. Two things are different here",
-            "A rule for .kites with display grid, repeat(auto-fit, minmax(14rem, 1fr)) as its columns, and a gap",
+            "You don't write down how many columns there are. What do you tell the browser about one column?",
+            "The rule for the cakes in the reading step does this too. The least width is different here, and there's a gap",
+            "Write a rule for .kites with display grid, grid-template-columns repeat(auto-fit, minmax(14rem, 1fr)) and a gap of 1rem",
           ],
         },
         {
           kind: "quiz",
-          title: "Twice as big",
+          title: "The gallery with bigger text",
           question:
-            "On this laptop three kites fit next to each other. Somebody sets their text twice as big. What does the gallery do?",
+            "On a laptop, three columns of at least `14rem` fit next to each other. Somebody makes the text in their browser twice as big. What happens to the columns?",
           options: [
-            "It shows fewer next to each other, because 14rem is twice as wide now",
-            "It still shows three, and the names are cut off",
-            "It shows more, because the photos get smaller",
+            "There are fewer next to each other, because `14rem` is twice as wide now",
+            "There are still three, and the names are cut off",
+            "There are more next to each other, because the photos get smaller",
           ],
           answer: 0,
-          why: "The least width is in rem, so it grows with their text, and the words keep their room",
+          why: "A `rem` follows the text size. `14rem` is normally 14 × 16 = 224 pixels, and with text that's twice as big it's 14 × 32 = 448. So fewer columns fit, but each one is wide enough for the bigger names. With a least width in `px` there would still be three, and the names would hardly fit",
         },
         {
           kind: "write",
-          title: "Too wide for a phone",
+          title: "A column that's wider than the phone",
           prompt:
-            "These cards need at least `24rem`. That's wider than a phone, so there they stick out, and with big text even `14rem` does. A column should never be wider than its box: `min(100%, 24rem)` is the smaller one of the two",
+            "These columns are at least `24rem` wide, which is 384 pixels, and many phones are narrower. So the kites stick out there. With bigger text the same happens to smaller columns. Change the columns so that the least width is `24rem`, but never more than the width of the box around them. `min(100%, 24rem)` gives the smaller of its two values",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: KITES, folded: true }],
@@ -844,12 +844,12 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 at: 900,
-                say: "On a wide screen two should fit next to each other",
+                say: "On a wide screen two kites should fit next to each other",
                 ok: (page) => page.row(page.all(".card").slice(0, 2)),
               },
               {
                 at: 900,
-                say: "The columns got narrower than 24rem on a wide screen",
+                say: "On a wide screen the columns are narrower than 24rem now",
                 ok: (page) =>
                   page.all(".card").every((c) => page.box(c).width >= 380),
               },
@@ -862,61 +862,61 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "Only one number in the given code is the problem. What should go in its place?",
-            "minmax takes two values, and the first is the least width. Put the smaller of two widths there",
-            "The same columns again, with minmax(min(100%, 24rem), 1fr)",
+            "Look at the columns in the given code. Which value is too big on a phone?",
+            "The first value of minmax is the least width. What should go there, so that it's smaller when the box is narrow?",
+            "Write a rule for .kites with the same columns, but with minmax(min(100%, 24rem), 1fr)",
           ],
         },
         {
           kind: "sort",
-          title: "One row, or a sheet",
+          title: "One row or a table of rows and columns",
           question: "What would you use for each of these?",
           groups: ["Flexbox", "Grid"],
           items: [
             {
-              text: "Words under a story, like wind, paper and festival, each as wide as itself",
+              text: "Tags under a story, like wind, paper and festival, each as wide as its word",
               group: 0,
-              why: "They only follow each other. Lining up below each other would leave odd gaps",
+              why: "They only have to follow each other. If they lined up with the tags below, there would be big spaces between short words",
             },
             {
-              text: "Forty photos that have to line up both ways",
+              text: "Forty photos that line up next to each other and below each other",
               group: 1,
-              why: "Both ways is what a sheet with lines is for",
+              why: "The photos have to line up in two directions, so every row needs the same columns",
             },
             {
               text: "A logo at one end of the header and the menu at the other",
               group: 0,
-              why: "One line, and what's left goes in between",
+              why: "It's one row with two things in it, and the space that's left goes between them",
             },
             {
               text: "A month on a calendar, with the days of the week on top",
               group: 1,
-              why: "Every Monday stands under the Monday before it",
+              why: "Every Monday has to be right below the Monday before it, so every row needs the same columns",
             },
             {
               text: "An icon and a word next to each other in a button",
               group: 0,
-              why: "Two things on one line. There's no second row to line up with",
+              why: "It's one row with two things in it, and there's nothing below that they have to line up with",
             },
             {
-              text: "Price cards whose edges are straight, also in the last row",
+              text: "Price cards that are all equally wide, also when the last row isn't full",
               group: 1,
-              why: "When a line wraps on its own, the last cards stretch or shrink. Here they have to keep their column",
+              why: "The cards in the last row have to stay as wide as the ones above them, so they need the same columns",
             },
           ],
-          hint: "Do things in the second row have to line up with the first?",
+          hint: "Do the things in the second row have to line up with the things in the first row?",
         },
       ],
     },
     {
       slug: "more-room",
-      title: "When there's more room",
-      summary: "Start with the phone, and add when it gets wider",
+      title: "Another layout on a wide screen",
+      summary: "Use a media query to change the page when there's more space",
       blocks: [
         {
           kind: "read",
-          title: "First the small one",
-          body: "Not everything can be counted by the browser. Sometimes a page needs another layout when there's room. Write the narrow one first: things below each other, which is what a page does by itself. Then add what changes in `@media (width >= 45rem)`. The rules in it only count on a screen at least that wide. Everything else stays as it was.",
+          title: "A media query checks the width of the screen",
+          body: "Sometimes a page needs a different layout on a wide screen, for example two parts next to each other instead of below each other. For that you use a media query. The rules inside `@media (width >= 45rem)` only count when the screen is at least `45rem` wide, which is normally 45 × 16 = 720 pixels.\n\nWrite the rules for a phone first. That's little work, because elements already go below each other by themselves. After that, put only what changes on a wide screen inside the media query.\n\nIn the code below, `.recipe` gets two columns from `45rem` on. On a narrower screen the browser skips that rule, so its parts stay below each other.",
           code: {
             lang: "css",
             src: "@media (width >= 45rem) {\n  .recipe {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n  }\n}",
@@ -924,9 +924,9 @@ export const htmlIntermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "The menu moves aside",
+          title: "Move the menu to the left",
           prompt:
-            "On a phone the menu stands above the text, and that's fine. From `45rem` there's room to put it on the left, in a column of `12rem`, with the text next to it",
+            "On a phone the menu is above the text, and that can stay. On a screen of `45rem` and wider, put the menu on the left in a column of `12rem`, and let the text have the rest of the width",
           lang: "html",
           file: "style.css",
           files: [
@@ -949,7 +949,7 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 at: 320,
-                say: "On a phone the menu takes the room of the text. There it should stay above it",
+                say: "On a phone the menu is next to the text, and then there's too little space to read. It should be above the text there",
                 ok: (page) => page.column([page.one("nav"), page.one("main")]),
               },
               {
@@ -959,12 +959,12 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 at: 740,
-                say: "It changes too late. At 740px there's more than 45rem already",
+                say: "It changes too late. A screen of 740px is already wider than 45rem",
                 ok: (page) => page.row([page.one("nav"), page.one("main")]),
               },
               {
                 at: 900,
-                say: "The menu takes too much room. It needs about 12rem",
+                say: "The column of the menu is too wide. It should be about 12rem",
                 ok: (page) =>
                   page.box(page.one("main")).width >
                   page.box(page.one("nav")).width * 2.5,
@@ -976,29 +976,29 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "The phone already looks right, so only write what changes when there's more room",
-            "A rule inside a rule. The outer one asks how wide the screen is, the inner one is a grid",
-            "@media (width >= 45rem) with .page in it, display grid, and the columns 12rem 1fr",
+            "The page is already right on a phone, so you only write what changes on a wide screen",
+            "You need a rule inside a media query. Which element has both the menu and the text directly inside it?",
+            "Write @media (width >= 45rem), and in it a rule for .page with display grid and the columns 12rem 1fr",
           ],
         },
         {
           kind: "quiz",
-          title: "Which number",
+          title: "Choose the width where the layout changes",
           question:
-            "Where does the `45rem` come from? How do you pick the width at which a layout changes?",
+            "How do you find out at which width a layout should change, like the `45rem` in the last exercise?",
           options: [
-            "Look up the sizes of the phones and tablets that sell best",
-            "Make the window wider, and see when the layout has room for the next one",
-            "Always take the same three widths, for phone, tablet and laptop",
+            "Look up the screen sizes of the phones and tablets that sell best",
+            "Make the window slowly wider, and see when there's enough space for the new layout",
+            "Always use the same three widths, for phones, tablets and laptops",
           ],
           answer: 1,
-          why: "New devices come out every month, and a window on a laptop can have any width. Your content is what doesn't change: the text needs a certain room, and that's your number",
+          why: "There are phones and tablets of many sizes, new ones keep coming, and a window on a laptop can have any width. So a list of devices is never complete. But you do know your own content: the menu needs about `12rem`, and the text next to it needs enough space to read well. The width where both fit is the right one",
         },
         {
           kind: "write",
-          title: "A button for thumbs",
+          title: "A wide button on a phone",
           prompt:
-            "On a phone the order button should be as wide as the page, easy to hit with either thumb. From `40rem` it's only as wide as its words, which is `width: auto`",
+            "On a phone, the order button should be as wide as the page, so people can easily press it with either thumb. On a screen of `40rem` and wider, it should only be as wide as its text. For that, `width` has the value `auto`",
           lang: "html",
           file: "style.css",
           files: [
@@ -1023,19 +1023,19 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 at: 600,
-                say: "It changes too early. At 600px there's less than 40rem, so it should still be as wide as the page",
+                say: "It changes too early. A screen of 600px is narrower than 40rem, so the button should still be as wide as the page",
                 ok: (page) =>
                   page.box(page.one("button")).width >
                   page.box(page.one("main")).width - 4,
               },
               {
                 at: 660,
-                say: "On a wide screen the button is still huge. From 40rem, which rule comes last?",
+                say: "On a screen wider than 40rem the button is still as wide as the page. Which of your rules comes last?",
                 ok: (page) => page.box(page.one("button")).width < 300,
               },
               {
                 at: 800,
-                say: "On a wide screen the button is still huge. Which rule comes last?",
+                say: "On a wide screen the button is still as wide as the page. Which of your rules comes last?",
                 ok: (page) => page.box(page.one("button")).width < 300,
               },
               {
@@ -1045,35 +1045,35 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "Two rules about the same button. The first is for every screen",
-            "The one in @media is just as exact, so it only wins when it comes later",
-            "First button with width 100%, and below it @media (width >= 40rem) with button and width auto",
+            "You need two rules for the button: one for every screen, and one only for wide screens",
+            "A media query doesn't make a selector more specific. So of the two rules, the one that comes later wins",
+            "First write a rule for button with width 100%. Below it comes @media (width >= 40rem), and in it a rule for button with width auto",
           ],
         },
         {
           kind: "quiz",
-          title: "Gone on a phone",
+          title: "Hide the opening hours on a phone",
           question:
-            "The page is full on a phone, so a teammate hides the opening hours there with `display: none`. What do you say?",
+            "There's little space on a phone, so a teammate hides the opening hours there with `display: none`. What do you say?",
           options: [
-            "Fine, whoever needs them opens the page on a laptop",
-            "Fine, a screen reader still reads what's hidden like that",
-            "Not fine: people on the street need them most. Move them or make them shorter, but keep them",
+            "That's fine, because people who need them can open the page on a laptop",
+            "That's fine, because a screen reader still reads them aloud",
+            "Don't do it. Make them shorter or move them, because people who are on their way need them too",
           ],
           answer: 2,
-          why: "A small screen isn't a smaller need. With display none it's gone for everybody, for the ear too. If something can be missed on a phone, ask if the laptop needs it",
+          why: "Someone on the street looks up the opening hours on a phone, and may not have a laptop at all. With `display: none` the text is gone for everyone on that screen, also for a screen reader. If people really can do without something on a phone, ask yourself if the page needs it on a laptop",
         },
       ],
     },
     {
       slug: "ask-the-box",
-      title: "Ask the box, not the screen",
-      summary: "One card that works in a wide place and in a narrow one",
+      title: "Change a card by the width of its box",
+      summary: "Use a container query for a card that's used in several places",
       blocks: [
         {
           kind: "read",
-          title: "The same card, two places",
-          body: "A card can be in the middle of a page and in a thin column next to it, on the same screen. `@media` only knows the screen, so it's no help. `@container` asks the box around the card. First that box has to say that it can be asked, with `container-type: inline-size`. Inline is the direction in which text runs, so that's its width.",
+          title: "A container query checks the width of a box",
+          body: "The same card can be used in the middle of a page and in a narrow column next to it. `@media` can't tell those two apart, because it only looks at the screen, and that's the same for both cards.\n\n`@container` looks at the width of a box around the element. This is called a container query. First you have to say which box may be measured, with `container-type: inline-size`. `inline-size` is the size in the direction of the text, so normally it's the width.\n\nIn the code below, `.place` is the box around the cake. When that box is at least `20rem` wide, the parts of `.cake` go next to each other. In a narrower box they stay below each other.",
           code: {
             lang: "css",
             src: ".place {\n  container-type: inline-size;\n}\n@container (width >= 20rem) {\n  .cake {\n    display: flex;\n  }\n}",
@@ -1081,9 +1081,9 @@ export const htmlIntermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "Wide here, narrow there",
+          title: "Two cards in boxes of different widths",
           prompt:
-            "The dragon is in the middle, the fish in the thin column. When the box around a card is at least `22rem` wide, put its photo and its words next to each other. When it isn't, leave them below each other. Both boxes have the class `place`",
+            "The Dragon is in the wide column and the Fish is in the narrow one. The boxes around the cards are a `main` and an `aside`, an element for things next to the main content. Both have the class `place`. When the box around a card is at least `22rem` wide, put the photo and the text of that card next to each other. In a narrower box they stay below each other",
           lang: "html",
           file: "style.css",
           files: [
@@ -1101,13 +1101,13 @@ export const htmlIntermediate = defineLevel({
             checks: [
               {
                 at: 900,
-                say: "There's room for the dragon, but its photo and words are still below each other. Can the box around the card be asked?",
+                say: "There's room for the Dragon, but its photo and text are still below each other. May the box around the card be measured?",
                 ok: (page) =>
                   page.row([page.one("main img"), page.one("main .card div")]),
               },
               {
                 at: 900,
-                say: "The fish is squeezed: its thin column has no room for a photo next to words",
+                say: "The column of the Fish is too narrow for a photo next to text, so there they should be below each other",
                 ok: (page) =>
                   page.column([
                     page.one("aside img"),
@@ -1116,7 +1116,7 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 at: 320,
-                say: "On a phone no box is wide enough, so everything should be below each other",
+                say: "On a phone both boxes are narrower than 22rem, so the photo and the text should be below each other",
                 ok: (page) =>
                   page.column([
                     page.one("main img"),
@@ -1129,7 +1129,7 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 at: 320,
-                say: "The two cards lie on top of each other",
+                say: "The two cards overlap each other",
                 ok: (page) =>
                   page.column([
                     page.one("main .card div"),
@@ -1138,7 +1138,7 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 at: 600,
-                say: "On a screen of 600px both boxes are wide, so both cards have room",
+                say: "On a screen of 600px both boxes are wider than 22rem, so in both cards the photo and the text should be next to each other",
                 ok: (page) =>
                   page.row([
                     page.one("aside img"),
@@ -1152,93 +1152,95 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "Two rules: one lets the boxes be asked, the other one asks",
-            "The question is about .place. What changes is .card, which is in it",
-            ".place with container-type inline-size, then @container (width >= 22rem) with .card in it as a grid of two columns",
+            "You need two rules. The first says which boxes may be measured, and the second says what changes in a wide box",
+            "The box that's measured is .place. The element that changes is .card, which is inside it",
+            "Give .place container-type inline-size. Then write @container (width >= 22rem), and in it a rule for .card with display grid and two columns",
           ],
         },
         {
           kind: "quiz",
-          title: "Nobody answers",
+          title: "A container query that never does anything",
           question:
-            "Somebody writes this. The card never changes, however wide it gets. Why?",
+            "Somebody writes this, and `.card` is the only element with a `container-type`. The card never changes, however wide it gets. Why not?",
           code: {
             lang: "css",
             src: ".card {\n  container-type: inline-size;\n}\n@container (width >= 20rem) {\n  .card {\n    display: flex;\n  }\n}",
           },
           options: [
-            "The card can't ask itself, and no box around it said that it can be asked",
-            "A container needs a height too, or it has no size",
-            "It has to be @media, because flex depends on the screen",
+            "A card can't react to its own width, only to the width of a box around it",
+            "A box can only be measured when it has a `height` too",
+            "`display: flex` only works inside `@media`, because it depends on the screen",
           ],
           answer: 0,
-          why: "An element can't ask itself: the answer could change its own size, and then the answer would be wrong again. So it's always a box around it that gets asked",
+          why: "`@container` looks for a box around the card that has a `container-type`, and here there is none. If an element could react to its own width, the change could make it narrower again, and then the rule wouldn't count anymore. So put `container-type` on an element around the card",
         },
         {
           kind: "sort",
-          title: "Who do you ask",
-          question: "What decides in each of these?",
+          title: "Measure the screen or the box",
+          question:
+            "Each of these changes when there's more space. Which width should decide that?",
           groups: ["The screen", "The box"],
           items: [
             {
               text: "The whole page gets a second column on a laptop",
               group: 0,
-              why: "It's about the page itself, and nothing on it is around it",
+              why: "This is the layout of the page itself, so it depends on the width of the window",
             },
             {
-              text: "A search field that's used in the header and in a small panel",
+              text: "A search field that's used in the header and in a small panel on the same page",
               group: 1,
-              why: "Both are open at the same time, and only one of them is narrow",
+              why: "Both fields are visible at the same time, and only one of them has little space",
             },
             {
-              text: "A calendar that other teams can put anywhere",
+              text: "A calendar that other teams put on their own pages, in any place",
               group: 1,
-              why: "You don't know where it ends up, so it can only look at its own surroundings",
+              why: "You don't know how much space it gets on those pages, so it has to follow the place it's put in",
             },
             {
-              text: "The main menu becomes a row on top when there's room",
+              text: "The main menu, which becomes a row at the top when there's room",
               group: 0,
-              why: "There's one of it, always at the same spot, and as wide as the window",
+              why: "There's only one main menu, and it's always as wide as the window",
             },
             {
-              text: "A news item that's big on the front page and small in a list",
+              text: "A news item that's large on the front page and small in a list next to it",
               group: 1,
-              why: "The same window shows both, so the window can't tell them apart",
+              why: "The large one and the small one are in the same window, so the width of the window is the same for both",
             },
           ],
-          hint: "Could the same thing be wide and narrow at the same moment?",
+          hint: "Can the same thing be wide in one place and narrow in another, at the same moment?",
         },
       ],
     },
     {
       slug: "order-you-hear",
-      title: "The order you hear",
-      summary: "What moves on the screen doesn't move for everyone",
+      title: "The order on the screen and in the HTML",
+      summary:
+        "Keep the page logical for someone with a keyboard or a screen reader",
       blocks: [
         {
           kind: "read",
-          title: "Kites on one string",
-          body: "CSS can show things in another order: `order` moves something forward or back, and `row-reverse` turns a row around. Only the picture changes. The Tab key and a screen reader still follow the HTML, like beads on a string. If the screen says something else, the ring that shows where you are jumps around. So put things in the right order in the HTML.",
+          title: "CSS only changes the order on the screen",
+          body: "CSS can show elements in a different order than the HTML. `order` moves an element forward or back in a flex or grid box, and `flex-direction: row-reverse` turns a row around.\n\nThe HTML itself doesn't change. The Tab key and a screen reader still follow the order in the HTML. So someone who uses the Tab key sees the focus, the line around the element they're at, jump from one side to the other. That's why the right order belongs in the HTML.\n\nIn the drawing, the kites are three elements. The string is the order in the HTML, and Budi follows it with his screen reader. Ana looks at the places in the sky, which is the order on the screen.",
           figure: "string",
         },
         {
           kind: "quiz",
-          title: "Three buttons",
+          title: "Tab in a reversed row",
           question:
-            "In the HTML it's Save, Delete, Back. With `flex-direction: row-reverse` the screen shows Back, Delete, Save. Somebody presses Tab once. Where are they?",
+            "In the HTML the buttons are Save, Delete, Back. With `flex-direction: row-reverse` the screen shows Back, Delete, Save. Somebody presses the Tab key once. Which button do they get to?",
           options: [
-            "At Back, the first one on the left",
-            "At Save, all the way on the right",
-            "At Delete, because it's in the middle both ways",
+            "Back, the first one from the left",
+            "Save, the last one on the right",
+            "Delete, because it's in the middle in both orders",
           ],
           answer: 1,
-          why: "Tab goes by the HTML, and Save comes first there. Press again and you go left. Somebody who zoomed in on the left side sees nothing happen at all",
+          why: "The Tab key follows the HTML, and Save comes first there. On the screen that's the button on the right, so with each press the focus moves to the left. Someone who has zoomed in on the left side of the page doesn't even see where it is",
         },
         {
           kind: "write",
-          title: "The name comes first",
+          title: "Put the name first again",
           prompt:
-            "Somebody moved things around with `order`: the lowest number comes first, and without one it's `0`. Now the button is on top, then the price, then the name. The screen reader says it in the order that makes sense. Bring the screen back in line with it",
+            "Elements with a lower `order` come first, and without it the value is `0`. Somebody used it here, so the screen shows the button, then the price, then the name. The HTML has them in the logical order. Write rules that make the screen show that order again: the name, the price, the button",
           lang: "html",
           file: "style.css",
           files: [
@@ -1253,7 +1255,7 @@ export const htmlIntermediate = defineLevel({
           look: {
             checks: [
               {
-                say: "On the screen it isn't the name, then the price, then the button yet. Does your rule win from the ones above?",
+                say: "The screen doesn't show the name, then the price, then the button yet. Are your rules specific enough to win from the ones above?",
                 ok: (page) =>
                   page.column([
                     page.one("h2"),
@@ -1264,16 +1266,16 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "Without order, everything stands in the order of the HTML",
-            "Things with the same number keep the order they're written in. But your rule has to win",
-            "The same three selectors as in the given code, all with order 0",
+            "Without any order in the CSS, the elements would be in the order of the HTML. Which value is the same as having none?",
+            "Elements with the same number keep the order of the HTML. Your selectors have to be as specific as the given ones",
+            "Use the three selectors from the given code again, and give all of them order 0",
           ],
         },
         {
           kind: "write",
-          title: "Write it the way it's read",
+          title: "Write the card in the right order",
           prompt:
-            "The file for one kite is still empty. In this order, for the eye and the ear: the name `Bird` as a heading of level 2, then the price `$18`, then a button `Order Bird`. The CSS puts them in a row, so you don't have to",
+            "The card for a new kite is still empty. Write the HTML in the order people should read it: the name `Bird` as a heading of level 2, then a paragraph with the price `$18`, then a button that says `Order Bird`. The given CSS already puts them in a row",
           lang: "html",
           before: '<h1>Kites</h1>\n<article class="kite">',
           after: "</article>",
@@ -1287,7 +1289,7 @@ export const htmlIntermediate = defineLevel({
           look: {
             checks: [
               {
-                say: "There's no heading called Bird, as a part of this page",
+                say: "There's no heading of level 2 called Bird yet",
                 ok: (page) =>
                   page.role("heading", /^bird$/i).length === 1 &&
                   page.level(page.role("heading", /^bird$/i)[0]) === 2,
@@ -1301,7 +1303,7 @@ export const htmlIntermediate = defineLevel({
                 ok: (page) => /\$ ?18/.test(page.text()),
               },
               {
-                say: "Listen to the order: first the name, then the price, then the button",
+                say: "The order isn't right. A screen reader should say the name first, then the price, then the button",
                 ok: (page) => {
                   const all = page.all("*", page.one(".kite"))
                   const at = [
@@ -1315,42 +1317,43 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "Three elements below each other. The order you type them in is the order people get them",
-            "The heading of the page is level 1. What does that make this one?",
-            "An h2 with Bird, a p with $18, and a button with Order Bird",
+            "You need three elements. A screen reader reads them in the order you write them",
+            "The name is a heading, the price is ordinary text, and the last one is something people press",
+            "Write an h2 with Bird, a p with $18, and a button with Order Bird",
           ],
         },
         {
           kind: "essay",
-          title: "The button on top",
+          title: "Explain what order does to the pay button",
           question:
-            "In the shop, the HTML goes: the total, the rules for sending things back, the button Pay now. A teammate wants people to pay faster and gives the button `order: -1`, so it's on top of the screen. It took one line. Explain what somebody who only uses a keyboard, or only listens, gets now. What would you do instead?",
+            "On the page of the basket, the HTML has the total, then the rules for returns with a link in them, then the button Pay now. A teammate wants people to pay faster, so they give the button `order: -1`. Now it's at the top of the screen. Explain what changes for someone with a keyboard and for someone with a screen reader. What would you do instead?",
           points: [
             "order only changes the picture: Tab and the screen reader still follow the HTML, so the button still comes last for them",
             "What people see and where the keyboard goes no longer match, so the focus jumps around and is confusing",
             "Move the button in the HTML itself (if it really belongs first), so everybody gets the same order",
           ],
           sample:
-            "That line only moves the picture. Somebody who listens still hears the total, then all the rules, and only then the button. Somebody with a keyboard sees the button on top, presses Tab, and lands on a link in the rules. A few presses later the ring suddenly jumps up. If paying should come first, move the button in the HTML. Then the eye, the ear and the keyboard all get the same order, and you don't need the line.",
+            "The order property only changes the place on the screen. A screen reader still reads the total, then all the rules, and only then the button. Someone with a keyboard sees the button at the top and presses Tab, but gets to the link in the rules first. After another press the focus jumps up to the button, which is confusing. If people should be able to pay first, move the button in the HTML. Then the screen, the keyboard and the screen reader all have the same order, and you don't need the line with order.",
         },
       ],
     },
     {
       slug: "longer-words",
-      title: "Room for other words",
-      summary: "Names, translations and bigger text that don't break the page",
+      title: "Leave room for longer text",
+      summary:
+        "Keep a page whole with long names, translations and bigger text",
       blocks: [
         {
           kind: "read",
-          title: "A sign painted for one word",
-          body: "You test with Fish. Then comes The Great Dragon of the Southern Sea, the page gets translated, or a visitor makes the text bigger. A box with a fixed `height` can't grow, so the words run out of it or get cut off. Let words decide how high a box is. Use `min-height` for at least this, and more when needed.",
+          title: "A fixed height is too small for longer text",
+          body: "You test a card with a short name like Fish. Later there's a kite with a long name, somebody translates the page, or a visitor makes the text bigger. Then the text needs more lines.\n\nA box with a fixed `height` doesn't grow, so the extra lines come out at the bottom or get cut off. Without a `height`, a box is always as high as its content. If it also needs a certain height when there's little text, use `min-height`. The box is then at least that high, and still grows with the text.\n\nIn the drawing, the first board has a fixed `height`. The last one has a `min-height`.",
           figure: "sign",
         },
         {
           kind: "write",
-          title: "The name got longer",
+          title: "A card that cuts off a long name",
           prompt:
-            "The card looks fine with Fish. The next kite is called The Great Dragon of the Southern Sea, and half of its name is gone. Let the card grow with its words, and keep it at least `6rem` high",
+            "This card fits a short name like Fish. With the name The Great Dragon of the Southern Sea, half of the name is gone, because `overflow: hidden` hides everything that doesn't fit in the box. Make the card grow with its text, whatever the name is. With a short name it should still be at least `6rem` high",
           lang: "html",
           file: "style.css",
           files: [
@@ -1367,7 +1370,7 @@ export const htmlIntermediate = defineLevel({
             checks: [
               {
                 swap: [["Fish", "The Great Dragon of the Southern Sea"]],
-                say: "The long name doesn't fit in the card: words are cut off, or run out of it",
+                say: "A long name doesn't fit in the card. Words are cut off, or they come out of it",
                 ok: (page) => {
                   const card = page.one(".card")
                   return (
@@ -1383,40 +1386,40 @@ export const htmlIntermediate = defineLevel({
                     "The Great Dragon of the Southern Sea that Flew for Four Whole Days without Ever Coming Down",
                   ],
                 ],
-                say: "This name fits now, and an even longer one is cut off again. No fixed height is right for every name",
+                say: "This name fits now, but an even longer one is cut off again. There's no fixed height that's right for every name",
                 ok: (page) => {
                   const card = page.one(".card")
                   return card.scrollHeight <= card.clientHeight + 1
                 },
               },
               {
-                say: "With a short name the card got lower than 6rem",
+                say: "With a short name, the card is less than 6rem high now",
                 ok: (page) => page.box(page.one(".card")).height >= 95,
               },
               {
                 swap: [["Fish", "The Great Dragon of the Southern Sea"]],
-                say: "The words run over what's below the card",
+                say: "The text of the card covers the text below it",
                 ok: (page) =>
                   page.gap(page.one(".card p"), page.all("p").at(-1)!) >= 0,
               },
               {
                 at: 320,
-                say: "Now the card is wider than a phone",
+                say: "The card is wider than a phone now",
                 ok: (page) => page.fits(),
               },
             ],
           },
           hints: [
-            "One line in the given code stops the card from growing",
-            "Set the height back to what it is by itself, and say what it is at least",
-            "A rule for .card with height auto and min-height 6rem",
+            "One property in the given code keeps the card from growing. Which one is it?",
+            "The value auto lets the height follow the content again. Which property sets the least height?",
+            "Write a rule for .card with height auto and min-height 6rem",
           ],
         },
         {
           kind: "write",
-          title: "A word without end",
+          title: "An address without spaces",
           prompt:
-            "On a phone this address sticks out, because in English a browser only goes to a next line at a space or a hyphen. Let it break in the middle of a word when there's no other way. `overflow-wrap` is `normal`, and it can be `anywhere`",
+            "On a phone this email address sticks out of the page. A browser normally goes to the next line only at a space or a hyphen, and this address has neither. The property `overflow-wrap` is normally `normal`. With `anywhere`, the browser may break a word at any place if it doesn't fit otherwise. Make the address fit, and keep all of it readable",
           lang: "html",
           file: "style.css",
           files: [
@@ -1431,7 +1434,7 @@ export const htmlIntermediate = defineLevel({
             widths: [320, 800],
             checks: [
               {
-                say: "The address is gone",
+                say: "The address isn't on the page anymore",
                 ok: (page) => page.box(page.one("p")).height > 2,
               },
               {
@@ -1439,7 +1442,7 @@ export const htmlIntermediate = defineLevel({
                 ok: (page) => page.fits(),
               },
               {
-                say: "Part of the address is hidden, or people have to scroll to it",
+                say: "A part of the address is hidden, or people have to scroll sideways to read it",
                 ok: (page) => {
                   const p = page.one("p")
                   return (
@@ -1449,7 +1452,7 @@ export const htmlIntermediate = defineLevel({
                 },
               },
               {
-                say: "Now it fits because the letters are tiny, and nobody can read them",
+                say: "The address fits now, but the letters are too small to read",
                 ok: (page) => page.px(page.one("p"), "font-size") >= 14,
               },
               {
@@ -1461,15 +1464,15 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "Everything you need is in the task. It's one line in one rule",
-            "Which element holds the long word?",
-            "A rule for p with overflow-wrap set to anywhere",
+            "You don't need more than one property, and its name and value are in the task",
+            "Look at the HTML. Which element has the address in it?",
+            "Write a rule for p that sets overflow-wrap to anywhere",
           ],
         },
         {
           kind: "read",
-          title: "Start and end",
-          body: "Arabic and Hebrew run from right to left, and their pages are mirrored: the menu is on the other side, and so is the line in front of a note. If you write `left`, somebody has to fix every line. Write `start` and `end`, and it turns by itself. `inline` is the way text runs, `block` is the way lines pile up.",
+          title: "Pages that run from right to left",
+          body: "Arabic and Hebrew are read from right to left, so a line starts on the right. A page in Arabic is mirrored: what's on the left in English is on the right there. If your CSS says `margin-left`, someone has to change that for the Arabic page.\n\nCSS also has names that follow the direction of the text. `start` is the side where a line starts, and `end` is where it ends. `inline` means along the line, and `block` means from one line to the next.\n\nIn the code below, `margin-inline-start: 2rem` is space on the left in English and on the right in Arabic. `text-align: start` puts the text against the side where the line starts.",
           code: {
             lang: "css",
             src: ".tip {\n  margin-inline-start: 2rem;\n  padding-inline-end: 1rem;\n  text-align: start;\n}",
@@ -1477,9 +1480,9 @@ export const htmlIntermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "A line in front",
+          title: "A line at the start of a note",
           prompt:
-            "Give the note a line in front of it: `border-inline-start`, with `4px solid teal`. Add `1rem` of space between the line and the words. It has to work for the Arabic version too, where in front is on the right",
+            "Give the note a line on the side where its text starts, with `border-inline-start` and the value `4px solid teal`. Put `1rem` of space between the line and the text. In English the line is on the left, and in the Arabic version it should be on the right without another rule",
           lang: "html",
           file: "style.css",
           files: [
@@ -1494,24 +1497,24 @@ export const htmlIntermediate = defineLevel({
             quiet: true,
             checks: [
               {
-                say: "There's no line in front of the note yet",
+                say: "There's no line at the start of the note yet",
                 ok: (page) =>
                   page.px(page.one(".note"), "border-left-width") >= 2,
               },
               {
-                say: "The words are stuck to the line",
+                say: "The text touches the line",
                 ok: (page) =>
                   page.room(page.one(".note")).left >=
                   page.px(page.one(".note"), "border-left-width") + 8,
               },
               {
-                say: "There should only be a line in front, not around it",
+                say: "The line should only be on the side where the text starts, and not all around the note",
                 ok: (page) =>
                   page.px(page.one(".note"), "border-right-width") === 0,
               },
               {
                 swap: [['dir="ltr"', 'dir="rtl"']],
-                say: "In the version that runs from right to left, the line is at the end of the words",
+                say: "In the version that's read from right to left, the line is on the side where the text ends",
                 ok: (page) =>
                   page.px(page.one(".note"), "border-right-width") >= 2 &&
                   page.px(page.one(".note"), "border-left-width") === 0,
@@ -1526,22 +1529,22 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "Two lines in one rule: the line, and the space between it and the words",
-            "The space is inside the border. Which of the two spaces is that, and at which side?",
-            "A rule for .note with border-inline-start 4px solid teal and padding-inline-start 1rem",
+            "You need two properties: one for the line, and one for the space between the line and the text",
+            "The space is between the content and the border. Is that padding or margin? And on which side is it?",
+            "Write a rule for .note with border-inline-start 4px solid teal and padding-inline-start 1rem",
           ],
         },
       ],
     },
     {
       slug: "stay-in-view",
-      title: "Stay in view",
-      summary: "Keep a header on the screen without covering the text",
+      title: "Keep a header on the screen",
+      summary: "Use sticky without covering the text",
       blocks: [
         {
           kind: "read",
-          title: "It stops at the edge",
-          body: "`position: sticky` lets something scroll along until it reaches an edge. There it stays, as long as the box around it is on the screen. You have to say which edge: `top: 0`, or `bottom: 0`. It keeps its own place on the page. `position: fixed` looks similar, but gives its place away. The rest moves up, and it covers what's there.",
+          title: "Sticky and fixed stay in view in different ways",
+          body: "An element with `position: sticky` scrolls along with the page until it reaches an edge of the screen. Then it stays there, as long as the element around it is still on the screen. You have to say which edge that is, for example with `top: 0` or `bottom: 0`.\n\nAn element with `position: fixed` is always at the same place on the screen. The difference is the space on the page. A sticky element keeps its own space. A fixed one doesn't, so the rest of the page moves up and it covers a part of that.\n\nIn the code below, `.day` is the date above a list of messages, for example. It stays at the top while you scroll through that day.",
           code: {
             lang: "css",
             src: ".day {\n  position: sticky;\n  top: 0;\n}",
@@ -1549,9 +1552,9 @@ export const htmlIntermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "The header comes along",
+          title: "Keep the menu in view while scrolling",
           prompt:
-            "Scroll the page: the header with the menu disappears. Let it stay at the top of the screen, without covering the start of the page",
+            "When you scroll this page, the header with the menu disappears. Keep it at the top of the screen while people scroll. At the start of the page, it shouldn't cover the heading below it",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: LONG, folded: true }],
@@ -1562,7 +1565,7 @@ export const htmlIntermediate = defineLevel({
             quiet: true,
             checks: [
               {
-                say: "After scrolling, the header is gone",
+                say: "The header disappears when you scroll",
                 ok: (page) =>
                   page.scrolled(300, () => {
                     const { top, bottom } = page.seen(page.one(".top"))
@@ -1570,7 +1573,7 @@ export const htmlIntermediate = defineLevel({
                   }),
               },
               {
-                say: "Before you scroll, the header already covers the name of the kite",
+                say: "Before you scroll, the header already covers the heading of the page",
                 ok: (page) =>
                   page.gap(page.one(".top"), page.one("h1")) >= 0 &&
                   page.box(page.one("h1")).top > page.box(page.one(".top")).top,
@@ -1580,40 +1583,40 @@ export const htmlIntermediate = defineLevel({
                 ok: (page) => page.box(page.one(".top")).height < 160,
               },
               {
-                say: "While you scroll, the text slides over the header",
+                say: "While you scroll, the text goes over the header",
                 ok: (page) =>
                   page.scrolled(300, () => page.onTop(page.one(".top"))),
               },
               {
-                say: "The text shows through the header while you scroll",
+                say: "While you scroll, you can see the text through the header",
                 ok: (page) => page.contrast(page.one(".top a")) >= 4.5,
               },
             ],
           },
           hints: [
-            "It should keep its own place, and stop at an edge",
-            "Two lines: what kind of position, and which edge",
-            "A rule for .top with position sticky and top 0",
+            "The header has to keep its own space on the page. Which of the two kinds of position does that?",
+            "You need two properties: one for the kind of position, and one for the edge where it stays",
+            "Write a rule for .top with position sticky and top 0",
           ],
         },
         {
           kind: "quiz",
-          title: "It just scrolls away",
+          title: "A sticky header that still scrolls away",
           question:
-            "Somebody writes `position: sticky` and nothing else. The header scrolls away as if nothing happened. What's missing?",
+            "Somebody writes only `position: sticky` in the rule for the header. It still scrolls away with the rest of the page. What's missing?",
           options: [
-            "A background, so the browser knows what has to stay",
-            "A fixed height, so the browser knows how much room to keep",
-            "The edge where it should stop, like top: 0",
+            "A `background`, so the browser knows which part has to stay",
+            "A fixed `height`, so the browser knows how much space to keep free",
+            "The edge where it has to stay, like `top: 0`",
           ],
           answer: 2,
-          why: "Without an edge there's no moment to stop at. And like so many things in CSS, nobody tells you: it's not an error, it just does nothing",
+          why: "A sticky element stays when it reaches the edge you named. Without `top` or `bottom`, there's no edge for a page that scrolls up and down, so it never stops. The browser shows no error for that. A `background` is useful, because otherwise you see the text through the header, but it doesn't make it stay",
         },
         {
           kind: "write",
-          title: "Under the header",
+          title: "A heading that's hidden behind the header",
           prompt:
-            "Press Care in the header. The page jumps to Taking care of it, and the heading is hidden behind the header. `scroll-padding-top` on `html` keeps the top of the screen free, for a jump and for the Tab key. The header is about `3.5rem` high",
+            "Press Care in the header. That link jumps to the heading Taking care of it, but the heading ends up behind the header. `scroll-padding-top` on the `html` element tells the browser how much space to keep free at the top when it jumps somewhere. The header is about `3.5rem` high. Make sure the heading is visible below it, with bigger text too",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: LONG, folded: true }],
@@ -1624,7 +1627,7 @@ export const htmlIntermediate = defineLevel({
             quiet: true,
             checks: [
               {
-                say: "After the jump, the heading is still behind the header",
+                say: "After the jump, the heading is still hidden behind the header",
                 ok: (page) =>
                   page.jumped(
                     page.one("#care"),
@@ -1634,7 +1637,7 @@ export const htmlIntermediate = defineLevel({
                   ),
               },
               {
-                say: "The heading ends up far down the screen now, so people don't see where they are",
+                say: "After the jump, the heading is too far down the screen, because too much space is kept free",
                 ok: (page) =>
                   page.jumped(
                     page.one("#care"),
@@ -1642,7 +1645,7 @@ export const htmlIntermediate = defineLevel({
                   ),
               },
               {
-                say: "The header doesn't stay in view anymore. That solves it, but people lose the menu",
+                say: "The heading is visible, but the header doesn't stay on the screen anymore, so people lose the menu",
                 ok: (page) =>
                   page.scrolled(
                     300,
@@ -1651,7 +1654,7 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 text: 2,
-                say: "Somebody has bigger text, so the header is higher, and the heading is behind it again",
+                say: "With bigger text the header is higher, and the heading is hidden behind it again",
                 ok: (page) =>
                   page.jumped(
                     page.one("#care"),
@@ -1663,35 +1666,35 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "The header is on top of the page, so the top of the screen isn't free",
-            "Keep free what the header takes, and a little more. In which unit does it grow along?",
-            "A rule for html with scroll-padding-top set to about 4.5rem",
+            "How much space does the header take at the top of the screen? At least that much has to stay free",
+            "Keep a bit more free than the header needs. Which unit gets bigger along with the text?",
+            "Write a rule for html that sets scroll-padding-top to about 4.5rem",
           ],
         },
         {
           kind: "quiz",
-          title: "Half the screen",
+          title: "A high header on a small screen",
           question:
-            "A header with a logo, a search field and two rows of links stays in view. Somebody holds their phone sideways, with big text. What happens?",
+            "A header stays at the top of the screen. It has a logo, a search field and two rows of links. Somebody holds their phone sideways and has set their text bigger. What happens?",
           options: [
-            "Nothing, because a header has the same height everywhere",
-            "The header takes most of the screen, and there's hardly room left to read",
-            "The browser hides the header by itself when there's little room",
+            "Nothing special, because a header has the same height on every screen",
+            "The header takes up most of the screen, so there's hardly any space left to read",
+            "The browser hides the header by itself when there's little space",
           ],
           answer: 1,
-          why: "What stays in view costs room all the time. Keep it to one small row, or let it stay only when the screen is high enough: @media (height >= 30rem)",
+          why: "A phone held sideways has a low screen, and bigger text makes the header higher. Because it stays there, it takes that space all the time. Keep such a header to one low row, or make it sticky only on a screen that's high enough, with `@media (height >= 30rem)`",
         },
       ],
     },
     {
       slug: "where-am-i",
-      title: "Show where you are",
-      summary: "A ring for the keyboard, and room for a thumb",
+      title: "Focus, hover and links that are easy to press",
+      summary: "Help people who use a keyboard or a thumb",
       blocks: [
         {
           kind: "read",
-          title: "The keyboard's pointer",
-          body: "With a mouse you see the arrow. With a keyboard you see a ring around the link or button you're at, and that's all you have. `:focus-visible` is a rule for that moment. `:hover` is for a mouse above something, and a finger can't hover. So never let hover be the only one that shows something, and never take the ring away.",
+          title: "Focus shows where the keyboard is",
+          body: "Someone without a mouse goes from link to link with the Tab key. The browser draws a line around the element they're at. That element has the focus, and the line is called an outline. If you remove it, they can't see where they are.\n\nYou can style two moments in CSS. `:hover` is for when the mouse is above an element. `:focus-visible` is for when an element has the focus and people need to see it, like with the Tab key. A finger on a phone can't hover, so nothing important should depend on `:hover` alone.\n\nThe code below removes the underline of a link when the mouse is above it. With the Tab key, the link gets a dark blue outline of 3 pixels.",
           code: {
             lang: "css",
             src: "a:hover {\n  text-decoration: none;\n}\na:focus-visible {\n  outline: 3px solid navy;\n}",
@@ -1699,9 +1702,9 @@ export const htmlIntermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "The missing ring",
+          title: "Bring back the focus outline",
           prompt:
-            "Somebody thought the ring was ugly and removed it. Click on the page, press Tab, and you're lost. Give links and buttons a ring again when the keyboard is on them: at least `2px`, in a color you can see on white. With a comma between them, two selectors share one rule, like above",
+            "Somebody removed the outline of all links and buttons with `outline: none`. Click on the page and press Tab, and you can't see where you are. Give links and buttons an outline again, but only when the keyboard is on them. Make it at least `2px` thick, in a color that stands out on white",
           lang: "html",
           file: "style.css",
           files: [
@@ -1717,25 +1720,25 @@ export const htmlIntermediate = defineLevel({
             quiet: true,
             checks: [
               {
-                say: "The keyboard is on a link, and nothing shows it",
+                say: "When the keyboard is on a link, nothing shows it",
                 ok: (page) => page.all("a").every((a) => page.ring(a).px > 0),
               },
               {
-                say: "The links have a ring, but on the button nothing shows",
+                say: "The links have an outline, but when the keyboard is on the button, nothing shows it",
                 ok: (page) => page.ring(page.one("button")).px > 0,
               },
               {
-                say: "There's a line around them all the time, so it doesn't say where the keyboard is",
+                say: "The line is there all the time, so it doesn't show where the keyboard is",
                 ok: (page) =>
                   page.all("a, button").every((el) => !page.ring(el).always),
               },
               {
-                say: "The ring is so thin that it's easy to miss",
+                say: "The outline is so thin that people can easily miss it",
                 ok: (page) =>
                   page.all("a, button").every((el) => page.ring(el).px >= 2),
               },
               {
-                say: "The ring is there, but its color hardly differs from the white around it",
+                say: "The color of the outline is too close to the white around it",
                 ok: (page) =>
                   page
                     .all("a, button")
@@ -1744,29 +1747,29 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "The ring is an outline. It should only be there when the keyboard is on something",
-            "In the reading step links get one. Here it's about buttons too, and two selectors can share a rule with a comma",
-            "a:focus-visible, button:focus-visible with outline 3px solid and a dark color",
+            "The outline should only appear at a certain moment. Which part of a selector says that?",
+            "In the reading step only links get an outline. For links and buttons in one rule, put a comma between the two selectors",
+            "Write a rule for a:focus-visible, button:focus-visible with outline 3px solid and a dark color",
           ],
         },
         {
           kind: "quiz",
-          title: "Only on hover",
+          title: "A price that only shows on hover",
           question:
-            "On each photo, the price shows when the mouse is above it. It looks calm and clean. Who can't count on seeing a price?",
+            "A page with photos shows the price of a kite only when the mouse is above its photo. Who may never see a price?",
           options: [
-            "Nobody, a phone shows it after a long press",
+            "Nobody, because on a phone it shows when you press the photo for long",
             "Only people with an old browser",
             "People on a phone, and people who use a keyboard",
           ],
           answer: 2,
-          why: "A finger touches or it doesn't, and a keyboard goes from link to link. Hover can make something nicer, but what people need has to be there without it",
+          why: "On a phone there's no mouse that can be above a photo, and a keyboard goes from link to link without hovering. So show the price all the time. You can still use `:hover` for something extra, like a darker border",
         },
         {
           kind: "write",
-          title: "Straight to the kites",
+          title: "Show a link that skips the menu",
           prompt:
-            "The first link on the page lets people skip the menu. It's above the edge of the screen, so nobody sees it, also not when the keyboard is on it. Bring it into view at that moment, and only then",
+            "The first link on this page lets people with a keyboard skip the menu and go straight to the kites. The given rule puts it `10rem` above the top of the screen, so nobody sees it. Bring the link onto the screen when the keyboard is on it, and only then",
           lang: "html",
           file: "style.css",
           files: [
@@ -1781,7 +1784,7 @@ export const htmlIntermediate = defineLevel({
           look: {
             checks: [
               {
-                say: "The keyboard is on the link, and it's still above the edge of the screen",
+                say: "When the keyboard is on the link, it's still above the top of the screen",
                 ok: (page) => {
                   const skip = page.one(".skip")
                   return page.during("focus-visible", skip, () => {
@@ -1793,7 +1796,7 @@ export const htmlIntermediate = defineLevel({
                 },
               },
               {
-                say: "It's in the right place, but you can't read it",
+                say: "The link is in the right place, but you can't read its text",
                 ok: (page) => {
                   const skip = page.one(".skip")
                   return page.during(
@@ -1804,26 +1807,26 @@ export const htmlIntermediate = defineLevel({
                 },
               },
               {
-                say: "Now it's always in view. It should only show when the keyboard is on it",
+                say: "The link is always on the screen now. It should only show when the keyboard is on it",
                 ok: (page) => page.seen(page.one(".skip")).bottom <= 0,
               },
               {
-                say: "Nobody can get to it anymore, not with the keyboard and not with a screen reader",
+                say: "Nobody can get to the link anymore, not with a keyboard and not with a screen reader",
                 ok: (page) => page.role("link", /skip/i).length === 1,
               },
             ],
           },
           hints: [
-            "Something about .skip changes while the keyboard is on it",
-            "It's 10rem above the edge now. Where should it be at that moment?",
-            "A rule for .skip:focus-visible with top set to 0",
+            "You need a rule for the same link that only counts when it has the focus",
+            "In the given rule, top is -10rem, so that's above the screen. Which value puts it at the edge of the screen?",
+            "Write a rule for .skip:focus-visible that sets top to 0",
           ],
         },
         {
           kind: "write",
-          title: "Three tiny numbers",
+          title: "Make small links easier to press",
           prompt:
-            "The pages of the shop are 1, 2 and 3, and on a phone you always hit the wrong one. Make each link at least `2.75rem` wide and high. A link in a line of text ignores that, so make it an `inline-grid`, and `place-items: center` puts the number in the middle",
+            "These links go to page 1, 2 and 3 of the shop. They're so small that people on a phone often press the wrong one. Make every link at least `2.75rem` wide and high. A link is part of a line of text, and there `min-width` and `min-height` do nothing. With `display: inline-grid` they do work, and the links stay next to each other. `place-items: center` puts the number in the middle",
           lang: "html",
           file: "style.css",
           files: [
@@ -1838,7 +1841,7 @@ export const htmlIntermediate = defineLevel({
             widths: [320],
             checks: [
               {
-                say: "The links are still too small for a thumb",
+                say: "The links are still too small to press with a thumb",
                 ok: (page) =>
                   page
                     .all("a")
@@ -1866,29 +1869,29 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "At least this wide and at least this high. And first it has to be something with a size",
-            "Four lines in one rule, and all four are in the task",
-            "A rule for a with display inline-grid, place-items center, min-width and min-height 2.75rem",
+            "Every link needs a least width and a least height. What do you have to change first, so that they work?",
+            "You need four properties in one rule, and the task names all four",
+            "Write a rule for a with display inline-grid, place-items center, and 2.75rem for min-width and min-height",
           ],
         },
       ],
     },
     {
       slug: "checkpoint-intermediate",
-      title: "Dewi's plants",
-      summary: "Fix a page that only works on its maker's laptop",
+      title: "Fix the page of a plant shop",
+      summary: "Make a page work that was only tested on one big screen",
       checkpoint: true,
       blocks: [
         {
           kind: "read",
-          title: "It looked great at home",
-          body: "Dewi sells plants. Her cousin built the site on a big screen, and there it's beautiful. Then the first customers wrote. On a phone they scroll sideways. A plant with a long name breaks the list. Somebody without a mouse has no idea where they are. And the bar with the order button hides the last lines. The cousin is on holiday. You aren't.",
+          title: "What Dewi's customers complain about",
+          body: "Dewi sells plants. Her cousin built the site on a big screen, and there it looks good. Now the first customers write that things go wrong.\n\nOn a phone, the page of a plant is wider than the screen, so they have to scroll sideways. In the list of plants, a long name gets cut off. The bar with the order button hides the last line of the page. And people who use a keyboard can't see which link or button they're at.\n\nThe cousin is on holiday, so you fix it. First you make the page of one plant fit, then the list, and then the bar and the outline. At the end you answer three ideas the cousin has.",
         },
         {
           kind: "write",
-          title: "The page of one plant",
+          title: "Make the page of one plant fit",
           prompt:
-            "The given columns are far too wide. On a phone everything goes below each other and nothing sticks out, the photo neither. From `45rem` the photo and the words stand next to each other, as wide as each other. Don't squeeze the photo",
+            "The two columns have fixed widths, and the photo is very big. On a phone, the photo and the text should be below each other, and nothing should stick out of the page. On a screen of `45rem` and wider they should be next to each other, in two columns of the same width. The plant in the photo shouldn't look squeezed",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: PLANT }],
@@ -1900,25 +1903,25 @@ export const htmlIntermediate = defineLevel({
             widths: [320, 900],
             checks: [
               {
-                say: "Something still sticks out of the page. Look at the columns, and at the photo",
+                say: "Something still sticks out of the page. Look at the columns and at the photo",
                 ok: (page) =>
                   page.fits() && page.box(page.one("img")).width > 100,
               },
               {
                 at: 320,
-                say: "On a phone the photo and the words should be below each other",
+                say: "On a phone the photo and the text should be below each other",
                 ok: (page) =>
                   page.column([page.one("img"), page.one(".plant div")]),
               },
               {
                 at: 900,
-                say: "On a wide screen the photo and the words should be next to each other",
+                say: "On a wide screen the photo and the text should be next to each other",
                 ok: (page) =>
                   page.row([page.one("img"), page.one(".plant div")]),
               },
               {
                 at: 900,
-                say: "The photo and the words don't have the same width",
+                say: "The column of the photo and the column of the text aren't equally wide",
                 ok: (page) =>
                   Math.abs(
                     page.box(page.one("img")).width -
@@ -1926,7 +1929,7 @@ export const htmlIntermediate = defineLevel({
                   ) < 8,
               },
               {
-                say: "The plant is squeezed. Its height didn't follow its width",
+                say: "The plant looks squeezed, because the height of the photo didn't follow its width",
                 ok: (page) => {
                   const { width, height } = page.box(page.one("img"))
                   return (
@@ -1939,29 +1942,29 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 at: 640,
-                say: "At 640px, which is 40rem, it changes too early",
+                say: "It changes too early. A screen of 640px is only 40rem wide",
                 ok: (page) =>
                   page.column([page.one("img"), page.one(".plant div")]),
               },
               {
                 at: 320,
                 text: 2,
-                say: "With bigger text on a phone something sticks out",
+                say: "With bigger text on a phone, something sticks out of the page",
                 ok: (page) => page.fits(),
               },
             ],
           },
           hints: [
-            "Three things: the photo, the layout on a phone, and what changes when there's room",
-            "Start with one column for everybody. The photo needs two lines of its own",
-            "img with max-width and height, .plant with one column, and @media (width >= 45rem) with .plant and two equal columns",
+            "There are three things to change: the photo, the columns on a phone, and the columns on a wide screen",
+            "Start with a rule for the phone, with one column. The photo needs a width it can't go over, and a height that follows",
+            "Give img max-width 100% and height auto, and .plant one column. In @media (width >= 45rem), give .plant two columns of 1fr",
           ],
         },
         {
           kind: "write",
-          title: "All the plants",
+          title: "Make the list of plants fit",
           prompt:
-            "The list has a fixed number of columns and cards with a fixed height. Let the browser decide how many fit, with cards of about `12rem` at least, and let every card grow with its words. It has to fit on a phone with bigger text too. One plant is called Philodendron xanadu variegata",
+            "The list always has three columns, and every card is `13rem` high, whatever its name is. Let the browser work out how many cards fit next to each other, with columns of at least `12rem`. Let every card get as high as its text needs, also for a plant called Philodendron xanadu variegata. On a phone with bigger text nothing should stick out either",
           lang: "html",
           file: "style.css",
           files: [
@@ -1981,24 +1984,24 @@ export const htmlIntermediate = defineLevel({
             checks: [
               {
                 at: 320,
-                say: "On a phone the plants are still squeezed next to each other",
+                say: "On a phone the plants are still next to each other, and there's too little space for that",
                 ok: (page) => page.column(page.all(".card")),
               },
               {
                 at: 900,
-                say: "On a wide screen all three fit next to each other",
+                say: "On a wide screen all three plants should fit next to each other",
                 ok: (page) => page.row(page.all(".card")),
               },
               {
                 at: 480,
-                say: "On a screen of 480px, two should fit next to each other",
+                say: "On a screen of 480px, two plants should fit next to each other",
                 ok: (page) =>
                   page.row(page.all(".card").slice(0, 2)) &&
                   page.column([page.all(".card")[0], page.all(".card")[2]]),
               },
               {
                 swap: [["<h2>Fern", "<h2>Philodendron xanadu variegata"]],
-                say: "The long name is cut off at the bottom of its card",
+                say: "A long name is cut off at the bottom of its card",
                 ok: (page) =>
                   page
                     .all(".card")
@@ -2015,7 +2018,7 @@ export const htmlIntermediate = defineLevel({
                     "<h2>The very old fern from the greenhouse behind the station that everybody asks about, now with a new pot, a stick and a bag of good dark soil to grow in for many more years",
                   ],
                 ],
-                say: "An even longer name is cut off again. Let the words decide how high a card is",
+                say: "An even longer name is still cut off. The height of a card should follow its text",
                 ok: (page) =>
                   page
                     .all(".card")
@@ -2034,16 +2037,16 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "Two rules: one for the list, one for the cards",
-            "Say how small a column may get, and never more than its box. And what stops a card from growing?",
-            ".plants with repeat(auto-fit, minmax(min(100%, 12rem), 1fr)), and .card with height auto",
+            "You need two rules: one for the columns of the list, and one for the height of the cards",
+            "A column has a least width, but it should never be wider than the box around it. And which property keeps the cards from growing?",
+            "Give .plants the columns repeat(auto-fit, minmax(min(100%, 12rem), 1fr)), and .card the height auto",
           ],
         },
         {
           kind: "write",
-          title: "The bar and the ring",
+          title: "Fix the bar and the outline",
           prompt:
-            "The bar with the button has to stay at the bottom of the screen while people read, and at the end of the page the last line may not be hidden behind it. And whoever uses a keyboard has to see where they are, on the link and on the button",
+            "The bar with the button should stay at the bottom of the screen while people read. At the end of the page, it shouldn't hide the last line, also with bigger text. And someone with a keyboard has to see clearly when they're at the link and when they're at the button",
           lang: "html",
           file: "style.css",
           files: [
@@ -2072,7 +2075,7 @@ export const htmlIntermediate = defineLevel({
                   ),
               },
               {
-                say: "At the end of the page, the line about Friday is behind the bar",
+                say: "At the end of the page, the line about Friday is hidden behind the bar",
                 ok: (page) =>
                   page.scrolled(
                     100000,
@@ -2082,7 +2085,7 @@ export const htmlIntermediate = defineLevel({
                   ),
               },
               {
-                say: "The keyboard is on the link or the button, and nothing shows it well enough",
+                say: "When the keyboard is on the link or on the button, it's hard to see",
                 ok: (page) =>
                   page
                     .all("a, button")
@@ -2091,7 +2094,7 @@ export const htmlIntermediate = defineLevel({
                     ),
               },
               {
-                say: "The ring hardly differs from the color around it",
+                say: "The color of the outline is too close to the color around it",
                 ok: (page) =>
                   page
                     .all("a, button")
@@ -2099,7 +2102,7 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 text: 2,
-                say: "With bigger text the bar is higher, and it covers the line about Friday again",
+                say: "With bigger text the bar is higher, and it hides the line about Friday again",
                 ok: (page) =>
                   page.scrolled(
                     100000,
@@ -2111,23 +2114,23 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "One of the two kinds of position keeps its own place on the page",
-            "The bar comes last in the HTML, so its own place is at the end. For the ring, look at the last rule in the given code",
-            ".bar with position sticky, and a:focus-visible, button:focus-visible with an outline of 3px in a dark color",
+            "The bar covers the last line because it has no space of its own on the page. Which kind of position keeps that space?",
+            "The bottom: 0 in the given code can stay. For the keyboard, look at what the last given rule removes",
+            "Give .bar position sticky. Give a:focus-visible and button:focus-visible an outline of 3px in a dark color",
           ],
         },
         {
           kind: "essay",
-          title: "The cousin is back",
+          title: "Answer three ideas from the cousin",
           question:
-            "The cousin looks at your version and has three plans. Put `!important` on the colors, because some of them did nothing. Use `order` to show the button above the photo. And set all text in `px`, so it looks the same for everybody. Answer all three, in words that he can use the next time.",
+            "The cousin is back, looks at your version and has three ideas. Put `!important` on the colors, because some of them did nothing. Use `order` to show the button above the photo. And set all text in `px`, so it looks the same for everybody. For each idea, explain what goes wrong and what to do instead.",
           points: [
             "!important: find out which selector is more exact and write one that's just as exact, because otherwise the next rule needs !important too",
             "order only changes the picture: keyboard and screen reader still follow the HTML, so move the button in the HTML",
             "px ignores the text size people chose in their browser: use rem so that text grows for whoever needs it",
           ],
           sample:
-            "Your colors did nothing because another selector is more exact, two classes against one. Write one that's just as exact, and you don't have to shout. With !important the next person has to shout louder. The order line only moves the picture: somebody with a keyboard or a screen reader still gets the button last, so move it in the HTML if it has to come first. And looking the same for everybody is the problem with px. Dewi's mother has set her text bigger, and px ignores that. With rem it grows for her and stays the same for you.",
+            "A color did nothing because another rule has a more specific selector, for example two classes against one. Write a selector that's just as specific and put your rule below it. With !important, the next rule for that color needs it too. The order property only moves the button on the screen. For someone with a keyboard or a screen reader it still comes last, so move it in the HTML if it should be first. And text in px ignores the size people chose in their browser. Dewi's mother has set her text bigger, and she'd get the small text again. With rem it's bigger for her, and it stays the same for everyone who didn't change anything.",
         },
       ],
     },

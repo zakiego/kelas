@@ -31,17 +31,17 @@ const CARDS = `<main>
 
 export const htmlBasic = defineLevel({
   id: "basic",
-  goal: "build a page that reads well on a phone and with a screen reader",
+  goal: "build a small page that people can use on a phone, with bigger text and with a screen reader",
   lessons: [
     {
       slug: "tree",
-      title: "A page is a tree",
-      summary: "Give every piece of text a tag that says what it is",
+      title: "Build a page from elements",
+      summary: "Use tags to say what each piece of text is",
       blocks: [
         {
           kind: "read",
-          title: "Say what each piece is",
-          body: "A page starts as plain text. You say what a piece is by putting it between two tags: one where it starts, and one with a slash where it ends. Together with the text in it, that's an element. `h1` is the heading that names the page. `p` is a paragraph, an ordinary piece of text.",
+          title: "Tags say what each piece of text is",
+          body: "A web page is a text file written in HTML, a language that tells the browser what each piece of text is. You do that with tags. A tag is a name between `<` and `>`. One tag goes where the text starts, and one where it ends. The closing tag has a `/` before the name.\n\nThe two tags and everything between them are called an element. The name says what kind it is. `h1` is the main heading of the page, and `p` is a paragraph, an ordinary piece of text.\n\nThe code below has two elements. The browser shows `Sari's cakes` as a big heading, and `Fresh every morning` as normal text below it. The tags themselves don't show up on the page.",
           code: {
             lang: "html",
             src: "<h1>Sari's cakes</h1>\n<p>Fresh every morning</p>",
@@ -49,9 +49,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "An empty page",
+          title: "Give the page a heading",
           prompt:
-            "Pak Tarno makes kites, and this is his page. It's still empty. Give it a heading that names it: `Kites by Pak Tarno`. Watch the page while you type, and what a screen reader says. That's a program that reads a page aloud for people who can't see it",
+            "Pak Tarno makes kites, and this is his page. It's still empty. Give it a main heading that says `Kites by Pak Tarno`. While you type, you see the page, and below it the words a screen reader says. A screen reader is a program that reads a page aloud, for example for people who can't see it",
           lang: "html",
           solution: NAME,
           look: {
@@ -67,22 +67,22 @@ export const htmlBasic = defineLevel({
                   1,
               },
               {
-                say: "It's a heading, but not the one that names the whole page. Listen to the level",
+                say: "It's a heading, but not the main heading of the page. Look at the level the screen reader says: it isn't 1",
                 ok: (page) =>
                   page.level(page.role("heading", /kites/i)[0]) === 1,
               },
             ],
           },
           hints: [
-            "Text on its own has no meaning. Something has to stand before it and after it",
-            "In the reading step, the name of the cake shop has the tags you need",
-            "It starts with <h1>, then the name, and it ends with the same tag with a slash in it",
+            "Without tags, the browser doesn't know that this text is a heading. What goes before the text, and what goes after it?",
+            "Look at the code in the reading step. Which tags are around the name of the cake shop?",
+            "Start with <h1>, then type the name. End with the same tag, but with a slash before h1",
           ],
         },
         {
           kind: "read",
-          title: "Elements in elements",
-          body: "An element can hold other elements. A list is a `ul`, and everything on it is an `li` of its own. `strong` says that a few words in a sentence matter most, and shows them in bold. So a page is a tree: every element hangs from the one it's in, and moves along with it. What you open last, you close first.",
+          title: "Elements can contain other elements",
+          body: "An element can have other elements inside it. A list is a `ul`, and each thing on the list is an `li` inside that `ul`. In the code below, the second `li` contains a `strong`, which marks words as important. Browsers show those in bold.\n\nThe element you open last is closed first. `strong` is opened inside the `li`, so `</strong>` comes before `</li>`.\n\nBecause elements sit inside each other, people call a page a tree. It starts with one element, `body`, and the others branch off from it. In the drawing, the big bamboo pole is the `body`. Everything that hangs from a pole is inside that element, so it moves along when the pole moves.",
           figure: "mobile",
           code: {
             lang: "html",
@@ -91,9 +91,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "What he makes",
+          title: "Add a list of kites",
           prompt:
-            "Below the heading comes a list of the kites he sells: `Red diamond`, `Fish` and `Dragon`. Someone who listens should hear that there are three",
+            "Pak Tarno sells three kites: `Red diamond`, `Fish` and `Dragon`. Put them in a list below the heading, in which each kite is a separate item. A screen reader should say that the list has 3 items",
           lang: "html",
           before: NAME,
           solution:
@@ -112,7 +112,7 @@ export const htmlBasic = defineLevel({
                 ok: (page) => page.role("list").length === 1,
               },
               {
-                say: "The list should have three things on it, one for each kite. Listen to how many it says",
+                say: "The list should have three items, one for each kite. Look at how many items the screen reader says",
                 ok: (page) => {
                   const items = page.role("listitem").map((i) => page.text(i))
                   return (
@@ -126,16 +126,16 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "Two kinds of elements work together here: one around everything, and one around each kite",
-            "Look at the cake list. How many times is there an li, and what's around all of them?",
-            "Open a ul, then write three li elements with a name in each, then close the ul",
+            "You need two kinds of elements: one for the whole list, and one for each kite on it",
+            "Look at the list of cakes. Which element is there once for every cake, and which one is around all of them?",
+            "Open a ul, write three li elements with one name in each, and close the ul",
           ],
         },
         {
           kind: "write",
-          title: "Two words that matter",
+          title: "Mark the important words",
           prompt:
-            "Now a paragraph below the list: `Every kite is made by hand`. The words `by hand` matter most, so mark them as important",
+            "Add a paragraph below the list that says `Every kite is made by hand`. The words `by hand` are the most important ones, so mark only those two as important",
           lang: "html",
           before: KITES,
           fold: KITES,
@@ -157,7 +157,7 @@ export const htmlBasic = defineLevel({
                     ),
               },
               {
-                say: "Nothing says yet that the words by hand matter most",
+                say: "The words by hand aren't marked as important yet, or other words are marked too",
                 ok: (page) =>
                   page
                     .all("p strong, p em")
@@ -166,46 +166,46 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "It's one element inside another one, in the middle of a sentence",
-            "The sold out pie in the reading step does the same. Here the outer element is a paragraph",
-            "Open a p, type the first words, open strong for the last two, then close strong and close p",
+            "You need two elements, and one of them is inside the other, in the middle of the sentence",
+            "In the reading step, the words sold out are marked as important inside a list item. This time they're inside a paragraph",
+            "Open a p and type the first words. Open strong before the last two words, and after them close strong first and then p",
           ],
         },
         {
           kind: "quiz",
-          title: "The wrong way around",
+          title: "A page without an error message",
           question:
-            "Somebody wrote this. The page looks fine and there's no error anywhere. What would you do?",
+            "Somebody wrote this line. The page looks fine, and there's no error message anywhere. What would you do?",
           code: {
             lang: "html",
             src: "<p>Open on <strong>Sunday</p></strong>",
           },
           options: [
-            "Leave it, because the browser would say so if it was wrong",
-            "Close strong first, and then p",
-            "Put strong around the whole paragraph",
+            "Leave it, because the browser shows an error when HTML is wrong",
+            "Move `</strong>` so it comes before `</p>`",
+            "Move both `strong` tags outside the paragraph",
           ],
           answer: 1,
-          why: "Strong was opened inside p, so it ends inside p too. A browser never complains about HTML. It guesses what you meant, and one day it guesses wrong and half the page is bold",
+          why: "`strong` was opened inside the `p`, so it has to be closed before the `p` is. The browser doesn't show an error when HTML is wrong. It guesses what you meant, and when it guesses wrong, the text after this line can turn bold too",
         },
       ],
     },
     {
       slug: "headings",
-      title: "Headings are a map",
-      summary: "Why a number says where a part belongs, and not how big it is",
+      title: "Headings and their levels",
+      summary: "Divide a page into parts that people can jump to",
       blocks: [
         {
           kind: "read",
-          title: "Signs above the stalls",
-          body: "A long page is like a market. You read the signs and walk to the stall you need. Someone who listens does the same: one key jumps from heading to heading, and most people start that way. `h1` names the page, `h2` a part of it, `h3` a part of that part. Big text without a heading tag is a stall without a sign.",
+          title: "Headings divide a page into parts",
+          body: "When a page has several parts, each part gets a heading. The number in the tag is the level. `h1` is the heading of the whole page, `h2` is the heading of a part, and `h3` is the heading of a smaller part inside that one. The levels go on to `h6`.\n\nHeadings help people find things. You see them when you scroll. Someone with a screen reader can jump from one heading to the next with a key. That only works with heading tags, because big text without one is read as ordinary text.\n\nIn the drawing, each stall is a part of a page, and the sign above it is the heading. Budi is blind, and his phone reads the signs to him.",
           figure: "market",
         },
         {
           kind: "write",
-          title: "When he's open",
+          title: "Add a part with opening hours",
           prompt:
-            "The page has a part about the kites. Give it a second part, just as important, called `Opening hours`. Below its heading comes an ordinary paragraph: `Every Sunday from 9 to 4`",
+            "The page has one part, about the kites. Add a second part below it, on the same level, with the heading `Opening hours`. Under that heading comes a paragraph: `Every Sunday from 9 to 4`",
           lang: "html",
           before: `${NAME}
 <h2>Kites</h2>
@@ -229,7 +229,7 @@ export const htmlBasic = defineLevel({
                   page.role("heading", /^opening hours$/i).length === 1,
               },
               {
-                say: "It has to be a part of the page, just like Kites. Listen to the levels",
+                say: "Opening hours should be a part of the page, just like Kites. Now their levels aren't the same",
                 ok: (page) =>
                   page.level(page.role("heading", /opening/i)[0]) === 2,
               },
@@ -245,29 +245,29 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "Two elements below each other. Only the first one is a heading",
-            "Which heading in the given code is just as important as the new one? Copy its level",
-            "An h2 with Opening hours in it, and below it a p with the times",
+            "You need two elements, one below the other. Only the first one is a heading",
+            "The new part is as important as the part about the kites. Which level does that heading have?",
+            "Write an h2 with Opening hours in it, and below it a p with the times",
           ],
         },
         {
           kind: "quiz",
-          title: "Too big",
+          title: "Changing h2 to h4 for smaller text",
           question:
-            "Pak Tarno thinks the text of his `h2` headings is too big, so he turns them into `h4`. What happens for someone who listens?",
+            "The page has an `h1`, and below it the parts have `h2` headings. Pak Tarno thinks their text is too big, so he changes every `h2` to `h4`. What happens for someone with a screen reader?",
           options: [
-            "Nothing changes, the text only gets smaller",
-            "Their screen reader reads those parts more quietly",
-            "It sounds like parts are missing: level 1, and then suddenly level 4",
+            "Nothing changes, because the text only gets smaller",
+            "The screen reader reads those headings more quietly",
+            "It sounds as if parts are missing, because level 4 comes right after level 1",
           ],
           answer: 2,
-          why: "The number tells where a part belongs. They hear a gap and start looking for what they missed. Size is a matter for CSS, and that comes in a few lessons",
+          why: "The number says where a part belongs, and has nothing to do with how big the text should be. After level 1 they hear level 4, so they may start looking for levels 2 and 3. The size of text is set with CSS, which comes later in this level",
         },
         {
           kind: "write",
-          title: "A part of a part",
+          title: "Add a smaller part inside a part",
           prompt:
-            "Under the opening hours there's more to say about one season. Add a heading `When it rains` that belongs to the opening hours, and a paragraph below it: `Closed, because paper gets wet`",
+            "Pak Tarno wants to add something about rain to his opening hours. Add a heading `When it rains` that belongs inside the part `Opening hours`. Below it comes a paragraph: `Closed, because paper gets wet`",
           lang: "html",
           before: `${NAME}\n${HOURS}`,
           solution:
@@ -280,7 +280,7 @@ export const htmlBasic = defineLevel({
                   page.role("heading", /^when it rains$/i).length === 1,
               },
               {
-                say: "It sounds like a new part of the page now, or like a level is skipped. It belongs inside Opening hours",
+                say: "When it rains should belong inside Opening hours. Now it sounds like a new part of the page, or like a level is missing",
                 ok: (page) =>
                   page.level(page.role("heading", /when it rains/i)[0]) === 3,
               },
@@ -296,61 +296,61 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "Which part does it belong to, and what's the level of that part?",
-            "Opening hours is level 2. Something inside it goes one deeper",
-            "An h3 with When it rains in it, then a p with the reason",
+            "Which part does the new heading belong to, and what's the level of that part?",
+            "Opening hours has level 2. A smaller part inside it is one level deeper",
+            "Write an h3 with When it rains in it, and below it a p with the reason",
           ],
         },
         {
           kind: "sort",
-          title: "A sign, or just big",
+          title: "Which texts should be headings",
           question: "Which of these should be a heading?",
           groups: ["Heading", "Just text"],
           items: [
             {
-              text: "Small gray words, Getting here, right above the bus times",
+              text: "Small gray text, Getting here, right above the bus times",
               group: 0,
-              why: "It's small, but it names what's below it. Someone looking for the bus wants to land there",
+              why: "The letters are small, but the text names what's below it. Someone looking for the bus wants to jump to it",
             },
             {
               text: "The price of a kite, in the biggest letters on the page",
               group: 1,
-              why: "Big, but nothing below belongs to it. It's a fact about the kite",
+              why: "It's a fact about one kite. The big letters make it stand out, but there's no part of the page below it that it names",
             },
             {
-              text: "What visitors say, above twelve short stories",
+              text: "The words What visitors say, above twelve short stories",
               group: 0,
-              why: "Twelve stories belong to those words, so it's worth jumping to",
+              why: "The words name the twelve stories below them, so people can jump there or skip them all",
             },
             {
               text: "A bold sentence in the middle of a story: never fly near power lines",
               group: 1,
-              why: "It's important, but it's part of the story. It gets strong, and the story goes on",
+              why: "It's important, but it's one sentence in the story and doesn't start a new part. Mark it with strong",
             },
             {
               text: "Thank you for visiting, in curly letters at the very end",
               group: 1,
-              why: "Nothing comes after it. Jumping there would lead to an empty stall",
+              why: "Nothing comes after it, so someone who jumps there finds nothing to read",
             },
             {
               text: "The name of each kite, above its photo, its size and its story",
               group: 0,
-              why: "Each name starts a small part of its own, and people jump to the kite they want",
+              why: "Each name starts a small part about one kite, and people want to jump to the kite they're looking for",
             },
           ],
-          hint: "Does something below it belong to it, so that someone would want to jump there?",
+          hint: "Is there something below the text that belongs to it, so that people would want to jump there?",
         },
       ],
     },
     {
       slug: "link-or-button",
-      title: "Link or button",
-      summary: "Why something that looks like a button may not be one",
+      title: "Links and buttons",
+      summary: "Pick the right element for something people can press",
       blocks: [
         {
           kind: "read",
-          title: "Go somewhere, or do something",
-          body: "A link goes somewhere, and `href` holds the address. `href` is an attribute: a name, then `=`, then a value in quotes, inside the first tag. A `button` does something right here. Both do more than you see. In most browsers the Tab key stops at them, Enter presses them, and a screen reader says what they are.",
+          title: "A link goes somewhere, a button does something",
+          body: "A link takes people to another place, usually another page. It's an `a` element, and `href` holds the address. `href` is an attribute: extra information in the opening tag, written as a name, `=` and a value in quotes. A `button` element does something on the page itself, like opening a menu.\n\nIn most browsers you can reach both with the Tab key and press them with Enter. A screen reader also says that it's a link or a button.\n\nThe drawing shows why you need the real element. One kite is a `button`. The other is a `div`, an element without a meaning, painted to look the same. The bamboo on the back stands for everything the browser adds to a real button.",
           figure: "twins",
           code: {
             lang: "html",
@@ -359,16 +359,16 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "The way there",
+          title: "Link to the page with the map",
           prompt:
-            "There's a map on the page `/map`. Add something that takes people there. A screen reader can list all links of a page without the text around them, so choose words that say where this one goes",
+            "There's a map on the page `/map`. Add something that takes people to that page. A screen reader can show a list of all links on a page, without the text around them. So choose words that say where this link goes, even when you read only those words",
           lang: "html",
           before: HOURS,
           solution: '<a href="/map">Map to the workshop</a>',
           look: {
             checks: [
               {
-                say: "There's nothing on the page yet that goes somewhere. Listen: it should say link",
+                say: "There's nothing on the page yet that takes people to another page. A screen reader should say link",
                 ok: (page) => page.role("link").length === 1,
               },
               {
@@ -381,14 +381,14 @@ export const htmlBasic = defineLevel({
                 ok: (page) => page.name(page.role("link")[0]).length > 1,
               },
               {
-                say: "In a list with only links, these words don't say where it goes",
+                say: "Someone who only sees a list of links can't tell from these words where this one goes",
                 ok: (page) =>
                   !/^(?:(?:click|press|tap|go|see|look|read|open|learn|find|out|to|for|me|on|here|there|this|it|more|details|info|link|page|button)[\s.!,]*)+$/i.test(
                     page.name(page.role("link")[0])
                   ),
               },
               {
-                say: "There's a button inside the link now. It's one or the other",
+                say: "There's a button inside the link now. It can only be one of the two",
                 ok: (page) =>
                   page.all("button, a, input", page.role("link")[0]).length ===
                   0,
@@ -396,16 +396,16 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "It takes people to another page. Is that a link or a button?",
-            "The link to the cakes has two parts: where it goes, inside the first tag, and the words between the tags",
-            "An a element with href set to /map, and words like Map to the workshop inside it",
+            "It takes people to another page. Is that what a link does, or a button?",
+            "The link to the cakes has two parts: the address in the opening tag, and the words between the two tags",
+            "Write an a element with href set to /map, and words like Map to the workshop between its tags",
           ],
         },
         {
           kind: "write",
-          title: "The sound of wind",
+          title: "Play the sound of the wind",
           prompt:
-            "On this page people should be able to hear how a kite sounds in the wind. Add something to press that says `Hear the wind`. It doesn't lead to another page",
+            "On the page about the Dragon, people should be able to hear how the kite sounds in the wind. Add something they can press that says `Hear the wind`. The sound plays on this page, so it doesn't take them anywhere else. You only make the element, the sound itself isn't part of this exercise",
           lang: "html",
           before: "<h2>Dragon</h2>\n<p>It hums when the wind is strong</p>",
           solution: "<button>Hear the wind</button>",
@@ -418,11 +418,11 @@ export const htmlBasic = defineLevel({
                   page.role("button", /hear the wind/i).length > 0,
               },
               {
-                say: "It says link, and a link goes somewhere. This one stays on the page",
+                say: "A screen reader calls it a link, and a link takes people somewhere else. This one stays on the page",
                 ok: (page) => page.role("link").length === 0,
               },
               {
-                say: "The words are there, but nobody can tell that you can press them, and the Tab key walks past",
+                say: "The words are there, but nothing says that you can press them, and the Tab key skips them",
                 ok: (page) =>
                   page
                     .role("button", /hear the wind/i)
@@ -431,91 +431,92 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "Does it take people somewhere, or does it do something here?",
-            "The candles in the reading step are lit the same way",
-            "A button element with only the words in it",
+            "Does it take people to another place, or does it do something on this page?",
+            "In the reading step, one of the two elements lights the candles. This is the same kind",
+            "Write a button element with only the words Hear the wind in it",
           ],
         },
         {
           kind: "quiz",
-          title: "It works when I click it",
+          title: "A div that works like a button",
           question:
-            "A `div` is a plain box without a meaning. Somebody painted one like a button and gave it code that runs on a click. With a mouse it works perfectly. What's going on?",
+            "A `div` is an element without a meaning. Somebody made one look like a button. `onclick` runs some code when you click it, so with a mouse it works. What's wrong with it?",
           code: {
             lang: "html",
             src: '<div onclick="order()">Order</div>',
           },
           options: [
-            "The Tab key skips it, and a screen reader doesn't call it a button",
+            "The Tab key skips it, and a screen reader doesn't say it's a button",
             "Nothing, because everything you can click is a button",
-            "The browser blocks clicks on a div after a while",
+            "The browser stops accepting clicks on a `div` after a while",
           ],
           answer: 0,
-          why: "Without a mouse you can't get to it, and someone who listens doesn't learn that it does anything. A button brings all of that by itself: Tab, Enter, the space bar, and its name with the word button",
+          why: "Without a mouse you can't get to it, because Tab only stops at elements that are made to be used, like links, buttons and fields. A screen reader only says Order, so nobody hears that it can be pressed. A `button` element does both by itself, and Enter and the space bar press it",
         },
         {
           kind: "sort",
-          title: "Which one is it",
-          question: "What should each of these be?",
+          title: "Which should be a link and which a button",
+          question:
+            "People can press all of these. Which element fits each one?",
           groups: ["Link", "Button"],
           items: [
             {
               text: "Photos of last year's festival, on a page of their own",
               group: 0,
-              why: "It has an address. You could send it to a friend",
+              why: "The photos have an address of their own, so you could send it to a friend",
             },
             {
               text: "Show the password I'm typing",
               group: 1,
-              why: "You stay where you are, and something changes",
+              why: "You stay on the same page, and only the field changes",
             },
             {
               text: "Put this kite in the basket",
               group: 1,
-              why: "Something happens to the basket. Opening it again in a new tab would make no sense",
+              why: "You stay on the page and the basket changes. Opening this in a new tab would make no sense",
             },
             {
               text: "Skip to the prices, further down this page",
               group: 0,
-              why: "It takes you to a place, even though that place is on the same page",
+              why: "It takes you to another place. That place is on the same page, but it still has an address",
             },
             {
               text: "A colorful block that says Kites and opens the kites page",
               group: 0,
-              why: "It looks like something to press, but it brings you to another address. Looks don't decide",
+              why: "It takes you to another address. It doesn't matter that it looks like a colorful block",
             },
             {
-              text: "Three lines in the corner that fold the menu open",
+              text: "Three lines in the corner that open the menu",
               group: 1,
-              why: "No new page, no new place. The menu opens and closes right here",
+              why: "You stay on the page, and the menu opens and closes there",
             },
           ],
-          hint: "Could you open it in a new tab, or send it to a friend?",
+          hint: "Would it make sense to open it in a new tab, or to send it to a friend?",
         },
         {
           kind: "essay",
-          title: "Convince a teammate",
+          title: "Explain the problem to a teammate",
           question:
-            "A teammate built the whole order page with clickable divs. You ask why. The answer: it looks exactly like the design, I tested it, and it works. Explain who it doesn't work for, and what you'd change.",
+            "A teammate built every button on the order page as a `div` that you can click. They say it looks exactly like the design, they tested it, and it works. Explain which people can't use it and why, and what you'd change.",
           points: [
             "People who use a keyboard instead of a mouse can't reach a div: the Tab key skips it and Enter does nothing",
             "People who use a screen reader only hear the text, not that it's a button they can press",
             "Use a real button element (or a link when it goes somewhere), because it does all of that by itself and can look the same",
           ],
           sample:
-            "It works for people with a mouse and good eyes. Try it with only the keyboard: Tab jumps over every one of those divs, so somebody who can't hold a mouse can't order. With a screen reader you hear Order, but not that it's a button, so you'd never press it. Make them button elements. They bring Tab, Enter and the right word along, and with CSS they look exactly like the design.",
+            "It works for people who use a mouse and can see the page. But try it with only the keyboard: Tab skips every one of those divs, so somebody who can't use a mouse can't order. With a screen reader you hear Order, but not that it's a button, so you don't know you can press it. Change the divs to button elements. Then Tab, Enter and the word button work by themselves, and with CSS they can look exactly like the design.",
         },
       ],
     },
     {
       slug: "pictures",
-      title: "Pictures in words",
-      summary: "What a photo says to someone who can't see it",
+      title: "Describe a picture in words",
+      summary: "Write a text for people who can't see the picture",
       blocks: [
         {
           kind: "read",
-          title: "Describe it on the phone",
-          body: "`img` puts a picture on the page. Nothing goes inside it, so it has no closing tag. `src` is the name of the file. `alt` says the same as the picture, in words. A screen reader reads it, and everybody sees it when the file doesn't arrive. Write it like you'd describe the photo to a friend on the phone: what matters, in one sentence.",
+          title: "The alt text says what's in a picture",
+          body: "An `img` element puts a picture on the page. Nothing goes inside it, so it has no closing tag. `src` is the name of the picture file, and `alt` is a text that says what's in the picture.\n\nA screen reader reads the `alt` aloud. Browsers also show it when the file can't be loaded, for example on a bad connection. In both cases people still learn what the picture shows.\n\nWrite what matters about the picture in one sentence, as if you describe it to a friend on the phone. In the code below that's `Lemon cake with one slice missing`. You don't have to add that it's a photo, because a screen reader already says it's an image.",
           code: {
             lang: "html",
             src: '<img src="lemon.jpg" alt="Lemon cake with one slice missing">',
@@ -523,9 +524,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "The dragon",
+          title: "Add a photo of the Dragon",
           prompt:
-            "There's a photo in the file `dragon-kite.jpg`. It shows a kite with the red head of a dragon, and a tail of green and yellow circles. Put it below the heading, with words for someone who can't see it",
+            "The file `dragon-kite.jpg` is a photo of a kite with the red head of a dragon, and a tail of green and yellow circles. Show the photo below the heading, and describe it for someone who can't see it",
           lang: "html",
           before: "<h2>Dragon</h2>",
           solution:
@@ -540,18 +541,18 @@ export const htmlBasic = defineLevel({
                     .some((i) => (i as HTMLImageElement).naturalWidth > 0),
               },
               {
-                say: "Listen to the photo. Someone who can't see it doesn't learn what's on it",
+                say: "A screen reader doesn't say yet what's in the photo, so someone who can't see it doesn't know",
                 ok: (page) => page.role("image", /\w{3,}/).length > 0,
               },
               {
-                say: "That's the name of the file, and it says nothing about what's on the photo",
+                say: "The description is only the name of the file, and that doesn't tell what's in the photo",
                 ok: (page) =>
                   !/\.(?:jpe?g|png|svg)|_|^dragon-kite$/i.test(
                     page.name(page.role("image")[0])
                   ),
               },
               {
-                say: "The heading already says Dragon. Tell a bit more: what does this one look like?",
+                say: "The heading already says Dragon. Someone who can't see the photo still doesn't know what this kite looks like",
                 ok: (page) => {
                   const said = page.name(page.role("image")[0])
                   return (
@@ -563,15 +564,15 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "It needs two attributes: one says which file, the other says what's on it",
-            "Look at the lemon cake. What would you tell a friend on the phone about this kite?",
-            "An img with src set to dragon-kite.jpg, and alt with its head, its tail and their colors",
+            "The element needs two attributes: one for the name of the file, and one for the description",
+            "Look at the photo of the lemon cake. What would you tell a friend on the phone about this kite?",
+            "Write an img with src set to dragon-kite.jpg. In alt, describe the head, the tail and their colors",
           ],
         },
         {
           kind: "read",
-          title: "Nothing to say",
-          body: "Some pictures only make a page nicer, like a line of clouds, or say the same as the words next to them. Describing those is noise. Give them an empty `alt`, two quotes with nothing between them, and a screen reader walks past. Leaving `alt` out isn't the same. Then it often reads the name of the file instead.",
+          title: "Pictures that need no description",
+          body: "Some pictures don't tell people anything new. They only decorate the page, or they repeat what the words next to them already say. Describing those costs time for someone who listens, and they learn nothing from it.\n\nFor such a picture, write an empty `alt`: two quotes with nothing between them. A screen reader then skips the picture. In the code below, `crumbs.svg` is a line of crumbs that's only there to look nice.\n\nAn empty `alt` isn't the same as no `alt`. When you leave the attribute out, a screen reader can't know if the picture matters. Many of them then read the name of the file, so people hear something like crumbs dot svg.",
           code: {
             lang: "html",
             src: '<img src="crumbs.svg" alt="">',
@@ -579,9 +580,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "A line of clouds",
+          title: "Add a line of clouds as decoration",
           prompt:
-            "Put the drawing `wave.svg` between the two parts. It's only there to look nice, so someone who listens shouldn't notice it",
+            "Put the drawing `wave.svg`, a line of clouds, between the paragraph and the heading. It's only decoration, so it should be visible on the page, but a screen reader should skip it",
           lang: "html",
           before: "<p>Every kite is made by hand</p>",
           after: "<h2>Opening hours</h2>",
@@ -596,62 +597,62 @@ export const htmlBasic = defineLevel({
                     .some((i) => (i as HTMLImageElement).naturalWidth > 0),
               },
               {
-                say: "Listen: between the two parts, a screen reader stops at the clouds",
+                say: "Between the paragraph and the heading, a screen reader still says something about the clouds",
                 ok: (page) => page.role("image").length === 0,
               },
             ],
           },
           hints: [
-            "The page should show it, and the screen reader should say nothing about it",
-            "The crumbs in the reading step are left out the same way. Leaving out alt altogether does the opposite",
-            'An img with src set to wave.svg, and alt="" with nothing in it',
+            "The picture has to be on the page, and the screen reader should say nothing about it. Which attribute decides what it says?",
+            "The crumbs in the last reading step are skipped too. How is their alt written?",
+            "Write an img with src set to wave.svg, and an alt with nothing between the quotes",
           ],
         },
         {
           kind: "sort",
-          title: "Words or no words",
-          question: "What belongs in the `alt` of each picture?",
-          groups: ["Words", "Nothing"],
+          title: "Which pictures need a description",
+          question: "What should go in the `alt` of each picture?",
+          groups: ["A description", "Nothing"],
           items: [
             {
               text: "The photo of the one kite you can order on this page",
               group: 0,
-              why: "What it looks like decides if someone orders it",
+              why: "People decide by its looks if they want to order it, so someone who can't see it needs to know them too",
             },
             {
-              text: "A curl under every heading, the same on every page",
+              text: "A curly line under every heading, the same on every page",
               group: 1,
-              why: "Hearing about a curl twelve times helps nobody",
+              why: "It's only decoration. Someone who listens would hear about it at every heading and learn no more",
             },
             {
               text: "A drawn map with the way from the station",
               group: 0,
-              why: "It holds facts: which street, which side. Whoever can't see it needs those too",
+              why: "The map says which street to take and where to turn. Someone who can't see it needs to know that too",
             },
             {
-              text: "A small telephone, right before the text Call us",
+              text: "A small telephone icon, right before the text Call us",
               group: 1,
-              why: "The text already says it. With both, a screen reader says the same thing twice",
+              why: "The text already says it. If the icon said it too, people would hear the same thing twice",
             },
             {
-              text: "A telephone on its own, that you press to call",
+              text: "A telephone icon without any text, that you press to call",
               group: 0,
-              why: "There's no text around it, so without a name it stays silent",
+              why: "There's no text next to it, so without words in the alt nobody hears what this button is for",
             },
           ],
-          hint: "Take the picture away. Does the page still say everything?",
+          hint: "Imagine that the picture is gone. Do people miss any information then?",
         },
       ],
     },
     {
       slug: "forms",
-      title: "Every field has a label",
-      summary: "Build a form that anyone can fill in",
+      title: "Forms with a label on every field",
+      summary: "Make fields that people understand and can fill in quickly",
       blocks: [
         {
           kind: "read",
-          title: "A name tag for a field",
-          body: "An `input` is a field to type in. By itself it's an empty box, and a screen reader only says text field. A `label` gives it a name. `for` on the label holds the `id` of the field, one word you make up, like the tag on a suitcase. It helps fingers too: tap the words and you're in the field.",
+          title: "A label gives a field its name",
+          body: "An `input` is a field people can type in. Like `img`, it has no closing tag. On its own it's only an empty box, and a screen reader says text field, so nobody knows what to type there.\n\nA `label` has the words that belong to a field. To connect them, give the field an `id`, a name you make up, without spaces. Then write the same name in the `for` of the label. In the code below that name is `town`.\n\nNow a screen reader says Your town when someone gets to the field. It also helps people who can see it: when they click or tap the words, the cursor goes into the field.",
           code: {
             lang: "html",
             src: '<label for="town">Your town</label>\n<input id="town">',
@@ -659,9 +660,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "Who's coming",
+          title: "Ask for a name",
           prompt:
-            "On Sundays Pak Tarno teaches people to make a kite. To sign up they give their name. Add a field that's called `Your name`",
+            "On Sundays Pak Tarno teaches people to make a kite. To sign up, they type their name. Below the heading, add a field to type in, with the label `Your name`. The label has to stay visible, and clicking it has to put the cursor in the field",
           lang: "html",
           before: "<h2>Make your own kite</h2>",
           solution: '<label for="name">Your name</label>\n<input id="name">',
@@ -672,49 +673,49 @@ export const htmlBasic = defineLevel({
                 ok: (page) => page.role("textbox").length === 1,
               },
               {
-                say: "The page doesn't say Your name in plain sight. Type something in the field: is the name still there?",
+                say: "The words Your name aren't on the page, or they disappear when somebody types in the field",
                 ok: (page) => /your name/i.test(page.text()),
               },
               {
-                say: "The words and the field stand next to each other, but they don't know each other. Click the words: nothing happens",
+                say: "The words and the field aren't connected yet, so nothing happens when you click the words",
                 ok: (page) =>
                   /^your name\s*[:*]?$/i.test(
                     page.label(page.role("textbox")[0])
                   ),
               },
               {
-                say: "An id is one word, without a space in it",
+                say: "The id has a space in it, and an id has to be one word",
                 ok: (page) => !/\s/.test(page.role("textbox")[0].id),
               },
             ],
           },
           hints: [
-            "Two elements belong together: the words, and the box to type in",
-            "In the reading step the same word is in two places, town. That's what ties them together",
-            "A label with for, an input with id, and the same word in both. Between the label tags comes Your name",
+            "You need two elements that belong together: one for the words, and one to type in",
+            "In the reading step, the word town is in two places. That connects the label and the field",
+            "Write a label with for and an input with id, and use the same word in both. Your name goes between the label tags",
           ],
         },
         {
           kind: "quiz",
-          title: "Neat and small",
+          title: "A placeholder without a label",
           question:
-            "Somebody leaves out the label and puts the words inside the field, as a placeholder. It saves a line. What's the problem?",
+            "A `placeholder` is gray text that the browser shows inside an empty field. Somebody uses it for the name of the field and leaves out the label, because that saves a line. What goes wrong?",
           code: {
             lang: "html",
             src: '<input placeholder="Your name">',
           },
           options: [
-            "None, a placeholder is a label that sits inside the field",
-            "The browser sends the words Your name as somebody's name",
-            "The words are gone once you type, so you can't check what the field was for",
+            "Nothing, because a placeholder is a label inside the field",
+            "The browser sends Your name when people leave the field empty",
+            "The words disappear once people type, so they can't check what the field is for",
           ],
           answer: 2,
-          why: "Think of a long form after a phone call: full fields, and none of them says what it is. The gray is hard to read too, and some people think the field is already filled in. A placeholder can show an example, next to a real label",
+          why: "When a long form is filled in, every field has an answer and none of them says what the question was. The gray text is often hard to read too, and some people think the field is already filled in. You can use a placeholder for an example, together with a real label. It's never sent as an answer",
         },
         {
           kind: "read",
-          title: "The right kind of field",
-          body: 'Tell the browser what goes in a field, and it helps. With `type="email"` a phone shows a keyboard with an @. With `autocomplete="email"` the browser offers to fill it in, which saves a lot for people who type slowly or forget. A `form` holds the fields that are sent together. In there each field needs a `name`, or its answer is left behind.',
+          title: "Tell the browser what goes in a field",
+          body: 'Some attributes of `input` make a field easier to fill in. With `type="tel"` a phone shows number keys, and with `type="email"` a keyboard with an @. `autocomplete` says which information belongs here, so the browser can offer what it saved before.\n\nFields that are sent together go inside a `form`. When someone presses the button, the browser sends each answer with the `name` of its field. An answer without a `name` isn\'t sent.\n\nThat\'s why `tel` is in the field below four times: `id` connects the label, `name` goes along with the answer, `type` picks the keyboard, and `autocomplete` tells the browser what it can fill in.',
           code: {
             lang: "html",
             src: '<form>\n  <label for="tel">Phone</label>\n  <input id="tel" name="tel" type="tel" autocomplete="tel">\n  <button>Send</button>\n</form>',
@@ -722,9 +723,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "Where to write back",
+          title: "Ask for an email address",
           prompt:
-            "He answers by email. Add a field called `Email`, where a phone shows a keyboard with an @ and the browser can fill it in. The answer has to be sent along with the name",
+            "Pak Tarno answers by email. Add a field below the name, with the label `Email`. On a phone it should show a keyboard with an @, the browser should be able to fill it in, and the address has to be sent when someone presses `Sign up`",
           lang: "html",
           before:
             '<form>\n<label for="name">Your name</label>\n<input id="name" name="name" autocomplete="name">',
@@ -738,11 +739,11 @@ export const htmlBasic = defineLevel({
                 ok: (page) => page.role("textbox").length === 2,
               },
               {
-                say: "The page doesn't say Email in plain sight",
+                say: "The word Email isn't on the page, or it disappears when somebody types in the field",
                 ok: (page) => /e-?mail/i.test(page.text()),
               },
               {
-                say: "The word Email and the new field don't know each other. Click the word: nothing happens",
+                say: "The word Email and the new field aren't connected yet, so nothing happens when you click the word",
                 ok: (page) =>
                   /^e-?mail(?: address)?\s*[:*]?$/i.test(
                     page.label(page.role("textbox")[1])
@@ -756,34 +757,34 @@ export const htmlBasic = defineLevel({
                   page.role("textbox")[1].getAttribute("inputmode") === "email",
               },
               {
-                say: "The browser doesn't know what to fill in here, so people have to type all of it",
+                say: "The browser can't fill in the address, because the field doesn't say what it wants",
                 ok: (page) =>
                   /\bemail$/i.test(
                     page.role("textbox")[1].getAttribute("autocomplete") ?? ""
                   ),
               },
               {
-                say: "The form leaves this answer behind when it's sent, because it doesn't know what it's called",
+                say: "The address isn't sent along with the form, because this field has no name to send it with",
                 ok: (page) => !!page.role("textbox")[1].getAttribute("name"),
               },
               {
-                say: "The name lost its own label. Two fields can't share one id",
+                say: "The label Your name belongs to the wrong field now. Two fields can't have the same id",
                 ok: (page) =>
                   /^your name$/i.test(page.label(page.role("textbox")[0])),
               },
             ],
           },
           hints: [
-            "It's a label and a field again, and the field says three more things about itself",
-            "The phone field in the reading step does the same for a phone number",
-            "The input gets an id, name, type and autocomplete, all four with email in them. The label points to that id",
+            "You need a label and a field again. The field also has attributes for the keyboard, for filling in and for sending",
+            "The phone field in the last reading step has four attributes. Which ones do you need here, with another value?",
+            "Give the input an id, name, type and autocomplete, all with the value email. Point the for of the label to that id",
           ],
         },
         {
           kind: "write",
-          title: "A small one too",
+          title: "Add a checkbox",
           prompt:
-            "Children are welcome, but he wants to know. Add a box to tick, called `I'm bringing a child`. That's an `input` with `type=\"checkbox\"`. A label can also go around its field and its words, and then it needs no `for`",
+            "Pak Tarno wants to know if people bring a child. Add a box they can tick, with the label `I'm bringing a child`. Such a box is an `input` with `type=\"checkbox\"`. You can put the field and its words together inside one label. Then they're connected without `for` and `id`",
           lang: "html",
           before:
             '<form>\n<label for="name">Your name</label>\n<input id="name" name="name" autocomplete="name">',
@@ -793,11 +794,11 @@ export const htmlBasic = defineLevel({
           look: {
             checks: [
               {
-                say: "There's no box to tick yet",
+                say: "There's no box to tick on the page yet",
                 ok: (page) => page.role("checkbox").length === 1,
               },
               {
-                say: "The box doesn't belong to the words I'm bringing a child. Click them: nothing happens",
+                say: "The box and the words I'm bringing a child aren't connected yet, so nothing happens when you click the words",
                 ok: (page) =>
                   /bringing a child/i.test(
                     page.label(page.role("checkbox")[0])
@@ -806,22 +807,22 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "A box to tick is an input too, of another type",
-            "One label goes around two things. Which two belong together?",
-            "A label with two things in it: first an input of the type checkbox, then the words",
+            "The box is an input too, but with another type than the fields above it",
+            "One label goes around everything that belongs together. Which two things are that here?",
+            "Open a label. Put an input of the type checkbox in it, then the words, and close the label",
           ],
         },
       ],
     },
     {
       slug: "areas",
-      title: "Name the big areas",
-      summary: "Let people skip the menu and go straight to what they came for",
+      title: "The four main areas of a page",
+      summary: "Let people skip the menu and go straight to the content",
       blocks: [
         {
           kind: "read",
-          title: "Four areas",
-          body: "Most pages have the same areas. On top is the `header` with the name of the site. The `nav` has the links to other pages. What people came for is in `main`, and there's only one. The `footer` closes the page, with an address or small print. You see no difference. Someone who listens can jump to `main`, and skip the menu on every page.",
+          title: "HTML has an element for each area",
+          body: "Most pages have the same four areas, and HTML has an element for each. `header` is the top, with the name of the site. `nav` has the links to other pages. `main` has what people came for, so there's only one on a page. `footer` is the bottom, with things like an address.\n\nThese elements don't change how the page looks. They tell a screen reader where each area starts, so people can jump straight to the one they want.\n\nThe page in the code is about a lemon cake, so its heading is inside `main`. The name of the shop, the menu and the address are the same on every page, so they're in the other three areas.",
           code: {
             lang: "html",
             src: '<header>Sari\'s cakes</header>\n<nav><a href="/cakes">All cakes</a></nav>\n<main>\n  <h1>Lemon cake</h1>\n</main>\n<footer>14 Mill Street</footer>',
@@ -829,9 +830,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "The menu",
+          title: "Add a menu",
           prompt:
-            "The site has more pages now. Add the area for finding your way, with two links in it: `Kites` goes to `/kites`, and `Workshop` goes to `/workshop`",
+            "The site has more pages now. Below the header, add the area for links to other pages, with two links in it: `Kites` goes to `/kites`, and `Workshop` goes to `/workshop`",
           lang: "html",
           before: "<header>Kites by Pak Tarno</header>",
           solution:
@@ -845,7 +846,7 @@ export const htmlBasic = defineLevel({
                   page.role("link", /^workshop$/i).length === 1,
               },
               {
-                say: "A link doesn't go where it should: Kites to /kites, and Workshop to /workshop",
+                say: "One of the links goes to the wrong address. Kites should go to /kites, and Workshop to /workshop",
                 ok: (page) =>
                   /^(?:\.?\/)?kites\/?$/.test(
                     page.href(page.role("link", /^kites$/i)[0])
@@ -855,7 +856,7 @@ export const htmlBasic = defineLevel({
                   ),
               },
               {
-                say: "The two links are loose, or one of them is. A screen reader doesn't call them navigation",
+                say: "The links aren't both inside the area for links to other pages, so a screen reader doesn't call them navigation",
                 ok: (page) =>
                   page.role("navigation").length === 1 &&
                   page.role(
@@ -867,29 +868,29 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "One element goes around both links. It says what the links are for",
-            "Which of the four areas has the links to other pages?",
-            "Open a nav, write two a elements with an href, and close the nav",
+            "You need one element around both links. It tells a screen reader what these links are for",
+            "Look at the four areas in the reading step. Which one is made for links to other pages?",
+            "Open a nav, write two a elements that each have an href, and close the nav",
           ],
         },
         {
           kind: "quiz",
-          title: "What you don't see",
+          title: "Four divs become four areas",
           question:
-            "In an old version of the page, all four areas were a plain `div`. You turn them into header, nav, main and footer, and the page looks exactly the same. Was it worth it?",
+            "In an old version of the page, all four areas were a `div`, the element without a meaning. You change them to `header`, `nav`, `main` and `footer`. The page looks exactly the same. Did it help anyone?",
           options: [
-            "No, if nothing looks different, nothing changed",
-            "Yes, someone who listens can now jump straight to the part they want",
-            "Yes, browsers show those four faster than a div",
+            "No, because nothing changed on the screen",
+            "Yes, people with a screen reader can now jump straight to the area they want",
+            "Yes, for everyone, because browsers show these elements faster than a `div`",
           ],
           answer: 1,
-          why: "A page is more than its looks. With divs, the menu is read again on every page before the story starts. With areas it's one key",
+          why: "A `div` tells a screen reader nothing. So on every page, people first had to listen to the menu, or look for a way around it. Now the screen reader knows where `main` starts and can go there at once. The page doesn't get faster, because the browser does the same work for a `div`",
         },
         {
           kind: "write",
-          title: "What they came for",
+          title: "Put the content in the right area",
           prompt:
-            "This page is about one kite. Put what people came for in the right area: a heading that names the page, `Dragon`, and a paragraph that says `Two meters long, and it hums`",
+            "This page is about one kite, the Dragon, but the information about it is still missing. Between the menu and the footer, add the area for what people came for. In it come the main heading of the page, `Dragon`, and a paragraph: `Two meters long, and it hums`",
           lang: "html",
           before:
             '<header>Kites by Pak Tarno</header>\n<nav>\n  <a href="/kites">Kites</a>\n  <a href="/workshop">Workshop</a>\n</nav>',
@@ -899,7 +900,7 @@ export const htmlBasic = defineLevel({
           look: {
             checks: [
               {
-                say: "There's no main part yet for people to jump to",
+                say: "The page has no main part yet that people can jump to",
                 ok: (page) => page.role("main").length === 1,
               },
               {
@@ -909,7 +910,7 @@ export const htmlBasic = defineLevel({
                     .length === 1,
               },
               {
-                say: "Dragon is the name of this whole page, and it sounds like only a part of it. Listen to the level",
+                say: "Dragon should be the main heading of the page. Look at the level the screen reader says: it isn't 1",
                 ok: (page) =>
                   page.level(page.role("heading", /^dragon$/i)[0]) === 1,
               },
@@ -925,56 +926,56 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "One area goes around two elements you already know",
-            "It's the area there's only one of. In it come a heading of the first level and a paragraph",
+            "You need one area, and inside it two elements you've used before",
+            "It's the area that a page has only one of. The heading in it is the heading of the whole page",
             "Open main, write an h1 and a p in it, and close main",
           ],
         },
         {
           kind: "sort",
-          title: "Where does it go",
+          title: "Which area does it belong in",
           question: "In which area does each of these belong?",
           groups: ["header", "main", "footer"],
           items: [
             {
               text: "The logo and the search field, the same on every page",
               group: 0,
-              why: "It comes before everything else and is the same everywhere",
+              why: "It's the first thing on the page, and it's the same on every page",
             },
             {
               text: "The rules for returning a kite, on the page about returning kites",
               group: 1,
-              why: "They're rules, but on this page they're exactly what people came for",
+              why: "People open this page to read these rules. On another page, a link to them would be enough",
             },
             {
-              text: "The year, and a link to the privacy page",
+              text: "The year, and a link to the privacy page, in small letters",
               group: 2,
-              why: "Small print that closes every page",
+              why: "It's the same small text on every page, and few people come for it, so it goes at the end",
             },
             {
               text: "Photos of all the kites you can buy, with their prices",
               group: 1,
-              why: "Take this away and the page has no reason to exist",
+              why: "These photos are the reason people open this page. Without them there's nothing left to visit",
             },
             {
-              text: "The address and the phone number, under everything on every page",
+              text: "The address and the phone number, below everything else on every page",
               group: 2,
-              why: "It's useful, but nobody opens this page for it, and it comes last",
+              why: "It's useful, but it's the same on every page and comes after everything else",
             },
           ],
-          hint: "Is it the same on every page? If not, it's what people came for",
+          hint: "Is it the same on every page? If it isn't, people came to this page for it. If it is, does it come first or last?",
         },
       ],
     },
     {
       slug: "whole-page",
-      title: "What goes around the page",
-      summary: "The lines on top that nobody sees and everybody notices",
+      title: "A complete HTML file",
+      summary: "Give the page a name, a language and the right size on a phone",
       blocks: [
         {
           kind: "read",
-          title: "Facts about the page",
-          body: "A whole file has more than what's on the page. The first line says it's a page of today. Then comes `html`, the trunk of the tree, with its language in `lang`. It has two parts: `head` has facts about the page, like its name in `title`, and `body` has what you see. The line with `charset` makes every letter show, also é and ñ.",
+          title: "What's around the content of a page",
+          body: 'Until now you only wrote the content of a page. A complete HTML file has a few lines around it. `<!doctype html>` tells the browser to use today\'s rules for HTML and CSS. After that, one `html` element contains everything, and its `lang` says in which language the page is written. `en` is English.\n\nInside `html` there are two parts. `head` has information about the page, and `body` has everything people see on the page itself.\n\nThe `head` below has two elements. `title` is the name of the page, which you see on the browser tab. `<meta charset="utf-8">` tells the browser how the letters are stored in the file, so that é and ñ are shown right too.',
           code: {
             lang: "html",
             src: '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>Sari\'s cakes</title>\n</head>\n<body>\n  <h1>Fresh every morning</h1>\n</body>\n</html>',
@@ -982,9 +983,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "The name on the tab",
+          title: "Name the browser tab",
           prompt:
-            "Look above the page: the tab says index.html, because the page has no name. That's also what a screen reader says first. Name it `Kites by Pak Tarno`",
+            "The tab above the page says index.html, the name of the file, because the page has no name yet. A screen reader often says that name first when a page opens. Name this page `Kites by Pak Tarno`",
           lang: "html",
           before:
             '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width">',
@@ -1003,23 +1004,23 @@ export const htmlBasic = defineLevel({
                 ok: (page) => /^kites by pak tarno$/i.test(page.title),
               },
               {
-                say: "Now the name is on the page twice. It belongs only in the head, not in what you see",
+                say: "The name is on the page itself twice now. It should be in the heading once, and the other one belongs on the tab",
                 ok: (page) =>
                   page.text().match(/kites by pak tarno/gi)?.length === 1,
               },
             ],
           },
           hints: [
-            "It's a fact about the page, so it goes in the head, where you're typing",
-            "Which element in the head of the cake shop has its name in it?",
-            "A title element, with the name between its two tags",
+            "The name is information about the page. That's why you're typing inside the head here",
+            "Look at the head of the cake shop. Which element has the name of the page in it?",
+            "Write a title element, with the name between its two tags",
           ],
         },
         {
           kind: "write",
-          title: "Tiny on a phone",
+          title: "Make the page fit a phone",
           prompt:
-            "Look how small the page is on this phone. A phone shows a page like on a big screen and shrinks it, until the page says it fits. A `meta` element can say so. Its `name` is `viewport`, and its `content` is `width=device-width`. It has no closing tag",
+            "On this phone the text is tiny. Without extra information, a phone lays the page out for a wide screen and then shrinks it. Add a `meta` element that tells it to use the width of the phone. Its `name` is `viewport`, and its `content` is `width=device-width`. Like the `meta` with `charset`, it has no closing tag",
           lang: "html",
           before:
             '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Kites by Pak Tarno</title>',
@@ -1030,39 +1031,39 @@ export const htmlBasic = defineLevel({
             whole: true,
             checks: [
               {
-                say: "The page is still a tiny version of a big one",
+                say: "The phone still shows a page for a wide screen and shrinks it",
                 ok: (page) => page.fitsPhones,
               },
               {
-                say: "It fits, but with this line some phones don't let people zoom in anymore. Leave that part out",
+                say: "The page fits now, but this line also stops some phones from zooming in. People who need bigger text can't read it then",
                 ok: (page) => page.canZoom,
               },
             ],
           },
           hints: [
-            "Everything you need is in the task. The question is where each word goes",
-            "An element with two attributes. You've done that with img: a name, =, and a value in quotes",
-            'It starts with <meta name="viewport" and then comes content, with width=device-width as its value',
+            "The task has all the words you need. You only have to put them in one element, in the right order",
+            "The element has two attributes. You write them like the src and alt of an img: a name, =, and a value in quotes",
+            'Start with <meta name="viewport", then add content with width=device-width as its value, and close the tag with >',
           ],
         },
         {
           kind: "quiz",
-          title: "The wrong language",
+          title: "A page with the wrong language",
           question:
-            'A page is written in Indonesian, but on top of the file it says `lang="en"`. Who notices?',
+            'A page is written in Indonesian, but its `html` element says `lang="en"`. Who notices that?',
           options: [
-            "Nobody, because the words on the page are the same",
-            "The browser, which refuses to show the page",
-            "Someone who listens: an English voice reads the Indonesian words",
+            "Nobody, because the words on the page stay the same",
+            "Everyone, because the browser refuses to show the page",
+            "People with a screen reader, because an English voice reads the Indonesian words",
           ],
           answer: 2,
-          why: "Try to read Indonesian aloud with English rules, and it turns into nonsense. The browser also uses it, to offer a translation and to break words at the end of a line",
+          why: "A screen reader uses `lang` to choose a voice. An English voice reads Indonesian words with English sounds, and then they're hard to understand. For other people the page looks almost normal, but the browser also uses `lang`, for example to decide if it offers a translation",
         },
         {
           kind: "write",
-          title: "One line in Indonesian",
+          title: "Add a sentence in another language",
           prompt:
-            "The page is in English, but he greets everyone in Indonesian. Add a paragraph `Selamat datang` that says it's in another language. The code for Indonesian is `id`. Listen to it before and after",
+            "The page is in English, but Pak Tarno greets people in Indonesian. Add a paragraph `Selamat datang` below the heading, and make sure a screen reader reads only that paragraph with an Indonesian voice. The code for Indonesian is `id`",
           lang: "html",
           before: '<html lang="en">\n<body>\n<h1>Kites by Pak Tarno</h1>',
           after: "<p>Come and make your own kite</p>\n</body>\n</html>",
@@ -1074,7 +1075,7 @@ export const htmlBasic = defineLevel({
                 ok: (page) => /selamat datang/i.test(page.text()),
               },
               {
-                say: "The greeting is read with an English voice",
+                say: "A screen reader still reads the greeting with an English voice",
                 ok: (page) =>
                   page
                     .all("*")
@@ -1088,7 +1089,7 @@ export const htmlBasic = defineLevel({
                     ),
               },
               {
-                say: "Now the English sentence is read with an Indonesian voice too",
+                say: "The sentence in English is now read with an Indonesian voice too",
                 ok: (page) =>
                   page
                     .all("p")
@@ -1100,22 +1101,22 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "The language of the whole page is on the html element. A smaller element can have its own",
-            "It's the same attribute, on the paragraph",
-            "A p with lang set to id in its first tag",
+            "The html element sets the language of the whole page. An element inside it can have a language of its own",
+            "Use the same attribute as on the html element, but put it on the new paragraph",
+            "Write a p with lang set to id in its opening tag, and the greeting between the tags",
           ],
         },
       ],
     },
     {
       slug: "pick-and-paint",
-      title: "Pick and paint",
-      summary: "A selector finds elements, and a rule gives them their looks",
+      title: "Style elements with CSS",
+      summary: "Choose elements with a selector and change how they look",
       blocks: [
         {
           kind: "read",
-          title: "What it is, and how it looks",
-          body: "HTML says what things are. How they look is in a second file, in CSS. The page asks for it with a `link` in its head. The file has rules. A rule starts with a selector, which says what it's about: `p` is every paragraph on the page. Between `{` and `}` come lines: a property, a colon, a value and a semicolon.",
+          title: "A CSS rule changes how elements look",
+          body: "HTML says what each thing on the page is. How it looks is written in CSS, usually in a separate file. A `link` element in the `head` tells the browser which file that is.\n\nA CSS file has rules in it. A rule starts with a selector, which says which elements it's about. Between `{` and `}` you write what changes: a property, a colon, a value and a semicolon.\n\nIn the code below the selector is `p`, so the rule is about every paragraph. `color: navy` makes the text dark blue, and `text-align: center` puts it in the middle. The first line is a comment, a note for people. Browsers skip everything between `/*` and `*/`.",
           code: {
             lang: "css",
             src: '/* in the head: <link rel="stylesheet" href="style.css"> */\np {\n  color: navy;\n  text-align: center;\n}',
@@ -1123,9 +1124,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "The color of his paper",
+          title: "Color the names of the kites",
           prompt:
-            "Pak Tarno's favorite paper is dark red. Give the names of the kites, the `h2` headings, the `color` `darkred`. Write it once, for all of them",
+            "The names of the kites are `h2` headings. Give all of them the `color` `darkred` with one rule. The other text on the page keeps its color",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: SHOP, folded: true }],
@@ -1141,7 +1142,7 @@ export const htmlBasic = defineLevel({
                     .every((h) => page.css(h, "color") === "rgb(139, 0, 0)"),
               },
               {
-                say: "Other text turned dark red too. The rule should only be about the names of the kites",
+                say: "Other text turned dark red too. Only the names of the kites should change",
                 ok: (page) =>
                   page
                     .all("h1, p")
@@ -1150,15 +1151,15 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "First say what the rule is about, then say what changes",
-            "The rule in the reading step is about every p. What are the names of the kites?",
-            "h2, then {, then color with a colon, darkred and a semicolon, then }",
+            "A rule has two parts: first which elements it's about, and then what changes about them",
+            "The rule in the reading step is about every p. Which element are the names of the kites?",
+            "Write h2 and {, then color, a colon, darkred and a semicolon, and close the rule with }",
           ],
         },
         {
           kind: "read",
-          title: "Some, not all",
-          body: "What if only the prices should be green, and not every paragraph? Give those elements a `class` in the HTML, a name you make up. In CSS a class starts with a dot. So `.price` finds every element with the class price, whatever its tag is. Name it after what it is, not after how it looks, because looks change.",
+          title: "A class selects only some elements",
+          body: "The selector `p` is about every paragraph. If only the prices should be green, you need another way to select them. Give those elements a `class` in the HTML. That's an attribute with a name you make up, and you can use the same class on many elements.\n\nIn CSS you write a dot before the name of a class. So `.price` selects every element with the class `price`, whatever its tag is. In the code below, the comment shows such an element, and the rule makes its text green.\n\nChoose a name that says what the element is, like `price`, and not how it looks, like `green`. If the prices turn blue later, the name still fits.",
           code: {
             lang: "css",
             src: '/* finds <p class="price">$12</p> */\n.price {\n  color: green;\n}',
@@ -1166,9 +1167,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "Only the note",
+          title: "Style only the note",
           prompt:
-            "The last line of the page is a small note. It has the class `note`. Show it in italics, with `font-style` set to `italic`, and leave the other paragraphs alone",
+            "The last paragraph on the page is a note, and it has the class `note`. Give only that paragraph italic text, with the property `font-style` and the value `italic`",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: SHOP }],
@@ -1182,7 +1183,7 @@ export const htmlBasic = defineLevel({
                   page.css(page.one(".note"), "font-style") === "italic",
               },
               {
-                say: "Other text turned italic too. Pick only the note",
+                say: "Other text turned italic too. Only the note should change",
                 ok: (page) =>
                   page
                     .all("h1, h2, p:not(.note)")
@@ -1191,16 +1192,16 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "The note is a paragraph, but not every paragraph is a note",
-            "In the HTML the note has a class. How does CSS write a class?",
-            "The selector is .note with a dot, and in the rule comes font-style with italic",
+            "The note is a p, but there are other p elements on the page. What does only the note have?",
+            "In the HTML the note has a class. How do you write a class in CSS?",
+            "Use .note as the selector, with the dot, and set font-style to italic in the rule",
           ],
         },
         {
           kind: "write",
-          title: "Gray in the sun",
+          title: "Make the note easier to read",
           prompt:
-            "How far a text's color is from what's behind it is called contrast. It goes from 1 to 21, and small text needs at least 4.5. The note has 1.9, so in the sun it's gone. Its color `#bbb` is a gray between `#000`, which is black, and `#fff`, which is white. Give the note a gray that people can read. A later rule wins from the one above",
+            "The note is light gray on white, and in sunlight you can hardly read it. How much a text differs from its background is called contrast. It goes from 1 to 21, and small text needs at least 4.5. This note has 1.9. Its color `#bbb` is a gray between `#000`, which is black, and `#fff`, which is white. Add a second rule that gives the note a gray with enough contrast. When two rules with the same selector set the same property, the last one counts",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: SHOP, folded: true }],
@@ -1210,7 +1211,7 @@ export const htmlBasic = defineLevel({
             quiet: true,
             checks: [
               {
-                say: "The note still has the color it had",
+                say: "The note still has the same light gray color",
                 ok: (page) =>
                   page.css(page.one(".note"), "color") !== "rgb(187, 187, 187)",
               },
@@ -1219,42 +1220,42 @@ export const htmlBasic = defineLevel({
                 ok: (page) => page.contrast(page.one(".note")) >= 4.5,
               },
               {
-                say: "The other text got harder to read",
+                say: "Other text on the page got harder to read",
                 ok: (page) =>
                   page.all("h1, h2, p").every((p) => page.contrast(p) >= 4.5),
               },
             ],
           },
           hints: [
-            "Lighter gray is closer to white. Which way do you have to go?",
-            "Each sign goes from 0 to 9 and then from a to f. Lower is darker, and you can see it while you type",
-            "A rule for .note with a color like #555",
+            "The note is on a white background. Should its gray be closer to white or closer to black?",
+            "Each character after the # goes from 0 to 9 and then from a to f. The lower it is, the darker the gray",
+            "Write a rule for .note that sets color to a darker gray, for example #555",
           ],
         },
         {
           kind: "quiz",
-          title: "Red means sold out",
+          title: "Information that's only in a color",
           question:
-            "Kites that are sold out get their name in red. The others stay black. Under the list it says: red is sold out. What would you change?",
+            "The names of sold out kites are red, and the other names are black. Below the list it says that red means sold out. What would you change?",
           options: [
-            "Write Sold out next to the name. It can be red too",
+            "Write Sold out next to the name, which can still be red",
             "Use a brighter red, so nobody misses it",
-            "Nothing, the line under the list explains it",
+            "Nothing, because the line below the list explains it",
           ],
           answer: 0,
-          why: "About 1 in 12 men sees red and green differently, a screen reader normally says nothing about colors, and some people print the page. A color can help, but it can't be the only one that knows",
+          why: "About 1 in 12 men has trouble telling some colors apart, often red and green. A screen reader normally doesn't mention colors, and on a black and white print they're gone. The line below the list doesn't help those people, because they still can't tell which names are red. The words Sold out work for everyone",
         },
       ],
     },
     {
       slug: "sizes",
-      title: "Sizes people can change",
-      summary: "Let text grow for whoever needs it bigger",
+      title: "Text that people can make bigger",
+      summary: "Use sizes that follow the setting in someone's browser",
       blocks: [
         {
           kind: "read",
-          title: "Ask how big they want it",
-          body: "Browsers have a setting for how big text should be, and people with tired eyes use it. `rem` follows that: `1rem` is the size they picked, and `1.5rem` is half as big again. If they never picked one, it's 16px. A size in `px` is fixed. It stays the same, whatever they asked for.",
+          title: "rem follows the text size people chose",
+          body: "Every browser has a setting for the size of text. People who can't read small text well make it bigger. If nobody changed it, normal text is `16px`. A `px`, or pixel, is a small fixed unit.\n\nCSS also has the unit `rem`. `1rem` is the text size that's set in the browser. So `2.5rem` is normally 2.5 × 16 = 40 pixels. For someone who set the text to 24, it's 2.5 × 24 = 60. A size in `px` ignores the setting and stays the same for everyone.\n\nIn the code below, `font-size` is the size of the text. The heading is two and a half times the normal size, and the note is a bit smaller than normal. Both follow the setting.",
           code: {
             lang: "css",
             src: "h1 {\n  font-size: 2.5rem;\n}\n.note {\n  font-size: 0.875rem;\n}",
@@ -1262,9 +1263,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "It doesn't listen",
+          title: "Paragraphs that stay small",
           prompt:
-            "Press Bigger text above the page. The headings grow, but the paragraphs stay small: they have a fixed `font-size`. Make the paragraphs a little bigger than what people picked, so they grow along",
+            "Press Bigger text above the page. The headings grow, but the paragraphs don't, because their `font-size` is a fixed number of pixels. Add a rule that makes all paragraphs a little bigger than the text size people chose, so they grow along with it",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: SHOP, folded: true }],
@@ -1279,41 +1280,41 @@ export const htmlBasic = defineLevel({
                   page.all("p").every((p) => page.px(p, "font-size") > 16),
               },
               {
-                say: "Now they're much bigger than normal text. A little is enough",
+                say: "The paragraphs are much bigger than normal text now. A little bigger is enough",
                 ok: (page) =>
                   page.all("p").every((p) => page.px(p, "font-size") <= 24),
               },
               {
                 text: 2,
-                say: "Somebody set their text twice as big, and the paragraphs don't care",
+                say: "For someone who made the text in their browser twice as big, the paragraphs are still too small",
                 ok: (page) =>
                   page.all("p").every((p) => page.px(p, "font-size") > 32),
               },
             ],
           },
           hints: [
-            "Which kind of size asks people what they want?",
-            "1rem is exactly what they picked. A little bigger is a little more than 1",
-            "A rule for p with a font-size of 1.125rem or so",
+            "The paragraphs are set in px now. Which unit follows the setting of the browser?",
+            "1rem is exactly the size people chose. Which number is a little bigger than that?",
+            "Write a rule for p that sets font-size to about 1.125rem",
           ],
         },
         {
           kind: "quiz",
-          title: "The same for everybody",
+          title: "A designer who wants px everywhere",
           question:
-            "A designer says: use px everywhere. It's precise, and then the page is the same for everybody. What do you answer?",
+            "A designer says: use `px` for all text. It's exact, and the page is the same for everybody. What do you answer?",
           options: [
-            "Right, a rem is only a guess and a px is exact",
-            "That's the problem: also for people who asked for bigger text",
-            "Right, because people can still zoom",
+            "That's right, because a `rem` is only an estimate and a `px` is exact",
+            "That's the problem, because it's also the same for people who asked for bigger text",
+            "That's right, because people who want bigger text can zoom",
           ],
           answer: 1,
-          why: "A rem is just as exact, it only starts from the size somebody chose. Zooming works with px too, but then everything grows, also the pictures and the gaps",
+          why: "A `rem` is exact too. It's calculated from the size people chose, for example 1.5 × 20 = 30 pixels. Zooming does work with `px`, but it makes everything bigger, also the pictures and the space between things. Someone who only set bigger text would get nothing",
         },
         {
           kind: "read",
-          title: "Lines you can follow",
-          body: "Long lines are hard to read, because your eyes lose the way back. `ch` is as wide as one 0. Most letters are narrower, so in `max-width: 60ch` about 75 of them fit. Max means never wider, so on a phone it can still be less. `line-height: 1.5` gives every line one and a half times its size, and grows along.",
+          title: "Shorter lines with space between them",
+          body: "A long line of text is hard to read. At the end of it, your eyes have to find the start of the next line, and with long lines they often land on the wrong one.\n\n`max-width` sets how wide an element can get. On a small screen it can still be narrower. The unit `ch` is the width of the character 0. Most letters are narrower than that, so about 75 of them fit in `60ch`.\n\n`line-height` sets how high each line is. `1.5` means one and a half times the size of the text. Because it's a number without a unit, the lines get higher when the text gets bigger. The code below sets both for an `article`, an element for a story or a news item.",
           code: {
             lang: "css",
             src: "article {\n  max-width: 60ch;\n  line-height: 1.5;\n}",
@@ -1321,9 +1322,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "From edge to edge",
+          title: "Make the story easier to read",
           prompt:
-            "On a laptop, his story runs from edge to edge. Let `main` never get wider than about `60ch`, and give every line 1.5 times its size. Drag the screen to a phone too: nothing may stick out",
+            "On a laptop, the lines of this page run over the whole screen. Write a rule for `main`: it never gets wider than about `60ch`, and every line is 1.5 times as high as the text. Try the phone too, because nothing should stick out of the screen there",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: SHOP, folded: true }],
@@ -1338,20 +1339,20 @@ export const htmlBasic = defineLevel({
               },
               {
                 at: 800,
-                say: "The lines are still too long, or they got very short",
+                say: "On a laptop the lines are still too long, or they've become very short",
                 ok: (page) =>
                   page.box(page.one("main")).width < 660 &&
                   page.box(page.one("main")).width > 330,
               },
               {
-                say: "The lines are still close together",
+                say: "The lines are still too close together",
                 ok: (page) =>
                   page.px(page.one("p"), "line-height") >=
                   page.px(page.one("p"), "font-size") * 1.5 - 0.5,
               },
               {
                 text: 2,
-                say: "With bigger text, the lines run into each other",
+                say: "With bigger text, the lines overlap each other",
                 ok: (page) =>
                   page
                     .all("h1, p")
@@ -1365,22 +1366,22 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "Two lines in one rule: how wide it may get, and how high a line is",
-            "Never wider, but narrower is fine. Which property in the reading step says that?",
-            "A rule for main with max-width 60ch, and line-height 1.5 without a unit",
+            "You need two properties in one rule: one for how wide main can get, and one for how high the lines are",
+            "On a phone main has to be able to get narrower. Which property in the last reading step allows that?",
+            "Write a rule for main with max-width set to 60ch, and line-height set to 1.5 without a unit",
           ],
         },
       ],
     },
     {
       slug: "boxes",
-      title: "Every element is a box",
-      summary: "Find out which of two gaps is the wrong one",
+      title: "Padding, border and margin",
+      summary: "Put space inside an element or around it",
       blocks: [
         {
           kind: "read",
-          title: "Like a picture on a wall",
-          body: "Every element is a box, like a framed picture. The space between the picture and the frame is `padding`. The frame is the `border`. The empty wall between two frames is `margin`. The color of a box, its `background`, fills the padding too, and stops where the margin starts. So padding has the color of the box, and margin doesn't.",
+          title: "Every element is a box with space around it",
+          body: "The browser draws every element as a box. You can set three things around what's in it. `padding` is the space between the content and the edge of the box. `border` is a line along that edge. `margin` is the space outside the box, between it and other elements.\n\nIf the box has a `background`, a color, the padding gets that color too. The margin doesn't, because it's outside the box.\n\nIn the drawing, a picture in its frame is one element. The yellow edge around the picture is the padding, the frame is the border, and the wall between two frames is the margin. In the code, `2px solid gray` is a gray line of 2 pixels without gaps.",
           figure: "wall",
           code: {
             lang: "css",
@@ -1389,9 +1390,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "No room to breathe",
+          title: "Text that touches the edge of its card",
           prompt:
-            "Every kite has a yellow card, and the words are stuck to its edge. Give the words about `1rem` of space on all sides, in the color of the card",
+            "Every kite has a yellow card, and its text touches the edge. Give each card about `1rem` of space between the text and the edge, on all four sides. That space has to be yellow too",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: CARDS, folded: true }],
@@ -1401,12 +1402,12 @@ export const htmlBasic = defineLevel({
             quiet: true,
             checks: [
               {
-                say: "The words are still stuck to the edge of their card",
+                say: "The text still touches the edge of its card",
                 ok: (page) =>
                   page.all(".card").every((c) => page.room(c).left >= 8),
               },
               {
-                say: "There's space next to the words, but not above and below them",
+                say: "There's space to the left and right of the text, but not above and below it",
                 ok: (page) =>
                   page
                     .all(".card")
@@ -1424,16 +1425,16 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "Is the space inside the frame, or on the wall around it?",
-            "The space has the color of the card. Only one of the two kinds of space has that",
-            "A rule for .card with a padding of 1rem",
+            "Does the space belong inside the card, or outside it?",
+            "The space should have the color of the card. Which of the two kinds of space gets the background color?",
+            "Write a rule for .card that sets padding to 1rem",
           ],
         },
         {
           kind: "write",
-          title: "One big block",
+          title: "Cards that touch each other",
           prompt:
-            "Now the words have room, but the cards are stuck together and look like one. Put white space between them, and don't make the cards themselves any bigger",
+            "The text has space now, but the cards touch, so they look like one big card. Put white space between them. The cards themselves have to keep their size",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: CARDS, folded: true }],
@@ -1450,43 +1451,43 @@ export const htmlBasic = defineLevel({
                 },
               },
               {
-                say: "There's space now, but so little that they still look like one",
+                say: "There's space between the cards now, but so little that they still look like one",
                 ok: (page) => {
                   const [a, b, c] = page.all(".card")
                   return page.gap(a, b) >= 5 && page.gap(b, c) >= 5
                 },
               },
               {
-                say: "The cards got bigger. The space should be around them, not in them",
+                say: "The cards got bigger. The space should be outside them",
                 ok: (page) =>
                   page.all(".card").every((c) => page.room(c).top < 22),
               },
             ],
           },
           hints: [
-            "This space doesn't have the color of the cards",
-            "It's the wall between two frames",
-            "A rule for .card with a margin. margin-bottom is only the space below it",
+            "The space should be white, and the cards are yellow. So is it inside or outside the cards?",
+            "In the drawing, this is the wall between two frames",
+            "Write a rule for .card with a margin. With margin-bottom you only set the space below each card",
           ],
         },
         {
           kind: "quiz",
-          title: "The wrong gap",
+          title: "A margin on a button",
           question:
-            "A button says Order, and the word touches its edges. A teammate adds `margin: 1rem` to the button. What do you see?",
+            "A button says Order, and the word touches the edge of the button. A teammate adds `margin: 1rem` to the button. What do you see?",
           options: [
-            "The word gets space, because margin is space",
-            "The button moves away from what's around it, and the word still touches its edges",
-            "Nothing, because a button can't have a margin",
+            "There's space between the word and the edge of the button",
+            "The button moves away from the elements around it, and the word still touches the edge",
+            "Nothing changes, because a button can't have a margin",
           ],
           answer: 1,
-          why: "Margin is on the outside, so it pushes other things away. For space between the word and the edge it has to be padding. That also makes the button bigger, and easier to hit with a thumb",
+          why: "Margin is outside the box, so it only makes space between the button and other elements. Space between the word and the edge is padding. That also makes the button itself bigger, so it's easier to hit with a thumb",
         },
         {
           kind: "write",
-          title: "In the middle",
+          title: "Center the page on a laptop",
           prompt:
-            "On a laptop, `main` sticks to the left. Put it in the middle. A margin can be `auto`: then it takes what's left, and two of them share it fairly. `margin-inline` is the space on the left and the right",
+            "On a laptop, `main` is at the left of the screen. Put it in the middle, with the same space on both sides. `margin-inline` sets the margin on the left and the right. If its value is `auto`, the browser divides the space that's left equally between the two sides",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: CARDS, folded: true }],
@@ -1499,7 +1500,7 @@ export const htmlBasic = defineLevel({
             checks: [
               {
                 at: 800,
-                say: "The page isn't in the middle: one side has more space than the other",
+                say: "The page isn't in the middle, because one side has more space than the other",
                 ok: (page) => {
                   const { left, right } = page.box(page.one("main"))
                   return (
@@ -1513,29 +1514,28 @@ export const htmlBasic = defineLevel({
               },
               {
                 at: 320,
-                say: "On a phone it lost its room",
+                say: "On a phone the page became too narrow",
                 ok: (page) => page.box(page.one("main")).width > 270,
               },
             ],
           },
           hints: [
-            "The space left and right should always be the same, on every screen",
-            "A number would only be right on one screen. What takes whatever is left?",
-            "A rule for main with margin-inline set to auto",
+            "The space on the left and on the right has to be the same on every screen, wide or narrow",
+            "A fixed margin is only right for one width. Which value lets the browser work it out?",
+            "Write a rule for main that sets margin-inline to auto",
           ],
         },
       ],
     },
     {
       slug: "in-a-row",
-      title: "In a row",
-      summary:
-        "Put a name on the left, a menu on the right, and survive a phone",
+      title: "Put elements in a row with flex",
+      summary: "Make a menu, a header and buttons that also fit a phone",
       blocks: [
         {
           kind: "read",
-          title: "The box around them decides",
-          body: "Most elements, like headings, paragraphs and lists, take a whole line for themselves. Want them in a row? Tell the box around them: `display: flex`. Everything directly in it becomes part of one row. `gap` is the space between them, and `justify-content` says what happens with space that's left.",
+          title: "Flex puts everything in a box in a row",
+          body: "Headings, paragraphs and lists normally go below each other, because each of them takes up a whole line. To put elements next to each other, you add `display: flex` to the element around them.\n\nFlex works on the elements directly inside that box. If a `div` has three buttons in it, you set flex on the `div`, and the three buttons go in a row. Elements inside a button don't move.\n\nTwo more properties say where the space goes. `gap` is the space between the elements. `justify-content` says what happens with the space that's left in the row. In the code below that's `center`, so the buttons are in the middle, with `1rem` between them.",
           code: {
             lang: "css",
             src: ".buttons {\n  display: flex;\n  gap: 1rem;\n  justify-content: center;\n}",
@@ -1543,9 +1543,9 @@ export const htmlBasic = defineLevel({
         },
         {
           kind: "write",
-          title: "The menu lies down",
+          title: "Put the links of a menu in a row",
           prompt:
-            "The links of the menu are below each other. Put them in a row, with about `1rem` between them",
+            "The three links of the menu are below each other. Put them next to each other, with about `1rem` of space between them. The given rule only removes the dots in front of the links",
           lang: "html",
           file: "style.css",
           files: [
@@ -1563,46 +1563,46 @@ export const htmlBasic = defineLevel({
                 ok: (page) => page.row(page.role("link")),
               },
               {
-                say: "They're in a row, but so close together that a thumb hits two at once",
+                say: "The links are in a row, but so close together that people press the wrong one with their thumb",
                 ok: (page) => {
                   const [a, b, c] = page.role("link")
                   return page.gap(a, b) >= 10 && page.gap(b, c) >= 10
                 },
               },
               {
-                say: "A menu that's wider than a phone doesn't help anyone",
+                say: "The menu is wider than a phone now, so part of it is off the screen",
                 ok: (page) => page.fits(),
               },
             ],
           },
           hints: [
-            "Who decides how the links stand: the links, or the box around them?",
-            "Each link is in an li. Which element has all the li elements directly in it?",
-            "A rule for .menu with display flex, and a gap of 1rem",
+            "Do you set this on the links themselves, or on the element around them?",
+            "Look at the HTML. Every link is inside an li. Which element has all three li elements directly inside it?",
+            "Write a rule for .menu with display set to flex, and a gap of 1rem",
           ],
         },
         {
           kind: "quiz",
-          title: "Nothing moved",
+          title: "Three cards that don't move",
           question:
-            "Three cards are in a `div` with the class `cards`. Somebody wants them in a row and writes this. Nothing moves. Why?",
+            "Three cards, each with the class `card`, are inside a `div` with the class `cards`. Somebody wants the cards in a row and writes this rule. The cards don't move. Why not?",
           code: {
             lang: "css",
             src: ".card {\n  display: flex;\n}",
           },
           options: [
-            "Flex only works in a nav",
-            "It also needs a gap, or they stay where they are",
-            "It's about what's inside each card. The box around the cards has to say it",
+            "Flex only works inside a `nav`",
+            "Without a `gap`, elements don't go in a row",
+            "The rule is for what's inside each card, and not for the box around the cards",
           ],
           answer: 2,
-          why: "Flex works one level down: it puts the children of a box in a row. Each card now has its own words in a row, and the cards are where they were",
+          why: "Flex puts the elements directly inside a box in a row. Here the box is a single card, so its own content goes in a row and the card stays where it is. The rule should be for `.cards`, because the three cards are directly inside that. `gap` only adds space, so the row works without it too",
         },
         {
           kind: "write",
-          title: "Name left, menu right",
+          title: "A header with a name and a menu",
           prompt:
-            "On top comes the name of the shop on the left, and the menu on the right. With `space-between`, all the space that's left goes between them. The name is bigger, so line up their middles: `align-items` says how high things in a row stand, and `center` is the middle",
+            "Put the name of the shop at the left of the header, and the menu at the right in the same row. For `justify-content`, the value `space-between` puts all the space that's left between the elements. The name has bigger letters than the menu, so line up the middle of both. For that there's `align-items`, which says how high the elements in a row are, and it can be `center` too",
           lang: "html",
           file: "style.css",
           files: [
@@ -1628,7 +1628,7 @@ export const htmlBasic = defineLevel({
                   page.box(page.one(".name")).left < 30,
               },
               {
-                say: "The name and the menu don't line up in the middle. One stands higher than the other",
+                say: "The middle of the name and the middle of the menu aren't at the same height",
                 ok: (page) => {
                   // The words, because a box can be higher than what's in it.
                   const [a, b] = [".name", "nav a"].map((sel) => {
@@ -1648,16 +1648,16 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "It's one box with two things in it. The box decides everything here",
-            "You need three lines: one for the row, one for the space that's left, one for how high they stand",
-            "A rule for .top with display flex, justify-content space-between and align-items center",
+            "The name and the menu are directly inside one element. You set everything on that element",
+            "You need three properties: one for the row, one for the space that's left, and one for the height",
+            "Write a rule for .top with display flex, justify-content space-between and align-items center",
           ],
         },
         {
           kind: "write",
-          title: "Six colors of paper",
+          title: "Six buttons that don't fit a phone",
           prompt:
-            "People can pick a color of paper. The six buttons are in a row already, and on a phone they stick out. Let the ones that don't fit go to a next line. `flex-wrap` can be `wrap`, and without it, it's `nowrap`. Give them about `0.75rem` of space too, also between two lines. Try it with bigger text",
+            "People choose a color of paper with one of these six buttons. On a laptop they fit in one row, but on a phone some are off the screen. Make the buttons that don't fit go to the next line. The property `flex-wrap` decides that. It's `nowrap` when you don't write it, and it can be `wrap`. Also put about `0.75rem` of space between the buttons, and between the lines. Try it with bigger text too",
           lang: "html",
           file: "style.css",
           files: [
@@ -1676,11 +1676,11 @@ export const htmlBasic = defineLevel({
             checks: [
               {
                 at: 800,
-                say: "On a laptop there's room for all six in one row",
+                say: "On a laptop all six buttons fit in one row, but now they're on more than one line",
                 ok: (page) => page.row(page.role("button")),
               },
               {
-                say: "Some colors stick out of the screen, so people don't see them",
+                say: "On a phone some buttons are off the screen, so people don't see those colors",
                 ok: (page) =>
                   page.fits() &&
                   page
@@ -1688,7 +1688,7 @@ export const htmlBasic = defineLevel({
                     .every((b) => page.box(b).right <= page.width),
               },
               {
-                say: "The buttons almost touch each other. Give them about 0.75rem of space, also between two lines",
+                say: "The buttons are too close together. They need about 0.75rem of space, also between two lines",
                 ok: (page) => {
                   const all = page.role("button")
                   return all.every((a, i) =>
@@ -1699,55 +1699,55 @@ export const htmlBasic = defineLevel({
               {
                 at: 320,
                 text: 2,
-                say: "With bigger text, some colors stick out again",
+                say: "With bigger text, some buttons are off the screen again",
                 ok: (page) => page.fits(),
               },
             ],
           },
           hints: [
-            "The row is there already. Say what happens when it's full",
-            "It takes two lines: one for going to a next line, and one for the space",
-            "A rule for .colors with flex-wrap wrap and a gap",
+            "The buttons are in a row already. You only have to say what happens when the row is full",
+            "You need two properties: one that lets buttons go to the next line, and one for the space",
+            "Write a rule for .colors with flex-wrap set to wrap, and a gap of 0.75rem",
           ],
         },
       ],
     },
     {
       slug: "checkpoint-basic",
-      title: "The bicycle doctor",
-      summary: "Build a page that all of Nisa's neighbors can use",
+      title: "A page for a bicycle repair shop",
+      summary: "Build a small page that all of Nisa's customers can use",
       checkpoint: true,
       blocks: [
         {
           kind: "read",
-          title: "Nisa needs a page",
-          body: "Nisa repairs bicycles in a garage behind the station. Neighbors keep asking the same things: what does it cost, and can you call me when it's done? She wants one small page that answers them. Her best customer is Budi. He's blind, and his phone reads everything aloud. Most of the others look at it on the street, on a small phone in the sun.",
+          title: "What Nisa needs",
+          body: "Nisa repairs bicycles in a garage behind the station. She calls it Bicycle doctor. Her customers keep asking the same two things: what does a repair cost, and can you call me when it's done? She wants a small page that answers both.\n\nHer best customer is Budi. He's blind, and his phone reads pages aloud. Most of the others open the page on the street, on a small phone in the sun. Some of them have set their text bigger.\n\nIn this checkpoint you make the page with the prices, then the form where people leave their phone number, and then you style a card and two buttons.",
         },
         {
           kind: "write",
-          title: "What does it cost",
+          title: "Make the page with the prices",
           prompt:
-            "Start with an empty page. The heading that names it is `Bicycle doctor`. Below that is a part called `Prices`, with a list of two: `Flat tire, $5` and `New brakes, $12`. Budi wants to jump straight to the part he came for, past everything that may come above it later",
+            "The page is still empty. Its main heading is `Bicycle doctor`. Below that comes a part with the heading `Prices`, and in it a list with two items: `Flat tire, $5` and `New brakes, $12`. Later there will be a menu above all this, and Budi wants to skip it. So put everything in the area his screen reader can jump to",
           lang: "html",
           solution:
             "<main>\n  <h1>Bicycle doctor</h1>\n  <h2>Prices</h2>\n  <ul>\n    <li>Flat tire, $5</li>\n    <li>New brakes, $12</li>\n  </ul>\n</main>",
           look: {
             checks: [
               {
-                say: "Budi hears no heading that names the page Bicycle doctor",
+                say: "Budi doesn't hear a main heading that says Bicycle doctor",
                 ok: (page) =>
                   page.role("heading", /^bicycle doctor$/i).length === 1 &&
                   page.level(page.role("heading", /^bicycle doctor$/i)[0]) ===
                     1,
               },
               {
-                say: "Budi jumps from heading to heading, and Prices isn't there as a part of the page",
+                say: "Budi jumps from heading to heading, but he doesn't find Prices as a part of the page",
                 ok: (page) =>
                   page.role("heading", /^prices$/i).length === 1 &&
                   page.level(page.role("heading", /^prices$/i)[0]) === 2,
               },
               {
-                say: "Budi doesn't hear a list with two things on it",
+                say: "Budi doesn't hear a list with the two prices as its items",
                 ok: (page) => {
                   const items = page.role("listitem").map((i) => page.text(i))
                   return (
@@ -1759,7 +1759,7 @@ export const htmlBasic = defineLevel({
                 },
               },
               {
-                say: "Budi can't jump straight to the prices: they're not in a main part",
+                say: "Budi can't jump straight to the prices, because they aren't in the main part of the page",
                 ok: (page) =>
                   page.role("main").length === 1 &&
                   page.role("heading", /^prices$/i, page.role("main")[0])
@@ -1768,7 +1768,7 @@ export const htmlBasic = defineLevel({
                     1,
               },
               {
-                say: "The order is off. First comes the name of the page, then Prices, then the list",
+                say: "The order isn't right. First comes the name of the page, then Prices, and then the list",
                 ok: (page) => {
                   const [name, prices] = page.role("heading")
                   return (
@@ -1780,16 +1780,16 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "Four kinds of elements: an area around it all, two headings of different levels, and a list",
-            "Listen to your own page. Does it say everything a neighbor would want to know?",
-            "main around it all, then h1, h2 and a ul with two li elements",
+            "You need an area around everything, two headings on different levels, and a list",
+            "Read what the screen reader says. Do you hear the main part, the level of both headings and the number of items?",
+            "Open main. Write an h1, an h2 and a ul with two li elements in it, and close main",
           ],
         },
         {
           kind: "write",
-          title: "Call me when it's done",
+          title: "Ask for a phone number",
           prompt:
-            "Now people leave their number. The field is called `Phone number`, a phone shows its number keys for it, and the browser can fill it in. Then comes something to press that says `Call me`, and the number has to be sent along",
+            "People leave their number, so Nisa can call them when the bicycle is ready. Inside the form, add a field with the label `Phone number`. On a phone it shows number keys, and the browser can fill it in. Below it comes a button that says `Call me`. When someone presses it, the number has to be sent",
           lang: "html",
           before: "<h2>Is my bicycle ready?</h2>\n<form>",
           after: "</form>",
@@ -1802,22 +1802,22 @@ export const htmlBasic = defineLevel({
                 ok: (page) => page.all("input:not([type=submit])").length > 0,
               },
               {
-                say: "A phone number isn't an amount: with this type it loses the 0 in front",
+                say: "This field is made for amounts, so the 0 at the start of a phone number can get lost",
                 ok: (page) => page.role("spinbutton").length === 0,
               },
               {
-                say: "There should be one field to type in",
+                say: "There should be exactly one field to type in",
                 ok: (page) => page.role("textbox").length === 1,
               },
               {
-                say: "The field has no label that says Phone number and stays there while people type",
+                say: "The field has no label Phone number that stays visible while people type",
                 ok: (page) =>
                   /^phone number\s*[:*]?$/i.test(
                     page.label(page.role("textbox")[0])
                   ),
               },
               {
-                say: "A phone shows letters here, and people need numbers",
+                say: "On a phone this field shows a keyboard with letters, and people only need numbers",
                 ok: (page) =>
                   (page.role("textbox")[0] as HTMLInputElement).type ===
                     "tel" ||
@@ -1826,18 +1826,18 @@ export const htmlBasic = defineLevel({
                   ),
               },
               {
-                say: "The browser knows their number, but this field doesn't ask for it",
+                say: "The browser can't fill in the number, because the field doesn't say what it wants",
                 ok: (page) =>
                   /\btel(?:-national)?$/i.test(
                     page.role("textbox")[0].getAttribute("autocomplete") ?? ""
                   ),
               },
               {
-                say: "The number is left behind when the form is sent, because nothing says what it's called",
+                say: "The number isn't sent along with the form, because this field has no name to send it with",
                 ok: (page) => !!page.role("textbox")[0].getAttribute("name"),
               },
               {
-                say: "Budi hears nothing he can press that says Call me, or he can't get to it",
+                say: "Budi can't find a button that says Call me, or he can't get to it",
                 ok: (page) =>
                   page
                     .role("button", /call me/i)
@@ -1849,16 +1849,16 @@ export const htmlBasic = defineLevel({
             ],
           },
           hints: [
-            "Three elements: the words, the field, and something that does something",
-            "A phone number has its own type. The same word also tells the browser what to fill in",
-            "A label with for, an input with id, name, type tel and autocomplete tel, and a button",
+            "You need three elements: one for the words, one to type in, and one to press",
+            "The field needs attributes for the keyboard, for filling in and for sending. A phone number has a type of its own",
+            "Write a label with for, an input with id, name, type tel and autocomplete tel, and then a button",
           ],
         },
         {
           kind: "write",
-          title: "On the street",
+          title: "Style the card and the buttons",
           prompt:
-            "Now the looks. The words on the card are too light for the sun and touch its edge. Give them more contrast, and space on all sides. The two buttons go next to each other when they fit, and below each other when they don't, with space between them. Everything follows the text size people picked",
+            "The card's text is too light to read in the sun, and it touches the edge. Give it a contrast of at least 4.5, and space on all four sides. Its size has to follow the text size people chose. The two buttons should be next to each other when they fit, and below each other when they don't, with space between them. Nothing should stick out of a phone, also with bigger text",
           lang: "html",
           file: "style.css",
           files: [
@@ -1875,11 +1875,11 @@ export const htmlBasic = defineLevel({
             widths: [320, 800],
             checks: [
               {
-                say: "The words on the card are still hard to read. Their contrast is under 4.5",
+                say: "The text on the card is still hard to read. Its contrast is under 4.5",
                 ok: (page) => page.contrast(page.one(".card")) >= 4.5,
               },
               {
-                say: "The words on the card still touch its edge",
+                say: "The text on the card still touches the edge",
                 ok: (page) => {
                   const { left, top, bottom } = page.room(page.one(".card"))
                   return left >= 8 && top >= 8 && bottom >= 8
@@ -1887,7 +1887,7 @@ export const htmlBasic = defineLevel({
               },
               {
                 at: 800,
-                say: "On a laptop the two buttons fit next to each other",
+                say: "On a laptop there's room for the two buttons next to each other, but they aren't",
                 ok: (page) => page.row(page.role("button")),
               },
               {
@@ -1903,7 +1903,7 @@ export const htmlBasic = defineLevel({
               },
               {
                 text: 2,
-                say: "Somebody set their text twice as big, and the card stays small",
+                say: "For someone who made the text in their browser twice as big, the text on the card stays small",
                 ok: (page) => page.px(page.one(".card"), "font-size") >= 28,
               },
               {
@@ -1915,22 +1915,22 @@ export const htmlBasic = defineLevel({
               {
                 at: 320,
                 text: 2,
-                say: "With bigger text on a small phone, the two buttons squeeze each other. When they don't fit, one should go below the other",
+                say: "On a small phone with bigger text, the two buttons get squeezed. When they don't fit, one should go below the other",
                 ok: (page) => page.column(page.role("button")),
               },
             ],
           },
           hints: [
-            "Two rules: one for the card, and one for the box around the buttons",
-            "For the card, think of color, size and space inside. For the buttons: a row, and what happens when it's full",
+            "You need two rules: one for the card, and one for the element around the two buttons",
+            "The card needs another color, another unit for its text size, and space inside. The buttons need a row, and a way to go to the next line",
             "Give .card a dark color, a font-size in rem and padding. Give .buttons display flex, flex-wrap wrap and a gap",
           ],
         },
         {
           kind: "essay",
-          title: "It looks right",
+          title: "Explain what Budi hears",
           question:
-            "Nisa's nephew also made a version. He says: mine looks exactly the same. The name of the page is a div with big letters. The photo of the garage has no alt. The phone field has no label, only a placeholder. Explain to him what Budi hears, and what he should change.",
+            "Nisa's nephew made a version of the page too, and he says it looks exactly the same as yours. These are three lines from it. Explain to him what Budi hears at each line, and what he should change.",
           code: {
             lang: "html",
             src: '<div class="big">Bicycle doctor</div>\n<img src="garage.jpg">\n<input placeholder="Phone number">',
@@ -1941,7 +1941,7 @@ export const htmlBasic = defineLevel({
             "A placeholder disappears once you type and isn't a real label, even though Budi may hear it: the field needs a label with for and id",
           ],
           sample:
-            "Budi can't see that the letters are big. He hears Bicycle doctor as ordinary text and never lands on it when he jumps between headings, so make it an h1. At the photo his phone says something like garage.jpg. Give it an alt that says how to recognize the garage. He may hear the words in the phone field, but they're gone once somebody types, so nobody can check what it was for. Give it a label that belongs to it, with for and id. It'll look the same, and it'll work for everyone.",
+            "Budi can't see that the first line has big letters. His phone reads Bicycle doctor as ordinary text, and he never gets there when he jumps between headings. Make it an h1. The photo has no alt, so his phone may read the name of the file, garage.jpg. Give it an alt that says what the photo shows. The words in the phone field may be read to him, but they disappear once somebody types, so nobody can check what the field was for. Give it a label, connected with for and id. The page can look the same, and then Budi can use it too.",
         },
       ],
     },

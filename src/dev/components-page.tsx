@@ -49,6 +49,7 @@ import {
 } from "@/components/ui/tooltip"
 import { en } from "@/i18n/en"
 import { buildLessons } from "@/lessons/all"
+import { loadSteps, stepsOf } from "@/lessons/text"
 import type { Block, SortBlock as Sort } from "@/lessons/types"
 import { setLoadKit } from "@/lib/load"
 import { loadKit } from "@/lib/load-kit"
@@ -58,12 +59,17 @@ import { LessonPreview } from "./lesson-preview"
 // A lesson brings this along by itself.
 setLoadKit(loadKit)
 
+await loadSteps("en", "javascript", "loops")
+
 const kindLabel = en.player.kinds
 const allBlocks = buildLessons().paths.flatMap((p) =>
   p.levels.flatMap((v) => v.lessons.flatMap((l) => l.blocks))
 )
 const firstOfKind = Object.keys(kindLabel).flatMap((kind) => {
-  const block = allBlocks.find((b) => b.kind === kind)
+  // A trace step only has its run once it's built.
+  const from =
+    kind === "trace" ? stepsOf("en", "javascript", "loops", "js")! : allBlocks
+  const block = from.find((b) => b.kind === kind)
   return block ? [block] : []
 })
 const quiz = allBlocks.find(

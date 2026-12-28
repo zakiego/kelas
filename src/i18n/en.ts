@@ -219,6 +219,8 @@ export const en = {
       "token-lab": "Try it",
       quiz: "Check",
       sort: "Sort it",
+      trace: "Be the computer",
+      order: "Put it in order",
       load: "Try it out",
       essay: "Explain it",
       code: "Write code",
@@ -231,14 +233,16 @@ export const en = {
   quiz: { tryAnother: "Try another" },
 
   sort: {
-    pick: "Pick a group for the raised card",
-    move: "Press a card to move it",
+    pick: "Drag a card into a group, or press a group for the raised card",
+    move: "Drag a card to move it, or press it",
+    takeOut: "Take it out of its group",
     count: (right: number, total: number) => `${right} of ${total} are right.`,
     doubt: "Move the ones you doubt",
     again: "Sort the others again",
     all: (total: number) => `All ${total} are right`,
     // Only spoken by screen readers.
     put: (group: string) => `Put in ${group}.`,
+    out: "Taken out of its group.",
     next: (card: string) => `Next: ${card}`,
     allSorted: "All sorted, now check",
     sameAgain: "The same as your last check, so move another one",
@@ -247,6 +251,56 @@ export const en = {
     raised: "raised",
     isRight: "right",
     isWrong: "wrong",
+  },
+
+  order: {
+    how: "Drag the cards, or press one and move it with the arrows",
+    run: "Run it",
+    running: "Running",
+    up: "Move up",
+    down: "Move down",
+    unused: "Not needed",
+    unusedHow: "Move what doesn't belong down here",
+    missing: "It stops here. A step it needs isn't in the list",
+    works: "This order works",
+    notYet: "This order doesn't work yet",
+    prints: "It prints",
+    should: "It should print",
+    nothing: "nothing",
+    said: "What Git says",
+    // Only spoken by screen readers.
+    place: (n: number, total: number) => `place ${n} of ${total}`,
+    moved: (text: string, place: string) => `${text}, ${place}`,
+    raised: "raised, move it with the up and down keys",
+    fine: "works",
+    fails: "goes wrong here",
+  },
+
+  trace: {
+    start: "Run it",
+    again: "Run it again",
+    values: "Values now",
+    output: "Output",
+    after: "After this line",
+    prints: "This line prints",
+    round: (n: number) => `Round ${n}`,
+    not: (typed: string) => `Not ${typed}.`,
+    needsQuotes: "This is text, so it has quotes around it",
+    noQuotes: "This is a number, so it has no quotes",
+    show: "Show the value",
+    right: (value: string) => `Right, ${value}`,
+    was: (value: string) => `It's ${value}`,
+    // The values someone got at the first try.
+    first: (right: number, total: number) =>
+      right === total
+        ? `All ${total} right at the first try`
+        : `${right} of ${total} right at the first try`,
+    missed: "The marked lines are the ones to look at again",
+    // Only spoken by screen readers.
+    line: (n: number, code: string) => `Line ${n}: ${code}`,
+    none: "no value",
+    old: (values: string) => `before that ${values}`,
+    missedLine: "missed at the first try",
   },
 
   editor: {

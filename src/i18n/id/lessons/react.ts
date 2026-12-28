@@ -4,682 +4,690 @@ import { intermediate } from "./react-intermediate"
 
 export const react: LessonTexts["paths"]["react"] = {
   title: "Belajar React",
-  summary: "Buat layar yang berubah saat orang memakainya",
+  summary: "Buat halaman web dari component yang berubah saat orang memakainya",
   levels: {
     basic: {
-      goal: "membuat aplikasi daftar kecil yang bisa ditambah, dicentang dan disaring, juga lewat keyboard",
+      goal: "membuat aplikasi daftar kecil yang isinya bisa ditambah, dicentang, dan disaring, juga cuma lewat keyboard",
       needs:
-        "JavaScript Menengah sampai Bongkar isinya, HTML dan CSS Dasar sampai Tiap kolom punya label",
+        "JavaScript Menengah sampai Mengambil field dari object, HTML dan CSS Dasar sampai Formulir dengan label di setiap kolom",
     },
     intermediate: {
-      goal: "memuat data dan menyusun aplikasi yang tidak pernah menampilkan layar yang basi atau mustahil",
+      goal: "membuat aplikasi yang memuat data dari server dan selalu menampilkan keadaan yang benar, juga kalau server-nya lambat atau gagal",
       needs: "React Dasar, JavaScript Menengah",
     },
     advanced: {
-      goal: "mencari tahu kenapa sebuah layar lambat, dan memilih perbaikan yang paling murah",
+      goal: "mencari tahu kenapa sebuah layar lambat, dan memilih perbaikan yang mengubah paling sedikit",
       needs: "React Menengah",
     },
   },
   lessons: {
     components: {
-      title: "Layar itu function",
-      summary: "Kembalikan apa yang harus ada di halaman",
+      title: "Component mengembalikan isi layar",
+      summary:
+        "Menulis function yang mengembalikan JSX berisi nilai dari JavaScript",
       blocks: [
         {
-          title: "Tinta sama, cap sama",
-          body: "Component React itu function yang mengembalikan apa yang harus ada di layar. Mirip stempel: tinta yang sama selalu memberi cap yang sama. Yang dikembalikan mirip HTML dan namanya JSX. Kurung kurawal adalah jendela ke JavaScript, untuk nama, angka atau satu hitungan utuh.",
+          title: "Component adalah function yang mengembalikan JSX",
+          body: "React adalah library JavaScript untuk membuat halaman dari component. Component itu function yang mengembalikan apa yang harus ada di layar. Yang dikembalikan mirip HTML, tapi ditulis langsung di JavaScript. Namanya JSX.\n\nTeks di antara tag tampil apa adanya. Di dalam kurung kurawal kamu bisa menulis nilai atau hitungan JavaScript, dan hasilnya yang muncul di halaman.\n\nDi kode ini, `Welcome` adalah component. Function itu mengembalikan `h1` dengan kata Hi dan nilai dari `name`, jadi halamannya menampilkan: Hi, Ana. Cara memakainya, tulis namanya seperti tag: `<Welcome />`. Garis miringnya berarti tidak ada isi di dalamnya. React lalu memanggil function itu dan menaruh hasilnya di halaman. Proses ini namanya render.",
           code: 'function Welcome() {\n  const name = "Ana"\n  return <h1>Hi, {name}</h1>\n}\n\n// Di halaman, <Welcome /> sekarang jadi heading: Hi, Ana',
         },
         {
-          title: "Papan nama toko",
+          title: "Tampilkan nama toko",
           prompt:
-            "Semua halaman toko dimulai dengan `<Sign />`. Buat dia mengembalikan sebuah `h1` berisi `Welcome to`, lalu nama di `shop`",
+            "Semua halaman toko dimulai dengan `<Sign />`, tapi `Sign` belum mengembalikan apa-apa. Buat supaya mengembalikan sebuah `h1` berisi `Welcome to`, lalu nama di `shop`",
           cases: ["tokonya bernama Toko Budi"],
           hints: [
-            "Function-nya jalan, tapi belum mengembalikan apa-apa",
+            "Function-nya jalan, tapi belum mengembalikan apa-apa, jadi tidak ada yang muncul di halaman",
             "Welcome di langkah bacaan bentuknya sama. Kata-katanya ada di antara tag, dan namanya datang dari variabel",
-            "return sebuah h1 berisi kata Welcome to, lalu shop di dalam kurung kurawal",
+            "Return sebuah h1 berisi kata Welcome to, lalu shop di dalam kurung kurawal",
           ],
         },
         {
-          title: "Biar dia yang menghitung",
+          title: "Tampilkan harga semua tehnya",
           prompt:
-            "Kembalikan sebuah paragraf, `p`, berisi `Total:` lalu harga semua tehnya. Harga dan jumlahnya bisa berubah, jadi biarkan component-nya yang menghitung",
+            "Seseorang membeli teh. Satu teh harganya `price`, dan yang dibeli sebanyak `count`. Kembalikan sebuah `p` berisi `Total:` lalu harga semua tehnya. Harga dan jumlahnya bisa berubah, jadi biarkan component-nya yang menghitung",
           cases: ["ada yang beli 4 dengan harga 5"],
           hints: [
-            "Di luar kurung kurawal semuanya cuma teks, hitungan juga",
-            "Kurung kurawal muat satu hitungan utuh, bukan cuma satu nama",
-            "return sebuah p berisi Total: lalu price dikali count di dalam kurung kurawal",
+            "Di luar kurung kurawal semuanya teks biasa. Hitungan yang ditulis di sana juga tampil sebagai teks",
+            "Kurung kurawal bisa berisi satu hitungan utuh, bukan cuma nama variabel",
+            "Return sebuah p berisi Total: lalu price dikali count di dalam kurung kurawal",
           ],
         },
         {
-          title: "Dua sekaligus",
+          title: "Dua elemen setelah satu return",
           question: "Apa yang ditaruh component ini di halaman?",
           options: [
             "Keduanya, yang satu di bawah yang lain",
-            "Cuma Ready, karena dia yang terakhir",
-            "Tidak ada. Kodenya bahkan tidak jalan",
+            "Cuma Ready, karena itu yang terakhir",
+            "Tidak ada, karena kodenya bahkan tidak jalan",
           ],
-          why: "return menyerahkan satu hal, dan ini dua hal yang berjejer. Taruh di dalam satu induk, atau di antara <> dan </>. Itu namanya fragment: dia menyatukan isinya dan tidak menambah apa-apa ke halaman",
+          why: "`return` cuma bisa mengembalikan satu elemen, padahal di sini ada dua yang bersebelahan. Jadi ini syntax error, dan tidak ada yang jalan. Taruh keduanya di dalam satu elemen induk, atau di antara `<>` dan `</>`. Itu namanya fragment: isinya jadi satu kelompok, dan tidak ada elemen tambahan di halaman",
         },
         {
-          title: "Satukan mereka",
+          title: "Kembalikan dua elemen tanpa div",
           prompt:
-            "Kembalikan sebuah `h2` berisi `Order` dan nomornya, lalu di bawahnya sebuah `p` berisi statusnya. Jangan bungkus dengan `div`, karena halamannya tidak butuh kotak itu",
+            "Kembalikan sebuah `h2` berisi `Order` lalu `number`, dan di bawahnya sebuah `p` berisi `status`. Jangan bungkus dengan `div`, karena halamannya tidak butuh elemen tambahan itu",
           cases: ["pesanan 12 sedang di jalan"],
           hints: [
-            "Kamu butuh dua tag, sedangkan return cuma menerima satu hal",
-            "Jawaban soal sebelumnya menyebut apa yang menyatukan tanpa menambah kotak",
-            "return ( lalu <>, h2-nya, p-nya, </> dan )",
+            "Kamu butuh dua elemen, padahal return cuma menerima satu",
+            "Jawaban soal sebelumnya menyebut cara mengelompokkan elemen tanpa menambah elemen baru di halaman",
+            "Tulis return dan kurung buka. Lalu <>, h2-nya, p-nya, dan </>, kemudian kurung tutup",
           ],
         },
         {
-          title: "Huruf kecil",
+          title: "Nama component dengan huruf kecil",
           question:
-            "Ada yang menulis `<sign />`, bukan `<Sign />`. Apa yang dia lihat?",
+            "Seseorang menulis `<sign />`, bukan `<Sign />`. Apa yang terlihat di halaman?",
           options: [
-            "Papan nama yang sama, karena besar kecil huruf tidak berpengaruh di tag",
-            "Tidak ada. React menaruh tag kosong bernama sign di halaman",
+            "Papan nama yang sama, karena huruf besar tidak berpengaruh di tag",
+            "Tidak ada, karena React menaruh elemen kosong bernama sign di halaman",
             "Error bahwa sign belum dibuat",
           ],
-          why: "Huruf pertamanya memberi tahu React itu apa. Huruf kecil berarti tag untuk browser, seperti p. Huruf besar berarti component buatanmu. Browser tidak kenal tag sign, jadi yang tampil kosong",
+          why: "React melihat huruf pertamanya. Dengan huruf kecil, `sign` adalah tag untuk browser, seperti `p`. Dengan huruf besar, `Sign` adalah component buatanmu. Browser tidak kenal tag bernama sign, jadi yang ada di halaman cuma elemen kosong. Karena itu nama component selalu dimulai dengan huruf besar",
         },
       ],
     },
     props: {
-      title: "Titip ke bawah",
-      summary: "Satu component untuk sepuluh orang",
+      title: "Memberi nilai ke component lewat props",
+      summary: "Memakai satu component untuk orang dan produk yang berbeda",
       blocks: [
         {
-          title: "Formulir dengan titik-titik",
-          body: "Salin satu kartu sepuluh kali, dan satu perubahan jadi sepuluh kali kerja. Buat satu component saja, seperti formulir dengan titik-titik, lalu isi yang berbeda. Isian itu namanya props. Cara menulisnya seperti atribut, dan semuanya datang sebagai satu object yang bisa langsung kamu bongkar. Teks pakai kutip, sisanya pakai kurung kurawal.",
+          title: "Props adalah masukan untuk component",
+          body: 'Halaman sering menampilkan hal yang sejenis berkali-kali, misalnya satu kartu untuk setiap orang. Kamu cukup menulis satu component, lalu memberinya nilai yang berbeda setiap kali. Nilai-nilai itu namanya props.\n\nCara menulis props seperti atribut HTML: `<Seat name="Ana" row={4} />`. Teks ditulis di dalam tanda kutip, dan yang lain di dalam kurung kurawal.\n\nReact mengumpulkan semua props di satu object, lalu memanggil function-mu dengan object itu. Di kode ini, `{ name, row }` di dalam tanda kurung mengambil `name` dan `row` dari object tadi. Itu destructuring. `Bus` memakai `Seat` dua kali, jadi halamannya menampilkan dua baris: Ana di baris 4 dan Budi di baris 12.\n\nKalau teksnya harus berubah, kamu cukup mengubahnya di `Seat`.',
         },
         {
-          title: "Satu kartu untuk semua",
+          title: "Tulis kartu untuk setiap orang",
           prompt:
-            "`Team` memakai component bernama `Person`, tapi belum ada yang membuatnya. Dia menerima `name` dan `job`, lalu mengembalikan sebuah `article` dengan nama di `h2` dan pekerjaan di `p`",
+            "`Team` memakai component bernama `Person`, tapi belum ada yang membuatnya. `Person` menerima props `name` dan `job`, lalu mengembalikan sebuah `article` dengan nama di `h2` dan pekerjaan di `p`",
           cases: ["cuma ada Citra si pilot"],
           hints: [
-            "Ini function biasa. Apa yang masuk, dan apa yang keluar?",
-            "Seat di langkah bacaan membongkar props-nya di antara tanda kurung. Punyamu mengembalikan satu article dengan dua tag di dalamnya",
-            "function Person dengan { name, job } di antara tanda kurung. Dia me-return sebuah article, dengan name di h2 dan job di p",
+            "Ini function biasa. Apa yang diterima, dan apa yang dikembalikan?",
+            "Seat di langkah bacaan mengambil props-nya dari object di dalam tanda kurung. Person mengembalikan satu article dengan dua elemen di dalamnya",
+            "Tulis function Person dengan { name, job } di dalam tanda kurung. Isinya me-return sebuah article, dengan name di h2 dan job di p",
           ],
         },
         {
-          title: "Kutip atau kurawal",
-          question: "Apa yang tampil?",
+          title: "Harga di dalam tanda kutip",
+          question: "Apa yang tampil di halaman?",
           options: ["25", "205", "Error, karena price harus berupa angka"],
-          why: 'Di antara kutip isinya selalu teks, dan "20" + 5 menempelkan keduanya. Angka ditulis di kurung kurawal: price={20}',
+          why: '`price="20"` ditulis di dalam tanda kutip, jadi `price` itu teks, bukan angka. Untuk teks, `+` menyambung keduanya, jadi "20" + 5 hasilnya "205". Untuk memberikan angka, pakai kurung kurawal: `price={20}`. Hasilnya jadi 25',
         },
         {
-          title: "Serahkan",
+          title: "Berikan harga sebuah produk",
           prompt:
-            "`Shelf` tahu semua soal `tea`. Kembalikan sebuah `Price` untuknya, supaya harganya benar dan ada tulisannya saat sedang diskon. Di `Price`, bagian dengan `?` dan `:` itu if pendek: teks pertama kalau `sale` itu true, kalau tidak yang kedua",
+            "`Shelf` punya sebuah produk di `tea`. Kembalikan sebuah `Price` yang menampilkan harga tehnya, dan juga tulisan (sale) kalau tehnya sedang diskon. Di `Price`, bagian dengan `?` dan `:` itu if pendek, namanya operator ternary. Kalau `sale` true, hasilnya yang ada setelah `?`, dan kalau tidak, yang ada setelah `:`",
           cases: ["tehnya seharga 20 dan tidak diskon"],
           hints: [
-            "Price cuma tahu apa yang kamu serahkan, dan dia punya nama sendiri untuk dua hal itu",
-            "Lihat di antara tanda kurung Price untuk namanya, dan di tea untuk nilainya. Nilai dari variabel butuh kurung kurawal",
-            "return sebuah Price dengan amount berisi tea.cost dan sale berisi tea.onSale, dua-duanya di kurung kurawal",
+            "Price cuma tahu nilai yang kamu berikan, dan nama untuk nilai itu ditentukan di Price sendiri",
+            "Nama props-nya ada di dalam tanda kurung Price, dan nilainya ada di tea. Nilai dari variabel ditulis di dalam kurung kurawal",
+            "Return sebuah Price dengan amount berisi tea.cost dan sale berisi tea.onSale, dua-duanya di kurung kurawal",
           ],
         },
         {
-          title: "Apa pun isinya",
+          title: "Tampilkan yang ada di antara tag",
           prompt:
-            "Yang kamu taruh di antara tag component buatanmu datang sebagai prop bernama `children`. Tulis `Box`: sebuah `section` dengan `title` di `h2`, dan di bawahnya apa pun yang ditaruh orang di dalam",
+            "`Page` menaruh elemen lain di antara tag pembuka dan tag penutup `Box`. React memberikan isi itu sebagai prop bernama `children`. Tulis `Box`: kembalikan sebuah `section` dengan `title` di `h2`, dan di bawahnya apa pun yang ada di antara kedua tag itu",
           cases: ["kotaknya berisi tombol"],
           hints: [
-            "Box tidak tahu apa yang akan ada di dalamnya, dan memang tidak perlu tahu",
-            "children itu prop seperti title. Ambil di tempat yang sama, lalu taruh di tempat isinya",
-            "function Box dengan { title, children }. Dia me-return sebuah section berisi h2, lalu children di dalam kurung kurawal",
+            "Box tidak tahu apa isinya nanti. Tugasnya cuma menaruh isi itu di tempat yang benar",
+            "children itu prop seperti title. Ambil di tempat yang sama, lalu tampilkan dengan kurung kurawal",
+            "Tulis function Box dengan { title, children }. Isinya me-return sebuah section berisi h2, lalu children di dalam kurung kurawal",
           ],
         },
         {
-          title: "Nama jadi huruf besar",
+          title: "Mengubah prop di dalam component",
           question:
-            "Dua component di halaman menerima `user` yang sama. Salah satunya melakukan ini sebelum menggambar. Apa masalahnya?",
+            "Dua component di halaman menerima object `user` yang sama. `Badge` salah satunya, dan mengubah namanya jadi huruf besar sebelum return. Apa yang bisa salah?",
           options: [
-            "Yang satunya bisa ikut tampil huruf besar, tergantung siapa yang digambar duluan",
-            "Tidak ada, karena tiap component dapat salinan sendiri",
+            "Yang satunya bisa ikut tampil huruf besar, tergantung mana yang di-render duluan",
+            "Tidak ada, karena setiap component menerima salinan sendiri",
             "React berhenti dengan error",
           ],
-          why: "Props menyerahkan object yang sama, bukan salinannya. Jadi jangan pernah mengubahnya. Hitung nilai baru: const loud = user.name.toUpperCase()",
+          why: "Kedua component menerima object yang sama, tanpa salinan. Jadi kalau `Badge` mengubah `user.name`, component yang lain juga mendapat nama yang sudah berubah kalau di-render belakangan. Karena itu, props tidak pernah diubah. Buat nilai baru saja: `const loud = user.name.toUpperCase()`",
         },
       ],
     },
     "show-or-not": {
-      title: "Tampilkan atau tidak",
-      summary: "Tag yang cuma kadang-kadang tampil",
+      title: "Menampilkan elemen kalau dibutuhkan saja",
+      summary: "Memakai &&, ? : dan if untuk memilih isi halaman",
       blocks: [
         {
-          title: "Naik panggung atau tidak",
-          body: "Bayangkan pengatur panggung dengan daftar aturan. `sick && <p>…</p>` menyuruh tag itu naik panggung saat `sick` benar, dan membiarkan panggungnya kosong saat salah. `sick ? a : b` selalu mengirim salah satu. Dan `if` dengan `return` sendiri mengakhiri pertunjukan lebih awal. `false`, `null` dan `undefined` tidak menampilkan apa pun.",
+          title: "Tiga cara memilih isi halaman",
+          body: 'Ada bagian halaman yang cuma perlu tampil di keadaan tertentu, misalnya info soal surat yang belum dibaca. Ini namanya conditional rendering, dan caranya pakai JavaScript biasa.\n\n`online ? "Online" : "Offline"` selalu menampilkan salah satu dari dua. `unread > 0 && <p>…</p>` menampilkan `p` itu kalau syarat sebelum `&&` true. Kalau false, hasilnya `false`, dan React tidak menampilkan apa-apa untuk `false`, `null`, dan `undefined`.\n\nJadi kalau `online` true dan `unread` 3, kode ini menampilkan Online dan 3 new. Kalau `unread` 0, `p` yang kedua sama sekali tidak ada di halaman.\n\nCara ketiga adalah `if` dengan `return` sendiri di bagian atas function. Function berhenti di `return` pertama yang ditemui, jadi sisanya tidak jalan.',
         },
         {
-          title: "Habis",
+          title: "Beri tahu kalau produknya habis",
           prompt:
-            "Di bawah nama produknya, tampilkan sebuah `p` berisi `Sold out`, tapi cuma kalau `stock` 0",
+            "Di bawah nama produknya, tampilkan sebuah `p` berisi `Sold out` kalau `stock` 0. Kalau stoknya masih ada, `p` itu sama sekali tidak ada",
           cases: ["tehnya tinggal satu cangkir"],
           hints: [
-            "Di satu keadaan dia ada, di keadaan lain sama sekali tidak ada",
-            "Di langkah bacaan, baris soal surat yang belum dibaca melakukan ini. Apa yang harus benar di sini?",
-            "Di dalam kurung kurawal: stock === 0, lalu &&, lalu p-nya",
+            "Di satu keadaan ada elemen tambahan, di keadaan lain tidak ada apa-apa",
+            "Di langkah bacaan, baris soal surat yang belum dibaca melakukan ini. Apa syaratnya di sini?",
+            "Di dalam kurung kurawal, tulis stock === 0, lalu &&, lalu p-nya",
           ],
         },
         {
-          title: "Angka 0 yang nyasar",
+          title: "Kotak masuk tanpa pesan",
           question:
-            "Belum ada yang mengirimi kamu pesan, jadi `messages` berupa daftar kosong. Apa yang tampil?",
+            "Belum ada yang mengirimi kamu pesan, jadi `messages` berupa array kosong. Apa yang ditampilkan component ini?",
           options: ["Tidak ada apa-apa", "You have mail", "0"],
-          why: "&& mengembalikan sisi kirinya kalau sisi itu dianggap salah. Di sini itu angka 0, dan React menampilkan angka. Ajukan pertanyaan ya atau tidak yang sebenarnya: messages.length > 0",
+          why: "Kalau sisi kiri `&&` dianggap false, hasilnya adalah sisi kiri itu sendiri. Di sini itu `messages.length`, yaitu 0. React tidak menampilkan apa-apa untuk `false`, tapi angka tetap ditampilkan, jadi ada angka 0 di halaman. Tulis syarat yang hasilnya benar-benar true atau false: `messages.length > 0`",
         },
         {
-          title: "Jadilah yang pertama",
+          title: "Tampilkan jumlah ulasannya",
           prompt:
-            "Kembalikan sebuah `p` yang menyebut jumlah ulasannya, seperti `12 reviews`. Kalau belum ada, tulisannya `Be the first to write one`",
+            "Kembalikan sebuah `p` yang menyebut jumlah ulasannya, seperti `12 reviews`. Kalau `count` 0, tulisannya `Be the first to write one`",
           cases: ["ada 3 ulasan"],
           hints: [
-            "Selalu ada satu kalimat, dan yang mana tergantung count",
-            "Memilih satu dari dua itu tugas tanda tanya dan titik dua. if dengan dua return juga bisa",
-            "return sebuah p. Di dalam kurung kurawalnya: apakah count lebih dari 0? Kalau ya, angkanya dan kata reviews, dan setelah titik dua kalimat satunya",
+            "Selalu ada satu kalimat, dan count yang menentukan kalimat mana",
+            "Tanda tanya dan titik dua memilih satu dari dua. if dengan dua return juga bisa",
+            "Return sebuah p. Di dalam kurung kurawalnya, cek apakah count lebih dari 0. Kalau ya, tampilkan angkanya dan kata reviews, dan setelah titik dua tulis kalimat satunya",
           ],
         },
         {
-          title: "Belum datang",
+          title: "Tunggu pesanan yang belum datang",
           prompt:
-            "Saat halaman ini dibuka, `order` masih `undefined`, dan itu merusak semuanya. Selama belum ada, tampilkan sebuah `p` berisi `Loading`",
+            "Saat halaman ini dibuka, data pesanannya masih dimuat, jadi `order` masih `undefined`. Membaca namanya menghasilkan error, dan seluruh halamannya hilang. Selama `order` belum ada, kembalikan sebuah `p` berisi `Loading`",
           hints: [
-            "Baris-baris terakhir meminta order.name. Baris itu tidak boleh jalan tanpa order",
-            "Function berhenti di return pertamanya. Jadi apa yang harus terjadi di atas return yang sudah ada?",
+            "Baris-baris terakhir membaca order.name. Baris itu tidak boleh jalan kalau order belum ada",
+            "Function berhenti di return pertama yang ditemui. Jadi apa yang harus ada di atas return yang sudah ada?",
             "Kalau order tidak ada, return p yang berisi Loading",
           ],
         },
       ],
     },
     press: {
-      title: "Lakukan sesuatu saat ditekan",
-      summary: "Serahkan function-nya, jangan dipanggil",
+      title: "Menjalankan kode saat tombol ditekan",
+      summary: "Memberikan function ke onClick tanpa memanggilnya",
       blocks: [
         {
-          title: "Titip nomor telepon",
-          body: "Di loket yang ramai kamu meninggalkan nomor telepon, lalu mereka menelepon saat pesananmu siap. Tombol juga begitu. Kamu memberinya sebuah function, dan React memanggilnya saat ada yang menekan. `onClick={save}` meninggalkan nomornya. `onClick={save()}` malah menelepon sendiri, saat halamannya masih digambar.",
+          title: "onClick menerima function untuk dipanggil nanti",
+          body: "Untuk melakukan sesuatu saat tombol ditekan, beri tombolnya prop bernama `onClick`. Nilainya sebuah function. React menyimpan function itu, lalu memanggilnya setiap kali tombolnya ditekan. Function seperti ini namanya event handler.\n\nDi kode ini, `save` mencetak Saved. `onClick={save}` memberikan function-nya sendiri, jadi tidak ada yang dicetak sampai ada yang menekan.\n\nHati-hati dengan tanda kurung. `onClick={save()}` langsung memanggil `save`, saat React masih me-render tombolnya.\n\nIni mirip menitipkan nomor telepon di loket. Nomornya itu function-nya: kamu menyerahkan nomor itu, lalu mereka menelepon saat pesananmu siap. Dengan tanda kurung, kamu sendiri yang menelepon, padahal belum ada yang bisa diambil.",
         },
         {
-          title: "Bunyikan belnya",
+          title: "Buat bel yang bisa berbunyi",
           prompt:
-            "Kembalikan sebuah tombol bertulisan `Ring`, yang memanggil `ring` tiap kali ditekan",
+            "Kembalikan sebuah tombol bertulisan `Ring`, yang memanggil `ring` setiap kali ditekan. Sebelum ditekan pertama kali, tidak ada yang dicetak",
           hints: [
             "Belnya harus diam sampai ditekan pertama kali",
-            "Serahkan ring itu sendiri. Apa yang dilakukan tanda kurung di belakangnya?",
-            "return sebuah button dengan onClick berisi ring di dalam kurung kurawal, dan Ring di antara tag-nya",
+            "Berikan ring itu sendiri ke tombolnya. Apa yang terjadi kalau ada tanda kurung di belakangnya?",
+            "Return sebuah button dengan onClick berisi ring di dalam kurung kurawal, dan Ring di antara tag-nya",
           ],
         },
         {
-          title: "Keburu dipanggil",
+          title: "Tombol yang seharusnya mencetak Bought",
           question: "Apa yang terjadi dengan tombol ini?",
           options: [
-            "Dia mencetak Bought tiap ditekan",
-            "Dia mencetak Bought saat halaman digambar, dan ditekan pun tidak terjadi apa-apa",
-            "Dia mencetak Bought cuma di tekanan pertama",
+            "Bought dicetak setiap kali ditekan",
+            "Bought dicetak saat tombolnya di-render, dan menekannya tidak berefek apa-apa",
+            "Bought dicetak cuma waktu ditekan pertama kali",
           ],
-          why: 'Kurung kurawal menjalankan isinya saat menggambar. console.log mengembalikan undefined, dan itu yang diterima tombolnya. Bungkus dalam function: () => console.log("Bought")',
+          why: 'React butuh nilai di dalam kurung kurawal saat me-render tombolnya, jadi `console.log("Bought")` langsung jalan saat itu. Hasilnya `undefined`, dan itu yang diterima `onClick`, jadi tidak ada yang bisa dipanggil saat tombolnya ditekan. Bungkus dengan function: `onClick={() => console.log("Bought")}`',
         },
         {
-          title: "Mirip tombol",
+          title: "Div yang terlihat seperti tombol",
           question:
-            "Rekan setim membuat ini dan memberinya tampilan tombol. Diklik jalan. Siapa yang tidak bisa membayar?",
+            "Rekan setim membuat ini dan mengatur tampilannya seperti tombol. Kalau diklik, jalan. Siapa yang tidak bisa membayar?",
           options: [
             "Orang yang memakai keyboard atau screen reader",
             "Orang yang memakai HP",
-            "Tidak ada. Klik ya klik",
+            "Tidak ada, karena klik jalan dengan cara yang sama di mana pun",
           ],
-          why: "Tab melewati div, Enter tidak berefek, dan screen reader membacanya sebagai teks biasa. Button asli melakukan semua itu sendiri, dan tampilannya tetap bisa kamu atur",
+          why: "`div` tidak bisa dicapai dengan tombol Tab, dan Enter tidak berefek di sana. Screen reader membacanya sebagai teks biasa, tanpa memberi tahu bahwa itu bisa ditekan. `button` yang asli sudah melakukan semua itu sendiri, dan tampilannya tetap bisa kamu atur",
         },
         {
-          title: "Yang mana",
+          title: "Hapus baris yang benar",
           prompt:
-            "Tiap baris menerima `onRemove` yang sama, dan dia minta `id` dari baris yang harus hilang. Tulis tombolnya. Tulisannya `Remove` lalu namanya, supaya screen reader bisa membedakan tiap baris",
+            "Setiap `Row` menerima function yang sama di `onRemove`. Function itu butuh `id` dari baris yang harus hilang. Tulis tombol untuk satu baris: saat ditekan, `onRemove` dipanggil dengan `id` itu. Tulisannya `Remove` lalu `name`, supaya pengguna screen reader bisa membedakan tombol-tombolnya",
           hints: [
-            "Tombolnya butuh function yang menunggu ditekan, baru kemudian memanggil onRemove",
-            "Kamu tidak bisa langsung menulis onRemove(id), karena itu sudah memanggil. Apa yang bisa membungkusnya?",
-            "onClick menerima arrow function tanpa masukan, dan function itu memanggil onRemove dengan id",
+            "Tombolnya butuh function yang menunggu ditekan, baru setelah itu memanggil onRemove",
+            "Kalau kamu menulis onRemove(id) di dalam kurung kurawal, function itu langsung dipanggil. Apa yang bisa membungkusnya supaya menunggu?",
+            "Beri onClick sebuah arrow function tanpa parameter, dan di dalamnya panggil onRemove dengan id",
           ],
         },
       ],
     },
     state: {
-      title: "Yang diingat React",
-      summary: "Angka yang tidak pernah bergerak",
+      title: "Mengingat nilai dengan state",
+      summary: "Menyimpan nilai dengan useState, supaya layarnya ikut berubah",
       blocks: [
         {
-          title: "Buku catatan tiap component",
-          body: "Tiap kali React menggambar ulang layar (di dokumentasinya: render), dia memanggil function-mu lagi, dan variabel di dalamnya mulai dari awal. Untuk mengingat sesuatu, component butuh state: satu halaman di buku catatan yang disimpan React. `useState(0)` memberimu yang tertulis di sana sekarang, dan sebuah function untuk menulis yang baru. Menulis berarti meminta render baru, dan render itu membaca halaman barunya.",
+          title: "State adalah nilai yang diingat React",
+          body: "Setiap kali me-render sebuah component, React memanggil function-mu lagi, dan variabel di dalamnya mulai dari awal. Supaya ada yang diingat di antara dua render, component butuh state.\n\n`useState(0)` membuat satu state yang mulai dari 0. Hasilnya array berisi dua hal: nilainya sekarang, dan function untuk mengubahnya. `const [count, setCount]` mengambil keduanya dalam satu baris. Kalau `setCount` dipanggil, React menyimpan nilai barunya dan me-render component itu lagi.\n\nDi kode ini, menekan tombol memanggil `setCount(count + 1)`. Jadi setelah ditekan pertama kali, `count` jadi 1 dan tombolnya bertulisan: Pressed 1 times.\n\nDi gambar, bebeknya adalah React, buku catatannya state, dan lukisannya layar. Kalau belnya ditekan, isi buku catatan berubah, lalu bebeknya melukis lagi.",
         },
         {
-          title: "Angka yang tidak bergerak",
+          title: "Hitungan yang tetap 0",
           question:
-            "Kamu menekan tombol ini lima kali, dan tulisannya tetap 0. Kenapa?",
+            "Kamu menekan tombol ini lima kali, dan tulisannya masih 0. Kenapa?",
           options: [
-            "Tidak ada yang memberi tahu React untuk menggambar lagi",
+            "React tidak diberi tahu bahwa harus me-render lagi",
             "count harus dibuat dengan const",
             "Tombol tidak bisa mengubah variabel di luar function-nya sendiri",
           ],
-          why: "Tekanannya memang mengubah count, dan isinya sekarang 5. Tidak ada yang melihatnya, karena layarnya masih render pertama. Dan render baru pun mulai lagi dari let count = 0",
+          why: "Setiap kali ditekan, `count` memang berubah, jadi isinya sekarang 5. Tapi variabel biasa tidak membuat React me-render lagi, jadi layarnya masih menampilkan render pertama. Kalaupun React me-render lagi, function-nya mulai dari awal dengan `let count = 0`. State menyelesaikan keduanya: nilainya diingat React, dan perubahannya memicu render",
         },
         {
-          title: "Hitung yang suka",
+          title: "Hitung like sebuah foto",
           prompt:
-            "Tombolnya memakai `likes` dan `setLikes`, tapi keduanya belum ada. Buat keduanya, mulai dari 0",
+            "Tombolnya memakai `likes` dan `setLikes`, tapi keduanya belum ada. Buat state ini, mulai dari 0",
           hints: [
-            "Component-nya harus mengingat ini di antara dua render",
-            "useState mengembalikan daftar berisi dua hal. Langkah bacaan membongkarnya dalam satu baris",
-            "const, lalu [likes, setLikes], dan di sisi satunya useState berisi 0",
+            "Component-nya harus mengingat jumlah like di antara dua render",
+            "useState mengembalikan array berisi dua hal. Di langkah bacaan, satu baris mengambil keduanya",
+            "Tulis const, lalu likes dan setLikes di dalam kurung siku, dan setelah tanda sama dengan useState berisi 0",
           ],
         },
         {
-          title: "Tampilkan jawabannya",
+          title: "Tampilkan dan sembunyikan jawaban",
           prompt:
-            "Tulis tombol untuk pertanyaan ini. Tulisannya `Show answer`, lalu `Hide answer` kalau jawabannya sudah tampil. Tiap ditekan, dia berganti dari yang satu ke yang lain",
+            "Tulis tombol untuk pertanyaan ini. Kalau jawabannya tersembunyi, tulisannya `Show answer`, dan menekannya menampilkan jawaban. Kalau jawabannya sudah tampil, tulisannya `Hide answer`, dan menekannya menyembunyikan lagi",
           hints: [
-            "open sudah menentukan jawabannya tampil atau tidak. Tombolnya harus mengubah open, dan membacanya juga",
-            "Nilai barunya selalu yang satunya. Dan tulisannya satu dari dua, seperti di Tampilkan atau tidak",
-            "onClick menerima function yang memanggil setOpen dengan !open. Di antara tag-nya, open memilih satu dari dua teks",
+            "open sudah menentukan jawabannya tampil atau tidak. Tombolnya harus mengubah open, dan juga membacanya untuk tulisannya sendiri",
+            "Setiap kali ditekan, true jadi false dan false jadi true. Tulisannya satu dari dua, dan kamu sudah kenal if pendek untuk itu",
+            "Beri onClick sebuah function yang memanggil setOpen dengan !open. Di antara tag-nya, pakai open untuk memilih satu dari dua teks",
           ],
         },
         {
-          title: "Dua di satu halaman",
+          title: "Component yang sama dua kali di halaman",
           question:
-            "Halamannya punya dua Photo dari soal tadi: `<Photo />` dan `<Photo />`. Kamu menekan yang pertama tiga kali. Apa tulisan di yang kedua?",
+            "Sebuah halaman punya dua component `Photo` dari soal tadi: `<Photo />` dan `<Photo />`. Kamu menekan yang pertama tiga kali. Apa tulisan di yang kedua?",
           options: [
             "Like (3), karena component-nya sama",
-            "Like (0), karena masing-masing punya buku catatan sendiri",
-            "Like (1), karena dia digambar sekali lagi",
+            "Like (0), karena masing-masing punya state sendiri",
+            "Like (1), karena di-render sekali lagi",
           ],
-          why: "State milik satu tempat di halaman, bukan milik function-nya. Dua component yang sama tidak pernah saling tahu. Karena itu juga useState selalu ditaruh di paling atas component, tidak pernah di dalam if atau di bawah return: React menemukan tiap halaman dari urutannya",
+          why: "React menyimpan state untuk setiap tempat component itu dipakai di halaman, bukan untuk function-nya. Jadi `Photo` kedua masih punya 0 sendiri. Di dalam satu component, React mengenali setiap state dari urutan pemanggilan `useState`. Karena itu `useState` ditaruh di bagian atas, tidak pernah di dalam `if` atau di bawah `return`",
         },
         {
-          title: "Paling banyak empat",
+          title: "Berhenti di empat kursi",
           prompt:
-            "Tulis tombol di bawah angkanya. Tulisannya `Add` dan dia menambah satu kursi, tapi tidak bisa ditekan lagi kalau sudah ada 4. Tombol dengan `disabled={true}` tidak bisa ditekan",
+            "Tulis tombol di bawah jumlah kursinya. Tulisannya `Add`, dan setiap kali ditekan, kursinya bertambah satu. Kalau kursinya sudah 4, tombolnya tidak bisa ditekan lagi. Tombol dengan `disabled={true}` tidak bisa ditekan",
           hints: [
-            "Ada dua hal: apa yang terjadi saat ditekan, dan kapan tombolnya mati",
-            "disabled menerima ya atau tidak, jadi isinya bisa pertanyaan soal seats. Dia tidak butuh state sendiri",
-            "Sebuah button dengan disabled berisi seats >= 4, dan onClick yang memanggil setSeats dengan seats + 1",
+            "Tombolnya butuh dua hal: apa yang terjadi saat ditekan, dan kapan tidak bisa ditekan",
+            "disabled menerima true atau false, jadi isinya bisa perbandingan dengan seats. Tidak perlu state sendiri",
+            "Tulis sebuah button dengan disabled berisi seats >= 4, dan onClick yang memanggil setSeats dengan seats + 1",
           ],
         },
       ],
     },
     snapshot: {
-      title: "State itu potret",
-      summary: "Hitungan yang selalu telat satu",
+      title: "State tidak berubah selama satu render",
+      summary: "Cari tahu kenapa hitungan bisa telat satu",
       blocks: [
         {
-          title: "Potret satu saat",
-          body: "Tiap render itu potret dari satu saat. Function yang dibuat di render itu cuma tahu angka di render-nya sendiri, walaupun dia baru jalan jauh setelahnya. `setCount` tidak mengubah render-nya, dia meminta render baru. Kalau angka berikutnya bergantung pada yang terakhir, beri `setCount` sebuah function. React memanggilnya dengan angka yang paling baru. Isinya cuma hitungan, tidak ada yang lain.",
-          code: "// Di render ini, count itu 0\nsetCount(count + 1) // minta 1\nsetCount(count + 1) // minta 1 lagi\n\nsetCount((c) => c + 1) // berapa pun sekarang, ditambah 1",
+          title: "Setiap render punya nilai state sendiri",
+          body: "Selama satu render, nilai `count` tetap. Function yang dibuat di render itu menyimpan nilai tersebut, walaupun baru jalan jauh setelahnya. Ini namanya snapshot, atau potret. Di gambar, lukisannya adalah render dan siputnya adalah function seperti itu: dia masih menyebut 0 padahal di layar sudah 1.\n\n`setCount` tidak mengubah `count` di render yang sedang jalan, tapi meminta render baru dengan nilai baru. Jadi kalau `count` 0, memanggil `setCount(count + 1)` dua kali berarti dua kali meminta 1, dan hasilnya 1.\n\nKalau nilai barunya bergantung pada nilai terakhir, berikan function: `setCount((c) => c + 1)`. React memanggilnya dengan nilai terbaru. Function itu tugasnya cuma menghitung nilai baru, jangan melakukan hal lain di sana.",
+          code: "// Di render ini, count itu 0\nsetCount(count + 1) // minta 1\nsetCount(count + 1) // minta 1 lagi\n\nsetCount((c) => c + 1) // ambil nilai terbaru, tambah 1",
         },
         {
-          title: "Tepat setelahnya",
-          question: "`count` itu 0, lalu ada yang menekan. Apa yang tercetak?",
-          options: ["1", "undefined, karena React masih sibuk", "0"],
-          why: "Di render ini count itu const, jadi tidak bisa berubah. setCount cuma meminta render berikutnya, dan di sana isinya 1",
+          title: "Mencetak count setelah mengubahnya",
+          question:
+            "`count` itu 0, lalu ada yang menekan tombol yang memanggil `onPress`. Apa yang tercetak?",
+          options: ["1", "undefined, karena React masih me-render", "0"],
+          why: "Di render ini `count` itu `const`, jadi tidak bisa berubah. `setCount(count + 1)` cuma meminta render berikutnya, dan di sana `count` nilainya 1. `console.log` ini masih bagian dari render yang sekarang, jadi yang tercetak 0",
         },
         {
-          title: "Tiga sekaligus",
+          title: "Tambah tiga dengan sekali tekan",
           prompt:
-            "`Add 1` sudah benar, tapi `Add 3` juga cuma menambah 1. Tulis isi `addOne`, supaya hasilnya benar berapa kali pun dia dipanggil",
+            "Tombol `Add 3` memanggil `addOne` tiga kali, tapi di versi lamanya cuma bertambah 1. Tulis isi `addOne`, supaya setiap panggilan menambah satu, berapa kali pun dipanggil",
           hints: [
-            "Ketiga panggilan itu terjadi di render yang sama, jadi count di ketiganya angka yang sama",
-            "Baris terakhir di langkah bacaan sama sekali tidak memakai count. Siapa yang memberinya angka?",
-            "Panggil setCount dengan function kecil: dia menerima angka terbaru dan mengembalikan satu lebih banyak",
+            "Ketiga panggilan itu terjadi di render yang sama, jadi nilai count di ketiganya sama",
+            "Baris terakhir kode di langkah bacaan sama sekali tidak memakai count. Angkanya didapat dari mana?",
+            "Panggil setCount dengan function kecil yang menerima nilai terbaru dan mengembalikan nilai itu ditambah satu",
           ],
         },
         {
-          title: "Tiga detik kemudian",
+          title: "Pesan yang terkirim tiga detik kemudian",
           question:
-            "Kamu menulis ke Ana, menekan Send, dan sebelum tiga detik berlalu kamu pindah ke Budi. Apa yang tercetak?",
-          options: ["Sent to Budi", "Sent to Ana", "Dua-duanya, satu per satu"],
-          why: "send dibuat di render yang to-nya Ana, dan dia memegang itu terus. Di sini untung begitu: pesannya sampai ke orang yang memang kamu tuju",
+            'Kamu menulis ke Ana dan menekan tombol yang memanggil `send`. Sebelum tiga detik berlalu, kamu pindah ke Budi dengan `setTo("Budi")`. Apa yang tercetak?',
+          options: [
+            "Sent to Budi",
+            "Sent to Ana",
+            "Sent to Ana dulu, lalu Sent to Budi",
+          ],
+          why: "`send` yang ini dibuat di render yang `to`-nya Ana, dan nilai itu tetap disimpan. Waktu kamu pindah ke Budi, render baru membuat `send` yang baru, tapi timer-nya masih menjalankan function dari render lama. Di sini memang itu yang kamu mau: pesannya sampai ke orang yang sedang kamu tulisi",
         },
         {
-          title: "Telat satu",
+          title: "Simpan hitungan yang baru",
           prompt:
-            "Tiap ditekan, hitungannya bertambah satu dan `save` dipanggil dengan angka barunya. Versi lamanya selalu menyimpan kurang satu. Tulis isi `add`",
+            "Setiap kali ditekan, hitungannya bertambah satu langkah dan `save` dipanggil dengan angka barunya. Versi lamanya selalu menyimpan angka yang kurang satu. Tulis isi `add`",
           hints: [
-            "Setelah setCount, count masih angka yang lama",
-            "Kamu tahu angka barunya lebih dulu daripada React. Di mana kamu bisa menyimpannya sebentar?",
-            "Simpan count + 1 di sebuah const, lalu beri const yang sama itu ke setCount dan ke save",
+            "Setelah setCount dipanggil, count di render ini masih nilai yang lama",
+            "Angka barunya bisa kamu hitung sendiri. Di mana kamu menyimpannya, supaya bisa dipakai dua kali?",
+            "Simpan count + 1 di sebuah const, lalu berikan const itu ke setCount dan ke save",
           ],
         },
       ],
     },
     "new-not-changed": {
-      title: "Beri React yang baru",
-      summary: "Daftar yang berubah tapi tidak kelihatan",
+      title: "Mengubah array dan object di state",
+      summary:
+        "Membuat array atau object baru, supaya React melihat perubahannya",
       blocks: [
         {
-          title: "Amplop yang sama",
-          body: "Beri React sebuah amplop, dan dia cuma mengecek satu hal: ini amplop yang sama dengan yang tadi? Kalau ya, berarti tidak ada apa-apa, dan amplopnya tidak dibuka. Menyelipkan sesuatu ke amplop lama tidak dihitung. Jadi jangan pernah mengubah daftar atau object di state. Buat yang baru dengan perubahannya di dalam, seperti yang kamu pelajari dengan tiga titik.",
-          code: 'items.push("Tea")\nsetItems(items) // daftar yang sama, jadi tidak digambar lagi\n\nsetItems([...items, "Tea"]) // daftar baru',
+          title: "React cuma melihat array atau object yang baru",
+          body: 'Waktu kamu memanggil `setItems`, React membandingkan nilai baru dengan yang lama. Untuk array dan object, yang dicek cuma apakah itu array atau object yang sama dengan sebelumnya. Isinya tidak dilihat. Kalau sama, React menganggap tidak ada yang berubah, jadi perubahanmu tidak tampil.\n\nDi kode ini, `items.push("Tea")` mengubah array yang sudah ada di state. Jadi `setItems(items)` memberikan array yang sama, dan layarnya tetap seperti tadi.\n\n`[...items, "Tea"]` membuat array baru berisi semua yang ada di array lama, ditambah Tea. React melihat array yang lain dan me-render lagi.\n\nJadi jangan pernah mengubah array atau object yang ada di state. Buat salinan yang berisi perubahannya, lalu set salinan itu.',
+          code: 'items.push("Tea")\nsetItems(items) // array yang sama, jadi tidak ada render baru\n\nsetItems([...items, "Tea"]) // array baru',
         },
         {
-          title: "Satu tamu lagi",
+          title: "Tambah tamu ke daftar",
           prompt:
-            "Tulis isi `add`. Dia menaruh `name` di akhir daftar, dan halamannya langsung menampilkannya",
+            "Tulis isi `add`. `name` masuk di akhir `guests`, dan halamannya langsung menampilkan nama baru itu",
           hints: [
-            "push mengubah daftar lamanya, dan React tidak akan melihat daftar itu lagi",
-            "Mulai daftar baru berisi semua yang ada di daftar lama. Apa yang ada di belakangnya?",
-            "Panggil setGuests dengan kurung siku: pertama ...guests, lalu name",
+            "push mengubah array yang lama, dan React tidak akan melihat itu",
+            "Mulai array baru berisi semua yang ada di array lama. Apa yang datang setelah itu?",
+            "Panggil setGuests dengan array baru: ...guests dulu, lalu name",
           ],
         },
         {
-          title: "A sampai Z",
+          title: "Tombol urutkan yang tidak berefek",
           question:
-            "`sort` mengurutkan sebuah daftar. Tombol ini harusnya melakukan itu dengan nama-nama. Di layar tidak terjadi apa-apa. Kenapa?",
+            "`sort` mengurutkan sebuah array. Tombol ini memanggil `sortNames` untuk mengurutkan nama-namanya, tapi di layar tidak ada yang berubah. Kenapa?",
           options: [
             "sort butuh function yang membandingkan dua nama",
             "setNames harus dipanggil sebelum sort",
-            "sort mengubah names itu sendiri dan mengembalikan daftar yang sama",
+            "sort mengubah names itu sendiri dan mengembalikan array yang sama",
           ],
-          why: "Variabel baru belum tentu daftar baru. sort dan reverse bekerja di daftar yang kamu punya. toSorted memberimu yang baru, begitu juga [...names].sort()",
+          why: "`sorted` memang variabel baru, tapi array-nya bukan array baru. `sort` mengubah array yang kamu punya lalu mengembalikan array itu juga, dan `reverse` sama. Jadi React menerima array yang sudah ada tadi. `names.toSorted()` mengembalikan array baru, begitu juga `[...names].sort()`",
         },
         {
-          title: "Kota baru",
+          title: "Ubah satu field di profil",
           prompt:
-            "Ana pindah rumah. Tulis isi `move`, supaya halamannya menampilkan `city` yang baru dan isi `profile` yang lain tidak berubah",
+            "Ana pindah ke kota lain. Tulis isi `move`: halamannya menampilkan `city` yang baru, dan isi `profile` yang lain tetap sama",
           hints: [
-            "setProfile mengganti semuanya. Yang tidak kamu tulis akan hilang",
-            "Pertama semua yang sudah ada di profile, lalu yang berbeda. Kalau namanya sama, yang terakhir menang",
+            "setProfile mengganti seluruh object-nya. Field yang tidak kamu tulis akan hilang",
+            "Mulai dengan semua field yang sudah ada di profile, lalu tulis yang berbeda. Kalau sebuah field ada dua kali, yang terakhir yang dipakai",
             "Panggil setProfile dengan object baru: ...profile dulu, lalu city",
           ],
         },
         {
-          title: "Keluar dari daftar",
+          title: "Keluarkan barang dari keranjang",
           prompt:
-            "Tulis isi `remove`. Barang dengan `id` ini hilang, dan yang lain tetap ada",
+            "Tulis isi `remove`. Function ini menerima sebuah `id`. Barang dengan `id` itu hilang dari halaman, dan yang lain tetap ada",
           hints: [
-            "Kamu butuh daftar baru berisi semuanya kecuali satu",
-            "filter menyimpan yang kamu jawab ya. Yang mana yang mau kamu simpan?",
-            "Panggil setItems dengan items.filter, dan simpan tiap item yang id-nya bukan id ini",
+            "Kamu butuh array baru berisi semua barang kecuali satu",
+            "filter menyimpan item yang function-nya mengembalikan true. Barang mana yang mau kamu simpan?",
+            "Panggil setItems dengan items.filter, dan simpan setiap item yang id-nya berbeda dari id ini",
           ],
         },
         {
-          title: "Centang, lalu batalkan",
+          title: "Centang barang dan batalkan lagi",
           prompt:
-            "Tulis sisa `toggle`. Dia membalik `done` untuk barang dengan `id` ini. `Undo` mengembalikan daftar lama, jadi daftar lama itu harus tetap seperti semula",
+            "Tulis sisa isi `toggle`. Untuk barang dengan `id` ini, `done` berubah dari `true` ke `false` atau sebaliknya. Tombol `Undo` mengembalikan daftar yang lama, jadi daftar lama itu tidak boleh berubah",
           hints: [
-            "Satu item berubah dan yang lain tetap, jadi hasilnya daftar yang sama panjang",
-            "map bisa mengembalikan item yang sama, atau yang baru dengan done yang dibalik. Kalau kamu menulis item.done = …, daftar lamanya ikut berubah",
-            "Di dalam map: kalau item.id sama dengan id ini, kembalikan { ...item, done: !item.done }, kalau tidak kembalikan item. Beri hasilnya ke setItems",
+            "Satu item berubah dan yang lain tetap sama, jadi panjang array barunya sama",
+            "Di dalam map, kamu bisa mengembalikan item yang sama, atau object baru dengan nilai done yang dibalik. Kalau kamu menulis item.done = …, daftar lamanya ikut berubah",
+            "Di dalam map, kalau item.id sama dengan id ini, return { ...item, done: !item.done }, dan kalau tidak, return item. Berikan hasilnya ke setItems",
           ],
         },
       ],
     },
     fields: {
-      title: "Siapa yang memegang teksnya",
-      summary: "Kolom yang menolak diketik",
+      title: "Menyimpan teks kolom di state",
+      summary: "Membaca, mengecek, dan mengosongkan yang diketik orang",
       blocks: [
         {
-          title: "Harus minta izin dulu",
-          body: "Kolom isian biasa memegang teksnya sendiri. Beri dia `value`, dan sekarang state-mu yang memegangnya, seperti satpam di pintu. Tiap huruf harus minta izin: `onChange` menerima teks barunya di `e.target.value`, dan hurufnya baru masuk kalau kamu menaruhnya di state. Jadi kodemu selalu tahu apa yang diketik.",
+          title: "Kolom terkontrol menampilkan isi state",
+          body: 'Biasanya browser yang menyimpan teks sebuah kolom isian. Di React, teksnya bisa kamu simpan di state, jadi kodemu selalu tahu apa yang diketik. Ini namanya controlled input, dan butuh dua props.\n\n`value={city}` membuat kolomnya menampilkan isi `city`. `onChange` menerima function yang dipanggil React setiap kali ada yang mengetik. Function itu menerima object berisi info kejadiannya, namanya event, di sini `e`. `e.target` adalah kolomnya, dan `e.target.value` teks barunya.\n\nJadi waktu orang mengetik S, `onChange` memanggil `setCity("S")`. React me-render lagi, dan kolomnya menampilkan S. Kalau teks barunya tidak kamu simpan di state, kolomnya tetap seperti tadi, karena yang ditampilkan cuma isi `city`.',
         },
         {
-          title: "Kartu nama",
+          title: "Sapa orang yang sedang mengetik",
           prompt:
-            "Tulis sebuah kolom isian dengan label `Name` yang selalu menampilkan isi `name`. Yang diketik orang masuk ke `name`, supaya kartu di bawahnya ikut berubah",
+            "Tulis sebuah kolom isian dengan label `Name` yang selalu menampilkan isi `name`. Waktu ada yang mengetik, `name` mendapat teks barunya, jadi sapaan di bawah kolomnya ikut berubah",
           cases: ["namanya dari awal sudah Ana"],
           hints: [
-            "Kolomnya menampilkan isi name, dan memberi tahu kamu saat ada yang mengetik",
-            "Dua prop di input-nya, seperti di langkah bacaan. Dan kata Name ada di sebuah label, dengan input di dalamnya",
-            "Sebuah label berisi Name dan sebuah input. Input-nya punya value={name}, dan onChange yang memanggil setName dengan e.target.value",
+            "Kolomnya menampilkan isi name, dan memanggil function-mu saat ada yang mengetik",
+            "Input-nya butuh dua props, seperti di langkah bacaan. Kata Name ditaruh di sebuah label, dengan input di dalamnya",
+            "Tulis sebuah label berisi Name dan sebuah input. Input-nya punya value={name}, dan onChange yang memanggil setName dengan e.target.value",
           ],
         },
         {
-          title: "Tidak mau diketik",
+          title: "Kolom yang tetap kosong",
           question:
-            "Orang mengetik namanya di sini, dan tidak ada yang muncul. Apa yang salah?",
+            "Seseorang mengetik namanya di kolom ini, tapi tidak ada yang muncul. Apa yang salah?",
           options: [
             'Input-nya butuh type="text"',
             "name tidak pernah berubah, dan kolomnya menampilkan name",
             "useState tidak bisa menyimpan teks",
           ],
-          why: "Kamu yang memegang teksnya, dan tidak ada yang mempersilakan hurufnya masuk. React bahkan memperingatkannya: value butuh onChange. Cuma mau teks awal yang boleh diubah orang? Pakai defaultValue",
+          why: "Kolomnya menampilkan isi `name`, dan isinya tetap kosong karena tidak ada `onChange` yang menyimpan teks baru ke state. React juga mencetak peringatan soal `value` tanpa `onChange`. Kalau kamu cuma mau teks awal yang bisa diubah orang, dan tidak perlu menyimpannya di state, pakai `defaultValue`",
         },
         {
-          title: "Berapa lagi",
+          title: "Sebutkan berapa karakter yang kurang",
           prompt:
-            'Password butuh 8 karakter. Selama belum cukup, sebutkan kurangnya berapa, seperti `5 to go`. Taruh di sebuah `p` dengan `role="status"`. Screen reader membacakan yang berubah di dalamnya, tapi cuma kalau `p` itu sudah ada di halaman sebelumnya. Jadi dia selalu ada, dan isinya kosong kalau tidak ada yang kurang',
+            'Password butuh 8 karakter. Selama belum cukup, sebutkan kurangnya berapa, seperti `5 to go`. Taruh di sebuah `p` dengan `role="status"`. Screen reader membacakan perubahan di dalamnya, tapi cuma kalau `p` itu sudah ada di halaman sebelum isinya berubah. Jadi `p` itu selalu ada, dan isinya kosong kalau tidak ada yang kurang',
           hints: [
-            "Kamu sudah punya teksnya, jadi ini bisa dihitung. Tidak perlu state tambahan",
-            "p-nya selalu ada. Isinya tergantung text.length, dan kurangnya berapa itu hitungan kecil",
-            'Sebuah p dengan role="status". Di dalamnya, di kurung kurawal: text.length < 8, lalu &&, lalu teks berisi 8 - text.length dan kata to go',
+            "Ini bisa kamu hitung dari teks yang sudah ada di state, jadi tidak perlu state tambahan",
+            "p-nya selalu ada, dan cuma isinya yang tergantung text.length. Berapa yang kurang itu hitungan kecil",
+            'Tulis sebuah p dengan role="status". Di dalam kurung kurawalnya, tulis text.length < 8, lalu &&, lalu teks berisi 8 - text.length dan kata to go',
           ],
         },
         {
-          title: "Kirim",
+          title: "Kirim formulir tanpa pindah halaman",
           prompt:
-            "Browser yang mengirim form akan memuat halaman baru, dan semua state hilang. `e.preventDefault()` mencegahnya. Tulis isi `send`: tetap di halaman ini, beri teksnya ke `onAdd`, lalu kosongkan kolomnya untuk yang berikutnya",
+            "Saat formulir dikirim, browser memuat halaman baru, dan semua state hilang. `e.preventDefault()` mencegahnya. Tulis isi `send`: tetap di halaman ini, berikan teksnya ke `onAdd`, lalu kosongkan kolomnya untuk catatan berikutnya",
           hints: [
-            "Ada tiga hal yang terjadi berurutan, dan salah satunya soal browser",
-            "Siapa yang memegang teks kolomnya? Untuk mengosongkan kolomnya, ubah itu",
-            "Panggil e.preventDefault(), lalu onAdd dengan teksnya, lalu setText dengan teks kosong",
+            "Ada tiga hal yang harus terjadi, dan salah satunya mencegah browser memuat halaman baru",
+            "Kolomnya menampilkan isi state. Jadi apa yang harus kamu ubah untuk mengosongkannya?",
+            "Panggil e.preventDefault(), lalu onAdd dengan isi kolomnya, lalu setText dengan teks kosong",
           ],
         },
       ],
     },
     keys: {
-      title: "Yang mana yang mana",
-      summary: "Daftar yang menukar catatannya",
+      title: "Memberi key ke setiap baris daftar",
+      summary: "Membantu React menyimpan isi baris di baris yang benar",
       blocks: [
         {
-          title: "Tanda pengenal, bukan urutan",
-          body: "Daftar di halaman dibuat dengan `map`. Untuk render berikutnya, React harus tahu baris lama yang mana jadi baris baru yang mana. Tanpa tanda pengenal dia memakai urutan: pertama ya pertama, kedua ya kedua. Lalu ada orang baru masuk di paling atas, dan dia kebagian jaket orang yang tadinya pertama. `key` itu tanda pengenalnya. Ambil dari datamu, misalnya `id`.",
+          title: "Key memberi tahu React baris mana yang mana",
+          body: "Untuk menampilkan array di halaman, pakai `map` supaya setiap item jadi satu elemen. Kalau array-nya berubah, React harus mencocokkan baris lama dengan baris baru. Dengan begitu setiap baris bisa mempertahankan state-nya, misalnya teks yang diketik orang di sana.\n\nTanpa bantuan, React mencocokkan baris dari urutannya. Kalau ada orang baru di paling atas, state baris pertama jadi berpindah ke orang yang salah.\n\nDengan `key`, React mencocokkan baris dari nilai itu. Key harus berbeda untuk setiap baris di daftar, dan tetap sama untuk item yang sama. Di kode ini key-nya `song.id`, yang berasal dari datanya.\n\nDi gambar, tempat di bangku adalah barisnya, balonnya state, dan tanda nama adalah key.",
         },
         {
-          title: "Daftar tamu",
+          title: "Tampilkan tamu dalam daftar",
           prompt:
-            "Isi daftarnya dengan satu `li` untuk tiap tamu, berisi namanya. React harus bisa membedakan mereka",
+            "Isi `ul` dengan satu `li` untuk setiap tamu di `guests`, berisi namanya. Dua tamu bisa punya nama yang sama, dan React tetap harus bisa membedakan baris mereka",
           cases: ["ada dua tamu bernama Dewi"],
           hints: [
-            "Masuk satu tamu, keluar satu li. Kamu kenal method untuk itu",
-            "Ini JavaScript di dalam JSX, jadi butuh kurung kurawal. Dan tiap li butuh sesuatu yang tidak dimiliki tamu lain",
-            "Di dalam kurung kurawal: guests.map dengan function yang mengembalikan sebuah li, dengan key berisi guest.id dan namanya di dalam",
+            "Setiap tamu di array jadi satu li. Kamu sudah kenal method array untuk itu",
+            "Ini JavaScript di dalam JSX, jadi ditulis di dalam kurung kurawal. Dan setiap li butuh nilai yang tidak dimiliki tamu lain",
+            "Di dalam kurung kurawal, panggil guests.map dengan function yang mengembalikan sebuah li. Isi key-nya dengan guest.id, dan taruh namanya di dalam",
           ],
         },
         {
-          title: "Catatan yang pindah",
+          title: "Catatan di sebelah tamu pertama",
           question:
-            "Tiap baris punya kolom sendiri. Kamu mengetik `kacang` di sebelah Ana, yang ada di baris pertama. Lalu Zul ditambahkan di paling atas. Di mana catatanmu sekarang?",
+            "Key di daftar ini adalah `index`, yaitu urutan tamu di array. Setiap baris punya kolom untuk catatan. Kamu mengetik `kacang` di sebelah Ana, yang ada di baris pertama. Lalu Zul ditambahkan di paling atas. Di mana catatanmu sekarang?",
           options: [
             "Di sebelah Zul",
             "Tetap di sebelah Ana",
             "Hilang, karena daftarnya baru",
           ],
-          why: "Index menyebut tempat, bukan orang. Baris 0 tadinya Ana dan sekarang Zul, jadi React mempertahankan kolom baris 0 dan cuma mengganti nama di sebelahnya",
+          why: "Key-nya menyebut urutan di array, bukan orangnya. Baris dengan key 0 tadinya milik Ana, dan sekarang milik Zul. Bagi React itu tetap baris yang sama, jadi kolom berisi catatanmu dipertahankan, dan cuma nama di sebelahnya yang diganti",
         },
         {
-          title: "Jaga catatannya",
+          title: "Catatan tetap bersama tamunya",
           prompt:
-            "Tulis barisnya: nama tamunya dan sebuah `NoteField` untuk tamu itu, di dalam `li`. Catatan harus tetap bersama tamunya walaupun ada yang ditambahkan di atas",
+            "Tulis satu baris daftarnya: sebuah `li` berisi nama tamu dan sebuah `NoteField` untuk tamu itu. `NoteField` menerima `name` sebagai prop. Kalau ada yang ditambahkan di paling atas, setiap catatan harus tetap bersama tamunya",
           hints: [
-            "Catatannya itu state di dalam NoteField. React yang menentukan NoteField mana milik siapa",
-            "key ditaruh di tag terluar yang kamu kembalikan di dalam map. Apa yang dimiliki tiap tamu dan tidak pernah berubah?",
-            "Sebuah li dengan key={guest.id}. Di dalamnya guest.name di kurung kurawal, dan sebuah NoteField dengan name={guest.name}",
+            "Catatannya adalah state di dalam NoteField, jadi React harus tahu NoteField mana milik tamu mana",
+            "key ditaruh di elemen terluar yang kamu return di dalam map. Apa yang dimiliki setiap tamu dan tidak pernah berubah?",
+            "Tulis sebuah li dengan key={guest.id}. Di dalamnya, taruh guest.name di kurung kurawal, dan sebuah NoteField dengan name={guest.name}",
           ],
         },
         {
-          title: "Tanda pengenal yang bagus",
+          title: "Nilai mana yang cocok jadi key",
           question:
-            "Key mana yang menjaga state tiap baris di baris yang benar?",
+            "Setiap baris di daftar-daftar ini punya state. Dengan key yang mana state-nya tetap di baris yang benar?",
           groups: ["Tetap benar", "Tertukar"],
           items: [
             {
-              text: "Id yang diberikan database ke tiap pesanan",
-              why: "Dia milik satu pesanan dan tidak berubah, di mana pun pesanan itu berada",
+              text: "Id yang diberikan database ke setiap pesanan",
+              why: "Id itu milik satu pesanan dan tidak pernah berubah, di mana pun pesanan itu ada di daftar",
             },
             {
-              text: "Index, di daftar yang urutannya bisa digeser orang",
-              why: "Setelah digeser, nomor yang sama jadi milik baris lain",
+              text: "Index, di daftar yang barisnya bisa digeser orang ke tempat lain",
+              why: "Setelah digeser, index 0 jadi milik baris lain, dan baris itu mengambil state milik baris yang lama",
             },
             {
-              text: "`Math.random()`, supaya tidak ada dua baris yang sama",
-              why: "Tiap render membuat angka baru, jadi tiap baris terlihat seperti orang asing dan mulai dari awal",
+              text: "`Math.random()`, supaya dua baris tidak pernah punya key yang sama",
+              why: "Setiap render membuat angka baru, jadi React tidak mengenali satu baris pun, dan semuanya mulai lagi dengan state kosong",
             },
             {
-              text: "Nomor induk yang diberikan sekolah ke tiap murid, selama dia di sana",
-              why: "Tidak ada orang lain yang punya, dan dia tidak pernah diganti",
+              text: "Nomor induk yang diberikan sekolah ke setiap murid",
+              why: "Tidak ada murid lain yang punya nomor itu, dan nomornya tidak berubah selama dia bersekolah di sana",
             },
             {
               text: "Index, di daftar nama hari yang tidak pernah berubah",
-              why: "Senin selalu baris 0. Tempat baru jadi masalah kalau ada baris yang datang, pergi atau pindah",
+              why: "Senin selalu punya index 0. Index baru jadi masalah kalau ada baris yang ditambah, dihapus, atau dipindah",
             },
             {
               text: "Nama depan, di sekolah dengan 400 murid",
-              why: "Dua murid bisa bernama sama, dan mereka jadi berbagi satu tanda",
+              why: "Dua murid bisa punya nama depan yang sama, dan akibatnya dua baris punya key yang sama",
             },
           ],
-          hint: "Tambahkan baris di atas atau ubah urutannya. Apakah tiap baris masih punya tanda yang sama, dan cuma baris itu?",
+          hint: "Bayangkan ada baris yang ditambahkan di paling atas, atau urutannya berubah. Apakah setiap baris masih punya key sendiri, sama seperti sebelumnya?",
         },
         {
-          title: "Mulai dari kosong",
+          title: "Kosongkan kotak untuk orang lain",
           prompt:
-            "Kamu mengetik pesan untuk Ana, pindah ke Budi, dan pesan untuk Ana masih ada di kotaknya. React melihat sebuah `MessageBox` di tempat yang sama, jadi state-nya dipertahankan. `key` juga berguna di luar daftar: dengan key lain, bagi React itu kotak lain, dan kotak itu mulai dari kosong. Tulis `MessageBox` untuk `person` ini",
+            "Kamu mengetik pesan untuk Ana lalu pindah ke Budi, tapi pesan untuk Ana masih ada di kotaknya. Bagi React itu `MessageBox` yang sama di tempat yang sama, jadi state-nya dipertahankan. `key` juga bisa dipakai di luar daftar: kalau key-nya berubah, React membuat component baru dengan state baru. Tulis `MessageBox` untuk `person`, yang menerima `name` sebagai prop. Teksnya cuma hilang kalau kamu pindah ke orang lain",
           hints: [
-            "Kamu mau React melihat kotak lain, bukan kotak yang sama dengan nama lain",
-            "Kapan dia harus jadi kotak lain, dan kapan tetap kotak yang sama? key-nya harus berubah tepat di saat itu",
-            "Sebuah MessageBox dengan name={person.name}, dan key yang berbeda untuk tiap orang",
+            "React harus melihat kotak yang berbeda untuk Budi, bukan kotak yang sama dengan nama lain",
+            "Kapan React harus membuat kotak baru, dan kapan kotak lamanya dipertahankan? Key-nya harus berubah tepat di saat itu",
+            "Tulis sebuah MessageBox dengan name={person.name}, dan key yang berbeda untuk setiap orang",
           ],
         },
       ],
     },
     "lift-it-up": {
-      title: "Naikkan ke atas",
-      summary: "Dua bagian halaman yang tidak sepakat",
+      title: "Berbagi state antar component",
+      summary: "Menyimpan nilai di induk kalau dua component membutuhkannya",
       blocks: [
         {
-          title: "Dua jam dinding tidak pernah sama",
-          body: "Pasang dua jam dinding di rumah, dan suatu hari keduanya berbeda. State di dua component juga begitu. Kalau keduanya butuh, simpan sekali saja, di induk terdekat yang sama-sama mereka punya. Nilainya turun sebagai prop. Perubahannya naik: si anak memanggil function yang diberikan induknya.",
+          title: "State yang dipakai bersama ditaruh di induk",
+          body: "State itu milik satu component, dan component lain tidak bisa melihatnya. Kalau dua component menyimpan nilai yang sama sendiri-sendiri, isinya bisa berbeda, seperti dua jam dinding di satu rumah. Jadi simpan nilainya satu kali saja, di induk terdekat dari keduanya. Ini namanya lifting state up, atau menaikkan state.\n\nDi kode ini, `SizePicker` dan `Price` sama-sama butuh ukurannya, jadi `Page` yang menyimpannya. Nilainya turun ke keduanya sebagai prop.\n\n`SizePicker` juga harus bisa mengubah ukuran. Itu tidak bisa dilakukan sendiri, karena state-nya ada di `Page`. Jadi `Page` memberikan `setSize` sebagai prop `onChange`. Waktu `SizePicker` memanggil `onChange(2)`, state di `Page` berubah. `Page` di-render lagi, dan kedua component menerima 2.",
         },
         {
-          title: "Cari dan daftar",
+          title: "Hubungkan kolom pencarian dan hasilnya",
           prompt:
-            "`Search` dan `Results` sudah jadi, tapi mereka tidak saling tahu. Taruh keduanya di halaman, Search di atas, supaya hasilnya mengikuti yang diketik",
+            "`Search` dan `Results` sudah jadi, tapi keduanya tidak saling tahu. Taruh keduanya di `Page`, dengan `Search` di atas. Waktu ada yang mengetik di kolomnya, hasilnya harus ikut berubah",
           hints: [
-            "Induknya sudah memegang teksnya. Dua-duanya butuh sesuatu dari sana",
-            "Baca baris pertama kedua component itu: prop apa yang mereka minta? Salah satunya juga harus memberi tahu saat teksnya berubah",
+            "Page sudah menyimpan teksnya di state. Kedua component butuh sesuatu dari sana",
+            "Lihat baris pertama kedua component itu untuk tahu props apa yang diterima. Salah satunya juga harus memberi tahu Page kalau teksnya berubah",
             "Search menerima value={text} dan onChange={setText}. Results menerima text={text}",
           ],
         },
         {
-          title: "Salinan dari prop",
+          title: "State yang diisi dari prop",
           question:
-            "Halamannya pertama menampilkan `<Price amount={10} />`. Lalu induknya mengubahnya jadi `amount={20}`. Apa tulisannya?",
+            "Halamannya awalnya menampilkan `<Price amount={10} />`. Lalu induknya mengubahnya jadi `<Price amount={20} />`. Apa yang tampil setelah itu?",
           options: ["20", "10", "10 dulu, lalu 20 satu render kemudian"],
-          why: "useState cuma membaca masukannya di render pertama. Setelah itu dia jadi jam dinding kedua. Pakai prop-nya langsung: <p>{amount}</p>",
+          why: "`useState(amount)` cuma memakai `amount` di render pertama, sebagai nilai awal. Di render berikutnya React mengembalikan state yang sudah ada, jadi `price` tetap 10. Sekarang nilainya disimpan di dua tempat, dan isinya berbeda. Pakai prop-nya langsung: `<p>{amount}</p>`",
         },
         {
-          title: "Kabari induknya",
+          title: "Tulis checkbox tanpa state sendiri",
           prompt:
-            'Tulis `Toggle`. Dia menerima `label`, apakah dia `on`, dan `onChange`. Dia mengembalikan checkbox dengan label itu: sebuah `input` dengan `type="checkbox"`, yang menampilkan `checked` seperti kolom teks menampilkan `value`. Dia tidak menyimpan apa-apa sendiri: saat ditekan, dia memanggil `onChange` dengan nilai barunya, `true` atau `false`',
+            'Tulis `Toggle`. Yang diterima: `label` berisi teksnya, `on` yang nilainya `true` atau `false`, dan function `onChange`. Kembalikan sebuah checkbox dengan label itu: `input` dengan `type="checkbox"`. Checkbox memakai prop `checked`, seperti kolom teks memakai `value`. `Toggle` tidak punya state sendiri. Saat ditekan, `onChange` dipanggil dengan nilai barunya, `true` atau `false`',
           hints: [
-            "Nilainya datang dari atas dan perubahannya naik lagi, jadi tidak ada useState di Toggle",
-            "Checkbox memakai checked, bukan value. Event-nya membawa keadaan baru di e.target.checked, atau kamu bisa menghitungnya dari on",
-            'Sebuah label berisi input: type="checkbox", checked={on}, dan onChange yang memanggil onChange dari props dengan !on. Lalu teks labelnya',
+            "Nilainya datang dari induk, dan perubahannya kembali ke induk. Jadi tidak ada useState di Toggle",
+            "Checkbox memakai checked, bukan value. Di event-nya, e.target.checked adalah nilai yang baru. Kamu juga bisa menghitungnya dari on",
+            'Tulis sebuah label berisi input: type="checkbox", checked={on}, dan onChange yang memanggil onChange dari props dengan !on. Setelah input-nya, tulis teks labelnya',
           ],
         },
         {
-          title: "Tinggalnya di mana",
-          question: "Di mana kamu menyimpan masing-masing ini?",
+          title: "Tentukan tempat menyimpan setiap nilai",
+          question: "Di mana sebaiknya masing-masing nilai ini disimpan?",
           groups: ["State sendiri", "Di induknya"],
           items: [
             {
-              text: "Apakah satu menu ini terbuka. Tidak ada bagian lain di halaman yang melihatnya",
-              why: "Cuma satu component yang membacanya, jadi yang lain tidak perlu tahu",
+              text: "Apakah satu menu ini terbuka. Bagian lain di halaman tidak memakainya",
+              why: "Cuma menu itu sendiri yang memakai nilai ini, jadi yang lain tidak perlu tahu",
             },
             {
-              text: "Warna yang dipilih, dipakai oleh foto, harga dan tombolnya",
-              why: "Tiga component membutuhkannya, dan ketiganya harus sepakat",
+              text: "Warna yang dipilih, dipakai oleh foto, harga, dan tombolnya",
+              why: "Tiga component butuh warna itu, dan ketiganya harus menampilkan warna yang sama",
             },
             {
-              text: "Pertanyaan mana dari lima yang terbuka. Membuka satu menutup yang lain",
-              why: "Tiap pertanyaan harus tahu soal empat yang lain",
+              text: "Pertanyaan mana dari lima yang terbuka. Membuka satu akan menutup yang lain",
+              why: "Sebuah pertanyaan harus tertutup waktu yang lain dibuka, jadi tergantung juga pada empat pertanyaan lainnya",
             },
             {
-              text: "Teks di kotak komentar. Daftarnya baru diberi tahu setelah Send",
-              why: "Sampai dikirim, cuma kotak itu yang butuh teksnya",
+              text: "Teks di kotak komentar. Daftarnya baru menerima teks itu setelah Send",
+              why: "Sebelum Send ditekan, cuma kotak itu yang butuh teksnya",
             },
             {
-              text: "Jumlah barang di keranjang, tampil di atas dan di sebelah tiap produk",
-              why: "Dia tampil di dua tempat yang harus menyebut angka yang sama",
+              text: "Jumlah barang di keranjang, tampil di atas dan di sebelah setiap produk",
+              why: "Angkanya tampil di beberapa tempat, dan semuanya harus menyebut angka yang sama",
             },
           ],
-          hint: "Siapa yang harus membacanya? Hitung mereka",
+          hint: "Component mana saja yang harus membaca nilai ini? Hitung jumlahnya",
         },
         {
-          title: "Tiga atau dua",
+          title: "Jelaskan kenapa dua hitungan berbeda",
           question:
-            "Halaman berisi foto menulis 3 dipilih di atas dan 2 dipilih di bawah. Baris atas dan baris bawah masing-masing menyimpan hitungan sendiri, dan tiap foto cuma memberi tahu salah satunya. Jelaskan ke rekan setimmu apa yang salah, dan di mana pilihannya harus disimpan.",
+            "Di halaman berisi foto, baris atas menulis 3 dipilih dan baris bawah menulis 2 dipilih. Setiap baris menyimpan hitungannya sendiri, dan setiap foto cuma memberi tahu salah satunya. Jelaskan ke rekan setimmu apa yang salah, dan di mana pilihannya sebaiknya disimpan.",
           sample:
-            "Kedua baris itu menyimpan angkanya sendiri-sendiri, dan foto cuma memberi tahu salah satunya, jadi cepat atau lambat isinya berbeda. Simpan foto yang dipilih sekali saja, di component yang memuat foto-foto dan kedua baris itu. Barisnya menerima angkanya sebagai prop, dan tiap foto menerima function untuk dipanggil saat ditekan. Dengan begitu cuma ada satu sumber, dan keduanya tidak bisa berbeda.",
+            "Kedua baris itu menyimpan hitungannya sendiri, dan foto cuma memberi tahu salah satunya. Akibatnya kedua angka itu berbeda. Simpan foto yang dipilih satu kali saja, di component yang memuat foto-foto dan kedua baris itu. Barisnya menerima hitungan itu sebagai prop, dan setiap foto menerima function yang dipanggil saat fotonya ditekan. Dengan begitu cuma ada satu hitungan, dan kedua baris selalu menampilkan angka yang sama.",
         },
       ],
     },
     "checkpoint-basic": {
-      title: "Daftar bawaan",
-      summary: "Tambah, centang dan sembunyikan yang sudah masuk tas",
+      title: "Daftar bawaan untuk bepergian",
+      summary:
+        "Membuat daftar yang isinya bisa ditambah, dicentang, dan disembunyikan",
       blocks: [
         {
-          title: "Rina berangkat besok",
-          body: "Rina terbang ke Lombok besok pagi, dan selalu ada yang ketinggalan. Dia mau daftar di HP-nya: tambah barang, centang kalau sudah masuk tas, dan sembunyikan yang sudah beres. Dia mengetuk dengan satu jempol, dan adiknya memakai daftar yang sama dengan screen reader. Buat untuk mereka berdua, sepotong demi sepotong.",
+          title: "Rina butuh daftar bawaan",
+          body: "Rina terbang ke Lombok besok pagi, dan selalu ada yang ketinggalan. Dia mau punya daftar bawaan di HP-nya. Dia harus bisa menambah barang, mencentangnya kalau sudah masuk tas, dan menyembunyikan semua yang sudah beres. Adiknya memakai daftar yang sama dengan screen reader, jadi setiap checkbox dan setiap kolom butuh nama.\n\nKamu membuat daftarnya bagian demi bagian. Pertama satu baris dengan checkbox, lalu formulir untuk menambah barang. Setelah itu function yang mengubah daftarnya, dan daftar yang bisa menyembunyikan barang yang sudah masuk tas. Di akhir, kamu menjelaskan bug di daftar milik seorang teman.",
         },
         {
-          title: "Satu barang",
+          title: "Tampilkan satu barang dengan checkbox",
           prompt:
-            "Tulis `Thing`. Dia menerima `thing` dan `onToggle`, dan mengembalikan sebuah `li` berisi checkbox yang namanya nama barang itu, dan tercentang kalau `packed`. Dia tidak menyimpan apa-apa sendiri. Saat ditekan, dia memanggil `onToggle` dengan `id` barangnya",
+            "Tulis `Thing`. Props-nya `thing` dan `onToggle`, dan yang dikembalikan sebuah `li` berisi checkbox. Label checkbox-nya adalah `name` barang itu, dan checkbox-nya tercentang kalau `packed` bernilai `true`. `Thing` tidak punya state sendiri. Saat checkbox-nya ditekan, `onToggle` dipanggil dengan `id` barangnya",
           cases: ["barang dan centangnya berbeda"],
           hints: [
-            "Ada dua prop yang masuk: barangnya dan apa yang harus dipanggil. Daftar di atasnya yang memegang state",
-            "Checkbox dapat namanya dari label yang membungkusnya. Dan onToggle butuh id, jadi harus ada yang menunggu ditekan",
-            "function Thing dengan { thing, onToggle }. Sebuah li berisi label, di dalamnya input dengan type, checked dan onChange, lalu namanya",
+            "Ada dua props yang masuk: barangnya, dan function yang harus dipanggil. State-nya ada di component yang memakai Thing",
+            "Checkbox mendapat nama dari label yang membungkusnya. Dan onToggle butuh id, jadi kamu perlu function yang menunggu ditekan",
+            "Tulis function Thing dengan { thing, onToggle }. Isinya me-return sebuah li berisi label. Di dalam label ada input dengan type, checked, dan onChange, lalu namanya",
           ],
         },
         {
-          title: "Tambah barang",
+          title: "Tambah barang lewat formulir",
           prompt:
-            "Tulis isi `add`. Halamannya tidak dimuat ulang, kolom kosong tidak menambah apa-apa, dan setelah menambah, kolomnya kosong untuk barang berikutnya",
+            "Tulis isi `add`, yang jalan saat formulirnya dikirim. Browser tetap di halaman ini. Kalau `name` kosong, tidak ada yang ditambahkan. Kalau ada isinya, `onAdd` dipanggil dengan `name`, dan kolomnya kosong lagi untuk barang berikutnya",
           hints: [
-            "Empat hal kecil, dan untuk salah satunya urutan itu penting",
-            "Browser juga mau pergi dari halaman saat kolomnya kosong. Jadi apa yang harus duluan?",
-            "e.preventDefault(), lalu return kalau name kosong, lalu onAdd dengan name, lalu kosongkan name",
+            "Ada empat hal yang harus dilakukan, dan salah satunya harus yang pertama",
+            "Browser juga memuat halaman baru waktu kolomnya kosong. Jadi apa yang harus ada sebelum pengecekannya?",
+            "Panggil e.preventDefault(), lalu return kalau name kosong. Setelah itu panggil onAdd dengan name, dan kosongkan name",
           ],
         },
         {
-          title: "Masuk tas",
+          title: "Tambah dan centang barang di daftar",
           prompt:
-            "Daftarnya tinggal di `Packing`. Tulis `add` dan `toggle`. `add` menerima sebuah nama dan menaruh barang baru di akhir, dengan `newId()` sebagai `id` dan belum masuk tas. `toggle` menerima `id` dan membalik `packed` untuk barang itu saja",
+            "State daftarnya ada di `Packing`. Tulis `add` dan `toggle`. `add` menerima sebuah nama dan menaruh barang baru di akhir daftar, dengan `newId()` sebagai `id` dan `packed` bernilai `false`. `toggle` menerima sebuah `id`, lalu mengubah `packed` dari `true` ke `false` atau sebaliknya, untuk barang itu saja",
           cases: ["sebelumnya ada barang yang sudah dihapus dari daftar"],
           hints: [
-            "Dua function, dan dua-duanya memberi setThings daftar baru. Yang satu lebih panjang, yang satu sama panjang",
-            "Tiga titik untuk yang menambah, map untuk yang mengubah. Jangan menulis ke barang yang sudah ada di daftar",
-            "add: setThings dengan [...things, sebuah object baru]. toggle: setThings dengan things.map, dan barang dengan id ini jadi { ...t, packed: !t.packed }",
+            "Kedua function memberikan array baru ke setThings. Di add panjangnya bertambah satu, di toggle panjangnya sama",
+            "Pakai tiga titik untuk menambah barang, dan map untuk mengubah satu barang. Jangan mengubah barang yang sudah ada di daftar",
+            "Di add, panggil setThings dengan [...things, object baru]. Di toggle, panggil setThings dengan things.map, dan barang dengan id ini jadi { ...t, packed: !t.packed }",
           ],
         },
         {
-          title: "Sembunyikan yang beres",
+          title: "Sembunyikan yang sudah masuk tas",
           prompt:
-            "Tulis yang dikembalikan `Bag`: sebuah `ul` dengan sebuah `Thing` untuk tiap barang yang harus tampil. Kalau `hide` bernilai `true`, barang yang sudah masuk tas tidak ada di sana. Dan kalau tidak ada yang bisa ditampilkan, daftarnya berisi satu `li` bertulisan `Nothing to show`",
+            "Tulis isi `Bag`. Kembalikan sebuah `ul` dengan satu `Thing` untuk setiap barang yang harus tampil. Kalau `hide` bernilai `true`, barang yang sudah masuk tas tidak tampil. Kalau tidak ada yang bisa ditampilkan, `ul` itu berisi satu `li` bertulisan `Nothing to show`",
           cases: ["belum ada apa-apa di daftarnya"],
           hints: [
-            "Tentukan dulu barang mana yang tampil, dan simpan di sebuah const. Lalu ubah barang-barang itu jadi tag",
-            "Barang tampil kalau hide false, atau kalau dia belum masuk tas. Dan ada tidaknya yang tampil bisa dilihat dari panjang daftar yang sama itu",
-            "const shown dengan things.filter. Return sebuah ul: shown.map jadi Thing dengan key, thing dan onToggle, lalu li-nya kalau shown.length itu 0",
+            "Tentukan dulu barang mana yang harus tampil, dan simpan di sebuah const. Lalu ubah jadi elemen",
+            "Barang tampil kalau hide bernilai false, atau kalau barangnya belum masuk tas. Dari panjang array itu kamu tahu ada yang bisa ditampilkan atau tidak",
+            "Buat const shown dengan things.filter. Return sebuah ul berisi shown.map, yang mengembalikan Thing dengan key, thing, dan onToggle. Setelah itu ada li untuk waktu shown.length 0",
           ],
         },
         {
-          title: "Centang yang melompat",
+          title: "Jelaskan kenapa barang yang salah tercentang",
           question:
-            "Teman Rina membuat daftar yang sama. Di versinya, tiap `Thing` mengingat centangnya sendiri, barisnya memakai `key={index}`, dan barang baru masuk di paling atas. Dia mencentang Socks, menambah Hat, dan sekarang Hat yang tercentang. Jelaskan kenapa itu terjadi, dan apa yang harus diubah.",
+            "Teman Rina membuat daftar yang sama. Di versinya, setiap `Thing` menyimpan centangnya sendiri di state, barisnya memakai `key={index}`, dan barang baru ditambahkan di paling atas. Dia mencentang Socks yang ada di paling atas, lalu menambah Hat. Sekarang Hat yang tercentang, dan Socks tidak. Jelaskan kenapa itu terjadi, dan apa yang harus dia ubah.",
           sample:
-            "Key-mu itu tempatnya di daftar. Socks tadinya baris 0 dan punya centang, sekarang Hat yang di baris 0, jadi React memberi Hat centang milik baris 0. Pakai id barangnya sebagai key, karena id ikut pindah bersama barangnya. Lebih bagus lagi kalau packed disimpan di daftarnya, di sebelah nama, karena dengan begitu kamu juga bisa menghitung dan menyembunyikannya.",
+            "Key-mu adalah urutannya di daftar. Tadinya Socks punya key 0 dan tercentang. Sekarang Hat ada di paling atas dan punya key 0, jadi React memberikan state baris itu ke Hat, termasuk centangnya. Pakai id barangnya sebagai key, karena id tetap sama waktu barangnya pindah. Lebih bagus lagi kalau packed disimpan di daftarnya, di sebelah nama, karena dengan begitu kamu juga bisa menghitung barang yang sudah masuk tas dan menyembunyikannya.",
         },
       ],
     },

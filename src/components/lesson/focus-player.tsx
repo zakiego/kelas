@@ -193,7 +193,8 @@ export function FocusPlayer({
 
   return (
     <div className="bg-background">
-      <div className="@container/lesson flex min-h-svh flex-col">
+      {/* A card that's dragged past the edge doesn't make the page wider. */}
+      <div className="@container/lesson flex min-h-svh flex-col overflow-x-clip">
         <header
           // As wide as a code step on every step, so it stays put between them.
           className="mx-auto flex w-full max-w-2xl items-center gap-3 px-3 pt-3 pb-1 sm:px-4 sm:pt-4 split:max-w-6xl"
@@ -287,6 +288,8 @@ export function FocusPlayer({
                   "split:grid-rows-[auto_auto_auto_auto_1fr]",
                 // Wide enough for the cards of a sorting step to take one or two lines.
                 block.kind === "sort" && "split:max-w-4xl",
+                // The code next to its values.
+                block.kind === "trace" && "split:max-w-5xl",
                 // The design next to what happened to it.
                 block.kind === "load" && "split:max-w-5xl",
                 // The tutor's card can't be moved on a phone, so this leaves room
@@ -352,7 +355,7 @@ export function FocusPlayer({
               hidden={typing && !(stepDone && !isRead)}
               praised={stepDone && !isRead}
               canGo={canGo}
-              runKey={shown && block.kind === "write"}
+              runKey={shown && ["write", "trace", "order"].includes(block.kind)}
               onContinue={go}
               onBack={index > 0 ? back : undefined}
             />

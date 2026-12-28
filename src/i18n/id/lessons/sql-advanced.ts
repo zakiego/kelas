@@ -5,635 +5,682 @@ type Slug = (typeof level)["lessons"][number]["slug"]
 
 export const advanced: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> = {
   plan: {
-    title: "Baca rencananya",
-    summary: "Database memberi tahu bagaimana dia akan mencari",
+    title: "Melihat cara database menjalankan query",
+    summary: "Baca query plan untuk tahu kenapa sebuah query lambat",
     blocks: [
       {
-        title: "Bagaimana, bukan apa",
-        body: "Kamu menyebut apa yang kamu mau, dan database memutuskan cara mengambilnya. `EXPLAIN QUERY PLAN` di depan sebuah query menampilkan keputusan itu, bukan barisnya. `SCAN` artinya tabelnya dilewati baris demi baris. `SEARCH` artinya database melompat dulu ke satu tempat, di sini lewat index. Di Postgres dan MySQL namanya `EXPLAIN`. Di sana scan disebut Seq Scan atau ALL.",
+        title: "EXPLAIN menampilkan rencana sebuah query",
+        body: "Di SQL kamu menyebut baris mana yang kamu mau, dan database yang memutuskan cara mencarinya. Keputusan itu disebut query plan. Dengan `EXPLAIN QUERY PLAN` di depan sebuah query, yang keluar adalah rencananya, bukan barisnya.\n\nCari dua kata di situ. `SCAN` artinya database membaca seluruh tabel, baris demi baris. `SEARCH` artinya database langsung ke tempat yang tepat, misalnya lewat index.\n\nToko ini sekarang punya 10.000 pesanan, dan index di `customer_id`. Rencana di bawah bilang `SEARCH`, jadi query ini cuma membaca pesanan milik pelanggan 42.\n\nDi Postgres dan MySQL kamu menulis `EXPLAIN`. Di sana scan disebut Seq Scan atau ALL.",
       },
       {
-        title: "Di atas enam puluh",
+        title: "Berapa baris yang dibaca query ini",
         question:
-          "10.000 pesanan yang sama, dengan index yang sama di `customer_id`. Query ini menghasilkan 666 pesanan. Berapa yang dibaca database untuk itu?",
+          "Ini 10.000 pesanan yang sama, dengan index yang sama di `customer_id`. Query ini memberi 666 pesanan. Berapa pesanan yang dibaca database untuk menemukannya?",
         options: [
-          "666, karena segitu yang dihasilkan",
-          "20, karena segitu pesanan satu pelanggan",
-          "10.000, dan sebagian besar dibuang",
-          "Tidak ada, cukup index-nya saja",
+          "666, karena segitu yang keluar",
+          "20, karena setiap pelanggan punya 20 pesanan",
+          "10.000, dan sebagian besar tidak ikut di hasilnya",
+          "Tidak ada, karena yang dibaca cuma index-nya",
         ],
-        why: "Rencananya bilang `SCAN`. Index-nya terurut menurut pelanggan dan tidak tahu apa-apa tentang total, jadi tidak ada tempat untuk melompat. Banyaknya hasil tidak menunjukkan berapa yang dibaca.",
+        why: "Rencananya bilang `SCAN`, jadi database membaca semua 10.000 pesanan dan mengecek total masing-masing. Index-nya tidak bisa membantu di sini. Index itu terurut menurut pelanggan, dan pesanan dengan total tinggi bisa ada di mana saja di dalamnya. Jadi jumlah baris di hasilnya tidak menunjukkan berapa yang dibaca",
       },
       {
-        title: "Padahal index-nya ada",
+        title: "Index yang tidak dipakai",
         question:
-          "Sekarang ada index di `day`. Seseorang mau pesanan bulan Maret, tapi rencananya tetap `SCAN`. Kenapa?",
+          "Sekarang ada index di `day`. Query ini meminta pesanan bulan Maret. `substr(day, 1, 7)` mengambil 7 karakter pertama dari tanggalnya, misalnya 2026-03. Rencananya tetap bilang `SCAN`. Kenapa?",
         options: [
-          "Index-nya terurut menurut `day`, sedangkan query-nya menanyakan hasil olahan dari `day`",
-          "Index cuma bisa dipakai dengan `=` pada angka bulat, sedangkan tanggal itu teks",
-          "Pesanan bulan Maret terlalu banyak untuk index",
-          "Index-nya masih baru, dan database belum terbiasa",
+          "Index-nya terurut menurut `day`, tapi yang dibandingkan query ini adalah hasil hitungan dari `day`",
+          "Index cuma bisa dipakai dengan `=` dan bilangan bulat, sedangkan tanggal itu teks",
+          "Pesanan di bulan Maret terlalu banyak untuk sebuah index",
+          "Index-nya masih baru, jadi database belum memakainya",
         ],
-        why: "`substr(day, 1, 7)` mengambil 7 huruf pertama, dan database tidak tahu bahwa urutannya tetap sama. Jadi itu dihitung untuk setiap baris. Biarkan kolomnya sendirian di satu sisi perbandingan, dan index-nya bisa dipakai.",
+        why: "Database harus menghitung `substr(day, 1, 7)` untuk setiap baris sebelum bisa membandingkannya. Database tidak tahu bahwa teks pendek ini urutannya sama dengan tanggalnya, jadi tidak bisa dicari di index yang terurut. Index pada sebuah kolom membantu kalau kolom itu berdiri sendiri di sisinya, tanpa function yang membungkusnya",
       },
       {
-        title: "Maret, tapi cepat",
+        title: "Dapatkan angka bulan Maret lewat index",
         prompt:
-          "Ada berapa pesanan di bulan Maret 2026, dan berapa total uangnya? Tampilkan kedua angka itu dalam satu baris. Index di `day` sudah ada, jadi tulis dengan cara yang bisa memakainya",
-        cases: ["beberapa hari di bulan Maret totalnya lain"],
+          "Tampilkan jumlah pesanan di bulan Maret 2026, dan jumlah total semuanya, sebagai dua kolom dalam satu baris. Query-nya harus cepat. Jadi tulis dengan cara yang memakai index di `day`, dan cuma membaca pesanan bulan Maret",
+        cases: ["pesanan di hari terakhir bulan Maret punya total lain"],
         work: "10.000 pesanan",
         hints: [
-          "Maret itu satu potongan dari daftar tanggal yang terurut. Mulainya di mana, dan berakhir di mana?",
-          "Function apa pun yang membungkus `day` membuat index-nya tidak terpakai lagi",
-          "Dua perbandingan dengan AND: mulai '2026-03-01', dan sebelum '2026-04-01'",
+          "Di index, semua tanggal terurut, jadi tanggal-tanggal bulan Maret letaknya bersebelahan. Tanggal pertama yang kamu butuhkan yang mana, dan berhentinya di mana?",
+          "Kalau kolomnya dibungkus function seperti substr, index-nya tidak dipakai. Jadi bandingkan kolomnya sendiri",
+          "Kamu butuh dua perbandingan dengan AND: tanggalnya '2026-03-01' atau setelahnya, dan sebelum '2026-04-01'",
         ],
       },
       {
-        title: "Apakah scan itu buruk",
-        question: "Rencananya bilang `SCAN`. Perlu diperbaiki?",
+        title: "Tentukan apakah sebuah scan jadi masalah",
+        question:
+          "Untuk masing-masing ini, rencananya bilang `SCAN`. Apakah kamu akan melakukan sesuatu?",
         groups: ["Perbaiki", "Biarkan"],
         items: [
           {
-            text: "Halaman depan setiap pengunjung mencari satu kupon di tabel berisi 2 juta",
-            why: "Yang dibutuhkan satu baris, yang dibaca 2 juta, untuk setiap pengunjung",
+            text: "Untuk setiap pengunjung, halaman depan mencari satu kupon di tabel berisi 2 juta",
+            why: "Halamannya butuh satu baris, tapi database membaca 2 juta, dan itu berulang untuk setiap pengunjung",
           },
           {
-            text: "Malam hari sebuah program menjumlahkan semua pesanan yang pernah ada",
-            why: "Semua baris memang dibutuhkan, jadi tidak ada yang bisa dilompati",
+            text: "Setiap malam, sebuah program menjumlahkan semua pesanan yang pernah ada",
+            why: "Programnya memang butuh semua baris, jadi tidak ada yang bisa diabaikan",
           },
           {
-            text: "Daftar 34 provinsi, disaring menurut pulau",
-            why: "Semuanya muat dalam satu kali baca. Index cuma jadi jalan memutar",
+            text: "Sebuah halaman menyaring daftar 38 provinsi menurut pulau",
+            why: "Membaca 38 baris hampir tidak butuh waktu, jadi index tidak akan membuatnya lebih cepat",
           },
           {
-            text: "Aplikasi HP menanyakan pesan baru setiap 5 detik, dari 8 juta",
-            why: "Yang diambil cuma beberapa baris, dan itu terjadi sepanjang hari untuk semua orang",
+            text: "Setiap 5 detik, aplikasi HP mencari pesan baru di tabel berisi 8 juta",
+            why: "Aplikasinya cuma butuh beberapa baris, dan query ini jalan sepanjang hari untuk setiap HP",
           },
           {
-            text: "98 dari 100 pesanan sudah dibayar, dan sebuah program mengekspor semuanya yang sudah dibayar, lengkap dengan semua kolom",
-            why: "Hampir semua baris dibutuhkan. Mendatanginya satu per satu lewat index malah lebih lama daripada langsung membaca",
+            text: "Sebuah program mengekspor semua pesanan yang lunas dengan semua kolomnya, dan 98 dari 100 pesanan sudah lunas",
+            why: "Hampir semua baris dibutuhkan. Mencarinya satu per satu lewat index lebih lama daripada membaca seluruh tabel",
           },
         ],
-        hint: "Dari baris yang dibaca, berapa yang benar-benar dibutuhkan, dan seberapa sering query-nya jalan?",
+        hint: "Dari baris yang dibaca, berapa yang memang dibutuhkan query-nya? Dan seberapa sering query itu jalan?",
       },
     ],
   },
   "index-order": {
-    title: "Dua kolom, satu index",
-    summary: "Kolom pertama menentukan index itu berguna untuk apa",
+    title: "Membuat satu index untuk dua kolom",
+    summary: "Lihat kenapa urutan kolomnya menentukan query mana yang terbantu",
     blocks: [
       {
-        title: "Kota dulu, baru nama",
-        body: "Index boleh punya lebih dari satu kolom, dan urutannya penting. Bayangkan kartu yang diurutkan menurut kota, dan di dalam satu kota menurut nama. Semua orang Bandung berkumpul, dan Budi dari Bandung juga gampang ditemukan. Tapi semua yang bernama Budi tersebar di seluruh laci. Jadi taruh duluan kolom yang dibandingkan dengan `=`. Kolom yang pakai rentang, seperti `day > ...`, ditaruh setelahnya.",
+        title: "Index diurutkan menurut kolom pertamanya dulu",
+        body: "Sebuah index boleh punya lebih dari satu kolom, dan urutannya berpengaruh. Index di kode ini diurutkan menurut `city`, dan di dalam setiap kota menurut `name`.\n\nJadi semua orang dari Bandung ada di satu tempat, dan itu cepat dicari. Budi dari Bandung juga cepat, karena nama-nama di dalam Bandung sudah terurut. Tapi orang bernama Budi ada di setiap kota, jadi kalau cuma tahu namanya, database harus menelusuri seluruh index.\n\nBanyak query punya satu syarat dengan `=` dan satu dengan rentang, misalnya `day > ...`. Taruh kolom yang memakai `=` duluan di index, dan rentangnya setelah itu. Dengan begitu, semua baris yang kamu butuhkan letaknya bersebelahan.\n\nDi gambar ini, setiap kartu adalah satu isi index.",
       },
       {
-        title: "Mana yang bisa dilompati",
+        title: "Query mana yang terbantu index ini",
         question:
-          "Ada satu index di `orders`: `(customer_id, day)`. Mana yang bisa langsung melompat ke barisnya dengan index itu?",
-        groups: ["Melompat", "Baca semua"],
+          "Tabel `orders` punya satu index: `(customer_id, day)`. Dengan query mana database bisa langsung ke baris yang dibutuhkan?",
+        groups: ["Langsung ke situ", "Baca semuanya"],
         items: [
           {
             text: "`WHERE customer_id = 42`",
-            why: "Kolom pertama saja sudah cukup. Semua kartu milik 42 bersebelahan",
+            why: "Index-nya diurutkan menurut pelanggan dulu, jadi semua pesanan pelanggan 42 letaknya bersebelahan",
           },
           {
             text: "`WHERE day = '2026-03-03'`",
-            why: "Hari itu bisa ada di bagian milik setiap pelanggan. Beberapa database bisa meloncat dari bagian ke bagian, tapi jangan mengandalkannya",
+            why: "Pesanan dari hari ini tersebar di semua pelanggan. Beberapa database bisa melompat dari pelanggan ke pelanggan, tapi jangan mengandalkannya",
           },
           {
             text: "`WHERE day > '2026-03-01' AND customer_id = 42`",
-            why: "Urutan menulis syaratnya tidak berpengaruh. Kedua kolomnya ada",
+            why: "Syarat mana yang ditulis duluan tidak berpengaruh. Pesanan pelanggan 42 berkumpul, dan terurut menurut tanggal",
           },
           {
             text: "`WHERE customer_id > 0 AND day = '2026-03-03'`",
-            why: "Syarat pertamanya cocok untuk semua orang, jadi semua kartu tetap dilewati",
+            why: "Semua pelanggan punya nomor di atas 0, jadi syarat pertama tidak membuang satu baris pun",
           },
           {
             text: "`WHERE customer_id = 42 ORDER BY day`",
-            why: "Di dalam satu pelanggan kartunya sudah urut tanggal, jadi tidak ada lagi yang perlu diurutkan",
+            why: "Pesanan pelanggan 42 berkumpul, dan sudah terurut menurut tanggal. Jadi database bahkan tidak perlu mengurutkannya",
           },
         ],
-        hint: "Bayangkan kartunya. Apakah yang kamu butuhkan letaknya bersebelahan?",
+        hint: "Index-nya diurutkan menurut pelanggan, lalu menurut tanggal. Apakah baris yang kamu butuhkan letaknya bersebelahan di situ?",
       },
       {
-        title: "Pesanan Desember yang belum lunas",
+        title: "Buat index untuk pesanan Desember yang masih open",
         prompt:
-          "Setiap pagi toko mau tahu berapa pesanan bulan Desember yang masih `open`. Query-nya ada di bawah. Dari 10.000 pesanan, 200 masih `open`, dan sekitar 850 dari bulan Desember. Buat satu index yang memakai kedua kolom sebaik mungkin",
+          "Setiap pagi, toko menjalankan query di bawah untuk melihat berapa pesanan bulan Desember yang masih `open`. Ada 10.000 pesanan. Yang masih `open` 200, dan yang dari bulan Desember sekitar 850. Buat satu index dengan kedua kolom itu, supaya query-nya membaca sesedikit mungkin baris",
         work: "10.000 pesanan",
         hints: [
-          "Salah satunya harus sama persis, yang satunya lagi sebuah rentang",
-          "Urutan syarat di WHERE tidak berarti apa-apa. Kalau rentangnya duluan di index, pesanan yang `open` tersebar di seluruh bulan Desember",
-          "CREATE INDEX pada orders, dengan status lalu day di dalam kurung",
+          "Satu syarat membandingkan dengan =, dan yang satunya sebuah rentang. Yang mana yang mana?",
+          "Urutan syarat di WHERE tidak berpengaruh, tapi urutan di index berpengaruh. Kalau rentangnya duluan, pesanan yang open tersebar di semua tanggal bulan Desember",
+          "Tulis CREATE INDEX pada orders, dengan status duluan lalu day di dalam kurung",
         ],
       },
       {
-        title: "Sudah terurut",
+        title: "Cari pesanan open terbesar tanpa mengurutkan",
         prompt:
-          "Query di bawah menampilkan lima pesanan terbesar yang masih `open`. Sekarang database mencari semua yang `open` lalu mengurutkannya, cuma untuk mengambil lima. Dengan index yang tepat, database bisa mulai dari yang terbesar dan berhenti setelah lima. Buat index itu",
+          "Query di bawah memberi lima pesanan terbesar yang masih `open`. Sekarang database mencari semua yang `open`, mengurutkannya, lalu cuma mengambil lima. Dengan index yang tepat, database bisa mulai dari pesanan `open` yang terbesar dan berhenti setelah lima. Buat index itu",
         work: "10.000 pesanan",
         hints: [
-          "Di antara yang `open`, kartunya harus diurutkan bagaimana supaya lima yang pertama langsung jadi jawabannya?",
-          "Index bisa dibaca dari dua ujung, jadi terbesar duluan bukan masalah",
-          "Kolom yang pakai = duluan, lalu kolom di ORDER BY",
+          "Di index, semua pesanan yang open harus berkumpul. Urutannya harus bagaimana, supaya lima yang pertama langsung jadi jawabannya?",
+          "Database bisa membaca index dari dua ujung, jadi tidak masalah kalau kamu mau yang terbesar duluan",
+          "Tulis dulu kolom yang kamu bandingkan dengan =, lalu kolom di ORDER BY",
         ],
       },
       {
-        title: "Tabelnya tidak dibuka",
+        title: "Arti COVERING INDEX di sebuah rencana",
         question:
-          "Dengan index `(customer_id, day)`, rencana ini bilang `COVERING INDEX`. Apa artinya?",
+          "Ada index di `(customer_id, day)`, dan rencana query ini bilang `COVERING INDEX`. Apa artinya?",
         options: [
-          "Index-nya mencakup semua pelanggan di tabel, jadi tidak ada yang terlewat",
-          "Semua yang dibutuhkan query sudah ada di kartunya",
-          "Index-nya tertutup oleh index lain yang dipakai duluan",
-          "Database membuat index ini sendiri, khusus untuk query ini",
+          "Index-nya memuat semua pelanggan di tabel",
+          "Semua yang dibutuhkan query ini ada di index itu sendiri",
+          "Index ini tertutup index lain, yang dipakai duluan",
+          "Database membuat index ini sendiri, untuk query ini",
         ],
-        why: "Tanggalnya sudah tertulis di kartu. Kalau kamu minta `total` juga, setiap barisnya harus didatangi lagi. Di Postgres ini namanya Index Only Scan, dan baris yang baru saja berubah tetap dilihat. Satu alasan lagi untuk cuma meminta kolom yang kamu butuhkan.",
+        why: "Query ini butuh `customer_id` dan `day`, dan dua-duanya ada di index. Jadi database sama sekali tidak perlu membaca tabelnya. Kalau kamu juga meminta `total`, setiap barisnya harus dicari lagi di tabel. Di Postgres ini namanya Index Only Scan, dan baris yang baru saja berubah tetap dicek di tabelnya. Jadi minta kolom yang kamu butuhkan saja",
       },
       {
-        title: "Kelebihan satu index",
+        title: "Buang index yang tidak dibutuhkan",
         question:
-          "Sebuah tabel punya tiga index: `(customer_id)`, `(customer_id, day)` dan `(day)`. Setiap insert harus memperbarui ketiganya. Mana yang bisa dibuang tanpa membuat query jadi lambat?",
+          "Sebuah tabel punya tiga index: `(customer_id)`, `(customer_id, day)`, dan `(day)`. Setiap baris baru harus ditulis di ketiganya. Mana yang bisa dibuang tanpa membuat query jadi lambat?",
         options: [
-          "`(day)`, karena yang kedua sudah berisi tanggal",
-          "`(customer_id, day)`, karena dua lainnya sudah punya kedua kolom itu",
-          "Tidak ada, ketiganya berbeda",
-          "`(customer_id)`, karena yang kedua dimulai dengan kolom itu",
+          "`(day)`, karena yang kedua juga memuat tanggal",
+          "`(customer_id, day)`, karena dua lainnya sudah memuat kedua kolom itu",
+          "Tidak ada, karena ketiganya berbeda",
+          "`(customer_id)`, karena yang kedua diawali kolom itu",
         ],
-        why: "Semua yang bisa kamu cari lewat `(customer_id)` bisa dicari lewat `(customer_id, day)` juga. Sebaliknya tidak bisa: dua index terpisah tidak terurut menurut pasangannya, dan tanggal di index kedua cuma urut di dalam satu pelanggan.",
+        why: "Index `(customer_id, day)` diurutkan menurut pelanggan dulu, jadi pesanan satu pelanggan bisa dicari di situ sebaik di `(customer_id)`. Dua lainnya memang dibutuhkan. Di index kedua, tanggalnya cuma terurut di dalam setiap pelanggan, jadi tidak membantu mencari satu tanggal. Dan dua index terpisah tidak terurut menurut pelanggan dan tanggal sekaligus",
       },
     ],
   },
   "next-page": {
-    title: "Halaman berikutnya",
-    summary: "OFFSET membaca semua yang dilewatinya",
+    title: "Mengambil halaman berikutnya dengan cepat",
+    summary: "Lihat kenapa OFFSET jadi lambat, dan apa gantinya",
     blocks: [
       {
-        title: "Lewati, lewati, lewati",
-        body: "Daftar berisi ribuan baris ditampilkan per halaman. `LIMIT 3 OFFSET 6` melewati enam baris dan memberi tiga berikutnya. Berhasil, tapi melewati itu tidak gratis: database tidak tahu baris ke-7 ada di mana, jadi enam yang pertama dilewati satu per satu lalu dibuang. Di halaman 2 tidak ada yang sadar. Di halaman 500, database membaca 500 halaman untuk menampilkan satu.",
+        title: "OFFSET membaca semua baris yang diabaikan",
+        body: "Daftar yang panjang biasanya ditampilkan per halaman. Dengan `LIMIT 3 OFFSET 6`, database mengabaikan 6 baris pertama dan memberi 3 berikutnya. Kalau satu halaman berisi 3 baris, ini halaman 3.\n\nMengabaikan baris juga butuh kerja. Database tidak tahu letak baris ke-7, jadi 6 baris pertama dibaca satu per satu lalu dibuang. Di halaman 3 itu tidak terasa. Tapi untuk halaman 500, yang harus diabaikan 499 halaman. Itu 499 × 3 = 1.497 baris, cuma untuk menampilkan 3.\n\nJadi makin jauh seseorang membuka daftarnya, makin lambat query-nya.",
       },
       {
-        title: "Yang ini sudah pernah muncul",
+        title: "Dua pesanan baru di antara halaman 1 dan 2",
         question:
-          "Kamu membaca halaman 1 berisi pesanan terbaru. Sambil kamu membaca, masuk dua pesanan baru. Lalu kamu minta halaman 2, pakai `OFFSET`. Apa yang kamu lihat?",
+          "Kamu sedang membaca halaman 1 dari daftar dengan pesanan terbaru di atas. Masuk dua pesanan baru. Lalu kamu membuka halaman 2, dan query-nya memakai `OFFSET`. Apa yang kamu lihat di situ?",
         options: [
-          "Persis lanjutan dari halaman 1",
-          "Dua terakhir dari halaman 1 muncul lagi, di paling atas",
+          "Persis pesanan yang ada setelah halaman 1",
+          "Dua pesanan terakhir dari halaman 1, sekali lagi",
           "Dua pesanan yang baru masuk",
-          "Ada dua pesanan yang hilang di antara kedua halaman",
+          "Pesanan setelah halaman 1, tapi ada dua yang hilang",
         ],
-        why: "`OFFSET` menghitung dari atas, dan bagian atasnya bergeser dua. Kalau ada pesanan yang dihapus, kejadiannya terbalik: ada yang terlewat tanpa kamu tahu. Jadi bukan cuma lambat, hasilnya juga tidak selalu benar.",
+        why: "Dua pesanan baru itu masuk di paling atas, jadi semua yang lain turun dua tempat. `OFFSET` tetap mengabaikan jumlah baris yang sama, jadi dua pesanan terakhir dari halaman 1 sekarang jadi dua yang pertama di halaman 2. Kalau ada pesanan yang dihapus, yang lain naik, dan ada yang tidak kamu lihat tanpa kamu sadari. Jadi `OFFSET` bisa lambat, dan bisa juga memberi baris yang salah",
       },
       {
-        title: "Lanjut dari sini",
+        title: "Lanjut setelah pesanan terakhir",
         prompt:
-          "Jangan menghitung, ingat saja tadi sampai mana. Daftarnya menampilkan pesanan terbaru duluan, menurut `id`. Yang terakhir di layar adalah pesanan dengan `id` di dalam `?`. Tampilkan `id` dan `day` dari lima berikutnya",
-        cases: ["beberapa pesanan sudah dihapus, dan yang terakhir tadi 200"],
-        work: "10.000 pesanan",
-        hints: [
-          "Yang berikutnya lebih lama. Artinya id-nya bagaimana?",
-          "Dengan syarat pada id, database bisa melompat ke situ. OFFSET tidak dibutuhkan",
-          "WHERE id-nya lebih kecil dari ?, lalu ORDER BY dan LIMIT",
-        ],
-      },
-      {
-        title: "Kalau ada dua yang sama",
-        body: "Kalau diurutkan menurut hari, satu kolom tidak cukup: ada 27 pesanan di hari yang sama, dan halamannya bisa berakhir di tengah-tengahnya. Jadi urutkan juga dengan kolom kedua yang tidak pernah sama, dan ingat dua-duanya. SQL bisa membandingkan pasangan. `(day, id) < ('2026-03-03', 1675)` artinya hari yang lebih awal, atau hari yang sama dengan id yang lebih kecil. MySQL lambat dengan pasangan. Di sana tulis lengkap dengan `OR`.",
-      },
-      {
-        title: "Yang paling besar",
-        prompt:
-          "Daftar ini menaruh `total` terbesar di atas, dan kalau totalnya sama, `id` terbesar duluan. Sudah ada index di `(total, id)`, jadi tidak perlu diurutkan lagi. Yang terakhir di layar punya total dan id di dua `?` itu. Tampilkan `id` dan `total` dari lima berikutnya",
+          "Kali ini, aplikasinya mengingat pesanan terakhir yang ditampilkan. Daftarnya diurutkan menurut `id`, dengan pesanan terbaru di atas. Tanda `?` adalah `id` pesanan terakhir di layar. Tampilkan `id` dan `day` dari lima pesanan berikutnya di daftar itu",
         cases: [
-          "index-nya sudah tidak ada",
-          "halamannya berakhir di pesanan terakhir yang totalnya 64",
+          "beberapa pesanan sudah dihapus, dan pesanan terakhir di layar tadi 200",
         ],
         work: "10.000 pesanan",
         hints: [
-          "Yang muncul setelahnya: total yang lebih kecil, atau total yang sama dengan id yang lebih kecil",
-          "Bandingkan pasangannya sekaligus, dengan urutan yang sama seperti waktu mengurutkan",
-          "WHERE (total, id) < (?, ?), lalu ORDER BY yang dua-duanya menurun",
+          "Pesanan berikutnya lebih lama daripada yang terakhir di layar. Jadi id-nya lebih besar atau lebih kecil?",
+          "Dengan syarat untuk id, database bisa langsung ke tempat yang tepat. Jadi OFFSET tidak dibutuhkan",
+          "Tulis WHERE dengan id yang lebih kecil dari ?, lalu ORDER BY dan LIMIT",
+        ],
+      },
+      {
+        title: "Bandingkan dua kolom kalau nilainya berulang",
+        body: "Sekarang daftarnya diurutkan menurut `day`. Ada 27 pesanan di tanggal 3 Maret, jadi sebuah halaman bisa berakhir di tengah-tengah satu hari. Kalau yang diingat cuma tanggalnya, kamu tidak tahu pesanan mana dari hari itu yang sudah tampil di layar.\n\nJadi urutkan juga dengan kolom kedua yang berbeda di setiap baris, yaitu `id`, dan ingat dua-duanya. SQL bisa membandingkan dua kolom sekaligus: `(day, id) < ('2026-03-03', 1675)`. Itu benar untuk semua hari yang lebih awal. Itu juga benar untuk hari yang sama dengan `id` yang lebih kecil. Query di bawah memberi 4 pesanan setelah pesanan 1675.\n\nDi MySQL, perbandingan ini lambat. Di sana tulis sebagai syarat terpisah dengan `OR`.",
+      },
+      {
+        title: "Lanjut di daftar dengan total terbesar",
+        prompt:
+          "Daftar ini menaruh `total` terbesar di atas. Kalau totalnya sama, `id` terbesar duluan. Ada index di `(total, id)`, jadi database tidak perlu mengurutkan. Kedua tanda `?` adalah total dan id dari pesanan terakhir di layar, dengan urutan itu. Tampilkan `id` dan `total` dari lima pesanan berikutnya",
+        cases: [
+          "index-nya tidak ada",
+          "pesanan terakhir di layar adalah yang terakhir dengan total 64",
+        ],
+        work: "10.000 pesanan",
+        hints: [
+          "Pesanan mana yang muncul berikutnya? Totalnya lebih kecil, atau totalnya sama dan id-nya lebih kecil",
+          "Bandingkan kedua kolomnya sekaligus, dan tulis dengan urutan yang sama seperti waktu mengurutkan",
+          "Tulis WHERE (total, id) < (?, ?). Lalu urutkan dengan kedua kolomnya, masing-masing dengan DESC",
         ],
       },
     ],
   },
   "ask-once": {
-    title: "Tanya sekali saja",
+    title: "Satu query sebagai pengganti seratus query",
     summary:
-      "Seratus query cepat itu lambat, dan satu join bisa menghitung dua kali",
+      "Keluarkan query dari loop, dan jumlahkan dengan benar setelah join",
     blocks: [
       {
-        title: "Cepat, seratus kali",
-        body: "Sebuah halaman menampilkan 50 pesanan dengan nama pelanggannya. Kodenya meminta daftar pesanan, lalu di dalam loop menanyakan pelanggannya satu per satu. Di database, setiap query hampir tidak makan waktu. Tapi masing-masing juga harus bolak-balik ke server, satu setelah yang lain. Tidak ada yang mencolok di daftar query lambat, tapi halamannya tetap lambat. Ini namanya masalah N+1.",
+        title: "Query di dalam loop itu masalah N+1",
+        body: "Sebuah halaman menampilkan 50 pesanan dengan nama pelanggannya. Kode di bawah mengambil dulu semua pesanan dengan satu query. Lalu sebuah loop menjalankan satu query lagi untuk setiap pesanan, untuk mencari namanya. Itu 1 + 50 = 51 query. Ini namanya masalah N+1, karena daftar berisi N baris butuh N query tambahan.\n\nDi database, setiap query ini cepat. Tapi masing-masing juga harus dikirim ke database dan kembali lagi, dan yang berikutnya baru mulai setelah itu. Jadi halamannya menunggu 51 kali.\n\nBanyak database bisa mencatat daftar query yang lambat, tapi masalah ini tidak akan kelihatan di situ. Tidak ada satu pun dari 51 itu yang lambat.",
         code: "SELECT * FROM orders\nORDER BY id DESC LIMIT 50\n\nlalu, untuk setiap pesanan:\n  SELECT name FROM customers\n  WHERE id = 1\n  SELECT name FROM customers\n  WHERE id = 3\n  ...",
       },
       {
-        title: "Hitung perjalanannya",
+        title: "Berapa lama semua perjalanannya",
         question:
-          "Sebuah halaman menampilkan 40 pesanan. Untuk masing-masing, kodenya menanyakan pelanggannya, lalu isi pesanannya. Sekali bolak-balik ke database butuh 5 milidetik. Berapa total waktu yang habis di jalan?",
+          "Sebuah halaman menampilkan 40 pesanan. Untuk setiap pesanan, kodenya menjalankan satu query untuk pelanggannya, dan satu untuk isi pesanannya. Satu perjalanan ke database dan kembali lagi butuh 5 milidetik. Berapa lama semua perjalanan itu kalau dijumlahkan?",
         options: [
-          "10 milidetik, karena pertanyaannya cuma dua jenis",
+          "10 milidetik, karena ada dua jenis query",
           "Sekitar 200 milidetik",
-          "15 milidetik, satu untuk setiap tabel",
+          "15 milidetik, satu perjalanan untuk setiap tabel",
           "Sekitar 400 milidetik",
         ],
-        why: "Satu untuk daftarnya, lalu 40 dikali dua: 81 perjalanan masing-masing 5 milidetik. Dengan join, atau dengan satu query per tabel, cukup satu atau tiga perjalanan, untuk 40 pesanan maupun 400.",
+        why: "Ada 1 query untuk daftarnya, lalu 2 untuk masing-masing dari 40 pesanan: 1 + 40 × 2 = 81 perjalanan. Jadi 81 × 5 = 405 milidetik. Dengan satu join cukup 1 perjalanan, dan dengan satu query untuk setiap tabel jadi 3. Jumlah itu tetap sama kalau halamannya menampilkan 400 pesanan",
       },
       {
-        title: "Sekaligus",
+        title: "Ganti loop dengan satu query",
         prompt:
-          "Ganti loop itu dengan satu query. Untuk tiga pesanan terbaru, tampilkan `id`-nya, nama pelanggannya, dan berapa eksemplar buku di dalamnya. Yang terbaru di atas, dan pesanan yang lebih baru punya `id` yang lebih besar",
-        cases: ["ada pesanan baru berisi tiga jenis buku"],
+          "Tulis satu query yang memberi semua yang dibutuhkan halamannya. Untuk tiga pesanan terbaru, tampilkan `id` pesanannya, nama pelanggannya, dan jumlah eksemplar di dalamnya. Pesanan yang lebih baru punya `id` yang lebih besar, dan yang terbaru ada di atas",
+        cases: ["ada pesanan baru berisi tiga buku yang berbeda"],
         hints: [
-          "Tiga tabel: pesanannya, siapa yang memesan, dan apa isinya",
-          "Setelah join, pesanan yang isinya dua baris muncul dua kali, jadi kamu butuh satu tumpukan per pesanan",
-          "Dua join, GROUP BY id dan nama, SUM dari quantity, lalu ORDER BY dan LIMIT",
+          "Kamu butuh tiga tabel: pesanannya, pelanggan yang memesan, dan isi pesanannya",
+          "Setelah join, pesanan dengan dua baris isi punya dua baris. Jadi kamu butuh satu kelompok untuk setiap pesanan",
+          "Tulis dua join, GROUP BY dengan id dan nama, dan SUM dari quantity. Lalu tambahkan ORDER BY dan LIMIT",
         ],
       },
       {
-        title: "Belanja Ana kebanyakan",
+        title: "Jumlah yang kelebihan 20",
         question:
-          "Tiga pesanan Ana nilainya 20, 24 dan 7, jadi totalnya 51. Di sini tertulis 71. Kelebihan 20 itu dari mana?",
+          "Ana (pelanggan 1) punya tiga pesanan, senilai 20, 24, dan 7. Kalau dijumlahkan 51. Tapi query ini bilang 71 untuk Ana. Dari mana kelebihan 20 itu?",
         options: [
-          "Pesanan 1 isinya dua baris, jadi totalnya masuk dua kali",
-          "`SUM` menambahkan quantity ke uangnya kalau dua-duanya ada di satu query",
-          "Ada pesanan orang lain di tumpukannya, karena id-nya cocok",
-          "Harganya naik sejak dia memesan, dan yang dipakai harga baru",
+          "Pesanan 1 punya dua baris isi, jadi totalnya dihitung dua kali",
+          "`SUM` menambahkan jumlah eksemplar ke uangnya kalau dua-duanya ada di satu query",
+          "Pesanan orang lain masuk ke kelompoknya, karena nomornya cocok",
+          "Harga bukunya naik setelah dia memesan, dan query ini memakai harga yang baru",
         ],
-        why: "Join-nya membuat satu baris untuk setiap isi pesanan. Pesanan 1 punya dua, dan di masing-masing baris itu ada angka 20. Jumlah eksemplarnya benar, karena setiap isi cuma muncul sekali. Menjumlahkan sesuatu dari sisi yang berulang hasilnya selalu kelebihan.",
+        why: "Join membuat satu baris untuk setiap isi pesanan. Pesanan 1 punya dua isi, jadi barisnya dua, dan di keduanya ada total 20. Jadi `SUM` menghasilkan 20 + 20 + 24 + 7 = 71. Jumlah eksemplarnya benar, karena setiap isi cuma ada satu kali. Jadi setelah join, jangan menjumlahkan kolom dari tabel yang barisnya berulang",
       },
       {
-        title: "Satu tumpukan dulu",
-        body: "Jalan keluarnya: buat satu baris per pesanan sebelum di-join. `WITH` memberi nama pada sebuah query, dan setelah itu kamu bisa memakainya seperti tabel. Di sini `per_order` punya satu baris untuk setiap pesanan, jadi join-nya tidak mengulang apa pun. Query yang panjang juga jadi lebih enak dibaca, karena bisa diikuti dari atas ke bawah.",
+        title: "WITH memberi nama pada sebuah query",
+        body: "Jumlahnya kelebihan karena pesanan dengan dua isi jadi dua baris. Untuk mencegah itu, buat dulu satu baris untuk setiap pesanan, baru setelah itu di-join.\n\n`WITH` membantu di sini. `WITH` memberi nama pada sebuah query, dan setelah itu hasilnya bisa kamu pakai seperti tabel. Ini namanya common table expression, atau CTE. Query pertama di bawah bernama `per_order`. Isinya jumlah eksemplar, dengan satu baris untuk setiap `order_id`.\n\nQuery kedua menggabungkan `orders` dengan `per_order`. Sekarang setiap pesanan cuma punya satu pasangan, jadi tidak ada total yang berulang. Query seperti ini juga bisa dibaca langkah demi langkah, dari atas ke bawah.",
       },
       {
-        title: "Dua angka yang benar",
+        title: "Uang dan eksemplar untuk setiap pelanggan",
         prompt:
-          "Untuk setiap pelanggan yang pernah memesan, tampilkan `customer_id`-nya, total nilai pesanannya, dan berapa eksemplar yang dia beli. Sebuah pesanan bisa saja masih kosong, dan totalnya tetap dihitung",
+          "Untuk setiap pelanggan yang pernah memesan, tampilkan `customer_id`-nya, jumlah total semua pesanannya, dan jumlah eksemplar yang dibelinya. Kedua angka itu harus benar. Sebuah pesanan juga bisa belum punya isi, dan totalnya tetap dihitung",
         cases: [
-          "Citra punya pesanan yang masih kosong",
-          "Budi dapat diskon untuk tiga jenis buku, dan ada dua pesanan yang nilainya sama",
+          "Citra punya pesanan yang belum ada isinya",
+          "Budi dapat diskon untuk pesanan berisi tiga buku, dan dua pesanannya nilainya sama",
         ],
         hints: [
-          "Eksemplarnya dari isi pesanan, uangnya dari pesanan. Cuma satu dari keduanya yang boleh berulang karena join",
-          "Buat dulu satu baris per pesanan dengan jumlah eksemplarnya, seperti di langkah sebelumnya. Lalu jumlahkan per pelanggan. Dan join mana yang menyimpan pesanan tanpa isi?",
-          "WITH per_order, LEFT JOIN ke orders, GROUP BY pelanggannya, dan SUM kedua kolomnya",
+          "Uangnya ada di orders dan eksemplarnya di order_items. Setelah join biasa, mana yang dihitung terlalu banyak?",
+          "Buat dulu satu baris untuk setiap pesanan dengan jumlah eksemplarnya, seperti di teks tadi. Lalu jumlahkan untuk setiap pelanggan. Join mana yang juga menyimpan pesanan tanpa isi?",
+          "Tulis per_order di dalam WITH, lalu LEFT JOIN ke orders. Setelah itu GROUP BY pelanggannya, dan ambil SUM dari kedua kolom",
         ],
       },
     ],
   },
   windows: {
-    title: "Detailnya tetap ada",
-    summary: "Window function menjumlahkan tanpa menghilangkan barisnya",
+    title: "Menambah angka di sebelah setiap baris",
+    summary:
+      "Beri peringkat dan jumlahkan dengan window function, tanpa kehilangan baris",
     blocks: [
       {
-        title: "Lihat sekelilingmu",
-        body: "`GROUP BY` meringkas satu tumpukan jadi satu baris, dan pesanan satu per satunya hilang. Kadang kamu mau dua-duanya: setiap pesanan, dan di sebelahnya total belanja pelanggan itu. Itu window function. `OVER` menyebut baris mana yang dilihat, dan `PARTITION BY` membatasinya ke baris dengan pelanggan yang sama. Semua baris tetap ada, dan hasilnya ditulis di sebelahnya.",
+        title: "Window function mempertahankan setiap baris",
+        body: "`GROUP BY` membuat satu baris dari satu kelompok utuh, jadi pesanan satu per satunya tidak kelihatan lagi. Kadang kamu mau dua-duanya: setiap pesanan, dan di sebelahnya total belanja pelanggan itu. Untuk itulah window function.\n\nCirinya adalah kata `OVER`. `SUM(total) OVER (...)` menjumlahkan total dari beberapa baris, lalu menaruh hasilnya di sebelah masing-masing baris itu. `PARTITION BY customer_id` menentukan baris mana yang dijumlahkan bersama: yang pelanggannya sama.\n\nHasil di bawah tetap punya 7 pesanan. Pelanggan 1 punya pesanan senilai 20, 24, dan 7, jadi ketiga baris itu berisi 51 di `of_customer`.",
       },
       {
-        title: "Yang termahal dari penulisnya",
+        title: "Tampilkan harga tertinggi tiap penulis",
         prompt:
-          "Tampilkan judul, penulis dan harga setiap buku, dan di sebelahnya harga tertinggi dari semua buku karya penulis itu",
+          "Tampilkan judul, penulis, dan harga setiap buku. Di sebelahnya, tampilkan harga tertinggi dari semua buku karya penulis yang sama",
         cases: ["Stoker punya buku kedua"],
         hints: [
-          "Keenam bukunya harus tetap ada, jadi tidak pakai GROUP BY",
-          "Yang dicari yang terbesar, dan yang dilihat cuma buku dari penulis yang sama",
-          "MAX(price), lalu OVER dengan PARTITION BY author di dalam kurungnya",
+          "Keenam bukunya harus ada di hasilnya, jadi kamu tidak bisa memakai GROUP BY",
+          "Function mana yang memberi nilai tertinggi? Dan baris mana yang harus dilihatnya untuk setiap buku?",
+          "Tulis MAX(price), lalu OVER, dengan PARTITION BY author di dalam kurungnya",
         ],
       },
       {
-        title: "Pertama, kedua, ketiga",
-        body: "`RANK()` memberi setiap baris sebuah peringkat, dan `ORDER BY` di dalam `OVER` menentukan peringkatnya menurut apa. Dua baris yang sama nilainya berbagi peringkat. `ROW_NUMBER()` tidak pernah berbagi, salah satunya dipilih duluan begitu saja. `WHERE` jalan sebelum peringkatnya diketahui. Jadi untuk memilih menurut peringkat, masukkan query-nya ke dalam `WITH`, lalu tanyakan dari luar. Tambahkan `PARTITION BY`, dan setiap kelompok punya peringkat pertamanya sendiri.",
+        title: "RANK memberi setiap baris sebuah peringkat",
+        body: "`RANK()` memberi nomor ke setiap baris: 1, 2, dan seterusnya. `ORDER BY` di dalam `OVER` menentukan peringkatnya menurut apa, di sini harga, dengan yang tertinggi duluan. Baris yang harganya sama berbagi peringkat. Jadi Moby Dick (15) peringkat pertama, sedangkan Dracula dan Frankenstein (sama-sama 12) peringkat kedua. `ROW_NUMBER()` juga memberi nomor, tapi tidak pernah memberi nomor yang sama dua kali.\n\n`WHERE` jalan sebelum peringkatnya dihitung, jadi tidak bisa memakainya di query yang sama. Makanya query pertama ada di dalam `WITH`, dan query kedua memilih baris menurut `place`.\n\nKalau kamu menambahkan `PARTITION BY`, setiap kelompok punya peringkat pertamanya sendiri.",
       },
       {
-        title: "Yang terbaik dari masing-masing",
+        title: "Cari pesanan terbesar setiap pelanggan",
         prompt:
-          "Tampilkan pesanan terbesar setiap pelanggan: `customer_id`, `id` pesanannya, dan `total`-nya. Kalau seseorang punya dua pesanan yang sama-sama terbesar, tampilkan dua-duanya",
+          "Untuk setiap pelanggan yang pernah memesan, tampilkan pesanan terbesarnya: `customer_id`, `id` pesanannya, dan `total`-nya. Kalau seorang pelanggan punya dua pesanan yang sama-sama terbesar, tampilkan dua-duanya",
         cases: ["Budi punya dua pesanan senilai 15"],
         hints: [
-          "Beri dulu setiap pesanan peringkat di antara pesanan pelanggan yang sama, lalu simpan yang peringkat pertama saja",
-          "WHERE di query yang sama tidak bisa melihat peringkatnya. Di query yang membungkusnya, bisa",
-          "WITH ranked AS, dengan RANK() OVER (PARTITION BY pelanggannya ORDER BY totalnya, menurun), lalu WHERE place = 1",
+          "Beri dulu setiap pesanan peringkat di antara pesanan pelanggan yang sama. Lalu ambil yang peringkat pertama saja",
+          "WHERE tidak bisa memakai peringkatnya di query yang sama, tapi bisa di query setelah WITH",
+          "Tulis WITH ranked AS, dan di dalamnya RANK() OVER, dengan PARTITION BY pelanggannya dan ORDER BY totalnya dengan DESC. Setelah itu, pakai WHERE place = 1",
         ],
       },
       {
-        title: "Total berjalan",
+        title: "Buat total berjalan",
         prompt:
-          "Pemilik toko mau melihat uangnya bertambah, pesanan demi pesanan. Tampilkan `id`, `total`, dan jumlah semua pesanan sampai dengan yang ini, menurut `id`. Dengan ORDER BY di dalam `OVER`, SUM menjumlahkan dari baris pertama sampai baris ini, dan baris yang nilainya seri dijumlahkan sekaligus",
+          "Pemilik toko mau melihat uangnya bertambah di setiap pesanan. Untuk setiap pesanan, tampilkan `id`, `total`, dan jumlah semua pesanan sampai dengan pesanan ini, menurut urutan `id`. Kalau ada ORDER BY di dalam `OVER`, `SUM` menjumlahkan dari baris pertama sampai baris yang sekarang. Baris dengan nilai yang sama di ORDER BY dijumlahkan sekaligus",
         cases: [
-          "ada index di total, dan ada pesanan yang dicatat untuk hari yang lebih awal",
+          "ada index di total, dan pesanan yang terakhir dicatat berasal dari hari yang lebih awal",
           "ada satu pesanan lagi, di hari yang sama dengan yang terakhir",
         ],
         hints: [
-          "Ini satu barisan panjang berisi pesanan, jadi tidak ada yang perlu di-PARTITION",
-          "SUM-nya sama seperti tadi, tapi sekarang urutan barisnya penting",
-          "SUM(total) OVER, dengan ORDER BY id di dalam kurungnya",
+          "Di sini semua pesanan ada di satu barisan panjang, jadi PARTITION BY tidak dibutuhkan",
+          "Ini SUM dengan OVER, seperti tadi. Apa yang kamu tulis di dalam kurungnya supaya jelas urutan menjumlahkannya?",
+          "Tulis SUM(total) OVER, dengan ORDER BY id di dalam kurungnya",
         ],
       },
       {
-        title: "Dua langkah berurutan",
+        title: "Beri peringkat pelanggan menurut belanjanya",
         prompt:
-          "Siapa yang belanjanya paling banyak? Tampilkan setiap `customer_id` yang pernah memesan, total belanjanya, dan peringkatnya. Itu dua langkah, dan `WITH` bisa memuat dua-duanya: tulis koma setelah query pertama, lalu nama query yang kedua. Yang kedua bisa membaca dari yang pertama",
-        cases: ["dua pelanggan belanjanya sama"],
+          "Siapa yang belanjanya paling banyak? Untuk setiap `customer_id` yang pernah memesan, tampilkan jumlah total belanjanya, dan peringkatnya, dengan 1 untuk jumlah tertinggi. Kamu butuh dua query, dan dua-duanya bisa ditaruh di satu `WITH`: tulis koma setelah yang pertama, lalu nama yang kedua. Query kedua bisa memakai yang pertama seperti tabel",
+        cases: ["dua pelanggan belanjanya sama banyak"],
         hints: [
-          "Buat dulu satu baris per pelanggan dengan totalnya. Baru setelah itu ada yang bisa diberi peringkat",
-          "Query kedua membaca dari nama query pertama, seperti dari sebuah tabel",
-          "WITH spent AS, sebuah SUM dengan GROUP BY, koma, lalu query dari spent dengan RANK() OVER (ORDER BY uangnya, menurun)",
+          "Kamu baru bisa memberi peringkat kalau jumlahnya sudah diketahui. Jadi query pertama harus menghasilkan apa?",
+          "Setelah FROM di query kedua, tulis nama query pertama",
+          "Query pertama, spent, adalah SUM dengan GROUP BY. Yang kedua memakai RANK() OVER, dengan ORDER BY jumlahnya dan DESC, FROM spent",
         ],
       },
       {
-        title: "Ringkas atau simpan",
+        title: "Pilih antara satu baris dan semua baris",
         question:
-          "Pertanyaan ini butuh apa: satu baris untuk seluruh kelompok, atau semua baris dengan sesuatu di sebelahnya?",
+          "Untuk sebagian pertanyaan ini kamu butuh satu baris per kelompok. Untuk yang lain kamu butuh setiap baris, dengan sebuah angka di sebelahnya. Mana yang kamu pakai?",
         groups: ["GROUP BY", "OVER"],
         items: [
           {
             text: "Berapa belanja setiap kota?",
-            why: "Satu baris per kota sudah menjawab semuanya. Tidak ada yang menanyakan pesanan satu per satu",
+            why: "Satu baris untuk setiap kota sudah menjawab semuanya, dan tidak ada yang menanyakan pesanan satu per satu",
           },
           {
-            text: "Setiap pesanan, dan berapa bagiannya dari penjualan hari itu",
-            why: "Semua pesanan muncul di hasilnya, dan masing-masing butuh angka tentang harinya",
+            text: "Berapa bagian setiap pesanan dari penjualan di harinya?",
+            why: "Setiap pesanan harus ada di hasilnya, dan di sebelahnya kamu butuh jumlah dari harinya",
           },
           {
-            text: "Tiga buku termurah dari setiap penulis",
-            why: "Kamu butuh peringkat di dalam satu penulis, lalu bukunya sendiri",
+            text: "Apa tiga buku termurah dari setiap penulis?",
+            why: "Yang kamu mau bukunya sendiri, jadi setiap buku butuh peringkat di antara buku penulisnya",
           },
           {
-            text: "Pelanggan mana yang memesan lebih dari lima kali?",
-            why: "Kamu menghitung, lalu pelanggannya ikut atau tidak",
+            text: "Pelanggan mana yang memesan lebih dari 5 kali?",
+            why: "Kamu cuma butuh satu hitungan untuk setiap pelanggan, lalu sebagian pelanggannya diambil",
           },
           {
-            text: "Penjualan setiap bulan, di sebelah bulan sebelumnya",
-            why: "Sebuah baris harus melihat baris sebelumnya, dan semua bulannya tetap ada",
+            text: "Berapa penjualan di setiap bulan, dan di bulan sebelumnya?",
+            why: "Semua bulan ada di hasilnya, dan masing-masing juga butuh angka dari baris lain",
           },
         ],
-        hint: "Apakah barisnya satu per satu masih harus muncul di hasilnya?",
+        hint: "Apakah barisnya satu per satu harus ada di hasilnya, atau cukup satu baris untuk seluruh kelompok?",
       },
     ],
   },
   "lost-update": {
-    title: "Di saat yang sama",
-    summary: "Baca, hitung, tulis lagi, dan perubahan orang lain hilang",
+    title: "Dua perubahan di saat yang sama",
+    summary:
+      "Lihat bagaimana satu perubahan bisa menimpa yang lain, dan cara mencegahnya",
     blocks: [
       {
-        title: "Dua-duanya melihat lima",
-        body: "Dua orang menjual buku yang sama di detik yang sama. Kodenya membaca stok, menguranginya satu, lalu menulis angka barunya. Dua-duanya membaca 5, dan dua-duanya menulis 4. Dua buku sudah pergi, tapi menurut database satu. Tidak ada error, tidak ada apa-apa di log. Ini namanya lost update. Di browsermu cuma ada satu SQLite tanpa orang lain, jadi ini gambar, bukan hasil sungguhan.",
+        title: "Di lost update, satu perubahan menimpa yang lain",
+        body: "Dua orang menjual satu eksemplar buku yang sama di saat yang sama. Kode tokonya membaca stok, menguranginya satu, lalu menulis angka barunya. Dua-duanya membaca 5, dua-duanya menghitung 4, dan dua-duanya menulis 4. Dua buku terjual, tapi menurut database cuma satu. Tidak ada error. Ini namanya lost update.\n\nDi gambar ini, papannya adalah stok di database. Catatan kuning adalah angka yang sudah dibaca dan dihitung Ana dan Budi.\n\nUntuk ini kamu butuh dua orang di saat yang sama, sedangkan di SQLite di browsermu cuma ada kamu. Jadi ini gambar, bukan query yang sungguh dijalankan.",
       },
       {
-        title: "Kan sudah pakai transaction",
+        title: "Dua penjualan yang sama di dalam transaction",
         question:
-          "Rekan kerjamu menaruh membaca dan menulisnya di antara `BEGIN` dan `COMMIT`. Di Postgres dan MySQL dengan pengaturan bawaannya, apa yang berubah?",
-        code: "Ana                Budi\nBEGIN\n                   BEGIN\nbaca stok: 5\n                   baca stok: 5\ntulis 4\nCOMMIT\n                   tulis 4\n                   COMMIT",
+          "Rekan kerjamu menaruh kode yang membaca dan menulis stok di antara `BEGIN` dan `COMMIT`. Baca tabelnya dari atas ke bawah: setiap baris adalah satu momen, dan Ana dan Budi masing-masing punya kolom sendiri. Dua buku sudah terjual. Berapa stok di database setelah itu, di Postgres dan MySQL dengan pengaturan biasa?",
+        table: {
+          caption: "Dua transaction yang menjual buku yang sama",
+          head: ["Momen", "Ana", "Budi"],
+          rows: [
+            ["1", "BEGIN", "BEGIN"],
+            ["2", "Membaca stok: 5", "Membaca stok: 5"],
+            ["3", "Menulis 4, lalu COMMIT", "Menghitung 5 - 1 = 4"],
+            ["4", "Sudah selesai", "Menulis 4, lalu COMMIT"],
+          ],
+        },
         options: [
-          "Tidak ada. Dua-duanya tetap membaca 5, dan yang terakhir menulis yang menang",
-          "Budi tidak bisa membaca stoknya sebelum Ana selesai, jadi dia membaca 4",
-          "`COMMIT` Budi gagal, karena barisnya berubah sejak dia membacanya",
-          "Database melihat ada dua penjualan, lalu menjadikannya 3",
+          "4, karena yang terakhir menulis menimpa yang pertama",
+          "3, karena Budi harus menunggu Ana selesai, lalu membaca lagi",
+          "4, karena `COMMIT` Budi ditolak dan cuma penjualan Ana yang dihitung",
+          "3, karena database melihat ada dua penjualan",
         ],
-        why: "Semua atau tidak sama sekali itu beda dengan satu per satu. Membaca biasa tidak menahan siapa pun, jadi Budi menulis hasil hitungan dari angka yang sudah basi. Seberapa jauh transaction melindungimu dari orang lain itu sebuah pengaturan, dan itu pelajaran berikutnya.",
+        why: "Kedua penjualan tersimpan, tapi stoknya 4, padahal seharusnya 3. Di dalam transaction, semua perubahanmu terjadi, atau tidak satu pun. Itu tidak berarti orang lain menunggu sampai kamu selesai. Membaca sebuah baris tidak menahan siapa pun, jadi Budi menulis angka yang dihitung dari stok yang sudah basi. Seberapa jauh transaction melindungimu dari orang lain adalah sebuah pengaturan, dan pelajaran berikutnya membahas itu",
       },
       {
-        title: "Sebutkan perubahannya",
+        title: "Jual satu eksemplar tanpa kehilangan penjualan",
         prompt:
-          "Jual satu eksemplar buku yang `id`-nya ada di `?`. Jangan menulis angkanya, sebutkan apa yang harus berubah, supaya dua penjualan sekaligus dua-duanya terhitung. Dan kalau sudah habis, tidak boleh ada yang berubah",
+          "Jual satu eksemplar buku yang `id`-nya ada di `?`. Kalau dua orang melakukan ini di saat yang sama, dua-duanya harus terhitung. Jadi biarkan database yang menghitung stok barunya, dan jangan menulis angka tetap. Kalau stoknya sudah habis, tidak boleh ada yang berubah",
         cases: [
-          "bukunya Dracula, dan itu sudah habis",
-          "bukunya Emma, sisanya 5",
+          "bukunya Dracula, yang sudah habis",
+          "bukunya Emma, dengan sisa 5 eksemplar",
         ],
         hints: [
-          "Database bisa menghitungnya sendiri, dari berapa pun stoknya saat itu",
-          "Mengecek stok dulu dengan SELECT membuka celah yang sama. Pengecekannya bisa ditaruh di mana lagi?",
-          "SET stock jadi stock - 1, WHERE id-nya ? AND stoknya di atas 0",
+          "Database bisa mengurangi stoknya sendiri, dari angka yang ada saat itu",
+          "Kalau kamu mengecek stok dengan SELECT dulu, orang lain masih bisa menjual satu eksemplar sebelum UPDATE-mu. Pengecekannya bisa ditaruh di mana lagi?",
+          "SET stock jadi stock - 1, WHERE id-nya ?, AND stoknya lebih dari 0",
         ],
       },
       {
-        title: "Berhasil atau tidak",
+        title: "Siapa yang mendapat eksemplar terakhir",
         question:
-          "Dua orang membeli eksemplar terakhir di saat yang sama, dua-duanya dengan `UPDATE` tadi. Dari mana aplikasinya tahu siapa yang dapat?",
+          "Dua orang membeli eksemplar terakhir di saat yang sama, dan dua-duanya menjalankan `UPDATE` dari soal sebelumnya. Dari mana aplikasinya tahu siapa yang mendapatkannya?",
         options: [
-          "Salah satunya dapat error, karena bukunya sudah habis",
-          "Aplikasinya membaca stoknya sekali lagi, lalu melihat apakah berkurang",
-          "Database menyebut berapa baris yang berubah",
-          "Tidak bisa tahu, jadi minta maafnya belakangan",
+          "Salah satunya mendapat error, karena eksemplarnya sudah habis",
+          "Aplikasinya membaca stoknya lagi, dan melihat apakah berkurang",
+          "Database memberi tahu berapa baris yang berubah",
+          "Aplikasinya tidak bisa tahu, jadi harus minta maaf ke salah satunya nanti",
         ],
-        why: "Kalau satu baris berubah, bukunya milikmu. Kalau nol, bukan. Yang kedua menunggu yang pertama, melihat barisnya sekali lagi, dan stoknya sudah 0, jadi tidak ada yang cocok dengan `WHERE`-nya. Itu bukan error, jadi aplikasinya harus melihat angka itu. Kalau stoknya dibaca lagi, yang terlihat bisa saja penjualan orang lain.",
+        why: "`UPDATE` kedua menunggu yang pertama, lalu melihat barisnya lagi. Stoknya sekarang 0, jadi baris itu tidak cocok lagi dengan `WHERE`, dan yang berubah 0 baris. Itu bukan error, jadi aplikasinya harus melihat angkanya: kalau 1 bukunya milikmu, kalau 0 bukan. Membaca stoknya lagi tidak berhasil, karena bisa saja penjualan lain yang membuatnya berkurang",
       },
       {
-        title: "Ada yang lebih cepat",
+        title: "Simpan halaman cuma kalau belum diubah orang lain",
         prompt:
-          "Dua orang mengedit halaman yang sama selama beberapa menit, jadi cara seperti stok dikurangi satu tidak bisa dipakai. Halamannya punya `version`. Simpan teks barunya dan naikkan versinya satu, tapi cuma kalau versinya masih sama dengan yang kamu buka. Tanda `?` berisi `body` yang baru, `id`, dan versi yang kamu buka, dengan urutan itu",
+          "Dua orang bisa membuka halaman yang sama selama beberapa menit, dan masing-masing menulis teks baru. Database tidak bisa menghitung teks itu sendiri. Jadi setiap halaman punya `version`. Simpan teks barunya dan naikkan versinya 1, tapi cuma kalau halamannya masih di versi yang kamu buka. Ini namanya optimistic locking. Tanda `?` berisi `body` yang baru, `id`, dan versi yang kamu buka, dengan urutan itu",
         cases: [
           "halamannya nomor 2, dan yang kamu buka versi 7",
-          "orang lain sudah menyimpannya duluan",
+          "orang lain menyimpan halamannya sebelum kamu",
         ],
         hints: [
-          "Kalau ada yang menyimpan di tengah-tengah, versinya bukan lagi yang tadi kamu buka",
-          "Kalau begitu tidak boleh ada baris yang cocok, dan aplikasinya bisa bilang ada yang lebih cepat",
-          "SET body dan version + 1, WHERE id AND version sama dengan dua ? yang terakhir",
+          "Kalau orang lain menyimpan halamannya setelah kamu membukanya, apa yang berbeda dengan versinya?",
+          "Kalau begitu, tidak boleh ada baris yang cocok dengan query-mu. Aplikasinya jadi melihat 0 baris berubah, dan bisa memberi tahu kamu",
+          "SET body jadi ? dan version jadi version + 1. Setelah WHERE, bandingkan id AND version dengan dua ? yang terakhir",
         ],
       },
       {
-        title: "Bisa hilang atau tidak",
+        title: "Bisakah salah satu perubahan hilang",
         question:
-          "Dua yang seperti ini jalan di saat yang sama. Bisakah sebuah perubahan hilang?",
+          "Dua orang melakukan masing-masing ini di saat yang sama. Bisakah perubahan salah satunya hilang?",
         groups: ["Bisa hilang", "Tetap aman"],
         items: [
           {
             text: "`UPDATE posts SET likes = likes + 1 WHERE id = 9`",
-            why: "Database menambah dari angka yang ada, dan mengerjakan yang kedua setelah yang pertama",
+            why: "Database menambah 1 ke angka yang ada, dan mengerjakan yang kedua setelah yang pertama",
           },
           {
-            text: "Aplikasinya membaca 10 like, lalu mengirim `SET likes = 11`",
-            why: "Angkanya dihitung sebelum perubahan yang satunya masuk",
+            text: "Aplikasinya membaca ada 10 like, lalu mengirim `SET likes = 11`",
+            why: "Kedua aplikasi membaca 10, jadi dua-duanya mengirim 11, dan yang kedua menimpa yang pertama",
           },
           {
-            text: "Dua-duanya menambah baris dengan `INSERT INTO likes`, dan halamannya menghitung baris",
-            why: "Tidak ada yang menimpa apa pun. Dua baris berarti dua like",
+            text: "Setiap like adalah baris baru dengan `INSERT INTO likes`, dan halamannya menghitung baris",
+            why: "Dua like jadi dua baris di sini, jadi tidak ada yang menimpa apa pun",
           },
           {
-            text: "Sebuah form memuat seluruh alamat, kamu mengganti jalannya, dan semua isian disimpan",
-            why: "Nomor telepon yang lama ikut ditulis lagi, padahal mungkin baru saja diganti orang lain",
+            text: "Sebuah form memuat data pelanggan, kamu mengganti nama jalannya, dan semua kolomnya disimpan",
+            why: "Form itu juga menulis lagi nomor telepon yang lama, padahal mungkin baru saja diganti orang lain",
           },
           {
             text: "`UPDATE seats SET buyer = 7 WHERE id = 3 AND buyer IS NULL`",
-            why: "Yang kedua menemukan kursi yang sudah ada pembelinya, jadi tidak ada lagi yang cocok",
+            why: "Untuk yang kedua, `buyer` sudah bukan `NULL`. Jadi yang berubah 0 baris, dan kursinya tetap milik pembeli pertama",
           },
         ],
-        hint: "Apakah yang ditulis bergantung pada sesuatu yang dibaca sebelumnya?",
+        hint: "Apakah ada yang menulis nilai yang berasal dari yang dibaca sebelumnya?",
       },
     ],
   },
   isolation: {
-    title: "Yang dilihat orang lain",
-    summary: "Isolation menentukan perubahan siapa saja yang kamu lihat",
+    title: "Yang kamu lihat dari perubahan orang lain",
+    summary: "Pilih isolation level untuk sebuah transaction",
     blocks: [
       {
-        title: "Sendirian, atau hampir",
-        body: "Selama transaction-mu jalan, orang lain terus menyimpan. Apakah kamu melihatnya? Itu ditentukan isolation. Dengan Read Committed, setiap query melihat apa yang tersimpan saat itu. Dengan Repeatable Read, kamu terus melihat data seperti di query pertamamu. Bawaan Postgres yang pertama, bawaan MySQL yang kedua. Di SQLite cuma satu transaction yang bisa menulis dalam satu waktu, jadi keduanya tidak bisa ditunjukkan sungguhan di sini.",
-        code: "Read Committed\n\npemilik            Budi\nBEGIN\nbelum lunas: 51\n                   bayar 12\n                   COMMIT\nbelum lunas: 39\nCOMMIT",
+        title: "Isolation level menentukan apa yang dilihat query",
+        body: "Selama transaction-mu jalan, orang lain terus menyimpan perubahan. Isolation level adalah pengaturan yang menentukan apakah kamu melihat perubahan itu.\n\nDi tabel ini, dalam satu transaction, pemilik toko dua kali menanyakan berapa yang belum lunas. Di antara kedua query itu, Budi membayar 12. Dengan Read Committed, setiap query melihat apa yang tersimpan saat itu, jadi jawaban kedua 51. Dengan Repeatable Read, kamu terus melihat data seperti waktu query pertamamu, jadi pemilik toko mendapat 63 lagi.\n\nPostgres biasanya memakai Read Committed, dan MySQL Repeatable Read. Di SQLite cuma satu orang yang bisa menulis dalam satu waktu, jadi ini tidak bisa kamu coba di sini.",
+        table: {
+          caption: "Uang yang belum lunas, dalam satu transaction pemilik toko",
+          head: [
+            "Yang ditanyakan pemilik toko",
+            "Read Committed",
+            "Repeatable Read",
+          ],
+          rows: [
+            ["Query pertama, sebelum Budi membayar", "63", "63"],
+            ["Query kedua, setelah Budi membayar 12", "51", "63"],
+          ],
+        },
       },
       {
-        title: "Satu saat yang sama",
+        title: "Dapatkan dua jumlah dari momen yang sama",
         prompt:
-          "Sebuah laporan menanyakan yang belum lunas, lalu yang sudah dibayar. Di tengah-tengahnya Budi membayar 12, dan sekarang 12 itu masuk di dua-duanya. Tapi satu query selalu melihat satu saat yang sama, juga dengan Read Committed. Tampilkan dua-duanya dalam satu baris: yang belum lunas, dan yang sudah dibayar. `CASE WHEN paid_on IS NULL THEN total ELSE 0 END` isinya total untuk pesanan yang belum lunas, dan 0 untuk yang lain",
+          "Sebuah laporan menanyakan dulu yang belum lunas, lalu yang sudah dibayar, dengan dua query. Kalau Budi membayar 12 di antara keduanya, 12 itu masuk di kedua angka. Tapi satu query selalu melihat data dari satu momen, juga dengan Read Committed. Jadi tampilkan kedua jumlah itu dengan satu query, dalam satu baris: yang belum lunas dulu, lalu yang sudah dibayar. `CASE WHEN paid_on IS NULL THEN total ELSE 0 END` memberi total untuk pesanan yang belum lunas, dan 0 untuk pesanan yang sudah dibayar",
         cases: ["Budi sudah membayar"],
         hints: [
-          "Setiap pesanan masuk di salah satu dari dua angka itu. Angka yang satunya dapat 0",
-          "Kamu butuh dua SUM bersebelahan, tanpa WHERE, karena kalau tidak separuh pesanannya hilang",
-          "SUM membungkus CASE dari soal, lalu SUM kedua yang total dan 0-nya bertukar tempat",
+          "Setiap pesanan masuk ke salah satu dari dua jumlah itu. Berapa yang harus ditambahkannya ke jumlah yang satunya?",
+          "Kamu butuh dua jumlah bersebelahan. Dengan WHERE, pesanan untuk salah satunya akan hilang",
+          "Taruh CASE dari soal di dalam SUM. Untuk SUM kedua, pakai CASE yang sama, tapi tukar total dan 0",
         ],
       },
       {
-        title: "Harus ada yang jaga",
-        body: "Toko ini punya satu aturan: harus selalu ada yang jaga. Ana mengecek: ada Budi, jadi dia boleh pulang. Di saat yang sama Budi mengecek: ada Ana, jadi dia boleh pulang. Yang dilihat masing-masing benar, dan mereka mengubah baris yang berbeda. Jadi tidak ada yang tertimpa, tapi tetap saja tidak ada yang tersisa. Ini namanya write skew. Lagi-lagi cuma gambar, karena butuh dua orang.",
+        title: "Write skew: kedua pengecekan benar, hasilnya salah",
+        body: "Sebuah toko punya aturan: harus selalu ada yang jaga. Ana mengecek siapa yang ada dan melihat Budi, jadi dia boleh pulang. Di saat yang sama Budi mengecek dan melihat Ana, jadi dia juga boleh pulang. Sekarang tidak ada yang jaga.\n\nIni bukan lost update. Ana mengubah barisnya sendiri dan Budi juga, jadi tidak ada yang tertimpa. Tapi masing-masing mengambil keputusan dari sesuatu yang sedang diubah oleh yang lain. Ini namanya write skew.\n\nDi gambar ini, tulisan di atas Ana dan Budi adalah yang mereka lihat waktu mengecek. Bagian keduanya menunjukkan hal yang sama dengan isolation level lain, Serializable. Ini gambar lagi, karena butuh dua orang.",
       },
       {
-        title: "Apa yang mencegahnya",
+        title: "Pastikan selalu ada yang jaga di toko",
         question:
-          "Mana yang memastikan selalu ada yang jaga, bahkan kalau dua-duanya menekan tombol pulang di saat yang sama?",
+          "Dengan yang mana selalu ada yang jaga di toko, juga kalau Ana dan Budi mau pulang di saat yang sama?",
         options: [
           "Repeatable Read, karena dua-duanya jadi terus melihat dua orang",
-          "Mengecek sekali lagi, tepat sebelum menyimpan",
-          "Aturan `UNIQUE` pada nama orang yang ada di toko",
-          "Serializable, yang hasilnya seperti kalau mereka jalan bergantian",
+          "Pengecekan kedua, tepat sebelum perubahannya disimpan",
+          "Aturan `UNIQUE` untuk nama orang yang ada di toko",
+          "Serializable, karena hasilnya sama seperti kalau mereka pulang bergantian",
         ],
-        why: "Kalau bergantian, siapa pun yang duluan, tokonya tidak akan kosong. Jadi dengan Serializable salah satunya dapat error. Aplikasinya menangkap error itu dan mencoba lagi, lalu melihat tidak ada orang lain. Repeatable Read meloloskan dua-duanya di Postgres dan MySQL, karena mereka mengubah baris yang berbeda. Serializable lebih lambat dan butuh percobaan ulang, jadi bukan bawaannya.",
+        why: "Kalau mereka pulang bergantian, yang kedua melihat tidak ada orang lain, jadi dia tetap jaga. Serializable cuma mengizinkan hasil seperti itu, jadi salah satunya mendapat error. Aplikasinya harus menangkap error itu dan mencoba lagi. Dengan Repeatable Read, dua-duanya bisa pulang di Postgres dan MySQL, karena mereka mengubah baris yang berbeda. Serializable lebih lambat dan butuh percobaan ulang, jadi bukan pengaturan biasanya",
       },
       {
-        title: "Seberapa sendirian",
+        title: "Tentukan apakah Read Committed cukup",
         question:
-          "Database-nya jalan dengan Read Committed, seperti bawaan Postgres. Cukup atau tidak di sini?",
-        groups: ["Cukup", "Kurang"],
+          "Database-nya memakai Read Committed, pengaturan biasa di Postgres. Apakah itu cukup untuk masing-masing ini?",
+        groups: ["Cukup", "Butuh lebih"],
         items: [
           {
-            text: "`SET stock = stock - 1` untuk satu buku yang terjual",
-            why: "Satu perintah yang menghitung sendiri. Yang kedua menunggu dan memakai angka barunya",
+            text: "Jual satu eksemplar dengan `SET stock = stock - 1`",
+            why: "Database menghitung sendiri stok barunya. Penjualan kedua menunggu, lalu memakai angka yang baru",
           },
           {
-            text: "Hitung pemesanan sebuah ruangan, lalu tambah satu kalau belum sampai 20",
-            why: "Dua orang bisa sama-sama menghitung 19 sebelum salah satu pemesanannya masuk",
+            text: "Hitung pendaftar untuk sebuah ruangan, lalu tambah satu kalau belum sampai 20",
+            why: "Dua orang bisa sama-sama menghitung 19 sebelum salah satu pendaftarannya tersimpan, dan jadinya 21",
           },
           {
-            text: "Tampilkan daftar buku di sebuah halaman",
-            why: "Cuma satu query, dan buku yang masuk sesaat kemudian bukan masalah",
+            text: "Tampilkan daftar semua buku di sebuah halaman",
+            why: "Ini cuma satu query. Kalau ada buku yang ditambahkan tepat setelahnya, halamannya cuma sedikit lebih lama",
           },
           {
-            text: "Laporan tahunan dengan sepuluh query yang harus cocok jumlahnya",
-            why: "Setiap query melihat waktu yang berbeda, jadi bagian-bagiannya bisa tidak cocok",
+            text: "Buat laporan tahunan dengan sepuluh query, dan angka-angkanya harus cocok",
+            why: "Setiap query melihat momen yang berbeda, jadi sebuah pembayaran bisa ada di satu angka tapi tidak di angka lain",
           },
           {
-            text: "Dua orang mendaftar dengan username yang sama, dan ada aturan `UNIQUE`",
-            why: "Aturan itu dicek untuk setiap baris yang masuk, apa pun pengaturannya",
+            text: "Dua orang mendaftar dengan username yang sama, dan kolomnya `UNIQUE`",
+            why: "Database mengecek aturan `UNIQUE` untuk setiap baris baru, dengan isolation level apa pun",
           },
         ],
-        hint: "Apakah ada keputusan yang dibuat dari sesuatu yang sementara itu bisa diubah orang lain?",
+        hint: "Apakah kodenya memakai sesuatu yang dibaca sebelumnya, padahal sementara itu bisa diubah orang lain?",
       },
       {
-        title: "Kelas berisi 21",
+        title: "Jelaskan 21 orang di kelas untuk 20",
         question:
-          "Sebuah kelas punya 20 tempat. Kodenya menghitung pendaftar di dalam transaction, lalu menambah satu kalau belum sampai 20. Semuanya jalan dengan Read Committed. Tadi malam 21 orang berhasil masuk, dan tidak ada error. Jelaskan ke rekan kerjamu bagaimana itu bisa terjadi, dan sebutkan satu cara mencegahnya. Apa kekurangan caramu?",
+          "Sebuah kelas punya 20 tempat. Dalam satu transaction, kodenya menghitung pendaftar, lalu menambah satu kalau belum sampai 20. Database-nya memakai Read Committed. Tadi malam 21 orang berhasil masuk, dan tidak ada error. Jelaskan ke rekan kerjamu bagaimana itu bisa terjadi, dan jelaskan satu cara mencegahnya. Apa kekurangan caramu?",
         sample:
-          "Dua orang mendaftar di saat yang sama. Kedua transaction-nya menghitung 19, karena baris yang satunya belum tersimpan, dan dua-duanya mengira masih ada tempat. Masing-masing menambah barisnya sendiri, jadi tidak ada yang tertimpa, dan database tidak tahu aturan kita tentang 20. Kita bisa menyimpan sisa tempat di kelasnya, lalu memulai transaction-nya dengan UPDATE courses SET places = places - 1 WHERE id = 4 AND places > 0. Pendaftarnya baru ditambahkan kalau ada baris yang berubah. Yang kedua menunggu, dan dapat 0 baris yang berubah kalau sudah penuh. Kekurangannya, semua yang mendaftar di kelas itu saling menunggu sebentar, dan kita harus menjaga angkanya tetap benar kalau ada yang batal. Serializable juga bisa, tapi kodenya harus menangkap error-nya dan mencoba lagi.",
+          "Dua orang mendaftar di saat yang sama. Kedua transaction menghitung 19, karena pendaftaran yang satunya belum tersimpan. Jadi dua-duanya mengira masih ada tempat, dan masing-masing menambah barisnya sendiri. Tidak ada yang tertimpa, dan database tidak tahu aturan kita tentang 20, jadi tidak ada error. Untuk mencegahnya, kita bisa menyimpan jumlah tempat kosong di baris kelasnya. Setiap pendaftaran lalu dimulai dengan UPDATE courses SET places = places - 1 WHERE id = 4 AND places > 0. Pendaftarnya baru ditambahkan kalau ada baris yang berubah. Orang kedua harus menunggu yang pertama, dan mendapat 0 baris yang berubah kalau kelasnya sudah penuh. Kekurangannya, orang yang mendaftar di kelas yang sama harus saling menunggu sebentar. Kita juga harus menaikkan angkanya lagi kalau ada yang batal. Serializable juga bisa, tapi kodenya harus menangkap error-nya dan mencoba lagi.",
       },
     ],
   },
   locks: {
-    title: "Tunggu giliranmu",
-    summary: "Baris yang diubah terkunci sampai COMMIT",
+    title: "Menunggu baris yang terkunci",
+    summary:
+      "Lihat siapa harus menunggu siapa, dan buat waktu tunggunya singkat",
     blocks: [
       {
-        title: "Barisnya sedang dipakai",
-        body: "Kalau sebuah transaction mengubah sebuah baris, baris itu dipegangnya sampai selesai. Orang lain yang mau mengubah baris yang sama harus menunggu. Yang membaca tidak menunggu, mereka melihat versi lamanya. Kalau kamu mau memegang sebuah baris sebelum mengubahnya, Postgres dan MySQL punya `SELECT ... FOR UPDATE`. SQLite tidak punya: di sana cuma satu yang bisa menulis dalam satu waktu, di seluruh database. Jadi yang di sini urutan kejadian, bukan hasil sungguhan.",
-        code: "Ana                Budi\nBEGIN\nubah pesanan 5\n                   ubah pesanan 5\n                   (menunggu)\nCOMMIT\n                   (lanjut)",
+        title: "Baris yang diubah terkunci sampai transaction selesai",
+        body: "Kalau sebuah transaction mengubah sebuah baris, baris itu dikunci sampai `COMMIT` atau `ROLLBACK`. Orang lain yang mau mengubah baris yang sama harus menunggu. Yang cuma membaca tidak menunggu, mereka melihat versi lamanya.\n\nTabel ini menunjukkannya dari atas ke bawah. Setiap baris adalah satu momen, dan Ana dan Budi masing-masing punya kolom sendiri. Budi baru bisa lanjut setelah `COMMIT` dari Ana.\n\nDi Postgres dan MySQL, `SELECT ... FOR UPDATE` mengunci sebuah baris sebelum kamu mengubahnya. SQLite tidak punya itu, karena di sana cuma satu transaction yang bisa menulis dalam satu waktu di seluruh database. Jadi tabel ini contoh, bukan query yang sungguh dijalankan.",
+        table: {
+          caption: "Dua transaction yang mengubah pesanan yang sama",
+          head: ["Momen", "Ana", "Budi"],
+          rows: [
+            ["1", "BEGIN, mengubah pesanan 5", "BEGIN"],
+            [
+              "2",
+              "Masih memegang kuncinya",
+              "Mau mengubah pesanan 5, lalu menunggu",
+            ],
+            ["3", "COMMIT", "Perubahannya bisa lanjut"],
+          ],
+        },
       },
       {
-        title: "Pembayaran yang lambat",
+        title: "Transaction yang menunggu bank",
         question:
-          "Membeli buku jalannya begini: `BEGIN`, kurangi stoknya satu, minta uangnya ke bank, `COMMIT`. Hari ini bank butuh 8 detik. Apa yang dirasakan orang lain yang mau buku yang sama?",
+          "Kalau seseorang membeli buku, kodenya melakukan ini: `BEGIN`, kurangi stoknya satu, minta uangnya ke bank, `COMMIT`. Hari ini bank butuh 8 detik untuk menjawab. Apa yang terjadi dengan orang lain yang membeli buku yang sama selama itu?",
         options: [
-          "Tidak ada, karena masing-masing punya transaction sendiri",
-          "Mereka langsung dapat error, dan harus menekan tombolnya lagi",
-          "Mereka tidak bisa melihat bukunya sampai bank menjawab",
-          "Pembelian mereka menggantung sampai yang pertama selesai",
+          "Tidak ada, karena setiap orang punya transaction sendiri",
+          "Mereka langsung mendapat error, dan harus mencoba lagi",
+          "Mereka tidak bisa melihat bukunya di situs sampai bank menjawab",
+          "Mereka harus menunggu sampai pembelian pertama selesai",
         ],
-        why: "Baris berisi stoknya dipegang selama 8 detik penuh, dan semua yang membeli buku itu mengantre. Jadi buat transaction-nya singkat, dan jangan pernah menunggu sesuatu di luar database selama masih terbuka.",
+        why: "Pembelian pertama mengubah baris berisi stoknya, jadi baris itu terkunci sampai `COMMIT`, selama 8 detik penuh. Setiap pembelian lain untuk buku ini harus mengubah baris yang sama, jadi semuanya menunggu. Buat transaction-nya singkat, dan jangan pernah menunggu sesuatu di luar database selama masih terbuka",
       },
       {
-        title: "Silakan duluan, kamu saja",
-        body: "Ana mengirim saldo dari kartu tokonya ke Budi, dan di saat yang sama Budi mengirim ke Ana. Transaction Ana memegang kartu 1 dan mau kartu 2. Punya Budi memegang kartu 2 dan mau kartu 1. Dua-duanya tidak bisa lanjut, dan menunggu tidak membantu. Itu deadlock. Database menyadarinya, menghentikan salah satunya dengan error, dan yang lain bisa lanjut.",
-        code: "Ana                Budi\nBEGIN\n                   BEGIN\nubah kartu 1\n                   ubah kartu 2\nmau kartu 2\n(menunggu)\n                   mau kartu 1\n                   (menunggu)",
+        title: "Di deadlock, dua transaction saling menunggu",
+        body: "Ana memberi Budi sebagian saldo dari kartunya, kartu 1. Di saat yang sama, Budi memberi Ana sebagian saldo dari kartunya, kartu 2. Di tabel ini, setiap baris juga satu momen.\n\nSetelah momen 2, transaction Ana mengunci kartu 1, dan transaction Budi mengunci kartu 2. Lalu masing-masing butuh kartu yang dikunci oleh yang satunya. Dua-duanya tidak bisa lanjut, dan menunggu lebih lama tidak membantu, karena kuncinya baru dilepas di akhir. Ini namanya deadlock.\n\nDatabase menyadarinya. Salah satunya dihentikan dengan error, lalu yang lain bisa lanjut.",
+        table: {
+          caption: "Dua transaction yang masing-masing mengubah kedua kartu",
+          head: ["Momen", "Transaction Ana", "Transaction Budi"],
+          rows: [
+            ["1", "BEGIN", "BEGIN"],
+            ["2", "Mengubah kartu 1", "Mengubah kartu 2"],
+            ["3", "Mau kartu 2, lalu menunggu", "Mau kartu 1, lalu menunggu"],
+          ],
+        },
       },
       {
-        title: "Jangan sampai terulang",
+        title: "Cegah deadlock antara dua kartu",
         question:
-          "Ini sekarang terjadi beberapa kali seminggu. Apa yang menghentikannya, tanpa membuat semuanya lebih lambat?",
+          "Deadlock ini sekarang terjadi beberapa kali seminggu. Apa yang mencegahnya, tanpa membuat semuanya lebih lambat?",
         options: [
-          "Selalu ubah dulu kartu dengan `id` terkecil, siapa pun yang memberi",
-          "Pakai satu transaction untuk setiap `UPDATE`",
-          "Biarkan dua-duanya menunggu lebih lama sebelum menyerah",
-          "Baca dulu kedua kartunya sebelum mengubah salah satunya",
+          "Selalu ubah dulu kartu dengan `id` terkecil, siapa pun yang memberi saldo",
+          "Beri setiap `UPDATE` transaction sendiri",
+          "Biarkan kedua transaction menunggu lebih lama sebelum menyerah",
+          "Baca kedua kartunya sebelum mengubah salah satunya",
         ],
-        why: "Kalau semua orang mulai dari kartu 1, yang kedua sudah menunggu di situ dan tidak memegang apa pun yang dibutuhkan yang pertama. Kalau dipecah, saldonya bisa hilang lagi di tengah jalan. Dan tetap tangkap error-nya lalu coba lagi, karena di aplikasi besar selalu ada yang lolos.",
+        why: "Kalau begitu, kedua transaction mulai dari kartu 1. Yang kedua harus menunggu di situ, dan belum mengunci apa pun yang dibutuhkan yang pertama, jadi yang pertama bisa selesai. Dengan satu transaction untuk setiap `UPDATE`, saldo bisa hilang lagi di tengah jalan. Tetap tangkap error-nya dan coba lagi, karena di aplikasi besar selalu ada deadlock yang tidak terpikir",
       },
       {
-        title: "Di dalam atau di luar",
+        title: "Tentukan apa yang masuk ke transaction",
         question:
-          "Seseorang membeli tiket. Mana yang harus ada di antara `BEGIN` dan `COMMIT`?",
+          "Seseorang membeli tiket. Mana yang harus dilakukan kodenya di antara `BEGIN` dan `COMMIT`?",
         groups: ["Di dalam", "Di luar"],
         items: [
           {
             text: "Tandai kursinya sudah terjual",
-            why: "Ini harus terjadi bersama pencatatan pembayarannya, atau tidak sama sekali",
+            why: "Kursi yang terjual dan pembayarannya harus tersimpan bersama, atau tidak sama sekali",
           },
           {
-            text: "Kirim email konfirmasi",
-            why: "Email tidak bisa ditarik kembali kalau ada yang gagal setelahnya, dan server email bisa lambat",
+            text: "Kirim email bahwa tiketnya sudah dibeli",
+            why: "Email tidak bisa ditarik kembali kalau ada yang gagal setelahnya. Server email juga bisa lambat",
           },
           {
             text: "Kurangi saldonya sebesar harga tiket",
-            why: "Tanpa kursinya, uang ini keluar percuma, jadi keduanya tidak boleh terpisah",
+            why: "Tanpa kursinya, orang itu membayar percuma. Jadi kedua perubahan harus terjadi, atau tidak satu pun",
           },
           {
             text: "Buat PDF tiketnya",
-            why: "Ini butuh beberapa detik, dan orang lain tidak perlu mengantre untuk itu",
+            why: "Ini butuh beberapa detik, dan pembeli lain tidak seharusnya menunggu itu",
           },
           {
-            text: "Catat siapa yang membeli dan kapan",
-            why: "Kursi terjual tanpa pembeli itu penjualan yang cuma separuh",
+            text: "Simpan siapa yang membeli kursinya, dan kapan",
+            why: "Kursi yang terjual, tapi tidak ke siapa-siapa, adalah baris yang salah di database-mu",
           },
           {
-            text: "Tunggu sampai dia membaca syarat dan ketentuannya lalu menekan OK",
-            why: "Orang bisa pergi membuat kopi dulu. Semua yang lain jadi menunggunya",
+            text: "Tunggu sampai orangnya membaca syarat dan ketentuan lalu menekan OK",
+            why: "Itu bisa beberapa menit, dan selama itu baris kursinya terkunci",
           },
         ],
-        hint: "Apakah database harus membatalkan ini kalau sisanya gagal, dan apakah prosesnya cepat?",
+        hint: "Kalau bagian setelahnya gagal, apakah database harus membatalkan yang ini? Dan apakah prosesnya cepat?",
       },
     ],
   },
   migration: {
-    title: "Ubah sambil jalan",
-    summary: "Rancangan tabel yang baru harus cocok juga dengan kode lama",
+    title: "Mengubah tabel selama aplikasinya jalan",
+    summary:
+      "Ganti nama kolom secara bertahap, supaya kode lama dan baru tetap jalan",
     blocks: [
       {
-        title: "Dua versi sekaligus",
-        body: "Versi baru sebuah aplikasi tidak langsung aktif di semua server. Untuk sementara, versi lama dan baru jalan berdampingan, dengan database yang sama. Jadi perubahan tabel harus cocok untuk dua-duanya. Mengganti nama kolom tidak pernah cocok untuk dua-duanya. Lakukan bertahap: tambah kolom barunya, tulis ke dua-duanya, salin baris lama, baca dari yang baru, dan terakhir baru buang yang lama.",
+        title: "Kode lama dan baru memakai tabel yang sama untuk sementara",
+        body: "Versi baru sebuah aplikasi tidak sampai ke semua server di saat yang sama. Untuk sementara, kode lama dan baru jalan berdampingan, dengan database yang sama. Jadi perubahan tabel harus cocok untuk dua-duanya. Mengganti nama kolom tidak pernah cocok, karena kode lama meminta nama lama dan kode baru meminta nama baru.\n\nJadi lakukan bertahap. Tambahkan dulu kolom barunya. Lalu buat kodenya menulis ke kedua kolom, dan salin baris yang lama. Setelah itu, buat kodenya membaca kolom baru. Buang kolom lama paling akhir, waktu sudah tidak ada yang memakainya.\n\nKode ini menunjukkan cara menambah kolom, di sini `phone`. Baris yang sudah ada mendapat `NULL` di situ.",
       },
       {
-        title: "Ganti nama saja",
+        title: "Menit-menit pertama setelah ganti nama",
         question:
-          "`day` seharusnya bernama `ordered_on`. Seseorang menjalankan ini, dan kode barunya aktif 2 menit kemudian. Apa yang terjadi selama 2 menit itu?",
+          "Kolom `day` seharusnya bernama `ordered_on`. Seseorang menjalankan ini di toko yang sedang ramai, dan kode barunya aktif 2 menit kemudian. Apa yang terjadi selama 2 menit itu?",
         options: [
-          "Tidak ada, database masih ingat nama lamanya untuk sementara",
-          "Semua pesanan gagal",
-          "Pesanan baru tetap masuk, tapi tanpa tanggal, jadi harus dibetulkan",
-          "Ditolak, karena aplikasinya masih jalan",
+          "Tidak ada, karena database masih ingat nama lamanya untuk sementara",
+          "Semua pesanan gagal dengan error",
+          "Pesanan baru tersimpan tanpa tanggal, jadi harus diisi nanti",
+          "Perubahan namanya ditolak, karena aplikasinya masih memakai tabel itu",
         ],
-        why: "Kode yang jalan meminta kolom yang sudah tidak ada. Mengganti namanya sendiri cuma sekejap, dan justru itu yang membuatnya terlihat aman. Mengaktifkan kode barunya duluan juga gagal, cuma dari arah sebaliknya. Dan di database yang ramai, `ALTER TABLE` yang cepat pun harus menunggu orang yang sedang memakai tabelnya, sementara yang lain mengantre di belakangnya.",
+        why: "Kode lama masih meminta `day`, padahal kolom itu sudah tidak ada, jadi semua query-nya memberi error. Kalau kode barunya diaktifkan duluan, itu juga gagal, karena `ordered_on` belum ada. Mengganti namanya sendiri sangat cepat, dan itu yang membuatnya kelihatan aman. Tapi di database yang ramai, `ALTER TABLE` yang cepat pun harus menunggu semua yang sedang memakai tabelnya, dan semua query baru mengantre di belakangnya",
       },
       {
-        title: "Langkah pertama",
+        title: "Tambah kolom yang tidak dikenal kode lama",
         prompt:
-          "Tambahkan kolom `ordered_on` ke `orders`, dengan cara yang membuat kode lama, yang belum pernah mendengar kolom itu, tetap bisa menambah pesanan",
+          "Ini langkah pertamanya. Tambahkan kolom `ordered_on` ke `orders`. Kode lama tidak mengenal kolom ini, dan tetap harus bisa menambah pesanan",
         outcomes: [
           "Kode lama menambah pesanan",
           "Kode baru menambah pesanan",
@@ -642,122 +689,125 @@ export const advanced: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> = {
           "Baris yang masih harus disalin",
         ],
         hints: [
-          "Lihat apa yang dikirim kode lama. Ada yang tidak disebutnya, dan itu harus tetap boleh",
-          "Aturan seperti NOT NULL akan menolak semua pesanan dari kode lama",
-          "ALTER TABLE orders ADD COLUMN, namanya, dan tipenya saja",
+          "Kode lama cuma mengirim tanggal dan total. Jadi kolom barunya berisi apa, dan apakah itu boleh?",
+          "Dengan aturan seperti NOT NULL, semua pesanan dari kode lama akan ditolak",
+          "Tulis ALTER TABLE orders ADD COLUMN, namanya, dan sebuah tipe, tanpa aturan",
         ],
       },
       {
-        title: "Salin yang lama",
+        title: "Salin tanggalnya ke kolom baru",
         prompt:
-          "Kode barunya sekarang menulis ke dua kolom. Isi `ordered_on` untuk pesanan yang belum punya, dengan isi `day`. Jangan sentuh yang lain",
-        cases: ["ada yang sudah membetulkan kolom barunya"],
+          "Kode baru sekarang menulis ke kedua kolom, tapi pesanan yang lebih lama belum punya isi di `ordered_on`. Isi untuk pesanan-pesanan itu, dengan nilai dari `day`. Pesanan yang sudah punya `ordered_on` tidak boleh berubah",
+        cases: ["ada yang sudah membetulkan kolom baru di satu pesanan"],
         hints: [
-          "Setiap baris bisa mengambil nilainya dari kolomnya sendiri yang lain",
-          "Baris mana yang masih butuh? Di situ belum ada isinya",
-          "UPDATE, SET kolom barunya jadi day, WHERE yang baru IS NULL",
+          "Di UPDATE, sebuah kolom bisa mendapat nilai dari kolom lain di baris yang sama",
+          "Pesanan mana yang masih butuh nilai? Di situ kolom barunya kosong",
+          "UPDATE orders, SET ordered_on jadi day, WHERE ordered_on IS NULL",
         ],
       },
       {
-        title: "Kapan aman",
+        title: "Yang bisa dilakukan selama kode lama masih jalan",
         question:
-          "Kode lama dan baru jalan berdampingan selama satu jam. Mana yang bisa kamu lakukan di jam itu, dan mana yang harus menunggu sampai kode lamanya hilang?",
-        groups: ["Lakukan saja", "Harus tunggu"],
+          "Kode lama dan baru jalan berdampingan selama satu jam. Mana yang bisa kamu lakukan di jam itu? Dan mana yang baru bisa setelah kode lamanya hilang?",
+        groups: ["Boleh sekarang", "Nanti saja"],
         items: [
           {
-            text: "Menambah kolom yang boleh kosong",
-            why: "Kode yang tidak mengenalnya cukup tidak menyebutnya, dan itu boleh",
+            text: "Tambah kolom yang boleh kosong",
+            why: "Kode lama tidak mengisi kolom ini, dan database menerimanya",
           },
           {
-            text: "Membuang kolom `day`",
-            why: "Masih ada yang membacanya, dan akan gagal di request berikutnya",
+            text: "Buang kolom `day`",
+            why: "Kode lama masih membaca dan menulis kolom ini, jadi query-nya akan gagal",
           },
           {
-            text: "Menjadikan `ordered_on` NOT NULL",
-            why: "Sebagian kode yang jalan tidak mengisinya, dan pesanannya akan ditolak",
+            text: "Tambah aturan NOT NULL ke `ordered_on`",
+            why: "Kode lama menambah pesanan tanpa kolom ini, dan semuanya akan ditolak",
           },
           {
-            text: "Menyalin isinya sedikit demi sedikit, seribu baris setiap kali",
-            why: "Tidak ada baris yang dipegang lama. Lakukan sekali lagi di akhir, karena kode lama masih menambah baris tanpa isinya",
+            text: "Salin nilainya ke kolom baru, 1.000 baris setiap kali",
+            why: "Barisnya cuma terkunci sebentar. Lakukan sekali lagi di akhir, karena kode lama terus menambah baris",
           },
           {
-            text: "Menambah tabel baru yang cuma dipakai kode baru",
-            why: "Yang sudah jalan tidak memintanya, jadi tidak ada yang bisa rusak",
+            text: "Buat tabel baru yang cuma dipakai kode baru",
+            why: "Kode lama tidak pernah meminta tabel ini, jadi tidak ada yang berubah untuknya",
           },
         ],
-        hint: "Bayangkan kode lama menjalankan INSERT atau SELECT berikutnya. Masih berhasil?",
+        hint: "Pikirkan INSERT atau SELECT berikutnya dari kode lama. Apakah masih berhasil setelah perubahan ini?",
       },
       {
-        title: "Cuma satu detik",
+        title: "Jelaskan kenapa ganti nama butuh lebih dari satu rilis",
         question:
-          'Rekan kerjamu mau mengganti nama kolom waktu jam makan siang: "Cuma satu detik, dan kode barunya langsung kuaktifkan setelahnya." Jelaskan apa yang akan salah, bagaimana urutanmu, dan kenapa itu butuh lebih dari satu rilis.',
+          'Rekan kerjamu mau mengganti nama kolom waktu makan siang: "Cuma satu detik, dan tepat setelahnya kode barunya kuaktifkan." Jelaskan apa yang akan salah. Bagaimana urutan caramu, dan kenapa itu butuh lebih dari satu rilis?',
         sample:
-          "Mengganti namanya memang cepat, tapi kodenya tidak ikut terganti di detik yang sama. Sampai semua server punya versi baru, versi lamanya terus meminta nama yang lama, dan semua pesanan gagal. Kalau kodenya diaktifkan duluan, gagal juga, karena nama barunya belum ada. Jadi tambahkan dulu kolom barunya, dan biarkan boleh kosong, karena kode lama tidak akan mengisinya. Lalu rilis kode yang menulis ke dua-duanya. Salin baris lamanya sedikit demi sedikit. Lalu rilis kode yang membaca kolom baru. Sebelum ada kode yang berhenti mengisi kolom lama, kolom itu harus boleh kosong dulu. Baru setelah tidak ada lagi yang memakainya, buang. Itu beberapa rilis, karena setiap langkah harus cocok dengan versi sebelum dan sesudahnya.",
+          "Mengganti namanya memang satu detik, tapi kode di semua server tidak ikut terganti di detik yang sama. Selama kode lama masih jalan, yang diminta nama lamanya, dan semua pesanan gagal. Kalau kode barunya diaktifkan duluan, itu juga gagal, karena nama barunya belum ada. Saya akan menambahkan kolom barunya dulu, dan membolehkannya kosong, karena kode lama tidak mengisinya. Lalu kita rilis kode yang menulis ke kedua kolom. Setelah itu kita salin baris yang lama, sedikit demi sedikit. Lalu kita rilis kode yang membaca kolom baru. Sebelum ada kode yang berhenti menulis ke kolom lama, kolom itu juga harus boleh kosong. Kalau sudah tidak ada yang memakai kolom lama, baru kita buang. Ini butuh beberapa rilis, karena setiap langkah harus cocok dengan kode sebelum dan sesudahnya.",
       },
     ],
   },
   "checkpoint-advanced": {
-    title: "Laporan yang lambat",
-    summary: "Toko yang membesar, dan laporan yang tertinggal",
+    title: "Laporan pagi yang lambat",
+    summary:
+      "Buat laporannya cepat lagi, dan cegah dua orang membungkus paket yang sama",
     blocks: [
       {
-        title: "Sepuluh ribu pesanan kemudian",
-        body: "Toko bukunya membesar. Sekarang ada 500 pelanggan di lima kota, 10.000 pesanan, dan enam orang yang membungkus paket. Setiap pagi pemiliknya membuka sebuah laporan, dan tiap minggu laporannya makin lambat. Kemarin dua orang membungkus paket yang sama. Dia minta kamu melihatnya. Tabelnya sudah benar, jadi jangan ubah isinya. Lihat query-nya, dan apa yang terjadi kalau dua orang memakainya sekaligus.",
+        title: "Toko bukunya punya dua masalah",
+        body: "Toko bukunya makin besar. Sekarang ada 500 pelanggan di lima kota, 10.000 pesanan, dan enam orang yang membungkus paket.\n\nAda dua hal yang salah. Setiap pagi pemiliknya membuka sebuah laporan, dan laporan itu makin lambat setiap minggu. Lalu kemarin, dua orang membungkus paket yang sama. Pemiliknya memintamu menyelesaikan keduanya.\n\nIsi tabelnya sudah benar, jadi biarkan seperti itu. Masalahnya ada di query-nya. Pertama, kamu mengerjakan tiga halaman laporan: penjualan bulan November, pesanan terlama yang masih `open`, dan pelanggan terbaik di setiap kota. Setelah itu, kamu menulis query yang memberikan sebuah paket ke satu orang saja.",
       },
       {
-        title: "November per kota",
+        title: "Jumlahkan pesanan November per kota",
         prompt:
-          "Halaman pertama laporannya menampilkan total pesanan setiap kota di bulan November 2026: kotanya dan jumlah uangnya. Query lamanya memilih bulan itu dengan substr(day, 1, 7) = '2026-11'. Sudah ada index di `day` dan di kedua `id`. Tulis supaya yang dibaca cuma bulan November",
-        cases: ["hari terakhir bulan November ramai"],
-        work: "10.000 pesanan",
-        hints: [
-          "Function yang membungkus kolomnya itulah yang membuat semuanya dibaca",
-          "November itu satu potongan dari daftar yang terurut, dengan hari pertama dan ujungnya",
-          "Join, WHERE mulai '2026-11-01' sampai sebelum '2026-12-01', dan GROUP BY kotanya",
-        ],
-      },
-      {
-        title: "Yang paling lama belum lunas",
-        prompt:
-          "Halaman kedua berisi lima pesanan tertua yang masih `open`. Query-nya ada di bawah. Sudah ada index di `day`, dan itu tidak cukup. Buat index yang membuatnya bisa berhenti setelah lima",
-        work: "10.000 pesanan",
-        hints: [
-          "Semua pesanan yang `open` harus berkumpul, dan di dalamnya yang tertua duluan",
-          "Kolom yang pakai = ditaruh duluan",
-          "CREATE INDEX pada orders, dengan status lalu day",
-        ],
-      },
-      {
-        title: "Dua dari setiap kota",
-        prompt:
-          "Halaman ketiga baru: dua pelanggan dengan belanja terbanyak, di setiap kota. Tampilkan kotanya, namanya, dan total belanjanya. Kalau dua orang berbagi peringkat kedua, tampilkan dua-duanya",
+          "Halaman pertama laporannya menampilkan berapa nilai pesanan di setiap kota pada bulan November 2026. Tampilkan kotanya dan jumlah totalnya. Query lamanya memilih bulan itu dengan substr(day, 1, 7) = '2026-11', dan itu yang membuatnya lambat. Ada index di `day`, dan di `id` kedua tabel. Tulis query-nya supaya yang dibaca cuma pesanan bulan November",
         cases: [
-          "dua orang di Bandung berbagi peringkat kedua, dan namanya sama",
-          "dua orang di Bandung berbagi peringkat pertama",
+          "pesanan di hari terakhir bulan November totalnya lebih tinggi",
         ],
+        work: "10.000 pesanan",
         hints: [
-          "Ini dua langkah: berapa belanja masing-masing orang, lalu peringkat berapa itu di kotanya?",
-          "WITH boleh berisi dua query, dengan koma di antaranya. Yang kedua membaca dari yang pertama",
-          "Pertama SUM dengan GROUP BY pelanggannya, lalu RANK dengan PARTITION BY city, lalu WHERE peringkatnya 2 atau lebih kecil",
+          "Kenapa query lamanya membaca semua pesanan? Lihat apa yang membungkus kolom day",
+          "Di index, tanggal-tanggal bulan November letaknya bersebelahan. Yang pertama tanggal berapa, dan berhentinya di mana?",
+          "Join kedua tabelnya. Pakai WHERE untuk tanggal mulai '2026-11-01' dan sebelum '2026-12-01', dan GROUP BY kotanya",
         ],
       },
       {
-        title: "Yang ini punyaku",
+        title: "Cari pesanan open terlama dengan cepat",
         prompt:
-          "Untuk mengambil paket, aplikasinya melihat dulu apakah masih bebas, lalu menulis sebuah nama. Itulah kenapa dua orang dapat paket yang sama. Lakukan dalam satu perintah yang tidak mungkin merebut paket orang lain. `?` pertama nama pembungkusnya, yang kedua `id`-nya",
-        cases: ["Budi sudah mengambilnya"],
+          "Halaman kedua menampilkan lima pesanan terlama yang masih `open`, dengan query di bawah. Sudah ada index di `day`, tapi query-nya tetap membaca ribuan pesanan. Buat index yang membuatnya bisa berhenti setelah lima",
+        work: "10.000 pesanan",
         hints: [
-          "Pengecekan dan perubahannya harus jadi satu perintah",
-          "Paket yang bebas tidak punya isi di `packer`. Jadikan itu bagian dari syarat barisnya",
-          "UPDATE, SET packer jadi ?, WHERE id-nya ? AND packer IS NULL",
+          "Di index, semua pesanan yang open harus bersebelahan. Urutannya harus bagaimana?",
+          "Kamu butuh dua kolom. Yang dibandingkan dengan = ditaruh duluan",
+          "Tulis CREATE INDEX pada orders, dengan status duluan lalu day di dalam kurung",
         ],
       },
       {
-        title: "Tinggal tambah transaction",
+        title: "Cari dua pelanggan terbaik di setiap kota",
+        prompt:
+          "Halaman ketiga masih baru. Isinya dua pelanggan dengan belanja terbanyak di setiap kota. Tampilkan kotanya, namanya, dan jumlah total belanjanya. Kalau dua pelanggan berbagi peringkat kedua, tampilkan dua-duanya",
+        cases: [
+          "dua pelanggan di Bandung berbagi peringkat kedua, dan namanya sama",
+          "dua pelanggan di Bandung berbagi peringkat pertama",
+        ],
+        hints: [
+          "Kamu butuh dua langkah. Berapa belanja setiap pelanggan? Dan itu peringkat berapa di kotanya sendiri?",
+          "Kamu bisa menaruh dua query di satu WITH, dengan koma di antaranya. Yang kedua membaca dari yang pertama",
+          "Di query pertama, pakai SUM dan GROUP BY pelanggannya. Di yang kedua, pakai RANK dengan PARTITION BY city. Setelah WITH, ambil peringkat sampai 2",
+        ],
+      },
+      {
+        title: "Ambil paket yang belum diambil orang lain",
+        prompt:
+          "Waktu seseorang mengambil paket, kode lamanya mengecek dulu apakah paketnya masih bebas, lalu menulis namanya di `packer`. Jadi dua orang bisa mendapat paket yang sama. Tulis satu query yang melakukan keduanya. Query ini tidak boleh merebut paket yang sudah diambil orang lain. `?` pertama adalah nama pembungkusnya, dan yang kedua `id` paketnya",
+        cases: ["paketnya sudah diambil Budi"],
+        hints: [
+          "Mengecek dan mengubah harus terjadi di query yang sama, supaya tidak ada yang bisa masuk di antaranya",
+          "Apa isi `packer` kalau paketnya masih bebas? Pakai itu di syaratmu",
+          "UPDATE parcels, SET packer jadi ?, WHERE id-nya ? AND packer IS NULL",
+        ],
+      },
+      {
+        title: "Jelaskan kenapa transaction tidak cukup",
         question:
-          'Rekan kerjamu melihat kode lama untuk mengambil paket: sebuah `SELECT` untuk melihat apakah masih bebas, lalu sebuah `UPDATE` dengan namanya. "Bungkus dengan BEGIN dan COMMIT, beres." Database-nya Postgres dengan pengaturan biasa. Jelaskan kenapa dua orang tetap bisa dapat paket yang sama, apa bedanya satu perintahmu, dan dari mana aplikasinya tahu siapa yang dapat.',
+          'Seorang rekan kerja melihat kode lama untuk mengambil paket. Isinya sebuah `SELECT` untuk melihat apakah paketnya bebas, lalu sebuah `UPDATE` dengan namanya. Dia bilang: "Beri BEGIN dan COMMIT di sekelilingnya, beres." Database-nya Postgres dengan pengaturan biasa. Jelaskan kenapa dua orang tetap bisa mendapat paket yang sama, dan apa bedanya dengan satu query buatanmu. Dari mana aplikasinya tahu siapa yang mendapat paketnya?',
         sample:
-          "Transaction memastikan semuanya terjadi atau tidak sama sekali. Orang lain tidak dibuat menunggu selama kamu melihat. Dua-duanya bisa menjalankan SELECT di saat yang sama, dua-duanya melihat paket 2 masih bebas, lalu dua-duanya menulis namanya. Yang terakhir menang, dan dua-duanya mulai membungkus. Di dalam satu UPDATE itu, pengecekannya jadi bagian dari perubahannya. Yang kedua harus menunggu sampai yang pertama tersimpan, lalu melihat barisnya lagi, dan di situ sudah ada namanya, jadi tidak ada yang cocok. Database menyebut berapa baris yang berubah. Kalau 1, paketnya milikmu. Kalau 0, aplikasinya bilang ada yang lebih cepat dan menampilkan paket berikutnya.",
+          "Transaction memastikan semua perubahan terjadi, atau tidak satu pun. Orang lain tidak dibuat menunggu selama kamu cuma membaca. Jadi dua orang bisa menjalankan SELECT di saat yang sama, dan dua-duanya melihat paket 2 masih bebas. Lalu dua-duanya menulis namanya. Yang terakhir menimpa yang pertama, dan dua-duanya mulai membungkus. Di query saya, pengecekannya jadi bagian dari UPDATE. Orang kedua harus menunggu sampai perubahan pertama tersimpan. Lalu database melihat barisnya lagi, menemukan sebuah nama di situ, dan tidak mengubah apa-apa. Database juga memberi tahu berapa baris yang berubah. Kalau 1, paketnya milikmu. Kalau 0, orang lain lebih dulu, dan aplikasinya bisa memberi tahu itu dan menampilkan paket berikutnya.",
       },
     ],
   },

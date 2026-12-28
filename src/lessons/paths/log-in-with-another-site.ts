@@ -108,39 +108,62 @@ export const logInWithAnotherSite = definePath({
               },
             },
             {
-              kind: "sort",
-              title: "Who carries it",
-              question:
-                "Some things travel through Ana's browser, where she and her browser history can see them. Others go straight from server to server. Which is which?",
-              groups: ["Her browser", "Server to server"],
-              items: [
+              kind: "order",
+              title: "The steps of a login",
+              prompt:
+                "Ana presses `Continue with Photos` in a shop that prints photos. Put the steps in order until the shop has her photos. Two of them must never happen",
+              actors: ["The shop", "The photo site"],
+              pieces: [
                 {
-                  text: "Which app is asking, and what it wants to read",
-                  group: 0,
-                  why: "It's in the address that opens the photo site. Nothing in it is secret, and Ana has to see it anyway",
+                  who: 0,
+                  text: "Sends Ana's browser to the photo site, with what it wants to read",
                 },
                 {
-                  text: "The secret that proves it's really the shop",
-                  group: 1,
-                  why: "If it was in an address or on a page, everyone could pretend to be the shop",
+                  who: 1,
+                  text: "Lets Ana log in and asks if the shop may read her photos",
+                  early:
+                    "Ana's browser isn't at the photo site yet, and the site doesn't know which app is asking",
                 },
                 {
-                  text: "The code Ana comes back with",
-                  group: 0,
-                  why: "It's in the address she returns to. That's fine, because it works once, for a short time, and isn't enough alone",
+                  who: 1,
+                  text: "Sends her browser back to the shop, with an authorization code in the address",
+                  early:
+                    "Ana hasn't said yes. The photo site only makes a code after that",
                 },
                 {
-                  text: "The access token for her photos",
-                  group: 1,
-                  why: "It's worth more than the code, so it never goes in an address, where history and logs keep it",
+                  who: 0,
+                  text: "Sends the code and its own secret straight to the photo site's server",
+                  early:
+                    "The shop doesn't have a code yet. It gets one when Ana's browser comes back",
                 },
                 {
-                  text: "The photos themselves, once the shop has a token",
-                  group: 1,
-                  why: "The shop asks the photo site for them directly. Ana could close her laptop by now",
+                  who: 1,
+                  text: "Checks the code and the secret, and answers with an access token",
+                  early:
+                    "The photo site hasn't got the code and the secret, so it can't know who is asking",
+                },
+                {
+                  who: 0,
+                  text: "Loads the photos with the access token",
+                  early:
+                    "The shop has no access token yet, so the photo site refuses the request",
                 },
               ],
-              hint: "Ask this about each one: would it matter if it ended up in someone's browser history?",
+              extra: [
+                {
+                  who: 0,
+                  text: "Asks Ana for her password at the photo site",
+                  why: "With her password the shop could do everything Ana can. She only types it at the photo site itself",
+                },
+                {
+                  who: 1,
+                  text: "Puts the access token in the address of Ana's browser",
+                  why: "An address is kept in the browser's history and in logs, and whoever finds the token there can use it. So the token only goes from server to server",
+                },
+              ],
+              start: [2, 7, 5, 1, 6, 4, 0, 3],
+              hint: "Look for what each step uses: a yes from Ana, a code, a secret or a token. Which step gives the shop that thing?",
+              why: "This is the authorization code flow of OAuth. The code travels through Ana's browser, where others may see it, but alone it's worth nothing. The shop trades it for a token from server to server, together with a secret that Ana's browser never sees",
             },
             {
               kind: "write",

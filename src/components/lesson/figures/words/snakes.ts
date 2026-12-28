@@ -2,13 +2,13 @@
 const en = {
   twoTags: {
     captions: [
-      "A list is a nest with eggs in it, and a is a tag on that nest",
-      "b = a ties a second tag to the same nest. There's still only one",
-      "An egg comes in through b. Look at a: it's on the same nest, so it has the egg too",
-      "a.copy() builds a second nest with the same eggs, and c is the tag on that one",
-      "This egg goes into the nest of c. The nest of a and b stays as it is",
+      "The nest is a list, and the two eggs are the numbers 1 and 2. The tag shows that a is the name of this list",
+      "b = a ties a second tag to the same nest. There's still only one list, but now it has two names",
+      "b.append(3) puts an egg in the nest that b is tied to. a is tied to the same nest, so a has the 3 as well",
+      "a.copy() makes a second nest with the same eggs. The tag c is tied to the new one",
+      "c.append(4) only changes the new nest. The list of a and b still has 1, 2 and 3",
     ],
-    actions: ["Tie on b", "Add with b", "Make a copy", "Add with c"],
+    actions: ["Write b = a", "Append 3 to b", "Copy a to c", "Append 4 to c"],
     alt: [
       "Seen from above, a nest with egg 1 and egg 2. A tag with a on it hangs from the nest. A small green snake sits next to it",
       "The nest now has two tags, a and b",
@@ -19,13 +19,18 @@ const en = {
   },
   mold: {
     captions: [
-      "The class is a cake mold. It says what every cake looks like, but you can't eat it",
-      "Calling it makes a cake. This one gets the name a and starts without cherries",
-      "Calling it again makes another cake, with a count of its own",
-      "a.add() puts a cherry on a, because self is the cake you called it on",
-      "One more on a. The other cake didn't change, and neither did the mold",
+      "The class Cake is drawn as a cake mold. It describes what every cake has, but there's no cake yet",
+      "Calling Cake makes an object, and a is its name. __init__ gave it 0 cherries",
+      "Calling Cake again makes a second object, b, with its own count of cherries",
+      "a.add() adds a cherry to a. In this call, self is a, because that's the cake before the dot",
+      "a.add() again, so a has 2 cherries. b still has 0, because it's another object",
     ],
-    actions: ["Make one", "Make another", "Add a cherry", "One more"],
+    actions: [
+      "Make cake a",
+      "Make cake b",
+      "Call a.add()",
+      "Call a.add() again",
+    ],
     alt: [
       "A kitchen counter seen from above. A tin mold with a wavy edge and the word Cake in it. A small green snake sits next to it",
       "A cake with the same wavy edge is on a plate, with a tag that says a. Under it: cherries: 0",
@@ -36,12 +41,16 @@ const en = {
   },
   squeeze: {
     captions: [
-      "Three rows and two columns: limes on the left, oranges on the right",
-      "axis=0 pushes down over the rows. Limes stay with limes, and there's one glass per column",
-      "The same table again. Now the plank stands on the other side",
-      "axis=1 pushes across the columns. Every row turns into one glass, with both kinds in it",
+      "A table with 3 rows and 2 columns. The numbers for limes are in the left column, and those for oranges in the right one",
+      "axis=0 presses the 3 rows into one. You get a sum for each column: 12 for the limes and 60 for the oranges",
+      "The same table again. Now the plank stands on the left, so it can press the other way",
+      "axis=1 presses the 2 columns into one. You get a sum for each row: 13, 25 and 34, with limes and oranges mixed",
     ],
-    actions: ["Push down", "Turn the plank", "Push across"],
+    actions: [
+      "Sum with axis=0",
+      "Move the plank to the left",
+      "Sum with axis=1",
+    ],
     alt: [
       "A crate seen from above with three rows of fruit: 3 and 10, 5 and 20, 4 and 30. A plank lies above it, and a small green snake is behind the plank",
       "The plank is at the bottom of the crate. Below it are two glasses of juice, a green one with 12 and an orange one with 60",
@@ -54,13 +63,18 @@ const en = {
 const id: typeof en = {
   twoTags: {
     captions: [
-      "List itu sarang berisi telur, dan a adalah label yang diikat di sarang itu",
-      "b = a mengikat label kedua di sarang yang sama. Sarangnya tetap cuma satu",
-      "Sebutir telur masuk lewat b. Lihat a: dia terikat di sarang yang sama, jadi ikut punya telur itu",
-      "a.copy() membuat sarang kedua dengan telur yang sama, dan c label untuk yang itu",
-      "Telur ini masuk ke sarang c. Sarang milik a dan b tidak berubah",
+      "Sarangnya adalah list, dan dua telurnya adalah angka 1 dan 2. Labelnya menunjukkan bahwa a adalah nama list ini",
+      "b = a mengikat label kedua di sarang yang sama. List-nya tetap satu, tapi sekarang punya dua nama",
+      "b.append(3) menaruh telur di sarang tempat label b terikat. Label a ada di sarang yang sama, jadi a juga punya angka 3",
+      "a.copy() membuat sarang kedua dengan telur yang sama. Label c diikat di sarang yang baru",
+      "c.append(4) cuma mengubah sarang yang baru. List milik a dan b tetap berisi 1, 2, dan 3",
     ],
-    actions: ["Ikat b", "Tambah lewat b", "Buat salinan", "Tambah lewat c"],
+    actions: [
+      "Tulis b = a",
+      "Tambahkan 3 ke b",
+      "Salin a ke c",
+      "Tambahkan 4 ke c",
+    ],
     alt: [
       "Dilihat dari atas, ada sarang berisi telur 1 dan telur 2. Label bertulisan a tergantung di sarang itu. Ular hijau kecil duduk di sebelahnya",
       "Sekarang sarang itu punya dua label, a dan b",
@@ -71,13 +85,18 @@ const id: typeof en = {
   },
   mold: {
     captions: [
-      "Class itu cetakan kue. Dia menentukan bentuk tiap kue, tapi cetakannya sendiri tidak bisa dimakan",
-      "Memanggilnya menghasilkan satu kue. Yang ini diberi nama a dan mulai tanpa ceri",
-      "Dipanggil lagi, jadi kue lain dengan hitungannya sendiri",
-      "a.add() menaruh ceri di a, karena self adalah kue yang kamu panggil",
-      "Satu lagi untuk a. Kue yang lain tidak berubah, cetakannya juga tidak",
+      "Class Cake digambar sebagai cetakan kue. Isinya menjelaskan apa yang dimiliki setiap kue, tapi kuenya belum ada",
+      "Memanggil Cake membuat satu object, dan namanya a. __init__ memberinya 0 ceri",
+      "Memanggil Cake lagi membuat object kedua, b, dengan hitungan cerinya sendiri",
+      "a.add() menambah satu ceri ke a. Di panggilan ini self adalah a, karena itu kue yang ditulis sebelum titik",
+      "a.add() sekali lagi, jadi a punya 2 ceri. b tetap 0, karena itu object lain",
     ],
-    actions: ["Buat satu", "Buat satu lagi", "Tambah ceri", "Sekali lagi"],
+    actions: [
+      "Buat kue a",
+      "Buat kue b",
+      "Panggil a.add()",
+      "Panggil a.add() lagi",
+    ],
     alt: [
       "Meja dapur dilihat dari atas. Ada cetakan kaleng bertepi gelombang dengan tulisan Cake di dalamnya. Ular hijau kecil duduk di sebelahnya",
       "Sebuah kue bertepi gelombang yang sama ada di piring, dengan label a. Di bawahnya tertulis cherries: 0",
@@ -88,12 +107,16 @@ const id: typeof en = {
   },
   squeeze: {
     captions: [
-      "Tiga baris dan dua kolom: jeruk nipis di kiri, jeruk manis di kanan",
-      "axis=0 mendorong ke bawah melewati barisnya. Jeruk nipis tetap bersama jeruk nipis, jadi satu gelas per kolom",
-      "Tabel yang sama lagi. Sekarang papannya berdiri di sisi lain",
-      "axis=1 mendorong ke samping melewati kolomnya. Tiap baris jadi satu gelas, isinya campuran keduanya",
+      "Tabel dengan 3 baris dan 2 kolom. Angka jeruk nipis ada di kolom kiri, dan angka jeruk manis di kolom kanan",
+      "axis=0 memeras 3 baris jadi satu. Hasilnya satu jumlah per kolom: 12 untuk jeruk nipis dan 60 untuk jeruk manis",
+      "Tabelnya sama lagi. Sekarang papannya berdiri di kiri, jadi bisa memeras ke arah lain",
+      "axis=1 memeras 2 kolom jadi satu. Hasilnya satu jumlah per baris: 13, 25, dan 34, campuran jeruk nipis dan jeruk manis",
     ],
-    actions: ["Dorong ke bawah", "Putar papannya", "Dorong ke samping"],
+    actions: [
+      "Jumlahkan dengan axis=0",
+      "Pindahkan papan ke kiri",
+      "Jumlahkan dengan axis=1",
+    ],
     alt: [
       "Sebuah peti dilihat dari atas, berisi tiga baris buah: 3 dan 10, 5 dan 20, 4 dan 30. Ada papan di atasnya, dan ular hijau kecil di belakang papan itu",
       "Papannya ada di bagian bawah peti. Di bawahnya ada dua gelas jus, yang hijau berisi 12 dan yang oranye berisi 60",

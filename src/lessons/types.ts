@@ -57,6 +57,17 @@ export type GivenTable = {
   folded?: true
 }
 
+// A small table that's part of the explanation, like how many steps three kinds of code
+// take. Backticks work in every cell, and columns of numbers go to the right.
+export type TextTable = {
+  // What the numbers or words in it are, in one short line above it.
+  caption: string
+  // The first heading is for the names of the rows.
+  head: readonly string[]
+  rows: readonly (readonly string[])[]
+}
+export type OnTable = { table?: TextTable }
+
 // The project a step with Git is about.
 export type OnRepo = {
   // Hidden commands that make it. The learner starts where they end, see README.md.
@@ -330,7 +341,8 @@ export type Grid = {
 // A step where the answer is a decision about each thing on a list. All the cards are on
 // screen, and the learner puts each one in a named group.
 export type SortBlock = OnDatabase &
-  OnRepo & {
+  OnRepo &
+  OnTable & {
     kind: "sort"
     title: string
     question: string
@@ -369,16 +381,93 @@ export type LoadBlock = {
   hints: [string, string, string]
 }
 
+// The learner is the computer: a program runs line by line, and at some lines they say
+// what a value is now. The answers come from a real run, see `pnpm record:traces`.
+export type TraceBlock = {
+  kind: "trace"
+  title: string
+  // What the program is for. Never what to look out for.
+  prompt: string
+  // js, python or go. A Go program without a main gets one around it.
+  code: Snippet
+  // The values on screen, in the order they come up. A name, or a short expression like
+  // `cart.length`.
+  watch: readonly string[]
+  // The lines to ask about, in the order they run. `value` is one of `watch`, or
+  // "prints" for what the line prints. `round` is for a line that runs more than once,
+  // and counts from 1.
+  asks: readonly {
+    line: number
+    round?: number
+    value: string
+    // What the line did, for someone who got it wrong. It never says the value.
+    why: string
+  }[]
+  // The difference between "5" and 5 is what this step is about.
+  strict?: true
+  // Added while building, never written by hand.
+  moments?: readonly TraceMoment[]
+}
+// One line that ran, with the values before and after it.
+export type TraceMoment = {
+  line: number
+  before: readonly (string | null)[]
+  after: readonly (string | null)[]
+  out?: readonly string[]
+  // It called a function that runs first. The same line comes back when that's done.
+  calls?: true
+}
+
+// The learner puts steps or lines of code in an order and then runs it. Events are
+// played from the top, and the first one that comes too early shows what goes wrong.
+// Code really runs, so every order that prints the right thing is right.
+export type OrderBlock = {
+  kind: "order"
+  title: string
+  prompt: string
+  // Who does the steps, like the browser and the server. Each has a color and a place.
+  actors?: readonly string[]
+  // In one right order.
+  pieces: readonly OrderPiece[]
+  // Pieces that don't belong, for under the line. `why` shows when one gets used.
+  extra?: readonly { text: string; who?: number; why: string }[]
+  // The order on screen at first: places in `pieces`, and after those in `extra`.
+  start: readonly number[]
+  // The question to ask about every piece. Shows on the second wrong try.
+  hint: string
+  // Why this order works. Shows when it's right.
+  why: string
+  // The pieces are code. A js program gets the code around it, and prints something. For
+  // Git they're commands, and `setup` is what's there before.
+  run?:
+    | { lang: "js"; before?: string; after?: string }
+    | { lang: "git"; setup: string }
+}
+export type OrderPiece = {
+  text: string
+  // Its place in `actors`.
+  who?: number
+  // The pieces that have to come before this one, by place. Without it, that's the one
+  // before it.
+  needs?: readonly number[]
+  // What happens when it comes before one of those. Code shows what it prints instead.
+  early?: string
+}
+
 export type Block =
   | WriteBlock
+  | TraceBlock
+  | OrderBlock
   | PageBlock
   | GitBlock
   | SortBlock
   | LoadBlock
   | (OnDatabase &
-      OnRepo & {
+      OnRepo &
+      OnTable & {
         kind: "read"
         title: string
+        // An empty line starts a new paragraph.
         body: string
         figure?: FigureName
         code?: Snippet
@@ -399,7 +488,8 @@ export type Block =
       pieces: number
     }
   | (OnDatabase &
-      OnRepo & {
+      OnRepo &
+      OnTable & {
         kind: "quiz"
         title: string
         question: string
@@ -410,7 +500,8 @@ export type Block =
         why: string
       })
   | (OnDatabase &
-      OnRepo & {
+      OnRepo &
+      OnTable & {
         // The learner explains something in their own words and the AI checks it.
         kind: "essay"
         title: string

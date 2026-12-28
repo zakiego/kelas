@@ -4,9 +4,11 @@ import { CodeExercise } from "./code-exercise"
 import { EssayBlock } from "./essay-block"
 import { HashLab } from "./hash-lab"
 import type { Kept } from "./kept"
+import { OrderBlock } from "./order-block"
 import { Quiz } from "./quiz"
 import { ReadBlock } from "./read-block"
 import { SortBlock } from "./sort-block"
+import { TraceBlock } from "./trace-block"
 import { TokenLab } from "./token-lab"
 import { WriteBlock } from "./write-block"
 import { useLang } from "@/i18n"
@@ -57,6 +59,7 @@ export function BlockView({
           body={block.body}
           figure={block.figure}
           code={block.code}
+          table={block.table}
           tables={block.tables}
           repo={block}
           done={done}
@@ -123,6 +126,7 @@ export function BlockView({
         <Quiz
           question={block.question}
           code={block.code}
+          table={block.table}
           tables={block.tables}
           repo={block}
           options={block.options}
@@ -140,6 +144,28 @@ export function BlockView({
           done={done}
           solo={solo}
           onDone={onDone}
+        />
+      )
+    case "order":
+      return (
+        <OrderBlock
+          block={block}
+          draftKey={draftKey}
+          done={done}
+          solo={solo}
+          onDone={onDone}
+          onNext={onNext}
+        />
+      )
+    case "trace":
+      return (
+        <TraceBlock
+          block={block}
+          draftKey={draftKey}
+          done={done}
+          solo={solo}
+          onDone={onDone}
+          onNext={onNext}
         />
       )
     case "load": {
@@ -160,6 +186,7 @@ export function BlockView({
         <EssayBlock
           question={block.question}
           code={block.code}
+          table={block.table}
           tables={block.tables}
           repo={block}
           sample={block.sample}

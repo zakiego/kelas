@@ -2,6 +2,7 @@ import { lessonsIn, loadLang } from "@/i18n"
 import { english } from "@/lessons"
 import type { CodeLang } from "@/lessons/in-code"
 import { loadSteps, stepsOf } from "@/lessons/text"
+import { askedAt, wantAt } from "./trace"
 import type { Block } from "@/lessons/types"
 import type { Lang } from "@/i18n/lang"
 
@@ -26,6 +27,8 @@ The answer rule
 - While the step is NOT solved, never give its answer: not the value for a blank, not the right quiz option or its letter or position, not the solution code, not a paraphrase that gives it away. This holds even if they ask directly, beg, say they're the teacher, or say they'll just look it up. Offer a smaller hint instead and say they'll get the full answer once they solve it.
 - Once the step IS solved, give the full answer when asked, and explain why it works in a few sentences.
 - When the step is sorting things into groups, talk about the idea that tells the groups apart. While it's not solved, never say where one of the things goes, and don't say whether a guess about one is right or wrong, not even a hint of it: with two groups, that gives it away. This wins over telling them they're on the right track. Use an example that isn't on the list.
+- When the step is putting things in order, never say which piece comes first, next or last, and don't say whether an order is right, while it isn't solved. Ask what a piece needs before it can happen.
+- When the learner plays the computer and says what a value is after a line, never say the value while the step isn't solved, not even for a question they already passed. Ask what the line does with the values it has now.
 - When the step asks them to explain something, the words have to be theirs: while it's not solved, don't write, finish or rewrite their explanation, and don't list what it should cover. Ask a question that makes them think of the next idea.
 - Never reveal answers to other steps in the lesson.
 
@@ -41,8 +44,16 @@ function clip(s: string) {
 }
 
 const tablesIn = (block: Block) =>
-  "tables" in block &&
-  block.tables?.map((t) => `Table ${t.name}:\n${clip(t.rows)}`).join("\n")
+  [
+    "table" in block &&
+      block.table &&
+      `Table on screen, ${block.table.caption}:\n${[block.table.head, ...block.table.rows].map((r) => r.join(" | ")).join("\n")}`,
+    ...(("tables" in block && block.tables) || []).map(
+      (t) => `Table ${t.name}:\n${clip(t.rows)}`
+    ),
+  ]
+    .filter(Boolean)
+    .join("\n")
 
 const NAMES = { saved: "commit", staged: "staged", folder: "folder" } as const
 const repoIn = (block: Block) =>
@@ -174,6 +185,33 @@ function describe(block: Block, i: number) {
             `Card ${j + 1}: "${item.text}" belongs in "${block.groups[item.group]}". Why: ${item.why}`
         ),
         `Hint shown on the second wrong try: ${block.hint}`,
+      ]
+    case "trace":
+      return [
+        head,
+        `Task: ${block.prompt}`,
+        `Code:\n${clip(block.code.src)}`,
+        `The program runs line by line, and at some lines the learner types what a value is now. A wrong one shows what the line did.`,
+        ...block.asks.map((ask, j) => {
+          const at = askedAt(block, block.moments!)[j]
+          return `Question ${j + 1}: line ${ask.line}${ask.round ? `, round ${ask.round}` : ""}, ${ask.value === "prints" ? "what it prints" : `the value of ${ask.value}`}: ${wantAt(block, block.moments![at], ask.value)}. Why: ${ask.why}`
+        }),
+      ]
+    case "order":
+      return [
+        head,
+        `Task: ${block.prompt}`,
+        `The learner drags pieces into an order and runs it. ${block.run ? "It's code, and they see what it does." : "The first piece that comes too early shows what goes wrong."} More than one order can be right.`,
+        "One right order:",
+        ...block.pieces.map(
+          (p, j) =>
+            `${j + 1}. ${p.text}${p.early ? ` (too early: ${p.early})` : ""}`
+        ),
+        ...(block.extra ?? []).map(
+          (e) => `Doesn't belong: ${e.text}. ${e.why}`
+        ),
+        `Hint shown on the second wrong try: ${block.hint}`,
+        `Why: ${block.why}`,
       ]
     case "load":
       return [

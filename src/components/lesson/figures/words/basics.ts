@@ -21,18 +21,19 @@ const en = {
     swapped: (box: string, value: string, old: string) =>
       `${box} is let, so ${value} takes the place of ${old}`,
     first: (value: string, box: string) => `${value} is in ${box} now`,
-    done: "Both boxes are full. Now try to swap what’s inside",
-    start: "Drag a value into each box, then try to swap it",
+    done: "Both variables have a value. Now drag another value onto each box and see what happens",
+    start:
+      "Drag one value into each box. Then drag another value onto each box",
     noFit: "Sealed",
   },
   shelf: {
     captions: [
-      "An array keeps items in order, like a shelf",
-      "The slots count from 0, not 1",
-      'items[1] is "cup", the second item',
-      "push adds a slot at the end. length is now 4",
+      "The shelf is an array called items. It has three items: a pen, a cup and a key",
+      "Every slot has a number, its index. Counting starts at 0, so the pen has index 0 and the key has index 2",
+      "items[1] reads the item with index 1. That's the cup, the second item on the shelf",
+      'items.push("hat") puts the hat in a new slot at the end. Now items.length is 4',
     ],
-    actions: ["Number the slots", "Get items[1]", 'Push "hat"'],
+    actions: ["Show the indexes", "Read items[1]", 'Push "hat"'],
     alt: [
       "A shelf called items on the wall of Ana's room has three slots with a pen, a cup and a key. Ana holds a hat, and a board says items.length 3",
       "Under the slots are the numbers 0, 1 and 2",
@@ -61,18 +62,19 @@ const id: typeof en = {
     swapped: (box, value, old) =>
       `${box} itu let, jadi ${value} menggantikan ${old}`,
     first: (value, box) => `Sekarang ${value} ada di ${box}`,
-    done: "Kedua kotak sudah terisi. Sekarang coba ganti isinya",
-    start: "Geser satu nilai ke tiap kotak, lalu coba ganti isinya",
+    done: "Kedua variabel sudah punya nilai. Sekarang geser nilai lain ke tiap kotak dan lihat hasilnya",
+    start:
+      "Geser satu nilai ke tiap kotak. Setelah itu, geser nilai lain ke tiap kotak",
     noFit: "Tersegel",
   },
   shelf: {
     captions: [
-      "Array menyimpan item berurutan, seperti rak",
-      "Slotnya dihitung dari 0, bukan 1",
-      'items[1] itu "cup", item kedua',
-      "push menambah satu slot di ujung. length sekarang 4",
+      "Rak ini adalah array bernama items. Isinya tiga item: pena, cangkir, dan kunci",
+      "Tiap slot punya nomor, yaitu index-nya. Hitungannya mulai dari 0, jadi index pena 0 dan index kunci 2",
+      "items[1] membaca item dengan index 1. Itu cangkirnya, item kedua di rak",
+      'items.push("hat") menaruh topinya di slot baru di ujung. Sekarang items.length jadi 4',
     ],
-    actions: ["Beri nomor slot", "Ambil items[1]", 'Push "hat"'],
+    actions: ["Tampilkan index-nya", "Baca items[1]", 'Push "hat"'],
     alt: [
       "Rak bernama items di dinding kamar Ana punya tiga slot berisi pena, cangkir, dan kunci. Ana memegang topi, dan papannya bertuliskan items.length 3",
       "Di bawah slot-slotnya ada angka 0, 1, dan 2",

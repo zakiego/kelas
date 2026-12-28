@@ -3,11 +3,11 @@ const en = {
   compare: {
     one: "1 change",
     captions: [
-      "Something changed, so your components make a new sketch of the whole page. The painting on the wall hasn't moved yet",
-      "React puts the two side by side and looks for what's different",
-      "Only that goes on the wall. The cup and the flower were sketched too, and nobody touched them there",
+      "The sketch is what your components returned in the new render, with two apples. The painting on the wall is the real page, and it still shows one",
+      "React compares the new description with the last one. The only difference is the second apple",
+      "So React adds only that apple to the page. The cup and the flower were rendered again too, but on the page nothing about them changed",
     ],
-    actions: ["Compare them", "Change the wall"],
+    actions: ["Compare the two", "Update the page"],
     alt: [
       "A sketch on paper shows a table with a cup, two apples and a flower. The painting on the wall shows the same table with one apple",
       "A circle around the second apple on the sketch, and around the empty spot on the painting",
@@ -16,11 +16,11 @@ const en = {
   },
   first: {
     captions: [
-      "The field says te, and the duck is halfway through a big painting of it",
-      "Somebody types an a. The duck drops the painting and does the letter first, because people are waiting for that",
-      "Then it starts the big one again, now for tea. The half te is never finished",
+      "The small sign is the search field, and the big wall is the slow list. The field says te, and React, the duck, is halfway through the list for te",
+      "Someone types an a. React stops working on the list and updates the field first, so the letter shows right away",
+      "Then React starts on the list again, now for tea. It never finished the list for te, because nobody needs that one anymore",
     ],
-    actions: ["Type an a", "Back to the big one"],
+    actions: ["Type an a", "Go back to the list"],
     alt: [
       "A small sign says te. A duck works on a big wall of tiles that spells the same word, and it's half done",
       "The duck stands at the small sign, which now says tea. The big wall is empty again",
@@ -30,17 +30,17 @@ const en = {
   twice: {
     again: "Painted again",
     captions: [
-      "The server painted this page and sent it, so people see something right away",
-      "In the browser React makes its own version",
-      "It lays the two on top of each other. They're the same, so it only has to connect its functions",
-      "Another day it's evening here, and the server didn't know. The two don't match",
-      "Now React throws the server's version away and paints that part again. People see it jump",
+      "The painting is the HTML that the server rendered. The browser shows it right away, so people can start reading",
+      "Then React starts in the browser and renders the same page. That's the sheet the duck is holding",
+      "React compares the two. They're the same, so it keeps the HTML from the server and only connects the event handlers. That's hydration",
+      "Now it's evening where the visitor is, but the server rendered a morning. The first render in the browser says something else than the HTML",
+      "React throws that part of the server's HTML away and renders it again. People see the page change while they're reading",
     ],
     actions: [
       "Start React",
-      "Lay them on top",
+      "Compare the two",
       "Try it in the evening",
-      "And then",
+      "See what React does",
     ],
     alt: [
       "A framed painting of a sunny morning with a postage stamp on it",
@@ -56,11 +56,11 @@ const id: typeof en = {
   compare: {
     one: "1 perubahan",
     captions: [
-      "Ada yang berubah, jadi component-mu membuat sketsa baru dari seluruh halaman. Lukisan di dinding belum disentuh",
-      "React menaruh keduanya bersebelahan dan mencari apa yang berbeda",
-      "Cuma itu yang masuk ke dinding. Cangkir dan bunganya juga ikut digambar di sketsa, tapi di dinding tidak ada yang menyentuhnya",
+      "Sketsa ini adalah hasil dari component-mu di render yang baru, dengan dua apel. Lukisan di dinding adalah halaman aslinya, dan apelnya masih satu",
+      "React membandingkan deskripsi baru dengan yang sebelumnya. Bedanya cuma apel kedua",
+      "Jadi React cuma menambahkan apel itu ke halaman. Cangkir dan bunganya juga di-render lagi, tapi di halaman tidak ada yang berubah dari keduanya",
     ],
-    actions: ["Bandingkan", "Ubah dindingnya"],
+    actions: ["Bandingkan", "Perbarui halamannya"],
     alt: [
       "Sketsa di kertas menampilkan meja dengan cangkir, dua apel dan bunga. Lukisan di dinding menampilkan meja yang sama dengan satu apel",
       "Lingkaran di sekeliling apel kedua di sketsa, dan di sekeliling tempat kosong di lukisan",
@@ -69,11 +69,11 @@ const id: typeof en = {
   },
   first: {
     captions: [
-      "Kolomnya bertuliskan te, dan bebeknya sudah setengah jalan dengan lukisan besarnya",
-      "Ada yang mengetik a. Bebeknya meninggalkan lukisannya dan mengerjakan hurufnya dulu, karena itu yang ditunggu orang",
-      "Lalu dia mulai lagi yang besar, sekarang untuk tea. Lukisan te yang setengah jadi tidak pernah selesai",
+      "Papan kecil itu kolom pencarian, dan dinding besarnya daftar yang lambat. Di kolomnya tertulis te, dan React, yaitu bebeknya, sudah setengah jalan mengerjakan daftar untuk te",
+      "Seseorang mengetik a. React berhenti mengerjakan daftarnya dan memperbarui kolomnya dulu, jadi hurufnya langsung tampil",
+      "Lalu React mulai lagi dengan daftarnya, sekarang untuk tea. Daftar untuk te tidak pernah selesai, karena sudah tidak ada yang membutuhkannya",
     ],
-    actions: ["Ketik huruf a", "Kembali ke yang besar"],
+    actions: ["Ketik huruf a", "Kembali ke daftarnya"],
     alt: [
       "Papan kecil bertuliskan te. Seekor bebek mengerjakan dinding besar dari ubin yang mengeja kata yang sama, dan baru setengah jadi",
       "Bebeknya berdiri di papan kecil, yang sekarang bertuliskan tea. Dinding besarnya kosong lagi",
@@ -83,13 +83,18 @@ const id: typeof en = {
   twice: {
     again: "Dilukis lagi",
     captions: [
-      "Server melukis halaman ini dan mengirimnya, jadi orang langsung melihat sesuatu",
-      "Di browser, React membuat versinya sendiri",
-      "Dia menumpuk keduanya. Isinya sama, jadi dia cuma perlu menyambungkan function-nya",
-      "Di hari lain di sini sudah malam, dan server tidak tahu itu. Keduanya tidak cocok",
-      "Sekarang React membuang versi dari server dan melukis bagian itu lagi. Orang melihatnya melompat",
+      "Lukisan ini adalah HTML yang di-render server. Browser langsung menampilkannya, jadi orang bisa mulai membaca",
+      "Lalu React mulai jalan di browser dan me-render halaman yang sama. Itulah lembaran yang dipegang bebeknya",
+      "React membandingkan keduanya. Isinya sama, jadi HTML dari server tetap dipakai, dan yang dihubungkan cuma event handler-nya. Itu namanya hydration",
+      "Sekarang di tempat pengunjungnya sudah malam, tapi server me-render suasana pagi. Render pertama di browser berbeda dari HTML-nya",
+      "React membuang bagian itu dari HTML server dan me-render-nya lagi. Orang melihat halamannya berubah waktu sedang membaca",
     ],
-    actions: ["Nyalakan React", "Tumpuk keduanya", "Coba malam hari", "Lalu"],
+    actions: [
+      "Nyalakan React",
+      "Bandingkan keduanya",
+      "Coba malam hari",
+      "Lihat yang dilakukan React",
+    ],
     alt: [
       "Lukisan pagi yang cerah dalam bingkai, dengan prangko di atasnya",
       "Di sebelahnya seekor bebek memegang lembaran dengan pagi yang sama",

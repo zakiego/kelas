@@ -3,11 +3,11 @@ const en = {
   notebook: {
     add: "+ 1",
     captions: [
-      "The duck is React. It only paints what the notebook says: 0 apples",
-      "A press doesn't touch the painting. It writes a new number in the notebook, and the duck sees it",
-      "So the duck paints the whole picture again, and now there's 1 apple",
+      "The duck is React, the notebook is the state and the painting is the screen. The notebook says 0, so the duck painted a plate with 0 apples",
+      "Pressing the bell is like calling the set function: the state goes from 0 to 1. The painting is still the old one, but the duck knows it has to paint again",
+      "The duck painted the whole picture again with the new number. That's a render: now there's 1 apple on the screen too",
     ],
-    actions: ["Press the bell", "Let it paint"],
+    actions: ["Press the bell", "Let the duck paint"],
     alt: [
       "A painter's attic. A bell says plus 1, a notebook says 0, and a painting on the wall shows an empty plate. A duck with a brush stands next to it",
       "A paw presses the bell. The notebook says 1, the painting still shows an empty plate, and the duck thinks of one apple",
@@ -17,11 +17,11 @@ const en = {
   snapshot: {
     says: "0 apples!",
     captions: [
-      "The snail leaves with a copy of today's painting: 0 apples",
-      "While it's on its way, the duck paints a new one with 1 apple. The copy on the snail's back doesn't change",
-      "It arrives and tells what it has. On the wall it's 1 by now",
+      "The snail is a function that was made in this render. It takes a copy of the painting along, with the state of that render: 0 apples",
+      "The state changed, so the duck painted a new picture with 1 apple. The snail's copy is from the earlier render, and it still shows 0",
+      "The snail arrives and says what's on its copy: 0 apples. The screen shows 1 by now, but this function only knows the state of its own render",
     ],
-    actions: ["Paint a new one", "Let it arrive"],
+    actions: ["Paint a new one", "Let the snail arrive"],
     alt: [
       "A painting on the wall shows an empty plate. A snail carries a small copy of it on its back. A bear waits at the other end",
       "The painting on the wall now shows one apple. The snail is halfway, and its copy still shows an empty plate",
@@ -30,10 +30,10 @@ const en = {
   },
   nameTags: {
     captions: [
-      "Ana sits on place 0 and has a balloon. There are no name tags, so the duck only knows the places",
-      "Zul comes in at the front and everybody moves over. The balloon belongs to place 0, so now Zul has it",
-      "Once more, and this time everybody gets a name tag",
-      "Zul comes in at the front again. The balloon belongs to ana, so it goes along with her",
+      "The bench is a list without keys, and the balloon is the state of a row. The duck, which is React, only knows the places. Ana sits on place 0 and has the balloon",
+      "Zul comes in at the front and everybody moves over. React keeps the balloon with place 0, so now Zul has it and Ana lost hers",
+      "We start over, and this time everybody wears a name tag. That's what a key is: it belongs to the person, and not to the place",
+      "Zul comes in at the front again. React keeps the balloon with the tag ana, so it moves along with her to place 1",
     ],
     actions: ["Let Zul in", "Hand out name tags", "Let Zul in"],
     alt: [
@@ -49,11 +49,11 @@ const id: typeof en = {
   notebook: {
     add: "+ 1",
     captions: [
-      "Bebek ini React. Dia cuma melukis yang tertulis di buku catatan: 0 apel",
-      "Menekan bel tidak menyentuh lukisannya. Yang berubah angka di buku catatan, dan bebeknya melihat itu",
-      "Jadi bebeknya melukis ulang seluruh gambarnya, dan sekarang ada 1 apel",
+      "Bebek itu React, buku catatannya state, dan lukisannya layar. Di buku tertulis 0, jadi bebeknya melukis piring dengan 0 apel",
+      "Menekan bel sama seperti memanggil function set: state-nya berubah dari 0 ke 1. Lukisannya masih yang lama, tapi bebeknya tahu harus melukis lagi",
+      "Bebeknya melukis ulang seluruh gambar dengan angka yang baru. Itu satu render: sekarang di layar juga ada 1 apel",
     ],
-    actions: ["Tekan belnya", "Biarkan dia melukis"],
+    actions: ["Tekan belnya", "Biarkan bebeknya melukis"],
     alt: [
       "Loteng seorang pelukis. Ada bel bertuliskan tambah 1, buku catatan bertuliskan 0, dan lukisan piring kosong di dinding. Seekor bebek dengan kuas berdiri di dekatnya",
       "Sebuah tangan menekan bel. Buku catatannya bertuliskan 1, lukisannya masih piring kosong, dan bebeknya memikirkan satu apel",
@@ -63,11 +63,11 @@ const id: typeof en = {
   snapshot: {
     says: "0 apel!",
     captions: [
-      "Siput berangkat membawa salinan lukisan hari ini: 0 apel",
-      "Selagi dia di jalan, bebek melukis yang baru dengan 1 apel. Salinan di punggung siput tidak berubah",
-      "Dia sampai dan menceritakan yang dia bawa. Padahal di dinding sudah 1",
+      "Siput itu function yang dibuat di render ini. Dia membawa salinan lukisannya, dengan state dari render itu: 0 apel",
+      "State-nya berubah, jadi bebeknya melukis gambar baru dengan 1 apel. Salinan milik siput berasal dari render sebelumnya, dan isinya masih 0",
+      "Siputnya sampai dan menyebut isi salinannya: 0 apel. Di layar sudah 1, tapi function ini cuma tahu state dari render-nya sendiri",
     ],
-    actions: ["Lukis yang baru", "Biarkan dia sampai"],
+    actions: ["Lukis yang baru", "Biarkan siputnya sampai"],
     alt: [
       "Lukisan di dinding menampilkan piring kosong. Seekor siput membawa salinan kecilnya di punggung. Seekor beruang menunggu di ujung",
       "Lukisan di dinding sekarang punya satu apel. Siputnya di tengah jalan, dan salinannya masih piring kosong",
@@ -76,16 +76,16 @@ const id: typeof en = {
   },
   nameTags: {
     captions: [
-      "Ana duduk di tempat 0 dan memegang balon. Tidak ada tanda nama, jadi bebeknya cuma tahu nomor tempat",
-      "Zul masuk di paling depan dan semua bergeser. Balonnya milik tempat 0, jadi sekarang Zul yang memegangnya",
-      "Sekali lagi, dan kali ini semua dapat tanda nama",
-      "Zul masuk di paling depan lagi. Balonnya milik ana, jadi balon itu ikut pindah bersamanya",
+      "Bangku ini adalah daftar tanpa key, dan balonnya state sebuah baris. Bebeknya, yaitu React, cuma tahu nomor tempat. Ana duduk di tempat 0 dan memegang balon",
+      "Zul masuk di paling depan dan semua bergeser. Bagi React balonnya milik tempat 0, jadi sekarang Zul yang memegangnya dan Ana kehilangan balonnya",
+      "Kita ulang dari awal, dan kali ini semua memakai tanda nama. Itulah key: milik orangnya, bukan milik tempatnya",
+      "Zul masuk di paling depan lagi. Bagi React balonnya milik tanda nama ana, jadi balon itu ikut pindah bersamanya ke tempat 1",
     ],
     actions: ["Biarkan Zul masuk", "Bagikan tanda nama", "Biarkan Zul masuk"],
     alt: [
       "Bangku dengan tempat 0, 1 dan 2. Seekor kucing dengan balon merah duduk di 0 dan beruang di 1",
       "Seekor kelinci duduk di 0 memegang balon. Kucingnya di 1 tanpa balon dan sedih, dan beruangnya di 2",
-      "Kucingnya kembali di 0 dengan balon dan memakai tanda nama ana. Papan nama beruangnya budi",
+      "Kucingnya kembali di 0 dengan balon dan memakai tanda nama ana. Tanda nama beruangnya budi",
       "Kelinci dengan tanda nama zul duduk di 0. Kucingnya di 1 dan masih memegang balonnya",
     ],
   },

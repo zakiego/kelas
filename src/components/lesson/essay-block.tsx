@@ -14,14 +14,15 @@ import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
 import type { Draft } from "@/lib/drafts"
 import { MAX_ESSAY_CHARS, type EssayReply } from "@/lib/essay"
-import type { OnDatabase, OnRepo, Snippet } from "@/lessons/types"
+import type { OnDatabase, OnRepo, OnTable, Snippet } from "@/lessons/types"
 import { cn } from "@/lib/utils"
 import type { Kept } from "./kept"
 import { GivenRepo } from "./given-repo"
 import { GivenTables } from "./rows-table"
 import { CodeSnippet, RichText } from "./snippet"
+import { TextTable } from "./text-table"
 
-type Props = {
+type Props = OnTable & {
   question: string
   code?: Snippet
   tables?: OnDatabase["tables"]
@@ -71,6 +72,7 @@ function saveAnswer(key: string, text: string) {
 export function EssayBlock({
   question,
   code,
+  table,
   tables,
   repo,
   sample,
@@ -164,6 +166,7 @@ export function EssayBlock({
       <p id={id} className="font-medium">
         <RichText text={question} />
       </p>
+      <TextTable table={table} />
       <GivenTables tables={tables} />
       <GivenRepo repo={repo} />
       {code && <CodeSnippet code={code} />}

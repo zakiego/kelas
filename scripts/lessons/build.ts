@@ -23,12 +23,27 @@ import type {
   OnDatabase,
   OnRepo,
   Snippet,
+  TraceBlock,
+  TraceMoment,
 } from "@/lessons/types"
+import traces from "@/lessons/traces.json"
 import { nameOfColor, type CodeColor } from "@/lib/code-colors"
 import { viewOf } from "@/lib/git/view"
 import { startOf, transcript } from "@/lib/grade-git"
 import { makeEngine } from "@/lib/sql-engine"
 import { writeTable } from "@/lib/sql-table"
+import { traceKey } from "../traces/key"
+
+// What happened when the code of a trace step ran, by `traceKey`.
+const recorded = traces as unknown as Record<string, TraceMoment[]>
+function momentsOf(block: TraceBlock) {
+  const moments = recorded[traceKey(block)] as TraceMoment[] | undefined
+  if (!moments)
+    throw new Error(
+      `"${block.title}" has no recorded run. Run \`pnpm record:traces\``
+    )
+  return moments
+}
 
 const highlighter = createHighlighterCoreSync({
   themes: [vitesseLight],
@@ -81,6 +96,8 @@ function colored(block: Block): Block {
       code: block.code && withColors(block.code),
       python: block.python && withColors(block.python),
     }
+  if (block.kind === "trace")
+    return { ...block, moments: momentsOf(block), code: withColors(block.code) }
   return "code" in block && block.code
     ? { ...block, code: withColors(block.code) }
     : block
@@ -204,7 +221,9 @@ function repeated(value: unknown) {
 const hasPython = (b: Block) =>
   b.kind === "write" && (b.lang === "py" || ("python" in b && !!b.python))
 const usesGit = (b: Block) =>
-  (b.kind === "write" && b.lang === "git") || ("view" in b && !!b.view)
+  (b.kind === "write" && b.lang === "git") ||
+  (b.kind === "order" && b.run?.lang === "git") ||
+  ("view" in b && !!b.view)
 const hasPage = (b: Block) => b.kind === "write" && b.lang === "html"
 const hasReact = (b: Block) =>
   b.kind === "write" && (b.lang === "jsx" || b.lang === "tsx")

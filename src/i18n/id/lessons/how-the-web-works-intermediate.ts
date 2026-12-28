@@ -8,692 +8,702 @@ export const intermediate: Pick<
   Slug
 > = {
   "where-time-goes": {
-    title: "Waktunya habis di mana",
-    summary: "Bedakan jarak yang jauh, server yang lambat, dan file yang besar",
+    title: "Yang membuat halaman lambat",
+    summary:
+      "Membedakan jarak yang jauh, server yang lambat, dan file yang besar",
     blocks: [
       {
-        title: "Tiga hal yang ditunggu",
-        body: "Yang kamu tunggu: perjalanan bolak-balik, server yang berpikir, dan unduhannya. Perjalanan tergantung jarak: Jakarta ke Frankfurt bolak-balik sekitar 200 ms, secepat apa pun server-nya. Dan kunjungan pertama butuh sekitar tiga kali perjalanan: untuk menyapa, untuk menyiapkan kuncinya, lalu bertanya. Developer tools di browser-mu menggambarnya begini, di bagian Network.",
+        title: "Yang ditunggu: perjalanan, server, dan unduhan",
+        body: "Memuat satu file makan waktu di tiga tempat. Pertama perjalanannya: request pergi ke server dan jawabannya kembali. Antara Jakarta dan Frankfurt, itu sekitar 200 milidetik (ms), secepat apa pun server-nya. Lalu server butuh waktu untuk membuat jawabannya. Setelah itu semua byte-nya harus diunduh.\n\nKunjungan pertama butuh sekitar tiga perjalanan: satu untuk menyambung, satu untuk menyepakati kunci https, dan satu untuk request-nya sendiri.\n\nDeveloper tools di browser-mu menggambarnya di bagian Network. Di bawah ini, setiap baris adalah satu file, dan waktunya berjalan dari kiri ke kanan. Tanda `.` berarti menunggu dan `=` berarti mengunduh. Dua file di bawah mulai belakangan, karena browser harus membaca halamannya dulu.",
         code: "/          ....====\nstyle.css          ..=\ncake.jpg           ..========\n\n.  menunggu byte pertama\n=  mengunduh",
       },
       {
-        title: "Mesin yang lebih bagus",
+        title: "Yang dihemat server yang lebih cepat",
         question:
-          "Server sebuah toko ada di Frankfurt, pelanggannya di Jakarta. Tiap jawaban butuh 210 ms: 200 untuk perjalanan dan 10 untuk server-nya. Pemiliknya membeli server yang dua kali lebih cepat. Berapa yang dihemat pelanggan per jawaban?",
+          "Server sebuah toko ada di Frankfurt, dan pelanggannya di Jakarta. Setiap jawaban butuh 210 ms: 200 ms untuk perjalanan dan 10 ms untuk server. Pemiliknya membeli server yang dua kali lebih cepat. Berapa waktu yang dihemat pelanggan di setiap jawaban?",
         options: ["Sekitar 5 ms", "Sekitar 100 ms", "Sekitar 105 ms"],
-        why: "Cuma 10 ms untuk berpikir yang jadi separuh. Perjalanannya tetap sejauh tadi. Jadi cari tahu dulu waktunya habis di mana sebelum membayar sesuatu",
+        why: "Server yang dua kali lebih cepat butuh 5 ms, bukan 10, jadi satu jawaban butuh 205 ms. Perjalanannya tetap 200 ms, karena jaraknya sama. Jadi ukur dulu bagian mana yang paling lama, baru membayar sesuatu",
       },
       {
-        title: "Apa yang menolong",
-        question: "Enam hal yang lambat. Bagian mana yang lambat?",
+        title: "Cari bagian yang lambat",
+        question:
+          "Ada enam hal yang lambat. Apa yang paling makan waktu di masing-masing?",
         groups: ["Perjalanan", "Server", "Unduhan"],
         items: [
           {
-            text: "Ikon 1 KB butuh 220 ms di Sydney dan 15 ms di Frankfurt, selalu begitu",
-            why: "Ukurannya kecil sekali, dan buat yang dekat cepat. Yang beda cuma jaraknya",
+            text: "Ikon 1 KB butuh 220 ms di Sydney dan 15 ms di Frankfurt, setiap kali",
+            why: "Ikonnya kecil sekali, dan cepat untuk orang yang dekat. Yang membuat beda cuma jaraknya",
           },
           {
-            text: "Foto 12 MB langsung muncul di wifi, tapi merayap di HP",
-            why: "Mulainya sama cepat di keduanya. Setelah itu soal berapa banyak byte yang muat lewat",
+            text: "Foto 12 MB langsung muncul di wifi, tapi lambat di HP yang sinyalnya lemah",
+            why: "Di keduanya, fotonya mulai muncul sama cepat. Setelah itu 12 MB harus masuk, dan sinyal yang lemah itu lambat",
           },
           {
-            text: "Laporan tahunan kosong selama empat detik, bahkan di laptop satu gedung",
-            why: "Di sini tidak ada jarak, dan belum ada yang masuk. Masih ada yang sedang menghitungnya",
+            text: "Laporan tahunan kosong selama empat detik, bahkan di laptop di gedung yang sama",
+            why: "Jaraknya dekat sekali, dan belum ada yang masuk. Selama empat detik, laporannya masih dihitung",
           },
           {
-            text: "Halaman pertama di situs baru terasa lambat. Halaman kedua, yang file barunya sama banyak, tidak",
-            why: "Menyapa dan menyiapkan kuncinya cuma sekali. Setelah itu sambungannya tetap terbuka",
+            text: "Halaman pertama sebuah situs baru lambat. Halaman kedua, yang file barunya sama banyak, tidak",
+            why: "Cuma kunjungan pertama yang harus menyambung dan menyepakati kunci. Setelah itu sambungannya tetap terbuka",
           },
           {
-            text: "Pencarian makin lambat tiap bulan sejak produknya bertambah",
-            why: "Pertanyaannya tetap pendek, jawabannya juga. Mencarinya yang makin berat",
+            text: "Pencarian makin lambat setiap bulan, sejak produknya makin banyak",
+            why: "Request dan jawabannya sependek dulu. Tapi menelusuri semua produk itu butuh makin banyak kerja",
           },
           {
-            text: "Di kereta, video jalan separuh lalu berhenti untuk memuat lagi",
-            why: "Dia sudah mulai, jadi sudah sampai dan sudah dijawab. Sisanya yang masuk kurang cepat",
+            text: "Di kereta, separuh video jalan, lalu berhenti untuk memuat lagi",
+            why: "Videonya sudah mulai, jadi request-nya sudah dijawab. Tapi sisanya masuk kurang cepat",
           },
         ],
-        hint: "Apa yang menolong: berdiri lebih dekat, kerja lebih sedikit, atau byte yang lebih sedikit?",
+        hint: "Apa yang paling membantu di sini: lebih dekat, kerjanya lebih sedikit, atau byte-nya lebih sedikit?",
       },
       {
-        title: "Satu demi satu",
+        title: "Kapan browser bisa meminta font-nya",
         question:
-          "Halaman ini memuat style.css, dan baru di dalam style.css tertulis font mana yang harus dimuat. Tiap file kecil, tiap perjalanan 200 ms, dan sambungannya sudah terbuka. Dihitung sejak kamu mengetuk link-nya, paling cepat kapan browser bisa meminta font itu?",
+          "Sebuah halaman memuat style.css, dan cuma di style.css tertulis font mana yang harus dimuat. Semua file-nya kecil, satu perjalanan butuh 200 ms, dan sambungannya sudah terbuka. Berapa lama setelah kamu klik, browser paling cepat bisa meminta font itu?",
         options: [
           "Langsung, bersama halamannya",
           "Setelah sekitar 200 ms",
           "Setelah sekitar 400 ms",
         ],
-        why: "Dia tidak bisa meminta sesuatu yang belum dia dengar. Halamannya dulu, lalu style.css, baru font-nya: perjalanan yang berantai. Menyebut font itu langsung di halamannya memotong satu mata rantai",
+        why: "Browser baru bisa meminta sebuah file kalau tahu file itu ada. Halamannya butuh 200 ms, lalu browser membaca kalau style.css dibutuhkan. Itu butuh 200 ms lagi, dan baru setelah itu font-nya ketahuan. Kalau halamannya sendiri juga menyebut font itu, browser bisa meminta kedua file setelah 200 ms",
       },
       {
-        title: "Kue enam megabyte",
+        title: "Buat foto besar lebih cepat muncul",
         question:
-          "Foto di toko itu lebarnya 4000 piksel dan ukurannya 6 MB. Di HP dia tampil selebar 400 piksel. Seseorang membuka toko itu di HP untuk pertama kalinya. Apa yang paling cepat membuat fotonya muncul?",
+          "Sebuah foto di toko lebarnya 4.000 piksel dan ukurannya 6 MB. Di HP, foto itu ditampilkan cuma selebar 400 piksel. Seseorang membuka toko itu di HP untuk pertama kalinya. Apa yang membuat foto ini paling cepat muncul?",
         options: [
-          "Server yang lebih dekat dengan HP-nya",
+          "Server yang lebih dekat ke HP itu",
           "Versi foto yang lebih kecil untuk HP",
-          "Catatan kalau browser boleh menyimpannya setahun",
+          "Header yang mengizinkan browser menyimpan fotonya setahun",
         ],
-        why: "Ini kunjungan pertama, jadi belum ada yang tersimpan, dan satu perjalanan itu sebentar dibanding 6 MB. Kirim byte lebih sedikit: ukuran yang memang tampil, format gambar yang lebih baru, dan file teks yang dipadatkan (kompresi)",
+        why: "Mengunduh 6 MB jauh lebih lama daripada satu perjalanan, jadi masalahnya ada di ukurannya. Foto selebar 400 piksel, atau yang untuk layar lebih tajam, cuma sebagian kecil dari itu. Menyimpan fotonya membantu di kunjungan berikutnya, tapi ini yang pertama. Format gambar yang lebih baru juga membuat foto lebih kecil, dan file teks bisa dikompresi",
       },
     ],
   },
   "dont-ask-twice": {
-    title: "Jangan tanya dua kali",
-    summary: "Bilang berapa lama sebuah jawaban berlaku dengan Cache-Control",
+    title: "Biarkan browser menyimpan salinan",
+    summary:
+      "Memakai Cache-Control untuk menentukan berapa lama sebuah response boleh dipakai lagi",
     blocks: [
       {
-        title: "Roti dengan tanggal di bungkusnya",
-        body: "Request yang paling cepat adalah yang tidak pernah dikirim. Dengan `Cache-Control: max-age=600`, server bilang: ini berlaku 600 detik. Sampai saat itu browser memakai salinannya sendiri dan tidak bertanya ke siapa pun, seperti roti dengan tanggal di bungkusnya. Di situ juga masalahnya: begitu terjual, toko tidak bisa mengganti tanggalnya. Untuk hal yang tidak boleh disimpan siapa pun, ada `no-store`.",
+        title: "max-age menentukan berapa lama salinan boleh dipakai",
+        body: "Browser bisa menyimpan salinan sebuah response dan memakainya lagi. Ini namanya caching. Browser jadi tidak perlu mengirim request, dan halamannya langsung muncul.\n\nServer yang menentukan berapa lama itu boleh, dengan header `Cache-Control`. `max-age=600` artinya salinan itu boleh dipakai selama 600 detik, yaitu 10 menit. Selama itu browser tidak bertanya apa-apa ke server.\n\nArtinya, kamu juga tidak bisa menariknya kembali. Kalau halamannya kamu ubah, orang yang punya salinan tetap melihat yang lama sampai waktunya habis. Untuk hal yang tidak boleh disimpan siapa pun, tulis `no-store`.\n\nDi gambar ini, label di halaman menunjukkan sampai jam berapa salinannya boleh dipakai.",
       },
       {
-        title: "Logonya tidak pernah berubah",
+        title: "Simpan logo selama setahun",
         prompt:
-          "Tiap halaman toko menampilkan logo ini, dan file-nya tidak pernah berubah. Tulis baris yang mengizinkan browser menyimpannya setahun, yaitu 31536000 detik",
+          "Logonya ada di setiap halaman toko, dan file-nya tidak pernah berubah. Tambahkan header yang mengizinkan browser memakai salinannya selama setahun. Setahun itu 31536000 detik",
         hints: [
-          "Browser cuma boleh menyimpannya kalau jawabannya bilang berapa lama",
-          "Langkah bacaan melakukannya untuk 600 detik. Itu header, jadi butuh nama, titik dua, dan isi",
+          "Response-nya harus menyebut berapa lama browser boleh memakai salinannya",
+          "Bacaan tadi melakukan ini untuk 600 detik. Header punya nama, titik dua, dan nilai",
           "Tulis Cache-Control, titik dua, lalu max-age= dengan jumlah detik dalam setahun",
         ],
       },
       {
-        title: "Logo baru",
+        title: "Logo baru di alamat yang sama",
         question:
-          "Sebulan kemudian tokonya ternyata ganti logo juga. Gambar barunya menggantikan yang lama di /logo.png. Minggu lalu Ana sempat mampir ke toko itu. Hari ini dia melihat apa?",
+          "Sebulan kemudian, tokonya ternyata ganti logo. File baru menggantikan yang lama di /logo.png, yang boleh disimpan setahun. Ana mengunjungi toko itu minggu lalu. Logo mana yang dilihat Ana hari ini?",
         options: [
-          "Logo baru, karena server memberi tahu browser-nya",
-          "Logo lama, karena browser-nya tidak bertanya",
+          "Yang baru, karena server memberi tahu browser Ana",
+          "Yang lama, karena browser Ana tidak memintanya lagi",
           "Tidak ada logo, karena file lamanya sudah hilang",
         ],
-        why: "Salinannya masih berlaku hampir setahun lagi. Karena itu file yang disimpan lama harus dapat alamat baru kalau berubah, misalnya /logo-2.png. Halamannya meminta yang itu, dan belum ada yang punya",
+        why: "Browser Ana punya salinan yang masih berlaku hampir setahun lagi, jadi tidak ada request untuk /logo.png. Server tidak bisa menjangkau salinan itu. Karena itu, file yang boleh disimpan lama sebaiknya diberi alamat baru kalau berubah, misalnya /logo-2.png. Halamannya lalu meminta alamat itu, dan belum ada browser yang punya salinannya",
       },
       {
-        title: "Harga yang terlalu lama",
+        title: "Simpan harga selama lima menit",
         prompt:
-          "Halaman ini berlaku sehari, jadi harga yang turun dari 20 ke 15 jam dua belas siang tetap 20 selama berjam-jam. Tulis ulang barisnya: harga boleh telat lima menit, tidak lebih. Selama lima menit itu tidak perlu ada yang bertanya",
+          "Tadinya browser boleh menyimpan halaman ini sehari. Jadi waktu sebuah harga turun dari 20 ke 15 jam 12 siang, sebagian orang masih melihat 20 berjam-jam kemudian. Tulis header yang baru: salinan halamannya boleh dipakai selama lima menit, tidak lebih. Selama lima menit itu tidak perlu ada request",
         hints: [
-          "Header-nya sama seperti untuk logo, cuma berlakunya jauh lebih pendek",
+          "Header-nya sama seperti untuk logo, tapi waktunya jauh lebih pendek",
           "max-age dihitung dalam detik. Lima menit itu berapa detik?",
-          "Tulis Cache-Control: max-age= lalu 5 kali 60",
+          "Tulis Cache-Control, titik dua, lalu max-age= dengan 5 kali 60 detik",
         ],
       },
       {
-        title: "Berlaku berapa lama",
+        title: "Pilih berapa lama salinan boleh dipakai",
         question:
-          "Berapa lama kamu izinkan browser menyimpan masing-masing ini?",
-        groups: ["Setahun", "Semenit", "Jangan"],
+          "Berapa lama browser boleh memakai salinan dari masing-masing ini?",
+        groups: ["Setahun", "Semenit", "Jangan disimpan"],
         items: [
           {
-            text: "/app.3f9a1c.js, file yang ganti nama tiap kali kodenya berubah",
-            why: "Isi di alamat ini tidak pernah berubah. Kode baru punya alamat baru",
+            text: "/app.3f9a1c.js, file yang namanya diganti setiap kali kodenya berubah",
+            why: "File di alamat ini tidak pernah berubah, karena kode baru dapat alamat baru. Jadi salinannya tidak pernah salah",
           },
           {
             text: "Halaman depan situs berita",
-            why: "Isinya berubah sepanjang hari, tapi tidak ada yang rugi karena judul yang telat sedikit",
+            why: "Halamannya berubah sepanjang hari, tapi tidak masalah kalau orang melihat judul berita yang sedikit terlambat",
           },
           {
-            text: "Halaman berisi kode sekali pakai untuk login",
-            why: "Tidak ada yang butuh kode itu dua kali, dan orang berikutnya di komputer ini sebaiknya tidak menemukannya",
+            text: "Halaman berisi kode yang bisa kamu pakai sekali untuk login",
+            why: "Kodenya cuma dibutuhkan sekali. Dan di komputer bersama, orang berikutnya bisa menemukan salinannya",
           },
           {
-            text: "/logo.png, yang kadang diganti oleh desainer",
-            why: "Jarang berubah, tapi kalau berubah alamatnya tetap sama. Jadi salinan lama harus cepat kedaluwarsa",
+            text: "/logo.png, yang kadang diganti desainer",
+            why: "Jarang berubah, tapi logo baru memakai alamat yang sama. Jadi salinan lama harus cepat kedaluwarsa",
           },
           {
-            text: "/fonts/kelas-v4.woff2",
-            why: "Nomornya ada di nama file, jadi versi berikutnya bakal jadi file lain",
+            text: "/fonts/kelas-v4.woff2, dengan v4 sebagai versi font-nya",
+            why: "Versinya ada di nama file, jadi versi berikutnya punya alamat lain. File di alamat ini tetap sama",
           },
           {
             text: "Sisa kue saat obral, yang dilihat semua orang",
-            why: "Angkanya cepat bergerak, tapi seribu orang bertanya tiap detik lebih parah daripada telat sedikit",
+            why: "Angkanya cepat berubah, tapi ribuan orang sedang melihatnya. Angka yang sedikit terlambat lebih baik daripada server yang kewalahan",
           },
         ],
-        hint: "Kalau isinya berubah, apa alamatnya ikut berubah? Dan siapa yang rugi karena salinan lama?",
+        hint: "Apakah alamatnya berubah kalau isinya berubah? Kalau tidak, apa yang salah kalau orang melihat salinan lama?",
       },
     ],
   },
   "has-it-changed": {
-    title: "Sudah berubah belum",
-    summary: "Periksa sebuah salinan tanpa mengunduhnya lagi",
+    title: "Mengecek apakah salinan masih benar",
+    summary:
+      "Memakai ETag, supaya halaman cuma diunduh lagi kalau sudah berubah",
     blocks: [
       {
-        title: "Masih sama seperti terakhir kali?",
-        body: 'Ada halaman yang harus selalu benar, tapi jarang berubah. Jadi server memberi nama ke tiap versinya: `ETag`. Lain kali browser bertanya: saya punya `"v7"`, masih yang ini? Kalau ya, jawabannya `304` tanpa isi. Mirip menelepon toko roti untuk tanya apa menunya masih sama. Perjalanannya tetap ada, unduhannya hilang.',
+        title: "ETag adalah nama sebuah versi",
+        body: 'Ada halaman yang jarang berubah, tapi harus selalu benar. Untuk halaman seperti itu, server memberi nama ke setiap versi, di header `ETag`. `Cache-Control: no-cache` mengizinkan browser menyimpan salinan, tapi browser harus bertanya ke server setiap kali sebelum memakainya.\n\nBrowser bertanya dengan `If-None-Match` dan nama versinya, di sini `"v7"`. Kalau itu masih versi terbaru, server menjawab `304 Not Modified` tanpa isi. Browser lalu menampilkan salinannya sendiri. Kalau halamannya sudah berubah, server mengirim seluruh halaman baru dengan `ETag` baru.\n\nJadi kamu masih menunggu perjalanannya, tapi tidak menunggu unduhannya. Kode ini menunjukkan response pertama, lalu kunjungan berikutnya.',
         code: 'HTTP/1.1 200 OK\nETag: "v7"\nCache-Control: no-cache\n\nkunjungan berikutnya:\n\nGET /menu HTTP/1.1\nIf-None-Match: "v7"\n\nHTTP/1.1 304 Not Modified\nETag: "v7"\nCache-Control: no-cache',
       },
       {
-        title: "Selalu tanya dulu",
+        title: "Buat browser selalu bertanya dulu",
         prompt:
-          "Menunya 40 KB dan berubah beberapa kali seminggu. Menu lama tidak boleh tampil, semenit pun tidak. Tulis baris yang kurang, supaya browser menyimpan halamannya tapi selalu bertanya dulu sebelum menampilkannya",
+          "Menunya 40 KB dan berubah beberapa kali seminggu. Tidak boleh ada yang melihat menu lama, semenit pun tidak. Tambahkan header yang kurang, supaya browser menyimpan halamannya tapi selalu bertanya ke server sebelum menampilkannya",
         hints: [
-          "Kalau tidak ada keterangan, browser boleh menebak berapa lama sebuah halaman berlaku. Halaman ini harus menyebutnya",
-          "Jawaban di langkah bacaan melakukan persis ini. Baris mana yang tidak ada di sini?",
-          "Tulis Cache-Control, titik dua, lalu no-cache",
+          "Kalau sebuah response tidak menyebut berapa lama boleh dipakai, browser boleh menebak. Jadi response ini harus menyebutnya",
+          "Bandingkan dengan response pertama di bacaan tadi. Header mana yang tidak ada di sini?",
+          "Tulis Cache-Control, titik dua, lalu nilai yang artinya tanya dulu sebelum dipakai",
         ],
       },
       {
-        title: "Sepuluh kali sehari",
+        title: "Yang dikirim setelah kunjungan pertama",
         question:
-          "Hari ini Budi membuka menu itu sepuluh kali. Ada ETag dan no-cache-nya, dan isinya tidak berubah. Apa yang dikirim setelah kunjungan pertama?",
+          "Budi membuka menu ini sepuluh kali hari ini. Halamannya punya ETag dan no-cache, dan tidak berubah sepanjang hari. Apa yang dikirim setelah kunjungan pertamanya?",
         options: [
-          "Tidak ada, dia punya salinannya",
-          "Seluruh halamannya, sembilan kali. no-cache artinya tidak disimpan",
-          "Sembilan pertanyaan pendek dan sembilan jawaban pendek",
+          "Tidak ada, karena Budi punya salinannya",
+          "Seluruh halamannya, sembilan kali, karena no-cache artinya tidak disimpan",
+          "Sembilan pertanyaan pendek, dan sembilan jawaban pendek tanpa halamannya",
         ],
-        why: "Namanya memang menyesatkan. no-cache artinya: simpan, tapi jangan dipakai sebelum bertanya. Tiap kali dia tetap menunggu perjalanannya, jadi yang dihemat unduhannya, bukan jaraknya",
+        why: "Nama `no-cache` memang membingungkan. Browser tetap menyimpan salinan, tapi selalu bertanya sebelum memakainya. Jadi ada sembilan request, dan server menjawab semuanya dengan 304 tanpa isi. Budi tetap menunggu perjalanannya setiap kali, tapi 40 KB itu tidak diunduh lagi",
       },
       {
-        title: "Bertanya seperti browser",
+        title: "Tanya apakah salinanmu masih benar",
         prompt:
-          'Sekarang kamu browser-nya. Kamu punya salinan menu itu, dan `ETag`-nya `"8f2c"`. Lengkapi request-nya, supaya server cuma mengirim halamannya kalau punyamu sudah tidak berlaku',
+          'Sekarang kamu menulis yang dikirim browser. Browser ini punya salinan menu, dan `ETag` salinan itu `"8f2c"`. Tambahkan header yang membuat server cuma mengirim halamannya kalau versi itu bukan yang terbaru lagi',
         hints: [
-          "Server cuma bisa membandingkan kalau kamu bilang versi mana yang kamu punya",
-          "Di langkah bacaan, request yang kedua punya satu baris lebih banyak dari request biasa. Nama versinya ditulis di situ persis seperti waktu kamu terima",
-          'Tulis If-None-Match, titik dua, lalu "8f2c" lengkap dengan kutipnya',
+          "Server cuma bisa membandingkan versi kalau request-nya menyebut versi mana yang kamu punya",
+          "Di bacaan tadi, request di kunjungan berikutnya punya header untuk ini. Nilainya nama versinya, persis seperti waktu diterima",
+          "Tulis If-None-Match, titik dua, lalu nama versimu lengkap dengan tanda kutipnya",
         ],
       },
       {
-        title: "Komputer bersama",
+        title: "Jangan tinggalkan salinan di komputer bersama",
         prompt:
-          "Seseorang membuka hasil tes dari rumah sakit di komputer perpustakaan. Tadinya jawabannya diakhiri `Cache-Control: no-cache`, dan salinan halamannya tertinggal. Tulis ulang baris itu, supaya tidak ada yang tertinggal",
+          "Seseorang melihat hasil tes dari rumah sakit di komputer perpustakaan. Response-nya punya `Cache-Control: no-cache`, jadi salinan halamannya tertinggal di komputer itu. Tulis header `Cache-Control` yang baru, supaya tidak ada salinan yang disimpan",
         hints: [
-          "Barisnya bilang no-cache. Dengan itu, browser masih punya salinannya tidak?",
-          "no-cache cuma membuatnya bertanya sebelum memakai salinannya. Pelajaran soal max-age punya kata untuk hal yang tidak boleh disimpan siapa pun",
-          "Tulis Cache-Control, titik dua, lalu no-store",
+          "Apa yang dilakukan browser dengan salinannya kalau header-nya berisi no-cache?",
+          "no-cache cuma membuat browser bertanya sebelum memakai salinannya. Pelajaran tentang max-age juga menyebut nilai untuk hal yang tidak boleh disimpan siapa pun",
+          "Tulis Cache-Control, titik dua, lalu nilai yang diawali no- dan artinya tidak boleh ada yang disimpan",
         ],
       },
     ],
   },
   "close-to-you": {
-    title: "Dekat denganmu",
-    summary: "Bagikan satu salinan ke seluruh kota, tapi jangan yang pribadi",
+    title: "Menyimpan salinan di dekat pengunjung",
+    summary:
+      "Membiarkan CDN membagikan halaman umum, tapi tidak halaman pribadi",
     blocks: [
       {
-        title: "Kios di dekat rumah",
-        body: "CDN punya kios kecil di banyak kota. Pengunjung pertama di Jakarta menunggu Frankfurt, kiosnya menyimpan jawabannya, dan orang berikutnya mengambil dari dekat rumah. `max-age` berlaku untuk kios dan browser, `s-maxage` cuma untuk kios. Dan karena kios memberi hal yang sama ke semua orang, halaman untuk satu orang butuh `private`: cuma browser orang itu yang boleh menyimpan.",
-        code: "kios menyimpan, browser bertanya:\nCache-Control: s-maxage=600, max-age=0\n\ncuma browser pengunjung ini:\nCache-Control: private, max-age=60",
+        title: "CDN membagikan satu salinan ke banyak pengunjung",
+        body: "CDN (content delivery network) adalah kumpulan server di banyak kota. Letaknya di antara pengunjung dan server-mu sendiri, dan bisa menyimpan salinan. Pengunjung pertama di Jakarta menunggu jawaban dari Frankfurt. CDN menyimpannya, dan pengunjung berikutnya mendapat salinan itu dari dekat.\n\n`max-age` berlaku untuk browser dan CDN. `s-maxage` cuma berlaku untuk CDN. Jadi dengan header pertama di kode ini, CDN memakai salinannya selama 600 detik, dan browser bertanya ke CDN setiap kali.\n\nCDN memberi salinan yang sama ke semua orang. Jadi halaman yang dibuat untuk satu orang butuh `private`. Dengan itu, cuma browser orang itu yang boleh menyimpannya. Di gambar ini, kios kecilnya adalah CDN.",
+        code: "CDN menyimpan, browser bertanya:\nCache-Control: s-maxage=600, max-age=0\n\ncuma browser pengunjung ini:\nCache-Control: private, max-age=60",
       },
       {
-        title: "Ana dulu, lalu Budi",
+        title: "Biarkan CDN menjawab selama sepuluh menit",
         prompt:
-          "Menunya sama untuk semua orang, dan boleh telat sepuluh menit. Tulis barisnya, supaya kios di Jakarta yang kerja: browser bertanya ke situ tiap kali, dan Frankfurt cuma ditanya sekali dalam sepuluh menit",
+          "Menunya sama untuk semua orang, dan boleh terlambat sepuluh menit. Tulis header-nya, supaya CDN di Jakarta memakai salinannya selama sepuluh menit, dan browser bertanya ke CDN setiap kali. Dengan begitu Frankfurt paling banyak mendapat satu request per sepuluh menit",
         hints: [
-          "Ada dua tempat yang bisa menyimpan jawaban, dan di sini cuma satu yang boleh",
-          "Bilang sesuatu ke dua-duanya: waktu yang cuma untuk kios, dan untuk browser waktu yang langsung habis. Kalau browser tidak diberi tahu, dia menebak",
-          "Tulis Cache-Control: s-maxage= dengan sepuluh menit dalam detik, koma, lalu max-age=0",
+          "Browser dan CDN sama-sama bisa menyimpan salinan, dan di sini waktunya harus berbeda",
+          "Beri satu waktu yang cuma berlaku untuk CDN, dan satu waktu untuk browser yang langsung habis. Kalau yang untuk browser tidak ditulis, browser boleh menebak",
+          "Di Cache-Control, isi s-maxage dengan jumlah detik dalam sepuluh menit. Setelah koma, max-age diisi 0",
         ],
       },
       {
-        title: "Halaman milik Ana",
+        title: "Jangan simpan halaman pribadi di CDN",
         prompt:
-          "Halaman ini diawali nama pengunjungnya. Tulis barisnya, supaya browser Ana sendiri menyimpannya lima menit, dan kiosnya tidak menyimpannya sama sekali",
+          "Halaman ini diawali nama pengunjungnya. Tulis header-nya, supaya browser Ana sendiri boleh memakai salinannya selama lima menit, dan CDN tidak menyimpan halamannya sama sekali",
         hints: [
-          "Pikirkan siapa yang membagikan halamannya. Kios tidak bisa membedakan Ana dan Budi",
-          "Kamu butuh dua hal dalam satu baris, dipisah koma: siapa yang boleh menyimpan, dan berapa lama",
-          "Tulis Cache-Control: private, max-age= lalu lima menit dalam detik",
+          "CDN tidak tahu salinannya diberikan ke siapa. Jadi bolehkah halaman yang berisi nama disimpan di situ?",
+          "Header-nya butuh dua nilai yang dipisahkan koma: satu menyebut siapa yang boleh menyimpan, satu lagi berapa lama",
+          "Di Cache-Control, tulis private, koma, lalu max-age dengan jumlah detik dalam lima menit",
         ],
       },
       {
-        title: "Bahasanya salah",
+        title: "Satu alamat dengan dua bahasa",
         question:
-          "Sebuah halaman muncul dalam bahasa Indonesia atau Inggris, tergantung header Accept-Language, di satu alamat. Sejak situsnya memakai CDN, Ana kadang dapat yang bahasa Inggris, padahal browser-nya meminta bahasa Indonesia. Apa yang terjadi?",
+          "Sebuah halaman muncul dalam bahasa Indonesia atau Inggris, tergantung header Accept-Language, dan keduanya punya alamat yang sama. Sekarang situsnya memakai CDN, dan Ana kadang mendapat halaman bahasa Inggris, padahal browser-nya meminta bahasa Indonesia. Kenapa?",
         options: [
-          "CDN-nya ada di negara lain dan menjawab dengan bahasa di sana",
-          "CDN memberinya salinan yang dia simpan untuk orang lain",
-          "Browser-nya lupa mengirim header itu kalau ada CDN di tengah",
+          "CDN-nya ada di negara lain, dan menjawab dengan bahasa negara itu",
+          "CDN memberi Ana salinan yang disimpan untuk orang lain",
+          "Browser Ana tidak mengirim header itu kalau ada CDN",
         ],
-        why: "Buat CDN itu satu alamat, jadi satu halaman. Jawabannya harus bilang tergantung pada apa, dengan Vary: Accept-Language. Sebagian CDN juga harus disetel dulu untuk itu, dan satu alamat per bahasa selalu berhasil",
+        why: "CDN melihat alamatnya, dan untuk alamat itu cuma ada satu salinan, dalam bahasa orang yang datang pertama. Response-nya harus menyebut kalau isinya juga tergantung sebuah header, dengan `Vary: Accept-Language`. Di sebagian CDN, itu juga harus dinyalakan dulu. Alamat terpisah untuk setiap bahasa selalu berhasil",
       },
       {
-        title: "Siapa yang boleh menyimpan",
-        question: "Salinan masing-masing ini boleh tinggal di mana?",
-        groups: ["Di CDN", "Browser-nya", "Jangan sama sekali"],
+        title: "Pilih siapa yang boleh menyimpan salinan",
+        question: "Salinan dari masing-masing ini boleh disimpan di mana?",
+        groups: ["Di CDN", "Browser orang itu", "Jangan sama sekali"],
         items: [
           {
             text: "Foto kue lemon",
-            why: "Gambarnya sama untuk seluruh dunia",
+            why: "Fotonya sama untuk setiap pengunjung, jadi satu salinan bisa dibagikan",
           },
           {
             text: "Sepuluh pesanan terakhirmu, yang hampir tidak pernah berubah",
-            why: "Seberapa sering berubah bukan soalnya. Itu milikmu, dan orang asing tidak boleh mendapatkannya",
+            why: "Pesanan itu milikmu, jadi salinan yang dibagikan bisa sampai ke orang lain. Jarang berubahnya tidak berpengaruh",
           },
           {
-            text: "Halaman yang menampilkan password barumu sekali saja",
-            why: "Tiap salinan menambah satu tempat di mana orang bisa menemukannya",
+            text: "Halaman yang menampilkan password barumu satu kali",
+            why: "Setiap salinan adalah satu tempat lagi di mana orang bisa menemukan password-mu, dan halamannya tidak kamu butuhkan lagi",
           },
           {
             text: "Daftar harga, yang berubah dua kali sehari",
-            why: "Sama untuk semua orang, jadi beberapa menit tidak masalah. Banyak CDN baru menyimpan halaman setelah kamu nyalakan",
+            why: "Harganya sama untuk semua orang, jadi salinan selama beberapa menit tidak masalah. Untuk halaman, ini sering harus dinyalakan dulu",
           },
           {
             text: "Kode tokonya, di file bernama app.7c1e.js",
-            why: "Isinya tidak ada yang soal kamu, dan di alamat ini tidak pernah berubah",
+            why: "Kodenya sama untuk setiap pengunjung, dan file di alamat ini tidak pernah berubah",
           },
           {
             text: "Bagian atas halaman yang berisi nama dan fotomu",
-            why: "Kelihatannya sepele, tapi pengunjung berikutnya bakal disapa dengan namamu",
+            why: "Memang cuma nama dan fotomu, tapi dengan salinan yang dibagikan, pengunjung berikutnya akan melihatnya",
           },
         ],
-        hint: "Buat orang asing isinya sama tidak? Kalau tidak, mau kamu tinggalkan di laptopmu sendiri?",
+        hint: "Apakah isinya sama untuk setiap pengunjung? Kalau tidak, apakah jadi masalah kalau salinannya tertinggal di laptopmu sendiri?",
       },
       {
-        title: "Kurang satu nol",
+        title: "Perbaiki harga yang salah di CDN",
         question:
-          "Jam sembilan, sebuah kue tampil dengan harga 2, padahal seharusnya 20. Halamannya memakai s-maxage=86400 dan max-age=0: sehari untuk CDN, dan browser selalu bertanya. Jam sembilan lewat sepuluh kamu memperbaikinya di server. Sekarang kamu harus apa?",
+          "Jam 9.00, sebuah kue tampil dengan harga 2, padahal harusnya 20. Halamannya memakai s-maxage=86400 dan max-age=0, jadi CDN boleh memakai salinannya sehari, dan browser selalu bertanya ke CDN. Jam 9.10 kamu memperbaiki harganya di server-mu. Apa lagi yang harus kamu lakukan?",
         options: [
-          "Suruh CDN membuang salinannya",
-          "Tunggu, salinan yang sudah keluar tidak bisa dijangkau siapa pun",
-          "Kirim 404 selama semenit, supaya semua orang bertanya lagi",
+          "Menyuruh CDN membuang salinannya",
+          "Menunggu sehari, karena salinan yang sudah dibagikan tidak bisa dijangkau siapa pun",
+          "Menjawab dengan 404 selama semenit, supaya semua orang bertanya lagi",
         ],
-        why: "CDN bekerja untukmu, jadi kamu bisa menyuruhnya membuang sesuatu (purge). Browser orang tidak bisa kamu jangkau. Jadi s-maxage yang panjang risikonya lebih kecil dari max-age yang panjang",
+        why: "CDN masih punya halaman dengan harga 2, dan boleh memakainya sehari. Tapi CDN bekerja untukmu, jadi kamu bisa menyuruhnya membuang salinan itu. Namanya purge. Untuk salinan di browser orang, itu tidak bisa. Jadi `s-maxage` yang panjang risikonya lebih kecil daripada `max-age` yang panjang",
       },
     ],
   },
   fetch: {
-    title: "Meminta data",
-    summary: "Muat data dengan fetch, dan sadari kalau ada yang salah",
+    title: "Memuat data dengan fetch",
+    summary:
+      "Meminta data ke server dari kodemu, dan tahu kalau ada yang salah",
     blocks: [
       {
-        title: "Statusnya dulu, baru isinya",
-        body: "`fetch` mengirim request dari kodemu dan memberimu promise untuk jawabannya. Jawaban itu datang dalam dua bagian: status dan header dulu, baru isinya. `response.json()` menunggu isi itu dan mengubahnya jadi nilai. Satu kejutan: 404 itu jawaban juga, jadi `fetch` tidak keberatan. Lihat `response.ok`, yang cuma `true` untuk 200 sampai 299.",
+        title: "fetch memberi statusnya dulu, lalu isinya",
+        body: 'Dengan `fetch`, kodemu sendiri yang mengirim request. Server sering menjawab request seperti itu dengan data dalam bentuk JSON. Server yang memberi data ke kode disebut API.\n\n`fetch("/menu")` mengembalikan promise, jadi kamu menunggunya dengan `await`. Yang kamu dapat adalah response, dengan status dan header-nya. Isinya mungkin masih di jalan. `response.json()` menunggu isi itu dan mengubah JSON-nya jadi nilai. Hasilnya juga promise, jadi butuh `await` juga.\n\n`fetch` cuma gagal kalau tidak ada response yang bisa diberikan. 404 atau 500 juga response, jadi kodemu lanjut saja. Karena itu kamu mengecek `response.ok`. Nilainya `true` cuma untuk status 200 sampai 299.',
       },
       {
-        title: "Muat kuenya",
+        title: "Muat daftar kue",
         prompt:
-          "Server menjawab `/cakes` dengan sebuah daftar. Muat, lalu simpan di `cakes`",
+          "Server menjawab request ke `/cakes` dengan sebuah daftar dalam JSON. Muat daftar itu, dan simpan di const `cakes`. Kode di bawahnya mencetak setiap kue",
         cases: ["kuenya tinggal satu"],
         hints: [
-          "Ada dua hal yang harus sampai: jawabannya dulu, lalu isinya",
-          "Langkah bacaan melakukan keduanya, dan menunggu masing-masing",
-          "Await fetch dengan alamatnya, simpan response-nya, lalu simpan await response.json() di cakes",
+          "Ada dua hal yang harus kamu tunggu: response-nya dulu, lalu isinya",
+          "Kode di bacaan tadi melakukan dua-duanya, dengan await untuk masing-masing",
+          "Await fetch ke alamat itu, dan simpan hasilnya di response. Lalu await response.json(), dan simpan di cakes",
         ],
       },
       {
-        title: "Ada berapa kue",
+        title: "Lupa menunggu isinya",
         question:
-          "Server menjawab dengan daftar berisi 3. Apa yang tercetak di sini?",
+          "Server menjawab dengan daftar berisi 3 kue. Tidak ada await sebelum response.json(). Apa yang dicetak kode ini?",
         options: ["3", "0", "undefined"],
-        why: "Isinya masih di jalan, jadi json() juga memberi promise. Promise tidak punya length",
+        why: "`response.json()` mengembalikan promise, karena isinya mungkin masih di jalan. Tanpa `await`, isi `cakes` adalah promise itu, bukan daftarnya. Promise tidak punya field `length`, jadi hasilnya `undefined`. Dengan `await response.json()`, yang tercetak 3",
       },
       {
-        title: "Server-nya rusak",
+        title: "Cek apakah response-nya ok",
         prompt:
-          "Kalau ada yang salah, server ini mengirim halaman berwajah sedih, bukan JSON. Lalu `load` berhenti dengan error aneh soal `<`. Tulis pemeriksaan yang kurang: untuk jawaban yang tidak ok, lempar error yang isinya `Got` dan statusnya",
-        cases: ["server-nya baik-baik saja", "halamannya tidak ada"],
+          "Kalau ada yang salah, server ini menjawab dengan halaman HTML, bukan JSON. Lalu `load` berhenti dengan error yang membingungkan soal `<`. Tulis pengecekan yang kurang: kalau response-nya tidak ok, lempar error dengan teks `Got` dan statusnya, misalnya `Got 500`",
+        cases: ["server-nya jalan", "halamannya tidak ada"],
         hints: [
-          "Di sini fetch tidak gagal: server-nya menjawab. Jadi kodenya yang harus melihat jawaban macam apa itu",
-          "Response punya field yang cuma true kalau semuanya beres. Dan kamu tahu cara menghentikan function dengan error",
-          "Kalau response.ok bukan true, throw Error baru dengan Got dan response.status di teksnya",
+          "fetch tidak gagal, karena server-nya memang menjawab. Jadi kodemu yang harus melihat response seperti apa yang datang",
+          "Response punya field yang isinya true cuma kalau request-nya berhasil. Kalau tidak, hentikan function-nya dengan error",
+          "Kalau response.ok itu false, throw Error baru. Teksnya Got, spasi, lalu response.status",
         ],
       },
       {
-        title: "Di pesawat",
+        title: "Memanggil fetch tanpa koneksi",
         question:
           "Halamanmu memanggil fetch di HP yang sedang mode pesawat. Apa yang terjadi?",
         options: [
-          "Kamu dapat response, dengan ok berisi false",
-          "Promise-nya gagal, seperti setelah throw",
-          "Dia menunggu sampai mode pesawatnya dimatikan",
+          "Kamu mendapat response yang ok-nya berisi false",
+          "Promise-nya gagal, seperti kalau ada yang melempar error",
+          "fetch menunggu sampai mode pesawat dimatikan",
         ],
-        why: "fetch sendiri gagal kalau tidak ada jawaban yang boleh dibaca halamanmu, dan itu butuh catch. Dia juga tidak punya batas waktu: dengan { signal: AbortSignal.timeout(5000) } sebagai hal kedua yang kamu berikan, dia menyerah setelah lima detik",
+        why: "Tanpa koneksi tidak ada server yang menjawab, jadi tidak ada response dan tidak ada `ok` yang bisa dilihat. Promise-nya gagal, dan itu kamu tangani dengan `catch`. Server yang tidak bereaksi itu masalah lain, karena `fetch` tidak punya batas waktu sendiri. Beri `{ signal: AbortSignal.timeout(5000) }` sebagai nilai kedua, dan fetch berhenti setelah 5 detik",
       },
       {
-        title: "Yang dibaca pengunjung",
+        title: "Tampilkan pesan untuk setiap hasil",
         prompt:
-          "Tulis isi `screen`. Dia memuat sebuah daftar dan mengembalikan teks yang tampil di halaman: ada berapa kue, `No such page` untuk 404, dan `Try again later` untuk masalah lain, juga kalau tidak ada yang menjawab",
-        cases: ["kuenya tinggal dua"],
+          "Tulis isi `screen`. Function ini memuat daftar kue dari `url` dan mengembalikan teks untuk halamannya. Kalau semuanya lancar, itu jumlah kuenya, misalnya `3 cakes`. Untuk 404, teksnya `No such page`. Untuk masalah lain, teksnya `Try again later`, juga kalau tidak ada server yang menjawab",
+        cases: ["ada dua kue"],
         hints: [
-          "Ada dua cara untuk gagal: jawaban yang tidak kamu harapkan, dan tidak ada jawaban",
-          "Tanpa jawaban, fetch-nya gagal, jadi semuanya masuk ke try. Di dalamnya, lihat status dulu sebelum membaca isinya",
-          "Di try: return untuk 404, return kalau response-nya tidak ok, lalu baca daftarnya dan return length-nya dengan kata cakes. Di catch: return Try again later",
+          "Ada dua jenis hal yang bisa salah: response dengan status yang buruk, dan tidak ada response sama sekali",
+          "Tanpa response, fetch gagal, jadi taruh semuanya di dalam try. Di dalamnya, cek statusnya sebelum membaca isinya",
+          "Di dalam try, tangani dulu 404, lalu response lain yang tidak ok, lalu daftarnya. Di dalam catch, return teks untuk masalah lain",
         ],
       },
     ],
   },
   "sending-data": {
-    title: "Mengirim data",
-    summary: "Kirim JSON, dan baca apa yang dibuat server darinya",
+    title: "Mengirim data dengan fetch",
+    summary: "Mengirim JSON ke server, dan membaca jawabannya",
     blocks: [
       {
-        title: "Sekarang kamu yang menulis amplopnya",
-        body: "Untuk mengubah sesuatu, kamu mengirim `POST` dengan datanya di dalam. Object tidak bisa dikirim begitu saja, jadi `JSON.stringify` menuliskannya sebagai teks. Dan server harus tahu teks macam apa yang dia terima, jadi kamu sendiri yang menulis catatan di amplopnya: `Content-Type`. Jawabannya sering `201`: sudah dibuat, dan ini hasilnya.",
+        title: "POST butuh method, header, dan body",
+        body: "Untuk mengirim data, kamu memberi `fetch` nilai kedua: object berisi pengaturan. Di kode di bawah ada tiga field.\n\n`method` menyebut jenis request-nya, di sini `POST`. `headers` berisi header yang kamu tambahkan. Server harus tahu jenis isi yang datang, jadi `Content-Type` kamu isi `application/json`. `body` adalah datanya sendiri. Request cuma bisa membawa teks atau byte, bukan object. Karena itu `JSON.stringify` mengubah object-nya jadi teks dulu.\n\nServer sering menjawab dengan status `201`, artinya ada sesuatu yang dibuat. Isinya biasanya menunjukkan apa yang dibuat. Di sini itu pesanan barunya, dengan `id` yang diberikan server.",
       },
       {
-        title: "Kirim ulasan",
+        title: "Kirim ulasan sebagai JSON",
         prompt:
-          "Kirim `review` ke `/reviews` sebagai JSON, dan simpan jawabannya di `response`",
-        cases: ["ulasannya jelek"],
+          "Kirim object `review` sebagai JSON ke `/reviews`, dengan `POST`. Simpan yang kembali di const `response`. Kode di bawahnya membaca dan mencetaknya",
+        cases: ["ulasannya untuk kue lain dengan bintang lain"],
         hints: [
-          "Server butuh tiga hal darimu: bahwa kamu mau mengubah sesuatu, teks macam apa ini, dan teksnya",
-          "Ketiganya adalah tiga field di hal kedua yang kamu berikan ke fetch, seperti di langkah bacaan",
-          "Await fetch dengan /reviews dan sebuah object: method POST, headers dengan Content-Type application/json, dan body JSON.stringify(review)",
+          "Server perlu tahu tiga hal: jenis request-nya, jenis isi yang kamu kirim, dan isinya sendiri",
+          "Itu tiga field di object di bacaan tadi. Mana yang berubah di sini?",
+          "Await fetch ke /reviews dengan sebuah object: method POST, header Content-Type untuk JSON, dan body berisi review yang sudah jadi teks",
         ],
       },
       {
-        title: "Hilang di pos",
+        title: "Lupa JSON.stringify",
         question:
-          'Rekan setimmu mengirim pesanan dengan body: order, tanpa JSON.stringify. Isi order adalah { cake: "Lemon" }. Apa yang diterima server?',
+          'Rekan setimmu mengirim pesanan dengan body: order, dan lupa JSON.stringify. Isi order adalah { cake: "Lemon" }. Apa yang diterima server?',
         options: [
           '{"cake":"Lemon"}',
           "[object Object]",
-          "Tidak ada, fetch menolak mengirimnya",
+          "Tidak ada, karena fetch menolak mengirimnya",
         ],
-        why: "fetch mengubah object biasa jadi teks, dan beginilah hasilnya. Di sisimu tidak ada error, cuma server yang menjawab 400",
+        why: "Body harus berupa teks atau byte, jadi `fetch` mengubah object-nya jadi teks dengan cara standar JavaScript. Untuk object biasa, hasilnya selalu `[object Object]`, dan kuenya hilang. Di kodemu sendiri tidak ada error. Kamu baru sadar karena server tidak bisa membacanya sebagai JSON, dan menjawab 400 misalnya",
       },
       {
-        title: "Server bilang tidak",
+        title: "Menangani 400 dari server",
         question:
-          'Seorang pelanggan memesan -1 kue. Server menjawab 400 dengan { "error": "count has to be 1 or more" }. Halamannya harus bagaimana?',
+          'Seorang pelanggan memesan -1 kue. Server menjawab dengan 400 dan { "error": "count has to be 1 or more" }. Apa yang sebaiknya dilakukan halamanmu?',
         options: [
-          "Mengirim pesanan yang sama lagi setelah satu detik, siapa tahu server-nya tadi sibuk",
-          "Bilang ada yang salah, lalu mulai lagi dengan formulir kosong",
+          "Mengirim pesanan yang sama lagi setelah satu detik, karena server-nya mungkin sibuk",
+          "Bilang ada yang salah, lalu menampilkan formulir kosong",
           "Menunjukkan apa yang salah di pesanannya, dan membiarkan formulirnya tetap terisi",
         ],
-        why: "400 artinya: ubah permintaannya. Yang sama akan dapat jawaban yang sama. Isi jawaban yang buruk sering bilang apa yang harus diubah, jadi bacalah. 503 dan 429 beda: artinya coba lagi nanti",
+        why: "400 artinya ada yang salah dengan request-nya, jadi pesanan yang sama akan ditolak lagi. Jawabannya menyebut apa yang harus diubah, dan cuma pelanggan yang bisa mengubahnya. Tampilkan itu, dan jangan hapus yang sudah diisi. Mencoba lagi nanti cocok untuk kode lain, seperti 503 (terlalu sibuk) atau 429 (terlalu banyak request)",
       },
       {
-        title: "Tarik kembali",
+        title: "Hapus sebuah ulasan",
         prompt:
-          "Tulis isi `remove`. Function ini meminta server menghapus ulasan dengan `id` itu, memakai `DELETE` ke alamat seperti `/reviews/12`, lalu mengembalikan `true` kalau berhasil dan `false` kalau tidak. Jawabannya 204: beres, dan tidak ada yang perlu dibaca",
-        cases: ["ulasannya lain, dan satu lagi memang tidak pernah ada"],
+          "Tulis isi `remove`. Function ini mengirim request `DELETE` untuk ulasan dengan `id` ini, ke alamat seperti `/reviews/12`. Hasilnya `true` kalau berhasil, dan `false` kalau tidak. Kalau berhasil, server menjawab 204, artinya sudah selesai dan tidak ada isinya",
+        cases: ["satu ulasan ada, dan yang lain tidak pernah ada"],
         hints: [
-          "Ini request seperti yang lain, cuma method-nya beda, dan tidak ada yang perlu ikut dikirim",
-          "Id-nya bagian dari alamat, jadi susun dengan template. Jawabannya tidak punya isi, jadi jangan panggil json()",
-          "Await fetch dengan alamatnya dan method DELETE, lalu return response.ok",
+          "Request ini dikirim dengan cara yang sama seperti POST, cuma method-nya lain. Tidak ada data yang ikut dikirim",
+          "Id-nya bagian dari alamat, jadi pakai template string. Dan 204 tidak punya isi, jadi tidak ada yang bisa dibaca json()",
+          "Await fetch ke alamat itu dengan method DELETE. Lalu return field dari response yang menyebut apakah request-nya berhasil",
         ],
       },
     ],
   },
   "safe-to-repeat": {
-    title: "Aman dikirim ulang",
-    summary: "Coba lagi sebuah pembayaran tanpa bayar dua kali",
+    title: "Request yang aman diulang",
+    summary: "Mengirim ulang pembayaran tanpa membayar dua kali",
     blocks: [
       {
-        title: "Sudah sampai atau belum",
-        body: "Kamu menekan Bayar, lalu koneksinya putus. Request-nya yang hilang, atau cuma jawabannya? Kamu tidak bisa tahu. Mengirim ulang tidak masalah kalau dua kali hasilnya sama dengan sekali. Itu disebut idempotent. `GET`, `PUT` (taruh ini di tempat itu), dan `DELETE` memang dimaksudkan begitu. `POST` tidak. Jalan keluarnya key yang kamu buat sendiri: key sama, pembayaran sama.",
+        title: "Key membuat pembayaran aman diulang",
+        body: "Kamu menekan Bayar, lalu koneksinya putus. Mungkin request-nya tidak pernah sampai. Atau sudah sampai dan kamu sudah membayar, dan cuma jawabannya yang hilang. Browser-mu tidak bisa tahu yang mana.\n\nMengirim ulang itu aman kalau hasil dua kali sama dengan hasil sekali. Ini disebut idempotent. `GET`, `DELETE`, dan `PUT` (mengganti yang ada di alamat ini) memang dimaksudkan begitu. `POST` tidak, jadi uangnya bisa terambil dua kali.\n\nSolusinya sebuah key: kode unik yang dibuat kodemu untuk setiap pembayaran. Key itu ikut dikirim di header `Idempotency-Key`. Kalau server melihat key yang sama lagi, uangnya tidak diambil dan jawaban yang pertama dikirim lagi. Di gambar ini, key-nya #7.",
       },
       {
-        title: "Lakukan dua kali",
+        title: "Request mana yang boleh terkirim dua kali",
         question:
-          "Masing-masing ini tidak sengaja terkirim dua kali. Hasilnya sama dengan sekali?",
+          "Setiap request ini tidak sengaja terkirim dua kali. Hasilnya bagaimana?",
         groups: ["Sama saja", "Kelebihan satu"],
         items: [
           {
             text: "Ubah alamatku jadi Jalan Melati 5",
-            why: "Setelah yang kedua pun alamatnya Jalan Melati 5",
+            why: "Request kedua mengisi alamat yang sama lagi, jadi akhirnya tetap Jalan Melati 5",
           },
           {
             text: "Kirim komentar ini",
-            why: "Yang kedua tidak tahu ada yang pertama, jadi muncul dua komentar",
+            why: "Server melihat dua komentar yang terpisah, jadi teks yang sama muncul dua kali",
           },
           {
             text: "Hapus foto 7",
-            why: "Yang kedua mungkin dijawab 404, tapi foto 7 tetap hilang. Itu yang dihitung",
+            why: "Request kedua mungkin dijawab 404, karena fotonya sudah tidak ada. Tapi hasilnya di situs tidak berubah lagi",
           },
           {
             text: "Tambah satu suka di foto ini",
-            why: "Kalimatnya bilang tambah berapa, bukan jadi berapa. Dua kali berarti tambah dua",
+            why: "Request ini menambah satu suka, dan tidak menyebut jumlahnya harus jadi berapa. Dua request menambah dua suka",
           },
           {
             text: "Tandai pesan 12 sudah dibaca",
-            why: "Setelah yang pertama dia sudah terbaca, dan tetap begitu",
+            why: "Setelah request pertama, pesannya sudah ditandai. Yang kedua tidak mengubah apa-apa",
           },
           {
             text: "Kirimi aku kode lewat SMS",
-            why: "Di situsnya tidak ada yang kelihatan beda, tapi HP-mu berbunyi dua kali",
+            why: "Di situsnya tidak ada yang berubah, tapi kamu mendapat SMS kedua di HP-mu",
           },
         ],
-        hint: "Setelah yang kedua, ada yang beda tidak dibanding setelah yang pertama?",
+        hint: "Apakah request kedua masih mengubah sesuatu, atau semuanya sudah beres setelah yang pertama?",
       },
       {
-        title: "Server yang ingat",
+        title: "Ingat pembayaran yang sudah dilakukan",
         prompt:
-          "Tulis isi `pay`. Waktu sebuah `key` datang pertama kali, kurangi `balance` dengan jumlahnya, simpan saldo barunya dengan `done.set(key, balance)`, lalu kembalikan. Kalau key yang sama datang lagi, uangnya jangan diambil, tapi return saldo yang dulu kamu simpan: `done.has(key)` tahu apakah dia ada dan `done.get(key)` mencarinya",
+          "Tulis isi `pay`, seperti yang jalan di server. Untuk `key` yang baru, kurangi `balance` dengan `amount`, simpan saldo barunya dengan `done.set(key, balance)`, lalu kembalikan. Untuk key yang sudah pernah datang, jangan ambil apa-apa, dan kembalikan yang dulu kamu simpan. `done.has(key)` memberi tahu apakah sebuah key sudah ada, dan `done.get(key)` memberi yang disimpan",
         cases: ["key pertama datang lagi setelah pembayaran lain"],
         hints: [
-          "Sebelum mengambil uangnya: key ini sudah pernah kamu lihat belum?",
-          "Key yang sudah kamu kenal langsung mengakhiri function-nya, dengan jawaban yang dulu dan bukan saldo hari ini",
-          "Kalau done.has(key), return done.get(key). Setelah itu kurangi jumlahnya, simpan saldonya di bawah key itu, lalu return",
+          "Sebelum mengambil uangnya, kamu harus tahu apakah key ini sudah pernah datang",
+          "Untuk key yang sudah dikenal, function-nya harus langsung berhenti. Kembalikan saldo yang disimpan untuk key itu, karena saldo hari ini mungkin sudah lebih kecil",
+          "Mulai dengan if yang memakai done.has(key), dan return done.get(key). Di bawahnya, kurangi saldonya, simpan dengan key itu, lalu return",
         ],
       },
       {
-        title: "Coba sekali lagi",
+        title: "Kirim ulang pembayaran setelah gagal",
         prompt:
-          "`send(amount, key)` mengirim pembayarannya. Di sini uangnya terambil, tapi jawaban pertamanya hilang, jadi `send` gagal. Tulis isi `pay`: kalau pengiriman gagal, kirim sekali lagi, dan pelanggannya tetap bayar cuma sekali. `crypto.randomUUID()` membuat key yang tidak dimiliki siapa pun",
+          "`send(amount, key)` mengirim pembayaran ke server. Di soal ini server mengambil uangnya, tapi jawaban pertamanya hilang, jadi `send` gagal. Tulis isi `pay`: kalau `send` gagal, kirim pembayaran yang sama sekali lagi, lalu kembalikan response-nya. Pelanggannya cuma boleh membayar satu kali. `crypto.randomUUID()` memberi key baru yang tidak dimiliki siapa pun",
         cases: [
           "pelanggannya membayar dua barang",
-          "dua pelanggan membayar di saat yang persis sama",
+          "dua pelanggan membayar di saat yang sama",
         ],
         hints: [
-          "Buat server, key baru berarti pembayaran baru. Satu pembayaran butuh berapa key?",
-          "Buat key-nya sebelum percobaan pertama, dan pakai yang sama setelah gagal. Promise yang gagal juga cuma tertangkap di sini kalau kamu menunggunya di sini",
-          "Simpan crypto.randomUUID() di const, lalu di dalam try return await send dengan jumlah dan key itu, dan lakukan persis yang sama di catch",
+          "Buat server, key baru berarti pembayaran baru. Jadi kamu butuh berapa key untuk satu pembayaran?",
+          "Buat key-nya sebelum mengirim apa pun, dan pakai di kedua pengiriman. Dan pakai return await di dalam try, karena tanpa itu catch tidak tahu kalau send gagal",
+          "Simpan key-nya di const. Di dalam try, return await send dengan jumlah dan key itu. Di dalam catch, lakukan hal yang sama dengan key yang sama",
         ],
       },
       {
-        title: "Cuma tombolnya",
+        title: "Jelaskan kenapa mematikan tombol tidak cukup",
         question:
-          "Rekan setimmu bilang: tombol Bayar aku matikan setelah ditekan sekali, jadi tidak ada yang bisa bayar dua kali. Jelaskan pembayaran ganda mana yang tetap terjadi, apa yang harus dilakukan server, dan apa yang harus ikut dikirim halamannya untuk itu.",
+          "Rekan setimmu bilang: tombol Bayar aku matikan setelah ditekan sekali, jadi tidak ada yang bisa membayar dua kali. Jelaskan pembayaran ganda mana yang masih bisa terjadi, apa yang harus dilakukan server untuk mencegahnya, dan apa yang harus dikirim halamannya untuk itu.",
         sample:
-          "Tombol itu menahan jari yang tidak sabar, tapi bukan koneksi yang jelek. Kalau uangnya sudah terambil dan cuma jawabannya yang hilang, pelanggan melihat error, memuat ulang halamannya, lalu bayar lagi. Halamannya tidak bisa tahu apa yang terjadi, cuma server yang bisa. Jadi tiap pesanan dapat satu key, dan semua percobaan mengirim key yang sama. Key itu harus tetap ada setelah halamannya dimuat ulang, jadi kita simpan bersama pesanannya, bukan dibuat baru tiap kali halamannya dibuka. Server menyimpan key yang pernah dia lihat. Kalau ada yang datang lagi, dia tidak mengambil apa-apa dan mengirim jawaban yang sama seperti pertama kali.",
+          "Mematikan tombol menghentikan orang yang menekan dua kali, tapi tidak membantu kalau koneksinya jelek. Misalnya server sudah mengambil uangnya, dan cuma jawabannya yang hilang. Pelanggan melihat error, memuat ulang halamannya, lalu membayar lagi. Halamannya tidak bisa tahu kalau pembayaran pertama berhasil, tapi server bisa. Jadi setiap pesanan mendapat satu key, dan setiap percobaan mengirim key yang sama. Key itu harus tetap sama setelah halamannya dimuat ulang, jadi kita simpan bersama pesanannya, dan tidak membuat yang baru setiap kali. Server mengingat key yang pernah datang. Kalau sebuah key datang lagi, tidak ada uang yang diambil, dan jawabannya sama seperti yang pertama.",
       },
     ],
   },
   "other-sites": {
-    title: "Data dari situs lain",
-    summary: "Perbaiki error CORS di tempat yang benar",
+    title: "CORS: membaca data dari situs lain",
+    summary: "Cari tahu arti error CORS, dan di mana memperbaikinya",
     blocks: [
       {
-        title: "Sampai, tapi tidak boleh dibaca",
-        body: "Browser tidak mengizinkan sebuah halaman membaca jawaban dari situs lain. Kalau boleh, situs mana pun yang kamu buka bisa membaca email-mu dengan login-mu. Halaman di `app.example` bisa mengirim request ke `api.example`, dan request itu sampai. Tapi jawabannya cuma boleh dibaca kalau di situ tertulis boleh, dengan `Access-Control-Allow-Origin`. Izin ini disebut CORS. Yang dilindungi pengunjungnya, bukan server: di luar browser, tidak ada yang memeriksa.",
+        title:
+          "Server lain yang menentukan siapa yang boleh membaca jawabannya",
+        body: "Sebuah halaman bisa mengirim request ke situs lain, tapi browser tidak mengizinkannya membaca jawabannya. Kalau boleh, setiap situs yang kamu buka bisa membaca email-mu, dengan login-mu. Server yang lain itu bisa memberi izin. Namanya CORS.\n\nDi kode ini, halaman di `app.example` meminta pesanan ke `api.example`. Browser menambahkan header `Origin`, yang menyebut halamannya berasal dari mana. Di jawabannya, server menyebut situs yang boleh membacanya, dengan `Access-Control-Allow-Origin`. Kalau situsmu tidak ada di situ, kamu mendapat error CORS, padahal request-nya sudah sampai.\n\nCuma browser yang mengecek ini, jadi CORS melindungi pengunjung, bukan server. Di gambar ini, jendela besarnya adalah browser, dan nama di papannya adalah izinnya.",
       },
       {
-        title: "Biarkan aplikasi kita membacanya",
+        title: "Beri izin membaca ke satu situs",
         prompt:
-          "Halaman di https://app.example menampilkan pesanan dari https://api.example, dan kena error CORS. Ini jawaban API-nya. Tulis baris yang kurang, supaya halaman itu boleh membacanya dan halaman di situs lain tetap tidak",
+          "Halaman di https://app.example menampilkan pesanan dari https://api.example, tapi mendapat error CORS. Di bawah ini jawaban API-nya. Tambahkan header yang kurang, supaya halaman ini boleh membaca jawabannya, dan halaman di situs lain tetap tidak bisa",
         hints: [
-          "Browser menunggu kata dari API soal siapa yang boleh membaca ini",
-          "Jawaban di langkah bacaan punya baris yang kamu butuhkan. Isinya sebuah situs, persis seperti browser menulisnya di Origin: dengan https://, dan tidak ada apa-apa setelah namanya",
-          "Tulis Access-Control-Allow-Origin, titik dua, lalu https://app.example",
+          "Browser mencari izin di jawaban API. Siapa yang harus mendapat izin itu?",
+          "Jawaban di bacaan tadi punya header ini. Nilainya situs yang ditulis seperti di Origin: dengan https://, dan tanpa garis miring di akhir",
+          "Tulis Access-Control-Allow-Origin, titik dua, lalu alamat situs yang menampilkan pesanannya",
         ],
       },
       {
-        title: "Diperbaiki di mana",
+        title: "Memakai layanan yang tidak memberi izin",
         question:
-          "Halaman di app.example memanggil weather.example, layanan milik perusahaan lain, dan di console tertulis: blocked by CORS policy. Layanan itu tidak punya daftar situs yang diizinkan. Apa yang berhasil?",
+          "Halamanmu di app.example memanggil weather.example, layanan milik perusahaan lain. Di console tertulis: blocked by CORS policy. Layanan itu tidak punya cara untuk menambahkan situs yang boleh membacanya. Apa yang berhasil?",
         options: [
-          "Kirim Access-Control-Allow-Origin bersama request-nya",
-          "Biarkan server-mu sendiri yang mengambil cuacanya, lalu tanya server-mu",
-          "Minta pengunjung mematikan pemeriksaan itu di browser mereka",
+          "Mengirim header Access-Control-Allow-Origin bersama request-mu",
+          "Server-mu sendiri yang meminta cuacanya, dan halamanmu meminta ke server-mu",
+          "Meminta pengunjung mematikan pengecekan ini di browser mereka",
         ],
-        why: "Izinnya ada di jawaban, jadi cuma weather.example yang bisa memberinya. Tapi server-mu sendiri bukan browser: dia membaca jawaban apa pun yang dia terima, dan halamanmu boleh bertanya ke server-mu",
+        why: "Izinnya harus ada di jawaban, dan cuma weather.example yang bisa menaruhnya di situ. Header yang sama di request-mu tidak berpengaruh. Tapi pengecekan ini cuma dilakukan browser. Server-mu sendiri bisa membaca jawaban layanan itu, lalu mengirim cuacanya ke halamanmu",
       },
       {
-        title: "Dua teman",
+        title: "Beri izin ke dua aplikasimu sendiri",
         prompt:
-          "Di header itu cuma muat satu situs, padahal dua aplikasimu membutuhkannya. Jadi API-nya melihat siapa yang bertanya. Tulis isi `headersFor`. `origin` yang ada di `friends` dapat object berisi `Access-Control-Allow-Origin` dengan origin itu. Dan karena jawabannya tergantung siapa yang bertanya, object untuk semua orang punya `Vary` dengan isi `Origin`, supaya cache tidak menukarnya",
-        cases: ["alamat orang asing mengandung nama teman"],
+          "Header itu cuma bisa menyebut satu situs, tapi dua aplikasimu butuh izin. Jadi API-nya melihat `origin` dari setiap request. Tulis isi `headersFor`. Untuk origin yang ada di `friends`, kembalikan object berisi `Access-Control-Allow-Origin` dengan origin itu. Object-nya juga selalu punya `Vary` dengan nilai `Origin`, termasuk untuk origin lain. Itu memberi tahu cache kalau jawabannya berbeda untuk setiap origin",
+        cases: ["alamat orang tak dikenal berisi nama salah satu teman"],
         hints: [
-          "Temanmu yang mana yang persis sama dengan ini?",
-          "Cari di daftar yang sama dari huruf pertama sampai terakhir. Sebagian nama tidak cukup, karena siapa pun bisa membeli nama yang lebih panjang. Nama yang ada tanda hubungnya butuh kutip di dalam object",
-          "Loop daftar friends. Kalau ada yang === origin, return object dengan kedua header. Setelah loop, return object yang isinya cuma Vary",
+          "Kamu harus tahu apakah origin ini ada di daftar",
+          "Bandingkan seluruh alamatnya, dari huruf pertama sampai terakhir. Sebagian saja tidak cukup, karena siapa pun bisa membeli nama lebih panjang yang berisi namamu. Di object, nama dengan tanda hubung butuh tanda kutip",
+          "Telusuri friends dengan loop. Kalau ada yang persis sama dengan origin, return object dengan kedua header. Setelah loop, return object yang isinya cuma Vary",
         ],
       },
       {
-        title: "Error-nya hilang",
+        title: "Yang dilakukan mode no-cors",
         question:
-          'Rekan setimmu menemukan trik di internet: fetch(url, { mode: "no-cors" }). Error merahnya hilang. Sekarang halamannya punya apa?',
+          'Rekan setimmu menemukan trik di internet: fetch(url, { mode: "no-cors" }). Error CORS-nya hilang. Sekarang apa yang dimiliki halamannya?',
         options: [
-          "Datanya, karena pemeriksaannya mati",
-          "Jawaban yang tidak bisa dia lihat isinya",
-          "Datanya, cuma sedikit lebih lambat",
+          "Datanya, karena pengecekannya dimatikan",
+          "Jawaban yang tidak bisa dibaca halaman itu",
+          "Datanya, tapi sedikit lebih lama",
         ],
-        why: "Artinya: aku tahu aku tidak boleh membacanya, tetap kirim saja. Statusnya 0 dan isinya kosong. Berguna untuk sekadar menghitung kunjungan, tapi tidak pernah untuk memuat data",
+        why: "Dengan `no-cors` kamu bilang ke browser: kirim request-nya, aku tidak perlu membaca jawabannya. Jadi tidak ada error, tapi statusnya 0 dan isinya kosong. Itu cukup untuk menghitung kunjungan, misalnya, tapi tidak pernah memberimu data",
       },
       {
-        title: "Dengan login",
+        title: "Mengirim cookie ke situs lain",
         question:
-          'API-nya perlu tahu siapa yang bertanya, jadi halamannya ikut mengirim cookie dengan fetch(url, { credentials: "include" }). API menjawab dengan Access-Control-Allow-Origin: *. Apa yang terjadi?',
+          'Sebuah API perlu tahu siapa yang meminta. Jadi halamannya ikut mengirim cookie, dengan fetch(url, { credentials: "include" }). API-nya menjawab dengan Access-Control-Allow-Origin: *. Apa yang terjadi?',
         options: [
-          "Halamannya tidak boleh membacanya: dengan login, jawabannya harus menyebut nama situsnya",
-          "Berhasil, karena * artinya semua orang",
+          "Halamannya tidak boleh membaca jawabannya, karena dengan login nama situsnya harus disebut",
+          "Berhasil, karena * artinya semua situs",
           "Berhasil, tapi browser tidak mengirim cookie-nya",
         ],
-        why: "Tanda bintang bakal membuat situs mana pun bisa membaca datamu dengan login-mu. Jadi jawabannya butuh nama situs yang persis dan Access-Control-Allow-Credentials: true. Browser juga masih bisa menahan cookie dari situs lain",
+        why: "Kalau `*` cukup di sini, setiap situs yang kamu buka bisa membaca datamu dengan login-mu. Jadi browser mau nama situs yang persis di jawabannya, dan juga `Access-Control-Allow-Credentials: true`. Itu pun, browser masih bisa menolak mengirim cookie ke situs lain",
       },
       {
-        title: "Pesaing",
+        title: "Script yang meminta harga-hargamu",
         question:
-          "API-mu cuma mengizinkan https://app.example membaca daftar harga. Seorang pesaing menulis script di server-nya sendiri yang memintanya tiap jam. Apa yang terjadi?",
+          "API-mu cuma memberi https://app.example izin untuk membaca daftar harga. Seorang pesaing menulis script yang meminta daftar itu setiap jam, dari server-nya sendiri. Apa yang terjadi?",
         options: [
-          "Mereka dapat harganya",
-          "Mereka kena error CORS",
-          "Mereka dapat 403, karena Origin-nya salah",
+          "Mereka mendapat harganya",
+          "Mereka mendapat error CORS",
+          "Mereka mendapat 403, karena Origin-nya salah",
         ],
-        why: "CORS itu aturan yang diikuti browser, untuk melindungi orang yang memakainya. Script membaca apa pun yang dia terima. Untuk menahan seseorang, server harus memeriksa siapa dia",
+        why: "CORS adalah pengecekan di browser, dan yang dilindungi adalah orang yang memakainya. Script di server bukan browser, jadi bisa membaca setiap jawaban yang datang. Kalau ada yang tidak boleh melihat harganya, API-mu harus mengecek siapa yang meminta, misalnya dengan login, dan menolak yang lain",
       },
     ],
   },
   "ask-first": {
-    title: "Boleh kirim ini?",
-    summary: "Jawab pertanyaan browser sebelum sebuah DELETE",
+    title: "Request preflight",
+    summary:
+      "Menjawab pertanyaan browser sebelum mengirim DELETE ke situs lain",
     blocks: [
       {
-        title: "Ketuk pintu dulu",
-        body: "Dari dulu formulir bisa mengirim hal sederhana ke situs lain, tapi tidak pernah `DELETE`, atau `POST` berisi JSON. Jadi sebelum sebuah halaman mengirim yang seperti itu ke situs lain, browser mengetuk dulu: request `OPTIONS` yang bertanya, situs ini boleh mengirim itu? Namanya preflight. Setelah dijawab boleh, baru request aslinya berangkat. Karena itu kadang kamu melihat satu request dua kali di Network.",
+        title: "Browser bertanya sebelum mengirim sebagian request",
+        body: "Link dan formulir dari dulu bisa mengirim request sederhana ke situs lain. Tapi formulir tidak bisa mengirim `DELETE`, atau `POST` berisi JSON, jadi server lama mungkin tidak siap menerimanya dari situs lain. Karena itu browser meminta izin dulu, dengan request-nya sendiri. Namanya preflight, dan method-nya `OPTIONS`.\n\nDi kode ini, halamannya mau mengirim `PUT`, dan browser menyebutnya di `Access-Control-Request-Method`. Server menjawab dengan situs dan method yang diizinkan, dan `204`, artinya tidak ada isinya.\n\nBaru setelah itu browser mengirim `PUT` yang asli. Kalau izinnya tidak ada, request itu tidak pernah dikirim. Itu sebabnya kadang ada dua request di Network untuk satu `fetch`.",
       },
       {
-        title: "Mengetuk atau tidak",
-        question: "Halamannya di app.example. Browser bertanya dulu tidak?",
+        title: "Kapan browser mengirim preflight",
+        question:
+          "Halamanmu ada di app.example. Apa yang dilakukan browser dengan masing-masing request ini?",
         groups: ["Tanya dulu", "Langsung kirim"],
         items: [
           {
-            text: "Menampilkan foto dari CDN di situs lain",
-            why: "Dari awal, halaman memang bisa menampilkan gambar dari mana saja",
+            text: "Halamannya menampilkan foto dari CDN di situs lain",
+            why: "Setiap halaman bisa menampilkan foto dari situs lain dengan tag img biasa, jadi tidak perlu izin",
           },
           {
-            text: "Mengirim POST berisi JSON ke api.app.example",
-            why: "Satu kata lagi di depan namanya saja sudah dihitung situs lain di sini, dan formulir tidak pernah bisa mengirim JSON",
+            text: "Halamannya mengirim POST berisi JSON ke api.app.example",
+            why: "Seluruh namanya harus sama, jadi di sini api.app.example dihitung sebagai situs lain. Dan formulir tidak bisa mengirim JSON",
           },
           {
-            text: "Mengirim DELETE ke app.example/orders/7",
-            why: "Memang DELETE, tapi ke situsnya sendiri. Tidak ada situs lain yang terlibat",
+            text: "Halamannya mengirim DELETE ke app.example/orders/7",
+            why: "Tujuannya situs halaman itu sendiri, jadi tidak perlu izin dari situs lain, apa pun method-nya",
           },
           {
-            text: "Memuat daftar dari api.example dengan GET biasa",
-            why: "Link apa pun bisa mengirim ini. Halamannya boleh membaca jawabannya atau tidak, itu soal lain",
+            text: "Halamannya memuat daftar dari api.example dengan GET biasa",
+            why: "Sebuah link bisa mengirim request yang sama. Browser baru mengecek belakangan apakah halamannya boleh membaca jawabannya",
           },
           {
-            text: "Memuat daftar dari api.example, dengan header Authorization",
-            why: "Cuma GET, tapi membawa header yang tidak bisa ditambahkan formulir atau link mana pun",
+            text: "Halamannya memuat daftar dari api.example dengan GET dan header Authorization",
+            why: "Link atau formulir tidak bisa menambahkan header ini, jadi server lain itu harus mengizinkannya, walaupun method-nya GET",
           },
         ],
-        hint: "Tujuannya situs lain? Dan bisakah link atau formulir zaman dulu mengirimnya juga?",
+        hint: "Apakah request-nya menuju situs lain? Dan bisakah link atau formulir biasa mengirimnya juga?",
       },
       {
-        title: "Ubah dan hapus",
+        title: "Izinkan PUT dan DELETE",
         prompt:
-          "Halaman di app.example mau mengubah pesanan dengan `PUT` dan menghapusnya dengan `DELETE`. Browser mengetuk sebelum masing-masing, dan ini jawaban API-nya. Tidak ada yang berubah. Tulis baris yang kurang, yang berlaku untuk dua-duanya",
+          "Sebuah halaman di app.example mau mengubah pesanan dengan `PUT` dan menghapusnya dengan `DELETE`. Browser mengirim preflight sebelum masing-masing. Di bawah ini jawaban API-nya, dan sekarang dua-duanya diblokir. Tambahkan satu header ke jawabannya, supaya kedua method itu diizinkan",
         hints: [
-          "Pertanyaannya menyebut sebuah situs dan sebuah method. Jawabannya cuma bilang sesuatu soal situsnya",
-          "Di langkah bacaan jawabannya punya satu baris lagi. Isinya boleh daftar, dipisah koma",
-          "Tulis Access-Control-Allow-Methods, titik dua, lalu PUT, DELETE",
+          "Browser bertanya soal situs dan soal method. Apa yang sudah disebut di jawabannya, dan apa yang kurang?",
+          "Di bacaan tadi, jawabannya punya satu header lebih banyak daripada ini. Nilainya boleh berupa daftar yang dipisahkan koma",
+          "Tulis Access-Control-Allow-Methods, titik dua, lalu kedua method dengan koma di antaranya",
         ],
       },
       {
-        title: "Jawaban utuh",
+        title: "Tulis jawaban preflight yang lengkap",
         prompt:
-          "Sekarang `POST` berisi JSON, dengan login di sebuah header, `Authorization`, bukan di cookie. Browser bertanya soal kedua header itu. Tulis jawaban API-nya secara utuh, mulai dari baris pertama. `Access-Control-Allow-Headers` menerima daftar, dan `POST` sendiri tidak butuh izin",
+          "Sekarang halamannya mengirim `POST` berisi JSON, dan login-nya ada di header `Authorization`. Browser bertanya apakah header itu dan `Content-Type` boleh dikirim. Tulis seluruh jawaban API-nya, mulai dari baris status. `Access-Control-Allow-Headers` bisa berisi daftar header. `POST` selalu diizinkan, jadi method-nya tidak perlu disebut",
         hints: [
-          "Jawaban butuh baris status, lalu izin untuk semua yang ditanyakan",
-          "Statusnya yang bilang beres dan tidak ada yang perlu dibaca. Lalu satu baris untuk situsnya, dan satu untuk kedua header",
-          "Mulai dengan HTTP/1.1 204 No Content. Lalu Access-Control-Allow-Origin dengan situsnya, dan Access-Control-Allow-Headers dengan Authorization, Content-Type",
+          "Jawaban diawali baris status. Setelah itu, izinkan semua yang ditanyakan browser",
+          "Pakai status yang artinya tidak ada isinya, seperti di bacaan tadi. Lalu kamu butuh satu header untuk situsnya, dan satu untuk dua header yang ditanyakan",
+          "Baris pertamanya HTTP/1.1 204 No Content. Lalu Access-Control-Allow-Origin dengan situsnya, lalu Access-Control-Allow-Headers dengan kedua nama dan koma",
         ],
       },
       {
-        title: "Dua kali lebih lambat",
+        title: "Buat preflight tidak makan banyak waktu",
         question:
-          "Halamanmu meminta JSON ke API di situs lain, dengan header Authorization. Tiap panggilan butuh 400 ms, padahal satu perjalanan cuma 200. Apa yang membuat panggilan berikutnya ke alamat yang sama lebih cepat?",
+          "Halamanmu meminta JSON ke API di situs lain, dengan header Authorization. Setiap panggilan butuh 400 ms, padahal satu perjalanan cuma 200 ms. Bagaimana caranya supaya panggilan berikutnya ke alamat yang sama lebih cepat?",
         options: [
-          "Izin dari API menyebut berlaku berapa lama, dengan Access-Control-Max-Age",
-          "Halamannya mengirim request OPTIONS itu sendiri, sedikit lebih awal",
-          "Halamannya tidak mengirim header Origin, jadi tidak ada yang diperiksa",
+          "API-nya menyebut berapa lama izinnya berlaku, dengan Access-Control-Max-Age",
+          "Halamannya sendiri yang mengirim request OPTIONS, sedikit lebih awal",
+          "Halamannya tidak mengirim header Origin, jadi tidak ada yang dicek",
         ],
-        why: "Separuh waktunya habis untuk mengetuk. Dengan max age, browser mengingat izinnya untuk sementara dan langsung masuk. Jawaban aslinya tetap butuh Access-Control-Allow-Origin sendiri. Cara lain: taruh API-nya di situs yang sama dengan halamannya, misalnya app.example/api. Dengan begitu tidak ada yang mengetuk",
+        why: "Ada dua perjalanan: 200 ms untuk preflight dan 200 ms untuk request yang asli. Dengan `Access-Control-Max-Age`, browser mengingat izinnya untuk sementara, jadi panggilan berikutnya cuma butuh 200 ms. Jawaban untuk request yang asli tetap butuh `Access-Control-Allow-Origin` sendiri. Kamu juga bisa menaruh API-nya di situs halaman itu, misalnya app.example/api. Dengan begitu tidak ada preflight sama sekali",
       },
     ],
   },
   "checkpoint-intermediate": {
-    title: "Toko yang lambat",
-    summary: "Buat sebuah toko cepat di negara lain, tanpa pesanan yang salah",
+    title: "Buat toko cepat dibuka di negara lain",
+    summary:
+      "Memilih header yang tepat untuk setiap halaman, dan mengirim pesanan yang tidak pernah dibuat dua kali",
     blocks: [
       {
-        title: "Dari Frankfurt ke Jakarta",
-        body: "Toko kue Sari laris. Dia pindah ke Jakarta dan sekarang berjualan di sana juga, tapi server-nya masih di Frankfurt. Di tengahnya ada CDN, tapi perintah yang dia terima salah semua: simpan pesanan orang selama sejam, dan jangan simpan foto. Halamannya merayap, dan minggu lalu ada yang bayar dua kali. Periksa jawaban server-nya satu per satu.",
+        title: "Yang salah di toko Sari",
+        body: "Sari sudah pindah ke Jakarta dan sekarang menjual kuenya di sana, tapi server tokonya masih di Frankfurt. Di Jakarta ada CDN, tapi pengaturannya salah. Pesanan milik orang disimpan selama sejam, dan foto-fotonya malah tidak disimpan sama sekali.\n\nJadi halamannya lambat, dan minggu lalu seorang pelanggan melihat pesanan orang lain. Pelanggan lain membayar dua kali untuk satu kue.\n\nKamu akan memperbaikinya. Pertama kamu menulis header untuk foto, daftar harga, dan halaman pesanan. Lalu kamu menulis kode yang mengirim pesanan, dan mengizinkan aplikasi baru memakai server-nya. Terakhir, kamu menjelaskan ke Sari apa yang dilihat pelanggannya setelah ada perubahan.",
       },
       {
-        title: "Foto-fotonya",
+        title: "Simpan foto selama mungkin",
         prompt:
-          "Tiap foto dapat nama baru kalau berubah, misalnya `/lemon.4f2c.jpg`. Tulis barisnya, supaya pelanggan pertama di Jakarta mengambilnya untuk seluruh kota, dan tidak ada yang memintanya dua kali tahun ini",
+          "Kalau sebuah foto berubah, namanya juga baru, misalnya `/lemon.4f2c.jpg`. Tulis header untuk sebuah foto, supaya CDN menyimpan salinan untuk semua orang di Jakarta, dan browser yang sudah punya fotonya tidak memintanya lagi selama setahun. Setahun itu 31536000 detik",
         hints: [
-          "Isi di alamat ini tidak pernah berubah, dan sama untuk semua orang",
-          "Satu header bisa bicara ke browser dan CDN sekaligus",
-          "Cache-Control dengan max-age setahun, yaitu 31536000 detik",
+          "Foto di alamat ini tidak pernah berubah, dan sama untuk setiap pengunjung",
+          "Ada satu nilai yang berlaku untuk browser dan CDN sekaligus",
+          "Pakai Cache-Control dengan max-age setahun dalam detik",
         ],
       },
       {
-        title: "Daftar harga",
+        title: "Simpan daftar harga selama semenit",
         prompt:
-          "Daftar harganya sama untuk semua orang. Harga boleh telat semenit, tidak lebih. CDN yang harus kerja, jadi Frankfurt paling banyak dapat satu pertanyaan per menit, dan browser harus bertanya ke CDN tiap kali",
+          "Daftar harganya sama untuk semua orang, dan harga boleh terlambat paling lama semenit. Tulis header-nya, supaya CDN memakai salinannya selama semenit, dan browser bertanya ke CDN setiap kali. Dengan begitu Frankfurt paling banyak mendapat satu request per menit",
         hints: [
-          "CDN dan browser butuh dua waktu yang beda",
-          "Ada satu kata yang cuma untuk CDN. Untuk browser, bilang kalau salinan tidak pernah berlaku tanpa bertanya",
-          "Cache-Control dengan s-maxage=60 dan max-age=0, dipisah koma",
+          "CDN dan browser butuh waktu yang berbeda di sini",
+          "Ada nilai yang cuma berlaku untuk CDN. Browser juga butuh nilai, yang membuat salinannya langsung kedaluwarsa",
+          "Pakai Cache-Control dengan s-maxage semenit, koma, lalu max-age 0",
         ],
       },
       {
-        title: "Pesananku",
+        title: "Jaga pesanan orang tetap pribadi",
         prompt:
-          "Halaman ini mendaftar pesanan siapa pun yang sedang login, dan minggu lalu CDN menampilkan milik orang lain. Ukurannya 60 KB dan jarang berubah, tapi harus selalu benar. Tulis barisnya, supaya cuma browser pelanggan itu sendiri yang menyimpannya, dan selalu bertanya dulu",
+          "Halaman ini menampilkan pesanan pelanggan yang sedang login. Ukurannya 60 KB dan jarang berubah, tapi harus selalu benar. Tulis header-nya, supaya cuma browser pelanggan itu sendiri yang menyimpan salinan, dan selalu bertanya ke server sebelum memakai salinannya",
         hints: [
-          "Dua pertanyaan, satu baris: siapa yang boleh menyimpan, dan bolehkah dia memakainya tanpa bertanya?",
-          "Satu kata menahan CDN. Kata satunya membuat browser memeriksa salinannya, seperti untuk menu yang tidak boleh ketinggalan",
-          "Cache-Control dengan private dan no-cache, dipisah koma",
+          "Header-nya harus menjawab dua pertanyaan: siapa yang boleh menyimpan salinan, dan bolehkah dipakai tanpa bertanya?",
+          "Satu nilai mencegah halamannya disimpan di CDN. Yang satu lagi membuat browser bertanya dulu, seperti untuk menu yang tidak boleh lama",
+          "Pakai Cache-Control dengan private, koma, lalu no-cache",
         ],
       },
       {
-        title: "Pesanan yang hilang",
+        title: "Kirim pesanan yang tidak bisa dibuat dua kali",
         prompt:
-          "Tulis isi `order`. Dia mengirim `cake` sebagai JSON ke `/orders`, dengan header `Idempotency-Key`, karena server Sari mengenalnya. Kalau tidak ada yang menjawab, dia mencoba sekali lagi. Dia mengembalikan `Ordered`, atau `Try again later` kalau jawaban terakhirnya tidak ok atau tidak datang",
+          "Tulis isi `order`. Function ini mengirim `cake` sebagai JSON ke `/orders`, dengan key unik di header `Idempotency-Key`. Kalau tidak ada jawaban, pesanan yang sama dikirim sekali lagi. Hasilnya `Ordered` kalau response-nya ok. Kalau response-nya tidak ok, atau yang kedua kali juga tidak dijawab, hasilnya `Try again later`",
         cases: [
-          "server-nya rusak",
-          "dua-duanya tidak ada yang menjawab",
-          "ada yang memesan kue yang sama dua kali",
-          "langsung berhasil di percobaan pertama",
+          "server menjawab dengan error",
+          "dua kali tidak ada jawaban",
+          "ada yang sengaja memesan kue yang sama dua kali",
+          "percobaan pertama berhasil",
         ],
         hints: [
-          "Ada dua hal beda yang bisa salah: tidak ada jawaban, dan jawaban yang buruk. Percobaan kedua di sini cuma untuk yang pertama",
-          "Buat key-nya sekali, sebelum percobaan pertama. Taruh pengirimannya di function kecil, supaya percobaan kedua request-nya sama",
-          "Coba kirim, tangkap, lalu kirim lagi dengan key yang sama. Kalau itu juga gagal, kembalikan Try again later. Kalau ada response, lihat ok",
+          "Tidak ada jawaban dan jawaban yang buruk itu dua masalah berbeda. Untuk yang mana pesanannya dikirim lagi?",
+          "Buat key-nya sekali, sebelum percobaan pertama. Kalau fetch-nya kamu taruh di function kecil, percobaan kedua mengirim request yang persis sama",
+          "Coba kirim, dan kirim lagi di dalam catch. Beri try kedua di sekeliling semuanya, untuk kalau dua kali gagal. Kalau sudah ada response, lihat ok-nya",
         ],
       },
       {
-        title: "Aplikasi baru",
+        title: "Izinkan aplikasi baru mengirim pesanan",
         prompt:
-          "Aplikasi baru Sari di https://app.sari.example juga mengirim pesanan ke server-nya, sebagai JSON dan dengan key. Browser mengetuk dulu. Tulis jawaban server-nya secara utuh, untuk aplikasi itu dan tidak untuk yang lain",
+          "Sari punya aplikasi baru di https://app.sari.example. Aplikasi itu juga mengirim pesanan ke server-nya, sebagai JSON dan dengan key, jadi browser mengirim preflight dulu. Tulis seluruh jawaban server-nya, mulai dari baris status. Cuma aplikasi ini yang boleh mengirim pesanan",
         hints: [
-          "Izinkan apa yang ditanyakan, untuk yang bertanya",
-          "Baris status tanpa isi, satu baris untuk situsnya, dan satu baris untuk header-nya",
-          "204, lalu Access-Control-Allow-Origin dengan alamat aplikasinya, lalu Access-Control-Allow-Headers dengan kedua header",
+          "Lihat apa yang diminta browser, dan izinkan persis itu untuk situs ini",
+          "Kamu butuh baris status untuk jawaban tanpa isi, satu header untuk situsnya, dan satu header untuk dua header yang ditanyakan",
+          "Mulai dengan 204. Lalu sebut aplikasinya di Access-Control-Allow-Origin, dan kedua header di Access-Control-Allow-Headers",
         ],
       },
       {
-        title: "Jam dua belas siang",
+        title: "Jelaskan yang dilihat pelanggan setelah ada perubahan",
         question:
-          "Jam dua belas siang Sari mengganti harga kue lemon dan fotonya. Dia bertanya: siapa yang masih melihat harga lama, dan berapa lama? Kenapa tidak ada yang tersangkut di foto lama, padahal foto disimpan setahun? Dan sekarang, bisakah pelanggan melihat pesanan orang lain? Jawab dengan yang baru saja kamu atur.",
+          "Jam 12 siang, Sari mengganti harga kue lemon dan fotonya. Sari bertanya tiga hal. Siapa yang masih melihat harga lama, dan berapa lama? Kenapa tidak ada yang terus melihat foto lama, padahal foto disimpan setahun? Dan apakah pelanggan masih bisa melihat pesanan orang lain? Jawab dengan header yang baru saja kamu tulis.",
         sample:
-          "Setelah semenit tidak ada lagi yang melihat harga lama. CDN di Jakarta menyimpan daftarnya 60 detik, dan browser bertanya ke situ tiap kali. Foto barunya punya nama baru. Halaman harga menunjuk ke nama itu, dan belum ada yang punya salinannya, jadi semua orang mengunduhnya sekali. Yang lama mungkin masih tergeletak setahun, tapi tidak ada halaman yang memintanya. Dan pesanan sekarang private: CDN tidak boleh menyimpannya, jadi dia tidak bisa memberikan pesananmu ke orang lain. Cuma browser-mu sendiri yang punya salinannya, dan dia bertanya dulu ke server tiap kali sebelum menampilkannya.",
+          "Harga lamanya hilang paling lama setelah semenit. CDN di Jakarta memakai salinan daftar itu selama 60 detik, dan browser bertanya ke CDN setiap kali. Foto barunya punya nama baru, dan halamannya memakai nama itu. Belum ada yang punya salinannya, jadi setiap browser meminta foto yang baru. Yang lama bisa tersimpan di browser selama setahun, tapi tidak ada halaman yang memakainya lagi. Dan sekarang pelanggan tidak bisa melihat pesanan orang lain. Halaman itu private, jadi CDN tidak menyimpannya dan tidak bisa memberikannya ke orang lain. Cuma browser pelanggan itu sendiri yang punya salinannya, dan browser itu selalu bertanya ke server sebelum menampilkannya.",
       },
     ],
   },

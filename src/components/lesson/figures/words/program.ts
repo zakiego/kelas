@@ -2,11 +2,11 @@
 const en = {
   links: {
     captions: [
-      "Ana has a note. It isn't the house, it only leads there",
-      "b = a: Budi copies her note. Two notes now, but still one house",
-      "Budi paints the door. Ana follows her own note and finds it blue",
-      "b = { ...a }: a second house that looks the same, and Budi's note leads there",
-      "He paints his door red, and hers stays blue",
+      "The house is the object. Ana's note a isn't the house, it only says where the house is",
+      "b = a: Budi copies the note. Now there are two notes, but still only one house",
+      'b.door = "blue": Budi paints the door. Ana\'s note leads to the same house, so she finds the door blue too',
+      "b = { ...a }: now the house itself is copied. Budi's note leads to house 6, and Ana's still leads to house 5",
+      "Budi paints the door of his house red. That's another house, so Ana's door stays blue",
     ],
     actions: [
       "Copy the note",
@@ -24,11 +24,11 @@ const en = {
   },
   backpack: {
     captions: [
-      "Inside makeCounter, a function is made right next to count",
-      "makeCounter is done and closes. The function leaves, with count in its backpack",
-      "Ana calls front(). It looks in its own backpack and says 1",
-      "She calls again. It still remembers, and says 2",
-      "Call makeCounter again and another one leaves, with a count of its own",
+      "Ana calls makeCounter. Inside it, the variable count is made, and a function that uses it",
+      "makeCounter is done and returns the function. The function is called front now, and it keeps count, which is still 0",
+      "front() adds 1 to the count it keeps, and returns 1",
+      "The second call uses the same count. It was 1, so now it's 2",
+      "Calling makeCounter again gives a second function, back. It has its own count, which starts at 0. The count of front is still 2",
     ],
     actions: [
       "Finish makeCounter",
@@ -46,13 +46,18 @@ const en = {
   },
   ticket: {
     captions: [
-      "Ana orders. That's loadOrder(7)",
-      "Right away she gets a ticket, not her food. That's the promise",
-      "She doesn't stand there waiting. She goes on with something else",
-      "Her number comes up and the food is here. That's when .then runs",
-      "On another day, order 8 goes wrong: no food. Then .catch runs",
+      "Ana orders food at the counter. In code, that's calling loadOrder(7)",
+      "She gets a ticket with a number right away, while the food is still cooking. The ticket is the promise",
+      "She doesn't have to stand there and wait. Your code also goes on with the next line",
+      "Her number is on the board, and she gets her food. In code, the function in .then runs now and gets the order",
+      "On another day, order 8 goes wrong and there's no food. In code, the function in .catch runs now and gets the error",
     ],
-    actions: ["Order", "Go on", "Wait for the number", "See one go wrong"],
+    actions: [
+      "Order",
+      "Go on",
+      "Wait for the number",
+      "See an order that fails",
+    ],
     alt: [
       "Ana stands at a food stall with a cook. The number board is empty",
       "Ana holds a ticket with the number 7. A pot is on the stove",
@@ -66,11 +71,11 @@ const en = {
 const id: typeof en = {
   links: {
     captions: [
-      "Ana punya catatan. Itu bukan rumahnya, cuma jalan ke sana",
+      "Rumahnya adalah object. Catatan a milik Ana bukan rumahnya, cuma menunjukkan di mana rumah itu",
       "b = a: Budi menyalin catatannya. Sekarang ada dua catatan, tapi rumahnya tetap satu",
-      "Budi mengecat pintunya. Ana datang lewat catatannya sendiri, dan pintunya sudah biru",
-      "b = { ...a }: ada rumah kedua yang mirip, dan catatan Budi menuju ke sana",
-      "Dia mengecat pintunya jadi merah, dan pintu Ana tetap biru",
+      'b.door = "blue": Budi mengecat pintunya. Catatan Ana menuju rumah yang sama, jadi dia juga melihat pintu biru',
+      "b = { ...a }: sekarang rumahnya yang disalin. Catatan Budi menuju rumah 6, catatan Ana tetap ke rumah 5",
+      "Budi mengecat pintu rumahnya jadi merah. Itu rumah yang lain, jadi pintu Ana tetap biru",
     ],
     actions: [
       "Salin catatannya",
@@ -88,11 +93,11 @@ const id: typeof en = {
   },
   backpack: {
     captions: [
-      "Di dalam makeCounter, sebuah function dibuat persis di sebelah count",
-      "makeCounter selesai dan tutup. Function-nya pergi, membawa count di ranselnya",
-      "Ana memanggil front(). Dia melihat ranselnya sendiri, dan menjawab 1",
-      "Ana memanggil lagi. Dia masih ingat, dan menjawab 2",
-      "Panggil makeCounter lagi, dan ada function lain yang pergi dengan count miliknya sendiri",
+      "Ana memanggil makeCounter. Di dalamnya dibuat variabel count, dan sebuah function yang memakainya",
+      "makeCounter selesai dan mengembalikan function itu. Namanya sekarang front, dan function ini menyimpan count, yang isinya masih 0",
+      "front() menambah count yang disimpannya dengan 1, lalu mengembalikan 1",
+      "Panggilan kedua memakai count yang sama. Isinya tadi 1, jadi sekarang 2",
+      "Kalau makeCounter dipanggil lagi, ada function kedua, yaitu back. Function itu punya count sendiri, yang mulai dari 0. count milik front tetap 2",
     ],
     actions: [
       "Selesaikan makeCounter",
@@ -110,13 +115,18 @@ const id: typeof en = {
   },
   ticket: {
     captions: [
-      "Ana memesan. Itu loadOrder(7)",
-      "Dia langsung dapat struk bernomor, bukan makanannya. Itu promise-nya",
-      "Dia tidak diam menunggu di situ. Dia lanjut melakukan hal lain",
-      "Nomornya muncul dan makanannya siap. Saat itulah .then jalan",
-      "Di hari lain, pesanan 8 gagal: makanannya tidak ada. Kalau begitu .catch yang jalan",
+      "Ana memesan makanan di warung. Di kode, itu memanggil loadOrder(7)",
+      "Dia langsung dapat struk bernomor, padahal makanannya masih dimasak. Struk itu adalah promise-nya",
+      "Dia tidak harus berdiri menunggu di situ. Kodemu juga lanjut ke baris berikutnya",
+      "Nomornya muncul di papan, dan dia menerima makanannya. Di kode, sekarang function di .then jalan dan menerima pesanannya",
+      "Di hari lain, pesanan 8 gagal dan makanannya tidak ada. Di kode, sekarang function di .catch jalan dan menerima error-nya",
     ],
-    actions: ["Pesan", "Lanjut dulu", "Tunggu nomornya", "Lihat yang gagal"],
+    actions: [
+      "Pesan",
+      "Lanjut dulu",
+      "Tunggu nomornya",
+      "Lihat pesanan yang gagal",
+    ],
     alt: [
       "Ana berdiri di depan warung makan yang ada juru masaknya. Papan nomornya kosong",
       "Ana memegang struk bernomor 7. Ada panci di atas kompor",

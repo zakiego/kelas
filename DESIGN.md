@@ -4,7 +4,7 @@
 
 Kelas is in English and Indonesian. The English text is written in the lesson files and `src/i18n/en.ts`, the Indonesian in `src/i18n/id/`. How to add a path in both is in README.md.
 
-Indonesian voice: a friend explaining to a beginner. Casual words (cuma, kalau, gampang, soal), always "kamu", always "tidak" (not "nggak" or "tak"). Say the idea again in Indonesian, don't translate word for word, and swap an analogy that doesn't land: the coat check became penitipan barang, the smoothie jus. When a figure acts out an analogy, both languages use that one. Headlines and buttons are one phrase with no full stop, and there are no long dashes. Security claims in the auth and JWT paths have to mean exactly the same in both.
+Indonesian voice: a good teacher explaining to a beginner, relaxed and clear. Casual words (cuma, kalau, gampang, soal), always "kamu", always "tidak" (not "nggak" or "tak"). Say the idea again in Indonesian, don't translate word for word, and swap an analogy that doesn't land: the coat check became penitipan barang, the smoothie jus. When a figure acts out an analogy, both languages use that one. Headlines and buttons are one phrase with no full stop, and there are no long dashes. Security claims in the auth and JWT paths have to mean exactly the same in both.
 
 Glossary, the same in every path:
 
@@ -122,6 +122,8 @@ Glossary, the same in every path:
 | round (of a loop) | putaran |
 | look (at one item) | kali lihat |
 | sorted | terurut, diurutkan |
+| nested loop, binary search | nested loop, binary search |
+| to skip (half of a list) | mengabaikan, never melewati: that's also to go past each one |
 | print (a hash as a fingerprint) | sidik jari |
 | lock (what protects an account) | pengaman, because kunci is also the key |
 | reset link, spare key | link reset, kunci cadangan |
@@ -355,6 +357,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Once all are right, every card shows its reason. A reason never names a group, because with three groups a wrong card still has to be thought about.
   - Someone who opens a checkpoint before its lessons only ever gets the count, and the reasons once it's passed.
   - Unfinished sorts follow the rules under unfinished answers: the cards and the tries come back after a refresh, before the first paint, and the last result doesn't. A review starts with an empty table.
+  - 2026-12-28, cards can be dragged. Zaki, about "What does a longer list do": "this should be dragable". How it works is the agent's pick, not Zaki's. Every card has a grip, and any card can go to any group, not only the raised one. A group is its whole column while something is dragged. A strip above the bar takes a card out of its group again, and anywhere else brings it back. Pressing a group and the keyboard work as before.
+  - On a touch screen up and down is scrolling, so a card is picked up by its grip, sideways, or after holding it for a moment. Rows still never move, and the page doesn't scroll by itself after a drop. `src/hooks/use-drag.ts` does the dragging, for any step that needs it.
   - All 158 typed steps were read once for the same problem. Three more were a choice in disguise and became sorting steps: what a bad script can copy (`auth/http-only`), the audit at the end of `auth/pick`, and the house that had to be copied into an array (`machine-learning/features-and-labels`). Each has cards where the obvious word points to the wrong group.
   - The rest stays typed, because there the code is the lesson. That goes for steps that end in a word too, like 401 or 403, "refresh" or "log in", and "turn up": the learner writes the check a real server or model runs, and later steps use it. Finding the knob and the learning rate stays typed because the chart answers every try.
   - Ask AI may talk about the idea, but never says where a card goes and doesn't answer "is this one right?" either.
@@ -758,6 +762,30 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The line in a Python error is the line on screen, so given code that ends in an empty line isn't counted.
   - Under what the browser says about broken JavaScript there's a sentence about the likely mistake, with the learner's own line. "Unexpected token ')'" alone made a reader distrust a bracket that was fine. What the browser says stays, because they'll meet it outside Kelas.
   - The sentence only says what's certain from the code. No guess is better than a wrong one. The rules are in `js-slips.ts`, and `check:runner` runs them over every solution to see that they say nothing there.
+- 2026-12-28, lesson text explains: every text a learner reads says the idea directly, with its real name, and then shows it with real values. Zaki: "Setelah gue baca banyak teks, kayaknya teks penjelasan masih ai slop, perlu better writing as materi. Karena banyak teks itu teks untuk hero landing page yang puitis. Sementara untuk materi kamu perlu menjelaskan, bukan puitis", with a screenshot of "A floor for every photo" in Algorithms Basic. The rest of this entry is the agent's pick, not Zaki's.
+  - The old rules asked for it: open with an analogy from daily life, in 65 words at most. So the picture came instead of the explanation, and short clever sentences were the only way to fit. This changes the 2026-12-05 entries about analogies. The drawn scenes stay, and they still move one step per tap, but the explanation comes first and says what each part of the drawing stands for.
+  - A reading step has up to 130 words, in paragraphs of up to 65. The rewritten level needed 99 to 125 in English and 84 to 109 in Indonesian, in two or three paragraphs. On a phone that's about one screen of text.
+  - Titles say what you'll find out or do, and never need the lesson to be understood. Captions, prompts, hints and the reason after an answer follow the same rule.
+  - The rules and a before and after are in docs/AUTHORING.md under Explain it. Fresh readers check it: they get only the text and have to explain the idea back.
+- 2026-12-28, tables in lessons: a comparison in a lesson is a real table. Zaki: "create table project", with a screenshot of numbers lined up with spaces in a code box, which the orchestrator thread read as "create a proper table". The rest of this entry is the agent's pick, not Zaki's.
+  - It reads like the text around it: the same type, words that wrap, a quiet line between rows and a caption above it. `RowsTable` stays for rows from a database, because there code type and one line per row are right.
+  - Columns of numbers go to the right. The first column names the rows, for screen readers too. Up to four columns fit at 320px, and a wider one scrolls inside its own frame.
+  - Terminals, headers, logs and files stay in a code box, because that's what they look like at work.
+- 2026-12-29, be the computer: a step where code runs line by line and the learner says what a value is now. Zaki asked for more ways to take part ("Kita perlu bikin kelas lebih interaktif deh") and picked this one and putting things in order out of five ideas ("Pilih 2 teratas"). The rest of this entry is the agent's pick, not Zaki's.
+  - The program runs by itself and only stops at the lines somebody can get wrong. Pressing a button for every line would be busy work, and asking at every line too.
+  - The question opens right under the line, not in a form below the code. So a wrong idea shows at the line it's about, and on a phone the line, the field and the keyboard fit on one screen.
+  - Every value has a box with its own color, and the question has the same color. Old values stay in the box, crossed out, like on paper. A value that doesn't exist yet, or not anymore, is a box with a dashed edge.
+  - A small computer walks from line to line. It's the learner's own part, so it's happy when the value is right.
+  - A wrong value says what the line did, never the value. After two, they can ask for it. The line stays marked in red until the end, also for a value they asked for, because those are the lines to look at again.
+  - Quotes and spaces don't count, because the idea is the value and not how to write it. After a right one the box shows how the language writes it.
+  - The values come from a real run that's saved with the lessons, so a trace works before Python or Go is downloaded.
+- 2026-12-29, put it in order: a step where the learner puts events or lines of code in order and then runs them. Zaki picked it together with being the computer ("Pilih 2 teratas"). The rest of this entry is the agent's pick, not Zaki's.
+  - It's one list that's already full, not an empty list next to a pile of cards. On a phone everything fits in one column, and moving a card is one short drag.
+  - A run follows the line from the top and puts a check at every card that works. It stops at the first one that comes too early, and that card opens and says what happens then. Marking all wrong cards at once would show the answer.
+  - Orders that are equally right all pass. For code it's what the program prints that counts, and for Git the commands really run.
+  - When more than one party is involved, each has a color and a side, so a login reads like a conversation between two sites.
+  - Pieces that don't belong go under a line, "Not needed". Using one shows why it's a mistake.
+  - Cards are dragged like in a sorting step. Pressing one raises it and shows two arrows, and the up and down keys do the same.
 - 2026-12-29, dark mode: Kelas has a light and a dark look. Zaki: "Add dark mode". That's the whole request, so the rest of this entry is the agents' pick, not Zaki's.
   - Three choices: Device (the default), Light and Dark. Everybody with a dark phone or laptop gets dark without doing anything.
   - The control is three small pages, drawn the way they'll look, with a check on the picked one. Code size is a slider and language is two words, so each of the three settings still has its own kind of control. It has no label, because the pictures say what it is.

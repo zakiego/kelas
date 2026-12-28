@@ -5,6 +5,7 @@ import { htmlIntermediate } from "./html-intermediate"
 export const html = definePath({
   slug: "html",
   title: "HTML and CSS",
-  summary: "Build pages that work for everyone, on every screen",
+  summary:
+    "Build and style pages that also work on a phone, with a keyboard and with a screen reader",
   levels: [htmlBasic, htmlIntermediate],
 })
