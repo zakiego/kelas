@@ -14,8 +14,10 @@ export function jsSlipText(t: Ui, { key, args }: JsSlip) {
   return say(...args)
 }
 
-const slip = <K extends keyof Slips>(key: K, ...args: Parameters<Slips[K]>) =>
-  ({ key, args }) as JsSlip
+const slip = <TKey extends keyof Slips>(
+  key: TKey,
+  ...args: Parameters<Slips[TKey]>
+) => ({ key, args }) as JsSlip
 
 type Text = { quote: string; from: number; to: number; closed: boolean }
 
