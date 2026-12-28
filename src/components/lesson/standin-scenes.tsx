@@ -40,6 +40,33 @@ const Lines = () => (
   />
 )
 
+// Says that this step is another run, not the next moment.
+const Again = () => (
+  <>
+    <rect
+      x={-38}
+      y={-14}
+      width={76}
+      height={27}
+      rx={4}
+      fill={tone.yellow}
+      stroke={tone.dark}
+      strokeWidth={2.2}
+    />
+    <path
+      d="M-20-4A8 8 0 1 0-18 5M-20-9V-3H-26"
+      fill="none"
+      stroke={tone.dark}
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Label at={[10, 5]} size={14} fill={tone.dark} mono>
+      run 2
+    </Label>
+  </>
+)
+
 // --- Signed: he leaves before the truck is across ---
 
 function SignedScene({ at, wide }: SceneProps) {
@@ -51,9 +78,9 @@ function SignedScene({ at, wide }: SceneProps) {
   const half: Point = [left + step * (wide ? 1.4 : 1.7), deck]
   const stuck: Point = [middle(place) + (wide ? 16 : 8), deck + 18]
   // He signs, goes home, and is back for the second try.
-  const man: Point = [wide ? 520 : 262, deck]
-  const home: Point = [wide ? 622 : 304, deck]
-  const board: Point = wide ? [580, deck - 64] : [160, deck - 116]
+  const man: Point = [wide ? 492 : 262, deck]
+  const home: Point = [wide ? 612 : 302, deck]
+  const board: Point = wide ? [550, deck - 64] : [160, deck - 116]
   const signed = at === 1 || at === 2
 
   return (
@@ -100,6 +127,10 @@ function SignedScene({ at, wide }: SceneProps) {
         ease="pop"
       >
         <Badge ok={false} />
+      </Move>
+      {/* A second try, or it looks like he came back. */}
+      <Move to={wide ? [54, 30] : [44, 24]} show={at === 3}>
+        <Again />
       </Move>
       <Move to={[man[0] - (wide ? 0 : 8), deck - 112]} show={at === 3}>
         <Says w={62}>await</Says>
@@ -326,7 +357,7 @@ function HandsScene({ at, wide }: SceneProps) {
   const { deck, left } = place
   const r = wide ? 34 : 31
   const tower: Point = wide ? [66, deck - 96] : [287, deck - 114]
-  const gate: Point = [left - (wide ? 12 : 8), deck]
+  const gate: Point = [left - (wide ? 20 : 14), deck]
   // Noon, one minute to six, six, and noon again.
   const minutes = [720, 1079, 1080, 1440][at]
   const time = ["12:00", "17:59", "18:00", "12:00"][at]
@@ -539,7 +570,7 @@ const Crate = () => (
 )
 
 const Broom = () => (
-  <g transform="rotate(18)">
+  <g transform="rotate(-18) scale(0.86)">
     <path
       d="M0-34V24"
       stroke={tone.beam}
@@ -566,12 +597,15 @@ function CrateScene({ at, wide }: SceneProps) {
   const alone = at === 2
   const swept = at === 3
   // On the deck after the first truck, in the river once she's been there.
-  const crate: Point = swept ? [right - (wide ? 56 : 36), h - 18] : [mid, deck]
+  const crate: Point = swept ? [left + (wide ? 74 : 44), h - 18] : [mid, deck]
 
   return (
     <>
       <Canyon {...place} />
       <Bridge at={place} />
+      <Move to={wide ? [54, 30] : [44, 24]} show={alone}>
+        <Again />
+      </Move>
       <Move to={over} show={!alone}>
         <Truck load="1" small={!wide} color={tone.red} />
       </Move>
@@ -582,7 +616,7 @@ function CrateScene({ at, wide }: SceneProps) {
             : alone
               ? [mid - 6, deck]
               : swept
-                ? [left + (wide ? 42 : 30), deck]
+                ? [mid + (wide ? 30 : 16), deck]
                 : waits
         }
         ms={900}
@@ -599,18 +633,18 @@ function CrateScene({ at, wide }: SceneProps) {
       >
         <Crate />
       </Move>
-      <Move to={[wide ? right - 34 : right - 24, deck]} show={swept}>
+      <Move to={[wide ? left + 24 : left + 8, deck]} show={swept}>
         <Person
           look={ANA}
-          eyes={-1}
+          eyes={1}
           mood="happy"
-          left={34}
-          inLeft={<Broom />}
+          right={-34}
+          inRight={<Broom />}
         />
       </Move>
       <Move
         to={[
-          crash ? stop[0] + 20 : swept ? left + (wide ? 42 : 30) : mid - 6,
+          crash ? stop[0] + 20 : swept ? mid + (wide ? 30 : 16) : mid - 6,
           deck - (wide ? 76 : 72),
         ]}
         show={at > 0}

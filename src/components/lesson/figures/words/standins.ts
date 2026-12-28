@@ -12,7 +12,7 @@ const en = {
       "A truck stands in front of a bridge. On the other side an inspector stands next to an empty list",
       "The truck is on the first part of the bridge. The inspector looks happy, and the list has a green check mark",
       "The inspector walks away. Behind him the truck hangs in a hole in the bridge, and the list still has a green check mark",
-      "The inspector is still there and says await. He sees the truck in the hole, and the list has a red cross",
+      "A sign says run 2. The inspector is still there and says await. He sees the truck in the hole, and the list has a red cross",
     ],
   },
   cardboard: {
@@ -75,7 +75,7 @@ const en = {
     alt: [
       "A red truck with a 1 is across the bridge, with a green check mark. A crate lies on the bridge, and a blue truck with a 2 waits",
       "Truck 2 stands on the bridge right behind the crate, under a red cross",
-      "Truck 2 is on an empty bridge, under a green check mark. Truck 1 isn't there",
+      "A sign says run 2. Truck 2 is on an empty bridge, under a green check mark. Truck 1 isn't there",
       "Ana stands on the bridge with a broom, and the crate is in the river. Both trucks have a green check mark",
     ],
   },
@@ -94,7 +94,7 @@ const id: typeof en = {
       "Truk berdiri di depan jembatan. Di seberang ada pengawas di sebelah daftar yang masih kosong",
       "Truknya ada di bagian awal jembatan. Pengawasnya senang, dan daftarnya sudah dapat centang hijau",
       "Pengawasnya berjalan pergi. Di belakangnya truk tersangkut di lubang jembatan, dan daftarnya tetap bercentang hijau",
-      "Pengawasnya masih di situ dan bilang await. Dia melihat truk di dalam lubang, dan daftarnya dapat silang merah",
+      "Ada tanda run 2. Pengawasnya masih di situ dan bilang await. Dia melihat truk di dalam lubang, dan daftarnya dapat silang merah",
     ],
   },
   cardboard: {
@@ -157,7 +157,7 @@ const id: typeof en = {
     alt: [
       "Truk merah bernomor 1 sudah di seberang, dengan centang hijau. Ada peti di jembatan, dan truk biru bernomor 2 menunggu",
       "Truk 2 berhenti di jembatan tepat di belakang peti, di bawah silang merah",
-      "Truk 2 ada di jembatan yang kosong, di bawah centang hijau. Truk 1 tidak ada",
+      "Ada tanda run 2. Truk 2 ada di jembatan yang kosong, di bawah centang hijau. Truk 1 tidak ada",
       "Ana berdiri di jembatan membawa sapu, dan petinya ada di sungai. Kedua truk dapat centang hijau",
     ],
   },
