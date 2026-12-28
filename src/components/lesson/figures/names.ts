@@ -10,9 +10,13 @@ export const FIGURES = {
   auth: ["storage", "steal", "http-only", "csrf", "refresh"],
   passwords: ["same-print", "salted", "slow-lock", "spare-key"],
   oauth: ["guest-key", "round-trip", "half-ticket", "own-finger"],
+  passkeys: ["stamp", "fresh-number", "other-name"],
   program: ["links", "backpack", "ticket"],
   engine: ["one-cook", "notes", "play", "balloons", "late-answer"],
+  testing: ["truck", "lamp", "limit", "planks", "rebuild"],
   python: ["hallway"],
+  studio: ["notebook", "snapshot", "name-tags"],
+  "studio-app": ["cord", "late", "radio"],
   snakes: ["two-tags", "mold", "squeeze"],
   typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
@@ -51,6 +55,7 @@ export const FIGURES = {
   ],
   shop: ["photos", "price-stamp"],
   steps: ["pots", "floors", "guard", "halves", "shafts"],
+  pages: ["mobile", "market", "twins", "wall"],
   shapes: ["brackets", "line", "rooms", "door", "rounds", "rings"],
 } as const
 

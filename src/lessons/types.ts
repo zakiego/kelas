@@ -105,7 +105,20 @@ export type WriteBlock = WriteStep &
     lang: Exclude<WriteLang, "html">
     // What it prints. In an sql step these are the rows, as a table in text:
     // "title | price\nDune | 12".
+    // Leave it empty in a step with `tests`.
     expected: string
+    // A js step with tests, that imports from "vitest" (see src/lib/test-lite.ts). With
+    // "mine" the learner writes them, in `file`, for the code in `files`. With "given"
+    // they write the code in `file`, and the tests are the file in `files` that ends with
+    // .test.js. Each of the `cases` has other tests then.
+    tests?: "mine" | "given"
+    // The code on screen has the bug, so the learner's tests have to fail on it, and pass
+    // on a copy that's fixed.
+    red?: true
+    // Other copies of the code the learner writes tests for. Their tests have to pass on
+    // the step's own files and on every copy that still works, and one has to fail on
+    // every `bad` one. `say` is what's different, in a few words.
+    copies?: { say: string; bad?: true; files: GivenFile[] }[]
     // The order of the rows counts too, because the task asks for one. Only for sql.
     ordered?: true
     // What each `?` in the learner's SQL stands for, in order. It's on screen too.
@@ -150,6 +163,9 @@ export type WriteBlock = WriteStep &
     // The component a jsx step shows, as JSX: "<Counter start={3} />". The learner can use
     // it after every Run, and `sim` gets it as `app`, see src/lib/react/engine.ts.
     app?: string
+    // Without Strict Mode, for a step where drawing twice or starting an effect twice
+    // would show.
+    loose?: true
     // More room for what it shows.
     tall?: true
     // Hidden code that runs last and prints what the learner's code did: what a

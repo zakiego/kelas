@@ -319,6 +319,30 @@ export const en = {
       `It works here, but not with ${when}. Then it should print ${want}, and yours prints ${got || "nothing"}`,
     workError: (when: string, error: string) =>
       `It works here, but with ${when} it's an error: ${error}`,
+    // Steps with tests.
+    tests: {
+      yours: "Your tests",
+      given: "The tests",
+      none: "No test ran yet",
+      // The rows that say what the learner's tests have to do.
+      have: "Your tests have to",
+      pass: "Pass on the code that works",
+      red: "Fail on this code, because it has the bug",
+      still: "Pass when it's written another way",
+      catch: (n: number) =>
+        n === 1 ? "Fail on a broken copy" : `Fail on ${n} broken copies`,
+      // `say` comes from the lesson, like "an order of exactly 50 pays for shipping".
+      caught: (say: string) => `Caught: ${say}`,
+      slipped: (say: string) => `Slipped through: ${say}`,
+      kept: (say: string) => `Still passes: ${say}`,
+      broke: (say: string) => `Fails, but this copy works: ${say}`,
+      hidden: (when: string, fault = "") =>
+        `These tests pass, but it should also work when ${when}${fault && `. ${fault}`}`,
+      // Only for screen readers.
+      passed: "Passed.",
+      failed: "Failed.",
+      waiting: "Not checked yet.",
+    },
   },
 
   // A component someone can use, next to the code.
@@ -485,6 +509,26 @@ export const en = {
     noFile: (name: string) =>
       `There's no file called ${name}. It starts with ./ and ends with .js`,
     noExport: (name: string, file: string) => `${file} doesn't export ${name}`,
+    // What a test says when it fails.
+    testWants: (want: string, got: string) => `Wanted ${want}, got ${got}`,
+    testWantsNot: (want: string) => `Wanted anything but ${want}`,
+    testIn: (want: string, got: string) => `Wanted ${want} in ${got}`,
+    testTwins: (want: string) =>
+      `Both are ${want}, but they're two different ones. toEqual compares what's inside`,
+    testNoError: () => "Wanted an error, but nothing went wrong",
+    testError: (message: string) => `Wanted no error, got: ${message}`,
+    testThrew: (message: string) => `It stopped with an error: ${message}`,
+    testNeedsFunction: () =>
+      "toThrow needs a function to call, like expect(() => pay(0))",
+    testNoCheck: (name: string) => `expect has no ${name}`,
+    testLate: () =>
+      "An expect failed after its test was already over. Is there an await missing?",
+    testNotPromise: (got: string) =>
+      `resolves and rejects need a promise, got ${got}`,
+    testInTest: () => "A test can't be inside another test",
+    testEmpty: () => "This test has no function, so it checks nothing",
+    testSlow: (seconds: string) =>
+      `Took over ${seconds} seconds, and then a test counts as failed`,
     noPart: (part: string) => `There is no ${part} in what you return`,
     noThumb: () => "The switch has no thumb inside",
     // A tag without a name is a fragment.
@@ -496,6 +540,16 @@ export const en = {
     tagExtra: (name: string) => `</${name}> has no <${name}> before it`,
     pageLeft: () =>
       "The browser sent the form itself and loaded a new page, so everything typed is gone",
+    tagNoReturn: () =>
+      "There's a tag that isn't given back to anybody. Is there a return in front of it?",
+    changedState: () =>
+      "You changed a list or an object that's in state. React doesn't notice that. Leave it as it is, and make a new one with the change in it",
+    objectChild: (what: string) =>
+      `There's a whole object between the tags: ${what}. Only text, numbers and tags can go there. And props arrive as one object, so a component takes them apart with { }`,
+    drawsItself: () =>
+      "Every draw changes state, and that asks for the next draw. Is a function called right away, like onClick={save()}?",
+    noName: (name: string) =>
+      `There's a button or box without a name, and nothing called ${name}. A box gets its name from the label around it`,
     drawsForever: () =>
       "It never stops drawing. Something changes state on every draw, and that asks for the next one",
     noButton: (name: string) =>

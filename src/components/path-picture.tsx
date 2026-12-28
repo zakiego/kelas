@@ -292,6 +292,92 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A painting on an easel: a card with a tick, and the brush that just made it.
+  react: {
+    hue: 170,
+    scene: (
+      <>
+        <path
+          d="M150 178 122 232M250 178l28 54M200 178v44M200 40V22"
+          strokeWidth={7}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <rect
+          x={112}
+          y={38}
+          width={176}
+          height={142}
+          rx={10}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <rect x={96} y={176} width={208} height={12} rx={6} className={mid} />
+        {[0, 1, 2].map((i) => (
+          <g key={i}>
+            <rect
+              x={134}
+              y={60 + i * 36}
+              width={22}
+              height={22}
+              rx={7}
+              strokeWidth={2}
+              className={i < 2 ? "fill-(--pic-mid) stroke-none" : card}
+            />
+            {i < 2 && (
+              <path
+                d={`M139.500 ${71.5 + i * 36}l4 4 7.500-8`}
+                strokeWidth={2.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="fill-none stroke-card"
+              />
+            )}
+            <rect
+              x={168}
+              y={66 + i * 36}
+              width={[84, 60, 72][i]}
+              height={10}
+              rx={5}
+              className={i < 2 ? ink : soft}
+            />
+          </g>
+        ))}
+        <g transform="rotate(38 292 96)">
+          <rect x={287} y={14} width={10} height={64} rx={5} className={mid} />
+          <rect x={285} y={74} width={14} height={14} className={soft} />
+          <path d="M285 88h14q2 16-7 28-9-12-7-28Z" className={ink} />
+        </g>
+      </>
+    ),
+    mark: (
+      <g transform="scale(.48)">
+        <path
+          d="M34 66 26 88M66 66l8 22M50 22V12"
+          strokeWidth={5}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <rect
+          x={18}
+          y={20}
+          width={64}
+          height={48}
+          rx={6}
+          strokeWidth={3}
+          className="fill-card stroke-(--pic-ink)"
+        />
+        <path
+          d="M34 44l10 10 20-21"
+          strokeWidth={6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="fill-none stroke-(--pic-ink)"
+        />
+      </g>
+    ),
+  },
+
   // A table, and the one row a question picks out of it.
   sql: {
     hue: 38,
@@ -427,6 +513,74 @@ const ART: Record<Slug, Art> = {
       <>
         <rect x={5} y={13} width={38} height={22} rx={11} className={ink} />
         <circle cx={32} cy={24} r={7.5} className="fill-card" />
+      </>
+    ),
+  },
+
+  // A test truck on the bridge, before anyone else may cross.
+  testing: {
+    hue: 38,
+    scene: (
+      <>
+        <path
+          d="M0 150H92L84 196L98 260H0ZM400 150H308L318 190L304 260H400Z"
+          className={mid}
+        />
+        <path
+          d="M88 206Q200 132 312 206"
+          strokeWidth={8}
+          strokeLinecap="round"
+          className={line}
+        />
+        {Array.from({ length: 6 }, (_, i) => (
+          <rect
+            key={i}
+            x={90 + i * 37}
+            y={146}
+            width={34}
+            height={14}
+            rx={3}
+            strokeWidth={1.5}
+            className={card}
+          />
+        ))}
+        <rect
+          x={134}
+          y={66}
+          width={92}
+          height={66}
+          rx={8}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <path d="M230 86H252Q258 86 261 92L270 110V132H230Z" className={ink} />
+        <circle cx={158} cy={134} r={12} className={ink} />
+        <circle cx={246} cy={134} r={12} className={ink} />
+        <path
+          d="M164 98l11 12 22-25"
+          strokeWidth={7}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M5 41Q24 22 43 41"
+          strokeWidth={4.5}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <rect x={4} y={26} width={40} height={6} rx={3} className={mid} />
+        <path
+          d="M14 13l7 7 13-14"
+          strokeWidth={5.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
       </>
     ),
   },
@@ -767,6 +921,74 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // Two keys that belong together: one stays in the phone, the other goes out.
+  passkeys: {
+    hue: 105,
+    scene: (
+      <>
+        <rect x={62} y={34} width={112} height={192} rx={22} className={ink} />
+        <rect
+          x={72}
+          y={50}
+          width={92}
+          height={160}
+          rx={12}
+          className="fill-card"
+        />
+        <g transform="translate(118 122) rotate(90)">
+          <Key x={-4} y={0} s={1.25} />
+        </g>
+        <path
+          d="M192 130h34m-10-10 10 10-10 10"
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+        <rect
+          x={246}
+          y={72}
+          width={96}
+          height={116}
+          rx={14}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <g
+          transform="translate(294 126) rotate(90)"
+          strokeWidth={5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="1 9"
+          className={line}
+        >
+          <circle cx={-20} cy={0} r={13} />
+          <path d="M-6 0H30M18 0v11M30 0v13" />
+        </g>
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={5} y={6} width={20} height={36} rx={5.5} className={ink} />
+        <rect
+          x={9}
+          y={11}
+          width={12}
+          height={24}
+          rx={2.5}
+          className="fill-card"
+        />
+        <circle cx={35} cy={19} r={6} className={mid} />
+        <path
+          d="M35 25v15M35 33h5M35 39h5"
+          strokeWidth={3}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+      </>
+    ),
+  },
+
   // One loop, three times around.
   go: {
     hue: 220,
@@ -990,6 +1212,48 @@ const ART: Record<Slug, Art> = {
   },
 
   // Two mountains, a cable between them and an envelope on its way.
+  html: {
+    hue: 205,
+    scene: (
+      <>
+        <path d="M0 214q60-26 120-8t132-6 148 8v52H0Z" className={soft} />
+        <g className="fill-card">
+          <ellipse cx={74} cy={74} rx={42} ry={12} />
+          <ellipse cx={62} cy={64} rx={20} ry={13} />
+          <ellipse cx={334} cy={150} rx={36} ry={10} />
+          <ellipse cx={346} cy={141} rx={17} ry={11} />
+        </g>
+        <path d="M212 184Q190 220 118 236" strokeWidth={2.5} className={line} />
+        <g transform="rotate(10 214 112)">
+          <path d="M214 32 276 92 214 196 152 92Z" className={mid} />
+          <path d="M214 32 276 92H214ZM214 196 152 92H214Z" className={ink} />
+          <path
+            d="M214 32 276 92 214 196 152 92ZM214 32V196M152 92H276"
+            strokeWidth={4}
+            strokeLinejoin="round"
+            className="fill-none stroke-card"
+          />
+        </g>
+        <Text x={318} y={70} size={34}>
+          {"</>"}
+        </Text>
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M23 34q-2 8-12 9"
+          strokeWidth={2.8}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <g transform="rotate(12 24 21)">
+          <path d="M24 5 37 18 24 38 11 18Z" className={mid} />
+          <path d="M24 5 37 18H24ZM24 38 11 18H24Z" className={ink} />
+        </g>
+      </>
+    ),
+  },
   "how-the-web-works": {
     hue: 325,
     scene: (
