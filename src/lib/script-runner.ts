@@ -114,6 +114,27 @@ self.Promise = new Proxy(native.Promise, {
   },
 })
 
+// --- Bodies being read ---
+
+// The browser reads a body on its own time, not on our clock. Without this the code
+// would look done while it's still waiting for one.
+let reading = { now: 0 }
+for (const { prototype: at } of [self.Request, self.Response].filter(Boolean))
+  for (const name of ["text", "json", "arrayBuffer", "blob", "formData", "bytes"]) {
+    const read = at[name]
+    if (!read) continue
+    at[name] = function (...args) {
+      const mine = reading
+      mine.now++
+      return read.apply(this, args).then(
+        (v) => { mine.now--; return v },
+        (e) => { mine.now--; throw e }
+      )
+    }
+  }
+// A body that waits for a timer of ours would never come otherwise.
+const MOST_LOOKS = 100
+
 // --- Counting steps ---
 ${TALLY}
 // --- Running a script ---
@@ -198,8 +219,9 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
   resetClock()
   lost = new Map()
   open = new Set()
+  reading = { now: 0 }
   const logs = []
-  let error, waiting = false, turns = 0, settled = [], draws = 0
+  let error, waiting = false, turns = 0, settled = [], draws = 0, looks = 0
   const tally = most ? makeTally(most) : null
   // Too many steps isn't an error of its own. The count says it.
   fail = (e) => { if (!tally?.stopped(e)) error ??= msg(e) }
@@ -235,6 +257,9 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
       all.forEach((done) => done())
       return soon(next)
     }
+    // It comes before any timer, like it nearly always does in a browser.
+    if (!reading.now) looks = 0
+    else if (looks++ < MOST_LOOKS) return native.setTimeout(() => soon(next), 0)
     const t = due()
     // The browser tells about promises nobody caught in a task of its own.
     if (!t) return native.setTimeout(() => soon(finish), 0)
