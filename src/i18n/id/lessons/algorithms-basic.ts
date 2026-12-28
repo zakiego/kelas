@@ -260,7 +260,7 @@ export const basic: Pick<LessonTexts["paths"]["algorithms"]["lessons"], Slug> =
       blocks: [
         {
           title: "Set menemukan nilai dalam kira-kira satu langkah",
-          body: "`includes` makin lambat kalau array-nya makin panjang, karena isinya dilihat satu per satu. `Set` adalah kumpulan nilai yang dibuat khusus untuk mengecek apakah sebuah nilai ada di dalamnya. Set menghitung tempat menyimpan sebuah nilai dari nilai itu sendiri, jadi waktu mencari dia bisa langsung ke tempat itu. Kira-kira cukup satu langkah, sebanyak apa pun isinya.\n\n`new Set()` membuat Set kosong, `add` memasukkan nilai, dan `has` menjawab `true` atau `false`.\n\nDi gambar ini, penjaga mengecek apakah budi ada di dalam. Awalnya tamunya dicek satu per satu, seperti `includes`. Lalu ada papan dengan gantungan untuk setiap huruf, dan dia cukup melihat huruf b. Set juga begitu, tapi Set yang asli memakai seluruh nilainya, bukan cuma huruf pertamanya.",
+          body: "`includes` makin lambat kalau array-nya makin panjang, karena isinya dilihat satu per satu. `Set` adalah kumpulan nilai yang dibuat khusus untuk mengecek apakah sebuah nilai ada di dalamnya. Set menghitung sebuah angka dari nilai itu sendiri, dan angka itu menunjukkan tempat nilainya disimpan. Jadi waktu mencari, cukup satu tempat itu yang dilihat. Kira-kira cukup satu langkah, sebanyak apa pun isinya.\n\n`new Set()` membuat Set kosong, `add` memasukkan nilai, dan `has` menjawab `true` atau `false`.\n\nDi gambar ini, penjaga mengecek apakah budi ada di dalam. Awalnya tamunya dicek satu per satu, seperti `includes`. Lalu ada papan dengan gantungan untuk setiap huruf, dan dia cukup melihat huruf b. Set juga begitu, tapi Set yang asli memakai seluruh nilainya, bukan cuma huruf pertamanya.",
         },
         {
           title: "Cari nama pertama yang muncul lagi",
@@ -398,7 +398,7 @@ export const basic: Pick<LessonTexts["paths"]["algorithms"]["lessons"], Slug> =
         {
           title: "Abaikan setengah yang tidak mungkin",
           prompt:
-            'Nama yang di tengah bukan yang dicari. Geser `low` atau `high`, supaya yang tersisa cuma setengah yang masih mungkin berisi `wanted`. Semua namanya huruf kecil, jadi `<` membandingkannya menurut abjad: `"ana" < "budi"` itu true. Kodemu juga dijalankan dengan 1.000 nama, dan kami menghitung berapa nama yang kamu lihat',
+            'Loop-nya jalan terus selama masih ada slot dari `low` sampai `high`. Nama yang di tengah bukan yang dicari. Geser `low` atau `high`, supaya yang tersisa cuma setengah yang masih mungkin berisi `wanted`. Semua namanya huruf kecil, jadi `<` membandingkannya menurut abjad: `"ana" < "budi"` itu true. Kodemu juga dijalankan dengan 1.000 nama, dan kami hitung berapa nama yang dicek kodemu',
           cases: ["yang dicari nama pertama", "yang dicari nama terakhir"],
           work: "1.000 nama",
           hints: [

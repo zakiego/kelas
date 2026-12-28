@@ -2476,7 +2476,7 @@ func main() {
           kind: "write",
           title: "Collect money for the party",
           prompt:
-            "Everyone who comes to the party pays 10 into the account `pot`. Write the function `collect`. It takes a `Mover` and a list of names, and moves 10 from each person to `pot`, in the order of the list. At the first error it stops and returns that error. Whoever paid before that doesn't get the money back. When all went well, it returns `nil`. Also write the interface `Mover`, so that both a `*Bank` and a `Practice` fit in it",
+            "Everyone who comes to the party pays 10 into the account `pot`. Write the function `collect`. It takes a `Mover` and a list of names, and moves 10 from each person to `pot`, in the order of the list. At the first error it stops and returns that error. Whoever paid before that doesn't get the money back. When all went well, it returns `nil`.\n\nAlso write the interface `Mover`, so that both a `*Bank` and a `Practice` fit in it",
           lang: "go",
           fold: `${top("errors", "fmt")}\n\n${BANK}\n\n${TRANSFER}`,
           before: `${top("errors", "fmt")}\n\n${BANK}\n\n${TRANSFER}

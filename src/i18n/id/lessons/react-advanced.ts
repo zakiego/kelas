@@ -262,7 +262,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
       {
         title: "Urutkan lagu tanpa mengubah prop",
         prompt:
-          "Versi lama `ByTitle` mengurutkan array yang diterima sebagai prop, jadi array milik induknya ikut berubah. Itu melanggar aturan React: render tidak boleh mengubah apa pun di luar component-nya. Compiler mengandalkan aturan itu, dan belum tentu memperingatkanmu. Di sini akibatnya kelihatan, karena `Newest` menampilkan lagu yang salah. Buat `sorted`: `songs` yang diurutkan menurut `title`, sedangkan `songs` sendiri tetap seperti semula. `a.title.localeCompare(b.title)` memberi tahu `sort` mana dari dua judul yang duluan",
+          "Versi lama `ByTitle` mengurutkan array yang diterima sebagai prop, jadi array milik induknya ikut berubah. Itu melanggar aturan React: render tidak boleh mengubah apa pun di luar component-nya. Compiler mengandalkan aturan itu, dan belum tentu memperingatkanmu. Di sini akibatnya kelihatan, karena `Newest` menampilkan lagu yang salah.\n\nBuat `sorted`: `songs` yang diurutkan menurut `title`, sedangkan `songs` sendiri tetap seperti semula. `a.title.localeCompare(b.title)` memberi tahu `sort` mana dari dua judul yang duluan",
         hints: [
           "sort mengubah array tempat method itu dipanggil, dan array ini milik induknya",
           "Di React Dasar kamu melihat dua cara mengurutkan yang tidak mengubah array lama",
@@ -383,7 +383,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
       {
         title: "Ganti tab waktu tab yang lambat dibuka",
         prompt:
-          "Membuka tab `Photos` butuh 300 milidetik, dan sebelum itu selesai, menekan `Contact` tidak ada reaksinya. `useTransition` mengembalikan array berisi dua hal: apakah transition-nya masih berjalan, di sini `busy`, dan sebuah function, di sini `startTransition`. Cara memakainya: `startTransition(() => { … })`. State yang diubah di dalam function itu tidak mendesak, jadi React boleh menyela render-nya untuk hal lain. Tulis isi `open`, yang membuka tab `next`, supaya menekan tombol lain selalu langsung bereaksi",
+          "Membuka tab `Photos` butuh 300 milidetik, dan sebelum itu selesai, menekan `Contact` tidak ada reaksinya. `useTransition` mengembalikan array berisi dua hal: apakah transition-nya masih berjalan, di sini `busy`, dan sebuah function, di sini `startTransition`. Cara memakainya: `startTransition(() => { … })`. State yang diubah di dalam function itu tidak mendesak, jadi React boleh menyela render-nya untuk hal lain.\n\nTulis isi `open`, yang membuka tab `next`, supaya menekan tombol lain selalu langsung bereaksi",
         hints: [
           "Mengubah tab memulai render yang lambat. Jadi itu yang harus bisa disela React",
           "startTransition menerima sebuah function. Semua yang diubah di dalam function itu boleh menunggu",
@@ -501,7 +501,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
       {
         title: "Tampilkan tema yang tersimpan di browser",
         prompt:
-          "Temanya tersimpan di `localStorage`, yang tidak bisa dibaca server. Jadi server me-render light. Kalau `localStorage` dibaca di `useState`, render pertama di browser sudah dark, dan itu mismatch. `useSyncExternalStore` menyelesaikan ini. Yang diterima tiga function. Yang pertama memberi tahu React soal perubahan. Di sini tidak ada yang melakukan itu, jadi pakai `() => () => {}`, function yang mengembalikan function kosong. Yang kedua mengembalikan nilai di browser, dan yang ketiga nilai untuk server. Buat `theme` dengan itu. Kalau tidak ada yang tersimpan, temanya light",
+          "Temanya tersimpan di `localStorage`, yang tidak bisa dibaca server. Jadi server me-render light. Kalau `localStorage` dibaca di `useState`, render pertama di browser sudah dark, dan itu mismatch. `useSyncExternalStore` menyelesaikan ini. Yang diterima tiga function. Yang pertama memberi tahu React soal perubahan. Di sini tidak ada yang melakukan itu, jadi pakai `() => () => {}`, function yang mengembalikan function kosong. Yang kedua mengembalikan nilai di browser, dan yang ketiga nilai untuk server.\n\nBuat `theme` dengan itu. Kalau tidak ada yang tersimpan, temanya light",
         cases: ["tidak ada yang tersimpan"],
         hints: [
           "Server tidak punya localStorage, jadi function ketiga harus mengembalikan nilai tanpa membacanya",

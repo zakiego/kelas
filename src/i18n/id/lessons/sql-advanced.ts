@@ -500,7 +500,7 @@ export const advanced: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> = {
       {
         title: "Dapatkan dua jumlah dari momen yang sama",
         prompt:
-          "Sebuah laporan menanyakan dulu yang belum lunas, lalu yang sudah dibayar, dengan dua query. Kalau Budi membayar 12 di antara keduanya, 12 itu masuk di kedua angka. Tapi satu query selalu melihat data dari satu momen, juga dengan Read Committed. Jadi tampilkan kedua jumlah itu dengan satu query, dalam satu baris: yang belum lunas dulu, lalu yang sudah dibayar. `CASE WHEN paid_on IS NULL THEN total ELSE 0 END` memberi total untuk pesanan yang belum lunas, dan 0 untuk pesanan yang sudah dibayar",
+          "Sebuah laporan menanyakan dulu yang belum lunas, lalu yang sudah dibayar, dengan dua query. Kalau Budi membayar 12 di antara keduanya, 12 itu masuk di kedua angka. Tapi satu query selalu melihat data dari satu momen, juga dengan Read Committed.\n\nJadi tampilkan kedua jumlah itu dengan satu query, dalam satu baris: yang belum lunas dulu, lalu yang sudah dibayar. `CASE WHEN paid_on IS NULL THEN total ELSE 0 END` memberi total untuk pesanan yang belum lunas, dan 0 untuk pesanan yang sudah dibayar",
         cases: ["Budi sudah membayar"],
         hints: [
           "Setiap pesanan masuk ke salah satu dari dua jumlah itu. Berapa yang harus ditambahkannya ke jumlah yang satunya?",

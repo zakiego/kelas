@@ -516,7 +516,7 @@ export const intermediate: Pick<
       {
         title: "Biarkan satu request mewakili semua",
         prompt:
-          "`database(page)` mengembalikan promise, dan butuh 2 detik. Tulis isi `load`: kembalikan jawaban untuk `page`. Kalau orang lain sudah meminta halaman yang sama dan masih menunggu, pakai promise yang sama, dan jangan bertanya lagi ke database. `coming` adalah `Map` untuk promise yang belum selesai, dengan halamannya sebagai key. Hapus promise kalau sudah selesai, juga kalau databasenya gagal, karena request berikutnya harus bisa bertanya lagi. `coming.delete(page)` menghapus satu, dan `promise.finally(go)` memanggil function `go` di kedua keadaan",
+          "`database(page)` mengembalikan promise, dan butuh 2 detik. Tulis isi `load`: kembalikan jawaban untuk `page`. Kalau orang lain sudah meminta halaman yang sama dan masih menunggu, pakai promise yang sama, dan jangan bertanya lagi ke database.\n\n`coming` adalah `Map` untuk promise yang belum selesai, dengan halamannya sebagai key. Hapus promise kalau sudah selesai, juga kalau databasenya gagal, karena request berikutnya harus bisa bertanya lagi. `coming.delete(page)` menghapus satu, dan `promise.finally(go)` memanggil function `go` di kedua keadaan",
         cases: [
           "pengunjungnya mau halaman yang berbeda",
           "databasenya gagal waktu pertama kali",
@@ -563,7 +563,7 @@ export const intermediate: Pick<
       {
         title: "Jual setiap kursi satu kali saja",
         prompt:
-          'Tulis isi `sell`. Setiap request punya `id`, `seat`, dan `buyer`. Yang pertama meminta sebuah kursi akan mendapatkannya: simpan pembelinya di `sold`, dengan kursinya sebagai key, lalu kembalikan `"yours"`. Untuk kursi yang sudah terjual, kembalikan `"taken"`. Request yang sama juga bisa datang dua kali, dengan `id` yang sama. Kalau begitu, jangan ubah apa-apa, dan kembalikan jawaban yang sama seperti yang pertama. Simpan jawabannya di `answers`, dengan `id` sebagai key',
+          'Tulis isi `sell`. Setiap request punya `id`, `seat`, dan `buyer`. Yang pertama meminta sebuah kursi akan mendapatkannya: simpan pembelinya di `sold`, dengan kursinya sebagai key, lalu kembalikan `"yours"`. Untuk kursi yang sudah terjual, kembalikan `"taken"`.\n\nRequest yang sama juga bisa datang dua kali, dengan `id` yang sama. Kalau begitu, jangan ubah apa-apa, dan kembalikan jawaban yang sama seperti yang pertama. Simpan jawabannya di `answers`, dengan `id` sebagai key',
         cases: [
           "request yang ditolak datang dua kali, dan di antaranya kursinya kosong lagi",
           "orang yang sama membuat request kedua yang baru",

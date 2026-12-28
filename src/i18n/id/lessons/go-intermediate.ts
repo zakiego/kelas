@@ -923,7 +923,7 @@ func discount(sum int) int {
       {
         title: "Kumpulkan uang untuk pesta",
         prompt:
-          "Setiap orang yang datang ke pesta membayar 10 ke rekening `pot`. Tulis function `collect`. Function ini menerima sebuah `Mover` dan daftar nama, lalu memindahkan 10 dari tiap orang ke `pot`, sesuai urutan daftarnya. Di error pertama, function-nya berhenti dan mengembalikan error itu. Yang sudah membayar sebelumnya tidak dapat uangnya kembali. Kalau semuanya lancar, yang dikembalikan `nil`. Tulis juga interface `Mover`, supaya `*Bank` dan `Practice` sama-sama cocok",
+          "Setiap orang yang datang ke pesta membayar 10 ke rekening `pot`. Tulis function `collect`. Function ini menerima sebuah `Mover` dan daftar nama, lalu memindahkan 10 dari tiap orang ke `pot`, sesuai urutan daftarnya. Di error pertama, function-nya berhenti dan mengembalikan error itu. Yang sudah membayar sebelumnya tidak dapat uangnya kembali. Kalau semuanya lancar, yang dikembalikan `nil`.\n\nTulis juga interface `Mover`, supaya `*Bank` dan `Practice` sama-sama cocok",
         cases: ["daftar namanya kosong"],
         hints: [
           "Cari method yang dimiliki Bank dan Practice. Cuma itu yang dibutuhkan collect, jadi cuma itu juga isi interface-nya",

@@ -807,7 +807,7 @@ export const passwords = definePath({
               kind: "write",
               title: "Check the code for a reset",
               prompt:
-                "Singers can also reset with a code of six digits from a mail. Write the inside of `use`. When `now` is later than `expires`, or there were already 5 wrong tries, return `ask for a new code`. For the right code, return `saved`. For a wrong one, add it to `fails` and return `wrong code`. The rest of the site is done: it throws a used code away, stores only a hash of the code, and gives no new tries with a new code",
+                "Singers can also reset with a code of six digits from a mail. Write the inside of `use`. When `now` is later than `expires`, or there were already 5 wrong tries, return `ask for a new code`. For the right code, return `saved`. For a wrong one, add it to `fails` and return `wrong code`.\n\nThe rest of the site is done: it throws a used code away, stores only a hash of the code, and gives no new tries with a new code",
               lang: "js",
               before: "function use(reset, typed, now) {",
               after:

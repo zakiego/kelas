@@ -483,7 +483,7 @@ case points > 10:
         {
           kind: "read",
           title: "A for with only a condition",
-          body: "Sometimes you don't know how many rounds a loop needs, only when it should stop. JavaScript has `while` for that. Go uses `for` with only a condition. It's checked before every round, and the loop goes on as long as it's true.\n\nIn the code, every round puts 20 in the jar until there's at least 50: 20, 40, 60. `jar += 20` is short for `jar = jar + 20`, and `jar -= 25` takes 25 away in the same way.\n\nA `for` with nothing behind it never stops by itself. `break` ends the loop from the inside, and the program goes on below it. Here every round takes 25 out, until less than 25 is left: first 35, then 10.",
+          body: "Sometimes you don't know how many rounds a loop needs, only when it should stop. JavaScript has `while` for that. Go uses `for` with only a condition. The condition is checked before every round, and the loop goes on as long as it's true.\n\nIn the code, every round puts 20 in the jar until there's at least 50: 20, 40, 60. `jar += 20` is short for `jar = jar + 20`, and `jar -= 25` takes 25 away in the same way.\n\nA `for` with nothing after it never stops by itself. `break` ends the loop from the inside, and the program goes on below it. Here every round takes 25 out, until less than 25 is left: first 35, then 10.",
           code: {
             lang: "go",
             src: `jar := 0

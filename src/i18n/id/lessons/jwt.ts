@@ -107,7 +107,7 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
       blocks: [
         {
           title: "Cuma server yang bisa membuat signature",
-          body: "Untuk membuat signature, server meng-hash tiga hal sekaligus: header, payload, dan secret. Secret adalah teks acak yang panjang, dan cuma server yang tahu.\n\nKarena itu token punya dua sifat yang berguna. Kalau ada yang mengubah satu huruf saja di payload, hash-nya jadi beda, jadi signature yang lama tidak cocok lagi. Kamu bisa mencobanya di gambar, dan setiap sidik jari di situ adalah hash dari kertas di sebelahnya. Lalu tanpa secret, tidak ada yang bisa menghitung signature baru yang cocok.\n\nBayangkan surat dengan segel lilin. Siapa pun bisa membaca suratnya, tapi cuma server yang punya cap untuk segelnya. Signature tidak menyembunyikan payload. Gunanya cuma menunjukkan apakah token-nya diubah.",
+          body: "Untuk membuat signature, server meng-hash tiga hal sekaligus: header, payload, dan secret. Secret adalah teks acak yang panjang, dan cuma server yang tahu.\n\nWaktu token-nya dikirim kembali, server menghitung signature-nya lagi dan membandingkannya dengan yang ada di token. Kalau ada yang mengubah satu huruf saja di payload, keduanya jadi beda. Kamu bisa mencobanya di gambar. Setiap sidik jari di situ adalah hash dari kertas di sebelahnya, tanpa secret. Lalu tanpa secret, tidak ada yang bisa menghitung signature baru yang cocok.\n\nBayangkan surat dengan segel lilin. Siapa pun bisa membaca suratnya, tapi cuma server yang punya cap untuk segelnya. Signature tidak menyembunyikan payload. Gunanya cuma menunjukkan apakah token-nya diubah.",
         },
         { title: "Ubah teksnya dan lihat hash-nya" },
         {

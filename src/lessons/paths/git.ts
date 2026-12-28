@@ -951,7 +951,7 @@ git commit --allow-empty -m "Next week"`,
             {
               kind: "read",
               title: "A branch is a name that points to a commit",
-              body: "Customers see what's on `main`, the first branch of the project. You want to work on a page about cakes, but half a page shouldn't be on the site. So you make a branch of your own. A branch isn't a copy of your folder. It's only a name that points to a commit.\n\n`git switch -c cakes` makes the branch `cakes` and goes to it. The `c` stands for create. When you commit now, `cakes` moves to the new commit, and `main` stays where it was. `git branch` lists the branches, with a star in front of the one you're on.\n\nIn the drawing, a branch is a label on a jar. The dark label is the branch you're on.",
+              body: "Customers see what's on `main`, the first branch of the project. You want to work on a page about cakes, but a page that's only half done shouldn't be on the site. So you make a branch of your own. A branch isn't a copy of your folder. It's only a name that points to a commit.\n\n`git switch -c cakes` makes the branch `cakes` and goes to it. The `c` stands for create. When you commit now, `cakes` moves to the new commit, and `main` stays where it was. `git branch` lists the branches, with a star in front of the one you're on.\n\nIn the drawing, each jar is a commit and each branch is a label on a jar. The dark label is the branch you're on.",
               figure: "labels",
               setup: CAFE,
               code: {
@@ -989,7 +989,7 @@ git commit -m "Add a page about cakes"`,
               ],
               hints: [
                 "A commit goes on the branch you're on. So what has to come first, the branch or the commit?",
-                "In the drawing, the filled name is the branch you're on. Make sure it's the right one before you commit",
+                "In the drawing, the dark name is the branch you're on. Make sure it's the right one before you commit",
                 "Type git switch -c cakes, and then add and commit like before",
               ],
             },

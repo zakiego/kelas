@@ -145,7 +145,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
       blocks: [
         {
           title: "Server harus mengecek datanya sendiri",
-          body: "Halaman toko ini punya form, dan di situ kamu cuma bisa memilih 1 sampai 10 bungkus. Itu membantu orang yang salah ketik. Tapi form itu cuma ada di halaman, dan siapa saja bisa mengirim request tanpa halaman itu: aplikasi versi lama, script, atau orang yang mau curang. Jadi server-mu harus mengecek semuanya lagi. Cuma pengecekan ini yang tidak bisa diakali.\n\nDi kode ini, `request.json()` membaca body dan mengubahnya jadi object. Body datang belakangan, jadi butuh `await`. Setelah itu `order.count` berisi apa pun yang mereka kirim, bahkan -3 atau sebuah teks.\n\nDi gambar ini, ujung tabung yang terbuka adalah jalan masuk tanpa form.",
+          body: "Halaman toko ini punya form, dan di situ kamu cuma bisa memilih 1 sampai 10 bungkus. Itu membantu orang yang salah ketik. Tapi form itu cuma ada di halaman, dan siapa saja bisa mengirim request tanpa halaman itu: aplikasi versi lama, script, atau orang yang mau curang. Jadi server-mu harus mengecek semuanya lagi. Cuma pengecekan ini yang tidak bisa diakali.\n\nDi kode ini, `request.json()` membaca body dan mengubahnya jadi object. Isi body sampainya belakangan, jadi harus ditunggu dengan `await`. Setelah itu `order.count` berisi apa pun yang mereka kirim, bahkan -3 atau sebuah teks.\n\nDi gambar ini, pesanan sampai ke dapur lewat tabung, dan ujungnya yang terbuka adalah jalan masuk tanpa form.",
           code: "async function handle(request) {\n  // Body datang belakangan, jadi perlu await\n  const order = await request.json()\n  console.log(order.count) // apa pun yang mereka kirim\n}",
         },
         {
@@ -162,7 +162,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
         {
           title: "Tolak count yang salah",
           prompt:
-            'Ada yang memesan -3 bungkus, dan malah toko yang harus membayar. Tulis pengecekannya: `count` harus bilangan bulat dari 1 sampai 10. Selain itu, kembalikan 400, yang artinya ada yang salah di request-nya. Teksnya menjelaskan apa yang salah, dan memuat kata count. `Number.isInteger(count)` bernilai true untuk bilangan bulat, dan false untuk 2.5, untuk `"2"`, dan kalau count-nya tidak ada. Kode di bawahnya menyimpan pesanan yang benar, dan menjawab 201: ada sesuatu yang baru dibuat',
+            'Ada yang memesan -3 bungkus, dan toko malah harus membayar ke dia. Tulis pengecekannya: `count` harus bilangan bulat dari 1 sampai 10. Selain itu, kembalikan 400, yang artinya ada yang salah di request-nya. Teksnya menjelaskan apa yang salah, dan memuat kata count.\n\n`Number.isInteger(count)` bernilai true untuk bilangan bulat, dan false untuk 2.5, untuk `"2"`, dan kalau count-nya tidak ada. Kode di bawahnya menyimpan pesanan yang benar, dan menjawab 201: ada sesuatu yang baru dibuat',
           cases: [
             "count-nya 0, 1, 10, atau 11, jadi tepat di batasnya",
             "yang dipesan setengah bungkus, atau count-nya tidak ada",
@@ -488,7 +488,7 @@ export const buildAnApi: LessonTexts["paths"]["build-an-api"] = {
         {
           title: "Kirim setiap request ke bagian yang tepat",
           prompt:
-            "Tulis lanjutan `handle`. Tanpa login, semua request mendapat 401. `GET /chores` ke `list`, `POST /chores` ke `add`, dan `DELETE` untuk satu tugas, misalnya `DELETE /chores/5`, ke `remove`. Ketiganya menerima request dan user, dan sekarang semuanya async. `startsWith` bernilai true kalau sebuah teks diawali teks lain. Path lainnya mendapat 404. Kalau cuma method-nya yang salah, 404 dan 405 sama-sama boleh. Kalau salah satu dari ketiganya melempar error, pakai `writeLog` dan `newId()` seperti di pelajaran: pengunjung mendapat 500 dengan nomornya, dan apa yang salah masuk ke log",
+            "Tulis lanjutan `handle`. Tanpa login, semua request mendapat 401. `GET /chores` ke `list`, `POST /chores` ke `add`, dan `DELETE` untuk satu tugas, misalnya `DELETE /chores/5`, ke `remove`. Ketiganya menerima request dan user, dan sekarang semuanya async. `startsWith` bernilai true kalau sebuah teks diawali teks lain. Path lainnya mendapat 404. Kalau cuma method-nya yang salah, 404 dan 405 sama-sama boleh.\n\nKalau salah satu dari ketiganya melempar error, pakai `writeLog` dan `newId()` seperti di pelajaran: pengunjung mendapat 500 dengan nomornya, dan apa yang salah masuk ke log",
           cases: [
             "bagian yang menampilkan dan yang menghapus melempar error",
             "tidak ada yang salah",

@@ -729,7 +729,7 @@ export const intermediate: Pick<
       {
         title: "Cek apa yang diketahui setiap kolom",
         prompt:
-          "`members.csv` berisi satu baris untuk setiap member. Jumlah kunjungan dan sudah berapa bulan jadi member dicatat di tanggal satu. Refund (uang yang dikembalikan) dan apakah member itu pergi ditambahkan di akhir bulan. `np.loadtxt` membaca file-nya sebagai tabel. `alone` menerima satu kolom, dan memberi tahu seberapa sering kamu benar dengan satu pertanyaan terbaik soal kolom itu. Untuk setiap kolom selain yang terakhir, cetak namanya dan hasil `alone`, dibulatkan 2 desimal",
+          "`members.csv` berisi satu baris untuk setiap member. Jumlah kunjungan dan sudah berapa bulan jadi member dicatat di tanggal satu. Refund (uang yang dikembalikan) dan apakah member itu pergi ditambahkan di akhir bulan. `np.loadtxt` membaca file-nya sebagai tabel. `alone` menerima satu kolom, dan memberi tahu seberapa sering kamu benar dengan satu pertanyaan terbaik soal kolom itu.\n\nUntuk setiap kolom selain yang terakhir, cetak namanya dan hasil `alone`, dibulatkan 2 desimal",
         cases: ["file-nya cuma berisi 40 member pertama"],
         hints: [
           "Kamu melakukan hal yang sama untuk ketiga kolom",
@@ -751,7 +751,7 @@ export const intermediate: Pick<
       {
         title: "Pilih k dan threshold-nya",
         prompt:
-          "`chances(rows, k)` memberi peluang pergi untuk setiap baris, dari `k` member terdekat di training set. Scaling kolomnya sudah diurus. `cost(guess, real)` memberi total biaya untuk Bima. Coba setiap `k` dari 1, 5, dan 15 dengan setiap threshold dari 0.1, 0.3, 0.5, dan 0.7. Seorang member ditelepon kalau peluangnya sama dengan threshold atau lebih. Cetak biaya terendah di validation set, lalu `k` dan threshold yang menghasilkannya",
+          "`chances(rows, k)` memberi peluang pergi untuk setiap baris, dari `k` member terdekat di training set. Scaling kolomnya sudah diurus. `cost(guess, real)` memberi total biaya untuk Bima.\n\nCoba setiap `k` dari 1, 5, dan 15 dengan setiap threshold dari 0.1, 0.3, 0.5, dan 0.7. Seorang member ditelepon kalau peluangnya sama dengan threshold atau lebih. Cetak biaya terendah di validation set, lalu `k` dan threshold yang menghasilkannya",
         cases: ["urutan member-nya lain", "100 member terakhir ada di depan"],
         hints: [
           "Setiap k dicoba dengan setiap threshold, jadi ini loop di dalam loop. Simpan hasil terbaik sejauh ini",

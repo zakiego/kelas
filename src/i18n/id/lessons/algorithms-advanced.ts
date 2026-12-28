@@ -19,7 +19,7 @@ export const advanced: Pick<
       {
         title: "Cari hari berturut-turut yang terbaik",
         prompt:
-          "`bestTotal` mengembalikan total tertinggi dari `size` hari berturut-turut. Jendela pertama sudah dijumlah di `sum`. Setelah itu, `i` adalah slot hari yang masuk. Mulainya dari `size`, yaitu hari pertama setelah jendela itu, loop-nya jalan selama `i` masih slot di `days`, dan `i = i + 1` maju ke hari berikutnya. Tulis yang terjadi dengan `sum` dan `best` waktu hari `i` masuk. Kodemu juga dijalankan dengan 1.000 hari dan jendela selebar 100, dan langkahnya kami hitung",
+          "`bestTotal` mengembalikan total tertinggi dari `size` hari berturut-turut. Jendela pertama sudah dijumlah di `sum`. Setelah itu, `i` adalah slot hari yang masuk. Mulainya dari `size`, yaitu hari pertama setelah jendela itu, loop-nya jalan selama `i` masih slot di `days`, dan `i = i + 1` maju ke hari berikutnya.\n\nTulis yang terjadi dengan `sum` dan `best` waktu hari `i` masuk. Kodemu juga dijalankan dengan 1.000 hari dan jendela selebar 100, dan langkahnya kami hitung",
         cases: [
           "hari-hari pertama yang terbaik",
           "hari-hari terakhir yang terbaik",
@@ -56,7 +56,7 @@ export const advanced: Pick<
       {
         title: "Cari deretan lagu terpanjang yang muat",
         prompt:
-          "Kamu menyetir selama `room` menit, dan `sizes` berisi panjang setiap lagu di playlist-mu. `longest` mengembalikan jumlah terbanyak lagu berurutan yang muat. Jendelanya dari slot `from` sampai slot `to`, dan keduanya ikut masuk. Setiap putaran, lagu `to` masuk di kanan. Tulis yang terjadi setelah itu: selama totalnya lebih dari `room`, keluarkan lagu di kiri. Lalu perbarui `best` kalau jendela ini punya lebih banyak lagu dari yang sebelumnya",
+          "Kamu menyetir selama `room` menit, dan `sizes` berisi panjang setiap lagu di playlist-mu. `longest` mengembalikan jumlah terbanyak lagu berurutan yang muat. Jendelanya dari slot `from` sampai slot `to`, dan keduanya ikut masuk. Setiap putaran, lagu `to` masuk di kanan.\n\nTulis yang terjadi setelah itu: selama totalnya lebih dari `room`, keluarkan lagu di kiri. Lalu perbarui `best` kalau jendela ini punya lebih banyak lagu dari yang sebelumnya",
         cases: [
           "ada lagu yang terlalu panjang walaupun sendirian",
           "semuanya muat",
@@ -151,7 +151,7 @@ export const advanced: Pick<
       {
         title: "Naikkan isi yang baru",
         prompt:
-          "Heap bisa disimpan di array, satu tingkat setelah yang lain. Di bawah slot 0 ada slot 1 dan 2, di bawah slot 1 ada 3 dan 4, dan di bawah slot 2 ada 5 dan 6. `add` menaruh angka baru di ujung, di slot `i`, dan `above` adalah slot tepat di atasnya. Tulis satu langkah naiknya. Kalau angka di atasnya tidak lebih besar, tempat angka barunya sudah benar, jadi berhenti. Kalau lebih besar, tukar keduanya dengan `swap` lalu lanjut dari slot yang baru",
+          "Heap bisa disimpan di array, satu tingkat setelah yang lain. Di bawah slot 0 ada slot 1 dan 2, di bawah slot 1 ada 3 dan 4, dan di bawah slot 2 ada 5 dan 6. `add` menaruh angka baru di ujung, di slot `i`, dan `above` adalah slot tepat di atasnya.\n\nTulis satu langkah naiknya. Kalau angka di atasnya tidak lebih besar, tempat angka barunya sudah benar, jadi berhenti. Kalau lebih besar, tukar keduanya dengan `swap` lalu lanjut dari slot yang baru",
         cases: [
           "angka yang baru adalah yang terbesar",
           "heap-nya masih kosong",
@@ -165,7 +165,7 @@ export const advanced: Pick<
       {
         title: "Ambil puncak sebuah heap",
         prompt:
-          "`take` mengeluarkan angka terkecil dan mengembalikannya. Angka terakhir menggantikannya di slot 0, lalu turun sampai tidak ada yang lebih kecil tepat di bawahnya. `while (true)` terus berulang sampai ada `return` yang mengakhiri function-nya. `left` dan `right` adalah slot tepat di bawah `i`, tapi bisa saja array-nya terlalu pendek untuk punya slot itu. Tulis dua pengecekan yang belum ada, supaya `smallest` jadi slot dengan angka terkecil dari tiga angka: yang di `i`, di `left`, dan di `right`",
+          "`take` mengeluarkan angka terkecil dan mengembalikannya. Angka terakhir menggantikannya di slot 0, lalu turun sampai tidak ada yang lebih kecil tepat di bawahnya. `while (true)` terus berulang sampai ada `return` yang mengakhiri function-nya. `left` dan `right` adalah slot tepat di bawah `i`, tapi bisa saja array-nya terlalu pendek untuk punya slot itu.\n\nTulis dua pengecekan yang belum ada, supaya `smallest` jadi slot dengan angka terkecil dari tiga angka: yang di `i`, di `left`, dan di `right`",
         cases: [
           "angka di sebelah kiri yang terkecil",
           "isi heap-nya cuma satu angka",
@@ -393,7 +393,7 @@ export const advanced: Pick<
       {
         title: "Cari hari selesainya sebuah pekerjaan",
         prompt:
-          "Seorang tukang mau tahu di hari ke berapa setiap pekerjaan selesai. Sebuah pekerjaan bisa mulai kalau semua pekerjaan di `needs` sudah selesai, dan semua itu bisa dikerjakan bersamaan. Pekerjaan yang tidak butuh apa-apa mulai di hari 0. Lalu lamanya sesuai `days` miliknya. Tulis isi `done`: kembalikan hari selesainya pekerjaan itu. Beberapa pekerjaan bisa butuh hal yang sama, jadi simpan setiap jawaban di `saved`, dan jangan hitung apa pun dua kali",
+          "Seorang tukang mau tahu di hari ke berapa setiap pekerjaan selesai. Sebuah pekerjaan bisa mulai kalau semua pekerjaan di `needs` sudah selesai, dan semua itu bisa dikerjakan bersamaan. Pekerjaan yang tidak butuh apa-apa mulai di hari 0. Lalu lamanya sesuai `days` miliknya.\n\nTulis isi `done`: kembalikan hari selesainya pekerjaan itu. Beberapa pekerjaan bisa butuh hal yang sama, jadi simpan setiap jawaban di `saved`, dan jangan hitung apa pun dua kali",
         cases: ["pekerjaan pertama yang dibutuhkan adalah yang paling lambat"],
         work: "20 lapis berisi dua pekerjaan, dan masing-masing butuh kedua pekerjaan di bawahnya",
         hints: [
@@ -426,7 +426,7 @@ export const advanced: Pick<
       {
         title: "Isi tabel koin paling sedikit",
         prompt:
-          "`fewest` mengembalikan jumlah koin paling sedikit untuk membayar `amount`. `best` adalah tabelnya: `best[a]` adalah jumlah koin paling sedikit untuk nilai `a`. Di loop luar, `a` mulai dari 1, loop-nya lanjut selama `a` paling besar `amount`, dan `a` bertambah 1 setiap putaran, jadi semua yang di bawah `a` sudah terisi. `best[a]` awalnya `Infinity`, angka yang lebih besar dari semua angka, artinya belum ada caranya. Tulis yang terjadi untuk setiap `coin`: kalau muat di `a`, cari tahu butuh berapa koin kalau ini koin terakhirnya, dan simpan angkanya kalau lebih kecil",
+          "`fewest` mengembalikan jumlah koin paling sedikit untuk membayar `amount`. `best` adalah tabelnya: `best[a]` adalah jumlah koin paling sedikit untuk nilai `a`. Di loop luar, `a` mulai dari 1, loop-nya lanjut selama `a` paling besar `amount`, dan `a` bertambah 1 setiap putaran, jadi semua yang di bawah `a` sudah terisi. `best[a]` awalnya `Infinity`, angka yang lebih besar dari semua angka, artinya belum ada caranya.\n\nTulis yang terjadi untuk setiap `coin`: kalau muat di `a`, cari tahu butuh berapa koin kalau ini koin terakhirnya, dan simpan angkanya kalau lebih kecil",
         cases: [
           "nilainya tidak bisa dibayar dengan koin-koin ini",
           "satu koin pas dengan nilainya",
@@ -509,7 +509,7 @@ export const advanced: Pick<
       {
         title: "Selalu pergi ke tujuan terdekat",
         prompt:
-          "`plan` membuat rute yang selalu pergi ke tujuan terdekat. Di pelajaran ini semua tujuan ada di satu jalan, dan setiap angka adalah kilometer tempat tujuan itu. `left` berisi tujuan yang belum didatangi, dan `km(a, b)` memberikan jarak antara dua tujuan. Tulis bagian yang memilih: buat variabel `next` berisi tujuan di `left` yang paling dekat dengan `here`. Baris dengan `filter` setelah itu membuat array baru tanpa tujuan tersebut. `Math.abs` mengubah angka di bawah nol jadi angka yang sama di atas nol",
+          "`plan` membuat rute yang selalu pergi ke tujuan terdekat. Di pelajaran ini semua tujuan ada di satu jalan, dan setiap angka adalah kilometer tempat tujuan itu. `left` berisi tujuan yang belum didatangi, dan `km(a, b)` memberikan jarak antara dua tujuan.\n\nTulis bagian yang memilih: buat variabel `next` berisi tujuan di `left` yang paling dekat dengan `here`. Baris dengan `filter` setelah itu membuat array baru tanpa tujuan tersebut. `Math.abs` mengubah angka di bawah nol jadi angka yang sama di atas nol",
         cases: ["kamu mulai dari 0", "tidak ada tujuan"],
         hints: [
           "Ini mirip mencari harga termurah di daftar. Di sini apa yang harus kamu bandingkan?",
@@ -520,7 +520,7 @@ export const advanced: Pick<
       {
         title: "Perbaiki rute dengan perubahan kecil",
         prompt:
-          "Rute dari soal sebelumnya 11, 8, 1, 16, dan panjangnya 26 km. Sekarang perbaiki dengan membalik satu potongan rute setiap kali. Ini namanya 2-opt. Kedua loop menelusuri semua pasangan slot `i` dan `j`, dan `turned` mengembalikan rute baru dengan potongan dari `i` sampai `j` dibalik urutannya. Tulis yang terjadi dengan `other`: kalau lebih pendek dari `route`, pakai yang itu, dan isi `better` dengan true supaya loop luarnya berputar lagi. `lengthOf(start, route)` memberikan panjangnya dalam km",
+          "Rute dari soal sebelumnya 11, 8, 1, 16, dan panjangnya 26 km. Sekarang perbaiki dengan membalik satu potongan rute setiap kali. Ini namanya 2-opt. Kedua loop menelusuri semua pasangan slot `i` dan `j`, dan `turned` mengembalikan rute baru dengan potongan dari `i` sampai `j` dibalik urutannya.\n\nTulis yang terjadi dengan `other`: kalau lebih pendek dari `route`, pakai yang itu, dan isi `better` dengan true supaya loop luarnya berputar lagi. `lengthOf(start, route)` memberikan panjangnya dalam km",
         cases: [
           "rutenya sudah yang terbaik",
           "satu perubahan belum cukup",
@@ -585,7 +585,7 @@ export const advanced: Pick<
       {
         title: "Susun urutan tujuan yang benar",
         prompt:
-          "Setiap tujuan punya `name`, dan `after` berisi tujuan yang harus didatangi duluan. `inOrder` mengembalikan nama-namanya dalam urutan di mana tidak ada tujuan yang terlalu cepat. Bagian pertamanya sudah ada: `waits` berisi berapa tujuan yang masih ditunggu, `frees` berisi tujuan yang menunggunya, dan `ready` berisi yang sudah bisa didatangi. Tulis sisanya. Urutannya sesuai siapa yang siap duluan. Kalau ada tujuan yang saling menunggu dalam lingkaran, kembalikan `stuck`",
+          "Setiap tujuan punya `name`, dan `after` berisi tujuan yang harus didatangi duluan. `inOrder` mengembalikan nama-namanya dalam urutan di mana tidak ada tujuan yang terlalu cepat. Bagian pertamanya sudah ada: `waits` berisi berapa tujuan yang masih ditunggu, `frees` berisi tujuan yang menunggunya, dan `ready` berisi yang sudah bisa didatangi.\n\nTulis sisanya. Urutannya sesuai siapa yang siap duluan. Kalau ada tujuan yang saling menunggu dalam lingkaran, kembalikan `stuck`",
         cases: ["dua tujuan saling menunggu", "tidak ada tujuan yang menunggu"],
         hints: [
           "ready adalah queue, dan bisa bertambah selama kamu menelusurinya. Apa yang berubah untuk tujuan lain waktu satu tujuan selesai?",
@@ -596,8 +596,8 @@ export const advanced: Pick<
       {
         title: "Pilih algoritma untuk setiap pertanyaan",
         question:
-          "Dodi masih punya pertanyaan lain soal kerjanya. Mana yang paling cocok untuk masing-masing? Tabel jawaban adalah tabel dari dynamic programming",
-        groups: ["Sliding window", "Heap", "Tabel jawaban"],
+          "Dodi masih punya pertanyaan lain soal kerjanya. Mana yang paling cocok untuk masing-masing?",
+        groups: ["Sliding window", "Heap", "Dynamic programming"],
         items: [
           {
             text: "Tiga jam berturut-turut mana yang paling ramai sepanjang tahun?",

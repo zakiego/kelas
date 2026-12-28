@@ -34,7 +34,7 @@ A reading step goes in this order:
 - Everyday words, and one idea in a sentence. Sentences are connected: because, so, for example, but. A row of short, clever fragments sounds good and explains nothing.
 - Use the same word for the same thing. When it's a step in the text, it isn't a look, a walk or a round in the question.
 - Captions say what happened in the drawing and what it means: "The honey is in the fifth pot. She opened 5 pots to find it, so this search took 5 steps".
-- A prompt says exactly what to make: what goes in, what comes out, and what happens at the edges. It doesn't say how.
+- A prompt says exactly what to make: what goes in, what comes out, and what happens at the edges. It doesn't say how. When a new sign or some data has to be explained first, that gets its own paragraph with an empty line after it, and the next one starts with the task: "Write", "Print", "Choose".
 - The why after an answer says how to get there, with the numbers filled in, and what's wrong with the option people pick most. It doesn't only repeat the rule.
 - A hint is a full sentence that makes sense to someone who's stuck.
 - Read it back as someone who never saw the subject. Every "it", "that" and "one" has to point at something they can name.

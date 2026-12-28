@@ -298,7 +298,7 @@ console.log(json ? JSON.stringify(json) : text)`,
             {
               kind: "read",
               title: "The server has to check the data itself",
-              body: "The shop's page has a form where you can only pick 1 to 10 packs. That helps people who make a typo. But anyone can send a request without that page: an old app, a script, or someone who wants to cheat. So your server has to check everything again. It's the only check that nobody can get around.\n\nIn the code, `request.json()` reads the body and turns it into an object. The body arrives later than the rest, so you need `await`. Then `order.count` is whatever they sent, even -3 or a text.\n\nIn the drawing, the open end of the tube is the way in without the form.",
+              body: "The shop's page has a form where you can only pick 1 to 10 packs. That helps people who make a typo. But anyone can send a request without that page: an old app, a script, or someone who wants to cheat. So your server has to check everything again. It's the only check that nobody can get around.\n\nIn the code, `request.json()` reads the body and turns it into an object. The body arrives later than the rest, so you need `await`. Then `order.count` is whatever they sent, even -3 or a text.\n\nIn the drawing, orders reach the kitchen through a tube, and its open end is the way in without the form.",
               figure: "side-door",
               code: {
                 lang: "js",
@@ -322,7 +322,7 @@ console.log(json ? JSON.stringify(json) : text)`,
               kind: "write",
               title: "Refuse a wrong count",
               prompt:
-                "Someone ordered -3 packs, and the shop had to pay them. Write the check: `count` has to be a whole number from 1 to 10. For anything else, return a 400, which means that something in the request is wrong. Its text says what's wrong, and has the word count in it. `Number.isInteger(count)` is true for a whole number, and false for 2.5, for `\"2\"` and when there's no count. The code below saves a good order, and answers with a 201: something new was made",
+                "Someone ordered -3 packs, and the shop had to pay them. Write the check: `count` has to be a whole number from 1 to 10. For anything else, return a 400, which means that something in the request is wrong. Its text says what's wrong, and has the word count in it.\n\n`Number.isInteger(count)` is true for a whole number, and false for 2.5, for `\"2\"` and when there's no count. The code below saves a good order, and answers with a 201: something new was made",
               lang: "js",
               web: 'const bodies = [{ tea: "Sencha", count: 2 }, { tea: "Sencha", count: -3 }, { tea: "Sencha", count: 5000 }, { tea: "Sencha", count: "2" }]',
               before:
@@ -1046,7 +1046,7 @@ const tries = [["budi", "/chores/2"], ["budi", "/chores/1"]]`,
               kind: "write",
               title: "Send every request to the right part",
               prompt:
-                "Write the rest of `handle`. Without a login, every request gets a 401. `GET /chores` goes to `list`, `POST /chores` to `add`, and a `DELETE` of one chore, like `DELETE /chores/5`, to `remove`. All three take the request and the user, and they're async now. `startsWith` is true when a text begins with another text. Any other path gets a 404. When only the method is wrong, a 404 and a 405 are both fine. When one of the three throws an error, use `writeLog` and `newId()` like in the lessons: the visitor gets a 500 with the number, and what went wrong goes in the log",
+                "Write the rest of `handle`. Without a login, every request gets a 401. `GET /chores` goes to `list`, `POST /chores` to `add`, and a `DELETE` of one chore, like `DELETE /chores/5`, to `remove`. All three take the request and the user, and they're async now. `startsWith` is true when a text begins with another text. Any other path gets a 404. When only the method is wrong, a 404 and a 405 are both fine.\n\nWhen one of the three throws an error, use `writeLog` and `newId()` like in the lessons: the visitor gets a 500 with the number, and what went wrong goes in the log",
               lang: "js",
               web: `${HELPERS}
 const log = []

@@ -304,7 +304,7 @@ export const intermediate: Pick<
       {
         title: "Cari file yang baru di server",
         prompt:
-          "Sebuah HP mau tahu file mana yang baru di server. `old` berisi nomor file di HP, `now` nomor file di server, dan keduanya terurut. Push setiap nomor yang cuma ada di `now` ke `added`. Di HP juga bisa ada file yang sudah tidak ada di server, dan itu tidak perlu dimasukkan. Tulis yang terjadi dalam satu putaran, tanpa Set atau salinan lain dari daftarnya. Kodemu juga dijalankan dengan 1.000 file di setiap sisi, dan langkahnya kami hitung",
+          "Sebuah HP mau tahu file mana yang baru di server. `old` berisi nomor file di HP, `now` nomor file di server, dan keduanya terurut.\n\nPush setiap nomor yang cuma ada di `now` ke `added`. Di HP juga bisa ada file yang sudah tidak ada di server, dan itu tidak perlu dimasukkan. Tulis yang terjadi dalam satu putaran, tanpa Set atau salinan lain dari daftarnya. Kodemu juga dijalankan dengan 1.000 file di setiap sisi, dan langkahnya kami hitung",
         cases: ["HP-nya belum punya file", "ada file yang dihapus di server"],
         work: "1.000 file di setiap sisi",
         hints: [

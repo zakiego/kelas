@@ -487,7 +487,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "Read a value without running the effect again",
           prompt:
-            "The chat plays a sound for every message, unless `muted` is `true`. If `muted` were in the array, pressing Mute would leave and join the chat again. `useEffectEvent` takes a function and returns one that always sees the newest props and state, and that doesn't go in the array. Only call it from an effect, never pass it to a component, and don't use it to hide a value the effect has to react to. Make `onMessage` with it: it gets the `text`, and calls `play(text)` when the chat isn't muted",
+            "The chat plays a sound for every message, unless `muted` is `true`. If `muted` were in the array, pressing Mute would leave and join the chat again. `useEffectEvent` takes a function and returns one that always sees the newest props and state, and that doesn't go in the array. Only call it from an effect, never pass it to a component, and don't use it to hide a value the effect has to react to.\n\nMake `onMessage` with it: it gets the `text`, and calls `play(text)` when the chat isn't muted",
           lang: "jsx",
           loose: true,
           files: [

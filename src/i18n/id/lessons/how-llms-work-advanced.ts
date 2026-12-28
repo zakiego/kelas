@@ -108,7 +108,7 @@ export const advanced: Pick<
       {
         title: "Bagi skornya dengan akar ukuran key",
         prompt:
-          "Sebuah skor menjumlahkan hasil kali sebanyak angka di satu key, jadi kalau key-nya panjang, skornya besar. Akibatnya softmax memberi hampir semuanya ke satu kata, kemiringannya mendekati 0, dan modelnya hampir tidak belajar. Karena itu semua skor dibagi akar dari banyaknya angka di satu key. Untuk 64 angka, itu 8. Buat `shares` dari `Q` dan `K` dengan cara itu, untuk key berukuran berapa pun. Kodenya mencetak rata-rata bagian terbesar: pertama tanpa dibagi, lalu dengan punyamu",
+          "Sebuah skor menjumlahkan hasil kali sebanyak angka di satu key, jadi kalau key-nya panjang, skornya besar. Akibatnya softmax memberi hampir semuanya ke satu kata, kemiringannya mendekati 0, dan modelnya hampir tidak belajar. Karena itu semua skor dibagi akar dari banyaknya angka di satu key. Untuk 64 angka, itu 8.\n\nBuat `shares` dari `Q` dan `K` dengan cara itu, untuk key berukuran berapa pun. Kodenya mencetak rata-rata bagian terbesar: pertama tanpa dibagi, lalu dengan punyamu",
         cases: ["satu key punya 256 angka"],
         hints: [
           "Yang berubah cuma skornya. Softmax tetap dilakukan setelah itu",
@@ -275,7 +275,7 @@ export const advanced: Pick<
       {
         title: "Lihat ke mana setiap head melihat",
         prompt:
-          "Ini transformer kecil yang kami latih sendiri, dengan daftar karangan berisi benda berwarna. Modelnya punya 2 blok dengan masing-masing 2 head. `seen[0][1]` adalah tabel bagian dari head kedua di blok pertama, dengan satu baris untuk tiap kata. Loop-nya mengambil dua kata: “blue” di tempat 4 dan “cup” yang terakhir di tempat 9. Untuk tiap blok, dan di dalamnya untuk tiap head, cetak tempat dengan bagian terbesar di baris kata itu, kata di tempat itu, dan bagiannya, dibulatkan 2 desimal. Di gambarnya, 1.2 berarti blok 1, head 2",
+          "Ini transformer kecil yang kami latih sendiri, dengan daftar karangan berisi benda berwarna. Modelnya punya 2 blok dengan masing-masing 2 head. `seen[0][1]` adalah tabel bagian dari head kedua di blok pertama, dengan satu baris untuk tiap kata. Loop-nya mengambil dua kata: “blue” di tempat 4 dan “cup” yang terakhir di tempat 9.\n\nUntuk tiap blok, dan di dalamnya untuk tiap head, cetak tempat dengan bagian terbesar di baris kata itu, kata di tempat itu, dan bagiannya, dibulatkan 2 desimal. Di gambarnya, 1.2 berarti blok 1, head 2",
         cases: ["daftarnya lain, dan yang ditanya kite"],
         rows: ["blue, 1.1", "blue, 1.2", "cup, 2.1", "cup, 2.2"],
         cols: [
@@ -396,7 +396,7 @@ export const advanced: Pick<
       {
         title: "Bawa setiap kata ke skala yang sama",
         prompt:
-          "Setiap bagian menambahkan sesuatu, jadi angkanya bisa makin lama makin besar. Karena itu, sebelum setiap bagian, tiap baris dibawa ke skala yang sama. Ini namanya layer normalization, dan di sini kamu menulis bentuk sederhananya. Tulis isi `norm`: bagi tiap baris `x` dengan akar dari rata-rata kuadratnya. Untuk [3, 4], kuadratnya 9 dan 16, rata-ratanya 12.5, dan akarnya sekitar 3.54. Dengan `keepdims=True` rata-ratanya tetap berupa kolom, jadi barisnya bisa dibagi dengan itu",
+          "Setiap bagian menambahkan sesuatu, jadi angkanya bisa makin lama makin besar. Karena itu, sebelum setiap bagian, tiap baris dibawa ke skala yang sama. Ini namanya layer normalization, dan di sini kamu menulis bentuk sederhananya.\n\nTulis isi `norm`: bagi tiap baris `x` dengan akar dari rata-rata kuadratnya. Untuk [3, 4], kuadratnya 9 dan 16, rata-ratanya 12.5, dan akarnya sekitar 3.54. Dengan `keepdims=True` rata-ratanya tetap berupa kolom, jadi barisnya bisa dibagi dengan itu",
         cases: ["satu kata punya empat angka"],
         hints: [
           "Kerjakan dari dalam ke luar: kuadratnya, rata-ratanya, akarnya, lalu bagi",
@@ -530,7 +530,7 @@ export const advanced: Pick<
       {
         title: "Hitung loss untuk pilihan orang",
         prompt:
-          "Salah satu cara umum memakai masukan dimulai dengan jaringan kedua yang memberi skor ke setiap jawaban. Jaringan itu harus belajar memberi jawaban yang disukai orang skor yang lebih tinggi daripada jawaban satunya. `liked` berisi skor jawaban yang dipilih orang, dan `other` skor jawaban pasangannya. Loss untuk satu pasang: ambil skor yang disukai dikurangi skor satunya, lewatkan ke `sigmoid`, lalu ambil minus log-nya. Cetak rata-rata loss semua pasangan, dibulatkan 2 desimal. Setelah ini, chatbot-nya sendiri dilatih menulis jawaban yang skornya tinggi",
+          "Salah satu cara umum memakai masukan dimulai dengan jaringan kedua yang memberi skor ke setiap jawaban. Jaringan itu harus belajar memberi jawaban yang disukai orang skor yang lebih tinggi daripada jawaban satunya. `liked` berisi skor jawaban yang dipilih orang, dan `other` skor jawaban pasangannya. Loss untuk satu pasang: ambil skor yang disukai dikurangi skor satunya, lewatkan ke `sigmoid`, lalu ambil minus log-nya.\n\nCetak rata-rata loss semua pasangan, dibulatkan 2 desimal. Setelah ini, chatbot-nya sendiri dilatih menulis jawaban yang skornya tinggi",
         cases: ["skornya sudah sesuai dengan pilihan orang"],
         hints: [
           "Ini log loss lagi. Sigmoid memberi peluang bahwa jawaban yang disukai yang menang",
@@ -580,7 +580,7 @@ export const advanced: Pick<
       {
         title: "Simpan key dan value kata sebelumnya",
         prompt:
-          "Karena ada mask, key dan value milik kata sebelumnya tidak pernah berubah. Jadi model menyimpannya, dan itu namanya KV cache. `x` adalah kata baru. Tambahkan key-nya sebagai baris terakhir di `K` dan value-nya sebagai baris terakhir di `V`, dengan `np.concatenate([K, [new]])`. Lalu buat `mix`: attention untuk kata baru saja, jadi dengan query milik `x` dan semua key dan value. Ukuran key-nya 4, jadi bagi skornya dengan akar dari 4. Baris-baris terakhir membandingkan hasilmu dengan menghitung ke-7 katanya dari awal",
+          "Karena ada mask, key dan value milik kata sebelumnya tidak pernah berubah. Jadi model menyimpannya, dan itu namanya KV cache. `x` adalah kata baru.\n\nTambahkan key-nya sebagai baris terakhir di `K` dan value-nya sebagai baris terakhir di `V`, dengan `np.concatenate([K, [new]])`. Lalu buat `mix`: attention untuk kata baru saja, jadi dengan query milik `x` dan semua key dan value. Ukuran key-nya 4, jadi bagi skornya dengan akar dari 4. Baris-baris terakhir membandingkan hasilmu dengan menghitung ke-7 katanya dari awal",
         cases: ["semua angkanya lain"],
         hints: [
           "Kata baru butuh satu key, satu value, dan satu query. Key dan value kata-kata lain sudah ada",
@@ -646,7 +646,7 @@ export const advanced: Pick<
       {
         title: "Rangkai modelnya",
         prompt:
-          "`attention(x, block)` memakai head buatanmu dua kali, dan `network(x, block)` adalah jaringan kecilnya. Tulis sisa dari `chances`. Tambahkan baris `PLACE` untuk tempat-tempat di teks ini ke `x`. Lalu lewatkan `x` ke setiap blok di `BLOCKS`: pertama attention, lalu jaringannya. Masing-masing menerima `norm(x)`, dan yang dikembalikannya ditambahkan ke `x`. Kembalikan peluang untuk kata setelah kata terakhir, satu untuk tiap kata yang dikenal modelnya. Skornya berasal dari `OUT`",
+          "`attention(x, block)` memakai head buatanmu dua kali, dan `network(x, block)` adalah jaringan kecilnya. Tulis sisa dari `chances`.\n\nTambahkan baris `PLACE` untuk tempat-tempat di teks ini ke `x`. Lalu lewatkan `x` ke setiap blok di `BLOCKS`: pertama attention, lalu jaringannya. Masing-masing menerima `norm(x)`, dan yang dikembalikannya ditambahkan ke `x`. Kembalikan peluang untuk kata setelah kata terakhir, satu untuk tiap kata yang dikenal modelnya. Skornya berasal dari `OUT`",
         cases: ["teksnya soal benda lain"],
         hints: [
           "Mulai dengan tempatnya, lalu blok-bloknya, dan di akhir ubah angkanya jadi peluang",

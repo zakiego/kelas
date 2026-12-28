@@ -512,7 +512,7 @@ export const basic = defineLevel({
             "The servers, and soon after them the database",
           ],
           answer: 2,
-          why: "With twice as many people, the servers need 2 × 77 = 154%, and the database 2 × 58 = 116%. The servers get to 100% first, so now adding servers does help. After that the database is next. There's always a next bottleneck, so measure again after every change",
+          why: "With twice as many people, the servers need 2 × 77 = 154%, and the database 2 × 58 = 116%. The servers get to 100% first, so first you add servers. But the database goes over 100% too, so after that it needs help as well. There's always a next bottleneck, so measure again after every change",
         },
         {
           kind: "essay",
@@ -543,7 +543,7 @@ export const basic = defineLevel({
           kind: "write",
           title: "Work out the chance that every part works",
           prompt:
-            "A part that works 9 days out of 10 has a chance of 0.9. When an app needs two parts like that, both have to work at the same time, and the chance of that is 0.9 × 0.9 = 0.81. Here we act as if the parts fail independently of each other. `parts` is a list with the chance of each part. Write the inside of the loop, so `all` becomes the chance that all of them work. The last line turns it into a percentage",
+            "A part that works 9 days out of 10 has a chance of 0.9. When an app needs two parts like that, both have to work at the same time, and the chance of that is 0.9 × 0.9 = 0.81. Here we act as if the parts fail independently of each other. `parts` is a list with the chance of each part.\n\nWrite the inside of the loop, so `all` becomes the chance that all of them work. The last line turns it into a percentage",
           lang: "js",
           before:
             "function works(parts) {\n  let all = 1\n  for (const chance of parts) {",

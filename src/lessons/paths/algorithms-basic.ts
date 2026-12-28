@@ -431,7 +431,7 @@ export const basic = defineLevel({
         {
           kind: "read",
           title: "A Set finds a value in about one step",
-          body: "`includes` gets slower when the array gets longer, because it looks at the items one by one. A `Set` is a collection made for checking if a value is in it. It uses the value itself to work out the one place where it would be, and only looks there. That's about one step, however many values there are.\n\n`new Set()` makes an empty Set, `add` puts a value in, and `has` answers `true` or `false`.\n\nIn the drawing, a guard first checks the guests one by one, like `includes`. Then she gets a board with a hook for each letter, and for budi she only looks at the b. A real Set uses the whole value, not only the first letter.",
+          body: "`includes` gets slower when the array gets longer, because it looks at the items one by one. A `Set` is a collection made for checking if a value is in it. It calculates a number from the value itself, and that number says where the value is stored. So it only looks in that one place. That's about one step, however many values there are.\n\n`new Set()` makes an empty Set, `add` puts a value in, and `has` answers `true` or `false`.\n\nIn the drawing, a guard first checks the guests one by one, like `includes`. Then she gets a board with a hook for each letter, and for budi she only looks at the b. A real Set calculates with the whole value, not only the first letter.",
           figure: "guard",
           code: {
             lang: "js",
@@ -717,7 +717,7 @@ export const basic = defineLevel({
           kind: "write",
           title: "Skip the half that can't have it",
           prompt:
-            'The name in the middle isn\'t the one you want. Move `low` or `high`, so that only the half where `wanted` can still be is left. All names are in small letters, so `<` compares them by the alphabet: `"ana" < "budi"` is true. We also run it with 1,000 names, and count how many names you look at',
+            'The loop goes on as long as there are slots left, from `low` up to `high`. The name in the middle isn\'t the one you want. Move `low` or `high`, so that only the half that can still have `wanted` is left. All names are in small letters, so `<` compares them by the alphabet: `"ana" < "budi"` is true. We also run it with 1,000 names, and count how many names you look at',
           lang: "js",
           before:
             "function find(names, wanted) {\n  let low = 0\n  let high = names.length - 1\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2)\n    if (names[mid] === wanted) return mid",

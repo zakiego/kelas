@@ -291,8 +291,9 @@ export const basic: Pick<
     summary: "Temukan bagian yang menahan semuanya, sebelum menambah server",
     blocks: [
       {
-        title: "Bagian yang paling penuh menentukan segalanya",
-        body: "Sebuah request melewati beberapa bagian: server, dan biasanya database juga. Sebuah aplikasi cuma sanggup melayani orang sebanyak kemampuan bagian yang penuh duluan. Bagian itu namanya bottleneck. Menambah bagian yang lain tidak membantu.\n\nMisalnya, empat server bersama-sama sanggup 400 request per detik. Tapi semuanya memakai satu database, dan itu cuma sanggup 250 request per detik. Jadi seluruh aplikasinya cuma sanggup 250, walau servernya jadi delapan.\n\nDi gambar ini, jendela loketnya adalah server, dan kura-kura dengan buku besar adalah database. Pasar malam membuka tiga jendela lagi, tapi sekarang semua petugas menunggu kura-kura yang sama. Yang membantu adalah mengurangi pertanyaan ke database untuk setiap pengunjung.",
+        title:
+          "Bagian yang penuh duluan menentukan berapa orang yang bisa dilayani",
+        body: "Sebuah request melewati beberapa bagian: server, dan biasanya database juga. Kalau satu bagian sudah penuh, artinya tidak sanggup menerima lebih banyak lagi, seluruh aplikasinya ikut tertahan di situ. Bagian itu namanya bottleneck. Menambah bagian yang lain tidak membantu.\n\nMisalnya, empat server bersama-sama sanggup 400 request per detik. Tapi semuanya memakai satu database, dan itu cuma sanggup 250 request per detik. Jadi seluruh aplikasinya cuma sanggup 250, walau servernya jadi delapan.\n\nDi gambar ini, jendela loketnya adalah server, dan kura-kura dengan buku besar adalah database. Pasar malam membuka tiga jendela lagi, tapi sekarang semua petugas menunggu kura-kura yang sama. Yang membantu adalah mengurangi pertanyaan ke database untuk setiap pengunjung.",
       },
       {
         title: "Cari bottleneck di daftar bagian",
@@ -327,7 +328,7 @@ export const basic: Pick<
           "Tidak ada, karena bottleneck-nya sudah hilang",
           "Server, lalu tidak lama kemudian database",
         ],
-        why: "Dengan orang dua kali lebih banyak, server butuh 2 × 77 = 154%, dan database 2 × 58 = 116%. Server sampai ke 100% duluan, jadi sekarang menambah server memang membantu. Setelah itu giliran databasenya. Selalu ada bottleneck berikutnya, jadi ukur lagi setiap habis mengubah sesuatu",
+        why: "Dengan orang dua kali lebih banyak, server butuh 2 × 77 = 154%, dan database 2 × 58 = 116%. Server sampai ke 100% duluan, jadi pertama tambah server. Tapi database juga lewat dari 100%, jadi setelah itu giliran databasenya. Selalu ada bottleneck berikutnya, jadi ukur lagi setiap habis mengubah sesuatu",
       },
       {
         title: "Jelaskan kenapa menambah server tidak membantu",
@@ -349,7 +350,7 @@ export const basic: Pick<
       {
         title: "Hitung peluang semua bagian jalan",
         prompt:
-          "Bagian yang jalan 9 dari 10 hari punya peluang 0.9. Kalau sebuah aplikasi butuh dua bagian seperti itu, keduanya harus jalan bersamaan, dan peluangnya 0.9 × 0.9 = 0.81. Di sini kita anggap rusaknya satu bagian tidak memengaruhi bagian lain. `parts` adalah daftar berisi peluang setiap bagian. Tulis isi loop-nya, supaya `all` jadi peluang semuanya jalan. Baris terakhir mengubahnya jadi persen",
+          "Bagian yang jalan 9 dari 10 hari punya peluang 0.9. Kalau sebuah aplikasi butuh dua bagian seperti itu, keduanya harus jalan bersamaan, dan peluangnya 0.9 × 0.9 = 0.81. Di sini kita anggap rusaknya satu bagian tidak memengaruhi bagian lain. `parts` adalah daftar berisi peluang setiap bagian.\n\nTulis isi loop-nya, supaya `all` jadi peluang semuanya jalan. Baris terakhir mengubahnya jadi persen",
         cases: [
           "ada sepuluh bagian, dan masing-masing jalan 99 dari 100 hari",
           "bagiannya cuma satu",

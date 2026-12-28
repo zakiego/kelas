@@ -158,7 +158,7 @@ export const jwt = definePath({
             {
               kind: "read",
               title: "Only the server can make the signature",
-              body: "To make the signature, the server hashes three things together: the header, the payload and a secret. The secret is a long random text that only the server knows.\n\nThis gives the token two useful properties. If someone changes even one letter of the payload, the hash comes out different, so the old signature doesn't fit anymore. You can try that in the drawing, where each fingerprint is the hash of the note next to it. And without the secret, nobody can calculate a new signature that does fit.\n\nThink of a letter with a wax seal. Anyone can read the letter, but only the server owns the stamp for the seal. The signature doesn't hide the payload. It only shows if the token was changed.",
+              body: "To make the signature, the server hashes three things together: the header, the payload and a secret. The secret is a long random text that only the server knows.\n\nWhen a token comes back, the server makes the signature again and compares it with the one in the token. If someone changed even one letter of the payload, the two are different. Try it in the drawing: each fingerprint is the hash of the note next to it, without a secret. And without the secret, nobody can calculate a new signature that does fit.\n\nThink of a letter with a wax seal. Anyone can read it, but only the server owns the stamp. The signature doesn't hide the payload. It only shows if the token was changed.",
               figure: "change",
             },
             {

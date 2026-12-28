@@ -364,7 +364,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
             "Request tanpa token",
             "Tidak ada, karena browser memblokir form ke situs lain",
           ],
-          why: "Yang disertakan browser sendiri cuma cookie. Token-nya ada di variabel, dan situs lain tidak bisa menjalankan kode aplikasi yang memasangnya. Jadi setiap tempat punya risikonya sendiri: token yang bisa dibaca kodemu bisa diambil script di halaman, dan cookie harus dilindungi dari CSRF",
+          why: "Yang disertakan browser sendiri cuma cookie. Token-nya ada di variabel, dan situs lain tidak bisa menjalankan kode aplikasi yang memasangnya. Jadi setiap tempat menyimpan login punya risikonya sendiri: token yang bisa dibaca kodemu bisa diambil script di halaman, dan cookie harus dilindungi dari CSRF",
         },
         {
           title: "Server mengecek dari mana request-nya",
@@ -394,7 +394,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
             "Browser memblokir link-nya",
             "Akunnya terhapus",
           ],
-          why: "Dengan Lax, browser tetap mengirim cookie kalau orang mengklik link. Jadi bank tahu itu Ana, lalu menghapus akunnya. Karena itu membuka halaman seharusnya cuma menampilkan sesuatu. Untuk mengubah sesuatu, situsnya harus meminta POST, karena dengan Lax cookie tidak ikut kalau situs lain yang mengirimnya",
+          why: "Dengan Lax, browser tetap mengirim cookie kalau orang mengklik link. Jadi bank tahu itu Ana, lalu menghapus akunnya. Karena itu membuka halaman seharusnya cuma menampilkan sesuatu. Untuk mengubah sesuatu, situsnya harus mewajibkan POST, karena dengan Lax cookie tidak ikut kalau situs lain yang mengirimnya",
         },
       ],
     },

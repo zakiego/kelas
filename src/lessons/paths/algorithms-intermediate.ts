@@ -681,7 +681,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "Find the files that are new on the server",
           prompt:
-            "A phone wants to know which files are new on the server. `old` has the file numbers on the phone, `now` the ones on the server, and both are sorted. Push every number that's only in `now` to `added`. The phone can also have files that the server doesn't have anymore, and those you leave out. Write what happens in one round, without a Set or another copy of the lists. We also run it with 1,000 files on each side and count the steps",
+            "A phone wants to know which files are new on the server. `old` has the file numbers on the phone, `now` the ones on the server, and both are sorted.\n\nPush every number that's only in `now` to `added`. The phone can also have files that the server doesn't have anymore, and those you leave out. Write what happens in one round, without a Set or another copy of the lists. We also run it with 1,000 files on each side and count the steps",
           lang: "js",
           before:
             "function newOnes(old, now) {\n  const added = []\n  let i = 0\n  let j = 0\n  while (j < now.length) {",

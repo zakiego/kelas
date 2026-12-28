@@ -80,7 +80,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
       blocks: [
         {
           title: "Challenge membuat setiap jawaban baru",
-          body: "Kalau HP Ana menandatangani teks yang sama di setiap login, pencuri yang menyalin satu jawaban bisa login dengan itu selamanya.\n\nJadi situsnya membuat angka acak yang panjang untuk setiap login, namanya challenge. HP menandatangani angka itu. Lalu situsnya mengecek dua hal: apakah ini tanda tangan Ana, dan apakah untuk angka yang barusan diberikan? Setelah itu, angkanya tidak bisa dipakai lagi.\n\nKode ini jalan di browser dan meminta tanda tangan. `challenge` datang dari server, `rpId` menyebut untuk situs mana, dan `userVerification` meminta jari, wajah, atau PIN.\n\nDi gambar ini, angka di papan adalah challenge, dan kucing merah adalah tanda tangan Ana.",
+          body: "Kalau HP Ana menandatangani teks yang sama di setiap login, pencuri yang menyalin satu jawaban bisa login dengan itu selamanya.\n\nJadi situsnya membuat angka acak yang panjang untuk setiap login, namanya challenge. HP menandatangani angka itu. Lalu situsnya mengecek dua hal: apakah ini tanda tangan Ana, dan apakah untuk angka yang barusan diberikan? Setelah itu, angkanya tidak bisa dipakai lagi.\n\nKode ini jalan di browser. `navigator.credentials.get` meminta tanda tangan dari HP, dan `publicKey` artinya tanda tangan itu harus dari passkey. `challenge` datang dari server, `rpId` menyebut untuk situs mana, dan `userVerification` meminta jari, wajah, atau PIN.\n\nDi gambar ini, angka di papan adalah challenge, dan kucing merah adalah tanda tangan Ana.",
           code: '// di browser\nnavigator.credentials.get({\n  publicKey: {\n    // dari server\n    challenge,\n    // untuk situs mana\n    rpId: "bank.example",\n    // minta jari, wajah, atau PIN\n    userVerification: "required",\n  },\n})',
         },
         {
@@ -95,7 +95,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
           hints: [
             "Untuk welcome, tiga hal harus benar. Lalu ada yang harus berubah, kalau tidak pemanggilan kedua juga mendapat welcome",
             "Apakah angkanya ada, apakah sama, dan apakah tanda tangannya benar? Keluarkan juga angka itu dari session, supaya tidak bisa dipakai lagi",
-            'Kalau session.challenge && answer.challenge === session.challenge && answer.valid, ubah session.challenge jadi null dan return "welcome". Setelah itu, return "no"',
+            'Kalau session.challenge && answer.challenge === session.challenge && answer.valid, ubah session.challenge jadi undefined dan return "welcome". Setelah itu, return "no"',
           ],
         },
         {
@@ -408,7 +408,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
         {
           title: "Kapan password boleh dimatikan",
           prompt:
-            "Klinik mematikan password seorang pasien kalau itu sudah aman. `used` bernilai `true` kalau pasiennya sudah pernah login dengan passkey. `keys` adalah jumlah passkey di perangkat yang berbeda, dan masing-masing itu satu jalan masuk. `codes` adalah jumlah kode di kertas. Punya kode dihitung satu jalan masuk lagi, berapa pun jumlahnya. Tulis isi `ready`: kembalikan `true` kalau pasiennya sudah pernah memakai passkey dan punya paling sedikit dua jalan masuk, dan `false` kalau tidak",
+            "Klinik mematikan password seorang pasien kalau itu sudah aman. `used` bernilai `true` kalau pasiennya sudah pernah login dengan passkey. `keys` adalah jumlah passkey di perangkat yang berbeda, dan masing-masing itu satu jalan masuk. `codes` adalah jumlah kode di kertas. Punya kode dihitung satu jalan masuk lagi, berapa pun jumlahnya.\n\nTulis isi `ready`: kembalikan `true` kalau pasiennya sudah pernah memakai passkey dan punya paling sedikit dua jalan masuk, dan `false` kalau tidak",
           cases: [
             "seseorang cuma punya kode, sepuluh buah",
             "seseorang punya tiga passkey dan tidak punya kode",

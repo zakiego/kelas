@@ -784,7 +784,7 @@ export const htmlBasic = defineLevel({
           kind: "write",
           title: "Add a checkbox",
           prompt:
-            "Pak Tarno wants to know if people bring a child. Add a box they can tick, with the label `I'm bringing a child`. Such a box is an `input` with `type=\"checkbox\"`. You can put the field and its words together inside one label. Then they're connected without `for` and `id`",
+            "Pak Tarno wants to know if people bring a child. Add a box they can tick, with the label `I'm bringing a child`. Such a box is an `input` with `type=\"checkbox\"`. Give it the `name` `child`, so the answer is sent. You can put the field and its words together inside one label. Then they're connected without `for` and `id`",
           lang: "html",
           before:
             '<form>\n<label for="name">Your name</label>\n<input id="name" name="name" autocomplete="name">',
@@ -1201,7 +1201,7 @@ export const htmlBasic = defineLevel({
           kind: "write",
           title: "Make the note easier to read",
           prompt:
-            "The note is light gray on white, and in sunlight you can hardly read it. How much a text differs from its background is called contrast. It goes from 1 to 21, and small text needs at least 4.5. This note has 1.9. Its color `#bbb` is a gray between `#000`, which is black, and `#fff`, which is white. Add a second rule that gives the note a gray with enough contrast. When two rules with the same selector set the same property, the last one counts",
+            "The note is light gray on white, and in sunlight you can hardly read it. How much a text differs from its background is called contrast. It goes from 1 to 21, and small text needs at least 4.5. This note has 1.9. Its color `#bbb` is a gray between `#000`, which is black, and `#fff`, which is white.\n\nAdd a second rule that gives the note a gray with enough contrast. When two rules with the same selector set the same property, the last one counts",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: SHOP, folded: true }],

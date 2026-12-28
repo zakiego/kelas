@@ -267,7 +267,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "Write a dot product for lists of any length",
           prompt:
-            "`dot` gets two lists of the same length and returns their dot product. The `for` line gives `i` the number of each slot. It has three parts. The start, `let i = 0`, runs once. The condition, `i < a.length`, is checked before every round, and the loop stops when it's false. The step, `i = i + 1`, runs after every round. Write the inside of the loop: work out the part of the score for slot `i`, and add it to `sum`",
+            "`dot` gets two lists of the same length and returns their dot product. The `for` line gives `i` the number of each slot. It has three parts. The start, `let i = 0`, runs once. The condition, `i < a.length`, is checked before every round, and the loop stops when it's false. The step, `i = i + 1`, runs after every round.\n\nWrite the inside of the loop: work out the part of the score for slot `i`, and add it to `sum`",
           lang: "js",
           before:
             "function dot(a, b) {\n  let sum = 0\n  for (let i = 0; i < a.length; i = i + 1) {",
@@ -1271,7 +1271,7 @@ export const intermediate = defineLevel({
           kind: "write",
           title: "Only accept answers that name their page",
           prompt:
-            'The model should answer with JSON, like { "answer": "Text the lead", "page": "Late" }. `check` gets the text it wrote. Write the inside: return the `answer` with its page in parentheses, like in the output. Do that only when the text is JSON, there is an `answer`, and `page` is the title of one of the `pages`. In every other case return `Ask Dimas`. A real page doesn\'t prove that the answer is right, but people can look it up there',
+            'The model should answer with JSON, like { "answer": "Text the lead", "page": "Late" }. `check` gets the text it wrote.\n\nWrite the inside: return the `answer` with its page in parentheses, like in the output. Do that only when the text is JSON, there is an `answer`, and `page` is the title of one of the `pages`. In every other case return `Ask Dimas`. A real page doesn\'t prove that the answer is right, but people can look it up there',
           lang: "js",
           before: onDesk,
           after: checks(

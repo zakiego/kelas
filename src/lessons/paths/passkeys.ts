@@ -96,7 +96,7 @@ export const passkeys = definePath({
             {
               kind: "read",
               title: "A challenge makes every answer new",
-              body: "If Ana's phone signed the same text at every login, a thief who copied one answer could log in with it forever.\n\nSo the site makes a long random number for every login, called the challenge. The phone signs that number. Then the site checks two things: is this Ana's signature, and is it for the number it just gave out? After that, the number can't be used again.\n\nThe code runs in the browser and asks for a signature. `challenge` comes from the server, `rpId` says for which site it is, and `userVerification` asks for a finger, face or PIN.\n\nIn the drawing, the number on the board is the challenge, and the red cat is Ana's signature.",
+              body: "If Ana's phone signed the same text at every login, a thief who copied one answer could log in with it forever.\n\nSo the site makes a long random number for every login, called the challenge. The phone signs that number. Then the site checks two things: is this Ana's signature, and is it for the number it just gave out? After that, the number can't be used again.\n\nThe code runs in the browser. `navigator.credentials.get` asks the phone for a signature, and `publicKey` means: with a passkey. `challenge` comes from the server, `rpId` says for which site it is, and `userVerification` asks for a finger, face or PIN.\n\nIn the drawing, the number on the board is the challenge, and the red cat is Ana's signature.",
               figure: "fresh-number",
               code: {
                 lang: "js",
@@ -137,7 +137,7 @@ export const passkeys = definePath({
               hints: [
                 "Three things have to be true for a welcome. And something has to change, or the second call gets a welcome too",
                 "Is there a number, is it the same one, and is the signature good? Also take the number out of the session, so it can't be used again",
-                'If session.challenge && answer.challenge === session.challenge && answer.valid, set session.challenge to null and return "welcome". After that, return "no"',
+                'If session.challenge && answer.challenge === session.challenge && answer.valid, set session.challenge to undefined and return "welcome". After that, return "no"',
               ],
             },
             {
@@ -589,7 +589,7 @@ export const passkeys = definePath({
               kind: "write",
               title: "When a password can be switched off",
               prompt:
-                "The clinic switches off a patient's password when that's safe. `used` is `true` when the patient has logged in with a passkey at least once. `keys` is the number of passkeys on different devices, and each of those is one way in. `codes` is the number of paper codes. Having codes counts as one more way in, however many there are. Write the inside of `ready`: return `true` when the patient has used a passkey and has at least two ways in, and `false` when not",
+                "The clinic switches off a patient's password when that's safe. `used` is `true` when the patient has logged in with a passkey at least once. `keys` is the number of passkeys on different devices, and each of those is one way in. `codes` is the number of paper codes. Having codes counts as one more way in, however many there are.\n\nWrite the inside of `ready`: return `true` when the patient has used a passkey and has at least two ways in, and `false` when not",
               lang: "js",
               before: "function ready(patient) {",
               after:

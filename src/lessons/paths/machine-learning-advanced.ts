@@ -429,7 +429,7 @@ print(layer(rows, W, np.array([0, 1, 2])))`,
           kind: "write",
           title: "Choose the weights of the last neuron",
           prompt:
-            "`hidden` has what comes out of a hidden layer for the four rows of the lamp. This layer moves the rows in another way than the drawing: the two rows where the lamp is on end up in the same place, and the two where it's off lie on both sides of it. Choose `weights` and `start` for the last neuron, so that its score is over 0 only when the lamp is on. Then look at the border in the chart",
+            "`hidden` has what comes out of a hidden layer for the four rows of the lamp. This layer moves the rows in another way than the drawing: the two rows where the lamp is on end up in the same place, and the two where it's off lie on both sides of it.\n\nChoose `weights` and `start` for the last neuron, so that its score is over 0 only when the lamp is on. Then look at the border in the chart",
           lang: "py",
           fold: `${NP}\n${FOUR}`,
           before: `${NP}\n${FOUR}
@@ -641,7 +641,7 @@ print(round((4.001 ** 2 - 3.999 ** 2) / 0.002, 2)) # 8.0`,
           kind: "write",
           title: "Add up the slopes when x is used twice",
           prompt:
-            "In `g`, `x` is used twice: in `a = 2 * x` and in `b = 3 * x + 1`. The result is `a * b`. When `a` changes a little, the result changes `b` times as much. When `b` changes a little, it changes `a` times as much. So a change of `x` gets to the result in two ways. Write the rest of `slope`: work out the slope along each way, and return the sum of the two",
+            "In `g`, `x` is used twice: in `a = 2 * x` and in `b = 3 * x + 1`. The result is `a * b`. When `a` changes a little, the result changes `b` times as much. When `b` changes a little, it changes `a` times as much. So a change of `x` gets to the result in two ways.\n\nWrite the rest of `slope`: work out the slope along each way, and return the sum of the two",
           lang: "py",
           fold: NUDGE,
           before: `${NUDGE}
@@ -867,7 +867,7 @@ print(W.T)
           kind: "write",
           title: "Train a network on 80 loaves of bread",
           prompt:
-            "We made up 80 loaves of bread. A loaf rises when the dough isn't too warm, too cold, too wet or too dry, so one straight border isn't enough. The backward pass is there already: `back` starts with the chance minus the real answer, like with spam, and `back_hidden` is there too. Write the rest of the round: move `W1`, `start1`, `W2` and `start2` one step to a lower loss, with `rate`. The slope for a bias is what gets back to it, added up over all the rows, like `back.sum(axis=0)`. At the end, the code prints which part of the loaves is right, and the loss",
+            "We made up 80 loaves of bread. A loaf rises when the dough isn't too warm, too cold, too wet or too dry, so one straight border isn't enough. The backward pass is there already: `back` starts with the chance minus the real answer, like with spam, and `back_hidden` is there too.\n\nWrite the rest of the round: move `W1`, `start1`, `W2` and `start2` one step to a lower loss, with `rate`. The slope for a bias is what gets back to it, added up over all the rows, like `back.sum(axis=0)`. At the end, the code prints which part of the loaves is right, and the loss",
           lang: "py",
           files: [{ name: "bread.py", src: BREAD, folded: true }],
           before: BAKERY(1, 400),
@@ -1049,7 +1049,7 @@ kind = np.array([0, 2, 0])
           kind: "write",
           title: "Train a model to recognize three mushrooms",
           prompt:
-            "`X` has the size of the cap and the stem of 36 mushrooms, in centimeters. `kind` says which of the three kinds each one is. The slopes at the scores are as short as for spam: the chance minus what it should be. `right` has what it should be, with a 1 in the column of the real kind and a 0 in the others. Work out `back` from that, divided by the number of rows. Then move `W` and `starts` one step, with a learning rate of 0.1",
+            "`X` has the size of the cap and the stem of 36 mushrooms, in centimeters. `kind` says which of the three kinds each one is. The slopes at the scores are as short as for spam: the chance minus what it should be. `right` has what it should be, with a 1 in the column of the real kind and a 0 in the others.\n\nWork out `back` from that, divided by the number of rows. Then move `W` and `starts` one step, with a learning rate of 0.1",
           lang: "py",
           files: [PICKED],
           before: mushrooms(1000),
@@ -1156,7 +1156,7 @@ print(model[0].weight.grad.shape) # torch.Size([8, 2])`,
           kind: "write",
           title: "Compare batches of 80 and of 8",
           prompt:
-            "These are the 80 loaves of bread again. `model.step(picked)` gets some row numbers, like a piece of `order`, and takes one step with the slopes of only those rows. `model.loss()` gives the loss over all 80. Finish `train`: take a step with every batch, and at the end of each epoch add a pair to `curve`, the epoch and the loss. The code then trains once with all 80 at a time, and once with 8 at a time, both for 12 epochs",
+            "These are the 80 loaves of bread again. `model.step(picked)` gets some row numbers, like a piece of `order`, and takes one step with the slopes of only those rows. `model.loss()` gives the loss over all 80.\n\nFinish `train`: take a step with every batch, and at the end of each epoch add a pair to `curve`, the epoch and the loss. The code then trains once with all 80 at a time, and once with 8 at a time, both for 12 epochs",
           lang: "py",
           files: [
             { name: "bread.py", src: BREAD, folded: true },
@@ -1452,7 +1452,7 @@ def moved(old, new):`,
           kind: "write",
           title: "Compare the mistakes on both sides of town",
           prompt:
-            "In `town.py` everyone got a loan, so we know who paid back. A real bank never finds that out about people it refuses. `side` is 0 for the hill side and 1 for the river side, and `paid` is 1 for people who paid back. The model says yes when `chance` is 0.6 or higher. For each side, print two numbers, rounded to 2 decimals: the accuracy, and which part of the people who paid back gets a no from the model",
+            "In `town.py` everyone got a loan, so we know who paid back. A real bank never finds that out about people it refuses. `side` is 0 for the hill side and 1 for the river side, and `paid` is 1 for people who paid back. The model says yes when `chance` is 0.6 or higher.\n\nFor each side, print two numbers, rounded to 2 decimals: the accuracy, and which part of the people who paid back gets a no from the model",
           lang: "py",
           files: [{ name: "town.py", src: TOWN_FILE, folded: true }],
           before: `${NP}from town import side, chance, paid
@@ -1523,7 +1523,7 @@ side, bus = side[900:1200], bus[900:1200]
           kind: "write",
           title: "Give each side its own threshold",
           prompt:
-            "On the river side, fewer people were able to pay back, because a flood took their work. Now each side gets its own threshold: 0.6 for the hill side and 0.45 for the river side. So the side counts in the decision, on purpose and for everyone to see. For each side, print three numbers, rounded to 2 decimals: which part of the people gets a yes, which part of those paid back, and which part of the people who paid back gets a no",
+            "On the river side, fewer people were able to pay back, because a flood took their work. Now each side gets its own threshold: 0.6 for the hill side and 0.45 for the river side. So the side counts in the decision, on purpose and for everyone to see.\n\nFor each side, print three numbers, rounded to 2 decimals: which part of the people gets a yes, which part of those paid back, and which part of the people who paid back gets a no",
           lang: "py",
           files: [{ name: "town.py", src: TOWN_FILE, folded: true }],
           before: `${NP}from town import side, chance, paid
@@ -1608,7 +1608,7 @@ for s, cut in [(0, 0.6), (1, 0.6)]:
           kind: "write",
           title: "Write the forward pass",
           prompt:
-            "Every picture is 64 numbers from 0 to 16, like this one. In the code they're already divided by 16, and the last 200 pictures are kept apart as the test set. Write the inside of `network`: it gets a table with one picture per row, and returns two tables. First what comes out of the hidden neurons, with ReLU, and then the chances of the ten digits, with `softmax`. The last line prints the loss before any training. With ten equal chances it would be 2.3",
+            "Every picture is 64 numbers from 0 to 16, like this one. In the code they're already divided by 16, and the last 200 pictures are kept apart as the test set.\n\nWrite the inside of `network`: it gets a table with one picture per row, and returns two tables. First what comes out of the hidden neurons, with ReLU, and then the chances of the ten digits, with `softmax`. The last line prints the loss before any training. With ten equal chances it would be 2.3",
           lang: "py",
           files: [DIGITS],
           before: `${TOOLS_ONLY}
@@ -1696,7 +1696,7 @@ print(same(W1, slope_W1), same(W2, slope_W2))`,
           kind: "write",
           title: "Train the network from a better start",
           prompt:
-            "The slopes are right now, and they're used in `step(picked)`. It gets the numbers of some rows, and takes one step with only those. But the network still says 8 for every picture. The friend starts with `np.zeros((64, 16))` and `np.zeros((16, 10))`, and with only zeros the weights never change. Make a better `W1` and `W2` with `rng.normal(0, 0.1, shape)`. Then train for 20 epochs with batches of 20, and shuffle the 300 rows again in every epoch. After that, the network has to read more than 80% of the test set",
+            "The slopes are right now, and they're used in `step(picked)`. It gets the numbers of some rows, and takes one step with only those. But the network still says 8 for every picture. The friend starts with `np.zeros((64, 16))` and `np.zeros((16, 10))`, and with only zeros the weights never change.\n\nMake a better `W1` and `W2` with `rng.normal(0, 0.1, shape)`. Then train for 20 epochs with batches of 20, and shuffle the 300 rows again in every epoch. After that, the network has to read more than 80% of the test set",
           lang: "py",
           files: [DIGITS],
           fold: READER,
