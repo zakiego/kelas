@@ -1,14 +1,15 @@
 import { createIsomorphicFn } from "@tanstack/react-start"
+import { go } from "./go"
 import { guard, joinCode } from "./grade-write"
 import { sql } from "./sql"
 
 const SCRIPTS = ["js", "ts", "tsx", "jsx"] as const
 type ScriptLang = (typeof SCRIPTS)[number]
 type PrettierLang = ScriptLang | "html" | "css"
-const LANGS = [...SCRIPTS, "html", "css", "sql"] as const
+const LANGS = [...SCRIPTS, "html", "css", "sql", "go"] as const
 type FormatLang = (typeof LANGS)[number]
 
-// Prettier doesn't read Go or cookie headers.
+// Nothing reads cookie headers.
 export const canFormat = (ext?: string): ext is FormatLang =>
   LANGS.some((l) => l === ext)
 
@@ -72,17 +73,37 @@ type Part = { src: string; caret: number; before?: string; after?: string }
 function tidySql({ src, caret, before = "" }: Part) {
   const code = sql()?.format(src, /\(\s*$/.test(before))
   if (code === undefined) return null
-  // The caret stays behind the same letter.
+  return { code, caret: sameLetter(src, caret, code) }
+}
+
+// The caret stays behind the same letter, when only the space around them changed.
+function sameLetter(src: string, caret: number, code: string) {
   let left = src.slice(0, caret).replace(/\s/g, "").length
   let at = 0
   while (left > 0 && at < code.length) if (/\S/.test(code[at++])) left--
-  return { code, caret: at }
+  return at
+}
+
+// Go comes with its own formatter, and there's only one style. It reads the whole
+// program, so the learner's part gets a comment above and below it.
+async function tidyGo({ src, caret, before, after }: Part) {
+  const done = await go()?.format(
+    joinCode(before, [START, src.trimEnd(), ENDS[0]].join("\n"), after)
+  )
+  const code =
+    done &&
+    /^[ \t]*\/\/ kelas:start\n([\s\S]*?)\n*^[ \t]*\/\/ kelas:end$/m.exec(
+      done
+    )?.[1]
+  if (!code) return null
+  return { code, caret: sameLetter(src, caret, code) }
 }
 
 // Rejects when Prettier can't load. The function it returns gives null when the code
 // can't be read, or can't be split from the given code again.
 export async function loadFormatter(lang: FormatLang) {
   if (lang === "sql") return async (part: Part) => tidySql(part)
+  if (lang === "go") return tidyGo
   const print = await loadPrettier(lang)
   if (lang === "html" || lang === "css") return formatPart(print)
 

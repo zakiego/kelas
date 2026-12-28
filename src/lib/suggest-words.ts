@@ -13,11 +13,6 @@ export const TS_WORDS = words(
 export const TS_TYPES = words(
   "string number boolean null undefined void unknown never keyof typeof extends Array Record Map Set Partial Pick Omit"
 )
-// Only what `go-lite.ts` can run.
-export const GO_WORDS = words(
-  "var const if else for range fmt len append true false string int int64 float64 bool"
-)
-export const GO_FMT = words("Println Print Printf")
 
 // Members as name:type. A `T` is what the list or set holds, `K` and `V` are a map's
 // keys and values, and a name without a type gives something we don't follow.

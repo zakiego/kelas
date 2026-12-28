@@ -19,6 +19,7 @@ import { useProgress } from "@/hooks/use-progress"
 import type { CodeLang } from "@/lessons/in-code"
 import { useAi } from "@/lib/ai-switch"
 import type { Block } from "@/lessons/types"
+import { go as goSteps, goPacks } from "@/lib/go"
 import { python, usesNumpy } from "@/lib/python"
 import { react } from "@/lib/react"
 import { takePlace, usePlace } from "@/lib/release"
@@ -112,7 +113,7 @@ export function FocusPlayer({
 
   usePlace(progressKey, index)
 
-  // Python and SQLite are big downloads. They start while they read the first step.
+  // Python, SQLite and Go are big downloads. They start while they read the first step.
   const writes = (lang: string) =>
     blocks.some((b) => b.kind === "write" && b.lang === lang)
   const hasPython = writes("py")
@@ -123,11 +124,17 @@ export function FocusPlayer({
     (b) => b.kind === "write" && b.lang === "jsx" && b.ssr !== undefined
   )
   const hasNumpy = blocks.some(usesNumpy)
+  const hasGo = writes("go")
+  const goNeeds = [...new Set(blocks.flatMap(goPacks))].join()
   useEffect(() => {
     if (hasPython) python()?.warm(hasNumpy)
     if (hasSql) sql()?.warm()
     if (hasReact) react()?.warm({ server: hasServer, ui: hasUi })
   }, [hasPython, hasNumpy, hasSql, hasReact, hasServer, hasUi])
+  useEffect(() => {
+    if (hasGo) goSteps()?.warm(blocks.flatMap(goPacks))
+    // Only when the lesson needs something else.
+  }, [hasGo, goNeeds])
 
   const finished = index >= total
   const block = blocks[Math.min(index, total - 1)]

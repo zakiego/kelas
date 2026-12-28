@@ -1,18 +1,11 @@
 import { readCode, type CodeType } from "./code-names"
 import { lastIndex, lex, type Token } from "./code-tokens"
 import type { GivenTable } from "@/lessons/types"
+import { go } from "./go"
 import { pages } from "./page"
 import { python } from "./python"
 import { sql } from "./sql"
-import {
-  GO_FMT,
-  GO_WORDS,
-  JS_WORDS,
-  MEMBERS,
-  TS_TYPES,
-  TS_WORDS,
-  propsOf,
-} from "./suggest-words"
+import { JS_WORDS, MEMBERS, TS_TYPES, TS_WORDS, propsOf } from "./suggest-words"
 
 type Part = {
   src: string
@@ -28,7 +21,7 @@ type Part = {
 // `from` to `to` is the piece of `src` a pick replaces.
 export type Found = { from: number; to: number; names: string[] }
 
-const LANGS = ["js", "ts", "tsx", "jsx", "go"]
+const LANGS = ["js", "ts", "tsx", "jsx"]
 const SHORT = 6
 // The name after one of these is the learner's own to make up.
 const NAMING = /^(?:const|let|var|function|class|type|interface)$/
@@ -48,6 +41,7 @@ export function suggest({
     return python()?.suggest({ src, caret, before, after }) ?? null
   if (lang === "html" || lang === "css")
     return pages()?.suggest[lang]({ src, caret, before, after, other }) ?? null
+  if (lang === "go") return go()?.suggest({ src, caret, before, after }) ?? null
   if (lang === "sql")
     return sql()?.suggest({ src, caret, before, after, tables }) ?? null
   if (!lang || !LANGS.includes(lang)) return null
@@ -68,8 +62,7 @@ export function suggest({
 
   const given = (t: Token) =>
     t.e <= head.length || t.s > head.length + src.length
-  const pool = lang === "go" ? goNames : scriptNames
-  const names = pick(pool({ toks, i, dot, lang, given }), word?.v ?? "")
+  const names = pick(scriptNames({ toks, i, dot, lang, given }), word?.v ?? "")
   if (!names.length) return null
   return {
     from: caret - (word?.v.length ?? 0),
@@ -106,23 +99,6 @@ type Spot = {
   // Whether a token is in the code that came with the step.
   given: (t: Token) => boolean
 }
-
-function goNames({ toks, i, dot, given }: Spot) {
-  if (dot) return toks.at(i - 2)?.v === "fmt" ? GO_FMT : []
-  if (/^(?:var|const|func|package)$/.test(toks[i - 1]?.v)) return []
-  const names: string[] = []
-  toks.forEach((t, n) => {
-    if (n === i || t.t !== "id" || t.v === "_" || toks[n - 1]?.v === ".") return
-    if (/^(?:func|package)$/.test(toks[n - 1]?.v)) return
-    let end = n + 1
-    while (toks.at(end)?.v === ",") end += 2
-    const made = toks.at(end)?.v === ":=" || toks[n - 1]?.v === "var"
-    if (given(t) || (made && n < i)) names.push(t.v)
-  })
-  const own = names.filter((n) => !GO_KEYWORDS.has(n))
-  return [...own, ...GO_WORDS]
-}
-const GO_KEYWORDS = new Set([...GO_WORDS, "import", "package", "func"])
 
 function scriptNames({ toks, i, dot, lang, given }: Spot): string[] {
   const code = readCode(toks)

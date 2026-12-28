@@ -75,12 +75,13 @@ type Props = {
 
 export function insertTab(
   e: KeyboardEvent<HTMLTextAreaElement>,
-  onChange: (value: string) => void
+  onChange: (value: string) => void,
+  tab = "  "
 ) {
   if (e.key !== "Tab" || e.shiftKey) return
   e.preventDefault()
   const el = e.currentTarget
-  el.setRangeText("  ", el.selectionStart, el.selectionEnd, "end")
+  el.setRangeText(tab, el.selectionStart, el.selectionEnd, "end")
   onChange(el.value)
 }
 
@@ -172,6 +173,7 @@ const SQL_SYMBOLS = [
   "?",
 ]
 const HTML_SYMBOLS = words('< > / = " - . # ! ( ) & : ;')
+const GO_SYMBOLS = words('( ) { } " : = [ ] , . < > - & * ! + _ %')
 const CSS_SYMBOLS = words("{ } : ; . - ( ) # % , @ * > / =")
 const symbolsOf = (ext?: string) =>
   ext === "py"
@@ -182,7 +184,9 @@ const symbolsOf = (ext?: string) =>
         ? CSS_SYMBOLS
         : ext === "sql"
           ? SQL_SYMBOLS
-          : SYMBOLS
+          : ext === "go"
+            ? GO_SYMBOLS
+            : SYMBOLS
 
 // Phone keyboards swap in curly quotes, long dashes and one-character dots, which
 // no language can read. Straightens them in place, so the caret stays put.
@@ -474,7 +478,7 @@ export function CodeEditor({
                 // These run the code, see run-key.tsx.
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) names.close()
                 if (ext === "py") spaces.onTab(e)
-                else insertTab(e, onChange)
+                else insertTab(e, onChange, ext === "go" ? "\t" : undefined)
                 // By code, because Option+Shift+F types a letter on a Mac.
                 if (e.code !== "KeyF" || !e.altKey || !e.shiftKey) return
                 if (e.metaKey || e.ctrlKey || !canFormat(ext)) return
