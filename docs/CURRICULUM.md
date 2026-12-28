@@ -110,6 +110,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Testing Intermediate | Testing Basic |
 | Deploys | How the web works Basic, Git Basic |
 | System design Basic | How the web works Basic, SQL Basic, Hash tables Basic |
+| System design Intermediate | System design Basic, JavaScript Intermediate |
 | Machine learning Basic | Python Basic or JavaScript Basic |
 | Machine learning Intermediate | Machine learning Basic, Python Intermediate |
 | LLMs Intermediate | JavaScript Intermediate, LLMs Basic |
@@ -834,16 +835,30 @@ What writing it showed, all the agent's picks:
 
 Sources: Martin Fowler on [the microservice premium](https://martinfowler.com/bliki/MicroservicePremium.html). GitLab's [postmortem of January 31, 2017](https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/), for backups that failed without anyone hearing about it. Google's SRE book on [data integrity](https://sre.google/sre-book/data-integrity/) (a replica isn't a backup, and only a restore proves one) and on [cascading failures](https://sre.google/sre-book/addressing-cascading-failures/) (what overload does). [The Twelve-Factor App](https://12factor.net/processes) on what a server may remember.
 
-**Intermediate.** After this you can take a design from one server to many.
+**Intermediate, live.** After this you can take a design from one server to many, and say what may be late, old or refused.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Many of the same | A load balancer needs servers that remember nothing | Move sessions out |
-| Do it later | A queue takes the wait out of a request | Decide what may be late |
-| Twice is normal | Messages arrive again, so work must be repeatable | Make a job safe to run twice |
-| Slow them down | A rate limiter protects everyone | Write a token bucket |
-| Copies of the data | A replica can be behind | Say who may read an old answer |
-| Checkpoint: the ticket sale | | Survive 50,000 people at 10:00 |
+| Servers that forget | Many of the same only work when none of them remembers you | Move logins and carts out |
+| When one goes quiet | A balancer has to notice, and the others need room | Say how many servers you need when one dies |
+| Do it later | A queue takes the wait away, not the work | Decide what may be late, and see a queue that never gets empty |
+| Twice is normal | Messages come again | Make a job safe to run twice |
+| The last seat | Between looking and writing there's a gap | Check and write in one step |
+| Slow them down | Saying no to a few keeps it working for the rest | Write a token bucket |
+| Copies of the data | A copy can be a moment behind | Say who has to read from the main one |
+| When the copy is gone | A cache you can't do without can take everything down | Let one ask for all |
+| Checkpoint: the ticket sale | | Survive ten o'clock, and explain a no to the band |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons are new. A balancer that doesn't notice makes a second server useless, "both saw it was free" is how a seat gets sold twice, and a cache that runs out is how sites go down on a quiet database.
+- It needs JavaScript Intermediate, for the promise that many can wait for.
+- `Map` stands in for something shared in a few steps. Each one says where that lives in real life, or the level would teach the mistake of its own first lesson.
+- "Exactly once is a setting" gets a quiz about a crash right after an email, because a promise about the inside of a queue says nothing about that.
+- Reviewers found that the first version of "one asks for all" kept a failed answer forever. Now the step has a case where the database fails once.
+- Every design step has a goal for how long people stand in line. Without it, a design that was slowly falling behind still passed.
+
+Sources: AWS on [at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html). Stripe on [idempotency](https://stripe.com/blog/idempotency). PostgreSQL's docs on [standby servers](https://www.postgresql.org/docs/current/warm-standby.html), for how far a copy is behind. Nishtala and others, [Scaling Memcache at Facebook](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf), NSDI 2013, for the stampede: letting one fetch took the peak from 17,000 to 1,300 questions a second. Discord on [asking once for many](https://discord.com/blog/how-discord-stores-trillions-of-messages). RFC 6585 for 429 and RFC 9110 for `Retry-After` and 503. [The Twelve-Factor App](https://12factor.net/processes) on sticky sessions.
 
 **Advanced.** After this you can name what each choice costs.
 
@@ -1227,6 +1242,6 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic are live. Next: Git Intermediate.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Web attacks Intermediate is live.
 9. **Real Go.** Live. Next: the rest of Go Basic, Intermediate and Advanced.
-10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Intermediate and Advanced (Basic is live), Deploys.
+10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Advanced (Basic and Intermediate are live), Deploys.
 
 That's 25 paths and about 365 lessons with their checkpoints.
