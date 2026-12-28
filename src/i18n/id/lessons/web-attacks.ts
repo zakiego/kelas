@@ -172,7 +172,7 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
         {
           title: "Buku tamu yang menggigit",
           body: "Seseorang menulis di buku tamu: beberapa kata manis, dan sepotong kode. Halamannya menempelkan itu ke HTML-nya. Sekarang semua browser yang membuka buku tamu menjalankan kode itu: milik Ana, milik Budi, dan milik pengelolanya, yang boleh menghapus apa saja. Kodenya jalan sebagai mereka, dengan login mereka. Server cuma melihat request dari orang yang dikenalnya. Ini disebut XSS.",
-          code: '<!-- Gambar x tidak ada, jadi browser\n     menjalankan isi onerror. steal()\n     itu apa pun yang diinginkan Zed -->\n<p>\n  <b>Zed</b>\n  Hi <img src="x" onerror="steal()">\n</p>',
+          code: '<!-- Yang di antara < dan > itu tag:\n     <b> menebalkan, <img> menampilkan gambar.\n     Gambar x tidak ada, jadi browser\n     menjalankan isi onerror. steal()\n     itu apa pun yang diinginkan Zed -->\n<p>\n  <b>Zed</b>\n  Hi <img src="x" onerror="steal()">\n</p>',
         },
         {
           title: "Satu baris di buku tamu",
