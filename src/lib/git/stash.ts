@@ -127,6 +127,8 @@ function apply(ctx: Ctx, kept: Commit) {
     return false
   }
   say(...result.said)
+  // Only files Git didn't know yet.
+  if (!deltas(base, kept.files, false).length) say("Already up to date.")
   for (const p of touched) {
     const text = next.get(p)
     if (text === undefined) folder.files.delete(p)

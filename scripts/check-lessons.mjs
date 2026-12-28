@@ -181,7 +181,7 @@ function text(b) {
     copies: b.copies?.map((c) => c.say),
     axes: b.visual?.axes,
     checks: b.look?.checks.map((c) => c.say),
-    goal: b.goal?.map((c) => c.say),
+    goal: Array.isArray(b.goal) ? b.goal.map((c) => c.say) : undefined,
   }
 }
 // What decides an answer. It has to be the same in every language.
@@ -204,7 +204,7 @@ const logic = (b) =>
     groups: b.groups?.length,
     items: b.items?.map((i) => i.group),
     hints: b.hints?.length,
-    goal: b.goal?.map((c) => String(c.ok)),
+    goal: Array.isArray(b.goal) ? b.goal.map((c) => String(c.ok)) : b.goal,
     look: b.look && {
       ...b.look,
       checks: b.look.checks.map((c) => ({ ...c, say: 0, ok: String(c.ok) })),

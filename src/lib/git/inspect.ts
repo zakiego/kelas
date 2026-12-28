@@ -438,7 +438,24 @@ export function diff(ctx: Ctx, args: string[]) {
     const chosen = matcher(files.length ? files : ["."])
     if ([...repo.clashes.keys()].some(chosen)) cant("combined")
   }
-  ctx.say(...showDeltas(deltas(only(from, files), only(to, files)), o.on))
+  const torn =
+    o.on.has("cached") && !files.length ? [...repo.clashes.keys()] : []
+  if (!torn.length)
+    return ctx.say(
+      ...showDeltas(deltas(only(from, files), only(to, files)), o.on)
+    )
+  // A file in a conflict isn't staged, so there's nothing to compare.
+  if (o.on.size > 1) cant("combined")
+  const without = (all: Files): Files =>
+    new Map([...all].filter(([p]) => !torn.includes(p)))
+  const said = [
+    ...torn.map((path) => ({ path, lines: [`* Unmerged path ${path}`] })),
+    ...deltas(without(from), without(to)).map((d) => ({
+      path: d.path,
+      lines: patch(d),
+    })),
+  ].sort((a, b) => (a.path < b.path ? -1 : 1))
+  ctx.say(...said.flatMap((f) => f.lines))
 }
 
 // --- log and show ---

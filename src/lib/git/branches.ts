@@ -147,7 +147,8 @@ function drop({ repo, world, say }: Ctx, name: string, whatever: boolean) {
     say(`error: branch '${name}' not found`)
     return false
   }
-  if (name === branchOf(repo)) {
+  const moving = repo.doing?.is === "rebase" && repo.doing.branch === name
+  if (moving || name === branchOf(repo)) {
     say(
       `error: cannot delete branch '${name}' used by worktree at '${HOME}/${world.at}'`
     )
