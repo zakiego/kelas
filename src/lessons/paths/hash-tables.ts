@@ -332,7 +332,7 @@ export const hashTables = definePath({
             {
               kind: "read",
               title: "A collision: two keys get the same bucket",
-              body: "Two different keys can get the same bucket number. `cat` and `act` have the same letters, so both add up to 312, and `312 % 5` is 2. This is called a collision. It's normal: with 5 buckets, the sixth key always has to share.\n\nThat's why every bucket is an array. The second key is added to the array, next to the first one, so no key gets lost. Programmers call this chaining.\n\nIn the drawing, the lockers are the buckets and the bags are the keys. `act` gets locker 2, but `cat` is already in there. So the locker gets a shelf, and it holds both bags. The shelf is the second slot of the array.",
+              body: "Two different keys can get the same bucket number. `cat` and `act` have the same letters, so their char codes add up to the same number: 99 + 97 + 116 = 312. And `312 % 5` is 2. This is called a collision. It's normal: with 5 buckets, the sixth key always has to share.\n\nThat's why every bucket is an array. The second key is added to the array, next to the first one, so no key gets lost. Programmers call this chaining.\n\nIn the drawing, the lockers are the buckets and the bags are the keys. `act` gets locker 2, but `cat` is already in there. So the locker gets a shelf, and it holds both bags. The shelf is the second slot of the array.",
               figure: "collide",
             },
             {

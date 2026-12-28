@@ -303,9 +303,9 @@ export const advanced: Pick<
         options: [
           "“blue” harus mengambil dulu dia warna milik siapa, baru “cup” bisa menemukannya",
           "Blok pertama menebak warnanya secara kasar, dan blok kedua mengeceknya",
-          "Dua blok lebih pasti daripada satu, tapi satu blok pun hampir cukup",
+          "Blok pertama menemukan warnanya sebagai angka, dan blok kedua mengubahnya jadi kata",
         ],
-        why: "Setelah blok 1, angka milik “blue” juga berisi sesuatu dari “cup”. Key milik “blue” di blok 2 dibuat dari angka itu, jadi sekarang cocok dengan query milik “cup” yang terakhir. Ini sudah kami uji: kalau di blok 1 warna tidak bisa melihat satu kata ke belakang, hasilnya turun dari 100% ke sekitar 25% benar. Itu tidak lebih baik dari memilih satu dari empat warna secara acak. Jadi di model kecil kita, inilah cara utama untuk menemukan warna",
+        why: "Setelah blok 1, angka milik “blue” juga berisi sesuatu dari “cup”. Key milik “blue” di blok 2 dibuat dari angka itu, jadi sekarang cocok dengan query milik “cup” yang terakhir. Ini sudah kami uji: kalau di blok 1 warna tidak bisa melihat satu kata ke belakang, hasilnya turun dari 100% ke sekitar 30% benar. Itu hampir tidak lebih baik dari memilih satu dari empat warna secara acak. Jadi di model kecil kita, inilah cara utama untuk menemukan warna",
       },
       {
         title: "Daftar tugas dari semua head",
@@ -679,7 +679,7 @@ export const advanced: Pick<
       {
         title: "Beri tahu Tomi sejauh mana modelnya bisa dipercaya",
         question:
-          'Tomi menulis: "Modelnya menebak 900 dari 900 warna dengan benar, di daftar yang belum pernah dilihatnya! Jadi modelnya mengerti daftar. Malam ini modelnya membaca daftar dari para pemasokku." Kamu sudah melihat jawabannya soal bola yang tidak ada (0.29), dan soal daftar yang warnanya duluan (red, 0.87, padahal blue). Untuk 4.000 daftar seperti yang terakhir itu, 39% jawabannya benar, dan rata-rata modelnya 77% yakin. Jelaskan ke Tomi bagaimana modelnya menemukan sebuah warna, apa arti kedua jawaban aneh itu, dan apa yang harus dilakukan sebelum malam ini.',
+          'Tomi menulis: "Modelnya menebak 900 dari 900 warna dengan benar, di daftar yang belum pernah dilihatnya! Jadi modelnya mengerti daftar. Malam ini modelnya membaca daftar dari para pemasokku." Kamu sudah melihat jawabannya soal bola yang tidak ada (0.29), dan soal daftar yang warnanya duluan (red, 0.87, padahal blue). Untuk 20.000 daftar seperti yang terakhir itu, 38% jawabannya benar, dan rata-rata modelnya 75% yakin. Jelaskan ke Tomi bagaimana modelnya menemukan sebuah warna, apa arti kedua jawaban aneh itu, dan apa yang harus dilakukan sebelum malam ini.',
         sample:
           "Yang dilakukan modelnya memang cerdik, tapi belum sampai mengerti. Waktu membaca “cup blue”, kata “blue” melihat satu kata ke belakang dan mengambil sesuatu dari “cup”. Waktu “cup” muncul lagi, yang dicari adalah warna yang punya itu. Ini berhasil untuk daftar apa pun yang ditulis seperti daftar yang dipelajarinya. Kalau kamu bertanya soal bola yang tidak ada di daftar, modelnya tetap menyebut sebuah warna, dengan peluang 0.29. Itu tebakan di antara empat warna, karena modelnya tidak punya cara untuk bilang bolanya tidak ada. Pemasokmu menulis “blue cup”. Kata sebelum “blue” jadi bukan bendanya, sehingga warna yang ketemu salah, tapi modelnya tetap bilang red dengan 0.87. Jadi jangan dipakai dulu untuk daftar itu malam ini. Ambil 50 daftar dari tiap pemasok dan cek sendiri. Lalu balik urutannya supaya bendanya duluan, atau latih modelnya dengan kedua bentuk. Model bahasa sungguhan punya bagian yang sama, tapi blok dan teksnya jauh lebih banyak, jadi bisa menghadapi jauh lebih banyak bentuk. Model seperti itu juga bisa yakin soal sesuatu yang tidak pernah benar-benar dipelajarinya.",
       },

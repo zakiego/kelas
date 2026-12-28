@@ -88,7 +88,7 @@ export const hashTables: LessonTexts["paths"]["hash-tables"] = {
       blocks: [
         {
           title: "Collision: dua key dapat bucket yang sama",
-          body: "Dua key yang berbeda bisa dapat nomor bucket yang sama. Huruf di `cat` dan `act` sama, jadi jumlah keduanya 312, dan `312 % 5` hasilnya 2. Ini namanya collision, artinya tabrakan. Itu hal biasa: kalau cuma ada 5 bucket, key keenam pasti harus berbagi.\n\nKarena itu setiap bucket adalah array. Key kedua ditambahkan ke array itu, di sebelah key yang pertama, jadi tidak ada key yang hilang. Programmer menyebut cara ini chaining.\n\nDi gambar ini, lokernya itu bucket dan tasnya itu key. `act` dapat loker 2, padahal `cat` sudah ada di situ. Jadi lokernya diberi rak, dan kedua tasnya muat. Rak itu slot kedua di array-nya.",
+          body: "Dua key yang berbeda bisa dapat nomor bucket yang sama. Huruf di `cat` dan `act` sama, jadi jumlah char code-nya juga sama: 99 + 97 + 116 = 312. Dan `312 % 5` hasilnya 2. Ini namanya collision, artinya tabrakan. Itu hal biasa: kalau cuma ada 5 bucket, key keenam pasti harus berbagi.\n\nKarena itu setiap bucket adalah array. Key kedua ditambahkan ke array itu, di sebelah key yang pertama, jadi tidak ada key yang hilang. Programmer menyebut cara ini chaining.\n\nDi gambar ini, lokernya itu bucket dan tasnya itu key. `act` dapat loker 2, padahal `cat` sudah ada di situ. Jadi lokernya diberi rak, dan kedua tasnya muat. Rak itu slot kedua di array-nya.",
         },
         {
           title: "Simpan tiga key tanpa ada yang hilang",

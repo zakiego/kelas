@@ -929,7 +929,7 @@ print(round(sigmoid(-3), 2)) # 0.05`,
           kind: "quiz",
           title: "Add 40 columns of random numbers",
           question:
-            "We gave a nearest neighbors model 40 extra columns with random numbers. On people it hadn't seen, its accuracy went from 88% to 74%. Why did it get worse?",
+            "We made up people with 2 columns that say something about the answer. A nearest neighbors model learned from 200 of them, and got 87% right on new people. Then we added 40 columns of random numbers, and it got only 67% right. Why did it get worse?",
           options: [
             "Every column counts in the distance, so the nearest people aren't really similar anymore",
             "It asks only 5 neighbors, and with 42 columns it needs at least 42",

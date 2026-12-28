@@ -245,18 +245,18 @@ export const advanced = defineLevel({
         {
           kind: "quiz",
           title: "A union in a conditional type",
-          question: "What is Rest?",
+          question: "What is Menu?",
           code: {
             lang: "tsx",
-            src: "type NoText<T> = T extends string\n  ? never\n  : T\n\ntype Rest = NoText<\n  string | number | boolean\n>",
+            src: 'type Words<T> = T extends string\n  ? T\n  : never\n\ntype Menu = Words<\n  "tea" | 5 | "cake" | true\n>',
           },
           options: [
-            "never, because there's a string in it",
-            "string | number | boolean, because the whole union doesn't fit in string",
-            "number | boolean",
+            "never, because 5 and true don't fit in string",
+            "string, because that's the type in the question",
+            '`"tea" | "cake"`',
           ],
           answer: 2,
-          why: "TypeScript asks the question for each option. `string` fits, so it becomes `never`. `number` and `boolean` don't fit, so they stay what they are. In a union, `never` adds nothing, so `number | boolean` is left. The built-in type `Exclude` works like this too. A union is only split when `T` stands alone before `extends`. With `[T] extends [string]`, TypeScript asks the question once, for the whole union",
+          why: 'TypeScript asks the question for each option. `"tea"` and `"cake"` fit in `string`, so they stay what they are. `5` and `true` don\'t fit, so they become `never`. In a union, `never` adds nothing, so only the two texts are left. The built-in type `Extract` works like this too, and `Exclude` does the opposite. A union is only split when `T` stands alone before `extends`. With `[T] extends [string]`, TypeScript asks the question once, for the whole union',
         },
         {
           kind: "write",

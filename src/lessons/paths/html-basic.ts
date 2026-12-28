@@ -1657,7 +1657,7 @@ export const htmlBasic = defineLevel({
           kind: "write",
           title: "Six buttons that don't fit a phone",
           prompt:
-            "People choose a color of paper with one of these six buttons. On a laptop they fit in one row, but on a phone some are off the screen. Make the buttons that don't fit go to the next line. The property `flex-wrap` decides that. It's `nowrap` when you don't write it, and it can be `wrap`. Also put about `0.75rem` of space between the buttons, and between the lines. Try it with bigger text too",
+            "People choose a color of paper with one of these six buttons. In the given code, `white-space: nowrap` keeps the words of one button on one line. On a laptop they fit in one row, but on a phone some are off the screen.\n\nMake the buttons that don't fit go to the next line. The property `flex-wrap` decides that. It's `nowrap` when you don't write it, and it can be `wrap`. Also put about `0.75rem` of space between the buttons, and between the lines. Try it with bigger text too",
           lang: "html",
           file: "style.css",
           files: [

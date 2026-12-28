@@ -357,7 +357,7 @@ export const advanced: Pick<
       {
         title: "Pilih jumlah hidden neuron",
         question:
-          'Kami melatih jaringan untuk roti ini dengan empat ukuran. Weight-nya mulai dari angka acak, jadi setiap ukuran kami latih 20 kali dan kami ambil hasil yang di tengah. Dengan 4 neuron, sekitar 1 dari 8 training berakhir di dekat 74%, dan angka itu juga kamu dapat kalau selalu bilang "tetap bantat" ke semua roti baru. Ukuran mana yang kamu pilih?',
+          'Kami melatih jaringan untuk roti ini dengan empat ukuran. Weight-nya mulai dari angka acak, jadi setiap ukuran kami latih 20 kali dan kami ambil hasil yang di tengah. Yang 4 neuron kami latih 400 kali lagi, dan sekitar 1 dari 10 berakhir di dekat 74%. Angka itu juga kamu dapat kalau selalu bilang "tetap bantat" ke semua roti baru. Ukuran mana yang kamu pilih?',
         table: {
           caption: "Bagian roti yang ditebak benar oleh jaringan",
           head: ["Hidden neuron", "Training set", "Roti baru"],
@@ -365,7 +365,7 @@ export const advanced: Pick<
             ["1", "78%", "74%"],
             ["4", "94%", "88%"],
             ["16", "96%", "89%"],
-            ["64", "97%", "89%"],
+            ["64", "98%", "89%"],
           ],
         },
         options: [
@@ -761,7 +761,7 @@ export const advanced: Pick<
           "Coba lebih banyak threshold, karena pasti ada pasangan yang bisa",
           "Di sini itu tidak bisa, jadi mereka harus memilih apa arti adil",
         ],
-        why: "Ketiga angka itu saling bergantung. Kalau di satu sisi lebih sedikit orang yang melunasi, paling tidak satu dari ketiganya harus berbeda, apa pun model atau threshold-nya. Di tahun 2016, dua kelompok peneliti membuktikan hal yang hampir sama soal kedua jenis kesalahan. Jadi ini bukan bug yang bisa diperbaiki. Orang harus memilih mana dari ketiganya yang paling penting, dan menjelaskan alasannya",
+        why: "Ketiga angka itu saling bergantung. Kalau di satu sisi lebih sedikit orang yang melunasi, paling tidak satu dari ketiganya harus berbeda, apa pun model atau threshold-nya. Di tahun 2016, dua makalah membuktikan hal yang hampir sama soal kedua jenis kesalahan. Jadi ini bukan bug yang bisa diperbaiki. Orang harus memilih mana dari ketiganya yang paling penting, dan menjelaskan alasannya",
       },
       {
         title: "Pilih aturan untuk bank",

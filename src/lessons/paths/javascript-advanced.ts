@@ -1052,7 +1052,7 @@ city("Bogor")`,
           body: "Some answers cost time, like one from a server. When you need the same answer again, it's faster to use the one you already have. A place where you keep answers for that is called a cache.\n\nA `Map` works well as a cache. You may know it from hash tables. It keeps a value for each key: `set` puts one in, `has` checks if the key is there, `get` gives the value and `delete` removes it. In the code, names are the keys and phone numbers the values.\n\nA cache only knows what was true when you saved it. When Ana gets a new number, the cache still gives the old one, and you don't see that. So always decide when an answer has to be removed.",
           code: {
             lang: "js",
-            src: 'const notes = new Map()\nnotes.set("Ana", "0812")\nnotes.has("Ana") // true\nnotes.get("Ana") // 0812\nnotes.delete("Ana")\nnotes.get("Ana") // undefined\nnotes.clear() // forgets all',
+            src: 'const cache = new Map()\ncache.set("Ana", "0812")\ncache.has("Ana") // true\ncache.get("Ana") // 0812\ncache.delete("Ana")\ncache.get("Ana") // undefined\ncache.clear() // forgets all',
           },
         },
         {
@@ -1071,12 +1071,12 @@ const square = remember((n) => {
 console.log(square(4))
 console.log(square(4))
 console.log(square(5))`,
-          solution: `  const notes = new Map()
+          solution: `  const cache = new Map()
   return (question) => {
-    if (!notes.has(question)) {
-      notes.set(question, work(question))
+    if (!cache.has(question)) {
+      cache.set(question, work(question))
     }
-    return notes.get(question)
+    return cache.get(question)
   }`,
           expected: "working on 4\n16\n16\nworking on 5\n25",
           cases: [
@@ -1136,12 +1136,12 @@ console.log(square(4), square(5), square(4))`,
           kind: "write",
           title: "Remove a failed answer from the cache",
           prompt:
-            "Write the inside of `load`. It returns a promise for the order with this `id`, and uses `notes` as its cache. When people ask for the same order, only one question goes to the server, also when they ask at the same moment. When a question fails, the failure isn't kept, so the next call asks the server again",
+            "Write the inside of `load`. It returns a promise for the order with this `id`, and keeps the promises in `cache`. When people ask for the same order, only one question goes to the server, also when they ask at the same moment. When a question fails, the failure isn't kept, so the next call asks the server again",
           lang: "js",
           files: SHAKY,
           before: `import { loadOrder } from "./shop.js"
 
-const notes = new Map()
+const cache = new Map()
 
 function load(id) {`,
           after: `}
@@ -1154,12 +1154,12 @@ try {
   console.log(error.message)
 }
 console.log(await load(8))`,
-          solution: `  if (!notes.has(id)) {
+          solution: `  if (!cache.has(id)) {
     const answer = loadOrder(id)
-    notes.set(id, answer)
-    answer.catch(() => notes.delete(id))
+    cache.set(id, answer)
+    answer.catch(() => cache.delete(id))
   }
-  return notes.get(id)`,
+  return cache.get(id)`,
           expected:
             'asked for 7\n["order 7","order 7"]\nasked for 8\nServer is down\nasked for 8\norder 8',
           cases: [
@@ -1183,12 +1183,12 @@ console.log(await load(9))`,
           kind: "write",
           title: "Keep a price for one minute",
           prompt:
-            "Prices change now and then, so an old one can't stay in the cache forever. Write the inside of `priceOf`. When the price in `notes` is less than 60,000 milliseconds old, it returns that one. At exactly 60,000 it's too old. When there's no price or it's too old, it gets a new one from `loadPrice` and keeps it",
+            "Prices change now and then, so an old one can't stay in the cache forever. Write the inside of `priceOf`. When the price in `cache` is less than 60,000 milliseconds old, it returns that one. At exactly 60,000 it's too old. When there's no price or it's too old, it gets a new one from `loadPrice` and keeps it",
           lang: "js",
           files: PRICES,
           before: `import { loadPrice, wait } from "./shop.js"
 
-const notes = new Map()
+const cache = new Map()
 
 async function priceOf(id) {`,
           after: `}
@@ -1198,12 +1198,12 @@ await wait(30000)
 console.log(await priceOf("tea"))
 await wait(31000)
 console.log(await priceOf("tea"))`,
-          solution: `  const note = notes.get(id)
-  if (note && Date.now() - note.at < 60000) {
-    return note.price
+          solution: `  const saved = cache.get(id)
+  if (saved && Date.now() - saved.at < 60000) {
+    return saved.price
   }
   const price = await loadPrice(id)
-  notes.set(id, { price: price, at: Date.now() })
+  cache.set(id, { price: price, at: Date.now() })
   return price`,
           expected: "asked for tea\n3\n3\nasked for tea\n4",
           cases: [
@@ -1218,7 +1218,7 @@ console.log(await priceOf("cake"), await priceOf("cake"))`,
                 "asked for tea\nasked for cake\n3 4\nasked for cake\n6 6",
             },
             {
-              when: "the note is exactly one minute old",
+              when: "the price is exactly one minute old",
               after: `}
 
 console.log(await priceOf("tea"))
@@ -1230,7 +1230,7 @@ console.log(await priceOf("tea"))`,
           hints: [
             "You can't see from a price how old it is. What else do you have to keep with it?",
             "Keep an object with the price and the time when you got it. Date.now() minus that time is the age of the price",
-            "Get the object from notes. When there is one and Date.now() - note.at < 60000, return its price. Otherwise await loadPrice(id), keep an object with price and at: Date.now(), and return the price",
+            "Get the object from cache. When there is one and Date.now() - saved.at < 60000, return its price. Otherwise await loadPrice(id), keep an object with price and at: Date.now(), and return the price",
           ],
         },
         {
@@ -1426,11 +1426,11 @@ console.log(\`\${page.count()} listeners\`)`,
         {
           kind: "read",
           title: "A slow answer can replace a newer one",
-          body: "Ana types te and then tea, and her page asks the server for both. Answers don't always come back in the order you asked. When the one for te is slower, it comes last and replaces the right results. This is called a race condition.\n\nWith an `AbortController` you can stop the old question. You give its `signal` to the work. When you call `abort()`, work with that signal stops, and its promise fails with an `AbortError`.\n\nIn the code, `fetch` asks a server and gets the signal. `{ signal }` is short for `{ signal: signal }`. `button.abort()` stops it, so `.catch` prints AbortError.\n\nIn the drawing, each courier is a question on its way to the server.",
+          body: "Ana types te and then tea, and her page asks the server for both. Answers don't always come back in the order you asked. When the one for te is slower, it comes last and replaces the right results. This is called a race condition.\n\nWith an `AbortController` you can stop the old question. You give its `signal` to the work. When you call `abort()`, work with that signal stops, and its promise fails with an `AbortError`.\n\nIn the code, `fetch` asks a server and gets the signal. `{ signal }` is short for `{ signal: signal }`. `controller.abort()` stops it, so `.catch` prints AbortError.\n\nIn the drawing, each courier is a question on its way to the server.",
           figure: "late-answer",
           code: {
             lang: "js",
-            src: 'const button = new AbortController()\nconst { signal } = button\n\nfetch("/search?q=te", { signal })\n  .catch((error) => {\n    console.log(error.name) // AbortError\n  })\n\nbutton.abort()',
+            src: 'const controller = new AbortController()\nconst { signal } = controller\n\nfetch("/search?q=te", { signal })\n  .catch((error) => {\n    console.log(error.name) // AbortError\n  })\n\ncontroller.abort()',
           },
         },
         {
@@ -1503,17 +1503,17 @@ setTimeout(() => onType("tea"), 5000)`,
           files: SEARCH,
           before: `import { find } from "./shop.js"
 
-let button = new AbortController()
+let controller = new AbortController()
 
 async function onType(text) {`,
           after: `}
 
 onType("te")
 setTimeout(() => onType("tea"), 100)`,
-          solution: `  button.abort()
-  button = new AbortController()
+          solution: `  controller.abort()
+  controller = new AbortController()
   try {
-    console.log(await find(text, button.signal))
+    console.log(await find(text, controller.signal))
   } catch (error) {
     if (error.name !== "AbortError") console.log("Sorry")
   }`,
@@ -1535,8 +1535,8 @@ setTimeout(() => onType("te"), 1000)`,
           ],
           hints: [
             "Once you've called abort() on a controller, its signal stays stopped. So what does every new search need?",
-            "Abort the old controller, put a new one in button, and give its signal to find. When a search is stopped, its promise fails, so the await throws an error",
-            'Call button.abort(), and put a new AbortController() in button. In a try, print await find(text, button.signal). In the catch, print Sorry when error.name !== "AbortError"',
+            "Abort the old controller, put a new one in the variable controller, and give its signal to find. When a search is stopped, its promise fails, so the await throws an error",
+            'Call controller.abort(), and then put a new AbortController() in controller. In a try, print await find(text, controller.signal). In the catch, print Sorry when error.name !== "AbortError"',
           ],
         },
         {
@@ -1686,27 +1686,27 @@ console.log(top.text, side.text, page.count())`,
           kind: "write",
           title: "Keep the answers in a cache",
           prompt:
-            "`find` returns a promise for the results of a text. Write two functions that use `notes` as a cache. `ask` returns the same promise as `find` would, but asks only once for each text, also when the first answer hasn't arrived yet. When a question fails, the next `ask` for that text asks again. `priceChanged` makes sure that after it, nobody gets an old price from the cache",
+            "`find` returns a promise for the results of a text. Write two functions that use the cache in `cache`. `ask` returns the same promise as `find` would, but asks only once for each text, also when the first answer hasn't arrived yet. When a question fails, the next `ask` for that text asks again. `priceChanged` makes sure that after it, nobody gets an old price from the cache",
           lang: "js",
           files: COUNTED,
           before: `import { find } from "./shop.js"
 
-const notes = new Map()`,
+const cache = new Map()`,
           after: `const both = [ask("tea"), ask("tea")]
 console.log(await Promise.all(both))
 priceChanged()
 console.log(await ask("tea"))`,
           solution: `function ask(text) {
-  if (!notes.has(text)) {
+  if (!cache.has(text)) {
     const answer = find(text)
-    notes.set(text, answer)
-    answer.catch(() => notes.delete(text))
+    cache.set(text, answer)
+    answer.catch(() => cache.delete(text))
   }
-  return notes.get(text)
+  return cache.get(text)
 }
 
 function priceChanged() {
-  notes.clear()
+  cache.clear()
 }`,
           expected: 'asked tea\n["tea: 8","tea: 8"]\nasked tea\ntea: 9',
           cases: [
@@ -1734,7 +1734,7 @@ priceChanged()`,
           hints: [
             "The second question can come before the first answer. So what can you already keep at that moment?",
             "Keep the promise itself, and not the results. What has to be removed when one question fails, and what when the prices change?",
-            "In ask, when notes doesn't have the text, put the promise of find(text) in it, and give that promise a .catch that deletes the text from notes. Then return what notes has. priceChanged clears notes",
+            "In ask, when cache doesn't have the text, put the promise of find(text) in it, and give that promise a .catch that deletes the text from cache. Then return what cache has. priceChanged clears cache",
           ],
         },
         {
@@ -1747,21 +1747,21 @@ priceChanged()`,
           before: `import { debounce } from "./tools.js"
 import { find } from "./shop.js"
 
-let button = new AbortController()`,
+let controller = new AbortController()`,
           after: `onType("t")
 setTimeout(() => onType("te"), 100)
 setTimeout(() => onType("tea"), 1200)`,
           solution: `const search = debounce(async (text) => {
-  button = new AbortController()
+  controller = new AbortController()
   try {
-    console.log(await find(text, button.signal))
+    console.log(await find(text, controller.signal))
   } catch (error) {
     if (error.name !== "AbortError") console.log("Sorry")
   }
 }, 300)
 
 function onType(text) {
-  button.abort()
+  controller.abort()
   search(text)
 }`,
           expected: "asked te\nstopped te\nasked tea\nresults for tea",
@@ -1776,7 +1776,7 @@ setTimeout(() => onType("cake"), 2000)`,
           hints: [
             "Some of this happens at every key, and some of it only after a pause. So you need two functions",
             "If you only stop the old search after the pause, its answer can still come in those 300 ms. So call abort outside the debounce, and make the new controller inside it",
-            'Make search with debounce(async (text) => ..., 300). In it, put a new controller in button, and in a try print await find(text, button.signal). In the catch, print Sorry when error.name !== "AbortError". onType calls button.abort() and then search(text)',
+            'Make search with debounce(async (text) => ..., 300). In it, put a new AbortController() in controller, and in a try print await find(text, controller.signal). In the catch, print Sorry when error.name !== "AbortError". onType calls controller.abort() and then search(text)',
           ],
         },
         {

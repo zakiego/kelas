@@ -350,7 +350,7 @@ export const pythonSteps: Record<
     },
   },
   "two-knobs": {
-    1: "start = 100\nper_size = 800\n\n# a size of 0.5, already shrunk\nprint(start + 0.5 * per_size) # 500.0",
+    1: "start = 100\nper_size = 800\n\n# 100 square meters / 200 = 0.5\nprint(start + 0.5 * per_size) # 500.0",
     2: {
       before: "start = 100\nper_size = 800\n\ndef guess(size):",
       after: "\nprint(guess(150))",

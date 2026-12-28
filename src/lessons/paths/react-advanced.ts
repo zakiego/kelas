@@ -701,10 +701,10 @@ export const advanced = defineLevel({
           kind: "quiz",
           title: "Catch an error while rendering",
           question:
-            "React has no hook that catches an error during rendering. For that you still need a class component like `Catch`, called an error boundary. Here the promise `reviews` fails. What do people see?",
+            "`Catch` is an error boundary: a component that shows `instead` when something inside it throws an error while rendering. React has no hook for that, so most apps use a ready-made one, like react-error-boundary. Here the promise `reviews` fails. What do people see?",
           code: {
             lang: "jsx",
-            src: "class Catch extends Component {\n  state = { failed: false }\n  static getDerivedStateFromError() {\n    return { failed: true }\n  }\n  render() {\n    return this.state.failed\n      ? this.props.instead\n      : this.props.children\n  }\n}\n\n<h2>Tea</h2>\n<Catch instead={<p>No reviews right now</p>}>\n  <Suspense fallback={<p>Loading</p>}>\n    <Reviews promise={reviews} />\n  </Suspense>\n</Catch>",
+            src: "<h2>Tea</h2>\n<Catch instead={<p>No reviews right now</p>}>\n  <Suspense fallback={<p>Loading</p>}>\n    <Reviews promise={reviews} />\n  </Suspense>\n</Catch>",
           },
           options: [
             "An empty page, because one error stops everything",
@@ -712,7 +712,7 @@ export const advanced = defineLevel({
             "Tea, and below it Loading, which never goes away",
           ],
           answer: 1,
-          why: "When the promise fails, `use` throws an error in `Reviews`. The error goes up until it reaches an error boundary. There `getDerivedStateFromError` sets `failed` to `true`, so `Catch` shows `instead`, and the rest of the page stays. Without an error boundary, React removes the whole page. Most apps use a ready-made one, like react-error-boundary",
+          why: "When the promise fails, `use` throws an error in `Reviews`. The error goes up until it reaches an error boundary. Here that's `Catch`, so it shows `instead`, and the rest of the page stays. Without an error boundary, React removes the whole page. `Suspense` doesn't help with this: it only waits, and a promise that failed isn't waiting anymore",
         },
       ],
     },

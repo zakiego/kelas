@@ -452,7 +452,7 @@ export const intermediate: Pick<
       {
         title: "Tambah 40 kolom berisi angka acak",
         question:
-          "Kami memberi sebuah model nearest neighbors 40 kolom tambahan berisi angka acak. Untuk orang yang belum pernah dilihatnya, akurasinya turun dari 88% ke 74%. Kenapa jadi lebih buruk?",
+          "Kami mengarang data orang dengan 2 kolom yang memang berkaitan dengan jawabannya. Sebuah model nearest neighbors belajar dari 200 orang, dan 87% tebakannya benar untuk orang baru. Lalu kami menambahkan 40 kolom berisi angka acak, dan yang benar tinggal 67%. Kenapa jadi lebih buruk?",
         options: [
           "Semua kolom ikut dihitung di jaraknya, jadi orang terdekat tidak lagi benar-benar mirip",
           "Yang ditanya cuma 5 tetangga, padahal dengan 42 kolom butuh paling sedikit 42",

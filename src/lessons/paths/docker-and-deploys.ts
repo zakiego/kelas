@@ -126,7 +126,7 @@ export const dockerAndDeploys = definePath({
             {
               kind: "read",
               title: "A Dockerfile has the steps to make an image",
-              body: "A Dockerfile is a text file that says how to make an image. Docker goes through it from top to bottom.\n\n`FROM` says what you start with, here a system that already has Node. `WORKDIR` is the folder in the image where the next lines work. `COPY . .` copies files into the image: the first dot is your whole project, and the second is the folder from `WORKDIR`.\n\n`CMD` says which program runs when a container starts. Every word gets its own quotes, so here it's `node` with the file `server.js`. There's one more that isn't in this example. `RUN` runs a command while the image is being made, and what it adds is kept in the image.",
+              body: "A Dockerfile is a text file that says how to make an image. Docker goes through it from top to bottom.\n\n`FROM` says what you start with, here a system that already has Node. `WORKDIR` is the folder in the image where the next lines work. `COPY . .` copies files into the image: the first dot is your whole project, and the second is the folder from `WORKDIR`.\n\n`CMD` says which program runs when a container starts. Every word gets its own quotes, so here it's `node` with the file `server.js`. `RUN` isn't in this example. It runs a command while the image is being made, and what it adds stays in the image. So `RUN mkdir photos` adds a folder.",
               code: {
                 lang: "docker",
                 src: `FROM node:24
