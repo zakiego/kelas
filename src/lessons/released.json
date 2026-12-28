@@ -359,5 +359,15 @@
   "git/old-version": 4,
   "git/save-points": 6,
   "git/take-back": 5,
-  "git/what-changed": 5
+  "git/what-changed": 5,
+  "system-design/a-copy-you-tried": 5,
+  "system-design/checkpoint-basic": 5,
+  "system-design/how-many-a-second": 5,
+  "system-design/how-much-it-keeps": 5,
+  "system-design/remember-the-answer": 5,
+  "system-design/start-small": 5,
+  "system-design/the-slowest-part": 5,
+  "system-design/what-breaks-first": 4,
+  "system-design/when-the-line-grows": 5,
+  "system-design/who-keeps-what": 5
 }

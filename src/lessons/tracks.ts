@@ -161,6 +161,7 @@ export const tracks = [
         title: "Ship it",
         parts: [{ path: "git", levels: ["basic"] }, { path: "testing" }],
       },
+      { title: "Grow", parts: [{ path: "system-design" }] },
     ],
   },
   {
