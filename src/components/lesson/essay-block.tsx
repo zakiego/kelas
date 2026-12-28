@@ -14,9 +14,10 @@ import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
 import type { Draft } from "@/lib/drafts"
 import { MAX_ESSAY_CHARS, type EssayReply } from "@/lib/essay"
-import type { OnDatabase, Snippet } from "@/lessons/types"
+import type { OnDatabase, OnRepo, Snippet } from "@/lessons/types"
 import { cn } from "@/lib/utils"
 import type { Kept } from "./kept"
+import { GivenRepo } from "./given-repo"
 import { GivenTables } from "./rows-table"
 import { CodeSnippet, RichText } from "./snippet"
 
@@ -24,6 +25,7 @@ type Props = {
   question: string
   code?: Snippet
   tables?: OnDatabase["tables"]
+  repo?: OnRepo
   sample: string
   draftKey?: string
   // The finished answer from earlier in a review.
@@ -68,6 +70,7 @@ export function EssayBlock({
   question,
   code,
   tables,
+  repo,
   sample,
   draftKey,
   kept,
@@ -156,6 +159,7 @@ export function EssayBlock({
         <RichText text={question} />
       </p>
       <GivenTables tables={tables} />
+      <GivenRepo repo={repo} />
       {code && <CodeSnippet code={code} />}
 
       {finished ? (

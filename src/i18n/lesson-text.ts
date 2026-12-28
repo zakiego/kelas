@@ -29,6 +29,8 @@ type WriteText<TBlock> = {
   (TBlock extends { look: { checks: infer C } }
     ? { checks: Each<C> }
     : unknown) &
+  // The same for a project in Git.
+  (TBlock extends { goal: infer G } ? { goal: Each<G> } : unknown) &
   (TBlock extends { visual: { axes: unknown } }
     ? { axes: [x: string, y: string] }
     : unknown) &
@@ -122,6 +124,7 @@ type AnyBlockText = {
   work?: string
   copies?: string[]
   checks?: string[]
+  goal?: string[]
   axes?: [x: string, y: string]
   kinds?: [zero: string, one: string]
 }
@@ -149,6 +152,7 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
     python,
     items,
     checks,
+    goal,
     ...words
   } = text
   const out = { ...block, ...words } as Block
@@ -158,6 +162,8 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
         ...out.look,
         checks: out.look.checks.map((c, i) => ({ ...c, say: checks[i] })),
       }
+  } else if (out.kind === "write" && out.lang === "git") {
+    if (goal) out.goal = out.goal.map((g, i) => ({ ...g, say: goal[i] }))
   } else if (out.kind === "write") {
     if (out.cases && cases)
       out.cases = out.cases.map((c, i) => ({ ...c, when: cases[i] }))
