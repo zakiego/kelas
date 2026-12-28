@@ -27,17 +27,17 @@ const en = {
   },
   tray: {
     captions: [
-      "Two things are new on the table: a tree that's done, and half a bridge",
-      "git add puts the tree on the tray. The bridge isn't ready",
+      "Two things are new on the table: a tree that's done, and half a wall",
+      "git add puts the tree on the tray. The wall isn't ready",
       "The commit takes what's on the tray, and only that",
-      "The half bridge is still on the table. You can go on with it",
+      "The half wall is still on the table. You can go on with it",
     ],
-    actions: ["Add the tree", "Make the commit", "And the bridge?"],
+    actions: ["Add the tree", "Make the commit", "And the wall?"],
     alt: [
-      "On the table a town with a tree and an unfinished bridge. On the tray next to it the town without either of them, the same as in jar 1",
-      "The tree is on the tray now too. The bridge is only on the table",
-      "Jar 2 has the town with the tree, and no bridge",
-      "A dotted circle around the half bridge on the table",
+      "On the table a town with a tree and an unfinished wall of bricks. On the tray next to it the town without either of them, the same as in jar 1",
+      "The tree is on the tray now too. The wall is only on the table",
+      "Jar 2 has the town with the tree, and no wall",
+      "A dotted circle around the half wall on the table",
     ],
   },
   oldKey: {
@@ -115,17 +115,17 @@ const id: typeof en = {
   },
   tray: {
     captions: [
-      "Ada dua yang baru di meja: pohon yang sudah jadi, dan setengah jembatan",
-      "git add menaruh pohonnya di nampan. Jembatannya belum siap",
+      "Ada dua yang baru di meja: pohon yang sudah jadi, dan setengah tembok",
+      "git add menaruh pohonnya di nampan. Temboknya belum siap",
       "Commit mengambil yang ada di nampan, dan cuma itu",
-      "Setengah jembatannya masih di meja. Kamu bisa melanjutkannya",
+      "Setengah temboknya masih di meja. Kamu bisa melanjutkannya",
     ],
-    actions: ["Tambahkan pohonnya", "Buat commit", "Lalu jembatannya?"],
+    actions: ["Tambahkan pohonnya", "Buat commit", "Lalu temboknya?"],
     alt: [
-      "Di meja ada kota dengan pohon dan jembatan yang belum jadi. Di nampan sebelahnya ada kota tanpa keduanya, sama seperti di toples 1",
-      "Pohonnya sekarang juga ada di nampan. Jembatannya cuma ada di meja",
-      "Toples 2 berisi kota dengan pohon, tanpa jembatan",
-      "Lingkaran putus-putus di sekitar setengah jembatan di meja",
+      "Di meja ada kota dengan pohon dan tembok bata yang belum jadi. Di nampan sebelahnya ada kota tanpa keduanya, sama seperti di toples 1",
+      "Pohonnya sekarang juga ada di nampan. Temboknya cuma ada di meja",
+      "Toples 2 berisi kota dengan pohon, tanpa tembok",
+      "Lingkaran putus-putus di sekitar setengah tembok di meja",
     ],
   },
   oldKey: {

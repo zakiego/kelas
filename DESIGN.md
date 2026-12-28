@@ -565,3 +565,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A file is three sheets: in the commit, staged, in the folder. The same letter is the same text, so nothing rests on color.
   - Room for the end result is there from the start, so nothing moves under the learner's hands.
   - Up and down walk through what was typed, and Tab finishes a command, a branch or a file on screen. It never knows the solution. Touch screens get a button to run a line and a row of signs.
+- 2026-12-28, Git scenes: five drawn scenes for Basic in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a workshop in the path's own hue (5), in `jar-world.tsx`. A squirrel builds a little town on a table and keeps copies of it in jars. The town is the project, the table is the folder, a jar is a commit, a tray is the staging area, and a tag on a string is a branch. The tag you're on is dark, like in the drawing next to the terminal.
+  - A jar always holds the whole town, also the house nobody touched. That's the idea of the whole path, so never draw one with only what's new in it.
+  - Making a jar leaves the town on the table, and taking one back leaves the jar full. Nothing in the picture may look like it was moved away.
+  - The key stays in jar 2 until the end. What helps is another lock, never a cleaner jar.
+  - A fresh reader saw only the pictures and got the idea of all five. After that half a bridge became half a wall of bricks, because nobody could tell what it was, jar 2 got a shelf of its own, and the raccoon holds his magnifier.

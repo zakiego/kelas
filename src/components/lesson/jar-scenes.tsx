@@ -64,7 +64,7 @@ function JarsScene({ at, wide }: SceneProps) {
       </Move>
       {/* The mug that did it. */}
       <Move
-        to={[top[0] + (wide ? 74 : 62), top[1] - (at === 4 ? 7 : 0)]}
+        to={[top[0] + (wide ? 60 : 52), top[1] - (at === 4 ? 7 : 0)]}
         turn={at === 4 ? -90 : 0}
         show={at === 3 || at === 4}
       >
@@ -96,14 +96,14 @@ function JarsScene({ at, wide }: SceneProps) {
       ))}
       {/* The way back: a copy comes out of the last jar. */}
       <Move
-        to={[places[1][0] - (wide ? 62 : 0), places[1][1] + (wide ? -92 : 14)]}
+        to={[places[1][0] - (wide ? 6 : 0), places[1][1] + (wide ? -92 : 14)]}
         show={at === 5}
       >
         <path
           d={
             wide
-              ? "M0 0Q-120-60-250 40m2-16l-3 17 17-3"
-              : "M34 0Q46 30 30 56m-1-15l1 15 14-5"
+              ? "M0 4Q-150-70-318 26m4-15l-4 15 15 1"
+              : "M0 0Q8 10 2 22m-8-9l8 10 9-8"
           }
           fill="none"
           stroke={jar.dark}
@@ -142,11 +142,11 @@ function TrayScene({ at, wide }: SceneProps) {
   const floor = h - 26
   const table: Point = wide ? [178, floor - 66] : [98, floor - 46]
   const tray: Point = wide ? [376, floor - 66] : [246, floor - 46]
-  const shelf: Point = wide ? [560, 130] : [160, 104]
+  const shelf: Point = wide ? [560, 112] : [160, 104]
   const jars: Point[] = wide
     ? [
-        [566, 130],
-        [566, floor - 2],
+        [562, 112],
+        [562, 212],
       ]
     : [
         [104, 104],
@@ -159,6 +159,11 @@ function TrayScene({ at, wide }: SceneProps) {
       <g transform={at0(shelf)}>
         <Shelf w={wide ? 136 : 244} />
       </g>
+      {wide && (
+        <g transform={at0([560, 212])}>
+          <Shelf w={136} />
+        </g>
+      )}
       <g transform={at0(table)}>
         <Table w={wide ? 168 : 132} h={floor - table[1]} />
       </g>
@@ -183,7 +188,7 @@ function TrayScene({ at, wide }: SceneProps) {
         />
       </g>
       <Move to={table} scale={size}>
-        <Town tree bridge />
+        <Town tree halfWall />
       </Move>
       <Move to={tray} scale={size}>
         <Town tree={at > 0} />
@@ -231,14 +236,12 @@ function TrayScene({ at, wide }: SceneProps) {
           strokeDasharray="6 5"
         />
       </Move>
-      {wide && (
-        <Move to={[52, floor]} scale={1.15}>
-          <Critter
-            mood={at > 1 ? "happy" : "calm"}
-            arm={at === 1 ? -95 : at === 3 ? -80 : -30}
-          />
-        </Move>
-      )}
+      <Move to={[wide ? 52 : 172, floor]} scale={wide ? 1.15 : 0.7}>
+        <Critter
+          mood={at > 1 ? "happy" : "calm"}
+          arm={at === 1 ? -95 : at === 3 ? (wide ? -80 : -150) : -30}
+        />
+      </Move>
     </>
   )
 }
@@ -261,16 +264,14 @@ function OldKeyScene({ at, wide }: SceneProps) {
         [260, 118],
       ]
   const scale = wide ? 1.08 : 0.9
-  const chest: Point = wide ? [178, floor] : [152, floor]
+  const chest: Point = wide ? [178, floor] : [130, floor]
   const thief = at > 1
   const newLock = at > 2
-  const spot: Point = wide
-    ? newLock
-      ? [300, floor]
-      : [446, floor]
-    : newLock
-      ? [262, floor]
-      : [252, floor]
+  const spot: Point = newLock
+    ? [wide ? 300 : 262, floor]
+    : wide
+      ? [446, floor]
+      : [214, floor - 34]
   return (
     <>
       <Room w={w} h={h} floor={floor} />
@@ -287,7 +288,7 @@ function OldKeyScene({ at, wide }: SceneProps) {
         >
           <Jar n={i + 1} tree={i > 0}>
             {i === 1 && (
-              <g transform="translate(-8 -8) scale(1.25)">
+              <g transform="translate(-9 -15) scale(1.2)">
                 <Key />
               </g>
             )}
@@ -307,7 +308,7 @@ function OldKeyScene({ at, wide }: SceneProps) {
           strokeWidth={5}
         />
         <path
-          d={wide ? "M20 21L38 42" : "M18 18L40 44"}
+          d={wide ? "M20 21L38 42" : "M17 19L31 40"}
           stroke={jar.dark}
           strokeWidth={8}
           strokeLinecap="round"
@@ -318,6 +319,20 @@ function OldKeyScene({ at, wide }: SceneProps) {
           <Chest lock={newLock ? jar.blue : jar.gold} />
         </g>
       </g>
+      {/* The shelf is too high on a phone, so there's a box to stand on. */}
+      <Move to={[214, floor]} show={!wide && at === 2}>
+        <rect
+          x={-24}
+          y={-34}
+          width={48}
+          height={34}
+          rx={3}
+          fill={jar.board}
+          stroke={jar.deep}
+          strokeWidth={2}
+        />
+        <path d="M-24-17H24" stroke={jar.deep} strokeWidth={2} />
+      </Move>
       <Move to={spot} show={thief} scale={wide ? 1.2 : 1.05} ms={700}>
         <Critter
           who="raccoon"
@@ -463,8 +478,8 @@ function RoofsScene({ at, wide }: SceneProps) {
         const side = i ? 1 : -1
         const chosen = i === 1
         const over: Point = [
-          top[0] + side * (wide ? 58 : 48) + 4,
-          top[1] - (wide ? 92 : 80),
+          top[0] + side * (wide ? 58 : 42) + 4,
+          top[1] - (wide ? 92 : 72),
         ]
         const on: Point = [top[0] + 4 * big, top[1] - 30 * big]
         return (

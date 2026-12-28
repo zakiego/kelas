@@ -230,7 +230,7 @@ git init`,
             {
               kind: "read",
               title: "The tray",
-              body: "You fixed a price, and you're halfway through a page about cakes. The price should be saved now, the page isn't ready. So there's a tray in between, with your last commit on it. `git add` with a name puts the new version of that file there, and a commit saves the tray. Git calls it the staging area. `git status` says what's new on it.",
+              body: "You fixed a price, and you're halfway through a page about cakes. The price should be saved, the page isn't ready. So there's a tray in between, with your last commit on it. `git add` with a name puts the new version of that file there, and a commit saves the tray. Git calls it the staging area. `git status` says what's new on it.",
               figure: "tray",
               setup: `${CAFE}
 echo "open 9 to 5" > hours.txt

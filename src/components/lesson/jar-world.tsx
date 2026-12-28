@@ -90,7 +90,7 @@ export type Things = {
   tree?: boolean
   bench?: boolean
   cake?: boolean
-  bridge?: boolean
+  halfWall?: boolean
   // Knocked over.
   fallen?: boolean
 }
@@ -112,15 +112,38 @@ const Bench = () => (
     strokeLinejoin="round"
   />
 )
-// Half a bridge, with its last planks missing.
-const Bridge = () => (
-  <path
-    d="M-12 0Q-4-13 6-11M-8-4V-14M0-11V-19M-10-13L4-20"
-    fill="none"
-    stroke={jar.wood}
-    strokeWidth={3.2}
-    strokeLinecap="round"
-  />
+// Half a wall, with a trowel on it: somebody is still busy here.
+const Wall = () => (
+  <>
+    {[
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [0.5, 1],
+      [1.5, 1],
+      [0, 2],
+    ].map(([x, y]) => (
+      <rect
+        key={`${x}${y}`}
+        x={-15 + x * 10}
+        y={-6.5 - y * 6.5}
+        width={9.4}
+        height={6}
+        rx={0.8}
+        fill={jar.red}
+        stroke={jar.dark}
+        strokeWidth={1.1}
+      />
+    ))}
+    <path
+      d="M4-14L12-15 7-9.500ZM9.500-14L14-20"
+      fill={jar.gray}
+      stroke={jar.dark}
+      strokeWidth={1.6}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    />
+  </>
 )
 export const Cake = () => (
   <>
@@ -169,7 +192,7 @@ export const Town = ({
   tree,
   bench,
   cake,
-  bridge,
+  halfWall,
   fallen,
 }: Things) => (
   <>
@@ -227,13 +250,15 @@ export const Town = ({
     <Move to={[-24, -1]} show={!!bench} ease="pop">
       <Bench />
     </Move>
-    <Move to={[31, -2]} show={!!cake} ease="pop">
+    <Move to={[28, -2]} show={!!cake} ease="pop">
       <g transform="scale(1.15)">
         <Cake />
       </g>
     </Move>
-    <Move to={[-27, 0]} show={!!bridge} ease="pop">
-      <Bridge />
+    <Move to={[-27, 2]} show={!!halfWall} ease="pop">
+      <g transform="scale(1.25)">
+        <Wall />
+      </g>
     </Move>
   </>
 )
@@ -373,13 +398,14 @@ export const Critter = ({
       {who === "raccoon" && (
         <>
           <path
-            d="M-10-8Q-34-4-38-28"
-            fill="none"
-            stroke={fur}
-            strokeWidth={12}
-            strokeLinecap="round"
+            d="M-6-6C-24 2-46-6-44-28-43-42-28-44-26-32-25-24-18-20-8-22Z"
+            fill={fur}
           />
-          <path d="M-24-8l-3-11M-34-15l-10-5" stroke={back} strokeWidth={5} />
+          <path
+            d="M-20.500-5L-19.500-18M-32-9L-26.500-20M-40.500-21.500L-29-27M-39-35L-28.500-35"
+            stroke={back}
+            strokeWidth={4.6}
+          />
         </>
       )}
       {who === "hedgehog" && (
