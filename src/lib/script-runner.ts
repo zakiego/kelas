@@ -214,8 +214,7 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
   lost = new Map()
   open = new Set()
   const logs = []
-  let error, waiting = false, turns = 0, settled = [], draws = 0, over = false
-  let error, tests, waiting = false, turns = 0, settled = [], draws = 0
+  let error, tests, waiting = false, turns = 0, settled = [], draws = 0, over = false
   const tally = most ? makeTally(most) : null
   // Too many steps isn't an error of its own. The count says it.
   const say = react ? reactMsg : msg
