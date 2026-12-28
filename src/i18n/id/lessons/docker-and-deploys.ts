@@ -3,377 +3,378 @@ import type { LessonTexts } from "@/lessons/all"
 export const dockerAndDeploys: LessonTexts["paths"]["docker-and-deploys"] = {
   title: "Docker dan deploy",
   summary:
-    "Apa yang terjadi antara merge dan situs yang tayang, dan jalan kembalinya",
+    "Kemas situs jadi image, tayangkan, dan kembali ke versi sebelumnya kalau ada yang rusak",
   levels: {
     basic: {
-      goal: "menjelaskan apa yang terjadi antara merge dan situs yang tayang, dan menemukan di mana salahnya",
+      goal: "mengemas aplikasi jadi image, menemukan di mana sebuah deploy gagal, dan memulihkan situs yang rusak",
       needs: "Cara kerja web Dasar, Git Dasar",
     },
   },
   lessons: {
     "works-on-my-machine": {
-      title: "Di laptopku jalan",
-      summary: "Container membawa sendiri apa yang dibutuhkan aplikasinya",
+      title: "Mengemas aplikasi dengan semua kebutuhannya",
+      summary:
+        "Kenapa aplikasi jalan di laptopmu tapi tidak di server, dan bagaimana container membantu",
       blocks: [
         {
-          title: "Bawa dapurmu sendiri",
-          body: "Di rumah kuemu sempurna. Di pasar ovennya lain dan kayu manisnya tidak ada, lalu kuenya gosong. Resepnya benar, dapurnya yang beda. Aplikasi juga butuh lebih dari kodemu: Node, library, dan lain-lain. Image mengemas semuanya jadi satu. Container itu program yang berjalan dari sebuah image, dengan cara yang sama di setiap server yang jenis prosesornya sama.",
+          title: "Image berisi aplikasi dan semua yang dibutuhkannya",
+          body: "Aplikasi butuh lebih dari kodemu. Aplikasi juga butuh Node, program yang menjalankan JavaScript di server, dan library yang kamu pakai. Di laptopmu semua itu sudah terpasang. Di server bisa saja ada yang kurang, atau versinya lain, lalu aplikasinya rusak.\n\nDengan Docker kamu mengemas aplikasi dan semua kebutuhannya jadi satu image, yaitu paket berisi file. Container adalah program yang berjalan dari sebuah image. Jalannya sama di setiap server yang jenis prosesornya sama.\n\nDi gambar ini, resepnya adalah kodemu, dan dapurnya adalah yang dibutuhkan kode itu. Kalau cuma membawa resep, kuenya gosong di pasar. Kotak berisi seluruh dapur adalah image, dan dengan itu kuenya jadi seperti di rumah.",
         },
         {
-          title: "Di sini jalan, di sana error",
+          title: "Kenapa aplikasinya cuma jalan di laptopmu",
           question:
-            "Di laptopmu semuanya jalan. Di server aplikasinya berhenti dengan pesan: `sharp is not installed`. Kamu tidak pernah sadar kalau butuh itu. Apa yang terjadi?",
+            "Di laptopmu semuanya jalan. Di server aplikasinya berhenti dengan pesan `sharp is not installed`. Itu sebuah library, dan kamu tidak tahu kalau aplikasimu memakainya. Apa yang terjadi?",
           options: [
-            "Servernya terlalu lambat, dan berhenti menunggu",
+            "Servernya terlalu lambat, dan berhenti menunggu library-nya",
             "Kamu pernah memasangnya di laptopmu, dan di server belum pernah dipasang",
             "Ada kesalahan di kodemu yang cuma muncul di server",
           ],
-          why: "Laptop mengumpulkan banyak hal selama bertahun-tahun. Aplikasimu memakai sebagian, dan tidak ada yang mencatatnya. Di dalam image cuma ada yang kamu masukkan, jadi yang kurang ketahuan di laptopmu sendiri, bukan di depan pelanggan",
+          why: "Selama bertahun-tahun, makin banyak program dan library terpasang di sebuah laptop. Aplikasimu memakai salah satunya, dan tidak ada yang mencatatnya. Di dalam image cuma ada yang kamu masukkan. Jadi kalau ada yang kurang, container-nya sudah berhenti di laptopmu sendiri, dan kamu bisa memperbaikinya sebelum dilihat pelanggan",
         },
         {
-          title: "Apa yang masuk ke kotak",
+          title: "Apa yang masuk ke image",
           question:
-            "Kamu membuat image dari aplikasimu. Apa yang harus ada di dalamnya, dan apa yang diberikan waktu container-nya dijalankan?",
+            "Kamu membuat image dari aplikasimu. Apa yang harus ada di dalamnya, dan apa yang harus didapat container dari luar?",
           groups: ["Di dalam image", "Dari luar"],
           items: [
             {
               text: "Kode aplikasimu",
-              why: "Tanpa itu tidak ada yang bisa dijalankan, dan isinya sama di setiap server",
+              why: "Tanpa kodenya tidak ada yang bisa dijalankan, dan isinya sama di setiap server",
             },
             {
               text: "Pesanan pelangganmu kemarin",
-              why: "Itu berubah tiap menit. Image tidak pernah berubah setelah dibuat",
+              why: "Pesanan baru datang terus, padahal image tidak berubah lagi setelah dibuat",
             },
             {
               text: "Node, dengan versi yang kamu pakai waktu mengetes",
-              why: "Versi lain bisa berperilaku beda, jadi bawa punyamu sendiri",
+              why: "Versi lain bisa berperilaku beda, jadi bawa versi yang kamu tahu jalan",
             },
             {
               text: "Password database",
-              why: "Siapa pun yang mendapat image-nya bisa membacanya. Dan server tes butuh password lain",
+              why: "Siapa pun yang mendapat image-nya bisa membaca password itu, dan server tes butuh password lain",
             },
             {
               text: "Library yang dipakai kodemu",
-              why: "Kodemu tidak bisa jalan tanpa itu, dan harus yang sudah kamu tes",
+              why: "Kodemu tidak jalan tanpa library itu, dan versinya harus yang sudah kamu tes",
             },
             {
-              text: "Apakah ini server tes atau yang sungguhan",
-              why: "Image yang sama harus bisa jalan di dua tempat. Cuma tempatnya yang tahu ini yang mana",
+              text: "Apakah ini server tes atau server asli",
+              why: "Image yang sama harus bisa jalan di kedua server, jadi cuma servernya yang bisa memberi tahu",
             },
           ],
-          hint: "Apakah sama di setiap server, dan boleh dilihat semua orang?",
+          hint: "Apakah ini sama di setiap server, dan apakah boleh dilihat semua orang?",
         },
         {
-          title: "Bukan komputer kecil",
+          title: "Kenapa container cepat sekali menyala",
           question:
-            "Virtual machine butuh semenit untuk menyala, dan container kurang dari sedetik. Kenapa?",
+            "Virtual machine adalah komputer utuh yang ditiru oleh sebuah program. Sering kali butuh semenit untuk menyala, sedangkan container kurang dari sedetik. Kenapa?",
           options: [
             "Container itu virtual machine yang lebih kecil, dengan memori lebih sedikit dan disk lebih kecil",
-            "Container cuma menjalankan satu program, berdampingan dengan program lain",
-            "Container sebenarnya selalu menyala, dan cuma dibangunkan kalau dibutuhkan",
+            "Container tidak menyalakan sistem operasi, cuma satu program di samping program lain",
+            "Container sebenarnya selalu menyala, dan cuma perlu dibangunkan",
           ],
-          why: "Virtual machine bersikap seperti komputer utuh, dengan sistem operasinya sendiri. Container itu program biasa yang dipisahkan dari yang lain. Semua container di satu server berbagi inti sistemnya. Makanya puluhan container muat di satu server, dan makanya dinding di antaranya lebih tipis",
+          why: "Virtual machine punya sistem operasi sendiri, dan itu harus menyala dulu. Container adalah program biasa yang dipisahkan dari program lain. Semua container di satu server berbagi inti dari sistem operasi server itu, yang memang sudah menyala. Karena itu puluhan container muat di satu server. Karena itu juga pemisahannya tidak seketat virtual machine",
         },
         {
-          title: "Mana foto-fotonya",
+          title: "Kenapa foto yang diunggah hilang",
           question:
-            "Pelanggan bisa mengunggah foto, dan aplikasimu menyimpannya di sebuah folder di container-nya. Kamu merilis versi baru, dan semua fotonya hilang. Kenapa?",
+            "Pelanggan bisa mengunggah foto, dan aplikasimu menyimpannya di sebuah folder di dalam container. Kamu menayangkan versi baru aplikasinya, dan semua fotonya hilang. Kenapa?",
           options: [
-            "Tiap versi mendapat container baru, dan yang lama sudah hilang",
-            "Versi barunya punya kesalahan yang menghapus foto",
-            "Fotonya ada di image yang lama, jadi jalankan lagi yang itu",
+            "Versi baru berjalan di container baru, dan container yang lama sudah dihapus",
+            "Ada kesalahan di versi baru yang menghapus foto",
+            "Fotonya ada di image yang lama, jadi image itu harus dijalankan lagi",
           ],
-          why: "Yang ditulis container tetap di container itu, dan ikut hilang waktu container-nya dihapus. Setiap deploy, yaitu menayangkan versi baru, membuat yang baru. Jadi yang harus bertahan ditaruh di luar: di database, di penyimpanan file, atau di folder server yang kamu sambungkan ke sana",
+          why: "Yang ditulis container disimpan di container itu, dan hilang waktu container-nya dihapus. Image-nya tidak berubah, jadi fotonya juga tidak ada di sana. Menayangkan versi baru disebut deploy, dan setiap deploy membuat container baru. Jadi simpan yang harus bertahan di luar: di database, di penyimpanan file, atau di folder server yang kamu sambungkan ke container",
         },
       ],
     },
     "the-recipe": {
-      title: "Resepnya",
-      summary: "Dockerfile berisi cara membuat image, baris demi baris",
+      title: "Menulis Dockerfile",
+      summary: "Tulis baris demi baris bagaimana Docker membuat image-mu",
       blocks: [
         {
-          title: "Dari atas ke bawah",
-          body: "Dockerfile berisi resep untuk sebuah image. `FROM` itu titik awalnya, di sini sistem dengan Node, yang menjalankan kodemu. `WORKDIR` itu folder kerjanya. Di `COPY . .` titik pertama itu seluruh proyekmu, titik kedua itu folder tadi. `RUN` melakukan sesuatu waktu image dibuat. `CMD` itu yang jalan waktu container dijalankan, tiap kata dengan tanda petiknya sendiri.",
+          title: "Dockerfile berisi cara membuat image",
+          body: "Dockerfile adalah file teks yang berisi cara membuat image. Docker membacanya dari atas ke bawah.\n\n`FROM` menyebut awalnya, di sini sebuah sistem yang sudah punya Node. `WORKDIR` adalah folder di dalam image tempat baris berikutnya bekerja. `COPY . .` menyalin file ke dalam image: titik pertama adalah seluruh proyekmu, dan titik kedua adalah folder dari `WORKDIR`.\n\n`CMD` menyebut program yang jalan waktu container dijalankan. Setiap kata punya tanda petik sendiri, jadi di sini `node` dengan file `server.js`. Ada satu lagi yang tidak ada di contoh ini. `RUN` menjalankan perintah waktu image-nya sedang dibuat, dan yang ditambahkannya ikut tersimpan di image.",
         },
         {
-          title: "Library-nya belum ada",
+          title: "Pasang library di dalam image",
           prompt:
-            "Situsmu sekarang memakai library: kode buatan orang lain, yang tercatat di package.json. Di laptop kamu mengambilnya dengan `npm ci`. Image-nya belum punya, jadi aplikasinya berhenti. Tambahkan baris yang kurang",
+            "Situsmu sekarang memakai library, yaitu kode buatan orang lain. Daftarnya ada di package.json. Di laptop kamu memasangnya dengan `npm ci`. Image-nya belum punya, jadi aplikasinya langsung berhenti waktu dijalankan. Tambahkan baris yang kurang",
           hints: [
-            "Ini harus terjadi selama image-nya dibuat, supaya sudah ada waktu container dijalankan",
-            "Kata mana dari langkah sebelumnya yang melakukan sesuatu selama image-nya dibuat?",
-            "Katanya RUN, dan di belakangnya sama persis dengan yang kamu ketik di laptop",
+            "Library-nya harus dipasang waktu image-nya sedang dibuat, supaya sudah ada waktu container dijalankan",
+            "Kata mana dari langkah bacaan yang menjalankan perintah waktu image-nya sedang dibuat?",
+            "Tulis RUN, dan setelahnya perintah yang sama seperti yang kamu ketik di laptop",
           ],
         },
         {
-          title: "Sekarang atau nanti",
+          title: "Menjalankan aplikasi dengan RUN",
           question:
-            "Seseorang menulis `RUN node server.js` bukan baris `CMD` yang tadi. Apa yang terjadi?",
+            "Seseorang menulis `RUN node server.js` di Dockerfile, sebagai ganti baris `CMD`. Program server.js jalan terus dan menunggu pengunjung. Apa yang terjadi?",
           options: [
-            "Sama saja, itu dua kata untuk satu hal",
-            "Aplikasinya jalan lebih cepat, karena sudah menyala di dalam image",
-            "Pembuatan image-nya tidak pernah selesai",
+            "Sama seperti dengan `CMD`, karena kedua kata itu menjalankan program",
+            "Aplikasinya lebih cepat menyala, karena sudah berjalan di dalam image",
+            "Docker tidak pernah selesai membuat image-nya",
           ],
-          why: "`RUN` itu untuk dapur: terjadi sekali, selama image-nya dibuat, dan hasilnya disimpan. `CMD` itu catatan untuk nanti. Image cuma berisi file, jadi program yang sedang jalan tidak bisa ada di dalamnya",
+          why: "Dengan `RUN`, Docker menunggu perintahnya selesai sebelum lanjut. Tapi server.js tidak pernah berhenti sendiri, jadi Docker tetap di baris itu. Image cuma berisi file, jadi program yang sedang berjalan tidak bisa disimpan di dalamnya. `CMD` belum menjalankan apa pun: isinya cuma apa yang nanti harus jalan, di container",
         },
         {
-          title: "Sisa resepnya",
+          title: "Selesaikan Dockerfile sendiri",
           prompt:
-            "Tulis sendiri sisa filenya. Proyeknya punya package.json, package-lock.json, server.js, dan menu.js, dan butuh library-nya. Container harus menjalankan server.js dengan Node",
+            "Tulis sisa filenya. Proyeknya punya package.json, package-lock.json, server.js, dan menu.js, dan aplikasinya butuh library-nya. Waktu container dijalankan, server.js harus jalan dengan Node",
           hints: [
-            "Ada tiga hal yang harus terjadi: ambil filenya, pasang library-nya, dan tulis cara menjalankannya",
-            "npm membaca package.json untuk tahu apa yang harus dipasang. Jadi apa yang harus sudah ada sebelumnya?",
-            "COPY dengan dua titik, lalu RUN npm ci, lalu baris dengan CMD dari langkah pertama",
+            "Ada tiga hal yang harus terjadi: salin filenya, pasang library-nya, dan sebutkan program yang dijalankan",
+            "npm membaca di package.json apa yang harus dipasang. Jadi apa yang harus sudah ada di image sebelum itu?",
+            "Tulis COPY dengan dua titik, lalu RUN npm ci, lalu baris CMD dari langkah bacaan",
           ],
         },
       ],
     },
     layers: {
-      title: "Lapisan",
-      summary: "Yang sering berubah ditaruh di akhir",
+      title: "Membuat image lebih cepat dengan lapisan",
+      summary: "Urutkan barisnya supaya sedikit yang harus dibuat ulang",
       blocks: [
         {
-          title: "Kue lapis",
-          body: "Setiap baris Dockerfile membuat satu lapisan, di atas yang sebelumnya. Jadi baris terakhir itu puncak kuenya. Docker menyimpan semuanya. Kalau sebuah baris dan file yang disalinnya tidak berubah, lapisan yang lama dipakai lagi, dan itu tidak makan waktu. Tapi kalau satu berubah, semua yang di atasnya dibuat ulang. Urutannya menentukan berapa lama kamu menunggu.",
+          title: "Setiap baris Dockerfile membuat satu lapisan",
+          body: "Image terdiri dari lapisan. Setiap baris Dockerfile menambah satu lapisan, di atas lapisan dari baris sebelumnya. Docker menyimpannya untuk lain kali. Kalau kamu membuat image lagi, dan sebuah baris serta file yang disalinnya masih sama, Docker memakai lapisan yang lama. Itu hampir tidak makan waktu.\n\nTapi kalau sebuah lapisan berubah, lapisan itu dan semua yang ada di atasnya dibuat ulang. Jadi urutan barisnya menentukan berapa lama kamu menunggu.\n\nDi gambar ini, kuenya adalah image. Awalnya kode ada di bawah library, jadi perubahan di kode berarti library-nya dipasang lagi. Setelah itu kodenya di atas, dan cuma lapisan itu yang dibuat ulang.",
         },
         {
-          title: "Cuma salah ketik",
+          title: "Mengubah file yang tidak dipakai aplikasinya",
           question:
-            "Kamu membetulkan salah ketik di README.md. Itu catatan untuk teman satu tim, dan aplikasinya tidak pernah membukanya. Lalu kamu membuat image lagi. Memasang library butuh satu menit. Berapa lama kamu menunggu?",
+            "Kamu membetulkan salah ketik di README.md, file catatan untuk rekan setim yang tidak pernah dibuka aplikasinya. Lalu kamu membuat image-nya lagi. Memasang library butuh satu menit. Berapa lama kamu menunggu?",
           options: [
             "Sekitar sedetik, karena aplikasinya tidak memakai file itu",
-            "Tidak sama sekali, Docker melihat itu cuma catatan",
+            "Tidak sama sekali, karena Docker tahu itu cuma catatan",
             "Lebih dari semenit",
           ],
-          why: "`COPY . .` mengambil semua file, juga yang tidak pernah dibuka aplikasinya. Filenya berubah, jadi lapisan itu dibuat lagi, dan semua yang ada di atasnya juga: `npm ci` ikut. Docker tidak tahu kalau npm cuma melihat dua dari file itu",
+          why: "`COPY . .` menyalin semua file, jadi README.md juga. File itu berubah, jadi Docker membuat ulang lapisan ini, dan juga semua yang ada di atasnya. Baris berikutnya `RUN npm ci`, dan itu butuh satu menit. Docker cuma melihat file mana yang disalin. Docker tidak tahu mana yang benar-benar dibutuhkan npm atau aplikasinya",
         },
         {
-          title: "Jangan menunggu demi koma",
+          title: "Jangan pasang library untuk setiap perubahan",
           prompt:
-            "Tulis sisa filenya, supaya perubahan di server.js atau menu.js tidak memasang ulang library-nya. npm cuma butuh dua file yang diawali `package`, dan `COPY package*.json ./` mengambil persis dua itu",
+            "Tulis sisa filenya, supaya aplikasinya jalan, dan perubahan di server.js atau menu.js tidak memasang ulang library-nya. Library baru tetap harus dipasang. npm cuma butuh dua file yang diawali `package`, dan `COPY package*.json ./` cuma menyalin keduanya, karena tanda bintang berarti teks apa pun",
           hints: [
-            "Apa yang berubah sepuluh kali sehari, dan apa yang seminggu sekali? Yang kedua ditaruh lebih dulu",
-            "COPY boleh dipakai dua kali: sekali untuk daftar library, dan nanti untuk semuanya",
-            "COPY file package, RUN npm ci, COPY sisanya dengan dua titik, lalu CMD",
+            "Apa yang berubah berkali-kali sehari, dan apa yang mungkin seminggu sekali? Yang lebih jarang berubah ditaruh lebih dulu",
+            "COPY boleh dipakai dua kali: pertama untuk daftar library, dan nanti untuk semua file",
+            "Tulis COPY untuk file package, lalu RUN npm ci, lalu COPY dengan dua titik, lalu CMD",
           ],
         },
         {
-          title: "Apa yang dibuat ulang",
+          title: "Perubahan mana yang memasang ulang library",
           question:
-            "Dengan file yang bagus, perubahan mana yang membuat Docker memasang ulang library-nya?",
+            "Ini Dockerfile dari soal sebelumnya. Setelah perubahan mana Docker memasang ulang library-nya?",
           groups: ["Pasang ulang", "Pakai yang lama"],
           items: [
             {
               text: "Kamu membetulkan harga sup di menu.js",
-              why: "File itu baru masuk setelah library-nya",
+              why: "menu.js baru disalin setelah library-nya dipasang, jadi lapisan library-nya tetap",
             },
             {
               text: "Kamu menambah library untuk mengirim email",
-              why: "Itu tertulis di package.json, dan file itu disalin tepat sebelum npm",
+              why: "Library barunya tertulis di package.json, dan file itu disalin tepat sebelum npm jalan",
             },
             {
-              text: "Kamu pindah ke Node yang lebih baru di baris pertama",
-              why: "Semuanya ada di atas baris itu, jadi semuanya dibuat sekali lagi",
+              text: "Kamu mengganti baris pertama ke versi Node yang lebih baru",
+              why: "Semua lapisan lain ada di atas yang ini, jadi semuanya dibuat sekali lagi",
             },
             {
               text: "Kamu membuat image-nya lagi di komputer yang sama, tanpa mengubah apa pun",
-              why: "Setiap baris dan setiap file masih sama",
+              why: "Setiap baris dan setiap file yang disalin masih sama",
             },
             {
               text: "Kamu menaruh foto baru di proyeknya",
-              why: "Fotonya masuk lewat COPY yang kedua, setelah library-nya",
+              why: "Fotonya baru disalin oleh COPY yang kedua, dan itu ada setelah library-nya",
             },
           ],
-          hint: "Cari baris tempat perubahannya masuk. Apakah `RUN npm ci` ada setelah baris itu?",
+          hint: "Cari baris pertama yang terkena perubahannya. Apakah `RUN npm ci` ada setelah baris itu?",
         },
       ],
     },
     "settings-and-secrets": {
-      title: "Pengaturan dan rahasia",
-      summary: "Image-nya sama di mana-mana, pengaturannya tidak",
+      title: "Pengaturan dan rahasia tidak masuk image",
+      summary: "Berikan ke container waktu dijalankan",
       blocks: [
         {
-          title: "Catatan di pintu",
-          body: "Image yang sama jalan di server tes dan di server asli. Yang berbeda diserahkan waktu container dijalankan: database yang mana, kunci yang mana. Ini namanya environment variable. Kamu mengisinya di tempat situsmu di-host, dan kodemu membacanya. Rahasia tidak pernah masuk ke image, juga tidak lewat `ENV`, karena siapa pun yang punya image-nya bisa membaca semua isinya.",
+          title: "Environment variable memberi container pengaturannya",
+          body: "Image yang sama jalan di server tes dan di server asli, tapi ada nilai yang berbeda. Misalnya, server tes memakai database lain, dan kunci pembayaran lain. Container mendapat nilai-nilai itu waktu dijalankan, sebagai environment variable. Itu nilai yang punya nama, dan disimpan di luar kodemu. Kamu mengisinya di tempat situsmu di-host.\n\nRahasia, seperti kunci atau password, tidak pernah masuk ke image. Menulisnya di Dockerfile dengan `ENV` juga salah, karena nilainya jadi tersimpan di image, dan siapa pun yang punya image-nya bisa membaca semua isinya.\n\nDi kode, `process.env` berisi semua environment variable di Node, dan `PAY_KEY` adalah nama salah satunya.",
           code: `// Di kodemu: baca apa yang diberikan server
 const key = process.env.PAY_KEY`,
         },
         {
-          title: "Yang tinggal di rumah",
+          title: "Kecualikan file dari image",
           prompt:
-            "`COPY . .` mengambil seluruh foldermu: juga `.env` berisi kuncimu, dan `node_modules`, berisi library yang mungkin cuma cocok untuk laptopmu. File bernama .dockerignore menahan sesuatu supaya tidak ikut, satu nama per baris. Tulis isinya, supaya keduanya tinggal di rumah dan yang lain tetap masuk",
+            "`COPY . .` menyalin seluruh foldermu. Termasuk `.env`, file berisi kuncimu, dan `node_modules`, berisi library yang mungkin cuma jalan di laptopmu. Docker mengecualikan semua yang tertulis di file bernama .dockerignore, satu nama per baris. Tulis file itu, supaya keduanya tidak masuk ke image dan yang lain tetap masuk",
           hints: [
-            "Isinya daftar yang tidak boleh dilihat Docker. Dua nama mana yang disebut di tugasnya?",
-            "Cuma nama, satu per baris. Tanpa COPY dan tanpa tanda petik",
+            "Isi filenya daftar yang harus dikecualikan Docker. Dua nama mana yang disebut di soalnya?",
+            "Tulis namanya saja, satu per baris, tanpa COPY dan tanpa tanda petik",
             "Baris pertama .env dan baris kedua node_modules",
           ],
         },
         {
-          title: "Satu folder lebih dalam",
+          title: "Yang dilakukan .dockerignore di folder lain",
           question:
-            "Isi .dockerignore-mu `.env`. Bagian situs yang menerima pesanan ada di folder sendiri, dan di sana ada file kunci kedua: `api/.env`. Apakah yang itu juga tidak ikut?",
+            "Di .dockerignore-mu ada baris `.env`. Bagian situsmu yang menerima pesanan ada di folder `api`, dan di sana ada file kunci sendiri: `api/.env`. Apakah file itu juga tidak masuk ke image?",
           options: [
             "Ya, sebuah nama berlaku di semua folder, seperti di .gitignore",
-            "Tidak, di sini sebuah nama cuma berlaku di folder paling atas",
+            "Tidak, sebuah nama cuma berlaku di folder paling atas di proyeknya",
             "Ya, file yang diawali titik tidak pernah disalin",
           ],
-          why: "Mirip .gitignore, tapi tidak sama. Tulis `**/.env` untuk semua folder. Masukkan juga `.git` ke daftarnya, karena isinya semua versi lama filemu. Dan `.env*` juga menangkap nama seperti .env.production",
+          why: "Di .gitignore, nama seperti `.env` berlaku di semua folder, tapi di .dockerignore cuma di folder paling atas. Supaya filenya dikecualikan di mana pun, tulis `**/.env`, di mana dua bintang itu berarti folder apa pun. Ada lagi yang perlu masuk daftar: `.git`, karena isinya semua versi lama filemu, dan `.env*`, yang juga mencakup nama seperti .env.production",
         },
         {
-          title: "Disalin lalu dihapus",
+          title: "Menyalin kunci lalu menghapusnya",
           question:
-            "Seseorang butuh sebuah kunci selama image-nya dibuat, dan membersihkannya setelah itu. Apakah kuncinya ada di image?",
+            "Seseorang butuh sebuah kunci waktu image-nya sedang dibuat, untuk mengunduh foto. Setelah itu `RUN rm` menghapus filenya lagi. Apakah kuncinya ada di image yang sudah jadi?",
           options: [
-            "Tidak, baris terakhir menghapusnya",
+            "Tidak, karena sudah dihapus baris terakhir",
             "Ya, masih ada di lapisan dari baris pertama",
-            "Cuma sampai container pertama dijalankan",
+            "Ya, tapi cuma sampai container pertama dijalankan",
           ],
-          why: "Ini seperti password di commit lama. Tiap baris menambah lapisan, dan yang di bawah tetap seperti semula, jadi siapa pun yang punya image-nya bisa membuka lapisan itu. Docker punya secret untuk ini: ada cuma selama satu baris dan tidak pernah disimpan. Dan kunci yang pernah ada di image harus diganti",
+          why: "Setiap baris menambah lapisan, dan lapisan di bawahnya tidak berubah. Jadi baris terakhir cuma menyembunyikan filenya, dan siapa pun yang punya image-nya masih bisa membuka lapisan pertama. Ini seperti password di commit lama. Docker punya build secret untuk ini: kunci yang cuma ada selama satu baris, dan tidak pernah disimpan. Dan kalau sebuah kunci pernah ada di image yang bisa didapat orang lain, ganti kuncinya",
         },
         {
-          title: "Ditaruh di mana",
-          question: "Masing-masing ini tempatnya di mana?",
+          title: "Image, pengaturan, atau rahasia",
+          question: "Masing-masing ini harus ditaruh di mana?",
           groups: ["Di dalam image", "Pengaturan", "Rahasia"],
           items: [
             {
               text: "Kunci untuk menagih pelanggan lewat perusahaan pembayaran",
-              why: "Siapa pun yang punya bisa memakainya, jadi sesedikit mungkin orang dan tempat yang boleh menyimpannya",
+              why: "Siapa pun yang punya kunci ini bisa memakainya, jadi sesedikit mungkin orang dan tempat yang boleh menyimpannya",
             },
             {
               text: "Foto di halaman depan",
               why: "Itu bagian dari versi situs yang ini, dan semua orang boleh melihatnya",
             },
             {
-              text: "Alamat database, tanpa password di dalamnya: beda di tiap server",
-              why: "Itu berbeda per tempat, dan tahu alamatnya belum membuka apa-apa",
+              text: "Alamat database, tanpa password di dalamnya, dan berbeda di tiap server",
+              why: "Nilainya berbeda di tiap server, dan dengan alamatnya saja tidak ada yang bisa masuk",
             },
             {
               text: "Password untuk database itu",
-              why: "Itu membuka pintu ke semua pesanan dan semua alamat",
+              why: "Dengan ini orang bisa membaca semua pesanan dan semua alamat pelanggan",
             },
             {
-              text: "Seberapa banyak log menulis: sedikit di situs asli, banyak waktu mengetes",
-              why: "Sama sekali tidak berbahaya, tapi kamu mau mengubahnya tanpa membuat ulang situsnya",
+              text: "Seberapa banyak yang ditulis di log: sedikit di situs asli, banyak waktu mengetes",
+              why: "Tidak berbahaya kalau dilihat orang lain, tapi kamu mau bisa mengubahnya tanpa membuat ulang semuanya",
             },
             {
               text: "Kode yang menghitung harga pesanan",
-              why: "Harus persis yang sudah kamu tes",
+              why: "Kodenya harus persis yang sudah kamu tes, di setiap server",
             },
           ],
-          hint: "Pertama: boleh dilihat semua orang? Lalu: apakah sama di setiap tempat?",
+          hint: "Tanyakan dulu apakah ini boleh dilihat semua orang. Kalau boleh, tanyakan apakah sama di setiap server",
         },
       ],
     },
     "the-line-to-live": {
-      title: "Jalur sampai tayang",
-      summary: "Cek, buat, kirim, dan berhenti di masalah pertama",
+      title: "Dari merge sampai situsnya tayang",
+      summary:
+        "Ikuti jalannya deploy, dan lihat langkah mana yang menghentikannya",
       blocks: [
         {
-          title: "Tiga gerbang",
-          body: "Kamu merge ke `main`, lalu sebuah program mengambil alih, misalnya GitHub Actions. Pertama dicek dulu: test-nya lolos tidak? Lalu dibuat satu image dengan nomor, dan ditaruh di gudang image. Server tes mengambilnya dari sana, lalu server asli. Itu namanya deploy. Kalau satu gerbang gagal, yang di belakangnya tetap tutup dan situs yang tayang tetap jalan.",
+          title: "Pipeline men-deploy situsmu selangkah demi selangkah",
+          body: "Setelah kamu merge ke `main`, program seperti GitHub Actions bisa mengerjakan seluruh deploy untukmu. Program itu menjalankan langkah-langkah yang tetap, dan itu disebut pipeline.\n\nPertama, kodenya dicek, misalnya dengan menjalankan test. Lalu dibuat satu image, diberi nomor, dan disimpan di registry, yaitu gudang image. Server tes mengambil image itu dari sana. Kalau jalan di server itu, server asli mendapat image yang sama, dan versi barunya tayang.\n\nKalau satu langkah gagal, pipeline berhenti di situ. Langkah setelahnya tidak dijalankan, jadi situs yang tayang tetap memakai versi lama. Kode di bawah menunjukkan urutannya, dan berapa lama setiap langkah sebelum tayang.",
           code: `merge -> cek -> buat image -> server tes -> tayang
         1 menit  2 menit       5 menit`,
         },
         {
-          title: "Semuanya hijau",
+          title: "Apa artinya kalau pipeline-nya hijau",
           question:
-            "Semua test lolos, image-nya jadi, dan sudah tayang. Seluruh jalurnya hijau. Apa yang pasti kamu tahu?",
+            "Semua test lolos, image-nya sudah jadi, dan versi barunya tayang. Semua langkah di pipeline hijau. Apa yang pasti kamu tahu?",
           options: [
-            "Bahwa situsnya berfungsi untuk pelangganmu",
-            "Bahwa tidak ada kesalahan di versi barunya",
-            "Bahwa tidak ada yang salah di antara hal-hal yang kamu cek",
+            "Situsnya berfungsi untuk pelangganmu",
+            "Tidak ada kesalahan di versi barunya",
+            "Semua yang dicek pipeline berjalan baik",
           ],
-          why: "Hijau artinya tidak ada gerbang yang menemukan masalah. Tidak ada gerbang yang melihat hal yang tidak terpikirkan: tombol yang tidak kelihatan di HP, perusahaan pembayaran yang menolak. Jadi lihat situs aslinya setelah deploy. Coba pesan sesuatu sendiri, dan perhatikan error-nya sebentar",
+          why: "Sebuah langkah hijau cuma berarti tidak ada masalah di hal yang dicek. Itu tidak berlaku untuk hal yang belum dibuatkan pengecekan, misalnya tombol yang keluar dari layar HP, atau perusahaan pembayaran yang menolak kuncimu. Jadi lihat situs aslinya setelah deploy: coba pesan sesuatu sendiri, dan perhatikan error-nya sebentar",
         },
         {
-          title: "Siapa yang harusnya menangkapnya",
-          question:
-            "Ada yang salah. Di mana tempat paling awal yang bisa menangkapnya?",
+          title: "Di mana kesalahan pertama kali ketahuan",
+          question: "Semua ini salah. Kapan paling awal kamu bisa tahu?",
           groups: ["Test", "Membuat image", "Setelah tayang"],
           items: [
             {
-              text: "Dua belas gelas tidak dapat diskon, padahal sepuluh harusnya sudah cukup",
-              why: "Ini hitungan yang jawabannya sudah diketahui. Tidak perlu ada yang dikemas atau dijalankan dulu",
+              text: "Dua belas gelas tidak dapat diskon, padahal sepuluh sudah cukup untuk dapat",
+              why: "Ini hitungan yang jawabannya sudah diketahui, jadi bisa dicek cuma dengan kodenya",
             },
             {
               text: "Dockerfile menyalin file yang kemarin namanya diganti orang",
-              why: "Tidak ada lagi file dengan nama itu, jadi berhenti di baris itu dan tidak ada image yang jadi",
+              why: "Docker tidak menemukan file dengan nama lama itu, jadi berhenti di baris itu di Dockerfile",
             },
             {
-              text: "Dengan empat ratus pelanggan di jam makan siang, databasenya kewalahan",
-              why: "Tanpa orang sungguhan, keramaiannya tidak ada. Cuma ketahuan dengan memperhatikan angkanya",
+              text: "Di jam makan siang ada empat ratus pelanggan, dan databasenya kewalahan",
+              why: "Ini baru kelihatan dengan pengunjung sungguhan sebanyak itu sekaligus. Kamu melihatnya dari angka-angka situsnya",
             },
             {
-              text: "Memesan dengan keranjang kosong memberi error, padahal harusnya bilang keranjangnya kosong",
-              why: "Kamu bisa menulis apa yang harusnya terjadi, dan mengeceknya dalam sedetik",
+              text: "Memesan dengan keranjang kosong memberi error, padahal harusnya ada pesan bahwa keranjangnya kosong",
+              why: "Kamu tahu apa yang harusnya terjadi, jadi itu bisa ditulis dan dicek cuma dengan kodenya",
             },
             {
-              text: "Server yang sungguhan masih punya kunci tahun lalu untuk perusahaan pembayaran",
-              why: "Kunci itu cuma ada di server itu, jadi tidak dipakai di tempat lain mana pun",
+              text: "Server asli masih punya kunci tahun lalu untuk perusahaan pembayaran",
+              why: "Cuma server itu yang memakai kunci ini, jadi langkah sebelumnya tidak bisa melihat bahwa kuncinya sudah lama",
             },
           ],
-          hint: "Apa yang dibutuhkan supaya kelihatan: cuma kodenya, pembuatan image-nya, atau tempat asli dengan orang sungguhan?",
+          hint: "Apa yang kamu butuhkan untuk melihat masalah ini: cuma kodenya, Dockerfile-nya, atau server asli dengan pengunjung sungguhan?",
         },
         {
-          title: "Berhenti di mana",
+          title: "Cari langkah yang gagal",
           question:
-            "Jalurnya merah, dan ini hal terakhir yang ditulisnya. Berhentinya di gerbang mana?",
+            "Sebuah pipeline gagal, dan ini baris terakhir yang dicetak. Pipeline-nya sedang di langkah mana?",
           groups: ["Pengecekan", "Membuat image", "Menjalankan aplikasi"],
           items: [
             {
               text: "`FAIL discount for 12 cups: expected 36, received 40`",
-              why: "Sebuah test membandingkan hasilnya dengan yang seharusnya",
+              why: "Sebuah test mengharapkan 36 dan mendapat 40, dan test dijalankan sebelum ada yang dikemas",
             },
             {
               text: "`COPY failed: menu.js not found`",
-              why: "COPY itu baris di Dockerfile, jadi masih tahap mengemas",
+              why: "COPY adalah baris di Dockerfile, jadi Docker masih menyalin file",
             },
             {
               text: "`Error: Cannot find module './menu.js'`",
-              why: "Image-nya jadi tanpa keluhan. Baru aplikasi yang berjalan yang sadar ada file yang tidak ada",
+              why: "Ini pesan dari Node waktu kodenya jalan dan sebuah file tidak ada. Docker tidak sadar kalau file itu tidak disalin",
             },
             {
               text: "`npm ci: package-lock.json doesn't match package.json`",
-              why: "npm memasang library waktu image dibuat",
+              why: "npm ci ada di Dockerfile, jadi jalannya sebelum ada paket jadi yang bisa dijalankan",
             },
             {
               text: "`/health gave no answer in 30 seconds`",
-              why: "Sudah dijalankan, tapi tidak menjawab. Mungkin berhenti, atau memakai port lain dari yang ditanya server",
+              why: "Server meminta jawaban dari versi baru. Mungkin programnya berhenti, atau memakai port lain dari yang ditanya server",
             },
             {
               text: "`PAY_KEY is not set`",
-              why: "Pengaturan diserahkan waktu aplikasinya dijalankan, jadi sebelum itu tidak ada yang sadar kalau kurang",
+              why: "Container baru mendapat environment variable waktu dijalankan, jadi sebelum itu tidak ada yang tahu kalau ada yang kurang",
             },
           ],
-          hint: "Ini tentang angka yang salah, tentang baris di Dockerfile, atau tentang aplikasi yang sedang berjalan?",
+          hint: "Apakah pesannya tentang hasil yang salah, tentang baris di Dockerfile, atau dari program yang sedang berjalan?",
         },
         {
-          title: "Sudah dites, lalu dibuat lagi",
+          title: "Membuat image kedua untuk situs asli",
           question:
-            "Di server tes semuanya baik-baik saja. Untuk situs asli, seorang teman satu tim membuat image sekali lagi dari commit yang sama. Boleh tidak?",
+            "Di server tes semuanya jalan. Untuk situs asli, seorang rekan setim membuat image-nya lagi, dari commit yang sama. Apakah itu ide bagus?",
           options: [
-            "Boleh, commit yang sama selalu menghasilkan image yang sama",
-            "Boleh, malah lebih bagus, karena lebih segar",
-            "Jangan, yang itu belum pernah dites",
+            "Ya, karena commit yang sama selalu menghasilkan image yang sama",
+            "Ya, karena image yang lebih baru lebih aman",
+            "Tidak, karena image kedua belum pernah dites",
           ],
-          why: "Sistem di balik `FROM` bisa saja sudah lebih baru, begitu juga semua yang diunduh waktu membuatnya. Akibatnya pelanggan mendapat versi yang belum pernah dilihat siapa pun. Buat sekali saja, lalu pindahkan image yang sama dari satu tempat ke tempat lain. Yang berubah cuma pengaturannya",
+          why: "Commit-nya sama, tapi yang lain bisa berubah di antara dua pembuatan itu. Sistem dari `FROM` bisa sudah punya versi baru, begitu juga hal lain yang diunduh. Akibatnya pelanggan mendapat versi yang belum pernah dicoba siapa pun. Jadi buat image-nya satu kali, dan pakai image yang sama di setiap server. Yang berbeda cuma environment variable-nya",
         },
         {
-          title: "Kan sudah hijau",
+          title: "Jawab rekan setim yang percaya pada pipeline hijau",
           question:
-            "Pagi ini tidak ada yang bisa membayar. Kamu sudah mengembalikan versi sebelumnya, dan pembayaran jalan lagi. Teman satu tim bilang: tidak mungkin gara-gara deploy kita, semuanya hijau. Apa yang kamu bilang, dan apa yang mau kamu lihat dulu?",
+            "Pagi ini tidak ada yang bisa membayar. Kamu sudah mengembalikan versi sebelumnya, dan pembayaran jalan lagi. Seorang rekan setim bilang: tidak mungkin gara-gara deploy kita, karena semua langkahnya hijau. Apa yang kamu bilang, dan apa yang mau kamu lihat dulu?",
           sample:
-            "Hijau artinya tidak ada test yang gagal dan image-nya bisa dibuat. Kalau tidak ada yang menulis test untuk membayar lewat perusahaan pembayaran yang asli, tidak ada yang bisa jadi merah. Masalahnya mulai tepat setelah deploy, dan selesai waktu kita kembali, jadi deploy itu tersangka pertamaku. Aku akan melihat error di situs asli dari tadi pagi. Lalu aku lihat apa saja yang ikut keluar: commit yang mana, dan apakah ada pengaturan atau kunci di server asli yang beda dari server tes.",
+            "Hijau artinya tidak ada test yang gagal dan image-nya bisa dibuat. Kalau tidak ada yang menulis test untuk membayar lewat perusahaan pembayaran yang asli, tidak ada langkah yang bisa gagal karena itu. Masalahnya mulai tepat setelah deploy, dan selesai waktu kita kembali, jadi deploy itu penyebab yang paling mungkin. Pertama aku mau melihat error di situs asli dari tadi pagi. Lalu aku lihat apa saja yang berubah: commit mana yang tayang, dan apakah ada pengaturan atau kunci di server asli yang beda dari server tes.",
         },
       ],
     },
     "swap-without-a-gap": {
-      title: "Ganti tanpa jeda",
-      summary: "Versi baru dijalankan sebelum yang lama berhenti",
+      title: "Mengganti versi tanpa mematikan situs",
+      summary: "Jalankan versi baru dulu, baru hentikan yang lama",
       blocks: [
         {
-          title: "Dua lapak selama semenit",
-          body: "Kalau versi lama ditutup dulu, pelanggan berdiri di depan pintu tertutup. Jadi yang baru dijalankan di sebelahnya. Server bertanya: sudah siap? Itu namanya health check, sering berupa halaman seperti `/health`. Setelah dijawab ya, pengunjung baru diarahkan ke sana, dan yang lama diberi waktu untuk selesai. Banyak tempat hosting melakukannya untukmu. Docker sendirian tidak.",
+          title: "Versi lama dan versi baru berjalan berdampingan",
+          body: "Kalau versi lama dihentikan sebelum versi baru jalan, tidak ada yang bisa memakai situsnya selama jeda itu. Jadi versi baru dijalankan waktu versi lama masih jalan.\n\nLalu server bertanya ke versi baru apakah sudah siap. Itu namanya health check, sering kali berupa halaman seperti `/health` yang harus memberi jawaban baik. Setelah itu, pengunjung baru diarahkan ke versi baru. Versi lama menyelesaikan yang masih dikerjakan, lalu berhenti.\n\nDi gambar ini, lapak 1 adalah versi lama dan lapak 2 versi baru. Penutup lapak 2 baru naik setelah health check. Banyak perusahaan hosting melakukan semua ini untukmu. Docker saja tidak.",
         },
         {
           title: "Mengganti versi tanpa downtime",
@@ -406,54 +407,54 @@ const key = process.env.PAY_KEY`,
           why: "Versi lama terus melayani sampai versi baru terbukti siap. Jadi kalau versi baru tidak pernah menjawab health check, deploy berhenti di langkah itu dan pengunjung tidak merasakan apa-apa: mereka masih mendapat versi lama",
         },
         {
-          title: "Siap untuk apa",
+          title: "Health check yang selalu menjawab ya",
           question:
-            "`/health` selalu menjawab ya, begitu programnya jalan. Versi barunya tidak bisa mencapai database. Apa yang terjadi?",
+            "Begitu programnya jalan, `/health` menjawab sudah siap, tanpa mengecek hal lain. Versi barunya tidak bisa mencapai database. Apa yang terjadi waktu deploy?",
           options: [
-            "Pelanggan diarahkan ke versi yang tidak bisa menunjukkan apa-apa",
-            "Servernya sadar bahwa databasenya tidak ada, dan menunggu sampai ada lagi",
-            "Versi lamanya tetap jalan, jadi tidak terjadi apa-apa",
+            "Pelanggan diarahkan ke versi yang tidak bisa menampilkan menunya",
+            "Servernya sadar bahwa databasenya tidak ada, dan menunggunya",
+            "Versi lama tetap jalan, jadi pelanggan tidak merasakan apa-apa",
           ],
-          why: "Server cuma tahu apa yang dikatakan jawabannya. Sebelum pindah, cek yang bagus melihat hal yang mutlak dibutuhkan aplikasinya, misalnya bertanya satu hal kecil ke database. Jangan kebanyakan juga: kalau ikut bertanya ke layanan cuaca, dan layanan itu mati, situsmu ikut mati",
+          why: "Server cuma tahu apa yang dijawab `/health`, dan jawabannya ya. Cek yang lebih baik juga mencoba hal yang mutlak dibutuhkan aplikasinya, misalnya satu pertanyaan kecil ke database. Tapi jangan mengecek terlalu banyak. Kalau ikut bertanya ke layanan cuaca, dan layanan itu mati, situsmu sendiri ikut dianggap rusak",
         },
         {
-          title: "Dua-duanya bersamaan",
+          title: "Perubahan database mana yang aman",
           question:
-            "Selama semenit versi lama dan versi baru memakai database yang sama. Perubahan mana yang aman?",
-          groups: ["Aman", "Ada yang rusak"],
+            "Selama deploy, versi lama dan versi baru memakai database yang sama selama semenit. Setelah perubahan mana kedua versi masih jalan?",
+          groups: ["Dua-duanya jalan", "Ada yang rusak"],
           items: [
             {
-              text: "Versi baru menambah kolom untuk nomor telepon, yang boleh kosong",
-              why: "Yang lama tidak kenal kolom itu dan tidak pernah melihatnya",
+              text: "Versi baru menambah kolom untuk nomor telepon, dan kolomnya boleh kosong",
+              why: "Versi lama tidak memakai kolom ini, dan pesanan darinya boleh mengosongkannya",
             },
             {
-              text: "Kolom `name` mulai sekarang bernama `full_name`",
-              why: "Yang lama masih meminta `name`, dan itu sudah tidak ada",
+              text: "Versi baru mengganti nama kolom `name` jadi `full_name`",
+              why: "Versi lama masih meminta `name`, padahal kolom itu sudah tidak ada",
             },
             {
-              text: "Versi baru membolehkan catatan untuk koki yang lebih panjang, di kolom yang masih cukup",
-              why: "Versi lama menampilkan catatan panjang sama baiknya dengan yang pendek",
+              text: "Versi baru membolehkan catatan yang lebih panjang untuk koki, dan kolomnya sudah cukup",
+              why: "Databasenya tidak berubah, dan versi lama bisa menampilkan catatan panjang seperti catatan pendek",
             },
             {
-              text: "Kolom harganya dihapus, karena versi baru menghitungnya sendiri",
-              why: "Selama semenit lagi masih ada yang dilayani versi yang membacanya",
+              text: "Kolom harganya dihapus, karena versi baru menghitung harganya sendiri",
+              why: "Versi lama masih membaca kolom ini, dan masih melayani pengunjung selama semenit",
             },
             {
-              text: "Setiap pesanan sekarang wajib punya nomor telepon, kalau tidak database menolaknya",
-              why: "Pesanan yang masuk lewat versi lama tidak punya nomor itu",
+              text: "Mulai sekarang database menolak setiap pesanan tanpa nomor telepon",
+              why: "Versi lama tidak meminta nomor telepon, jadi pesanan yang masuk lewat situ ditolak",
             },
           ],
-          hint: "Bayangkan kamu versi yang lama, dan ada yang mengubah databasenya diam-diam. Apa yang masih kamu butuhkan?",
+          hint: "Pikirkan versi lama, yang tidak tahu soal perubahannya. Apakah semua yang dibaca dan ditulisnya masih bisa?",
         },
       ],
     },
     "the-way-back": {
-      title: "Jalan kembali",
-      summary: "Hidupkan dulu situsnya, baru cari penyebabnya",
+      title: "Kembali ke versi yang masih jalan",
+      summary: "Pulihkan situsnya dulu, baru cari penyebabnya",
       blocks: [
         {
-          title: "Lapak lamanya masih ada",
-          body: "Situsnya mati setelah perubahanmu. Kamu bisa mencari kesalahannya sekarang, sementara semua orang menunggu. Atau kamu kembali dulu: jalankan image sebelumnya, yang tadi jalan. Itu butuh semenit, karena image-nya sudah jadi dan masih ada di gudang. Ini namanya rollback. Sekarang pelanggan bisa memesan lagi, dan kamu bisa mencari kesalahannya dengan tenang.",
+          title: "Rollback menjalankan lagi image yang lama",
+          body: "Setelah deploy-mu, situsnya tidak jalan lagi. Kamu bisa langsung mencari kesalahannya, tapi pelanggan harus menunggu sampai ketemu. Lebih cepat kalau kembali dulu: jalankan image sebelumnya, yang tadi masih jalan. Itu namanya rollback. Butuhnya kira-kira semenit, karena image itu masih ada di registry dan tidak perlu dibuat lagi.\n\nLog di bawah menunjukkan jalannya. Jam 10.04 pelanggan tidak bisa memesan, dan jam 10.07 sudah bisa lagi, jadi cuma 3 menit. Kesalahannya baru ketemu jam 10.30. Tanpa rollback, pelanggan harus menunggu paling tidak 26 menit.",
           code: `10.02  versi 41 tayang
 10.04  pelanggan tidak bisa memesan
 10.06  kembali ke versi 40
@@ -461,52 +462,53 @@ const key = process.env.PAY_KEY`,
 10.30  ketemu, dan perbaikannya ada di versi 42`,
         },
         {
-          title: "Aku sudah lihat kesalahannya",
+          title: "Yang dilakukan pertama kalau situsnya mati",
           question:
-            "Dua menit setelah deploy-mu situsnya mati. Kamu rasa kamu tahu baris yang mana. Apa yang kamu lakukan?",
+            "Dua menit setelah deploy-mu, situsnya mati. Kamu rasa kamu tahu baris kode mana yang salah. Apa yang kamu lakukan dulu?",
           options: [
-            "Perbaiki baris kode itu, merge, dan tunggu deploy-nya",
-            "Cari dulu penyebabnya, supaya tidak salah langkah",
+            "Perbaiki baris itu, merge, dan tunggu deploy-nya",
+            "Cari penyebab pastinya, supaya tidak tambah parah",
             "Kembali ke versi sebelumnya",
           ],
-          why: "Perbaikan harus lewat semua gerbang lagi, dan itu butuh beberapa menit, kalau tebakanmu langsung benar. Versi sebelumnya masih jalan sepuluh menit yang lalu, dan kode barumu tetap ada di Git. Cek satu hal dulu: apakah deploy ini mengubah database atau pengaturan? Kalau iya, versi lama mungkin tidak cocok lagi",
+          why: "Perbaikan harus lewat seluruh pipeline lagi. Itu butuh beberapa menit, dan cuma membantu kalau dugaanmu tentang barisnya benar. Versi sebelumnya tadi masih jalan, dan kode barumu tetap ada di Git. Cek satu hal dulu: apakah deploy ini juga mengubah database atau pengaturan? Kalau iya, versi lama mungkin tidak bisa jalan lagi dengan itu",
         },
         {
-          title: "Yang tidak ikut kembali",
+          title: "Apa yang tidak dikembalikan rollback",
           question:
-            "Versi baru menghapus alamat-alamat lama dari database, padahal tidak boleh. Kamu kembali ke versi sebelumnya. Apa yang beres?",
+            "Versi barunya tidak sengaja menghapus alamat-alamat lama dari database. Kamu kembali ke versi sebelumnya. Apa yang sudah beres?",
           options: [
-            "Cuma programnya. Alamatnya tetap hilang",
-            "Semuanya, karena versi lama punya alamat-alamat itu",
-            "Tidak ada, rollback cuma untuk server tes",
+            "Cuma programnya, karena alamatnya tetap hilang",
+            "Semuanya, karena versi lama masih punya alamat-alamat itu",
+            "Tidak ada, karena rollback cuma bisa di server tes",
           ],
-          why: "Di dalam image ada programnya, bukan datanya. Dengan kembali kamu mendapat kode yang lama, dan databasenya tetap seperti sekarang. Untuk datanya kamu butuh backup. Jadi jangan pernah menghapus sesuatu di deploy yang sama dengan yang berhenti memakainya. Tunggu sampai kamu yakin tidak akan kembali",
+          why: "Di dalam image ada programnya, sedangkan datanya ada di database. Jadi rollback menjalankan kode yang lama, tapi databasenya tetap seperti sekarang. Untuk mengembalikan alamatnya, kamu butuh backup. Karena itu, jangan menghapus data di deploy yang sama dengan yang berhenti memakainya. Tunggu sampai kamu yakin tidak akan kembali ke versi lama",
         },
         {
-          title: "Muncul lagi",
+          title: "Kenapa kesalahan yang sama muncul lagi",
           question:
-            "Kamu kembali ke versi 40, dan semuanya baik. Sorenya seorang teman satu tim men-deploy hal kecil, dan situsnya mati persis seperti tadi pagi. Kenapa?",
+            "Tadi pagi kamu kembali ke versi 40, dan situsnya jalan. Sorenya seorang rekan setim men-deploy perubahan kecil, dan situsnya mati persis seperti tadi pagi. Kenapa?",
           options: [
-            "Kebetulan perubahan mereka punya kesalahan yang sama",
-            "Commit yang buruk masih ada di `main`",
-            "Versi 40 juga rusak, dan tadi tidak ada yang sadar",
+            "Kebetulan perubahan rekanmu punya kesalahan yang sama",
+            "Commit dengan kesalahan itu masih ada di `main`",
+            "Versi 40 juga rusak, tapi belum ada yang sadar",
           ],
-          why: "Rollback mengubah apa yang berjalan, bukan isi Git. Image berikutnya dibuat dari `main`, dengan kesalahan tadi pagi masih di dalamnya. Jadi setelah kembali ada pekerjaan kedua: `git revert` membuat commit yang membatalkan yang buruk itu. Push itu sebelum orang lain merge sesuatu",
+          why: "Rollback mengubah image mana yang jalan, dan tidak mengubah apa pun di Git. Image rekanmu dibuat dari `main`, dan kesalahan tadi pagi masih ada di sana. Jadi setelah rollback kamu juga harus membatalkan commit-nya, misalnya dengan `git revert`, lalu push sebelum ada orang lain yang merge sesuatu",
         },
       ],
     },
     "checkpoint-basic": {
-      title: "Deploy yang gagal",
-      summary: "Cari tahu apa yang salah dan rencanakan jalan kembalinya",
+      title: "Memperbaiki deploy yang gagal",
+      summary:
+        "Cari tahu apa yang salah, perbaiki image-nya, dan rencanakan rollback",
       blocks: [
         {
-          title: "Sepuluh menit sebelum jam dua belas",
-          body: "Rumah makan ini membuka pesanan jam dua belas siang. Jam dua belas kurang sepuluh kamu merge dua hal: halaman baru dengan foto, dan Dockerfile yang dirapikan. Jalurnya berhenti dengan tanda silang merah. Pemilik menelepon: situsnya mati? Kamu juga melihat ada yang meng-commit `.env` beberapa minggu lalu, berisi kunci pembayaran. Waktumu sepuluh menit.",
+          title: "Deploy gagal sepuluh menit sebelum jam dua belas",
+          body: "Sebuah rumah makan menerima pesanan di situsnya mulai jam dua belas siang. Jam dua belas kurang sepuluh kamu merge dua perubahan: halaman baru dengan foto, dan Dockerfile yang dipersingkat. Pipeline-nya gagal. Pemilik menelepon dan mau tahu apakah situsnya mati.\n\nKamu juga melihat bahwa beberapa minggu lalu ada yang meng-commit file `.env`, berisi kunci pembayaran.\n\nDi checkpoint ini kamu mencari tahu apa yang sekarang dilihat pelanggan, memperbaiki Dockerfile-nya, dan memastikan kuncinya tidak masuk ke image. Di akhir, ada deploy lain yang bermasalah, dan kamu menulis apa yang kamu lakukan.",
         },
         {
-          title: "Situsnya mati atau tidak",
+          title: "Beri tahu pemilik apakah situsnya mati",
           question:
-            "Di sini tidak ada server tes, jadi ini dari server yang asli. Apa yang kamu bilang ke pemilik?",
+            "Di sini tidak ada server tes, jadi log ini dari server asli. Apa yang kamu bilang ke pemilik?",
           code: `11:50:02  versi 58: dijalankan
 11:50:03  versi 58: Error: Cannot find module './menu.js'
 11:50:03  versi 58: berhenti
@@ -514,48 +516,48 @@ const key = process.env.PAY_KEY`,
 11:50:33  versi 57: masih melayani pengunjung`,
           options: [
             "Situsnya mati, dan perbaikannya bakal lama",
-            "Situsnya jalan, cuma halaman barunya belum ada",
+            "Situsnya jalan, tapi halaman barunya belum ada",
             "Halaman barunya sudah tayang, tapi menunya hilang",
           ],
-          why: "Versi 58 berhenti sebelum ada yang diarahkan ke sana. Versi 57 tidak pernah pergi, jadi tidak ada yang sadar. Kamu bisa membaca error-nya tanpa terburu-buru",
+          why: "Versi 58 berhenti dengan error, jadi tidak pernah menjawab health check, dan tidak ada pengunjung yang diarahkan ke sana. Baris terakhir bilang versi 57 masih melayani pengunjung. Jadi pelanggan bisa memesan jam dua belas, dan kamu bisa membaca error-nya tanpa terburu-buru",
         },
         {
-          title: "Yang dirapikan",
+          title: "Perbaiki Dockerfile-nya",
           prompt:
-            "Error-nya tentang menu.js, karena Dockerfile yang dirapikan cuma menyalin server.js. Tulis lagi bagian ini, supaya situsnya jalan dengan semua file-nya, foto juga, dan perubahan di kode tetap tidak memasang ulang library-nya",
+            "Aplikasinya tidak menemukan menu.js, karena Dockerfile yang dipersingkat cuma menyalin server.js. Tulis lagi bagian ini. Aplikasinya harus jalan dengan semua filenya di dalam image, foto juga, dan perubahan di kode tidak boleh memasang ulang library-nya",
           hints: [
             "Dua hal harus ada di image: library-nya, dan semua filemu sendiri",
-            "Yang paling jarang berubah ditaruh dulu",
-            "COPY file package, RUN npm ci, lalu COPY semuanya",
+            "Taruh yang paling jarang berubah lebih dulu, supaya lapisannya bisa dipakai lagi",
+            "COPY file package, lalu RUN npm ci, lalu COPY semuanya",
           ],
         },
         {
-          title: "Kunci pembayaran",
+          title: "Jangan masukkan kunci pembayaran ke image",
           prompt:
-            "`COPY . .` juga membawa `.env`, dan `node_modules` dari laptopmu. Tulis .dockerignore-nya, supaya keduanya tidak masuk ke image. Semua file lain harus ikut",
+            "`COPY . .` juga menyalin `.env` berisi kuncinya, dan `node_modules` dari laptopmu. Tulis file .dockerignore, supaya keduanya tidak masuk ke image. Semua file lain harus masuk",
           hints: [
-            "Isinya daftar nama",
-            "Satu nama per baris, seperti di .gitignore",
-            ".env di satu baris, node_modules di baris berikutnya",
+            "Isi filenya daftar nama yang dikecualikan Docker",
+            "Tulis satu nama per baris, seperti di .gitignore",
+            "Tulis .env di satu baris dan node_modules di baris berikutnya",
           ],
         },
         {
-          title: "Kuncinya sekarang aman",
+          title: "Apa yang harus dilakukan dengan kunci lama",
           question:
-            "Versi 59 tidak punya `.env` lagi. Versi 50 dan setelahnya punya, dan semuanya masih ada di gudang image. Bagaimana dengan kuncinya?",
+            "Versi 59 sudah tidak berisi `.env`. Versi 50 sampai 58 masih, dan semua image itu masih ada di registry. Bagaimana dengan kuncinya?",
           options: [
-            "Tidak apa-apa, karena versi itu tidak ada yang menjalankan lagi",
-            "Harus diganti, dan yang lama dimatikan",
-            "Hapus juga `.env` dari proyeknya, dan setelah itu aman",
+            "Boleh tetap dipakai, karena versi-versi itu tidak dijalankan lagi",
+            "Kamu butuh kunci baru, dan yang lama harus dimatikan",
+            "Sudah aman begitu `.env` juga kamu hapus dari proyeknya",
           ],
-          why: "Siapa pun yang bisa mengambil salah satu image itu bisa membaca kuncinya, dan di riwayat Git juga ada. Jadi minta yang baru dulu, bersih-bersihnya belakangan. Kunci baru ditaruh di tempat situsnya di-host, sebagai environment variable, dan tidak pernah di proyek",
+          why: "Siapa pun yang bisa mengambil salah satu image lama bisa membaca kunci di dalamnya, dan di riwayat Git juga masih ada. Menghapus filenya sekarang tidak mengubah itu. Jadi minta kunci baru dulu dan matikan yang lama, bersih-bersihnya belakangan. Kunci baru ditaruh di tempat situsnya di-host, sebagai environment variable, dan tidak pernah di proyeknya",
         },
         {
-          title: "Jam satu lewat lima",
+          title: "Jelaskan rencanamu ke pemilik",
           question:
-            "Versi 59 tayang jam satu. Lima menit kemudian tidak ada yang bisa membayar dengan kartu. Pemilik mau tahu apa yang kamu lakukan sekarang, dan bagaimana kamu memastikan besok tidak terulang. Tulis jawabanmu, dan sebutkan kamu kembali ke versi berapa.",
+            "Versi 59 tayang jam satu. Lima menit kemudian tidak ada yang bisa membayar dengan kartu. Pemilik mau tahu apa yang kamu lakukan sekarang, dan bagaimana kamu memastikan masalahnya tidak muncul lagi besok. Tulis jawabanmu, dan sebutkan kamu kembali ke versi berapa.",
           sample:
-            "Pertama aku kembali ke versi 57, versi terakhir di mana pembayaran masih jalan. Versi 58 tidak pernah berjalan. Image-nya masih ada, jadi itu cuma butuh sekitar semenit. Aku coba membayar sendiri dengan kartu supaya yakin, dan minta semua orang menunda merge. Lalu aku cari penyebabnya, tanpa antrean pelanggan yang lapar. Begitu tahu commit yang mana, aku me-revert-nya di main, karena kalau tidak, deploy berikutnya membawa kesalahan yang sama. Dan aku menambah test untuk pembayaran, supaya lain kali berhenti sebelum tayang.",
+            "Pertama aku kembali ke versi 57, versi terakhir di mana pembayaran masih jalan. Versi 58 tidak pernah melayani siapa pun, karena berhenti dengan error. Image versi 57 masih ada, jadi itu cuma butuh sekitar semenit. Aku coba membayar sendiri dengan kartu supaya yakin, dan minta semua orang menunda merge. Lalu aku cari penyebabnya, sementara pelanggan sudah bisa memesan lagi. Begitu tahu commit yang mana, aku me-revert-nya di main, karena kalau tidak, deploy berikutnya membawa kesalahan yang sama. Dan aku menambah test untuk pembayaran, supaya lain kali pipeline-nya berhenti sebelum tayang.",
         },
       ],
     },

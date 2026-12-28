@@ -3,503 +3,511 @@ import type { LessonTexts } from "@/lessons/all"
 export const git: LessonTexts["paths"]["git"] = {
   title: "Git",
   summary:
-    "Simpan pekerjaanmu, batalkan kesalahan, dan kerja bareng tanpa takut",
+    "Simpan versi proyekmu, batalkan kesalahan, dan kerjakan bareng orang lain",
   levels: {
     basic: {
-      goal: "menyimpan pekerjaanmu dan membatalkan kesalahan tanpa takut",
+      goal: "menyimpan pekerjaanmu, mengambil lagi versi lama, dan menggabungkan dua branch",
     },
     intermediate: {
-      goal: "kerja bareng tim di Git, membatalkan rilis, dan menyelamatkan pekerjaan yang hilang",
+      goal: "berbagi pekerjaan dengan tim di Git, membatalkan commit yang sudah dimiliki orang lain, dan mengembalikan commit yang hilang",
       needs: "Git Dasar",
     },
   },
   lessons: {
     "save-points": {
-      title: "Titik simpan",
-      summary: "Commit menyimpan salinan seluruh proyekmu",
+      title: "Menyimpan pekerjaan dengan commit",
+      summary: "Simpan salinan seluruh proyekmu supaya bisa diambil lagi nanti",
       blocks: [
         {
-          title: "Satu toples untuk tiap versi",
-          body: "Kamu pasti kenal folder berisi menu-baru.txt dan menu-final-2.txt. Git menyimpan versi lama tanpa berantakan. Bayangkan proyekmu sebagai kota kecil di atas meja. Commit menaruh salinan seluruh kota itu di dalam toples. Perintahnya dua: `git add .` membawa semuanya, titik artinya semua. `git commit -m` membuat toplesnya, dengan catatanmu di antara tanda petik.",
+          title: "Commit menyimpan satu versi proyekmu",
+          body: "Git adalah program yang menyimpan versi-versi lama proyekmu, jadi kamu tidak butuh file seperti menu-final-2.txt. Setiap versi yang kamu simpan disebut commit. Isinya salinan semua filemu, persis seperti keadaannya saat itu.\n\nUntuk membuatnya, ada dua perintah. `git add .` memberi tahu file mana yang ikut, dan titiknya berarti semua yang ada di folder ini. `git commit -m` membuat commit-nya. Huruf `m` singkatan dari message (pesan), yaitu catatan pendek di antara tanda petik tentang apa yang baru.\n\nDi gambar ini, kota kecil di atas meja adalah proyekmu, dan setiap toples adalah satu commit. Kode di bawah menyimpan sebuah menu. Git menjawab dengan catatanmu, dan dengan jumlah file dan baris yang baru.",
         },
         {
-          title: "Commit pertamamu",
+          title: "Buat commit pertamamu",
           prompt:
-            "Ini terminal: ketik yang datang setelah `$`, lalu tekan Enter. Simpan jam buka kafemu dalam sebuah commit, dengan catatanmu sendiri tentang apa yang baru",
+            "Ini terminal, tempat mengetik perintah. Ketik perintahmu setelah `$`, lalu tekan Enter. Di foldermu ada satu file baru, hours.txt, yang berisi jam buka kafemu. Simpan file itu dalam sebuah commit, dengan catatanmu sendiri tentang apa yang baru",
           goal: ["Belum ada commit", "Di commit-mu tidak ada hours.txt"],
           hints: [
-            "Butuh dua baris: satu untuk bilang file mana yang ikut, dan satu untuk membuat commit-nya",
-            "Dua-duanya ada di langkah sebelum ini. Catatannya ditulis di antara tanda petik",
-            "Pertama git add dengan titik, lalu git commit dengan -m dan catatanmu",
+            "Kamu butuh dua perintah: satu untuk memberi tahu file mana yang ikut, dan satu untuk membuat commit-nya",
+            "Kedua perintahnya ada di kode langkah bacaan. Yang harus beda cuma catatan di antara tanda petiknya",
+            "Ketik git add dengan titik dulu, lalu git commit dengan -m dan catatanmu di antara tanda petik",
           ],
         },
         {
-          title: "Apa isi toplesnya",
+          title: "File apa saja yang ada di sebuah commit",
           question:
             "Commit pertamamu berisi menu.txt dan hours.txt. Kamu cuma mengubah menu.txt, lalu membuat commit lagi. Apa isi commit kedua?",
           options: [
             "Cuma baris yang berubah",
             "Cuma menu.txt",
-            "Kedua file, dan hours.txt masih seperti tadi",
+            "Kedua file, dan hours.txt masih sama seperti sebelumnya",
           ],
-          why: "Commit berisi semua file, juga yang tidak kamu sentuh. Git menunjukkan apa yang berubah dengan membandingkan dua commit. Makanya dari commit mana pun kamu bisa mengambil lagi seluruh proyeknya",
+          why: "Sebuah commit berisi semua file, termasuk yang tidak kamu ubah. Karena itu, dari satu commit saja kamu bisa mengambil lagi seluruh proyeknya. Waktu Git menunjukkan baris mana yang berubah, itu didapat dari membandingkan dua commit",
         },
         {
-          title: "Harga teh sekarang 6",
+          title: "Ubah file, lalu commit lagi",
           prompt:
-            "Mulai sekarang harga teh (`tea`) 6. Ubah di menu, lalu simpan sebagai commit baru. Untuk mengubah file, buka di bagian File, lalu tekan Ubah",
+            "Mulai sekarang harga teh (`tea`) 6. Ubah harganya di menu, lalu simpan menu yang baru dalam commit kedua. Untuk mengubah file, buka di bagian File, lalu tekan Ubah",
           goal: [
             "Menu di foldermu belum berisi `tea 6`, dengan huruf t kecil",
             "Harga barunya sudah ada di foldermu, tapi belum ada di commit",
-            "Coffee atau juice hilang dari menu, padahal cuma tea yang harus berubah",
+            "Coffee atau juice hilang dari menu, padahal cuma harga tea yang harus berubah",
           ],
           hints: [
-            "Commit cuma tahu apa yang kamu berikan. Setelah mengubah file, dua baris yang sama dibutuhkan lagi",
-            "Buka menu.txt di bagian File, ganti angkanya, dan simpan filenya. Lalu lihat lagi langkah pertama pelajaran ini",
-            "Kalau isinya sudah tea 6: git add dengan titik, lalu git commit dengan -m dan sebuah catatan",
+            "Mengubah file tidak mengubah commit yang sudah ada. Jadi setelah mengubahnya kamu harus menyimpan lagi",
+            "Buka menu.txt di bagian File, ganti angkanya, dan simpan filenya. Setelah itu kamu butuh dua perintah yang sama seperti untuk commit pertamamu",
+            "Kalau isinya sudah tea 6, ketik git add dengan titik, lalu git commit dengan -m dan sebuah catatan",
           ],
         },
         {
-          title: "Kerja tiga jam",
+          title: "Apa yang bisa dikembalikan Git",
           question:
-            "Kamu membuat commit jam dua belas siang, lalu terus menulis sampai jam tiga. Setelah itu filenya tidak sengaja terhapus. Apa yang bisa dikembalikan Git?",
+            "Jam dua belas siang kamu membuat commit, lalu terus menulis di file yang sama sampai jam tiga. Setelah itu filenya tidak sengaja terhapus. Apa yang bisa dikembalikan Git?",
           options: [
             "File seperti keadaannya jam dua belas",
             "File seperti keadaannya jam tiga, karena Git menyimpan selama kamu mengetik",
-            "Tidak ada, yang terhapus ya terhapus",
+            "Tidak ada, karena filenya sudah dihapus",
           ],
-          why: "Git cuma menyimpan yang kamu jadikan commit, dan dia tidak pernah melakukannya sendiri. Jadi buatlah commit kecil-kecil, setiap kali ada yang sudah jalan. Tidak ada asuransi yang lebih murah dari itu",
+          why: "Git tidak menyimpan apa pun sendiri. Yang disimpan cuma yang kamu jadikan commit. Commit terakhirmu dari jam dua belas, jadi tulisan tiga jam setelahnya hilang. Karena itu, sebaiknya sering-sering membuat commit, misalnya setiap kali ada yang sudah jalan",
         },
         {
-          title: "Di komputermu sendiri",
-          body: "Di sini Git sudah kenal kamu. Di komputermu sendiri dia bertanya dulu siapa kamu sebelum commit pertama, karena namamu tertulis di setiap commit. Jadi beri tahu sekali saja. Baris ketiga memastikan branch pertamamu bernama `main`, seperti di pelajaran ini, karena ada versi yang masih memakai master. Setelah itu `git init` memulai Git di sebuah folder, cukup sekali untuk tiap proyek.",
+          title: "Menyiapkan Git di komputermu sendiri",
+          body: "Di pelajaran ini Git sudah tahu siapa kamu. Di komputermu sendiri kamu harus memberi tahu satu kali, karena nama dan emailmu ditulis di setiap commit yang kamu buat. `git config --global` menyimpan pengaturan untuk semua proyekmu.\n\nDua baris pertama di kode ini mengatur nama dan emailmu. Baris ketiga memastikan branch pertama di proyek baru bernama `main`, seperti di pelajaran ini, karena ada versi Git yang masih menamainya master. Apa itu branch dijelaskan nanti di level ini.\n\n`cd` masuk ke folder proyekmu, dan `git init` memulai Git di sana. Itu cukup sekali untuk setiap proyek.",
         },
       ],
     },
     choose: {
-      title: "Pilih apa yang ikut",
-      summary: "Staging area itu nampan untuk commit berikutnya",
+      title: "Memilih apa yang masuk ke commit",
+      summary:
+        "Pakai staging area supaya yang di-commit cuma perubahan yang sudah siap",
       blocks: [
         {
-          title: "Nampan",
-          body: "Kamu sudah membetulkan sebuah harga, dan halaman tentang kue baru setengah jadi. Harganya mau disimpan sekarang, halamannya belum siap. Makanya ada nampan di antaranya, berisi salinan commit terakhirmu. `git add` dengan nama file menaruh versi baru file itu di sana. Commit menyimpan nampannya, bukan foldermu. Git menyebutnya staging area. `git status` bilang apa yang baru di nampan, dan cara menurunkannya lagi.",
+          title: "Staging area menampung isi commit berikutnya",
+          body: "Sering kali kamu sudah mengubah beberapa hal, padahal baru satu yang siap disimpan. Untuk itu Git punya staging area. Tempatnya di antara foldermu dan commit-mu, dan isinya adalah yang akan masuk ke commit berikutnya. `git add` dengan nama sebuah file menaruh versi baru file itu di sana. Setelah itu, commit cuma menyimpan yang ada di staging area.\n\nDi gambar ini, nampannya adalah staging area. Pohonnya sudah jadi, jadi ditaruh di nampan. Temboknya belum, jadi tetap di meja.\n\nDi kode, cuma hours.txt yang ditambahkan, jadi file itu sudah di-stage. `git status` menulisnya di bawah `Changes to be committed`. jobs.txt adalah file baru di bawah `Untracked files`: belum disimpan Git.",
         },
         {
-          title: "Cuma harganya",
+          title: "Commit satu file tanpa file yang lain",
           prompt:
-            "Harga kopi (`coffee`) sekarang 9, dan itu sudah ditulis di menu. Halaman di cakes.txt baru setengah jadi. Buat commit dengan harganya, dan jangan bawa kuenya",
+            "Harga kopi (`coffee`) sekarang 9, dan itu sudah kamu ubah di menu.txt. Kamu juga sudah memulai halaman baru, cakes.txt, tapi baru setengah jadi. Buat commit dengan harga barunya, dan jangan ikutkan cakes.txt",
           goal: [
             "Harga baru coffee belum ada di commit",
-            "Kuenya ikut masuk ke commit-mu",
+            "Halaman tentang kue ikut masuk ke commit-mu",
             "Halaman tentang kue hilang dari foldermu. Tekan Mulai dari awal dan coba lagi",
           ],
           hints: [
-            "Commit mengambil yang ada di nampan. Apa yang harus ada di sana, dan apa yang tidak?",
-            "Titik setelah git add artinya semuanya. Di tempat itu kamu bisa menulis nama satu file",
-            "git add menu.txt, lalu commit seperti tadi",
+            "Commit menyimpan yang ada di staging area. File mana yang harus ada di sana, dan mana yang tidak?",
+            "Titik setelah git add berarti semuanya. Di tempat yang sama kamu bisa menulis nama satu file",
+            "Ketik git add menu.txt, lalu buat commit seperti sebelumnya",
           ],
         },
         {
-          title: "Kelebihan satu",
+          title: "Keluarkan file dari staging area",
           prompt:
-            "Kamu terlalu cepat: dengan `git add .` halaman kue yang setengah jadi ikut naik ke nampan. Turunkan lagi tanpa menghilangkannya, lalu simpan harganya saja",
+            "Kamu terlalu cepat mengetik `git add .`, jadi cakes.txt yang baru setengah jadi ikut masuk ke staging area. Keluarkan lagi tanpa menghilangkan filenya, lalu commit harga barunya saja",
           goal: [
             "Halaman tentang kue hilang dari foldermu. Tekan Mulai dari awal dan coba lagi",
             "Harga baru coffee belum ada di commit",
-            "Kuenya ikut masuk ke commit-mu",
+            "Halaman tentang kue ikut masuk ke commit-mu",
           ],
           hints: [
-            "Caranya tidak perlu dihafal. Tanya Git apa saja isi nampannya, dan baca seluruh jawabannya",
-            "Di git status ada baris yang berakhir dengan to unstage. Isi dengan nama filenya",
-            "git restore --staged cakes.txt menurunkannya. Menunya masih di nampan, jadi setelah itu langsung commit",
+            "Perintah ini tidak perlu dihafal. Tanya Git apa saja yang ada di staging area, dan baca seluruh jawabannya",
+            "Di jawaban git status ada baris yang berakhir dengan to unstage, artinya mengeluarkannya. Pakai perintah itu dengan nama filenya",
+            "git restore --staged cakes.txt mengeluarkan filenya. Menunya masih di staging area, jadi setelah itu kamu bisa langsung commit",
           ],
         },
         {
-          title: "Berubah sekali lagi",
+          title: "Mengubah file setelah git add",
           question:
-            "Kamu menaruh menunya di nampan, dan setelah itu mengubah harganya sekali lagi. File dengan huruf yang sama isinya sama. Harga mana yang masuk ke commit berikutnya?",
+            "Kamu menambahkan menu dengan harga teh 6, lalu mengubah harganya jadi 7. Di gambar, huruf yang sama berarti isinya sama. Harga mana yang masuk ke commit berikutnya?",
           options: [
-            "Yang terakhir, karena itu yang ada di folder",
-            "Yang dari saat kamu mengetik `git add`",
-            "Dua-duanya, satu per satu",
+            "7, karena itu isi file di foldermu",
+            "6, karena itu isinya waktu kamu mengetik `git add`",
+            "Dua-duanya, karena Git menyimpan setiap perubahan",
           ],
-          why: "`git add` menaruh salinan di nampan, persis seperti keadaan filenya saat itu. Yang kamu ubah setelahnya tidak ikut sampai kamu menambahkannya lagi. `git status` lalu menyebut file yang sama dua kali",
+          why: "`git add` menaruh salinan file di staging area, persis seperti keadaannya saat itu. Di salinan itu harganya 6. Angka 7 cuma ada di foldermu, sampai kamu memakai `git add` lagi. Selama itu, `git status` menulis menu.txt dua kali: sekali sebagai yang sudah di-stage, dan sekali sebagai yang berubah setelahnya",
         },
         {
-          title: "Satu commit atau dua",
+          title: "Perubahan mana yang satu paket",
           question:
-            "Kamu sedang menambahkan jam buka ke situsnya. Perubahan mana yang masuk ke commit itu?",
-          groups: ["Ikut di situ", "Commit sendiri"],
+            "Kamu sedang membuat commit yang menambahkan halaman dengan jam buka yang baru. Perubahan mana yang juga masuk ke situ?",
+          groups: ["Commit yang sama", "Commit lain"],
           items: [
             {
-              text: "Jamnya juga ada di bagian bawah halaman, dan di sana masih yang lama",
-              why: "Ini perubahan yang sama di dua tempat. Kalau salah satunya ketinggalan, situsnya bilang dua hal yang berbeda",
+              text: "Di bagian bawah setiap halaman masih ada jam yang lama, dan kamu menggantinya",
+              why: "Ini jam yang sama di tempat kedua. Tanpa perubahan ini, situsnya menunjukkan dua jam yang berbeda",
             },
             {
-              text: "Kamu lihat kata juice sudah berbulan-bulan salah ketik, dan kamu betulkan",
-              why: "Ini tidak ada hubungannya dengan jam. Kalau suatu saat jamnya dibatalkan, ejaannya harus tetap benar",
+              text: "Kamu melihat kata juice sudah berbulan-bulan salah ketik, dan kamu membetulkannya",
+              why: "Ejaan ini tidak ada hubungannya dengan jam buka. Kalau suatu saat jamnya dibatalkan, ejaannya harus tetap benar",
             },
             {
-              text: "Kamu salah ketik angka di jam yang baru, lalu membetulkannya",
-              why: "Belum ada yang melihat angka salah itu. Ini bagian dari menulis jamnya dengan benar",
+              text: "Kamu salah ketik satu angka di jam yang baru, lalu membetulkannya",
+              why: "Angka yang salah itu belum kamu simpan, jadi membetulkannya adalah bagian dari menambahkan jamnya",
             },
             {
-              text: "Mumpung di sana, kamu merapikan nama semua foto",
-              why: "Orang yang nanti mencari soal jam harus melewati tiga puluh foto dulu",
+              text: "Kamu mengganti nama ketiga puluh foto supaya lebih mudah dibaca",
+              why: "Fotonya tidak ada hubungannya dengan jam buka. Orang yang nanti mencari soal jam harus membaca tiga puluh nama baru dulu",
             },
             {
-              text: "Jamnya butuh baris baru di daftar halaman, kalau tidak, tidak ada yang menemukannya",
-              why: "Tanpa baris itu, jamnya belum benar-benar ada di situs",
+              text: "Kamu menambahkan halaman barunya ke daftar halaman, supaya pengunjung bisa menemukannya",
+              why: "Tanpa baris itu halamannya tidak ditemukan siapa pun, jadi jamnya belum benar-benar ada di situs",
             },
           ],
-          hint: "Kalau besok jamnya harus dibatalkan, apakah perubahan ini juga harus hilang?",
+          hint: "Kalau besok jam yang baru harus dibatalkan, apakah perubahan ini juga harus ikut hilang?",
         },
       ],
     },
     "what-changed": {
-      title: "Apa yang berubah",
-      summary: "Tiga perintah yang cuma melihat dan tidak pernah menyentuh",
+      title: "Melihat apa yang berubah",
+      summary:
+        "Tiga perintah yang menunjukkan perubahanmu tanpa mengubah apa pun",
       blocks: [
         {
-          title: "Lihat dulu sebelum menyimpan",
-          body: "Bingung sedang di mana? Tiga perintah ini memberi tahu, tanpa mengubah apa-apa. `git status`: file mana yang berubah, dan apa isi nampannya. `git diff`: baris mana. Minus berarti hilang, plus berarti baru, jadi baris yang diubah muncul sebagai keduanya. `git log`: commit yang membawamu sampai ke sini, yang terbaru di atas. Dengan `--oneline` masing-masing jadi satu baris.",
+          title: "Mengecek perubahan dengan status, diff, dan log",
+          body: "Sebelum commit, lihat dulu apa yang akan masuk. Ada tiga perintah untuk itu, dan tidak ada yang mengubah apa pun.\n\n`git status` menunjukkan file mana yang berubah, dan mana yang sudah di-stage. `git diff` menunjukkan barisnya. Minus berarti sebuah baris dibuang, plus berarti baris itu baru masuk. Jadi baris yang kamu ubah muncul dua kali: yang lama dengan minus, yang baru dengan plus. `git log` menunjukkan daftar commit, yang terbaru di atas. Dengan `--oneline`, satu commit jadi satu baris.\n\nDi kode, kafenya sekarang buka jam 9, sebelumnya jam 8, jadi di diff ada satu minus dan satu plus. Baris-baris di atasnya memberi tahu nama filenya. Di log, setiap commit diawali nama pendeknya, seperti `104cf75`.",
         },
         {
-          title: "Kucing di atas keyboard",
+          title: "Commit cuma yang kamu ubah sendiri",
           prompt:
-            "Kamu mengubah satu harga. Waktu kamu ambil kopi, kucing lewat di atas keyboard. Cari tahu apa yang berubah, dan simpan cuma yang kamu lakukan sendiri: harga `juice` sekarang 7",
+            "Kamu mengubah satu harga di menu: harga `juice` sekarang 7. Waktu kamu mengambil kopi, kucingmu berjalan di atas keyboard, dan ada lagi yang berubah. Cari tahu apa saja yang berubah, lalu commit cuma perubahanmu sendiri",
           goal: [
             "Harga baru juice belum ada di commit",
-            "Hasil kerja kucing ikut masuk ke commit. Tekan Mulai dari awal dan jangan bawa",
+            "Ketikan kucingnya ikut masuk ke commit. Tekan Mulai dari awal, dan jangan diikutkan",
           ],
           hints: [
-            "Cari tahu dulu file mana yang berubah, lalu baris mana di dalamnya. Kamu sudah tahu perintah untuk keduanya",
-            "git diff menunjukkan setiap baris yang berubah. Di file mana ada tulisan ngawur?",
-            "Taruh cuma menu.txt di nampan, lalu commit",
+            "Cari tahu dulu file mana yang berubah, lalu baris mana di dalamnya. Kamu sudah melihat perintah untuk masing-masing",
+            "git diff menunjukkan setiap baris yang berubah. Di file mana ada perubahan yang bukan tulisanmu?",
+            "Masukkan cuma menu.txt ke staging area, lalu commit",
           ],
         },
         {
-          title: "Baca minusnya",
-          question: "Apa yang terjadi dengan menunya sejak commit terakhir?",
+          title: "Membaca tanda minus dan plus",
+          question:
+            "Ini yang dicetak `git diff`. Apa yang terjadi dengan menunya sejak commit terakhir?",
           options: [
             "Coffee jadi lebih mahal, dan juice hilang",
             "Coffee dan juice hilang, dan ada coffee kedua",
             "Coffee jadi lebih murah, dan juice baru ditambahkan",
           ],
-          why: "Git tidak punya tanda untuk baris yang diubah. Dia mengeluarkan yang lama dengan minus dan memasukkan yang baru dengan plus. Juice cuma punya minus, jadi hilang. Tea tidak punya tanda, jadi masih sama",
+          why: "Git tidak punya tanda untuk baris yang diubah. Baris lama, `coffee 8`, muncul dengan minus, dan baris baru, `coffee 9`, dengan plus. Jadi harga coffee naik dari 8 ke 9. Juice cuma punya minus, jadi hilang. Tea tidak punya tanda, jadi tidak berubah",
         },
         {
-          title: "Tidak ada apa-apa",
+          title: "Kalau git diff tidak mencetak apa pun",
           question:
-            "Kamu mengubah harga tea dan mengetik `git add .`. Lalu `git diff` tidak mencetak apa pun. Di mana perubahanmu?",
+            "Kamu mengubah harga teh dan mengetik `git add .`. Lalu kamu mengetik `git diff`, dan tidak ada yang dicetak. Di mana perubahanmu?",
           options: [
-            "Hilang, jadi ketik lagi",
-            "Sudah ada di commit",
-            "Di nampan",
+            "Hilang, jadi harus diketik lagi",
+            "Sudah ada di sebuah commit",
+            "Di staging area",
           ],
-          why: "`git diff` membandingkan foldermu dengan nampan, dan sekarang keduanya sama. `git diff --staged` membandingkan nampan dengan commit terakhir. Itulah yang dibaca tepat sebelum commit",
+          why: "`git diff` membandingkan foldermu dengan staging area. Setelah `git add .` keduanya sama, jadi tidak ada yang ditampilkan. `git diff --staged` membandingkan staging area dengan commit terakhir. Pakai yang itu tepat sebelum commit, untuk melihat apa yang akan masuk",
         },
         {
-          title: "Sepuluh minggu kemudian",
+          title: "Pilih catatan yang paling berguna",
           question:
-            "Bulan Mei ada yang bertanya kenapa harga kopi naik di bulan Maret. Kamu melihat log. Catatan mana yang paling membantu?",
+            "Di bulan Mei ada yang bertanya kenapa harga kopi naik di bulan Maret. Kamu mencari jawabannya di log. Catatan mana yang paling membantu?",
           options: [
             "Harga baru untuk bulan Maret",
             "Mengubah coffee 8 jadi coffee 9 di menu.txt",
             "Harga coffee jadi 9, biji kopi lebih mahal",
             "Perbaiki harga coffee",
           ],
-          why: "Git selalu bisa menunjukkan baris mana yang berubah, dan di file mana. Kenapa kamu melakukannya, cuma kamu yang tahu. Untuk itulah catatannya",
+          why: "Commit-nya sendiri sudah menunjukkan baris mana yang berubah, dan di file mana. Yang tidak kelihatan di situ adalah alasannya. Cuma catatan ini yang menyebutkannya: biji kopinya jadi lebih mahal. Yang lain cuma bilang bahwa ada yang berubah",
         },
       ],
     },
     "take-back": {
-      title: "Batalkan perubahan",
-      summary: "Batalkan yang belum disimpan, dan tahu risikonya",
+      title: "Membatalkan perubahan yang belum di-commit",
+      summary:
+        "Kembalikan sebuah file seperti semula, dan ketahui apa yang hilang",
       blocks: [
         {
-          title: "Kembali ke simpanan terakhir",
-          body: "Kamu mencoba sesuatu, dan sekarang menunya berantakan. `git restore menu.txt` mengembalikan file itu ke keadaan terakhir kali kamu taruh di nampan atau jadikan commit. Ini risikonya: yang kamu ketik sejak itu hilang, dan Git tidak bisa mengembalikannya, karena dia tidak pernah punya. Jadi baca dulu `git diff`. Itulah yang sebentar lagi hilang.",
+          title: "git restore membatalkan perubahan di sebuah file",
+          body: "Kamu mencoba sesuatu di menu.txt, dan sekarang mau versi lamanya kembali. Untuk itu ada `git restore menu.txt`. Perintah ini mengambil versi dari staging area dan menimpa file di foldermu dengan versi itu. Kalau filenya belum kamu stage lagi sejak commit terakhir, itu sama dengan versi di commit tersebut.\n\nSemua yang kamu ketik di file itu setelahnya hilang. Git tidak bisa mengembalikannya, karena tidak pernah punya salinannya. Jadi lihat `git diff` dulu, karena di situ ada baris-baris yang akan hilang.\n\nDi kode, `cat` mencetak isi sebuah file. Sebelum restore, isi menunya cuma `hmmm`. Setelahnya, ketiga harganya kembali.",
         },
         {
-          title: "Satu berantakan, satu bagus",
+          title: "Batalkan satu file, biarkan yang lain",
           prompt:
-            "Kamu mengubah dua file. Jam buka yang baru sudah bagus dan mau kamu lanjutkan. Menunya berantakan. Ambil lagi menu dari commit terakhir, dan cuma itu",
+            "Kamu mengubah dua file. Jam buka yang baru di hours.txt sudah bagus dan mau kamu lanjutkan. Harga di menu.txt berantakan. Kembalikan menunya seperti di commit terakhir, dan jangan ubah yang lain",
           goal: [
             "Jam buka barumu hilang. Tekan Mulai dari awal dan coba lagi",
             "Menu di foldermu belum yang dari commit terakhir",
-            "Commit-mu berubah, padahal di sini cuma filenya yang perlu berubah. Tekan Mulai dari awal",
-            "Menu di nampan masih yang berantakan",
+            "Commit-mu berubah, padahal cuma file di foldermu yang harus berubah. Tekan Mulai dari awal",
+            "Menu di staging area masih yang berantakan",
           ],
           hints: [
-            "Menu yang lama tidak perlu diketik lagi. Commit terakhir masih punya",
-            "Perintah dari langkah pertama butuh nama file. Apa jadinya kalau di sini kamu pakai titik?",
+            "Menu yang lama tidak perlu diketik lagi, karena masih ada di commit terakhir",
+            "Perintah di langkah bacaan memakai nama sebuah file. Titik berarti semua file, jadi apa yang akan terjadi dengan jam bukanya?",
             "Ketik git restore menu.txt",
           ],
         },
         {
-          title: "Mana jam bukanya",
+          title: "Kembalikan file yang terhapus",
           prompt:
-            "Kamu membersihkan folder dan tidak sengaja membuang hours.txt. Kembalikan filenya",
+            "Kamu membersihkan folder dan tidak sengaja menghapus hours.txt. Kembalikan filenya seperti di commit terakhir",
           goal: [
             "hours.txt belum ada di foldermu, atau isinya tidak sama dengan yang di commit terakhir",
           ],
           hints: [
             "Apakah filenya juga hilang dari commit terakhir, atau cuma dari foldermu?",
-            "Bagi Git, file yang dihapus itu perubahan seperti yang lain, dan kamu sudah tahu cara membatalkan perubahan",
+            "Bagi Git, menghapus file itu perubahan biasa. Di soal sebelumnya kamu sudah membatalkan sebuah perubahan",
             "Ketik git restore hours.txt",
           ],
         },
         {
-          title: "Bisakah Git mengembalikannya",
-          question: "Ada yang lenyap. Bisakah Git mengembalikannya?",
+          title: "Pekerjaan mana yang bisa dikembalikan Git",
+          question:
+            "Di setiap kejadian ini ada yang hilang dari foldermu. Apakah Git masih bisa mengembalikannya?",
           groups: ["Git masih punya", "Hilang selamanya"],
           items: [
             {
               text: "Kemarin menunya kamu jadikan commit, dan hari ini filenya kamu hapus",
-              why: "Commit kemarin punya seluruh filenya",
+              why: "Commit kemarin masih punya seluruh isi filenya",
             },
             {
-              text: "Kamu menambah dua halaman ke menu yang sudah di-commit, tidak menaruhnya di nampan, lalu mengetik `git restore .`",
-              why: "Git menimpa tulisanmu dengan file lama, dan dia belum pernah punya salinan tulisanmu",
+              text: "Kamu menulis dua baris baru di menu, tidak pernah kamu stage, lalu mengetik `git restore .`",
+              why: "Kedua barismu ditimpa file yang lama, padahal belum pernah disalin ke tempat lain",
             },
             {
-              text: "Kamu membuat file baru, belum pernah bilang ke Git, lalu menghapusnya di foldermu",
-              why: "File yang belum pernah ditambahkan itu file yang tidak dikenal Git",
+              text: "Kamu membuat file baru, tidak pernah menambahkannya ke Git, lalu menghapusnya dari foldermu",
+              why: "Tanpa `git add` atau commit, file ini tidak pernah dibuatkan salinan",
             },
             {
-              text: "Kamu menghapus hours.txt dan itu juga kamu jadikan commit",
+              text: "Kamu menghapus hours.txt, dan penghapusan itu juga kamu commit",
               why: "Commit terbaru tidak punya filenya, tapi commit sebelumnya masih punya",
             },
             {
-              text: "Sepuluh baris yang kamu ubah setelah commit jam dua belas, sebelum file itu kamu kembalikan",
-              why: "Versi jam dua belas masih ada, tapi sepuluh baris itu belum pernah ada di nampan atau commit",
+              text: "Sepuluh baris yang kamu tulis setelah commit jam dua belas, sebelum mengetik `git restore menu.txt`",
+              why: "Di commit ada menu jam dua belas. Sepuluh baris itu ditulis setelahnya, dan belum pernah di-stage atau di-commit",
             },
           ],
-          hint: "Apakah Git pernah mendapat salinan persis yang ini?",
+          hint: "Apakah persis tulisan ini pernah di-stage atau di-commit?",
         },
         {
-          title: "Sudah di atas nampan",
+          title: "Batalkan perubahan yang sudah di-stage",
           prompt:
-            "Kali ini kamu mengetik `git add .` sebelum sadar: semua harga di menu salah. Tidak boleh ada yang tersisa. Kembalikan menunya ke commit terakhir, di foldermu dan di nampan",
+            "Kamu mengetik `git add .`, dan baru setelah itu sadar bahwa semua harga di menu salah. Kembalikan menunya seperti di commit terakhir, di staging area dan di foldermu",
           goal: [
-            "Menu yang salah masih di nampan, jadi akan ikut ke commit berikutnya",
-            "Nampannya sudah benar, tapi menu di foldermu belum",
-            "Commit-mu berubah, padahal di sini tidak ada yang perlu disimpan atau dibuang. Tekan Mulai dari awal",
+            "Menu yang salah masih di staging area, jadi akan masuk ke commit berikutnya",
+            "Staging area-nya sudah benar, tapi menu di foldermu belum",
+            "Commit-mu berubah, padahal menu yang salah ini tidak perlu ada di commit mana pun. Tekan Mulai dari awal",
           ],
           hints: [
-            "git restore mengambil versi yang ada di nampan. Versi mana yang sekarang ada di sana?",
-            "Ada dua tempat yang salah, jadi kerjakan dari kiri ke kanan di gambarnya: nampan dulu, lalu folder. git status memberi tahu cara keduanya",
-            "git restore --staged menu.txt dulu. Setelah itu sama, tapi tanpa --staged",
+            "git restore menyalin versi dari staging area ke foldermu. Versi mana yang sekarang ada di staging area?",
+            "Menunya salah di dua tempat, jadi betulkan staging area dulu, lalu foldermu. git status memberi tahu perintah untuk masing-masing",
+            "Ketik git restore --staged menu.txt dulu. Setelah itu, ketik perintah yang sama tanpa --staged",
           ],
         },
       ],
     },
     "old-version": {
-      title: "Ambil lagi versi lama",
-      summary: "Keluarkan satu file dari commit mana pun",
+      title: "Mengambil lagi versi lama sebuah file",
+      summary:
+        "Ambil satu file dari commit yang lebih lama, dan biarkan yang lain",
       blocks: [
         {
-          title: "Semua toples masih ada",
-          body: "Bisa jadi salahnya sudah ada sebelum commit terakhirmu. Setiap commit punya nama pendek di `git log --oneline`, dan setiap commit punya semua file. Jadi sebutkan commit dan filenya: `git show` mencetak versi itu, dan `git restore --source` menaruhnya di foldermu. Lalu jadikan commit, sebagai sesuatu yang baru. Semua yang di antaranya tetap ada di riwayat.",
+          title: "Setiap commit masih punya semua filenya",
+          body: "Kadang kesalahan baru ketahuan setelah kamu commit. Berarti kamu butuh file itu dari commit yang lebih lama. Setiap baris di `git log --oneline` diawali nama pendek sebuah commit, dan dengan nama itu kamu bisa mengambil file apa pun dari sana.\n\n`git show` mencetak file seperti isinya di commit itu. Tulis nama commit-nya, titik dua, lalu nama filenya. `git restore --source` menaruh versi itu di foldermu. Setelah itu kamu commit seperti perubahan biasa, jadi commit di antaranya tetap ada di riwayat, yaitu daftar semua commit.\n\nDi kode, commit terbaru membuat menunya terlalu pendek. `104cf75` adalah commit sebelumnya, jadi menu yang lama diambil dari situ.",
         },
         {
-          title: "Kuenya kembali ke menu",
+          title: "Kembalikan halaman yang dihapus",
           prompt:
-            "Beberapa waktu lalu ada yang membuang halaman tentang kue dari situs. Pelanggan mau halaman itu kembali, persis seperti dulu. Cari commit terakhir yang masih punya cakes.txt, dan buat commit baru yang berisi file itu lagi",
+            "Beberapa waktu lalu ada yang menghapus halaman tentang kue, cakes.txt, lalu membuat commit. Pelanggan mau halaman itu kembali, persis seperti dulu. Cari commit terakhir yang masih punya file itu, lalu buat commit baru yang berisi file itu lagi",
           goal: [
             "cakes.txt belum ada di foldermu, atau isinya tidak seperti dulu",
-            "Kuenya sudah ada di foldermu, tapi belum ada di commit",
-            "Jam bukanya ikut kembali ke masa lalu, padahal harus tetap",
-            "Commit yang lebih lama hilang dari branch-mu. Tekan Mulai dari awal dan jangan diutak-atik",
+            "Halaman tentang kue sudah ada di foldermu, tapi belum ada di commit",
+            "Jam bukanya ikut kembali ke versi lama, padahal harus tetap",
+            "Ada commit lama yang hilang dari branch-mu. Tekan Mulai dari awal, dan biarkan commit itu tetap ada",
           ],
           hints: [
-            "Baca catatan di log. Setelah commit mana kuenya hilang, dan commit mana yang ada sebelum itu?",
-            "Pakai nama pendek commit yang menambahkan kue, bersama perintah dari langkah pertama",
-            "git restore --source, lalu nama pendek itu, lalu cakes.txt. Setelah itu tambahkan dan commit",
+            "Baca catatan di log. Commit mana yang menghapus kuenya, dan commit mana saja yang ada sebelum itu?",
+            "Kamu butuh nama pendek commit yang menambahkan kuenya, dan perintah dari langkah bacaan yang menaruh versi lama di foldermu",
+            "Ketik git restore --source, lalu nama pendek itu, lalu cakes.txt. Setelah itu tambahkan filenya dan commit",
           ],
         },
         {
-          title: "Bagaimana dengan sisanya",
+          title: "Apa yang terjadi dengan commit di antaranya",
           question:
-            "Hari Kamis kamu mengambil menu hari Senin dari riwayat dan menjadikannya commit. Apa yang terjadi dengan commit hari Selasa dan Rabu?",
+            "Hari Kamis kamu mengambil menu dari commit hari Senin, lalu menyimpannya di commit baru. Apa yang terjadi dengan commit hari Selasa dan Rabu?",
           options: [
-            "Masih ada, dengan yang hari Kamis di atasnya",
+            "Masih ada, dan commit hari Kamis ada setelahnya",
             "Hilang, karena kamu kembali ke hari Senin",
             "Masih ada, tapi menunya sekarang menu hari Senin",
           ],
-          why: "Commit tidak pernah berubah. Kamu membuat yang baru, dan kebetulan isinya menu lama. Kalau ternyata menu hari Senin juga salah, menu hari Rabu masih ada untuk diambil",
+          why: "Tidak ada commit lama yang kamu ubah. Hari Kamis kamu menambah commit baru, dan menu di dalamnya kebetulan menu hari Senin. Jadi kalau ternyata menu hari Senin juga salah, menu hari Rabu masih bisa diambil",
         },
         {
-          title: "Satu harga untuk semuanya",
+          title: "Cari commit yang merusak menunya",
           prompt:
-            "Sejak salah satu commit terakhir, menunya cuma punya satu harga untuk semuanya. Cari tahu commit mana yang melakukannya. Menunya harus kembali ke yang tepat sebelum itu, dan bagian lain dari situs harus tetap seperti sekarang. Simpan kalau sudah benar",
+            "Salah satu commit terakhir mengganti menunya jadi satu harga untuk semuanya. Cari tahu commit mana itu. Kembalikan menu yang tepat sebelum commit itu, biarkan file lain seperti sekarang, lalu commit hasilnya",
           goal: [
             "Menunya masih punya satu harga untuk semuanya",
-            "Itu bukan menu yang tepat sebelumnya. Di sana ada harga baru tahun ini, untuk tea, coffee, dan juice",
+            "Itu bukan menu yang tepat sebelum commit itu. Di sana ada harga baru tahun ini untuk tea, coffee, dan juice",
             "Menunya sudah benar di foldermu, tapi belum ada di commit",
             "Alamat atau jam bukanya ikut berubah, padahal harus tetap",
-            "Commit yang lebih lama hilang dari branch-mu. Tekan Mulai dari awal dan jangan diutak-atik",
+            "Ada commit lama yang hilang dari branch-mu. Tekan Mulai dari awal, dan biarkan commit itu tetap ada",
           ],
           hints: [
-            "git show dengan nama sebuah commit dan menu.txt memberi tahu isi menunya waktu itu. Commit yang mengacaukannya sudah punya menu yang buruk, jadi kamu butuh yang mana?",
-            "Di log, yang tepat di bawahnya adalah yang sebelumnya",
-            "git restore --source dengan nama pendek dari New prices for this year, lalu menu.txt. Setelah itu commit",
+            "git show dengan nama commit, titik dua, dan menu.txt mencetak menu waktu itu. Commit yang merusaknya sudah berisi menu yang salah, jadi kamu butuh yang mana?",
+            "Di log, commit terbaru ada paling atas. Jadi commit yang tepat sebelumnya ada di baris di bawahnya",
+            "Ketik git restore --source, nama pendek dari New prices for this year, dan menu.txt. Setelah itu commit",
           ],
         },
       ],
     },
     "keep-secrets-out": {
-      title: "Jangan bawa rahasia",
-      summary: "Yang pernah ada di commit tetap ada di riwayat",
+      title: "Jangan sampai rahasia masuk commit",
+      summary:
+        "Kenapa menghapus password saja tidak cukup, dan cara mengecualikan file",
       blocks: [
         {
-          title: "Kunci di toples lama",
-          body: "Kamu membuat commit berisi file dengan kode brankas. Kamu sadar, menghapus filenya, dan membuat commit lagi. Aman? Tidak. Toples terbaru memang tidak punya, tapi yang sebelumnya masih. Dan siapa pun yang menerima proyekmu menerima semua toplesnya. Jadi kode yang pernah dibagikan itu kode yang diketahui orang. Ganti dulu. Bersih-bersihnya belakangan.",
+          title: "Rahasia yang dihapus masih ada di commit lama",
+          body: "Misalnya kamu membuat commit berisi file dengan kode brankas. Kamu sadar, menghapus filenya, lalu commit lagi. Commit terbaru tidak berisi kode itu, tapi commit sebelumnya masih. Siapa pun yang menerima proyekmu menerima semua commit-nya, jadi kodenya bisa dibaca di sana.\n\nJadi kalau sebuah rahasia pernah ada di commit yang kamu bagikan, anggap sudah diketahui orang. Ganti dulu rahasianya: kode, password, atau kunci baru. Setelah itu yang lama tidak bisa membuka apa pun lagi. Bersih-bersihnya belakangan.\n\nDi gambar ini, kunci di toples 2 adalah rahasianya, dan gembok biru adalah kode barunya. Perintah di bawah mencetak safe.txt dari commit yang lebih lama, dan kode brankasnya masih ada di sana.",
         },
         {
-          title: "Cuma sepuluh menit",
+          title: "Kunci yang sepuluh menit terbuka untuk umum",
           question:
-            "Kamu tidak sengaja menaruh kunci pembayaran di situs kode yang terbuka untuk umum. Sepuluh menit kemudian kamu sadar, dan membuangnya dengan commit baru. Tidak ada yang menghubungimu. Bolehkah kunci itu tetap dipakai?",
+            "Kamu tidak sengaja menaruh kunci pembayaran di situs kode yang terbuka untuk umum. Sepuluh menit kemudian kamu sadar, lalu membuangnya dengan commit baru. Tidak ada yang menghubungimu. Bolehkah kunci itu tetap kamu pakai?",
           options: [
             "Boleh, dalam sepuluh menit tidak ada yang menemukan satu baris di antara kode sebanyak itu",
             "Boleh, asalkan log menunjukkan bahwa tidak ada yang menyalinnya",
             "Tidak, bisa saja sudah ada yang punya, dan commit lamanya masih menunjukkannya",
             "Boleh, kalau proyeknya sekarang dijadikan privat",
           ],
-          why: "Ada program yang membaca semua kode publik baru siang dan malam, dan menemukan kunci dalam hitungan menit. Mereka tidak menghubungimu, dan tidak ada log yang memberi tahu siapa yang melihat. Menjadikannya privat cuma menghentikan yang berikutnya. Jadi minta kunci baru dan matikan yang lama",
+          why: "Ada program yang membaca semua kode publik baru, siang dan malam, dan bisa menemukan kunci dalam hitungan menit. Program itu tidak menghubungimu, dan tidak ada log yang memberi tahu siapa yang melihat. Menjadikan proyeknya privat cuma menghalangi orang yang datang setelahnya. Jadi minta kunci baru, dan matikan yang lama",
         },
         {
-          title: "Daftar yang tinggal di rumah",
-          body: "Lebih baik lagi kalau dari awal tidak masuk commit. Di file bernama `.gitignore` kamu menulis apa yang tidak boleh dilihat Git, satu nama per baris. Folder diakhiri garis miring, dan `*.log` berarti semua file yang berakhiran .log. Ini cuma berlaku untuk file yang belum dikenal Git. Kalau sudah ada di commit, `git rm --cached` membuat Git melepasnya, dan filemu tetap ada.",
+          title: ".gitignore berisi file yang harus diabaikan Git",
+          body: "Lebih aman kalau rahasia tidak pernah masuk commit. Di file bernama `.gitignore` kamu menulis apa yang harus diabaikan Git, satu nama per baris. `photos/` dengan garis miring di akhir berarti seluruh folder, dan `*.log` berarti semua file yang berakhiran .log. Setelah itu, `git add .` mengabaikannya.\n\nIni cuma berlaku untuk file yang belum disimpan Git. Kalau filenya sudah ada di commit, `git rm --cached` dengan namanya mengeluarkannya dari commit berikutnya. Filenya tetap ada di foldermu.\n\nDi kode, `echo` dengan `>` menulis teks `secret.txt` ke file `.gitignore`. Jadi `git status` menyebut file baru jobs.txt, tapi tidak menyebut secret.txt.",
         },
         {
-          title: "Semuanya kecuali kuncinya",
+          title: "Commit semuanya kecuali kuncinya",
           prompt:
-            "`key.txt` membuka laci kasir, dan programmu butuh file itu di folder ini. Jadikan commit semua hal baru lainnya. Dan pastikan `git add .` tidak pernah membawa kuncinya, termasuk minggu depan",
+            "`key.txt` berisi kode untuk membuka laci kasir, dan programmu butuh file itu di folder ini. Commit semua hal baru lainnya. Pastikan juga `git add .` tidak pernah mengikutkan key.txt, sekarang atau minggu depan",
           goal: [
             "Kuncinya hilang dari foldermu, padahal programmu butuh. Tekan Mulai dari awal",
             "Kuncinya masuk ke sebuah commit, dan tetap ada di riwayat. Tekan Mulai dari awal",
             "Alamatnya belum ada di commit",
-            "Minggu depan ada yang mengetik `git add .`, dan kuncinya akhirnya masuk commit juga",
-            "Daftar yang harus ditinggal belum ada di commit, jadi orang lain tidak punya",
+            "Kalau minggu depan ada yang mengetik `git add .`, kuncinya tetap masuk ke commit",
+            "Daftar file yang harus diabaikan belum ada di commit, jadi orang lain tidak punya",
           ],
           hints: [
-            "Kuncinya bisa kamu lewati sendiri setiap kali. Tapi bagaimana kalau sekali saja lupa?",
-            "Tulis dulu nama file kuncinya di .gitignore. echo dengan > membuat file, atau pakai touch lalu Ubah",
-            'echo "key.txt" > .gitignore, dan setelah itu semuanya boleh naik ke nampan dengan titik',
+            "Kamu bisa saja mengecualikan kuncinya sendiri setiap kali. Tapi kalau sekali saja lupa, kuncinya ada di riwayat. Bagaimana supaya Git yang mengingatnya?",
+            "Tulis dulu nama file kuncinya di .gitignore. echo dengan > membuat file, atau buat file kosong dengan touch lalu tekan Ubah",
+            'Ketik echo "key.txt" > .gitignore. Setelah itu kamu bisa menambahkan semuanya dengan titik, lalu commit',
           ],
         },
         {
-          title: "Sudah telanjur masuk",
+          title: "Keluarkan file dari Git, tapi tetap di foldermu",
           prompt:
-            "`settings.txt` berisi kode printer, dan Git sudah lama menyimpannya. Sekarang printernya sudah punya kode baru. Mulai sekarang Git harus membiarkan file ini, dan filenya harus tetap ada di foldermu. Buat commit-nya",
+            "`settings.txt` berisi kode printer, dan file itu sudah ada di sebuah commit. Sekarang printernya punya kode baru, dan sudah kamu ganti di filenya. Buat commit yang tidak berisi settings.txt lagi, dan pastikan `git add .` tidak mengikutkannya lagi. Filenya harus tetap ada di foldermu",
           goal: [
             "settings.txt hilang dari foldermu, atau kode barunya tidak ada di sana. Tekan Mulai dari awal",
             "Kode barunya masuk ke sebuah commit, dan tetap ada di riwayat. Tekan Mulai dari awal",
             "Commit terbaru masih punya settings.txt",
-            "Minggu depan ada yang mengetik `git add .`, dan filenya masuk commit lagi",
-            "Daftar yang harus ditinggal belum ada di commit, jadi orang lain tidak punya",
-            "Ada file lain yang ikut hilang dari commit-mu, padahal cuma settings.txt yang harus pergi",
+            "Kalau minggu depan ada yang mengetik `git add .`, filenya masuk ke commit lagi",
+            "Daftar file yang harus diabaikan belum ada di commit, jadi orang lain tidak punya",
+            "Ada file lain yang ikut hilang dari commit-mu, padahal cuma settings.txt yang harus keluar",
           ],
           hints: [
-            "Ada dua hal yang harus terjadi: Git harus melepas filenya, dan tidak boleh mengambilnya lagi",
-            "Untuk yang pertama ada bentuk git rm yang membiarkan filemu. Untuk yang kedua kamu membuat daftar di langkah sebelumnya",
-            "Tulis settings.txt di .gitignore, lalu git rm --cached settings.txt, lalu taruh daftarnya di nampan dan commit",
+            "Ada dua hal yang harus terjadi: filenya keluar dari commit berikutnya, dan Git tidak mengambilnya lagi nanti",
+            "Di langkah bacaan tentang .gitignore ada bentuk git rm yang membiarkan filenya di foldermu. Untuk bagian kedua, kamu sudah membuat sebuah daftar di soal sebelumnya",
+            "Tulis settings.txt di .gitignore, ketik git rm --cached settings.txt, masukkan .gitignore ke staging area, lalu commit",
           ],
         },
         {
-          title: "Kan sudah hilang",
+          title: "Jawab teman soal password",
           question:
             "Seorang teman menulis: password emailku tidak sengaja masuk ke proyek bersama kita. Tapi di commit berikutnya sudah kuhapus, jadi aman. Apa yang kamu bilang ke temanmu, dan apa yang harus dilakukan sekarang?",
           sample:
-            "Belum aman. Dengan menghapusnya kamu membuat commit baru tanpa password, tapi commit sebelumnya masih punya, dan semua yang punya salinan proyeknya bisa melihat ke sana. Ganti password emailmu sekarang juga, karena bisa saja sudah ada yang tahu. Kalau yang lama sudah tidak berfungsi, tidak terlalu masalah kalau masih ada di riwayat. Setelah itu tulis filenya di .gitignore supaya tidak terulang.",
+            "Belum aman. Waktu kamu menghapusnya, kamu membuat commit baru tanpa password, tapi commit sebelumnya masih berisi password itu. Semua yang punya salinan proyeknya bisa membacanya di sana. Ganti password emailmu sekarang juga, karena bisa saja sudah ada yang tahu. Kalau yang lama sudah tidak berlaku, tidak terlalu masalah kalau masih ada di riwayat. Setelah itu tulis filenya di .gitignore, supaya tidak terulang.",
         },
       ],
     },
     branch: {
-      title: "Jalurnya sendiri",
-      summary: "Branch itu nama di sebuah commit",
+      title: "Bekerja di sebuah branch",
+      summary: "Coba sesuatu yang baru, sementara main tetap seperti sekarang",
       blocks: [
         {
-          title: "Label di sebuah toples",
-          body: "Pelanggan melihat yang ada di `main`. Kamu mau mencoba kue, dan sementara itu `main` harus tetap benar. Jadi buatlah branch. Itu bukan salinan foldermu, tapi nama di sebuah commit, seperti label di toples. `git switch -c` membuatnya dan langsung pindah ke sana. Mulai saat itu, label branch yang sedang kamu pakai ikut maju dengan commit-mu, dan yang lain tetap.",
+          title: "Branch adalah nama yang menunjuk ke sebuah commit",
+          body: "Pelanggan melihat yang ada di `main`, branch pertama proyek ini. Kamu mau mengerjakan halaman tentang kue, tapi halaman setengah jadi tidak boleh ada di situs. Jadi kamu membuat branch sendiri. Branch bukan salinan foldermu, cuma nama yang menunjuk ke sebuah commit.\n\n`git switch -c cakes` membuat branch `cakes` dan langsung pindah ke sana. Huruf `c` singkatan dari create (buat). Kalau kamu commit sekarang, `cakes` pindah ke commit yang baru, dan `main` tetap di tempatnya. `git branch` menampilkan daftar branch, dengan tanda bintang di depan branch yang sedang kamu pakai.\n\nDi gambar ini, branch adalah label di sebuah toples. Label yang gelap adalah branch yang sedang kamu pakai.",
         },
         {
-          title: "Coba sesuatu yang baru",
+          title: "Commit di branch baru",
           prompt:
-            "Halaman tentang kue sudah ada di foldermu. Simpan di branch baru bernama `cakes`, supaya `main` tetap persis seperti sekarang",
+            "Halaman tentang kue ada di foldermu, di cakes.txt. Commit halaman itu di branch baru bernama `cakes`. Branch `main` harus tetap persis seperti sekarang",
           goal: [
             "Belum ada branch bernama `cakes`",
-            "`main` ikut maju, padahal harus tetap di tempatnya",
+            "Ada commit baru di `main`, padahal `main` harus tetap seperti tadi",
             "Halamannya belum ada di commit di `cakes`",
           ],
           hints: [
-            "Commit masuk ke branch tempatmu berada. Jadi apa yang lebih dulu, branch atau commit?",
-            "Di gambar, nama yang gelap itu branch tempatmu berada. Pastikan sudah benar sebelum commit",
-            "git switch -c cakes, lalu tambahkan dan commit seperti biasa",
+            "Commit masuk ke branch yang sedang kamu pakai. Jadi apa yang harus lebih dulu, branch atau commit?",
+            "Di gambar, nama yang gelap adalah branch yang sedang kamu pakai. Pastikan itu sudah benar sebelum commit",
+            "Ketik git switch -c cakes, lalu tambahkan filenya dan commit seperti biasa",
           ],
         },
         {
-          title: "Ke mana kueku",
+          title: "Kenapa filenya tidak ada di foldermu",
           question:
-            "Kamu mengetik `git switch main`, dan cakes.txt hilang dari foldermu. Apa yang terjadi?",
+            "Kamu sudah commit cakes.txt di branch `cakes`. Sekarang kamu mengetik `git switch main`, dan filenya hilang dari foldermu. Apa yang terjadi?",
           options: [
             "Git menghapusnya, jadi harus ditulis lagi",
-            "Ada di commit milik `cakes`, dan kembali kalau kamu ke sana",
-            "Pindah ke folder lain, satu folder untuk tiap branch",
+            "Filenya ada di commit di `cakes`, dan muncul lagi kalau kamu pindah ke branch itu",
+            "Filenya pindah ke folder lain, karena setiap branch punya folder sendiri",
           ],
-          why: "Foldernya cuma satu, dan Git mengisinya dengan file dari commit tempatmu berada. `main` memang tidak pernah punya halaman itu. Ketik `git switch cakes` dan dia kembali. Ini cuma aman karena sudah ada di commit",
+          why: "Foldernya cuma satu. Waktu kamu pindah branch, Git mengganti isinya dengan file dari commit terakhir branch itu. Commit terakhir di `main` tidak punya cakes.txt. Ketik `git switch cakes`, dan filenya muncul lagi. Itu bisa karena filenya sudah kamu commit dulu",
         },
         {
-          title: "Sebentar, ada yang lain",
+          title: "Ubah sesuatu di main dulu",
           prompt:
-            "Kamu sedang mengerjakan kue ketika ada yang menelepon: harga `tea` sekarang 6, dan itu tidak bisa menunggu. Simpan harga barunya di `main`, tanpa seremah kue pun di dalamnya",
+            "Kamu sedang bekerja di `cakes` waktu ada yang menelepon: harga `tea` sekarang 6, dan itu harus segera ada di situs. Commit harga barunya di `main`. Halaman tentang kue belum selesai, jadi jangan sampai masuk ke sana, dan branch `cakes` harus tetap seperti sekarang",
           goal: [
             "Di `main`, harga tea belum 6",
-            "Coffee atau juice hilang dari menu di `main`, padahal cuma tea yang harus berubah",
-            "Sekarang ada kue di `main`",
+            "Coffee atau juice hilang dari menu di `main`, padahal cuma harga tea yang harus berubah",
+            "Halaman tentang kue sekarang ada di `main`",
             "Branch `cakes` berubah, padahal harus tetap seperti tadi. Tekan Mulai dari awal",
           ],
           hints: [
             "Sekarang kamu di branch mana, dan branch mana yang harus mendapat harganya?",
-            "Pindah dulu ke main. Lalu ubah menunya di bagian File, dan simpan seperti biasa",
-            "git switch main, ubah tea jadi 6, lalu git add . dan git commit",
+            "Pindah dulu ke main. Lalu ubah menunya di bagian File, dan commit seperti biasa",
+            "Ketik git switch main, lalu ubah tea jadi 6. Setelah itu ketik git add . dan git commit dengan -m dan sebuah catatan",
           ],
         },
         {
-          title: "Git bilang tidak",
+          title: "Kenapa Git tidak mau pindah branch",
           question:
-            "Kamu mengubah menu di `prices` dan mau pindah ke `main`, tapi Git menolak. Apa yang sedang dia lindungi?",
+            "Kamu di branch `prices`, dan sudah mengubah menunya tanpa commit. Sekarang kamu mau pindah ke `main`, tapi Git menolak. Apa yang dilindungi Git?",
           options: [
-            "Perubahanmu, karena cuma ada di foldermu dan tidak di tempat lain",
+            "Perubahanmu, karena cuma ada di foldermu",
             "`main`, karena tidak ada yang boleh mengubah menu di sana",
             "`prices`, karena branch itu harus digabungkan dulu",
           ],
-          why: "Git harus menimpa menu yang sedang kamu kerjakan dengan menu dari `main`, dan tidak ada yang punya salinannya. Jadi jangan cari cara untuk memaksanya. Buat commit dulu di branch-mu sendiri, itu tempat aman untuk pekerjaan setengah jadi. Baru pindah, dan lanjutkan nanti",
+          why: "Di `main` ada versi menu yang lain. Kalau pindah, Git harus menimpa versimu dengan versi itu, padahal versimu tidak punya salinan di mana pun. Jadi commit dulu di `prices`, walaupun pekerjaannya baru setengah jadi. Setelah itu kamu bisa pindah, dan melanjutkannya nanti",
         },
       ],
     },
     merge: {
-      title: "Bawa kembali",
-      summary: "Merge menggabungkan dua jalur kerja",
+      title: "Menggabungkan branch dengan merge",
+      summary:
+        "Bawa pekerjaan yang sudah selesai dari satu branch ke branch lain",
       blocks: [
         {
-          title: "Dua jalur jadi satu",
-          body: "Kuenya sudah jadi. Pindah ke branch yang harus menerimanya, lalu merge. Kalau `main` diam saja selama itu, namanya tinggal maju. Kalau di `main` juga ada commit baru, Git membuat satu lagi yang menggabungkannya: merge commit, dengan garis ke commit terakhir dari tiap branch. Branch yang kamu gabungkan tidak berubah.",
+          title: "Merge membawa pekerjaan dari satu branch ke branch lain",
+          body: "Halaman tentang kue sudah selesai, dan sekarang harus ada di `main`. Untuk itu ada merge. Pertama, pindah ke branch yang harus menerima pekerjaannya. Lalu ketik `git merge` dengan nama branch asalnya.\n\nYang dilakukan Git tergantung pada `main`. Kalau `main` tidak dapat commit baru sejak branch-nya dibuat, Git cuma memajukan nama `main` ke commit terakhir di `cakes`. Kalau ada commit baru, Git membuat satu commit tambahan yang menggabungkan keduanya, namanya merge commit.\n\nGambarnya menunjukkan yang kedua, karena sementara itu `main` dapat jam buka yang baru. Commit paling atas adalah merge commit-nya. Dari situ ada garis ke commit terakhir di tiap branch. Branch `cakes` tidak berubah.",
         },
         {
-          title: "Kuenya sudah jadi",
+          title: "Taruh halaman yang sudah jadi di main",
           prompt:
-            "Halaman tentang kue sudah selesai. Bawa ke `main`, supaya ada di situs",
+            "Halaman tentang kue sudah selesai, dan ada di sebuah commit di branch `cakes`. Gabungkan branch itu, supaya `main` juga punya halamannya",
           goal: [
             "`main` belum punya halaman tentang kue",
             "Halamannya ada di `main`, tapi branch `cakes` belum digabungkan ke sana",
           ],
           hints: [
-            "Merge mengubah branch tempatmu berada. Sekarang itu yang mana?",
-            "Pindah dulu ke branch yang harus menerima kuenya",
-            "git switch main, lalu git merge cakes",
+            "Merge mengubah branch yang sedang kamu pakai. Sekarang itu branch yang mana?",
+            "Pindah dulu ke branch yang harus menerima halamannya",
+            "Ketik git switch main, lalu git merge cakes",
           ],
         },
         {
@@ -518,124 +526,126 @@ export const git: LessonTexts["paths"]["git"] = {
           why: "`git merge cakes` membawa commit dari `cakes` ke branch tempat kamu berada, jadi kamu pindah dulu ke `main`. `cakes` sendiri tidak berubah. Dua perintah pertama boleh dibalik, karena Git membawa file yang sudah di-stage ke branch baru",
         },
         {
-          title: "Di dua-duanya ada yang baru",
+          title: "Gabungkan sebuah branch, lalu hapus",
           prompt:
-            "Selama kamu mengerjakan kue, ada yang mengubah jam buka di `main`. Buat keduanya ada di `main`. Setelah itu nama `cakes` tidak dibutuhkan lagi, jadi hapus branch-nya. `git branch -d` dengan namanya melakukan itu",
+            "Selama kamu mengerjakan halaman tentang kue, ada yang mengubah jam buka di `main`. Pastikan `main` punya halamannya dan juga jam yang baru. Setelah itu branch `cakes` tidak dibutuhkan lagi, jadi hapus. Caranya `git branch -d` dengan namanya",
           goal: [
             "`main` belum punya halaman tentang kue",
             "Jam yang baru hilang dari `main`",
             "Branch `cakes` masih ada",
           ],
           hints: [
-            "Gabungkan dulu, baru bersih-bersih. Kalau dibalik, Git memperingatkanmu",
+            "Gabungkan dulu, baru hapus. Kalau dibalik, Git menolak",
             "Kamu sudah di main, jadi bisa langsung merge",
-            "git merge cakes, lalu git branch -d cakes",
+            "Ketik git merge cakes, lalu git branch -d cakes",
           ],
         },
         {
-          title: "Belum digabung semua",
+          title: "Kenapa Git tidak mau menghapus branch-nya",
           question:
-            "Kamu mau menghapus sebuah branch dan Git tidak mau. Maksudnya apa?",
+            "Kamu di `main` dan mau menghapus branch `cakes`, tapi Git menolak. Apa alasannya?",
           options: [
             "Branch-nya rusak dan harus diperbaiki",
-            "`main` belum punya kuenya, jadi nanti susah ditemukan lagi",
-            "Kamu harus berada di branch itu untuk menghapusnya",
+            "`main` belum punya commit dari `cakes`, jadi nanti susah ditemukan lagi",
+            "Kamu harus berada di sebuah branch untuk menghapusnya",
           ],
-          why: "Menghapus branch cuma menghapus sebuah nama. Tapi kalau tidak ada nama lain yang menuju ke commit-nya, commit itu susah ditemukan lagi. Git melihat apakah branch tempatmu berada punya commit itu, dan berhenti kalau tidak. Setelah merge `main` juga punya, dan `-d` langsung jalan",
+          why: "Menghapus branch cuma menghapus sebuah nama. Tapi kalau tidak ada nama lain yang menuju ke commit-nya, commit itu susah ditemukan lagi. Jadi `git branch -d` mengecek dulu apakah branch yang sedang kamu pakai juga punya commit itu. Setelah merge, `main` sudah punya, dan branch-nya bisa dihapus",
         },
       ],
     },
     conflict: {
-      title: "Dua-duanya mengubah",
-      summary: "Dalam konflik, Git memintamu memutuskan",
+      title: "Menyelesaikan konflik merge",
+      summary:
+        "Putuskan versi mana yang benar kalau dua branch mengubah baris yang sama",
       blocks: [
         {
-          title: "Git bertanya padamu",
-          body: "Di `main` harga tea sekarang 6, dan di branch 7. Cuma manusia yang tahu mana yang benar, jadi Git berhenti di tengah jalan dan bertanya. Itulah konflik. Tidak ada yang rusak, dan tidak ada commit yang hilang.\n\nFilenya berisi kedua versi, di antara tiga baris penanda. Betulkan isinya, lalu `git add` bilang sudah beres dan `git commit` menyelesaikannya. Atau `git merge --abort` membawamu kembali ke sebelumnya.",
+          title: "Konflik terjadi di baris yang diubah kedua branch",
+          body: "Di `main` harga tea sekarang 6, dan di `prices` 7. Git tidak bisa tahu harga mana yang benar, jadi merge-nya berhenti di tengah jalan dan kamu yang memutuskan. Itu namanya konflik. Tidak ada yang rusak, dan tidak ada commit yang hilang.\n\nDi filenya, Git menulis kedua versi di antara tiga baris penanda. Di kode, `tea 6` berasal dari `main`, branch yang sedang kamu pakai, dan `tea 7` dari `prices`. Hapus penandanya dan sisakan baris yang benar. Lalu `git add` memberi tahu Git bahwa filenya beres, dan `git commit` menyelesaikan merge-nya. `git merge --abort` kembali ke sebelum merge.\n\nDi gambar ini, kedua branch mengubah atapnya. Yang cuma diubah satu branch digabungkan sendiri oleh Git.",
         },
         {
-          title: "Baris ini punya siapa",
+          title: "Membaca baris penanda",
           question:
-            "Kali ini kamu di `prices`, dan menggabungkan `main` ke dalamnya. Harga coffee mana yang ada di `main`?",
+            "Kali ini kamu di `prices`, dan menggabungkan `main` ke dalamnya. Hasilnya konflik di menunya. Berapa harga coffee di `main`?",
           options: ["9", "11", "8, seperti di commit pertama"],
-          why: "Di atas baris ======= itu branch tempatmu berada, dan Git menyebutnya HEAD. Di bawahnya yang sedang kamu bawa masuk, dengan namanya di akhir. Jadi yang di atas tidak selalu `main`. Baris di luar penanda, tea dan juice, sudah beres",
+          why: "Di atas `=======` ada versi dari branch yang sedang kamu pakai. Git menyebutnya `HEAD`, dan di sini itu `prices` dengan harga 11. Di bawahnya ada versi dari branch yang kamu gabungkan, dan namanya ada di baris penanda terakhir: `main`, dengan harga 9. Tea dan juice ada di luar penanda, jadi tidak perlu diputuskan apa pun",
         },
         {
-          title: "Kamu yang memutuskan",
+          title: "Selesaikan konflik di menunya",
           prompt:
-            "Gabungkan `prices` ke `main`. Kamu sudah bertanya ke pemilik: harga tea 7, dan coffee dan juice tetap sama. Bersihkan menunya dan selesaikan merge-nya",
+            "Gabungkan `prices` ke `main`. Akan ada konflik, jadi kamu sudah bertanya ke pemilik: harga tea 7, sedangkan harga coffee dan juice tetap. Buat isi menunya seperti itu, lalu selesaikan merge-nya",
           goal: [
             "`prices` belum digabungkan ke `main`",
-            "Ada commit yang hilang dari `main`. Tekan Mulai dari awal dan gabungkan keduanya",
+            "Ada commit yang hilang dari `main`. Tekan Mulai dari awal dan gabungkan kedua branch-nya",
             "Masih ada baris penanda di menu, dengan <<<<<<<, =======, atau >>>>>>>",
             "Menunya belum seperti kata pemilik: tea 7, coffee 8, dan juice 6, masing-masing satu kali",
-            "Menunya sudah benar di foldermu, tapi belum di commit di `main`. Bilang ke Git bahwa filenya sudah beres, lalu commit",
+            "Menunya sudah benar di foldermu, tapi belum ada di commit di `main`, jadi merge-nya belum selesai",
           ],
           hints: [
-            "Setelah merge berhenti, filenya jadi tugasmu. Apa yang harus ada di sana kalau dibaca pelanggan?",
+            "Waktu merge-nya berhenti, kamu harus membetulkan filenya sendiri. Apa yang harus dibaca pelanggan di menunya?",
             "Buka menu.txt di bagian File. Simpan baris tea yang benar, dan hapus yang satunya serta tiga baris penandanya",
-            "Kalau filenya sudah seperti menu biasa: git add menu.txt bilang bahwa sudah beres, dan git commit dengan catatan menyelesaikan merge-nya",
+            "Kalau filenya sudah seperti menu biasa, ketik git add menu.txt, lalu git commit dengan -m dan sebuah catatan",
           ],
         },
         {
-          title: "Jangan sekarang",
+          title: "Hentikan merge di tengah jalan",
           prompt:
-            "Kamu di tengah merge yang konflik, dan pelanggan sudah antre di pintu. Kembalikan semuanya seperti sebelum merge. Nanti malam saja dikerjakan",
+            "Kamu di tengah merge yang konflik, tapi pelanggan sudah menunggu dan kamu tidak sempat mengerjakannya sekarang. Kembalikan semuanya seperti sebelum merge, supaya nanti malam kamu bisa mulai lagi",
           goal: [
             "Git masih di tengah merge",
             "Ada commit baru di `main`, padahal kamu mau kembali ke sebelum merge. Tekan Mulai dari awal",
             "Menunya bukan yang dari sebelum merge",
           ],
           hints: [
-            "Filenya tidak perlu kamu perbaiki sendiri. Git ingat keadaannya tadi",
-            "git status memberi tahu apa yang bisa kamu lakukan dari sini. Baca semua baris yang ada di dalam kurung",
+            "Filenya tidak perlu kamu perbaiki sendiri. Git masih tahu keadaan semuanya sebelum merge",
+            "git status memberi tahu apa yang bisa kamu lakukan sekarang. Baca baris-baris di dalam kurung",
             "Ketik git merge --abort",
           ],
         },
         {
-          title: "Selesai terburu-buru",
+          title: "Commit konflik tanpa membuka filenya",
           question:
-            "Seseorang mendapat konflik, tidak membuka filenya, lalu mengetik `git add .` dan `git commit`. Git menerimanya. Apa yang dilihat pelanggan?",
+            "Seseorang mendapat konflik di menunya. Filenya tidak dibuka, langsung `git add .` lalu `git commit`. Git menerimanya. Apa yang dilihat pelanggan di situs?",
           options: [
             "Menu yang lama, karena konfliknya belum beres",
             "Menu dari branch yang digabungkan, karena lebih baru",
-            "Menu dengan kedua harga dan baris-baris penanda di dalamnya",
+            "Menu dengan kedua harga, dan baris penanda di sekitarnya",
           ],
-          why: "`git add` bilang ke Git bahwa kamu sudah membereskannya, dan Git percaya. Dia tidak melihat isi filenya. Jadi cari dulu penandanya sebelum menambahkan, dan baca apa yang akan kamu simpan dengan `git diff --staged`",
+          why: "Dengan `git add` kamu memberi tahu Git bahwa konfliknya sudah beres, dan Git tidak mengecek isi filenya. Jadi filenya masuk commit apa adanya, lengkap dengan penandanya. Hapus penandanya sebelum menambahkan file, dan lihat `git diff --staged` sebelum commit",
         },
       ],
     },
     "checkpoint-basic": {
-      title: "Dua fitur",
-      summary: "Satu harus tayang hari ini, yang lain belum jadi",
+      title: "Menayangkan menu minuman dingin",
+      summary:
+        "Satu perubahan harus tayang hari ini, dan yang lain harus menunggu",
       blocks: [
         {
-          title: "Hari Jumat di kafe",
-          body: "Hari Jumat sore. Minuman dingin yang baru harus ada di situs hari ini. Semuanya di branch `summer`. Halaman tentang katering ada di branch `catering`, dan berhenti di tengah kalimat, jadi harus menunggu. Dan `main` itu yang dilihat pelanggan. Pemilik menelepon setiap sepuluh menit.",
+          title: "Yang harus selesai hari ini",
+          body: "Kamu mengurus situs sebuah kafe. Pelanggan melihat yang ada di `main`. Sekarang Jumat sore, dan pemiliknya mau minuman dingin yang baru ada di situs hari ini. Kamu sudah menulisnya di branch `summer`, tapi belum masuk commit.\n\nAda juga branch bernama `catering`. Halaman di sana berhenti di tengah kalimat, jadi belum boleh ada di situs.\n\nDi checkpoint ini kamu membuat commit untuk minumannya, menaruhnya di `main`, dan membetulkan sesuatu di situs yang dirusak orang lain. Di akhir, kamu menjelaskan ke pemilik di mana halaman kateringnya.",
         },
         {
-          title: "Simpan minumannya",
+          title: "Commit minuman dinginnya",
           prompt:
-            "Kamu di `summer`. Menu dengan minuman dinginnya sudah selesai, dan belum disimpan. Di foldernya juga ada catatan untuk dirimu sendiri, dan itu bukan urusan orang lain. Buat commit dengan yang dibutuhkan",
+            "Kamu di branch `summer`. Menu dengan minuman dinginnya sudah selesai, tapi belum ada di commit. Di foldernya juga ada notes.txt, catatan untuk dirimu sendiri yang tidak perlu dilihat orang lain. Commit cuma yang harus ada di situs",
           goal: [
             "Iced tea belum ada di commit di `summer`",
             "Menu di commit-mu bukan yang tadi ada di folder. Tekan Mulai dari awal",
             "Catatan pribadimu ikut masuk commit. Tekan Mulai dari awal",
-            "Ada yang berubah di `main` atau `catering`, dan itu bukan untuk sekarang. Tekan Mulai dari awal",
+            "Ada yang berubah di `main` atau `catering`, padahal keduanya harus tetap seperti tadi. Tekan Mulai dari awal",
           ],
           hints: [
-            "Tidak semua yang ada di folder harus ikut",
-            "Taruh satu file di nampan, dan lihat isinya sebelum commit",
+            "Tidak semua yang ada di folder harus masuk ke commit",
+            "Masukkan satu file ke staging area, dan lihat isinya sebelum commit",
             "git add menu.txt, lalu commit",
           ],
         },
         {
-          title: "Taruh di situs",
+          title: "Gabungkan minumannya ke main",
           prompt:
-            "Masukkan minuman dinginnya ke `main`. Sementara itu ada yang mengubah harga juice di sana. Kata pemilik di telepon: juice 5, iced tea 6, dan yang lain tetap. Katering masih harus menunggu",
+            "Masukkan minuman dinginnya ke `main`. Sementara itu ada yang mengubah harga juice di sana. Lewat telepon, pemilik bilang yang benar: harga juice 5, iced tea 6, dan harga lain tetap. Halaman katering masih harus menunggu",
           goal: [
             "`main` belum punya minuman dingin",
-            "Ada commit yang hilang dari `main`. Tekan Mulai dari awal dan gabungkan keduanya",
+            "Ada commit yang hilang dari `main`. Tekan Mulai dari awal dan gabungkan kedua branch-nya",
             "Pelanggan akan melihat baris penanda di menu, dengan <<<<<<<, =======, atau >>>>>>>",
             "Menunya belum seperti kata pemilik: tea 5, coffee 8, juice 5, dan iced tea 6, masing-masing satu kali",
             "Menunya sudah benar, tapi belum ada di commit di `main`",
@@ -643,601 +653,607 @@ export const git: LessonTexts["paths"]["git"] = {
           ],
           hints: [
             "Branch mana yang harus berubah, dan apakah kamu ada di sana?",
-            "Kedua sisi mengubah baris tentang juice, jadi Git bertanya padamu. Buat filenya seperti menu dari pemilik",
-            "git merge summer, bereskan menu.txt di bagian File, git add menu.txt, git commit",
+            "Kedua branch mengubah baris tentang juice, jadi ada konflik. Buat isi filenya seperti menu yang disebutkan pemilik",
+            "Ketik git merge summer, betulkan menu.txt di bagian File, lalu ketik git add menu.txt dan git commit",
           ],
         },
         {
-          title: "Kita tidak tutup",
+          title: "Kembalikan jam buka yang benar",
           prompt:
-            "Telepon lagi: situsnya bilang kafenya tutup! Beberapa commit yang lalu ada yang mengubah jamnya. Kembalikan jam dari sebelum itu, dan biarkan yang lain seperti sekarang. Harus ada di `main`",
+            "Pemilik menelepon lagi: situsnya bilang kafenya tutup. Beberapa commit yang lalu ada yang mengubah hours.txt. Kembalikan jam buka dari sebelum perubahan itu, biarkan semua yang lain di `main` seperti sekarang, lalu commit di sana",
           goal: [
             "`main` masih bilang kafenya tutup",
-            "Itu bukan jam yang tadinya. Ambil filenya dari commit terakhir yang masih benar",
-            "Ada hal lain yang ikut berubah di `main`. Teras, minuman, dan yang lain harus tetap. Tekan Mulai dari awal",
-            "Ada commit yang hilang dari `main`. Tekan Mulai dari awal dan jangan diutak-atik",
+            "Itu bukan jam buka dari sebelum perubahannya",
+            "Ada hal lain yang ikut berubah di `main`. Teras, minuman, dan file lain harus tetap. Tekan Mulai dari awal",
+            "Ada commit yang hilang dari `main`, padahal harus tetap ada. Tekan Mulai dari awal",
           ],
           hints: [
-            "Jamnya ada di commit yang lebih lama. Mana yang terakhir masih benar?",
-            "Catatannya bilang commit mana yang mengubahnya. Kamu butuh yang tepat di bawahnya di log",
-            "git restore --source dengan nama pendek itu dan hours.txt, lalu commit",
+            "Jam yang benar ada di commit yang lebih lama. Commit mana yang terakhir masih punya jam itu?",
+            "Catatan di log memberi tahu commit mana yang mengubah jamnya. Kamu butuh commit yang tepat sebelum itu",
+            "Ketik git restore --source, nama pendek itu, dan hours.txt, lalu commit",
           ],
         },
         {
-          title: "Mana halaman kateringku",
+          title: "Jelaskan di mana halaman kateringnya",
           question:
-            "Pemilik membuka laptopmu, melihat isi foldernya, dan bilang: halaman tentang katering hilang! Itu kan kamu kerjakan dua hari! Jelaskan di mana halamannya, kenapa tidak ada di situs, dan apa yang terjadi kalau sudah selesai.",
+            "Pemilik membuka folder di laptopmu dan bilang: halaman tentang katering hilang, padahal kamu mengerjakannya dua hari! Jelaskan di mana halamannya, kenapa tidak ada di situs, dan apa yang terjadi kalau sudah selesai.",
           sample:
-            "Tidak ada yang hilang. Sekarang aku sedang di main, dan itu yang dilihat pelanggan. Halaman kateringnya tersimpan di commit di branch-nya sendiri, namanya catering. Kalau aku pindah ke branch itu, filenya muncul lagi di folder. Sengaja kupisahkan karena belum selesai, dan kalimat setengah jadi tidak boleh ada di situs. Kalau sudah selesai, branch itu kugabungkan ke main, dan halamannya juga ada di situs.",
+            "Tidak ada yang hilang. Halamannya tersimpan di sebuah commit di branch sendiri, namanya catering. Sekarang aku sedang bekerja di main, jadi foldernya menampilkan file dari main. Kalau aku pindah ke branch catering, halamannya muncul lagi di folder. Pelanggan melihat yang ada di main, dan halaman itu sengaja belum kutaruh di sana karena berhenti di tengah kalimat. Kalau sudah selesai, branch itu kugabungkan ke main, dan halamannya juga ada di situs.",
         },
       ],
     },
     "another-copy": {
-      title: "Salinan lain",
-      summary:
-        "Server cuma tahu yang kamu push, dan kamu cuma tahu yang kamu fetch",
+      title: "Bekerja dengan salinan di server",
+      summary: "Kirim commit-mu ke server, dan ambil commit dari orang lain",
       blocks: [
         {
-          title: "Dua rak",
-          body: "Dalam tim, semua orang punya salinan proyek dengan seluruh riwayatnya, dan ada satu di server. Git menyebutnya `origin`. Salinan-salinan itu tidak otomatis saling tahu. `git push` membawa commit-mu ke server. `git fetch` mengambil yang baru di sana. Dan `origin/main` itu catatanmu tentang posisi server waktu terakhir kali kamu lihat.",
+          title: "Semua orang di tim punya salinan sendiri",
+          body: "Di sebuah tim, setiap orang punya salinan proyeknya sendiri, dengan semua commit-nya. Ada satu salinan lagi di server, dan Git menyebutnya `origin`. Salinan-salinan ini tidak otomatis saling memperbarui. `git push` mengirim commit-mu ke server, dan `git fetch` mengambil commit di sana yang belum kamu punya.\n\nSalinanmu juga mencatat posisi `main` di server waktu terakhir kali kamu lihat. Itulah `origin/main`. Fetch memindahkannya, tapi `main` milikmu sendiri tetap di tempatnya sampai kamu merge.\n\nDi gambar ini, setiap rak adalah satu salinan. Di kode, `git fetch` mengambil commit baru dari Budi, rekan setimmu. Setelah itu `git status` bilang branch-mu tertinggal satu commit, yaitu `behind` di jawabannya.",
         },
         {
-          title: "Budi belum bisa melihatnya",
+          title: "Kirim commit-mu ke server",
           prompt:
-            "Kamu mengubah jam buka dan membuat commit. Budi mengecek server, tapi jamnya masih yang lama. Bawa commit-mu ke sana",
+            "Kamu mengubah jam buka dan sudah commit. Budi melihat di server, dan di sana jamnya masih yang lama. Pastikan commit-mu juga ada di server",
           goal: [
             "Server belum punya jam barumu",
-            "Jamnya sudah ada di server, tapi bukan di commit yang sudah kamu punya",
+            "Jam yang baru sudah ada di server, tapi di commit yang berbeda dari yang sudah kamu punya",
           ],
           hints: [
-            "Commit tetap di laptopmu sampai kamu membawanya ke server",
-            "Cuma satu perintah pendek, dan git status bahkan menyebutkannya",
+            "Commit cuma ada di laptopmu sampai kamu mengirimnya ke server",
+            "Cuma satu perintah pendek. git status juga menyebutkannya, karena branch-mu lebih maju dari server",
             "Ketik git push",
           ],
         },
         {
-          title: "Sudah terbaru",
+          title: "Kalau git status belum tahu yang baru",
           question:
-            "Sepuluh menit yang lalu Budi push sesuatu. Kamu mengetik `git status`, dan jawabannya ini. Kok bisa?",
+            "Sepuluh menit yang lalu Budi push sebuah commit. Kamu mengetik `git status`, dan jawabannya branch-mu sudah sama dengan `origin/main`. Kenapa bisa begitu?",
           options: [
-            "Push Budi gagal, kalau tidak, Git pasti tahu",
-            "Git membandingkan dengan catatanmu dari terakhir kali kamu lihat",
-            "Kamu memang sudah terbaru, karena kamu tidak mengubah file itu",
+            "Push Budi gagal, karena kalau berhasil Git pasti tahu",
+            "Git membandingkan dengan posisi server waktu fetch terakhirmu",
+            "Kamu memang sudah punya yang terbaru, karena kamu tidak mengubah file Budi",
           ],
-          why: "`origin/main` ada di laptopmu sendiri, dan `git status` tidak pernah bertanya ke server. Umurnya bisa sepuluh menit, bisa juga tiga minggu. Cuma `git fetch` atau `git pull` yang memperbaruinya",
+          why: "`origin/main` disimpan di laptopmu sendiri, dan `git status` tidak pernah bertanya ke server. Jadi isinya bisa sudah basi sepuluh menit, atau tiga minggu. Posisinya baru pindah kalau kamu berhubungan dengan server, misalnya dengan `git fetch` atau `git pull`",
         },
         {
-          title: "Lihat dulu sebelum diambil",
-          body: "Setelah fetch, commit Budi ada di salinanmu dengan nama `origin/main`, dan itu bekerja seperti branch lain. `git log main..origin/main` menampilkan yang ada di sana dan belum ada di `main`. Dua titik itu artinya dari sini ke sana. `git diff main origin/main` menunjukkan barisnya: tanda plus itu yang akan kamu dapat. Dan `git merge origin/main` memasukkannya ke `main` milikmu.",
+          title: "Membaca commit baru sebelum di-merge",
+          body: "Setelah fetch, kamu bisa membaca commit barunya dulu sebelum di-merge. Commit itu ada di salinanmu dengan nama `origin/main`, dan nama itu bisa dipakai seperti branch.\n\n`git log main..origin/main` menampilkan commit yang ada di `origin/main` tapi belum ada di `main` milikmu. Dua titik itu artinya dari nama pertama ke nama kedua. `git diff main origin/main` menunjukkan baris yang berbeda. Di sini plus adalah baris yang akan kamu dapat. Kalau sudah cocok, `git merge origin/main` membawa commit-nya ke `main` milikmu.\n\nDi kode, Budi punya satu commit baru, `Add the address`. Isinya file address.txt dengan satu baris. Di gambar, `origin/main` satu commit lebih maju dari `main`.",
         },
         {
-          title: "Budi mengerjakan apa",
+          title: "Baca commit Budi, lalu merge",
           prompt:
-            "Budi push lagi dan bilang: lihat dulu sebelum kamu ambil. Lihat apa yang baru di server, lalu masukkan ke `main` milikmu sendiri",
+            "Budi push lagi, dan minta kamu membaca commit-nya dulu sebelum mengambilnya. Lihat apa yang baru di server, lalu bawa ke `main` milikmu sendiri",
           goal: [
-            "Commit Budi hilang dari server, dan itu karena kamu. Tekan Mulai dari awal",
+            "Commit Budi sudah tidak ada di server. Tekan Mulai dari awal",
             "Commit Budi belum ada di salinanmu",
-            "Sekarang sudah ada di salinanmu, tapi `main` masih di tempat lama",
+            "Commit Budi sudah ada di salinanmu, tapi belum ada di `main` milikmu",
           ],
           hints: [
-            "Ambil dulu kabarnya, tanpa mengubah apa pun milikmu. Lalu lihat gambarnya",
-            "Setelah git fetch, commit baru itu bernama origin/main. Langkah sebelum ini punya perintah untuk tiap bagiannya",
-            "git fetch, lalu git diff main origin/main, lalu git merge origin/main",
+            "Ambil dulu commit barunya tanpa mengubah main milikmu. Lalu lihat di gambar commit itu ada di mana",
+            "Setelah git fetch, commit baru itu punya nama origin/main. Di langkah bacaan terakhir ada perintah untuk membacanya dan untuk menggabungkannya",
+            "Ketik git fetch, lalu git diff main origin/main, lalu git merge origin/main",
           ],
         },
         {
-          title: "Bisa mengubah fileku atau tidak",
+          title: "Perintah mana yang mengubah filemu",
           question:
-            "Kamu sedang asyik menulis. Perintah mana yang bisa mengubah file di foldermu?",
+            "Kamu sedang menulis di tengah-tengah pekerjaan. Mana dari perintah ini yang bisa mengubah file di foldermu?",
           groups: ["Bisa mengubah", "Tidak mengubah"],
           items: [
             {
-              text: "`git fetch`, untuk melihat apakah Budi melakukan sesuatu",
-              why: "Perintah ini mengambil commit baru dan memindahkan origin/main, cuma itu",
+              text: "`git fetch`, untuk melihat apakah Budi push sesuatu",
+              why: "Perintah ini cuma mengambil commit baru dan memindahkan origin/main. Branch dan foldermu sendiri tetap sama",
             },
             {
-              text: "`git restore menu.txt`, karena salah ketik",
-              why: "Versi terakhir yang tersimpan menggantikan punyamu",
+              text: "`git restore menu.txt`, karena kamu salah ketik",
+              why: "File di foldermu ditimpa dengan versi dari staging area",
             },
             {
               text: "`git push`, dengan commit yang baru kamu buat",
-              why: "Commit disalin dari kamu ke server, bukan sebaliknya",
+              why: "Commit disalin dari laptopmu ke server, dan tidak ada yang masuk ke foldermu",
             },
             {
-              text: "`git switch main`, untuk melihat hal lain",
-              why: "Foldermu diisi file dari branch yang lain",
+              text: "`git switch main`, untuk melihat sesuatu di sana",
+              why: "Foldermu diisi file dari commit terakhir branch itu",
             },
             {
-              text: "`git log origin/main`, untuk membaca yang ditulis Budi",
-              why: "Ini cuma menampilkan. Tidak ada yang bergerak di salinanmu",
+              text: "`git log origin/main`, untuk membaca catatan Budi",
+              why: "Perintah ini cuma mencetak daftar commit",
             },
             {
-              text: "`git merge origin/main`, setelah membaca",
-              why: "Branch-mu mendapat commit baru, jadi file di foldermu juga",
+              text: "`git merge origin/main`, setelah kamu membaca apa yang baru",
+              why: "Branch-mu mendapat commit dari Budi, jadi versi file darinya masuk ke foldermu",
             },
           ],
-          hint: "Apakah branch-mu sendiri, atau branch tempatmu berada, jadi berubah?",
+          hint: "Apakah perintahnya menaruh versi lain dari sebuah file di foldermu, atau cuma membaca, mengambil, atau mengirim commit?",
         },
       ],
     },
     "look-then-join": {
-      title: "Lihat dulu, baru gabung",
-      summary: "Pull itu fetch dan merge, dan merge-nya bisa mengejutkan",
+      title: "Mengambil dan menggabungkan dengan git pull",
+      summary:
+        "Lihat apa yang dilakukan pull kalau kalian berdua punya commit baru",
       blocks: [
         {
-          title: "Dua perintah dalam satu",
-          body: "`git pull` itu `git fetch`, lalu merge dengan yang didapat. Biasanya itu tidak masalah. Tapi merge bisa bentrok dengan perubahan yang belum kamu simpan, atau berakhir dengan konflik, padahal kamu cuma mau yang terbaru. Jadi commit dulu. Kalau kalian berdua punya commit baru, Git berhenti sampai kamu memilih cara menggabungkannya. `git pull --no-rebase` artinya: pakai merge.",
+          title: "git pull itu fetch lalu merge",
+          body: "`git pull` melakukan dua hal: `git fetch`, lalu merge commit yang baru ke branch-mu. Sering kali memang itu yang kamu mau. Tapi merge-nya bisa berujung konflik. Dan kalau commit baru itu mengubah file yang juga sedang kamu ubah tapi belum di-commit, Git menolak. Jadi commit dulu sebelum pull.\n\nKalau kamu dan rekan setimmu sama-sama punya commit baru, Git berhenti dan bertanya cara menggabungkannya. `git pull --no-rebase` artinya pakai merge. Cara satunya adalah rebase, dan itu punya pelajaran sendiri.\n\nGambarnya menunjukkan keadaan itu: kamu dan Budi sama-sama membuat commit setelah commit yang sama. Kode di bawah menampilkan yang belum ada di `main` milikmu, yaitu alamat dari Budi.",
         },
         {
-          title: "Budi lebih dulu",
+          title: "Push kalau orang lain sudah lebih dulu",
           prompt:
-            "Kamu mau jam barumu ada di server, tapi sementara itu Budi sudah push. Bawa commit-mu ke sana juga, dan biarkan punya dia di tempatnya. Mulai dengan push dan baca jawaban Git",
+            "Kamu mau jam barumu ada di server, tapi sementara itu Budi sudah push sebuah commit. Kirim commit-mu ke sana juga, dan commit Budi harus tetap ada. Mulai dengan push biasa, dan baca jawaban Git",
           goal: [
             "Jam barumu belum ada di server",
-            "Commit Budi hilang dari server. Tekan Mulai dari awal dan ambil dulu pekerjaannya ke salinanmu",
-            "Budi tidak bisa pull lagi, karena riwayatnya dan riwayat server tidak cocok",
+            "Commit Budi hilang dari server. Tekan Mulai dari awal",
+            "Budi tidak bisa pull lagi, karena server tidak lagi punya semua commit yang dia punya",
           ],
           hints: [
-            "Git bilang ada pekerjaan di server yang belum kamu punya. Apa yang harus terjadi dulu sebelum kamu bisa push?",
-            "Ambil commit-nya dan gabungkan dengan punyamu. Kalau Git bertanya caranya, jawabannya ada di langkah pertama pelajaran ini",
-            "git pull --no-rebase, lalu git push lagi",
+            "Git bilang di server ada pekerjaan yang belum kamu punya. Apa yang harus terjadi dulu sebelum kamu bisa push?",
+            "Ambil commit-nya dan gabungkan dengan punyamu. Kalau Git bertanya cara menggabungkannya, jawabannya ada di langkah bacaan",
+            "Ketik git pull --no-rebase, lalu git push lagi",
           ],
         },
         {
-          title: "Tidak ada yang mengetiknya",
+          title: "Dari mana commit tambahannya",
           question:
-            "Kamu melakukan yang tadi, dan ini log-mu. Tidak ada yang mengetik `git commit` untuk commit paling atas. Dari mana asalnya?",
+            "Setelah pull di soal sebelumnya, log-mu jadi seperti ini. Tidak ada yang mengetik `git commit` untuk commit paling atas. Dari mana asalnya?",
           options: [
             "Budi membuatnya waktu dia push alamatnya",
-            "Pull menggabungkan dua jalur, dan itu butuh satu commit sendiri",
-            "Server yang membuatnya, karena ada dua orang yang push",
+            "Dibuat oleh pull, karena harus menggabungkan dua commit",
+            "Dibuat oleh server, karena ada dua orang yang push",
           ],
-          why: "Kamu dan Budi sama-sama lanjut dari commit yang sama, jadi Git membuat satu commit dengan keduanya di belakangnya. Banyak orang membiarkannya begitu. `git config pull.rebase false` membuat merge jadi jawabannya mulai sekarang, dan `git pull` biasa tidak berhenti lagi",
+          why: "Kamu dan Budi sama-sama membuat commit setelah commit yang sama. Untuk menggabungkannya, merge di dalam pull butuh sebuah merge commit, dan posisinya setelah keduanya. Itu biasa, dan banyak tim membiarkannya begitu. Kalau kamu mengetik `git config pull.rebase false` satu kali, `git pull` biasa selalu menggabungkan dengan merge dan tidak bertanya lagi",
         },
         {
-          title: "Di tengah pekerjaan",
+          title: "Pull waktu ada perubahan yang belum di-commit",
           prompt:
-            "Kamu menambahkan `soup` ke menu dan belum menyimpannya. Budi mengubah harga tea, dan itu sudah ada di server. Kamu mau dua-duanya ada di menu, dalam commit di `main` milikmu",
+            "Kamu menambahkan `soup` ke menu dan belum commit. Budi mengubah harga tea di file yang sama, dan sudah push. Buat kedua perubahan itu ada di menu, dalam sebuah commit di `main` milikmu",
           goal: [
-            "Commit Budi hilang dari server, dan itu karena kamu. Tekan Mulai dari awal",
+            "Commit Budi sudah tidak ada di server. Tekan Mulai dari awal",
             "Soup yang kamu tambahkan belum ada di commit di `main`",
-            "`main` belum punya commit Budi. Ambil dari server",
+            "`main` belum punya commit Budi",
             "Menu di `main` harus berisi tea 6, coffee 8, juice 6, water 2, dan soup 9, masing-masing satu kali",
           ],
           hints: [
-            "Apa jadinya soup yang kamu tambahkan kalau Git langsung menimpa menumu dengan menu Budi? Makanya Git menolak",
-            "Commit adalah tempat aman untuk yang kamu punya. Setelah itu ada dua jalur yang harus digabungkan",
-            "git commit -am dengan sebuah catatan, lalu git pull --no-rebase",
+            "Soup yang kamu tambahkan cuma ada di foldermu. Apa jadinya kalau Git menimpa menumu dengan menu dari Budi?",
+            "Commit dulu perubahanmu sendiri. Setelah itu kamu dan Budi sama-sama punya commit baru, seperti di soal sebelumnya",
+            "Ketik git commit -am dengan sebuah catatan, di mana huruf a juga men-stage file yang kamu ubah. Lalu ketik git pull --no-rebase",
           ],
         },
       ],
     },
     "ask-first": {
-      title: "Tanya dulu sebelum gabung",
-      summary: "Push sebuah branch, supaya orang lain bisa membacanya dulu",
+      title: "Minta orang lain membaca sebelum di-merge",
+      summary: "Push sebuah branch, supaya rekan setimmu bisa mengeceknya dulu",
       blocks: [
         {
-          title: "Branch untuk dibaca orang lain",
-          body: "Kamu dan Budi push hal kecil ke `main`. Di kebanyakan tim, kamu push sebuah branch, dan yang lain membacanya dulu. GitHub menyebutnya pull request. Itu bukan perintah Git, tapi halaman yang menunjukkan apa yang akan diubah branch-mu. Kalau sudah oke, seseorang menekan tombol Merge di sana. Waktu push pertama, sebutkan tujuannya: `git push -u origin` dan nama branch-nya.",
+          title: "Pull request menunjukkan apa yang akan diubah sebuah branch",
+          body: "Di kebanyakan tim kamu tidak push langsung ke `main`. Kamu push sebuah branch, dan rekan setimmu membacanya sebelum di-merge. Di GitHub itu terjadi di pull request: halaman yang menunjukkan apa yang akan diubah branch-mu, dan orang lain bisa berkomentar di sana. Itu bukan perintah Git. Kalau semua sudah setuju, seseorang menekan tombol merge di sana.\n\nServer belum kenal branch yang baru, jadi push pertama menyebutkan tujuannya: `git push -u origin` dan nama branch-nya. `-u` membuat Git mengingatnya. Setelah itu cukup `git push` biasa.\n\nDi kode, Git menjawab dengan `[new branch]`. Jadi `summer-hours` sekarang ada di server, dan `main` di sana tidak berubah.",
         },
         {
-          title: "Siap dibaca",
+          title: "Push branch supaya Budi bisa membacanya",
           prompt:
-            "Halamanmu tentang lowongan sudah jadi, di branch bernama `jobs`. Taruh branch itu di server supaya Budi bisa membacanya. `main` di server harus tetap seperti sekarang",
+            "Halamanmu tentang lowongan sudah jadi, di sebuah commit di branch `jobs`. Taruh branch itu di server, supaya Budi bisa membacanya. `main` di server harus tetap seperti sekarang",
           goal: [
-            "Halamannya sudah ada di `main` milik server, padahal belum ada yang membacanya",
+            "Halamannya sudah ada di `main` di server, padahal belum ada yang sempat membacanya",
             "Belum ada branch `jobs` di server",
             "Branch `jobs` di server belum punya halamanmu",
           ],
           hints: [
-            "Push tanpa apa-apa di belakangnya belum tahu branch baru harus ke mana",
-            "Coba git push, dan baca baris yang diberikan Git. Atau lihat langkah sebelum ini",
+            "Server belum kenal branch ini, jadi git push saja belum cukup jelas",
+            "Ketik git push dan baca perintah yang disarankan Git. Di langkah bacaan ada perintah yang sama untuk branch lain",
             "Ketik git push -u origin jobs",
           ],
         },
         {
-          title: "Hari Minggunya mana",
+          title: "Ubah branch yang sedang dibaca",
           prompt:
-            "Budi membaca branch-mu `summer-hours` dan menulis: hari Minggu bagaimana? Tambahkan baris tentang `sunday` ke hours.txt, dan pastikan dia menemukannya di tempat yang sama",
+            "Budi sudah membaca branch-mu `summer-hours`, dan bertanya jam buka hari Minggu. Tambahkan baris tentang `sunday` ke hours.txt, dan pastikan dia melihatnya di branch yang sama di server",
           goal: [
             "Belum ada baris tentang sunday di hours.txt",
             "Baris tentang sunday belum ada di commit di `summer-hours`",
-            "Budi masih melihat branch-mu tanpa sunday",
+            "Di server, branch-mu belum punya baris tentang sunday",
             "Jam musim panasmu hilang dari hours.txt, padahal cuma perlu tambah satu baris",
-            "Sekarang sudah ada di `main` milik server, padahal Budi belum setuju",
+            "Barisnya sudah ada di `main` di server, padahal Budi belum setuju",
           ],
           hints: [
-            "Pull request selalu menunjukkan branch seperti yang ada di server sekarang. Jadi apa yang harus sampai ke sana?",
-            "Tidak perlu branch baru atau permintaan baru. Satu commit lagi di branch yang sama sudah cukup",
-            "Ubah hours.txt, commit di summer-hours, lalu git push",
+            "Pull request menunjukkan branch seperti yang ada di server. Jadi apa yang harus sampai ke server?",
+            "Kamu tidak butuh branch baru. Satu commit lagi di branch yang sama sudah cukup, dan Git sudah tahu tujuan branch itu",
+            "Tambahkan barisnya ke hours.txt, commit di summer-hours, lalu ketik git push",
           ],
         },
         {
-          title: "Sudah digabungkan",
+          title: "Bereskan setelah di-merge",
           prompt:
-            "Budi setuju, dan server sudah menggabungkan `summer-hours` ke `main` miliknya dan menghapus branch-nya di sana. Bereskan laptopmu: kamu ada di `main`, dengan semua yang dimiliki server, dan tanpa branch lama itu",
+            "Budi setuju. Server sudah menggabungkan `summer-hours` ke `main` dan menghapus branch itu di sana. Sekarang bereskan laptopmu: kamu ada di `main`, dengan commit yang sama seperti server, dan tanpa branch `summer-hours`",
           goal: [
-            "Merge-nya hilang dari server, dan itu karena kamu. Tekan Mulai dari awal",
+            "Merge-nya sudah tidak ada di server. Tekan Mulai dari awal",
             "Kamu tidak ada di `main`",
-            "`main` milikmu tidak di tempat yang sama dengan milik server",
+            "Commit di `main` milikmu tidak sama dengan yang di `main` di server",
             "Kamu masih punya branch `summer-hours`",
           ],
           hints: [
-            "Merge-nya terjadi di server. Apakah main milikmu sudah tahu?",
-            "Pindah dulu ke main dan ambil kabarnya. Setelah itu semua pekerjaanmu ada di sana, dan nama branch-nya boleh hilang",
-            "git switch main, lalu git pull, lalu git branch -d summer-hours",
+            "Merge-nya terjadi di server. Apakah main milikmu sudah punya?",
+            "Pindah dulu ke main dan ambil commit barunya. Setelah itu main sudah punya semua pekerjaanmu, dan branch-nya boleh dihapus Git",
+            "Ketik git switch main, lalu git pull, lalu git branch -d summer-hours",
           ],
         },
         {
-          title: "Belum sepenuhnya digabungkan",
+          title: "Kenapa Git tidak melihat merge-nya",
           question:
-            "Budi menggabungkan branch-mu `jobs` dengan tombol `Squash and merge`. Kamu sudah pull, dan sekarang Git tidak mau menghapus branch-nya. Ada apa?",
+            "Branch-mu `jobs` punya dua commit. Budi menggabungkannya di situs dengan tombol `Squash and merge`. Kamu sudah pull, dan sekarang Git menolak menghapus branch-nya. Kenapa?",
           options: [
-            "Ada pekerjaanmu yang hilang, jadi harus digabungkan lagi",
-            "Dua commit-mu jadi satu commit baru di `main`, dan Git mencari yang dua itu",
-            "Branch-nya masih ada di server, jadi Git menyimpan punyamu juga",
+            "Sebagian pekerjaanmu belum ada di `main`, jadi harus digabungkan lagi",
+            "`main` punya satu commit baru berisi pekerjaanmu, sedangkan Git mencari dua commit aslimu",
+            "Branch-nya masih ada di server, jadi Git juga mempertahankan punyamu",
           ],
-          why: "Squash menyatukan semua commit-mu jadi satu yang baru. Barisnya ada di `main`, tapi commit-mu sendiri tidak, dan cuma itu yang diperiksa Git. Banyak tim menggabungkan dengan cara ini. Jadi lihat dulu apakah pekerjaanmu ada di `main`, dan setelah itu `git branch -D jobs` boleh",
+          why: "Squash memasukkan pekerjaan dari semua commit-mu ke satu commit baru. Jadi baris-barismu ada di `main`, tapi dua commit aslimu tidak, dan itu yang dicek `git branch -d`. Banyak tim menggabungkan dengan cara ini. Cek dulu apakah pekerjaanmu sudah ada di `main`. Setelah itu branch-nya bisa dihapus dengan `git branch -D jobs`, yang tidak mengecek apa pun",
         },
       ],
     },
     "undo-for-everybody": {
-      title: "Batalkan untuk semua orang",
-      summary: "Revert menambah kebalikannya, reset mundur selangkah",
+      title: "Membatalkan commit dengan revert atau reset",
+      summary:
+        "Pilih cara yang tepat, tergantung siapa saja yang sudah punya commit-nya",
       blocks: [
         {
-          title: "Dua cara kembali",
-          body: "`git reset --hard HEAD~1` memundurkan branch-mu ke satu commit sebelum tempatmu sekarang. Yang belum ada di commit ikut hilang, jadi lihat `git status` dulu. Dan ini cuma aman selama belum ada orang lain yang punya commit itu. `git revert` menambah commit yang melakukan kebalikannya. Kesalahannya tetap di log, dan semua orang bisa pull pembatalannya.",
+          title: "Reset membuang commit, revert menambah commit",
+          body: "Ada dua cara membatalkan commit. `git reset --hard HEAD~1` memundurkan branch-mu satu commit: `HEAD` adalah commit tempatmu berada, dan `~1` berarti satu sebelum itu. Filemu ikut mundur, jadi perubahan yang belum di-commit hilang. Cek `git status` dulu, dan lakukan ini cuma selama belum ada orang lain yang punya commit itu.\n\nKalau orang lain sudah punya, pakai `git revert` dengan nama pendeknya. Perintah ini menambah commit baru dengan perubahan kebalikannya. Kesalahannya tetap ada di log, dan semua orang mendapat pembatalannya lewat pull berikutnya.\n\nDi gambar ini, toples 2 adalah kesalahannya. Di kode, commit `064e889` membuat semua harga jadi setengahnya, dan Git menjawab dengan commit baru yang membatalkannya.",
         },
         {
-          title: "Tidak jadi setengah harga",
+          title: "Batalkan commit yang sudah dimiliki Budi",
           prompt:
-            "Setengah harga untuk semuanya itu ide buruk, dan sudah ada di server. Budi juga punya, dan sudah lanjut setelah itu. Batalkan cuma commit itu, untuk semua orang. Alamatnya harus tetap",
+            "Budi membuat semuanya setengah harga, dan ternyata itu ide buruk. Commit-nya sudah ada di server, dan setelah itu dia membuat satu commit lagi dengan alamatnya. Batalkan cuma setengah harganya, untuk semua orang. Alamatnya harus tetap",
           goal: [
-            "Menu di commit terbarumu bukan yang dulu: tea 5, coffee 8, juice 6, dan water 2",
+            "Menu di commit terbarumu belum berisi harga yang lama: tea 5, coffee 8, juice 6, dan water 2",
             "Alamatnya hilang, padahal harus tetap",
-            "Commit yang dimiliki Budi hilang dari `main` milikmu. Buat dia itu malah bikin bingung. Tekan Mulai dari awal",
-            "Pembatalannya ada di laptopmu, dan belum di server",
-            "Budi tidak bisa pull lagi, karena riwayatnya dan riwayat server tidak cocok",
+            "Commit yang dimiliki Budi hilang dari `main` milikmu. Tekan Mulai dari awal",
+            "Pembatalannya ada di laptopmu, tapi belum ada di server",
+            "Budi tidak bisa pull lagi, karena server tidak lagi punya semua commit yang dia punya",
           ],
           hints: [
-            "Orang lain punya commit ini. Mana dari dua cara kembali itu yang bisa mereka ambil?",
-            "Ini bukan commit terbaru. Cari nama pendeknya di log, lalu berikan ke perintahnya",
-            "git revert dengan nama dari Everything half price, lalu git push",
+            "Budi juga punya commit ini. Cara mana yang pembatalannya sampai ke dia lewat pull?",
+            "Ini bukan commit terbaru. Cari nama pendeknya di log, lalu tulis setelah perintahnya",
+            "Ketik git revert dengan nama pendek dari Everything half price, lalu git push",
           ],
         },
         {
-          title: "Kembali lewat mana",
-          question:
-            "Mana yang cocok: commit baru yang membatalkannya, atau mundur selangkah?",
+          title: "Revert atau reset",
+          question: "Semua ini harus dibatalkan. Cara mana yang tepat?",
           groups: ["Revert", "Reset"],
           items: [
             {
               text: "Kemarin harga yang salah tayang, dan sejak itu tiga orang sudah pull",
-              why: "Mereka semua punya commit-nya. Commit baru di atasnya sampai ke mereka lewat pull berikutnya",
+              why: "Ketiga orang itu sudah punya commit-nya. Commit baru di atasnya sampai ke mereka lewat pull berikutnya",
             },
             {
-              text: "Semenit yang lalu kamu membuat commit, cuma di laptopmu, dan itu percobaan konyol",
-              why: "Tidak ada yang punya. Kamu boleh bersikap seolah itu tidak pernah ada",
+              text: "Semenit yang lalu kamu commit sebuah percobaan yang gagal, cuma di laptopmu",
+              why: "Belum ada orang lain yang punya commit ini, jadi boleh hilang tanpa merepotkan siapa pun",
             },
             {
-              text: "Tiga commit-mu di `main` milik server merusak menu, dan tidak ada yang bilang apa-apa",
-              why: "Tidak ada yang bilang apa-apa bukan berarti tidak ada yang punya. Yang ada di branch bersama itu milik semua orang",
+              text: "Tiga commit-mu di `main` di server merusak menu, tapi belum ada yang mengeluh",
+              why: "Bisa saja sudah ada yang pull tanpa bilang. Di branch bersama, anggap semua orang sudah punya commit-nya",
             },
             {
-              text: "Commit bulan lalu merusak pencarian, dan di atasnya sudah ada empat puluh commit",
-              why: "Kalau mundur, empat puluh yang lain ikut hilang. Kebalikan dari satu commit membiarkan mereka",
+              text: "Commit bulan lalu merusak pencarian, dan setelahnya ada empat puluh commit yang bagus",
+              why: "Kalau mundur ke sebelum itu, empat puluh yang bagus ikut hilang. Kebalikan dari satu commit membiarkan semuanya tetap ada",
             },
             {
-              text: "Kamu tidak sengaja menggabungkan `main` ke branch-mu. Jadinya ada merge commit, dan kamu belum push",
-              why: "Merge-nya cuma ada di salinanmu sendiri, dan itu hal terakhir yang kamu lakukan",
+              text: "Kamu tidak sengaja menggabungkan `main` ke branch-mu, dan merge commit-nya belum kamu push",
+              why: "Merge commit itu cuma ada di salinanmu sendiri, dan belum ada apa-apa setelahnya",
             },
           ],
-          hint: "Mungkinkah orang lain punya commit ini? Dan apakah ada yang di atasnya yang harus tetap?",
+          hint: "Mungkinkah orang lain sudah punya commit ini? Dan apakah ada commit setelahnya yang harus tetap ada?",
         },
         {
-          title: "Tidak pernah terjadi",
+          title: "Buang dua commit yang belum dimiliki orang lain",
           prompt:
-            "Kamu mencoba sesuatu di dua commit terakhir, dan hasilnya jelek. Tidak ada yang punya. Kembalikan `main` milikmu ke posisi server, seolah kamu tidak pernah melakukannya",
+            "Kamu mencoba sesuatu di dua commit terakhir, dan hasilnya tidak mau kamu pakai. Keduanya belum kamu push, jadi belum ada orang lain yang punya. Kembalikan `main` milikmu dan foldermu ke posisi server, tanpa dua commit itu di log",
           goal: [
-            "Log `main` masih punya dua percobaanmu",
+            "Di log `main` masih ada dua commit-mu",
             "`main` tidak di commit yang sama dengan server",
-            "`main` sudah benar, tapi foldermu masih berisi file percobaanmu",
-            "Ada yang berubah di server, padahal itu tidak perlu",
+            "`main` sudah benar, tapi foldermu masih berisi file dari dua commit itu",
+            "Ada yang berubah di server, padahal harus tetap seperti tadi",
           ],
           hints: [
-            "Cuma kamu yang punya commit ini, jadi kali ini kamu boleh mundur",
-            "Server ada berapa commit di belakang? Atau berikan ke Git nama tempat yang kamu tuju",
-            "git reset --hard HEAD~2, atau git reset --hard origin/main",
+            "Cuma kamu yang punya commit ini, jadi kali ini boleh benar-benar hilang",
+            "Harus mundur berapa commit sampai ke posisi server? Kamu bisa menghitungnya, atau memakai nama untuk posisi server",
+            "Ketik git reset --hard HEAD~2, atau git reset --hard origin/main",
           ],
         },
         {
-          title: "Apa ongkosnya",
+          title: "Apa yang dilakukan reset --hard pada perubahanmu",
           question:
-            "Sudah dua jam kamu mengubah menu, tanpa commit. Commit sebelum itu salah, jadi kamu mengetik `git reset --hard HEAD~1`. Apa yang terjadi pada kerja dua jam itu?",
+            "Sudah dua jam kamu mengubah menu, tanpa commit. Lalu kamu sadar commit terakhirmu salah, dan mengetik `git reset --hard HEAD~1`. Apa yang terjadi dengan pekerjaan dua jam itu?",
           options: [
-            "Tetap ada di folder, karena reset itu urusan commit",
-            "Git bertanya dulu, karena itu akan hilang",
+            "Tetap ada di foldermu, karena reset cuma mengubah commit",
+            "Git bertanya dulu, karena pekerjaannya akan hilang",
             "Hilang, dan tidak ada salinan untuk mengembalikannya",
           ],
-          why: "`--hard` menimpa filemu dengan yang lama dan tidak bertanya apa-apa. Commit yang kamu lewati waktu mundur masih bisa ditemukan, dan ada pelajarannya nanti. Yang belum pernah jadi commit tidak bisa. Tanpa `--hard`, reset membatalkan commit-nya dan membiarkan file di foldermu",
+          why: "`--hard` menimpa filemu dengan yang lebih lama, dan tidak bertanya dulu. Pekerjaan dua jam itu belum pernah masuk commit, jadi Git tidak punya salinannya. Commit yang kamu buang masih bisa ditemukan, dan caranya ada di pelajaran nanti. Tanpa `--hard`, reset juga membuang commit dari branch-mu, tapi file di foldermu dibiarkan",
         },
       ],
     },
     "fix-the-last-one": {
-      title: "Perbaiki yang terakhir",
-      summary: "Commit yang di-amend itu commit baru di tempat yang sama",
+      title: "Mengganti commit terakhir",
+      summary:
+        "Tambahkan yang terlupa, selama belum ada orang lain yang punya commit-nya",
       blocks: [
         {
-          title: "Toples lain di tempat yang sama",
-          body: "Kamu membuat commit, lalu sadar ada file yang ketinggalan. Taruh di nampan dan ketik `git commit --amend`. Kelihatannya commit-nya berubah, tapi commit tidak pernah berubah. Git membuat yang baru, dengan nama baru, dan branch-mu sekarang menuju ke sana. Yang lama tertinggal. Jadi lakukan ini cuma selama belum ada orang lain yang punya. `--no-edit` mempertahankan catatannya.",
+          title:
+            "git commit --amend mengganti commit terakhir dengan yang baru",
+          body: "Kamu membuat commit, lalu sadar ada file yang ketinggalan. Commit itu masih bisa diganti. Stage filenya, lalu ketik `git commit --amend`. Git membuat commit baru berisi semua yang ada di commit terakhir, ditambah yang baru kamu stage. `--no-edit` mempertahankan catatannya.\n\nKelihatannya commit yang lama berubah, padahal commit tidak pernah berubah. Commit yang baru punya nama sendiri, dan branch-mu sekarang menunjuk ke sana. Yang lama tidak punya branch lagi. Jadi lakukan ini cuma selama belum ada orang lain yang punya commit lamanya.\n\nDi kode, yang ketinggalan adalah map.txt. Gambarnya menunjukkan hasilnya: commit baru ada di `main`, dan commit lama dengan catatan yang sama digambar putus-putus.",
         },
         {
-          title: "Ada file yang ketinggalan",
+          title: "Tambahkan file yang terlupa ke commit terakhir",
           prompt:
-            "Kamu baru saja menyimpan halaman lowongan, tapi lupa daftar halamannya, dan tanpa itu tidak ada yang menemukan jobs.txt. Keduanya satu paket. Buat keduanya ada di satu commit, tepat setelah commit tentang jam buka",
+            "Kamu baru saja commit jobs.txt, halaman tentang lowongan. Kamu lupa pages.txt, daftar halamannya, dan tanpa itu tidak ada yang menemukan halaman barunya. Buat kedua file itu ada di satu commit, tepat setelah commit `Add the opening hours`. Kamu belum push apa pun",
           goal: [
             "pages.txt belum ada di commit",
             "jobs.txt hilang dari commit terbarumu",
-            "Sekarang ada dua commit, padahal harusnya satu. `git reset HEAD~1` membatalkan yang terakhir dan membiarkan filemu",
+            "Sekarang kedua file ada di dua commit yang berbeda, padahal harusnya di satu commit. Tekan Mulai dari awal",
             "Ada file lain yang hilang dari commit terbarumu",
-            "Commit tanpa daftar halamannya sudah ada di server, jadi mungkin sudah ada yang punya. Tekan Mulai dari awal",
+            "Commit tanpa pages.txt sudah ada di server, jadi mungkin sudah ada orang lain yang punya. Tekan Mulai dari awal",
           ],
           hints: [
-            "Tidak perlu commit kedua. Yang terakhir boleh diganti, karena belum ada yang punya",
-            "File yang ketinggalan ditaruh dulu di nampan, seperti untuk commit biasa",
-            "git add pages.txt, lalu git commit --amend --no-edit",
+            "Belum ada orang lain yang punya commit terakhirmu. Jadi commit itu bisa diganti, dan kamu tidak butuh yang kedua",
+            "File yang terlupa harus ada di staging area dulu, seperti untuk commit biasa",
+            "Ketik git add pages.txt, lalu git commit --amend --no-edit",
           ],
         },
         {
-          title: "Salah branch",
+          title: "Pindahkan commit ke branch sendiri",
           prompt:
-            "Kamu membuat commit tentang teras, lalu baru sadar: kamu ada di `main`. Harusnya ada di branch sendiri bernama `terrace`, dan `main` harus di posisi server. Belum ada yang punya commit itu",
+            "Kamu commit halaman tentang teras, lalu sadar bahwa kamu sedang di `main`. Commit itu harusnya ada di branch baru bernama `terrace`, dan `main` harus kembali ke posisi server. Belum ada orang lain yang punya commit itu",
           goal: [
             "Belum ada branch bernama `terrace`",
-            "Branch `terrace` tidak punya pekerjaanmu. Tekan Mulai dari awal, dan beri commit-nya nama baru sebelum memindahkan `main`",
+            "Branch `terrace` tidak punya commit-mu tentang teras. Tekan Mulai dari awal",
             "`main` masih punya commit tentang teras",
-            "`main` milik server berubah, padahal harus tetap. Tekan Mulai dari awal",
-            "`main` sudah benar, tapi terrace.txt masih ada di foldernya. Di branch-nya sudah aman, jadi di sini boleh dihapus",
+            "`main` di server berubah, padahal harus tetap. Tekan Mulai dari awal",
+            "`main` sudah benar, tapi terrace.txt masih ada di foldermu waktu kamu di `main`. File itu sudah aman di branch `terrace`",
           ],
           hints: [
-            "Branch cuma nama di sebuah commit. Nama mana yang belum ada, dan nama mana yang salah tempat?",
-            "Beri dulu commit itu nama barunya, supaya tidak hilang. Baru setelah itu mundurkan main",
-            "git branch terrace, lalu git reset --hard HEAD~1 selama kamu di main",
+            "Branch cuma nama yang menunjuk ke sebuah commit. Nama mana yang belum ada, dan nama mana yang menunjuk ke commit yang salah?",
+            "Buat dulu branch barunya di posisimu sekarang, supaya tetap ada nama yang menuju ke commit itu. Setelah itu mundurkan main",
+            "Ketik git branch terrace. Lalu, selama kamu di main, ketik git reset --hard HEAD~1",
           ],
         },
         {
-          title: "Push-nya ditolak",
+          title: "Kenapa push ditolak setelah amend",
           question:
-            "Kamu push sebuah commit, lalu kamu amend, dan push lagi. Git menolak. Kenapa?",
+            "Kamu push sebuah commit di `summer-hours`. Setelah itu kamu amend commit-nya, dan sekarang kamu push lagi. Git menolak. Kenapa?",
           options: [
-            "Server punya commit yang lama, dan punyamu sekarang commit lain",
+            "Server punya commit yang lama, dan punyamu sekarang commit yang berbeda",
             "Sementara itu ada orang lain yang push ke branch itu",
-            "Commit yang sudah di-amend tidak bisa di-push lagi",
+            "Commit tidak bisa di-push lagi setelah kamu amend",
           ],
-          why: "Bagi server ini seperti dua orang yang sama-sama lanjut dari tempat yang sama. Commit yang lama tidak akan dibuang begitu saja. Petunjuk Git menyuruh pull, tapi di sini itu malah menggabungkan versi lama dengan yang baru. Yang harus dilakukan ada pelajarannya sendiri, karena orang lain bisa kehilangan pekerjaannya",
+          why: "Amend membuat commit baru, jadi branch-mu tidak lagi punya commit yang ada di server. Bagi server itu seperti dua orang yang sama-sama membuat commit setelah commit yang sama, dan yang lama tidak dibuang begitu saja. Git menyarankan pull, tapi itu malah menggabungkan versi lama dengan yang baru. Yang sebaiknya dilakukan ada di pelajaran tentang force push",
         },
       ],
     },
     "move-your-line": {
-      title: "Pindahkan jalurmu",
-      summary: "Rebase menyalin commit-mu ke awal yang baru",
+      title: "Memindahkan commit dengan rebase",
+      summary:
+        "Taruh branch-mu setelah commit terbaru di main, dalam satu garis lurus",
       blocks: [
         {
-          title: "Salinan di awal yang baru",
-          body: "Selama kamu bekerja di sebuah branch, `main` terus berjalan. Merge mengikat kedua jalur itu. Rebase menyalin commit-mu, satu per satu, ke ujung `main`, seolah kamu baru mulai hari ini. Log-nya jadi satu garis lurus. Tapi salinannya itu commit baru, jadi pindahkan cuma yang tidak dimiliki orang lain. Kalau kacau di tengah jalan, `git rebase --abort` mengembalikan semuanya.",
+          title: "Rebase menyalin commit-mu ke tempat baru",
+          body: "Selama kamu bekerja di sebuah branch, `main` mendapat commit baru. Merge menggabungkan keduanya dengan sebuah merge commit. Rebase caranya lain: setiap commit-mu disalin, dan salinannya ditaruh setelah commit terbaru di `main`. Jadi log-nya satu garis lurus, seolah kamu baru memulai branch itu hari ini.\n\nSalinannya adalah commit baru. Branch-mu menunjuk ke sana, dan yang lama tidak punya nama lagi. Jadi rebase cuma commit yang belum dimiliki orang lain. Kalau macet di tengah jalan, `git rebase --abort` mengembalikan semuanya.\n\nDi gambar dengan toples, A dan B adalah commit-mu, dan A' dan B' adalah salinannya. Daftar commit-nya menunjukkan hasilnya untuk `cakes`: commit yang lama digambar putus-putus.",
         },
         {
-          title: "Seolah baru mulai hari ini",
+          title: "Rebase branch-mu ke atas main",
           prompt:
-            "Branch-mu `cakes` dimulai sebelum jam buka yang baru. Taruh dua commit-mu setelahnya, dalam satu garis lurus, tanpa merge. `main` tetap di tempatnya",
+            "Kamu memulai branch `cakes` sebelum `main` punya jam buka yang baru. Taruh dua commit-mu setelah commit terbaru di `main`, dalam satu garis lurus tanpa merge commit. `main` sendiri harus tetap di tempatnya",
           goal: [
             "`main` pindah, padahal harus tetap. Tekan Mulai dari awal",
             "`cakes` belum punya jam buka yang baru",
-            "Ada merge di `cakes`, padahal harusnya garis lurus",
-            "Ada pekerjaanmu tentang kue yang hilang",
-            "`main` milik server berubah, padahal harus tetap. Tekan Mulai dari awal",
+            "Ada merge commit di `cakes`, padahal log-nya harus satu garis lurus",
+            "Ada pekerjaanmu di halaman tentang kue yang hilang",
+            "`main` di server berubah, padahal harus tetap. Tekan Mulai dari awal",
           ],
           hints: [
-            "Branch mana yang harus pindah, dan apakah kamu ada di sana? Nama yang satunya adalah tujuannya",
-            "Di gambarnya: dua commit milik cakes harus jadi di atas commit terbaru milik main",
+            "Branch mana yang harus pindah, dan apakah kamu ada di sana? Nama setelah perintahnya adalah tujuannya",
+            "Di gambar, dua commit milik cakes harus berakhir di atas commit terbaru di main",
             "Kamu sudah di cakes. Ketik git rebase main",
           ],
         },
         {
-          title: "Berhenti di tengah jalan",
+          title: "Selesaikan konflik waktu rebase",
           prompt:
-            "Pindahkan branch-mu `prices` ke atas `main`. Dua-duanya mengubah harga tea, jadi Git berhenti dan bertanya. Harga tea 7, dan jam dari `main` tetap. Kali ini bagian di bawah HEAD itu milik `main`, karena commit-mu ditaruh di atasnya. Hasilnya harus satu garis lurus",
+            "Rebase branch-mu `prices` ke atas `main`. Keduanya mengubah harga tea, jadi Git berhenti dengan konflik. Harga tea harus 7, dan jam baru dari `main` tetap. Kali ini bagian di bawah HEAD berasal dari `main`, karena commit-mu ditaruh di atasnya. Log-nya harus satu garis lurus",
           goal: [
-            "`prices` belum pindah ke atas `main`",
-            "Masih ada baris dengan panah atau ======= di menu",
+            "`prices` belum ada setelah commit terbaru di `main`",
+            "Masih ada baris penanda di menu, dengan <<<<<<<, =======, atau >>>>>>>",
             "Menunya harus berisi tea 7, dan coffee, juice, dan water seperti tadi, masing-masing satu kali",
             "Menunya sudah benar, tapi rebase-nya belum selesai",
-            "Commit di `prices` punya menu yang lain dari foldermu. Taruh menunya di nampan, lalu `git commit --amend` memasukkannya ke sana",
+            "Menu di commit di `prices` tidak sama dengan yang ada di foldermu",
             "Sekarang `main` buka jam 9, dan hours.txt di `prices` harus begitu juga",
-            "Harusnya satu garis lurus: satu commit milikmu, tepat di atas `main`",
+            "Log-nya harus satu garis lurus: satu commit milikmu, tepat setelah commit terbaru di `main`",
             "`main` pindah, padahal harus tetap. Tekan Mulai dari awal",
           ],
           hints: [
-            "Rebase menaruh lagi commit-mu, dan di sini tidak pas. Cara membereskannya sama seperti di merge",
-            "Bereskan menu.txt di bagian File dan taruh di nampan. git status bilang cara melanjutkan, dan itu bukan git commit",
-            "git rebase main, bereskan menunya, git add menu.txt, git rebase --continue",
+            "Rebase membuat ulang commit-mu, dan di sini commit itu mengubah baris yang sama dengan main. Konflik di filenya diselesaikan dengan cara yang sama seperti waktu merge",
+            "Betulkan menu.txt di bagian File, lalu stage. Setelah itu git status memberi tahu cara melanjutkannya, dan kali ini bukan git commit",
+            "Ketik git rebase main, lalu betulkan menunya. Setelah itu ketik git add menu.txt dan git rebase --continue",
           ],
         },
         {
-          title: "Budi juga di sana",
+          title: "Kalau rekan setim punya commit yang lama",
           question:
-            "Kamu dan Budi sama-sama bekerja di branch `cakes`, dan dua-duanya punya commit-nya. Kamu me-rebase, lalu kamu force push. Setelah itu Budi mengetik `git pull --no-rebase`. Dia dapat apa?",
+            "Kamu dan Budi sama-sama bekerja di branch `cakes`, dan kalian berdua punya commit-nya. Kamu me-rebase branch itu, dan mengganti yang di server dengan punyamu. Lalu Budi mengetik `git pull --no-rebase`. Apa yang dia dapat?",
           options: [
             "Tidak ada yang baru, karena Git melihat itu pekerjaan yang sama",
             "Commit yang baru, menggantikan yang lama miliknya",
-            "Salinannya di samping yang lama, jadi semua pekerjaan ada dua kali",
+            "Commit yang baru di samping yang lama, jadi semua pekerjaan ada dua kali",
           ],
-          why: "Bagi Git, salinan itu commit lain. Jadi pull menggabungkan dua jalur dengan pekerjaan yang sama. Semuanya ada dua kali di log, dan itu bisa berujung konflik yang aneh. Makanya biarkan yang sudah dimiliki orang lain. Kalau memang harus, beri tahu mereka dulu",
+          why: "Bagi Git, salinannya adalah commit yang berbeda, walaupun isinya sama. Jadi pull menggabungkan salinanmu dengan commit lama milik Budi, dan di log semuanya ada dua kali. Itu juga bisa menimbulkan konflik yang aneh. Jadi jangan me-rebase commit yang sudah dimiliki orang lain. Kalau memang terpaksa, beri tahu mereka dulu",
         },
       ],
     },
     "push-over": {
-      title: "Jangan timpa punya orang",
-      summary: "Force push membuang yang ada di server",
+      title: "Push tanpa membuang pekerjaan orang lain",
+      summary: "Apa yang dilakukan force push, dan cara mengeceknya dulu",
       blocks: [
         {
-          title: "Push yang membuang",
-          body: "Setelah amend atau rebase, push biasa ditolak. `git push --force` menaruh punyamu di sana dan membuang apa pun yang di-push orang lain. `--force-with-lease` memeriksa dulu apakah server masih di posisi yang dilihat fetch terakhirmu. Kalau tidak, jawabannya stale info dan push-nya berhenti, dan kamu tahu ada orang di sana. Pakai cuma yang itu, dan cuma di branch yang punyamu sendiri.",
+          title: "Force push mengganti branch di server",
+          body: "Setelah amend atau rebase, server menolak push biasa, karena server punya commit yang sudah tidak ada di branch-mu. `git push --force` tetap mengganti branch di server dengan punyamu. Kalau sementara itu ada orang lain yang push ke sana, commit mereka ikut hilang dari server.\n\n`git push --force-with-lease` mengecek itu dulu. Push-nya cuma jalan kalau posisi server masih sama seperti waktu fetch terakhirmu. Selalu pakai yang ini, dan cuma di branch yang tidak dikerjakan orang lain.\n\nDi kode, Budi push ke `summer-hours` setelah fetch terakhirmu. Jadi Git menjawab dengan `rejected` dan `stale info`, artinya yang kamu tahu tentang server sudah basi. Tidak ada yang berubah di server.",
         },
         {
-          title: "Branch-mu sendiri",
+          title: "Ganti commit di branch-mu sendiri",
           prompt:
-            "Kamu meng-amend sebuah commit di `summer-hours` yang sudah ada di server. Tidak ada orang lain yang bekerja di branch ini, jadi di sini boleh kamu ganti. Bawa versi barunya ke sana, pakai push yang memeriksa dulu",
+            "Kamu meng-amend sebuah commit di `summer-hours` yang sudah ada di server. Tidak ada orang lain yang bekerja di branch ini, jadi di sana boleh kamu ganti. Bawa versi barunya ke server, dengan push yang mengecek dulu",
           goal: [
             "Server masih punya commit yang lama di `summer-hours`",
             "`main` di server berubah, padahal harus tetap",
           ],
           hints: [
             "Push biasa ditolak, karena server akan kehilangan commit yang lama. Di sini memang itu yang kamu mau",
-            "Langkah sebelum ini punya dua cara. Ambil yang memeriksa dulu, dan jadikan kebiasaan",
+            "Di langkah bacaan ada dua push yang mengganti branch. Pakai yang mengecek posisi server",
             "Ketik git push --force-with-lease",
           ],
         },
         {
-          title: "Ternyata ada orang",
+          title: "Push kalau ada orang lain di branch-mu",
           prompt:
-            "Kamu amend commit-mu di `summer-hours`: buka sampai jam 8, bukan jam 7. Kamu kira kamu sendirian di branch itu, ternyata tidak. Coba `git push --force-with-lease` dan lihat jawabannya. Lalu bawa jam barumu ke server, dengan semua pekerjaan orang itu tetap di sana",
+            "Kamu meng-amend commit-mu di `summer-hours`, jadi kafenya buka sampai jam 8, bukan jam 7. Kamu kira tidak ada orang lain di branch ini, ternyata ada. Ketik `git push --force-with-lease` dan baca jawabannya. Lalu bawa jam barumu ke server, dan semua pekerjaan orang itu di sana harus tetap ada",
           goal: [
-            "Commit Budi hilang dari server, dan itu karena kamu. Tekan Mulai dari awal",
-            "Di server masih tertulis kamu tutup jam 7 di musim panas",
+            "Commit Budi hilang dari server. Tekan Mulai dari awal",
+            "Di server, jam buka musim panasnya masih sampai jam 7",
             "hours.txt di server harus berisi jam barumu dan baris sunday dari Budi, masing-masing satu kali, dan tidak ada yang lain",
           ],
           hints: [
-            "stale info artinya server sudah pindah sejak kamu lihat. Jadi fetch dulu, dan lihat di gambar siapa yang ada di sana",
-            "Cara paling mudah: samakan branch-mu dengan origin/summer-hours, lalu buat lagi perubahan kecilmu di atasnya. Setelah itu push biasa sudah cukup",
-            "git fetch, git reset --hard origin/summer-hours, ubah hours.txt, git commit -am dengan sebuah catatan, git push",
+            "stale info artinya posisi server sudah pindah setelah fetch terakhirmu. Jadi fetch sekarang, dan lihat di gambar commit siapa yang ada di sana",
+            "Cara paling gampang: pindahkan branch-mu ke posisi origin/summer-hours, lalu buat lagi perubahan kecilmu setelahnya. Setelah itu push biasa sudah cukup",
+            "Ketik git fetch dan git reset --hard origin/summer-hours. Ubah hours.txt, lalu ketik git commit -am dengan sebuah catatan, dan git push",
           ],
         },
         {
-          title: "Mana halamanku",
+          title: "Apa yang dibuang force push",
           question:
-            "Budi push halaman lowongan ke `main`. Semenit kemudian kamu mengetik `git push --force`, karena push biasa ditolak. Mana yang benar sekarang?",
+            "Budi push halaman tentang lowongan ke `main`. Semenit kemudian push-mu sendiri ditolak, jadi kamu mengetik `git push --force`. Di mana halaman Budi sekarang?",
           options: [
-            "Server punya keduanya, karena push cuma menambah commit",
-            "Server tidak punya halaman itu lagi, dan Budi masih punya di laptopnya",
-            "Halamannya hilang di mana-mana, juga di laptop Budi",
+            "Di server bersama pekerjaanmu, karena push cuma menambah commit",
+            "Sudah tidak ada di server, cuma ada di laptop Budi",
+            "Tidak ada di mana-mana, karena di laptop Budi juga hilang",
           ],
-          why: "Force push cuma mengubah server. Salinan Budi masih punya commit-nya, jadi dia bisa membawanya kembali. Tapi beri tahu dia sekarang: dengan `git pull --rebase`, Git mengira itu memang sengaja dibuang, dan membuangnya juga dari branch miliknya. Push yang ditolak itu bukan masalahnya. Itu peringatannya",
+          why: "Force push cuma mengubah server, jadi Budi masih punya commit-nya dan bisa mengembalikannya. Beri tahu dia secepatnya. Kalau dia mengetik `git pull --rebase`, Git mengira commit itu sengaja dibuang, dan membuangnya juga dari branch miliknya. Push-mu ditolak karena server punya commit yang belum kamu punya, jadi seharusnya waktu itu kamu pull dulu",
         },
         {
-          title: "Kembalikan ke sana",
+          title: "Kembalikan commit yang dibuang dari server",
           prompt:
-            "Tadi pagi Sari push ke `main` dengan paksa, dan alamat dari Budi hilang dari server. Kemarin kamu sudah pull, jadi salinanmu masih punya. Buat server punya pekerjaan mereka berdua, dan jangan kamu sendiri yang membuang sesuatu",
+            "Tadi pagi Sari push ke `main` dengan `--force`, dan sekarang commit Budi dengan alamatnya hilang dari server. Kemarin kamu sudah pull, jadi salinanmu masih punya. Buat server punya pekerjaan mereka berdua, dan jangan membuang apa pun",
           goal: [
-            "Alamatnya masih belum ada di server. Kalau di `main` milikmu juga hilang, tekan Mulai dari awal dan gabungkan keduanya pakai merge",
+            "Alamatnya masih belum ada di server. Kalau di `main` milikmu juga hilang, tekan Mulai dari awal",
             "Sekarang halaman Sari yang hilang dari server. Tekan Mulai dari awal",
-            "Sari atau Budi tidak bisa pull, karena riwayat mereka dan riwayat server tidak cocok. Tekan Mulai dari awal dan gabungkan keduanya pakai merge, bukan rebase",
+            "Sari atau Budi tidak bisa pull lagi, karena server tidak lagi punya semua commit yang mereka punya. Tekan Mulai dari awal",
           ],
           hints: [
-            "main milikmu punya alamatnya, server punya halaman Sari. Itu dua jalur yang sama-sama berjalan, dan kamu tahu harus diapakan",
-            "Gabungkan dulu keduanya di salinanmu sendiri. Setelah itu push biasa sudah cukup",
-            "git pull --no-rebase, lalu git push",
+            "main milikmu punya alamatnya, dan server punya halaman Sari. Kedua commit itu sama-sama setelah commit yang sama, dan kamu sudah pernah menggabungkan yang seperti itu",
+            "Gabungkan dulu keduanya di salinanmu sendiri, dan biarkan kedua commit-nya apa adanya. Setelah itu push biasa sudah cukup",
+            "Ketik git pull --no-rebase, lalu git push",
           ],
         },
         {
-          title: "Selalu berhasil",
+          title: "Jawab rekan setim yang selalu memakai --force",
           question:
             "Seorang rekan setim bilang: kalau Git menolak push-ku, tinggal kutambah --force. Selalu berhasil. Apa yang kamu bilang, dan sebaiknya dia melakukan apa?",
           sample:
-            "Berhasil dalam arti Git berhenti protes. Tapi Git menolak bukan tanpa alasan: server punya commit yang belum kamu punya, kemungkinan besar dari orang lain. Dengan --force, versimu menggantikannya, dan commit itu tidak ada lagi di server. Ambil dulu pekerjaannya dengan git pull, gabungkan dengan punyamu, lalu push biasa akan diterima. Cuma di branch yang punyamu sendiri, setelah amend atau rebase, itu boleh. Itu pun pakai --force-with-lease, karena yang itu memeriksa dulu apakah server masih di posisi terakhir yang kamu lihat.",
+            "Berhasil dalam arti Git tidak menolak lagi. Tapi Git menolak karena ada alasannya: server punya commit yang belum kamu punya, kemungkinan besar dari orang lain. Dengan --force, versimu menggantikan yang ada di server, dan commit orang itu tidak ada lagi di sana. Ambil dulu pekerjaannya dengan git pull, lalu gabungkan dengan punyamu. Setelah itu push biasa akan diterima. Push seperti itu cuma boleh di branch yang tidak dikerjakan orang lain, setelah amend atau rebase. Itu pun pakai --force-with-lease, karena yang itu mengecek dulu apakah posisi server masih seperti yang terakhir kamu lihat.",
         },
       ],
     },
     "hard-to-lose": {
-      title: "Commit susah hilang",
-      summary: "Reflog ingat di mana saja kamu pernah berada",
+      title: "Menemukan commit yang hilang dengan reflog",
+      summary:
+        "Kembalikan branch yang terhapus, atau batalkan reset yang salah",
       blocks: [
         {
-          title: "Toples tanpa label",
-          body: "Kamu menghapus sebuah branch, atau reset-mu kebablasan. Commit-nya masih ada, kira-kira sebulan. Cuma tidak ada nama yang menuju ke sana. `git reflog` itu buku harian semua tempat yang pernah kamu datangi, yang terbaru di atas.\n\nNama pendek di depan tiap baris itu commit-nya. Ketik `git branch catering` dengan nama itu di belakangnya, dan branch-nya kembali. Isinya cuma yang pernah jadi commit, dan cuma di salinanmu sendiri.",
+          title: "Reflog mencatat setiap commit yang pernah kamu datangi",
+          body: "Kalau kamu menghapus sebuah branch, atau reset-mu mundur terlalu jauh, commit-nya tidak langsung dihapus. Git menyimpannya kira-kira sebulan. Cuma tidak ada branch yang menuju ke sana, jadi tidak muncul di `git log`.\n\n`git reflog` menampilkan setiap commit yang pernah kamu datangi di salinan ini, yang terbaru di atas. Setiap baris diawali nama pendek sebuah commit, dan diakhiri dengan apa yang kamu lakukan di sana. Dengan nama itu branch-nya bisa dibuat lagi: `git branch catering`, lalu nama itu di belakangnya.\n\nDi gambar pertama, buku yang terbuka adalah reflog. Di kode, baris dengan `commit: Add a page about catering` adalah yang hilang, yaitu `992e12f`. Perubahan yang belum pernah di-commit tidak ada di reflog.",
         },
         {
-          title: "Salah hapus branch",
+          title: "Kembalikan branch yang terhapus",
           prompt:
-            "Kamu membereskan branch-mu dan menghapus `catering`. Itu kerja dua hari! Kembalikan branch-nya, dengan semua yang ada di dalamnya",
+            "Kamu membereskan branch-mu dan tidak sengaja menghapus `catering`, padahal isinya kerja dua hari. Kembalikan branch-nya, dengan semua yang ada di dalamnya",
           goal: [
             "Belum ada branch `catering`",
-            "Branch-nya sudah ada, tapi di commit yang salah. Hapus, dan kali ini tulis nama pendek commit yang benar di belakangnya",
+            "Branch `catering` sudah ada, tapi menunjuk ke commit yang salah",
             "`main` ikut berubah, padahal harus tetap",
-            "`main` milik server berubah, padahal harus tetap. Tekan Mulai dari awal",
+            "`main` di server berubah, padahal harus tetap. Tekan Mulai dari awal",
           ],
           hints: [
-            "Commit-nya masih ada, yang putus-putus di gambar. Kamu cuma butuh nama yang terakhir",
-            "Di buku hariannya, cari baris waktu kamu menyelesaikan halamannya. Nama pendek di depannya itu commit-nya",
-            "git reflog, lalu git branch catering dengan nama pendek commit yang menyelesaikan halamannya",
+            "Commit-nya masih ada, dan di gambar digambar putus-putus. Kamu butuh nama pendek yang terbaru",
+            "Di reflog, cari baris waktu kamu menyelesaikan halaman kateringnya. Baris itu diawali nama commit-nya",
+            "Ketik git reflog, lalu git branch catering dengan nama pendek commit yang menyelesaikan halamannya",
           ],
         },
         {
-          title: "Kelebihan langkah",
+          title: "Kembali setelah reset yang terlalu jauh",
           prompt:
-            "Kamu cuma mau membatalkan commit terakhir, yang isinya satu harga untuk semuanya. Tapi yang terbatalkan tiga. Dua yang lain, tentang alamat dan lowongan, itu bagus. Kembalikan `main` sampai cuma yang buruk itu yang hilang",
+            "Commit terakhirmu membuat satu harga untuk semuanya di menu, dan kamu cuma mau membuang yang itu. Tapi reset-mu membuang tiga commit. Dua yang lain, dengan alamat dan halaman lowongan, sebenarnya bagus. Kembalikan `main` ke posisi yang punya dua commit itu, tapi tanpa yang buruk",
           goal: [
-            "`main` belum punya halaman alamat dan lowongan",
-            "Menu dengan satu harga untuk semuanya ikut kembali",
-            "`main` sudah benar, tapi isi foldermu berbeda",
-            "`main` milik server berubah, padahal harus tetap. Tekan Mulai dari awal",
+            "`main` belum punya alamat dan halaman lowongannya",
+            "Commit dengan satu harga untuk semuanya ikut kembali",
+            "`main` sudah benar, tapi file di foldermu berbeda",
+            "`main` di server berubah, padahal harus tetap. Tekan Mulai dari awal",
           ],
           hints: [
-            "Semua tempat yang pernah kamu datangi ada di buku harian, juga yang di antara commit bagus dan yang buruk",
-            "Baris mana yang bilang kamu baru saja menambahkan halaman lowongan? Di situlah main harus berada, dan git reset juga menerima nama pendek",
-            "git reset --hard dengan nama pendek commit tentang halaman lowongan",
+            "Di reflog ada setiap commit yang pernah kamu datangi, termasuk commit bagus terakhir sebelum yang buruk",
+            "Baris mana yang bilang kamu commit halaman lowongan? Di situlah main harus berada, dan git reset juga menerima nama pendek",
+            "Ketik git reset --hard dengan nama pendek commit tentang halaman lowongan",
           ],
         },
         {
-          title: "Sebelum rebase",
+          title: "Cari baris dari sebelum rebase",
           question:
-            "Kamu me-rebase `cakes`, dan hasilnya kacau. Kamu mau semuanya kembali seperti tepat sebelum itu. `HEAD@{4}` dan yang lain itu juga nama untuk sebuah commit. Kamu kembali ke baris mana?",
+            "Kamu me-rebase `cakes`, dan ada yang salah. Kamu mau branch-nya kembali seperti tepat sebelum rebase. Nama seperti `HEAD@{4}` di reflog juga bisa dipakai sebagai nama commit. Kamu kembali ke yang mana?",
           options: ["Ke HEAD@{0}", "Ke HEAD@{3}", "Ke HEAD@{4}"],
-          why: "Baca dari bawah ke atas, seperti buku harian. Rebase-nya mulai di HEAD@{3}, dan itu sudah ada di `main`. Baris di bawahnya adalah tempat terakhir sebelum itu: kamu baru saja kembali ke branch-mu. `git reset --hard HEAD@{4}` dan seolah tidak terjadi apa-apa",
+          why: "Baris terbaru ada paling atas. Di `HEAD@{3}` tertulis `rebase (start)`, dan di situ kamu sudah berada di commit milik `main`. Baris di bawahnya, `HEAD@{4}`, tepat sebelum itu: kamu baru saja pindah ke `cakes`, dan isinya masih commit lamamu. `git reset --hard HEAD@{4}` mengembalikan branch-nya ke sana. `HEAD@{0}` adalah posisimu sekarang, setelah rebase",
         },
         {
-          title: "Ada di buku harian atau tidak",
-          question: "Ada yang hilang. Bisakah reflog di laptopmu membantu?",
-          groups: ["Bisa membantu", "Tidak ada di situ"],
+          title: "Kapan reflog bisa membantu",
+          question:
+            "Di setiap kejadian ini ada yang hilang. Bisakah reflog di laptopmu membantu mengembalikannya?",
+          groups: ["Bisa membantu", "Tidak membantu"],
           items: [
             {
               text: "Kamu meng-amend sebuah commit dan mau versi lamanya kembali",
-              why: "Commit yang lama cuma tidak punya nama. Baris sebelum amend menuju ke sana",
+              why: "Commit yang lama masih ada, cuma tidak punya branch. Namanya ada di baris sebelum amend",
             },
             {
-              text: "Kamu mengetik `git reset --hard` dengan perubahan sejam yang belum pernah jadi commit",
-              why: "Buku harian itu tentang commit, dan yang sejam itu belum pernah masuk ke mana pun",
+              text: "Kamu mengetik `git reset --hard`, dan kerja sejam yang belum pernah di-commit hilang",
+              why: "Daftarnya cuma berisi commit, dan perubahan ini belum pernah masuk commit",
             },
             {
-              text: "Laptopmu dicuri, dan kamu clone proyeknya di laptop baru",
-              why: "Clone mengambil commit dari server, dan mulai dengan buku harian kosong miliknya sendiri",
+              text: "Laptopmu dicuri bersama commit yang belum di-push, dan kamu clone proyeknya di laptop baru",
+              why: "Clone mengambil commit dari server, dan memulai daftarnya sendiri. Yang cuma ada di laptop lama tidak ada di keduanya",
             },
             {
-              text: "Rebase-nya berantakan, dan semua konfliknya kamu bereskan terbalik",
-              why: "Semua commit dari sebelum rebase masih ada",
+              text: "Rebase-mu berantakan, karena di setiap konflik kamu menyimpan baris yang salah",
+              why: "Rebase membuat salinan, jadi commit-mu dari sebelum rebase masih ada",
             },
             {
-              text: "Kamu membuat commit waktu tidak ada di branch mana pun, lalu kembali ke `main`",
-              why: "Itu sudah jadi commit, jadi tempat kamu berada tercatat",
+              text: "Kamu membuat commit waktu tidak ada di branch mana pun, lalu pindah ke `main`",
+              why: "Kamu sempat berada di commit itu, jadi ada baris dengan namanya",
             },
           ],
-          hint: "Apakah pernah masuk commit, dan di salinan proyek yang ini?",
+          hint: "Apakah pernah masuk ke sebuah commit, dan apakah itu di salinan proyek yang ini?",
         },
       ],
     },
     "checkpoint-intermediate": {
-      title: "Rilis yang bermasalah",
-      summary: "Batalkan tanpa mengacaukan kerjaan teman setim",
+      title: "Membatalkan harga yang salah",
+      summary:
+        "Betulkan situsnya, sementara rekan setimmu punya commit yang sama",
       blocks: [
         {
-          title: "Sabtu pagi",
-          body: "Tadi malam Budi push tiga commit ke `main`: harga baru, teras, dan alamat. Pagi ini harga tea di situs 50, dan pelanggan pergi. Budi ada di kereta, dengan satu commit lagi di laptopnya yang belum dia push. Kamu punya semua yang ada di server. Pemilik mau harga lamanya kembali, sekarang juga.",
+          title: "Apa yang salah tadi malam",
+          body: "Tadi malam Budi push tiga commit ke `main`: harga baru, teras, dan alamat. Harganya salah. Pagi ini harga tea di situs 50, dan pelanggan pergi. Pemilik mau harga lamanya kembali sekarang juga.\n\nBudi ada di kereta. Di laptopnya ada satu commit lagi yang belum dia push. Kamu punya semua yang ada di server.\n\nDi checkpoint ini kamu membatalkan harga yang salah tanpa merusak salinan Budi. Setelah itu kamu menyiapkan harga baru yang bisa dia baca dulu, dan mengembalikan branch yang tidak sengaja kamu hapus. Di akhir, kamu menjelaskan ke pemilik apa yang kamu lakukan.",
         },
         {
-          title: "Harga lama, sekarang juga",
+          title: "Kembalikan harga lama di server",
           prompt:
-            "Batalkan cuma harga barunya, di server. Teras dan alamatnya tidak masalah. Budi akan pull di kereta, dengan commit miliknya itu, dan hasilnya harus harga lama juga",
+            "Batalkan cuma commit dengan harga barunya, di server juga. Teras dan alamatnya harus tetap. Budi akan pull di kereta, sementara dia masih punya commit sendiri, dan setelah itu dia juga harus punya harga lamanya",
           goal: [
             "Menu di `main` milik server belum yang lama: tea 5, coffee 8, juice 6, dan water 2",
             "Teras atau alamatnya ikut hilang dari server",
@@ -1245,52 +1261,52 @@ export const git: LessonTexts["paths"]["git"] = {
             "Pull Budi tidak jalan lagi, atau setelahnya dia belum punya harga lama",
           ],
           hints: [
-            "Orang lain punya commit ini, dan di atasnya ada yang bagus",
-            "Buat kebalikan dari satu commit, dan bawa ke server",
-            "git revert dengan nama pendek commit tentang harga baru, lalu git push",
+            "Budi juga punya commit ini, dan ada dua yang bagus setelah yang salah",
+            "Buat commit yang isinya kebalikan dari yang salah, lalu kirim ke server",
+            "Ketik git revert dengan nama pendek commit tentang harga baru, lalu git push",
           ],
         },
         {
-          title: "Kali ini dilihat dulu",
+          title: "Siapkan harga baru supaya dibaca Budi",
           prompt:
-            "Ternyata harganya memang harus naik sedikit: tea jadi 6. Kali ini Budi membacanya sebelum pelanggan. Taruh di branch bernama `prices`, bawa branch itu ke server, dan biarkan `main`",
+            "Ternyata ada satu harga yang memang harus naik: tea jadi 6. Kali ini Budi membaca perubahannya sebelum pelanggan melihatnya. Buat commit di branch baru bernama `prices`, taruh branch itu di server, dan biarkan `main` seperti sekarang",
           goal: [
-            "Harganya sudah ada di `main` milik server, padahal belum ada yang membacanya. Tekan Mulai dari awal",
+            "Harga barunya sudah ada di `main` di server, padahal Budi belum sempat membacanya. Tekan Mulai dari awal",
             "Belum ada branch `prices` di server",
             "Di server, harga tea di branch `prices` belum 6",
             "Ada hal lain yang ikut berubah, padahal cuma harga tea yang harus berubah",
-            "`main` milikmu sendiri ikut punya harga barunya. Commit-nya sudah ada di branch, jadi kembalikan `main` ke posisi server",
+            "`main` milikmu sendiri ikut punya harga barunya, padahal harus sama dengan posisi server",
           ],
           hints: [
-            "Apa yang lebih dulu, branch atau commit?",
-            "Waktu push pertama, sebutkan tujuan branch barunya",
-            "git switch -c prices, ubah menunya, commit, git push -u origin prices",
+            "Apa yang harus lebih dulu, branch atau commit?",
+            "Push pertama sebuah branch baru harus menyebutkan tujuannya",
+            "Ketik git switch -c prices, ubah menunya, lalu commit. Setelah itu ketik git push -u origin prices",
           ],
         },
         {
-          title: "Karena terburu-buru",
+          title: "Kembalikan branch yang kamu hapus",
           prompt:
-            "Waktu kamu sibuk, kamu menghapus branch `music`, padahal di sana ada acara untuk nanti malam. Kembalikan, dan pindahkan ke atas `main` terbaru dalam garis lurus, supaya Budi bisa membacanya. `main` sendiri tetap di tempatnya",
+            "Karena terburu-buru, kamu menghapus branch `music`, padahal isinya acara untuk nanti malam. Kembalikan branch itu. Lalu taruh setelah commit terbaru di `main`, dalam satu garis lurus, supaya gampang dibaca Budi. `main` sendiri harus tetap di tempatnya",
           goal: [
             "Belum ada branch `music`",
             "Branch `music` tidak punya acara untuk nanti malam",
-            "`music` belum punya yang baru di `main`",
-            "Ada merge di dalamnya, padahal harusnya garis lurus",
+            "`music` belum punya commit terbaru dari `main`",
+            "Ada merge commit di `music`, padahal log-nya harus satu garis lurus",
             "`main` berubah, padahal harus tetap",
-            "`main` milik server berubah, padahal harus tetap. Tekan Mulai dari awal",
+            "`main` di server berubah, padahal harus tetap. Tekan Mulai dari awal",
           ],
           hints: [
-            "Cari dulu commit-nya, lalu kembalikan namanya, lalu pindahkan",
-            "Buku harian punya nama pendek dari commit yang berisi acaranya",
-            "git reflog, git branch music dengan nama itu, git switch music, git rebase main",
+            "Cari dulu commit yang hilang, lalu buat lagi branch-nya di sana, dan setelah itu pindahkan",
+            "Di reflog ada nama pendek commit yang berisi acaranya. Untuk memindahkan branch-nya, kamu harus ada di sana",
+            "Ketik git reflog, dan git branch music dengan nama itu. Lalu ketik git switch music dan git rebase main",
           ],
         },
         {
-          title: "Kenapa masih ada di log",
+          title: "Jelaskan kenapa commit yang salah masih ada",
           question:
             "Pemilik melihat log dan bertanya: kenapa commit dengan harga yang salah masih ada? Tidak bisa langsung dihapus dari server? Jelaskan apa yang kamu lakukan dan kenapa.",
           sample:
-            "Aku membuat commit baru yang melakukan persis kebalikan dari yang salah, jadi situsnya punya harga lama lagi. Commit yang salah masih ada di log, tapi sudah tidak berpengaruh apa-apa. Sebenarnya bisa saja kubuang dari server, tapi Budi sudah punya di laptopnya, dan dia sudah lanjut bekerja setelah itu. Riwayatnya jadi tidak cocok dengan server, dan dengan push berikutnya harga yang salah bisa kembali lagi. Dengan cara ini dia tinggal pull dan mendapat perbaikannya. Dan sebulan lagi kita masih bisa membaca apa yang terjadi.",
+            "Aku membuat commit baru yang melakukan persis kebalikan dari yang salah, jadi situsnya punya harga lama lagi. Commit yang salah masih ada di log, tapi sudah tidak berpengaruh apa-apa. Sebenarnya bisa saja kubuang dari server, tapi Budi sudah punya di laptopnya, dan dia sudah membuat commit lagi setelahnya. Salinannya jadi tidak cocok dengan server, dan dengan push berikutnya harga yang salah bisa kembali lagi. Dengan cara ini dia tinggal pull dan mendapat perbaikannya. Dan sebulan lagi kita masih bisa melihat apa yang terjadi.",
         },
       ],
     },

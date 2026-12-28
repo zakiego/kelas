@@ -128,18 +128,18 @@ console.log(orders.length, orders[0].total)`,
 
 export const intermediate = defineLevel({
   id: "intermediate",
-  goal: "turn messy data from a slow server into what a page needs, also when some of it fails",
+  goal: "load data from a slow server, turn it into what a page needs, and keep going when part of it fails",
   needs: "JavaScript Basic",
   lessons: [
     {
       slug: "function-values",
-      title: "A function is a value",
-      summary: "Hand a function to another function",
+      title: "Functions as values",
+      summary: "Give a function to another function, and let that one call it",
       blocks: [
         {
           kind: "read",
-          title: "A recipe you can hand over",
-          body: "A function is a value, like a number. You can put it in a variable or hand it to another function, the way you give a friend a recipe card. `isAdult` is the card. `isAdult(20)` cooks it right away. `=>` writes a short one: what goes in on the left, what comes back on the right.",
+          title: "You can pass a function to another function",
+          body: "A function is a value, just like a number or a string. So you can keep it in a variable, and you can pass it to another function.\n\n`=>` is a shorter way to write a function, called an arrow function. Left of the arrow are the parameters, and right of it is the value it returns. `(age) => age >= 18` gets an age, and returns `true` or `false`.\n\nIn the code, `isAdult` holds that function. With parentheses, `isAdult(20)` calls it. Without them, `isAdult` is the function itself. So `check(12, isAdult)` passes the function along. Inside `check` its name is `rule`, and `rule(age)` calls it with 12. That way, `check` works with any rule you give it.",
           code: {
             lang: "js",
             src: "const isAdult = (age) => age >= 18\n\nfunction check(age, rule) {\n  return rule(age)\n}\n\nconsole.log(isAdult(20)) // true\nconsole.log(check(12, isAdult)) // false",
@@ -147,9 +147,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "Add the shipping",
+          title: "Write a function that adds shipping",
           prompt:
-            "The page calls `withShipping` with a price, but nobody wrote it yet. Make it: it gives back that price plus 5",
+            "The page calls `withShipping` with a price, but that function doesn't exist yet. Write it, so that it returns the price plus 5 for shipping",
           lang: "js",
           after: "console.log(withShipping(20))",
           solution: "const withShipping = (price) => price + 5",
@@ -162,16 +162,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "It's a small function: one thing goes in, one thing comes back",
-            "isAdult in the reading step has the same shape. Only its name and what's right of the arrow differ",
-            "Put a function in a const called withShipping. It takes price and gives back price + 5",
+            "It's a small function: a price goes in, and another price comes back",
+            "You can write it like isAdult in the reading step. Only the name and the part to the right of the arrow are different",
+            "Make a const called withShipping. Its value is an arrow function that gets price and returns price + 5",
           ],
         },
         {
           kind: "write",
-          title: "Any way they like",
+          title: "Send a message by email or by text",
           prompt:
-            "Some customers want an email, others a text. `notify` gets the message and a way to `send` it. Write its inside, so it works for both ways and for any new one",
+            "Some customers want an email, and others a text message. `notify` gets the `text` to send, and `send`, a function that sends it. Write the inside of `notify`, so that it works for `email`, for `sms` and for any other way the shop adds later",
           lang: "js",
           before:
             "const email = (text) => console.log(`Email: ${text}`)\nconst sms = (text) => console.log(`SMS: ${text}`)\n\nfunction notify(text, send) {",
@@ -188,16 +188,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "notify doesn't know if it holds email or sms, and it doesn't have to",
-            "The second thing that comes in is a function. In the reading step, check calls the rule it was given",
-            "Call send, and give it the text",
+            "notify doesn't have to check whether it got email or sms. Both can be called in the same way",
+            "The second parameter holds a function. In the reading step, check also got a function and called it",
+            "Call send, with the message between its parentheses",
           ],
         },
         {
           kind: "quiz",
-          title: "Too soon",
+          title: "What the save button gets",
           question:
-            "This button should save when someone presses it. What does `onPress` get?",
+            "This button should save when someone presses it. `save` is an arrow function without parameters, and the curly braces are there because it has more than one line. What does `onPress` get here?",
           code: {
             lang: "js",
             src: 'const save = () => {\n  console.log("saving")\n  return "saved"\n}\n\nonPress(save())',
@@ -205,16 +205,16 @@ export const intermediate = defineLevel({
           options: [
             "The function save, to call later",
             'The text "saved", because save already ran',
-            "Nothing until someone presses",
+            "Nothing, until someone presses the button",
           ],
           answer: 1,
-          why: "The parentheses run save on the spot, before anyone presses. Hand over the card itself: onPress(save)",
+          why: 'With the parentheses, `save()` runs right away, before anyone presses the button. `onPress` only gets what it returns: the text "saved". To let the button call it later, pass the function itself, without parentheses: `onPress(save)`',
         },
         {
           kind: "write",
-          title: "Bring your own rule",
+          title: "Find the first big order",
           prompt:
-            "`firstMatch` finds the first order your rule says yes to. Use it to put the first order over 100 in `big`",
+            "`firstMatch` goes through the orders and returns the first one for which `rule` returns true. Use it to put the first order with a `total` over 100 in `big`. An order of exactly 100 doesn't count",
           lang: "js",
           before:
             'function firstMatch(orders, rule) {\n  for (const order of orders) {\n    if (rule(order)) return order\n  }\n}\n\nconst orders = [\n  { name: "Ana", total: 40 },\n  { name: "Budi", total: 120 },\n  { name: "Citra", total: 300 },\n]',
@@ -231,22 +231,22 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "firstMatch does the walking. You only bring the rule",
-            "Look at how firstMatch uses rule: it gives it one order and wants a yes or a no",
-            "Call firstMatch with orders and a function that takes an order and gives back order.total > 100. Keep the answer in big",
+            "The loop is already in firstMatch, so you don't have to write one. You only decide which rule it uses",
+            "Look at how firstMatch uses rule. It calls it with one order, and expects true or false back",
+            "Call firstMatch with orders, and with an arrow function that gets an order and returns order.total > 100. Keep the result in big",
           ],
         },
       ],
     },
     {
       slug: "map",
-      title: "Change every item",
-      summary: "Turn one list into another with map",
+      title: "Change every item with map",
+      summary: "Make a new array with a changed version of every item",
       blocks: [
         {
           kind: "read",
-          title: "One in, one out",
-          body: "You know this loop: start with an empty array, change every item, push the result. `map` is that loop. It's a machine on a belt: each item goes in, your function decides what comes out. You get a new array with as many items, and the old one stays as it was.",
+          title: "map makes a new array from every item",
+          body: "Often you need a changed version of every item in an array, like every price doubled. With a loop you'd start with an empty array and push each result. `map` does that for you. It's a method: a function you call on a value with a dot, like `push`.\n\n`map` calls your function once for every item, and puts what it returns in a new array. That array has as many items as the old one. The old one doesn't change.\n\nIn the code, the function gets 5 and returns 10. Then it gets 10 and returns 20. This arrow function has curly braces, so there's room for more lines, but then you have to write `return` yourself. Without braces, it returns what's right of the arrow.",
           code: {
             lang: "js",
             src: "const prices = [5, 10]\nconst doubled = prices.map((price) => {\n  return price * 2\n})\n\nconsole.log(doubled) // [10,20]\nconsole.log(prices) // [5,10]",
@@ -254,9 +254,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "Only the names",
+          title: "Make a list of names",
           prompt:
-            "The menu on the page needs a list with only the names. Make `names` from `users`",
+            "The menu on a page needs an array with only the names. Make `names` from `users`, with the names in the same order. When there are no users, it's an empty array",
           lang: "js",
           before:
             'const users = [\n  { id: 1, name: "Ana" },\n  { id: 2, name: "Budi" },\n]',
@@ -277,14 +277,14 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "As many names as users. What goes in, and what comes out?",
-            "Your function gets one whole user. It only has to give back one field of it",
-            "Call map on users with a function that takes a user and gives back user.name. Keep it in names",
+            "There are as many names as users. What goes into your function, and what should come back?",
+            "Your function gets one whole user object. It only has to return one field of it",
+            "Call map on users, with a function that gets a user and returns user.name. Keep the result in names",
           ],
         },
         {
           kind: "quiz",
-          title: "Lost on the way",
+          title: "Curly braces after the arrow",
           question: "What does this print?",
           code: {
             lang: "js",
@@ -292,13 +292,13 @@ export const intermediate = defineLevel({
           },
           options: ['["Ana","Budi"]', "[]", "[undefined,undefined]"],
           answer: 2,
-          why: "A { right after => opens the inside of the function, and then nothing comes back without return. map keeps what it gets: undefined, twice",
+          why: "The arrow function has curly braces, but no `return`. So it reads `user.name` and does nothing with it. A function without `return` gives back `undefined`, and `map` puts that in the new array, once for each of the two users",
         },
         {
           kind: "write",
-          title: "Lines for the page",
+          title: "Turn products into lines of text",
           prompt:
-            "Turn every product into the text the page shows, like in the output below. Something with no stock is sold out",
+            "Make `lines` from `products`: an array with one text for each product. Normally that's the name, a colon and the price. When `stock` is 0, it says `sold out` instead of the price",
           lang: "js",
           before:
             'const products = [\n  { name: "Tea", price: 8, stock: 5 },\n  { name: "Cake", price: 15, stock: 0 },\n]',
@@ -316,15 +316,15 @@ export const intermediate = defineLevel({
           ],
           hints: [
             "Every product gives one text, but there are two kinds of text",
-            "Your function can decide like any other. It needs curly braces for that, and then a return on each road",
-            "In map, return the name with sold out when the stock is 0. After that, return the name with the price",
+            "Your function can use an if, like any other function. For that it needs curly braces, and a return for each of the two texts",
+            "Inside map, return the name with sold out when the stock is 0. Below that, return the name with the price",
           ],
         },
         {
           kind: "quiz",
-          title: "It works, but",
+          title: "Print something with map",
           question:
-            "This prints every id, as it should. Why would a teammate still ask for a `for...of` loop here?",
+            "This code prints the id of every order, as it should. Still, a teammate asks you to write it with a `for...of` loop. Why?",
           code: {
             lang: "js",
             src: "orders.map((order) => {\n  console.log(order.id)\n})",
@@ -335,13 +335,13 @@ export const intermediate = defineLevel({
             "console.log doesn't work inside map",
           ],
           answer: 0,
-          why: "map says: I'm making a new list. Here it makes an array full of undefined and throws it away. To only do something for each item, use a loop",
+          why: "`map` always makes a new array. The function returns nothing here, so that array is full of `undefined`, and nobody uses it. It also confuses people, because `map` makes them expect a new list. Use a loop when you only want to do something with each item",
         },
         {
           kind: "write",
-          title: "What the server sent",
+          title: "Join first and last names",
           prompt:
-            "The server keeps first and last names apart, but the page wants one `name`. Make `people`: for every row an object with its `id` and the full `name`",
+            "The server sends `first` and `last` as two fields, but the page wants one `name`. Make `people` from `rows`: for every row a new object with its `id` and the full `name`. The objects in `rows` have to stay as they are",
           lang: "js",
           before:
             'const rows = [\n  { id: 1, first: "Ana", last: "Putri" },\n  { id: 2, first: "Budi", last: "Santoso" },\n]',
@@ -358,22 +358,22 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "One row in, one new object out. The last line checks that the old rows didn't change",
-            "Make a new object for each row, instead of adding a field to the old one. And a { right after => opens the function, not an object, so you need a return in there",
-            "In map, use curly braces and return an object with id: row.id and a name made of row.first and row.last",
+            "For every row, one new object comes back. The last line checks that the old rows didn't get a name",
+            "Return a new object, and don't add a field to the old one. When a { comes right after the arrow, JavaScript reads it as the start of the function, so write return in there",
+            "In map, use curly braces and return an object with id: row.id, and a name made from row.first and row.last",
           ],
         },
       ],
     },
     {
       slug: "filter",
-      title: "Keep some items",
-      summary: "Leave out what doesn't pass a check with filter",
+      title: "Keep some items with filter",
+      summary: "Make a new array with only the items that pass a check",
       blocks: [
         {
           kind: "read",
-          title: "A guard at the gate",
-          body: "`filter` is a guard at a gate. Every item walks up, your function says `true` or `false`, and only a `true` gets into the new array. The items stay the same, there are only fewer of them. When nobody passes you get an empty array, not an error.",
+          title: "filter keeps the items that pass a check",
+          body: "`filter` makes a new array with only some of the items. You give it a function that gets one item and returns `true` or `false`. With `true`, the item goes into the new array. With `false`, it's left out.\n\nIn the code, the function checks every age. 12 gives `false`, 30 gives `true`, 17 gives `false` and 45 gives `true`. So `adults` is [30,45]. The old array doesn't change: `ages` still has 4 items.\n\nThat's different from `map`. With `map` you get as many items as before, and each one can be changed. With `filter` the items stay the same, but there can be fewer. When no item passes, you get an empty array and not an error.",
           code: {
             lang: "js",
             src: "const ages = [12, 30, 17, 45]\nconst adults = ages.filter((age) => age >= 18)\n\nconsole.log(adults) // [30,45]\nconsole.log(ages.length) // 4",
@@ -381,9 +381,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "What you can buy",
+          title: "Only show what's in stock",
           prompt:
-            "The page only shows what's in stock. Make `available` from `products`",
+            "A page should only show products you can still buy. Make `available` from `products`, with every product that has at least one in `stock`",
           lang: "js",
           before:
             'const products = [\n  { name: "Tea", stock: 5 },\n  { name: "Cake", stock: 0 },\n  { name: "Juice", stock: 1 },\n]',
@@ -400,28 +400,29 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Same products, only fewer of them. What's the question at the gate?",
-            "Your function gets one product and has to say true or false about its stock",
-            "Call filter on products, with a function that gives back product.stock > 0. Keep it in available",
+            "You want the same product objects, only fewer of them. For which ones should your function return true?",
+            "Your function gets one product. It has to return true or false, and that depends on the stock",
+            "Call filter on products, with a function that returns product.stock > 0. Keep the result in available",
           ],
         },
         {
           kind: "quiz",
-          title: "The wrong tool",
-          question: "Someone mixed up two methods. What does this print?",
+          title: "The same check with map",
+          question:
+            "Someone wanted the adults, but wrote `map` where they needed `filter`. What does this print?",
           code: {
             lang: "js",
             src: "const ages = [12, 30]\nconsole.log(ages.map((age) => age >= 18))",
           },
           options: ["[30]", "[false,true]", "[12,30]"],
           answer: 1,
-          why: "map keeps whatever your function gives back, so you get the answers. filter uses the answers to pick from the items",
+          why: "`map` puts what your function returns in the new array. Here that's the answer to `age >= 18`: `false` for 12 and `true` for 30. `filter` uses those answers to decide which ages to keep, and would give [30]",
         },
         {
           kind: "write",
-          title: "Out of the cart",
+          title: "Take an item out of the cart",
           prompt:
-            "Ana takes something out of her cart. `gone` is its id. Make `rest`, the cart without it. The old cart stays, so she can undo it",
+            "Ana takes something out of her cart. `gone` is the `id` of that item. Make `rest`, a new array with all the other items. `cart` has to stay the same, so that she can still undo it. When no item has that id, `rest` has everything",
           lang: "js",
           before:
             'const cart = [\n  { id: 1, name: "Tea" },\n  { id: 2, name: "Cake" },\n  { id: 3, name: "Juice" },\n]\nconst gone = 2',
@@ -438,14 +439,14 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Taking one out is the same as keeping all the others",
-            "So the question at the gate is: is this a different item from the one that's gone?",
-            "Filter the cart, and keep an item when item.id !== gone",
+            "Taking one item out is the same as keeping all the others",
+            "So your function has to return true for every item with a different id. You know a sign for not the same",
+            "Filter cart, with a function that returns item.id !== gone",
           ],
         },
         {
           kind: "quiz",
-          title: "Looking for one",
+          title: "Look for one user",
           question: "Exactly one user has id 7. What does this print?",
           code: {
             lang: "js",
@@ -453,13 +454,13 @@ export const intermediate = defineLevel({
           },
           options: ["Ana", "It's an error", "undefined"],
           answer: 2,
-          why: "filter always gives an array, even with one user in it, and an array has no name. For a single item there's find. It takes the same kind of rule and gives back the item itself, or undefined when there's none",
+          why: "`filter` always gives you an array, also when only one user passes. So `found` is an array with Ana's object in it, and an array has no field `name`. When you want one item, use `find`. It gets the same kind of function and returns the first item that passes, or `undefined` when there is none",
         },
         {
           kind: "write",
-          title: "Who gets the news",
+          title: "Collect addresses for a newsletter",
           prompt:
-            "Make `emails`: the addresses of everyone who wants the news and isn't blocked",
+            "Make `emails` from `users`: an array with the `email` of everyone who wants the `news` and isn't `blocked`. When nobody does, it's an empty array",
           lang: "js",
           before:
             'const users = [\n  { email: "ana@mail.com", news: true, blocked: false },\n  { email: "budi@mail.com", news: false, blocked: false },\n  { email: "citra@mail.com", news: true, blocked: true },\n  { email: "dodi@mail.com", news: true, blocked: false },\n]',
@@ -476,22 +477,23 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Two jobs: fewer users first, then something else out of each one",
-            "filter gives back an array, so you can call map right on what it gives you",
-            "Filter with user.news && !user.blocked, then map each user to user.email",
+            "There are two things to do. First keep only some of the users, and then take one field from each of them",
+            "filter returns an array, so you can call map right behind it on the result",
+            "Filter with user.news && !user.blocked, and then map each user to user.email",
           ],
         },
       ],
     },
     {
       slug: "copies",
-      title: "Copies and links",
-      summary: "Two names can point at the same object",
+      title: "Copy objects and arrays",
+      summary:
+        "Find out when two variables share one object, and how to make a real copy",
       blocks: [
         {
           kind: "read",
-          title: "Two notes, one house",
-          body: "The box with a label was a bit too simple. For an object, a variable holds the way to it, like a note with an address. `const b = a` copies the note, not the house. Paint the house by following one note, and whoever follows the other finds it painted too. Numbers and text are simpler: those really get copied.",
+          title: "Two variables can share one object",
+          body: "With numbers and text, `const b = a` copies the value. With objects and arrays it doesn't. There the variable holds a reference, which only says where the object is. `const b = a` copies the reference, so both variables lead to the same object.\n\nIn the code, `a` and `b` are two names for one object. `b.door = \"blue\"` changes that object, so `a.door` is blue too.\n\nIn the drawing, the house is the object, and each note with the address is a variable. Budi copies Ana's note, not the house. When he paints the door, she finds it blue too. After that you'll see a real copy, a second house. `{ ...a }` makes it, and the next reading step explains those dots.",
           figure: "links",
           code: {
             lang: "js",
@@ -528,8 +530,8 @@ export const intermediate = defineLevel({
         },
         {
           kind: "read",
-          title: "Build a second house",
-          body: "Three dots unpack what's in an object or array. Put them in new braces or brackets and you get a second one with the same things in it. Now a change to the copy leaves the first alone. But only the outside is new: an object inside it is still the same one, reached from both.",
+          title: "Three dots make a real copy",
+          body: 'To really copy an object or an array, you use three dots, called spread. They take everything out of it. Put that between new curly braces or square brackets, and you have a new object or array with the same things in it.\n\nIn the code, `{ ...a }` is a new object with the fields of `a`. When `b.door` becomes blue, `a.door` stays yellow. `[...list, "cake"]` is a new array: first everything from `list`, and then cake. `list` itself still has 1 item.\n\nBe careful: only the outer object or array is new. When a field holds another object, the copy gets the reference to it, so both still share that one.',
           code: {
             lang: "js",
             src: 'const a = { door: "yellow" }\nconst b = { ...a }\nb.door = "blue"\nconsole.log(a.door) // yellow\n\nconst list = ["tea"]\nconst longer = [...list, "cake"]\nconsole.log(list.length) // 1',
@@ -537,9 +539,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "Add without touching",
+          title: "Add an item to a new cart",
           prompt:
-            "Write the inside of `addItem`. It gives back a cart with the item at the end, and the cart that came in stays as it was",
+            "`addItem` gets a `cart` and an `item`. Write its inside, so that it returns a cart with everything that was in it, and the new item at the end. The cart that came in has to stay the same",
           lang: "js",
           before: "function addItem(cart, item) {",
           after:
@@ -555,16 +557,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "push would change the cart you were given",
-            "Make a new array first. The reading step does it with the list and the cake",
-            "Return new brackets, with everything from cart unpacked in them and then item",
+            "push isn't right here, because it changes the cart you were given",
+            "Return a new array. The reading step does that when it adds cake",
+            "Return new square brackets. In them, first put everything from cart with three dots, and then item",
           ],
         },
         {
           kind: "write",
-          title: "A price for members",
+          title: "A lower price for members",
           prompt:
-            "Members pay 10 less. Write the inside of `forMembers`: it gives back the same product with the lower price. Everyone else still sees the old price",
+            "Members pay 10 less for a product. Write the inside of `forMembers`, so that it returns a product with the lower `price`. All other fields stay the same. The product that came in keeps its old price, because other customers still pay that",
           lang: "js",
           before: "function forMembers(product) {",
           after:
@@ -581,27 +583,27 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "The last line prints the first product again. What would it show if you changed that one?",
-            "Copy first, then change the copy",
-            "Put { ...product } in a const, take 10 off its price, and return it",
+            "The last line prints the price of the first product again. What would it show if your function changed that object?",
+            "Make a copy of the product first, and then change the copy",
+            "Put { ...product } in a const, make its price 10 lower, and return it",
           ],
         },
         {
           kind: "quiz",
-          title: "Twins",
+          title: "Compare two objects",
           question:
-            "Two objects with the same thing in them. What does this print?",
+            "These two objects have the same field with the same value. What does this print?",
           code: {
             lang: "js",
             src: "const first = { id: 1 }\nconst second = { id: 1 }\nconsole.log(first === second)",
           },
           options: ["false", "true", "It's an error"],
           answer: 0,
-          why: "For objects, === asks if both notes lead to the same house. These are two houses that look alike",
+          why: "With objects, `===` checks if both variables lead to the same object. It doesn't look at the fields. `first` and `second` are two separate objects that only look the same, so the answer is `false`",
         },
         {
           kind: "quiz",
-          title: "The copied order",
+          title: "Copy an order with a list in it",
           question: "What does this print?",
           code: {
             lang: "js",
@@ -609,19 +611,20 @@ export const intermediate = defineLevel({
           },
           options: ["1", "It's an error", "2"],
           answer: 2,
-          why: "The dots built a new order, but copied the note to items. Both orders share one list. To be safe, copy that list too",
+          why: "The three dots make a new order object, but the field `items` holds an array, and only the reference to it is copied. So both orders share one array, and cake is in both. To prevent that, copy the array too: `items: [...order.items]`",
         },
       ],
     },
     {
       slug: "take-apart",
-      title: "Take it apart",
-      summary: "Pick fields out, and change one the safe way",
+      title: "Take fields out of an object",
+      summary:
+        "Put fields in their own variables, and copy an object with one change",
       blocks: [
         {
           kind: "read",
-          title: "Unpack the bag",
-          body: "`order.name`, `order.total`, `order.paid`: the same word again and again. Unpack the bag once instead. Curly braces on the left take fields out by name and put each in its own variable. That also works right where a function takes something in. It's called destructuring.",
+          title: "Destructuring puts fields in variables",
+          body: "When you need `order.name` and `order.total` a few times, it's handy to put them in variables of their own. Destructuring does that in one line. The names of the fields go between curly braces, left of the equals sign, and the object goes to the right.\n\nSo `const { name, total } = order` makes the variable `name` with the value of `order.name`, and `total` with the value of `order.total`. You have to use the names of the fields, but you can pick only the ones you need, in any order. The object itself doesn't change.\n\nIt also works in the parameters of a function. `line` is called with a whole order, and takes `name` and `total` out of it right away.",
           code: {
             lang: "js",
             src: 'const order = { id: 7, name: "Ana", total: 40 }\nconst { name, total } = order\nconsole.log(name, total) // Ana 40\n\nconst line = ({ name, total }) => `${name}: ${total}`\nconsole.log(line(order)) // Ana: 40',
@@ -629,9 +632,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "The label on the box",
+          title: "Get the city and zip code of an address",
           prompt:
-            "The last line prints a shipping label, but it can't find `zip` and `city`. Take them out of the address",
+            "The last line prints a shipping label with `zip` and `city`, but those variables don't exist yet. Make them, with the values of these two fields of `address`",
           lang: "js",
           before:
             'const address = {\n  street: "Jalan Mawar 5",\n  city: "Bogor",\n  zip: "16111",\n}',
@@ -647,15 +650,15 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Two variables are missing, and both are fields of address",
-            "The reading step gets two variables out of an order in one line",
-            "Curly braces with zip and city on the left of the equals sign, address on the right",
+            "Two variables are missing. Both have the same name as a field of address",
+            "In the reading step, one line takes two fields out of an order. You can do the same with an address",
+            "Write const, then zip and city between curly braces, an equals sign, and address",
           ],
         },
         {
           kind: "read",
-          title: "The same, but",
-          body: "To change one field and leave the original alone, unpack the old object into a new one and write the new value after it. When a field is there twice, the last one wins. So the dots go first and your change goes last.",
+          title: "Copy an object and change one field",
+          body: "You often need an object that's almost the same as another one, with only one field changed, while the old object stays as it is. For that you copy it with three dots, and write the changed field behind them.\n\nIn the code, `{ ...user, city: \"Malang\" }` first gets all fields of `user`, so also `city` with the value Bogor. After that comes `city` again, with Malang. When a field is in there twice, the last value counts. So `moved` has the name Ana and the city Malang, and `user` still has Bogor.\n\nThat's why the three dots come first, and your change comes after them.",
           code: {
             lang: "js",
             src: 'const user = { name: "Ana", city: "Bogor" }\nconst moved = { ...user, city: "Malang" }\n\nconsole.log(moved.name, moved.city) // Ana Malang\nconsole.log(user.city) // Bogor',
@@ -663,7 +666,7 @@ export const intermediate = defineLevel({
         },
         {
           kind: "quiz",
-          title: "The other way around",
+          title: "When the three dots come last",
           question: "The order isn't paid yet. What does this print?",
           code: {
             lang: "js",
@@ -671,13 +674,13 @@ export const intermediate = defineLevel({
           },
           options: ["false", "true", "It's an error, paid is there twice"],
           answer: 0,
-          why: "The last one wins, and here that's the old paid from the dots. Unpack first, then write your change",
+          why: "`done` first gets `paid: true`. Then the three dots add all fields of `order`, and `paid: false` is one of them. The last value counts, so `done.paid` is `false`. Put `...order` first, and `paid: true` after it",
         },
         {
           kind: "write",
-          title: "Mark it as paid",
+          title: "Mark an order as paid",
           prompt:
-            "Write the inside of `pay`. It gives back the order with `paid` set to true, and the order that came in stays unpaid",
+            "Write the inside of `pay`. It returns an order with the same fields as the one that came in, but with `paid` set to true. The order that came in has to stay unpaid",
           lang: "js",
           before: "function pay(order) {",
           after:
@@ -693,16 +696,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Two orders come out of this: the old one and a new one that's almost the same",
-            "The reading step moves Ana to another city the same way",
-            "Return new braces: the order unpacked first, then paid: true",
+            "At the end there are two orders: the old one, and a new one that's almost the same",
+            "In the reading step, Ana's object was copied with another city. This is the same, with another field",
+            "Return new curly braces, with the three dots and order first, and then paid: true",
           ],
         },
         {
           kind: "write",
-          title: "One line of the cart",
+          title: "Change the count of one item",
           prompt:
-            "Someone changes how many they want of one item. Write the inside of `setCount`. It gives back a new cart where only the item with that `id` has the new `count`. The old cart and its items stay the same",
+            "Someone changes how many they want of one item. Write the inside of `setCount`. It returns a new cart in which the item with that `id` has the new `count`, and all other items are the same. The old cart and the items in it have to stay as they were",
           lang: "js",
           before: "function setCount(cart, id, count) {",
           after:
@@ -719,22 +722,22 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "As many items come out as went in. Which method does that?",
-            "Most items can go through as they are. For the one with the right id you need an almost equal copy",
-            "In map, return the item when item.id !== id. After that, return the item unpacked in new braces, with count: count at the end",
+            "The new cart has as many items as the old one. Which method gives you that?",
+            "Items with another id can go into the new cart as they are. For the one with the right id, you make a copy with one field changed",
+            "In map, return the item itself when item.id !== id. Below that, return a copy of it with three dots, and with count: count at the end",
           ],
         },
       ],
     },
     {
       slug: "closures",
-      title: "Functions that remember",
-      summary: "A function keeps the variables around it",
+      title: "Closures",
+      summary: "Make functions that remember values between calls",
       blocks: [
         {
           kind: "read",
-          title: "It leaves with a backpack",
-          body: "A function made inside another one can use the variables around it, also after the outer function is done. It leaves with a backpack, and the variables themselves are in it, not copies. Every call of the outer function packs a new one. A function with its backpack is called a closure.",
+          title: "A function keeps the variables around it",
+          body: "A function can use the variables of the place where it was made. When that's inside another function, it keeps those variables, even after the outer function is done. A function with the variables it keeps is called a closure.\n\nIn the code, `makeCounter` makes the variable `count` and returns a function that adds 1 to it. `front` is that function. Each call of `front` uses the same `count`, so the first call gives 1 and the second gives 2.\n\nIn the drawing, `front` is a courier, and his backpack holds what the function keeps. It's the variable itself that's in there, not a copy of its value. And every call of `makeCounter` makes a new `count`, for a new function.",
           figure: "backpack",
           code: {
             lang: "js",
@@ -743,22 +746,22 @@ export const intermediate = defineLevel({
         },
         {
           kind: "quiz",
-          title: "Two doors",
+          title: "Count the visitors at two doors",
           question:
-            "Two doors count their visitors with `makeCounter` from the last step. What does the last line print?",
+            "Two doors count their visitors with `makeCounter` from the reading step. What does the last line print?",
           code: {
             lang: "js",
             src: "const front = makeCounter()\nconst back = makeCounter()\nfront()\nfront()\nconsole.log(back())",
           },
           options: ["1", "3", "0"],
           answer: 0,
-          why: "Each call of makeCounter packs its own count. The front door is at 2, and this is the first visitor at the back",
+          why: "`makeCounter` is called twice, so there are two variables called `count`, one for each function. The two calls of `front` only change its own `count`. `back` is called for the first time here, so it gives 1",
         },
         {
           kind: "write",
-          title: "Set the fee once",
+          title: "Make a function that adds a fee",
           prompt:
-            "`addFee(5)` should give back a function that adds 5 to any price you give it later. Write the inside of `addFee`",
+            "`addFee` gets a `fee` and returns a function. That function gets a price and returns the price plus the fee. So `addFee(5)` gives a function that adds 5 to every price. Write the inside of `addFee`",
           lang: "js",
           before: "function addFee(fee) {",
           after:
@@ -774,29 +777,29 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Nobody knows the price yet when addFee is called. So what can it hand back?",
-            "A function that waits for a price. It can still see fee, because it was made next to it",
-            "Return a function that takes price and gives back price + fee",
+            "When addFee is called, there's no price yet. So it can't return a sum. What can it return?",
+            "It returns a function that has a parameter for the price. That function can still use fee, because it was made inside addFee",
+            "Return an arrow function that gets price and returns price + fee",
           ],
         },
         {
           kind: "quiz",
-          title: "What's in the backpack",
+          title: "The variable changes afterwards",
           question:
-            "The name changes after the function is made. What does this print?",
+            "`name` gets a new value after the function was made. What does this print?",
           code: {
             lang: "js",
             src: 'let name = "Ana"\nconst greet = () => `Hi, ${name}`\nname = "Budi"\nconsole.log(greet())',
           },
           options: ["Hi, Ana", "Hi, Budi", "Hi, undefined"],
           answer: 1,
-          why: "The function keeps the variable itself, not a photo of what was in it. It looks inside when it runs",
+          why: "The function keeps the variable `name`, and not the value it had when the function was made. It reads the variable when it's called. By then `name` is Budi",
         },
         {
           kind: "write",
-          title: "Ticket numbers",
+          title: "Give out ticket numbers",
           prompt:
-            "Every counter in the hall hands out its own numbers. Write the inside of `makeTickets`: it gives back a function, and each call of that gives the next number, starting with `start` itself",
+            "In a big hall, every counter gives its visitors numbers. Write the inside of `makeTickets`. It returns a function that gives the next number each time it's called. The first number is `start` itself, and every counter has its own numbers",
           lang: "js",
           before: "function makeTickets(start) {",
           after:
@@ -813,16 +816,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Something has to be remembered between two calls. Where does that live?",
-            "Next to the function you hand back, not inside it, or it starts over every time. And the first number is start, not start + 1",
-            "Keep the next number in a let before the return. The function you return remembers it in a const, adds 1 to the let, and gives back the const",
+            "Between two calls, the function has to remember which number comes next. Where do you keep that?",
+            "Keep it in a variable outside the function you return, but inside makeTickets. Inside the returned function it would start over at every call. And the first number is start, not start + 1",
+            "Keep the next number in a let. The function you return puts that number in a const, adds 1 to the let, and returns the const",
           ],
         },
         {
           kind: "write",
-          title: "Only once",
+          title: "Run a function only once",
           prompt:
-            "Someone presses Pay twice, and the shop charges them twice. Write the inside of `once`: it gives back a function that runs `action` the first time, and does nothing after that",
+            "Someone presses Pay twice, and the shop takes the money twice. Write the inside of `once`. It gets a function `action`, and returns a function that calls `action` the first time. When that one is called again, nothing happens",
           lang: "js",
           before: "function once(action) {",
           after:
@@ -844,22 +847,22 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "What does the function have to remember to know if this is the first time?",
-            "A let with true or false, next to the function you return. When does it change?",
-            "Start with let done = false. Return a function that checks !done, sets done to true and calls action()",
+            "What does the returned function have to remember, so that it knows if this is the first call?",
+            "Keep true or false in a let outside the function you return. When does it have to change?",
+            "Start with let done = false. Return a function that checks !done, and in that if makes done true and calls action()",
           ],
         },
       ],
     },
     {
       slug: "errors",
-      title: "When it goes wrong",
-      summary: "Stop with throw, handle it with catch",
+      title: "Throw and catch errors",
+      summary: "Stop when something is wrong, and decide what happens then",
       blocks: [
         {
           kind: "read",
-          title: "Pull the emergency brake",
-          body: "`throw` is an emergency brake. The function stops right there, and so does whoever called it, all the way up to a `try`. Its `catch` gets the error, and the code goes on below it. When there's no `try` anywhere, the program stops. `error.message` is the text you gave it.",
+          title: "throw stops the code, and catch handles it",
+          body: "Sometimes a function can't do its job, for example when a customer pays too little. With `throw` you stop it and say why. `new Error(...)` makes an error, and your text goes in its field `message`.\n\n`throw` ends the function right there. The function that called it stops too, and so on, until the code is inside a `try`. Then the code in `catch` runs and gets the error, and the program goes on below it. Without any `try`, the whole program stops.\n\nIn the code, 5 is less than 20, so `change` throws an error and never gets to its `return`. The `console.log` in the `try` prints nothing. Then `catch` prints the message, and after that Next, please is printed.",
           code: {
             lang: "js",
             src: 'function change(price, cash) {\n  if (cash < price) throw new Error("Not enough cash")\n  return cash - price\n}\n\ntry {\n  console.log(change(20, 5))\n} catch (error) {\n  console.log(error.message) // Not enough cash\n}\nconsole.log("Next, please") // Next, please',
@@ -867,7 +870,7 @@ export const intermediate = defineLevel({
         },
         {
           kind: "quiz",
-          title: "What still runs",
+          title: "Which lines still run after a throw",
           question: "Which letters does this print?",
           code: {
             lang: "js",
@@ -875,13 +878,13 @@ export const intermediate = defineLevel({
           },
           options: ["a c", "a b c d", "a c d"],
           answer: 2,
-          why: "After throw, the rest of the try is skipped. catch runs, and then the code goes on as if nothing happened",
+          why: "a is printed first. Then `throw` stops the `try`, so b is skipped. `catch` prints c. The error is handled now, so the program goes on below it and prints d too",
         },
         {
           kind: "write",
-          title: "Nothing to ship",
+          title: "Refuse an empty order",
           prompt:
-            "An order without items can't be shipped. Write the first line of `ship`, so it stops there with the message Empty order",
+            "An order without items can't be shipped. Write the first line of `ship`. When `items` is empty, the function has to stop there with an error that has the message `Empty order`. Any other order is shipped as before",
           lang: "js",
           before: "function ship(order) {",
           after:
@@ -904,16 +907,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Two orders come in. Only one of them is a problem",
-            "The reading step stops when there isn't enough cash. A return isn't enough here, because then the caller thinks it was shipped",
+            "Two orders come in, and only one of them has a problem. How can you see that in its items?",
+            "In the reading step, the function stops when there isn't enough cash. Do that here too. With only a return, the code that called ship would think that the order was sent",
             "If order.items.length is 0, throw a new Error with that message",
           ],
         },
         {
           kind: "write",
-          title: "One bad order",
+          title: "Go on after a bad order",
           prompt:
-            "`lineOf` stops on an order without a total. Print the line of every order. For a bad one print its id and what's wrong, and go on with the next",
+            "`lineOf` makes a line of text for an order, but it throws an error when something is wrong with it. Print the line of every order in `orders`. For an order with an error, print its `id`, a colon and the message of the error, and then go on with the next order",
           lang: "js",
           before:
             'function lineOf(order) {\n  if (order.total === undefined) throw new Error("no total")\n  return `${order.id}: ${order.total}`\n}\n\nconst orders = [{ id: 7, total: 40 }, { id: 8 }, { id: 9, total: 25 }]',
@@ -935,34 +938,35 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "After a catch the code goes on below it. Below it should be the next order",
-            "So is the try around the loop, or inside it?",
-            "Loop over orders. In the loop, try to print lineOf(order), and in the catch print the id and error.message",
+            "After a catch, the program goes on below it. Here it has to go on with the next order",
+            "When an error ends the loop, the other orders are never printed. So does the try go around the loop, or inside it?",
+            "Loop over orders. In the loop, print lineOf(order) inside a try, and in the catch print order.id and error.message",
           ],
         },
         {
           kind: "essay",
-          title: "The quiet shop",
+          title: "Explain what an empty catch does",
           question:
-            "Red errors scared people, so a teammate changed the code to `try { save(order) } catch {}`. The errors are gone. Now customers say their orders never arrived, and nobody at the shop knew. What does that empty catch do, and what would you do with the error instead?",
+            "Customers saw red error messages in a shop, so a teammate changed the code to `try { save(order) } catch {}`. The messages are gone. But now some customers say their order never arrived, and nobody at the shop knew about it. What does that empty `catch` do, and what would you do with the error instead?",
           points: [
             "The empty catch swallows the error: saving still fails, but the code goes on as if it worked and nobody finds out",
             "Do something with the error, like telling the customer it failed, writing it down where the team sees it or trying again, or don't catch it here so someone else can",
           ],
           sample:
-            "The empty catch hides the error but doesn't fix anything. Saving still fails, the code goes on as if it worked, and neither the customer nor the shop hears about it. I'd tell the customer their order wasn't saved so they can try again, and log the error so we can find the cause. If this code can't do anything useful with it, it shouldn't catch it at all.",
+            "The empty catch hides the error, but it doesn't solve anything. Saving still fails, and the code goes on as if it worked. So the customer thinks the order is fine, and the shop doesn't hear about it. I'd tell the customer that the order wasn't saved, so they can try again. I'd also write the error to a log, so we can find the cause. If this code can't do anything useful with the error, it's better not to catch it here at all.",
         },
       ],
     },
     {
       slug: "modules",
-      title: "One job per file",
-      summary: "Share code between files with export and import",
+      title: "Split code into files",
+      summary:
+        "Share functions and values between files with export and import",
       blocks: [
         {
           kind: "read",
-          title: "A counter in front",
-          body: "One long file gets hard to find your way in, so real programs are split up. Each file is a small shop: what's in the back stays there. `export` puts something on the counter, and another file picks it up by name with `import`. `./` means in this same folder.",
+          title: "export and import connect files",
+          body: "In one long file it gets hard to find anything, so programs are split into several files. Such a file is called a module.\n\nWhat you make in a module can only be used in that same file. To use it somewhere else too, you put `export` in front of it, and the other file gets it with `import`.\n\nThe code shows two files. `prices.js` has a `fee`, and a function `withFee` that adds it to a price. Only `withFee` has `export`. `main.js` gets that function with `import`: its name goes between curly braces, and the file comes after `from`. `./` means that the file is in the same folder. After that, `main.js` can call `withFee` like a function of its own.",
           code: {
             lang: "js",
             src: '// prices.js\nconst fee = 5\nexport const withFee = (price) => price + fee\n\n// main.js\nimport { withFee } from "./prices.js"\nconsole.log(withFee(20)) // 25',
@@ -970,9 +974,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "Pick it up",
+          title: "Import a function from another file",
           prompt:
-            "The shop already has a function that writes money the right way. Get it from `money.js`, so the last line works",
+            "`money.js` has a function `format` that writes an amount of money the way this shop does. Get it from that file, so that the last line works",
           lang: "js",
           files: [
             {
@@ -996,16 +1000,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "The function is on the counter of the other file. This file only has to ask for it",
-            "main.js in the reading step has one line for that: which name, and from which file",
-            'import, then format in curly braces, then from "./money.js"',
+            "The function is already exported by the other file. This file only has to import it",
+            "main.js in the reading step has one line for this. It says which name it needs, and from which file",
+            'Write import, then format between curly braces, then from and "./money.js"',
           ],
         },
         {
           kind: "write",
-          title: "Put it on the counter",
+          title: "Export a function for another file",
           prompt:
-            "This time you write the other file. `main.js` asks `offers.js` for `forMembers`, which takes a price and gives back 10 less",
+            "This time you write the other file, `offers.js`. `main.js` imports `forMembers` from it. Write that function: it gets a price and returns a price that's 10 lower",
           lang: "js",
           file: "offers.js",
           files: [
@@ -1018,7 +1022,7 @@ export const intermediate = defineLevel({
           expected: "40",
           needs: {
             match: /\bexport\b/,
-            say: "It works here, but a browser only sees what you put out with export",
+            say: "It works here, but in a browser another file can only import what has export in front of it",
           },
           cases: [
             {
@@ -1033,14 +1037,14 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Write the function first. Can main.js see it now?",
-            "What's in a file stays in that file, until you put it on the counter",
-            "Put export in front of the const, or in front of the function",
+            "Write the function first. Can main.js use it already?",
+            "What you make in a file stays in that file, unless you mark it for other files. In the reading step, prices.js does that with withFee",
+            "Write export in front of the const, or in front of the function",
           ],
         },
         {
           kind: "quiz",
-          title: "In the back",
+          title: "Use a variable from another file",
           question: "What does `main.js` print?",
           code: {
             lang: "js",
@@ -1048,13 +1052,13 @@ export const intermediate = defineLevel({
           },
           options: ["It's an error", "4", "5"],
           answer: 0,
-          why: "left never got an export, so main.js doesn't know that name. sell can still use it, because it was made next to it. Remember the backpack?",
+          why: "`left` has no `export`, so `main.js` doesn't know that name, and the last line stops with an error. `sell` can still change `left`, because the function was made in `stock.js`. It's a closure, so it keeps the variables of its own file",
         },
         {
           kind: "write",
-          title: "From two shops",
+          title: "Print orders with two other files",
           prompt:
-            "Print one line for every order, with the total the way the shop writes money. Everything you need is in the two files",
+            "Print one line for every order: the name, a colon, and the total written with `format`. The orders are in `orders.js`, and `format` is in `money.js`",
           lang: "js",
           files: [
             {
@@ -1082,22 +1086,22 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Two files, so two things to pick up before you can start",
-            "One gives you the list, the other a function for the amount. Then it's a loop you've written before",
-            "Import orders and format, loop over orders, and print the name, a colon and format(order.total)",
+            "You need something from two files, so start with two lines that import",
+            "One file gives you the array with orders, and the other a function for the amounts. After that you need a loop over the orders",
+            "Import orders and format. Loop over orders, and print the name, a colon and format(order.total)",
           ],
         },
       ],
     },
     {
       slug: "promises",
-      title: "Later, not now",
-      summary: "A promise stands in for a value that isn't here yet",
+      title: "Promises",
+      summary: "Work with a value that only arrives later",
       blocks: [
         {
           kind: "read",
-          title: "A ticket at the counter",
-          body: "Asking a server takes time, and your code doesn't stop for it. So `loadOrder(7)` hands you a promise, like the ticket you get when you order food. It isn't the food. You go on, and when it's ready, what you gave to `.then` runs. When it goes wrong, `.catch` runs.",
+          title: "A promise stands for a value that comes later",
+          body: "Asking a server for something takes time, and JavaScript doesn't stop your code for that. `loadOrder(7)` gives you a promise right away: an object that stands for a value that comes later.\n\nWith `.then` you give the promise a function. It runs when the value is there, and gets that value. The function in `.catch` runs when it goes wrong, and gets the error.\n\nIn the code, ask is printed first. While the order is loading, the code goes on to the last line and prints go on. Ana comes last.\n\nIn the drawing, Ana orders food and gets a ticket with a number. The ticket is the promise, and the food is the value. She can do something else until her number comes up.",
           figure: "ticket",
           code: {
             lang: "js",
@@ -1106,7 +1110,7 @@ export const intermediate = defineLevel({
         },
         {
           kind: "quiz",
-          title: "In which order",
+          title: "The order in which lines are printed",
           question: "What does this print, from first to last?",
           code: {
             lang: "js",
@@ -1114,13 +1118,13 @@ export const intermediate = defineLevel({
           },
           options: ["1 2 3", "1 3 2", "2 1 3"],
           answer: 1,
-          why: "Line 2 only asks, and says what to do later. The code goes on to 3 right away, and 2 comes when the order is here",
+          why: "1 is printed first. The next line only starts loading the order, and says what to do when it's there. The code doesn't wait for that, so 3 comes next. When the order has arrived, 2 is printed",
         },
         {
           kind: "write",
-          title: "When it's ready",
+          title: "Print the name on an order",
           prompt:
-            "Print the name on order 7. `loadOrder` takes an id, and gives you a promise for the order. You don't have to open `shop.js` for that. The second it takes goes by at once here",
+            "`loadOrder` gets the id of an order and returns a promise for that order. Print the `name` on order 7. You don't have to open `shop.js` for this. The server needs a second, but in this exercise that second goes by at once",
           lang: "js",
           files: SHOP,
           before: 'import { loadOrder } from "./shop.js"',
@@ -1135,29 +1139,29 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "What you get back right away is only the ticket",
-            "Say what should happen once the order is here. The reading step does that with a function",
-            "Call .then on loadOrder(7), with a function that takes the order and prints order.name",
+            "loadOrder doesn't return the order itself, but a promise. The order comes later",
+            "You have to say what happens when the order is there. In the reading step, a function does that",
+            "Call .then on loadOrder(7), with a function that gets the order and prints order.name",
           ],
         },
         {
           kind: "quiz",
-          title: "Outside, below",
+          title: "Use the value below .then",
           question:
-            "Someone wants to use the name outside of `.then`. What does this print?",
+            "Someone wants to use the name outside of `.then`, so they put it in a variable. What does this print?",
           code: {
             lang: "js",
             src: 'let name = "nobody"\nloadOrder(7).then((order) => {\n  name = order.name\n})\nconsole.log(name)',
           },
           options: ["nobody", "Ana", "undefined"],
           answer: 0,
-          why: "The last line runs before the order is here. Whatever needs the order goes inside .then",
+          why: "The last line runs right away, while the order is still loading. At that moment `name` is still nobody. It becomes Ana later, but by then the line that prints it has already run. So code that needs the order has to go inside `.then`",
         },
         {
           kind: "write",
-          title: "Sorry, no such order",
+          title: "Show a message when loading fails",
           prompt:
-            "Write the inside of `show`. It prints the name on the order. Order 99 doesn't exist, so its promise fails with an error. Then print Sorry and the message, like below",
+            "Write the inside of `show`. It loads the order with this `id` and prints the name on it. When loading fails, like for order 99, which doesn't exist, it prints `Sorry:` and the message of the error",
           lang: "js",
           files: SHOP,
           before:
@@ -1175,22 +1179,22 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Every ticket ends in one of two ways. You need a plan for both",
-            "try and catch around it don't help, because the error comes later. The promise has its own way to say it",
-            "Put .catch right behind .then, in one chain. On a line of its own it doesn't cover what .then gives back. It takes a function that gets the error and prints Sorry: with error.message",
+            "A promise can end in two ways: the order arrives, or there's an error. You need a function for both",
+            "A try and catch around it doesn't help, because the error comes later, when the try is already done. The promise has its own way to give you the error",
+            "Put .catch right behind .then, in one chain, so that it also gets the errors from there. Its function gets the error, and prints Sorry: with error.message",
           ],
         },
       ],
     },
     {
       slug: "await",
-      title: "Wait for it",
-      summary: "Write waiting code from top to bottom",
+      title: "Wait with await",
+      summary: "Write code that waits from top to bottom, without .then",
       blocks: [
         {
           kind: "read",
-          title: "Sit down with your ticket",
-          body: "With a `.then` inside a `.then`, code gets hard to follow. `await` pauses the function until the promise is ready and hands you the value itself. Only this function sits down, the rest of the page goes on. The function has to be marked `async`, and then it always gives back a promise itself. In a module, `await` also works outside of functions.",
+          title: "await pauses a function until the value is there",
+          body: "With `.then` inside `.then`, code gets hard to read. With `await` you write the same thing from top to bottom. `await loadOrder(id)` pauses the function until the promise is ready, and then gives you the value itself. So here, `order` is the order and not a promise.\n\nA function that uses `await` has to be marked with `async`. Such a function always returns a promise itself. In a module, you can also use `await` outside of functions.\n\nOnly this function pauses, and the rest of the program goes on. In the code, `show(7)` starts loading the order. While it waits, the line below it already runs. That's why go on is printed before Ana.",
           code: {
             lang: "js",
             src: 'async function show(id) {\n  const order = await loadOrder(id)\n  console.log(order.name)\n}\n\nshow(7)\nconsole.log("go on")\n\n// Prints go on, then Ana',
@@ -1198,9 +1202,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "First this, then that",
+          title: "Find the email address for an order",
           prompt:
-            "The shop wants to email whoever placed an order. An order only knows its `userId`, and `loadUser` turns that into a user with an `email`. Write the inside of `emailFor`, so it gives back the address",
+            "A shop wants to email the person who placed an order. The order only has a `userId`. `loadUser` gets that id and returns a promise for the user, who has an `email`. Write the inside of `emailFor`: it gets the `id` of an order, and returns the email address",
           lang: "js",
           files: SHOP,
           before:
@@ -1217,14 +1221,14 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "You can't ask for the user before you know whose order it is",
-            "Two questions to the server, one after the other. Each gives a promise, so each needs a wait",
-            "Await loadOrder(id) into order, await loadUser(order.userId) into user, then return user.email",
+            "You can only ask for the user when you know whose order it is. So what do you have to load first?",
+            "You ask the server two things, one after the other. Both give a promise, so you wait for both",
+            "Put await loadOrder(id) in order. Then put await loadUser(order.userId) in user, and return user.email",
           ],
         },
         {
           kind: "quiz",
-          title: "One word short",
+          title: "Load an order without await",
           question: "What does `show(7)` print?",
           code: {
             lang: "js",
@@ -1232,12 +1236,13 @@ export const intermediate = defineLevel({
           },
           options: ["Ana", "It's an error", "undefined"],
           answer: 2,
-          why: "Without await, order is still the ticket, and a ticket has no name. No error, only undefined. When you see that, look for a missing await",
+          why: "Without `await`, `order` is still the promise and not the order. A promise has no field `name`, so you get `undefined`, without an error. When you see undefined where you expect a value from a server, check if you forgot `await`",
         },
         {
           kind: "quiz",
-          title: "What comes back",
-          question: "The order's total is 40. What happens on the last line?",
+          title: "What an async function returns",
+          question:
+            "The total of order 7 is 40. What happens on the last line?",
           code: {
             lang: "js",
             src: "async function totalOf(id) {\n  const order = await loadOrder(id)\n  return order.total\n}\n\nconst total = totalOf(7)\nconsole.log(total === 40)",
@@ -1248,13 +1253,13 @@ export const intermediate = defineLevel({
             "It waits a second, then prints true",
           ],
           answer: 1,
-          why: "An async function always gives back a promise, even when it ends with return order.total. So whoever calls it has to await too",
+          why: "An `async` function always returns a promise, even though it ends with `return order.total`. So `total` is a promise here, and a promise isn't the same as 40. The code that calls `totalOf` has to use `await` too",
         },
         {
           kind: "write",
-          title: "When the wait fails",
+          title: "Handle an order that can't be loaded",
           prompt:
-            "When a promise fails, `await` throws its error. Write the inside of `nameOn`: it gives back the name on the order, or Unknown order when it can't be loaded",
+            "When a promise fails, `await` throws its error. Write the inside of `nameOn`. It returns the name on the order with this `id`, or the text `Unknown order` when that order can't be loaded",
           lang: "js",
           files: SHOP,
           before:
@@ -1274,22 +1279,22 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "The error comes out of the await. You know how to handle an error that's thrown",
-            "Put the waiting inside a try. What does the function give back when it lands in the catch?",
-            'In the try, await loadOrder(id) and return its name. In the catch, return "Unknown order"',
+            "The error is thrown on the line with await. You know how to catch an error that's thrown",
+            "Put the line with await inside a try. What does the function have to return when it ends up in the catch?",
+            'In the try, await loadOrder(id) and return the name of the order. In the catch, return "Unknown order"',
           ],
         },
       ],
     },
     {
       slug: "together",
-      title: "Together, not in a row",
-      summary: "Wait for many things at the same time",
+      title: "Wait for several promises at once",
+      summary: "Load many things at the same time with Promise.all",
       blocks: [
         {
           kind: "read",
-          title: "Three dishes, one wait",
-          body: "Order a dish, wait, order the next one: three dishes of a minute take three minutes. Order all three first and you wait only one. `Promise.all` takes an array of promises and waits for all of them. You get an array of answers, in the order you asked. If one fails, the whole wait fails.",
+          title: "Promise.all waits for many promises at once",
+          body: "When you load two orders one after the other, and each takes a second, you wait two seconds. When you ask for both before you start waiting, the server works on both at the same time. Then you wait about one second.\n\n`Promise.all` gets an array of promises, and returns one promise for all of them. With `await` you get an array with the values, in the same order as the promises. When one of them fails, `Promise.all` fails too, with that error.\n\nIn the second part of the code, `map` calls `loadOrder` for every id. That starts all the loading, and gives an array of promises called `tickets`. Then `await Promise.all(tickets)` waits for all of them together.",
           code: {
             lang: "js",
             src: "// Two seconds\nconst first = await loadOrder(7)\nconst second = await loadOrder(8)\n\n// One second\nconst ids = [7, 8]\nconst tickets = ids.map((id) =>\n  loadOrder(id)\n)\nconst both = await Promise.all(tickets)\nconsole.log(both.length) // 2",
@@ -1297,9 +1302,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "Make it faster",
+          title: "Load three orders in one second",
           prompt:
-            "Every order takes the server a second. Load the orders of all `ids` into `orders`, in that order. The last line says how long it took, and it has to be one second",
+            "Load the orders of all `ids`, and put them in the array `orders`, in the same order as the ids. The server needs a second for each order. `Date.now()` gives the time in milliseconds, so the last line prints how long the loading took. It has to be one second, for any number of ids",
           lang: "js",
           files: SHOP,
           before:
@@ -1318,15 +1323,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Is every order asked for before you wait for the first one? And does it work for any list of ids?",
-            "Ask for all of them first. You have an array of ids and need an array of promises, so which method?",
-            "Give Promise.all the result of ids.map with a function that calls loadOrder(id). Await that, and keep it in orders",
+            "You're only fast enough when every order is asked for before you wait for the first one",
+            "You have an array of ids, and you need an array of promises that's just as long. Which method makes that?",
+            "Call loadOrder(id) for every id with ids.map. Give the result to Promise.all, await that, and keep it in orders",
           ],
         },
         {
           kind: "quiz",
-          title: "Where the time goes",
-          question: "Each order takes one second. How long until this prints?",
+          title: "Two awaits below each other",
+          question:
+            "Each order takes the server one second. How long does it take until the last line prints something?",
           code: {
             lang: "js",
             src: "const a = loadOrder(7)\nconst b = loadOrder(8)\nconst first = await a\nconst second = await b\nconsole.log(first.total + second.total)",
@@ -1337,25 +1343,25 @@ export const intermediate = defineLevel({
             "One second, both were asked for at the start",
           ],
           answer: 2,
-          why: "The call starts the work, await only waits for it. By the time a is ready, b is too. Promise.all is still better, because it also notices right away when one fails",
+          why: "Calling `loadOrder` is what starts the loading, and both calls come before the first `await`. So both orders load during the same second. When `a` is ready, `b` is ready too, and the second `await` hardly has to wait. `Promise.all` is still better, because it also tells you right away when one of them fails",
         },
         {
           kind: "quiz",
-          title: "Not everything can",
-          question: "Which of these has to go one after the other?",
+          title: "When you can't load at the same time",
+          question: "Which of these do you have to load one after the other?",
           options: [
             "The weather and the news for a home page",
             "An order, and then the user whose id is in it",
             "The photos of ten products",
           ],
           answer: 1,
-          why: "You only know the user's id once the order is here. The others don't need each other, so they can start together",
+          why: "You need the id of the user to load them, and that id is in the order. So the order has to be there first. The weather and the news don't need anything from each other, and the ten photos don't either, so those can load at the same time",
         },
         {
           kind: "write",
-          title: "One bad apple",
+          title: "Keep the other orders when one fails",
           prompt:
-            "Order 99 doesn't exist, and now the whole list fails. Write the inside of `loadSafe`: it gives back the order, or `null` when it can't be loaded. `null` means nothing, on purpose",
+            "Order 99 doesn't exist, and because of that `Promise.all` fails for the whole list. Write the inside of `loadSafe`, so that it never fails. It returns the order with this `id`, or `null` when it can't be loaded. `null` is a value that means there's nothing here on purpose",
           lang: "js",
           files: SHOP,
           before:
@@ -1374,41 +1380,41 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Promise.all only fails when one of its promises fails. So make sure none of them does",
-            "A try around the loading, and something else to give back in the catch. The await has to happen inside the try, or the error comes when you've already left it",
+            "Promise.all only fails when one of its promises fails. So make sure that the promise of loadSafe never does",
+            "Catch the error inside loadSafe, and return something else there. The await has to be inside the try, because otherwise the error comes when the function has already left it",
             "In the try, return await loadOrder(id). In the catch, return null",
           ],
         },
         {
           kind: "essay",
-          title: "The slow report",
+          title: "Explain why a page loads slowly",
           question:
-            "A teammate's page loads 20 products in a `for...of` loop with an `await` in it. Each one takes a second, and people leave before the page is done. The products have nothing to do with each other. Why is it so slow, and what would you change?",
+            "A teammate made a page with 20 products. It loads them in a `for...of` loop, with an `await` inside the loop. Each product takes a second, and visitors leave before the page is done. The products have nothing to do with each other. Why is the page so slow, and what would you change?",
           points: [
             "The await in the loop makes each product wait until the one before it is done, so the times add up to about 20 seconds",
             "Start all the loads first and then wait for all of them together, for example with Promise.all, so it takes about as long as the slowest one",
           ],
           sample:
-            "Every await in the loop pauses until that product is here, so the next one isn't even asked for before that. Twenty times a second makes twenty seconds. The products don't need each other, and twenty isn't too many for the server, so I'd ask for all of them at once by mapping them to promises, and wait for them together with Promise.all. Then it takes about as long as the slowest one, around a second.",
+            "The await in the loop waits until a product has arrived, and only then does the loop ask for the next one. So the times add up: 20 products of one second each take 20 seconds. The products don't need anything from each other, so they can load at the same time. I'd use map to call the load function for every product, which gives an array of promises, and wait for all of them with Promise.all. Then it takes about as long as the slowest product, around one second. Twenty requests at once isn't too many for a server.",
         },
       ],
     },
     {
       slug: "checkpoint-intermediate",
       title: "The order report",
-      summary: "Load orders, survive a failed one and report the totals",
+      summary: "Load orders, keep going when one fails, and report the totals",
       checkpoint: true,
       blocks: [
         {
           kind: "read",
-          title: "Monday morning at the kiosk",
-          body: "Ana's kiosk takes orders online now. Every Monday she wants a report of what came in and what it's worth. The server is slow and gives one order at a time. Some orders were canceled and don't count. Now and then one can't be loaded at all, and she wants to see which, not a report that crashes. You'll build it piece by piece.",
+          title: "Ana wants a report every Monday",
+          body: "Ana's kiosk also takes orders online now. Every Monday she wants a report with the orders that came in, and how much each one is worth. Canceled orders don't count.\n\nRight now she looks up every order by hand. The server is slow, and it only gives one order at a time. Sometimes an order can't be loaded at all. Then she wants to see in the report which one it was, and still get all the others.\n\nIn this checkpoint you write that report in five parts. You load one order safely, load all of them at once, and work out the totals. Then you make a filter for big orders, and at the end you print the report.",
         },
         {
           kind: "write",
-          title: "Ask for one order",
+          title: "Load one order without failing",
           prompt:
-            "`loadOrder` gives a promise for one order, and it can fail. Write the inside of `tryLoad`, which never fails: it gives back the order, or an object with the `id` and, as `problem`, the message of the error",
+            "`loadOrder` returns a promise for one order, and that promise can fail. Write the inside of `tryLoad`, so that it never fails. It returns the order. When the order can't be loaded, it returns an object with two fields: the `id`, and `problem` with the message of the error",
           lang: "js",
           files: KIOSK,
           before:
@@ -1428,16 +1434,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "There are two ways this can end, and both have to give something back",
-            "An await that fails throws. Catch it in here, so nobody else has to",
-            "In a try, return await loadOrder(id). In the catch, return an object with id and problem: error.message",
+            "This can end in two ways, and in both of them the function has to return an object",
+            "When a promise fails, the await throws its error. Catch it inside this function",
+            "In a try, return await loadOrder(id). In the catch, return an object with id, and with problem: error.message",
           ],
         },
         {
           kind: "write",
-          title: "Ask for all of them",
+          title: "Load all orders at once",
           prompt:
-            "Every order takes a second, and Ana won't wait a second for each. Write the inside of `loadAll`: it gives back what `tryLoad` gives for every id, in the same order, as fast as it can",
+            "Every order takes a second, and Ana doesn't want to wait a second for each of them. Write the inside of `loadAll`. It gets an array of `ids`, and returns an array with what `tryLoad` gives for each id, in the same order. However many ids there are, it has to take about as long as the slowest one",
           lang: "js",
           files: [{ name: "load.js", src: TRY_LOAD, folded: true }, ...KIOSK],
           before:
@@ -1462,16 +1468,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "The time below has to stay at one second, however many ids there are",
-            "Start them all before you wait for any. You need one promise for each id",
-            "Map ids to tryLoad(id), and return Promise.all of that",
+            "The time that's printed at the end has to stay one second, also with more ids",
+            "Start loading all of them before you wait for one. For that you need an array with a promise for each id",
+            "Map ids to tryLoad(id), and return Promise.all with the result",
           ],
         },
         {
           kind: "write",
-          title: "What counts",
+          title: "Work out the totals",
           prompt:
-            "`main.js` needs `withTotals` from your file. It gives back a new list with only the orders that count, so nothing canceled and nothing with a `problem`. Each one also gets a `total`. The orders that came in stay as they were. `orders.js` shows what they look like",
+            "`main.js` imports `withTotals` from your file. Write it: it gets an array of orders, and returns a new array with only the orders that count. Canceled orders and orders with a `problem` don't count. Every order in the new array also has a `total`. The orders that came in have to stay the same. You can see what they look like in `orders.js`",
           lang: "js",
           file: "report.js",
           files: reportMain(
@@ -1492,16 +1498,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Two jobs: first fewer orders, then something extra on each one",
-            "The last line of main.js checks that the old orders got no total. And can main.js see what's in your file?",
-            "Export withTotals. Filter with !order.canceled && !order.problem, then map each order to a copy with total: totalOf(order.items)",
+            "There are two things to do. First leave out some orders, and then add a field to each one that's left",
+            "The last line of main.js checks that the old orders didn't get a total, so make copies. And what does your file need before main.js can import from it?",
+            "Export withTotals. Filter with !order.canceled && !order.problem, and then map each order to a copy with total: totalOf(order.items)",
           ],
         },
         {
           kind: "write",
-          title: "Only the big ones",
+          title: "Filter orders by amount",
           prompt:
-            "One week Ana wants the orders over 50, the next week over 100. Write `over`, so both lines at the bottom work. An order of exactly that amount isn't over it",
+            "One week Ana wants to see the orders over 50, and the next week the orders over 100. Write the function `over`, so that both lines at the bottom work with `filter`. An order with exactly that total isn't over it",
           lang: "js",
           after:
             'const orders = [\n  { name: "Ana", total: 16 },\n  { name: "Dodi", total: 60 },\n  { name: "Eka", total: 130 },\n]\n\nconsole.log(orders.filter(over(50)).length)\nconsole.log(orders.filter(over(100)).length)',
@@ -1517,16 +1523,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "filter wants a function. So what does over(50) have to give back?",
-            "A rule for one order, that still knows the amount",
-            "over takes an amount and returns a function. That one takes an order and gives back order.total > amount",
+            "filter needs a function. So what does over(50) have to return?",
+            "It returns a function that checks one order, and that function still has to know the amount",
+            "over gets an amount and returns a function. That function gets an order, and returns order.total > amount",
           ],
         },
         {
           kind: "write",
-          title: "The report",
+          title: "Print the report",
           prompt:
-            "`report.js` has your `loadAll` and `withTotals`. Load orders 7, 8, 9 and 10 into `orders`, and print a line with the name and the total for each one that counts. The code below yours prints the ones that failed",
+            "`report.js` has your functions `loadAll` and `withTotals`. Load the orders 7, 8, 9 and 10, and keep all of them in `orders`. Then print one line for each order that counts: the name, a colon and the total. The code below yours uses `orders` to print which ones failed",
           lang: "js",
           files: [{ name: "report.js", src: REPORT, folded: true }, ...KIOSK],
           after:
@@ -1542,9 +1548,9 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Three things in a row: pick up the tools, get the orders, print the lines",
-            "loadAll gives a promise, and you're outside any function here, so you can wait for it. The code below needs the full list, so where does withTotals go?",
-            "Import both, await loadAll([7, 8, 9, 10]) into orders, then loop over withTotals(orders) and print name, a colon and total",
+            "There are three things to do, in this order: import the functions, load the orders, and print the lines",
+            "loadAll returns a promise, and outside of functions you can use await too. The code below yours needs all the orders, so only use withTotals for the lines you print",
+            "Import both functions, and put await loadAll([7, 8, 9, 10]) in orders. Then loop over withTotals(orders), and print the name, a colon and the total",
           ],
         },
       ],
