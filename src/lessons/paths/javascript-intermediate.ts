@@ -759,7 +759,7 @@ export const intermediate = defineLevel({
               line: 4,
               round: 1,
               value: "count",
-              why: "`front` still has the `count` that was made when `makeCounter` ran for it. It was 0, and this line adds 1",
+              why: "`front` still has the `count` that was made when `makeCounter` ran for it. It was 0, and this line makes it one higher",
             },
             {
               line: 4,

@@ -306,7 +306,7 @@ export const intermediate: Pick<
         prompt:
           "`makeCounter` mengembalikan function yang menghitung. `front` dan `back` menghitung pengunjung di dua pintu. Isi nilainya",
         asks: [
-          "`front` masih menyimpan `count` yang dibuat waktu `makeCounter` jalan untuknya. Isinya 0, dan baris ini menambah 1",
+          "`front` masih menyimpan `count` yang dibuat waktu `makeCounter` jalan untuknya. Isinya 0, dan baris ini menaikkannya satu",
           "Ini `front` lagi, jadi `count`-nya sama dengan pemanggilan sebelumnya. Nilainya tetap tersimpan di antara dua pemanggilan",
           "Ini `back`. Untuk `back`, `makeCounter` jalan sekali lagi, jadi dia punya `count` sendiri yang belum pernah ditambah",
           "`c` berisi nilai yang dikembalikan `back`, yaitu `count` milik `back` saja",
