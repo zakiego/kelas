@@ -170,11 +170,13 @@ Status is `live`, `next` (nothing in the way) or `blocked` (needs something from
 | Functions | Name some steps and hand back a result | Write a function that decides |
 | Objects | Facts that belong together get names | Read and change a field, and loop over a list of objects |
 | Combine conditions | `&&`, `\|\|` and `!` join checks | Write one rule with two conditions |
+| Counting loops | `for` with a start, a condition and a step gives you a number every round | Go through a list backwards |
 | Checkpoint: the shop receipt | | Total a cart with a discount rule |
 
 What writing Objects and Combine conditions showed, the agent's picks:
 
 - They sit last, right before the checkpoint, so nothing that was open locks. Combine conditions comes after Objects because its rules read better with fields: `!order.paid && !order.canceled`.
+- Counting loops came later, on 2026-12-29, and sits right before the checkpoint for the same reason. No JavaScript level taught `for (let i = 0; i < n; i++)`, while How LLMs work, Machine learning and Go use it. Those still explain it in a few words, for people who come from Python or did this level before. The checkpoint doesn't need it.
 - `true` and `false` get their names in Combine conditions. Before it, a check only "is true".
 - The checkpoint's cart is a list of objects now, and the discount needs two things to be true. Same number of steps, so whoever passed it still has.
 - TypeScript, JWT and Auth steps don't explain `!`, `!==`, `&&` and `||` in their prompts anymore, and their `needs` line says JavaScript Basic. Their hints still say what the sign does.
