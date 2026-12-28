@@ -598,6 +598,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Making a jar leaves the town on the table, and taking one back leaves the jar full. Nothing in the picture may look like it was moved away.
   - The key stays in jar 2 until the end. What helps is another lock, never a cleaner jar.
   - A fresh reader saw only the pictures and got the idea of all five. After that half a bridge became half a wall of bricks, because nobody could tell what it was, jar 2 got a shelf of its own, and the raccoon holds his magnifier.
+- 2026-12-28, Git scenes for working together: four more in the same workshop, under the same words of Zaki. The rest is the agent's pick, not Zaki's.
+  - The server is a shelf in a tower, and Budi is a hedgehog with a shelf. Everybody's copy is whole, so every shelf has the same jars once they're brought there.
+  - A copy travels and the jar it came from stays. Only a tag ever moves.
+  - A mistake is a town that's knocked over. After a revert the new jar looks like the first one, and the knocked over one is still between them.
+  - What nobody leads to anymore gets dusty, but stays where it was. It's never thrown away in the picture, because that's the idea people miss.
 - 2026-12-28, home follows the goal: a release audit found that someone who picked AI got JavaScript on Home. The rules are the agent's pick.
   - With a goal picked, the next thing is the first level in the goal's order that isn't passed. Home, "You're here" and the finish screens ask the same function in `learner.ts`, so they can't disagree. `pnpm check:home` walks every goal.
   - Someone halfway a level stays in it, also when it isn't part of the goal, because they opened it themselves. Only opening a lesson isn't enough, one step has to be done. After a level outside the goal, its own path goes on first.
