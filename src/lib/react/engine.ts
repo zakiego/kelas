@@ -4,7 +4,7 @@
 // run before is left.
 //
 // The import order matters: React looks for a page as soon as it loads.
-import { host, page, stage } from "./stage"
+import { awayFromBrowser, host, page, stage } from "./stage"
 import * as React from "react"
 import * as jsxRuntime from "react/jsx-runtime"
 import * as compilerRuntime from "react/compiler-runtime"
@@ -78,14 +78,17 @@ export async function mount(
       ? React.createElement(React.StrictMode, null, node)
       : node
   let root: Root
+  let first = ""
   if (html === undefined) {
     root = createRoot(box as unknown as Element, options)
     root.render(strictly(shown))
   } else {
     box.replaceChildren(...readHtml(html, page))
+    first = linesOf(page.body).join(" · ")
     root = hydrateRoot(box as unknown as Element, strictly(shown), options)
   }
-  const app = handle(box, root, strictly)
+  // `first` is what the server's page said, before React joined it.
+  const app = { ...handle(box, root, strictly), first }
   await app.settle()
   app.changes()
   app.draws()
@@ -175,7 +178,10 @@ function handle(
         await settle()
       }
     },
-    // One letter, without waiting for what comes of it.
+    // The same without waiting for what comes of it, for a person who doesn't either.
+    now: {
+      press: (name: string) => clickOn(find(PRESSABLE, name)),
+    },
     letter: (name: string, letter: string) => {
       const node = find(TYPABLE, name)
       node.focus()
@@ -220,6 +226,8 @@ function handle(
     // How many times React went over the page since then.
     draws: () => stage.takeDraws(),
     warnings: () => [...tell.warnings],
+    // Whether the server's page and the first draw said the same.
+    matched: () => !stage.recovered.length && !tell.warnings.length,
     recovered: () => stage.recovered.map((e) => String((e as Error).message)),
   }
   return app
@@ -242,6 +250,23 @@ function sayChange(change: Change) {
       return `${change.name} of ${word(change.node)}`
     case "focus":
       return change.node ? `focus on ${word(change.node)}` : "focus gone"
+  }
+}
+
+// Draws it as HTML, where there's no page and nothing that belongs to a browser.
+export function onServer(shown: React.ReactNode) {
+  const { $server } = self as unknown as { $server?: string }
+  if (!$server) throw new Error("This step has no server")
+  const { renderToString } = (
+    new Function("$modules", $server) as (modules: object) => {
+      renderToString: (node: React.ReactNode) => string
+    }
+  )(MODULES)
+  const back = awayFromBrowser()
+  try {
+    return renderToString(shown)
+  } finally {
+    back()
   }
 }
 

@@ -43,7 +43,7 @@ const leaf = (turn: number, long: number, color: string) =>
   `<g transform="translate(400 420) rotate(${turn})"><path d="M0 0V-${long}" stroke="#3b6b3d" stroke-width="7"/><path d="M0-${long + 130}q-95 60-70 130 20 50 70 30 50 20 70-30 25-70-70-130z" fill="${color}"/><path d="M0-${long + 110}v110M-50-${long + 10}l40 14M50-${long + 10}l-40 14M-52-${long + 45}l42 14M52-${long + 45}l-42 14" stroke="#eaf5e2" stroke-width="8" stroke-linecap="round"/></g>`
 const pot = (color: string) =>
   `<path d="M300 420h200l-26 140H326z" fill="${color}"/><path d="M286 400h228v36H286z" fill="${color}"/><path d="M286 430h228v8H286z" fill="#000" opacity=".15"/>`
-const inside = (plant: string, wall: string, width?: number) =>
+const indoors = (plant: string, wall: string, width?: number) =>
   photo(
     `<rect width="800" height="600" fill="${wall}"/><rect y="530" width="800" height="70" fill="#c79a6b"/>${plant}`,
     width
@@ -69,9 +69,9 @@ export const PICS: Record<string, string> = {
   "pak-tarno.jpg": photo(workshop),
   "wave.svg": drawing(400, 30, "800 60", cloud),
   // Straight from a camera, so far too wide for a page.
-  "monstera.jpg": inside(monstera, "#e9e3f2", 1200),
-  "cactus.jpg": inside(cactus, "#f6e6d8"),
-  "fern.jpg": inside(fern, "#dcebee"),
+  "monstera.jpg": indoors(monstera, "#e9e3f2", 1200),
+  "cactus.jpg": indoors(cactus, "#f6e6d8"),
+  "fern.jpg": indoors(fern, "#dcebee"),
   // Held upright, so it has another shape than the rest.
   "tall-kite.jpg": drawing(
     240,

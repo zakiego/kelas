@@ -60,6 +60,7 @@ export const tracks = [
         parts: [
           { path: "typescript", levels: ["intermediate", "advanced"] },
           { path: "javascript", levels: ["advanced"] },
+          { path: "react", levels: ["advanced"] },
         ],
       },
     ],

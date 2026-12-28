@@ -339,15 +339,15 @@ function SignScene({ at, wide }: SceneProps) {
             {t.short}
           </Label>
         </g>
-        {t.long.map((words, i) => (
-          <g key={words} style={fade(at > 0, i * 90)}>
+        {t.long.map((part, i) => (
+          <g key={part} style={fade(at > 0, i * 90)}>
             <Label
               at={[0, 33 + i * line]}
               size={wide ? 21 : 19}
               // What's below the board lands on the grass and the poles.
               fill={at === 1 && i > 0 ? ink.red : ink.dark}
             >
-              {words}
+              {part}
             </Label>
           </g>
         ))}

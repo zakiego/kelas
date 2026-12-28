@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { advanced } from "./react-advanced"
 import { intermediate } from "./react-intermediate"
 
 export const react: LessonTexts["paths"]["react"] = {
@@ -13,6 +14,10 @@ export const react: LessonTexts["paths"]["react"] = {
     intermediate: {
       goal: "memuat data dan menyusun aplikasi yang tidak pernah menampilkan layar yang basi atau mustahil",
       needs: "React Dasar, JavaScript Menengah",
+    },
+    advanced: {
+      goal: "mencari tahu kenapa sebuah layar lambat, dan memilih perbaikan yang paling murah",
+      needs: "React Menengah",
     },
   },
   lessons: {
@@ -677,5 +682,6 @@ export const react: LessonTexts["paths"]["react"] = {
       ],
     },
     ...intermediate,
+    ...advanced,
   },
 }

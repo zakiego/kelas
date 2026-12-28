@@ -324,10 +324,10 @@ function askPage(frame: HTMLIFrameElement, source: Document): Page {
   // Everything around an element that can be a ring, as [thickness, color].
   const rings = (el: Element): [px: number, color: string][] => {
     const s = style(el)
-    const [, shadow, spread] =
+    const shadow =
       /^((?:rgb|oklch|color|lab|hsl)[^)]*\)|#\w+|\w+)\s+\S+\s+\S+\s+\S+\s+([\d.]+)px(?!.*inset)/.exec(
         s.boxShadow
-      ) ?? []
+      )
     return [
       s.outlineStyle === "auto"
         ? [3, "black"]
@@ -335,7 +335,7 @@ function askPage(frame: HTMLIFrameElement, source: Document): Page {
             s.outlineStyle === "none" ? 0 : parseFloat(s.outlineWidth),
             s.outlineColor,
           ],
-      [shadow ? parseFloat(spread) : 0, shadow ?? "transparent"],
+      shadow ? [parseFloat(shadow[2]), shadow[1]] : [0, "transparent"],
       [
         s.borderTopStyle === "none" ? 0 : parseFloat(s.borderTopWidth),
         s.borderTopColor,
