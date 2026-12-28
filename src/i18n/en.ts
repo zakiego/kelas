@@ -137,6 +137,7 @@ export const en = {
     unchanged: "This is the hash of hello",
     goals: "Go where you want to go",
     end: "Take the first step",
+    licenses: "Licenses",
     madeBy: "Made by Zakiego",
   },
 
