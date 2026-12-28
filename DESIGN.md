@@ -119,6 +119,8 @@ Glossary, the same in every path:
 | pile (a stack), line (a queue) | tumpukan, antrean |
 | recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
 | ring (of a search) | lingkaran |
+| window (over a list) | jendela |
+| stop (on a route) | tujuan |
 
 Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, HTML, CSS, tag, element names, attribute names, placeholder, label (of a field), class, selector, padding, margin, border, flex, layout, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
 
@@ -515,6 +517,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Halfway: credit is coins of 10 in glass jars, so what's missing can be seen. The power fails while two coins are in the air. With a transaction the changes are chalk on a board first, and the jars only change at `COMMIT`. The amounts can be read in the dark, because that's the moment that counts.
   - Facts the drawings must keep: the places on the cards are the places on the shelf, and together the jars always hold 60, except when it goes wrong. The transaction scenes start over from 50 and 10, and the captions say so.
   - A fresh reader saw only the pictures, without captions, and got the idea of both. They asked why the search goes on after the match and why the 50 came back, so the captions answer that now.
+- 2026-12-28, scenes for planning: six more scenes in the ant hill, for Algorithms Advanced. The agent's pick, not Zaki's.
+  - One idea each: a frame that slides over piles, pots that move to a room twice as big, a number that climbs and one that sinks, roads where a crossed out number shows a shorter way, coins next to a table, and three routes for the same seven stops.
+  - Facts the drawings must keep: all of them are worked out by the real algorithm, also the best of the 5,040 routes. The stops are picked so that turning pieces around does not end at the best route. With most maps it does, and then the picture teaches that small changes always get there.
+  - A fresh reader saw only the pictures and got all six. After that the coins leave the table before the second way starts, and "2 leaves" became "2 is taken out", because in a tree it read as two leaves.
 - 2026-12-28, React scenes for Advanced: three more in the same attic, in `studio-speed-scenes.tsx`. The agent's pick, not Zaki's.
   - A draw: the whole table is sketched again on paper, and only the second apple goes on the wall.
   - Typing first: a small sign with the letters, and a big wall of tiles that spells the same word. The duck drops the half te when an a comes, and starts again for tea.
