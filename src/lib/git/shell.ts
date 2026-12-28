@@ -14,7 +14,12 @@ export type Command = {
 }
 export type Unread =
   // Something a real shell can do and this one can't.
-  { is: "sign"; sign: string } | { is: "open"; quote: string }
+  | { is: "sign"; sign: string }
+  // The prompt itself, copied along.
+  | { is: "prompt" }
+  // echo 6>file is something else than echo 6 > file.
+  | { is: "number"; sign: string }
+  | { is: "open"; quote: string }
 
 const ENDS: Record<string, Command["when"]> = {
   "&&": "worked",
@@ -24,6 +29,7 @@ const ENDS: Record<string, Command["when"]> = {
 
 export function readLine(typed: string): Command[] | Unread {
   const [line, ...more] = typed.split("\n")
+  if (/^\s*\$\s/.test(line)) return { is: "prompt" }
   const out: Command[] = []
   let now: Command = { words: [], quoted: [], when: "always" }
   let word: string | undefined
@@ -79,6 +85,8 @@ export function readLine(typed: string): Command[] | Unread {
       next = "given"
       i++
     } else if (c === ">") {
+      if (word !== undefined && !quoted && /^\d+$/.test(word))
+        return { is: "number", sign: `${word}>` }
       close()
       next = two === ">>" ? "add" : "into"
       if (two === ">>") i++
@@ -102,16 +110,72 @@ function endOf(line: string, from: number) {
   return -1
 }
 
-// What * and ? stand for in the name of a file.
-export const pattern = (glob: string, deep = false) =>
-  new RegExp(
-    `^${glob
-      .replace(/[.+^${}()|[\]\\]/g, "\\$&")
-      .replace(/\*\*\//g, "\0")
-      .replace(/\*/g, deep ? ".*" : "[^/]*")
-      .replace(/\?/g, "[^/]")
-      .replace(/\0/g, "(?:.*/)?")}$`
-  )
+type Piece =
+  | { is: "star" | "deep" | "dirs" | "one" }
+  | { is: "set"; of: string; not: boolean }
+
+function piecesOf(glob: string, deep: boolean): Piece[] {
+  const out: Piece[] = []
+  for (let i = 0; i < glob.length; i++) {
+    const c = glob[i]
+    const close = c === "[" ? glob.indexOf("]", i + 2) : -1
+    if (glob.startsWith("**/", i) && (!i || glob[i - 1] === "/")) {
+      out.push({ is: "dirs" })
+      i += 2
+    } else if (c === "*") {
+      const whole = deep || glob[i + 1] === "*"
+      while (glob[i + 1] === "*") i++
+      out.push({ is: whole ? "deep" : "star" })
+    } else if (c === "?") out.push({ is: "one" })
+    else if (close > 0) {
+      const inside = glob.slice(i + 1, close)
+      const not = /^[!^]/.test(inside)
+      const of = inside
+        .slice(not ? 1 : 0)
+        .replace(/(.)-(.)/g, (_, from: string, to: string) => {
+          let all = ""
+          for (let n = from.charCodeAt(0); n <= to.charCodeAt(0); n++)
+            all += String.fromCharCode(n)
+          return all
+        })
+      out.push({ is: "set", of, not })
+      i = close
+    } else {
+      if (c === "\\" && i + 1 < glob.length) i++
+      out.push({ is: "set", of: glob[i], not: false })
+    }
+  }
+  return out
+}
+
+// What *, ? and [] stand for in the name of a file. It keeps every place in the name it
+// could be at, so a long pattern never takes long.
+export function pattern(glob: string, deep = false) {
+  const pieces = piecesOf(glob, deep)
+  return (name: string) => {
+    let places = new Set([0])
+    for (const piece of pieces) {
+      const next = new Set<number>()
+      for (const at of places) {
+        const c = name.at(at)
+        if (piece.is === "one") {
+          if (at < name.length && c !== "/") next.add(at + 1)
+        } else if (piece.is === "set") {
+          if (at < name.length && piece.of.includes(c!) !== piece.not)
+            next.add(at + 1)
+        } else
+          for (let to = at; to <= name.length; to++) {
+            if (next.has(to) && to > at) break
+            if (piece.is !== "dirs" || to === at || name[to - 1] === "/")
+              next.add(to)
+            if (piece.is === "star" && name[to] === "/") break
+          }
+      }
+      places = next
+    }
+    return places.has(name.length)
+  }
+}
 
 // Several commands, one a line, with the lines of a << text kept together. That's how a
 // lesson and a draft have them.
