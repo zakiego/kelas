@@ -284,11 +284,12 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
           {
             title: "Baca suratnya",
             prompt:
-              "Segelnya sudah dicek oleh kode siap pakai. Tulis isi `whoIs`: kembalikan `sub` milik penggunanya, atau `no` kalau suratnya bukan dari situs foto, bukan untuk aplikasi `prints`, atau sudah kedaluwarsa",
+              "Segelnya sudah dicek oleh kode siap pakai. Segel ini jenis lain dari yang dulu: cuma situs foto yang bisa membuatnya, dan semua orang bisa mengeceknya dengan kunci yang tidak rahasia. Tulis isi `whoIs`: kembalikan `sub` milik penggunanya, atau `no` kalau suratnya bukan dari situs foto, bukan untuk aplikasi `prints`, atau sudah kedaluwarsa, yaitu mulai dari detik di `exp`",
             cases: [
               "situs lain yang bilang ini Ana",
               "ini Budi",
               "yang bilang ini Ana situs dengan alamat yang hampir sama",
+              "suratnya habis tepat di detik ini",
             ],
             hints: [
               "Segel yang baik cuma berarti isinya tidak diubah. Masih ada tiga hal lain yang harus benar",
@@ -462,11 +463,12 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
           {
             title: "Ini anggota yang mana",
             prompt:
-              "Segel ID token-nya sudah dicek. Tulis isi `member`: kembalikan nomor kartu anggota pemilik token itu, atau `new member` kalau tidak ada. Kalau token-nya bukan dari `site`, bukan untuk aplikasi `library`, atau sudah kedaluwarsa, kembalikan `stop`. Sebagian anggota masuk lewat situs chat, yang punya callback sendiri",
+              "Segel ID token-nya sudah dicek. Tulis isi `member`: kembalikan nomor kartu anggota pemilik token itu, atau `new member` kalau tidak ada. Kalau token-nya bukan dari `site`, bukan untuk aplikasi `library`, atau sudah sampai di detik `exp`, kembalikan `stop`. Sebagian anggota masuk lewat situs chat, yang punya callback sendiri",
             cases: [
               "token itu dibuat untuk aplikasi kuis",
               "ini Budi, lalu nomor yang sama dari situs lain",
               "token itu dari situs dengan alamat yang hampir sama",
+              "token itu habis tepat di detik ini",
             ],
             hints: [
               "Putuskan dulu apakah token-nya bisa dipercaya. Baru cari anggotanya",

@@ -226,7 +226,7 @@ export const uiSdk = definePath({
             {
               kind: "read",
               title: "The sign on the door",
-              body: "A shop flips its sign between Open and Closed, and you read the sign. A ui-sdk part does the same with attributes like `data-open` or `data-checked`, and your CSS reads them.",
+              body: "A shop flips its sign between Open and Closed, and you read the sign. A ui-sdk part does the same with attributes like `data-open` or `data-checked`, and your CSS reads them. The classes here are from Tailwind, where each one is a line of CSS, and `data-checked:` in front means only then. React writes `className` for `class`.",
               code: {
                 lang: "tsx",
                 src: '<Switch className="bg-gray-300 data-checked:bg-green-600">\n  <SwitchThumb />\n</Switch>',

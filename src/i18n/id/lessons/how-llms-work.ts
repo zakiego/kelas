@@ -86,7 +86,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
         {
           title: "Apa yang muncul setelahnya",
           prompt:
-            "Latih model mungil dengan satu kalimat, dan di sini satu kata dihitung satu token. `i` menghitung slotnya satu per satu, kecuali yang terakhir. Tiap kali slot `i` di `words` isinya `word`, tambahkan kata yang tepat setelahnya ke `{{next_words|next}}`",
+            "Latih model mungil dengan satu kalimat, dan di sini satu kata dihitung satu token. `i` menghitung slotnya satu per satu, kecuali yang terakhir.{{| Baris `for` punya satu bagian untuk masing-masing: `i` mulai dari mana, sampai kapan terus, dan apa yang terjadi dengan `i` setelah satu putaran.}} Tiap kali slot `i` di `words` isinya `word`, tambahkan kata yang tepat setelahnya ke `{{next_words|next}}`",
           cases: ["katanya cat", "teksnya soal teh"],
           hints: [
             "Kebanyakan slot tidak penting. Yang penting yang mana?",

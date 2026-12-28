@@ -25,7 +25,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
       blocks: [
         {
           title: "Angka dan teks",
-          body: "Kode bekerja dengan nilai, seperti kalkulator bekerja dengan angka. Teks ditulis di dalam tanda kutip dan disebut string. `console.log` mencetak sebuah nilai supaya kamu bisa melihatnya.",
+          body: "Kode bekerja dengan nilai, seperti kalkulator bekerja dengan angka. Teks ditulis di dalam tanda kutip dan disebut string. `console.log` mencetak sebuah nilai supaya kamu bisa melihatnya. `*` artinya kali. Yang ada setelah `//` itu catatan untuk orang, dan komputer melewatinya.",
         },
         {
           title: "Biar kode yang berhitung",
@@ -53,7 +53,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
       blocks: [
         {
           title: "Kotak berlabel",
-          body: "Variabel itu kotak yang ditempeli label. Pakai `const` kalau isinya cukup dimasukkan sekali, atau `let` kalau isinya nanti mau kamu ganti.",
+          body: "Variabel itu kotak yang ditempeli label. Pakai `const` kalau isinya cukup dimasukkan sekali, atau `let` kalau isinya nanti mau kamu ganti. Dengan koma, `console.log` mencetak dua nilai bersebelahan.",
         },
         {
           title: "Buat kotaknya",
@@ -129,7 +129,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
       blocks: [
         {
           title: "Kalau ini, lakukan itu",
-          body: "`if` itu seperti pertigaan jalan: kalau syaratnya benar, kode lewat jalan yang satu, kalau tidak, `else` lewat jalan yang lain. `===` mengecek apakah dua nilai sama.",
+          body: "`if` itu seperti pertigaan jalan: kalau syaratnya benar, kode lewat jalan yang satu, kalau tidak, `else` lewat jalan yang lain. `===` mengecek apakah dua nilai sama, `>=` apakah yang pertama sama besar atau lebih besar. Untuk jalan ketiga, taruh `else if (...)` di tengahnya. Kalau yang ikut `if` cuma satu baris, kurung kurawalnya boleh tidak ada.",
         },
         {
           title: "Kadang jalan, kadang tidak",
@@ -167,7 +167,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
       blocks: [
         {
           title: "Rak berisi nilai",
-          body: "Array itu rak dengan slot bernomor, dan slot pertamanya 0, bukan 1. `.push` menaruh item baru di ujung, dan `.length` memberi tahu jumlah itemnya. `const` menyegel nama raknya, bukan isinya, jadi kamu tetap bisa menambah.",
+          body: "Array itu rak dengan slot bernomor. Nomor slot disebut index, dan yang pertama 0, bukan 1. `.push` menaruh item baru di ujung, dan `.length` memberi tahu jumlah itemnya. `const` menyegel nama raknya, bukan isinya, jadi kamu tetap bisa menambah.",
         },
         {
           title: "Cari slotnya",
@@ -248,7 +248,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
       blocks: [
         {
           title: "Resep yang bisa dipakai lagi",
-          body: "Function itu resep: tulis langkahnya sekali, lalu masak dengan bahan yang berbeda-beda. Bahannya disebut parameter, dan `return` menyerahkan masakan jadinya.",
+          body: "Function itu resep: tulis langkahnya sekali, lalu masak dengan bahan yang berbeda-beda. Bahannya disebut parameter, dan `return` menyerahkan masakan jadinya. Resepnya selesai di situ juga: begitu sebuah `return` jalan, baris di bawahnya tidak dijalankan lagi.",
         },
         {
           title: "Serahkan hasilnya",

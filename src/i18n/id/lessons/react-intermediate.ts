@@ -36,7 +36,7 @@ export const intermediate: Pick<
       {
         title: "Catatan yang terbuka",
         prompt:
-          "Dulu halamannya menyimpan salinan catatan yang terbuka di state. Setelah namanya diganti, yang tampil masih nama lama. Sekarang yang disimpan cuma `openId`. Buat `open`, yaitu catatan dengan `id` itu",
+          "Dulu halamannya menyimpan salinan catatan yang terbuka di state. Setelah namanya diganti, yang tampil masih nama lama. Sekarang yang disimpan cuma `openId`. Buat `open`, yaitu catatan dengan `id` itu. `find` mirip filter, tapi cuma mengembalikan item pertama yang kamu jawab ya",
         hints: [
           "Daftarnya punya versi terbaru dari semua catatan. Kamu cuma butuh yang tepat",
           "find mengembalikan item pertama yang kamu jawab ya",

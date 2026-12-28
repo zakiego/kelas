@@ -53,7 +53,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
         {
           title: "Tempat yang aman",
           question:
-            "Sebuah toko bersiap memakai passkey. Pemiliknya bertanya: semua sidik jari itu kita simpan di mana supaya aman?",
+            "Sebuah toko bersiap memakai passkey. Pemiliknya bertanya: hasil scan semua jari itu kita simpan di mana supaya aman?",
           options: [
             "Tidak di mana-mana, toko tidak pernah melihatnya",
             "Di tabel sendiri, di-hash dengan salt",

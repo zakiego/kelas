@@ -491,7 +491,7 @@ export const intermediate = defineLevel({
         {
           kind: "read",
           title: "Two notes, one house",
-          body: "A variable doesn't hold an object. It holds the way to it, like a note with an address. `const b = a` copies the note, not the house. Paint the house by following one note, and whoever follows the other finds it painted too. Numbers and text are simpler: those really get copied.",
+          body: "The box with a label was a bit too simple. For an object, a variable holds the way to it, like a note with an address. `const b = a` copies the note, not the house. Paint the house by following one note, and whoever follows the other finds it painted too. Numbers and text are simpler: those really get copied.",
           figure: "links",
           code: {
             lang: "js",

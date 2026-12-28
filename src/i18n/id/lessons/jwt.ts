@@ -122,8 +122,8 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
       blocks: [
         {
           title: "Cara server memeriksa",
-          body: "Saat token kembali, server menyegel ulang header dan payload dengan secret miliknya. Seperti penjaga gerbang yang memegang satu-satunya cap: dia membuat segel baru dan menaruhnya di sebelah segelmu. Polanya sama, berarti asli. Setelah itu dia mengecek `exp`, yaitu kapan token-nya berhenti berlaku.",
-          code: '{ "name": "Ana", "exp": 1767225600 }\n// exp itu waktu dalam detik. Lewat dari itu, token ditolak',
+          body: "Saat token kembali, server menyegel ulang header dan payload dengan secret miliknya. Seperti penjaga gerbang yang memegang satu-satunya cap: dia membuat segel baru dan menaruhnya di sebelah segelmu. Polanya sama, berarti asli. Setelah itu dia mengecek `exp`, yaitu kapan token-nya berhenti berlaku. Di situs sungguhan, semua ini dikerjakan library.",
+          code: '{ "name": "Ana", "exp": 1767225600 }\n// exp itu waktu dalam detik. Mulai detik itu, token ditolak',
         },
         {
           title: "Membandingkan",
@@ -134,13 +134,16 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
             "Meminta secret baru",
             "Menolak token itu",
           ],
-          why: "Signature yang berbeda artinya token itu sudah diubah atau dipalsukan",
+          why: "Signature yang berbeda artinya token itu sudah diubah atau dipalsukan. Header menyebut cara menyegelnya, tapi server cuma menerima cara yang dia pilih sendiri. Kalau tidak, pemalsu bisa menulis cara yang lebih gampang",
         },
         {
           title: "Masih berlaku?",
           prompt:
-            "Tulis isi `check`. Dia mengembalikan `ok` selama token masih berlaku, dan `expired` kalau waktunya sudah lewat",
-          cases: ["token-nya habis satu detik lagi"],
+            "Tulis isi `check`. Dia mengembalikan `ok` selama token masih berlaku, dan `expired` mulai dari detik yang tertulis di `exp`",
+          cases: [
+            "token-nya habis satu detik lagi",
+            "token-nya habis tepat di detik ini",
+          ],
           hints: [
             "exp itu saat token-nya berhenti berlaku, dan now itu saat ini",
             "Selama token masih berlaku, exp ada di depan now atau di belakangnya?",
@@ -155,7 +158,7 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
             "Semua user",
             "Siapa pun yang membaca token",
           ],
-          why: "Kalau user punya secret-nya, mereka bisa menyegel token palsu sendiri",
+          why: "Kalau user punya secret-nya, mereka bisa menyegel token palsu sendiri. Karena itu secret harus panjang dan acak: dengan satu token saja, secret yang pendek bisa ditebak di rumah",
         },
       ],
     },
@@ -181,7 +184,7 @@ export const jwt: LessonTexts["paths"]["jwt"] = {
         {
           title: "Buka atau tidak",
           prompt:
-            "Pemindai menyegel ulang token itu dan mendapat `seal`. Tulis isi `gate`: kembalikan `fake` kalau signature di token berbeda, `expired` kalau waktunya sudah lewat, dan `come in` untuk sisanya",
+            "Pemindai menyegel ulang token itu dan mendapat `seal`. Tulis isi `gate`: kembalikan `fake` kalau signature di token berbeda, `expired` mulai dari detik di `exp`, dan `come in` untuk sisanya",
           cases: [
             "token palsu yang juga sudah kedaluwarsa",
             "berakhir tepat di detik ini",

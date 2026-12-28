@@ -113,6 +113,9 @@ A checkpoint is one small, real job that needs the level's lessons together. It'
 - Check every claim against the source that decides it: the spec, the RFC, the language's own docs, OWASP or NIST for security, the paper for machine learning. A blog post isn't one.
 - Write the sources in the pull request, one line each, next to the claim.
 - Run every code sample. Numbers in the text come from running it, not from memory.
+- A rule is the same in every path. A token is refused from the second in its `exp` on (RFC 7519, 4.1.4), so every check has a case at that second, and every task says it.
+- One word, one idea. A JWT is sealed (anyone can read it), https is locked (nobody can). When a second path uses a word another way, pick another word.
+- When someone can arrive having seen it already, say so in a few words: "you may know `Map` from hash tables". Never present it as new twice.
 - Leave out what changes every month: prices, model names, version numbers.
 - Never let a small example look like the real thing where that's dangerous. A lesson that hashes a password with SHA-256 has to say real sites don't.
 - When the simple version isn't quite true, say so in a few words: "in this lesson", "most browsers".

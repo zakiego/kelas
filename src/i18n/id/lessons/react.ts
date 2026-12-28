@@ -114,7 +114,7 @@ export const react: LessonTexts["paths"]["react"] = {
         {
           title: "Serahkan",
           prompt:
-            "`Shelf` tahu semua soal `tea`. Kembalikan sebuah `Price` untuknya, supaya harganya benar dan ada tulisannya saat sedang diskon",
+            "`Shelf` tahu semua soal `tea`. Kembalikan sebuah `Price` untuknya, supaya harganya benar dan ada tulisannya saat sedang diskon. Di `Price`, bagian dengan `?` dan `:` itu if pendek: teks pertama kalau `sale` itu true, kalau tidak yang kedua",
           cases: ["tehnya seharga 20 dan tidak diskon"],
           hints: [
             "Price cuma tahu apa yang kamu serahkan, dan dia punya nama sendiri untuk dua hal itu",
@@ -252,7 +252,7 @@ export const react: LessonTexts["paths"]["react"] = {
       blocks: [
         {
           title: "Buku catatan tiap component",
-          body: "Tiap kali React menggambar ulang layar, dia memanggil function-mu lagi, dan variabel di dalamnya mulai dari awal. Untuk mengingat sesuatu, component butuh state: satu halaman di buku catatan yang disimpan React. `useState(0)` memberimu yang tertulis di sana sekarang, dan sebuah function untuk menulis yang baru. Menulis berarti meminta gambar baru, dan gambar itu membaca halaman barunya.",
+          body: "Tiap kali React menggambar ulang layar (di dokumentasinya: render), dia memanggil function-mu lagi, dan variabel di dalamnya mulai dari awal. Untuk mengingat sesuatu, component butuh state: satu halaman di buku catatan yang disimpan React. `useState(0)` memberimu yang tertulis di sana sekarang, dan sebuah function untuk menulis yang baru. Menulis berarti meminta gambar baru, dan gambar itu membaca halaman barunya.",
         },
         {
           title: "Angka yang tidak bergerak",
@@ -374,7 +374,7 @@ export const react: LessonTexts["paths"]["react"] = {
         {
           title: "A sampai Z",
           question:
-            "Tombol ini harusnya mengurutkan nama-nama. Di layar tidak terjadi apa-apa. Kenapa?",
+            "`sort` mengurutkan sebuah daftar. Tombol ini harusnya melakukan itu dengan nama-nama. Di layar tidak terjadi apa-apa. Kenapa?",
           options: [
             "sort butuh function yang membandingkan dua nama",
             "setNames harus dipanggil sebelum sort",

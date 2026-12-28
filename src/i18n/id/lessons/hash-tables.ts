@@ -49,7 +49,7 @@ export const hashTables: LessonTexts["paths"]["hash-tables"] = {
         {
           title: "Ubah huruf jadi angka",
           prompt:
-            "Semua key ada di bucket 0 karena `sum` tidak pernah bertambah. Tambahkan angka tiap huruf di `key` ke situ. `charCodeAt(0)` memberi angka dari sebuah huruf",
+            "Ini hash kecil dari Cara kerja hashing, sekarang di dalam sebuah table. Semua key ada di bucket 0 karena `sum` tidak pernah bertambah. Tambahkan angka tiap huruf di `key` ke situ. `charCodeAt(0)` memberi angka dari sebuah huruf",
           cases: ["key-nya dog", "bucket-nya ada 1000"],
           hints: [
             "Jumlah huruf di sebuah key bisa berapa saja, jadi kamu harus mendatanginya satu per satu",

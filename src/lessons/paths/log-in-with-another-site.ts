@@ -394,7 +394,7 @@ export const logInWithAnotherSite = definePath({
               kind: "write",
               title: "Read the letter",
               prompt:
-                "Ready-made code already checked the seal. Write the inside of `whoIs`: it gives back the user's `sub`, or `no` when the letter isn't from the photo site, isn't for the app `prints`, or has run out",
+                "Ready-made code already checked the seal. It's another kind than before: only the photo site can make this one, and everybody can check it with a key that isn't secret. Write the inside of `whoIs`: it gives back the user's `sub`, or `no` when the letter isn't from the photo site, isn't for the app `prints`, or has run out, which starts at the second in `exp`",
               lang: "js",
               before:
                 'const site = "https://photos.example"\n\nfunction whoIs(token, now) {',
@@ -420,6 +420,12 @@ export const logInWithAnotherSite = definePath({
                   when: "a site with almost the same address says it's Ana",
                   after:
                     '}\n\nconst other = { iss: "https://photos.example.evil.example", aud: "prints", sub: "u_2482", exp: 1900 }\nconsole.log(whoIs(other, 1000))',
+                  expected: "no",
+                },
+                {
+                  when: "the letter runs out this very second",
+                  after:
+                    '}\n\nconst late = { iss: site, aud: "prints", sub: "u_2482", exp: 1900 }\nconsole.log(whoIs(late, 1900))',
                   expected: "no",
                 },
               ],
@@ -664,7 +670,7 @@ export const logInWithAnotherSite = definePath({
               kind: "write",
               title: "Which member is it",
               prompt:
-                "The seal of the ID token is checked already. Write the inside of `member`: give back the card number of the member it belongs to, or `new member` when there's nobody. When the token isn't from `site`, isn't for the app `library`, or ran out, give back `stop`. Some members came in through a chat site, which has a callback of its own",
+                "The seal of the ID token is checked already. Write the inside of `member`: give back the card number of the member it belongs to, or `new member` when there's nobody. When the token isn't from `site`, isn't for the app `library`, or has reached the second in `exp`, give back `stop`. Some members came in through a chat site, which has a callback of its own",
               lang: "js",
               before:
                 'const site = "https://photos.example"\nconst members = [\n  { card: 40, iss: "https://chat.example", sub: "u_2482" },\n  { card: 17, iss: site, sub: "u_2482" },\n  { card: 32, iss: site, sub: "u_7710" },\n]\n\nfunction member(token, now) {',
@@ -690,6 +696,12 @@ export const logInWithAnotherSite = definePath({
                   when: "the token is from a site with almost the same address",
                   after:
                     '}\n\nconst other = { iss: "https://photos.example.evil.example", aud: "library", sub: "u_2482", exp: 900 }\nconsole.log(member(other, 100))',
+                  expected: "stop",
+                },
+                {
+                  when: "the token runs out this very second",
+                  after:
+                    '}\n\nconst late = { iss: site, aud: "library", sub: "u_2482", exp: 900 }\nconsole.log(member(late, 900))',
                   expected: "stop",
                 },
               ],

@@ -377,7 +377,7 @@ export const intermediate: Pick<
       {
         title: "Formulir di atas meja",
         body: "Model cuma bisa menulis. Dia tidak bisa melihat kalendermu atau membatalkan reservasi. Jadi bersama tiap pertanyaan, kamu kirim juga daftar alat (di kode: `tools`) dan gunanya masing-masing. Lalu dia bisa menjawab dengan formulir: alat ini, dengan isian ini. Yang sungguhan bisa mengirim beberapa sekaligus, di sini satu. Kodemu memeriksanya, menjalankan isinya, dan menaruh hasilnya di meja. Setelah itu modelnya lanjut.",
-        code: '// 2 untuk hari Jumat, selain itu 0\nconst tools = {\n  freeRooms: ({ day }) => (day === "Friday" ? 2 : 0),\n}\n// yang ditulis model di formulirnya\nconst call = { name: "freeRooms", input: { day: "Friday" } }\n\n// kurung siku mencari field dengan nama yang ada di variabel\nconst tool = tools[call.name]\nconsole.log(tool(call.input)) // 2',
+        code: '// if pendek: 2 untuk hari Jumat, selain itu 0\nconst tools = {\n  freeRooms: ({ day }) => (day === "Friday" ? 2 : 0),\n}\n// yang ditulis model di formulirnya\nconst call = { name: "freeRooms", input: { day: "Friday" } }\n\n// kurung siku mencari field dengan nama yang ada di variabel\nconst tool = tools[call.name]\nconsole.log(tool(call.input)) // 2',
       },
       {
         title: "Jalankan isi formulirnya",
