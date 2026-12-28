@@ -117,6 +117,8 @@ Glossary, the same in every path:
 | pile (a stack), line (a queue) | tumpukan, antrean |
 | recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
 | ring (of a search) | lingkaran |
+| window (over a list) | jendela |
+| stop (on a route) | tujuan |
 | clerk, capsule, tube (of the post room) | petugas, kapsul, tabung |
 | get around (a check) | mengakali, never melewati: that's also to pass through |
 | stranger (someone unknown) | orang tak dikenal, never orang asing: that's a foreigner |
@@ -516,6 +518,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Halfway: credit is coins of 10 in glass jars, so what's missing can be seen. The power fails while two coins are in the air. With a transaction the changes are chalk on a board first, and the jars only change at `COMMIT`. The amounts can be read in the dark, because that's the moment that counts.
   - Facts the drawings must keep: the places on the cards are the places on the shelf, and together the jars always hold 60, except when it goes wrong. The transaction scenes start over from 50 and 10, and the captions say so.
   - A fresh reader saw only the pictures, without captions, and got the idea of both. They asked why the search goes on after the match and why the 50 came back, so the captions answer that now.
+- 2026-12-28, scenes for planning: six more scenes in the ant hill, for Algorithms Advanced. The agent's pick, not Zaki's.
+  - One idea each: a frame that slides over piles, pots that move to a room twice as big, a number that climbs and one that sinks, roads where a crossed out number shows a shorter way, coins next to a table, and three routes for the same seven stops.
+  - Facts the drawings must keep: all of them are worked out by the real algorithm, also the best of the 5,040 routes. The stops are picked so that turning pieces around does not end at the best route. With most maps it does, and then the picture teaches that small changes always get there.
+  - A fresh reader saw only the pictures and got all six. After that the coins leave the table before the second way starts, and "2 leaves" became "2 is taken out", because in a tree it read as two leaves.
 - 2026-12-28, API scenes: four drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is a post room inside a coral reef, in `reef-world.tsx`. The path itself is amber (hue 70), because SQL already has coral. The server is an octopus with a clerk's cap, at the end of a glass tube. Requests and answers travel in a brass capsule, so the clerk only knows what's in it and never sees who sent it. That's the idea people miss most.
   - Customers are fish: Ana is blue and Budi is green, like their browsers in the web scenes. The grey pike is whoever doesn't use the form. He isn't a hacker with tools, he just puts a capsule in the open end of the tube.
