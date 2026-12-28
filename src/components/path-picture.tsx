@@ -856,7 +856,7 @@ const ART: Record<Slug, Art> = {
 
   // A page in a wall of bricks. One brick is missing, and something looks through it.
   "web-attacks": {
-    hue: 5,
+    hue: 97,
     scene: (
       <>
         {[0, 1, 2, 3, 4].map((row) =>

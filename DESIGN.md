@@ -603,7 +603,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A dotted arrow shows which way something went in a still picture. It has a dark edge, so it can be seen on the sky and on the wall of a booth.
   - A fresh reader saw only the pictures, without captions, and got the idea of all five. After that the dotted arrows came, the sign says "each minute", the slips got bigger, the penguin stands at the board when it changes, and a dashed line shows where Siti was.
 - 2026-12-28, Web attacks scenes: three drawn scenes in the auth world, in `attack-scenes.tsx`, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
-  - The place is a cat shelter. The attacker is the same as in the auth scenes and is called Zed here, so the lessons can talk about him. The bad script is still the burglar. The path's own hue is 5, a red nobody else has.
+  - The place is a cat shelter. The attacker is the same as in the auth scenes and is called Zed here, so the lessons can talk about him. The bad script is still the burglar. The path's own hue is 97, the yellow green of a warning sign.
   - Note: what a visitor writes is red and slanted, so we see where it starts. The helper doesn't, and that's the point. In the end everything Zed wrote sits in one box, and the helper only wonders who's called that.
   - Guest book: the burglar stays in the book, also in the last picture. Escaping happens on the way into the page, never in what's saved.
   - Curtain: it only hangs there for Zed. In the end it's gone, because the clerk at the door is what stops him.
