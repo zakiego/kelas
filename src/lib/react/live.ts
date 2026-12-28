@@ -3,7 +3,7 @@
 // come back as one. So the learner's code never gets near the app.
 import { host, page, stage } from "./stage"
 import {
-  clickOn,
+  pressOn,
   PageElement,
   PageEvent,
   PageField,
@@ -125,7 +125,7 @@ export function live(tell: (changes: LiveChange[]) => void) {
     const node = nodes.get(event.id)
     if (!(node instanceof PageElement) || !node.isConnected) return
     const { type, key, shiftKey } = event
-    if (type === "click") clickOn(node)
+    if (type === "click") pressOn(node)
     else if (type === "focus") node.focus()
     else if (type === "blur") node.blur()
     else if (type === "submit") node.requestSubmit()

@@ -1,6 +1,6 @@
 import { lex } from "./code-tokens"
 import { fail, FAIL_RUNTIME, faultOf } from "./fault"
-import { runReact } from "./react-runner"
+import { runReact, type Needs } from "./react-runner"
 import {
   importsOf,
   loadSucrase,
@@ -56,11 +56,16 @@ function checkTags(src: string) {
 type Program = {
   // The given code and the learner's, together.
   src: string
-  block: Pick<WriteBlock, "app" | "sim" | "loose" | "ssr">
+  block: Pick<WriteBlock, "lang" | "app" | "uses" | "sim" | "loose" | "ssr">
   // The other files of the step.
   files: Files
   web?: string
 }
+
+export const needsOf = ({ lang, ssr }: Program["block"]): Needs => ({
+  server: ssr !== undefined,
+  ui: lang === "tsx",
+})
 
 // The files as the worker takes them. Shows the component of the step, and `sim` is the
 // step's own JavaScript that uses it. A mistake in the code comes back as a fault.
@@ -69,14 +74,15 @@ export async function readyReact(
   sim = ""
 ) {
   const { transform } = await loadSucrase()
+  const { app, uses = "", lang, loose, ssr } = block
+  const typed = lang === "tsx" ? (["typescript"] as const) : []
   const change = (text: string) =>
     transform(text, {
-      transforms: ["jsx", "imports"],
+      transforms: [...typed, "jsx", "imports"],
       jsxRuntime: "automatic",
       production: true,
       disableESTransforms: true,
     }).code
-  const { app, loose, ssr } = block
   const on = (html = "undefined") =>
     `\nconst app = await $mount(${app}, ${!loose}, ${html})`
   // With `ssr` a server draws it first, and then the browser joins.
@@ -99,9 +105,9 @@ export async function readyReact(
         FAIL_RUNTIME,
         // The same small web that http steps have, so `fetch` gets an answer.
         web === undefined ? "" : `${WEB_RUNTIME}\n${web}`,
-        change([src + show, sim].join("\n")),
+        change([src, uses + show, sim].join("\n")),
       ].join("\n"),
-      imports: importsOf(src),
+      imports: importsOf(`${src}\n${uses}`),
     }
   } catch (err) {
     return { error: faultOf(err) }
@@ -120,7 +126,7 @@ export async function runComponent(
     made.files,
     made.main,
     limit,
-    program.block.ssr !== undefined
+    needsOf(program.block)
   )
   if (res.error && "text" in res.error)
     res.error.text = ownNames(res.error.text)
