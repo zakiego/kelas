@@ -375,5 +375,14 @@
   "web-attacks/follow-the-text": 5,
   "web-attacks/into-the-database": 6,
   "web-attacks/into-the-page": 6,
-  "web-attacks/text-that-orders": 5
+  "web-attacks/text-that-orders": 5,
+  "git/another-copy": 6,
+  "git/look-then-join": 4,
+  "git/ask-first": 5,
+  "git/undo-for-everybody": 5,
+  "git/fix-the-last-one": 4,
+  "git/move-your-line": 4,
+  "git/push-over": 6,
+  "git/hard-to-lose": 5,
+  "git/checkpoint-intermediate": 5
 }
