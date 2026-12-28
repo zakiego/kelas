@@ -566,6 +566,7 @@ export const ui: Ui = {
       `"${line}" tidak bisa jadi baris pertama. Request diawali seperti GET /menu, jawaban seperti HTTP/1.1 200 OK`,
     noRequest: () => "Request-nya belum ada. Awalnya seperti GET /menu",
     noAnswer: () => "Jawabannya belum ada. Awalnya seperti HTTP/1.1 200 OK",
+    noHtml: () => "Belum ada HTML yang bisa dilihat. Sudah mengembalikan teks?",
     noResponse: (name: string) =>
       `${name} tidak mengembalikan Response, jadi tidak ada yang bisa dikirim`,
     methodCase: (method) =>
