@@ -1714,6 +1714,48 @@ export function PathPicture({
   )
 }
 
+// The path's mark on the step of the staircase its level is, the same three steps as in
+// `LevelMark`.
+export function LevelPicture({
+  slug,
+  step,
+  className,
+}: {
+  slug: string
+  step: number
+  className?: string
+}) {
+  return (
+    <svg
+      viewBox="0 0 240 180"
+      aria-hidden="true"
+      style={pathHue(slug)}
+      className={cn("path-art select-none", className)}
+    >
+      {[0, 1, 2].map((i) => (
+        <rect
+          key={i}
+          x={i * 82}
+          y={140 - i * 36}
+          width={76}
+          height={40 + i * 36}
+          rx={12}
+          className={i <= step ? mid : soft}
+        />
+      ))}
+      <svg
+        x={step * 82 + 10}
+        y={140 - step * 36 - 62}
+        width={56}
+        height={56}
+        viewBox="0 0 48 48"
+      >
+        {artOf(slug).mark}
+      </svg>
+    </svg>
+  )
+}
+
 export function PathMark({
   slug,
   className,

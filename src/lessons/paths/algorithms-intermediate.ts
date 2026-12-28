@@ -67,18 +67,18 @@ const DISTANCE = `function distance(start, goal) {
 
 export const intermediate = defineLevel({
   id: "intermediate",
-  goal: "solve a problem by picking the right shape for the data",
+  goal: "pick a stack, a queue, a Map, a tree or a graph for a problem, and search it in few steps",
   needs: "Algorithms Basic",
   lessons: [
     {
       slug: "last-in-first-out",
-      title: "Last in, first out",
-      summary: "Take back the last thing first, with a stack",
+      title: "Stacks",
+      summary: "Keep things in a pile where the newest one comes out first",
       blocks: [
         {
           kind: "read",
-          title: "A pile of plates",
-          body: "Undo takes back the last thing you did. So an editor keeps your changes like a pile of plates: a new one goes on top, and only the top one comes off. That's a stack. An array can already do it: `push` puts something on top, `pop` takes it off and hands it to you. Both take one step, however high the pile is.",
+          title: "A stack gives back the newest item first",
+          body: "A stack is a list where you only add and remove at one end, called the top. So the item you added last is the first one to come out. People call this last in, first out. It works like a pile of plates: a new plate goes on top, and you take plates from the top too.\n\nIn JavaScript an array can be a stack, with its end as the top. `push` adds an item there. `pop` removes the last item and gives it back to you. Each takes one step, however long the array is.\n\nThe code below is the undo of a text editor, with every change on a stack. The last change was the photo, so `pop` gives that back, and the two older changes stay.",
           code: {
             lang: "js",
             src: 'const pile = ["type hello", "make it bold"]\npile.push("paste a photo")\n\nconsole.log(pile.pop()) // paste a photo\nconsole.log(pile) // ["type hello","make it bold"]',
@@ -86,9 +86,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "Undo",
+          title: "Undo the last change",
           prompt:
-            "Before every change, the editor pushes the old text onto `history`. Write the inside of `undo`: it takes the last text off and gives it back. When there's nothing left to undo, it gives back `text` as it is",
+            "`history` is a stack with the older versions of a text. Before every change, the editor pushes the text as it was. Write the inside of `undo`: take the newest version off the stack and return it. When there's nothing left to undo, return `text` as it is",
           lang: "js",
           before: "function undo(text, history) {",
           after:
@@ -110,31 +110,55 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "There are two situations: something is on the pile, or nothing is",
-            "Look before you take: how long is history? And pop gives you what it took off",
+            "There are two situations: the stack still has a version in it, or it's empty",
+            "Check first if the stack is empty, by looking at how long history is. If it isn't, use the method that takes the last item off and gives it back",
             "If history.length is 0, return text. After that, return history.pop()",
           ],
         },
         {
-          kind: "quiz",
-          title: "Back and on",
-          question:
-            "Your browser keeps the pages behind you on a pile. You go from home to shoes to cart. You press back once, open sale, and press back again. Where are you?",
-          options: ["Cart", "Shoes", "Home"],
-          answer: 1,
-          why: "At cart, the pile is home and then shoes. Back takes shoes off and shows it. Opening sale puts shoes on again, so back brings you there",
+          kind: "trace",
+          title: "The back button is a stack",
+          prompt:
+            "A browser keeps the pages behind you in the array `back`. You open three pages, press Back, open one more and press Back again. Fill in the values",
+          code: {
+            lang: "js",
+            src: 'const back = []\nlet page = "home"\nback.push(page)\npage = "shoes"\nback.push(page)\npage = "cart"\npage = back.pop()\nback.push(page)\npage = "sale"\npage = back.pop()',
+          },
+          watch: ["page", "back.length"],
+          asks: [
+            {
+              line: 5,
+              value: "back.length",
+              why: "Every `push` puts one page on the stack, and this is the second `push`",
+            },
+            {
+              line: 7,
+              value: "page",
+              why: "`pop` takes off the page that was pushed last. The one below it stays",
+            },
+            {
+              line: 8,
+              value: "back.length",
+              why: "The `pop` took one page off, and this `push` puts one on again",
+            },
+            {
+              line: 10,
+              value: "page",
+              why: "Before opening the last page, the page you were on went on the stack. `pop` gives back the one that was pushed last",
+            },
+          ],
         },
         {
           kind: "read",
-          title: "The one that's still open",
-          body: "Your editor marks a bracket you forgot to close. It does that with a pile. Every opening bracket goes on top. A closing one has to match the top of the pile, because what you opened last has to close first. In the end nothing may be left.",
+          title: "Match brackets with a stack",
+          body: "Code editors warn you when a bracket is never closed, or closed in the wrong order. They can check that with a stack. The bracket you opened last has to be closed first, and the top of a stack is always the newest one.\n\nSo the check reads the code from left to right. An opening bracket goes on the stack. At a closing bracket, it takes the top one off and compares: `)` needs a `(`, and `]` needs a `[`. If they don't match, the code is wrong. At the end the stack has to be empty, because anything left was never closed.\n\nIn the drawing, each plate is one opening bracket, and the pile is the stack. The last picture shows code with a mistake.",
           figure: "brackets",
         },
         {
           kind: "write",
-          title: "Does it close",
+          title: "Check if the brackets match",
           prompt:
-            "`closes` says if every bracket in a piece of code closes in the right order. A loop goes through text letter by letter. Write what happens at a closing bracket: take the top off the pile, and give back `false` when it isn't the `partner` of this one",
+            "`closes` returns `true` when every bracket in `code` is closed in the right order. A `for` loop with `of` also works on a text, and then `sign` is one character at a time. The loop already puts opening brackets on `pile`. Write what happens at a closing bracket: take the top one off, and return `false` when it isn't the opening bracket that belongs to this one. `partner` gives you that bracket",
           lang: "js",
           before:
             'function partner(sign) {\n  if (sign === ")") return "("\n  return "["\n}\n\nfunction closes(code) {\n  const pile = []\n  for (const sign of code) {\n    if (sign === "(" || sign === "[") pile.push(sign)\n    if (sign === ")" || sign === "]") {',
@@ -145,19 +169,19 @@ export const intermediate = defineLevel({
           expected: "true\nfalse",
           cases: [
             {
-              when: "one never closes",
+              when: "one bracket is never closed",
               after:
                 '    }\n  }\n  return pile.length === 0\n}\n\nconsole.log(closes("(a + (b)"))',
               expected: "false",
             },
             {
-              when: "it starts with a closing one",
+              when: "the text starts with a closing bracket",
               after:
                 '    }\n  }\n  return pile.length === 0\n}\n\nconsole.log(closes("]a["))',
               expected: "false",
             },
             {
-              when: "a round one closes while a square one is open",
+              when: "a round bracket is closed while a square one is still open",
               after:
                 '    }\n  }\n  return pile.length === 0\n}\n\nconsole.log(closes("([)[])"))',
               expected: "false",
@@ -170,31 +194,32 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "At a closing bracket, only one thing matters: which one was opened last?",
-            "pop hands you the one on top, or undefined when the pile is empty. partner(sign) is the one you need",
+            "At a closing bracket you only need to know one thing: which bracket was opened last?",
+            "pop gives you the top of the pile, or undefined when the pile is empty. Compare that with what partner gives you for this sign",
             "Keep pile.pop() in a const. If it's not the same as partner(sign), return false",
           ],
         },
         {
           kind: "quiz",
-          title: "Only counting",
+          title: "Count the brackets without a stack",
           question:
-            "Someone leaves out the pile and only counts: as many ( as ), and as many [ as ]. Which text gets past that check, though it's wrong?",
+            "Someone checks brackets without a stack. They only count: there have to be as many ( as ), and as many [ as ]. Which wrong text does that check say is fine?",
           options: ["((a)", "([a)]", "[a]]"],
           answer: 1,
-          why: "It has one of each, so the counts are fine. But the round one closes while the square one inside it is still open. For that you have to know the order, and the pile knows it",
+          why: "`([a)]` has one of each bracket, so the counts are equal. But the round bracket is closed while the square one inside it is still open. Counting can't see that, because it doesn't know the order. A stack does. The other two texts have a bracket too many, so counting finds those",
         },
       ],
     },
     {
       slug: "first-in-first-out",
-      title: "First in, first out",
-      summary: "Handle things in turn with a queue, without a shuffle",
+      title: "Queues",
+      summary:
+        "Handle things in the order they came, without moving the whole line",
       blocks: [
         {
           kind: "read",
-          title: "Whose turn is it",
-          body: "A kitchen cooks orders in the order they came: first in, first out. That's a queue. `push` lets one join at the back. `shift` takes the first one off, but then everyone behind it moves up a place. With 5 orders that's nothing. With 100,000 it's a long shuffle, for every single order. So let them stand, and remember whose turn it is.",
+          title: "A queue gives back the oldest item first",
+          body: "A queue is a list where new items join at the back and leave from the front. So the one that came first is helped first: first in, first out. A kitchen works like that with its orders.\n\nAn array can do it: `push` adds at the back, and `shift` removes the first item and gives it back. But then every other item moves one slot forward. With 100,000 orders, one `shift` can take 99,999 moves. JavaScript engines have tricks for short arrays, but you can't count on them for long ones.\n\nThere's a way without moving: leave everybody in the array, and keep the slot of the next order in a variable. In the drawing the ants are the orders, and the flag is that variable.",
           figure: "line",
           code: {
             lang: "js",
@@ -203,9 +228,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "Nobody has to move",
+          title: "Serve orders without moving them",
           prompt:
-            "`line` stays as it is, and `turn` is the slot of the next order. Write the inside of `serve`: give back that order and go to the next slot, or give back `nobody` when everyone has had a turn. With 1,000 orders `shift` is still quick in real life, but we count the steps to see what a longer line would cost",
+            "`line` holds the orders and never gets shorter. `turn` is the slot of the next order. Write the inside of `serve`: return the order whose turn it is, and make `turn` point to the next slot. When every order has had its turn, return `nobody`. More orders can still join later. We also run it with 1,000 orders and count the steps, so don't use `shift`",
           lang: "js",
           before:
             'const line = ["soup", "rice"]\nlet turn = 0\n\nfunction serve() {',
@@ -234,68 +259,69 @@ export const intermediate = defineLevel({
             most: 5000,
           },
           hints: [
-            "Nothing leaves the array. What changes when an order is done?",
-            "Read the order in slot turn before you move on, or you skip one. And when is there nobody left?",
-            "If turn is line.length, return nobody. Keep line[turn] in a const, make turn 1 bigger, and return the const",
+            "The array stays the same. Which variable has to change when an order is done?",
+            "Read the order in slot turn before you change turn, or you skip one. And what is turn when there are no orders left?",
+            "If turn is line.length, return nobody. Keep line[turn] in a const, add 1 to turn, and return the const",
           ],
         },
         {
           kind: "sort",
-          title: "Which one goes first",
-          question: "Which shape fits each of these?",
+          title: "Choose between a stack and a queue",
+          question:
+            "In which order do these have to come out? Choose what fits each situation",
           groups: ["Stack", "Queue"],
           items: [
             {
               text: "Five people send something to the office printer at almost the same time",
               group: 1,
-              why: "Who came first is helped first",
+              why: "Everyone expects to get their pages in the order they sent them, so the oldest one is printed first",
             },
             {
               text: "You press back to see the page you were on before this one",
               group: 0,
-              why: "The page you left last is the one you want first",
+              why: "You want the page you left most recently, and only after that the ones before it",
             },
             {
-              text: "Messages wait for a phone that's offline, and it's a chat, so it has to make sense",
+              text: "Chat messages are waiting on a phone that's offline, and are sent when it's online again",
               group: 1,
-              why: "The oldest message has to come out first, or the answers come before the questions",
+              why: "The oldest message has to be sent first, or the answers arrive before the questions",
             },
             {
               text: "A function calls a function, which calls another one. Each has to finish before its caller goes on",
               group: 0,
-              why: "The one that was called last is done first. Then the one that waited for it goes on",
+              why: "The function that was called last is done first, and only then the one that called it can go on",
             },
             {
               text: "A window opens on top of another one, and Escape closes one at a time",
               group: 0,
-              why: "The newest window is on top, and has to go before you can reach the older one",
+              why: "The newest window lies on top, so it has to close before you can reach the older one",
             },
             {
-              text: "A video site makes small versions of uploads, and new ones never stop coming",
+              text: "A video site makes small versions of every upload, and new uploads keep coming in all day",
               group: 1,
-              why: "If the newest went first, the old ones could wait forever",
+              why: "If the newest upload always went first, an old one could wait forever",
             },
           ],
-          hint: "Which one comes out first: the one that waited longest, or the newest one?",
+          hint: "Which one has to come out first: the one that has waited longest, or the newest one?",
         },
         {
           kind: "quiz",
-          title: "Open all year",
+          title: "Run the queue for a whole year",
           question:
-            "A shop runs your `line` and `turn` for a year and never restarts. What goes wrong?",
+            "A shop uses your `line` and `turn` for a year and never restarts the program. What goes wrong?",
           options: [
-            "turn gets too big to use as a slot",
+            "turn becomes too big to use as a slot number",
             "New orders wait longer and longer for their turn",
-            "All orders of that year are still in the array",
+            "All the orders of that year are still in the array",
           ],
           answer: 2,
-          why: "Nobody ever leaves, so the array only grows. That's what you pay for not moving anyone. Real queues throw away the part that's done now and then, all at once",
+          why: "`serve` never removes an order, so the array gets longer with every order and takes up more and more memory. That's the price of not moving anything. Serving still takes one step, so nobody waits longer. Queues in real programs now and then throw away the part that's done, all at once",
         },
         {
           kind: "write",
-          title: "Back in the line",
+          title: "Let programs take turns",
           prompt:
-            "A computer runs many programs at once by giving each one a short turn. A job that isn't done yet joins the back again. Write what happens in one turn: `left` goes down by 1. If there's work left, the job goes back in the line, and if not, print its `name`",
+            "A computer runs many programs by giving each one a short turn. A program that isn't done yet joins the back of the queue again. `left` is how many turns a job still needs. Write what happens in one turn: `left` goes down by 1. If the job still needs turns, put it at the back of `line`. If not, print its `name`",
           lang: "js",
           before:
             'const line = [\n  { name: "music", left: 2 },\n  { name: "clock", left: 1 },\n  { name: "video", left: 3 },\n]\nlet turn = 0\nwhile (turn < line.length) {\n  const job = line[turn]\n  turn = turn + 1',
@@ -312,22 +338,22 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "First the job does its bit of work. Then there are two ways to go on",
-            "The back of the line is the end of the array. While you're looping, it can still grow",
-            "Take 1 off job.left. If it's still over 0, push the job onto line. If not, print job.name",
+            "First the job uses its turn, so left changes. After that there are two possibilities",
+            "The back of the queue is the end of the array. The loop checks line.length before every round, so it also reaches jobs you add now",
+            "Subtract 1 from job.left. If it's still more than 0, push the job to line. If not, print job.name",
           ],
         },
       ],
     },
     {
       slug: "by-name",
-      title: "Find it by its name",
-      summary: "Count, group and match up with a Map",
+      title: "Look things up with a Map",
+      summary: "Count, group and combine data by name or id",
       blocks: [
         {
           kind: "read",
-          title: "Drawers with a label",
-          body: "A `Set` knows that something was there. Often you need more: how many, how much, which ones. You may know `Map` from hash tables: a cabinet with a label on every drawer. `set` puts something in a drawer, `get` looks inside, and `has` says if there is one. Each takes about one step, like with a `Set`. Without that drawer, `get` gives `undefined`.",
+          title: "A Map keeps a value for every key",
+          body: 'A `Set` only knows if a value is in it. Often you want to keep something with it, like how many of a product you have. That\'s what a `Map` is for. You may know it from hash tables. Every entry has a key, like a label on a drawer, and a value, which is what\'s in the drawer.\n\n`set("tea", 5)` puts 5 in the drawer labeled tea, and replaces what was in it. `get("tea")` gives you the value, and `has("tea")` says if there\'s such a drawer. Each takes about one step, like `has` on a `Set`.\n\nIn the code, one tea gets sold: take the old value, subtract 1, and set the result. When a key isn\'t there, `get` gives `undefined`.',
           code: {
             lang: "js",
             src: 'const stock = new Map()\nstock.set("tea", 5)\nstock.set("tea", stock.get("tea") - 1)\n\nconsole.log(stock.get("tea")) // 4\nconsole.log(stock.has("cake")) // false',
@@ -335,9 +361,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "Who spent what",
+          title: "Add up what each person spent",
           prompt:
-            "Fill `totals`, so each name leads to everything that person spent. Someone can have more than one order",
+            "Fill `totals`: the key is a person's name, and the value is the sum of the prices of all their orders. Someone can have more than one order",
           lang: "js",
           before:
             'const orders = [\n  { name: "ana", price: 10 },\n  { name: "budi", price: 4 },\n  { name: "ana", price: 7 },\n]\nconst totals = new Map()',
@@ -356,16 +382,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "For every order, one drawer changes. Whose?",
-            "The first time, that drawer isn't there yet, and undefined plus a price is no number. What could you put in it first?",
+            "Each order changes the value of one key. Which key is that?",
+            "At someone's first order, their name isn't in the Map yet, and undefined plus a price isn't a number. Which value could you set first?",
             "Loop over orders. When totals doesn't have the name, set it to 0. Then set it to its old value plus the price",
           ],
         },
         {
           kind: "write",
-          title: "Everything in its drawer",
+          title: "Group the dishes by table",
           prompt:
-            "The kitchen wants the dishes per table. Fill `tables`, so each table leads to an array of its dishes, in the order they came in",
+            "The kitchen wants to see the dishes for each table. Fill `tables`: the key is the table, and the value is an array with its dishes, in the order they came in",
           lang: "js",
           before:
             'const dishes = [\n  { table: "A", dish: "soup" },\n  { table: "B", dish: "rice" },\n  { table: "A", dish: "tea" },\n]\nconst tables = new Map()',
@@ -383,16 +409,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "It's the last step again, only there's a list in each drawer now instead of a number",
-            "What goes in a new drawer, so that you can push to it right after?",
-            "When tables doesn't have item.table, set it to an empty array. Then get that array and push item.dish",
+            "It's like the last exercise, but the value of each key is a list now, and not a number",
+            "At the first dish of a table, there's no list yet. Which value do you set first, so that you can push to it right after?",
+            "When tables doesn't have item.table, set it to an empty array. Then get that array and push item.dish to it",
           ],
         },
         {
           kind: "write",
-          title: "Put names on the orders",
+          title: "Find the user for every order",
           prompt:
-            "An order only knows the `userId`, and the page wants the name. For every order, push the user's name to `names`. With 1,000 users and 1,000 orders it has to stay quick, so don't search the users again for each order",
+            "An order only has the `userId`, but the page has to show the name. For every order, push the name of its user to `names`, in the order of `orders`. We also run it with 1,000 users and 1,000 orders and count the steps, so don't search through the users again for each order",
           lang: "js",
           before: "function namesOn(orders, users) {\n  const names = []",
           after:
@@ -418,35 +444,36 @@ export const intermediate = defineLevel({
             most: 30000,
           },
           hints: [
-            "You ask the same thing a thousand times: who has this id? Make that one step",
-            "First go through the users once and give each id a drawer. After that, go through the orders",
+            "For each order you ask the same thing: who has this id? How can you answer that in about one step?",
+            "Go through the users once and save each name under its id. After that, go through the orders",
             "Make a Map, and set every user.id to user.name. Then, for each order, push what get gives you for order.userId",
           ],
         },
         {
           kind: "quiz",
-          title: "From Maa to Mez",
+          title: "Find all names in a range",
           question:
-            "Support often needs all customers whose name is between Maa and Mez. What's the best shape for the customers?",
+            "Customer support often needs all customers whose name is between Maa and Mez. Which way of storing the customers fits that best?",
           options: [
             "A Map from the name to the customer",
             "An array, sorted by name",
             "A Set of all the names",
           ],
           answer: 1,
-          why: "A Map and a Set only jump to one exact name. In a sorted array you find Maa by halving, and all the others stand right behind it. The question decides the shape, not the data",
+          why: "In a sorted array, binary search finds the first name from Maa on, and all the others up to Mez come right after it. A Map or a Set is fast when you know the exact name, but they can't tell you which names lie between two others. For that you'd have to look at every key. So choose by the question you ask most often",
         },
       ],
     },
     {
       slug: "calls-itself",
-      title: "A function that calls itself",
-      summary: "Let one answer be made of smaller ones",
+      title: "Recursion",
+      summary:
+        "Write a function that calls itself for a smaller part of the problem",
       blocks: [
         {
           kind: "read",
-          title: "Ask the next room",
-          body: "How many leaves are in the hill? The ant at the entrance counts her own room, and asks an ant in each room behind it the same question. Those do the same. An ant with no rooms behind her knows at once. A function can work like that by calling itself. That's recursion, and it always needs a case where it stops.",
+          title: "Recursion is a function that calls itself",
+          body: "A function can call itself, and that's called recursion. Each call does a small part of the work and leaves a smaller problem for the next call. There has to be a case where the function stops without calling itself: the base case.\n\nIn the code, `countdown(3)` prints 3 and calls `countdown(2)`. That one prints 2 and calls `countdown(1)`, and so on. `countdown(0)` is the base case: it returns at once, so the calls end.\n\nIn the drawing, an ant wants to know how many leaves are in the hill. Every room is one call of the same function: count your own leaves, then ask the rooms behind you. A room with nothing behind it is the base case. Each ant adds the answers she gets to her own.",
           figure: "rooms",
           code: {
             lang: "js",
@@ -481,9 +508,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "Count the comments",
+          title: "Count a comment and all its replies",
           prompt:
-            "A comment has `replies`, those can have replies too, and so on. `count` says how many there are together, with the comment itself. A comment without replies has nothing to loop over, so there it stops. Write the line in the loop",
+            "Every comment has a list of `replies`. A reply is a comment too, so it can have replies of its own. `count` returns how many comments there are together: the comment itself, and everything below it. `total` starts at 1 for the comment itself. Write the line inside the loop. When there are no replies the loop runs zero times, so that's the base case",
           lang: "js",
           before:
             "function count(comment) {\n  let total = 1\n  for (const reply of comment.replies) {",
@@ -499,23 +526,23 @@ export const intermediate = defineLevel({
               expected: "1",
             },
             {
-              when: "it goes four deep",
+              when: "the replies go four levels deep",
               after:
                 "  }\n  return total\n}\n\nconst d = { replies: [] }\nconst c = { replies: [d] }\nconst b = { replies: [c, d] }\nconsole.log(count({ replies: [b] }))",
               expected: "5",
             },
           ],
           hints: [
-            "A reply is a comment too. Who already knows how to count a comment with everything under it?",
-            "Trust the function: count gives the right number for a smaller comment. Where does that number go?",
+            "A reply is a comment too. Which function can count a comment with everything below it?",
+            "You can use count as if it's already finished: for a reply, it returns the right number. What do you do with that number?",
             "Add count(reply) to total",
           ],
         },
         {
           kind: "write",
-          title: "How deep does it go",
+          title: "Measure how deep the replies go",
           prompt:
-            "On a phone, replies that go too deep don't fit. Write the inside of `depth`: a comment without replies is 1 deep, and otherwise it's one more than its deepest reply. We count the steps for a long chain of replies",
+            "Replies that go too deep don't fit on a phone, so the app wants to know the depth. Write the inside of `depth`. A comment without replies has a depth of 1. Otherwise, the depth is 1 more than that of its deepest reply. We also run it with a chain of 16 comments and count the steps",
           lang: "js",
           before: "function depth(comment) {\n  let deepest = 0",
           after:
@@ -540,42 +567,43 @@ export const intermediate = defineLevel({
             most: 200,
           },
           hints: [
-            "Ask every reply how deep it goes. Which of those answers do you need?",
-            "Keep the biggest one, like the highest price in a list. And ask each reply only once, because it has to ask everyone below it",
-            "Loop over the replies and keep depth(reply) in a const. When that's over deepest, it's the new deepest. In the end, return deepest + 1",
+            "Find out for every reply how deep it goes. Which of those numbers do you need?",
+            "Keep the biggest number, like when you look for the highest price. And call depth only once for each reply, because every call goes through everything below that reply again",
+            "Loop over the replies and keep depth(reply) in a const. When it's more than deepest, it becomes the new deepest. After the loop, return deepest + 1",
           ],
         },
         {
           kind: "quiz",
-          title: "The wrong place for it",
+          title: "Use recursion on a long plain list",
           question:
-            "Someone adds up a plain list of 100,000 prices with a function that takes the first price and calls itself for the rest. What's the problem?",
+            "Someone adds up a list of 100,000 prices with recursion. The function takes the first price, and calls itself for the rest of the list. What's the problem?",
           options: [
-            "Too many calls are waiting for the next one",
+            "Too many calls are waiting at the same time",
             "The function forgets the total each time it calls itself",
-            "Nothing, it's just another way to write a loop",
+            "There's no problem, it's just another way to write a loop",
           ],
           answer: 0,
-          why: "100,000 calls wait on top of each other, and most browsers stop long before that. A plain list is what a loop is for. Recursion fits data that has the same shape inside it, like replies in replies",
+          why: "Every call waits until the next one is done, so up to 100,000 calls wait on the call stack. In most browsers that's more than fits, and the program stops with an error. For a plain list, use a loop. Recursion fits data that contains smaller versions of itself, like replies with replies",
         },
       ],
     },
     {
       slug: "merge",
       title: "Merge two sorted lists",
-      summary: "Only look at the front of each",
+      summary:
+        "Turn two sorted lists into one by going through each of them once",
       blocks: [
         {
           kind: "read",
-          title: "Two lines, one door",
-          body: "Your phone shows messages from two apps as one list, sorted by time. Both lists are sorted already, so use that. Two lines of ants stand from small to big at one door. Only the two in front can be the smallest. The smaller one goes in, and you look again. Every look puts one ant in her place, so it's O(n).",
+          title: "Merging compares only the two first items",
+          body: "Your phone shows the messages of two apps in one list, sorted by time. Each app gives you a list that's already sorted. You can use that to combine them, and it's called merging.\n\nThe smallest item of all has to be the first of one of the two lists, because everything behind it is bigger. So compare only the two first items, move the smaller one to the result, and compare again. When one list is empty, the rest of the other can follow as it is.\n\nEach comparison puts one item in its place. So with n items in both lists together, it takes about n steps: O(n). In the drawing, the two lines are the lists, and the room behind the door is the result.",
           figure: "door",
         },
         {
           kind: "write",
-          title: "The smaller one goes in",
+          title: "Move the smaller item to the result",
           prompt:
-            "`i` is the front of `a` and `j` is the front of `b`. Write what happens in one round: the smaller of the two goes into `out`, and only that line moves up. The loop ends when one of the lines is empty. 4 and 9 come in the next step",
+            "`i` is the slot of the first item in `a` that isn't in the result yet, and `j` is the same for `b`. Write what happens in one round: push the smaller of those two items to `out`, and let only that list move on to its next slot. When they're equal, take either one. The loop ends as soon as one list is used up, so 4 and 9 aren't in the result yet. They're for the next exercise",
           lang: "js",
           before:
             "function merge(a, b) {\n  const out = []\n  let i = 0\n  let j = 0\n  while (i < a.length && j < b.length) {",
@@ -586,7 +614,7 @@ export const intermediate = defineLevel({
           expected: "[1,2,3]",
           cases: [
             {
-              when: "all of b is smaller",
+              when: "every number in b is smaller",
               after:
                 "  }\n  return out\n}\n\nconsole.log(merge([7, 8], [1, 2, 3]))",
               expected: "[1,2,3]",
@@ -599,16 +627,16 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Compare the two at the front. That's a[i] and b[j]",
-            "Whoever goes in, their line moves up one. The other line stays as it is",
-            "If a[i] <= b[j], push a[i] and make i 1 bigger. If not, push b[j] and make j 1 bigger",
+            "The two items to compare are a[i] and b[j]",
+            "After you push an item, the slot of its list goes up by 1. The slot of the other list stays the same, because its item is still waiting",
+            "If a[i] <= b[j], push a[i] and add 1 to i. If not, push b[j] and add 1 to j",
           ],
         },
         {
           kind: "write",
-          title: "The ones that are left",
+          title: "Add the rest of the other list",
           prompt:
-            "4 and 9 are still standing outside. One line is empty, and what's left of the other is already sorted. Let the rest in, whichever line it is, without sorting anything",
+            "After the loop, one list is used up and the other still has items, like 4 and 9. They're already in order, and nothing in the result is bigger than they are. Push all of them to `out`. It can be either list that has items left. Don't sort anything",
           lang: "js",
           fold: MERGE_LOOP,
           before: MERGE_LOOP,
@@ -619,7 +647,7 @@ export const intermediate = defineLevel({
           expected: "[1,2,3,4,9]\n[5,6,7]",
           cases: [
             {
-              when: "one line is empty from the start",
+              when: "one list is empty from the start",
               after:
                 "  return out\n}\n\nconsole.log(merge([], [1, 2]))\nconsole.log(merge([3], []))",
               expected: "[1,2]\n[3]",
@@ -631,29 +659,29 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Nobody has to be compared anymore. They only have to go in, one after the other",
-            "You don't know which line has some left. But a loop for an empty line does nothing, so write one for each",
-            "While i < a.length, push a[i] and go on. Then the same for j and b",
+            "There's nothing left to compare. The items only have to be pushed, one after the other",
+            "You don't know which list has items left. But a loop over a list that's used up runs zero times, so you can write one loop for each list",
+            "While i < a.length, push a[i] and add 1 to i. Then do the same with j and b",
           ],
         },
         {
           kind: "quiz",
-          title: "Just sort it",
+          title: "Merging or sorting 40 messages",
           question:
-            "A teammate puts both lists into one array and sorts that. It's one line of code. The lists have about 20 messages each. What do you say?",
+            "A teammate puts both lists into one array and sorts it. That's one line of code. Each list has about 20 messages. What do you say?",
           options: [
-            "It won't work, because the lists have to be merged first",
+            "It won't work, because you have to merge the lists first",
             "Change it, because sorting takes more steps than merging",
-            "Fine, with lists this short",
+            "It's fine, because the lists are short",
           ],
           answer: 2,
-          why: "Merging takes fewer steps, but with 40 messages nobody can tell, and one line beats twenty. It's worth it for long lists, for lists that don't fit in memory, and inside a sort, as you'll see in the next lesson",
+          why: "It's true that merging takes fewer steps. But with 40 messages both are done so fast that nobody notices, and one line is easier to read than twenty. Merging is worth it for very long lists, for lists that don't fit in memory, and as a part of sorting, which is the next lesson",
         },
         {
           kind: "write",
-          title: "What's new today",
+          title: "Find the files that are new on the server",
           prompt:
-            "A phone and a server compare their files, both sorted by number. `old` is what the phone has, `now` is what the server has. Walk through both once, without a second copy in memory, and push to `added` what's only in `now`. Write what happens in one round. We count the steps with 1,000 files on each side",
+            "A phone wants to know which files are new on the server. `old` has the file numbers on the phone, `now` the ones on the server, and both are sorted. Push every number that's only in `now` to `added`. The phone can also have files that the server doesn't have anymore, and those you leave out. Write what happens in one round, without a Set or another copy of the lists. We also run it with 1,000 files on each side and count the steps",
           lang: "js",
           before:
             "function newOnes(old, now) {\n  const added = []\n  let i = 0\n  let j = 0\n  while (j < now.length) {",
@@ -664,13 +692,13 @@ export const intermediate = defineLevel({
           expected: "[2,8]",
           cases: [
             {
-              when: "the phone has nothing yet",
+              when: "the phone has no files yet",
               after:
                 "  }\n  return added\n}\n\nconsole.log(newOnes([], [4, 6]))",
               expected: "[4,6]",
             },
             {
-              when: "files were deleted on the server",
+              when: "some files were deleted on the server",
               after:
                 "  }\n  return added\n}\n\nconsole.log(newOnes([1, 2, 3, 9], [3, 7]))",
               expected: "[7]",
@@ -686,29 +714,30 @@ export const intermediate = defineLevel({
             most: 6000,
           },
           hints: [
-            "Compare the two at the front. There are three things you can find: the same number, a new one, or one that's gone",
-            "When now[j] is smaller than old[i], the phone doesn't have it, because everything after old[i] is even bigger. And when old is used up, all that's left is new",
-            "If i is old.length or now[j] < old[i]: push now[j] and move j. If they're the same, move both. If not, move only i",
+            "Compare old[i] with now[j]. There are three possibilities: they're the same, the server has a new file, or the server deleted one",
+            "When now[j] is smaller than old[i], the phone doesn't have it, because everything after old[i] is even bigger. And when old is used up, everything left in now is new",
+            "If i is old.length or now[j] < old[i], push now[j] and add 1 to j. If the two are the same, add 1 to both. Otherwise add 1 to i only",
           ],
         },
       ],
     },
     {
       slug: "sort-cost",
-      title: "What sorting costs",
-      summary: "Sort by merging, and know when not to sort",
+      title: "The cost of sorting",
+      summary:
+        "Sort a list with merge sort, and decide when you don't need to sort",
       blocks: [
         {
           kind: "read",
-          title: "Ones, twos, fours",
-          body: "Start with pots that each stand alone. One pot is always sorted. Merge them into pairs, the pairs into fours, and so on, until it's one row. Every round moves all n pots once. And the number of rounds is how often you can halve n. So sorting takes about n × log n steps: O(n log n). For 1,000 items that's 1,000 × 10.",
+          title: "Merge sort takes n × log n steps",
+          body: "Merge sort is a way to sort a list with nothing but merging. A list with one item is always sorted. So start with every item as its own list. Merge them two by two, then merge the pairs into fours, and go on until there's one list.\n\nEvery round moves all n items once. And how many rounds are there? As many times as you can halve n, which is log n. So together it's about n × log n steps, and the Big O is O(n log n). For 1,000 items that's about 1,000 × 10 = 10,000 steps.\n\nIn the drawing, each pot is an item, each room is a sorted list, and each floor down is one round of merging.",
           figure: "rounds",
         },
         {
           kind: "write",
-          title: "Sort by merging",
+          title: "Write merge sort with recursion",
           prompt:
-            "`merge` is yours from the last lesson. `slice` copies a part of an array, so `left` and `right` are the two halves. The code cuts the list until every item stands alone, and merges on the way back, like in the picture. Finish `mergeSort`: sort both halves, and make one sorted list out of them",
+            "`merge` is the function from the last lesson: it makes one sorted list out of two sorted lists. `mergeSort` returns the sorted version of `list`. The base case is there already, for a list with 0 or 1 items. `slice` copies a part of an array, so `left` is the first half of the list and `right` is the second half. Both are still unsorted. Finish the function: sort the two halves, and return them as one sorted list",
           lang: "js",
           fold: MERGE,
           before: `${MERGE}\n\nfunction mergeSort(list) {\n  if (list.length <= 1) return list\n  const middle = Math.floor(list.length / 2)\n  const left = list.slice(0, middle)\n  const right = list.slice(middle)`,
@@ -734,18 +763,18 @@ export const intermediate = defineLevel({
           ],
           needs: {
             match: /mergeSort\s*\(/,
-            say: "It sorts, but not by merging. Let mergeSort do the two halves",
+            say: "The result is sorted, but you didn't use recursion. Let mergeSort sort the two halves",
           },
           hints: [
-            "merge only works when both lists are sorted. left and right aren't yet",
-            "Who can sort a list? You're writing that function right now, and it stops at one item",
+            "merge only works when both of its lists are sorted, and left and right aren't sorted yet",
+            "You need a function that can sort a list. You're writing one right now, and it stops at lists with one item",
             "Return merge of mergeSort(left) and mergeSort(right)",
           ],
         },
         {
           kind: "read",
-          title: "The one that's built in",
-          body: 'In real code you use `sort`, which costs about the same. It needs a function that compares two items: below 0 means `a` goes first. `(a, b) => a - b` is a short way to write one that gives back a minus b. Without it, `sort` compares everything as text, and "10" comes before "9". It also changes the array itself.',
+          title: "JavaScript has a sort method",
+          body: 'In real code you use `sort`, which every array has. It takes about n × log n steps too. It changes the array itself and doesn\'t make a new one.\n\nYou have to tell `sort` how to compare two items, because without that it compares everything as text. Text is compared character by character, and 1 comes before 9, so "10" comes before "9". That\'s the first result in the code below.\n\nYou tell it with a function that gets two items, `a` and `b`. When it returns a number below 0, `a` goes first. Above 0, `b` goes first. `(a, b) => a - b` is a short way to write a function that returns `a - b`. For 1 and 9 that\'s -8, so 1 goes first.',
           code: {
             lang: "js",
             src: "const list = [10, 9, 1]\n\nlist.sort()\nconsole.log(list) // [1,10,9]\n\nlist.sort((a, b) => a - b)\nconsole.log(list) // [1,9,10]",
@@ -753,8 +782,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "The cheapest first",
-          prompt: "Sort `products`, so the cheapest one is on top",
+          title: "Sort products by price",
+          prompt:
+            "Sort `products` by `price`, so the cheapest product comes first and the most expensive one last",
           lang: "js",
           before:
             'const products = [\n  { name: "cake", price: 15 },\n  { name: "tea", price: 8 },\n  { name: "feast", price: 100 },\n]',
@@ -771,35 +801,35 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "sort needs to know which of two products comes first",
-            "Your function gets two whole products, not two prices. And it has to give back a number, not true or false",
-            "Call products.sort with a function that takes a and b and gives back a.price - b.price",
+            "sort has to know which of two products comes first, so give it a function that compares them",
+            "Your function gets two whole products, not two prices. And it has to return a number, not true or false",
+            "Call products.sort with a function that takes a and b and returns a.price - b.price",
           ],
         },
         {
           kind: "quiz",
-          title: "Only the lowest",
+          title: "Find only the lowest price",
           question:
-            "Someone wants the lowest of a million prices. They sort the list and take the first one. What's better?",
+            "Someone wants to know the lowest of a million prices. They sort the list and take the first one. What's a better way?",
           options: [
-            "One walk that remembers the lowest so far",
-            "Search by halves, which takes only about 20 steps",
-            "Nothing, because you need the order to know the lowest",
+            "Go through the prices once, and remember the lowest so far",
+            "Use binary search, which only takes about 20 steps",
+            "There's none, because you need the order to know the lowest",
           ],
           answer: 0,
-          why: "Sorting puts all of them in order, and you only asked for one. A walk takes a million steps, a sort about twenty million. Halving would need a sorted list first",
+          why: "Going through the list once takes a million steps. Sorting takes about 1,000,000 × 20 = 20 million, because it puts every price in its place, and you only need one of them. Binary search only works on a sorted list, so you'd have to sort first anyway",
         },
       ],
     },
     {
       slug: "trees",
       title: "Trees",
-      summary: "Everything has one parent, all the way up",
+      summary: "Work with data where everything has one parent, like folders",
       blocks: [
         {
           kind: "read",
-          title: "Folders in folders",
-          body: "Folders sit in folders, replies hang under a comment, a page is made of parts in parts. That shape is a tree. One thing is at the top, the root, and all others have one parent. The rooms in the ant hill were one too. To do something with all of it, do it for one, and let the function call itself for the children.",
+          title: "In a tree, everything has one parent",
+          body: "Folders can contain other folders, and comments can have replies with replies. Data like that is called a tree. The item at the top is the root. Every other item has exactly one parent, which is the item it's in. The items inside it are its children.\n\nIn the code, `disk` is the root, and its children are in the array `folders`. `disk.folders[0]` is its first child, music. That child has the same shape as its parent: a name, a size and an array of folders. The array is empty when there's nothing in it.\n\nBecause every part looks like the whole, recursion fits well. Write a function that handles one folder, and let it call itself for each child. An empty folder is the base case.",
           code: {
             lang: "js",
             src: 'const disk = {\n  name: "disk",\n  size: 1,\n  folders: [\n    { name: "music", size: 40, folders: [] },\n    { name: "photos", size: 5, folders: [] },\n  ],\n}\nconsole.log(disk.folders[0].name) // music',
@@ -807,9 +837,9 @@ export const intermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "Where did I put it",
+          title: "Find the path to a folder",
           prompt:
-            "`find` gives back the way to a folder, like `disk/photos/beach`, or `undefined` when it isn't there. That's what a function gives when it ends without a `return`. The folder you're in is checked already. Write what happens for each folder in it",
+            "`find` returns the path from `folder` to the folder called `name`, like `disk/photos/beach`. When it isn't there, the function ends without a `return`, and then the result is `undefined`. The first line already checks the folder itself. Write what happens for each `child`: look for `name` in it, and when it's there, return the whole path",
           lang: "js",
           before:
             "function find(folder, name) {\n  if (folder.name === name) return name\n  for (const child of folder.folders) {",
@@ -820,23 +850,23 @@ export const intermediate = defineLevel({
           expected: "disk/photos/beach\nundefined",
           cases: [
             {
-              when: "it's right in the top folder",
+              when: "the folder is directly inside the root",
               after:
                 '  }\n}\n\nconst disk = {\n  name: "disk",\n  folders: [\n    { name: "music", folders: [] },\n    { name: "work", folders: [] },\n  ],\n}\nconsole.log(find(disk, "work"))',
               expected: "disk/work",
             },
           ],
           hints: [
-            "Ask the child to look for it, in itself and everything under it",
-            "The child gives back the rest of the way, or undefined. Only one of those means you're done. What goes in front of it?",
-            "Keep find(child, name) in a const. When it isn't undefined, return folder.name, a slash and that",
+            "Which function can look for a name in the child and in everything below it?",
+            "For the child, that function returns the rest of the path, or undefined when the name isn't there. If you do get a path, what still has to go in front of it?",
+            "Keep find(child, name) in a const. When it isn't undefined, return folder.name, then a slash, then that const",
           ],
         },
         {
           kind: "write",
-          title: "Your own pile",
+          title: "Go through a tree with your own stack",
           prompt:
-            "The same walk works without a function that calls itself: keep the folders you still have to do on a pile of your own. Write what happens to one `folder`: add its `size` to `total`, and put its folders on the pile",
+            "You can also go through a tree without recursion, when you keep a stack of the folders you still have to do. Here that's `todo`, and it starts with only `disk`. Each round takes one `folder` off. Write what happens to it: add its `size` to `total`, and put the folders inside it on the stack",
           lang: "js",
           before:
             "const disk = {\n  size: 1,\n  folders: [\n    { size: 40, folders: [] },\n    { size: 5, folders: [{ size: 300, folders: [] }] },\n  ],\n}\nlet total = 0\nconst todo = [disk]\nwhile (todo.length > 0) {\n  const folder = todo.pop()",
@@ -853,44 +883,45 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Two things: count this folder, and don't forget the ones in it",
-            "The loop goes on as long as there's something on the pile. So what does push do here?",
+            "There are two things to do: count this folder, and make sure the folders inside it get their turn",
+            "The loop goes on as long as todo has something in it. How do the folders inside this one get into todo?",
             "Add folder.size to total. Then loop over folder.folders and push each one onto todo",
           ],
         },
         {
           kind: "quiz",
-          title: "What did the pile do",
+          title: "Where recursion keeps its stack",
           question:
-            "In the last step the pile was yours. Where was it when the function called itself?",
+            "In the last exercise you kept the folders that still had to be done in `todo`. When you use recursion instead, where is that kept?",
           options: [
-            "Nowhere, a function that calls itself doesn't need one",
-            "In the array of folders, which gets emptied one by one",
-            "JavaScript kept it, as the call stack",
+            "Nowhere, because recursion doesn't need a stack",
+            "In the array of folders, which gets shorter and shorter",
+            "In the call stack, which JavaScript keeps for you",
           ],
           answer: 2,
-          why: "It's the same walk. With recursion JavaScript remembers where you were, and that's easier to read. Your own pile can get much higher, until the memory is full",
+          why: "Every call that isn't done yet waits on the call stack, and it still knows which children it has to do. So both ways need a stack. Recursion is often easier to read. Your own stack is an array, and that can hold far more than the call stack, so it's safer for very deep trees",
         },
         {
           kind: "quiz",
-          title: "One in a million",
+          title: "Count the levels down to one item",
           question:
-            "In a tree, every box holds 10 smaller boxes, and the boxes at the bottom hold one item each. How many levels do you go down to reach one item in a million?",
+            "In a tree, every box holds 10 smaller boxes, and each box at the bottom holds one item. There are a million items. How many levels do you go down from the root to reach one of them?",
           options: ["6", "100,000", "20"],
           answer: 0,
-          why: "Each level gives you 10 times as many: 10, 100, 1,000, and after 6 levels a million. If every box says what's in it, you need 6 choices. An index in a database finds a row in much the same way",
+          why: "Every level has 10 times as many boxes as the one above it: 10, 100, 1,000, 10,000, 100,000, and 1,000,000 at level 6. When each box says what's in it, you choose one of 10 boxes 6 times, instead of looking through a million items. An index in a database finds a row in much the same way",
         },
       ],
     },
     {
       slug: "graphs",
       title: "Graphs",
-      summary: "Things that connect any way they like",
+      summary:
+        "Store things that are connected in any way, and go through them without getting stuck in a circle",
       blocks: [
         {
           kind: "read",
-          title: "There is no top",
-          body: "Friends, streets, pages that link to each other. There's no top here, one thing can have many parents, and you can walk in circles. That shape is a graph: things, and connections between them. Keep a list of neighbors for each thing, in a `Map`. And when you walk through it, remember where you've been.",
+          title: "A graph is things with connections",
+          body: "Think of friends in an app, or web pages that link to each other. There's no top, and one page can be linked from many others. Data like that is called a graph. The things in it are called nodes, and the connections are edges. A tree is a graph too, but a strict one, where everything has only one parent.\n\nYou can store a graph in a `Map`, with a list of neighbors for each node. In the code, every person is a node and every friendship is an edge. `friends.get(\"ana\")` gives the array with ana's friends.\n\nYou can come back to where you started: ana leads to budi, and budi leads to ana. So when you go through a graph, remember which nodes you've had.",
           code: {
             lang: "js",
             src: 'const friends = new Map()\nfriends.set("ana", ["budi", "cici"])\nfriends.set("budi", ["ana"])\nfriends.set("cici", ["ana"])\n\nconsole.log(friends.get("ana").length) // 2',
@@ -898,48 +929,49 @@ export const intermediate = defineLevel({
         },
         {
           kind: "sort",
-          title: "One parent or many",
-          question: "Which shape does each of these have?",
+          title: "Decide if the data is a tree or a graph",
+          question:
+            "A tree is a graph too, so choose the most exact name. Which of these are trees, and which are only a graph?",
           groups: ["Tree", "Graph"],
           items: [
             {
               text: "Files and folders on your laptop",
               group: 0,
-              why: "One way up from every file, and one folder at the top",
+              why: "Every file is in exactly one folder, and there's one folder at the top",
             },
             {
               text: "Pages on a website that link to each other",
               group: 1,
-              why: "A page can be linked from many others, and links can bring you back to where you began",
+              why: "Many pages can link to the same page, and links can bring you back to where you started",
             },
             {
-              text: "A cup where the winners of two matches meet in the next one, up to the final",
+              text: "A tournament where the winners of two matches meet in the next match, up to the final",
               group: 0,
-              why: "Every match leads to exactly one next match, and it all ends in the final",
+              why: "Every match leads to exactly one next match, and everything ends in the final",
             },
             {
-              text: "Code packages that need other packages, and two of them need the same one",
+              text: "Packages of code that need other packages, and two of them need the same one",
               group: 1,
-              why: "The shared one has two that point at it, so there's more than one way to it",
+              why: "Two packages point at the shared one, so there's more than one way to get to it",
             },
             {
-              text: "A family, with the mother and the father of everyone in it",
+              text: "A family, where everyone is connected to their mother and their father",
               group: 1,
-              why: "Everyone has two above them, and cousins who marry share a grandfather",
+              why: "Everyone has two parents, so there isn't one way up",
             },
             {
-              text: "Questions in a phone menu: press 1, then press 3, then press 2",
+              text: "The menu when you call a bank: press 1, then 3, then 2",
               group: 0,
-              why: "There's one start, and one way to get to each question",
+              why: "There's one place where everyone starts, and only one way to get to each question",
             },
           ],
-          hint: "Can you get to the same place in two ways, or walk in a circle?",
+          hint: "Does everything have exactly one parent, or can you get to something in more than one way?",
         },
         {
           kind: "write",
-          title: "Friends go both ways",
+          title: "Build a graph from pairs",
           prompt:
-            "The app keeps every friendship as one pair. `friends` has an empty array for each person. Fill it from `pairs`. When ana knows budi, budi knows ana too",
+            "An app stores every friendship as one pair of names, `a` and `b`. Fill `friends`, which already has an empty array for each person: every person's array has to hold the names of their friends. A friendship goes both ways, so when ana is a friend of budi, budi is a friend of ana",
           lang: "js",
           before:
             'const pairs = [\n  { a: "ana", b: "budi" },\n  { a: "cici", b: "ana" },\n]\nconst friends = new Map()\nfriends.set("ana", [])\nfriends.set("budi", [])\nfriends.set("cici", [])',
@@ -950,22 +982,22 @@ export const intermediate = defineLevel({
           expected: '["budi","cici"]\n["ana"]',
           cases: [
             {
-              when: "you ask for cici",
+              when: "you look up cici",
               after: 'console.log(friends.get("cici"))',
               expected: '["ana"]',
             },
           ],
           hints: [
-            "One pair changes two lists",
-            "friends.get(pair.a) is the list of a. Who has to go in it? And whose list is the other one?",
-            "For each pair, push pair.b to the list of pair.a, and pair.a to the list of pair.b",
+            "One pair is a new friend for two people, so two arrays change",
+            "friends.get(pair.a) is the array of person a. Which name has to go in it? And which other array has to change?",
+            "For each pair, push pair.b to the array of pair.a, and pair.a to the array of pair.b",
           ],
         },
         {
           kind: "write",
-          title: "Who can hear it",
+          title: "Count everyone who hears the secret",
           prompt:
-            "Someone tells a secret, and everyone tells all their friends. How many people know in the end? Write what happens for each `friend`: only someone who hasn't heard it goes into `heard` and onto the pile",
+            "Someone tells a secret to all their friends, and everyone who hears it tells all of their friends. `spread` returns how many people know it in the end, with the first one included. `heard` is a Set with everyone who knows it, and `todo` is a stack with the people who still have to tell it. Write what happens for each `friend`. Everyone hears it and tells it only once",
           lang: "js",
           before: `${FRIENDS}\n\nfunction spread(start) {\n  const heard = new Set()\n  heard.add(start)\n  const todo = [start]\n  while (todo.length > 0) {\n    const name = todo.pop()\n    for (const friend of friends.get(name)) {`,
           fold: FRIENDS,
@@ -983,42 +1015,42 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Ana tells budi, and budi tells all his friends. Ana is one of those",
-            "Ask heard first. Someone who knows it already has nothing new to tell",
-            "If heard doesn't have the friend, add them to heard and push them onto todo",
+            "Ana tells budi, and budi tells all his friends. Ana is one of them, but she already knows. What should happen then?",
+            "Look in heard first. Someone who's in there already has told it, or is waiting in todo",
+            "If heard doesn't have the friend, add the friend to heard and push them to todo",
           ],
         },
         {
           kind: "quiz",
-          title: "Forgot to remember",
+          title: "Follow links without remembering pages",
           question:
-            "A program that follows links from page to page has no list of pages it has seen. The home page links to the shop, and the shop links back home. What happens?",
+            "A program follows links from page to page, but doesn't remember which pages it has opened. The home page links to the shop, and the shop links back to the home page. What happens?",
           options: [
-            "It visits both once, and then there's nothing new",
-            "It misses the shop, because it's still busy with home",
-            "It never stops",
+            "It opens both pages once, and stops because there's nothing new",
+            "It never opens the shop, because it isn't done with the home page",
+            "It goes from one to the other and never stops",
           ],
           answer: 2,
-          why: "To the program, home is a new page every time. In a tree you can't come back to where you were. In a graph you can, so you need a Set of what you've seen",
+          why: "The program can't tell that it already opened the home page, so it opens it again, then the shop, then the home page, without an end. In a tree that can't happen, because going down never brings you back. In a graph it can, so keep a Set of the nodes you've had",
         },
       ],
     },
     {
       slug: "ring-by-ring",
-      title: "Ring by ring",
-      summary: "Find the way with the fewest steps",
+      title: "Breadth-first search",
+      summary: "Find the way with the fewest steps through a graph",
       blocks: [
         {
           kind: "read",
-          title: "Like a drop in water",
-          body: "Which way out of the hill has the fewest rooms? Go ring by ring. First every room next to you, then every room next to those. A queue does that by itself: rooms you found first get their turn first. So the first time you reach a room, you got there the shortest way. This is called breadth-first search, or BFS.",
+          title: "Breadth-first search visits the nearest first",
+          body: "You want the way out of the ant hill that goes through the fewest rooms. The hill is a graph: rooms are nodes, and tunnels are edges.\n\nBreadth-first search, or BFS, visits all rooms that are 1 step away first, then all rooms that are 2 steps away, and so on. A queue takes care of that order. When a room gets its turn, its neighbors join at the back. So rooms at distance 1 all get their turn before the ones at distance 2.\n\nEvery room gets its number the first time you reach it, and nearer rooms always go first. So that number is the shortest distance. In the drawing, the numbers are those distances, and the red line at the end is the shortest way out.",
           figure: "rings",
         },
         {
           kind: "write",
-          title: "How many handshakes",
+          title: "Count the steps between two people",
           prompt:
-            "`steps` leads from a name to how far that person is from the start. Write what happens for each `friend`: someone who has no number yet gets one, one more than the person you came from, and joins the line",
+            "`distance` returns how many friendships you need to get from `start` to `goal`. `steps` is a Map: the key is a name, and the value is how far that person is from `start`. `line` is the queue, and `name` is the person whose turn it is. Write what happens for each `friend`: someone who isn't in `steps` yet gets a distance and joins the queue. That distance is 1 more than the one of `name`",
           lang: "js",
           fold: `${FRIENDS}\n`,
           before: `${FRIENDS}\n\n${DISTANCE}`,
@@ -1029,19 +1061,19 @@ export const intermediate = defineLevel({
           expected: "1\n3",
           cases: [
             {
-              when: "it's the same person",
+              when: "the start and the goal are the same person",
               after:
                 '    }\n  }\n  return steps.get(goal)\n}\n\nconsole.log(distance("ana", "ana"))',
               expected: "0",
             },
             {
-              when: "there's no way to get there",
+              when: "the two people aren't connected",
               after:
                 '    }\n  }\n  return steps.get(goal)\n}\n\nconsole.log(distance("ana", "eka"))',
               expected: "undefined",
             },
             {
-              when: "there's a long way around, and a short one",
+              when: "there's a long way and a short way",
               before: `${CIRCLE}\n\n${DISTANCE}`,
               after:
                 '    }\n  }\n  return steps.get(goal)\n}\n\nconsole.log(distance("ana", "eka"))',
@@ -1049,29 +1081,29 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "It's like the secret, only now you write down how far it traveled",
-            "Having a number means you've been seen. And the new number depends on the person whose turn it is",
-            "If steps doesn't have the friend, set the friend to steps.get(name) + 1, and push the friend onto line",
+            "It's like counting who hears the secret, but now you also save how far it had to travel",
+            "Someone who has a distance already was reached earlier, so leave that person alone. For someone new, look up the distance of name first",
+            "If steps doesn't have the friend, set the friend to steps.get(name) + 1, and push the friend to line",
           ],
         },
         {
           kind: "quiz",
-          title: "A pile instead of a line",
+          title: "Search with a stack instead of a queue",
           question:
-            "Someone swaps the queue for a stack and always takes the newest one. Everything else stays the same. What goes wrong?",
+            "Someone replaces the queue with a stack, so the newest person always gets the next turn. The rest of the code stays the same. What goes wrong?",
           options: [
-            "Some people can get a number that's too high",
-            "Nothing, because it still asks every friend of every friend",
-            "It never stops, because the pile never gets empty",
+            "Some people can get a distance that's too high",
+            "Nothing, because every friend of every friend still gets a turn",
+            "It never stops, because the stack never gets empty",
           ],
           answer: 0,
-          why: "A stack runs on from the one it found last, while the others wait. Your own friends still get a 1. But it can reach someone further away along a detour first, and that number gets written down. To know who you can reach, a stack is fine",
+          why: "With a stack, the search goes on from the person it found last, while the others wait. So it can reach someone along a detour first, and that longer distance is the one that's saved. Only the friends of the start always get a 1. It does still reach everyone, so a stack is fine when you only want to know who's connected",
         },
         {
           kind: "write",
-          title: "The way itself",
+          title: "Find the way back from the goal",
           prompt:
-            "Now you want the way, not only its length. While searching, someone kept in `cameFrom` who found whom first. Ana was the start, so she came from `null`, which means nothing, on purpose. Start at the `goal`, push every name to `way`, and walk back until there's nobody before you. The last line turns it around",
+            "Now you want the way itself, and not only its length. During the search, `cameFrom` saved for every person who found them first. Ana is the start, so her value is `null`, which means there's nobody before her. Write the loop: start at `goal`, push every name to `way`, and go back until you've had the start. That gives the names from the goal to the start, and `way.reverse()` turns the order around",
           lang: "js",
           before:
             'const cameFrom = new Map()\ncameFrom.set("ana", null)\ncameFrom.set("budi", "ana")\ncameFrom.set("cici", "ana")\ncameFrom.set("fani", "budi")\ncameFrom.set("gita", "fani")\n\nfunction wayTo(goal) {\n  const way = []\n  let here = goal',
@@ -1081,53 +1113,53 @@ export const intermediate = defineLevel({
           expected: '["ana","budi","fani","gita"]',
           cases: [
             {
-              when: "it's one step",
+              when: "the way is one step long",
               after: '  return way.reverse()\n}\n\nconsole.log(wayTo("cici"))',
               expected: '["ana","cici"]',
             },
             {
-              when: "you're already there",
+              when: "the goal is the start",
               after: '  return way.reverse()\n}\n\nconsole.log(wayTo("ana"))',
               expected: '["ana"]',
             },
           ],
           hints: [
-            "You don't know how many steps back it is, only where to stop",
-            "cameFrom.get(here) is the person before this one. Write down where you are before you go there",
-            "While here isn't null: push here to way, and then make here cameFrom.get(here)",
+            "You don't know how many steps back it is, only when you have to stop. Which loop fits that?",
+            "cameFrom.get(here) is the person before here. Save where you are first, and then go to that person",
+            "While here isn't null: push here to way, then change here to cameFrom.get(here)",
           ],
         },
         {
           kind: "quiz",
-          title: "On a road map",
+          title: "Use breadth-first search on a road map",
           question:
-            "You use this for a road map. One way goes through 2 towns and is 200 km. Another goes through 5 towns and is 60 km. Which one does it find?",
+            "You use breadth-first search on a road map, where towns are nodes and roads are edges. One way goes through 2 towns and is 200 km long. Another goes through 5 towns and is 60 km long. Which one does it find?",
           options: [
-            "The one of 60 km, because that's the shortest",
+            "The one of 60 km, because it's the shortest",
             "The one through 2 towns",
-            "Both, because they end in the same place",
+            "Both, because they lead to the same place",
           ],
           answer: 1,
-          why: "Every connection counts as one step here, long or short. That's right for handshakes and rooms, not for roads. Roads with lengths need another way to choose who's next, and that's in the Advanced level",
+          why: "BFS counts every edge as one step, whether the road is 5 km or 100 km. So it finds the way with the fewest roads, and that's the one through 2 towns. That's what you want for friends and rooms, but not for roads. The Advanced level has a search that adds up the lengths",
         },
       ],
     },
     {
       slug: "checkpoint-intermediate",
       title: "The museum map",
-      summary: "Show visitors the shortest way through an old palace",
+      summary: "Show museum visitors the way through the fewest rooms",
       checkpoint: true,
       blocks: [
         {
           kind: "read",
-          title: "Lost between the paintings",
-          body: "A museum in an old palace has 60 rooms, and visitors get lost. Ana builds a map for their phones. All she has is a list of the doors, and which two rooms each one connects. The app has to show the way through the fewest rooms, and which wing has the most to see. You build it piece by piece.",
+          title: "Visitors get lost in the museum",
+          body: "A museum in an old palace has 60 rooms, and visitors keep getting lost. Ana is making a map for their phones, but all she has is a list of the doors. For each door it says which two rooms it connects.\n\nThe app has to show a visitor the way to any room, through as few rooms as possible. And it has to list the wings of the palace, with the one that has the most objects first.\n\nIn this checkpoint you write both, one function at a time. At the end you explain to a teammate why a change they made sends people on a detour.",
         },
         {
           kind: "write",
-          title: "From doors to rooms",
+          title: "Turn the doors into a map of rooms",
           prompt:
-            "Write the inside of `roomsNextTo`. It gives back a `Map` where every room leads to an array of the rooms next to it. You can walk through a door both ways, and no room has a list yet",
+            "Write the inside of `roomsNextTo`. It gets a list of doors, and each door connects room `a` and room `b`. Fill `next`: the key is a room, and the value is an array with the rooms next to it, in the order of the doors. You can walk through a door both ways. `next` starts empty, so no room has an array yet",
           lang: "js",
           before: "function roomsNextTo(doors) {\n  const next = new Map()",
           after:
@@ -1137,23 +1169,23 @@ export const intermediate = defineLevel({
           expected: '["garden","cafe"]\n["hall"]',
           cases: [
             {
-              when: "there are three rooms in a circle",
+              when: "three rooms are connected in a circle",
               after:
                 '  return next\n}\n\nconst next = roomsNextTo([\n  { a: "x", b: "y" },\n  { a: "y", b: "z" },\n  { a: "z", b: "x" },\n])\nconsole.log(next.get("x"), next.get("z"), next.size)',
               expected: '["y","z"] ["y","x"] 3',
             },
           ],
           hints: [
-            "One door is news for two rooms",
-            "Before you can push to a room's list, the room needs one. That goes for both sides of the door",
-            "For each door: when next doesn't have a or b, set it to an empty array. Then push b to the list of a, and a to the list of b",
+            "One door changes the arrays of two rooms",
+            "Before you can push to a room's array, that array has to be there. That goes for the rooms on both sides of the door",
+            "For each door: when next doesn't have a or b, set it to an empty array. Then push b to the array of a, and a to the array of b",
           ],
         },
         {
           kind: "write",
-          title: "Search the palace",
+          title: "Search all the rooms from the start",
           prompt:
-            "Now the search, ring by ring. `cameFrom` says for every room you reached from which room you first got there. The start came from `null`. Write what happens after a room gets its turn. `next` is the map you just made",
+            "Finish `search`, so it finds the way with the fewest rooms from `start` to every room. `next` is the Map from the last exercise. `cameFrom` has a room as key, and as value the room from which you first reached it. The start has `null`. `line` is the queue. Write what happens when `room` gets its turn",
           lang: "js",
           before:
             "function search(next, start) {\n  const cameFrom = new Map()\n  cameFrom.set(start, null)\n  const line = [start]\n  let turn = 0\n  while (turn < line.length) {\n    const room = line[turn]\n    turn = turn + 1",
@@ -1164,23 +1196,23 @@ export const intermediate = defineLevel({
           expected: "gold garden null",
           cases: [
             {
-              when: "a room has no doors anyone can use",
+              when: "one room has no doors",
               after:
                 '  }\n  return cameFrom\n}\n\nconst next = new Map()\nnext.set("hall", ["gold"])\nnext.set("gold", ["hall"])\nnext.set("attic", [])\nconst cameFrom = search(next, "hall")\nconsole.log(cameFrom.get("gold"), cameFrom.has("attic"))',
               expected: "hall false",
             },
           ],
           hints: [
-            "A room gets its turn. Who can you reach from it?",
-            "Some of those rooms you've seen already, and they keep what they have. How can cameFrom tell you that?",
-            "Loop over next.get(room). When cameFrom doesn't have the other room, set it to room, and push it onto line",
+            "When a room gets its turn, look at every room you can walk to from there",
+            "Some of those rooms you've reached before, and their value in cameFrom has to stay. How can cameFrom tell you which ones?",
+            "Loop over next.get(room). When cameFrom doesn't have that other room, set it to room, and push it to line",
           ],
         },
         {
           kind: "write",
-          title: "Show the way",
+          title: "Show the way to a room",
           prompt:
-            "Write the inside of `wayTo`: an array of rooms, from the start to the `goal`. The start is the room that came from `null`. When nobody ever reached the goal, give back `no way`",
+            "Write the inside of `wayTo`. It gets the `cameFrom` that your search made, and returns an array with the rooms on the way, from the start to `goal`, with both of them in it. The start is the room with `null` as its value. When the search never reached `goal`, return `no way`",
           lang: "js",
           before: "function wayTo(cameFrom, goal) {",
           after:
@@ -1190,29 +1222,29 @@ export const intermediate = defineLevel({
           expected: '["hall","gold","cafe"]\nno way',
           cases: [
             {
-              when: "you're there already",
+              when: "the goal is the start",
               after:
                 '}\n\nconst cameFrom = new Map()\ncameFrom.set("hall", null)\nconsole.log(wayTo(cameFrom, "hall"))',
               expected: '["hall"]',
             },
             {
-              when: "you start at the gate",
+              when: "the start is the gate",
               after:
                 '}\n\nconst cameFrom = new Map()\ncameFrom.set("gate", null)\ncameFrom.set("hall", "gate")\ncameFrom.set("gold", "hall")\nconsole.log(wayTo(cameFrom, "hall"))',
               expected: '["gate","hall"]',
             },
           ],
           hints: [
-            "You can only walk back from the goal, one room at a time. First check that you can start at all",
-            "Go on until here is null. And then the rooms are in the wrong order, but an array has reverse",
-            "If cameFrom doesn't have goal, return no way. While here isn't null: push here, then go to cameFrom.get(here). Return way.reverse()",
+            "You can only go back from the goal, one room at a time. First check that the goal is in cameFrom at all",
+            "Go on until here is null. Then the rooms are in the wrong order, and arrays have a method for that",
+            "If cameFrom doesn't have goal, return no way. While here isn't null: push here, then change here to cameFrom.get(here). Return way.reverse()",
           ],
         },
         {
           kind: "write",
-          title: "What a wing holds",
+          title: "Count all objects in a wing",
           prompt:
-            "A wing has rooms, a room has cases, a case can have boxes in it. Each has a number of `objects` of its own and a list called `inside`. Write the inside of `countAll`: all objects in it, however deep they are",
+            "A wing has rooms, a room has cases, and a case can have boxes in it. Each of them has a number of `objects` of its own, and an array called `inside` with the things in it. Write the inside of `countAll`: return how many objects `place` has together with everything inside it, however deep that goes",
           lang: "js",
           before: "function countAll(place) {",
           after:
@@ -1222,28 +1254,28 @@ export const intermediate = defineLevel({
           expected: "18",
           cases: [
             {
-              when: "a case has nothing inside it",
+              when: "there's nothing inside it",
               after: "}\n\nconsole.log(countAll({ objects: 7, inside: [] }))",
               expected: "7",
             },
             {
-              when: "it's four deep",
+              when: "it goes four levels deep",
               after:
                 "}\n\nconst d = { objects: 1, inside: [] }\nconst c = { objects: 1, inside: [d, d] }\nconst b = { objects: 0, inside: [c] }\nconsole.log(countAll({ objects: 3, inside: [b, c] }))",
               expected: "9",
             },
           ],
           hints: [
-            "Every part looks like the whole: some objects, and more parts",
-            "You don't have to know how deep it goes. Let a part count itself, everything in it too",
-            "Start total at place.objects. For each part in place.inside, add countAll(part). Return total",
+            "Every part has the same shape as the whole: a number of objects, and an array with more parts",
+            "You don't have to know how deep it goes. Which function can count one part, with everything inside it?",
+            "Start a total at place.objects. For each part in place.inside, add countAll(part). Return the total",
           ],
         },
         {
           kind: "write",
-          title: "The fullest wing first",
+          title: "Put the fullest wing first",
           prompt:
-            "The first screen shows the wings, the one with the most objects on top. `countAll` is yours. Sort `wings` that way",
+            "The first screen of the app lists the wings. Sort `wings`, so the wing with the most objects comes first and the one with the fewest last. Count everything inside a wing too. `countAll` from the last exercise is there for you",
           lang: "js",
           fold: COUNT_ALL,
           before: `${COUNT_ALL}\n\nconst wings = [\n  { name: "east", objects: 9, inside: [] },\n  {\n    name: "west",\n    objects: 0,\n    inside: [{ objects: 100, inside: [] }],\n  },\n  { name: "north", objects: 30, inside: [] },\n]`,
@@ -1252,29 +1284,29 @@ export const intermediate = defineLevel({
           expected: "west\nnorth\neast",
           cases: [
             {
-              when: "the objects are deep inside",
+              when: "most of the objects are deep inside",
               before: `${COUNT_ALL}\n\nconst box = { objects: 7, inside: [] }\nconst wings = [\n  { name: "a", objects: 12, inside: [] },\n  { name: "b", objects: 1, inside: [{ objects: 0, inside: [box, box] }] },\n]`,
               expected: "b\na",
             },
           ],
           hints: [
-            "sort needs a function that says which of two wings comes first",
-            "It gets two whole wings. What number do you want from each? And the biggest has to come first this time",
-            "Call wings.sort with a function that takes a and b, and gives back countAll(b) - countAll(a)",
+            "sort needs a function that compares two wings and says which one comes first",
+            "Your function gets two whole wings. Which number do you need for each of them? And this time the biggest number has to come first",
+            "Call wings.sort with a function that takes a and b and returns countAll(b) - countAll(a)",
           ],
         },
         {
           kind: "essay",
-          title: "The long way round",
+          title: "Explain why visitors take a detour",
           question:
-            "A teammate read that `shift` is slow, and changed your search: it now takes the next room with `pop`, from the end of the line. Every visitor still finds the cafe, but some get sent through half the palace. Explain what happened, and what they should do instead.",
+            "Your search took the next room from the front of the queue with `shift`. A teammate read that `shift` is slow, and changed it to `pop`, which takes a room from the end. Every visitor still finds the cafe, but some of them walk through half the palace. Explain what happens now, and what your teammate should do instead.",
           points: [
-            "pop takes the room that was found last, so the search follows one way to its end instead of going ring by ring, and the first way it finds to a room can be a detour",
-            "It has to be first in, first out, so rooms that were found first go first, and then the first way to a room has the fewest rooms",
-            "Take the next room from the front again: with 60 rooms shift is quick enough, or keep a number for whose turn it is so nobody has to move",
+            "With pop, the search always goes on from the room it found last, so it follows one way to its end first. The first way it finds to a room can then be a detour",
+            "The rooms have to be first in, first out. Then the nearest rooms always go first, and the first way to a room goes through the fewest rooms",
+            "Take the next room from the front again. With 60 rooms shift is fast enough, or keep the slot of the next room in a variable, so nothing has to move",
           ],
           sample:
-            "With pop the line became a pile. It takes the room you found last, so it runs down one corridor while the other rooms are still waiting. It gets everywhere, but it writes down the first way it finds, and that can go through half the palace. You need the room that has waited longest, because then you go ring by ring and the first way to a room is the one with the fewest rooms. So take from the front again. This palace has 60 rooms, and nobody notices shift there. If the line ever gets really long, leave everyone where they are and keep a number for whose turn it is.",
+            "With pop, the queue has become a stack. The search always goes on from the room it found last, so it follows one way to its end while other rooms are still waiting. It does reach every room, but it saves the first way it finds, and that can be a detour through half the palace. You need a queue here, where the room that has waited longest goes first. Then you visit all rooms at 1 step, then all rooms at 2 steps, and so on. So the first way you find to a room is the one through the fewest rooms. Take the next room from the front again. This palace has only 60 rooms, so nobody will notice that shift moves the others. If the queue ever gets really long, leave the rooms in the array and keep the slot of the next one in a variable.",
         },
       ],
     },

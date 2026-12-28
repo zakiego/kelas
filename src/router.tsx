@@ -6,6 +6,7 @@ import { loadStepsAt } from "./lessons/text"
 import { signInGate } from "./lib/auth-gate"
 import { readNonce } from "./lib/policy"
 import { recoverOnce, watchReleases } from "./lib/release"
+import { watchPages } from "./lib/way-up"
 import { routeTree } from "./routeTree.gen"
 
 // What the first render in the browser needs to match the server's HTML: the same
@@ -41,6 +42,7 @@ export function getRouter() {
       await loadPage().catch(() => void recoverOnce())
     },
   })
+  if (typeof document !== "undefined") watchPages(router)
 
   return router
 }

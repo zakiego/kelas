@@ -456,11 +456,14 @@ export const intermediate: Pick<
         ],
       },
       {
-        title: "Isi satu dari dua tangki",
-        question:
-          "Kode ini memakai class dari soal sebelumnya. Apa yang dicetak?",
-        options: ["10", "Error", "0"],
-        why: "`Tank(40)` dipanggil dua kali, jadi ada dua object, dan masing-masing punya `liters` sendiri. `a.fill(10)` cuma mengubah air di `a`, dan `b` tetap 0. Hasilnya 10 kalau baris kedua berbunyi `b = a`, karena dua-duanya jadi nama untuk satu tangki",
+        title: "Dua tangki dan tiga nama",
+        prompt:
+          "`Tank` adalah versi pendek dari class buatanmu. Isi berapa air di tiap tangki selagi kodenya berjalan",
+        asks: [
+          "`Tank()` dipanggil dua kali, jadi ada dua object. `a.fill(10)` cuma mengubah `liters` milik `a`",
+          "`c = a` tidak membuat tangki baru. `c` adalah nama kedua untuk tangki `a`, jadi 5 liter itu masuk ke sana",
+          "`b` adalah object lain. Mengisinya tidak mengubah tangki yang disebut `a` dan `c`",
+        ],
       },
       {
         title: "Tulis method predict untuk sebuah model",

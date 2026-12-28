@@ -3,6 +3,7 @@ import { Link, useMatch, useRouterState } from "@tanstack/react-router"
 import { CompassIcon, HouseIcon, MapIcon } from "lucide-react"
 import { AccountButton } from "@/components/account"
 import { BrandMark } from "@/components/brand"
+import { BackButton, type Up } from "@/components/up-link"
 import {
   Sidebar,
   SidebarContent,
@@ -27,9 +28,12 @@ const NAV = [
 
 export function AppShell({
   title,
+  back,
   children,
 }: {
   title: string
+  // The page above. A page that has one brings its own h1.
+  back?: { to: Up; label: string }
   children: ReactNode
 }) {
   // The page on screen, not the one being opened, so the highlighted tab and the
@@ -79,8 +83,26 @@ export function AppShell({
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md">
           <SidebarTrigger className="-ml-1 hidden md:inline-flex" />
-          <BrandMark className="size-6 text-foreground md:hidden" />
-          <h1 className="text-sm font-semibold">{title}</h1>
+          {back ? (
+            <>
+              <BackButton {...back} />
+              <span
+                aria-hidden="true"
+                // The smallest phones only have room for the way back.
+                className="-ml-2 text-muted-foreground/60 max-[22.5rem]:hidden"
+              >
+                /
+              </span>
+              <p className="min-w-0 truncate text-sm font-semibold max-[22.5rem]:hidden">
+                {title}
+              </p>
+            </>
+          ) : (
+            <>
+              <BrandMark className="size-6 text-foreground md:hidden" />
+              <h1 className="text-sm font-semibold">{title}</h1>
+            </>
+          )}
           <div className="ml-auto">
             <AccountButton />
           </div>

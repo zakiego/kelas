@@ -68,6 +68,7 @@ Glossary, the same in every path:
 | plank, barrier (of the bridge) | papan, palang |
 | stand-in, mock | pengganti, mock |
 | cardboard | karton |
+| lock (a mutex, in Go) | lock |
 | to swap (the clock) | menukar |
 | load (from a server) | muat, memuat |
 | address (of a page) | alamat |
@@ -321,7 +322,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Home goes by the level someone is in. So a checkpoint they never did, in a level below, doesn't pull them back.
   - Levels have one sign: a staircase of three steps, filled up to the level, next to its name. It comes from the Kelas mark. Home shows it at the line of lessons, which is one level long now. Paths shows how far a path goes. The roadmap shows each level's state in words, because that page is about how far you are.
   - The roadmap's tracks were line tabs. They became pages on 2026-12-28, see Roadmap goals. The one picked is still in the `kelas_track` cookie, and Home and the finish screens use it to say what comes next.
-  - On the path page the level someone is in is open and the others are closed, because a path can get 27 lessons long. Opening one slides, but nothing moves when the page loads.
+  - On the path page the level someone is in was open and the others closed. Since 2026-12-28 every level has a page of its own, see Browsing a path.
   - Sorted: hashing is ideas first (Basic) and building one second (Intermediate). In hash tables, using `Map` moved before building a table, and storing a value with a key became its own lesson. Auth goes from who's asking (Basic) to attacks (Intermediate) to expiry and logging out (Advanced). Everything else is Basic. "Pick the storage" stays a lesson, because its cases cover the whole path but not logging out.
   - Fixed on the way, after a review by a fresh reader as a teacher: the password lesson says real sites use a slow hash with something random mixed in, JWTs say base64url, the right answer is no longer the first option in every hashing quiz, and signs like `%`, `!` and `&&` are explained before a step needs them.
 - 2026-12-27, machine learning, the plot: a chart next to a `write` step that shows what the learner's code does. The orchestrator thread asked for it, for Zaki's "Tambah dong learning path machine learning". How it looks and works is the agent's pick, not Zaki's.
@@ -786,6 +787,17 @@ Code and what it prints stay in English, comments in code are translated. When a
   - When more than one party is involved, each has a color and a side, so a login reads like a conversation between two sites.
   - Pieces that don't belong go under a line, "Not needed". Using one shows why it's a mistake.
   - Cards are dragged like in a sorting step. Pressing one raises it and shows two arrows, and the up and down keys do the same.
+- 2026-12-28, Browsing a path: a card per level on the path's page, and a page per level with its lessons as cards. Zaki, with a screenshot of the Algorithms path: "tidak ada tombol back. Kita perlu deh cards, lalu bisa klik detail, lalu back dll. Current flow very bad". The orchestrator thread read the flow from it: paths, a path, a level, a lesson, with a way back on every page. The rest of this entry is the agent's pick, not Zaki's.
+  - The way back is in the header, in the same place on every page: an arrow with the name of the page above, then the name of this one. It stays in view on a long page, and it's where Zaki looked for it. The goal pages of the roadmap have the same one instead of "All goals". On the smallest phones only the way back fits.
+  - Back means the page above, also after a direct link. When that page is where they came from, it goes back in the browser's history (`way-up.ts`), so a long list is where they left it. Else it replaces the page they leave. Either way the browser's own button doesn't lead down again.
+  - The X of a lesson and "Back to Basic" on the finish screen go to the level. The next lesson stays the big button, because going on is what most people want.
+  - A path with only one level shows its lessons on its own page. Seven of the 25 paths have one, and a page with a single card is a click for nothing. An address for that level goes there too.
+  - A level lives at `/paths/<path>/level/<level>`. The extra part keeps it apart from a lesson that's called the same. `?level=` still works and goes there.
+  - Every page of a path has one field in the path's color with one button in it, the next lesson. So going a page deeper never costs a click: Home, the path and the level all start the lesson.
+  - The next lesson is on its own card above the others, and what's done goes to the end. In order, someone on lesson nine had to scroll past eight done ones on a phone. The numbers still say the order.
+  - The cards don't look alike, because each says something else. A level stands on a step in the path's color, and on a wide screen the steps go up like the sign of the levels. The next lesson is white on the color. Lessons to come are only an outline with a number, done ones are small and green, and the checkpoint is as wide as the level it ends.
+  - Why a lesson is locked is said once above the cards and not on every one.
+  - The path's page has its big picture. A level has the path's small mark standing on its step of the staircase.
 - 2026-12-29, dark mode: Kelas has a light and a dark look. Zaki: "Add dark mode". That's the whole request, so the rest of this entry is the agents' pick, not Zaki's.
   - Three choices: Device (the default), Light and Dark. Everybody with a dark phone or laptop gets dark without doing anything.
   - The control is three small pages, drawn the way they'll look, with a check on the picked one. Code size is a slider and language is two words, so each of the three settings still has its own kind of control. It has no label, because the pictures say what it is.

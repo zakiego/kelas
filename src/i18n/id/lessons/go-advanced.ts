@@ -18,12 +18,13 @@ export const goAdvanced: Pick<
   | "checkpoint-advanced"
 > = {
   generics: {
-    title: "Satu function untuk semua type",
-    summary: "Serahkan sebuah function, dan tulis satu untuk type apa saja",
+    title: "Function untuk semua type",
+    summary:
+      "Berikan function ke function lain, dan tulis satu yang bisa dipakai semua type",
     blocks: [
       {
-        title: "Pertanyaannya ikut dibawa",
-        body: "Function juga sebuah nilai. Kamu bisa menyimpan, menyerahkan, atau mengembalikannya. Type-nya sama dengan yang tertulis di baris `func`: `func(int) bool` menerima angka dan menjawab ya atau tidak. Kamu bisa menulisnya langsung di tempat, tanpa nama. Dia memakai variabel di sekitarnya, yang asli dan bukan salinan.",
+        title: "Function juga sebuah nilai",
+        body: "Di Go, function adalah nilai, seperti di JavaScript. Kamu bisa menyimpannya di variabel, memberikannya ke function lain, atau mengembalikannya. Type-nya menyebut apa yang masuk dan apa yang keluar. Jadi `func(int) bool` menerima bilangan bulat dan mengembalikan true atau false.\n\nDi kode ini, `count` memanggil `ok` untuk tiap angka di daftar, dan menghitung berapa kali jawabannya true. Yang menentukan apa yang dicek `ok` adalah pemanggilnya. Di sini itu `big`, yang jawabannya true untuk angka di atas `limit`.\n\n`big` ditulis di dalam `main`, jadi bisa memakai variabel di sana. Ini disebut closure. Yang dipakai `limit` itu sendiri, bukan salinannya. Waktu `limit` jadi 15, `big` ikut memakai 15, dan cuma 20 yang di atas itu.",
         code: `func count(list []int, ok func(int) bool) int {
 	found := 0
 	for _, n := range list {
@@ -39,27 +40,27 @@ func main() {
 	big := func(n int) bool { return n > limit }
 	fmt.Println(count([]int{5, 20, 13}, big)) // 2
 
-	limit = 15                                // big juga melihat ini
+	limit = 15                                // big memakai limit yang baru
 	fmt.Println(count([]int{5, 20, 13}, big)) // 1
 }`,
       },
       {
-        title: "Lagu terpendek duluan",
+        title: "Urutkan lagu menurut panjangnya",
         prompt:
-          "Urutkan `songs`, mulai dari yang paling pendek. `slices.SortFunc(list, compare)` melakukannya dengan function buatanmu. Function itu menerima dua lagu. Dia mengembalikan angka di bawah 0 kalau yang pertama duluan, di atas 0 kalau yang kedua duluan, dan 0 kalau sama",
-        cases: ["lagunya lain lagi"],
+          "Urutkan `songs` menurut `Seconds`, mulai dari lagu terpendek. `slices.SortFunc(list, compare)` mengurutkan daftar dengan function yang kamu tulis. Function itu menerima dua lagu dan mengembalikan bilangan bulat: di bawah 0 kalau lagu pertama harus duluan, di atas 0 kalau lagu kedua yang duluan, dan 0 kalau sama panjang",
+        cases: ["lagu-lagunya beda"],
         hints: [
-          "SortFunc tahu cara mengurutkan. Dia cuma tidak tahu mana dari dua lagu yang duluan, jadi itu bagianmu",
-          "Ini function tanpa nama: func(a, b Song) int. Pengurangan mana yang hasilnya di bawah 0 kalau a lebih pendek?",
-          "slices.SortFunc(songs, func(a, b Song) int { }), dan di dalam kurung kurawal return a.Seconds - b.Seconds",
+          "Yang mengurutkan adalah SortFunc. Kamu cuma menulis function yang menentukan mana dari dua lagu yang duluan",
+          "Function-nya bisa langsung ditulis di situ, tanpa nama: func(a, b Song) int. Pengurangan mana yang hasilnya di bawah 0 kalau a lebih pendek dari b?",
+          "Panggil slices.SortFunc dengan songs dan func(a, b Song) int. Di dalam function itu, return a.Seconds - b.Seconds",
         ],
       },
       {
-        title: "Bagian kosong untuk type",
-        body: "Kamu punya `first` untuk umur, dan sekarang butuh yang sama untuk nama. Kodenya sama, cuma type-nya beda. Jadi kosongkan bagian itu: `[T any]` berarti ada sebuah type T, dan kamu memakainya seperti type lain. Go mengisinya dari apa yang kamu berikan. Di tempat `any` kamu tulis apa yang harus bisa dilakukan T, misalnya `cmp.Ordered` untuk `<`.",
+        title: "Function generic belum menentukan type-nya",
+        body: "Function yang menerima `[]int` tidak bisa menerima `[]string`, walaupun kode di dalamnya sama. Dengan type parameter, kamu cukup menulisnya sekali. Di `func first[T any](list []T)`, `T` mewakili type yang belum ditentukan. Kalau `first` dipanggil dengan `[]string`, Go tahu bahwa kali ini `T` adalah `string`. Function seperti ini disebut generic.\n\nSetelah `T` kamu tulis apa yang harus bisa dilakukan type itu. `any` membolehkan semua type. `cmp.Ordered` cuma membolehkan type yang bisa dipakai dengan `<`, misalnya angka dan teks.\n\nDi kode ini, `var zero T` adalah zero value dari type itu. Untuk daftar teks isinya teks kosong, dan `%q` mencetaknya dengan tanda kutip.",
         code: `func first[T any](list []T) (T, bool) {
 	if len(list) == 0 {
-		var zero T // nol dari T, apa pun type-nya
+		var zero T // zero value dari T
 		return zero, false
 	}
 	return list[0], true
@@ -73,133 +74,137 @@ func main() {
 }`,
       },
       {
-        title: "Simpan yang cocok",
+        title: "Saring daftar dengan type apa pun",
         prompt:
-          "Tulis `keep`. Dia menerima daftar dengan type apa saja dan sebuah function yang menjawab ya atau tidak untuk satu nilai. Dia mengembalikan daftar baru berisi yang dijawab ya, dan daftar pertamanya tidak berubah",
-        cases: ["type-nya buatan sendiri, atau tidak ada yang cocok"],
+          "Tulis function `keep`. Function ini menerima daftar dengan type apa pun, dan sebuah function yang mengembalikan true atau false untuk satu nilai dari type itu. Yang dikembalikan daftar baru, isinya cuma nilai yang jawabannya true, dengan urutan yang sama. Daftar yang pertama harus tetap seperti semula",
+        cases: ["isi daftarnya struct, atau tidak ada yang disimpan"],
         hints: [
-          "Ini loop dari adults, dengan dua hal yang dikosongkan: type-nya, dan pertanyaannya",
-          "Bagian kosongnya ditulis di antara nama dan ( ). Function yang menerima T dan menjawab ya atau tidak punya type func(T) bool",
-          "func keep[T any](list []T, fits func(T) bool) []T, dan di dalam loop: kalau fits(v), append",
+          "Loop ini pernah kamu tulis di adults, untuk umur. Sekarang type dan pengecekannya datang dari pemanggil",
+          "Type parameter ditulis di antara nama dan tanda kurung. Parameter keduanya adalah function yang menerima T dan mengembalikan bool. Bagaimana menulis type-nya?",
+          "Baris pertamanya func keep[T any](list []T, fits func(T) bool) []T. Di dalam loop, kalau fits(v) hasilnya true, append v ke daftar baru",
         ],
       },
       {
-        title: "Mana yang lebih besar",
-        question: "Ini tidak bisa di-build. Kenapa?",
+        title: "Membandingkan dua nilai dengan type apa pun",
+        question: "Function ini tidak bisa di-build. Kenapa?",
         options: [
           "a dan b bisa saja dua type yang berbeda",
-          "Harus ada int di suatu tempat, karena > itu untuk angka",
-          "any tidak menjanjikan apa-apa, dan tidak semua type mengenal >",
+          "Harus ada int di suatu tempat, karena > cuma untuk angka",
+          "any membolehkan semua type, dan tidak semua type bisa dipakai dengan >",
         ],
-        why: "T bisa saja sebuah struct, dan struct tidak punya lebih besar atau lebih kecil. Dengan [T cmp.Ordered] cuma type yang mengenal < dan > yang cocok, jadi teks juga bisa. Go memeriksanya sebelum programnya jalan",
+        why: "Dengan `any`, `T` bisa juga sebuah struct, dan Go tidak tahu kapan satu struct lebih besar dari yang lain. Dengan `[T cmp.Ordered]`, yang dibolehkan cuma type yang bisa dipakai dengan `<` dan `>`, dan function-nya bisa di-build. Teks juga termasuk, jadi `>` bukan cuma untuk angka. Lalu `a` dan `b` selalu punya type yang sama, karena dua-duanya `T`",
       },
       {
-        title: "Bagian kosong, interface, atau bukan keduanya",
-        question: "Mana yang paling cocok?",
+        title: "Generic, interface, atau bukan keduanya",
+        question:
+          "Kamu bisa membuat sesuatu jadi generic, memakai interface, atau tidak memakai keduanya. Mana yang paling pas untuk masing-masing ini?",
         groups: ["Generic", "Interface", "Bukan keduanya"],
         items: [
           {
-            text: "Membalik urutan sebuah daftar, apa pun isinya",
-            why: "Kodenya tidak pernah melihat nilainya, dan yang keluar punya type yang sama dengan yang masuk",
+            text: "Membalik urutan sebuah daftar, dengan isi jenis apa pun",
+            why: "Kodenya sama untuk semua type, dan daftar yang keluar punya type yang sama dengan yang masuk",
           },
           {
-            text: "Mengirim pesan lewat email, SMS, atau surat, dan masing-masing punya caranya sendiri",
-            why: "Tiap jenis punya kodenya sendiri, dan pemanggilnya cuma tahu bahwa dia bisa mengirim",
+            text: "Mengirim pesan lewat email, SMS, atau surat, dan cara kerja masing-masing beda",
+            why: "Tiap cara mengirim punya kodenya sendiri. Pemanggilnya cuma perlu tahu ada method untuk mengirim",
           },
           {
             text: "Menghitung pajak di sebuah faktur",
-            why: "Di sini cuma ada satu jenis benda, jadi function biasa paling jelas",
+            why: "Type-nya di sini cuma satu, yaitu faktur. Function biasa sudah cukup",
           },
           {
-            text: "Tumpukan yang berisi angka di satu program dan perahu di program lain",
-            why: "Yang kamu ambil harus punya type yang sama dengan yang kamu taruh, dan sisa kodenya sama",
+            text: "Tumpukan yang berisi angka di satu program, dan berisi perahu di program lain",
+            why: "Kodenya sama untuk angka dan perahu, dan yang kamu ambil punya type yang sama dengan yang kamu taruh",
           },
           {
-            text: "Hari ini menyimpan ke file, dan besok ke database",
-            why: "Dua benda yang mengerjakan tugas yang sama, tapi isinya tidak ada yang sama",
+            text: "Menyimpan pesanan ke file hari ini, dan ke database nanti",
+            why: "Dua-duanya bisa menyimpan, tapi kode untuk file dan untuk database beda sama sekali",
           },
         ],
-        hint: "Apakah kodenya sama untuk semua type, atau tiap type mengerjakannya dengan caranya sendiri?",
+        hint: "Apa kodenya sama untuk semua type, apa tiap type butuh kodenya sendiri, atau type-nya memang cuma satu?",
       },
     ],
   },
   nil: {
-    title: "nil yang bukan nil",
-    summary: "Bedakan yang sama-sama kelihatan kosong",
+    title: "Macam-macam nil",
+    summary:
+      "Pahami apa yang bisa dilakukan dengan nil, dan kenapa error yang kosong bisa bukan nil",
     blocks: [
       {
-        title: "Amplop yang sudah ada namanya",
-        body: "`nil` itu bukan cuma satu hal. Slice nil siap untuk `append`. Map nil bisa dibaca, tapi tidak bisa ditulisi. Pointer nil tidak menuju ke mana-mana. Dan interface itu amplop berisi type dan nilai. Dia baru `nil` kalau dua-duanya tidak ada. Masukkan pointer nil, dan di amplopnya sudah tertulis type, jadi dia bukan nil lagi.",
+        title: "Interface berisi pointer nil itu bukan nil",
+        body: "`nil` artinya kosong, tapi apa yang bisa kamu lakukan dengannya bergantung pada type-nya. Slice nil bisa ditambah dengan `append`. Map nil bisa dibaca, tapi menulis ke dalamnya menghasilkan panic. Pointer nil tidak menunjuk ke apa-apa, jadi tidak ada field yang bisa dibaca.\n\nPada interface, ini lebih susah kelihatan. Nilai interface punya dua bagian: type dari isinya, dan nilainya. Interface baru sama dengan `nil` kalau dua-duanya kosong.\n\nDi kode ini, `p` adalah pointer nil dengan type `*TooLongError`. Setelah `var err error = p`, nilai di dalam `err` itu nil, tapi type-nya sudah terisi. Jadi `err == nil` hasilnya false, padahal tidak ada error sungguhan di dalamnya.",
         code: `type TooLongError struct{ Most int }
 
 func (e *TooLongError) Error() string { return "too long" }
 
 func main() {
-	var p *TooLongError   // tidak menuju ke mana-mana
+	var p *TooLongError   // tidak menunjuk ke apa-apa
 	fmt.Println(p == nil) // true
 
-	var err error = p       // masuk ke amplop
+	var err error = p       // sekarang err berisi sebuah type
 	fmt.Println(err == nil) // false
 }`,
       },
       {
-        title: "Semuanya beres, atau belum tentu",
+        title: "Mengecek judul yang tidak bermasalah",
         question: "Apa yang dicetak kode ini?",
-        options: ["refused", "fine", "Berhenti karena panic"],
-        why: "check selalu mengembalikan amplop bertuliskan *TooLongError, juga kalau pointer di dalamnya nil. Jadi err != nil itu true, untuk judul apa pun",
+        options: ["refused", "fine", "Programnya berhenti karena panic"],
+        why: "`check` mengembalikan `problem`, yang di sini berisi pointer nil. Waktu dikembalikan, type-nya jadi `error`, yaitu interface. Jadi nilai di dalamnya nil, tapi type `*TooLongError` sudah terisi, dan `err != nil` hasilnya true. Ini terjadi untuk semua judul, juga yang pendek",
       },
       {
-        title: "Perbaiki pemeriksanya",
+        title: "Kembalikan nil yang sebenarnya",
         prompt:
-          "Tulis `check` supaya dia mengembalikan `nil` yang sebenarnya kalau judulnya beres, dan `*TooLongError` kalau hurufnya lebih dari 10. `TooLongError` mengingat berapa huruf yang boleh",
-        cases: ["hurufnya tepat 10, dan salah satunya é"],
+          "Tulis function `check`. Function ini menerima judul dan mengembalikan `error`. Kalau judulnya lebih dari 10 huruf, kembalikan `*TooLongError` dengan field `Most` berisi 10. Kalau tidak, kembalikan error yang benar-benar sama dengan `nil`. Huruf seperti é dihitung satu",
+        cases: ["judulnya tepat 10 huruf, dan salah satunya é"],
         hints: [
-          "Kapan amplopnya diberi nama? Saat sebuah pointer dikembalikan sebagai error",
-          "Jadi jangan membawa-bawa pointer. Kembalikan error-nya di tempat kamu menemukannya, dan tulis kata nil di tempat semuanya beres",
-          "Kalau len([]rune(title)) > 10, return &TooLongError{Most: 10}. Setelah if itu, return nil",
+          "Kesalahan di soal sebelumnya adalah variabel pointer yang dikembalikan sebagai error, juga waktu isinya kosong",
+          "Jadi jangan buat variabel untuk masalahnya. Kembalikan error-nya tepat di tempat kamu menemukannya. Apa yang dikembalikan kalau judulnya tidak bermasalah?",
+          "Kalau len([]rune(title)) lebih dari 10, return &TooLongError{Most: 10}. Di bawah if itu, return nil",
         ],
       },
       {
-        title: "Apa yang bisa dilakukan dengan nil ini",
-        question: "Semua ini nil. Apa yang terjadi?",
+        title: "Yang bisa dilakukan dengan nil",
+        question:
+          "Semua ini melakukan sesuatu dengan nilai yang nil. Apa yang terjadi?",
         groups: ["Aman", "Panic"],
         items: [
           {
-            text: "Mengambil len dari slice nil",
-            why: "Bingkai yang tidak menampilkan apa-apa panjangnya 0",
+            text: "Mengambil `len` dari slice nil",
+            why: "Slice nil tidak menunjukkan nilai apa pun, jadi panjangnya 0",
           },
           {
-            text: "Menaruh nama pertama ke map nil",
-            why: "Tidak ada tempat untuk menulis, karena belum ada yang membuatnya",
+            text: "Menyimpan sebuah nama di map nil",
+            why: "Belum ada yang membuat map itu dengan `make`, jadi tidak ada tempat untuk menyimpannya",
           },
           {
             text: "Mencari sebuah nama di map nil",
-            why: "Di dalamnya tidak ada apa-apa, jadi kamu mendapat nolnya, seperti key lain yang tidak ada",
+            why: "Tidak ada key di dalamnya, jadi kamu dapat zero value, seperti untuk key lain yang tidak ada",
           },
           {
-            text: "Membaca nama dari *Boat yang nil",
-            why: "Talinya tidak terikat ke apa-apa, jadi tidak ada perahu yang punya nama",
+            text: "Membaca field `Name` dari `*Boat` yang nil",
+            why: "Pointer-nya tidak menunjuk ke apa-apa, jadi tidak ada perahu yang field-nya bisa dibaca",
           },
           {
-            text: "Menelusuri slice nil dengan range",
-            why: "Tidak ada slot, jadi loop-nya nol putaran",
+            text: "Menelusuri slice nil dengan `range`",
+            why: "Tidak ada nilai di dalamnya, jadi loop-nya berputar nol kali",
           },
           {
             text: "Append ke slice nil",
-            why: "Tidak ada tempat, dan memang saat itulah jajaran baru dibuat",
+            why: "`append` membuat array baru kalau tidak ada tempat, dan slice nil memang tidak pernah punya tempat",
           },
         ],
-        hint: "Apakah dia butuh sesuatu yang benar-benar ada, atau kosong sudah cukup?",
+        hint: "Apa ini butuh tempat di memori yang harus sudah ada, atau kosong pun tidak masalah?",
       },
     ],
   },
   goroutines: {
-    title: "Tambah tangan",
-    summary: "Kerjakan beberapa hal bersamaan, dan tunggu semuanya",
+    title: "Goroutine",
+    summary:
+      "Jalankan beberapa function bersamaan, dan tunggu sampai semuanya selesai",
     blocks: [
       {
-        title: "Taruh go di depannya",
-        body: "Satu pekerja mengemas peti satu per satu. Tulis `go` di depan sebuah pemanggilan, dan pekerja baru mengerjakannya sementara kamu jalan terus. Itulah goroutine. Dia bukan thread: Go membagi ribuan goroutine ke beberapa thread saja. Begitu `main` selesai, semua pulang, sudah selesai atau belum. Jadi mulai goroutine-nya lewat `Go` dari `sync.WaitGroup`, dan `Wait` menunggu sampai yang terakhir selesai.",
+        title: "go menjalankan pemanggilan secara bersamaan",
+        body: 'Biasanya sebuah pemanggilan harus selesai dulu sebelum baris berikutnya jalan. Dengan `go` di depannya, misalnya `go pack("tea")`, pemanggilan itu jalan bersamaan dengan sisa kodemu. Ini disebut goroutine. Goroutine jauh lebih ringan daripada thread di komputer: Go menjalankan ribuan goroutine di beberapa thread saja.\n\nBegitu `main` selesai, seluruh program berhenti, termasuk goroutine yang belum selesai. Jadi kamu harus menunggunya. Untuk itu ada `sync.WaitGroup`. `wg.Go` memulai sebuah function sebagai goroutine, dan `wg.Wait()` menunggu sampai semuanya selesai.\n\nDi kode ini, tiap kotak butuh satu detik. Ketiganya dikemas bersamaan, jadi totalnya 1 detik, bukan 3.',
         code: `func pack(box string) {
 	time.Sleep(time.Second) // sedetik bekerja
 	fmt.Println("packed", box)
@@ -216,44 +221,46 @@ func main() {
 }`,
       },
       {
-        title: "Siapa yang masih di sini",
-        question: "Apa yang paling sering kamu lihat?",
+        title: "Goroutine yang tidak ditunggu",
+        question:
+          "Kamu menjalankan program ini berkali-kali. Apa yang paling sering kamu lihat?",
         options: ["packed, lalu closing", "closing", "closing, lalu packed"],
-        why: "main tidak menunggu siapa pun. Dia mencetak barisnya lalu selesai, dan pekerjanya hampir tidak sempat mulai. Sesekali sempat juga, dan itu lebih parah, karena kamu jadi mengira kodenya benar",
+        why: "`main` tidak menunggu goroutine-nya. `main` mencetak closing lalu selesai, dan programnya berhenti, biasanya sebelum goroutine itu sempat mencetak apa-apa. Sesekali goroutine-nya cukup cepat. Itu membuat kesalahan ini susah ditemukan, karena programnya kelihatan benar",
       },
       {
-        title: "Semua foto sekaligus",
+        title: "Kecilkan semua foto secara bersamaan",
         prompt:
-          "Isi `small` dengan hasil `shrink` untuk tiap foto di `photos`, dengan urutan yang sama. Semua foto harus dikerjakan bersamaan, jadi totalnya satu detik dan bukan tiga",
-        cases: ["fotonya ada sepuluh"],
+          "`shrink` mengecilkan satu foto, dan itu butuh satu detik. Panggil untuk setiap foto di `photos`, semuanya bersamaan, jadi totalnya cukup satu detik. Taruh tiap hasilnya di `small`, di posisi yang sama dengan fotonya",
+        cases: ["ada sepuluh foto"],
         needs:
-          "Fotonya benar, tapi cuma karena goroutine di browser ini bergantian. Biarkan masing-masing menulis di slotnya sendiri, dan tunggu semuanya dengan wg.Wait()",
+          "Fotonya benar, tapi cuma karena goroutine di browser ini bergantian. Biarkan tiap goroutine menulis di posisinya sendiri di small, dan tunggu semuanya dengan wg.Wait()",
         hints: [
-          "Tiap foto punya pekerjanya sendiri, dan kamu menunggu yang terakhir",
-          "wg.Go minta sebuah function. Di dalamnya, pekerja itu menulis di slot yang tidak disentuh orang lain. Lalu wg.Wait ditaruh di mana, di dalam loop atau setelahnya?",
-          "var wg sync.WaitGroup. Untuk i, p := range photos: wg.Go(func() { small[i] = shrink(p) }). Setelah loop, wg.Wait()",
+          "Mulai satu goroutine untuk tiap foto, lalu tunggu sampai semuanya selesai",
+          "wg.Go menerima sebuah function. Di dalamnya, kecilkan satu foto dan tulis hasilnya di posisi foto itu. wg.Wait() ditaruh di dalam loop, atau setelahnya?",
+          "Tulis var wg sync.WaitGroup. Loop dengan for i, p := range photos, dan panggil wg.Go dengan func() { small[i] = shrink(p) }. Setelah loop, panggil wg.Wait()",
         ],
       },
       {
-        title: "Urutannya bagaimana",
+        title: "Urutan tiga goroutine",
         question:
-          "Tiga goroutine masing-masing mencetak namanya sendiri, dan main menunggu semuanya. Namanya keluar dengan urutan apa?",
+          "Kamu memulai tiga goroutine satu per satu. Masing-masing mencetak namanya sendiri, dan `main` menunggu semuanya. Dengan urutan apa namanya dicetak?",
         options: [
           "Sesuai urutan kamu memulainya",
           "Yang terakhir dimulai keluar duluan",
           "Go tidak menjanjikan urutan apa pun",
         ],
-        why: "Siapa yang dapat giliran kapan, itu urusan Go dan komputernya. Kalau urutannya penting, biarkan masing-masing menaruh jawabannya di slotnya sendiri, lalu cetak slotnya setelah itu, dengan loop biasa",
+        why: "Go dan komputernya yang menentukan goroutine mana yang jalan kapan, dan itu bisa berbeda setiap kali. Kalau kamu butuh urutan tertentu, biarkan tiap goroutine menulis hasilnya di posisinya sendiri di sebuah slice. Setelah `wg.Wait()`, cetak slice-nya dengan loop biasa",
       },
     ],
   },
   races: {
-    title: "Berdua di satu papan tulis",
-    summary: "Temukan data race, lalu kunci",
+    title: "Data race",
+    summary:
+      "Lihat bagaimana dua goroutine bisa kehilangan hitungan, dan cegah dengan lock",
     blocks: [
       {
-        title: "Baca, tambah, tulis",
-        body: "Dua petugas menghitung pengunjung di satu papan tulis. Keduanya membaca 7. Keduanya menambah satu. Keduanya menulis 8, dan satu pengunjung hilang. Itulah data race: dua goroutine memakai variabel yang sama, minimal satu mengubahnya, dan tidak ada yang mengatur siapa duluan. Di browser ini goroutine bergantian, jadi race sering tidak kelihatan. Ini hasilnya di komputer biasa untuk 1.000 pengunjung, dijalankan tiga kali.",
+        title: "Dua goroutine, satu variabel",
+        body: "`visitors++` kelihatan seperti satu langkah, padahal ada tiga: baca angkanya, tambah 1, lalu tulis lagi. Kalau dua goroutine melakukannya di saat yang sama, keduanya bisa membaca 7, dan keduanya menulis 8. Jadi ada satu pengunjung yang tidak terhitung. Ini disebut data race: beberapa goroutine memakai variabel yang sama di saat yang sama, minimal satu mengubahnya, dan tidak ada yang membuat mereka saling menunggu.\n\nDi gambar ini, pelikannya adalah goroutine dan angka di papan tulis adalah variabelnya.\n\nKode ini menghitung 1.000 pengunjung. Komputer biasa mencetak 1000 dua kali, lalu 963. Di browser ini goroutine bergantian, jadi race sering tidak kelihatan di sini, walaupun ada.",
         code: `visitors := 0
 var wg sync.WaitGroup
 for range 1000 { // 1.000 kali
@@ -266,8 +273,8 @@ fmt.Println(visitors)
 // ketiga:  963`,
       },
       {
-        title: "Kapurnya cuma satu",
-        body: "Beri mereka satu kapur saja, dan cuma yang memegangnya yang boleh memakai papan. Itulah `sync.Mutex`: `Lock` mengambil kapurnya dan `Unlock` mengembalikannya. Dengan `defer` kapurnya kembali, bagaimanapun function-nya selesai. Untuk menemukan race, pakai `go run -race` atau `go test -race`. Dia menyebutkan barisnya, tapi cuma untuk kode yang benar-benar jalan.",
+        title: "Mutex cuma membolehkan satu goroutine sekaligus",
+        body: "Lock memastikan cuma satu goroutine yang memakai sebuah variabel di satu saat. Di Go itu `sync.Mutex`. `Lock` mengambil lock-nya, dan kalau sedang dipegang goroutine lain, `Lock` menunggu sampai bebas. `Unlock` mengembalikannya. Dengan `defer`, itu terjadi bagaimanapun function-nya berakhir. Di gambar yang tadi, lock-nya adalah kapur tulis.\n\nDi kode ini, `Add` mengambil lock sebelum mengubah `n`. Goroutine lain tidak bisa membaca atau menulis `n` lewat `Add` sampai itu selesai, jadi tidak ada hitungan yang hilang.\n\nGo juga bisa mencari race untukmu, dengan `go run -race` atau `go test -race`. Yang disebutkan baris-baris yang saling bertabrakan, tapi cuma untuk kode yang benar-benar jalan.",
         code: `type Counter struct {
 	mu sync.Mutex // menjaga n
 	n  int
@@ -279,138 +286,143 @@ func (c *Counter) Add() {
 	c.n++
 }
 
-// Tanpa kunci itu, go run -race bilang, singkatnya:
+// Tanpa lock itu, go run -race mencetak, singkatnya:
 // WARNING: DATA RACE
 //   goroutine 10, main.go:13
 //   goroutine 7, main.go:13`,
       },
       {
-        title: "Kasir yang kehilangan uang",
+        title: "Mesin kasir yang tidak kehilangan uang",
         prompt:
-          "Pelanggan membayar bersamaan, dan ada uang yang hilang. Tulis method `Pay` supaya tidak ada yang hilang. Kasirnya punya kunci, `mu`. Dia menambahkan jumlahnya ke `sum`, dan memanggil `beep()` di antara membaca `sum` dan menulisnya, karena mesin kasirnya juga begitu",
+          "Banyak pelanggan membayar di saat yang sama. Tulis method `Pay` untuk `Till`. Method ini menerima jumlah uang dan menambahkannya ke `sum`. Mesin kasir ini berbunyi di setiap pembayaran, jadi panggil `beep()` setelah membaca `sum` dan sebelum menulis nilai barunya. Tidak boleh ada pembayaran yang hilang, jadi pakai lock `mu`",
         cases: [
           "semua orang membayar dua kali",
-          "bunyi bip-nya melihat apakah ada yang memegang kunci",
+          "beep mengecek apakah ada yang memegang lock",
         ],
         needs:
-          "Di sini tidak ada yang hilang, tapi kamu melihat sum sebelum memegang kuncinya. Di server, orang lain bisa sedang mengubahnya saat itu juga, dan itu race juga. Ambil kuncinya dulu",
+          "Di sini tidak ada uang yang hilang, tapi kamu membaca sum sebelum memegang lock. Di server, goroutine lain bisa sedang mengubahnya di saat itu, dan itu juga race. Ambil lock-nya dulu",
         hints: [
-          "Dari membaca sampai menulis, tidak boleh ada orang lain di kasir itu. Jadi satu kunci untuk keduanya",
-          "Kapurnya sudah ada: t.mu. Ambil sebelum kamu membaca. Kata apa yang mengembalikannya di akhir, lewat jalan mana pun function-nya selesai?",
-          "t.mu.Lock(), defer t.mu.Unlock(), lalu sum := t.sum, beep(), dan t.sum = sum + amount",
+          "Selama satu goroutine membaca jumlahnya, berbunyi, dan menulis jumlah baru, goroutine lain tidak boleh melakukan hal yang sama",
+          "Ambil lock t.mu sebelum membaca jumlahnya. Kata apa yang memastikan lock itu dikembalikan waktu function-nya berakhir?",
+          "Tulis t.mu.Lock() dan defer t.mu.Unlock(). Lalu sum := t.sum, beep(), dan t.sum = sum + amount",
         ],
       },
       {
-        title: "Race atau bukan",
-        question: "Banyak goroutine melakukan ini bersamaan. Apakah ini race?",
+        title: "Temukan data race",
+        question:
+          "Banyak goroutine melakukan ini di saat yang sama. Apakah ini data race?",
         groups: ["Race", "Aman"],
         items: [
           {
             text: "Semuanya membaca daftar harga yang sama, dan tidak ada yang mengubahnya",
-            why: "Membaca bersama tidak merugikan siapa pun. Harus ada paling sedikit satu yang menulis",
+            why: "Tidak ada yang mengubah daftarnya, jadi semua selalu membaca harga yang benar. Harus ada minimal satu goroutine yang menulis",
           },
           {
-            text: "Masing-masing menaruh nama yang berbeda di map yang sama",
-            why: "Tiap nama memang beda, tapi map-nya sendiri memindahkan isinya saat ada yang masuk",
+            text: "Masing-masing menyimpan nama yang berbeda di map yang sama",
+            why: "Tiap nama memang beda, tapi semuanya mengubah map yang sama. Menyimpan satu nama bisa memindahkan isi lainnya",
           },
           {
-            text: "Masing-masing menulis di slotnya sendiri di sebuah slice",
-            why: "Slot yang berbeda itu variabel yang berbeda, selama tidak ada yang append",
+            text: "Masing-masing menulis di posisinya sendiri di sebuah slice",
+            why: "Tiap posisi itu variabel sendiri, jadi tidak ada dua goroutine yang memakai variabel yang sama",
           },
           {
-            text: "Satu menulis dengan kunci, dan yang lain membaca tanpa kunci",
-            why: "Kunci cuma berguna kalau semua memakainya, juga yang cuma melihat",
+            text: "Satu menulis sebuah angka dengan lock, dan yang lain membacanya tanpa lock",
+            why: "Lock cuma berguna kalau semuanya mengambilnya, termasuk yang cuma membaca",
           },
           {
-            text: "Semuanya append hasilnya ke slice yang sama",
-            why: "append membaca dan mengubah panjangnya, dan itu satu angka yang mereka pakai bersama",
+            text: "Semuanya append hasilnya ke variabel slice yang sama",
+            why: "Setiap `append` membaca dan mengubah panjang slice-nya, dan itu dipakai bersama",
           },
         ],
-        hint: "Apakah dua di antaranya menyentuh variabel yang sama, salah satunya mengubahnya, dan tidak ada yang memisahkan mereka?",
+        hint: "Apa ada dua goroutine yang memakai variabel yang sama, minimal satu mengubahnya, dan tidak ada yang membuat mereka menunggu?",
       },
       {
-        title: "Di laptopku selalu benar",
+        title: "Di laptopku hasilnya selalu benar",
         question:
-          "Penghitung buatan rekan setimmu dinaikkan dari banyak goroutine, tanpa kunci. `Tiap kali kujalankan hasilnya benar`, katanya, `jadi tidak ada race`. Apa jawabmu, dan bagaimana kamu menunjukkannya?",
+          "Rekan setimmu punya penghitung yang ditambah oleh banyak goroutine, tanpa lock. Katanya: setiap kali kujalankan hasilnya benar, jadi tidak ada race. Apa jawabanmu, dan bagaimana kamu bisa menunjukkannya?",
         sample:
-          "Hasil yang benar cuma berarti kali ini dua goroutine tidak bertabrakan. Di server dengan lebih banyak core dan pengunjung, mereka akan bertabrakan, lalu beberapa hitungan hilang dan tidak ada yang melihat error. Ayo jalankan dengan go test -race. Dia mengamati goroutine mana yang membaca dan menulis apa, dan menyebutkan barisnya, juga kalau angka akhirnya benar. Setelah itu kita pasang mutex.",
+          "Hasil yang benar cuma berarti kali ini tidak ada dua goroutine yang bertabrakan. Di server dengan lebih banyak pengunjung itu akan terjadi, lalu ada hitungan yang hilang tanpa error apa pun. Ayo jalankan dengan go test -race. Alat itu mengamati goroutine mana yang membaca dan menulis variabel mana, dan melaporkan baris-baris yang jadi race, juga kalau angka akhirnya benar. Setelah itu, kita pasang mutex di sekeliling penghitungnya.",
       },
     ],
   },
   channels: {
-    title: "Dari tangan ke tangan",
-    summary: "Serahkan nilai dari satu goroutine ke yang lain",
+    title: "Channel",
+    summary: "Kirim nilai dari satu goroutine ke goroutine lain",
     blocks: [
       {
-        title: "Dua-duanya harus ada",
-        body: "Sebuah peti melewati celah antara kapal dan dermaga. Ada yang mengulurkan, dan ada yang menerima. Kalau salah satunya belum datang, yang lain menunggu. Itulah channel: `ch <- crate` mengulurkannya, dan `<-ch` menerimanya. Jadi channel menyerahkan nilai, dan juga mempertemukan dua goroutine. Itu sebabnya kamu sering tidak butuh kunci.",
+        title: "Channel menyerahkan sebuah nilai",
+        body: 'Channel mengirim nilai dari satu goroutine ke goroutine lain. `make(chan string)` membuat channel untuk teks. `ch <- "rice"` mengirim sebuah nilai ke dalamnya, dan `<-ch` menerima satu nilai.\n\nKedua sisinya saling menunggu. Yang mengirim menunggu sampai ada yang menerima, dan yang menerima menunggu sampai ada yang mengirim. Jadi nilainya berpindah waktu dua-duanya sudah ada. Karena itu kamu sering tidak butuh lock.\n\nDi gambar ini, petinya adalah nilai, dan celah antara kapal dan dermaga adalah channel. Di kode, `main` menunggu 2 detik di `<-ch`, sampai goroutine-nya mengirim. Setelah `go` harus ada pemanggilan, dan `()` di belakang `}` terakhir itulah yang memanggil function-nya.',
         code: `func main() {
 	ch := make(chan string)
 	go func() {
 		time.Sleep(2 * time.Second)
-		ch <- "rice" // diulurkan sampai ada yang menerima
+		ch <- "rice" // menunggu sampai ada yang menerima
 	}() // ( ) memanggilnya
 	fmt.Println("waiting")
-	crate := <-ch             // berdiri di sini selama 2 detik
+	crate := <-ch             // menunggu di sini selama 2 detik
 	fmt.Println("got", crate) // got rice
 }`,
       },
       {
-        title: "Sendirian di dermaga",
-        question: "Apa yang terjadi?",
+        title: "Mengirim dan menerima di goroutine yang sama",
+        question: "Apa yang terjadi kalau program ini dijalankan?",
         options: [
-          "Yang tercetak 7",
-          "Yang tercetak 0, karena tidak ada yang menerimanya",
+          "Mencetak 7",
+          "Mencetak 0, karena tidak ada yang menerima angka 7",
           'Go menghentikannya dengan "all goroutines are asleep - deadlock!"',
         ],
-        why: "main mengulurkan angka 7 dan menunggu ada yang menerima. Yang akan menerimanya adalah main sendiri, satu baris di bawahnya. Go melihat bahwa tidak ada yang bisa lanjut lagi. Dia baru sadar kalau semua goroutine tersangkut. Di server yang ramai, satu yang tersangkut diam saja di situ",
+        why: "`ch <- 7` menunggu sampai ada yang menerima angka 7. Yang bisa menerimanya cuma `main` sendiri, di baris berikutnya, tapi baris itu tidak pernah tercapai. Ini disebut deadlock: semuanya menunggu, dan tidak ada yang bisa lanjut. Go baru melaporkannya kalau semua goroutine sedang menunggu. Di server yang sibuk, satu goroutine yang menunggu selamanya tidak dilaporkan",
       },
       {
-        title: "Dibagi dua",
+        title: "Bagi penjumlahan ke dua goroutine",
         prompt:
-          "Biarkan sebuah goroutine menjumlahkan separuh pertama `nums` sementara `main` menjumlahkan separuh kedua. `sum` sudah ada. Cetak gabungan kedua jumlahnya",
-        cases: ["banyaknya ganjil", "menjumlahkan separuhnya butuh satu detik"],
+          "Jumlahkan semua `nums`, dengan pekerjaan yang dibagi dua. Sebuah goroutine lain menjumlahkan bagian sebelum posisi `half`, dan di saat yang sama `main` menjumlahkan bagian mulai dari `half`. Function `sum` menjumlahkan sebuah daftar. Cetak gabungan kedua hasilnya",
+        cases: [
+          "banyaknya angka ganjil",
+          "menjumlahkan satu bagian butuh satu detik",
+        ],
         needs:
-          "Jumlahnya benar. Sekarang biarkan sebuah goroutine mengerjakan separuh pertama, dan menyerahkan jumlahnya lewat channel. Tidur sebentar atau mengecek berulang-ulang bukan cara menunggu: di server, dua goroutine di satu variabel itu race",
+          "Totalnya benar. Sekarang biarkan sebuah goroutine menjumlahkan bagian pertama, dan mengirim hasilnya ke main lewat channel. Jangan menunggu dengan Sleep, atau dengan mengecek variabel berulang-ulang. Di server, dua goroutine yang memakai variabel yang sama itu race",
         hints: [
-          "Goroutine-nya harus menyampaikan jawabannya ke main dengan suatu cara",
-          "Buat channel untuk satu angka. Goroutine-nya mengirim jumlahnya ke situ, dan main mengambilnya setelah separuhnya sendiri selesai",
-          "ch := make(chan int), lalu go func() { ch <- sum(nums[:half]) }(). Lalu second := sum(nums[half:]), dan di akhir cetak <-ch + second",
+          "Goroutine-nya menghitung angka yang dibutuhkan main. Bagaimana cara menyampaikan angka itu?",
+          "Buat channel untuk bilangan bulat. Goroutine-nya mengirim hasilnya ke sana. main menjumlahkan bagiannya sendiri dulu, lalu menerima hasil yang satunya",
+          "Tulis ch := make(chan int), lalu go func() { ch <- sum(nums[:half]) }(). Simpan sum(nums[half:]) di second, lalu cetak <-ch + second",
         ],
       },
       {
-        title: "Tanya semua toko",
+        title: "Cari harga terendah dari semua toko",
         prompt:
-          "Tanyakan harga ke semua `shops` bersamaan lewat `ask`, dan cetak yang terendah. Waktunya paling lama sama dengan toko yang paling lambat, yaitu 6 detik",
+          "`ask` mengembalikan harga satu toko, dan itu bisa butuh beberapa detik. Tanyakan ke semua `shops` bersamaan, lalu cetak harga terendahnya. Total waktunya tidak boleh lebih lama dari toko yang paling lambat, yaitu 6 detik di sini. Tokonya selalu minimal satu",
         cases: ["tokonya cuma satu"],
         needs:
-          "Harganya benar di sini, karena goroutine di browser ini bergantian. Di server mereka mengubah satu variabel di saat yang sama, dan itu race. Kirim tiap harga lewat channel, dan jangan menebak berapa lama mereka butuh",
+          "Harganya benar, tapi cuma karena goroutine di browser ini bergantian. Di server, semuanya mengubah satu variabel di saat yang sama, dan itu race. Kirim setiap harga lewat channel, dan jangan menebak berapa lama tokonya butuh waktu",
         hints: [
-          "Mulai semuanya dulu, baru setelah itu ambil jawabannya",
-          "Jawaban yang datang sebanyak tokonya, dengan urutan apa saja. Kamu tidak perlu tahu siapa yang mengirim yang mana",
-          "Di satu loop: go func() { ch <- ask(shop) }(). Di loop kedua, sama panjangnya, ambil <-ch dan ingat yang terendah",
+          "Mulai dulu satu goroutine untuk tiap toko. Baru setelah itu terima jawabannya",
+          "Setiap goroutine mengirim satu harga ke channel yang sama. Jadi berapa kali kamu harus menerima? Dari toko mana harganya datang tidak penting",
+          "Di satu loop yang menelusuri shops, tulis go func() { ch <- ask(shop) }(). Lalu terima len(shops) harga dari ch, dan simpan yang terendah di sebuah variabel",
         ],
       },
       {
-        title: "Daftar yang baru kukirim",
+        title: "Mengirim slice lalu mengubahnya",
         question:
-          "Sebuah goroutine mengirim slice lewat channel, lalu mengubah slot 0-nya. Yang satunya sedang membaca slot 0 saat itu. Apakah itu aman?",
+          "Sebuah goroutine mengirim slice lewat channel. Tepat setelah itu, nilai pertama di slice itu diubahnya, sementara penerimanya sedang membaca nilai itu. Apakah ini aman?",
         options: [
-          "Tidak, sekarang keduanya melihat jajaran yang sama",
-          "Ya, channel membuat semua yang melewatinya aman",
-          "Ya, yang satunya mendapat salinan semua nilainya",
+          "Tidak, karena sekarang keduanya memakai array yang sama",
+          "Ya, karena channel melindungi semua yang dikirim lewat channel itu",
+          "Ya, karena penerimanya mendapat salinan semua nilainya",
         ],
-        why: "Yang berpindah adalah bingkainya, dan kedua bingkai menampilkan jajaran yang sama. Jadi serahkan lalu biarkan: yang sudah mengirim sesuatu tidak menyentuhnya lagi",
+        why: "Yang disalin waktu dikirim cuma slice-nya, bukan nilai-nilainya. Jadi pengirim dan penerima menunjukkan array yang sama, dan ini data race. Setelah sebuah slice dikirim, jangan diubah lagi, atau kirim salinannya dengan `slices.Clone`",
       },
     ],
   },
   close: {
-    title: "Tidak ada lagi yang datang",
-    summary: "Tutup sebuah channel, dan bagi pekerjaan di dalamnya",
+    title: "Menutup channel",
+    summary:
+      "Beri tahu bahwa tidak ada lagi yang datang, dan bagi pekerjaan ke beberapa goroutine",
     blocks: [
       {
-        title: "Peti terakhir",
-        body: "Bagaimana orang di dermaga tahu bahwa kapalnya sudah kosong? Kapalnya berseru: `close(ch)`. `range` pada sebuah channel mengambil peti sampai seruan itu, lalu loop-nya selesai. Cuma sisi pengirim yang boleh menutup, karena mengirim setelah itu berakhir dengan panic. Kalau pengirimnya beberapa, tunggu semuanya dulu. Dan tutup cuma kalau sisi satunya perlu tahu.",
+        title: "close mengakhiri loop pada channel",
+        body: "Dengan `range` pada sebuah channel, kamu menerima nilainya satu per satu. Tapi loop-nya tidak bisa tahu nilai mana yang terakhir. Pengirimnya yang memberi tahu, dengan `close(ch)`. Setelah itu loop-nya mengambil nilai yang masih tersisa, lalu selesai. Tanpa `close`, loop-nya menunggu selamanya.\n\nYang menutup channel sebaiknya cuma pengirimnya, karena mengirim ke channel yang sudah ditutup menghasilkan panic. Kalau ada beberapa goroutine yang mengirim, tunggu semuanya dulu. Dan `close` cuma perlu kalau penerimanya harus tahu bahwa sudah selesai.\n\nDi kode ini, `unload` memulai goroutine yang mengirim petinya, dan langsung mengembalikan channel-nya. Type `<-chan string` berarti pemanggilnya cuma bisa menerima dari channel itu.",
         code: `func unload(crates []string) <-chan string { // cuma untuk menerima
 	ch := make(chan string)
 	go func() {
@@ -430,45 +442,45 @@ func main() {
 }`,
       },
       {
-        title: "Hitung mundur",
+        title: "Kirim hitungan mundur lewat channel",
         prompt:
-          "Tulis `countdown`. Dia mengembalikan channel berisi angka dari `n` turun sampai 1, satu per satu, lalu tidak ada lagi",
+          "Tulis function `countdown`. Function ini menerima bilangan bulat `n` dan mengembalikan sebuah channel. Lewat channel itu datang angka dari `n` turun sampai 1, dengan urutan itu. Setelah itu, loop `range` pada channel-nya harus selesai. Kalau `n` itu 0, tidak ada angka yang datang",
         cases: ["mulainya dari 0"],
         needs:
-          "Di sini angkanya keluar berurutan, karena goroutine di browser ini bergantian. Dengan satu goroutine untuk tiap angka, tidak ada yang mengatur siapa duluan. Biarkan satu goroutine mengirim semuanya",
+          "Urutan angkanya benar, tapi cuma karena goroutine di browser ini bergantian. Dengan satu goroutine untuk tiap angka, yang mana saja bisa duluan. Biarkan satu goroutine mengirim semua angkanya",
         hints: [
-          "Yang mengisi channel-nya tidak boleh sama dengan yang mengembalikannya, atau dia menunggu selamanya",
-          "Buat channel-nya, mulai goroutine yang mengirim, dan langsung kembalikan channel-nya. Dari mana loop di main tahu sudah selesai?",
-          "Di dalam goroutine: defer close(ch), lalu loop yang mengirim n selama masih di atas 0. Di luarnya: return ch",
+          "Mengirim itu menunggu sampai ada yang menerima. Jadi kalau countdown sendiri yang mengirim angkanya, return-nya tidak pernah tercapai",
+          "Buat channel-nya, mulai goroutine yang mengirim angkanya, dan langsung kembalikan channel itu. Apa yang memberi tahu loop di main bahwa sudah selesai?",
+          "Di dalam goroutine, tulis defer close(ch), lalu loop yang mengirim n dan menguranginya dengan 1, selama n masih di atas 0. Di bawah goroutine itu, return ch",
         ],
       },
       {
-        title: "Ada rak di antaranya",
+        title: "Channel dengan buffer",
         question:
-          "make(chan int, 2) punya rak dengan 2 tempat. Apa yang tercetak?",
+          "`make(chan int, 2)` membuat channel dengan buffer: tempat untuk 2 nilai yang belum diterima siapa pun. Apa yang dicetak program ini?",
         options: [
           "put away, lalu done",
-          "put away, lalu deadlock",
-          "Tidak ada, kiriman pertama saja sudah menunggu",
+          "put away, lalu Go melaporkan deadlock",
+          "Tidak ada, karena pengiriman pertama sudah menunggu",
         ],
-        why: "Dengan rak kamu bisa menaruh sesuatu tanpa ada orang di sana, sampai raknya penuh. Untuk angka 3 tidak ada tempat, jadi main menunggu ada yang mengambil satu, dan tidak ada siapa-siapa",
+        why: "Dengan buffer, mengirim baru menunggu kalau buffer-nya penuh. Angka 1 dan 2 muat, jadi put away tercetak. Untuk angka 3 tidak ada tempat, jadi `main` menunggu sampai ada yang menerima satu nilai. Tidak ada goroutine lain yang bisa melakukannya, jadi ini deadlock",
       },
       {
-        title: "Mengambil dari yang sudah ditutup",
+        title: "Menerima dari channel yang sudah ditutup",
         question: "Apa yang dicetak kode ini?",
         options: [
           "5, lalu 0 false",
           "0 false, lalu 0 false",
-          "5, lalu deadlock",
+          "5, lalu Go melaporkan deadlock",
         ],
-        why: "Yang masih ada di dalam keluar dulu. Setelah itu channel yang ditutup langsung memberi nol, dan hasil yang kedua bilang nol itu tidak dikirim siapa pun",
+        why: "Nilai yang dikirim sebelum `close` masih bisa diterima, jadi yang pertama kamu dapat angka 5. Setelah itu channel-nya kosong dan tertutup. Sekarang `<-ch` tidak menunggu, tapi langsung memberi zero value. Hasil keduanya false, jadi kamu tahu angka 0 itu tidak dikirim siapa pun",
       },
       {
-        title: "Bertiga di ban berjalan",
-        body: "Goroutine itu murah, tapi yang mereka pakai belum tentu. Seribu unduhan sekaligus, dan server di seberang menolakmu. Jadi pekerjakan tiga orang, dan taruh tugasnya di ban berjalan. Itu sebuah channel dengan tiga goroutine yang menelusurinya dengan `range`: tiap tugas sampai ke satu orang saja. Kalau bannya ditutup dan kosong, mereka pulang.",
+        title: "Beberapa worker berbagi pekerjaan",
+        body: "Goroutine itu murah, tapi yang dipakainya sering tidak. Kalau kamu memulai 1.000 unduhan sekaligus, server di seberang bisa menolakmu. Jadi kamu memulai beberapa goroutine saja, yang disebut worker, dan memberi mereka pekerjaan lewat channel. Ini disebut worker pool.\n\nDi kode ini, tiga worker menelusuri `jobs` dengan `range`. Setiap pekerjaan cuma sampai ke satu worker, dan worker yang sudah selesai mengambil yang berikutnya. Setelah `close(jobs)`, worker-nya menyelesaikan pekerjaan terakhir, lalu loop-nya berakhir. `wg.Wait()` menunggu sampai itu terjadi.\n\nAda 9 pekerjaan, masing-masing 1 detik. Tiga dikerjakan bersamaan, jadi totalnya 9 ÷ 3 = 3 detik.",
         code: `jobs := make(chan int)
 var wg sync.WaitGroup
-for range 3 { // tiga pekerja
+for range 3 { // tiga worker
 	wg.Go(func() {
 		for j := range jobs {
 			time.Sleep(time.Second)
@@ -483,34 +495,35 @@ close(jobs)
 wg.Wait() // 9 tugas masing-masing sedetik, selesai dalam 3 detik`,
       },
       {
-        title: "Dua sekaligus",
+        title: "Kecilkan dua foto sekaligus",
         prompt:
-          "Kecilkan semua `photos`, tapi tidak pernah lebih dari dua di saat yang sama. Taruh tiap jawaban di slotnya sendiri di `small`. Enam foto jadi butuh tiga detik",
-        cases: ["fotonya ada lima", "tiap foto butuh dua detik"],
+          "Panggil `shrink` untuk semua `photos`, tapi tidak pernah lebih dari dua di saat yang sama. Taruh tiap hasilnya di `small`, di posisi yang sama dengan fotonya. Satu foto butuh satu detik, jadi enam foto butuh tiga detik",
+        cases: ["ada lima foto", "tiap foto butuh dua detik"],
         needs:
-          "Di sini jawabannya benar, karena goroutine di browser ini bergantian. Di server, dua pekerja bisa membaca nomor yang sama di saat yang sama dan mengecilkan foto yang sama. Bagikan slotnya lewat channel, atau kunci penghitungnya",
+          "Jawabannya benar, tapi cuma karena goroutine di browser ini bergantian. Di server, dua worker bisa membaca angka yang sama di saat yang sama, lalu mengecilkan foto yang sama. Bagikan posisinya lewat channel, atau pasang lock di sekeliling penghitungnya",
         hints: [
-          "Apa yang ditaruh di ban berjalan? Pekerjanya harus tahu itu foto yang mana, dan slot mana yang diisi",
-          "Nomor slotnya cukup untuk keduanya. Mulai dulu pekerjanya, baru taruh nomor di bannya",
-          "Dua kali wg.Go dengan for i := range slots { small[i] = shrink(photos[i]) }. Lalu kirim tiap i, close(slots), dan wg.Wait()",
+          "Dua worker bisa mengerjakannya, dengan channel yang memberi mereka pekerjaan. Apa yang harus diketahui worker untuk menemukan fotonya dan menyimpan hasilnya?",
+          "Posisinya cukup untuk keduanya. Mulai dulu kedua worker-nya, lalu kirim semua posisi ke channel. Apa yang harus terjadi setelah yang terakhir?",
+          "Mulai dua worker dengan wg.Go. Masing-masing menelusuri dengan for i := range slots dan menulis small[i] = shrink(photos[i]). Setelah itu, kirim setiap posisi ke slots, tutup channel-nya, lalu panggil wg.Wait()",
         ],
       },
       {
-        title: "Tambah saja buffer-nya",
+        title: "Apa buffer yang lebih besar menyelesaikannya",
         question:
-          "Sebuah program kadang macet. Seorang rekan setim mengubah `make(chan Job)` jadi `make(chan Job, 1000)`, dan masalahnya kelihatan hilang. Apa pendapatmu?",
+          "Sebuah program kadang macet. Seorang rekan setim mengubah `make(chan Job)` jadi `make(chan Job, 1000)`, dan kelihatannya jalan lagi. Apakah masalahnya sudah selesai? Jelaskan apa akibat perubahan itu, dan apa yang akan kamu lakukan.",
         sample:
-          "Itu menyembunyikan masalahnya. Di suatu tempat ada goroutine yang mengirim dan tidak ada yang menerima lagi, mungkin karena pekerjanya berhenti setelah sebuah error. Dengan tempat untuk 1.000 tugas, butuh waktu lebih lama sampai pengirimnya macet, jadi itu akan terjadi di hari yang ramai dan bukan di laptop kita. Aku akan mencari siapa yang seharusnya menerima dan kenapa dia tidak menerima. Buffer cocok untuk lonjakan sebentar, kalau kita bisa menjelaskan kenapa ukurannya cukup.",
+          "Belum, perubahan itu cuma menyembunyikan masalahnya. Di suatu tempat ada goroutine yang mengirim pekerjaan dan tidak ada lagi yang menerimanya, mungkin karena worker-nya berhenti setelah sebuah error. Dengan tempat untuk 1.000 pekerjaan, butuh waktu lebih lama sampai pengirimnya harus menunggu, jadi programnya akan macet di hari yang ramai. Aku akan mencari siapa yang seharusnya menerima pekerjaan itu, dan kenapa tidak terjadi. Buffer cocok untuk lonjakan sebentar, kalau kita tahu kenapa ukurannya cukup.",
       },
     ],
   },
   select: {
-    title: "Siapa yang datang duluan",
-    summary: "Tunggu lebih dari satu hal di saat yang sama",
+    title: "Menunggu beberapa channel dengan select",
+    summary:
+      "Lanjut dengan yang datang duluan, atau berhenti menunggu setelah beberapa saat",
     blocks: [
       {
-        title: "Mengawasi dua kapal",
-        body: "Kamu menunggu dua kapal. Kalau cuma menunggu yang pertama, yang kedua terlewat. `select` menunggu semua case-nya, dan mengambil yang siap duluan. Kalau dua-duanya bisa, dia memilih secara acak. Jam juga sebuah channel: `time.After` memberimu channel yang mengirim sesuatu setelah beberapa waktu. Jadi batas waktu itu cuma satu case tambahan.",
+        title: "select mengambil yang siap duluan",
+        body: "Dengan `<-ch` kamu menunggu satu channel. `select` menunggu beberapa sekaligus. Setiap `case` adalah satu hal yang ditunggu. Begitu salah satunya bisa lanjut, kode di case itu jalan, dan `select` selesai. Kalau ada lebih dari satu yang siap, Go memilih secara acak.\n\nDengan cara ini kamu juga bisa memasang batas waktu. `time.After(5 * time.Second)` memberimu channel yang mengirim sebuah nilai setelah 5 detik. Di dalam `select`, itu cuma satu `case` tambahan.\n\nDi kode ini, `north` mengirim setelah 3 detik dan `south` setelah 1 detik. Jadi `case` untuk `south` yang jalan, dan yang dicetak `south brings salt`.",
         code: `func main() {
 	north, south := make(chan string), make(chan string)
 	go func() { time.Sleep(3 * time.Second); north <- "fish" }()
@@ -527,192 +540,194 @@ wg.Wait() // 9 tugas masing-masing sedetik, selesai dalam 3 detik`,
 }`,
       },
       {
-        title: "Dua detik dan tidak lebih",
+        title: "Berhenti menunggu setelah 2 detik",
         prompt:
-          "Cetak jawaban yang keluar dari `ch`. Kalau setelah 2 detik belum ada, cetak `too slow`",
+          "Laporan cuaca keluar dari channel `ch`, tapi bisa lama. Cetak laporannya kalau datang dalam 2 detik. Kalau tidak, cetak `too slow`, tepat setelah 2 detik itu habis",
         cases: [
-          "jawabannya datang setelah 1 detik",
-          "jawabannya datang setelah 3 detik",
+          "laporannya datang setelah 1 detik",
+          "laporannya datang setelah 3 detik",
         ],
         hints: [
-          "Kamu menunggu dua hal: sebuah jawaban, dan habisnya kesabaranmu",
-          "time.After memberi sebuah channel. Masing-masing dari keduanya mendapat case sendiri",
-          'select dengan case weather := <-ch: yang mencetaknya, dan case <-time.After(2 * time.Second): yang mencetak "too slow"',
+          "Kamu menunggu dua hal sekaligus: laporannya, dan habisnya waktu 2 detik",
+          "time.After memberimu channel yang mengirim sesuatu waktu waktunya habis. Di dalam select, masing-masing channel dapat case sendiri",
+          'Tulis select dengan dua case. case weather := <-ch: mencetak weather. case <-time.After(2 * time.Second): mencetak "too slow"',
         ],
       },
       {
-        title: "Dengan default",
+        title: "Select dengan default",
         question:
-          "Belum ada yang mengirim apa-apa. Apa yang dilakukan select di sini?",
+          "Belum ada yang mengirim apa-apa ke `messages`. Apa yang dilakukan `select` ini?",
         options: [
-          "Dia menunggu, lalu mencetak pesan pertama",
-          "Dia mencetak no mail, dan langsung lanjut",
-          "Dia mencetak no mail setelah beberapa saat",
+          "Menunggu, lalu mencetak pesan pertama",
+          "Mencetak no mail, dan langsung lanjut",
+          "Mencetak no mail setelah beberapa saat",
         ],
-        why: "default artinya: kalau sekarang tidak ada yang bisa jalan, jangan menunggu. Di dalam loop yang tidak punya pekerjaan lain, itu membuat komputer sibuk percuma, jadi kebanyakan select tidak memakainya",
+        why: "Kalau ada `default`, `select` tidak pernah menunggu. Kalau saat itu tidak ada channel yang siap, `default` langsung jalan. Hati-hati memakainya di dalam loop: kalau tidak ada pekerjaan lain, loop-nya mengecek terus-menerus dan membuat komputer sibuk percuma",
       },
       {
-        title: "Mirror yang lebih cepat",
+        title: "Ambil jawaban yang paling cepat",
         prompt:
-          "Dua mirror punya file yang sama. Tulis `fastest`, yang meminta ke keduanya bersamaan lewat `get` dan mengembalikan jawaban pertama. Yang lebih lambat juga harus bisa selesai, dan tidak tersangkut selamanya",
-        cases: ["yang pertama lebih cepat"],
+          "Dua server punya file yang sama. Salinan seperti ini disebut mirror. Tulis function `fastest`. Function ini menerima nama dua mirror, meminta ke keduanya bersamaan dengan `get`, dan mengembalikan jawaban yang datang duluan. Goroutine untuk mirror yang lebih lambat juga harus selesai, dan tidak boleh menunggu selamanya",
+        cases: ["mirror pertama lebih cepat"],
         needs:
-          "Di sini jalan, tapi dua goroutine yang memakai satu variabel bersama itu race. Biarkan mereka menyerahkan jawabannya lewat channel",
+          "Di sini jalan, tapi dua goroutine yang memakai variabel yang sama itu race. Biarkan masing-masing mengirim jawabannya lewat channel",
         hints: [
-          "Keduanya mengirim, dan kamu cuma mengambil satu. Di mana yang satunya menaruh jawabannya?",
-          "Beri channel-nya rak yang cukup untuk semua. Jadi tidak ada yang menunggu tangan yang tidak pernah datang",
-          "ch := make(chan string, 2). Mulai dua goroutine yang mengirim get(a) dan get(b) ke situ, dan return <-ch",
+          "Kedua goroutine mengirim jawaban, tapi kamu cuma menerima satu. Apa yang terjadi pada goroutine yang mengirim jawaban kedua?",
+          "Kalau tidak ada yang menerima, pengiriman menunggu selamanya. Kecuali ada tempat di channel-nya. Butuh tempat untuk berapa jawaban?",
+          "Tulis ch := make(chan string, 2). Mulai dua goroutine, satu mengirim get(a) dan satu mengirim get(b). Lalu return <-ch",
         ],
       },
     ],
   },
   context: {
-    title: "Berhenti semuanya",
-    summary: "Batalkan pekerjaan yang tidak ditunggu siapa pun lagi",
+    title: "Menghentikan pekerjaan dengan context",
+    summary: "Batalkan pekerjaan yang sudah tidak ditunggu siapa pun",
     blocks: [
       {
-        title: "Klakson di atas pelabuhan",
-        body: "Seorang pengunjung menutup halaman. Server masih menanyakan harga ke tiga toko, padahal tidak ada yang akan membacanya. `context.Context` adalah klakson yang menyuruh semua berhenti. Kamu meneruskannya, sebagai nilai pertama. `ctx.Done()` adalah channel yang tertutup saat klaksonnya berbunyi, dan `ctx.Err()` bilang kenapa. Tidak ada yang dihentikan paksa: yang bekerja harus ikut mendengarkan.",
+        title: "Context memberi tahu kapan harus berhenti",
+        body: "Seseorang menutup halaman, padahal servermu masih menanyakan harga ke tiga toko. Jawabannya sudah tidak dibutuhkan, jadi pekerjaan itu harus berhenti. Untuk itu, kamu memberikan `context.Context` ke setiap function yang pekerjaannya lama. Letaknya di parameter pertama, dan biasanya bernama `ctx`.\n\n`ctx.Done()` adalah channel yang ditutup waktu pekerjaannya harus berhenti. Setelah itu `ctx.Err()` memberi tahu alasannya. Context tidak bisa menghentikan goroutine secara paksa. Goroutine-nya sendiri yang harus memperhatikan `ctx.Done()`, misalnya di dalam `select`.\n\nDi gambar ini, klaksonnya adalah context. Pelikan yang memakai headphone tidak memperhatikannya, jadi jalan terus. Di kode, `WithTimeout` membuat context yang berakhir setelah 2 detik, jadi `fish` berhenti jauh sebelum satu jamnya habis.",
         code: `func fish(ctx context.Context) error {
 	select {
 	case <-time.After(time.Hour): // pekerjaannya
 		return nil
-	case <-ctx.Done(): // klaksonnya
+	case <-ctx.Done(): // context-nya sudah berakhir
 		return ctx.Err()
 	}
 }
 
 func main() {
-	// Kalau angkanya ada di n: time.Duration(n) * time.Second.
-	// Background tidak pernah berbunyi. Yang ini berbunyi setelah 2 detik, atau
-	// saat kamu memanggil cancel. Selalu defer, atau jamnya jalan terus.
+	// Untuk angka n, tulis time.Duration(n) * time.Second.
+	// Background tidak pernah berakhir. Yang ini berakhir setelah 2 detik, atau
+	// saat kamu memanggil cancel. Selalu defer cancel, atau timer-nya jalan terus.
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	fmt.Println(fish(ctx)) // context deadline exceeded
 }`,
       },
       {
-        title: "Dengarkan klaksonnya",
+        title: "Memasak sampai matang atau dibatalkan",
         prompt:
-          "Tulis `cook`. Dia butuh `minutes` menit untuk memasak sesuatu dan mengembalikan `nil`. Kalau `ctx` selesai lebih dulu, dia langsung berhenti dan mengembalikan alasannya",
+          "Tulis function `cook`. Function ini menerima context `ctx` dan jumlah menit, `minutes`, sebagai bilangan bulat. Function-nya menunggu selama itu, seolah-olah sedang memasak, lalu mengembalikan `nil`. Kalau `ctx` berakhir sebelum itu, function-nya langsung berhenti dan mengembalikan alasan dari context itu",
         cases: [
-          "ada yang membatalkannya",
-          "ada yang menghitung siapa yang masih memasak",
+          "dibatalkan setelah 5 setengah menit",
+          "goroutine yang masih sibuk dihitung",
         ],
         hints: [
-          "Dua hal bisa mengakhiri ini: masakannya matang, atau klaksonnya berbunyi",
-          "Keduanya channel. Dan sejumlah menit jadi waktu dengan time.Duration(minutes) * time.Minute",
-          "select dengan case <-time.After(...) yang return nil, dan case <-ctx.Done() yang return ctx.Err()",
+          "Ada dua hal yang bisa mengakhiri penantiannya: menitnya habis, atau context-nya berakhir",
+          "Dua-duanya bisa dipantau sebagai channel, jadi select cocok di sini. Untuk mengubah angkanya jadi waktu, tulis time.Duration(minutes) * time.Minute",
+          "Tulis select dengan dua case. Yang berisi <-time.After(...) return nil, dan yang berisi <-ctx.Done() return ctx.Err()",
         ],
       },
       {
-        title: "Tidak lebih dari sedetik",
+        title: "Beri halaman yang lambat satu detik",
         prompt:
-          "`load` bisa lama sekali. Tulis `quick`, yang memberinya paling lama satu detik, dan juga berhenti lebih awal kalau `ctx` miliknya sendiri selesai. Dia mengembalikan apa yang dikembalikan `load`",
+          "`load` memuat sebuah halaman, dan itu bisa lama sekali. Function itu memperhatikan context yang kamu berikan. Tulis function `quick`. Function ini menerima `ctx` dan nama halaman, lalu mengembalikan apa yang dikembalikan `load`. `load` dapat waktu paling lama satu detik, dan juga harus berhenti kalau `ctx` yang diterima `quick` berakhir lebih awal",
         cases: [
-          "pengunjungnya sudah pergi",
-          "ada yang melihat apakah jamnya sudah dikembalikan",
+          "pengunjungnya pergi sebelum dimulai",
+          "context yang baru harus dibatalkan di akhir",
         ],
         needs:
-          "Jalan, tapi jamnya terus berputar setelah jawabannya ada. Ambil cancel sebagai hasil kedua, dan tulis defer cancel() di belakangnya",
+          "Sudah jalan, tapi timer di context-mu terus berputar setelah load selesai. WithTimeout mengembalikan nilai kedua, yaitu cancel. Tulis defer cancel() tepat di bawahnya",
         hints: [
-          "load sudah mendengarkan. Dia cuma butuh klakson yang berbunyi setelah sedetik",
-          "Buat context barunya dari yang kamu terima, bukan dari Background. Jadi keduanya bisa menghentikannya",
-          "ctx, cancel := context.WithTimeout(ctx, time.Second), lalu defer cancel(), dan return load(ctx, page)",
+          "load berhenti kalau context-nya berakhir. Jadi beri function itu context yang berakhir setelah satu detik",
+          "Kalau context baru dibuat dari ctx yang kamu terima, context itu juga ikut berakhir bersama ctx tersebut. Dengan context.Background() tidak begitu",
+          "Tulis ctx, cancel := context.WithTimeout(ctx, time.Second), lalu defer cancel(). Setelah itu, return load(ctx, page)",
         ],
       },
       {
-        title: "Berhenti atau tidak",
-        question: "Klaksonnya berbunyi. Goroutine mana yang segera berhenti?",
+        title: "Goroutine mana yang ikut berakhir",
+        question:
+          "Sebuah context dibatalkan. Apa yang dilakukan tiap goroutine ini tepat setelah itu?",
         groups: ["Berhenti", "Jalan terus"],
         items: [
           {
-            text: "Dia punya ctx, dan mengolah sejuta baris tanpa pernah meliriknya",
-            why: "Punya klakson tidak sama dengan mendengarkannya. Dia harus sesekali bertanya ke ctx.Err()",
+            text: "Goroutine ini punya `ctx`, dan mengolah sejuta baris tanpa pernah mengeceknya",
+            why: "Punya context saja tidak mengubah apa-apa. Goroutine-nya harus sesekali mengecek `ctx.Err()`",
           },
           {
-            text: "Dia menunggu di select yang punya case untuk ctx.Done()",
-            why: "Channel itu tertutup saat klaksonnya berbunyi, dan case-nya jadi bisa jalan",
+            text: "Goroutine ini menunggu di `select` yang punya `case` untuk `ctx.Done()`",
+            why: "Channel dari `ctx.Done()` sekarang tertutup, jadi `case` itu siap dan kodenya dijalankan",
           },
           {
-            text: "Dia mengirim jawabannya ke channel tanpa rak, dan tidak ada yang membacanya lagi",
-            why: "Dia berdiri di sana dengan tangan penuh sampai programnya selesai, dan itu kebocoran",
+            text: "Goroutine ini mengirim ke channel tanpa buffer, dan tidak ada lagi yang menerima dari situ",
+            why: "Goroutine ini menunggu di pengiriman itu sampai programnya selesai. Goroutine yang menunggu selamanya disebut kebocoran",
           },
           {
-            text: "Dia meminta sebuah halaman web, dengan request yang dibuat memakai ctx ini",
-            why: "net/http yang mendengarkan untukmu, dan memutus request-nya",
+            text: "Goroutine ini menunggu sebuah website, dengan request yang dibuat memakai `ctx` ini",
+            why: "Package `net/http` memperhatikan context itu untukmu, dan memutus request-nya",
           },
           {
-            text: "Dia mendapat context.Background() dari yang memulainya",
-            why: "Yang itu tidak pernah selesai. Dia tidak terhubung ke klakson pengunjung ini",
+            text: "Goroutine ini mendapat `context.Background()` dari yang memulainya",
+            why: "Context itu tidak pernah berakhir, dan tidak ada hubungannya dengan yang dibatalkan",
           },
         ],
-        hint: "Apakah dia punya ctx ini, dan apakah dia memperhatikannya?",
+        hint: "Apa goroutine ini punya context yang dibatalkan, dan apa ada sesuatu di dalamnya yang memperhatikan context itu?",
       },
     ],
   },
   tests: {
-    title: "Biar Go yang memeriksa",
-    summary: "Tulis test yang menemukan kesalahannya",
+    title: "Menulis test di Go",
+    summary:
+      "Periksa kodemu dengan tabel contoh, dan temukan kesalahan di batas-batasnya",
     blocks: [
       {
-        title: "Tabel berisi contoh",
-        body: "Test adalah bagian dari Go. Taruh di file yang berakhiran `_test.go`, beri nama `TestSomething`, dan `go test` menjalankannya. Tidak ada `expect`: kamu menulis `if`, dan `t.Errorf` menyebutkan apa yang kamu dapat dan apa yang kamu mau. Kalau contohnya banyak, taruh di tabel, masing-masing dengan nama untuk `t.Run`. Jadi kalau gagal, kamu tahu yang mana.",
+        title: "Menguji function dengan tabel",
+        body: "Test sudah ada di dalam Go. Kamu menulisnya di file yang namanya berakhir dengan `_test.go`. Test adalah function yang namanya diawali `Test`, dan menerima `t *testing.T`. Perintah `go test` menjalankan semuanya. Tidak ada `expect`: kamu membandingkan dengan `if`, dan `t.Errorf` membuat test-nya gagal dengan pesanmu.\n\nUntuk mengecek beberapa contoh, taruh semuanya di sebuah tabel. Bentuknya slice berisi struct, dengan satu contoh per baris. Loop-nya menelusuri tabel itu, dan `t.Run` menjalankan masing-masing sebagai test dengan namanya sendiri. Kalau ada yang gagal, kelihatan yang mana.\n\nDi kode ini, test-nya mengecek bahwa `double(0)` hasilnya 0 dan `double(-3)` hasilnya -6. `got` adalah yang dikembalikan function-nya, dan `want` yang seharusnya.",
       },
       {
-        title: "Potongan lima",
+        title: "Uji potongan harga mulai 10 cangkir",
         prompt:
-          "Satu cangkir harganya 3, dan mulai 10 cangkir kamu dapat potongan 5. Tulis test untuk `Total` yang gagal kalau ada yang salah hitung, juga tepat di batasnya",
+          "`Total` mengembalikan harga sejumlah cangkir. Satu cangkir harganya 3, dan mulai 10 cangkir totalnya dipotong 5. Tulis test untuk function itu. Test-mu harus lolos untuk kode yang benar, dan gagal untuk setiap versi yang salah, juga kalau potongannya mulai di jumlah cangkir yang keliru",
         copies: [
-          "10 cangkir belum dapat potongan",
-          "9 cangkir sudah dapat potongan 5",
+          "Untuk 10 cangkir belum ada potongan",
+          "Untuk 9 cangkir sudah dipotong 5",
           "Tiap cangkir harganya 2",
-          "Tidak ada yang pernah dapat potongan",
-          "Ditulis dengan cara lain",
+          "Potongannya tidak pernah ada",
+          "Kodenya benar, tapi ditulis dengan cara lain",
         ],
         hints: [
-          "Hitung sendiri berapa harga beberapa jumlah cangkir",
-          "Kesalahan suka bersembunyi di batasnya. Dua jumlah cangkir mana yang tepat bersebelahan di situ?",
-          "Di func TestTotal(t *testing.T), periksa 1 cangkir dan dua jumlah yang bersebelahan di batasnya. Kalau got tidak sama dengan hitunganmu, panggil t.Errorf dengan keduanya",
+          "Hitung dulu sendiri berapa seharusnya harga beberapa jumlah cangkir",
+          "Potongan harga sering mulai satu cangkir terlalu awal atau terlambat. Dua jumlah cangkir mana yang memperlihatkan itu?",
+          "Tulis func TestTotal(t *testing.T). Cek harga 1 cangkir, lalu jumlah terakhir tanpa potongan dan jumlah pertama dengan potongan. Kalau harganya tidak sama dengan hitunganmu, panggil t.Errorf",
         ],
       },
       {
-        title: "Error atau Fatal",
+        title: "Beda Errorf dan Fatalf",
         question:
-          "t.Errorf dan t.Fatalf sama-sama membuat test gagal. Apa bedanya?",
+          "`t.Errorf` dan `t.Fatalf` sama-sama membuat test gagal. Apa bedanya?",
         options: [
           "Errorf cuma memperingatkan, dan test-nya tetap lolos",
-          "Errorf melanjutkan sisa test-nya, dan Fatalf berhenti di situ",
-          "Fatalf juga menghentikan semua test lain",
+          "Errorf melanjutkan sisa test ini, dan Fatalf mengakhiri test ini di situ juga",
+          "Fatalf juga menghentikan semua test yang lain",
         ],
-        why: "Pakai Errorf kalau pemeriksaan berikutnya masih ada artinya, jadi kamu melihat semua yang salah sekaligus. Pakai Fatalf kalau lanjut tidak masuk akal, misalnya setelah error padahal kamu mau sebuah nilai. Dia cuma bisa dipakai di test-nya sendiri, bukan di goroutine yang kamu mulai di situ",
+        why: "Setelah `Errorf`, test-nya lanjut, jadi semua yang salah kelihatan dalam sekali jalan. Pakai `Fatalf` kalau sisanya sudah tidak masuk akal, misalnya kamu dapat error dan tidak punya hasil untuk dicek. `Fatalf` cuma bisa dipakai di goroutine milik test itu sendiri, bukan di goroutine yang kamu mulai di dalamnya",
       },
       {
-        title: "Tidak ada yang bayar",
+        title: "Uji function yang bisa gagal",
         prompt:
-          "`Split` menyebutkan berapa yang dibayar tiap orang, dibulatkan ke atas. Kalau orangnya kurang dari 1 dia memberi error, dan selain itu tidak. Tulis test yang gagal kalau salah satu aturan itu dilanggar",
+          "`Split` membagi sebuah `total` ke sejumlah orang, `people`, lalu mengembalikan yang dibayar tiap orang dan sebuah error. Jumlahnya dibulatkan ke atas, jadi 10 untuk 3 orang itu masing-masing 4. Kalau orangnya kurang dari 1, ada error, dan selain itu error-nya `nil`. Tulis test yang lolos untuk kode yang benar, dan gagal untuk setiap versi yang melanggar salah satu aturan ini",
         copies: [
-          "10 dibagi 3 jadi 3, jadi tokonya kurang 1",
-          "30 dibagi 3 jadi 11, jadi semua orang bayar kelebihan",
-          "Dengan 0 orang dia bilang 0 tanpa error",
-          "Orang yang sendirian tidak bisa membayar",
-          "Ditulis dengan cara lain",
+          "10 untuk 3 orang jadi masing-masing 3, jadi tokonya kurang 1",
+          "30 untuk 3 orang jadi masing-masing 11, jadi semua orang bayar kelebihan",
+          "Untuk 0 orang hasilnya 0 tanpa error",
+          "Untuk 1 orang hasilnya error",
+          "Kodenya benar, tapi ditulis dengan cara lain",
         ],
         hints: [
-          "Ada tiga janji di teks itu. Masing-masing butuh contoh yang akan melanggarnya",
-          "Pembulatan ke atas baru kelihatan kalau hasil baginya tidak bulat. Dan kalau tidak ada orang, yang kamu periksa adalah error-nya, bukan angkanya",
-          "Periksa 30 dibagi 3 (10), 10 dibagi 3 (4), dan 7 dibagi 1 (7), masing-masing tanpa error. Lalu periksa bahwa 0 orang memang memberi error: kalau err == nil, panggil t.Errorf",
+          "Ada tiga aturan di teksnya: dibulatkan ke atas, error kalau orangnya kurang dari 1, dan selain itu tidak ada error. Cari contoh untuk masing-masing",
+          "Pembulatannya baru kelihatan kalau totalnya tidak bisa dibagi rata. Untuk 0 orang, yang dicek error-nya, bukan jumlahnya. Lalu apa yang seharusnya terjadi kalau orangnya tepat 1?",
+          "Cek 30 untuk 3 orang (10), 10 untuk 3 orang (4), dan 7 untuk 1 orang (7), dan setiap kali error-nya harus nil. Lalu panggil Split dengan 0 orang, dan panggil t.Errorf kalau err berisi nil",
         ],
       },
     ],
   },
   handlers: {
-    title: "Jawab request dari web",
-    summary: "Tulis handler HTTP kecil, lalu coba",
+    title: "Menjawab request dengan handler",
+    summary: "Tulis handler HTTP kecil, dan coba tanpa server sungguhan",
     blocks: [
       {
-        title: "Request masuk, jawaban keluar",
-        body: "Sebuah web server cuma butuh library bawaan Go. Handler adalah function yang menerima dua hal: `w`, tempat menulis jawabannya, dan `r`, yang diminta pengunjung. Mux memilih handler dari method dan alamatnya, dan `r.PathValue` memberi isi `{ }`-nya. `httptest` mencobanya tanpa jaringan: dia membuat request sendiri dan menangkap jawabannya.",
+        title: "Handler menjawab sebuah request",
+        body: 'Untuk web server, kamu cuma butuh library bawaan Go. Handler adalah function yang menjawab sebuah request. Function itu menerima dua nilai: `r` adalah request-nya, dan jawabannya kamu tulis ke `w`. `fmt.Fprintf` bekerja seperti `Printf`, tapi menulis ke nilai pertama yang kamu berikan, jadi di sini ke `w`.\n\nMux memilih handler untuk tiap request, dari method dan alamatnya. `"GET /hello/{name}"` cocok dengan alamat `/hello/ana`, dan `r.PathValue("name")` berisi ana.\n\nUntuk mencoba handler, kamu tidak butuh server sungguhan. Package `httptest` bisa membuat request dan menyimpan jawabannya, di sini di `rec`. Baris terakhir mencetak 200, status yang artinya OK, dan teks `Hi ana`.',
         code: `func hello(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	fmt.Fprintf(w, "Hi %s", name) // menulis ke dalam jawabannya
@@ -730,30 +745,30 @@ func main() {
 }`,
       },
       {
-        title: "Ada di menu atau tidak",
+        title: "Jawab dengan harga dari menu",
         prompt:
-          "Tulis handler `price`. Alamatnya berakhir dengan nama barang. Jawab dengan harganya dari `menu`. Kalau tidak ada, pakai `http.Error` dengan `not on the menu` dan `http.StatusNotFound`",
+          'Tulis handler `price`. Nama barangnya ada di alamat, di tempat `{item}`. Jawab dengan harganya dari `menu`. Kalau barangnya tidak ada di `menu`, jawab dengan `http.Error(w, "not on the menu", http.StatusNotFound)`. Barang yang harganya 0 tetap ada di menu',
         hints: [
-          "Yang ada di dalam { } di alamatnya memberi tahu apa yang harus dicari",
-          "Air putih harganya 0 dan ada di menu. Lalu setelah http.Error function-nya harus selesai, atau dia terus menulis",
-          'p, ok := menu[r.PathValue("item")]. Kalau !ok: http.Error(w, "not on the menu", http.StatusNotFound) lalu return. Setelah itu, fmt.Fprint(w, p)',
+          "Ambil dulu nama barangnya dari alamat. Langkah bacaan melakukan hal yang sama dengan nama orang",
+          "Air putih harganya 0, jadi harganya saja tidak memberi tahu apakah barangnya ada di menu. Setelah http.Error, function-nya jalan terus kalau tidak kamu akhiri. Bagaimana caranya?",
+          'Tulis p, ok := menu[r.PathValue("item")]. Kalau ok berisi false, panggil http.Error lalu return. Di bawahnya, tulis fmt.Fprint(w, p)',
         ],
       },
       {
-        title: "Kodenya datang terlambat",
-        question: "Status mana yang diterima pengunjung?",
+        title: "Status yang diisi setelah teks",
+        question: "Status mana yang diterima pengunjung dari handler ini?",
         options: [
-          "201, itu yang tertulis di kodenya",
+          "201, karena itu yang tertulis di kodenya",
           "Dua-duanya, 200 dulu lalu 201",
           "200",
         ],
-        why: "Status adalah hal pertama di sebuah jawaban. Bersama potongan teks pertama, dia berangkat sebagai 200, dan setelah itu tidak bisa diubah lagi. Jadi header dulu, lalu status, lalu teksnya",
+        why: "Di jawaban HTTP, status datang sebelum teksnya. Kalau handler menulis teks dan status-nya belum diisi, Go mengirim 200. Setelah itu status-nya sudah dikirim ke pengunjung, dan `WriteHeader` tidak bisa mengubahnya lagi. Jadi urutannya: header dulu, lalu status, lalu teks",
       },
       {
-        title: "Semuanya di saat yang sama",
-        body: "Request datang bersamaan, masing-masing di goroutine sendiri. Jadi yang mereka pakai bersama butuh kunci. `r.Context()` adalah klakson milik pengunjung yang ini: dia berbunyi saat pengunjungnya pergi, jadi teruskan ke pekerjaan yang lambat. Type yang punya method `ServeHTTP` juga sebuah handler, dan dia bisa menyimpan sesuatu di antara dua kunjungan.",
+        title: "Semua request jalan bersamaan",
+        body: "Server Go menangani setiap request di goroutine-nya sendiri, jadi banyak request jalan di saat yang sama. Kalau beberapa handler mengubah variabel yang sama, kamu butuh lock.\n\nSetiap request punya context sendiri, `r.Context()`. Context itu berakhir waktu pengunjungnya pergi. Teruskan ke pekerjaan yang lama, seperti `measure` di kode ini, supaya pekerjaan itu juga bisa berhenti.\n\nHandler juga bisa berupa type buatanmu, dengan method `ServeHTTP`. Field-nya tetap ada di antara dua request. Di kode ini, `Tide` menyimpan nama sebuah tempat. Tidak ada yang mengubah nama itu, jadi tidak butuh lock. Kalau pengukurannya gagal, handler-nya menjawab dengan `StatusBadGateway`. Itu status 502: server-nya tidak mendapat jawaban yang benar dari tempat lain.",
         code: `type Tide struct {
-	place string // semua membacanya dan tidak ada yang mengubahnya, jadi tanpa kunci
+	place string // semua membacanya dan tidak ada yang mengubahnya, jadi tanpa lock
 }
 
 func (t *Tide) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -768,31 +783,31 @@ func (t *Tide) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // mux.Handle("GET /tide", &Tide{place: "harbor"})`,
       },
       {
-        title: "Dua pengunjung sekaligus",
+        title: "Hitung pengunjung tanpa ada yang hilang",
         prompt:
-          "Tulis method `ServeHTTP` untuk `Visits`, supaya dia sendiri bisa jadi handler. Dia menghitung satu lagi, dan menjawab `visitor` dan nomornya. `look()` harus ada di antara membaca dan menulis `n`, dan banyak request datang bersamaan. Kuncinya sudah ada, `mu`",
-        cases: ["look() melihat apakah ada yang memegang kunci"],
+          "Tulis method `ServeHTTP` untuk `Visits`, supaya pointer ke `Visits` jadi handler. Untuk setiap request, method ini menambah `n` dengan 1 dan menjawab dengan angka barunya, seperti `visitor 3`. Panggil `look()` setelah membaca `n` dan sebelum menulisnya. Banyak request datang di saat yang sama, dan setiap pengunjung harus dapat angka yang berbeda. Untuk itu ada lock, `mu`",
+        cases: ["look mengecek apakah ada yang memegang lock"],
         needs:
-          "Di sini jalan, tapi kamu membaca n setelah mengembalikan kuncinya. Di server, orang lain bisa sudah mengubahnya. Simpan angkanya di variabelmu sendiri",
+          "Di sini jalan, tapi kamu membaca n setelah mengembalikan lock-nya. Di server, request lain bisa sudah mengubahnya. Simpan angka barunya di variabelmu sendiri, dan jawab dengan itu",
         hints: [
-          "Ini kasir yang tadi, dengan pengunjung sebagai ganti jumlah uang",
-          "Ambil kuncinya sebelum membaca n, dan kembalikan setelah menulisnya. Simpan angka barunya di variabelmu sendiri, supaya kamu tidak membaca v.n tanpa kunci",
-          'func (v *Visits) ServeHTTP(w http.ResponseWriter, r *http.Request). Lock, n := v.n + 1, look(), v.n = n, Unlock, dan fmt.Fprintf(w, "visitor %d", n)',
+          "Masalahnya sama dengan mesin kasir tadi: baca, tunggu, tulis. Yang baru cuma jawaban untuk pengunjungnya",
+          "Ambil lock sebelum membaca n, dan kembalikan setelah menulisnya. Simpan angka barunya di sebuah variabel, supaya kamu tidak perlu membaca v.n lagi tanpa lock",
+          'Baris pertamanya func (v *Visits) ServeHTTP(w http.ResponseWriter, r *http.Request). Lock, lalu n := v.n + 1, look(), v.n = n, dan unlock. Di akhir, panggil fmt.Fprintf(w, "visitor %d", n)',
         ],
       },
     ],
   },
   json: {
-    title: "Bicara JSON",
-    summary: "Kirim JSON, dan periksa yang datang",
+    title: "Mengirim dan membaca JSON",
+    summary: "Jawab dengan JSON, dan periksa JSON yang masuk",
     blocks: [
       {
-        title: "Keluar sebagai JSON",
-        body: "Aplikasi bicara ke server dengan JSON, dan `encoding/json` mengubah struct jadi JSON. Dia cuma melihat nama yang diawali huruf besar, karena yang lain milik package-mu sendiri. Tag di belakang sebuah tempat menentukan namanya di JSON. Isi header-nya dulu: begitu teks pertama ditulis, header sudah berangkat dan kamu terlambat.",
+        title: "Mengubah struct jadi JSON",
+        body: "Aplikasi dan server sering mengirim data sebagai JSON, format teks yang mirip object di JavaScript. Package `encoding/json` bisa mengubah struct jadi JSON. Yang dilihatnya cuma field yang diawali huruf besar, karena yang lain milik package-mu sendiri. Di belakang type sebuah field kamu bisa menulis tag. Tag menentukan nama field itu di JSON, jadi `Name` menjadi `name`.\n\n`json.NewEncoder(w).Encode(...)` langsung menulis JSON-nya ke jawaban. Isi header sebelum itu. Begitu teks pertama ditulis, header-nya sudah dikirim dan tidak bisa diubah lagi.\n\nDi kode ini, `code` diawali huruf kecil, jadi 4711 tidak ada di jawabannya.",
         code: `type Boat struct {
 	Name string \`json:"name"\`
 	Fuel int    \`json:"fuel"\`
-	code int    // tetap di dalam
+	code int    // tidak ikut ke JSON
 }
 
 func boat(w http.ResponseWriter, r *http.Request) {
@@ -806,104 +821,103 @@ func boat(w http.ResponseWriter, r *http.Request) {
 // Pengunjung menerima: {"name":"Rosa","fuel":40}`,
       },
       {
-        title: "Yang diterima aplikasinya",
+        title: "Struct tanpa tag",
         question: "Apa yang dicetak kode ini?",
         options: [
           '{"Title":"Dune","pages":412}',
           '{"Title":"Dune"}',
           "Error, karena tidak ada tag",
         ],
-        why: "pages diawali huruf kecil, jadi package json tidak bisa melihatnya. Dia melewatkannya tanpa bilang apa-apa. Tanpa tag, Title memakai namanya sendiri",
+        why: "`pages` diawali huruf kecil, jadi package `json` tidak bisa melihatnya dan mengabaikannya. Tidak ada error atau peringatan untuk itu. Tag tidak wajib: tanpa tag, field memakai namanya sendiri di JSON, jadi `Title` tetap `Title`",
       },
       {
-        title: "Jawaban dalam JSON",
+        title: "Jawab dengan daftar buku",
         prompt:
-          "Tulis handler `list`. Dia menjawab dengan semua `books` sebagai JSON. Isi dulu header `Content-Type` dengan `application/json`",
-        cases: ["bukunya cuma satu"],
+          "Tulis handler `list`. Handler ini menjawab dengan semua `books` sebagai JSON. Header `Content-Type` di jawabannya harus `application/json`",
+        cases: ["cuma ada satu buku"],
         hints: [
-          "Ini langkah bacaan tadi, dengan daftar sebagai ganti satu perahu. Urutannya penting",
-          "Header-nya ada di w.Header(), semacam map yang punya Set. Semuanya harus sudah ada sebelum teks pertama berangkat",
-          'w.Header().Set("Content-Type", "application/json"), lalu json.NewEncoder(w).Encode(books). Kalau hasilnya error, catat di log',
+          "Langkah bacaan menjawab dengan satu struct. Slice berisi struct caranya sama",
+          "Header bisa diisi dengan w.Header().Set. Itu harus sebelum kamu menulis JSON-nya, atau setelahnya?",
+          'Tulis w.Header().Set("Content-Type", "application/json"). Setelah itu, panggil json.NewEncoder(w).Encode(books), dan catat error-nya di log kalau ada',
         ],
       },
       {
-        title: "Dan masuk lagi",
-        body: "Yang dikirim pengunjung ada di `r.Body`. `Decode(&ask)` menaruhnya di struct-mu, dengan `&` karena dia harus mengubah punyamu. Kamu mendapat error kalau isinya tidak diawali JSON, atau kalau ada teks di tempat angka. Tapi tempat yang tidak dikirim tetap nol, jadi periksa itu sendiri. Untuk pertanyaan yang salah, jawabannya 400.",
+        title: "Membaca JSON dari request",
+        body: "Yang dikirim pengunjung ada di `r.Body`. `Decode(&ask)` membaca JSON di situ dan menaruh nilainya di struct-mu. Tanda `&` dibutuhkan, karena yang harus diubah struct-mu, bukan salinannya. Di kode ini, type dari `ask` adalah struct yang langsung ditulis di situ, tanpa nama.\n\n`Decode` mengembalikan error kalau isinya tidak diawali JSON, atau kalau ada field dengan type yang salah, misalnya teks di tempat angka. Field yang tidak dikirim tidak menghasilkan error. Isinya tetap zero value, jadi itu harus kamu cek sendiri.\n\nUntuk request yang tidak benar, jawab dengan `http.StatusBadRequest`, yaitu status 400. Setelah itu `return`, kalau tidak function-nya jalan terus.",
       },
       {
-        title: "Buku baru",
+        title: "Tambahkan buku kiriman pengunjung",
         prompt:
-          "Tulis handler `add`. Dia membaca sebuah `Book` dari body, menaruhnya di `books`, dan menjawab dengan status `http.StatusCreated`. Kalau isinya bukan JSON, atau judulnya kosong, dia menjawab dengan `http.StatusBadRequest` dan tidak menambahkan apa-apa. `mu` menjaga `books`",
-        cases: ["halamannya berupa teks"],
+          "Tulis handler `add`. Handler ini membaca sebuah `Book` berupa JSON dari request, dan menambahkannya ke `books`. Lalu jawabannya status `http.StatusCreated`. Kalau isi request-nya tidak benar, atau judulnya tidak ada atau kosong, jawabannya `http.StatusBadRequest` dan tidak ada yang ditambahkan. Banyak request bisa datang di saat yang sama, dan `mu` adalah lock untuk `books`",
+        cases: ["jumlah halamannya berupa teks, atau tidak dikirim"],
         needs:
-          "Jalan, tapi dua pengunjung bisa menambahkan buku di saat yang sama, lalu satu hilang. Ambil kuncinya sebelum menyentuh books, dan kembalikan setelahnya",
+          "Sudah jalan, tapi dua pengunjung bisa menambahkan buku di saat yang sama, lalu satu buku hilang. Ambil lock sebelum memakai books, dan kembalikan setelahnya",
         hints: [
-          "Ada tiga akhir: bukan JSON, tidak ada judul, atau semuanya beres. Setelah dua yang pertama, function-nya harus berhenti",
-          "Decode ke var b Book, dengan &b. Baru setelah itu kamu bisa melihat b.Title. Kuncinya dipasang di mana, di sekeliling semuanya atau cuma di sekeliling books?",
-          "Setelah kedua pemeriksaan: mu.Lock(), books = append(books, b), mu.Unlock(), dan w.WriteHeader(http.StatusCreated)",
+          "Ada tiga kemungkinan akhir: JSON-nya tidak bisa dibaca, judulnya tidak ada, atau bukunya ditambahkan. Di dua yang pertama, function-nya harus berhenti di situ",
+          "Buat var b Book, dan decode ke &b. Setelah itu kamu bisa mengecek b.Title. Lock cuma dibutuhkan selama kamu memakai books",
+          "Setelah kedua pengecekan, panggil mu.Lock(), tulis books = append(books, b), dan panggil mu.Unlock(). Lalu panggil w.WriteHeader(http.StatusCreated)",
         ],
       },
     ],
   },
   "checkpoint-advanced": {
     title: "Pemantau harga",
-    summary: "Tanya semua toko sekaligus, dan jangan menunggu kelamaan",
+    summary:
+      "Tanya banyak toko sekaligus, dan jawab tepat waktu, juga kalau ada yang diam",
     blocks: [
       {
-        title: "Sebelum ferinya berangkat",
-        body: "Para penumpang ingin tahu toko mana yang paling murah sebelum ferinya berangkat. Jadi programmu bertanya ke semua toko bersamaan. Ada yang lambat, satu tidak pernah menjawab, dan satu sudah tutup tahun lalu. Jawabannya tetap harus ada dalam beberapa detik, dengan yang sudah diketahui saat itu. Setelah itu dipasang di web, untuk semua orang di ruang tunggu.",
+        title: "Toko termurah sebelum feri berangkat",
+        body: "Orang-orang di ruang tunggu feri ingin tahu toko mana yang harganya paling murah. Sekarang mereka harus menelepon tokonya satu per satu, dan itu terlalu lama. Ada toko yang lambat, satu tidak pernah menjawab, dan satu sudah tutup tahun lalu.\n\nKamu menulis program yang bertanya ke semua toko di saat yang sama. Jawabannya harus ada dalam beberapa detik, dengan harga yang sudah didapat sampai saat itu.\n\nPertama, kamu bertanya ke satu toko dan menyerah tepat waktu. Lalu kamu bertanya ke semuanya. Setelah itu programnya dipasang di web, supaya semua orang di ruang tunggu bisa memakainya. Di akhir, kamu melihat kode tim lain, yang servernya kehabisan memori.",
       },
       {
-        title: "Satu toko, tiga detik",
+        title: "Tanya satu toko, paling lama 3 detik",
         prompt:
-          "Tulis `ask`. Dia menerima `ctx` dan nama sebuah toko, lalu mengembalikan harga dari `fetch`. Dia menunggu paling lama 3 detik, atau lebih pendek kalau `ctx` selesai. Kalau ada error, taruh nama toko dan titik dua di depannya, dan `errors.Is` tetap harus bisa menemukan error aslinya",
+          "`fetch` menanyakan harga ke sebuah toko, dan berhenti kalau context-nya berakhir. Tulis function `ask`. Function ini menerima `ctx` dan nama toko, lalu mengembalikan harganya dan sebuah error. Waktu tunggunya paling lama 3 detik, dan lebih pendek kalau `ctx` berakhir lebih awal. Kalau ada error, kembalikan 0 dan error yang diawali nama tokonya dan titik dua, seperti `castle: no such shop`. `errors.Is` harus tetap bisa menemukan error pertamanya",
         cases: [
-          "penumpangnya pergi",
-          "ada yang melihat apakah jamnya sudah dikembalikan",
+          "context-nya sudah dibatalkan sebelum mulai",
+          "context yang baru harus dibatalkan di akhir",
         ],
         needs:
-          "Jalan, tapi jamnya terus berputar setelah jawabannya ada. Ambil cancel sebagai hasil kedua, dan tulis defer cancel() di belakangnya",
+          "Sudah jalan, tapi timer di context-mu terus berputar setelah jawabannya ada. WithTimeout mengembalikan nilai kedua, yaitu cancel. Tulis defer cancel() tepat di bawahnya",
         hints: [
-          "fetch sudah mendengarkan sebuah context. Dia cuma butuh yang selesai setelah 3 detik",
-          "Buat dari ctx yang kamu terima, dan jangan lupa melepaskannya. Tanda apa di fmt.Errorf yang menyimpan error pertamanya di dalam?",
-          'ctx, cancel := context.WithTimeout(ctx, 3*time.Second), defer cancel(), dan price, err := fetch(ctx, shop). Kalau err != nil, return 0, fmt.Errorf("%s: %w", shop, err)',
+          "fetch berhenti kalau context-nya berakhir. Jadi beri context yang berakhir setelah 3 detik",
+          "Buat context baru dari ctx yang kamu terima, dan batalkan di akhir. Untuk error-nya, placeholder mana di fmt.Errorf yang menyimpan error pertama di dalam?",
+          'Tulis ctx, cancel := context.WithTimeout(ctx, 3*time.Second) dan defer cancel(). Lalu price, err := fetch(ctx, shop). Kalau err bukan nil, return 0, fmt.Errorf("%s: %w", shop, err)',
         ],
       },
       {
-        title: "Semuanya sekaligus",
+        title: "Tanya semua toko di saat yang sama",
         prompt:
-          "Tulis `askAll`. Dia bertanya ke semua toko bersamaan lewat `ask`, dan mengembalikan map dari nama toko ke harganya. Toko yang memberi error tidak diikutkan",
+          "Tulis function `askAll`. Function ini menerima `ctx` dan daftar toko, lalu bertanya ke semuanya di saat yang sama dengan `ask`. Yang dikembalikan map dengan nama toko sebagai key dan harganya sebagai nilai. Toko yang memberi error tidak masuk ke map. Kalau tidak ada toko, map-nya kosong",
         cases: [
-          "tidak ada toko, atau cuma yang cepat",
-          "penumpangnya sudah pergi",
+          "tidak ada toko, atau cuma toko yang cepat",
+          "context-nya sudah dibatalkan sebelum mulai",
         ],
         needs:
-          "Jawabannya benar di sini, karena goroutine di browser ini bergantian. Di server, banyak goroutine yang menulis di satu map tanpa kunci yang sama bisa menghentikan programnya dengan: concurrent map writes. Pakai satu kunci bersama, atau kirim harganya lewat channel",
+          "Jawabannya benar, tapi cuma karena goroutine di browser ini bergantian. Di server, beberapa goroutine yang menulis ke satu map tanpa lock yang sama bisa menghentikan programnya dengan: concurrent map writes. Pakai satu lock untuk semuanya, atau kirim harganya lewat channel",
         hints: [
-          "Tiap toko mendapat goroutine, dan kamu menunggu semuanya. Apa yang mereka pakai bersama?",
-          "Dua goroutine di satu map itu race, juga kalau namanya berbeda. Kunci map-nya, atau biarkan masing-masing mengirim jawabannya lewat channel",
-          "Untuk tiap toko: wg.Go(func() { ... }) dengan price, err := ask(ctx, shop). Kalau err != nil, return. Lalu mu.Lock(), defer mu.Unlock(), prices[shop] = price. Setelah loop wg.Wait()",
+          "Mulai satu goroutine untuk tiap toko, lalu tunggu sampai semuanya selesai. Variabel mana yang dipakai semuanya?",
+          "Beberapa goroutine yang menulis ke map yang sama itu race, walaupun nama tokonya beda. Pasang lock di sekeliling map-nya, atau biarkan tiap goroutine mengirim jawabannya lewat channel",
+          "Untuk tiap toko, panggil wg.Go dengan function yang memanggil ask(ctx, shop). Kalau err bukan nil, return. Kalau tidak, ambil lock mu, simpan harganya di prices[shop], dan kembalikan lock-nya. Setelah loop, panggil wg.Wait() dan return map-nya",
         ],
       },
       {
-        title: "Tampil di web",
+        title: "Tampilkan toko termurah di web",
         prompt:
-          'Tulis handler `cheapest`. Tokonya ada di query: `r.URL.Query()["shop"]` adalah sebuah daftar. Jawab dengan nama toko termurah dan harganya, seperti `south 25`. Kalau tidak ada harga sama sekali, jawab `no prices` dengan `http.StatusBadGateway`. Kalau pengunjungnya pergi, programmu harus berhenti bertanya. Yang sungguhan juga membatasi berapa toko yang boleh disebut satu request, tapi itu tidak dibahas di sini',
-        cases: [
-          "ada toko yang tidak pernah menjawab, atau tidak ada yang ditanya",
-        ],
+          'Tulis handler `cheapest`. Toko yang harus ditanya ada di query request-nya, dan `r.URL.Query()["shop"]` memberikannya sebagai daftar. Jawab dengan nama toko termurah dan harganya, seperti `south 25`. Kalau tidak ada toko yang memberi harga, jawab dengan teks `no prices` dan status `http.StatusBadGateway`. Kalau pengunjungnya pergi, programnya harus berhenti bertanya. Server sungguhan juga akan membatasi jumlah toko dalam satu request, tapi di sini itu tidak perlu',
+        cases: ["satu toko tidak pernah menjawab, atau daftarnya kosong"],
         hints: [
-          "Ada tiga bagian: ambil harganya, cari yang terendah, dan tulis jawabannya",
-          "Request-nya membawa klaksonnya sendiri: r.Context(). Lalu mulai tanpa toko terbaik, supaya map kosong gampang dikenali",
-          'Telusuri askAll(r.Context(), r.URL.Query()["shop"]) dan ingat yang terendah. Tidak ketemu: http.Error(w, "no prices", http.StatusBadGateway) lalu return. Kalau ada, fmt.Fprintf(w, "%s %d", best, lowest)',
+          "Handler ini mengerjakan tiga hal: mengambil harganya, mencari yang terendah, dan menulis jawabannya",
+          "Context mana yang berakhir waktu pengunjungnya pergi? Request-nya punya itu. Lalu kalau kamu mulai tanpa toko termurah, di akhir kelihatan apakah ada harga atau tidak",
+          'Telusuri askAll(r.Context(), r.URL.Query()["shop"]), dan simpan nama dan harga toko termurah. Kalau namanya tidak ada, panggil http.Error(w, "no prices", http.StatusBadGateway) lalu return. Kalau ada, panggil fmt.Fprintf(w, "%s %d", best, lowest)',
         ],
       },
       {
-        title: "Server yang makin penuh",
+        title: "Server yang kehabisan memori",
         question:
-          "Tim lain menulis ini untuk tugas yang sama. Kodenya jalan, tapi setelah seminggu server mereka kehabisan memori, selalu setelah hari-hari ketika tokonya lambat. Apa yang salah, dan bagaimana kamu memperbaikinya?",
+          "Tim lain menulis function ini untuk tugas yang sama. Harganya benar, tapi setelah kira-kira seminggu server mereka kehabisan memori. Itu selalu terjadi setelah hari-hari ketika tokonya lambat. Jelaskan apa yang salah, dan bagaimana kamu memperbaikinya.",
         sample:
-          "Kalau sebuah toko butuh lebih dari 3 detik, price sudah kembali, dan tidak ada yang akan mengambil dari ch lagi. Goroutine-nya menyelesaikan fetch-nya, mengulurkan jawabannya, dan menunggu selamanya. Itu satu goroutine bocor untuk tiap toko yang lambat, dan dalam seminggu memorinya penuh. Dengan make(chan int, 1) dia bisa menaruh jawabannya lalu pulang. Lebih baik lagi, beri slowFetch sebuah ctx dengan batas waktu, jadi request-nya sendiri diputus dan kita tidak butuh goroutine tambahan itu.",
+          "Kalau sebuah toko butuh lebih dari 3 detik, price sudah selesai, dan setelah itu tidak ada lagi yang menerima dari ch. Goroutine-nya tetap menyelesaikan fetch, lalu menunggu selamanya untuk mengirim jawabannya. Jadi setiap toko yang lambat meninggalkan satu goroutine, lengkap dengan memorinya, dan dalam seminggu jumlahnya banyak. Dengan make(chan int, 1), goroutine itu bisa menaruh jawabannya di buffer lalu selesai. Lebih baik lagi kalau slowFetch diberi ctx dengan batas waktu. Dengan begitu request-nya sendiri berhenti, dan goroutine tambahan itu tidak dibutuhkan.",
       },
     ],
   },

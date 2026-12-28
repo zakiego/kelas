@@ -841,17 +841,57 @@ export const auth = definePath({
               why: "It can't tell which of the two is Ana. It only knows the card was used twice, so it stops both, and only Ana has the password",
             },
             {
-              kind: "quiz",
-              title: "The odd one out",
-              question:
-                "A teammate keeps the access token in an HttpOnly cookie, but puts the refresh token in localStorage because it's used less. A bad script gets in. What now?",
-              options: [
-                "Little harm, a refresh token opens nothing",
-                "It's fine, the access token is safe",
-                "The thief can keep making new passes",
+              kind: "order",
+              title: "When the access token runs out",
+              prompt:
+                "Ana opens her orders, but her access token ran out a minute ago. She doesn't notice anything. Put the steps in order. One of them is a mistake",
+              actors: ["Browser", "Server"],
+              pieces: [
+                {
+                  who: 0,
+                  text: "Asks for the orders with the old access token",
+                },
+                {
+                  who: 1,
+                  text: "Sees that the token's `exp` has passed, and answers 401",
+                  early:
+                    "The server hasn't received a token yet, so there's no `exp` to look at",
+                },
+                {
+                  who: 0,
+                  text: "Asks for a new access token, with the refresh token from its HttpOnly cookie",
+                  early:
+                    "The browser doesn't know yet that its access token ran out. The 401 tells it",
+                },
+                {
+                  who: 1,
+                  text: "Sends a new access token, and a new refresh token for next time",
+                  early:
+                    "Nobody showed the server a refresh token yet, so it can't know who gets the new ones",
+                },
+                {
+                  who: 0,
+                  text: "Asks for the orders again with the new access token",
+                  early:
+                    "The browser doesn't have a new access token yet, so it would only get another 401",
+                },
+                {
+                  who: 1,
+                  text: "Sends the orders",
+                  early:
+                    "The server hasn't seen a valid access token for this request, so it can't give out Ana's orders",
+                },
               ],
-              answer: 2,
-              why: "The refresh token is worth more, because it lives longer and makes new passes. It belongs in an HttpOnly cookie too",
+              extra: [
+                {
+                  who: 0,
+                  text: "Copies the refresh token to `localStorage`, so it's easy to find",
+                  why: "Every script on the page can read `localStorage`. A bad script could take the refresh token and keep making new access tokens with it. In an HttpOnly cookie no script can read it",
+                },
+              ],
+              start: [2, 5, 0, 6, 4, 1, 3],
+              hint: "Which token does each step need, and which step brings that token?",
+              why: "The access token goes along with every request, so it's short-lived: a stolen one soon stops working. The refresh token lives longer and can make new access tokens. That makes it worth more to a thief, so it stays in an HttpOnly cookie and gets replaced every time it's used",
             },
           ],
         },

@@ -52,22 +52,23 @@ const TO_PAY_CARD = TO_PAY.replace(
 export const testing = definePath({
   slug: "testing",
   title: "Testing",
-  summary: "Write tests that catch a mistake before your users do",
+  summary: "Learn to write tests that find a mistake before your users do",
   levels: [
     {
       id: "basic",
-      goal: "write tests that catch real mistakes, and tell which ones never will",
+      goal: "write tests that find real mistakes, and tell when a test can't find any",
       needs: "JavaScript Intermediate",
       lessons: [
         {
           slug: "first-test",
-          title: "Code that checks code",
-          summary: "Say what should happen and let the computer compare",
+          title: "Write your first test",
+          summary:
+            "Let the computer compare what your code gives with what it should give",
           blocks: [
             {
               kind: "read",
-              title: "A truck before the crowd",
-              body: "Before a new bridge opens, someone drives a heavy truck over it and watches. A test does that for code. It calls a function with something you know the answer to. `expect` takes what you got, and `toBe` says what it should be. Run your tests after every change, and you're the first to know when something broke.",
+              title: "A test is code that checks other code",
+              body: "A test calls a function with values you chose, and compares the result with the answer you already know. If the two are different, the test fails.\n\nIn the code, `test` takes a name and a function that does the checking. `expect` takes the result of `total([8, 15])`, and `toBe` says what it should be: 23, because 8 + 15 is 23. The imports get `expect` and `test` from Vitest, the program that runs your tests, and `total` from the file you want to check.\n\nIn the drawing, the truck is the test and the bridge is your code. The truck crosses again after every change. So it finds the bad plank before anyone else is on the bridge.",
               figure: "truck",
               code: {
                 lang: "js",
@@ -76,9 +77,9 @@ export const testing = definePath({
             },
             {
               kind: "write",
-              title: "Your first test",
+              title: "Test that a big order ships for free",
               prompt:
-                "Orders of 50 and up ship for free, all others pay 5. Write one test: an order of 80 ships for free. The name between the quotes is up to you",
+                "`shipping` gets the total of an order and returns what shipping costs. From 50 and up it's free, so 0. All other orders pay 5. Write one test: an order of 80 ships for free. You can pick the name of the test yourself. We run your test on this code, where it has to pass, and on a copy with a mistake in it, where it has to fail",
               lang: "js",
               tests: "mine",
               file: "shipping.test.js",
@@ -96,33 +97,33 @@ export const testing = definePath({
                 },
               ],
               hints: [
-                "A test has a name and a function. In that function you compare what you got with what it should be",
-                "The test in the reading step has the same shape. Which function do you call here, with what, and what should come out?",
-                'test("...", () => { }), and inside it: expect(shipping(80)).toBe(0)',
+                "A test has a name and a function. In that function, you compare the result you got with the result it should be",
+                "Look at the test in the reading step. Which function do you call here, with which number, and what should come out?",
+                'Write test("...", () => { }) with your own name in it. Between the curly braces goes expect(shipping(80)).toBe(0)',
               ],
             },
             {
               kind: "quiz",
-              title: "Who's wrong here",
+              title: "A failing test for total",
               question:
-                "This test fails with: Wanted 24, got 23. What do you do?",
+                "`total` adds up a list of prices. This test fails, and the message says: Wanted 24, got 23. What do you do?",
               code: {
                 lang: "js",
                 src: 'test("adds up two prices", () => {\n  expect(total([8, 15])).toBe(24)\n})',
               },
               options: [
-                "Fix total, because a test says what's right",
-                "Fix the test, because 8 and 15 make 23",
+                "Change total, because the test says what's right",
+                "Change the test, because 8 and 15 make 23",
                 "Run it again until it passes",
               ],
               answer: 1,
-              why: "A red test only says that the code and the test don't agree. Work out yourself which of the two is wrong. Never change the number just to make it green. (Vitest says it the other way around: expected 23 to be 24)",
+              why: "A failing test only tells you that the code and the test don't agree. You have to work out which of the two is wrong. 8 + 15 is 23, so total is right and the 24 in the test is a mistake. But never change the number only to make a test pass. Vitest itself writes this message as: expected 23 to be 24",
             },
             {
               kind: "write",
-              title: "The other half",
+              title: "Test both kinds of orders",
               prompt:
-                "Someone could now let every order ship for free, and your test would stay green. Write the tests that make sure both kinds of orders pay the right amount",
+                "Your last test only looks at a big order. If someone changes `shipping` so that every order is free, that test still passes. Write the tests that check both kinds of orders: from 50 and up shipping is free, and below that it costs 5",
               lang: "js",
               tests: "mine",
               file: "shipping.test.js",
@@ -157,16 +158,16 @@ test("a small order pays 5", () => {
                 },
               ],
               hints: [
-                "There are two answers this function can give. Does a test look at each of them?",
-                "Two tests, each with its own name. One order above 50 and one below",
-                "One test expects shipping(80) to be 0, the other expects shipping(20) to be 5",
+                "This function can give two answers. Is there a test for each of them?",
+                "Write two tests, each with its own name. One uses an order above 50, the other an order below it",
+                "One test expects shipping(80) to be 0. The other expects shipping(20) to be 5",
               ],
             },
             {
               kind: "quiz",
-              title: "Three in the morning",
+              title: "A good name for a test",
               question:
-                "The tests run every night. At three in the morning one is red, and all you see is its name. Which name helps you most?",
+                "Your tests run every night. In the morning one has failed, and the list only shows its name. Which name tells you the most about what's broken?",
               options: [
                 "shipping works correctly",
                 "shipping test 3",
@@ -174,43 +175,43 @@ test("a small order pays 5", () => {
                 "an order of 50 ships for free",
               ],
               answer: 3,
-              why: "It says what should be true, so you know right away what isn't anymore. The third one says what the test does, but not what should come out",
+              why: "This name says what should be true, so when the test fails you know what isn't true anymore: an order of 50 has to pay. \"calls shipping with 50\" says what the test does, but not what should come out. The other two don't even say which kind of order it is",
             },
           ],
         },
         {
           slug: "see-it-fail",
-          title: "See it fail first",
-          summary: "A test that can't fail proves nothing",
+          title: "Make sure your test can fail",
+          summary: "Find out if a test really looks at your code",
           blocks: [
             {
               kind: "read",
-              title: "The lamp that stayed green",
-              body: "A lamp next to the bridge is green as long as the bridge is fine. One night the bridge falls in the river, and the lamp stays green. It was never connected to the bridge. A test can be like that lamp. So break the code on purpose, see your test turn red, and put the code back. After that, its green means something.",
+              title: "Break the code to check your test",
+              body: "A test can pass for the wrong reason. Maybe it calls the wrong function, or it never compares anything. Then it also passes when the code is broken, and nobody notices.\n\nSo check every new test once. Break the code on purpose and run the test: it has to fail. People call that red. Then put the code back, and the test has to pass, which is called green. Now you know the test really looks at this code.\n\nIn the drawing, the lamp is the test and the bridge is the code. The bridge breaks and the lamp stays green, because its cable was never plugged in. Ana plugs it in while the bridge is broken, and the lamp turns red.",
               figure: "lamp",
             },
             {
               kind: "quiz",
-              title: "The broken total",
+              title: "A test for a broken total",
               question:
-                "`total` is broken and always gives 0. What does this test say?",
+                "Someone broke `total`, and now it always returns 0. What happens when you run this test?",
               code: {
                 lang: "js",
                 src: 'test("adds up two prices", () => {\n  const sum = total([8, 15])\n  expect(sum).toBe(sum)\n})',
               },
               options: [
-                "It fails, 0 isn't 23",
+                "It fails, because 0 isn't 23",
                 "It passes",
-                "It's an error, sum is there twice",
+                "You get an error, because sum is used twice",
               ],
               answer: 1,
-              why: "It compares the answer with itself, and that's always the same. What should come out has to come from you, not from the code you're testing",
+              why: "sum is 0, so the test compares 0 with 0, and that's always the same. It would pass with any answer. The value in toBe has to come from you, like the 23 you worked out yourself, and never from the code you're testing",
             },
             {
               kind: "sort",
-              title: "Who notices",
+              title: "Which tests find this mistake?",
               question:
-                "Someone broke `total` on purpose: it forgets the last price. Which tests notice?",
+                "Someone broke `total` on purpose: it leaves out the last price. The code shows two of its answers. What does each test do with this broken `total`?",
               code: {
                 lang: "js",
                 src: "total([8, 15]) // 8\ntotal([5]) // 0",
@@ -220,41 +221,41 @@ test("a small order pays 5", () => {
                 {
                   text: "`expect(total([8, 15])).toBe(23)`",
                   group: 0,
-                  why: "It gets 8 and wanted 23",
+                  why: "Without the last price, the sum is 8. The test wants 23",
                 },
                 {
                   text: "`expect(total([8, 15]) === 23)`",
                   group: 1,
-                  why: "There's nothing behind expect. It got false, and nobody asked it to compare",
+                  why: "expect gets the value false, but no toBe follows. So nothing is compared",
                 },
                 {
                   text: "`expect(total([])).toBe(0)`",
                   group: 1,
-                  why: "In an empty list there's no last price to forget, so 0 is still right",
+                  why: "An empty list has no last price to leave out. The answer is still 0, and that's right",
                 },
                 {
                   text: "`expect(total([5])).toBe(5)`",
                   group: 0,
-                  why: "The only price is also the last one, so it gets 0",
+                  why: "The only price is also the last one, so the sum is 0. The test wants 5",
                 },
                 {
                   text: "`expect(total([8, 15])).toBeGreaterThan(0)`",
                   group: 1,
-                  why: "8 is more than 0 too. It checks something true, but not the thing that matters",
+                  why: "This asks for a number above 0. The wrong answer 8 is above 0 too",
                 },
                 {
                   text: "`expect(total([1, 1, 1])).toBe(3)`",
                   group: 0,
-                  why: "It adds up two of them and gets 2",
+                  why: "Only two of the three prices are added, so the sum is 2. The test wants 3",
                 },
               ],
-              hint: "Work out what the broken total gives for each one. Does that still fit what the test asks?",
+              hint: "Work out what the broken total returns for each card. Is that still what the test asks for?",
             },
             {
               kind: "write",
-              title: "Choose your numbers",
+              title: "Pick amounts that show a mistake",
               prompt:
-                "Members get 10 percent off, others pay the full amount. Write the tests. Think about how someone could get this wrong, and pick whole amounts that would show it",
+                "`toPay` returns what a customer pays. Members get 10 percent off, and everyone else pays the full amount. Write tests for both rules. Think of the mistakes someone could make here, and pick whole amounts where such a mistake gives another result",
               lang: "js",
               tests: "mine",
               file: "price.test.js",
@@ -294,7 +295,7 @@ test("others pay the full amount", () => {
                   ),
                 },
                 {
-                  say: "members get 10 off, not 10 percent",
+                  say: "members get 10 off instead of 10 percent",
                   bad: true,
                   files: copy(
                     "price.js",
@@ -303,34 +304,34 @@ test("others pay the full amount", () => {
                 },
               ],
               hints: [
-                "Two kinds of customers, so two things to check",
-                "Is there an amount where 10 off and 10 percent off are the same? A test with that one can't tell them apart",
+                "There are two kinds of customers, so there are two things to check",
+                "For which amount are 10 off and 10 percent off the same? A test with that amount can't show if someone mixed them up",
                 "Don't use 100. Expect toPay(200, true) to be 180, and toPay(200, false) to be 200",
               ],
             },
             {
               kind: "essay",
-              title: "The line nobody missed",
+              title: "A deleted line and 200 green tests",
               question:
-                "By accident you delete a line in the code for discounts. All 200 tests still pass. A teammate says: great, then we didn't need that line. What do you tell them, and what do you do next?",
+                'By accident you delete a line in the code for discounts. All 200 tests still pass. A teammate says: "Great, then we didn\'t need that line." What do you tell them, and what do you do next?',
               points: [
                 "Green only means that no test noticed. It can be that no test looks at what that line does",
                 "Write a test for what the line did, see it fail without the line, then put the line back and see it pass",
               ],
               sample:
-                "Green doesn't say the line is useless, only that none of the 200 tests looks at what it did. I'd find out what the line was for, and write a test for that. Without the line that test has to be red. Then I put the line back and it turns green. If nobody can say what the line was for, not even the person who wrote it, we can talk about removing it.",
+                "Green tests don't show that the line is useless. They only show that none of the 200 tests checks what that line did. I'd find out what the line was for, and write a test for that. Without the line, the new test has to fail. Then I put the line back, and the test has to pass. If nobody knows what the line was for, not even the person who wrote it, we can talk about removing it.",
             },
           ],
         },
         {
           slug: "compare",
-          title: "Compare what's inside",
-          summary: "Two lists that look alike aren't the same list",
+          title: "Compare arrays and objects",
+          summary: "Know when to use toBe and when to use toEqual",
           blocks: [
             {
               kind: "read",
-              title: "The same or just alike",
-              body: "`toBe` asks: is this the very same thing? For a number or a text that's what you want. But two lists with the same things in them are still two lists, like two houses that look alike. `toEqual` goes inside and compares them room by room. It does that for objects too, and for objects in lists.",
+              title: "toBe and toEqual compare in different ways",
+              body: "`toBe` checks if two values are the very same thing. For numbers and text that works well. But when you write `[1, 2]` twice, you make two separate arrays, even though their content is the same. So the first line of the code fails.\n\n`toEqual` compares the content. In an array it compares every item, and in an object every field. It also goes into objects that are inside an array, like the cart in the last lines: the test makes a new array with a new object, and it passes because the name is tea in both.\n\nSo use `toBe` for numbers, text, `true` and `false`, and `toEqual` for arrays and objects.",
               code: {
                 lang: "js",
                 src: 'expect([1, 2]).toBe([1, 2]) // fails\nexpect([1, 2]).toEqual([1, 2]) // passes\n\nconst cart = [{ name: "tea" }]\nexpect(cart).toEqual([{ name: "tea" }])',
@@ -338,9 +339,9 @@ test("others pay the full amount", () => {
             },
             {
               kind: "write",
-              title: "What's on the shelf",
+              title: "Test which products are in stock",
               prompt:
-                "`inStock` gives the names of everything you can still buy, in the same order. Write a test with a few products of your own, so that none of the mistakes gets through",
+                "`inStock` gets a list of products and returns the names of the ones you can still buy, in the same order. A product with stock 0 is left out. Write a test with a few products of your own. We also run it on copies with a mistake: a wrong product, a wrong order, or something else than names",
               lang: "js",
               tests: "mine",
               file: "stock.test.js",
@@ -365,7 +366,7 @@ test("others pay the full amount", () => {
               expected: "",
               copies: [
                 {
-                  say: "the same, with a loop",
+                  say: "the same result, written with a loop",
                   files: copy(
                     "stock.js",
                     `export function inStock(products) {
@@ -376,7 +377,7 @@ test("others pay the full amount", () => {
                   ),
                 },
                 {
-                  say: "sold out things are in the list too",
+                  say: "sold out products are in the list too",
                   bad: true,
                   files: copy(
                     "stock.js",
@@ -384,7 +385,7 @@ test("others pay the full amount", () => {
                   ),
                 },
                 {
-                  say: "it gives the products, not their names",
+                  say: "it gives whole products instead of names",
                   bad: true,
                   files: copy(
                     "stock.js",
@@ -392,7 +393,7 @@ test("others pay the full amount", () => {
                   ),
                 },
                 {
-                  say: "the order is turned around",
+                  say: "the names come out in reverse order",
                   bad: true,
                   files: copy(
                     "stock.js",
@@ -401,16 +402,16 @@ test("others pay the full amount", () => {
                 },
               ],
               hints: [
-                "What comes out is a list. Which of the two compares what's in it?",
-                "With one product you can't see the order, and without a sold out one you can't see if it's left out",
-                "Make three products, one with stock 0. Call inStock with them and use toEqual with the names of the other two",
+                "The result is an array. Which of the two compares what's in it, toBe or toEqual?",
+                "With only one product, you can't see if the order is right. And without a sold out product, you can't see if it's left out",
+                "Make three products, one of them with stock 0. Call inStock with them, and use toEqual with the names of the other two",
               ],
             },
             {
               kind: "write",
-              title: "Leave mine alone",
+              title: "Test that the old cart doesn't change",
               prompt:
-                "`withItem` gives back a new cart with the item at the end. The cart that went in stays as it was, because the page still shows it. Write tests for both promises",
+                "`withItem` gets a cart and an item. It returns a new cart with the item at the end. The cart you gave it must not change, because the page still shows it. Write tests for both: the new cart is right, and the old cart is still the same",
               lang: "js",
               tests: "mine",
               file: "cart.test.js",
@@ -436,14 +437,14 @@ test("leaves the old cart alone", () => {
               expected: "",
               copies: [
                 {
-                  say: "the same, with concat",
+                  say: "the same result, written with concat",
                   files: copy(
                     "cart.js",
                     "export const withItem = (cart, item) => cart.concat([item])"
                   ),
                 },
                 {
-                  say: "it puts the item in the old cart too",
+                  say: "the item is added to the old cart too",
                   bad: true,
                   files: copy(
                     "cart.js",
@@ -451,7 +452,7 @@ test("leaves the old cart alone", () => {
                   ),
                 },
                 {
-                  say: "the item goes to the front",
+                  say: "the item is put at the front",
                   bad: true,
                   files: copy(
                     "cart.js",
@@ -460,38 +461,38 @@ test("leaves the old cart alone", () => {
                 },
               ],
               hints: [
-                "Two promises: what comes out, and what happened to what went in",
-                "To look at the old cart afterwards, you need a name for it. Put it in a const before you call withItem",
-                'One test compares withItem(["tea"], "cake") with ["tea", "cake"]. The other keeps the cart in a const, calls withItem with it, and expects the const to still equal ["tea"]',
+                "There are two things to check: what withItem returns, and what happened to the cart you gave it",
+                "To look at the old cart afterwards, you need a variable for it. Put it in a const before you call withItem",
+                'One test compares withItem(["tea"], "cake") with ["tea", "cake"]. The other keeps a cart in a const, calls withItem with it, and expects that const to still equal ["tea"]',
               ],
             },
             {
               kind: "quiz",
-              title: "Ten cents and twenty cents",
-              question: "What does this test say?",
+              title: "A test for 0.1 + 0.2",
+              question: "What happens when you run this test?",
               code: {
                 lang: "js",
                 src: 'test("adds up cents", () => {\n  expect(0.1 + 0.2).toBe(0.3)\n})',
               },
               options: [
-                "It fails, the sum isn't exactly 0.3",
+                "It fails, because the sum isn't exactly 0.3",
                 "It passes",
-                "It fails now and then, depending on the computer",
+                "It sometimes fails, depending on the computer",
               ],
               answer: 0,
-              why: "A computer can't keep 0.1 exactly, so the sum is 0.30000000000000004. For measurements there's toBeCloseTo(0.3). For money, add up whole cents",
+              why: "A computer can't store 0.1 exactly, so the sum is 0.30000000000000004, on every computer. toBe only passes when the numbers are exactly the same. For measurements you can use toBeCloseTo(0.3), which allows a tiny difference. For money, count in whole cents: 10 + 20 is exactly 30",
             },
           ],
         },
         {
           slug: "errors",
-          title: "Test what goes wrong",
-          summary: "Make sure the code stops when it should",
+          title: "Test that code stops with an error",
+          summary: "Use toThrow to check that a wrong input is refused",
           blocks: [
             {
               kind: "read",
-              title: "The brakes need a test too",
-              body: "Everyone tests that the truck drives. Few test that it stops. Code that should stop with an error is easy to break without noticing: it just goes on. For this there's `toThrow`. Give `expect` a function that does the call. `toThrow` runs it, and catches what comes out. Add a part of the message, or any error will do.",
+              title: "toThrow checks that there's an error",
+              body: "Some code has to stop with an error, for example when someone sends an empty cart. That's easy to break without noticing, because then the code just goes on. So it needs a test too.\n\n`toThrow` passes when there's an error, and fails when there isn't. In the code, `expect` doesn't get the result of a call. It gets the function `() => ship([])`, and `toThrow` calls that function itself, so it can catch the error.\n\nThe text in `toThrow(\"Empty\")` has to be a part of the error message. Without a text, any error is good enough, also one that comes from a typing mistake in your code. So add a part of the message.",
               code: {
                 lang: "js",
                 src: '// ship stops when the cart is empty\ntest("no empty carts", () => {\n  expect(() => ship([]))\n    .toThrow("Empty")\n})',
@@ -499,26 +500,26 @@ test("leaves the old cart alone", () => {
             },
             {
               kind: "quiz",
-              title: "It does throw",
+              title: "A red test, although the error is right",
               question:
-                "`ship` stops with the error Empty order, as it should. Still, this test is red. Why?",
+                "`ship` stops with the error Empty order, and that's what it should do. But this test still fails. Why?",
               code: {
                 lang: "js",
                 src: 'test("no empty orders", () => {\n  expect(ship([]))\n    .toThrow("Empty order")\n})',
               },
               options: [
-                "toThrow doesn't take a text",
-                "The error comes before expect gets to do anything",
+                "toThrow doesn't accept a text",
+                "The error happens before expect can do anything",
                 "The test needs a try and a catch",
               ],
               answer: 1,
-              why: "JavaScript works out ship([]) first, and the error stops the test right there. Hand over a function instead, expect(() => ship([])), and toThrow calls it when it's ready to catch",
+              why: "JavaScript first runs ship([]), to get the value for expect. That call throws the error, and the test stops right there, before toThrow is reached. With expect(() => ship([])) you hand over a function that hasn't run yet. Then toThrow calls it and catches the error",
             },
             {
               kind: "write",
-              title: "Not enough money",
+              title: "Test an account with too little money",
               prompt:
-                "`withdraw` gives back what's left on the account. For more than there is, it stops with Not enough money. Write tests for both, and check what the error says too",
+                "`withdraw` gets the balance of an account and the amount someone takes out. It returns what's left. When the amount is more than the balance, it stops with the error Not enough money. Write tests for both, and check the message of the error too",
               lang: "js",
               tests: "mine",
               file: "account.test.js",
@@ -544,7 +545,7 @@ test("stops when there isn't enough", () => {
               expected: "",
               copies: [
                 {
-                  say: "the account goes below zero without a word",
+                  say: "the account goes below zero and nobody is told",
                   bad: true,
                   files: copy(
                     "account.js",
@@ -552,7 +553,7 @@ test("stops when there isn't enough", () => {
                   ),
                 },
                 {
-                  say: "it always stops, also when there's enough",
+                  say: "it always stops, even when there's enough money",
                   bad: true,
                   files: copy(
                     "account.js",
@@ -560,7 +561,7 @@ test("stops when there isn't enough", () => {
                   ),
                 },
                 {
-                  say: "the error only says Error 17",
+                  say: "the message only says Error 17",
                   bad: true,
                   files: copy(
                     "account.js",
@@ -569,59 +570,59 @@ test("stops when there isn't enough", () => {
                 },
               ],
               hints: [
-                "One test for when it goes well, one for when it doesn't",
-                "For the second one, toThrow has to do the calling. And without a text, toThrow is happy with any error",
-                'Expect withdraw(100, 30) to be 70. Then expect(() => withdraw(100, 130)).toThrow("Not enough money")',
+                "Write one test for when there's enough money, and one for when there isn't",
+                "In the second test, toThrow has to do the call itself. And without a text, toThrow accepts any error",
+                'Expect withdraw(100, 30) to be 70. In the other test, use expect(() => withdraw(100, 130)).toThrow("Not enough money")',
               ],
             },
             {
               kind: "quiz",
-              title: "Written by hand",
+              title: "A test with its own try and catch",
               question:
-                "Someone doesn't like `toThrow` and writes this. Then a change breaks `withdraw`, and it never stops anymore. What does the test say?",
+                "Someone tests the error without `toThrow`, like this. Later, a change breaks `withdraw`, and it never throws an error anymore. What happens with this test?",
               code: {
                 lang: "js",
                 src: 'test("stops in time", () => {\n  try {\n    withdraw(100, 130)\n  } catch (error) {\n    expect(error.message).toBe(\n      "Not enough money"\n    )\n  }\n})',
               },
               options: [
-                "It fails, there's no error to catch",
+                "It fails, because there's no error to catch",
                 "It passes, because its expect never runs",
-                "It fails, the message is undefined",
+                "It fails, because the message is undefined",
               ],
               answer: 1,
-              why: "Nothing is thrown, so the catch is skipped, and a test without a failed expect is green. The same happens with an expect in a loop over an empty list. toThrow does notice when nothing happens",
+              why: "Without an error, the code in catch never runs, and the only expect is in there. A test where no expect fails is green, even when none of them ran. The same happens with an expect in a loop over an empty list. toThrow is safer, because it fails when there's no error",
             },
           ],
         },
         {
           slug: "edges",
-          title: "Look at the edges",
-          summary: "Mistakes live at nothing, one and the limit",
+          title: "Test the values at the edge",
+          summary: "Pick the few values where a mistake shows up",
           blocks: [
             {
               kind: "read",
-              title: "Exactly ten tons",
-              body: "The sign says: no more than 10 tons. A car is fine, and a truck of 30 clearly isn't. The interesting one is the truck of exactly 10. That's where code goes wrong too, with a `>` where `>=` was meant. So choose your values at the edges: nothing, one, exactly the limit, and right next to it.",
+              title: "Mistakes often sit exactly at the limit",
+              body: "You can't test every number, so pick the ones where a mistake is most likely. That's usually at an edge: the value where the answer changes. A common mistake there is to write `>` where it should be `>=`. The two only differ at the limit itself.\n\nSo test exactly the limit and the values right next to it. Also try nothing and one, because code often forgets an empty list.\n\nIn the drawing, the bridge allows up to 10 tons, and the barrier is the code. Trucks of 3 and 30 tons get the right answer. Only the truck of exactly 10 shows the mistake: it's allowed, but the barrier stays down.",
               figure: "limit",
             },
             {
               kind: "quiz",
-              title: "One try",
+              title: "Find the mistake with one order",
               question:
-                "Shipping should be free from 50 and up. You may try one order. Which total shows the mistake?",
+                "Shipping should be free from 50 and up, but this code has a mistake. You may try one order. Which total shows the mistake?",
               code: {
                 lang: "js",
                 src: "const isFree = (total) => total > 50",
               },
               options: ["0", "49", "50", "51"],
               answer: 2,
-              why: "49 and 51 come out right with > and with >=. Only exactly 50 tells them apart, and it should be free. The tests with 80 and 20 in the first lesson miss this one too",
+              why: "With 50, the code says that shipping isn't free, because 50 isn't more than 50. It should be free, so there has to be >= in the code. For 0, 49 and 51 the answer is the same with > and with >=, so they can't show it. The tests with 80 and 20 in the first lesson don't find this mistake either",
             },
             {
               kind: "write",
-              title: "The tenth cup",
+              title: "Find four mistakes in a price",
               prompt:
-                "A cup costs 10. From 10 cups on, 5 comes off the whole order. Four broken copies are waiting, each with a mistake somewhere else. Write the tests that find all four",
+                "`cost` returns the price of an order of cups. A cup costs 10, so no cups cost 0. An order of 10 cups or more gets 5 off, one time for the whole order. There are four copies, each with a different mistake. Write tests that pass on this code and fail on all four copies",
               lang: "js",
               tests: "mine",
               file: "cost.test.js",
@@ -650,7 +651,7 @@ test("from 10 cups on, 5 comes off once", () => {
                   ),
                 },
                 {
-                  say: "9 cups get 5 off already",
+                  say: "9 cups already get 5 off",
                   bad: true,
                   files: copy(
                     "cost.js",
@@ -658,7 +659,7 @@ test("from 10 cups on, 5 comes off once", () => {
                   ),
                 },
                 {
-                  say: "no cups at all cost 10",
+                  say: "an order without cups costs 10",
                   bad: true,
                   files: copy(
                     "cost.js",
@@ -666,7 +667,7 @@ test("from 10 cups on, 5 comes off once", () => {
                   ),
                 },
                 {
-                  say: "in a big order, 5 comes off for every cup after the ninth",
+                  say: "in a big order, 5 comes off again for every extra cup",
                   bad: true,
                   files: copy(
                     "cost.js",
@@ -675,15 +676,15 @@ test("from 10 cups on, 5 comes off once", () => {
                 },
               ],
               hints: [
-                "Where does the price change? And what's the smallest order there is?",
-                "Test right at the change and right before it. Then one for nothing at all, and one far above",
+                "At how many cups does the price change? And what's the smallest order you can make?",
+                "Test exactly where the price changes, and one cup before that. Add a test for no cups at all, and one for a much bigger order",
                 "Expect cost(0) to be 0, cost(9) to be 90, cost(10) to be 95 and cost(20) to be 195",
               ],
             },
             {
               kind: "read",
-              title: "One test for many values",
-              body: "Edges come in groups, and copying a test five times gets boring. `test.each` takes a list, and runs the test once for every row. In the name, each `%i` becomes the next whole number. When one fails, its name says which row it was.",
+              title: "test.each runs one test with many values",
+              body: 'When you test several values, the tests often differ only in their numbers. `test.each` saves you from copying them. You give it a list of rows, and it runs the test once for every row.\n\nIn the code there are two rows, so there are two tests. The values of a row go into the function in order: in the first test `total` is 49 and `pays` is 5, and in the second they\'re 50 and 0.\n\nIn the name, every `%i` is replaced by the next number of the row. So the first test is called "49 pays 5". When a test fails, its name tells you which row it was.',
               code: {
                 lang: "js",
                 src: 'test.each([\n  [49, 5],\n  [50, 0],\n])("%i pays %i", (total, pays) => {\n  expect(shipping(total)).toBe(pays)\n})\n\n// Two tests: 49 pays 5, and 50 pays 0',
@@ -691,9 +692,9 @@ test("from 10 cups on, 5 comes off once", () => {
             },
             {
               kind: "write",
-              title: "The last page",
+              title: "Count the pages of a shop",
               prompt:
-                "The shop shows 10 products on a page. `pages` says how many pages it needs, and 0 when the shop is empty. `Math.ceil` rounds up. Find every mistake with your tests. One test with rows or a few separate ones, whatever you like",
+                "A shop shows 10 products on a page. `pages` returns how many pages it needs for all its products. The last page can have fewer than 10 products, and an empty shop needs 0 pages. `Math.ceil` rounds up to a whole number. Write tests that find the mistake in every broken copy. You can use `test.each` or separate tests",
               lang: "js",
               tests: "mine",
               file: "pages.test.js",
@@ -716,7 +717,7 @@ test("from 10 cups on, 5 comes off once", () => {
               expected: "",
               copies: [
                 {
-                  say: "the same, counted one page at a time",
+                  say: "the same result, counted page by page",
                   files: copy(
                     "pages.js",
                     "export function pages(count) {\n  let n = 0\n  while (n * 10 < count) n = n + 1\n  return n\n}"
@@ -731,7 +732,7 @@ test("from 10 cups on, 5 comes off once", () => {
                   ),
                 },
                 {
-                  say: "the 11th product has no page",
+                  say: "the 11th product isn't on any page",
                   bad: true,
                   files: copy(
                     "pages.js",
@@ -739,7 +740,7 @@ test("from 10 cups on, 5 comes off once", () => {
                   ),
                 },
                 {
-                  say: "an empty shop has a page",
+                  say: "an empty shop has a page with nothing on it",
                   bad: true,
                   files: copy(
                     "pages.js",
@@ -747,7 +748,7 @@ test("from 10 cups on, 5 comes off once", () => {
                   ),
                 },
                 {
-                  say: "less than a full page gets no page",
+                  say: "a shop with fewer than 10 products has no pages",
                   bad: true,
                   files: copy(
                     "pages.js",
@@ -756,46 +757,50 @@ test("from 10 cups on, 5 comes off once", () => {
                 },
               ],
               hints: [
-                "When does a new page start? Look at both sides of that",
-                "Nothing, a few, exactly one full page, and one more than that",
+                "At how many products does the shop need one more page? Test the numbers on both sides of that",
+                "Try no products, a few products, exactly one full page, and one product more than that",
                 "Expect 0 products to need 0 pages, 1 to need 1, 10 to need 1 and 11 to need 2",
               ],
             },
             {
               kind: "quiz",
-              title: "The first thing to try",
+              title: "One test for a new search page",
               question:
-                "A teammate built a search that shows the first result in big letters. You get one test. Which one is most likely to find a mistake?",
+                "A teammate built a search page that shows the first result in big letters. You may write one test. Which one is most likely to find a mistake?",
               options: [
                 "A search for tea, which finds three products",
                 "The same search twice in a row",
                 "A search that finds nothing at all",
               ],
               answer: 2,
-              why: "Everyone tries the normal search while building, so that one works. With nothing found there's no first result, and code that takes it anyway breaks",
+              why: "Your teammate tried a normal search many times while building the page, so that works. But when nothing is found, there's no first result. Code that shows it anyway breaks, and that's easy to forget",
             },
           ],
         },
         {
           slug: "covered",
-          title: "Every line ran",
-          summary: "What a coverage report can and can't tell you",
+          title: "What code coverage tells you",
+          summary: "See what a coverage report shows, and what it can't show",
           blocks: [
             {
               kind: "read",
-              title: "Eyes closed on every plank",
-              body: "A coverage report counts which lines ran during your tests. Think of an inspector who walks over the bridge with his eyes closed. He stepped on every plank, so his list says 100%. The loose one he never saw. Such a report is good for one thing: it shows planks nobody ever stepped on. It can't tell you that someone looked.",
+              title: "Coverage counts the lines that ran",
+              body: "Code coverage is the part of your code that ran during the tests. The table shows a coverage report. In `refund.js`, lines 8 to 21 never ran. So no test tries that part, and that's useful to know.\n\nBut 100% doesn't mean that everything was checked. A line counts as soon as it runs, even when no `expect` looks at the result.\n\nIn the drawing, every plank is a line of code. The inspector walks over the bridge with his eyes closed, like a test without an `expect`. He stepped on every plank, so his report says 100%. He only finds the crack when he looks.",
               figure: "planks",
-              code: {
-                lang: "text",
-                src: "File         Lines  Not covered\nshipping.js   100%\nrefund.js      40%  lines 8 to 21",
+              table: {
+                caption: "How much of each file ran during the tests",
+                head: ["File", "Lines that ran", "Lines that never ran"],
+                rows: [
+                  ["shipping.js", "100%", "none"],
+                  ["refund.js", "40%", "8 to 21"],
+                ],
               },
             },
             {
               kind: "quiz",
-              title: "All green, all covered",
+              title: "100% coverage for sharing a bill",
               question:
-                "Friends split a bill. The test passes, and the report says 100%. Is there anything left to find?",
+                "`share` splits a bill between friends. The test passes, and the coverage report says 100%. Can there still be a mistake?",
               code: {
                 lang: "js",
                 src: 'function share(total, people) {\n  return total / people\n}\n\ntest("splits the bill", () => {\n  expect(share(90, 3)).toBe(30)\n})',
@@ -803,16 +808,16 @@ test("from 10 cups on, 5 comes off once", () => {
               options: [
                 "Yes, with 0 people everyone pays Infinity",
                 "No, with 100% every case was tested",
-                "No, or the test would be red",
+                "No, because then the test would fail",
               ],
               answer: 0,
-              why: "One call was enough to run every line. The report counts what ran, not which values you tried on it",
+              why: "share has one line, and the call share(90, 3) runs it. That's enough for 100%. The report counts which lines ran, and says nothing about the values you didn't try. With 0 people, 90 / 0 gives Infinity in JavaScript, and no test looks at that",
             },
             {
               kind: "write",
-              title: "Open your eyes",
+              title: "Add the checks that are missing",
               prompt:
-                "The code `TEA10` takes 10 off, any other code does nothing, and nobody pays less than 0. The test above yours runs every line, so the report says 100%, and it checks nothing. Add the tests that look",
+                "`withCode` returns what an order costs with a discount code. The code `TEA10` takes 10 off, any other code changes nothing, and nobody pays less than 0. The given test runs every line, so coverage is 100%, but it has no `expect`. Add tests that check all three rules",
               lang: "js",
               tests: "mine",
               file: "code.test.js",
@@ -862,7 +867,7 @@ test("nobody pays less than 0", () => {
                   ),
                 },
                 {
-                  say: "with TEA10, a cheap order goes below zero",
+                  say: "with TEA10, a cheap order costs less than zero",
                   bad: true,
                   files: copy(
                     "code.js",
@@ -871,79 +876,80 @@ test("nobody pays less than 0", () => {
                 },
               ],
               hints: [
-                "Three things are promised here. Does anything look at each of them?",
-                "The right code, a wrong code, and a total that's smaller than what comes off",
+                "The prompt names three rules. Which test checks each of them?",
+                "Try the right code, a wrong code, and a total that's smaller than what comes off",
                 'Expect withCode(50, "TEA10") to be 40, withCode(50, "CAKE") to be 50 and withCode(5, "TEA10") to be 0',
               ],
             },
             {
               kind: "sort",
-              title: "What the report sees",
-              question: "Would you find each of these with a coverage report?",
-              groups: ["The report shows it", "It has no idea"],
+              title: "What does a coverage report show?",
+              question:
+                "Which of these problems can you see in a coverage report?",
+              groups: ["In the report", "Not in there"],
               items: [
                 {
-                  text: "In a file with tests, the part for refunds never ran",
+                  text: "A file has tests, but its lines for refunds never ran",
                   group: 0,
-                  why: "Those lines never ran, and that's exactly what it counts",
+                  why: "Lines that never ran are exactly what coverage counts",
                 },
                 {
-                  text: "A test calls `total` and never looks at the answer",
+                  text: "A test calls `total`, and nobody compares the result",
                   group: 1,
-                  why: "The lines ran. Whether someone compared the answer doesn't show in a count of lines",
+                  why: "The lines did run, so they count. Whether an expect looked at the result makes no difference to that count",
                 },
                 {
-                  text: "The shop promised gift wrapping, and nobody built it",
+                  text: "The shop promised gift wrapping, and nobody wrote the code for it",
                   group: 1,
-                  why: "Code that isn't there has no lines to count",
+                  why: "Coverage counts lines of code. For code that doesn't exist, there are no lines to count",
                 },
                 {
-                  text: "What happens in a `catch` was never tried",
+                  text: "No test ever reached the code inside a `catch`",
                   group: 0,
-                  why: "Nothing went wrong in any test, so the lines in there never ran",
+                  why: "Nothing went wrong in any test, so those lines never ran",
                 },
                 {
-                  text: "An `if` has `>` where `>=` was meant, and both roads ran",
+                  text: "An `if` uses `>` where it should be `>=`, and the tests ran both branches",
                   group: 1,
-                  why: "Every line ran. Only the one value that tells them apart was never tried",
+                  why: "Every line ran, so it counts as 100%. Only the value exactly at the limit was never tried",
                 },
               ],
-              hint: "It only knows which lines ran. Is that enough to find this one?",
+              hint: "Coverage only knows which lines ran. Is that enough to notice this problem?",
             },
             {
               kind: "essay",
-              title: "The boss wants 100%",
+              title: "A rule that asks for 100% coverage",
               question:
-                "A new rule: nobody may merge code with less than 100% coverage. Your boss says that means no more bugs. What will people do to reach that number, and what would you suggest instead?",
+                "Your team gets a new rule: nobody may merge code with less than 100% coverage. Your boss says that means there won't be any bugs. What will people do to reach that number, and what would you suggest instead?",
               points: [
                 "People will write tests that only run the lines without checking anything, so the number goes up and no more mistakes get caught",
                 "Use the report to find important code that no test runs, and judge a test by whether it fails when you break the code",
               ],
               sample:
-                "People will write tests that call everything and check nothing, because that's the quickest way to 100%. The number looks great and catches nothing new. I'd still look at the report, but to find important code that no test ever ran, like payments or refunds. And for the code that matters most I'd ask one question: if I break this line, does a test turn red? That tells us more than any percentage.",
+                "People will write tests that call everything and check nothing, because that's the quickest way to 100%. The number goes up, but the tests don't find more mistakes. I'd still use the report, to find important code that no test runs, like payments or refunds. And for the code that matters most, I'd ask: if I break this line, does a test fail? That says more about our tests than a percentage does.",
             },
           ],
         },
         {
           slug: "behavior",
-          title: "Test what it does",
-          summary: "Keep tests that survive a rewrite",
+          title: "Test what the code does, not how",
+          summary: "Write tests that still work after the code is rewritten",
           blocks: [
             {
               kind: "read",
-              title: "A truck doesn't count planks",
-              body: "Next year the wooden bridge becomes a steel one. The truck still drives over it, so that check still works. The inspector who wrote down 40 planks now says the new bridge is wrong. Test code the way it's used: what goes in, and what comes out. Then you can rebuild the inside, and the tests tell you if it still works.",
+              title: "Check the result, not the inside",
+              body: "Sooner or later someone rewrites your code to make it cleaner or faster, while it keeps doing the same. That's called refactoring. Your tests should tell you if it still works. They can only do that when they check what goes in and what comes out.\n\nIn the code, `cart.items` is how this cart stores its things. A rewritten cart may store them in another way, and then the first `expect` fails while nothing is wrong. `cart.total()` is what people use the cart for, so the second one stays right.\n\nIn the drawing, the truck checks if you can cross, and the man counts planks. The new steel bridge has no planks, so his check fails, although the bridge is fine.",
               figure: "rebuild",
               code: {
                 lang: "js",
-                src: 'cart.add("tea", 8)\n\n// Counts planks\nexpect(cart.items.length).toBe(1)\n\n// Drives over it\nexpect(cart.total()).toBe(8)',
+                src: 'cart.add("tea", 8)\n\n// Looks at the inside\nexpect(cart.items.length).toBe(1)\n\n// Looks at the result\nexpect(cart.total()).toBe(8)',
               },
             },
             {
               kind: "write",
-              title: "Ready for a new cart",
+              title: "Test a cart that will be rewritten",
               prompt:
-                "Every customer gets a cart of their own, and can add the same thing twice. Next week someone rewrites it, and `items` may be gone or look different. Write tests that will still be right then, and that catch a cart that adds up wrong",
+                "`makeCart` makes an empty cart. `add` puts something in it, and the same thing can go in twice. `total` returns the sum of all the prices. Every customer gets a cart of their own, so what's in one cart never shows up in another. Next week someone rewrites this code, and `items` may be gone. Write tests that will still be right after that, and that fail when a total is wrong",
               lang: "js",
               tests: "mine",
               file: "cart.test.js",
@@ -964,21 +970,21 @@ test("a new cart is empty, whatever is in another one", () => {
               expected: "",
               copies: [
                 {
-                  say: "rewritten to keep only the sum",
+                  say: "rewritten, it only keeps the sum",
                   files: copy(
                     "cart.js",
                     "export function makeCart() {\n  let sum = 0\n  return {\n    add: (name, price) => { sum = sum + price },\n    total: () => sum,\n  }\n}"
                   ),
                 },
                 {
-                  say: "rewritten to count in a Map",
+                  say: "rewritten, it counts with a Map",
                   files: copy(
                     "cart.js",
                     "export function makeCart() {\n  const items = new Map()\n  return {\n    items,\n    add: (name, price) => {\n      const key = `${name} ${price}`\n      const had = items.get(key)?.count ?? 0\n      items.set(key, { price, count: had + 1 })\n    },\n    total: () => {\n      let sum = 0\n      for (const { price, count } of items.values()) sum = sum + price * count\n      return sum\n    },\n  }\n}"
                   ),
                 },
                 {
-                  say: "two teas count as one",
+                  say: "two teas are counted as one",
                   bad: true,
                   files: copy(
                     "cart.js",
@@ -986,7 +992,7 @@ test("a new cart is empty, whatever is in another one", () => {
                   ),
                 },
                 {
-                  say: "only the last thing counts",
+                  say: "only the last thing you add is counted",
                   bad: true,
                   files: copy(
                     "cart.js",
@@ -994,7 +1000,7 @@ test("a new cart is empty, whatever is in another one", () => {
                   ),
                 },
                 {
-                  say: "all carts share one list",
+                  say: "customers see each other's things in their cart",
                   bad: true,
                   files: copy(
                     "cart.js",
@@ -1003,64 +1009,64 @@ test("a new cart is empty, whatever is in another one", () => {
                 },
               ],
               hints: [
-                "What does someone who uses a cart do with it, and what do they want to know?",
-                "Only use add and total. Add a few things, one of them twice. And how could you see that two carts share something?",
-                "Test that a new cart has a total of 0, also after another cart got something in it. And that tea, tea and cake add up to all three prices",
+                "What does someone who uses a cart do with it, and what do they want to know from it?",
+                "Use only add and total. Add a few things, and one of them twice. And how can you find out if two carts share something?",
+                "In one test, add tea, tea and cake, and expect the total to be all three prices together. In the other, put something in one cart, and expect the total of a new cart to be 0",
               ],
             },
             {
               kind: "quiz",
-              title: "Fourteen red tests",
+              title: "14 tests fail after a rewrite",
               question:
-                "You rewrite the inside of a file, and 14 tests turn red. You read every one of them: nothing a user could notice has changed. What did those tests look at?",
+                "You rewrite the inside of a file, and 14 tests fail. You read all of them, and find that nothing changed for the users. What did those tests check?",
               options: [
-                "What users see, so the app must be broken somewhere",
-                "How the code was built, not what it does",
-                "Too little, or they would have been green",
+                "What users see, so something in the app must be broken",
+                "How the code was built, and not what it does",
+                "Not enough, because a complete test would still pass",
               ],
               answer: 1,
-              why: "They counted planks. Such tests are red when nothing is wrong, and after a while nobody believes them. So read a red test first, and when it only counts planks, write one for what the code should do",
+              why: "Users notice nothing, so what the code does is still the same. Only the way it's built has changed, and that's what these tests looked at. When tests often fail for nothing, people stop reading them. So replace such a test with one that checks the result",
             },
             {
               kind: "sort",
-              title: "After the rewrite",
+              title: "Which tests survive a faster search?",
               question:
-                "Someone gives `search` a quicker way to find products. For users nothing changes. Which tests are safe?",
-              groups: ["Safe", "May turn red"],
+                "Someone rewrites `search` so it finds products faster. For users, nothing changes. What can happen to each of these tests?",
+              groups: ["Still passes", "Can fail"],
               items: [
                 {
                   text: "Searching for tea gives iced tea and teapot",
                   group: 0,
-                  why: "This is what people use it for, and that's the same as before",
+                  why: "Finding products is what people use search for, and that hasn't changed",
                 },
                 {
                   text: "`search` calls `filter` exactly once",
                   group: 1,
-                  why: "The quicker way may not use filter at all. Nobody promised that it does",
+                  why: "filter is one way to build it. The faster code may not use filter at all",
                 },
                 {
-                  text: "A word that nobody sells gives an empty list",
+                  text: "Searching for a word that no product has gives an empty list",
                   group: 0,
-                  why: "Whoever calls it counts on this, whatever happens inside",
+                  why: "The page that shows the results needs this empty list, however the search is built",
                 },
                 {
-                  text: "After a search, `search.notes` has one thing in it",
+                  text: "After a search, there's one thing in the array `search.notes`",
                   group: 1,
-                  why: "That's where it keeps its own notes. A new version can keep them somewhere else",
+                  why: "search uses that array for itself. The new code may keep its notes somewhere else, or keep none",
                 },
                 {
-                  text: "The cheapest product comes first, like the page says",
+                  text: "The cheapest product comes first, and the page says so",
                   group: 0,
-                  why: "The order is a promise to the user, so it's part of what it does",
+                  why: "The page promises this order to the user, so it's part of the result",
                 },
               ],
-              hint: "Would someone who only uses it, and never opened the file, notice if this changed?",
+              hint: "Think of someone who uses search but never opens the file. Would they notice if this was different?",
             },
             {
               kind: "write",
-              title: "New words every week",
+              title: "Test a text that often changes",
               prompt:
-                "Marketing changes the words on this receipt every week. The name and the amount always have to be there. Write a test that only cares about those two. `toContain` checks that something is in a text",
+                "`receipt` returns the text of a receipt. Marketing changes the words every week, but the name and the amount always have to be in it. Write a test that checks only those two, so it still passes with other words. `toContain` checks if a text has another text in it",
               lang: "js",
               tests: "mine",
               file: "receipt.test.js",
@@ -1080,21 +1086,21 @@ test("a new cart is empty, whatever is in another one", () => {
               expected: "",
               copies: [
                 {
-                  say: "with friendlier words",
+                  say: "the words are friendlier",
                   files: copy(
                     "receipt.js",
                     "export const receipt = (name, total) => `Good morning, ${name}. Thanks for the ${total}!`"
                   ),
                 },
                 {
-                  say: "with the amount first",
+                  say: "the amount comes first",
                   files: copy(
                     "receipt.js",
                     "export const receipt = (name, total) => `${total} from ${name}`"
                   ),
                 },
                 {
-                  say: "the amount is missing",
+                  say: "the amount isn't on the receipt",
                   bad: true,
                   files: copy(
                     "receipt.js",
@@ -1111,9 +1117,9 @@ test("a new cart is empty, whatever is in another one", () => {
                 },
               ],
               hints: [
-                "Compare the whole text, and your test is red after the next change of words",
-                "Two things have to be in there, so check them one by one",
-                'Keep receipt("Ana", 40) in a const, then expect it toContain "Ana" and expect it toContain "40"',
+                "If you compare the whole text, your test fails as soon as marketing changes a word",
+                "There are two things that have to be in the text, so check them one by one",
+                'Keep receipt("Ana", 40) in a const. Then use toContain twice, once with "Ana" and once with "40"',
               ],
             },
           ],
@@ -1121,19 +1127,20 @@ test("a new cart is empty, whatever is in another one", () => {
         {
           slug: "checkpoint-basic",
           title: "The discount bug",
-          summary: "Catch a bug with a test, fix it and keep it out",
+          summary:
+            "Catch two bugs with tests, fix them and make sure they stay away",
           checkpoint: true,
           blocks: [
             {
               kind: "read",
-              title: "Two angry customers",
-              body: "Ana's shop has two rules. From 100 up, an order gets 10 off. Then a gift card takes off what's on it, but nobody pays less than 0. Yesterday someone with an order of exactly 100 paid the full price. Someone else had an order of 5 and a gift card of 20, and the shop owed them 15. Fix it for good.",
+              title: "Two customers paid the wrong price",
+              body: "Ana's shop has two rules for the price. An order of 100 or more gets 10 off. After that, a gift card takes off the amount that's on it, but nobody pays less than 0.\n\nYesterday, two customers complained. One had an order of exactly 100 and paid the full price. The other had an order of 5 and a gift card of 20, and the shop owed them 15.\n\nIn this checkpoint you first write tests that show both bugs. Then you fix the code. After that you write tests for all the rules, because someone will rewrite this code next month. At the end, you explain to Ana how this could happen.",
             },
             {
               kind: "write",
-              title: "Show both bugs",
+              title: "Write a test for each complaint",
               prompt:
-                "Don't fix anything yet. Write tests for the two complaints, with what those customers should have paid. `toPay(80, 0)` is an order of 80 without a card. Both have to be red now, and turn green once the code is right",
+                "`toPay` gets the total of an order and the amount on the gift card. So `toPay(80, 0)` is an order of 80 without a card. Don't fix the code yet. Write a test for each of the two complaints, with the price that customer should have paid. Both tests have to fail now, and pass when the code is right",
               lang: "js",
               tests: "mine",
               red: true,
@@ -1171,16 +1178,16 @@ test("a big gift card never costs the shop money", () => {
                 },
               ],
               hints: [
-                "Read both complaints again. What went in, and what should have come out?",
-                "One test per complaint. toPay takes the total and what's on the gift card",
+                "Read the two complaints again. What was the order, what was on the card, and what should the customer have paid?",
+                "Write one test for each complaint. A customer without a gift card has 0 on it",
                 "Expect toPay(100, 0) to be 90, and toPay(5, 20) to be 0",
               ],
             },
             {
               kind: "write",
-              title: "Turn them green",
+              title: "Fix the price",
               prompt:
-                "Now write `toPay` so that all tests pass. The rules: 100 or more gets 10 off, then the gift card comes off, and nobody pays less than 0",
+                "Now write `toPay` in pay.js, so that all the tests pass. An order of 100 or more gets 10 off. Then the amount on the gift card comes off, and nobody pays less than 0. We also try other orders and cards",
               lang: "js",
               tests: "given",
               file: "pay.js",
@@ -1203,7 +1210,7 @@ test("nobody pays less than 0", () => {
               expected: "",
               cases: [
                 {
-                  when: "an order stays below 100",
+                  when: "an order is below 100",
                   files: copy(
                     "pay.test.js",
                     'import { expect, test } from "vitest"\nimport { toPay } from "./pay.js"\n\ntest("99", () => {\n  expect(toPay(99, 0)).toBe(99)\n  expect(toPay(40, 15)).toBe(25)\n})'
@@ -1211,7 +1218,7 @@ test("nobody pays less than 0", () => {
                   expected: "",
                 },
                 {
-                  when: "someone has a big order and a gift card",
+                  when: "a customer has a big order and a gift card",
                   files: copy(
                     "pay.test.js",
                     'import { expect, test } from "vitest"\nimport { toPay } from "./pay.js"\n\ntest("both", () => {\n  expect(toPay(300, 50)).toBe(240)\n  expect(toPay(105, 10)).toBe(85)\n})'
@@ -1220,16 +1227,16 @@ test("nobody pays less than 0", () => {
                 },
               ],
               hints: [
-                "Three rules in a row. Does the order you do them in matter?",
-                "The 10 off looks at the total, before the gift card. The last step makes sure it's never below 0. And can the test see your function?",
-                "Export toPay. Take 10 off when total >= 100, take off the card, and give back 0 when what's left is less than that",
+                "There are three rules, one after the other. Does it matter which one comes first?",
+                "Check for 100 with the total, before the gift card comes off. Make sure at the end that the result isn't below 0. And can the test file import your function?",
+                "Export toPay. Take 10 off when total >= 100, then take off the card, and return 0 when the result would be below 0",
               ],
             },
             {
               kind: "write",
-              title: "Before the next rewrite",
+              title: "Protect every rule with a test",
               prompt:
-                "There's one new rule: a card with less than 0 on it stops with Broken card. Someone wants to rewrite `toPay` next month. Write the tests they need, so that every rule is safe. The two old bugs are among the broken copies",
+                "There's one new rule: when a gift card has less than 0 on it, `toPay` stops with the error Broken card. Next month someone rewrites `toPay`. Write tests for every rule, so they notice when one of them breaks. We run your tests on copies with a mistake, and the two old bugs are among them",
               lang: "js",
               tests: "mine",
               file: "pay.test.js",
@@ -1251,7 +1258,7 @@ test("a card below 0 stops", () => {
               expected: "",
               copies: [
                 {
-                  say: "rewritten in fewer lines",
+                  say: "rewritten with fewer lines, and still right",
                   files: copy(
                     "pay.js",
                     'export const toPay = (total, card) => {\n  if (card < 0) throw new Error("Broken card")\n  return Math.max(0, total - (total < 100 ? 0 : 10) - card)\n}'
@@ -1266,7 +1273,7 @@ test("a card below 0 stops", () => {
                   ),
                 },
                 {
-                  say: "a big card costs the shop money",
+                  say: "with a big gift card, the shop has to pay the customer",
                   bad: true,
                   files: copy(
                     "pay.js",
@@ -1282,7 +1289,7 @@ test("a card below 0 stops", () => {
                   ),
                 },
                 {
-                  say: "big orders get 10 percent off, not 10",
+                  say: "big orders get 10 percent off instead of 10",
                   bad: true,
                   files: copy(
                     "pay.js",
@@ -1290,7 +1297,7 @@ test("a card below 0 stops", () => {
                   ),
                 },
                 {
-                  say: "the gift card comes off before the check for 100",
+                  say: "with a gift card, an order just above 100 loses its 10 off",
                   bad: true,
                   files: copy(
                     "pay.js",
@@ -1304,22 +1311,22 @@ test("a card below 0 stops", () => {
                 },
               ],
               hints: [
-                "Every rule needs an order that would come out wrong without it. Which orders are at an edge, or use two rules at once?",
-                "Exactly 100 and right below it. An order where 10 and 10 percent differ. A gift card that brings a big order under 100, one that's bigger than the order, and one below 0",
-                'Try 99, 100 and 200 without a card, 105 with 10 on it and 5 with 20 on it. And expect(() => toPay(50, -5)).toThrow("Broken card")',
+                "For every rule, think of an order that gets a wrong price without that rule. Which orders are exactly at a limit, and which ones need two rules at once?",
+                "Try exactly 100 and just below it. Try an order where 10 off and 10 percent off differ. Then a card that brings a big order below 100, a card bigger than the order, and a card below 0",
+                'Try 99, 100 and 200 without a card, 105 with a card of 10, and 5 with a card of 20. And use expect(() => toPay(50, -5)).toThrow("Broken card")',
               ],
             },
             {
               kind: "essay",
-              title: "How could this happen",
+              title: "Explain the bugs to Ana",
               question:
-                "Ana says: the report said 100% coverage and all tests were green, and still two customers got the wrong price. How is that possible? And what happens when someone brings one of these two bugs back?",
+                'Ana says: "The report said 100% coverage and all tests were green. Still, two customers got the wrong price. How is that possible? And what happens when someone brings one of these bugs back?" What do you answer?',
               points: [
                 "Coverage only says the lines ran in a test, not that anyone checked the right values, like exactly 100 or a gift card bigger than the price",
                 "The new tests were red with the bug and green after the fix, and they run on every change, so when a bug comes back they turn red again",
               ],
               sample:
-                "The report only counts which lines ran. They all ran, but no test ever tried an order of exactly 100, or a gift card bigger than the order, so nobody saw what came out. Now there's a test for each of the two. I saw them fail with the old code and pass with the new one, so I know they really look at these bugs. They run at every change. If someone brings one of them back, the test turns red before a customer finds it.",
+                "The report only counts which lines ran. They all ran, but no test tried an order of exactly 100, or a gift card that's bigger than the order. So nobody saw the wrong price. Now there's a test for each of the two. I saw them fail with the old code and pass with the new code, so I know they really check these bugs. The tests run after every change. If someone brings one of the bugs back, a test fails before a customer notices it.",
             },
           ],
         },

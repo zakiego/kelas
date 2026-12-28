@@ -923,17 +923,32 @@ export const intermediate = defineLevel({
           ],
         },
         {
-          kind: "quiz",
-          title: "Fill one of two tanks",
-          question:
-            "This uses the class from the last exercise. What does the code print?",
+          kind: "trace",
+          title: "Two tanks and three names",
+          prompt:
+            "`Tank` is a short version of your class. Fill in how much water is in each tank while the code runs",
           code: {
             lang: "python",
-            src: "a = Tank(40)\nb = Tank(40)\na.fill(10)\nprint(b.liters)",
+            src: "class Tank:\n    def __init__(self):\n        self.liters = 0\n\n    def fill(self, amount):\n        self.liters += amount\n\na = Tank()\nb = Tank()\na.fill(10)\nc = a\nc.fill(5)\nb.fill(2)",
           },
-          options: ["10", "It's an error", "0"],
-          answer: 2,
-          why: "`Tank(40)` is called twice, so there are two objects, and each has its own `liters`. `a.fill(10)` only changes the water of `a`, and `b` still has 0. It would be 10 if the second line said `b = a`, because then both would be names for one tank",
+          watch: ["a.liters", "b.liters", "c.liters"],
+          asks: [
+            {
+              line: 10,
+              value: "b.liters",
+              why: "`Tank()` was called twice, so there are two objects. `a.fill(10)` only changes the `liters` of `a`",
+            },
+            {
+              line: 12,
+              value: "a.liters",
+              why: "`c = a` didn't make a new tank. `c` is a second name for the tank of `a`, so the 5 liters go into that one",
+            },
+            {
+              line: 13,
+              value: "c.liters",
+              why: "`b` is another object. Filling it changes nothing in the tank that `a` and `c` stand for",
+            },
+          ],
         },
         {
           kind: "write",

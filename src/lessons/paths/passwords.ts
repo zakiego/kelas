@@ -454,17 +454,54 @@ export const passwords = definePath({
               why: "The other two tell any stranger who has an account here and who doesn't. For a clinic or a dating site, that's a leak already",
             },
             {
-              kind: "quiz",
-              title: "Reading along",
-              question:
-                "The tokens in your reset links are 64 random characters. Your database holds each one exactly as it went out. A thief can read the database, but not the mail. What can they do?",
-              options: [
-                "Nothing, 64 random characters can't be guessed",
-                "Ask for a reset of Ana's password, and use the token they see",
-                "Find out Ana's old password, but not change it",
+              kind: "order",
+              title: "Reset a forgotten password",
+              prompt:
+                "Ana forgot her password and asks for a reset link. Put the steps in order, from her request to the new password. One of them is a mistake",
+              actors: ["The site", "Ana"],
+              pieces: [
+                { who: 0, text: "Makes a long random token" },
+                {
+                  who: 0,
+                  text: "Saves a hash of the token, with the time it stops working",
+                  early: "There's no token to hash yet",
+                },
+                {
+                  who: 0,
+                  needs: [0],
+                  text: "Mails Ana a link with the token in it",
+                  early: "There's no token yet to put in a link",
+                },
+                {
+                  who: 1,
+                  needs: [2],
+                  text: "Opens the link and types a new password",
+                  early: "Ana has no link yet. It only arrives in her mail",
+                },
+                {
+                  who: 0,
+                  needs: [1, 3],
+                  text: "Hashes the token from the link, and looks for that hash and its time",
+                  early:
+                    "The site needs two things to compare: the token from Ana's link, and the hash it saved earlier. One of them isn't there yet",
+                },
+                {
+                  who: 0,
+                  text: "Saves the new password's hash, and makes the link useless",
+                  early:
+                    "The site hasn't checked the token yet, so anyone could set a new password for Ana",
+                },
               ],
-              answer: 1,
-              why: "You don't have to guess what you can read. So save only a hash of the token. A quick hash will do, because nobody can guess 64 random characters",
+              extra: [
+                {
+                  who: 0,
+                  text: "Saves the token itself in the database",
+                  why: "Whoever can read the database could ask for a reset of Ana's password, read the token there and use it. With only a hash in the database, they can't",
+                },
+              ],
+              start: [2, 6, 3, 0, 5, 1, 4],
+              hint: "Follow the token: who makes it, who has it now, and when does the site need to recognize it?",
+              why: "The link works like the password itself, so the site treats the token like one: only its hash is saved. A quick hash is enough, because nobody can guess a long random token. The check comes before the new password, and after that the link doesn't work anymore",
             },
             {
               kind: "quiz",

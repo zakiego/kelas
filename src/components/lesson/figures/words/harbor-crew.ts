@@ -2,20 +2,20 @@
 const en = {
   chalk: {
     captions: [
-      "Two pelicans count visitors on one blackboard. It says 7",
-      "Two visitors come in at the same moment. Both pelicans read 7",
-      "Both add one, and both write 8",
-      "So two came in, and the board only went up by one. That's a data race",
-      "Once more from 7, but now with one piece of chalk. Only who holds it may read and write",
-      "It wrote 8 and hands over the chalk. Only now the second one reads, and it reads 8",
-      "So that one writes 9. Two came in, and both are on the board",
+      "Two pelicans count visitors on one blackboard. They're two goroutines, and the number on the board is the variable. It says 7",
+      "Two visitors come in at the same moment. Both pelicans read the number, and both read 7",
+      "Both add 1 to the 7 they read, so both write 8",
+      "Two visitors came in, but the number only went up by 1. One count is lost, and that's a data race",
+      "Again from 7, but now there's only one piece of chalk. That's the lock. Only the pelican with the chalk may read and write",
+      "The first one wrote 8 and hands over the chalk. Only now the second one may read, and it reads 8",
+      "The second one adds 1 and writes 9. Two visitors came in, and both are counted",
     ],
     actions: [
       "Read",
       "Write",
       "Count again",
-      "Lock",
-      "Unlock",
+      "Take the lock",
+      "Give back the lock",
       "The next one writes",
     ],
     alt: [
@@ -30,13 +30,13 @@ const en = {
   },
   gap: {
     captions: [
-      "On the ship, one holds out a crate. Nobody is there to take it, so he waits",
-      "Now somebody comes, and for a moment both of them have it. This only works because both are there",
-      "After that, both go on with their own work",
-      "It works the other way too: this one wants a crate, and waits until someone comes with one",
-      "And there it is. Nobody dropped anything, and nobody needed a lock",
+      "The pelican on the ship sends a value, crate 7. Nobody is there to receive it, so it has to wait",
+      "Now a second pelican comes to receive it. The crate only goes over the gap when both are there",
+      "The value is handed over, and both goroutines go on with their own work",
+      "It works the other way around too. This pelican wants to receive a value, but nobody sends one yet, so it waits",
+      "The first pelican sends crate 8, and now it goes over. They passed two values without using a lock",
     ],
-    actions: ["Someone comes", "Go on", "Wait for the next", "Hand it over"],
+    actions: ["Receive the crate", "Go on", "Receive again", "Send crate 8"],
     alt: [
       "A pelican with a red cap on a ship holds a crate with 7 over the gap to the quay. There's a clock above its head and nobody on the quay",
       "A pelican with a blue cap has come to the quay. Crate 7 hangs over the gap, between both beaks",
@@ -47,12 +47,12 @@ const en = {
   },
   horn: {
     captions: [
-      "Ana wants to know what tea costs, so three pelicans each ask a shop",
-      "Ana closes the page and leaves. The three keep asking, for nobody",
-      "So the horn sounds: ctx is done. The one with the headphones doesn't hear it",
-      "Whoever listened has stopped. The other one goes on, because nobody is stopped by force",
+      "Ana opened a page to see what tea costs. For her request, three goroutines each ask a shop",
+      "Ana closes the page. The three goroutines keep asking, although nobody needs the answer anymore",
+      "The horn is the context, and it's canceled now. The goroutine with the headphones doesn't watch ctx.Done(), so it misses this",
+      "The two that watched the context have stopped. The third goes on, because a context can't stop a goroutine by force",
     ],
-    actions: ["Close the page", "Sound the horn", "See who stops"],
+    actions: ["Close the page", "Cancel the context", "See who stops"],
     alt: [
       "A harbor with a horn on a tower that says ctx. Ana stands under a browser window that waits for the price of tea. Three pelicans, north, south and harbor, ask: tea? The third one wears headphones",
       "Ana is gone, and only a dashed outline with a red cross is left of the window. All three still ask: tea?",
@@ -65,20 +65,20 @@ const en = {
 const id: typeof en = {
   chalk: {
     captions: [
-      "Dua pelikan menghitung pengunjung di satu papan tulis. Tertulis 7",
-      "Dua pengunjung masuk di saat yang sama. Kedua pelikan membaca 7",
-      "Keduanya menambah satu, dan keduanya menulis 8",
-      "Jadi yang masuk dua, tapi angkanya cuma naik satu. Itulah data race",
-      "Sekali lagi dari 7, tapi sekarang dengan satu kapur. Cuma yang memegangnya yang boleh membaca dan menulis",
-      "Dia sudah menulis 8 dan menyerahkan kapurnya. Baru sekarang yang kedua membaca, dan yang dibacanya 8",
-      "Jadi dia menulis 9. Yang masuk dua, dan dua-duanya tercatat",
+      "Dua pelikan menghitung pengunjung di satu papan tulis. Keduanya goroutine, dan angka di papan itu variabelnya. Isinya 7",
+      "Dua pengunjung masuk di saat yang sama. Kedua pelikan membaca angkanya, dan sama-sama membaca 7",
+      "Keduanya menambah 1 ke angka 7 yang mereka baca, jadi keduanya menulis 8",
+      "Yang masuk dua orang, tapi angkanya cuma naik 1. Ada satu hitungan yang hilang, dan itu disebut data race",
+      "Sekali lagi dari 7, tapi sekarang kapurnya cuma satu. Itulah lock-nya. Cuma pelikan yang memegang kapur yang boleh membaca dan menulis",
+      "Pelikan pertama menulis 8 dan menyerahkan kapurnya. Baru sekarang pelikan kedua boleh membaca, dan yang dibacanya 8",
+      "Pelikan kedua menambah 1 dan menulis 9. Yang masuk dua orang, dan dua-duanya terhitung",
     ],
     actions: [
       "Baca",
       "Tulis",
       "Hitung lagi",
-      "Kunci",
-      "Buka kunci",
+      "Ambil lock",
+      "Kembalikan lock",
       "Yang kedua menulis",
     ],
     alt: [
@@ -93,13 +93,13 @@ const id: typeof en = {
   },
   gap: {
     captions: [
-      "Di kapal ada yang mengulurkan peti. Belum ada yang menerimanya, jadi dia menunggu",
-      "Sekarang ada yang datang, dan sebentar petinya dipegang berdua. Ini cuma bisa karena dua-duanya ada",
-      "Setelah itu keduanya lanjut dengan pekerjaannya sendiri",
-      "Sebaliknya juga begitu: yang ini mau peti, dan menunggu sampai ada yang membawanya",
-      "Dan itu dia. Tidak ada yang jatuh, dan tidak ada yang butuh kunci",
+      "Pelikan di kapal mengirim sebuah nilai, yaitu peti 7. Belum ada yang menerimanya, jadi dia harus menunggu",
+      "Sekarang pelikan kedua datang untuk menerimanya. Petinya baru bisa melewati celah kalau dua-duanya ada",
+      "Nilainya sudah diserahkan, dan kedua goroutine lanjut dengan pekerjaannya masing-masing",
+      "Sebaliknya juga begitu. Pelikan ini mau menerima nilai, tapi belum ada yang mengirim, jadi dia menunggu",
+      "Pelikan pertama mengirim peti 8, dan sekarang petinya berpindah. Dua nilai sudah diserahkan tanpa memakai lock",
     ],
-    actions: ["Ada yang datang", "Lanjut", "Tunggu berikutnya", "Serahkan"],
+    actions: ["Terima petinya", "Lanjut", "Terima lagi", "Kirim peti 8"],
     alt: [
       "Pelikan bertopi merah di kapal mengulurkan peti 7 di atas celah menuju dermaga. Ada jam di atas kepalanya dan tidak ada siapa-siapa di dermaga",
       "Pelikan bertopi biru datang ke dermaga. Peti 7 tergantung di atas celah, di antara kedua paruh",
@@ -110,12 +110,16 @@ const id: typeof en = {
   },
   horn: {
     captions: [
-      "Ana ingin tahu harga teh, jadi tiga pelikan masing-masing bertanya ke sebuah toko",
-      "Ana menutup halamannya lalu pergi. Ketiganya terus bertanya, tanpa ada yang menunggu",
-      "Jadi klaksonnya berbunyi: ctx selesai. Yang memakai headphone tidak mendengarnya",
-      "Yang mendengarkan sudah berhenti. Yang satunya jalan terus, karena tidak ada yang dihentikan paksa",
+      "Ana membuka halaman untuk melihat harga teh. Untuk request itu, tiga goroutine masing-masing bertanya ke sebuah toko",
+      "Ana menutup halamannya. Ketiga goroutine terus bertanya, padahal jawabannya sudah tidak dibutuhkan",
+      "Klaksonnya adalah context, dan sekarang context itu dibatalkan. Goroutine yang memakai headphone tidak memperhatikan ctx.Done(), jadi tidak tahu",
+      "Dua goroutine yang memperhatikan context sudah berhenti. Yang ketiga jalan terus, karena context tidak bisa menghentikan goroutine secara paksa",
     ],
-    actions: ["Tutup halamannya", "Bunyikan klakson", "Lihat siapa berhenti"],
+    actions: [
+      "Tutup halamannya",
+      "Batalkan context-nya",
+      "Lihat siapa berhenti",
+    ],
     alt: [
       "Sebuah pelabuhan dengan klakson di menara bertuliskan ctx. Ana berdiri di bawah jendela browser yang menunggu harga teh. Tiga pelikan, north, south, dan harbor, bertanya: tea? Yang ketiga memakai headphone",
       "Ana sudah pergi, dan yang tersisa dari jendelanya cuma garis putus-putus dengan silang merah. Ketiganya masih bertanya: tea?",

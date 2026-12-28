@@ -421,7 +421,12 @@ async function checkTrace(where, block, twin, tries) {
       continue
     }
     if (want.length > 16) bad(ask, `${want} is too long to type`)
-    if (lines[asks[i].line - 1].trim().endsWith(`= ${want}`))
+    // `row[0] = 7` says nothing about `first[0]`, and that can be the question.
+    const [made] = lines[asks[i].line - 1].split(/ :?= /)
+    if (
+      made.trim().split(" ").at(-1) === asks[i].value &&
+      lines[asks[i].line - 1].trim().endsWith(`= ${want}`)
+    )
       bad(ask, "the value is right there on the line")
     const alone = new RegExp(
       `(?<![\\w.])${want.replace(/[^\w\s]/g, "\\$&")}(?![\\w])`

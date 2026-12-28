@@ -7,6 +7,6 @@ export const go = definePath({
   slug: "go",
   title: "Learn Go",
   summary:
-    "From your first program to a small web server that does many things at once",
+    "Learn to write programs in Go, from printing a line to a small web server that handles many requests at once",
   levels: [goBasic, goIntermediate, goAdvanced],
 })

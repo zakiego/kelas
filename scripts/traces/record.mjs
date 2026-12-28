@@ -166,11 +166,14 @@ def _trace(frame, event, arg):
     code = frame.f_code
     if code.co_filename != "kelas.py" or (code.co_name[0] == "<" and code.co_name != "<module>"):
         return None
+    # The inside of a class runs once too, when Python reads it. Nobody waits for that.
+    if code.co_name != "<module>" and not code.co_flags & 1:
+        return None
     if event in ("line", "return"):
         if frame not in _frames:
             _frames.append(frame)
         line = frame.f_lineno if event == "line" else 0
-        if not _src.split("\\n")[line - 1].startswith("def ") or line == 0:
+        if line == 0 or not _src.split("\\n")[line - 1].startswith(("def ", "class ")):
             print("\\x01" + json.dumps([line, _frames.index(frame), *(_show(frame, w) for w in _watch)]))
     return _trace
 _code = compile(_src, "kelas.py", "exec")

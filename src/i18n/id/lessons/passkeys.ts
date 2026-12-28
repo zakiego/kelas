@@ -99,15 +99,45 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
           ],
         },
         {
-          title: "Hemat satu langkah",
-          question:
-            "Rekan setimmu ingin melewati angkanya: HP cukup menandatangani nama Ana dan bank mengeceknya. Apa masalahnya?",
-          options: [
-            "Yang menyalin satu jawaban bisa memakainya terus",
-            "Bank tidak bisa mengecek tanda tangan tanpa angka",
-            "Private key-nya ikut terkirim bersama namanya",
+          title: "Login dengan passkey",
+          prompt:
+            "Ana login ke banknya dengan passkey. Susun langkahnya. Satu langkah tidak boleh pernah terjadi",
+          actors: ["Bank", "HP Ana"],
+          pieces: [
+            { text: "Membuat challenge acak, mengingatnya, lalu mengirimnya" },
+            {
+              text: "Meminta sidik jari, wajah, atau PIN Ana",
+              early:
+                "Bank belum meminta apa-apa, jadi HP belum tahu passkey mana yang dibutuhkan",
+            },
+            {
+              text: "Menandatangani challenge dengan private key",
+              early:
+                "HP butuh dua hal dulu: challenge dari bank, dan persetujuan Ana. Tanpa challenge, salinan tanda tangannya bisa dipakai selamanya",
+            },
+            {
+              text: "Mengirim tanda tangannya ke bank",
+              early:
+                "Belum ada yang ditandatangani, jadi belum ada tanda tangan untuk dikirim",
+            },
+            {
+              text: "Memeriksa tanda tangan dengan public key, dan apakah itu untuk challenge ini",
+              early: "Bank belum menerima tanda tangan",
+            },
+            {
+              text: "Mengizinkan Ana masuk dan membuang challenge itu",
+              early:
+                "Bank belum memeriksa tanda tangannya, jadi belum bisa tahu bahwa ini Ana",
+            },
           ],
-          why: "Tanda tangannya tetap benar, hari ini dan tahun depan. Angka acak itulah yang mengikatnya ke satu login ini",
+          extra: [
+            {
+              text: "Mengirim private key ke bank",
+              why: "Private key tidak pernah keluar dari HP. Bank cuma butuh public key, yang bisa memeriksa tanda tangan tapi tidak bisa membuatnya",
+            },
+          ],
+          hint: "Key mana yang dipakai di tiap langkah, dan challenge-nya sedang ada di mana?",
+          why: "Bank membuat challenge baru untuk setiap login. Tanda tangannya cuma berlaku untuk challenge itu, jadi orang yang menyalinnya tidak bisa memakainya nanti. Karena itu passkey tidak bisa melewatkan challenge dan cuma menandatangani nama Ana",
         },
         {
           title: "Selalu baru",
