@@ -12,16 +12,20 @@ import { auth } from "./paths/auth"
 import { go } from "./paths/go"
 import { hashTables } from "./paths/hash-tables"
 import { hashing } from "./paths/hashing"
+import { html } from "./paths/html"
 import { howLlmsWork } from "./paths/how-llms-work"
 import { howTheWebWorks } from "./paths/how-the-web-works"
 import { javascript } from "./paths/javascript"
 import { jwt } from "./paths/jwt"
 import { logInWithAnotherSite } from "./paths/log-in-with-another-site"
 import { machineLearning } from "./paths/machine-learning"
+import { passkeys } from "./paths/passkeys"
 import { buildAnApi } from "./paths/build-an-api"
 import { passwords } from "./paths/passwords"
 import { python } from "./paths/python"
+import { react } from "./paths/react"
 import { sql } from "./paths/sql"
+import { testing } from "./paths/testing"
 import { typescript } from "./paths/typescript"
 import { uiSdk } from "./paths/ui-sdk"
 import { tracks } from "./tracks"
@@ -31,11 +35,14 @@ import type { LevelOutline, Outline, Path } from "./types"
 const paths = [
   javascript,
   python,
+  html,
   howTheWebWorks,
   buildAnApi,
   sql,
   typescript,
+  react,
   uiSdk,
+  testing,
   hashing,
   hashTables,
   algorithms,
@@ -43,6 +50,7 @@ const paths = [
   jwt,
   auth,
   logInWithAnotherSite,
+  passkeys,
   go,
   howLlmsWork,
   machineLearning,

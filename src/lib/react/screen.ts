@@ -10,6 +10,15 @@ import {
   type PageNode,
 } from "./document"
 
+// The words of every label that belongs to a field.
+const labelsOf = (node: PageElement) =>
+  tidy(
+    elementsIn(node.getRootNode())
+      .filter((n) => n.localName === "label" && labeled(n) === node)
+      .map(wordsIn)
+      .join(" ")
+  )
+
 const tidy = (text: string) => text.replace(/\s+/g, " ").trim()
 
 const INPUTS: Record<string, string> = {
@@ -80,10 +89,7 @@ export function nameOf(node: PageElement): string {
   if (node instanceof PageField) {
     if (/^(?:button|submit|reset)$/.test(node.type) && node.value)
       return tidy(node.value)
-    const labels = elementsIn(node.getRootNode()).filter(
-      (n) => n.localName === "label" && labeled(n) === node
-    )
-    const text = tidy(labels.map(wordsIn).join(" "))
+    const text = labelsOf(node)
     if (text) return text
   } else if (node.localName === "img")
     return tidy(node.getAttribute("alt") ?? "")
@@ -127,13 +133,27 @@ export function linesOf(root: PageNode) {
     if (isHidden(node) || own.contains("sr-only")) return
     if (/^(?:script|style|title|head|datalist)$/.test(node.localName)) return
     const block = BLOCKS.test(node.localName)
+    // A label next to its field is read together with that field.
+    if (node.localName === "label" && labeled(node)?.closest("label") === null)
+      return
     if (block || node.localName === "br") cut()
     const role = roleOf(node)
-    if (role === "checkbox" || role === "radio" || role === "switch")
+    // What a label next to it says. One around it is on the screen by itself.
+    const beside =
+      node instanceof PageField && !node.closest("label") && labelsOf(node)
+    if (role === "checkbox" || role === "radio" || role === "switch") {
       line += isTicked(node) ? " [x] " : " [ ] "
-    else if (node instanceof PageField) {
-      const { value } = node
-      line += ` [${node.localName === "select" ? (node.options.find((o) => o.value === value)?.textContent ?? "") : node.type === "password" ? "•".repeat(value.length) : value || node.getAttribute("placeholder") || "_"}] `
+      if (beside) line += beside
+    } else if (node instanceof PageField) {
+      const { value, type } = node
+      const says =
+        node.localName === "select"
+          ? node.options.find((o) => o.value === value)?.textContent
+          : type === "password"
+            ? "•".repeat(value.length)
+            : value || node.getAttribute("placeholder")
+      if (beside) line += ` ${beside}`
+      line += ` [${says || "_"}] `
     } else if (node.localName === "img")
       line += ` (${node.getAttribute("alt") || "picture"}) `
     else if (node.localName === "svg") line += " "

@@ -507,6 +507,99 @@ for (const path of buildLessons().paths)
       )
     }
 
+// --- Tests, with the stand-in for Vitest ---
+
+const inTests = async (src) => {
+  const { tests = [], error } = await runFiles(
+    {
+      "main.js": `import { beforeEach, describe, expect, test } from "vitest"\n${src}`,
+    },
+    2000,
+    true
+  )
+  return [
+    ...tests.map(
+      (t) => `${t.name}: ${t.fault ? faultText(en, t.fault) : "ok"}`
+    ),
+    ...(error ? [`! ${faultText(en, error)}`] : []),
+  ].join(" | ")
+}
+const VITEST = [
+  // The same answers as the real one.
+  ["expect(1 + 1).toBe(2)", "ok"],
+  ["expect(1 + 1).toBe(3)", en.faults.testWants("3", "2")],
+  ['expect("2").toBe(2)', en.faults.testWants("2", '"2"')],
+  ["expect(0).toBe(-0)", en.faults.testWants("-0", "0")],
+  ["expect(NaN).toBe(NaN)", "ok"],
+  ["expect([1]).toBe([1])", en.faults.testTwins("[1]")],
+  ["expect([1, { a: 1, b: undefined }]).toEqual([1, { a: 1 }])", "ok"],
+  ["expect([1, 2]).toEqual([2, 1])", en.faults.testWants("[2, 1]", "[1, 2]")],
+  ["expect({ a: 1 }).toEqual([1])", en.faults.testWants("[1]", "{ a: 1 }")],
+  ["expect(new Map([[1, 2]])).toEqual(new Map([[1, 2]]))", "ok"],
+  ["expect(1).not.toBe(1)", en.faults.testWantsNot("1")],
+  ['expect("iced tea").toContain("tea")', "ok"],
+  ["expect([1, 2]).toContain(3)", en.faults.testIn("3", "[1, 2]")],
+  ["expect(0.1 + 0.2).toBeCloseTo(0.3)", "ok"],
+  ["expect([]).toHaveLength(1)", en.faults.testWants("length 1", "[]")],
+  ['expect(() => { throw new Error("Too far") }).toThrow("far")', "ok"],
+  ["expect(() => {}).toThrow()", en.faults.testNoError()],
+  ["expect(() => {}).not.toThrow()", "ok"],
+  ["expect(3).toThrow()", en.faults.testNeedsFunction()],
+  ['expect("3").toBeGreaterThan(2)', en.faults.testWants("a number", '"3"')],
+  [
+    "expect(undefined).not.toHaveLength(3)",
+    en.faults.testWants("length 3", "undefined"),
+  ],
+  [
+    "expect({ a: undefined }).toStrictEqual({})",
+    en.faults.testWants("{  }", "{ a: undefined }"),
+  ],
+  ["expect(new Set([1, 2])).toEqual(new Set([2, 1]))", "ok"],
+  ["expect({ a: 1, b: 2 }).toMatchObject({ a: 1 })", "ok"],
+  ['expect({ a: { b: 2 } }).toHaveProperty("a.b", 2)', "ok"],
+  [
+    'expect(() => { throw new TypeError("a") }).toThrow(new Error("a"))',
+    en.faults.testWants("Error: a", "TypeError: a"),
+  ],
+  ["await expect(3).resolves.toBe(3)", en.faults.testNotPromise("3")],
+  ['test("b", () => {})', en.faults.testInTest()],
+  ["expect(3).toBeThree()", en.faults.testNoCheck("toBeThree")],
+  ['throw new Error("Oops")', en.faults.testThrew("Oops")],
+  ["await expect(Promise.resolve(3)).resolves.toBe(3)", "ok"],
+  ['await expect(Promise.reject(new Error("no"))).rejects.toThrow("no")', "ok"],
+  [
+    "await expect(Promise.resolve(3)).rejects.toThrow()",
+    en.faults.testNoError(),
+  ],
+  ["await new Promise((r) => setTimeout(r, 4000))", "ok"],
+  ["await new Promise((r) => setTimeout(r, 6000))", en.faults.testSlow("5")],
+]
+for (const [body, want] of VITEST)
+  same(body, await inTests(`test("a", async () => { ${body} })`), `a: ${want}`)
+same(
+  "tests run one after the other, each after its beforeEach",
+  await inTests(`let n = 0
+    beforeEach(() => { n = n + 10 })
+    describe("group", () => { test("a", () => { expect(n).toBe(10) }) })
+    test.each([[20, "x"], [21, "y"]])("%i is %s", (want) => { expect(n).toBe(want); n = 11 })`),
+  "group > a: ok | 20 is x: ok | 21 is y: ok"
+)
+same(
+  "a beforeEach in a group is only for that group",
+  await inTests(`let n = 0
+    describe("one", () => { beforeEach(() => { n = n + 1 }); test("a", () => { expect(n).toBe(1) }) })
+    test("b", { timeout: 9 }, () => { expect(n).toBe(1) })
+    test.each([[4.5, 4.5]])("%i or %s", () => {})`),
+  "one > a: ok | b: ok | 4 or 4.5: ok"
+)
+same(
+  "an expect after its test is over",
+  await inTests(
+    `test("a", () => { Promise.resolve(1).then((v) => expect(v).toBe(2)) })`
+  ),
+  `a: ok | ! ${en.faults.testLate()}`
+)
+
 await vite.close()
 if (problems.length) {
   console.error(problems.join("\n"))

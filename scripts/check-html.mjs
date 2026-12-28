@@ -4,7 +4,8 @@
 // - tests what the checks, the screen reader text, the suggestions and the slips say
 // - grades every html step's own solution, and the answers in scripts/tries/html.mjs
 // Run it with `pnpm check:html` after changing a step, or the code behind it. For one
-// lesson: `pnpm check:html --only=html/wrap`.
+// lesson: `pnpm check:html --only=html/tree`. To see what your own answers get:
+// `pnpm check:html --answers=file.json`, with {"html/tree step 2": "<h1>..."} in it.
 import { createHash } from "node:crypto"
 import { execFileSync, spawn } from "node:child_process"
 import {
@@ -23,6 +24,7 @@ const LIMIT = 45_000
 const option = (name) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 const only = option("only")
+const answers = option("answers")
 
 // One file with everything the page needs, so both browsers load it at once.
 const { output } = await build({
@@ -50,6 +52,8 @@ const server = createHttp((req, res) => {
     escaped[browser].push(url.pathname)
     return res.end("a page got out")
   }
+  if (what === "answers")
+    return res.end(answers ? readFileSync(answers) : "null")
   if (what === "hits") return res.end(JSON.stringify(escaped[browser]))
   if (what === "done") {
     let body = ""
@@ -145,7 +149,12 @@ await Promise.all(
   browsers.map(async (browser) => {
     const { problems, said } = await visit(browser)
     failed += problems.length
-    console.log([`${browser}: ${said.join(", ")}`, ...problems].join("\n  "))
+    // Answers get a line each, everything else fits on one.
+    console.log(
+      [`${browser}: ${said.join(answers ? "\n  " : ", ")}`, ...problems].join(
+        "\n  "
+      )
+    )
   })
 )
 if (browsers.length < 2)

@@ -71,6 +71,37 @@ watchPage({
   },
 })
 
+// The parts of React's own bookkeeping where state is. A hook with a queue is a
+// useState or a useReducer.
+type Hook = { memoizedState: unknown; queue: unknown; next: Hook | null }
+type Fiber = {
+  tag: number
+  memoizedState: Hook | null
+  child: Fiber | null
+  sibling: Fiber | null
+}
+const isPlain = (v: unknown): v is object => {
+  if (typeof v !== "object" || v === null) return false
+  const kind: unknown = Object.getPrototypeOf(v)
+  return kind === Object.prototype || kind === Array.prototype
+}
+function freeze(value: unknown) {
+  if (!isPlain(value) || Object.isFrozen(value)) return
+  Object.freeze(value)
+  Object.values(value).forEach(freeze)
+}
+// Changing what's in state is the mistake React never tells anybody about. Here it's
+// an error on the spot. The page a learner uses for real doesn't do this.
+function freezeState(from: Fiber) {
+  for (let at: Fiber | null = from; at; at = at.sibling) {
+    // Only functions have hooks: a component, one with a ref, and one in memo.
+    if (at.tag === 0 || at.tag === 11 || at.tag === 14 || at.tag === 15)
+      for (let hook = at.memoizedState; hook; hook = hook.next)
+        if (hook.queue) freeze(hook.memoizedState)
+    if (at.child) freezeState(at.child)
+  }
+}
+
 const store = () => {
   const kept = new Map<string, string>()
   return {
@@ -227,7 +258,8 @@ put(self, "__REACT_DEVTOOLS_GLOBAL_HOOK__", {
   onScheduleFiberRoot: () => {},
   onCommitFiberUnmount: () => {},
   onPostCommitFiberRoot: () => {},
-  onCommitFiberRoot: () => {
+  onCommitFiberRoot: (_: number, root: { current: Fiber }) => {
+    if (host.careful) freezeState(root.current)
     draws++
     watchers.forEach((fn) => fn())
     host.drawn()

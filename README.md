@@ -68,6 +68,15 @@ Step types live in `src/lessons/types.ts`: `read`, `quiz`, `sort`, `write`, `has
 
 A js or py step can have more than one file. `files` holds the given ones, and the learner writes `main.js`, or the one named in `file`. The code starts with `main.js`. Those js steps load Sucrase, like TypeScript steps do.
 
+#### Steps with tests
+
+A js step with `tests` is about tests, not about output. `import { expect, test } from "vitest"` gives them `src/lib/test-lite.ts`, a small stand-in with the names and answers of the real one. Leave `expected` empty.
+
+- `tests: "mine"`: the learner writes the tests, in `file`, for the code in `files`. `copies` are other versions of those files, with `say` for what's different. On a `bad` copy one of their tests has to fail, on the others all have to pass. After a run they see which ones were caught and which slipped through. Every step needs a bad copy, and a copy that still works whenever someone could test how it's built.
+- `red: true` with it: the code on screen has the bug, so a test has to fail on it and pass on a copy that's fixed.
+- `tests: "given"`: the learner writes the code, and the tests are the file that ends with `.test.js`. Each of the `cases` has other tests, so code that only fits the ones on screen doesn't pass.
+- `scripts/tries` needs other good tests and useless ones for each of these steps, and `pnpm check:runner` compares the stand-in with what Vitest says.
+
 ### How code runs
 
 `src/lib/script-runner.ts` is the worker. Promises and `await` are the browser's own, so everything runs in the real order. Only the clock is ours: a timer runs as soon as everything before it is done, and `Date.now()` says the time has passed. So a step can wait an hour and still answer at once.

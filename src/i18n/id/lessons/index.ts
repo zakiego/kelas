@@ -4,16 +4,20 @@ import { auth } from "./auth"
 import { go } from "./go"
 import { hashTables } from "./hash-tables"
 import { hashing } from "./hashing"
+import { html } from "./html"
 import { howLlmsWork } from "./how-llms-work"
 import { howTheWebWorks } from "./how-the-web-works"
 import { javascript } from "./javascript"
 import { jwt } from "./jwt"
 import { logInWithAnotherSite } from "./log-in-with-another-site"
 import { machineLearning } from "./machine-learning"
+import { passkeys } from "./passkeys"
 import { buildAnApi } from "./build-an-api"
 import { passwords } from "./passwords"
 import { python } from "./python"
+import { react } from "./react"
 import { sql } from "./sql"
+import { testing } from "./testing"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
 
@@ -24,13 +28,14 @@ export const lessons: LessonTexts = {
       summary: "Dari baris JavaScript pertamamu sampai cara login tetap aman",
       stages: [
         "Tulis kode",
-        "Lihat cara kerja web",
+        "Buat halaman web",
         "Tulis program sungguhan",
         "Tambahkan type",
         "Bangun UI",
         "Bicara dengan server",
         "Cara web menyimpan data",
         "Buat orang bisa login",
+        "Siap dirilis",
         "Belajar lebih dalam",
       ],
     },
@@ -65,6 +70,7 @@ export const lessons: LessonTexts = {
         "Simpan data",
         "Cari data dengan cepat",
         "Buat orang bisa login",
+        "Siap dirilis",
       ],
     },
     ai: {
@@ -85,11 +91,14 @@ export const lessons: LessonTexts = {
   paths: {
     javascript,
     python,
+    html,
     sql,
     "how-the-web-works": howTheWebWorks,
     "build-an-api": buildAnApi,
     typescript,
+    react,
     "ui-sdk": uiSdk,
+    testing,
     hashing,
     "hash-tables": hashTables,
     algorithms,
@@ -97,6 +106,7 @@ export const lessons: LessonTexts = {
     jwt,
     auth,
     "log-in-with-another-site": logInWithAnotherSite,
+    passkeys,
     go,
     "how-llms-work": howLlmsWork,
     "machine-learning": machineLearning,
