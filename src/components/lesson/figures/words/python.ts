@@ -2,14 +2,20 @@
 const en = {
   hallway: {
     captions: [
-      "Python walks down the code line by line. The two lines further in are in a room behind the if",
-      "stock is 0, so the check is true and the door opens",
-      "It goes in and runs both lines",
-      "The next line is back in line with the if, so it's in the hallway. It runs too",
-      "Now stock is 3. The check isn't true, and the door stays shut",
-      "Python walks past the room, and the line in the hallway still runs",
+      "Python starts at the first line. The two lines with spaces in front are inside the if, so they're drawn in a room behind a door",
+      "Python gets to the if. stock is 0, so the condition is true and the door opens",
+      "Python goes in and runs both lines, so both texts appear on the screen",
+      "The last line is in line with the if, so it's outside the room, in the hallway. Python runs that one too",
+      "The same code again, but now stock is 3. The condition isn't true, so the door stays closed",
+      "Python skips the two lines in the room. The line in the hallway is outside the if, so it still runs",
     ],
-    actions: ["Check the if", "Go in", "Walk on", "Try it with 3", "Walk on"],
+    actions: [
+      "Check the if",
+      "Go in",
+      "Run the next line",
+      "Try it with stock = 3",
+      "Run the next line",
+    ],
     alt: [
       "A house seen from above. A small green snake stands in the hallway, next to the line stock = 0. Below it is the if, and behind a closed door is a room with two print lines. The last print line is in the hallway again",
       "The snake is at the if, and the door of the room is open",
@@ -24,19 +30,19 @@ const en = {
 const id: typeof en = {
   hallway: {
     captions: [
-      "Python menelusuri kode baris demi baris. Dua baris yang lebih masuk ada di ruangan di balik if",
-      "stock isinya 0, jadi syaratnya benar dan pintunya terbuka",
-      "Dia masuk dan menjalankan kedua baris itu",
-      "Baris berikutnya sejajar lagi dengan if, jadi letaknya di lorong. Baris itu juga jalan",
-      "Sekarang stock isinya 3. Syaratnya tidak terpenuhi, dan pintunya tetap tertutup",
-      "Python melewati ruangan itu, dan baris di lorong tetap jalan",
+      "Python mulai dari baris pertama. Dua baris yang diawali spasi ada di dalam if, jadi digambar di ruangan di balik pintu",
+      "Python sampai di if. stock isinya 0, jadi syaratnya benar dan pintunya terbuka",
+      "Python masuk dan menjalankan kedua baris itu, jadi kedua teksnya muncul di layar",
+      "Baris terakhir sejajar dengan if, jadi letaknya di luar ruangan, di lorong. Baris ini juga dijalankan",
+      "Kodenya sama, tapi sekarang stock isinya 3. Syaratnya salah, jadi pintunya tetap tertutup",
+      "Python mengabaikan dua baris di dalam ruangan. Baris di lorong ada di luar if, jadi tetap jalan",
     ],
     actions: [
       "Cek if-nya",
       "Masuk",
-      "Jalan terus",
-      "Coba dengan 3",
-      "Jalan terus",
+      "Jalankan baris berikutnya",
+      "Coba dengan stock = 3",
+      "Jalankan baris berikutnya",
     ],
     alt: [
       "Sebuah rumah dilihat dari atas. Ular hijau kecil berdiri di lorong, di sebelah baris stock = 0. Di bawahnya ada if, dan di balik pintu tertutup ada ruangan berisi dua baris print. Baris print terakhir ada di lorong lagi",
