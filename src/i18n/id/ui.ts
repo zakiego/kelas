@@ -206,6 +206,7 @@ export const ui: Ui = {
       "token-lab": "Coba",
       quiz: "Kuis",
       sort: "Kelompokkan",
+      trace: "Jadi komputernya",
       load: "Coba jalankan",
       essay: "Jelaskan",
       code: "Tulis kode",
@@ -235,6 +236,31 @@ export const ui: Ui = {
     raised: "menonjol",
     isRight: "benar",
     isWrong: "salah",
+  },
+
+  trace: {
+    start: "Jalankan",
+    again: "Jalankan lagi",
+    values: "Nilai sekarang",
+    output: "Keluaran",
+    after: "Setelah baris ini",
+    prints: "Baris ini mencetak",
+    round: (n) => `Putaran ke-${n}`,
+    not: (typed) => `Bukan ${typed}.`,
+    needsQuotes: "Ini teks, jadi diapit tanda kutip",
+    noQuotes: "Ini angka, jadi tanpa tanda kutip",
+    show: "Tampilkan nilainya",
+    right: (value) => `Benar, ${value}`,
+    was: (value) => `Nilainya ${value}`,
+    first: (right, total) =>
+      right === total
+        ? `Semua ${total} benar di percobaan pertama`
+        : `${right} dari ${total} benar di percobaan pertama`,
+    missed: "Baris yang ditandai perlu kamu lihat lagi",
+    line: (n, code) => `Baris ${n}: ${code}`,
+    none: "belum ada nilai",
+    old: (values) => `sebelumnya ${values}`,
+    missedLine: "meleset di percobaan pertama",
   },
 
   editor: {
