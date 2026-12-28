@@ -17,6 +17,7 @@ import { passwords } from "./passwords"
 import { python } from "./python"
 import { react } from "./react"
 import { sql } from "./sql"
+import { systemDesign } from "./system-design"
 import { testing } from "./testing"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
@@ -72,6 +73,7 @@ export const lessons: LessonTexts = {
         "Cari data dengan cepat",
         "Buat orang bisa login",
         "Siap dirilis",
+        "Bertumbuh",
       ],
     },
     ai: {
@@ -110,6 +112,7 @@ export const lessons: LessonTexts = {
     "web-attacks": webAttacks,
     "log-in-with-another-site": logInWithAnotherSite,
     passkeys,
+    "system-design": systemDesign,
     go,
     "how-llms-work": howLlmsWork,
     "machine-learning": machineLearning,

@@ -266,6 +266,8 @@ export function FocusPlayer({
                   "split:grid-rows-[auto_auto_auto_auto_1fr]",
                 // Wide enough for the cards of a sorting step to take one or two lines.
                 block.kind === "sort" && "split:max-w-4xl",
+                // The design next to what happened to it.
+                block.kind === "load" && "split:max-w-5xl",
                 // The tutor's card can't be moved on a phone, so this leaves room
                 // to scroll the end of the step out from behind it.
                 tutorOn && "max-sm:pb-[26rem]"

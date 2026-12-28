@@ -107,7 +107,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Testing Basic | JavaScript Intermediate |
 | Testing Intermediate | Testing Basic |
 | Deploys | How the web works Basic, Git Basic |
-| System design | How the web works, SQL Basic, Hash tables Basic |
+| System design Basic | How the web works Basic, SQL Basic, Hash tables Basic |
 | Machine learning Basic | Python Basic or JavaScript Basic |
 | Machine learning Intermediate | Machine learning Basic, Python Intermediate |
 | LLMs Intermediate | JavaScript Intermediate, LLMs Basic |
@@ -116,7 +116,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 
 ## What the steps can teach today
 
-The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `py`, `sql`, `go` or `http` in a worker with a time limit, shows an `html` page in a frame, or is a terminal with `git`. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
+The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `py`, `sql`, `go` or `http` in a worker with a time limit, shows an `html` page in a frame, or is a terminal with `git`. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
 
 | Path | Ready today? | Build first |
 | --- | --- | --- |
@@ -132,7 +132,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | Git | Yes. `git` steps are a terminal with a small Git of our own, that answers like the real one and draws the commits, the names and the three places a file is in. isomorphic-git was no use: it has no commands and needs a file system, and what Git prints is most of the work. `git bisect`, `rebase -i`, `add -p` and worktrees aren't in it | Nothing |
 | Algorithms | Yes. `work` on a `write` step counts steps, so "it gives the right answer but takes too many steps" can be told | Nothing |
 | Testing | Yes. `tests` on a `write` step runs a learner's tests on the code and on other copies of it, with `vi` for stand-ins and a clock to turn, see the README | Nothing |
-| System design | Yes, with small simulations in `js` and essays | Nothing |
+| System design | Yes. `load` steps put a crowd on a design the learner changes, next to `js` steps and essays | Nothing |
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
 | Passwords, Log in with another site, Passkeys | Live, with `js` steps and essays | Nothing |
 | Web attacks | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
@@ -788,17 +788,35 @@ What writing it showed, all the agent's picks:
 - The wrong ideas it aims at, each with its own step: a `.then` in a test is waited for, an `expect` in a `catch` notices when nothing fails, everything should be a stand-in, `toHaveBeenCalled` checks who got the mail, green tests with stand-ins say something about the real service, a fake clock makes a slow test quick by itself, trying a flaky test again costs nothing.
 - Reviewers ran the lessons next to real Vitest. An `expect(...).rejects` without `await` is red there, so it is here too.
 
-### System design (new)
+### System design
 
-**Basic, next.** After this you can draw a small app and say what breaks first.
+One app through the whole path: Loket, which sells the tickets of a night fair and lets visitors share photos. The orchestrator thread asked for one app that grows and starts from something that really goes wrong. The rest is the agent's pick.
+
+**Basic, live.** After this you can draw a small app, work out roughly how busy it gets, and say what breaks first.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Boxes and arrows | An app, a database and what travels between them | Draw a shop |
-| Do the numbers | Work out requests per second roughly | Say if one server is enough |
-| Remember the answer | A cache trades fresh for fast | Pick what may be old |
-| What breaks first | Every part can fail | Name the weakest one |
-| Checkpoint: the photo app | | Draw it and defend it |
+| Who keeps what | A phone, a server and a database, and what each one remembers | Say what's gone when a server restarts |
+| How many a second | Only the busiest moment counts | Go from people a day to requests a second |
+| How much it keeps | What people save stays, and photos are big | Work out a year of storage, and say where it goes |
+| When the line grows | A little over what fits is a line that never ends | Say how long people wait, and leave room |
+| The slowest part | More servers don't help when they all wait for one thing | Find the bottleneck |
+| Start small | Every part is one more that can break | Say when one server and one database is right |
+| Remember the answer | A cache is quick and can be out of date | Pick what may be old, and for how long |
+| What breaks first | Take every part away once | Name the single points of failure |
+| A copy you've tried | A second database copies mistakes too | Test a backup, and say what's still lost |
+| Checkpoint: the photo wall | | Design it, put it under load and defend it |
+
+What writing it showed, all the agent's picks:
+
+- The plan had four lessons and now there are nine. "Do the numbers" was three ideas: how many, how much, and what happens when it doesn't fit. The bottleneck has its own lesson, because "add servers" is the most common wrong answer.
+- "Start small" is new. Without it a path about system design teaches that more is better. Every design step also has a limit on the number of parts, and turning everything up never passes.
+- Backups are in Basic. A second database looks like one, so the two are taught next to each other.
+- A step where you change a design and put a crowd on it does what `js` steps couldn't: try ten designs in a minute and see why each one fails. How it works is in the README under Designs under load.
+- The numbers of the fair (100 requests a server, 400 questions a database) are made up and say so. Real ones differ by a hundred times.
+- A senior engineer who read it found advice that would hurt in real life: putting a whole backup back over today's orders, a shared count that still sells a seat twice, and goals that punished spare room. The texts and the goals changed.
+
+Sources: Martin Fowler on [the microservice premium](https://martinfowler.com/bliki/MicroservicePremium.html). GitLab's [postmortem of January 31, 2017](https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/), for backups that failed without anyone hearing about it. Google's SRE book on [data integrity](https://sre.google/sre-book/data-integrity/) (a replica isn't a backup, and only a restore proves one) and on [cascading failures](https://sre.google/sre-book/addressing-cascading-failures/) (what overload does). [The Twelve-Factor App](https://12factor.net/processes) on what a server may remember.
 
 **Intermediate.** After this you can take a design from one server to many.
 
@@ -1176,8 +1194,6 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps**, live. Next: Git.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
-10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Basic and Intermediate, Deploys.
-
-Left for later, until someone needs them: System design Advanced.
+10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Intermediate and Advanced (Basic is live), Deploys.
 
 That's 25 paths and about 365 lessons with their checkpoints.

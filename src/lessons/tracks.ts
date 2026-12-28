@@ -158,6 +158,7 @@ export const tracks = [
         parts: [{ path: "passwords" }, { path: "jwt" }, { path: "auth" }],
       },
       { title: "Ship it", parts: [{ path: "testing" }] },
+      { title: "Grow", parts: [{ path: "system-design" }] },
     ],
   },
   {
