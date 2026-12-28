@@ -90,19 +90,18 @@ git pull`
 
 export const intermediate = defineLevel({
   id: "intermediate",
-  goal: "work with a team in Git, undo a release and rescue lost work",
+  goal: "share your work with a team in Git, undo a commit others have and bring lost commits back",
   needs: "Git Basic",
   lessons: [
     {
       slug: "another-copy",
-      title: "Another copy",
-      summary:
-        "The server only knows what you push, and you only what you fetch",
+      title: "Work with the copy on the server",
+      summary: "Send your commits to the server, and get the ones from others",
       blocks: [
         {
           kind: "read",
-          title: "Two shelves",
-          body: "In a team everybody has a copy of the project with its whole history, and there's one on a server. Git calls that one `origin`. The copies don't hear from each other by themselves. `git push` brings your commits to the server. `git fetch` gets what's new there. And `origin/main` is your note about where the server was when you last looked.",
+          title: "Everybody in a team has their own copy",
+          body: "In a team, everybody has their own copy of the project with all its commits. There's one more copy on a server, which Git calls `origin`. The copies don't update each other by themselves. `git push` sends your commits to the server, and `git fetch` gets the commits from there that you don't have yet.\n\nYour copy also remembers where `main` was on the server when you last looked. That's `origin/main`. A fetch moves it, but your own `main` stays where it is until you merge.\n\nIn the drawing, each shelf is one copy. In the code, `git fetch` gets a new commit of your teammate Budi. After that `git status` says that your branch is behind by 1 commit.",
           figure: "two-shelves",
           setup: `${TEAM}
 ${BUDI_ADDRESS}`,
@@ -115,9 +114,9 @@ git status`,
         },
         {
           kind: "write",
-          title: "Budi can't see it",
+          title: "Send your commit to the server",
           prompt:
-            "You changed the opening hours and made a commit. Budi looks on the server and still finds the old ones. Get your commit there",
+            "You changed the opening hours and committed that. Budi looks on the server, and it still has the old hours. Make sure your commit is on the server too",
           lang: "git",
           setup: `${TEAM}
 ${MY_HOURS}`,
@@ -130,37 +129,37 @@ ${MY_HOURS}`,
                 /9 to 5/.test(repo.server.at("main")?.files["hours.txt"] ?? ""),
             },
             {
-              say: "The hours are on the server, but not in the commit you had already",
+              say: "The new hours are on the server, but in a different commit than the one you had",
               ok: (repo) => repo.server.has("main", repo.start.at()?.id),
             },
           ],
           hints: [
-            "A commit stays on your laptop until you bring it to the server",
-            "It's one short command, and git status even names it",
+            "A commit stays on your laptop until you send it to the server",
+            "It's one short command. git status names it too, because your branch is ahead of the server",
             "Type git push",
           ],
         },
         {
           kind: "quiz",
-          title: "Up to date",
+          title: "When git status doesn't know the news",
           question:
-            "Budi pushed something ten minutes ago. You type `git status`, and it says this. How can that be?",
+            "Budi pushed a commit ten minutes ago. You type `git status`, and it says that your branch is up to date with `origin/main`. How is that possible?",
           setup: `${TEAM}
 ${BUDI_ADDRESS}`,
           see: ["graph", "server"],
           code: { lang: "git", run: true, src: "git status" },
           options: [
-            "Budi's push failed, or Git would know",
-            "Git compares with your note from the last time you looked",
-            "You're up to date, because you didn't change those files",
+            "Budi's push failed, because otherwise Git would know about it",
+            "Git compares with where the server was at your last fetch",
+            "You really are up to date, because you didn't change Budi's files",
           ],
           answer: 1,
-          why: "`origin/main` is on your own laptop, and `git status` never asks the server. It can be ten minutes old, or three weeks. Only `git fetch` or `git pull` brings it up to date",
+          why: "`origin/main` is kept on your own laptop, and `git status` never asks the server. So it can be ten minutes old, or three weeks. It only moves when you talk to the server, for example with `git fetch` or `git pull`",
         },
         {
           kind: "read",
-          title: "Look before you take it",
-          body: "After a fetch, Budi's commits are in your copy under the name `origin/main`, and that works like any branch. `git log main..origin/main` lists what it has and `main` doesn't. The two dots go from here to there. `git diff main origin/main` shows the lines: a plus is what you'd get. And `git merge origin/main` takes it into your own `main`.",
+          title: "Read new commits before you merge them",
+          body: "After a fetch, you can read the new commits before you merge them. They're in your copy under the name `origin/main`, and you can use that name like a branch.\n\n`git log main..origin/main` lists the commits that `origin/main` has and your `main` doesn't. The two dots mean from the first name to the second. `git diff main origin/main` shows the lines that differ. Here a plus is a line you'd get. When it looks right, `git merge origin/main` brings the commits to your own `main`.\n\nIn the code, Budi has one new commit, `Add the address`. It adds the file address.txt with one line. In the drawing, `origin/main` is one commit further than `main`.",
           setup: `${TEAM}
 ${BUDI_ADDRESS}
 git fetch`,
@@ -173,9 +172,9 @@ git fetch`,
         },
         {
           kind: "write",
-          title: "What did Budi do",
+          title: "Read Budi's commit, then merge it",
           prompt:
-            "Budi pushed again and says: have a look before you take it in. Look at what's new on the server, and then get it on your own `main`",
+            "Budi pushed again, and asks you to read his commit before you take it. Look at what's new on the server, and then bring it to your own `main`",
           lang: "git",
           setup: `${TEAM}
 ${BUDI_ADDRESS}`,
@@ -186,7 +185,7 @@ git diff main origin/main
 git merge origin/main`,
           goal: [
             {
-              say: "Budi's commit is gone from the server, and you did that. Press Start over",
+              say: "Budi's commit isn't on the server anymore. Press Start over",
               ok: (repo) =>
                 repo.server.has("main", repo.start.server.at("main")?.id),
             },
@@ -197,67 +196,67 @@ git merge origin/main`,
                 repo.has("main", repo.start.server.at("main")?.id),
             },
             {
-              say: "You have it in your copy now, but `main` is still where it was",
+              say: "Budi's commit is in your copy now, but not on your own `main` yet",
               ok: (repo) => repo.has("main", repo.start.server.at("main")?.id),
             },
           ],
           hints: [
-            "First get the news, without changing anything of yours. Then look at the drawing",
-            "After git fetch, the new commit has the name origin/main on it. The step before this one has a command for each part",
-            "git fetch, git diff main origin/main, git merge origin/main",
+            "First get the new commit without changing your own main. Then look at the drawing to see where it is",
+            "After git fetch, the new commit has the name origin/main. The last reading step has a command to read it and one to merge it",
+            "Type git fetch, then git diff main origin/main, and then git merge origin/main",
           ],
         },
         {
           kind: "sort",
-          title: "Can it change my files",
+          title: "Which commands change your files",
           question:
-            "You're in the middle of writing. Which commands can change the files in your folder?",
-          groups: ["Can change them", "Leaves them"],
+            "You're in the middle of writing. Which of these commands can change the files in your folder?",
+          groups: ["Can change them", "Can't change them"],
           items: [
             {
-              text: "`git fetch`, to see if Budi did something",
+              text: "`git fetch`, to see if Budi pushed something",
               group: 1,
-              why: "It gets new commits and moves origin/main, and that's all",
+              why: "It only gets new commits and moves origin/main. Your own branch and your folder stay the way they are",
             },
             {
-              text: "`git restore menu.txt`, because of a typo",
+              text: "`git restore menu.txt`, because you made a typo",
               group: 0,
-              why: "It puts the last saved version in place of yours",
+              why: "It writes the version from the staging area over the file in your folder",
             },
             {
               text: "`git push`, with the commit you just made",
               group: 1,
-              why: "It copies commits from you to the server, not the other way around",
+              why: "It copies commits from your laptop to the server, and nothing comes back to your folder",
             },
             {
-              text: "`git switch main`, to look at something else",
+              text: "`git switch main`, to look at something there",
               group: 0,
-              why: "Your folder gets the files of the other branch",
+              why: "Your folder gets the files from the last commit of that branch",
             },
             {
-              text: "`git log origin/main`, to read what Budi wrote",
+              text: "`git log origin/main`, to read Budi's notes",
               group: 1,
-              why: "It only prints. Nothing in your copy moves",
+              why: "It only prints a list of commits",
             },
             {
-              text: "`git merge origin/main`, after reading",
+              text: "`git merge origin/main`, after you read what's new",
               group: 0,
-              why: "Your branch gets new commits, so the files in your folder do too",
+              why: "Your branch gets Budi's commits, so his versions of the files come into your folder",
             },
           ],
-          hint: "Does your own branch, or the branch you're on, change?",
+          hint: "Does the command put another version of a file in your folder, or does it only read, get or send commits?",
         },
       ],
     },
     {
       slug: "look-then-join",
-      title: "Look, then join",
-      summary: "A pull is a fetch and a merge, and the merge can surprise you",
+      title: "Get and merge with git pull",
+      summary: "See what a pull does when both of you have new commits",
       blocks: [
         {
           kind: "read",
-          title: "Two commands in one",
-          body: "`git pull` is `git fetch`, and then a merge with what it got. Most days that's fine. But a merge can meet changes you didn't save, or a conflict, when you only wanted to be up to date. So commit first. If you both have new commits, it stops until you say how to join them. `git pull --no-rebase` means: with a merge.",
+          title: "git pull is a fetch and a merge",
+          body: "`git pull` does two things: a `git fetch`, and then a merge of the new commits into your branch. Often that's what you want. But the merge can give a conflict. And if a new commit changes a file that you've also changed but not committed, Git refuses. So commit before you pull.\n\nIf you and a teammate both have new commits, Git stops and asks how to join them. `git pull --no-rebase` says with a merge. The other way is a rebase, which has its own lesson.\n\nThe drawing shows that case: you and Budi both made a commit after the same one. The code lists the one you don't have on `main` yet, Budi's address.",
           setup: `${TEAM}
 ${BUDI_ADDRESS}
 ${MY_HOURS}
@@ -271,9 +270,9 @@ git fetch`,
         },
         {
           kind: "write",
-          title: "Budi was first",
+          title: "Push when somebody else was first",
           prompt:
-            "You want your new hours on the server, but Budi pushed something in the meantime. Get your commit there too, and leave his where it is. Start with a push and read what Git says",
+            "You want your new hours on the server, but Budi pushed a commit in the meantime. Get your commit there too, and keep his. Start with a normal push, and read what Git says",
           lang: "git",
           setup: `${TEAM}
 ${BUDI_ADDRESS}
@@ -291,26 +290,26 @@ git pull`,
                 /9 to 5/.test(repo.server.at("main")?.files["hours.txt"] ?? ""),
             },
             {
-              say: "Budi's commit is gone from the server. Press Start over and get his work into your copy first",
+              say: "Budi's commit is gone from the server. Press Start over",
               ok: (repo) =>
                 "address.txt" in (repo.server.at("main")?.files ?? {}),
             },
             {
-              say: "Budi can't pull anymore, because his history and the server's don't fit together",
+              say: "Budi can't pull anymore, because the server no longer has all the commits he has",
               ok: (repo) => repo.next.worked,
             },
           ],
           hints: [
-            "Git says there's work on the server that you don't have. What has to happen before you can push?",
-            "Get his commit and join it with yours. If Git asks how, the first step of this lesson has the answer",
-            "git pull --no-rebase, and then git push again",
+            "Git says that the server has work you don't have. What has to happen before you can push?",
+            "Get his commit and join it with yours. If Git asks how to join them, the reading step has the answer",
+            "Type git pull --no-rebase, and then git push again",
           ],
         },
         {
           kind: "quiz",
-          title: "Nobody typed that one",
+          title: "Where the extra commit comes from",
           question:
-            "You did what you did just now, and this is your log. Nobody typed `git commit` for the commit on top. Where does it come from?",
+            "After the pull from the last exercise, your log looks like this. Nobody typed `git commit` for the commit at the top. Where does it come from?",
           setup: `${TEAM}
 ${BUDI_ADDRESS}
 ${MY_HOURS}
@@ -318,17 +317,17 @@ git pull --no-rebase`,
           code: { lang: "git", run: true, src: "git log --oneline --graph" },
           options: [
             "Budi made it when he pushed the address",
-            "The pull joined two lines, and that takes a commit of its own",
+            "The pull made it, because it had to join two commits",
             "The server made it, because two people pushed",
           ],
           answer: 1,
-          why: "You and Budi both went on from the same commit, so Git made one that has both before it. Many people leave it at that. `git config pull.rebase false` makes a merge the answer from now on, and then a plain `git pull` doesn't stop anymore",
+          why: "You and Budi both made a commit after the same one. To join those, the merge in the pull needs a merge commit, and it comes after both. That's normal, and many teams leave it like that. If you type `git config pull.rebase false` once, a plain `git pull` always joins with a merge and doesn't ask anymore",
         },
         {
           kind: "write",
-          title: "In the middle of something",
+          title: "Pull while you have unsaved changes",
           prompt:
-            "You added soup to the menu and didn't save it yet. Budi changed the price of tea, and it's on the server. You want both in the menu, in a commit on your `main`",
+            "You added soup to the menu and haven't committed it yet. Budi changed the price of tea in the same file, and pushed that. Get both changes in the menu, in a commit on your own `main`",
           lang: "git",
           setup: `${TEAM}
 ${budi(`echo "tea 6" > menu.txt
@@ -343,7 +342,7 @@ git commit -am "Add soup"
 git pull --no-rebase`,
           goal: [
             {
-              say: "Budi's commit is gone from the server, and you did that. Press Start over",
+              say: "Budi's commit isn't on the server anymore. Press Start over",
               ok: (repo) =>
                 repo.server.has("main", repo.start.server.at("main")?.id),
             },
@@ -353,7 +352,7 @@ git pull --no-rebase`,
                 /soup 9/.test(repo.at("main")?.files["menu.txt"] ?? ""),
             },
             {
-              say: "`main` doesn't have Budi's commit yet. Get it from the server",
+              say: "`main` doesn't have Budi's commit yet",
               ok: (repo) => repo.has("main", repo.start.server.at("main")?.id),
             },
             {
@@ -368,22 +367,22 @@ git pull --no-rebase`,
             },
           ],
           hints: [
-            "What would happen to your soup if Git simply put Budi's menu over yours? That's why it refuses",
-            "A commit is the safe place for what you have. After that, there are two lines to join",
-            "git commit -am with a note, and then git pull --no-rebase",
+            "Your soup is only in your folder. What would happen to it if Git wrote Budi's menu over yours?",
+            "Commit your own change first. After that you and Budi both have a new commit, like in the exercise before",
+            "Type git commit -am with a note, where the a also stages the files you changed. Then type git pull --no-rebase",
           ],
         },
       ],
     },
     {
       slug: "ask-first",
-      title: "Ask before you join",
-      summary: "Push a branch, so others can read it first",
+      title: "Let others read your work before the merge",
+      summary: "Push a branch, so a teammate can check it first",
       blocks: [
         {
           kind: "read",
-          title: "A branch for others to read",
-          body: "You and Budi push small things to `main`. In most teams you push a branch, and others read it first. GitHub calls that a pull request. It's no Git command, but a page that shows what your branch would change. When people like it, somebody presses Merge there. The first push of a branch says where it goes: `git push -u origin` and its name.",
+          title: "A pull request shows what a branch would change",
+          body: "In most teams you don't push straight to `main`. You push a branch, and a teammate reads it before the merge. On GitHub that happens in a pull request: a page that shows what your branch would change, where others can comment. It isn't a Git command. When people agree, somebody presses the merge button there.\n\nThe server doesn't know a new branch yet, so your first push says where it goes: `git push -u origin` and the name of the branch. The `-u` makes Git remember that. After that, a plain `git push` is enough.\n\nIn the code, Git answers with `[new branch]`. So `summer-hours` is on the server now, and `main` there didn't change.",
           setup: BRANCH,
           code: {
             lang: "git",
@@ -393,9 +392,9 @@ git pull --no-rebase`,
         },
         {
           kind: "write",
-          title: "Ready to be read",
+          title: "Push a branch for Budi to read",
           prompt:
-            "Your page about jobs is done, on a branch called `jobs`. Put that branch on the server so Budi can read it. `main` on the server has to stay the way it is",
+            "Your page about jobs is done, in a commit on the branch `jobs`. Put that branch on the server, so Budi can read it. `main` on the server has to stay the way it is",
           lang: "git",
           setup: `${TEAM}
 git switch -c jobs
@@ -406,7 +405,7 @@ git commit -m "Add a page about jobs"`,
           solution: "git push -u origin jobs",
           goal: [
             {
-              say: "The page is on `main` of the server already, and nobody has read it",
+              say: "The page is on `main` of the server already, before anybody could read it",
               ok: (repo) =>
                 repo.server.at("main")?.id === repo.start.at("origin/main")?.id,
             },
@@ -420,16 +419,16 @@ git commit -m "Add a page about jobs"`,
             },
           ],
           hints: [
-            "A push without anything behind it doesn't know yet where a new branch goes",
-            "Try git push, and read the line Git gives you. Or look at the step before this one",
-            "git push -u origin jobs",
+            "The server doesn't know this branch yet, so a plain git push doesn't say enough",
+            "Type git push and read the command Git suggests. The reading step has the same one for another branch",
+            "Type git push -u origin jobs",
           ],
         },
         {
           kind: "write",
-          title: "Sunday is missing",
+          title: "Change a branch that's being read",
           prompt:
-            "Budi read your branch `summer-hours` and writes: what about Sunday? Add a line about Sunday to hours.txt, and make sure he finds it in the same place",
+            "Budi read your branch `summer-hours`, and asks what the hours on Sunday are. Add a line about Sunday to hours.txt, and make sure he sees it on the same branch on the server",
           lang: "git",
           setup: REVIEWED,
           see: ["graph", "files", "server"],
@@ -449,36 +448,36 @@ git push`,
                 ),
             },
             {
-              say: "Budi still sees your branch without Sunday",
+              say: "On the server, your branch still has no line about Sunday",
               ok: (repo) =>
                 /\bsun/i.test(
                   repo.server.at("summer-hours")?.files["hours.txt"] ?? ""
                 ),
             },
             {
-              say: "Your summer hours are gone from hours.txt, and only a line had to be added",
+              say: "Your summer hours are gone from hours.txt, but you only had to add a line",
               ok: (repo) =>
                 /7 to 7/.test(
                   repo.server.at("summer-hours")?.files["hours.txt"] ?? ""
                 ),
             },
             {
-              say: "It's on `main` of the server now, and Budi hasn't said yes yet",
+              say: "The line is on `main` of the server now, but Budi hasn't agreed yet",
               ok: (repo) =>
                 repo.server.at("main")?.id === repo.start.at("origin/main")?.id,
             },
           ],
           hints: [
-            "A pull request always shows the branch the way it is on the server now. So what has to get there?",
-            "No new branch and no new request. One more commit on the same branch is enough",
-            "Change hours.txt, commit it on summer-hours, and git push",
+            "A pull request shows the branch the way it is on the server. So what has to get to the server?",
+            "You don't need a new branch. One more commit on the same branch is enough, and Git already knows where that branch goes",
+            "Add the line to hours.txt, commit it on summer-hours, and type git push",
           ],
         },
         {
           kind: "write",
-          title: "It's merged",
+          title: "Clean up after the merge",
           prompt:
-            "Budi said yes, and the server merged `summer-hours` into its `main` and removed the branch there. Clean up on your laptop: be on `main`, with everything the server has, and without the old branch",
+            "Budi agreed. The server merged `summer-hours` into `main` and deleted the branch there. Now clean up on your laptop: be on `main`, with the same commits as the server, and without the branch `summer-hours`",
           lang: "git",
           setup: `${REVIEWED}
 ${budi(`git fetch
@@ -491,7 +490,7 @@ git pull
 git branch -d summer-hours`,
           goal: [
             {
-              say: "The merge is gone from the server, and you did that. Press Start over",
+              say: "The merge isn't on the server anymore. Press Start over",
               ok: (repo) =>
                 repo.server.has("main", repo.start.server.at("main")?.id),
             },
@@ -500,7 +499,7 @@ git branch -d summer-hours`,
               ok: (repo) => repo.branch === "main",
             },
             {
-              say: "Your `main` isn't where the server's is",
+              say: "Your `main` doesn't have the same commits as `main` on the server",
               ok: (repo) =>
                 repo.at("main")?.id === repo.start.server.at("main")?.id,
             },
@@ -510,16 +509,16 @@ git branch -d summer-hours`,
             },
           ],
           hints: [
-            "The merge happened on the server. Does your main know about it?",
-            "First go to main and get the news. After that all your work is in there, and the name of the branch can go",
-            "git switch main, git pull, git branch -d summer-hours",
+            "The merge happened on the server. Does your own main have it already?",
+            "Switch to main first and get the new commits. After that main has all your work, and Git lets you delete the branch",
+            "Type git switch main, then git pull, and then git branch -d summer-hours",
           ],
         },
         {
           kind: "quiz",
-          title: "Not fully merged",
+          title: "Why Git doesn't see the merge",
           question:
-            "Budi merged your branch `jobs` with the button Squash and merge. You pulled, and now Git doesn't want to remove the branch. What's going on?",
+            "Your branch `jobs` had two commits. Budi merged it on the site with the button `Squash and merge`. You pulled, and now Git refuses to delete the branch. Why?",
           setup: `${TEAM}
 git switch -c jobs
 echo "We're looking for a cook" > jobs.txt
@@ -540,24 +539,24 @@ git pull`,
           see: ["graph"],
           code: { lang: "git", run: true, src: "git branch -d jobs" },
           options: [
-            "Some of your work is missing, so it has to be merged again",
-            "Your two commits became one new commit on `main`, and Git looks for the two",
+            "Some of your work isn't on `main`, so it has to be merged again",
+            "`main` has one new commit with your work, and Git looks for your own two",
             "The branch still exists on the server, so Git keeps yours too",
           ],
           answer: 1,
-          why: "Squash puts all your commits together in a new one. The lines are on `main`, but your own commits aren't, and that's all Git checks. Many teams merge this way. So look if your work is on `main`, and then `git branch -D jobs` is fine",
+          why: "A squash puts the work of all your commits in one new commit. So your lines are on `main`, but your own two commits aren't, and those are what `git branch -d` checks. Many teams merge this way. First check that your work is on `main`. Then you can delete the branch with `git branch -D jobs`, which doesn't check",
         },
       ],
     },
     {
       slug: "undo-for-everybody",
-      title: "Undo for everybody",
-      summary: "Revert adds the opposite, reset takes a step back",
+      title: "Undo a commit with revert or reset",
+      summary: "Choose the right way, depending on who else has the commit",
       blocks: [
         {
           kind: "read",
-          title: "Two ways back",
-          body: "`git reset --hard HEAD~1` takes your branch back to one commit before where you are. It also wipes what isn't in a commit, so look at `git status` first. And it's only fine while nobody else has that commit. `git revert` adds a commit that does the opposite. The mistake stays in the log, and everybody can pull the undo.",
+          title: "A reset removes a commit, a revert adds one",
+          body: "There are two ways to undo a commit. `git reset --hard HEAD~1` moves your branch one commit back: `HEAD` is the commit you're on, and `~1` means one before that. Your files go back too, so changes you didn't commit are lost. Check `git status` first, and only do this while nobody else has the commit.\n\nIf others have it, use `git revert` with its short name. That adds a new commit with the opposite change. The mistake stays in the log, and everybody gets the undo with their next pull.\n\nIn the drawing, jar 2 is the mistake. In the code, commit `064e889` halved all the prices, and Git answers with the new commit that undoes it.",
           figure: "undo",
           setup: HALF_PRICE,
           code: {
@@ -568,9 +567,9 @@ git pull`,
         },
         {
           kind: "write",
-          title: "Not half price",
+          title: "Undo a commit that Budi already has",
           prompt:
-            "Everything at half price was a bad idea, and it's on the server. Budi has it too, and went on after it. Undo only that commit, for everybody. The address has to stay",
+            "Budi put everything at half price, and that was a bad idea. The commit is on the server, and he made another one after it with the address. Undo only the half prices, for everybody. The address has to stay",
           lang: "git",
           setup: HALF_PRICE,
           see: ["graph", "server"],
@@ -581,7 +580,7 @@ git push`,
 git pull`,
           goal: [
             {
-              say: "The menu in your newest commit isn't the one from before: tea 5, coffee 8, juice 6 and water 2",
+              say: "The menu in your newest commit doesn't have the old prices yet: tea 5, coffee 8, juice 6 and water 2",
               ok: (repo) =>
                 (repo.at("main")?.files["menu.txt"] ?? "")
                   .split("\n")
@@ -595,11 +594,11 @@ git pull`,
               ok: (repo) => "address.txt" in (repo.at("main")?.files ?? {}),
             },
             {
-              say: "Commits that Budi has are gone from your `main`. For him that's not an undo but a puzzle. Press Start over",
+              say: "Commits that Budi has are gone from your `main`. Press Start over",
               ok: (repo) => repo.has("main", repo.start.at()?.id),
             },
             {
-              say: "The undo is on your laptop, and not on the server yet",
+              say: "The undo is on your laptop, but not on the server yet",
               ok: (repo) =>
                 (repo.server.at("main")?.files["menu.txt"] ?? "")
                   .split("\n")
@@ -609,56 +608,56 @@ git pull`,
                   .join() === "coffee 8,juice 6,tea 5,water 2",
             },
             {
-              say: "Budi can't pull anymore, because his history and the server's don't fit together",
+              say: "Budi can't pull anymore, because the server no longer has all the commits he has",
               ok: (repo) => repo.next.worked,
             },
           ],
           hints: [
-            "Others have this commit. Which of the two ways back can they pull?",
-            "It's not the newest commit. Look up its short name in the log, and give that to the command",
-            "git revert with the name of Everything half price, and then git push",
+            "Budi has this commit too. Which of the two ways to undo it reaches him with a pull?",
+            "It isn't the newest commit. Look up its short name in the log, and write that after the command",
+            "Type git revert with the short name of Everything half price, and then git push",
           ],
         },
         {
           kind: "sort",
-          title: "Which way back",
+          title: "Revert or reset",
           question:
-            "Which one fits: a new commit that undoes it, or a step back?",
+            "Each of these has to be undone. Which way is the right one?",
           groups: ["Revert", "Reset"],
           items: [
             {
               text: "A wrong price went live yesterday, and three people have pulled since",
               group: 0,
-              why: "They all have the commit. A new one on top reaches them with their next pull",
+              why: "Those three have the commit already. A new commit on top reaches them with their next pull",
             },
             {
-              text: "You made a commit a minute ago, only on your laptop, and it was a silly experiment",
+              text: "A minute ago you committed an experiment that didn't work, only on your laptop",
               group: 1,
-              why: "Nobody has it. You can act like it never was there",
+              why: "Nobody else has this commit, so it can disappear without causing anybody trouble",
             },
             {
-              text: "Three commits of yours on the server's `main` broke the menu, and nobody has said a word",
+              text: "Three commits of yours on the server's `main` broke the menu, but nobody has complained yet",
               group: 0,
-              why: "That nobody says a word doesn't mean nobody has them. What's on a shared branch belongs to everyone",
+              why: "Others may have pulled them without saying so. On a branch you share, act as if everybody has the commits",
             },
             {
-              text: "A commit from last month broke the search, and there are forty on top of it",
+              text: "A commit from last month broke the search, and there are forty good commits after it",
               group: 0,
-              why: "A step back would take the other forty along. The opposite of one commit leaves them alone",
+              why: "Going back to before it would remove the forty good ones too. The opposite of one commit leaves them alone",
             },
             {
-              text: "You merged `main` into your branch by accident. That made a merge commit, and you didn't push it",
+              text: "You merged `main` into your branch by accident, and you haven't pushed the merge commit",
               group: 1,
-              why: "The merge is only in your own copy, and it's the last thing you did",
+              why: "The merge commit is only in your own copy, and nothing comes after it",
             },
           ],
-          hint: "Could somebody else have this commit? And is there something on top of it that should stay?",
+          hint: "Could somebody else have this commit? And are there commits after it that have to stay?",
         },
         {
           kind: "write",
-          title: "It never happened",
+          title: "Remove two commits nobody else has",
           prompt:
-            "You tried something in the last two commits, and it's no good. Nobody has them. Get your `main` back to where the server is, as if you never did it",
+            "You tried something in your last two commits, and you don't want to keep it. You haven't pushed them, so nobody else has them. Get your `main` and your folder back to where the server is, without the two commits in the log",
           lang: "git",
           setup: `${TEAM}
 echo "tea 5 or maybe 6" > menu.txt
@@ -669,7 +668,7 @@ git commit -am "Try new hours"`,
           solution: "git reset --hard HEAD~2",
           goal: [
             {
-              say: "The log of `main` still has your two tries",
+              say: "The log of `main` still has your two commits",
               ok: (repo) => !repo.has("main", repo.start.at()?.id),
             },
             {
@@ -677,45 +676,46 @@ git commit -am "Try new hours"`,
               ok: (repo) => repo.at("main")?.id === repo.server.at("main")?.id,
             },
             {
-              say: "`main` is right, but your folder still has the files of your tries",
+              say: "`main` is right, but your folder still has the files from the two commits",
               ok: (repo) => repo.clean,
             },
             {
-              say: "Something changed on the server, and that wasn't needed",
+              say: "Something changed on the server, but it had to stay the way it was",
               ok: (repo) =>
                 repo.server.at("main")?.id === repo.start.at("origin/main")?.id,
             },
           ],
           hints: [
-            "Only you have these commits, so this time you may take a step back",
-            "How many commits back is the server? Or give Git the name of the place you want to go to",
-            "git reset --hard HEAD~2, or git reset --hard origin/main",
+            "Only you have these commits, so this time they may really disappear",
+            "How many commits back is the server? You can count them, or use the name for where the server is",
+            "Type git reset --hard HEAD~2, or git reset --hard origin/main",
           ],
         },
         {
           kind: "quiz",
-          title: "What does it cost",
+          title: "What a hard reset does to your changes",
           question:
-            "You've been changing the menu for two hours, without a commit. The commit before that was wrong, so you type `git reset --hard HEAD~1`. What happens to those two hours?",
+            "You've been changing the menu for two hours, without a commit. Then you see that your last commit was wrong, and you type `git reset --hard HEAD~1`. What happens to those two hours of work?",
           options: [
-            "They stay in the folder, because a reset is about commits",
-            "Git asks first, because they'd be lost",
-            "They're gone, and there's no copy to get back",
+            "It stays in your folder, because a reset only changes commits",
+            "Git asks first, because the work would be lost",
+            "It's gone, and there's no copy to get back",
           ],
           answer: 2,
-          why: "`--hard` puts the old files over yours and asks nothing. A commit you step back over can still be found, and there's a lesson about that. What was never in one can't. Without `--hard`, a reset takes back the commit and leaves the files in your folder alone",
+          why: "`--hard` writes the older files over yours, and it doesn't ask. The two hours were never in a commit, so Git has no copy. The commit you removed can still be found, and a later lesson shows how. Without `--hard`, a reset also removes the commit from your branch, but it leaves the files in your folder alone",
         },
       ],
     },
     {
       slug: "fix-the-last-one",
-      title: "Fix the last one",
-      summary: "An amended commit is a new commit in the same place",
+      title: "Replace your last commit",
+      summary: "Add what you forgot, as long as nobody else has the commit",
       blocks: [
         {
           kind: "read",
-          title: "One jar in the place of another",
-          body: "You made a commit, and a file is missing. Put it on the tray and type `git commit --amend`. It looks like the commit changed, but commits never change. Git made a new one, with a new name, and your branch leads to that one now. The old one is left behind. So do this only while nobody else has it. `--no-edit` keeps the note.",
+          title:
+            "git commit --amend puts a new commit in place of the last one",
+          body: "You made a commit, and then you see that a file is missing. You can still replace that commit. Stage the file, and type `git commit --amend`. Git makes a new commit with everything from the last one, plus what you staged. `--no-edit` keeps the note.\n\nIt looks like the old commit changed, but a commit never changes. The new one has a name of its own, and your branch points to it now. The old one is left without a branch. So only do this while nobody else has the old commit.\n\nIn the code, map.txt was missing. The drawing shows the result: the new commit is on `main`, and the old one with the same note is dashed.",
           setup: `${TEAM}
 echo "Jalan Melati 12" > address.txt
 echo "find us at the market" > map.txt
@@ -731,9 +731,9 @@ git commit --amend --no-edit`,
         },
         {
           kind: "write",
-          title: "Forgot a file",
+          title: "Add a forgotten file to your last commit",
           prompt:
-            "You just committed the page about jobs, but not the list of pages, and without it nobody finds jobs.txt. The two belong together. Get both in one commit, right after Add the opening hours",
+            "You just committed jobs.txt, the page about jobs. You forgot pages.txt, the list of pages, and without it nobody finds the new page. Get both files in one commit, right after the commit `Add the opening hours`. You haven't pushed anything yet",
           lang: "git",
           setup: `${TEAM}
 echo "menu, hours, jobs" > pages.txt
@@ -752,7 +752,7 @@ git commit --amend --no-edit`,
               ok: (repo) => "jobs.txt" in (repo.at()?.files ?? {}),
             },
             {
-              say: "There are two commits now, and it should be one. `git reset HEAD~1` takes back the last one and leaves your files alone",
+              say: "The two files are in two different commits now, and they should be in one. Press Start over",
               ok: (repo) =>
                 repo.at()?.parents[0] === repo.start.at()?.parents[0],
             },
@@ -764,7 +764,7 @@ git commit --amend --no-edit`,
                   .join() === "hours.txt,jobs.txt,menu.txt,pages.txt",
             },
             {
-              say: "The commit without the list is on the server now, so others may have it. Press Start over",
+              say: "The commit without pages.txt is on the server now, so others may have it. Press Start over",
               ok: (repo) =>
                 repo.server.at("main")?.id ===
                   repo.start.server.at("main")?.id ||
@@ -772,16 +772,16 @@ git commit --amend --no-edit`,
             },
           ],
           hints: [
-            "You don't need a second commit. The last one may be replaced, because nobody has it",
-            "The missing file goes on the tray first, like for any commit",
-            "git add pages.txt, then git commit --amend --no-edit",
+            "Nobody else has your last commit yet. So you can replace it, and you don't need a second one",
+            "The forgotten file has to be in the staging area first, like for any commit",
+            "Type git add pages.txt, and then git commit --amend --no-edit",
           ],
         },
         {
           kind: "write",
-          title: "On the wrong branch",
+          title: "Move a commit to its own branch",
           prompt:
-            "You made a commit about the terrace, and then you see it: you're on `main`. It should be on a branch of its own called `terrace`, and `main` should be where the server is. Nobody has the commit yet",
+            "You committed a page about the terrace, and then you see that you're on `main`. The commit should be on a new branch called `terrace`, and `main` should be back where the server is. Nobody else has the commit yet",
           lang: "git",
           setup: `${TEAM}
 echo "Terrace is open" > terrace.txt
@@ -795,7 +795,7 @@ git reset --hard HEAD~1`,
               ok: (repo) => repo.branches.includes("terrace"),
             },
             {
-              say: "The branch `terrace` doesn't have your work. Press Start over, and give the commit its new name before you move `main`",
+              say: "The branch `terrace` doesn't have your commit about the terrace. Press Start over",
               ok: (repo) => "terrace.txt" in (repo.at("terrace")?.files ?? {}),
             },
             {
@@ -809,44 +809,45 @@ git reset --hard HEAD~1`,
                 repo.server.at("main")?.id === repo.start.server.at("main")?.id,
             },
             {
-              say: "`main` is right, but terrace.txt is still in its folder. It's safe on the branch, so it can go here",
+              say: "`main` is right, but terrace.txt is still in your folder while you're on `main`. It's safe on the branch `terrace`",
               ok: (repo) =>
                 repo.clean &&
                 (repo.branch !== "main" || !("terrace.txt" in repo.folder)),
             },
           ],
           hints: [
-            "A branch is only a name on a commit. Which name is missing, and which one is in the wrong place?",
-            "First give the commit its new name, so it doesn't get lost. Then move main back",
-            "git branch terrace, and then git reset --hard HEAD~1 while you're on main",
+            "A branch is only a name that points to a commit. Which name doesn't exist yet, and which one points to the wrong commit?",
+            "First make the new branch where you are now, so a name still leads to the commit. After that, move main back",
+            "Type git branch terrace. Then, while you're on main, type git reset --hard HEAD~1",
           ],
         },
         {
           kind: "quiz",
-          title: "The push is refused",
+          title: "Why the push is refused after an amend",
           question:
-            "You pushed a commit, amended it, and push again. Git refuses. Why?",
+            "You pushed a commit on `summer-hours`. After that you amended it, and now you push again. Git refuses. Why?",
           setup: `${AMENDED}`,
           see: ["graph", "server"],
           options: [
-            "The server has the old commit, and yours is another one now",
+            "The server has the old commit, and yours is a different one now",
             "Somebody else pushed to that branch in the meantime",
-            "A commit that was amended can't be pushed anymore",
+            "A commit can't be pushed anymore after you amend it",
           ],
           answer: 0,
-          why: "To the server it looks like two people who both went on from the same place. It won't throw the old commit away on its own. Git's hint says to pull, but here that would join the old version with the new one. What to do instead has a lesson of its own, because it can cost somebody their work",
+          why: "The amend made a new commit, so your branch no longer has the one on the server. To the server that looks like two people who both made a commit after the same one, and it won't drop the old one by itself. Git suggests a pull, but that would join the old version with the new one. The lesson about force push shows what to do instead",
         },
       ],
     },
     {
       slug: "move-your-line",
-      title: "Move your line",
-      summary: "A rebase copies your commits onto a new start",
+      title: "Move your commits with a rebase",
+      summary:
+        "Put your branch after the newest commit of main, in one straight line",
       blocks: [
         {
           kind: "read",
-          title: "Copies on a new start",
-          body: "While you worked on a branch, `main` went on. A merge ties the two lines together. A rebase copies your commits onto the end of `main`, one by one, as if you had started today. The log stays one line. The copies are new commits, so move only what nobody else has. Stuck halfway? `git rebase --abort` puts it all back.",
+          title: "A rebase copies your commits to a new place",
+          body: "While you worked on a branch, `main` got new commits. A merge joins the two with a merge commit. A rebase makes a copy of each of your commits instead, and puts the copies after the newest commit of `main`. So the log is one straight line, as if you had started your branch today.\n\nThe copies are new commits. Your branch points to them, and the old ones are left without a name. So only rebase commits nobody else has. If you get stuck halfway, `git rebase --abort` puts everything back.\n\nIn the drawing with the jars, A and B are your commits, and A' and B' are the copies. The list of commits shows the result for `cakes`: the old commits are dashed.",
           figure: "redo-on-top",
           setup: `${CAKES}
 git rebase main`,
@@ -858,9 +859,9 @@ git rebase main`,
         },
         {
           kind: "write",
-          title: "As if you started today",
+          title: "Rebase your branch onto main",
           prompt:
-            "Your branch `cakes` started before the new opening hours. Put your two commits after them, in one straight line, without a merge. `main` stays where it is",
+            "You started your branch `cakes` before `main` got the new opening hours. Put your two commits after the newest commit of `main`, in one straight line without a merge commit. `main` itself has to stay where it is",
           lang: "git",
           setup: CAKES,
           solution: "git rebase main",
@@ -874,12 +875,12 @@ git rebase main`,
               ok: (repo) => repo.has("cakes", repo.start.at("main")?.id),
             },
             {
-              say: "There's a merge on `cakes`, and it should be a straight line",
+              say: "There's a merge commit on `cakes`, but the log should be a straight line",
               ok: (repo) =>
                 repo.log("cakes").every((c) => c.parents.length < 2),
             },
             {
-              say: "Some of your work on the cakes is missing",
+              say: "Some of your work on the page about cakes is missing",
               ok: (repo) =>
                 /carrot[\s\S]*pie/.test(
                   repo.at("cakes")?.files["cakes.txt"] ?? ""
@@ -892,16 +893,16 @@ git rebase main`,
             },
           ],
           hints: [
-            "Which branch should move, and are you on it? The other name is where it goes",
-            "In the drawing: the two commits of cakes have to end up above the newest one of main",
+            "Which branch has to move, and are you on it? The name after the command is where it goes",
+            "In the drawing, the two commits of cakes should end up above the newest commit of main",
             "You're on cakes already. Type git rebase main",
           ],
         },
         {
           kind: "write",
-          title: "It stops halfway",
+          title: "Solve a conflict during a rebase",
           prompt:
-            "Move your branch `prices` onto `main`. Both changed the price of tea, so Git stops and asks. Tea costs 7, and the hours of `main` stay. This time the part under HEAD is `main`, because your commit is put on top of that. It should end up in one straight line",
+            "Rebase your branch `prices` onto `main`. Both changed the price of tea, so Git stops with a conflict. Tea has to cost 7, and the new hours of `main` stay. This time the part under HEAD is from `main`, because Git puts your commit on top of it. The log has to be one straight line",
           lang: "git",
           setup: `${TEAM}
 git switch -c prices
@@ -929,12 +930,12 @@ git add menu.txt
 git rebase --continue`,
           goal: [
             {
-              say: "`prices` hasn't moved onto `main` yet",
+              say: "`prices` isn't after the newest commit of `main` yet",
               ok: (repo) =>
                 repo.busy || repo.has("prices", repo.start.at("main")?.id),
             },
             {
-              say: "There are still lines with arrows or ======= in the menu",
+              say: "There are still marker lines in the menu, with <<<<<<<, ======= or >>>>>>>",
               ok: (repo) =>
                 !/^(?:<<<<<<<|=======|>>>>>>>)/m.test(
                   repo.folder["menu.txt"] ?? ""
@@ -955,7 +956,7 @@ git rebase --continue`,
               ok: (repo) => !repo.busy,
             },
             {
-              say: "The commit on `prices` has another menu than your folder. Stage the menu, and `git commit --amend` puts it in there",
+              say: "The menu in the commit on `prices` isn't the same as the one in your folder",
               ok: (repo) =>
                 (repo.at("prices")?.files["menu.txt"] ?? "")
                   .split("\n")
@@ -972,7 +973,7 @@ git rebase --continue`,
                 ),
             },
             {
-              say: "It should be a straight line: your one commit, right on top of `main`",
+              say: "The log should be a straight line: your one commit, right after the newest one of `main`",
               ok: (repo) =>
                 repo.at("prices")?.parents.join() === repo.start.at("main")?.id,
             },
@@ -982,35 +983,35 @@ git rebase --continue`,
             },
           ],
           hints: [
-            "A rebase puts your commit down again, and here it doesn't fit. Solving that is the same as in a merge",
-            "Fix menu.txt under Files and stage it. git status says how to go on, and it isn't git commit",
-            "git rebase main, fix the menu, git add menu.txt, git rebase --continue",
+            "The rebase makes your commit again, and here it changes the same line as main. You solve the conflict in the file the same way as in a merge",
+            "Fix menu.txt under Files and stage it. Then git status tells you how to go on, and this time that isn't git commit",
+            "Type git rebase main and fix the menu. Then type git add menu.txt and git rebase --continue",
           ],
         },
         {
           kind: "quiz",
-          title: "Budi is on it too",
+          title: "When a teammate has the old commits",
           question:
-            "You and Budi both work on the branch `cakes`, and both have its commits. You rebase it and put your version on the server by force. Then Budi types `git pull --no-rebase`. What does he get?",
+            "You and Budi both work on the branch `cakes`, and both of you have its commits. You rebase the branch, and replace the one on the server with yours. Then Budi types `git pull --no-rebase`. What does he get?",
           options: [
             "Nothing new, because Git sees that it's the same work",
-            "The new commits in the place of his old ones",
-            "The copies next to his old ones, so all the work is in there twice",
+            "The new commits, in place of his old ones",
+            "The new commits next to his old ones, so all the work is in there twice",
           ],
           answer: 2,
-          why: "To Git the copies are other commits. So the pull joins two lines with the same work in them. Everything is in the log twice, and that can bring strange conflicts. That's why you leave alone what others have. If it has to happen, tell them first",
+          why: "For Git the copies are different commits, even when the lines in them are the same. So the pull merges your copies with Budi's old commits, and the log has everything twice. That can also cause strange conflicts. So don't rebase commits that others have. If you really have to, tell them first",
         },
       ],
     },
     {
       slug: "push-over",
-      title: "Don't push over others",
-      summary: "A force push throws away what's on the server",
+      title: "Push without removing the work of others",
+      summary: "What a force push does, and how to check first",
       blocks: [
         {
           kind: "read",
-          title: "The push that throws away",
-          body: "After an amend or a rebase, a normal push is refused. `git push --force` puts yours there and throws away whatever others pushed. `--force-with-lease` first looks if the server is still where your last fetch saw it. If not, it says stale info and stops, and you know somebody was there. Use only that one, and only on a branch that's yours alone.",
+          title: "A force push replaces the branch on the server",
+          body: "After an amend or a rebase, the server refuses a normal push, because it has a commit that your branch no longer has. `git push --force` replaces the branch on the server with yours anyway. If somebody else pushed to it in the meantime, their commits are gone from the server too.\n\n`git push --force-with-lease` checks that first. It only goes on when the server is still where your last fetch saw it. Always use this one, and only on a branch where nobody else works.\n\nIn the code, Budi pushed to `summer-hours` after your last fetch. So Git answers with `rejected` and `stale info`, which means that what you know about the server is old. Nothing on the server changed.",
           setup: `${REVIEWED}
 ${budi(`git fetch
 git switch summer-hours
@@ -1027,9 +1028,9 @@ git commit -a --amend -m "Even longer hours in summer"`,
         },
         {
           kind: "write",
-          title: "Your own branch",
+          title: "Replace a commit on your own branch",
           prompt:
-            "You amended a commit on `summer-hours` that was on the server already. Nobody else works on this branch, so here you may replace it. Get the new version there, with the push that looks first",
+            "You amended a commit on `summer-hours` that was already on the server. Nobody else works on this branch, so you may replace it there. Get the new version on the server, with the push that checks first",
           lang: "git",
           setup: AMENDED,
           see: ["graph", "server"],
@@ -1048,15 +1049,15 @@ git commit -a --amend -m "Even longer hours in summer"`,
           ],
           hints: [
             "A normal push is refused, because the server would lose the old commit. Here that's what you want",
-            "The step before this one has two ways to do it. Take the one that looks first, and make it a habit",
-            "git push --force-with-lease",
+            "The reading step has two pushes that replace the branch. Take the one that checks where the server is",
+            "Type git push --force-with-lease",
           ],
         },
         {
           kind: "write",
-          title: "Somebody was there",
+          title: "Push when somebody else used your branch",
           prompt:
-            "You amended your commit on `summer-hours`: open until 8, not 7. You think you're alone on that branch, but you aren't. Try `git push --force-with-lease` and see. Then get your new hours on the server, with everything the other one did still there",
+            "You amended your commit on `summer-hours`, so the café is open until 8 and not until 7. You think nobody else uses this branch, but somebody does. Type `git push --force-with-lease` and read the answer. Then get your new hours on the server, and keep everything the other person did there",
           lang: "git",
           setup: `${REVIEWED}
 ${budi(`git fetch
@@ -1078,7 +1079,7 @@ git commit -am "Even longer hours in summer"
 git push`,
           goal: [
             {
-              say: "Budi's commit is gone from the server, and you did that. Press Start over",
+              say: "Budi's commit is gone from the server. Press Start over",
               ok: (repo) =>
                 repo.server.has(
                   "summer-hours",
@@ -1086,14 +1087,14 @@ git push`,
                 ),
             },
             {
-              say: "The server still says you close at 7 in summer",
+              say: "On the server, the summer hours still end at 7",
               ok: (repo) =>
                 /^open 7 to 8\s*$/m.test(
                   repo.server.at("summer-hours")?.files["hours.txt"] ?? ""
                 ),
             },
             {
-              say: "hours.txt on the server should have your new hours and Budi's Sunday, each of them once, and nothing else",
+              say: "hours.txt on the server should have your new hours and Budi's line about Sunday, each of them once, and nothing else",
               ok: (repo) =>
                 (repo.server.at("summer-hours")?.files["hours.txt"] ?? "")
                   .split("\n")
@@ -1104,29 +1105,29 @@ git push`,
             },
           ],
           hints: [
-            "stale info means that the server moved since you looked. So fetch first, and see in the drawing who was there",
-            "The easiest way: make your branch the same as origin/summer-hours, and make your small change again on top of that. Then a normal push is enough",
-            "git fetch, git reset --hard origin/summer-hours, change hours.txt, git commit -am with a note, git push",
+            "stale info means that the server moved after your last fetch. So fetch now, and look in the drawing whose commit is there",
+            "The easiest way is to put your branch where origin/summer-hours is, and then make your small change again after that. A normal push is enough then",
+            "Type git fetch and git reset --hard origin/summer-hours. Change hours.txt, and then type git commit -am with a note, and git push",
           ],
         },
         {
           kind: "quiz",
-          title: "Where's my page",
+          title: "What a force push removes",
           question:
-            "Budi pushed a page about jobs to `main`. A minute later you type `git push --force`, because a normal push was refused. What's true now?",
+            "Budi pushed a page about jobs to `main`. A minute later your own push is refused, so you type `git push --force`. Where is Budi's page now?",
           options: [
-            "The server has both, because a push only adds commits",
-            "The server doesn't have the page anymore, and Budi still has it on his laptop",
-            "The page is gone everywhere, also on Budi's laptop",
+            "On the server next to your work, because a push only adds commits",
+            "Not on the server anymore, only on Budi's laptop",
+            "Nowhere, because it's gone from Budi's laptop too",
           ],
           answer: 1,
-          why: "A force push changes only the server. Budi's copy still has the commit, so he can bring it back. But tell him now: with `git pull --rebase`, Git would think it was thrown away on purpose and drop it from his branch too. The refused push wasn't the problem. It was the warning",
+          why: "A force push only changes the server, so Budi still has his commit and can bring it back. Tell him right away. If he types `git pull --rebase`, Git thinks the commit was removed on purpose, and drops it from his branch too. Your push was refused because the server had a commit you didn't have, so that was the moment to pull first",
         },
         {
           kind: "write",
-          title: "Put it back",
+          title: "Bring back a commit that was removed",
           prompt:
-            "Sari pushed to `main` by force this morning, and Budi's address is gone from the server. You pulled yesterday, so your copy still has it. Make sure the server has the work of both, and don't throw anything away yourself",
+            "This morning Sari pushed to `main` with `--force`, and now Budi's commit with the address is gone from the server. You pulled yesterday, so your copy still has it. Make sure the server has the work of both, and don't remove anything yourself",
           lang: "git",
           setup: `${TEAM}
 cd ..
@@ -1153,7 +1154,7 @@ cd ../budi
 git pull`,
           goal: [
             {
-              say: "The address still isn't on the server. If it's gone from your own `main` too, press Start over and join the two with a merge",
+              say: "The address still isn't on the server. If it's gone from your own `main` too, press Start over",
               ok: (repo) =>
                 "address.txt" in (repo.server.at("main")?.files ?? {}),
             },
@@ -1162,19 +1163,19 @@ git pull`,
               ok: (repo) => "jobs.txt" in (repo.server.at("main")?.files ?? {}),
             },
             {
-              say: "Sari or Budi can't pull, because their history and the server's don't fit together. Press Start over and join the two with a merge, not a rebase",
+              say: "Sari or Budi can't pull anymore, because the server no longer has all the commits they have. Press Start over",
               ok: (repo) => repo.next.worked,
             },
           ],
           hints: [
-            "Your main has the address, the server has Sari's page. It's two lines that both went on, and you know what to do with those",
-            "Join the two in your own copy first. After that, a normal push is enough",
-            "git pull --no-rebase, then git push",
+            "Your main has the address, and the server has Sari's page. Both commits come after the same one, and you've joined commits like that before",
+            "Join them in your own copy first, and keep both commits as they are. After that a normal push is enough",
+            "Type git pull --no-rebase, and then git push",
           ],
         },
         {
           kind: "essay",
-          title: "It always works",
+          title: "Answer a colleague who always uses --force",
           question:
             "A colleague tells you: when Git refuses my push, I just add --force. It always works. What do you tell them, and what should they do instead?",
           points: [
@@ -1182,19 +1183,19 @@ git pull`,
             "Get the others' commits first, join them with their own, and then push normally",
           ],
           sample:
-            "It works in the sense that Git stops complaining. But Git refused for a reason: the server has commits that you don't have, most likely from somebody else. With --force your version takes its place, and that person's commits aren't on the server anymore. Get their work first with git pull, join it with yours, and then a normal push goes through. Only on a branch that's yours alone, after an amend or a rebase, it's fine. And even then use --force-with-lease, because that one looks if the server is still where you last saw it.",
+            "It works in the sense that Git stops refusing. But Git refused for a reason: the server has commits that you don't have, most likely from somebody else. With --force your version replaces the one on the server, and that person's commits aren't there anymore. Get their work first with git pull and join it with yours. Then a normal push goes through. A push like that is only fine on a branch where nobody else works, after an amend or a rebase. And even then use --force-with-lease, because that one checks if the server is still where you last saw it.",
         },
       ],
     },
     {
       slug: "hard-to-lose",
-      title: "Commits are hard to lose",
-      summary: "The reflog remembers where you were",
+      title: "Find lost commits with the reflog",
+      summary: "Get back a deleted branch, or go back after a wrong reset",
       blocks: [
         {
           kind: "read",
-          title: "Jars without a label",
-          body: "You removed a branch, or a reset went too far. The commits stay for about a month, only no name leads to them. `git reflog` is a diary of where you've been, newest first. Each line starts with the short name of a commit. `git branch catering` with that name behind it brings it back. The diary only knows commits, and only yours.",
+          title: "The reflog lists every commit you've been on",
+          body: "When you delete a branch, or a reset goes too far, the commits aren't deleted right away. Git keeps them for about a month. No branch leads to them, so `git log` doesn't show them.\n\n`git reflog` lists every commit you've been on in this copy, the newest first. Each line starts with the short name of a commit and ends with what you did there. With that name you can make the branch again: `git branch catering`, and the name behind it.\n\nIn the first drawing, the open book is the reflog. In the code, the line with `commit: Add a page about catering` is the lost one, `992e12f`. Changes you never committed aren't in the reflog.",
           figure: "diary",
           setup: `${TEAM}
 git switch -c catering
@@ -1208,9 +1209,9 @@ git branch -D catering`,
         },
         {
           kind: "write",
-          title: "The wrong branch",
+          title: "Bring back a deleted branch",
           prompt:
-            "You cleaned up your branches and removed `catering`. That was two days of work! Bring the branch back, with everything that was in it",
+            "You cleaned up your branches and deleted `catering` by accident, with two days of work in it. Bring the branch back, with everything that was in it",
           lang: "git",
           setup: `${TEAM}
 git switch -c catering
@@ -1230,7 +1231,7 @@ git branch catering HEAD@{2}`,
               ok: (repo) => repo.branches.includes("catering"),
             },
             {
-              say: "The branch is there, but on the wrong commit. Remove it, and this time put the short name of the right commit behind it",
+              say: "The branch `catering` is there, but it points to the wrong commit",
               ok: (repo) =>
                 /from 20 people/.test(
                   repo.at("catering")?.files["catering.txt"] ?? ""
@@ -1247,16 +1248,16 @@ git branch catering HEAD@{2}`,
             },
           ],
           hints: [
-            "The commits are still there, dashed in the drawing. You only need the name of the last one",
-            "In the diary, find the line where you finished the page. The short name in front is the commit",
-            "git reflog, and then git branch catering with the short name of Finish the page about catering",
+            "The commits still exist, and in the drawing they're dashed. You need the short name of the newest one",
+            "In the reflog, find the line where you finished the page about catering. It starts with the name of that commit",
+            "Type git reflog, and then git branch catering with the short name of Finish the page about catering",
           ],
         },
         {
           kind: "write",
-          title: "Too many steps back",
+          title: "Go back after a reset that went too far",
           prompt:
-            "You only wanted to take back your last commit, the one with one price for everything. But you took back three. The other two, about the address and the jobs, were good. Get `main` back to where only the bad one is missing",
+            "Your last commit put one price for everything in the menu, and you wanted to remove only that one. But your reset removed three commits. The other two, with the address and the page about jobs, were good. Get `main` back to where it has those two, but not the bad one",
           lang: "git",
           setup: `${TEAM}
 echo "Jalan Melati 12" > address.txt
@@ -1272,18 +1273,18 @@ git reset --hard HEAD~3`,
 git reset --hard HEAD@{2}`,
           goal: [
             {
-              say: "`main` doesn't have the pages about the address and the jobs yet",
+              say: "`main` doesn't have the address and the page about jobs yet",
               ok: (repo) =>
                 "address.txt" in (repo.at("main")?.files ?? {}) &&
                 "jobs.txt" in (repo.at("main")?.files ?? {}),
             },
             {
-              say: "The menu with one price for everything is back too",
+              say: "The commit with one price for everything is back too",
               ok: (repo) =>
                 !/everything/.test(repo.at("main")?.files["menu.txt"] ?? ""),
             },
             {
-              say: "`main` is right, but your folder has other files",
+              say: "`main` is right, but the files in your folder are different",
               ok: (repo) => repo.clean,
             },
             {
@@ -1293,75 +1294,76 @@ git reset --hard HEAD@{2}`,
             },
           ],
           hints: [
-            "Every place you've been is in the diary, also the one between the good commits and the bad one",
-            "Which line says that you just added the page about jobs? That's where main has to be, and git reset takes a short name too",
-            "git reset --hard with the short name in front of Add a page about jobs",
+            "The reflog has every commit you've been on, including the last good one from before the bad one",
+            "Which line says that you committed the page about jobs? main has to be there, and git reset takes a short name too",
+            "Type git reset --hard with the short name in front of Add a page about jobs",
           ],
         },
         {
           kind: "quiz",
-          title: "Before the rebase",
+          title: "Find the line from before the rebase",
           question:
-            "You rebased `cakes`, and the result is a mess. You want everything back the way it was right before. `HEAD@{4}` and the like are names for a commit too. Which one do you go back to?",
+            "You rebased `cakes`, and something went wrong. You want the branch back the way it was right before the rebase. Names like `HEAD@{4}` in the reflog work as the name of a commit too. Which one do you go back to?",
           setup: `${CAKES}
 git rebase main`,
           code: { lang: "git", run: true, src: "git reflog" },
           options: ["To HEAD@{0}", "To HEAD@{3}", "To HEAD@{4}"],
           answer: 2,
-          why: "Read it from the bottom up, like a diary. The rebase starts at HEAD@{3}, and that's already on `main`. The line below it is the last place before it: you had just gone back to your branch. `git reset --hard HEAD@{4}` and it's as if nothing happened",
+          why: "The newest line is at the top. `HEAD@{3}` says `rebase (start)`, and there you're already on the commit of `main`. The line below it, `HEAD@{4}`, is from right before: you had just switched to `cakes`, and it still had your old commits. `git reset --hard HEAD@{4}` puts the branch back there. `HEAD@{0}` is where you are now, after the rebase",
         },
         {
           kind: "sort",
-          title: "Is it in the diary",
-          question: "Something is gone. Can the reflog on your laptop help?",
+          title: "When the reflog can help",
+          question:
+            "In each of these cases something is gone. Can the reflog on your laptop help you get it back?",
           groups: ["It can help", "It can't"],
           items: [
             {
-              text: "You amended a commit and want its old version back",
+              text: "You amended a commit, and you want the old version back",
               group: 0,
-              why: "The old commit is only without a name. The line before the amend leads to it",
+              why: "The old commit still exists, only without a branch. The line from before the amend has its name",
             },
             {
-              text: "You typed `git reset --hard` with an hour of changes you never committed",
+              text: "You typed `git reset --hard` and lost an hour of changes you never committed",
               group: 1,
-              why: "The diary is about commits, and that hour never was in one",
+              why: "The list only has commits, and these changes were never in one",
             },
             {
-              text: "Your laptop was stolen, and you cloned the project on a new one",
+              text: "Your laptop was stolen with commits you never pushed, and you cloned the project on a new one",
               group: 1,
-              why: "A clone gets the commits of the server, and starts with an empty diary of its own",
+              why: "A clone gets the commits from the server, and starts its own list. What was only on the old laptop is on neither",
             },
             {
-              text: "A rebase went wrong, and you solved every conflict the wrong way around",
+              text: "A rebase went wrong, because you kept the wrong lines in every conflict",
               group: 0,
-              why: "The commits from before the rebase are all still there",
+              why: "A rebase makes copies, so your commits from before it still exist",
             },
             {
-              text: "You made a commit while you weren't on any branch, and went back to `main`",
+              text: "You made a commit while you weren't on any branch, and then switched to `main`",
               group: 0,
-              why: "It was in a commit, so the place where you were is written down",
+              why: "You were on that commit for a moment, so there's a line with its name",
             },
           ],
-          hint: "Was it in a commit, and in this copy of the project?",
+          hint: "Was it ever in a commit, and was that in this copy of the project?",
         },
       ],
     },
     {
       slug: "checkpoint-intermediate",
-      title: "The bad release",
-      summary: "Undo it, and keep a teammate's work whole",
+      title: "Undo the wrong prices",
+      summary: "Fix the site while your teammate has the same commits",
       checkpoint: true,
       blocks: [
         {
           kind: "read",
-          title: "Saturday morning",
-          body: "Budi pushed three commits to `main` last night: new prices, the terrace and the address. This morning tea costs 50 on the site, and customers walk away. Budi is on a train, with one more commit on his laptop that he hasn't pushed yet. You have everything that's on the server. The owner wants the old prices back, now.",
+          title: "What went wrong last night",
+          body: "Last night Budi pushed three commits to `main`: new prices, the terrace and the address. The prices are wrong. This morning tea costs 50 on the site, and customers walk away. The owner wants the old prices back right now.\n\nBudi is on a train. He has one more commit on his laptop that he hasn't pushed yet. You have everything that's on the server.\n\nIn this checkpoint you undo the wrong prices without breaking Budi's copy. After that you prepare a new price that he can read first, and bring back a branch you deleted by accident. At the end you explain to the owner what you did.",
         },
         {
           kind: "write",
-          title: "The old prices, now",
+          title: "Get the old prices back on the server",
           prompt:
-            "Take back only the new prices, on the server. The terrace and the address are fine. Budi will pull on the train, with that commit of his own, and has to end up with the old prices too",
+            "Undo only the commit with the new prices, on the server too. The terrace and the address have to stay. Budi will pull on the train while he still has a commit of his own, and after that he should have the old prices too",
           lang: "git",
           setup: SATURDAY,
           see: ["graph", "server"],
@@ -1388,7 +1390,7 @@ git pull --no-rebase`,
                 "address.txt" in (repo.server.at("main")?.files ?? {}),
             },
             {
-              say: "Commits that Budi has are gone from the server. When he pulls and pushes, the wrong prices are back",
+              say: "Commits that Budi has are gone from the server. When he pulls and pushes, the wrong prices come back",
               ok: (repo) => repo.server.has("main", repo.start.at()?.id),
             },
             {
@@ -1401,16 +1403,16 @@ git pull --no-rebase`,
             },
           ],
           hints: [
-            "Others have these commits, and there are good ones on top",
-            "Make the opposite of one commit, and bring that to the server",
-            "git revert with the short name of New prices for the summer, then git push",
+            "Budi has these commits too, and there are two good ones after the wrong one",
+            "Make a commit that does the opposite of the wrong one, and send it to the server",
+            "Type git revert with the short name of New prices for the summer, and then git push",
           ],
         },
         {
           kind: "write",
-          title: "This time with a look",
+          title: "Prepare a new price for Budi to read",
           prompt:
-            "The prices should go up a little after all: tea costs 6. This time Budi reads it before customers do. Put it on a branch called `prices`, get that on the server, and leave `main` alone",
+            "One price should go up after all: tea has to cost 6. This time Budi reads the change before customers see it. Put it in a commit on a new branch called `prices`, get that branch on the server, and leave `main` the way it is",
           lang: "git",
           setup: `${SATURDAY}
 git revert --no-edit HEAD~2
@@ -1427,7 +1429,7 @@ git commit -am "Tea costs 6"
 git push -u origin prices`,
           goal: [
             {
-              say: "The price is on `main` of the server, and nobody has read it. Press Start over",
+              say: "The new price is on `main` of the server already, before Budi could read it. Press Start over",
               ok: (repo) =>
                 repo.server.at("main")?.id === repo.start.server.at("main")?.id,
             },
@@ -1443,7 +1445,7 @@ git push -u origin prices`,
                 ),
             },
             {
-              say: "Something else changed too, and only the price of tea had to",
+              say: "Something else changed too, but only the price of tea had to",
               ok: (repo) =>
                 (repo.server.at("prices")?.files["menu.txt"] ?? "")
                   .split("\n")
@@ -1456,21 +1458,21 @@ git push -u origin prices`,
                   .join() === "address.txt,hours.txt,menu.txt,terrace.txt",
             },
             {
-              say: "Your own `main` has the new price too. The branch has the commit already, so take `main` back to where the server is",
+              say: "Your own `main` has the new price too, but it should be where the server is",
               ok: (repo) => repo.at("main")?.id === repo.start.at("main")?.id,
             },
           ],
           hints: [
-            "What comes first, the branch or the commit?",
-            "The first push of a new branch says where it goes",
-            "git switch -c prices, change the menu, commit, git push -u origin prices",
+            "What has to come first, the branch or the commit?",
+            "The first push of a new branch has to say where the branch goes",
+            "Type git switch -c prices, change the menu and commit. Then type git push -u origin prices",
           ],
         },
         {
           kind: "write",
-          title: "In all that hurry",
+          title: "Bring back the branch you deleted",
           prompt:
-            "While you were busy, you removed the branch `music`, and it had the program for tonight. Bring it back, and move it onto the newest `main` in a straight line, so Budi can read it. `main` itself stays where it is",
+            "In the hurry you deleted the branch `music`, with the program for tonight in it. Bring it back. Then put it after the newest commit of `main`, in one straight line, so Budi can read it easily. `main` itself has to stay where it is",
           lang: "git",
           setup: `${TEAM}
 git switch -c music
@@ -1495,11 +1497,11 @@ git rebase main`,
                 /guitar/.test(repo.at("music")?.files["music.txt"] ?? ""),
             },
             {
-              say: "`music` doesn't have what's new on `main`",
+              say: "`music` doesn't have the newest commit of `main` yet",
               ok: (repo) => repo.has("music", repo.start.at("main")?.id),
             },
             {
-              say: "There's a merge in there, and it should be a straight line",
+              say: "There's a merge commit on `music`, but the log should be a straight line",
               ok: (repo) =>
                 repo.log("music").every((c) => c.parents.length < 2),
             },
@@ -1514,14 +1516,14 @@ git rebase main`,
             },
           ],
           hints: [
-            "First find the commit, then give it its name back, then move it",
-            "The diary has the short name of the commit with the program",
-            "git reflog, git branch music with that name, git switch music, git rebase main",
+            "First find the lost commit, then make the branch there again, and move it after that",
+            "The reflog has the short name of the commit with the program. To move the branch, you have to be on it",
+            "Type git reflog, and git branch music with that name. Then type git switch music and git rebase main",
           ],
         },
         {
           kind: "essay",
-          title: "Why is it still in the log",
+          title: "Explain why the wrong commit is still there",
           question:
             "The owner sees the log and asks: why is the commit with the wrong prices still there? Couldn't you just remove it from the server? Explain what you did and why.",
           points: [
@@ -1529,7 +1531,7 @@ git rebase main`,
             "Removing the commit from the server would break it for Budi, who has it on his laptop: his history wouldn't fit, or the wrong prices would come back with his next push",
           ],
           sample:
-            "I made a new commit that does exactly the opposite of the wrong one, so the site has the old prices again. The wrong commit is still in the log, but it doesn't do anything anymore. I could have thrown it off the server, but Budi already has it on his laptop, and he worked on after it. His history wouldn't fit the server's then, and with his next push the wrong prices could simply be back. This way he pulls and gets the fix. And in a month we can still read what happened.",
+            "I made a new commit that does exactly the opposite of the wrong one, so the site has the old prices again. The wrong commit is still in the log, but it has no effect anymore. I could have removed it from the server, but Budi already has it on his laptop, and he made more commits after it. Then his copy wouldn't match the server, and with his next push the wrong prices could be back. This way he only has to pull, and he gets the fix. And in a month we can still see what happened.",
         },
       ],
     },
