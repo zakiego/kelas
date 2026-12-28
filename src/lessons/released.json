@@ -365,5 +365,12 @@
   "web-attacks/follow-the-text": 5,
   "web-attacks/into-the-database": 6,
   "web-attacks/into-the-page": 6,
-  "web-attacks/text-that-orders": 5
+  "web-attacks/text-that-orders": 5,
+  "web-attacks/allowed-scripts": 5,
+  "web-attacks/checkpoint-intermediate": 6,
+  "web-attacks/fewer-keys": 5,
+  "web-attacks/send-the-server": 6,
+  "web-attacks/somebody-elses-code": 5,
+  "web-attacks/word-of-the-day": 5,
+  "web-attacks/write-it-down": 5
 }
