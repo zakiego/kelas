@@ -572,10 +572,6 @@ func main() {
         title: "Kopi gratis",
         question:
           "Mesin kasir buatan rekan setimmu punya baris-baris ini. `price` mengembalikan harga barangnya, dan apakah barang itu ada di menu. Kadang ada pelanggan yang bayar 0 untuk sesuatu, dan katanya `price` pasti rusak. Apa yang sebenarnya terjadi, dan apa yang akan kamu ubah?",
-        points: [
-          "Kalau barangnya tidak ada di menu, function-nya mengembalikan 0 bersama false, dan _ membuang false itu",
-          "Ambil juga hasil kedua, dan tambahkan harganya cuma kalau true, atau beri tahu orang kalau false",
-        ],
         sample:
           "price baik-baik saja. Untuk barang yang tidak ada di menu, dia mengembalikan 0 dan false. Tanda _ membuang false itu, jadi kasirnya menambahkan 0 dan tidak ada yang sadar. Aku akan menulis cost, ok := price(item), dan kalau ok false, tampilkan bahwa barangnya tidak ada di menu, tanpa menambahkan apa-apa.",
       },
