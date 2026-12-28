@@ -56,11 +56,17 @@ export type Verdict = "right" | "wrong" | "quotes" | "noQuotes"
 
 // `strict` is for a step about the difference between "5" and 5. Everywhere else a
 // value isn't refused over quotes or spaces.
-export function judge(typed: string, want: string, strict = false): Verdict {
+export function judge(
+  typed: string,
+  want: string,
+  { strict, printed }: { strict?: boolean; printed?: boolean } = {}
+): Verdict {
   const said = straight(typed).trim()
   let same = bare(said) === bare(want)
   // Go prints a list without commas, and people leave out the brackets.
   if (!same && isList(want)) same = commas(said) === commas(want)
+  // "15, 12" for what a line prints as 15 12.
+  if (!same && printed) same = commas(said) === commas(want)
   // Someone who types an empty text as "" and not as nothing.
   if (!said) return "wrong"
   if (!same) return "wrong"

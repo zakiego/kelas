@@ -415,7 +415,7 @@ export const intermediate = defineLevel({
           kind: "trace",
           title: "Change it or replace it",
           prompt:
-            "`b = a` gives one value two names. Fill in the values to see when both names notice a change",
+            "`b = a` gives one value two names. `+` between two lists makes a new list with the items of both. Fill in the values to see when both names notice a change",
           code: {
             lang: "python",
             src: 'a = 5\nb = a\nb = b + 1\n\nfirst = ["tea"]\nsecond = first\nsecond.append("cake")\nsecond = second + ["milk"]',

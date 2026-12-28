@@ -558,10 +558,10 @@ export const javascript = definePath({
               kind: "trace",
               title: "Follow a function call",
               prompt:
-                "`addTip` adds 2 to a bill. Follow what goes into the function and what comes back",
+                "`addTip` adds 2 to a bill. Follow what goes into the function and what comes back, and fill in the values",
               code: {
                 lang: "js",
-                src: "function addTip(amount) {\n  amount = amount + 2\n  return amount\n}\n\nlet bill = 10\nconst paid = addTip(bill)\nbill = bill + 5\nconsole.log(bill, paid)",
+                src: "function addTip(amount) {\n  amount = amount + 2\n  return amount\n}\n\nlet bill = 10\nconst paid = addTip(bill)\nbill = bill + 5\nconsole.log(bill - paid)",
               },
               watch: ["amount", "bill", "paid"],
               asks: [
@@ -583,7 +583,7 @@ export const javascript = definePath({
                 {
                   line: 9,
                   value: "prints",
-                  why: "It prints both values with a space between them. `paid` was saved before `bill` changed, and nothing changed `paid` after that",
+                  why: "It takes `paid` away from `bill` and prints the result. `paid` was saved before `bill` went up, and it didn't go up with it",
                 },
               ],
             },

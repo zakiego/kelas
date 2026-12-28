@@ -119,10 +119,10 @@ export const intermediate = defineLevel({
           kind: "trace",
           title: "The back button is a stack",
           prompt:
-            "A browser keeps the pages behind you in the array `back`. You open three pages, press Back, open one more and press Back again. Fill in the values",
+            "A browser keeps the pages behind you in the array `back`. You open three pages, press Back, open one more and press Back twice. Fill in the values",
           code: {
             lang: "js",
-            src: 'const back = []\nlet page = "home"\nback.push(page)\npage = "shoes"\nback.push(page)\npage = "cart"\npage = back.pop()\nback.push(page)\npage = "sale"\npage = back.pop()',
+            src: 'const back = []\nlet page = "home"\nback.push(page)\npage = "shoes"\nback.push(page)\npage = "cart"\npage = back.pop()\nback.push(page)\npage = "sale"\npage = back.pop()\npage = back.pop()',
           },
           watch: ["page", "back.length"],
           asks: [
@@ -137,14 +137,14 @@ export const intermediate = defineLevel({
               why: "`pop` takes off the page that was pushed last. The one below it stays",
             },
             {
-              line: 8,
-              value: "back.length",
-              why: "The `pop` took one page off, and this `push` puts one on again",
-            },
-            {
               line: 10,
               value: "page",
-              why: "Before opening the last page, the page you were on went on the stack. `pop` gives back the one that was pushed last",
+              why: "Before you opened the last page, the page you were on was pushed again. `pop` gives back the one that was pushed last",
+            },
+            {
+              line: 11,
+              value: "page",
+              why: "The line before this one took the top page off. So `pop` now gets the page that was under it, and that one was pushed first",
             },
           ],
         },
@@ -498,7 +498,7 @@ export const intermediate = defineLevel({
             },
           ],
           start: [1, 4, 2, 0, 3],
-          hint: "A call runs from the top again. Which line has to come first, so the calls stop at some point?",
+          hint: "Follow `add(3)` from the top. Does every line only use values that are there already? And does `n` get closer to 0 with every call?",
           why: "The check on 0 has to come before the line that calls `add` again. Every call waits for the next one: `add(3)` for `add(2)`, then `add(1)`, then `add(0)`, which gives 0 and stops. Without that, the waiting calls pile up on the call stack until it's full",
           run: {
             lang: "js",

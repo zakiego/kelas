@@ -749,37 +749,31 @@ export const python = definePath({
             },
             {
               kind: "trace",
-              title: "A total that prints every round",
+              title: "What stays after the loop",
               prompt:
-                "The `print` is inside the loop here. Run the code line by line and fill in the values",
+                "This loop adds up three numbers and prints the total in every round. Fill in the values",
               code: {
                 lang: "python",
                 src: "total = 0\nfor n in [4, 1, 3]:\n    total = total + n\n    print(total)\nprint(n)",
               },
-              watch: ["n", "total"],
+              watch: ["total"],
               asks: [
                 {
                   line: 3,
-                  round: 1,
-                  value: "total",
-                  why: "The right side runs first: the old `total`, which is 0, plus `n`",
-                },
-                {
-                  line: 4,
                   round: 2,
-                  value: "prints",
-                  why: "This line starts with the same 4 spaces as the one above, so it's inside the loop and runs every round. It prints what `total` is at that moment",
+                  value: "total",
+                  why: "`total` still has the 4 from the first round. In this round `n` is the second number of the list, and it's added",
                 },
                 {
                   line: 3,
                   round: 3,
                   value: "total",
-                  why: "`total` keeps its value between rounds. This line adds the `n` of the third round",
+                  why: "`total` keeps its value between rounds. This line adds the last number of the list to it",
                 },
                 {
                   line: 5,
                   value: "prints",
-                  why: "The loop is over, but `n` still exists. It has the value of the last round",
+                  why: "This line starts at the left edge, so it runs once, after the loop. `n` still exists then, and it has the value of the last round",
                 },
               ],
             },
