@@ -1,4 +1,5 @@
 import { definePath } from "../types"
+import { intermediate } from "./git-intermediate"
 
 // The project of the whole path is the site of a small café, in plain text files. So
 // nobody needs to know any code, and a price is easy to look for.
@@ -1515,5 +1516,6 @@ git commit -am "Bring back the opening hours"`,
         },
       ],
     },
+    intermediate,
   ],
 })

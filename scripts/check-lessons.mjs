@@ -77,6 +77,7 @@ const KEPT = [
   /https?:\/\/\S+/g, // addresses, what's after their ?, and types of content
   /\b[\w-]+=[\w&=-]+/g,
   /\btext\/\w+/g,
+  /--force-with-lease\b/g, // an option of git push
 ]
 const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 // In Python these are the names of things, like array and && are in JavaScript.
