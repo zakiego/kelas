@@ -14,8 +14,11 @@ export const tracks = [
         parts: [{ path: "javascript", levels: ["basic"] }],
       },
       {
-        title: "See how the web works",
-        parts: [{ path: "how-the-web-works", levels: ["basic"] }],
+        title: "Make a page",
+        parts: [
+          { path: "html", levels: ["basic"] },
+          { path: "how-the-web-works", levels: ["basic"] },
+        ],
       },
       {
         title: "Write real programs",
@@ -25,7 +28,10 @@ export const tracks = [
         title: "Add types",
         parts: [{ path: "typescript", levels: ["basic"] }],
       },
-      { title: "Build UI", parts: [{ path: "ui-sdk" }] },
+      {
+        title: "Build UI",
+        parts: [{ path: "react", levels: ["basic"] }, { path: "ui-sdk" }],
+      },
       {
         title: "Talk to a server",
         parts: [{ path: "how-the-web-works", levels: ["intermediate"] }],
@@ -103,6 +109,7 @@ export const tracks = [
         parts: [
           { path: "auth", levels: ["advanced"] },
           { path: "log-in-with-another-site" },
+          { path: "passkeys" },
         ],
       },
     ],

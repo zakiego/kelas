@@ -168,6 +168,9 @@ export type WriteBlock = WriteStep &
     // The component a jsx step shows, as JSX: "<Counter start={3} />". The learner can use
     // it after every Run, and `sim` gets it as `app`, see src/lib/react/engine.ts.
     app?: string
+    // Without Strict Mode, for a step where drawing twice or starting an effect twice
+    // would show.
+    loose?: true
     // More room for what it shows.
     tall?: true
     // Hidden code that runs last and prints what the learner's code did: what a

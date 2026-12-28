@@ -101,7 +101,8 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Build an API | JavaScript Intermediate, How the web works Basic |
 | Passwords | JavaScript Basic, Hashing Basic |
 | Web attacks | How the web works Basic, Auth Basic |
-| Log in with another site, Passkeys | Auth Intermediate |
+| Log in with another site | Auth Intermediate |
+| Passkeys | Passwords, Auth Intermediate |
 | Testing Basic | JavaScript Intermediate |
 | Deploys | How the web works Basic, Git Basic |
 | System design | How the web works, SQL Basic, Hash tables Basic |
@@ -122,7 +123,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | TypeScript | Yes. Probes check types, and `again` checks them once more after the given code changed | Nothing |
 | HTML and CSS | Yes. An `html` step shows the page live, at any width, and what a screen reader says about it. It's checked by asking the page what's in it and where it is | Nothing |
 | How the web works | Yes. `http` steps read whole messages, and a small browser, CDN and server act on them. `js` steps have a `fetch` | Nothing |
-| React | No. `ui-lite.ts` fakes `useState` and ui-sdk parts, one component at a time | Try real React first, in the worker, with a small renderer of our own that prints what's on screen. That keeps keys, effects and batching honest, and a loop can still be stopped. Measure the download. Only if that fails, grow the stand-in, and then React Advanced stays parked |
+| React | Yes. `jsx` steps run real React on a small page in the worker, and the learner can use the component. No layout there, so nothing has a size | A server half for React Advanced, about pages that are drawn twice |
 | Build an API | Yes: a function from `Request` to `Response` | Nothing |
 | ui-sdk | Yes | Nothing |
 | SQL | Yes. `sql` steps run on real SQLite, 0.4 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
@@ -131,7 +132,8 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | Testing | Basic, yes. `tests` on a `write` step runs a learner's tests on the code and on other copies of it, see the README | For Intermediate: a fake clock and stand-ins (`vi`) in `src/lib/test-lite.ts` |
 | System design | Yes, with small simulations in `js` and essays | Nothing |
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
-| Passwords, Web attacks, Log in with another site, Passkeys | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
+| Passwords, Log in with another site, Passkeys | Live, with `js` steps and essays | Nothing |
+| Web attacks | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
 | Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
 | Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
 | Python | Yes, in real CPython, with given files, and NumPy (2.1 MB more) on the steps that import it | Nothing |
@@ -320,19 +322,33 @@ What writing it showed, all the agent's picks:
 - Type tests are checked by breaking the thing they test: `again` compiles the learner's tests next to a function that gives back `any`, and they have to fail.
 - Left out: declaration merging, `this` types, decorators, and publishing itself. The first three are rare, and the last one is a path of its own.
 
-### HTML and CSS (new)
+### HTML and CSS
 
-**Basic, next.** After this you can build a page that reads well on a phone and with a screen reader.
+**Basic, live.** After this you can build a page that reads well on a phone and with a screen reader.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A page is a tree | Elements sit inside elements | Write a heading, text and a list |
-| Say what it is | The right element does half the work | Pick button, link or heading |
-| Forms | A label belongs to a field | Build a sign-up form anyone can use |
-| Pick and paint | A selector finds elements, a rule styles them | Style one kind of thing |
-| Every element is a box | Space inside, a border, space outside | Fix a gap that's in the wrong place |
-| In a row | Flexbox shares out a line | Put a logo left and a menu right |
-| Checkpoint: the profile card | | Build a card from a drawing |
+| A page is a tree | Tags say what a piece is, and elements hang from each other | Write a heading, text and a list |
+| Headings are a map | The number says where a part belongs, not how big it is | Give a long page signs to jump to |
+| Link or button | One goes somewhere, the other does something here | Say who a clickable `div` leaves out |
+| Pictures in words | `alt` says the same as the picture, or nothing at all | Describe a photo in one sentence |
+| Every field has a label | `for` and `id` tie words to a field | Build a sign-up form anyone can fill in |
+| Name the big areas | `main`, `nav`, `header` and `footer` let people skip | Put what people came for where they can jump to it |
+| What goes around the page | A title, a language and the viewport line | Write the top of a real file |
+| Pick and paint | A selector finds elements, a rule gives them their looks | Style one kind of thing, in colors people can read |
+| Sizes people can change | `rem` starts from the size somebody chose | Let text grow, and keep lines short enough |
+| Every element is a box | Padding is inside the frame, margin is wall | Say which of two gaps is wrong |
+| In a row | The box around things decides how they stand | Put a name left and a menu right, on a phone too |
+| Checkpoint: the bicycle doctor | | Build a page a blind customer and someone in the sun can both use |
+
+What writing it showed, all the agent's picks:
+
+- Five lessons more than planned. Say what it is was four ideas: headings, links and buttons, pictures, and the big areas. Sizes people can change and What goes around the page weren't in the plan, and without them a page is tiny on a phone or deaf to somebody's text size.
+- One page grows through the level, for Pak Tarno, who makes kites by hand. What the learner wrote is given in the next step.
+- Meaning comes before looks: the first six lessons have no CSS. The page looks like 1995 until then, on purpose.
+- Accessibility is in every lesson because the screen reader's words are on screen while they type. The checks say who a page leaves out, not which rule it breaks.
+- The wrong ideas it aims at, each with its own step: big text is a heading, heading levels are font sizes, a `div` with a click is a button, `alt` is optional or always needed, a placeholder is a label, red says enough, `px` is precise, margin is space for the words, and flex goes on the things that have to move.
+- Left out: tables, inline styles, ids as selectors, and history like floats and `<b>`.
 
 **Intermediate, next.** After this you can lay out a real page at any width.
 
@@ -398,20 +414,35 @@ What writing it showed, all the agent's picks:
 
 Build an API and the security paths can use: methods and status codes in both directions, JSON in a `POST`, `Idempotency-Key`, the login in a cookie or in `Authorization`, `private`, CORS with and without a login, and `Vary`. Left out on purpose: HTTP/2 and 3, service workers, and how to configure one real CDN.
 
-### React (new)
+### Learn React
 
-**Basic, blocked by a React that runs in the worker.** After this you can build a small interactive component.
+**Basic, live.** After this you can build a small list app that adds, ticks and filters, and works with a keyboard.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| UI is a function | Same data in, same screen out | Write a component |
+| A screen is a function | Same data in, same screen out | Write a component, and hold two tags together |
 | Handing things down | Props are a component's inputs | Reuse one card for ten people |
-| State | State is what React remembers and redraws for | Build a counter |
-| State is a snapshot | It doesn't change until the next draw | Add 3 in one press |
-| Fields | State holds what's typed | Build a form that checks itself |
-| Lists and keys | A key says which item is which | Show a list, and say why the index is a bad key |
-| Lift it up | Two components share state through their parent | Keep a filter and a list in step |
-| Checkpoint: the packing list | | Add, tick and filter items |
+| Show it or not | `&&`, `?` and an early `return` decide what's there | Show Sold out only when it is |
+| Do something on a press | Hand over a function, don't call it | Give every row its own button |
+| What React remembers | State is what React keeps and draws again for | Build a counter that stops at four |
+| State is a snapshot | A draw's own numbers never change | Add 3 in one press |
+| Hand React a new one | Changing the old list or object goes unnoticed | Tick one thing, and undo it |
+| Who holds the text | State holds what's typed | Build a form that checks itself |
+| Which one is which | A key says which item is which | Keep every note with its guest |
+| Lift it up | Two components share state through their parent | Keep a search and a list in step |
+| Checkpoint: the packing list | | Add, tick and hide things |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons more than planned. Showing or not, handing over instead of calling, and new instead of changed are where beginners lose hours, and none of the planned lessons had room for them.
+- Each lesson starts from a bug people really meet: two tags and one `return`, a lonely 0, a button that fires by itself, a number that never moves, a count that's one behind, a list that changed and didn't show it, a field that won't be typed in, notes that jump to another row, two counts that don't agree.
+- The word for a render is "draw", because that's what a beginner sees. Intermediate and Advanced keep it.
+- What's in state is frozen while an answer is checked, so `push` is an error that says why. Real React says nothing, and then the bug shows up three lessons later. The page a learner uses doesn't freeze anything, so there they see what really happens.
+- Answers run in Strict Mode, like on people's own computer.
+- Wrong ideas it aims at: setting state changes the variable, a new variable is a new list, `key={index}` is always fine or always wrong, a `div` with a click is a button, props are copies, the same component shares its state.
+- Accessibility is part of the steps: a field without a label and a button that a keyboard can't press don't pass, rows say what they remove, and a status stays on the page so it gets read out.
+- Two reviewers took it. A learner in Indonesian passed everything, and asked for better messages. A senior engineer found that changing state in place still passed, that random keys passed, and that the first version of the status was wrong. All of that is fixed.
+- Left for later: moving the focus when the row you were on disappears. It needs a ref, and that's Intermediate.
 
 **Intermediate.** After this you can load data and structure an app without fighting React.
 
@@ -442,7 +473,7 @@ Build an API and the security paths can use: methods and status codes in both di
 
 **Basic, live.** After this you can build a control that works with a keyboard and a screen reader.
 
-What ui-sdk is, Compose a component, Default or controlled, Open a dialog, Style from state, Name every control, then Checkpoint: the settings dialog. One level is enough: the rest is in the library's own docs, and a lesson would only go stale. It needs React, so it comes after React in the track once React exists.
+What ui-sdk is, Compose a component, Default or controlled, Open a dialog, Style from state, Name every control, then Checkpoint: the settings dialog. One level is enough: the rest is in the library's own docs, and a lesson would only go stale. It needs React, so it comes after React Basic in the track.
 
 ### How hashing works
 
@@ -836,17 +867,27 @@ Sources, checked on 2026-12-28: RFC 6749, RFC 6750 (section 3.1), RFC 7636, RFC 
 
 ### Passkeys (new)
 
-**Intermediate, next.** After this you can explain why a passkey can't be phished.
+**Intermediate, live.** After this you can explain why a passkey resists phishing and plan the switch.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Two keys | One signs, the other checks | Say which one the server keeps |
-| Sign this | A fresh challenge can't be replayed | Check a signed answer |
-| Only for this site | The browser ties a key to an address | Say why a copy of the site gets nothing |
-| Lost phone | Synced keys and a way back in. A password as backup can still be phished | Design recovery |
-| Checkpoint: the switch | | Plan the move from passwords for real users |
+| Two keys | One signs, the other checks | Say who has which, and why a finger never leaves the phone |
+| Sign this | A fresh number can't be used again | Check a signed answer |
+| Only for this site | The browser ties a key to an address | Say why a copy of the site gets nothing, and what still works for an attacker |
+| A new key to the door | Adding a passkey needs proof first | Add one safely, and tell the owner |
+| Lost phone | Synced keys, keys in one thing, and a way back in | Judge a way back in, and never lock someone out |
+| Checkpoint: the clinic's switch | | Check a login, fix a plan and move 8,000 people |
 
-Source: WebAuthn Level 3 and the passkeys.dev docs.
+What writing it showed, all the agent's picks:
+
+- A new key to the door is new. Whoever adds a passkey has a login of their own, and a new password doesn't take it away. People who switch from passwords don't expect that.
+- The private key is a stamp and the public key a picture of its mark. That goes one step further than the seal in the JWT path, where the same stamp seals and checks.
+- Codes on paper are a way back in, not a way to log in: a fake page can ask for them too (NIST SP 800-63B-4, section 3.1.2). So someone without a phone gets a security key.
+- "Never leaves the phone" is wrong for most passkeys, because they're synced. The text says the site never gets it.
+- Wrong ideas it aims at: a passkey is a fingerprint sent to the server, stolen public keys are like stolen hashes, a fake page can pass the number on, a new password throws everyone out, keeping the password just in case does no harm.
+- Left out: attestation, signature counters, the exact data format, related origins and public suffixes.
+
+Sources, checked on 2026-12-28: WebAuthn Level 3 (W3C Recommendation of 25 August 2026, sections 5.1.4, 5.8.6, 7.2 and 13.4.9), NIST SP 800-63B-4 (sections 3.1.2, 3.2.5 and appendix B), passkeys.dev, and the OWASP cheat sheet on multifactor authentication.
 
 ### Machine learning (new)
 
@@ -1015,9 +1056,9 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic is live. Next to that: Build an API and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
-6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
+6. **React in the worker.** Live, and React Basic too. Next: React Intermediate and Advanced. The `html` steps and HTML and CSS Basic are live, Intermediate is next.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
-8. **More `http` headers.** Live, and How the web works Intermediate too. Next: Web attacks Intermediate, Log in with another site, Passkeys.
+8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
 10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
 
