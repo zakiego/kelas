@@ -74,7 +74,10 @@ export const passwords: LessonTexts["paths"]["passwords"] = {
           title: "Pengecekan saat login",
           prompt:
             "Ana datang lagi dan mengetik password. Tulis isi `login` supaya mengembalikan `welcome` kalau password-nya benar dan `try again` kalau salah",
-          cases: ["yang login Siti, dengan salt lain"],
+          cases: [
+            "yang login Siti, dengan salt lain",
+            "Ana cuma mengetik akhir password-nya, atau tidak mengetik apa-apa",
+          ],
           hints: [
             "Hash yang tersimpan tidak bisa dikembalikan. Tapi kamu bisa membuat yang baru dengan cara yang sama, lalu membandingkannya",
             "Apa saja yang dulu masuk ke hash itu? Salt-nya ada di user, sisanya baru saja diketik",
@@ -449,7 +452,10 @@ export const passwords: LessonTexts["paths"]["passwords"] = {
           title: "Apa yang disimpan",
           prompt:
             "Sekarang password disimpan apa adanya. Tulis isi `signUp`: kembalikan `too short` kalau jumlah karakternya kurang dari yang diminta NIST tanpa pengaman kedua, dan kalau tidak, kembalikan object dengan `name`, `salt`, dan `hash`. Di dalam hash, salt-nya di depan. Daftar password yang sudah dikenal ditambahkan orang lain nanti",
-          cases: ["panjang password Siti pas di batasnya"],
+          cases: [
+            "panjang password Siti pas di batasnya",
+            "password-nya kurang satu karakter",
+          ],
           hints: [
             "Putuskan dulu apakah password-nya cukup baik. Baru buat yang akan masuk ke database",
             "Berapa karakter yang diperlukan kalau tidak ada pengaman kedua? Dan apa yang ikut di-hash selain password?",

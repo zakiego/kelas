@@ -35,6 +35,8 @@ export default {
       '  if (user.hash === slowHash(`${user.salt}${typed}`)) {\n    return "welcome"\n  } else {\n    return "try again"\n  }',
     ],
     wrong: [
+      '  if (user.hash.includes(typed)) return "welcome"\n  return "try again"',
+      '  if (user.hash.endsWith(typed)) return "welcome"\n  return "try again"',
       '  if (slowHash(typed) === user.hash) return "welcome"\n  return "try again"',
       '  if (typed === user.hash) return "welcome"\n  return "try again"',
       '  if (typed === "sunflower") return "welcome"\n  return "try again"',
@@ -111,6 +113,10 @@ export default {
       '  if (password.length < 15) return "too short"\n  const hash = slowHash(`${salt}${password}`)\n  return { name: name, salt: salt, hash: hash }',
     ],
     wrong: [
+      '  if (password.length < 9) return "too short"\n  return { name, salt, hash: slowHash(salt + password) }',
+      '  if (password.length < 12) return "too short"\n  return { name, salt, hash: slowHash(salt + password) }',
+      '  if (password.length < 14) return "too short"\n  return { name, salt, hash: slowHash(salt + password) }',
+      '  if (!/^[a-z ]+$/.test(password)) return "too short"\n  return { name, salt, hash: slowHash(salt + password) }',
       '  if (password.length < 8) return "too short"\n  return { name, salt, hash: slowHash(salt + password) }',
       '  if (password.length <= 15) return "too short"\n  return { name, salt, hash: slowHash(salt + password) }',
       '  if (password.length < 15) return "too short"\n  return { name, salt, password, hash: slowHash(salt + password) }',
