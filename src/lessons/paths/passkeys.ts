@@ -6,96 +6,97 @@ import { definePath } from "../types"
 export const passkeys = definePath({
   slug: "passkeys",
   title: "Passkeys",
-  summary: "A login that a fake page can't steal, and how to move people to it",
+  summary:
+    "How a login works that a fake page can't steal, and how to move people to it",
   levels: [
     {
       id: "intermediate",
-      goal: "explain why a passkey resists phishing and plan the switch",
+      goal: "explain why a fake page can't steal a passkey, and plan how to switch to passkeys",
       needs: "Passwords, and Auth Intermediate",
       lessons: [
         {
           slug: "two-keys",
-          title: "Two keys",
-          summary: "One signs, the other can only check",
+          title: "A passkey is a pair of keys",
+          summary: "See what stays on your phone and what the site gets",
           blocks: [
             {
               kind: "read",
-              title: "A stamp and its picture",
-              body: "With a password, you and the site share a secret, and both can lose it. A passkey is a pair of keys. The private key is like a stamp that stays with Ana, in her phone or password manager. Its mark is a signature. The site only gets the public key, a picture of that mark: enough to check one, not to make one.",
+              title: "One key signs, the other one checks",
+              body: "With a password, you and the site use the same secret. It can be stolen from you, and also from the site.\n\nA passkey works with two keys that belong together. The private key stays with Ana, on her phone or in her password manager. It can make a signature, and nothing else can make that signature.\n\nThe site gets the public key. With that it can check if a signature was made by Ana's private key, but it can't make one itself. So the site has no secret that a thief could log in with.\n\nIn the drawing, the stamp is the private key and the mark it leaves is a signature. The picture of the mark is the public key.",
               figure: "stamp",
             },
             {
               kind: "sort",
-              title: "Who has what",
+              title: "What stays with Ana and what the shop has",
               question:
-                "Ana unlocks her passkey for a shop with her finger. What stays with her, and what does the shop's server have?",
+                "Ana logs in to a shop with her passkey, and unlocks it with her finger. Which of these stays with Ana, and which does the shop's server have?",
               groups: ["Stays with her", "The shop has it"],
               items: [
                 {
-                  text: "What you need to make a new mark in Ana's name",
+                  text: "The key that makes a new signature in Ana's name",
                   group: 0,
-                  why: "That's the private key. It signs right there, and only the signature goes out",
+                  why: "That's the private key. It makes the signature on her own device, and only the signature is sent",
                 },
                 {
                   text: "The scan of her fingertip",
                   group: 0,
-                  why: "Her phone compares it by itself, to unlock the key. The other side only hears that it worked",
+                  why: "Her phone checks the finger itself, to unlock the key. The site only hears that it worked",
                 },
                 {
-                  text: "What you need to see that a mark is really hers",
+                  text: "The key that checks if a signature is really Ana's",
                   group: 1,
-                  why: "That's the public key. It checks every login, and nobody can log in with it",
+                  why: "That's the public key. It's needed for checking every login, and nobody can sign with it",
                 },
                 {
                   text: "The PIN she types when her hands are wet",
                   group: 0,
-                  why: "It opens the key on her phone, the same as her finger does. It never leaves the phone",
+                  why: "The PIN unlocks the key on her phone, just like her finger does. It never leaves the phone",
                 },
                 {
-                  text: "The list of which mark belongs to which customer",
+                  text: "The list that says which public key belongs to which customer",
                   group: 1,
-                  why: "Without that list nobody knows whose login it is. It says who to check, not how to sign",
+                  why: "The server needs this list to know whose login it is. Nobody can sign with it",
                 },
               ],
               hint: "Ask this about each one: could someone log in as Ana with it? Then nobody else should have it",
             },
             {
               kind: "quiz",
-              title: "Somewhere safe",
+              title: "Where the fingerprints are kept",
               question:
-                "A shop is getting ready for passkeys. The owner asks: where do we keep the scans of all those fingers safely?",
+                "A shop wants to start using passkeys. The owner asks: where do we safely keep the scans of all those fingers?",
               options: [
-                "Nowhere, the shop never gets to see one",
-                "In a table of their own, hashed with a salt",
-                "Nowhere, they're inside the public keys already",
+                "Nowhere, because the shop never gets a scan",
+                "In a separate table, hashed with a salt",
+                "Nowhere, because they're inside the public keys",
               ],
               answer: 0,
-              why: "The finger, the face or the PIN only unlocks the key on Ana's own device. What goes to the shop is a signature",
+              why: "A finger, a face or a PIN only unlocks the private key on someone's own device. That check happens on the device, and the scan isn't sent. The shop only gets a signature. A public key is a random key and has nothing of a finger in it",
             },
             {
               kind: "quiz",
-              title: "The table is stolen again",
+              title: "A stolen table of public keys",
               question:
-                "A thief copies the shop's table with all public keys. With password hashes they'd start guessing now. And here?",
+                "A thief copies the shop's table with all public keys. If it were password hashes, they'd start guessing now. What can they do with this table?",
               options: [
-                "They can guess the private keys, it only takes longer",
-                "They can log in at once, a public key has no lock",
-                "They can see who has an account, and that's about it",
+                "Guess the private keys, but it takes longer",
+                "Log in right away, because a public key isn't protected",
+                "See who has an account, and not much more",
               ],
               answer: 2,
-              why: "People make up passwords, so a list finds many. Nobody made up this key: it's so long and random that trying makes no sense",
+              why: "Guessing works with passwords, because people make them up and use the same popular ones. A private key is so long and random that trying keys makes no sense. And a public key only checks signatures, so nobody can log in with it",
             },
           ],
         },
         {
           slug: "sign-this",
-          title: "Sign this",
-          summary: "A fresh number makes an old answer worthless",
+          title: "Sign a new number at every login",
+          summary: "See why a copy of an old answer is useless to a thief",
           blocks: [
             {
               kind: "read",
-              title: "Today's number",
-              body: "If Ana's phone always signed the same thing, a copy of one answer would open her account forever. So at every login the site makes up a long random number, the challenge. The phone signs that one, and the site checks two things: is this Ana's signature, and is it under the number I just gave out? After that the number is used up.",
+              title: "A challenge makes every answer new",
+              body: "If Ana's phone signed the same text at every login, a thief who copied one answer could log in with it forever.\n\nSo the site makes a long random number for every login, called the challenge. The phone signs that number. Then the site checks two things: is this Ana's signature, and is it for the number it just gave out? After that, the number can't be used again.\n\nThe code runs in the browser and asks for a signature. `challenge` comes from the server, `rpId` says for which site it is, and `userVerification` asks for a finger, face or PIN.\n\nIn the drawing, the number on the board is the challenge, and the red cat is Ana's signature.",
               figure: "fresh-number",
               code: {
                 lang: "js",
@@ -104,9 +105,9 @@ export const passkeys = definePath({
             },
             {
               kind: "write",
-              title: "Is it today's number",
+              title: "Accept a signed number only once",
               prompt:
-                "`session.challenge` is the number the bank just gave this browser. `answer.challenge` is the number that was signed, and `answer.valid` says if the signature is Ana's. Write the inside of `check`: give back `welcome` or `no`. Every number works once. When the bank gave out none, `session.challenge` is `undefined`, and then nothing works",
+                "`session.challenge` is the number that the bank just gave this browser. `answer.challenge` is the number that was signed, and `answer.valid` says if the signature is Ana's. Write the inside of `check`: return `welcome` when the answer is right, and `no` when it isn't. Each number works only once. When the bank didn't give a number, `session.challenge` is `undefined`, and the answer is always `no`",
               lang: "js",
               before: "function check(answer, session) {",
               after:
@@ -116,7 +117,7 @@ export const passkeys = definePath({
               expected: "welcome\nno",
               cases: [
                 {
-                  when: "it's a good signature under yesterday's number",
+                  when: "the signature is good, but for yesterday's number",
                   after:
                     '}\n\nconsole.log(check({ challenge: "n41", valid: true }, { challenge: "n87" }))',
                   expected: "no",
@@ -128,14 +129,14 @@ export const passkeys = definePath({
                   expected: "no",
                 },
                 {
-                  when: "the bank gave out no number, and the answer has none either",
+                  when: "the bank didn't give a number, and there's none in the answer",
                   after: "}\n\nconsole.log(check({ valid: true }, {}))",
                   expected: "no",
                 },
               ],
               hints: [
-                "Three things have to be true for a yes. And something has to change, or the second call gets a yes too",
-                "Is there a number, is it the same one, and is the signature good? Then take the number out of the session",
+                "Three things have to be true for a welcome. And something has to change, or the second call gets a welcome too",
+                "Is there a number, is it the same one, and is the signature good? Also take the number out of the session, so it can't be used again",
                 'If session.challenge && answer.challenge === session.challenge && answer.valid, set session.challenge to null and return "welcome". After that, return "no"',
               ],
             },
@@ -193,35 +194,35 @@ export const passkeys = definePath({
             },
             {
               kind: "quiz",
-              title: "New every time",
+              title: "Codes from an app after a theft",
               question:
-                "The six digits from an app on Ana's phone are new every 30 seconds too. The bank's database gets stolen. Why are the digits worse off than the passkey?",
+                "An app on Ana's phone shows six digits that are new every 30 seconds. Now a thief steals the database of the bank. Why is that worse for the six digits than for her passkey?",
               options: [
-                "Six digits run out faster than a signature does",
-                "The app needs a connection to the bank, a passkey doesn't",
-                "The bank keeps the secret that makes the digits",
+                "Because six digits expire faster than a signature",
+                "Because the app needs a connection to the bank, and a passkey doesn't",
+                "Because the bank stores the secret that makes the digits",
               ],
               answer: 2,
-              why: "Phone and bank work the digits out from the same secret, so a thief who finds it can do that too. For a passkey the bank only has what checks",
+              why: "The phone and the bank calculate the digits from the same secret. A thief who finds that secret at the bank can calculate them too. For a passkey the bank only has the public key, and with that you can check a signature but not make one",
             },
           ],
         },
         {
           slug: "only-this-site",
-          title: "Only for this site",
-          summary: "Ana can be fooled by looks, her browser isn't",
+          title: "A passkey works only on its own site",
+          summary: "See why a perfect copy of a page can't get your passkey",
           blocks: [
             {
               kind: "read",
-              title: "A copy of the bank",
-              body: "A fake page can look exactly like the bank. But a passkey belongs to a name, like `bank.example`. The browser looks at the address, not at the page, and only offers the keys for that address. On `bank-login.example` there aren't any. So Ana has no passkey to hand over, even if she wants to. The address gets signed too, so the bank can check it.",
+              title: "The browser checks the address for you",
+              body: "A fake page can look exactly like the page of a bank. That's called phishing: people type their password there, because they don't notice the wrong address.\n\nA passkey belongs to one name, for example `bank.example`. The browser only looks at the address of a page, and only offers passkeys for that address. On `bank-login.example` Ana's passkey for the bank isn't offered, so she can't use it there, even if she wants to.\n\nThe address is also part of what gets signed, so the bank can check it too.\n\nIn the drawing, the drawers are Ana's passkeys, each with the name of its site.",
               figure: "other-name",
             },
             {
               kind: "write",
-              title: "The browser's rule",
+              title: "Write the rule of the browser",
               prompt:
-                "A passkey for `bank.example` works there, and on addresses that end in it after a dot, like `login.bank.example`. Write the inside of `works`: give back `yes` or `no`. `host` is where Ana is now, `name` is what the key belongs to. A site can also list a few other addresses of its own, but that's left out here",
+                "A passkey for `bank.example` works on that address, and on addresses that end in it after a dot, like `login.bank.example`. `host` is the address where Ana is now, and `name` is the name that the passkey belongs to. Write the inside of `works`: return `yes` when the passkey works there, and `no` when it doesn't. A site can also list a few other addresses of its own, but we leave that out here",
               lang: "js",
               before:
                 '// "photo.png".endsWith(".png") is true\n\nfunction works(host, name) {',
@@ -251,94 +252,94 @@ export const passkeys = definePath({
                 },
               ],
               hints: [
-                "There are two ways to be right: exactly the name, or something and a dot in front of it",
-                "mybank.example ends in bank.example too. What does login.bank.example have that it doesn't?",
+                "There are two ways to be right: exactly the same name, or a name with something and a dot in front of it",
+                "mybank.example also ends in bank.example. What does login.bank.example have in front of it that mybank.example doesn't?",
                 'If host === name, return "yes". If host.endsWith("." + name), return "yes". After that, return "no"',
               ],
             },
             {
               kind: "quiz",
-              title: "The page in the middle",
+              title: "A fake page that asks the real bank",
               question:
-                "The fake page is quick: it asks the real bank for a number and shows it to Ana's browser right away. With a code from an app this trick works. And with her passkey?",
+                "A fake page asks the real bank for a number, and passes it to Ana's browser right away. With a code from an app, a trick like this works. What happens with Ana's passkey?",
               options: [
-                "It works too, because the number really is the bank's",
-                "It fails, because the browser signs nothing for that address",
-                "It fails, because a number runs out after one second",
+                "It works too, because the number really comes from the bank",
+                "It fails, because the browser doesn't sign for that address",
+                "It fails, because a number expires after one second",
               ],
               answer: 1,
-              why: "The number is real, the address isn't. A code can be typed anywhere, a passkey can't. The address is also in what gets signed, and the bank has to check that too",
+              why: "The number is real, but the page has another address, so the browser has no passkey to use there. A person can type a code on any page, and with a passkey that isn't possible. The address is also part of what gets signed, and the bank has to check that too",
             },
             {
               kind: "sort",
-              title: "What it's good for",
+              title: "Which attacks a passkey stops",
               question:
-                "Everybody at the bank uses a passkey now, but the password still works too. Which attacks go nowhere?",
-              groups: ["Goes nowhere", "Still works"],
+                "Everyone at the bank has a passkey now, but the password still works too. Which of these attacks fail?",
+              groups: ["Fails", "Still works"],
               items: [
                 {
                   text: "A perfect copy of the login page asks for the passkey",
                   group: 0,
-                  why: "It's on another address, so the browser has no key to offer there",
+                  why: "The copy has another address, so the browser has no passkey to offer there",
                 },
                 {
                   text: "A copy of the login page asks for the password instead",
                   group: 1,
-                  why: "Attackers take the weakest door. As long as the password opens the account, it can be typed on any page",
+                  why: "As long as the password opens the account, people can still type it on a fake page. So attackers just ask for that",
                 },
                 {
                   text: "A thief reads the bank's table of public keys",
                   group: 0,
-                  why: "A public key only checks. Nobody can sign with it",
+                  why: "A public key can only check signatures. Nobody can sign with it",
                 },
                 {
                   text: "A bad script on the bank's own page sends money while Ana is logged in",
                   group: 1,
-                  why: "It's the right address, and she's already in. A passkey guards the door, not what happens behind it",
+                  why: "The address is right, and Ana is logged in already. A passkey protects the login, and not what happens after it",
                 },
                 {
                   text: "Someone tries popular passkeys, one after another",
                   group: 0,
-                  why: "There's no such thing. Every key is random, and nobody picked it",
+                  why: "There are no popular passkeys. Every key is random, and nobody chose it",
                 },
                 {
-                  text: "Someone copies the cookie Ana got after logging in",
+                  text: "Someone copies the cookie that Ana got after logging in",
                   group: 1,
-                  why: "The cookie is her login now, however she got it. It still needs HttpOnly, Secure and an end",
+                  why: "Whoever has the cookie is logged in, however the login was done. So it still needs HttpOnly, Secure and an end time",
                 },
               ],
-              hint: "Ask this about each one: does the attacker need a signature from Ana's key?",
+              hint: "Ask this about each one: does the attacker need a signature from Ana's private key?",
             },
             {
               kind: "quiz",
-              title: "No passkey here",
+              title: "When the browser has no passkey",
               question:
-                "Ana always logs in to her bank with a passkey. Today the page looks the same, but the browser says it has none for this site. What should she do first?",
+                "Ana always logs in to her bank with a passkey. Today the page looks the same, but the browser says that it has no passkey for this site. What should she do first?",
               options: [
-                "Log in with her password this once",
+                "Log in with her password, just this once",
                 "Make a new passkey on this page",
-                "Close it, and open the bank from her own bookmark",
+                "Close the page, and open the bank from her own bookmark",
               ],
               answer: 2,
-              why: "It can be a page that isn't the bank's, and lookalike letters are easy to miss. If it's just a new laptop, she can scan a QR code there with her phone nearby",
+              why: "This may be a fake page, and it's easy to miss one wrong letter in an address. On a fake page, her password would go to an attacker. There can be a harmless reason too, like a new laptop. In that case she can scan a QR code on the real page, with her phone nearby",
             },
           ],
         },
         {
           slug: "add-one",
-          title: "A new key to the door",
-          summary: "Who may add a passkey, and who hears about it",
+          title: "Add a passkey to an account",
+          summary: "Check who's adding a passkey, and tell the owner about it",
           blocks: [
             {
               kind: "read",
-              title: "Prove it first",
-              body: "Before a locksmith makes a new house key, they want to know if you live there. Being logged in isn't enough, because a laptop can lie open in a library. So the site has Ana prove it again first: with a passkey she already has, or with her password and second lock. Then it mails her that a key was added.",
+              title: "Ask for proof again before adding a passkey",
+              body: "A new passkey opens the account from then on. So a site has to be sure that the owner is adding it, and not someone else.\n\nThat Ana is logged in isn't enough proof. She may have left her laptop open in a library, and then anyone there could add their own passkey. So right before that, the site asks Ana to prove again that it's her. She does that with a passkey she already has, or with her password and her second lock.\n\nAfter that, the site mails her that a passkey was added. If it wasn't Ana, she finds out right away and can delete it. It's the same as with a house key: a good locksmith first checks if you live there.",
             },
             {
               kind: "write",
-              title: "At the locksmith",
+              title: "Add a passkey after a recent proof",
               prompt:
-                "`minutes` is how long ago Ana last proved it's her. The server keeps track of that. When that's more than 5, give back `prove it first` and change nothing. Otherwise put `key` in `account.keys`, put `a passkey was added` in `account.mails`, and give back `added`",
+                "`minutes` is how many minutes ago Ana last proved that it's her, and the server keeps track of that. Write the inside of `add`. When it's more than 5 minutes ago, return `prove it first` and change nothing. Otherwise add `key` to `account.keys`, add `a passkey was added` to `account.mails`, and return `added`",
               lang: "js",
               before: "function add(account, key, minutes) {",
               after:
@@ -349,114 +350,114 @@ export const passkeys = definePath({
                 "prove it first\nadded\nphone, laptop\na passkey was added",
               cases: [
                 {
-                  when: "it's exactly 5 minutes ago, and Budi has no passkey yet",
+                  when: "the proof was exactly 5 minutes ago, and Budi has no passkey yet",
                   after:
                     '}\n\nconst budi = { keys: [], mails: [] }\nconsole.log(add(budi, "phone", 5))\nconsole.log(budi.keys.join(", "))\nconsole.log(budi.mails.length)',
                   expected: "added\nphone\n1",
                 },
               ],
               hints: [
-                "First decide if you say no. A no may not leave anything behind",
-                "There are two lists on the account, and both get something at the end with push",
+                "First decide if you have to refuse. When you refuse, nothing on the account may change",
+                "The account has two lists. push puts something at the end of a list, and both lists get something new",
                 'If minutes > 5, return "prove it first". Then push key to account.keys, push "a passkey was added" to account.mails, and return "added"',
               ],
             },
             {
               kind: "quiz",
-              title: "Two minutes in the library",
+              title: "A stranger's passkey and a new password",
               question:
-                "A site doesn't ask again. Ana leaves her laptop open for two minutes and a stranger adds a passkey of their own. That evening she changes her password. Is she safe?",
+                "A site doesn't ask for proof again. Ana leaves her laptop open for two minutes, and a stranger adds their own passkey to her account. That evening, Ana changes her password. Is her account safe now?",
               options: [
-                "Yes, a new password throws everyone out",
-                "No, the stranger's passkey still opens her account",
-                "No, the stranger now knows her new password too",
+                "Yes, because a new password locks everyone else out",
+                "No, because the stranger's passkey still opens her account",
+                "No, because the stranger knows her new password too",
               ],
               answer: 1,
-              why: "A passkey is a login of its own, next to the password. She has to delete it from her list of keys and log out every device. And she'd only look there if a mail told her",
+              why: "A passkey is a separate way to log in, so changing the password doesn't touch it. Ana has to delete the stranger's passkey from her list, and log out all devices. She'd only look at that list if she knew something was added. That's why the site should send a mail",
             },
             {
               kind: "quiz",
-              title: "Two people, one page",
+              title: "A useful list of passkeys",
               question:
-                "Ana's passkey list says: passkey 1, passkey 2, passkey 3. One of them isn't hers. What would have helped her most?",
+                "Ana's list on a site says: passkey 1, passkey 2, passkey 3. One of them isn't hers. What should the site show, so she can tell which one?",
               options: [
-                "A name, the date it was added and when it was last used",
-                "The whole public key of each one, so that she can compare them",
-                "A limit of one passkey for each account, so there's no list",
+                "A name for each one, the date it was added, and when it was last used",
+                "The whole public key of each one, so she can compare them",
+                "Only one passkey for each account, so there's no list",
               ],
               answer: 0,
-              why: "Phone, March, used today: that one she knows. A public key tells her nothing, and with only one key she'd be locked out when she loses it",
+              why: "Ana recognizes a line like: phone, added in March, used today. A public key is a long row of signs that means nothing to her. And with only one passkey, she couldn't log in anymore when she loses that device",
             },
           ],
         },
         {
           slug: "lost-phone",
-          title: "Lost phone",
-          summary: "The way back in is a door too",
+          title: "Get back in after losing a phone",
+          summary: "Give people a second way in that an attacker can't use",
           blocks: [
             {
               kind: "read",
-              title: "Copies, and no copies",
-              body: "Most passkeys are synced: Ana's phone or password manager also puts them on her next phone. Others live in one thing only, like a small security key on a keyring, and are gone with it. So let people add more than one, and give them a way back in. But that's a door too, and only as strong as its lock.",
+              title: "Some passkeys have a copy, others don't",
+              body: "Most passkeys are synced. That means Ana's phone or password manager also puts them on her other devices, so a new phone gets them too. Other passkeys are only on one device, like a security key, a small key that you plug into a computer. If she loses that device, the passkey is gone.\n\nSo a site should let people add more than one passkey. It also needs another way to get back in, called recovery, for people who lost everything.\n\nBut an attacker can try that way too. If the recovery is easy to trick, it doesn't matter how strong the passkey is. So the way back in has to be protected about as well as the login itself.",
             },
             {
               kind: "quiz",
-              title: "In the sea",
+              title: "Synced passkeys on a new phone",
               question:
-                "Ana's phone falls in the sea. Her passkeys were synced by the maker of the phone. She buys a new one. What does she have to do for her 30 accounts?",
+                "Ana's phone falls into the sea. The maker of the phone synced her passkeys. She buys a new phone. What does she have to do to use her 30 accounts again?",
               options: [
-                "Ask each of the 30 sites for a reset, one after another",
-                "Get back into her account with the maker and unlock the copy",
-                "Put her finger on the new phone, because the keys come from that",
+                "Ask each of the 30 sites for a reset",
+                "Log in to her account at the maker, and unlock the copy",
+                "Put her finger on the new phone, because the keys are made from it",
               ],
               answer: 1,
-              why: "The copy is locked, often with the PIN of her old phone, so she needs that too. That account is now the most important one she has, and needs a strong lock",
+              why: "The copy of her passkeys is at the maker, so she needs that account first. The copy is encrypted, and often she needs the PIN of her old phone to unlock it. This account now opens all the others, so it needs very good protection. A finger only unlocks a key, and no key is made from it",
             },
             {
               kind: "sort",
-              title: "Ways back in",
+              title: "Which ways back in are safe",
               question:
-                "A site logs people in with passkeys. Which of these ways back in keeps that worth something, and which one is where an attacker would go?",
-              groups: ["Good way back", "Weak spot"],
+                "A site uses passkeys to log in. People who lost their passkey need a way back in. Which of these ways are safe enough, and which one would an attacker use?",
+              groups: ["Safe enough", "Weak spot"],
               items: [
                 {
-                  text: "Ten random codes on paper. Each works once, and she gets a mail when one is used",
+                  text: "Ten random codes on paper. Each one works once, and Ana gets a mail when one is used",
                   group: 0,
-                  why: "Nobody can guess them, and she'd hear about it. A fake page can still ask for one, so they're only for emergencies",
+                  why: "Nobody can guess the codes, and the mail warns her. A fake page could still ask for one, so they're only for emergencies",
                 },
                 {
-                  text: "The help desk opens the account for whoever knows Ana's birthday",
+                  text: "The help desk opens the account for anyone who knows Ana's birthday",
                   group: 1,
-                  why: "Half her friends know it, and so does everyone who can find her online",
+                  why: "Many of her friends know her birthday, and others can find it online",
                 },
                 {
-                  text: "A second passkey, on a security key at her sister's place",
+                  text: "A second passkey, on a security key that she keeps at her sister's house",
                   group: 0,
-                  why: "It's just as hard to phish as the first one, and it doesn't get lost together with the phone",
+                  why: "It doesn't work on a fake page either, and it doesn't get lost together with the phone",
                 },
                 {
-                  text: "The old password stays on, without a second lock, just in case",
+                  text: "The old password keeps working, without a second lock",
                   group: 1,
-                  why: "Then a fake page simply asks for that. It's as if there was no passkey",
+                  why: "Then a fake page asks for the password, and her passkey doesn't protect her anymore",
                 },
                 {
-                  text: "A mail with a link that works for three days, and that's all",
+                  text: "A link by mail that works for three days, without any other check",
                   group: 1,
-                  why: "Whoever reads her mail on any of those days is in, and nothing warns her",
+                  why: "Anyone who can read her mail in those three days gets in, and nothing warns her",
                 },
                 {
-                  text: "A visit to the counter with her passport",
+                  text: "A visit to the office with her passport",
                   group: 0,
-                  why: "It takes time, but it asks for something an attacker far away doesn't have",
+                  why: "It takes time, but an attacker far away doesn't have her passport",
                 },
               ],
-              hint: "Ask this about each one: could a stranger far away get in, without Ana noticing?",
+              hint: "Ask this about each one: could a stranger far away get in with it, without Ana noticing?",
             },
             {
               kind: "write",
-              title: "Don't lock her out",
+              title: "Don't delete the last way in",
               prompt:
-                "Ana wants to delete one of her passkeys. `account.keys` is the list, and `account.codes` is how many of the codes on paper she has left. She has just proved it's her. Write the inside of `remove`: when it's her only key and she has no codes, give back `add another way first`. Otherwise take `key` out of the list and give back `removed`",
+                "Ana wants to delete one of her passkeys, and she just proved that it's her. `account.keys` is the list of her passkeys, and `account.codes` is how many paper codes she has left. Write the inside of `remove`. When this is her only passkey and she has no codes, return `add another way first`. Otherwise take `key` out of the list and return `removed`",
               lang: "js",
               before:
                 '// ["a", "b"].filter((x) => x !== "a") gives ["b"]\n\nfunction remove(account, key) {',
@@ -480,8 +481,8 @@ export const passkeys = definePath({
                 },
               ],
               hints: [
-                "When would she be locked out? Only when two things are true together",
-                "Is this her only key, and are there no codes? If not, make a new list without this key",
+                "When couldn't she log in anymore? Only when two things are true at the same time",
+                "Is this her only passkey, and are there no codes left? If not, make a new list without this key. The comment above your code shows how",
                 'If account.keys.length === 1 && account.codes === 0, return "add another way first". Then set account.keys to account.keys.filter((k) => k !== key) and return "removed"',
               ],
             },
@@ -489,20 +490,21 @@ export const passkeys = definePath({
         },
         {
           slug: "checkpoint-intermediate",
-          title: "The clinic's switch",
-          summary: "Move 8,000 patients without locking anyone out",
+          title: "A clinic switches to passkeys",
+          summary:
+            "Move 8,000 patients to a safer login without locking anyone out",
           checkpoint: true,
           blocks: [
             {
               kind: "read",
-              title: "After the fake page",
-              body: "Last month 40 patients of a clinic typed their password on a fake page, and strangers read their files. Those 40 have a new password, and their old logins are closed. The clinic has 8,000 patients, some over 80, some with one old phone. It wants passkeys, and asks you to check the new login and to plan the switch. The real site is clinic.example.",
+              title: "After an attack with a fake page",
+              body: "Last month, 40 patients of a clinic typed their password on a fake page, and strangers read their files. Those patients have a new password now, and their old logins are closed. But it can happen again, because a password works for anyone who has it.\n\nSo the clinic wants passkeys for its 8,000 patients. Some of them are over 80, and some only have one old phone. The real site is clinic.example.\n\nYou write the check for the new login, and look at a plan that an IT company made. Then you write when a patient's password can be switched off. At the end you answer the director, who has an idea of their own.",
             },
             {
               kind: "write",
-              title: "The new login",
+              title: "Check a login with a passkey",
               prompt:
-                "`answer.valid` says if the signature is good and the device checked a finger, face or PIN. `answer.origin` is the address the browser signed for. Write the inside of `login`: give back `welcome` only for a good signature, for `site` itself, under the number this browser was given, and only once per number. Otherwise `no`, also when no number was given and `session.challenge` is `undefined`",
+                "`answer.valid` says if the signature is good and if the device checked a finger, face or PIN. `answer.origin` is the address that the browser signed. Write the inside of `login`. Return `welcome` only when the signature is good, when it's for `site` itself, and when it's for the number that this browser was given. Each number works once. Otherwise return `no`, also when no number was given and `session.challenge` is `undefined`",
               lang: "js",
               before:
                 'const site = "https://clinic.example"\n\nfunction login(answer, session) {',
@@ -525,7 +527,7 @@ export const passkeys = definePath({
                   expected: "no",
                 },
                 {
-                  when: "nobody was given a number",
+                  when: "this browser wasn't given a number",
                   after:
                     "}\n\nconsole.log(login({ valid: true, origin: site }, {}))",
                   expected: "no",
@@ -539,55 +541,55 @@ export const passkeys = definePath({
               ],
               hints: [
                 "Four things have to be right, and one thing has to change",
-                "The signature, the address, that there is a number, and that it's the same one. And a used number has to go",
+                "Check the signature, the address, that there is a number, and that it's the same one. And a number that was used has to be removed",
                 'Put session.challenge in a variable and clear it. Then return "no" when !answer.valid, when answer.origin !== site, when there was no number, or when answer.challenge is another one. After that, return "welcome"',
               ],
             },
             {
               kind: "sort",
-              title: "The first plan",
+              title: "Judge the plan of the IT company",
               question:
-                "The clinic's IT company has sent a plan. What do you keep, and what do you take out?",
+                "The clinic's IT company sent a plan for the switch. Which parts do you keep, and which do you take out?",
               groups: ["Keep it", "Take it out"],
               items: [
                 {
                   text: "After a login with password and code, the site offers to make a passkey",
                   group: 0,
-                  why: "They've just proved who they are, and they have a reason to care. Nobody is forced yet",
+                  why: "They just proved who they are, so this is a good moment. And nobody has to do it yet",
                 },
                 {
-                  text: "The clinic collects fingerprints at the counter, so the passkeys work right away",
+                  text: "The clinic collects fingerprints at the counter, so that the passkeys work right away",
                   group: 1,
-                  why: "A finger only unlocks someone's own device. The clinic would keep something it never needs and can't replace",
+                  why: "A finger only unlocks a passkey on someone's own device. The clinic doesn't need the prints, and people can't get new fingers after a leak",
                 },
                 {
-                  text: "Patients can add a passkey for a second device, and see a list with dates",
+                  text: "Patients can add a passkey for a second device, and see a list of them with dates",
                   group: 0,
-                  why: "One lost phone then doesn't lock them out, and a key they don't know stands out",
+                  why: "Someone who loses a phone can still log in, and a passkey that isn't theirs is easy to see",
                 },
                 {
-                  text: "Lost your passkey? The help desk adds a new one over the phone",
+                  text: "For a lost passkey, the help desk adds a new one over the phone",
                   group: 1,
-                  why: "A stranger with a good story calls too. The next fake page would just show a phone number",
+                  why: "A stranger with a good story can call too. Then they get a passkey for a patient's account",
                 },
                 {
-                  text: "Anyone without a phone gets a security key with a PIN, and help at the counter",
+                  text: "Patients without a phone get a security key with a PIN, and help at the counter",
                   group: 0,
-                  why: "Not everybody has a new phone, and they need their files as well",
+                  why: "These patients need their files too, and this way they can log in without a phone",
                 },
                 {
-                  text: "Whenever a passkey fails, the page goes back to asking for the password only",
+                  text: "When a passkey fails, the page asks for only the password",
                   group: 1,
-                  why: "Then a fake page only has to say that it failed. That's last month all over again",
+                  why: "A fake page can then say that the passkey failed, and ask for the password. That's the attack from last month again",
                 },
               ],
-              hint: "Ask this about each one: does it help a patient, or whoever pretends to be one?",
+              hint: "Ask this about each part: does it help a patient, or someone who pretends to be a patient?",
             },
             {
               kind: "write",
-              title: "When the password can go",
+              title: "When a password can be switched off",
               prompt:
-                "For each patient the password is switched off as soon as that's safe: they've logged in with a passkey at least once, and they have two ways in. `keys` counts passkeys on different devices, and each one is a way in. Having codes on paper is one more way, however many there are. Write the inside of `ready`, so it gives back `true` or `false`",
+                "The clinic switches off a patient's password when that's safe. `used` is `true` when the patient has logged in with a passkey at least once. `keys` is the number of passkeys on different devices, and each of those is one way in. `codes` is the number of paper codes. Having codes counts as one more way in, however many there are. Write the inside of `ready`: return `true` when the patient has used a passkey and has at least two ways in, and `false` when not",
               lang: "js",
               before: "function ready(patient) {",
               after:
@@ -610,23 +612,23 @@ export const passkeys = definePath({
                 },
               ],
               hints: [
-                "Count the ways in first. Then there's one more thing to check",
-                "Start with the number of keys. Ten codes add one way, not ten",
+                "First count the ways in. After that there's one more thing to check",
+                "Start with the number of passkeys. If there are any codes, that's one way more, also when there are ten",
                 "Start ways at patient.keys, add 1 when patient.codes > 0, and return patient.used && ways >= 2",
               ],
             },
             {
               kind: "essay",
-              title: "Keep the password, just in case",
+              title: "Two ideas of the director",
               question:
-                "Everything works. The director says: great, almost everyone has a passkey, but let's leave the password on for all of them, just in case. And from Monday, whoever has no passkey can't log in anymore. Explain what's wrong with both halves of that, and what you'd do instead.",
+                "Almost everyone has a passkey now. The director has two ideas. First, the password should keep working for everyone, in case something goes wrong. Second, people without a passkey can't log in anymore from Monday on. Explain what's wrong with both ideas, and what you'd do instead.",
               points: [
                 "As long as the password still opens the account, a fake page can ask for that, so the passkey protects nobody from phishing",
                 "People without a passkey would be locked out of their own files, so they need help first, like a security key and someone at the counter who explains it",
                 "Switch the password off person by person, once they have used a passkey and have a second way in",
               ],
               sample:
-                "If the password still works, the fake page from last month just asks for the password again, and the passkey doesn't matter. So it has to go, but not on one day for everybody. Some patients have an old phone or none, and they'd lose access to their files on Monday. I'd do it per person: as soon as someone has logged in with a passkey and has a second one or codes on paper, their password is switched off. The others get a security key, and help at the counter until it works.",
+                "If the password still works, a fake page can ask for the password again, like last month, and the passkey doesn't protect anyone. So the password has to go, but not on one day for everyone. Some patients have an old phone or none at all, and on Monday they couldn't see their files anymore. I'd do it person by person. When someone has logged in with a passkey, and has a second passkey or codes on paper, we switch off their password. The others get a security key, and help at the counter until it works.",
             },
           ],
         },
