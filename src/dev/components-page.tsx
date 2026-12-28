@@ -68,7 +68,7 @@ const allBlocks = buildLessons().paths.flatMap((p) =>
 const firstOfKind = Object.keys(kindLabel).flatMap((kind) => {
   // A trace step only has its run once it's built.
   const from =
-    kind === "trace" ? stepsOf("en", "javascript", "loops")! : allBlocks
+    kind === "trace" ? stepsOf("en", "javascript", "loops", "js")! : allBlocks
   const block = from.find((b) => b.kind === kind)
   return block ? [block] : []
 })
