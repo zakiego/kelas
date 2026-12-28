@@ -32,10 +32,10 @@ export const Route = createFileRoute("/paths/$path/$lesson")({
     }
     return loadSteps(context.lang, params.path, params.lesson)
   },
-  loader: ({ params }) => ({
+  loader: ({ params, context }) => ({
     path: params.path,
     lesson: params.lesson,
-    snapshot: readSnapshot(),
+    snapshot: readSnapshot(context.learner),
     track: readTrack(),
     code: readCode(),
   }),
