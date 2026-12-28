@@ -131,8 +131,7 @@ export const passkeys = definePath({
                 },
                 {
                   when: "the bank gave out no number, and the answer has none either",
-                  after:
-                    "}\n\nconsole.log(check({ valid: true }, {}))",
+                  after: "}\n\nconsole.log(check({ valid: true }, {}))",
                   expected: "no",
                 },
               ],
