@@ -983,7 +983,7 @@ git commit -m "Add a page about cakes"`,
               ],
               hints: [
                 "A commit goes on the branch you're on. So what comes first, the branch or the commit?",
-                "In the drawing, the dark name is the branch you're on. Make sure it's the right one before you commit",
+                "In the drawing, the filled name is the branch you're on. Make sure it's the right one before you commit",
                 "git switch -c cakes, and then add and commit as always",
               ],
             },

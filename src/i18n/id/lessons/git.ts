@@ -436,7 +436,7 @@ export const git: LessonTexts["paths"]["git"] = {
           ],
           hints: [
             "Commit masuk ke branch tempatmu berada. Jadi apa yang lebih dulu, branch atau commit?",
-            "Di gambar, nama yang gelap itu branch tempatmu berada. Pastikan sudah benar sebelum commit",
+            "Di gambar, nama yang diwarnai penuh itu branch tempatmu berada. Pastikan sudah benar sebelum commit",
             "git switch -c cakes, lalu tambahkan dan commit seperti biasa",
           ],
         },
