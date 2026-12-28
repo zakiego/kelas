@@ -237,6 +237,16 @@ async function runPython(src: string, block: WriteBlock, files?: GivenFile[]) {
   return { ...res, error: { python: { ...error.python, line: 0 } } }
 }
 
+// Given code that ends with an empty line puts the caret at the left edge, and the editor
+// doesn't show that line. So below it, every line is one up from where Python counts it.
+function asSeen(error: Fault | undefined, { before }: WriteBlock) {
+  if (!error || !("python" in error) || !before?.endsWith("\n")) return error
+  const { line } = error.python
+  return line > lineCount(before)
+    ? { python: { ...error.python, line: line - 1 } }
+    : error
+}
+
 // A case can have other given code, so its lines aren't the ones on screen. The
 // learner's own lines are found again, and other lines are left out.
 function onScreen(
@@ -488,6 +498,7 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
   const main = await run(joinCode(before, mine, after), block, expected, mine)
   const grade = (status: Grade["status"], notes: Note[] = []) => ({
     ...main,
+    error: asSeen(main.error, block),
     status,
     notes,
   })
@@ -546,7 +557,10 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
           kind: "case",
           at,
           got,
-          error: onScreen(res.error, block, mine, c.before ?? before),
+          error: asSeen(
+            onScreen(res.error, block, mine, c.before ?? before),
+            block
+          ),
         },
       ])
   }

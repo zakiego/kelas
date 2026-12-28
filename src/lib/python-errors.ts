@@ -358,6 +358,11 @@ const RULES: Rule[] = [
   ],
   [
     "SyntaxError",
+    /^illegal target for annotation$/,
+    () => both("Divide is written as /, not :", "Bagi ditulis /, bukan :"),
+  ],
+  [
+    "SyntaxError",
     /Perhaps you forgot a comma/,
     () =>
       both(
