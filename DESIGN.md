@@ -65,6 +65,9 @@ Glossary, the same in every path:
 | broken copy, rewrite | salinan yang rusak, ditulis ulang |
 | edge, limit | batas |
 | plank, barrier (of the bridge) | papan, palang |
+| stand-in, mock | pengganti, mock |
+| cardboard | karton |
+| to swap (the clock) | menukar |
 | load (from a server) | muat, memuat |
 | address (of a page) | alamat |
 | answer (of a server) | jawaban |
@@ -528,6 +531,12 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A draw: the whole table is sketched again on paper, and only the second apple goes on the wall.
   - Typing first: a small sign with the letters, and a big wall of tiles that spells the same word. The duck drops the half te when an a comes, and starts again for tea.
   - Drawn twice: the server's painting comes with a stamp, and the duck lays its own on top. When one shows the morning and the other the night, the duck paints it again.
+- 2026-12-28, scenes for Testing Intermediate: five more at the same bridge, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - They're in `standin-scenes.tsx`, with the bridge, the truck and the people of `bridge-world.tsx`.
+  - One idea each: an inspector who signs while the truck is halfway, a postman made of cardboard whose letters stay in his bag, a clock Ana turns by hand, two halves that are each fine against cardboard and don't meet, and a crate that the first truck leaves for the second.
+  - Cardboard is always brown with a dashed cut line, for the postman and for half a bridge. So a stand-in looks like one without a word.
+  - A step that's another run, not the next moment, says run 2 on a yellow sign. A fresh reader thought the inspector had come back.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all five.
 - 2026-12-28, API scenes: four drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is a post room inside a coral reef, in `reef-world.tsx`. The path itself is amber (hue 70), because SQL already has coral. The server is an octopus with a clerk's cap, at the end of a glass tube. Requests and answers travel in a brass capsule, so the clerk only knows what's in it and never sees who sent it. That's the idea people miss most.
   - Customers are fish: Ana is blue and Budi is green, like their browsers in the web scenes. The grey pike is whoever doesn't use the form. He isn't a hacker with tools, he just puts a capsule in the open end of the tube.

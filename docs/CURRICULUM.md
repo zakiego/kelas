@@ -37,7 +37,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 6. Talk to a server: How the web works Intermediate
 7. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth Basic and Intermediate
 8. Ship it: Testing Basic, Deploys, HTML and CSS Intermediate
-9. Go deeper: TypeScript Intermediate, JavaScript Advanced, TypeScript Advanced
+9. Go deeper: TypeScript Intermediate, JavaScript Advanced, TypeScript Advanced, Testing Intermediate
 
 **Computer science basics.** Why some code stays fast when there's more data.
 
@@ -60,7 +60,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 2. Answer requests: How the web works, Build an API
 3. Keep data: SQL Basic, SQL Intermediate
 4. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth
-5. Ship it: Git Basic, Testing Basic, Deploys
+5. Ship it: Git Basic, Testing, Deploys
 6. Grow: System design, Go Intermediate, SQL Advanced
 
 **AI and machine learning.** From fitting a line to knowing what a chatbot really does.
@@ -105,6 +105,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Log in with another site | Auth Intermediate |
 | Passkeys | Passwords, Auth Intermediate |
 | Testing Basic | JavaScript Intermediate |
+| Testing Intermediate | Testing Basic |
 | Deploys | How the web works Basic, Git Basic |
 | System design | How the web works, SQL Basic, Hash tables Basic |
 | Machine learning Basic | Python Basic or JavaScript Basic |
@@ -130,7 +131,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | SQL | Yes. `sql` steps run on real SQLite, 0.4 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
 | Git | No | A `git` language: a small stand-in that keeps commits, branches and files, and prints the graph. isomorphic-git is 69 KB, but it has no commands and needs a file system, so most of the work would be left |
 | Algorithms | Yes. `work` on a `write` step counts steps, so "it gives the right answer but takes too many steps" can be told | Nothing |
-| Testing | Basic, yes. `tests` on a `write` step runs a learner's tests on the code and on other copies of it, see the README | For Intermediate: a fake clock and stand-ins (`vi`) in `src/lib/test-lite.ts` |
+| Testing | Yes. `tests` on a `write` step runs a learner's tests on the code and on other copies of it, with `vi` for stand-ins and a clock to turn, see the README | Nothing |
 | System design | Yes, with small simulations in `js` and essays | Nothing |
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
 | Passwords, Log in with another site, Passkeys | Live, with `js` steps and essays | Nothing |
@@ -744,15 +745,27 @@ What writing it showed, all the agent's picks:
 - The wrong ideas it aims at, each with its own step: a red test means the code is wrong, `expect` without a matcher checks something, 100 is a good number to test 10 percent with, two equal lists are the same, `expect(ship())` can catch an error, no error in a `try` is noticed, the middle of a range finds bugs, 100% coverage means no bugs, a red test after a rewrite means the rewrite is wrong.
 - The tests look like Vitest, because that's what a new project uses today and Jest reads the same. What they learn runs in a real project as it is.
 
-**Intermediate.** After this you can test code that talks to the world.
+**Intermediate, live.** After this you can test code that waits, sends, pays and looks at the clock, without a server or luck.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Stand-ins | Pass in the thing you can't control | Test code that sends an email |
-| Time | A fake clock makes a test certain | Test "expires after 15 minutes" |
-| How much of each | Many small tests, a few big ones | Decide where a test belongs |
-| Tests that lie | A flaky test is a bug in the test or the code | Find the shared state |
+| Wait before you check | A test that doesn't wait misses what goes wrong | Test a promise, also one that has to fail |
+| Pass it in | Code you can choose the postman for can be tested | Test code that sends an email |
+| Ask the stand-in | `vi.fn()` writes down its calls | Check what was sent, and leave alone how |
+| Order a storm | A stand-in can fail on purpose | Test the day the server is down |
+| Turn the clock | A clock the test turns | Test "over after 30 minutes" at once |
+| Nobody turns the clock | A turned clock and a promise wait for each other | Test timers, and a server that never answers |
+| Where the parts meet | A stand-in only knows what you told it | Decide where a test belongs |
+| Sometimes red | A flaky test leans on something it didn't choose | Find the shared state |
 | Checkpoint: the booking service | | Test it without a server, a clock or luck |
+
+What writing it showed, all the agent's picks:
+
+- Four lessons more than the plan had. Nobody can test a service before they can wait for one, so that comes first. Stand-ins are three ideas: choosing who does it, asking what it was told, and making it fail. The clock is two, because a clock that stands still and a promise that waits for it hang together, and that's what people get stuck on in real projects.
+- A test that forgets to wait got credit in the first version, because the error that came too late counted as a catch. Now that copy slips through, and the report says that the expect came after its test was over.
+- `vi.mock` isn't taught. It swaps a whole file, and hides that the code reaches for something itself. The lesson says passing it in is the easiest way, not the only one.
+- The wrong ideas it aims at, each with its own step: a `.then` in a test is waited for, an `expect` in a `catch` notices when nothing fails, everything should be a stand-in, `toHaveBeenCalled` checks who got the mail, green tests with stand-ins say something about the real service, a fake clock makes a slow test quick by itself, trying a flaky test again costs nothing.
+- Reviewers ran the lessons next to real Vitest. An `expect(...).rejects` without `await` is red there, so it is here too.
 
 ### System design (new)
 
@@ -1105,13 +1118,13 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
 3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic and Build an API Basic are live. Next to that: How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
+5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic and Intermediate and Build an API Basic are live. Next to that: How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic are live, Intermediate is next.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
 10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Basic and Intermediate, Deploys.
 
-Left for later, until someone needs them: System design Advanced, SQL Advanced, Testing Intermediate.
+Left for later, until someone needs them: System design Advanced, SQL Advanced.
 
 That's 25 paths and about 365 lessons with their checkpoints.

@@ -55,6 +55,7 @@ export const tracks = [
           { path: "typescript", levels: ["intermediate", "advanced"] },
           { path: "javascript", levels: ["advanced"] },
           { path: "react", levels: ["advanced"] },
+          { path: "testing", levels: ["intermediate"] },
         ],
       },
     ],
@@ -147,7 +148,7 @@ export const tracks = [
         title: "Log people in",
         parts: [{ path: "passwords" }, { path: "jwt" }, { path: "auth" }],
       },
-      { title: "Ship it", parts: [{ path: "testing", levels: ["basic"] }] },
+      { title: "Ship it", parts: [{ path: "testing" }] },
     ],
   },
   {

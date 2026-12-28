@@ -512,7 +512,7 @@ for (const path of buildLessons().paths)
 const inTests = async (src) => {
   const { tests = [], error } = await runFiles(
     {
-      "main.js": `import { beforeEach, describe, expect, test } from "vitest"\n${src}`,
+      "main.js": `import { beforeEach, describe, expect, test, vi } from "vitest"\n${src}`,
     },
     2000,
     true
@@ -574,6 +574,100 @@ const VITEST = [
   ["await new Promise((r) => setTimeout(r, 4000))", "ok"],
   ["await new Promise((r) => setTimeout(r, 6000))", en.faults.testSlow("5")],
 ]
+const CALLED = 'const f = vi.fn(); f("a", 1); f("b"); '
+VITEST.push(
+  [CALLED + "expect(f).toHaveBeenCalledTimes(2)", "ok"],
+  [
+    CALLED + "expect(f).toHaveBeenCalledTimes(1)",
+    en.faults.testCalls("1", "2"),
+  ],
+  [CALLED + 'expect(f).toHaveBeenCalledWith("a", 1)', "ok"],
+  [
+    CALLED + 'expect(f).toHaveBeenCalledWith("a")',
+    en.faults.testCalledWith('"a"', '("a", 1) ("b")'),
+  ],
+  [CALLED + 'expect(f).toHaveBeenLastCalledWith("b")', "ok"],
+  [CALLED + "expect(f).not.toHaveBeenCalled()", en.faults.testNotCalls("2")],
+  [CALLED + 'expect(f).toHaveBeenCalledWith("a", expect.any(Number))', "ok"],
+  [CALLED + 'expect(f.mock.calls).toEqual([["a", 1], ["b"]])', "ok"],
+  ["expect(vi.fn()).toHaveBeenCalled()", en.faults.testCalled()],
+  ["expect(() => {}).toHaveBeenCalled()", en.faults.testNotMock("function")],
+  ["expect(vi.fn(() => 3)()).toBe(3)", "ok"],
+  [
+    "const f = vi.fn().mockReturnValueOnce(1).mockReturnValue(2); expect([f(), f(), f()]).toEqual([1, 2, 2])",
+    "ok",
+  ],
+  [
+    'await expect(vi.fn().mockRejectedValue(new Error("no"))()).rejects.toThrow("no")',
+    "ok",
+  ],
+  [
+    'const o = { f: () => 1 }; const s = vi.spyOn(o, "f"); o.f(); expect(s).toHaveBeenCalledOnce(); s.mockReturnValue(5); expect(o.f()).toBe(5); s.mockRestore(); expect(o.f()).toBe(1)',
+    "ok",
+  ],
+  ["expect({ a: 1, b: 2 }).toEqual(expect.objectContaining({ a: 1 }))", "ok"],
+  ["vi.advanceTimersByTime(5)", en.faults.testNotFaked()],
+  ['vi.mock("./a.js")', en.faults.testNoVi("mock")],
+  [
+    CALLED + 'expect(f).toHaveBeenCalledExactlyOnceWith("a", 1)',
+    en.faults.testCalledWith('"a", 1', '("a", 1) ("b")'),
+  ],
+  // Vitest is red here too, though the promise does what it should.
+  [
+    'expect(Promise.reject(new Error("no"))).rejects.toThrow("no")',
+    en.faults.testNotAwaited(),
+  ],
+  [
+    'return expect(Promise.reject(new Error("no"))).rejects.toThrow("no")',
+    "ok",
+  ],
+  [
+    "await expect(() => Promise.resolve(1)).resolves.toBe(1)",
+    en.faults.testNotPromise("function"),
+  ],
+  [
+    "expect.assertions(2); expect(1).toBe(1)",
+    en.faults.testAssertions("2", "1"),
+  ],
+  [
+    "expect.assertions(1); await expect(Promise.resolve(1)).resolves.toBe(1)",
+    "ok",
+  ],
+  [
+    "const f = vi.fn().mockReturnValue(3); vi.restoreAllMocks(); expect(f()).toBe(3)",
+    "ok",
+  ],
+  // The clock.
+  [
+    "vi.useFakeTimers(); const t = Date.now(); vi.advanceTimersByTime(900000); expect(Date.now() - t).toBe(900000)",
+    "ok",
+  ],
+  [
+    "vi.useFakeTimers(); vi.setSystemTime(new Date(5000)); expect(Date.now()).toBe(5000); expect(new Date().getTime()).toBe(5000)",
+    "ok",
+  ],
+  [
+    "vi.useFakeTimers(); const f = vi.fn(); setTimeout(f, 3000); vi.advanceTimersByTime(2999); expect(f).not.toHaveBeenCalled(); vi.advanceTimersByTime(1); expect(f).toHaveBeenCalledTimes(1)",
+    "ok",
+  ],
+  [
+    "vi.useFakeTimers(); const f = vi.fn(); setTimeout(f, 3000); vi.setSystemTime(Date.now() + 9000); expect(f).not.toHaveBeenCalled()",
+    "ok",
+  ],
+  [
+    "vi.useFakeTimers(); const f = vi.fn(); const id = setInterval(f, 10); vi.advanceTimersByTime(35); clearInterval(id); vi.advanceTimersByTime(35); expect(f).toHaveBeenCalledTimes(3)",
+    "ok",
+  ],
+  [
+    "vi.useFakeTimers(); const p = new Promise((r) => setTimeout(() => r(1), 9000)); await vi.advanceTimersByTimeAsync(9000); expect(await p).toBe(1)",
+    "ok",
+  ],
+  [
+    "vi.useFakeTimers(); await new Promise((r) => setTimeout(r, 10))",
+    en.faults.testSlow("5"),
+  ],
+  ["await new Promise(() => {})", en.faults.testSlow("5")]
+)
 for (const [body, want] of VITEST)
   same(body, await inTests(`test("a", async () => { ${body} })`), `a: ${want}`)
 same(
@@ -591,6 +685,29 @@ same(
     test("b", { timeout: 9 }, () => { expect(n).toBe(1) })
     test.each([[4.5, 4.5]])("%i or %s", () => {})`),
   "one > a: ok | b: ok | 4 or 4.5: ok"
+)
+same(
+  "what a beforeEach gives back cleans up, and the last afterEach goes first",
+  await inTests(`const seen = []
+    beforeEach(() => { seen.push("in"); return () => { seen.push("out") } })
+    test("a", () => {})
+    test("b", () => { expect(seen).toEqual(["in", "out", "in"]) })`),
+  "a: ok | b: ok"
+)
+same(
+  "a turned clock stays for the next test, and never for the next run",
+  (await inTests(`test("a", () => { vi.useFakeTimers({ now: 0 }) })
+    test("b", () => { expect(Date.now()).toBe(0) })`)) +
+    (await run(
+      `console.log(Date.now() > 1e12); setTimeout(() => console.log("|"), 9)`
+    )),
+  "a: ok | b: oktrue |"
+)
+same(
+  "nor after a run that broke",
+  (await inTests("vi.useFakeTimers({ now: 0 }); oops()")).startsWith("!") &&
+    (await run(`setTimeout(() => console.log(Date.now() > 1e12), 9)`)),
+  "true"
 )
 same(
   "an expect after its test is over",
