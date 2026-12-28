@@ -74,6 +74,7 @@ export const lessons: LessonTexts = {
         "Cari data dengan cepat",
         "Buat orang bisa login",
         "Siap dirilis",
+        "Pelajari bahasa untuk server",
         "Bertumbuh",
       ],
     },
