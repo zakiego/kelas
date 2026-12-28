@@ -72,7 +72,7 @@ const KEPT = [
   /\b\w+=\{[^}]*\}/g, // a prop
   /\{ is: [^}]*\}/g, // the shape of a state
   /\bAna (?:Dewi|Putri)\b/g,
-  /\blist\[0\]/g,
+  /\blist(?:\[[^\]]*\]| \[\]\w+)/g, // list[0], and list []int in Go
   /\bphotos\.\w+/g, // scopes
   /\bPage\b/g, // a component in most lessons
   /\bfor \w+(?:, \w+)* in \w+/g,
@@ -480,6 +480,7 @@ for (const [p, path] of english.paths.entries()) {
           block.lang === "html" && block.solution.replace(/<[^>]*>/g, ""),
           block.types?.probes?.map((p) => p.code).join("\n"),
           '3 OR 1 = 1 escapeHtml(text) <a href="..">website</a> WHERE writer = \'',
+          "members.map((m) => ({ cat: m.cat }))",
           'Response.json(value) ["", "teas", "7"] writeLog(id, text) /orders?user=budi GET Number(null) Number("abc") NaN save({ owner, text, done }) DELETE /chores/5',
           'String(5) Number("5") for...in any { handle(event: T): void }',
           'main div undefined null key={Math.random()} useMemo(() => work(a), [a]) slice(start, end) startTransition(() => { … }) disabled={true} { is: "done", books } { is: "failed" }',

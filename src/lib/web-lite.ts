@@ -116,7 +116,7 @@ export function messagesToJs(src: string, setup = "") {
 //     .visit("/menu")                opens a page and follows its Content-Security-Policy:
 //                                    what $web.render gives, with the scripts it loads
 //   $web.render(html, { csp })       what a browser makes of a piece of HTML: the text people
-//                                    see, its links, and which code ran or was stopped. Code
+//                                    see, its links and forms, and which code ran or was stopped. Code
 //                                    is named by its address, or by the code itself
 //   $web.call(handle, "POST /a", {}) sends one request to the learner's own server code
 //                                    and gives back { status, type, text, json, headers }.
@@ -364,7 +364,9 @@ const $web = (() => {
     if (url.protocol !== asked && !(asked === "http:" && url.protocol === "https:")) return false
     const name = host.toLowerCase()
     if (name !== "*" && (name.startsWith("*.") ? !url.hostname.endsWith(name.slice(1)) : url.hostname !== name)) return false
-    if (port !== "*" && (port ?? "") !== url.port) return false
+    // A URL leaves its usual port out.
+    const usual = asked === "https:" ? "443" : "80"
+    if (port !== "*" && (port === usual ? "" : (port ?? "")) !== url.port) return false
     return !path || path === "/" || (path.endsWith("/") ? url.pathname.startsWith(path) : url.pathname === path)
   }
   // What a page may load or run, with every policy it was sent.
@@ -382,6 +384,8 @@ const $web = (() => {
         return list.some((s) => fits(s, url, home))
       }),
       inline: (nonce) => every("script-src-elem", (list) => mine(list, nonce) || (lower(list).includes("'unsafe-inline'") && !secret(list) && !lower(list).includes("'strict-dynamic'"))),
+      // It has no fallback: without the rule a form may go anywhere.
+      send: (url) => policies.every((rules) => !rules.has("form-action") || rules.get("form-action").some((s) => fits(s, url, home))),
       // onclick and the like, and a link to javascript:.
       attribute: () => every("script-src-attr", (list) => lower(list).includes("'unsafe-inline'") && !secret(list)),
       link: () => every("script-src-elem", (list) => lower(list).includes("'unsafe-inline'") && !secret(list)),
@@ -393,7 +397,7 @@ const $web = (() => {
   const render = (html, { csp, at = HOME + "/", load = () => {} } = {}) => {
     const home = new URL(at)
     const may = guard(policiesOf(csp), home)
-    const page = { text: "", links: [], ran: [], stopped: [], loaded: [] }
+    const page = { text: "", links: [], forms: [], ran: [], stopped: [], loaded: [] }
     const code = (ok, name) => { (ok ? page.ran : page.stopped).push(name) }
     let link
     for (const it of read(html)) {
@@ -422,6 +426,10 @@ const $web = (() => {
         continue
       }
       if (it.tag === "textarea") page.text += words(it.inside)
+      if (it.tag === "form") {
+        const to = new URL(it.at.action || home, home)
+        page.forms.push({ to: to.href, may: may.send(to) })
+      }
       if (it.tag === "img" && it.at.src !== undefined) {
         const url = new URL(it.at.src, home)
         if (may.load("img-src", url)) page.loaded.push(url.href)

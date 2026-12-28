@@ -208,7 +208,11 @@ async function runGo(
   return {
     // The tests are shown on their own.
     logs: text && !block.tests ? [text.replace(/\n$/, "")] : [],
-    error,
+    // Some mistakes only make sense next to the rest of the code.
+    error:
+      error && "go" in error
+        ? { go: { ...error.go, mine, above: whole.split(mine)[0] } }
+        : error,
     tests: tests?.map(({ name: test, fails }) => ({
       name: test,
       fault: fails === undefined ? undefined : { text: fails || "FAIL" },

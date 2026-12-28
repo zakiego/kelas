@@ -268,7 +268,7 @@ solution: { servers: 2 },
 
 - In an `http` step, everything on screen is read as real messages: a request line or a status line, headers, an empty line, content. `$web.answer()` and `$web.request()` are what the learner wrote, and `sim` prints what happens with it: who asked the server again, who got a page from the CDN, which page may read the answer. So `max-age=60`, `MAX-AGE=60, public` and a header order of their own all pass.
 - In a `js` step, `fetch` asks those servers. It answers on the runner's clock, a 404 isn't an error and a lost connection is, like in a browser.
-- `$web.render(html)` says what a browser makes of a piece of HTML: the text people see, its links, and which code ran. `$web.browser().visit(path)` opens a page and does the same, and follows its `Content-Security-Policy` (`script-src` with sites, `'self'`, a nonce, `'unsafe-inline'` and `'strict-dynamic'`, and images). It was compared with Chrome, and the cases are in `check:web`.
+- `$web.render(html)` says what a browser makes of a piece of HTML: the text people see, its links, and which code ran. `$web.browser().visit(path)` opens a page and does the same, and follows its `Content-Security-Policy` (`script-src` with sites, `'self'`, a nonce, `'unsafe-inline'` and `'strict-dynamic'`, `form-action`, and images). It was compared with Chrome, and the cases are in `check:web`.
 - In a `js` step where the learner writes the server, `await $web.call(handle, "POST /orders", { json, as })` sends their function a real `Request` and gives back what's in the `Response`. `as` is who's logged in, as a bearer token. What the code throws is the learner's error, like anywhere else. With `real: true` it's a 500, for a step about what a visitor gets then.
 - `carry` works next to it, for a step with a cookie and other headers. An `http` step without `web` is only about cookies and runs as before.
 - A case can have a `web` of its own, for a server that answers differently.
@@ -323,6 +323,6 @@ Ask AI is gone then, and essays go to "Compare it yourself". `wrangler secret de
 pnpm deploy
 ```
 
-`src/server.ts` sends any path the app doesn't own to the same path on belajar.zakiego.com, so old links keep working. A missing file under `/assets/` is a 404, never the login page.
+`src/server.ts` sends the addresses belajar.zakiego.com had here to that site, so old links keep working (`src/lib/old-site.ts` has the list). Every other address the app doesn't have gets Kelas' own 404, so a new page needs nothing there. A missing file under `/assets/` is a 404, never the login page.
 
 A deploy also carries the files of earlier releases for two days after they were replaced (`scripts/keep-files.ts`), so a page that was open before it keeps working. The list is in `/release.json`.
