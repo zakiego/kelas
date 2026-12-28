@@ -656,6 +656,14 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The drawings of the whole path are in a harbor, in `harbor-world.tsx`: a small harbor by day in the path's own blue, crates with names, and pelicans that do the work. There's no Go gopher, because that's somebody else's character. A pelican is a function or a goroutine, a crate is a value, and a flag says if it worked: green for true, red for false.
   - Two hands: the pelican always comes back with two things. In the last step someone ignores the red flag, reads place 0 and gets Ana, because that's the bug the lesson is about.
   - The learner's own reviewers got stuck on Go's words for mistakes like `name text` and `if n = 1; n > 0`. Those have a sentence of their own now, and `pnpm check:go` holds them.
+- 2026-12-28, Go Intermediate: eleven lessons and a checkpoint, under the same words of Zaki's as Go Basic. The rest of this entry is the agent's pick, not Zaki's.
+  - One harbor for the whole level. A slice is a frame in front of a row of crates, an array is the quay they stand on, a struct is a crate with labeled places, a pointer is a rope tied to the real boat, and an interface is a ring that any boat with a hook can tie up to.
+  - Frames: painting a crate through one frame shows in the other, because there's one row. Only `slices.Clone` puts a second row on the quay.
+  - New quay: the old quay stays where it is, with the old frame in front of it. That's why changing the new one doesn't show in the old one. The empty places at the end are dashed, and the next `append` uses them.
+  - Rope: without `&` the pelican fills a boat that fades away, and the real tank stays empty. Never show the copy sailing on, because nobody has it anymore.
+  - Ring: cake floats loose until it has a hook. The hook is the method, and nothing else about the boat matters.
+  - The steps go after the wrong ideas people bring: a slice is an array that grows, `append` always changes the original, a map keeps its order, an error is an exception, and a type has to say which interface it fits.
+  - In the Backend track Go moved from the first stage to one of its own after shipping. A learner who picks Backend starts with one language, and meets Go when they know what a server has to do.
 - 2026-12-28, home follows the goal: a release audit found that someone who picked AI got JavaScript on Home. The rules are the agent's pick.
   - With a goal picked, the next thing is the first level in the goal's order that isn't passed. Home, "You're here" and the finish screens ask the same function in `learner.ts`, so they can't disagree. `pnpm check:home` walks every goal.
   - Someone halfway a level stays in it, also when it isn't part of the goal, because they opened it themselves. Only opening a lesson isn't enough, one step has to be done. After a level outside the goal, its own path goes on first.

@@ -502,6 +502,7 @@ for (const [p, path] of english.paths.entries()) {
           'a[a > 4] DRINKS.index("latte")',
           "np.concatenate([a, b], axis=1) np.concatenate([K, [new]]) seen[0][1]",
           "np.maximum(0, scores) model.step(picked) back * hidden (2, 1) range(0, 10, 4) rng.normal(0, 0.1, shape) np.zeros((64, 16)) np.zeros((16, 10))",
+          "slices.Sort(list) append(a, b...) slices.Sorted(maps.Keys(m)) slices.SortFunc(list, compare)",
           '#000 #fff !important normal 3.5rem 14rem break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi" done.has(id) done.add(id) UPDATE Math.min(a, b) promise.finally(go) 2 ** 3'
         )
         .join("\n")

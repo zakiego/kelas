@@ -75,6 +75,13 @@ const MISTAKES = [
   ["\tif false {\n\t} elseif true {\n\t}", "elseif", "two words"],
   ["\tm := []int\n\tfmt.Println(m)", "not an expression", "only the type"],
   ["\tgo func() { fmt.Println(1) }", "must be function call", "at the end"],
+  ["\tdefer fmt.Println", "must be function call", "defer fmt.Println()"],
+  ["\tcancel := 1", "not used: cancel", "defer cancel()"],
+  [
+    "\tvar x any = 1\n\tswitch v := x.(type) {\n\tcase int:\n\t}",
+    "v declared and not used",
+    "no case reads it",
+  ],
   ["\tx := 5", "declared and not used: x", "nothing reads it"],
   ["\tconsole.log(1)", "undefined: console", "fmt.Println"],
   ["\tlet x = 1", "syntax error", "no let"],
@@ -206,6 +213,11 @@ const WHOLE = [
     ),
     "pointer to interface",
     "need a star",
+  ],
+  [
+    withFunc("func f(n int) int {\n\tvar x any = n\n\treturn x\n}"),
+    "need type assertion",
+    "that one has the type",
   ],
   [
     withFunc(
