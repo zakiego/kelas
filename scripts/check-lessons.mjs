@@ -436,7 +436,7 @@ for (const [p, path] of english.paths.entries()) {
           'String(5) Number("5") for...in any { handle(event: T): void }',
           'main div undefined null key={Math.random()} useMemo(() => work(a), [a]) slice(start, end) startTransition(() => { … }) disabled={true} { is: "done", books } { is: "failed" }',
           "toPay(80, 0) vi.advanceTimersByTime(ms)",
-          '(a > 1) & (b == 0) np.where(check, a, b) np.argsort(a)',
+          "(a > 1) & (b == 0) np.where(check, a, b) np.argsort(a)",
           'a[a > 4] DRINKS.index("latte")',
           '#000 #fff !important normal 3.5rem 14rem break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
         )
