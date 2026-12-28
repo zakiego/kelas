@@ -407,6 +407,15 @@ export const en = {
     outside: "Your line is outside the chart",
     none: "There's no number to draw yet",
     real: "Real",
+    // Points of two kinds, with a border between them. One of `closer`, `further` and
+    // `same` can follow.
+    wrong: (n: string, all: string) =>
+      n === "0"
+        ? `All ${all} points are on the right side`
+        : `${n} of ${all} points on the wrong side`,
+    border: "Your border",
+    // The lowest place of the second curve. Its name comes from the lesson.
+    lowest: (curve: string, x: string) => `${curve}: lowest at ${x}`,
     line: "Your line",
     before: "Last run",
     steps: "Your steps",
