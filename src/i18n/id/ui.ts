@@ -509,6 +509,45 @@ export const ui: Ui = {
     aboutPart: "Soal bagian pelajaran ini:",
   },
 
+  slips: {
+    neverClosed: (open, line, close) =>
+      `\`${open}\` di \`${line}\` belum ditutup. Pasangannya \`${close}\``,
+    closesNothing: (close, line) =>
+      `\`${close}\` di \`${line}\` tidak menutup apa-apa. Mungkin kelebihan satu?`,
+    openQuote: (line) => `Ada kutip di \`${line}\` yang belum ditutup`,
+    openTick: () => "Ada backtick yang belum ditutup",
+    apostrophe: (line) =>
+      `Tanda ' di dalam \`${line}\` mengakhiri teksnya di situ. Pakai kutip ganda untuk teks itu`,
+    quotes: () =>
+      "`${ }` cuma jalan di dalam backtick. Di dalam kutip biasa, tulisannya dicetak apa adanya",
+    gap: (line) =>
+      `Ada yang kurang di antara dua nilai di \`${line}\`, misalnya koma atau \`+\``,
+    parens: (word) =>
+      `Yang ditulis setelah \`${word}\` harus di dalam kurung: \`${word} (...)\``,
+    elseCheck: () =>
+      "`else` tidak punya syarat sendiri. Untuk syarat lain, tulis `else if (...)`",
+    elseIf: (word) => `Di JavaScript, \`${word}\` ditulis \`else if\``,
+    colon: () => "Setelah kurungnya ada `{`, bukan `:`",
+    compare: () => "Satu `=` memberi nilai. Untuk membandingkan, pakai `===`",
+    fixed: (name) =>
+      `\`${name}\` dibuat dengan \`const\`, jadi nilainya tetap. Yang bisa berubah dibuat dengan \`let\``,
+    taken: (name) =>
+      `\`${name}\` sudah ada. Untuk memberinya nilai baru, hapus \`let\` atau \`const\`-nya`,
+    takenConst: (name) =>
+      `\`${name}\` sudah ada. Pilih nama lain untuk yang baru`,
+    noValue: (name) =>
+      `\`const\` harus langsung diberi nilai, misalnya \`const ${name} = 1\``,
+    near: (name) => `Maksudmu \`${name}\`?`,
+    python: (word, right) =>
+      `\`${word}\` itu Python. Di JavaScript tulisannya \`${right}\``,
+    isText: (name) =>
+      `Tidak ada yang bernama \`${name}\` di sini. Kalau itu teks, pakai kutip`,
+    notMade: (name) =>
+      `Kode yang sudah ada memakai \`${name}\`, tapi \`${name}\` belum dibuat`,
+    silent: () =>
+      "Kodemu belum mencetak apa-apa. Untuk mencetak, pakai `console.log(...)`",
+  },
+
   faults: {
     line: (line, code, text) => `Baris ${line}: ${explainType(code, text)}`,
     stopped: (seconds) =>

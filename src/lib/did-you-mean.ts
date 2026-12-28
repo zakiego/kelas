@@ -24,7 +24,7 @@ function near(a: string, b: string) {
   )
 }
 
-const closest = (name: string, known: Iterable<string>) =>
+export const nearest = (name: string, known: Iterable<string>) =>
   [...known].find((word) => word !== name && near(name, word))
 
 const MISSING = [
@@ -38,12 +38,12 @@ const MISSING = [
 export function meant(text: string) {
   for (const re of MISSING) {
     const name = re.exec(text)?.[1]
-    if (name) return closest(name, GLOBALS)
+    if (name) return nearest(name, GLOBALS)
   }
   const [, thing = "", member = ""] =
     /^(console|Math|JSON|Object|Promise|Array)\.(\w+) is not a function/.exec(
       text
     ) ?? []
-  const right = member && closest(member, MEMBERS[thing]?.keys() ?? [])
+  const right = member && nearest(member, MEMBERS[thing]?.keys() ?? [])
   return right ? `${thing}.${right}` : undefined
 }
