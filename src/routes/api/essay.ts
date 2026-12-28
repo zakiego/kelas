@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { env } from "cloudflare:workers"
 import { isLang } from "@/i18n/lang"
+import { isAiOn, offResponse } from "@/lib/ai-switch"
 import { aiClient } from "@/lib/ai.server"
 import { MAX_ESSAY_CHARS, type EssayRequest } from "@/lib/essay"
 import { gradeEssay } from "@/lib/essay.server"
+import { readJson } from "@/lib/read-json.server"
 import { checkSession } from "@/lib/session.server"
 import { findLesson } from "@/lib/tutor.server"
 
@@ -18,6 +20,7 @@ function parse(raw: unknown): EssayRequest | null {
 }
 
 async function handle(request: Request) {
+  if (!isAiOn()) return offResponse()
   const { user, checked } = await checkSession()
   if (!user) {
     return checked
@@ -28,7 +31,7 @@ async function handle(request: Request) {
   // The browser only says which step it's on. The question, the key points and
   // the sample answer come from the lesson here, always the English one, so every
   // language is graded against the same words.
-  const body = parse(await request.json().catch(() => null))
+  const body = parse(await readJson(request))
   const hit = body && (await findLesson(body.lesson, "en", "py"))
   const block = body && hit?.lesson.blocks[body.step]
   if (!body || block?.kind !== "essay") {

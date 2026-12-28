@@ -466,6 +466,7 @@ export const ui: Ui = {
     thinking: "Berpikir…",
     stopped: "Dihentikan",
     failed: "Gagal membalas",
+    busy: "Pertanyaannya banyak sekali sekaligus. Tunggu sebentar, lalu coba lagi",
     refused: "Yang ini tidak bisa kubantu",
     simplerThis: "Jelaskan ini lebih sederhana",
     simplerStep: "Jelaskan langkah ini lebih sederhana",

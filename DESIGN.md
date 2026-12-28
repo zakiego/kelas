@@ -611,3 +611,6 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Signing out saves first. When that doesn't work, or someone else signs in after a session ran out, the steps are set aside in this browser under the account's id. Nobody else sees them, and they come back when that person signs in again.
   - Other open tabs start again right away, because what they show isn't theirs anymore.
   - The language, the code size and the chosen track stay. They're settings of the device, and the account doesn't have them, so clearing them would lose them.
+- 2026-12-28, AI turned off: one setting hides Ask AI, and an essay is written first and then compared with the sample. The orchestrator thread asked for it. How it looks is the agent's pick, not Zaki's.
+  - The button of the step says "Compare it yourself" from the start, and needs an answer like Check does. No line about AI being off, because nothing is wrong and there's nothing to wait for.
+  - Asking the tutor too much at once gives a quiet line with Try again, not an error.

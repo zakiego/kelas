@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/tooltip"
 import { useUi } from "@/i18n"
 import { dropDraft, readDraft, saveDraft } from "@/lib/drafts"
+import { MAX_QUESTION_CHARS } from "@/lib/tutor"
 import { cn } from "@/lib/utils"
 import { RichText } from "./rich-text"
 import {
@@ -184,8 +185,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
 
   const last = items.at(-1)
   const failed =
-    last?.kind === "ai" &&
-    (last.status === "error" || last.status === "refusal")
+    last?.kind === "ai" && ["error", "refusal", "busy"].includes(last.status)
 
   return (
     <div
@@ -351,6 +351,7 @@ export const TutorPanel = forwardRef<TutorPanelHandle, Props>(function Panel(
               ref={inputRef}
               value={draft}
               rows={1}
+              maxLength={MAX_QUESTION_CHARS}
               onChange={(e) => {
                 setDraft(e.target.value)
                 saveDraft(draftKey, { text: e.target.value })
@@ -556,6 +557,9 @@ function Row({
           )}
           {item.status === "error" && (
             <p className="mt-1.5 text-xs text-bad">{t.failed}</p>
+          )}
+          {item.status === "busy" && (
+            <p className="mt-1.5 text-xs text-muted-foreground">{t.busy}</p>
           )}
           {item.status === "refusal" && (
             <p className="mt-1.5 text-xs text-muted-foreground">{t.refused}</p>

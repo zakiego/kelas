@@ -496,6 +496,7 @@ export const en = {
     thinking: "Thinking…",
     stopped: "Stopped",
     failed: "Couldn't reply",
+    busy: "That's a lot of questions in a row. Wait a minute, then try again",
     refused: "Can't help with that one",
     // Buttons that send themselves as the learner's message.
     simplerThis: "Explain this simpler",
