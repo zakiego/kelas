@@ -65,6 +65,7 @@ export const FIGURES = {
   shelves: ["two-shelves", "undo", "redo-on-top", "diary"],
   harbor: ["two-hands"],
   "harbor-crates": ["frames", "new-quay", "rope", "ring"],
+  "harbor-crew": ["chalk", "gap", "horn"],
   shop: [
     "photos",
     "price-stamp",

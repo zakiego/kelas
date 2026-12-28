@@ -664,6 +664,13 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Ring: cake floats loose until it has a hook. The hook is the method, and nothing else about the boat matters.
   - The steps go after the wrong ideas people bring: a slice is an array that grows, `append` always changes the original, a map keeps its order, an error is an exception, and a type has to say which interface it fits.
   - In the Backend track Go moved from the first stage to one of its own after shipping. A learner who picks Backend starts with one language, and meets Go when they know what a server has to do.
+- 2026-12-28, Go Advanced: eleven lessons and a checkpoint, under the same words of Zaki's as Go Basic. The rest of this entry is the agent's pick, not Zaki's.
+  - Goroutines are pelicans that work at the same time. A lock is the only piece of chalk, a channel is the gap between ship and quay, a closed channel is an empty ship, and a context is the horn over the harbor.
+  - Chalk: both pelicans read 7 and both write 8. Then it starts again from 7 with one piece of chalk, so the two endings can be compared.
+  - Gap: for a moment both beaks hold the crate. A channel without room is a meeting, not a letterbox.
+  - Horn: the pelican with the headphones goes on after the horn. Nobody is stopped by force, so never draw the horn stopping someone who doesn't listen.
+  - Goroutines take turns in the browser, so a race gives the right number there. A step about a race never says right to code without a lock: the till looks if its lock is held, and other steps look for a lock or a channel in the code. The message says why it would go wrong on a server.
+  - Every step that could leave a goroutine hanging counts them afterwards, or runs with a context that's done already.
 - 2026-12-28, home follows the goal: a release audit found that someone who picked AI got JavaScript on Home. The rules are the agent's pick.
   - With a goal picked, the next thing is the first level in the goal's order that isn't passed. Home, "You're here" and the finish screens ask the same function in `learner.ts`, so they can't disagree. `pnpm check:home` walks every goal.
   - Someone halfway a level stays in it, also when it isn't part of the goal, because they opened it themselves. Only opening a lesson isn't enough, one step has to be done. After a level outside the goal, its own path goes on first.
