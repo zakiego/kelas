@@ -44,9 +44,10 @@ export function LoadChart({
   const most = Math.max(...coming)
   const top = Math.ceil((most * 1.3) / 10) * 10
   const line = Math.ceil((most * world.patience) / 100) * 100
-  const allJobs = Math.ceil(
-    coming.reduce((sum, n) => sum + n, 0) * (world.writes ?? 0) * 0.6
-  )
+  const allJobs =
+    Math.ceil(
+      (coming.reduce((sum, n) => sum + n, 0) * (world.writes ?? 0) * 0.6) / 100
+    ) * 100
 
   const x = (s: number) => (s / seconds) * 100
   const y = (n: number, max: number) =>
