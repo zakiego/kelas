@@ -41,6 +41,7 @@ export const tracks = [
         title: "Log people in",
         parts: [{ path: "passwords" }, { path: "jwt" }, { path: "auth" }],
       },
+      { title: "Ship it", parts: [{ path: "testing", levels: ["basic"] }] },
       {
         title: "Go deeper",
         parts: [
@@ -105,6 +106,7 @@ export const tracks = [
         parts: [
           { path: "auth", levels: ["advanced"] },
           { path: "log-in-with-another-site" },
+          { path: "passkeys" },
         ],
       },
     ],
@@ -134,6 +136,7 @@ export const tracks = [
         title: "Log people in",
         parts: [{ path: "passwords" }, { path: "jwt" }, { path: "auth" }],
       },
+      { title: "Ship it", parts: [{ path: "testing", levels: ["basic"] }] },
     ],
   },
   {

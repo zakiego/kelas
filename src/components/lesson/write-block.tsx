@@ -19,6 +19,7 @@ import { LivePlot } from "./live-plot"
 import { RunKeyTip, useRunKey } from "./run-key"
 import { GivenTables, RowsTable } from "./rows-table"
 import { CodeSnippet, RichText } from "./snippet"
+import { TestReport } from "./test-report"
 import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
 import type { Draft } from "@/lib/drafts"
@@ -276,7 +277,7 @@ export function WriteBlock({
     >
       {lang === "py" && running && <PythonWait />}
       {lang === "sql" && running && <SqlWait />}
-      {grade && !right && !offline && (
+      {grade && !right && !offline && !program.tests && (
         <div
           className="mb-3 split:min-h-10 split:overflow-y-auto"
           aria-live="polite"
@@ -322,17 +323,23 @@ export function WriteBlock({
           ))}
         </div>
       )}
-      <Label>
-        {right && <CheckIcon className="size-3.5 text-ok" aria-hidden="true" />}
-        {right
-          ? ui.common.correct
-          : lang !== "sql"
-            ? t.shouldPrint
-            : program.sim
-              ? t.afterShould
-              : t.rowsShould}
-      </Label>
-      {lang === "sql" ? (
+      {(right || !program.tests) && (
+        <Label>
+          {right && (
+            <CheckIcon className="size-3.5 text-ok" aria-hidden="true" />
+          )}
+          {right
+            ? ui.common.correct
+            : lang !== "sql"
+              ? t.shouldPrint
+              : program.sim
+                ? t.afterShould
+                : t.rowsShould}
+        </Label>
+      )}
+      {program.tests ? (
+        <TestReport block={program} grade={grade} solved={right} />
+      ) : lang === "sql" ? (
         <div aria-live="polite">
           <Rows rows={program.expected} />
         </div>

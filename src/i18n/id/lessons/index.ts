@@ -11,9 +11,11 @@ import { javascript } from "./javascript"
 import { jwt } from "./jwt"
 import { logInWithAnotherSite } from "./log-in-with-another-site"
 import { machineLearning } from "./machine-learning"
+import { passkeys } from "./passkeys"
 import { passwords } from "./passwords"
 import { python } from "./python"
 import { sql } from "./sql"
+import { testing } from "./testing"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
 
@@ -31,6 +33,7 @@ export const lessons: LessonTexts = {
         "Bicara dengan server",
         "Cara web menyimpan data",
         "Buat orang bisa login",
+        "Siap dirilis",
         "Belajar lebih dalam",
       ],
     },
@@ -65,6 +68,7 @@ export const lessons: LessonTexts = {
         "Simpan data",
         "Cari data dengan cepat",
         "Buat orang bisa login",
+        "Siap dirilis",
       ],
     },
     ai: {
@@ -90,6 +94,7 @@ export const lessons: LessonTexts = {
     "how-the-web-works": howTheWebWorks,
     typescript,
     "ui-sdk": uiSdk,
+    testing,
     hashing,
     "hash-tables": hashTables,
     algorithms,
@@ -97,6 +102,7 @@ export const lessons: LessonTexts = {
     jwt,
     auth,
     "log-in-with-another-site": logInWithAnotherSite,
+    passkeys,
     go,
     "how-llms-work": howLlmsWork,
     "machine-learning": machineLearning,

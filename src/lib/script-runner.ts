@@ -153,7 +153,7 @@ const linker = (files, console, outside, extra = {}) => {
     const theirs = outside && !from.startsWith("./") && outside(from)
     if (theirs) return [theirs, true, from]
     const name = from.replace(/^\.\//, "")
-    if (!from.startsWith("./") || !Object.hasOwn(files, name)) throw fault("noFile", from)
+    if ((!from.startsWith("./") && from !== "vitest") || !Object.hasOwn(files, name)) throw fault("noFile", from)
     if (!made.has(name)) {
       const exports = {}
       made.set(name, exports)
@@ -172,7 +172,7 @@ const linker = (files, console, outside, extra = {}) => {
     }
     return compile(src, ["require", "exports", "console", ...Object.keys(extra)], top)((from) => get(from)[0], exports, console, ...Object.values(extra))
   }
-  return (name) => run(name, {}, true)
+  return { run: (name) => run(name, {}, true), tests: () => made.get("vitest")?.$run() }
 }
 
 // Many more times than any lesson draws for one press.
@@ -199,7 +199,7 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
   lost = new Map()
   open = new Set()
   const logs = []
-  let error, waiting = false, turns = 0, settled = [], draws = 0
+  let error, tests, waiting = false, turns = 0, settled = [], draws = 0
   const tally = most ? makeTally(most) : null
   // Too many steps isn't an error of its own. The count says it.
   fail = (e) => { if (!tally?.stopped(e)) error ??= msg(e) }
@@ -221,10 +221,11 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
   const finish = () => {
     if (!error && lost.size) {
       const [reason] = lost.values()
-      error = { key: "unhandled", args: [String(reason?.message ?? reason)] }
+      // An expect that failed after its test was over.
+      error = reason?.fault ? { key: "testLate", args: [] } : { key: "unhandled", args: [String(reason?.message ?? reason)] }
     }
     if (!error && waiting) error = { key: "neverSettles", args: [] }
-    self.postMessage({ id, logs, error, pending: open.size > 0, ...(tally && { steps: tally.report() }), ...(react && { warnings }) })
+    self.postMessage({ id, logs, error, pending: open.size > 0, tests, ...(tally && { steps: tally.report() }), ...(react && { warnings }) })
   }
   const next = () => {
     // Nothing more can come of a page that never stops drawing.
@@ -255,7 +256,11 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
 
   try {
     const own = react && startKit(host)
-    const out = files ? linker(files, console, own?.modules, own && { $mount: own.mount, $react: { ...own, now: () => Math.round(passed) } })(main) : compile(src, ["console", ...(tally ? ["$steps"] : [])])(console, tally)
+    const linked = files && linker(files, console, own?.modules, own && { $mount: own.mount, $react: { ...own, now: () => Math.round(passed) } })
+    let out = linked ? linked.run(main) : compile(src, ["console", ...(tally ? ["$steps"] : [])])(console, tally)
+    // The file with the tests only says what they are. They run once it's done.
+    if (linked && Object.hasOwn(files, "vitest"))
+      out = (async (loaded) => { await loaded; tests = (await linked.tests()) ?? [] })(out)
     // Only a script that waits at the top gives back a promise of ours.
     if (out instanceof native.Promise) {
       waiting = true
@@ -307,7 +312,7 @@ const runLive = ({ files, main }) => {
     const own = startKit(host)
     const tell = own.live((changes) => send({ changes }))
     self.onmessage = (e) => (e.data.ping ? send({ pong: e.data.ping }) : tell(e.data.event))
-    const done = linker(files, warningsOf([]), own.modules, { $mount: own.mount, $react: own })(main)
+    const done = linker(files, warningsOf([]), own.modules, { $mount: own.mount, $react: own }).run(main)
     if (done instanceof Promise) done.catch(flawed)
   } catch (e) { flawed(e) }
 }

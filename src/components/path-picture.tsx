@@ -431,6 +431,74 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A test truck on the bridge, before anyone else may cross.
+  testing: {
+    hue: 38,
+    scene: (
+      <>
+        <path
+          d="M0 150H92L84 196L98 260H0ZM400 150H308L318 190L304 260H400Z"
+          className={mid}
+        />
+        <path
+          d="M88 206Q200 132 312 206"
+          strokeWidth={8}
+          strokeLinecap="round"
+          className={line}
+        />
+        {Array.from({ length: 6 }, (_, i) => (
+          <rect
+            key={i}
+            x={90 + i * 37}
+            y={146}
+            width={34}
+            height={14}
+            rx={3}
+            strokeWidth={1.5}
+            className={card}
+          />
+        ))}
+        <rect
+          x={134}
+          y={66}
+          width={92}
+          height={66}
+          rx={8}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <path d="M230 86H252Q258 86 261 92L270 110V132H230Z" className={ink} />
+        <circle cx={158} cy={134} r={12} className={ink} />
+        <circle cx={246} cy={134} r={12} className={ink} />
+        <path
+          d="M164 98l11 12 22-25"
+          strokeWidth={7}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M5 41Q24 22 43 41"
+          strokeWidth={4.5}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <rect x={4} y={26} width={40} height={6} rx={3} className={mid} />
+        <path
+          d="M14 13l7 7 13-14"
+          strokeWidth={5.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+      </>
+    ),
+  },
+
   // A word and the fingerprint it always gets.
   hashing: {
     hue: 190,
@@ -762,6 +830,74 @@ const ART: Record<Slug, Art> = {
           strokeLinecap="round"
           strokeLinejoin="round"
           className={line}
+        />
+      </>
+    ),
+  },
+
+  // Two keys that belong together: one stays in the phone, the other goes out.
+  passkeys: {
+    hue: 105,
+    scene: (
+      <>
+        <rect x={62} y={34} width={112} height={192} rx={22} className={ink} />
+        <rect
+          x={72}
+          y={50}
+          width={92}
+          height={160}
+          rx={12}
+          className="fill-card"
+        />
+        <g transform="translate(118 122) rotate(90)">
+          <Key x={-4} y={0} s={1.25} />
+        </g>
+        <path
+          d="M192 130h34m-10-10 10 10-10 10"
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+        <rect
+          x={246}
+          y={72}
+          width={96}
+          height={116}
+          rx={14}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <g
+          transform="translate(294 126) rotate(90)"
+          strokeWidth={5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="1 9"
+          className={line}
+        >
+          <circle cx={-20} cy={0} r={13} />
+          <path d="M-6 0H30M18 0v11M30 0v13" />
+        </g>
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={5} y={6} width={20} height={36} rx={5.5} className={ink} />
+        <rect
+          x={9}
+          y={11}
+          width={12}
+          height={24}
+          rx={2.5}
+          className="fill-card"
+        />
+        <circle cx={35} cy={19} r={6} className={mid} />
+        <path
+          d="M35 25v15M35 33h5M35 39h5"
+          strokeWidth={3}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
         />
       </>
     ),

@@ -111,11 +111,22 @@ function MobileScene({ at, wide }: SceneProps) {
       </Move>
 
       <Move to={list} ms={700}>
-        <Hanging long={46}>
+        <Hanging long={28}>
+          {/* Spread out, or the middle kite seems to hang from the pole above. */}
+          <path
+            d={`M${-gap} 18 0 0 ${gap} 18`}
+            fill="none"
+            stroke={ink.string}
+            strokeWidth={1.6}
+          />
+        </Hanging>
+        <g transform="translate(0 46)">
           <g transform={`translate(${-gap - 16} 0)`}>
             <Pole long={gap * 2 + 32} thick={7} />
           </g>
-          <Tag w={30}>ul</Tag>
+          <g transform={`translate(${-gap / 2} 0)`}>
+            <Tag w={30}>ul</Tag>
+          </g>
           {SMALL.map((_, i) => (
             <Move
               key={i}
@@ -128,7 +139,7 @@ function MobileScene({ at, wide }: SceneProps) {
               </Hanging>
             </Move>
           ))}
-        </Hanging>
+        </g>
       </Move>
 
       <g transform={at0(wide ? [584, ground + 16] : [264, ground + 18])}>

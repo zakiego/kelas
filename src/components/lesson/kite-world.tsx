@@ -150,6 +150,10 @@ export const Tarno = (props: PersonProps) => (
       look={{ ...BUDI, shirt: ink.teal, hair: "oklch(0.75 0.01 90)" }}
       {...props}
     />
+    <path
+      d="M-7-61Q-3-65 0-62 3-65 7-61 3-60.500 0-61-3-60.500-7-61Z"
+      fill="oklch(0.93 0.01 90)"
+    />
     <path d="M-24-74Q0-83 24-74L4-93Q0-96-4-93Z" fill={ink.bamboo} />
     <path
       d="M-24-74Q0-83 24-74M-12-83Q0-88 12-83"
