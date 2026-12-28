@@ -22,6 +22,7 @@
     "check:sql": "node scripts/check-sql.mjs",
     "check:git": "node scripts/check-git.mjs",
     "check:go": "node scripts/check-go.mjs",
+    "check:changelog": "node scripts/check-changelog.mjs",
     "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {
