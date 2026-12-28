@@ -1,7 +1,7 @@
 // Other answers to the steps of How LLMs work. Every right one has to pass and every
 // wrong one has to be refused.
 export default {
-  "how-llms-work/tokens step 3": {
+  "how-llms-work/tokens step 3, js": {
     right: [
       "answer = ids.map((i) => pieces[i]).join('')",
       "for (let i = 0; i < ids.length; i++) answer += pieces[ids[i]]",
@@ -15,7 +15,7 @@ export default {
       "for (const id of ids) { answer = pieces[id] + answer }",
     ],
   },
-  "how-llms-work/tokens step 6": {
+  "how-llms-work/tokens step 6, js": {
     right: [
       "return word.split(wanted).length - 1",
       "let n = 0\nfor (let i = 0; i < word.length; i++) if (word[i] == wanted) n++\nreturn n",
@@ -29,7 +29,7 @@ export default {
       'let n = 0\nfor (const c of word) { if (c === "r") { n = n + 1 } }\nreturn n',
     ],
   },
-  "how-llms-work/what-comes-next step 2": {
+  "how-llms-work/what-comes-next step 2, js": {
     right: [
       "if (words[i] == word) next.push(words[i+1])",
       "const a = words[i]\nif (a !== word) continue\nnext.push(words[i + 1])",
@@ -42,7 +42,7 @@ export default {
       "if (words[i + 1] === word) { next.push(words[i]) }",
     ],
   },
-  "how-llms-work/what-comes-next step 3": {
+  "how-llms-work/what-comes-next step 3, js": {
     right: [
       "if (pair.word === word) { if (pair.times > most) { most = pair.times\nbest = pair.next } }",
       "if (pair.word === word && pair.times >= most) { best = pair.next; most = pair.times }",
@@ -55,7 +55,7 @@ export default {
       "if (pair.word === word && pair.times > most) { best = pair.next }",
     ],
   },
-  "how-llms-work/what-comes-next step 4": {
+  "how-llms-work/what-comes-next step 4, js": {
     right: [
       'word = guess(word)\nstory += " " + word',
       "const n = guess(word)\nstory = story + ` ${n}`\nword = n",
@@ -67,7 +67,7 @@ export default {
       "word = guess(word)\nstory = story + word",
     ],
   },
-  "how-llms-work/spin-the-wheel step 2": {
+  "how-llms-work/spin-the-wheel step 2, js": {
     right: [
       "edge += option.chance\nif (edge > spin) return option.name",
       "if (spin < edge + option.chance) return option.name\nedge = edge + option.chance",
@@ -80,7 +80,7 @@ export default {
       "if (spin < edge) { return option.name }\nedge = edge + option.chance",
     ],
   },
-  "how-llms-work/spin-the-wheel step 3": {
+  "how-llms-work/spin-the-wheel step 3, js": {
     right: [
       "for (const c of chances) sharper.push((c * c * 100) / total)",
       "for (const c of chances) sharper.push(Math.round(c ** 2 / total * 100))",
@@ -93,7 +93,7 @@ export default {
       "sharper.push(78, 20, 2)",
     ],
   },
-  "how-llms-work/the-desk step 2": {
+  "how-llms-work/the-desk step 2, js": {
     right: [
       "desk.push(...chat, question)",
       "for (let i = 0; i < chat.length; i++) { desk.push(chat[i]) }\ndesk.push(question)",
@@ -105,7 +105,7 @@ export default {
       "desk.push(chat)\ndesk.push(question)",
     ],
   },
-  "how-llms-work/the-desk step 4": {
+  "how-llms-work/the-desk step 4, js": {
     right: [
       "for (const m of newestFirst) { if (used + m.tokens > room) { break }\nused += m.tokens\ndesk.push(m.says) }",
       "for (const m of newestFirst) { used = used + m.tokens\nif (used <= room) { desk.push(m.says) } }",
@@ -117,7 +117,7 @@ export default {
       "for (const m of newestFirst) { if (m.tokens <= room) { desk.push(m.says) } }",
     ],
   },
-  "how-llms-work/sure-and-wrong step 2": {
+  "how-llms-work/sure-and-wrong step 2, js": {
     right: [
       "return best || favorite",
       'if (best !== "") return best\nreturn favorite',
@@ -131,7 +131,7 @@ export default {
       'return "Paris"',
     ],
   },
-  "how-llms-work/checkpoint-basic step 2": {
+  "how-llms-work/checkpoint-basic step 2, js": {
     right: [
       "for (const m of log) { used = used + m.tokens\nif (used > room) { console.log(m.says) } }",
       "let full = false\nfor (const m of log) { if (full || used + m.tokens > room) { full = true\nconsole.log(m.says) } else { used += m.tokens } }",
@@ -143,7 +143,7 @@ export default {
       "for (const m of log) { console.log(m.says) }",
     ],
   },
-  "how-llms-work/checkpoint-basic step 3": {
+  "how-llms-work/checkpoint-basic step 3, js": {
     right: [
       "let d = 0, t = 0\nfor (const o of options) { if (o.times > t) { t = o.times\nd = o.days } }\nconsole.log('You have ' + d + ' days')",
       "const [o] = options.sort((a, b) => b.times - a.times)\nconsole.log(`You have ${o.days} days`)",

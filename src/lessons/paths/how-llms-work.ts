@@ -1,5 +1,7 @@
+import { withPython } from "../in-code"
 import { definePath } from "../types"
 import { intermediate } from "./how-llms-work-intermediate"
+import { pythonSteps } from "./how-llms-work-python"
 
 // The tiny model of this path counts which word came after which. Every output here
 // comes from running it, so change the numbers in the text along with the code. The
@@ -127,7 +129,7 @@ const days = (rows: [days: number, times: number][]) =>
     .map(([n, times]) => `  { days: ${n}, times: ${times} },`)
     .join("\n")}\n]`
 
-export const howLlmsWork = definePath({
+const path = definePath({
   slug: "how-llms-work",
   title: "How LLMs work",
   summary: "Build a tiny text model and see why chatbots slip up",
@@ -135,7 +137,7 @@ export const howLlmsWork = definePath({
     {
       id: "basic",
       goal: "predict what a chatbot is good and bad at",
-      needs: "JavaScript Basic",
+      needs: "Python Basic or JavaScript Basic",
       lessons: [
         {
           slug: "tokens",
@@ -210,7 +212,7 @@ export const howLlmsWork = definePath({
               kind: "write",
               title: "Let code count",
               prompt:
-                "Code does see the letters: a loop can go through a word one letter at a time, like through an array. Write the inside of `count`, so it gives back how often the letter `wanted` is in `word`",
+                "Code does see the letters: a loop can go through a word one letter at a time, like through {{a list|an array}}. Write the inside of `count`, so it gives back how often the letter `wanted` is in `word`",
               lang: "js",
               before: "function count(word, wanted) {",
               after: '}\n\nconsole.log(count("strawberry", "r"))',
@@ -253,7 +255,7 @@ export const howLlmsWork = definePath({
               kind: "write",
               title: "What came after",
               prompt:
-                "Train a tiny model on one sentence, with whole words as tokens. `i` counts through the slots, all but the last. Each time `words` has `word` in slot `i`, add the word right after it to `next`",
+                "Train a tiny model on one sentence, with whole words as tokens. `i` counts through the slots, all but the last. Each time `words` has `word` in slot `i`, add the word right after it to `{{next_words|next}}`",
               lang: "js",
               before: collect("the"),
               after: "}\n\nconsole.log(next)",
@@ -278,7 +280,7 @@ export const howLlmsWork = definePath({
               hints: [
                 "Most slots don't matter. Which ones do?",
                 "words[i] is the word you're at. The one after it is a slot further",
-                "If words[i] is the same as word, push words[i + 1] to next",
+                "If words[i] is the same as word, {{append words[i + 1] to next_words|push words[i + 1] to next}}",
               ],
             },
             {
@@ -316,7 +318,7 @@ export const howLlmsWork = definePath({
               hints: [
                 "Two things have to be true before a pair wins: it's about this word, and it came up more often than the best one so far",
                 "When a pair wins, you have to remember two things about it, or the next one is compared with the wrong number",
-                "An if with pair.word === word && pair.times > most. Inside it, put pair.next in best and pair.times in most",
+                'An if with {{pair["word"] == word and pair["times"] > most|pair.word === word && pair.times > most}}. Inside it, put {{pair["next"]|pair.next}} in best and {{pair["times"]|pair.times}} in most',
               ],
             },
             {
@@ -404,7 +406,7 @@ export const howLlmsWork = definePath({
               hints: [
                 "Luna ends at 60. Where does Milo end?",
                 "Edge grows by the chance of the slice you're at. Then look if spin is before it. A return also ends the loop, so the first slice that fits wins",
-                "Add option.chance to edge first. Then, if spin < edge, return option.name",
+                'Add {{option["chance"]|option.chance}} to edge first. Then, if spin < edge, return {{option["name"]|option.name}}',
               ],
             },
             {
@@ -434,7 +436,7 @@ export const howLlmsWork = definePath({
               hints: [
                 "One new number for every old one, so go past them one by one",
                 "The total is worked out already. For 60 it's 60 times 60, divided by that total, times 100",
-                "Loop over chances and push chance * chance / total * 100 to sharper",
+                "Loop over chances and {{append|push}} chance * chance / total * 100 to sharper",
               ],
             },
             {
@@ -499,8 +501,8 @@ export const howLlmsWork = definePath({
               ],
               hints: [
                 "The model should get everything it needs, in the order it was said",
-                "The old messages are an array, so they go on the desk one by one. The question is a single text",
-                "Loop over chat and push each message to desk. After the loop, push question",
+                "The old messages are {{a list|an array}}, so they go on the desk one by one. The question is a single text",
+                "Loop over chat and {{append|push}} each message to desk. After the loop, {{append|push}} question",
               ],
             },
             {
@@ -544,7 +546,7 @@ export const howLlmsWork = definePath({
               hints: [
                 "Before a message goes down, work out how full the desk would be with it",
                 "Compare used plus the tokens of this message with room. When it goes on the desk, used has to grow",
-                "Loop over newestFirst. If used + message.tokens <= room, push message.says and add its tokens to used",
+                'Loop over newestFirst. If used + {{message["tokens"]|message.tokens}} <= room, {{append message["says"]|push message.says}} and add its tokens to used',
               ],
             },
             {
@@ -609,7 +611,7 @@ export const howLlmsWork = definePath({
               hints: [
                 "Look at what best starts as, and when it changes",
                 'Empty text is "", two quotes with nothing in between. Compare best with that',
-                'If best === "", return favorite. After the if, return best',
+                'If best {{==|===}} "", return favorite. After the if, return best',
               ],
             },
             {
@@ -836,7 +838,7 @@ export const howLlmsWork = definePath({
               hints: [
                 "Fill the bot's desk like the app does, and look at what's left over",
                 "Keep count of the tokens in used. A message either fits and makes used grow, or it's one of those you're looking for",
-                "Loop over log. If used + message.tokens <= room, add the tokens to used. Else print message.says",
+                'Loop over log. If used + {{message["tokens"]|message.tokens}} <= room, add the tokens to used. Else print {{message["says"]|message.says}}',
               ],
             },
             {
@@ -875,7 +877,7 @@ export const howLlmsWork = definePath({
               hints: [
                 "It doesn't know Nadia's rule. What does it go by instead?",
                 "Go past the options and remember the one with the highest times so far",
-                "Start with the first option in a let, replace it when option.times is higher, and print its days after the loop",
+                'Start with the first option in a {{variable|let}}, replace it when {{option["times"]|option.times}} is higher, and print its days after the loop',
               ],
             },
             {
@@ -946,3 +948,5 @@ export const howLlmsWork = definePath({
     intermediate,
   ],
 })
+
+export const howLlmsWork = withPython(path, pythonSteps)
