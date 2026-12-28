@@ -11,6 +11,8 @@ declare namespace Cloudflare {
     ALLOWED_EMAILS?: string
     // The Simpang key for the tutor chat and essay checks (Anthropic API compatible).
     SIMPANG_API_KEY: string
+    // "off" turns AI off everywhere, see README.
+    AI_SWITCH?: string
   }
 }
 

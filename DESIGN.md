@@ -635,3 +635,6 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Guest book: the burglar stays in the book, also in the last picture. Escaping happens on the way into the page, never in what's saved.
   - Curtain: it only hangs there for Zed. In the end it's gone, because the clerk at the door is what stops him.
   - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that the red writing came, the burglar holds a mask of Ana's face, and the sign at the empty cage is struck through.
+- 2026-12-28, AI turned off: one setting hides Ask AI, and an essay is written first and then compared with the sample. The orchestrator thread asked for it. How it looks is the agent's pick, not Zaki's.
+  - The button of the step says "Compare it yourself" from the start, and needs an answer like Check does. No line about AI being off, because nothing is wrong and there's nothing to wait for.
+  - Asking the tutor too much at once gives a quiet line with Try again, not an error.
