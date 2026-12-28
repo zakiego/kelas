@@ -151,7 +151,13 @@ export const ui: Ui = {
   roadmap: {
     doneOf: (n, total) => `${n} dari ${total} pelajaran`,
     skipped: (n) => `${n} dilewati`,
-    tracks: "Jalur belajar",
+    pick: "Pilih tujuanmu",
+    others: "Tujuan lain",
+    all: "Semua tujuan",
+    mine: "Tujuanmu",
+    choose: "Jadikan tujuanku",
+    nextLesson: "Pelajaran berikutnya",
+    reached: "Kamu sudah sampai",
     stages: "Tahapan",
     here: "Kamu di sini",
   },
@@ -576,6 +582,7 @@ export const ui: Ui = {
       `"${line}" tidak bisa jadi baris pertama. Request diawali seperti GET /menu, jawaban seperti HTTP/1.1 200 OK`,
     noRequest: () => "Request-nya belum ada. Awalnya seperti GET /menu",
     noAnswer: () => "Jawabannya belum ada. Awalnya seperti HTTP/1.1 200 OK",
+    noHtml: () => "Belum ada HTML yang bisa dilihat. Sudah mengembalikan teks?",
     noResponse: (name: string) =>
       `${name} tidak mengembalikan Response, jadi tidak ada yang bisa dikirim`,
     methodCase: (method) =>

@@ -7,7 +7,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 ## What's inside
 
 - **Two languages**: English and Indonesian, picked in the settings and kept in a cookie.
-- **Tracks**: a goal, like Web developer or Security, made of stages. A path can be in many of them. They're at `/roadmap`.
+- **Tracks**: a goal, like Web developer or Security, made of stages. A path can be in many of them. They're at `/roadmap`, each on its own page at `/roadmap/<track>`, with a drawing in `src/components/goal-picture.tsx`.
 - **Paths and levels**: a path is one subject with up to three levels: Basic, Intermediate and Advanced. Any level can be started right away. Inside one, a lesson opens once the one before it is passed.
 - **Checkpoints**: every level ends with one small, real task. It's open from the start, so someone who knows the subject can pass it and move on.
 - **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, sort cards into groups, change a design and send a crowd through it, write a line or two of code from an empty editor, or explain it in your own words and have AI check it.
@@ -240,6 +240,7 @@ solution: { servers: 2 },
 
 - In an `http` step, everything on screen is read as real messages: a request line or a status line, headers, an empty line, content. `$web.answer()` and `$web.request()` are what the learner wrote, and `sim` prints what happens with it: who asked the server again, who got a page from the CDN, which page may read the answer. So `max-age=60`, `MAX-AGE=60, public` and a header order of their own all pass.
 - In a `js` step, `fetch` asks those servers. It answers on the runner's clock, a 404 isn't an error and a lost connection is, like in a browser.
+- `$web.render(html)` says what a browser makes of a piece of HTML: the text people see, its links, and which code ran. `$web.browser().visit(path)` opens a page and does the same, and follows its `Content-Security-Policy` (`script-src` with sites, `'self'`, a nonce, `'unsafe-inline'` and `'strict-dynamic'`, and images). It was compared with Chrome, and the cases are in `check:web`.
 - In a `js` step where the learner writes the server, `await $web.call(handle, "POST /orders", { json, as })` sends their function a real `Request` and gives back what's in the `Response`. `as` is who's logged in, as a bearer token. What the code throws is the learner's error, like anywhere else. With `real: true` it's a 500, for a step about what a visitor gets then.
 - `carry` works next to it, for a step with a cookie and other headers. An `http` step without `web` is only about cookies and runs as before.
 - A case can have a `web` of its own, for a server that answers differently.

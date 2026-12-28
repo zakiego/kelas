@@ -125,6 +125,9 @@ Glossary, the same in every path:
 | window (over a list) | jendela |
 | stop (on a route) | tujuan |
 | clerk, capsule, tube (of the post room) | petugas, kapsul, tabung |
+| hole (in security) | celah |
+| blank (in a query) | isian, `?` |
+| boss (of the shelter) | pengelola, never kepalanya: that's also his head |
 | get around (a check) | mengakali, never melewati: that's also to pass through |
 | stranger (someone unknown) | orang tak dikenal, never orang asing: that's a foreigner |
 | commit, branch, merge, stash | commit, branch, merge, stash |
@@ -216,7 +219,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The header and the Continue bar are as wide as a code step (72rem) on every step, so they don't move between steps. Reading, quiz and essay steps keep their 42rem column in the middle.
 - 2026-12-26, home, roadmap and paths: redesigned. Zaki: "UI ux dashboar sekarang jelek, semua punya bentuk ui yang sama, reduentant. Rombak dashboard ui ux, buat selayaknya dsshboard kelas". The rest of this entry is the agent's pick, not Zaki's.
   - Three layouts were sketched with real lessons. Stage: one lesson with a big picture, its path as a line of lessons below. Trail: the path runs down the page and the current lesson is open on it. Wall: every path as a picture tile with a dot per lesson. Stage won because the button is in view on every screen and its parts don't look alike. Trail looked like the roadmap and pushed the button down on long paths. Wall was the Paths page again, so its tiles went there.
-  - Each page has one job. Home says what to do now, Roadmap shows how far the whole goal is, Paths is for browsing. So of these three, only Roadmap has a progress bar, only Home has a Continue button, and Paths shows how long a path takes and only marks finished ones.
+  - Each page has one job. Home says what to do now, Roadmap shows how far the whole goal is, Paths is for browsing. So of these three, only Roadmap has a progress bar, only Home has a Continue button (Roadmap has one too since 2026-12-28, see Roadmap goals), and Paths shows how long a path takes and only marks finished ones.
   - Home has three parts, each with its own shape: the lesson to do now, the line of lessons in its path (ending in the path that follows), and the other paths left open, named by the lesson they stopped at. No fact shows twice, so the current stop on the line says "Now" and not the title again. A part with nothing to say isn't there.
   - Every path has its own picture and hue, from its own subject (values in slots for JavaScript, a hash of "hello" for hashing, a key in a cookie for auth). They're in `path-picture.tsx`, as plain shapes and code, so both languages share them. Only the hue differs, never how strong the color is, so they stay calm together. A new path needs one, and the typecheck asks for it. The pictures don't move, because Home is opened many times a day.
   - Right after a path is finished, Home says so and offers a path that's already started, else the next one on the roadmap. Changed on 2026-12-28 for people who picked a goal, see the end of this list. When everything is finished it shows all the pictures and a way to review.
@@ -300,7 +303,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - In every checkpoint, seeing the sample essay doesn't finish the step. The learner still writes their own.
   - Home goes by the level someone is in. So a checkpoint they never did, in a level below, doesn't pull them back.
   - Levels have one sign: a staircase of three steps, filled up to the level, next to its name. It comes from the Kelas mark. Home shows it at the line of lessons, which is one level long now. Paths shows how far a path goes. The roadmap shows each level's state in words, because that page is about how far you are.
-  - The roadmap's tracks are line tabs that are links, so a track can be shared. The last one picked is in the `kelas_track` cookie, and Home and the finish screens use it to say what comes next.
+  - The roadmap's tracks were line tabs. They became pages on 2026-12-28, see Roadmap goals. The one picked is still in the `kelas_track` cookie, and Home and the finish screens use it to say what comes next.
   - On the path page the level someone is in is open and the others are closed, because a path can get 27 lessons long. Opening one slides, but nothing moves when the page loads.
   - Sorted: hashing is ideas first (Basic) and building one second (Intermediate). In hash tables, using `Map` moved before building a table, and storing a value with a key became its own lesson. Auth goes from who's asking (Basic) to attacks (Intermediate) to expiry and logging out (Advanced). Everything else is Basic. "Pick the storage" stays a lesson, because its cases cover the whole path but not logging out.
   - Fixed on the way, after a review by a fresh reader as a teacher: the password lesson says real sites use a slow hash with something random mixed in, JWTs say base64url, the right answer is no longer the first option in every hashing quiz, and signs like `%`, `!` and `&&` are explained before a step needs them.
@@ -611,6 +614,23 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Signing out saves first. When that doesn't work, or someone else signs in after a session ran out, the steps are set aside in this browser under the account's id. Nobody else sees them, and they come back when that person signs in again.
   - Other open tabs start again right away, because what they show isn't theirs anymore.
   - The language, the code size and the chosen track stay. They're settings of the device, and the account doesn't have them, so clearing them would lose them.
+- 2026-12-28, Roadmap goals: `/roadmap` shows the goals themselves, and a click opens one on its own page, `/roadmap/<goal>`. Zaki: "UI roadmap ini aneh, jangan pakai top sidebar gini, ya klik aja", with a desktop screenshot of the row of five tabs. The rest of this entry is the agents' pick, not Zaki's.
+  - No tabs, no filter and no menu to switch goals. The way from one goal to another is back to all of them.
+  - A goal is a place you walk to, drawn from what you can do there: a web page being built like a house, a tree that splits in two at every fork, a castle whose gate is a lock, a shop with its machine room under the ground, a robot that puts pictures in the right place. They're in `goal-picture.tsx`, and the typecheck asks for one when a goal is added.
+  - The places stand on the page without a card around them, so each has its own outline. Home has a card with a picture in it and Paths has colored tiles, so the three pages don't look alike.
+  - The learner's own goal comes first and is the only one with a road. Its stops are the stages, with the learner standing at the one they're in. So the drawing says how far they are, and the number of lessons is under it. The line turns green behind a stage that's passed, the same as on the goal's page.
+  - Someone new has no goal yet, so nothing is first and nothing is marked. They get all five and "Pick a goal".
+  - Opening a goal saves nothing. "Make this my goal" does, and then the same spot has the button to the next lesson. Someone who has progress but never picked gets the goal their lessons belong to, which is the one Home goes by too.
+  - On the landing page a goal is a pick for someone new or without one, because that's what a stranger means by pressing "AI and machine learning". For everyone else it only opens.
+  - Facts the drawings must keep: the tree is a real search tree. Smaller numbers are on the left at every fork, and 60 is found in three looks. The ladder at the castle is too short.
+  - Old links with `?track=` go to the goal's page.
+  - A reader who had never seen the app knew what to press on every page and what all five drawings mean. They took the lesson's name next to Continue for stray text, so "Next lesson" stands above it now.
+- 2026-12-28, Web attacks scenes: three drawn scenes in the auth world, in `attack-scenes.tsx`, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The place is a cat shelter. The attacker is the same as in the auth scenes and is called Zed here, so the lessons can talk about him. The bad script is still the burglar. The path's own hue is 97, the yellow green of a warning sign.
+  - Note: what a visitor writes is red and slanted, so we see where it starts. The helper doesn't, and that's the point. In the end everything Zed wrote sits in one box, and the helper only wonders who's called that.
+  - Guest book: the burglar stays in the book, also in the last picture. Escaping happens on the way into the page, never in what's saved.
+  - Curtain: it only hangs there for Zed. In the end it's gone, because the clerk at the door is what stops him.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that the red writing came, the burglar holds a mask of Ana's face, and the sign at the empty cage is struck through.
 - 2026-12-28, AI turned off: one setting hides Ask AI, and an essay is written first and then compared with the sample. The orchestrator thread asked for it. How it looks is the agent's pick, not Zaki's.
   - The button of the step says "Compare it yourself" from the start, and needs an answer like Check does. No line about AI being off, because nothing is wrong and there's nothing to wait for.
   - Asking the tutor too much at once gives a quiet line with Try again, not an error.
