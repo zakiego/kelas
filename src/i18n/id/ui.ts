@@ -563,6 +563,8 @@ export const ui: Ui = {
       `Tidak ada kolom isian bernama ${name}. Nama kolom datang dari label-nya`,
     notOnScreen: (name) => `Tidak ada ${name} di layar`,
     ignoresOpen: () => "Dialog-nya tidak mengikuti open",
+    ignoresState: (part, state) =>
+      `${part}-nya tidak ikut berubah saat ${state} berubah`,
     appendText: () => "appendChild butuh elemen, bukan teks",
     insecureNone: () => "Browser menolak cookie SameSite=None tanpa Secure",
     notHeader: (line) =>

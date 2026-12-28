@@ -4,8 +4,6 @@ import { FAIL_RUNTIME, faultOf, type Fault } from "./fault"
 import { goToJs } from "./go-lite"
 import { SCRIPT_RUNNER } from "./script-runner"
 import { TEST_RUNTIME } from "./test-lite"
-import { UI_RUNTIME } from "./ui-lite"
-import { react } from "./react"
 import { messagesToJs } from "./web-lite"
 
 export type CallResult = { value?: unknown; error?: Fault }
@@ -101,16 +99,16 @@ export const loadSucrase = () =>
   ])
 type Sucrase = Awaited<ReturnType<typeof loadSucrase>>
 
-const usesSucrase = (lang: WriteLang) =>
-  lang === "ts" || lang === "tsx" || lang === "jsx"
+// Real React, and in a tsx step real ui-sdk too, see react-runner.ts.
+export const isReact = (lang: WriteLang) => lang === "jsx" || lang === "tsx"
+const usesSucrase = (lang: WriteLang) => lang === "ts" || isReact(lang)
 
 // Starts the download when a step opens, so Run doesn't wait for it.
 export function warmRunner(lang: WriteLang, files = false) {
   if (files || usesSucrase(lang)) void loadSucrase().catch(() => {})
-  if (lang === "jsx") react()?.warm()
 }
 
-// Python doesn't come through here, see python-runner.ts.
+// Python and React don't come through here.
 function toJs(src: string, lang: WriteLang, sucrase?: Sucrase, web?: string) {
   if (lang === "go") return goToJs(src)
   // Without `web` a step is only about where a cookie goes.
@@ -119,13 +117,7 @@ function toJs(src: string, lang: WriteLang, sucrase?: Sucrase, web?: string) {
       ? headersToJs(src)
       : FAIL_RUNTIME + messagesToJs(src, web)
   if (!sucrase) return src
-  const { transform } = sucrase
-  if (lang === "ts") return transform(src, { transforms: ["typescript"] }).code
-  const { code } = transform(src, {
-    transforms: ["typescript", "jsx", "imports"],
-    production: true,
-  })
-  return FAIL_RUNTIME + UI_RUNTIME + code
+  return sucrase.transform(src, { transforms: ["typescript"] }).code
 }
 
 // `sim` is a step's own JavaScript, run after the learner's code. An error in the

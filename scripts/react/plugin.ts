@@ -1,10 +1,11 @@
 import type { Plugin } from "vite"
-import { reactFile, serverFile } from "./build.ts"
+import { reactFile, serverFile, uiFile } from "./build.ts"
 
 const ID = "virtual:react-file"
 // Where the files are while developing.
 const DEV = "/@react-kit/"
-const FILES = { url: reactFile, server: serverFile }
+const FILES = { url: reactFile, server: serverFile, ui: uiFile }
+const TITLES = { url: "react-kit", server: "react-server-kit", ui: "ui-kit" }
 type Name = keyof typeof FILES
 const NAMES = Object.keys(FILES) as Name[]
 
@@ -33,7 +34,7 @@ export function reactAsset(): Plugin {
             return `export const ${name} = ${JSON.stringify(DEV + name)}`
           const ref = this.emitFile({
             type: "asset",
-            name: name === "url" ? "react-kit.js" : "react-server-kit.js",
+            name: `${TITLES[name]}.js`,
             source: await FILES[name](),
           })
           return `export const ${name} = import.meta.ROLLUP_FILE_URL_${ref}`
