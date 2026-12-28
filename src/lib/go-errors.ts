@@ -108,7 +108,31 @@ const HABITS: Rule[] = [
 
 HABITS.push(
   [
-    /^return\s*\[/,
+    /^(?:export|public|private)\s/,
+    () =>
+      both(
+        "Go has no word for this. A name with a capital letter can be used by other packages, and one with a small letter can't",
+        "Go tidak punya kata untuk ini. Nama yang diawali huruf besar bisa dipakai package lain, dan yang diawali huruf kecil tidak"
+      ),
+  ],
+  [
+    /\bimplements\b/,
+    () =>
+      both(
+        "Nobody says implements in Go. A type fits as soon as it has the methods",
+        "Di Go tidak ada implements. Sebuah type langsung cocok begitu punya method-nya"
+      ),
+  ],
+  [
+    /^(?:class|struct|interface)\s+\w+/,
+    ([m]) =>
+      both(
+        `The word type comes first, then the name, then what it is: type Song ${m.startsWith("interface") ? "interface" : "struct"} { }`,
+        `Kata type ditulis dulu, lalu namanya, lalu jenisnya: type Song ${m.startsWith("interface") ? "interface" : "struct"} { }`
+      ),
+  ],
+  [
+    /^return\s*\[[^\]]/,
     () =>
       both(
         "Two results go back with only a comma between them: return 0, false",
@@ -148,6 +172,14 @@ HABITS.push(
 // The compiler's messages. The first one that fits is used.
 const BUILD: Rule[] = [
   [
+    /^undefined: (?:this|self)$/,
+    () =>
+      both(
+        "The thing itself has the name that's in front of the method, like t in func (t *Tank)",
+        "Bendanya sendiri memakai nama yang ditulis di depan method-nya, misalnya t di func (t *Tank)"
+      ),
+  ],
+  [
     /^undefined: (\w+)$/,
     ([, x], e) =>
       /^func\b/.test(e.code)
@@ -161,6 +193,142 @@ const BUILD: Rule[] = [
               `Go mencari type bernama ${x}. Di belakang tiap nama di dalam ( ) ada type-nya, misalnya n int`
             )
         : undefined,
+  ],
+  [
+    /^multiple-value (\S+)\(/,
+    ([, f]) =>
+      both(
+        `${f} gives back more than one thing, so take them apart first: value, err := ${f}( )`,
+        `${f} mengembalikan lebih dari satu hal, jadi pisahkan dulu: nilai, err := ${f}( )`
+      ),
+  ],
+  [
+    /^cannot use .+ of type \[\](\S+)\) as \1 value in argument to append/,
+    () =>
+      both(
+        "This adds one value, and it's a whole slice. With ... behind it, everything in it goes in",
+        "Ini menambahkan satu nilai, padahal isinya satu slice penuh. Beri ... di belakangnya supaya semua isinya ikut masuk"
+      ),
+  ],
+  [
+    /^cannot use .+ type \*(\S+)\) as \1 value/,
+    ([, t]) =>
+      both(
+        `& hands over a pointer, and a ${t} is asked for here. To change the real one, the type has to be *${t}`,
+        `& memberikan pointer, sedangkan di sini diminta ${t}. Supaya yang asli bisa diubah, type-nya harus *${t}`
+      ),
+  ],
+  [
+    /^cannot use (\S+) \(.+ type (\S+)\) as \*\2 value/,
+    ([, x, t]) =>
+      both(
+        `A pointer to a ${t} is asked for here. That's &${x}`,
+        `Di sini diminta pointer ke ${t}. Tulis &${x}`
+      ),
+  ],
+  [
+    /^cannot use (\S+) \(variable of type int\) as string value in map index/,
+    ([, x]) =>
+      both(
+        `${x} is a position here, not a name. range gives the position first, and what's there second`,
+        `Di sini ${x} itu posisi, bukan nama. range memberi posisinya dulu, baru isinya`
+      ),
+  ],
+  [
+    /mismatched types (\S+) and untyped nil/,
+    ([, t]) =>
+      both(
+        `${an(t)[0].toUpperCase()}${an(t).slice(1)} is never nil, so there's nothing to compare`,
+        `${t} tidak pernah nil, jadi tidak ada yang bisa dibandingkan`
+      ),
+  ],
+  [
+    /unknown field (\w+) in struct literal of type (\S+), but does have (\w+)/,
+    ([, , t, y]) =>
+      both(
+        `In ${t} it's called ${y}. Capitals count in Go`,
+        `Di ${t} namanya ${y}. Huruf besar dan kecil berbeda di Go`
+      ),
+  ],
+  [
+    /unknown field (\w+) in struct literal of type (\S+)/,
+    ([, x, t]) =>
+      both(
+        `${t} has no place called ${x}`,
+        `${t} tidak punya tempat bernama ${x}`
+      ),
+  ],
+  [
+    /in struct type; possibly missing|^syntax error: unexpected :, expected type/,
+    () =>
+      both(
+        "Every place gets a line of its own with only a name and a type, like Title string. No commas, no : and no =",
+        "Tiap tempat ditulis di barisnya sendiri, cuma nama dan type, misalnya Title string. Tanpa koma, tanpa :, dan tanpa ="
+      ),
+  ],
+  [
+    /unexpected \{ in type declaration/,
+    () =>
+      both(
+        "Go wants to know what kind of type it is: put struct or interface in front of the {",
+        "Go mau tahu ini type jenis apa: tulis struct atau interface di depan {"
+      ),
+  ],
+  [
+    /operator \S+ not defined on struct/,
+    () =>
+      both(
+        "Whole structs have no smaller or bigger. Compare one of their places",
+        "Struct utuh tidak punya lebih kecil atau lebih besar. Bandingkan salah satu tempat di dalamnya"
+      ),
+  ],
+  [
+    /unexpected & in parameter list/,
+    () =>
+      both(
+        "The type of a pointer has a star: *Boat. The & is for the call, where you make one",
+        "Type sebuah pointer memakai bintang: *Boat. Tanda & dipakai di pemanggilannya, saat kamu membuatnya"
+      ),
+  ],
+  [
+    /cannot indirect/,
+    () =>
+      both(
+        "With a dot you're at the real one already. Leave out the *",
+        "Dengan titik kamu sudah sampai ke yang asli. Hapus tanda *"
+      ),
+  ],
+  [
+    /does not (?:implement|satisfy) \S+ \(missing method (\w+)\)\n\s*have (\w+)\(/,
+    ([, want, have]) =>
+      both(
+        `It has ${have}, and ${want} is asked for. Capitals count in Go`,
+        `Yang ada ${have}, sedangkan yang diminta ${want}. Huruf besar dan kecil berbeda di Go`
+      ),
+  ],
+  [
+    /does not satisfy error/,
+    () =>
+      both(
+        "It only counts as an error when it has a method Error() string",
+        "Sesuatu baru dianggap error kalau punya method Error() string"
+      ),
+  ],
+  [
+    /field and method with the same name (\w+)/,
+    ([, x]) =>
+      both(
+        `A place and a method can't both be called ${x}. Give the place a small letter`,
+        `Tempat dan method tidak boleh sama-sama bernama ${x}. Awali nama tempatnya dengan huruf kecil`
+      ),
+  ],
+  [
+    /^could not import example\.com/,
+    () =>
+      both(
+        "There's no folder with this name here",
+        "Di sini tidak ada folder dengan nama ini"
+      ),
   ],
   [
     /\(no value\) used as value/,
@@ -701,6 +869,7 @@ const REST: Partial<Record<GoError["kind"], Record<Lang, string>>> = {
 }
 
 // What Go calls a value that's written out in the code.
+// "a string" and "an int".
 const an = (type: string) => `${/^[aeiou]/.test(type) ? "an" : "a"} ${type}`
 const plain = (type: string) => type.replace(/^untyped /, "")
 

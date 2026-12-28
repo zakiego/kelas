@@ -18,7 +18,7 @@ import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
 import type { CodeLang } from "@/lessons/in-code"
 import type { Block } from "@/lessons/types"
-import { go, goPacks } from "@/lib/go"
+import { go as goSteps, goPacks } from "@/lib/go"
 import { python, usesNumpy } from "@/lib/python"
 import { react } from "@/lib/react"
 import { takePlace, usePlace } from "@/lib/release"
@@ -130,7 +130,7 @@ export function FocusPlayer({
     if (hasReact) react()?.warm(hasServer)
   }, [hasPython, hasNumpy, hasSql, hasReact, hasServer])
   useEffect(() => {
-    if (hasGo) go()?.warm(blocks.flatMap(goPacks))
+    if (hasGo) goSteps()?.warm(blocks.flatMap(goPacks))
     // Only when the lesson needs something else.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasGo, goNeeds])

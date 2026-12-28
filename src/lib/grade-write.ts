@@ -1,5 +1,5 @@
 import { go, goPacks } from "./go"
-import { addImports } from "./go-imports"
+import { fixImports } from "./go-imports"
 import { FAIL_RUNTIME, faultText, type Fault } from "./fault"
 import { git } from "./git-steps"
 import { PAGE_RUNTIME } from "./page-lite"
@@ -187,7 +187,7 @@ async function runGo(
   block: WriteBlock,
   files?: GivenFile[]
 ) {
-  const src = addImports(whole, mine)
+  const src = fixImports(whole, mine)
   const name = block.file ?? "main.go"
   const { text, error, tests } = await go()!.run(
     [...filesFor(block, files).filter((f) => f.name !== name), { name, src }],

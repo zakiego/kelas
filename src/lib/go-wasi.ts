@@ -49,9 +49,11 @@ export async function runWasi(
   module: WebAssembly.Module,
   { args, env = [], files, stdin, print }: WasiOptions
 ): Promise<number> {
-  let memory: WebAssembly.Memory
-  const view = () => new DataView(memory.buffer)
-  const bytes = (at: number, n: number) => new Uint8Array(memory.buffer, at, n)
+  // There once the program is loaded, before it asks for anything.
+  const its = {} as { memory: WebAssembly.Memory }
+  const view = () => new DataView(its.memory.buffer)
+  const bytes = (at: number, n: number) =>
+    new Uint8Array(its.memory.buffer, at, n)
   const text = (at: number, n: number) =>
     new TextDecoder().decode(bytes(at, n).slice())
 
@@ -370,7 +372,7 @@ export async function runWasi(
   const instance = await WebAssembly.instantiate(module, {
     wasi_snapshot_preview1: calls,
   })
-  memory = instance.exports.memory as WebAssembly.Memory
+  its.memory = instance.exports.memory as WebAssembly.Memory
   try {
     ;(instance.exports._start as () => void)()
     return 0

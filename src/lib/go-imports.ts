@@ -1,6 +1,6 @@
 // The imports are in the given code, above the learner's part. When they use another
-// package of Go's library, it's added there, the way editors do it for Go people. It
-// goes on a line that's there already, so no line moves.
+// package of Go's library it's added there, and one that their answer doesn't need is
+// taken out, the way editors do it for Go people. No line moves.
 
 const PACKAGES: Partial<Record<string, string>> = Object.fromEntries(
   "bufio bytes cmp context errors fmt io iter log maps math math/rand os slices sort strconv strings sync sync/atomic time unicode unicode/utf8"
@@ -14,7 +14,8 @@ const bare = (src: string) =>
     '""'
   )
 
-export function addImports(src: string, mine: string) {
+export function fixImports(whole: string, mine: string) {
+  const src = dropUnused(whole, mine)
   const code = bare(src)
   const spot = /^import\b/m.exec(src)
   if (!spot) return src
@@ -34,4 +35,21 @@ export function addImports(src: string, mine: string) {
     return own.test(code) ? [] : [`import ${JSON.stringify(path)}; `]
   })
   return src.slice(0, spot.index) + missing.join("") + src.slice(spot.index)
+}
+
+function dropUnused(src: string, mine: string) {
+  const [head] = /^import\s*(?:\([^)]*\)|"[^"\n]+")/m.exec(src) ?? []
+  // Theirs to get right when they write it themselves.
+  if (!head || mine.includes("import")) return src
+  const code = bare(src)
+  const kept = head.replace(/"([^"\n]+)"/g, (spec, path: string) => {
+    const name = path
+      .replace(/\/v\d+$/, "")
+      .split("/")
+      .at(-1)
+    return new RegExp(`(?<![\\w.])${name}\\s*\\.`).test(code) ? spec : ""
+  })
+  return src.replace(head, () =>
+    /^import\s*$/.test(kept.trim()) ? "import ()" : kept
+  )
 }

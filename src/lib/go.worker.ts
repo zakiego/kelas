@@ -54,20 +54,20 @@ async function download({ url, size }: GoFile, got: (bytes: number) => void) {
 let engine: Promise<ReturnType<typeof makeEngine>> | undefined
 
 async function get(message: Extract<ToWorker, { get: GoPart }>) {
-  const { file, get: of } = message
-  const got = (here: number) => tell({ of, here })
-  if (of === "tool") {
-    const { kept } = message as Extract<ToWorker, { get: "tool" }>
+  const { file } = message
+  const got = (here: number) => tell({ of: message.get, here })
+  if (message.get === "tool") {
+    const { kept } = message
     const module =
       kept ?? (await WebAssembly.compile(await download(file, got)))
-    tell({ of, got: kept ? undefined : module })
+    tell({ of: message.get, got: kept ? undefined : module })
     return makeEngine(module)
   }
-  const { kept } = message as Extract<ToWorker, { get: GoPack }>
+  const { kept } = message
   const data = kept ?? (await download(file, got))
   const { add } = await engine!
   add(data)
-  tell({ of, got: kept ? undefined : data })
+  tell({ of: message.get, got: kept ? undefined : data })
 }
 
 // One program at a time, in the order they came.

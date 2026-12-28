@@ -119,12 +119,67 @@ const MISTAKES = [
   ["\terr := error(nil)\n\tif !err {\n\t}", "operator !", "err != nil"],
   ["\tif x := 1 {\n\t}", "as value", "comes a ;"],
   ['\tswitch "a" {\n\tcase "a" || "b":\n\t}', "operator ||", "several values"],
+  ["\tn := two()\n\tn += two()\n\tfmt.Println(n)", "", "", TYPES],
+  [
+    "\ts := []int{1}\n\ts = append(s, []int{2})\n\tfmt.Println(s)",
+    "cannot use",
+    "With ...",
+  ],
+  ["\tn := 1\n\tif n == nil {\n\t}", "untyped nil", "never nil"],
+  ["\tb := Box{side: 1}\n\tfmt.Println(b)", "unknown", "called Side", TYPES],
+  ["\tb := Box{1}\n\tfmt.Println(b > b)", "operator >", "bigger", TYPES],
+  [
+    '\tm := map[string]int{}\n\tfor k := range []string{"a"} {\n\t\tm[k]++\n\t}',
+    "map index",
+    "position",
+  ],
   ["\tfmt.Println(two(1))", "too many arguments", "more values", TYPES],
 ]
 const withFunc = (code) =>
   `package main\n\nimport "fmt"\n\n${code}\n\nfunc main() {\n\tfmt.Println(f(1))\n}\n`
 // Whole programs, for what isn't inside main.
 const WHOLE = [
+  [
+    withFunc("class A {}\n\nfunc f(n int) int { return n }"),
+    "",
+    "type comes first",
+  ],
+  [withFunc("export func f(n int) int { return n }"), "", "capital letter"],
+  [
+    withFunc("type A struct {\n\tb int,\n}\n\nfunc f(n int) int { return n }"),
+    "struct type",
+    "No commas",
+  ],
+  [
+    withFunc("type A {\n}\n\nfunc f(n int) int { return n }"),
+    "type decl",
+    "what kind",
+  ],
+  [
+    withFunc(
+      "type A struct{ n int }\n\nfunc (a A) f() { this.n++ }\n\nfunc f(n int) int { return n }"
+    ),
+    "undefined: this",
+    "in front of the method",
+  ],
+  [withFunc("func f(n &int) int { return 1 }"), "unexpected &", "has a star"],
+  [
+    withFunc("func g(n *int) {}\n\nfunc f(n int) int { g(n); return n }"),
+    "*int",
+    "&n",
+  ],
+  [
+    withFunc("func g(n int) {}\n\nfunc f(n int) int { g(&n); return n }"),
+    "as int",
+    "hands over",
+  ],
+  [
+    withFunc(
+      'type E struct{}\n\nfunc (e E) error() string { return "" }\n\nfunc f(n int) error { return E{} }'
+    ),
+    "missing method",
+    "Capitals",
+  ],
   [withFunc("func f(n) int {\n\treturn n\n}"), "undefined: n", "its type"],
   [
     withFunc("func f(int n) int {\n\treturn n\n}"),
@@ -306,7 +361,7 @@ func TestSecret(t *testing.T) { t.Log("fine") }
 // --- The editor ---
 
 const { loadFormatter } = await load("/src/lib/format-code.ts")
-const { addImports } = await load("/src/lib/go-imports.ts")
+const { fixImports } = await load("/src/lib/go-imports.ts")
 const TOP = 'package main\n\nimport "fmt"\n\n'
 const MAIN = `${TOP}func main() {`
 const format = await loadFormatter("go")
@@ -327,11 +382,20 @@ same("Format can't read it", await tidy("x := ("), undefined)
   const mine =
     '\ts := strconv.Itoa(1)\n\tfmt.Println(strings.ToUpper(s), "os.Exit")'
   const src = `${MAIN}\n${mine}\n}\n`
-  const whole = addImports(src, mine)
+  const whole = fixImports(src, mine)
   same("imports", (await go.run(main(whole))).text, "1 os.Exit\n")
   same("no line moves", whole.split("\n").length, src.split("\n").length)
+  const alone =
+    'package main\n\nimport (\n\t"fmt"\n\t"slices"\n)\n\nfunc main() {'
+  const less = fixImports(`${alone}\n\tprintln(1)\n}\n`, "\tprintln(1)")
+  same("imports are dropped", (await go.run(main(less))).text, "1\n")
+  same(
+    "and no line moves",
+    less.split("\n").length,
+    alone.split("\n").length + 3
+  )
   const own = "\ttime := struct{ Now int }{1}\n\tfmt.Println(time.Now)"
-  same("a name of their own", addImports(MAIN + own, own), MAIN + own)
+  same("a name of their own", fixImports(MAIN + own, own), MAIN + own)
 }
 const names = (src, before = MAIN) =>
   go.suggest({ src, caret: src.length, before, after: "}" })?.names ?? []

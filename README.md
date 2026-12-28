@@ -146,7 +146,7 @@ A js step with `tests` is about tests, not about output. `import { expect, test 
 - A Run builds the program, links it and starts it, in about 0.1 seconds on a laptop and half a second on slow cores. The first one takes about a second longer. Only the time the learner's own code takes counts for the limit of 2 seconds.
 - `src/lib/go-wasi.ts` is the small system a program runs on. Time only passes when the program waits or looks at the clock, so an hour of `time.Sleep` takes no time. `go-engine.ts` calls the compiler, and adds a `main` around tests like `go test` does. The checks in Node use the same code.
 - There's one thread, like everywhere in WebAssembly. Goroutines take turns, and one that never waits keeps the others out. `-race` isn't there. A program gets 256 MB of memory, and a function can call itself about 2,000 times deep in Safari.
-- Given code is the whole program, with `package main` and the imports. Put those in `fold`. When the learner uses another package of the library, `go-imports.ts` adds the import, like editors for Go do.
+- Given code is the whole program, with `package main` and the imports. Put those in `fold`. `go-imports.ts` adds an import the learner's answer needs and drops a given one it doesn't, like editors for Go do.
 - `files` are other files. `shop/shop.go` is a package of its own, imported as `example.com/shop`. `tests` works like in a js step, with files that end in `_test.go`.
 - A mistake shows Go's own words first, then the line, then a sentence from `go-errors.ts` in the learner's language.
 - After a change, run `pnpm check:go`. `--print` shows every sentence.
