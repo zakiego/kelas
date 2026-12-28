@@ -11,9 +11,12 @@ const TYPES = {
   glue: "text/javascript",
   wasm: "application/wasm",
   lib: "application/zip",
+  numpy: "application/zip",
 }
 type Name = keyof typeof TYPES
 const NAMES = Object.keys(TYPES) as Name[]
+// Not part of Python itself, so it only loads for a lesson that needs it.
+const EXTRA: Name = "numpy"
 
 // The addresses and sizes of Python's own files. They're served from our site, with a
 // hash in their names like every other file in /assets/. The server never runs Python,
@@ -34,7 +37,7 @@ export function pythonAssets(): Plugin {
     async load(id) {
       if (id !== `\0${ID}`) return
       if (this.environment.config.consumer !== "client")
-        return "export const files = {}, info = {}"
+        return "export const files = {}, numpy = {}, info = {}"
       const paths = await pythonFiles()
       const dev = this.environment.mode === "dev"
       // Pyodide checks that this fits before it starts.
@@ -43,20 +46,22 @@ export function pythonAssets(): Plugin {
       }
       const imports: string[] = []
       const files: string[] = []
+      let extra = ""
       for (const name of NAMES) {
         const { size } = await stat(paths[name])
-        const url = dev ? JSON.stringify(DEV + name) : name
+        const url = dev ? JSON.stringify(DEV + name) : `${name}Url`
         if (!dev)
           imports.push(
-            `import ${name} from ${JSON.stringify(`${paths[name]}?url`)}`
+            `import ${name}Url from ${JSON.stringify(`${paths[name]}?url`)}`
           )
-        files.push(
-          `${name}: { url: ${url}, size: ${size}, type: ${JSON.stringify(TYPES[name])} }`
-        )
+        const file = `{ url: ${url}, size: ${size}, type: ${JSON.stringify(TYPES[name])} }`
+        if (name === EXTRA) extra = file
+        else files.push(`${name}: ${file}`)
       }
       return [
         ...imports,
         `export const files = { ${files.join(", ")} }`,
+        `export const ${EXTRA} = ${extra}`,
         `export const info = ${JSON.stringify(info)}`,
       ].join("\n")
     },

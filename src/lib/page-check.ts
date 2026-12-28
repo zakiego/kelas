@@ -118,8 +118,12 @@ function rootSizes(css: string, text: number) {
       if (!("selectorText" in rule)) continue
       const { selectorText, style } = rule as CSSStyleRule
       const size = style.fontSize
-      if (!size || !/(?:^|,)\s*(?:html|:root)\s*(?:,|$)/.test(selectorText))
+      if (!size) continue
+      if (!/(?:^|,)\s*(?:html|:root)\s*(?:,|$)/.test(selectorText)) {
+        if (size in WORD_SIZES)
+          style.fontSize = `${WORD_SIZES[size] * text * 16}px`
         continue
+      }
       if (size in WORD_SIZES)
         style.fontSize = `${WORD_SIZES[size] * text * 100}%`
       else if (/%|em/.test(size)) style.fontSize = `calc((${size}) * ${text})`

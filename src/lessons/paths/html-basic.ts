@@ -575,7 +575,7 @@ export const htmlBasic = defineLevel({
         {
           kind: "read",
           title: "Nothing to say",
-          body: "Some pictures only make a page nicer, like a line of clouds, or say the same as the words next to them. Describing those is noise. Give them an empty `alt`, two quotes with nothing between them, and a screen reader walks past. That's not the same as leaving `alt` out. Then it can't know if you forgot something, and often reads the name of the file instead.",
+          body: "Some pictures only make a page nicer, like a line of clouds, or say the same as the words next to them. Describing those is noise. Give them an empty `alt`, two quotes with nothing between them, and a screen reader walks past. Leaving `alt` out isn't the same. Then it often reads the name of the file instead.",
           code: {
             lang: "html",
             src: '<img src="crumbs.svg" alt="">',
@@ -981,7 +981,7 @@ export const htmlBasic = defineLevel({
         {
           kind: "read",
           title: "Facts about the page",
-          body: "Until now you wrote what's on the page. A whole file has more. The first line says it's a page of today. Then comes `html`, the trunk of the tree, with its language in `lang`. It has two parts: `head` has facts about the page, like its name in `title`, and `body` has what you see. The line with `charset` makes sure every letter shows, also é and ñ.",
+          body: "A whole file has more than what's on the page. The first line says it's a page of today. Then comes `html`, the trunk of the tree, with its language in `lang`. It has two parts: `head` has facts about the page, like its name in `title`, and `body` has what you see. The line with `charset` makes sure every letter shows, also é and ñ.",
           code: {
             lang: "html",
             src: '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>Sari\'s cakes</title>\n</head>\n<body>\n  <h1>Fresh every morning</h1>\n</body>\n</html>',
@@ -1322,7 +1322,7 @@ export const htmlBasic = defineLevel({
         {
           kind: "read",
           title: "Lines you can follow",
-          body: "On a wide screen, a line of text can get so long that your eyes lose the way back. `ch` is as wide as one 0. Most letters are narrower, so in `max-width: 60ch` about 75 of them fit. Max means never wider, so on a phone it can still be less. `line-height: 1.5` gives every line one and a half times its size, without a unit, so it grows along.",
+          body: "Long lines are hard to read, because your eyes lose the way back. `ch` is as wide as one 0. Most letters are narrower, so in `max-width: 60ch` about 75 of them fit. Max means never wider, so on a phone it can still be less. `line-height: 1.5` gives every line one and a half times its size, and grows along.",
           code: {
             lang: "css",
             src: "article {\n  max-width: 60ch;\n  line-height: 1.5;\n}",

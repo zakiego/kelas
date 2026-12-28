@@ -30,6 +30,10 @@ export const tracks = [
       },
       { title: "Build UI", parts: [{ path: "ui-sdk" }] },
       {
+        title: "Talk to a server",
+        parts: [{ path: "how-the-web-works", levels: ["intermediate"] }],
+      },
+      {
         title: "How the web keeps data",
         parts: [{ path: "hashing" }, { path: "hash-tables" }],
       },
@@ -98,7 +102,10 @@ export const tracks = [
       },
       {
         title: "Log in with less risk",
-        parts: [{ path: "auth", levels: ["advanced"] }],
+        parts: [
+          { path: "auth", levels: ["advanced"] },
+          { path: "log-in-with-another-site" },
+        ],
       },
     ],
   },
@@ -115,6 +122,7 @@ export const tracks = [
         ],
       },
       { title: "Answer requests", parts: [{ path: "how-the-web-works" }] },
+      { title: "Keep data", parts: [{ path: "sql" }] },
       {
         title: "Find data fast",
         parts: [
@@ -158,6 +166,10 @@ export const tracks = [
       {
         title: "Build with LLMs",
         parts: [{ path: "how-llms-work", levels: ["intermediate"] }],
+      },
+      {
+        title: "Write Python for data",
+        parts: [{ path: "python", levels: ["intermediate"] }],
       },
     ],
   },

@@ -42,7 +42,7 @@ export const htmlBasic: Pick<
       },
       {
         title: "Elemen di dalam elemen",
-        body: "Elemen bisa menampung elemen lain. Sebuah daftar adalah `ul`, dan tiap isinya adalah `li` sendiri-sendiri. `strong` membuat beberapa kata di dalam kalimat menonjol, juga di telinga. Jadi halaman itu seperti pohon: tiap elemen tergantung di elemen yang menampungnya, dan ikut ke mana pun dia pindah. Yang terakhir dibuka, ditutup duluan.",
+        body: "Elemen bisa menampung elemen lain. Sebuah daftar adalah `ul`, dan tiap isinya adalah `li` sendiri-sendiri. `strong` menandai kata yang paling penting di sebuah kalimat, dan menampilkannya tebal. Jadi halaman itu seperti pohon: tiap elemen tergantung di elemen yang menampungnya, dan ikut ke mana pun dia pindah. Yang terakhir dibuka, ditutup duluan.",
       },
       {
         title: "Apa yang dia buat",
@@ -62,11 +62,11 @@ export const htmlBasic: Pick<
       {
         title: "Dua kata yang penting",
         prompt:
-          "Sekarang tambah paragraf di bawah daftarnya: `Every kite is made by hand`. Buat kata `by hand` menonjol, untuk mata dan untuk telinga",
+          "Sekarang tambah paragraf di bawah daftarnya: `Every kite is made by hand`. Kata `by hand` yang paling penting, jadi tandai sebagai kata penting",
         checks: [
           'Halamannya belum menampilkan "Every kite is made by hand"',
           "Kalimatnya belum jadi satu paragraf",
-          'Kata "by hand" masih terdengar dan terlihat sama seperti yang lain',
+          'Belum ada yang bilang bahwa kata "by hand" yang paling penting',
         ],
         hints: [
           "Ini satu elemen di dalam elemen lain, di tengah kalimat",
@@ -94,7 +94,7 @@ export const htmlBasic: Pick<
     blocks: [
       {
         title: "Papan nama di atas lapak",
-        body: "Halaman yang panjang itu mirip pasar. Kamu mendongak, membaca papan nama, lalu berjalan ke lapak yang kamu cari. Orang yang mendengarkan juga begitu: satu tombol melompat dari judul ke judul, dan kebanyakan orang mulai dari situ. `h1` menamai halaman, `h2` sebuah bagian, `h3` bagian dari bagian itu. Huruf besar tanpa tag judul itu lapak tanpa papan.",
+        body: "Halaman yang panjang itu mirip pasar. Kamu mendongak, membaca papan nama, lalu berjalan ke lapak yang kamu cari. Orang yang mendengarkan juga begitu: satu tombol melompat dari judul ke judul, dan kebanyakan orang mulai dari situ. `h1` menamai halaman, `h2` sebuah bagian, `h3` bagian dari bagian itu. Tulisan besar tanpa tag judul itu lapak tanpa papan.",
       },
       {
         title: "Kapan dia buka",
@@ -178,7 +178,7 @@ export const htmlBasic: Pick<
     blocks: [
       {
         title: "Pergi ke suatu tempat, atau melakukan sesuatu",
-        body: "Link membawa orang ke suatu tempat, dan alamatnya ada di `href`. `href` itu atribut: sebuah nama, lalu `=`, lalu nilai di dalam tanda kutip, di tag pertama. `button` melakukan sesuatu di sini juga. Dua-duanya bisa lebih dari yang kelihatan. Tombol Tab berhenti di situ, Enter menekannya, dan screen reader menyebut dia itu apa.",
+        body: "Link membawa orang ke suatu tempat, dan alamatnya ada di `href`. `href` itu atribut: sebuah nama, lalu `=`, lalu nilai di dalam tanda kutip, di tag pertama. `button` melakukan sesuatu di sini juga. Dua-duanya bisa lebih dari yang kelihatan. Di kebanyakan browser, tombol Tab berhenti di situ, Enter menekannya, dan screen reader menyebut dia itu apa.",
       },
       {
         title: "Jalan ke sana",
@@ -189,6 +189,7 @@ export const htmlBasic: Pick<
           "Link-nya tidak menuju ke /map",
           "Link-nya tidak punya kata-kata, jadi tidak ada yang tahu dia ada",
           "Di daftar yang isinya cuma link, kata-kata ini tidak menjelaskan ke mana dia pergi",
+          "Sekarang ada tombol di dalam link-nya. Pilih salah satu",
         ],
         hints: [
           "Dia membawa orang ke halaman lain. Itu link atau tombol?",
@@ -216,7 +217,7 @@ export const htmlBasic: Pick<
         question:
           "`div` itu kotak polos tanpa arti. Seseorang mengecatnya mirip tombol dan memberinya kode yang jalan waktu diklik. Dengan mouse, semuanya lancar. Sebenarnya bagaimana?",
         options: [
-          "Tombol Tab melewatinya, dan screen reader cuma bilang Order",
+          "Tombol Tab melewatinya, dan screen reader tidak menyebutnya tombol",
           "Tidak ada masalah, karena semua yang bisa diklik itu tombol",
           "Lama-lama browser memblokir klik di sebuah div",
         ],
@@ -279,7 +280,7 @@ export const htmlBasic: Pick<
           "Belum ada foto di halaman, atau nama file-nya belum benar",
           "Dengarkan fotonya. Orang yang tidak bisa melihat belum tahu isinya apa",
           "Itu nama file-nya, dan itu tidak menjelaskan apa-apa soal isi fotonya",
-          'Judulnya sudah bilang "Dragon". Yang ini kelihatannya seperti apa?',
+          'Judulnya sudah bilang "Dragon". Ceritakan sedikit lagi: yang ini kelihatannya seperti apa?',
         ],
         hints: [
           "Dia butuh dua atribut: satu menyebut file yang mana, satu lagi menyebut isinya",
@@ -289,7 +290,7 @@ export const htmlBasic: Pick<
       },
       {
         title: "Tidak ada yang perlu dibilang",
-        body: "Ada gambar yang cuma mempercantik halaman, seperti garis awan di antara dua bagian. Menceritakannya cuma bikin berisik. Beri `alt` kosong, dua tanda kutip tanpa isi, dan screen reader lewat begitu saja. Itu beda dengan tidak menulis `alt` sama sekali. Kalau begitu, dia tidak tahu apakah kamu lupa, dan sering malah membacakan nama file-nya.",
+        body: "Ada gambar yang cuma mempercantik halaman, seperti garis awan, atau mengatakan hal yang sama dengan tulisan di sebelahnya. Menceritakannya cuma bikin berisik. Beri `alt` kosong, dua tanda kutip tanpa isi, dan screen reader lewat begitu saja. Itu beda dengan tidak menulis `alt` sama sekali. Kalau begitu, dia sering malah membacakan nama file-nya.",
       },
       {
         title: "Segaris awan",
@@ -341,7 +342,7 @@ export const htmlBasic: Pick<
     blocks: [
       {
         title: "Tanda nama untuk kolom",
-        body: "`input` adalah kolom untuk mengetik. Sendirian, dia cuma kotak kosong, dan screen reader cuma bilang kolom isian. `label` memberinya nama. `for` di label berisi `id` milik kolomnya, seperti tanda nama yang diikat ke koper. Jari juga terbantu: ketuk kata-katanya, dan kamu langsung masuk ke kolomnya.",
+        body: "`input` adalah kolom untuk mengetik. Sendirian, dia cuma kotak kosong, dan screen reader cuma bilang kolom isian. `label` memberinya nama. `for` di label berisi `id` milik kolomnya, satu kata karanganmu sendiri, seperti tanda nama yang diikat ke koper. Jari juga terbantu: ketuk kata-katanya, dan kamu langsung masuk ke kolomnya.",
       },
       {
         title: "Siapa yang datang",
@@ -351,6 +352,7 @@ export const htmlBasic: Pick<
           "Belum ada kolom untuk mengetik",
           'Halamannya tidak menampilkan "Your name" dengan jelas. Coba ketik sesuatu di kolomnya: namanya masih kelihatan?',
           "Kata-kata dan kolomnya bersebelahan, tapi tidak saling kenal. Klik kata-katanya: tidak terjadi apa-apa",
+          "Sebuah id itu satu kata, tanpa spasi di dalamnya",
         ],
         hints: [
           "Ada dua elemen yang berpasangan: kata-katanya, dan kotak untuk mengetik",
@@ -371,36 +373,38 @@ export const htmlBasic: Pick<
       },
       {
         title: "Jenis kolom yang pas",
-        body: 'Beri tahu browser apa isi sebuah kolom, dan dia akan membantu. Dengan `type="email"`, HP menampilkan keyboard yang ada @-nya. Dengan `autocomplete="email"`, browser menawarkan untuk mengisinya, dan itu sangat menolong orang yang mengetiknya pelan atau gampang lupa. Dengan `type="checkbox"`, dia jadi kotak untuk dicentang. Label juga bisa mengelilingi kolomnya. Kalau begitu, dia tidak butuh `for`.',
+        body: 'Beri tahu browser apa isi sebuah kolom, dan dia akan membantu. Dengan `type="email"`, HP menampilkan keyboard yang ada @-nya. Dengan `autocomplete="email"`, browser menawarkan untuk mengisinya, dan itu sangat menolong orang yang mengetiknya pelan atau gampang lupa. `form` menampung kolom-kolom yang dikirim bersama. Di dalamnya, tiap kolom butuh `name`, kalau tidak isinya ketinggalan.',
       },
       {
         title: "Ke mana membalasnya",
         prompt:
-          "Dia membalas lewat email. Tambahkan kolom bernama `Email`, yang di HP menampilkan keyboard dengan @ dan bisa diisi oleh browser",
+          "Dia membalas lewat email. Tambahkan kolom bernama `Email`, yang di HP menampilkan keyboard dengan @ dan bisa diisi oleh browser. Isinya harus ikut terkirim bersama namanya",
         checks: [
           "Harusnya sekarang ada dua kolom, satu untuk nama dan satu untuk email",
-          "Kolom barunya belum punya label bertuliskan Email",
+          "Halamannya tidak menampilkan kata Email dengan jelas",
+          "Kata Email dan kolom barunya tidak saling kenal. Klik katanya: tidak terjadi apa-apa",
           "Di sini HP menampilkan keyboard biasa, tanpa @",
           "Browser tidak tahu harus mengisi apa di sini, jadi orang harus mengetik semuanya",
+          "Isinya ketinggalan waktu formulirnya dikirim, karena tidak ada yang tahu ini namanya apa",
           "Kolom nama kehilangan labelnya. Dua kolom tidak bisa berbagi satu id",
         ],
         hints: [
-          "Ini label dan kolom lagi, dan kolomnya menyebut dua hal lagi soal dirinya",
+          "Ini label dan kolom lagi, dan kolomnya menyebut tiga hal lagi soal dirinya",
           "Kolom telepon di langkah bacaan melakukan hal yang sama untuk nomor telepon",
-          "Input-nya punya id, type, dan autocomplete, dan ketiganya berisi email. Label-nya menunjuk ke id itu",
+          "Input-nya punya id, name, type, dan autocomplete, dan keempatnya berisi email. Label-nya menunjuk ke id itu",
         ],
       },
       {
         title: "Sama anak kecil",
         prompt:
-          "Anak-anak boleh ikut, tapi dia mau tahu dulu. Tambahkan kotak untuk dicentang, namanya `I'm bringing a child`. Klik di kata-katanya juga harus mencentangnya",
+          'Anak-anak boleh ikut, tapi dia mau tahu dulu. Tambahkan kotak untuk dicentang, namanya `I\'m bringing a child`. Itu sebuah `input` dengan `type="checkbox"`. Label juga bisa mengelilingi kolom dan kata-katanya, dan kalau begitu dia tidak butuh `for`',
         checks: [
           "Belum ada kotak untuk dicentang",
           'Kotaknya belum terhubung dengan kata "I\'m bringing a child". Klik kata-katanya: tidak terjadi apa-apa',
         ],
         hints: [
           "Kotak untuk dicentang juga input, tapi jenisnya lain",
-          'Di langkah bacaan, lihat "Call me back". Kotaknya di mana, dan apa yang mengelilinginya?',
+          "Satu label mengelilingi dua hal. Dua hal mana yang berpasangan?",
           "Sebuah label berisi dua hal: pertama input dengan type checkbox, lalu kata-katanya",
         ],
       },
@@ -421,7 +425,7 @@ export const htmlBasic: Pick<
         checks: [
           'Halamannya butuh dua link: "Kites" dan "Workshop"',
           'Ada link yang salah tujuan: "Kites" ke /kites, dan "Workshop" ke /workshop',
-          "Ini masih dua link lepas. Screen reader belum menyebutnya navigasi",
+          "Kedua link-nya masih lepas, atau salah satunya. Screen reader belum menyebutnya navigasi",
         ],
         hints: [
           "Ada satu elemen yang mengelilingi kedua link. Dia menjelaskan link-link itu untuk apa",
@@ -446,7 +450,8 @@ export const htmlBasic: Pick<
           "Halaman ini tentang satu layangan. Taruh yang dicari orang di area yang tepat: judul yang menamai halaman, `Dragon`, dan paragraf bertuliskan `Two meters long, and it hums`",
         checks: [
           "Belum ada bagian utama yang bisa dituju orang",
-          'Di bagian utama harus ada judul, "Dragon", yang menamai halaman ini',
+          'Di bagian utama belum ada judul bernama "Dragon"',
+          '"Dragon" itu nama seluruh halaman ini, tapi terdengar seperti satu bagiannya saja. Dengarkan tingkatnya',
           'Paragraf "Two meters long, and it hums" belum ada di bagian utama',
         ],
         hints: [
@@ -461,7 +466,7 @@ export const htmlBasic: Pick<
         groups: ["header", "main", "footer"],
         items: [
           {
-            text: "Logo dan kolom pencarian, paling awal di setiap halaman",
+            text: "Logo dan kolom pencarian, sama di setiap halaman",
             why: "Dia datang sebelum yang lain, dan di mana-mana sama",
           },
           {
@@ -469,7 +474,7 @@ export const htmlBasic: Pick<
             why: "Memang aturan, tapi di halaman ini justru itu yang dicari orang",
           },
           {
-            text: "Tahun dan link ke halaman privasi, paling akhir di setiap halaman",
+            text: "Tahun, dan link ke halaman privasi",
             why: "Tulisan kecil yang menutup setiap halaman",
           },
           {
@@ -492,7 +497,7 @@ export const htmlBasic: Pick<
     blocks: [
       {
         title: "Fakta tentang halamannya",
-        body: "Sampai sekarang kamu menulis isi halamannya. File yang utuh punya lebih banyak. Baris pertama bilang ini halaman masa kini. Lalu ada `html`, batang pohonnya, dengan dua bagian: `head` berisi fakta tentang halamannya, dan `body` berisi yang kamu lihat. `lang` menyebut bahasanya, dan `title` namanya.",
+        body: "File yang utuh berisi lebih dari yang tampil di halaman. Baris pertama bilang ini halaman masa kini. Lalu ada `html`, batang pohonnya, dengan bahasanya di `lang`. Isinya dua bagian: `head` berisi fakta tentang halamannya, seperti namanya di `title`, dan `body` berisi yang kamu lihat. Baris dengan `charset` memastikan semua huruf tampil benar, juga é dan ñ.",
       },
       {
         title: "Nama di tab",
@@ -529,7 +534,7 @@ export const htmlBasic: Pick<
           'Sebuah halaman ditulis dalam bahasa Indonesia, tapi di awal file-nya tertulis `lang="en"`. Siapa yang menyadarinya?',
         options: [
           "Tidak ada, karena kata-kata di halamannya tetap sama",
-          "Browser, yang menerjemahkan halamannya ke bahasa Inggris",
+          "Browser, yang menolak menampilkan halamannya",
           "Orang yang mendengarkan: suara Inggris membacakan kata-kata Indonesia",
         ],
         why: "Coba baca bahasa Indonesia dengan aturan bahasa Inggris, dan hasilnya kacau. Browser juga memakainya, untuk menawarkan terjemahan dan untuk memotong kata di ujung baris",
@@ -557,7 +562,8 @@ export const htmlBasic: Pick<
     blocks: [
       {
         title: "Dia itu apa, dan tampilannya",
-        body: "HTML menyebut sesuatu itu apa. Tampilannya ada di file kedua, dalam CSS. Isinya aturan. Aturan dimulai dengan selector, yang menyebut siapa yang diatur: `p` adalah semua paragraf di halaman. Di antara `{` dan `}` ada baris-baris, masing-masing dengan properti, titik dua, nilai, dan titik koma.",
+        body: "HTML menyebut sesuatu itu apa. Tampilannya ada di file kedua, dalam CSS. Halamannya memanggil file itu dengan `link` di head-nya. Isinya aturan. Aturan dimulai dengan selector, yang menyebut siapa yang diatur: `p` adalah semua paragraf di halaman. Di antara `{` dan `}` ada baris-baris: properti, titik dua, nilai, dan titik koma.",
+        code: '/* di dalam head: <link rel="stylesheet" href="style.css"> */\np {\n  color: navy;\n  text-align: center;\n}',
       },
       {
         title: "Warna kertasnya",
@@ -595,7 +601,7 @@ export const htmlBasic: Pick<
       {
         title: "Abu-abu di bawah matahari",
         prompt:
-          "Seberapa jauh warna teks dari warna di belakangnya disebut kontras. Nilainya dari 1 sampai 21, dan teks kecil butuh minimal 4,5. Warna `#bbb` di atas putih cuma 1,9, jadi di HP yang kena matahari dia lenyap. Beri catatannya abu-abu yang bisa dibaca orang. `#000` itu hitam dan `#fff` putih",
+          "Seberapa jauh warna teks dari warna di belakangnya disebut kontras. Nilainya dari 1 sampai 21, dan teks kecil butuh minimal 4,5. Catatannya cuma 1,9, jadi di bawah matahari dia lenyap. Warnanya, `#bbb`, adalah abu-abu di antara `#000` yang hitam dan `#fff` yang putih. Beri catatannya abu-abu yang bisa dibaca orang. Aturan yang ditulis belakangan menang dari yang di atasnya",
         checks: [
           "Warna catatannya masih sama seperti tadi",
           "Catatannya masih terlalu terang untuk dibaca dengan nyaman. Kontrasnya di bawah 4,5",
@@ -603,8 +609,8 @@ export const htmlBasic: Pick<
         ],
         hints: [
           "Abu-abu yang lebih terang lebih dekat ke putih. Kamu harus ke arah mana?",
-          "Tiga tandanya mulai dari 0 sampai 9, lalu a sampai f. Makin rendah makin gelap, dan kamu bisa melihatnya selagi mengetik",
-          "Aturan untuk .note dengan color seperti #555. Dia datang setelah yang lama, jadi dia yang menang",
+          "Tiap tandanya mulai dari 0 sampai 9, lalu a sampai f. Makin rendah makin gelap, dan kamu bisa melihatnya selagi mengetik",
+          "Aturan untuk .note dengan color seperti #555",
         ],
       },
       {
@@ -616,7 +622,7 @@ export const htmlBasic: Pick<
           "Pakai merah yang lebih terang, supaya tidak ada yang melewatkannya",
           "Tidak ada, baris di bawah daftarnya sudah menjelaskan",
         ],
-        why: "Sekitar 1 dari 12 laki-laki melihat merah dan hijau dengan cara lain, screen reader tidak pernah menyebut warna, dan ada orang yang mencetak halamannya. Warna boleh membantu, tapi jangan cuma dia yang tahu",
+        why: "Sekitar 1 dari 12 laki-laki melihat merah dan hijau dengan cara lain, screen reader biasanya tidak menyebut warna, dan ada orang yang mencetak halamannya. Warna boleh membantu, tapi jangan cuma dia yang tahu",
       },
     ],
   },
@@ -626,14 +632,15 @@ export const htmlBasic: Pick<
     blocks: [
       {
         title: "Tanya mereka mau sebesar apa",
-        body: "Semua orang bisa memberi tahu browser-nya sebesar apa huruf yang mereka mau, dan orang yang matanya lelah memang melakukannya. `rem` mengikuti itu: `1rem` adalah ukuran pilihan mereka, dan `1.5rem` satu setengah kalinya. Kalau mereka tidak pernah memilih, ukurannya 16px. Ukuran dalam `px` itu tetap. Dia tidak berubah, apa pun yang mereka minta.",
+        body: "Browser punya pengaturan untuk ukuran teks, dan orang yang matanya lelah memakainya. `rem` mengikuti itu: `1rem` adalah ukuran pilihan mereka, dan `1.5rem` satu setengah kalinya. Kalau mereka tidak pernah memilih, ukurannya 16px. Ukuran dalam `px` itu tetap. Dia tidak berubah, apa pun yang mereka minta.",
       },
       {
         title: "Dia tidak mendengarkan",
         prompt:
-          "Tekan Huruf besar di atas halamannya. Judulnya membesar, tapi paragrafnya tetap kecil: `font-size`-nya dipatok. Buat paragrafnya sedikit lebih besar dari ukuran pilihan orang, jadi dia ikut membesar",
+          "Tekan Perbesar teks di atas halamannya. Judulnya membesar, tapi paragrafnya tetap kecil: `font-size`-nya dipatok. Buat paragrafnya sedikit lebih besar dari ukuran pilihan orang, jadi dia ikut membesar",
         checks: [
           "Paragrafnya belum lebih besar dari huruf biasa, yang di sini 16px",
+          "Sekarang dia jauh lebih besar dari huruf biasa. Sedikit saja cukup",
           "Ada orang yang mengatur hurufnya dua kali lebih besar, dan paragrafnya tidak peduli",
         ],
         hints: [
@@ -651,16 +658,16 @@ export const htmlBasic: Pick<
           "Justru itu masalahnya: sama juga untuk orang yang meminta huruf lebih besar",
           "Betul, karena orang masih bisa zoom",
         ],
-        why: "Rem sama pastinya, dia cuma berangkat dari ukuran yang dipilih orang. Zoom memang tetap jalan dengan px, tapi yang membesar seluruh halamannya, dan mereka harus melakukannya di setiap situs",
+        why: "Rem sama pastinya, dia cuma berangkat dari ukuran yang dipilih orang. Zoom memang tetap jalan dengan px, tapi yang membesar semuanya, juga gambar dan jaraknya",
       },
       {
         title: "Baris yang bisa diikuti",
-        body: "Di layar lebar, satu baris teks bisa jadi begitu panjang sampai matamu kehilangan jalan pulang. `ch` selebar satu angka 0, jadi `max-width: 60ch` berhenti di sekitar 60 huruf. Max artinya tidak pernah lebih lebar. Di HP dia otomatis lebih sempit. `line-height: 1.5` memberi tiap baris satu setengah kali ukuran hurufnya, tanpa satuan, jadi dia ikut membesar.",
+        body: "Baris yang panjang susah dibaca, karena matamu kehilangan jalan pulang. `ch` selebar satu angka 0. Kebanyakan huruf lebih sempit, jadi di `max-width: 60ch` muat sekitar 75 huruf. Max artinya tidak pernah lebih lebar, jadi di HP dia tetap boleh lebih sempit. `line-height: 1.5` memberi tiap baris satu setengah kali ukuran hurufnya, dan ikut membesar.",
       },
       {
         title: "Dari ujung ke ujung",
         prompt:
-          "Di laptop, ceritanya memanjang dari ujung ke ujung. Batasi `main` sampai sekitar 60 huruf per baris, dengan tinggi baris 1,5 kali ukurannya. Geser juga layarnya sampai selebar HP: tidak boleh ada yang keluar",
+          "Di laptop, ceritanya memanjang dari ujung ke ujung. Buat `main` tidak pernah lebih lebar dari sekitar `60ch`, dan beri tiap baris 1.5 kali ukuran hurufnya. Geser juga layarnya sampai selebar HP: tidak boleh ada yang keluar",
         checks: [
           "Halamannya lebih lebar dari layar, jadi orang harus menggesernya ke samping",
           "Barisnya masih terlalu panjang, atau jadi pendek sekali",
@@ -681,7 +688,7 @@ export const htmlBasic: Pick<
     blocks: [
       {
         title: "Seperti gambar di tembok",
-        body: "Tiap elemen itu kotak, mirip gambar berbingkai. Ruang antara gambar dan bingkainya disebut `padding`. Bingkainya `border`. Tembok kosong di antara dua bingkai disebut `margin`. Warna sebuah kotak, `background`, berhenti di border-nya. Jadi padding ikut berwarna seperti kotaknya, dan margin tidak.",
+        body: "Tiap elemen itu kotak, mirip gambar berbingkai. Ruang antara gambar dan bingkainya disebut `padding`. Bingkainya `border`. Tembok kosong di antara dua bingkai disebut `margin`. Warna sebuah kotak, `background`, ikut mengisi padding, dan berhenti di tempat margin mulai. Jadi padding ikut berwarna seperti kotaknya, dan margin tidak.",
       },
       {
         title: "Tidak bisa bernapas",
@@ -704,6 +711,7 @@ export const htmlBasic: Pick<
           "Sekarang tulisannya sudah lega, tapi kartu-kartunya menempel dan kelihatan seperti satu. Beri ruang putih di antaranya, dan jangan buat kartunya sendiri jadi lebih besar",
         checks: [
           "Kartunya masih saling menempel",
+          "Sekarang ada jaraknya, tapi begitu sempit sampai mereka masih kelihatan seperti satu",
           "Kartunya malah membesar. Ruangnya harus di sekeliling kartu, bukan di dalamnya",
         ],
         hints: [
@@ -746,7 +754,7 @@ export const htmlBasic: Pick<
     blocks: [
       {
         title: "Kotak luarnya yang menentukan",
-        body: "Kotak-kotak tersusun ke bawah. Mau berjajar? Beri tahu kotak yang mengelilinginya: `display: flex`. Semua yang langsung ada di dalamnya jadi satu baris. `gap` adalah jarak di antaranya. `justify-content` mengatur sisa ruangnya, dan `align-items` mengatur setinggi apa mereka berdiri bersebelahan.",
+        body: "Kebanyakan elemen, seperti judul, paragraf, dan daftar, memakai satu baris penuh sendirian. Mau berjajar? Beri tahu kotak yang mengelilinginya: `display: flex`. Semua yang langsung ada di dalamnya jadi satu baris. `gap` adalah jarak di antaranya, dan `justify-content` mengatur sisa ruangnya.",
       },
       {
         title: "Menunya direbahkan",
@@ -777,7 +785,7 @@ export const htmlBasic: Pick<
       {
         title: "Nama di kiri, menu di kanan",
         prompt:
-          "Di atas setiap halaman ada nama tokonya di kiri, dan menunya di kanan. Namanya lebih besar, jadi sejajarkan tengahnya. `space-between` menaruh semua sisa ruang di antara keduanya",
+          "Di atas ada nama tokonya di kiri, dan menunya di kanan. Dengan `space-between`, semua sisa ruangnya ada di antara keduanya. Namanya lebih besar, jadi sejajarkan tengahnya: `align-items` mengatur setinggi apa isi sebuah jajaran berdiri, dan `center` itu tengahnya",
         checks: [
           "Nama dan menunya belum bersebelahan",
           "Menunya belum sampai ke sisi kanan",
@@ -793,17 +801,17 @@ export const htmlBasic: Pick<
       {
         title: "Enam warna kertas",
         prompt:
-          "Orang bisa memilih warna kertas. Di laptop, keenamnya muat di satu baris. Di HP tidak, dan ada yang keluar layar. Biarkan yang tidak muat pindah ke baris berikutnya. Caranya `flex-wrap` diisi `wrap`, bukan `nowrap`. Coba juga dengan huruf besar",
+          "Orang bisa memilih warna kertas. Enam tombolnya sudah berjajar, dan di HP ada yang keluar layar. Biarkan yang tidak muat pindah ke baris berikutnya. `flex-wrap` bisa diisi `wrap`, dan kalau tidak ditulis isinya `nowrap`. Beri juga jarak sekitar `0.75rem`, termasuk di antara dua baris. Coba dengan teks yang lebih besar",
         checks: [
           "Di laptop ada tempat untuk keenamnya di satu baris",
-          "Ada warna yang keluar dari layar, jadi tidak ada yang bisa memilihnya",
+          "Ada warna yang keluar dari layar, jadi orang tidak melihatnya",
           "Tombolnya hampir bersentuhan. Beri jarak sekitar 0.75rem, juga di antara dua baris",
-          "Dengan huruf besar, ada warna yang keluar layar lagi",
+          "Dengan teks yang lebih besar, ada warna yang keluar layar lagi",
         ],
         hints: [
-          "Mulai dengan satu jajaran, lalu bilang apa yang terjadi kalau sudah penuh",
-          "Butuh tiga baris: jajarannya, pindah ke baris berikutnya, dan jarak di antaranya",
-          "Aturan untuk .colors dengan display flex, flex-wrap wrap, dan sebuah gap",
+          "Jajarannya sudah ada. Bilang apa yang terjadi kalau sudah penuh",
+          "Butuh dua baris: satu untuk pindah ke baris berikutnya, dan satu untuk jaraknya",
+          "Aturan untuk .colors dengan flex-wrap wrap dan sebuah gap",
         ],
       },
     ],
@@ -819,12 +827,13 @@ export const htmlBasic: Pick<
       {
         title: "Berapa biayanya",
         prompt:
-          "Mulai dari halaman kosong. Namanya `Bicycle doctor`. Ada bagian bernama `Prices`, dengan daftar berisi dua: `Flat tire, $5` dan `New brakes, $12`. Budi mau langsung melompat ke bagian yang dia cari, melewati apa pun yang nanti ada di atasnya",
+          "Mulai dari halaman kosong. Judul yang menamainya `Bicycle doctor`. Di bawahnya ada bagian bernama `Prices`, dengan daftar berisi dua: `Flat tire, $5` dan `New brakes, $12`. Budi mau langsung melompat ke bagian yang dia cari, melewati apa pun yang nanti ada di atasnya",
         checks: [
           'Budi tidak mendengar judul yang menamai halaman ini "Bicycle doctor"',
           'Budi melompat dari judul ke judul, dan "Prices" tidak ada sebagai bagian halaman',
           "Budi tidak mendengar daftar yang isinya dua",
-          "Belum ada bagian utama untuk dituju, atau belum semuanya ada di dalamnya",
+          "Budi tidak bisa langsung melompat ke harganya: belum ada di bagian utama",
+          "Urutannya belum pas. Nama halamannya dulu, lalu Prices, lalu daftarnya",
         ],
         hints: [
           "Empat jenis elemen: satu area yang mengelilingi semuanya, dua judul yang beda tingkat, dan sebuah daftar",
@@ -835,24 +844,27 @@ export const htmlBasic: Pick<
       {
         title: "Telepon aku kalau sudah selesai",
         prompt:
-          "Sekarang orang meninggalkan nomornya. Kolomnya bernama `Phone number`, HP menampilkan tombol angka untuknya, dan browser bisa mengisinya. Di bawahnya ada sesuatu untuk ditekan yang bertuliskan `Call me`",
+          "Sekarang orang meninggalkan nomornya. Kolomnya bernama `Phone number`, HP menampilkan tombol angka untuknya, dan browser bisa mengisinya. Lalu ada sesuatu untuk ditekan yang bertuliskan `Call me`, dan nomornya harus ikut terkirim",
         checks: [
-          "Belum ada kolom untuk mengetik, atau ada lebih dari satu",
+          "Belum ada kolom untuk mengetik",
+          "Nomor telepon itu bukan jumlah: dengan jenis ini, angka 0 di depannya hilang",
+          "Harusnya ada satu kolom untuk mengetik",
           'Kolomnya belum punya label "Phone number" yang tetap kelihatan selagi orang mengetik',
           "Di sini HP menampilkan huruf, padahal orang butuh angka",
           "Browser tahu nomor mereka, tapi kolom ini tidak memintanya",
-          'Budi tidak mendengar apa pun yang bisa ditekan dan bertuliskan "Call me"',
+          "Nomornya ketinggalan waktu formulirnya dikirim, karena tidak ada yang menyebut namanya",
+          'Budi tidak mendengar apa pun yang bisa ditekan dan bertuliskan "Call me", atau dia tidak bisa sampai ke sana',
         ],
         hints: [
           "Tiga elemen: kata-katanya, kolomnya, dan sesuatu yang melakukan sesuatu",
           "Nomor telepon punya jenis kolom sendiri. Kata yang sama juga memberi tahu browser apa yang harus diisi",
-          "Sebuah label dengan for, sebuah input dengan id, type tel dan autocomplete tel, lalu sebuah button",
+          "Sebuah label dengan for, sebuah input dengan id, name, type tel dan autocomplete tel, lalu sebuah button",
         ],
       },
       {
         title: "Di jalan",
         prompt:
-          "Sekarang tampilannya. Kartu harganya terlalu pucat untuk dibaca di bawah matahari, dan tulisannya menempel di pinggir. Beri tulisannya kontras yang lebih kuat dan ruang di sekelilingnya. Dua tombolnya harus bersebelahan kalau muat, dan tersusun ke bawah kalau tidak, dengan jarak di antaranya. Semuanya membesar mengikuti ukuran huruf pilihan orang",
+          "Sekarang tampilannya. Tulisan di kartunya terlalu pucat untuk matahari dan menempel di pinggir. Beri kontras yang lebih kuat, dan ruang di semua sisi. Dua tombolnya bersebelahan kalau muat, dan tersusun ke bawah kalau tidak, dengan jarak di antaranya. Semuanya mengikuti ukuran teks pilihan orang",
         checks: [
           "Tulisan di kartunya masih susah dibaca. Kontrasnya di bawah 4,5",
           "Tulisan di kartunya masih menempel di pinggir",
@@ -860,8 +872,8 @@ export const htmlBasic: Pick<
           "Dua tombolnya terlalu rapat",
           "Ada yang keluar dari layar",
           "Ada orang yang mengatur hurufnya dua kali lebih besar, dan kartunya tetap kecil",
-          "Dengan huruf besar di HP kecil, ada yang keluar layar",
-          "Dengan huruf besar di HP kecil, dua tombolnya saling menghimpit. Kalau tidak muat, yang satu harus turun ke bawah yang lain",
+          "Dengan teks yang lebih besar di HP kecil, ada yang keluar layar",
+          "Dengan teks yang lebih besar di HP kecil, dua tombolnya saling menghimpit. Kalau tidak muat, yang satu harus turun ke bawah yang lain",
         ],
         hints: [
           "Dua aturan: satu untuk kartunya, dan satu untuk kotak yang mengelilingi tombolnya",
@@ -872,9 +884,9 @@ export const htmlBasic: Pick<
       {
         title: "Kelihatannya sudah benar",
         question:
-          "Keponakan Nisa juga membuat satu versi. Katanya: punyaku kelihatan persis sama. Nama halamannya sebuah div dengan huruf besar. Foto garasinya tidak punya alt. Kolom teleponnya tidak punya label, cuma placeholder. Jelaskan ke dia apa yang Budi dengar, dan apa yang harus dia ubah.",
+          "Keponakan Nisa juga membuat satu versi. Katanya: punyaku kelihatan persis sama. Nama halamannya sebuah div dengan tulisan besar. Foto garasinya tidak punya alt. Kolom teleponnya tidak punya label, cuma placeholder. Jelaskan ke dia apa yang Budi dengar, dan apa yang harus dia ubah.",
         sample:
-          "Budi tidak bisa melihat bahwa hurufnya besar. Dia mendengar Bicycle doctor sebagai teks biasa dan tidak pernah sampai ke situ waktu melompat dari judul ke judul, jadi ganti dengan h1. Di fotonya, HP-nya bilang sesuatu seperti garage.jpg. Beri alt yang menjelaskan cara mengenali garasinya. Tulisan di kolom telepon hilang begitu orang mengetik, jadi tidak ada yang bisa mengecek itu untuk apa. Beri label yang terhubung ke kolomnya, dengan for dan id. Tampilannya tetap sama, dan bisa dipakai semua orang.",
+          "Budi tidak bisa melihat bahwa hurufnya besar. Dia mendengar Bicycle doctor sebagai teks biasa dan tidak pernah sampai ke situ waktu melompat dari judul ke judul, jadi ganti dengan h1. Di fotonya, HP-nya bilang sesuatu seperti garage.jpg. Beri alt yang menjelaskan cara mengenali garasinya. Tulisan di kolom telepon mungkin dia dengar, tapi hilang begitu orang mengetik, jadi tidak ada yang bisa mengecek itu untuk apa. Beri label yang terhubung ke kolomnya, dengan for dan id. Tampilannya tetap sama, dan bisa dipakai semua orang.",
       },
     ],
   },

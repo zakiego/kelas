@@ -33,7 +33,7 @@ import {
 } from "@/lib/grade-write"
 import { reduceMotion } from "@/lib/motion"
 import { pages } from "@/lib/page"
-import { python } from "@/lib/python"
+import { python, usesNumpy } from "@/lib/python"
 import { react } from "@/lib/react"
 import { recover } from "@/lib/release"
 import { warmCounter, warmRunner } from "@/lib/run-code"
@@ -148,12 +148,12 @@ export function WriteBlock({
 
   useEffect(() => {
     if (lang === "html") return
-    warmRunner(lang, !!block.files)
+    warmRunner(lang, !!block.files && lang !== "py")
     if (program?.work) warmCounter()
     if (lang === "ts") warmTypes()
-    if (lang === "py") python()?.warm()
+    if (lang === "py") python()?.warm(usesNumpy(block))
     if (lang === "sql") sql()?.warm()
-  }, [lang, block.files, program?.work])
+  }, [lang, block, program?.work])
 
   // Side by side, long code scrolls inside its frame, and a longer output takes
   // room from it. The learner's own lines stay in sight next to the result.
@@ -366,7 +366,7 @@ export function WriteBlock({
         {program && visual?.kind === "plot" && (
           <LivePlot
             plot={visual}
-            lang={program.lang}
+            block={program}
             src={drawn}
             onDrawn={onDrawn}
           />
@@ -570,11 +570,12 @@ function PythonWait() {
   const { watch, state } = python()!
   const now = useSyncExternalStore(watch, state, state)
   if (now.is !== "loading") return null
+  const { what, part } = now
   return (
     <p className="mb-3 font-sans text-[0.8125rem] text-muted-foreground tabular-nums">
-      {now.part < 1
-        ? t.pythonLoading(String(Math.floor(now.part * 100)))
-        : t.pythonStarting}
+      {part < 1
+        ? t.pythonLoading[what](String(Math.floor(part * 100)))
+        : t.pythonStarting[what]}
     </p>
   )
 }

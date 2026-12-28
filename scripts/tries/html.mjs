@@ -4,11 +4,13 @@
 export default {
   "html/tree step 2": {
     right: [
+      "<h1>Kites by Pak Tarno!</h1>",
       "<H1>Kites by Pak Tarno</H1>",
       "<header><h1>\n  Kites by Pak Tarno\n</h1></header>",
       "<h1>Kites by <em>Pak Tarno</em></h1>",
     ],
     wrong: [
+      "<h1>Kites by Pak Tarno<h1>",
       { src: "Kites by Pak Tarno", say: 1 },
       { src: "<p>Kites by Pak Tarno</p>", say: 1 },
       { src: "<h2>Kites by Pak Tarno</h2>", say: 2 },
@@ -42,6 +44,11 @@ export default {
       "<p>Every kite is made <strong><em>by hand</em></strong></p>",
     ],
     wrong: [
+      "<p>Every kite is made <strong>by hand</p></strong>",
+      {
+        src: "<p>Every kite is made by hand</p><strong>by hand</strong>",
+        say: 2,
+      },
       { src: "<p>Every kite is made by hand</p>", say: 2 },
       { src: "<strong>Every kite is made by hand</strong>", say: 1 },
       { src: "<p><strong>Every kite is made by hand</strong></p>", say: 2 },
@@ -97,6 +104,17 @@ export default {
       "<a href=/map>Map</a>",
     ],
     wrong: [
+      ...[
+        "Learn more",
+        "Click me",
+        "Go there",
+        "Click here to see",
+        "Find out more",
+      ].map((words) => ({ src: `<a href="/map">${words}</a>`, say: 3 })),
+      {
+        src: '<a href="/map"><button>Map to the workshop</button></a>',
+        say: 4,
+      },
       { src: "<button>Map</button>", say: 0 },
       { src: "<a>Map to the workshop</a>", say: 0 },
       { src: '<a href="/map"></a>', say: 2 },
@@ -109,12 +127,15 @@ export default {
   },
   "html/link-or-button step 3": {
     right: [
+      "<button>▶ Hear the wind!</button>",
       '<button type="button">Hear the wind</button>',
       '<input type="button" value="Hear the wind">',
       "<p><button>\n  Hear the wind\n</button></p>",
       '<div role="button" tabindex="0">Hear the wind</div>',
     ],
     wrong: [
+      { src: "<button disabled>Hear the wind</button>", say: 2 },
+      "<button>Hear the wind",
       { src: '<a href="/wind">Hear the wind</a>', say: 1 },
       { src: '<a href="#">Hear the wind</a>', say: 1 },
       { src: "<div>Hear the wind</div>", say: 2 },
@@ -126,10 +147,17 @@ export default {
   },
   "html/pictures step 2": {
     right: [
+      '<img src="dragon-kite.jpg" alt="Red-headed dragon-kite with green and yellow circles for a tail">',
+      '<img src="dragon-kite.jpg" alt="Kite shaped like a dragon, with an open mouth, horns and a long body of round discs">',
       '<img alt="A dragon with a red head and a long tail of round pieces" src="./dragon-kite.jpg">',
       '<figure><img src="dragon-kite.jpg" alt="Kite: red dragon head, green and yellow circles behind it"></figure>',
     ],
     wrong: [
+      { src: '<img src="dragon-kite.jpg" alt="red">', say: 3 },
+      {
+        src: '<img src="dragon-kite.jpg" alt="A colorful kite in the sky">',
+        say: 3,
+      },
       { src: '<img src="dragon-kite.jpg">', say: 1 },
       { src: '<img src="dragon-kite.jpg" alt="">', say: 1 },
       { src: '<img src="dragon-kite.jpg" alt="dragon-kite.jpg">', say: 2 },
@@ -154,12 +182,17 @@ export default {
   },
   "html/forms step 2": {
     right: [
+      '<label for="n">Your name *</label> <input id="n" required>',
       "<label>Your name <input></label>",
       '<input id="n"> <label for="n">Your name</label>',
       '<label for="name">Your name:</label><br><input type="text" id="name" name="name" placeholder="Rina">',
       '<p id="n">Your name</p><input aria-labelledby="n">',
     ],
     wrong: [
+      {
+        src: '<label for="Your name">Your name</label><input id="Your name">',
+        say: 3,
+      },
       { src: '<input placeholder="Your name">', say: 1 },
       { src: "<p>Your name</p><input>", say: 2 },
       { src: "<label>Your name</label><input>", say: 2 },
@@ -175,26 +208,34 @@ export default {
   },
   "html/forms step 5": {
     right: [
-      '<label>Email <input type="email" autocomplete="email"></label>',
+      '<label>Email <input name="email" type="email" autocomplete="email"></label>',
       '<label for="mail">E-mail</label><input id="mail" name="email" type="email" autocomplete="email" required>',
-      '<label for="mail">Email</label><input id="mail" inputmode="email" autocomplete="home email">',
+      '<label for="mail">Email *</label><input id="mail" name="mail" inputmode="email" autocomplete="home Email">',
     ],
     wrong: [
       {
-        src: '<label for="email">Email</label><input id="email" type="email">',
+        src: '<label for="email">Email</label><input id="email" name="email" type="email">',
+        say: 4,
+      },
+      {
+        src: '<label for="email">Email</label><input id="email" name="email" autocomplete="email">',
         say: 3,
       },
       {
-        src: '<label for="email">Email</label><input id="email" autocomplete="email">',
+        src: '<label for="email">Email</label><input id="email" type="email" autocomplete="email">',
+        say: 5,
+      },
+      {
+        src: '<input name="email" type="email" autocomplete="email" placeholder="Email">',
+        say: 1,
+      },
+      {
+        src: '<label for="email">Email</label><input name="email" type="email" autocomplete="email">',
         say: 2,
       },
       {
-        src: '<input type="email" autocomplete="email" placeholder="Email">',
-        say: 1,
-      },
-      {
-        src: '<label for="name">Email</label><input id="name" type="email" autocomplete="email">',
-        say: 1,
+        src: '<label for="name">Email</label><input id="name" name="email" type="email" autocomplete="email">',
+        say: 2,
       },
       { src: '<label for="email">Email</label>', say: 0 },
     ],
@@ -219,6 +260,7 @@ export default {
   },
   "html/areas step 2": {
     right: [
+      '<nav><a href="/">Home</a> <a href="/kites">Kites</a> <a href="/workshop">Workshop</a></nav>',
       '<nav><ul><li><a href="/kites">Kites</a></li><li><a href="/workshop">Workshop</a></li></ul></nav>',
       '<nav aria-label="Main">\n<a href="kites">Kites</a> | <a href="workshop/">Workshop</a>\n</nav>',
       '<div role="navigation"><a href="/kites">Kites</a><a href="/workshop">Workshop</a></div>',
@@ -256,11 +298,11 @@ export default {
       },
       {
         src: "<main><h2>Dragon</h2><p>Two meters long, and it hums</p></main>",
-        say: 1,
+        say: 2,
       },
       {
         src: "<main><h1>Dragon</h1></main><p>Two meters long, and it hums</p>",
-        say: 2,
+        say: 3,
       },
       {
         src: '<div class="main"><h1>Dragon</h1><p>Two meters long, and it hums</p></div>',
@@ -291,6 +333,10 @@ export default {
       "<META NAME=viewport CONTENT=width=device-width>",
     ],
     wrong: [
+      {
+        src: '<meta name="viewport" content="width=device-width, user-scalable=false">',
+        say: 1,
+      },
       { src: '<meta viewport="width=device-width">', say: 0 },
       { src: '<meta name="viewport" width="device-width">', say: 0 },
       { src: '<meta name="width=device-width" content="viewport">', say: 0 },
@@ -303,6 +349,8 @@ export default {
   },
   "html/whole-page step 5": {
     right: [
+      '<p lang="id-ID">Selamat datang</p>',
+      '<p lang="ID">Selamat datang</p>',
       "<p><span lang=id>Selamat datang</span></p>",
       '<div lang="id"><p>Selamat datang!</p></div>',
     ],
@@ -351,6 +399,7 @@ export default {
       ".note { color: white; background: #333 }",
     ],
     wrong: [
+      { src: ".note { color: black; opacity: 0.2 }", say: 1 },
       { src: ".note { color: #999; }", say: 1 },
       { src: ".note { color: #ddd; }", say: 1 },
       { src: ".note { font-weight: bold; }", say: 0 },
@@ -360,16 +409,18 @@ export default {
   },
   "html/sizes step 2": {
     right: [
+      "html { font-size: 62.5% } p { font-size: 1.8rem }",
+      "p { font-size: large }",
       "p { font-size: 1.25rem }",
       "p { font-size: 110%; }",
       "p { font-size: 1.1em; }",
       "main p { font-size: calc(1rem + 2px) }",
     ],
     wrong: [
-      { src: "p { font-size: 18px; }", say: 1 },
+      { src: "p { font-size: 18px; }", say: 2 },
       { src: "p { font-size: 1rem; }", say: 0 },
       { src: "p { font-size: 1.125; }", say: 0 },
-      { src: "p { font-size: 12rem; }", say: 0 },
+      { src: "p { font-size: 2rem; }", say: 1 },
       { src: "main { font-size: 1.25rem; }", say: 0 },
     ],
   },
@@ -404,12 +455,14 @@ export default {
   },
   "html/boxes step 3": {
     right: [
+      ".card { margin: 5px; }",
       ".card { margin: 1rem 0; }",
       ".card + .card { margin-top: 12px; }",
       ".card { margin-block-end: 1rem; }",
       "main { display: grid; gap: 1rem }",
     ],
     wrong: [
+      { src: ".card { margin-bottom: 2px; }", say: 1 },
       { src: ".card { padding: 2rem; }", say: 0 },
       { src: ".card { margin-left: 1rem; }", say: 0 },
       { src: ".card { border-bottom: 1rem solid white }", say: 0 },
@@ -477,9 +530,11 @@ export default {
     right: [
       ".colors { display: flex; flex-flow: row wrap; gap: 12px }",
       ".colors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: 0.75rem }",
-      ".colors button { margin: 6px; }",
+      ".colors { flex-wrap: wrap } .colors button { margin: 6px }",
     ],
     wrong: [
+      { src: ".colors button { margin: 6px; }", say: 1 },
+      { src: ".colors { overflow-x: auto; gap: 0.75rem }", say: 1 },
       { src: ".colors { display: flex; gap: 0.75rem; }", say: 1 },
       { src: ".colors { display: flex; flex-wrap: wrap; }", say: 2 },
       {
@@ -498,10 +553,19 @@ export default {
   },
   "html/checkpoint-basic step 2": {
     right: [
+      "<header><h1>Bicycle doctor</h1></header><main><h2>Prices</h2><ul><li>Flat tire, $5</li><li>New brakes, $12</li></ul></main>",
       "<header>Hi</header><main><h1>Bicycle doctor</h1><section><h2>Prices</h2><ol><li>Flat tire, $5<li>New brakes, $12</ol></section></main>",
       "<main>\n<h1>Bicycle doctor</h1>\n<h2>Prices</h2>\n<ul>\n<li>Flat tire: <strong>$5</strong></li>\n<li>New brakes: <strong>$12</strong></li>\n</ul>\n</main>",
     ],
     wrong: [
+      {
+        src: "<main><h1>Bicycle doctor</h1><ul><li>Flat tire, $5</li><li>New brakes, $12</li></ul><h2>Prices</h2></main>",
+        say: 4,
+      },
+      {
+        src: "<main><h2>Prices</h2><ul><li>Flat tire, $5</li><li>New brakes, $12</li></ul><h1>Bicycle doctor</h1></main>",
+        say: 4,
+      },
       {
         src: "<h1>Bicycle doctor</h1><h2>Prices</h2><ul><li>Flat tire, $5</li><li>New brakes, $12</li></ul>",
         say: 3,
@@ -527,29 +591,41 @@ export default {
   "html/checkpoint-basic step 3": {
     right: [
       '<label>Phone number <input type="tel" autocomplete="tel" name="phone"></label> <button type="submit">Call me</button>',
-      '<label for="p">Phone number</label><input id="p" inputmode="numeric" autocomplete="tel-national"><input type="submit" value="Call me">',
+      '<label for="p">Phone number</label><input id="p" name="p" inputmode="numeric" autocomplete="tel-national"><input type="submit" value="Call me">',
+      '<p><label for="p">Phone number *</label> <input required id="p" name="tel" type="tel" autocomplete="Tel"></p><button>Call me!</button>',
     ],
     wrong: [
+      { src: "<button>Call me</button>", say: 0 },
       {
-        src: '<input type="tel" autocomplete="tel" placeholder="Phone number"><button>Call me</button>',
+        src: '<label for="p">Phone number</label><input id="p" name="p" type="number" autocomplete="tel"><button>Call me</button>',
         say: 1,
       },
       {
-        src: '<label for="p">Phone number</label><input id="p" type="tel"><button>Call me</button>',
+        src: '<input name="p" type="tel" autocomplete="tel" placeholder="Phone number"><button>Call me</button>',
         say: 3,
       },
       {
-        src: '<label for="p">Phone number</label><input id="p" autocomplete="tel"><button>Call me</button>',
-        say: 2,
-      },
-      {
-        src: '<label for="p">Phone number</label><input id="p" type="tel" autocomplete="tel"><a href="/call">Call me</a>',
+        src: '<label for="p">Phone number</label><input id="p" name="p" autocomplete="tel"><button>Call me</button>',
         say: 4,
       },
       {
-        src: '<label for="p">Phone number</label><input id="p" type="tel" autocomplete="tel"><div>Call me</div>',
-        say: 4,
+        src: '<label for="p">Phone number</label><input id="p" name="p" type="tel"><button>Call me</button>',
+        say: 5,
       },
+      {
+        src: '<label for="p">Phone number</label><input id="p" type="tel" autocomplete="tel"><button>Call me</button>',
+        say: 6,
+      },
+      ...[
+        '<a href="/call">Call me</a>',
+        "<div>Call me</div>",
+        '<div role="button">Call me</div>',
+        "<button disabled>Call me</button>",
+        '<button type="reset">Call me</button>',
+      ].map((end) => ({
+        src: `<label for="p">Phone number</label><input id="p" name="p" type="tel" autocomplete="tel">${end}`,
+        say: 7,
+      })),
     ],
   },
   "html/checkpoint-basic step 4": {

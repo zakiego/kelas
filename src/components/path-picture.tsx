@@ -292,6 +292,81 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A table, and the one row a question picks out of it.
+  sql: {
+    hue: 38,
+    scene: (
+      <>
+        <rect
+          x={58}
+          y={30}
+          width={250}
+          height={200}
+          rx={16}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <path
+          d="M58 46a16 16 0 0 1 16-16H292a16 16 0 0 1 16 16V70H58Z"
+          className={soft}
+        />
+        {[86, 152, 246].map((x, i) => (
+          <rect
+            key={x}
+            x={x}
+            y={45}
+            width={[22, 58, 34][i]}
+            height={10}
+            rx={5}
+            className={ink}
+          />
+        ))}
+        {[0, 1, 3].map((row) =>
+          [86, 152, 246].map((x, i) => (
+            <rect
+              key={`${row}-${x}`}
+              x={x}
+              y={86 + row * 40}
+              width={[14, [72, 48, 0, 62][row], 26][i]}
+              height={9}
+              rx={4.5}
+              className={mid}
+              opacity={0.55}
+            />
+          ))
+        )}
+        <rect
+          x={82}
+          y={148}
+          width={272}
+          height={44}
+          rx={12}
+          strokeWidth={2.5}
+          className="fill-card stroke-(--pic-ink)"
+        />
+        <Text x={108} y={170} size={16}>
+          3
+        </Text>
+        <rect x={136} y={164} width={92} height={12} rx={6} className={ink} />
+        <rect x={262} y={164} width={36} height={12} rx={6} className={mid} />
+        <path
+          d="M320 170l7 7 13-14"
+          strokeWidth={4}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={7} y={8} width={34} height={8} rx={3} className={mid} />
+        <rect x={7} y={20} width={34} height={9} rx={3} className={ink} />
+        <rect x={7} y={33} width={34} height={8} rx={3} className={mid} />
+      </>
+    ),
+  },
+
   // A dialog with a switch in focus and the key that presses it.
   "ui-sdk": {
     hue: 20,
@@ -621,6 +696,73 @@ const ART: Record<Slug, Art> = {
           <circle cx={17} cy={25} r={4.5} />
           <path d="M21.500 25H33M29 25v4" />
         </g>
+      </>
+    ),
+  },
+
+  // Two sites and the way between them: over with a question, back with a key.
+  "log-in-with-another-site": {
+    hue: 170,
+    scene: (
+      <>
+        {[92, 308].map((x, i) => (
+          <g key={x} transform={`translate(${x} 0)`}>
+            <rect
+              x={-58}
+              y={92}
+              width={116}
+              height={108}
+              rx={12}
+              strokeWidth={1.5}
+              className={card}
+            />
+            <path d="M-68 92-54 60H54L68 92Z" className={i ? ink : mid} />
+            <rect
+              x={-40}
+              y={150}
+              width={80}
+              height={12}
+              rx={6}
+              className={soft}
+            />
+            <rect
+              x={-40}
+              y={172}
+              width={52}
+              height={12}
+              rx={6}
+              className={soft}
+            />
+          </g>
+        ))}
+        <path
+          d="M164 112h64m-9-9 9 9-9 9"
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+        <path
+          d="M236 196h-64m9-9-9 9 9 9"
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+        <Key x={196} y={154} s={0.9} />
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={5} y={18} width={14} height={20} rx={3.5} className={mid} />
+        <rect x={29} y={18} width={14} height={20} rx={3.5} className={ink} />
+        <path
+          d="M12 13q12-10 24 0m-1-6 1 6-6 0"
+          strokeWidth={2.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
       </>
     ),
   },

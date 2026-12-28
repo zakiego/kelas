@@ -56,7 +56,7 @@ type WriteStep = {
   // The first part of `before`, when the learner has already seen or written it. It's
   // folded away until they open it, so a phone doesn't start with a page of old code.
   fold?: string
-  // The other files of a js step, shown read-only next to the editor. The code starts
+  // The other files of a js or py step, shown read-only next to the editor. The code starts
   // with main.js. `folded` shows only the name of one they don't have to read. An html
   // step has at most the other one of index.html and style.css.
   files?: GivenFile[]
