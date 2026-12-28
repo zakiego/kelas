@@ -19,6 +19,7 @@ import { useLessons, useUi } from "@/i18n"
 import { LEVELS, type LevelId } from "@/lessons/types"
 import { homeStats } from "@/lib/learner"
 import { sha256 } from "@/lib/sha256"
+import { readTrack, saveTrack } from "@/lib/track"
 import { cn } from "@/lib/utils"
 
 // The Kelas mark as a place: three steps and a ball that stands on the picked one.
@@ -118,8 +119,13 @@ export function Landing() {
             {tracks.map((track) => (
               <li key={track.slug}>
                 <Link
-                  to="/roadmap"
-                  search={{ track: track.slug }}
+                  to="/roadmap/$goal"
+                  params={{ goal: track.slug }}
+                  // For someone new, or without a goal, this is the pick. Someone
+                  // with one is only looking.
+                  onClick={() => {
+                    if (!start.returning || !readTrack()) saveTrack(track.slug)
+                  }}
                   className="inline-block rounded-sm py-[0.08em] text-[clamp(2.1rem,6vw,4.8rem)] leading-[1.12] font-medium tracking-[-0.044em] outline-none hover:text-brand focus-visible:text-brand focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-[0.14em]"
                 >
                   {track.title}
