@@ -113,7 +113,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
             {
               text: "Menandatangani challenge dengan private key",
               early:
-                "HP butuh dua hal dulu: challenge dari bank, dan persetujuan Ana. Tanpa challenge, salinan tanda tangannya bisa dipakai selamanya",
+                "HP menandatangani challenge dari bank, dan baru bisa setelah Ana membuka kuncinya. Di sini setidaknya salah satunya belum ada",
             },
             {
               text: "Mengirim tanda tangannya ke bank",
@@ -133,7 +133,7 @@ export const passkeys: LessonTexts["paths"]["passkeys"] = {
           extra: [
             {
               text: "Mengirim private key ke bank",
-              why: "Private key tidak pernah keluar dari HP. Bank cuma butuh public key, yang bisa memeriksa tanda tangan tapi tidak bisa membuatnya",
+              why: "Private key tidak pernah dikirim ke bank. Bank cuma butuh public key, yang bisa memeriksa tanda tangan tapi tidak bisa membuatnya",
             },
           ],
           hint: "Key mana yang dipakai di tiap langkah, dan challenge-nya sedang ada di mana?",

@@ -419,7 +419,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
         {
           title: "Saat access token kedaluwarsa",
           prompt:
-            "Ana membuka daftar pesanannya, tapi access token-nya kedaluwarsa semenit yang lalu. Dia tidak merasakan apa-apa. Susun langkahnya. Satu di antaranya adalah kesalahan",
+            "Ana membuka daftar pesanannya, tapi access token-nya kedaluwarsa semenit yang lalu. Dia tidak merasakan apa-apa. Browser ini tidak melihat `exp` sendiri, tapi menunggu jawaban server. Susun langkahnya. Satu di antaranya adalah kesalahan",
           actors: ["Browser", "Server"],
           pieces: [
             { text: "Meminta daftar pesanan dengan access token yang lama" },
@@ -431,7 +431,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
             {
               text: "Meminta access token baru, dengan refresh token dari cookie HttpOnly",
               early:
-                "Browser belum tahu access token-nya kedaluwarsa. Jawaban 401 yang memberi tahu",
+                "Browser ini baru tahu access token-nya kedaluwarsa dari server, dan server belum mengatakannya",
             },
             {
               text: "Mengirim access token baru, dan refresh token baru untuk nanti",
@@ -441,7 +441,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
             {
               text: "Meminta daftar pesanan lagi dengan access token yang baru",
               early:
-                "Browser belum punya access token baru, jadi jawabannya cuma 401 lagi",
+                "Browser belum punya access token baru, jadi server akan menjawab 401",
             },
             {
               text: "Mengirim daftar pesanan",
@@ -451,7 +451,7 @@ export const auth: LessonTexts["paths"]["auth"] = {
           ],
           extra: [
             {
-              text: "Menyalin refresh token ke `localStorage`, supaya mudah dicari",
+              text: "Menyimpan refresh token yang baru di `localStorage`, supaya mudah dicari",
               why: "Semua script di halaman bisa membaca `localStorage`. Script jahat bisa mengambil refresh token itu dan terus membuat access token baru. Di cookie HttpOnly, tidak ada script yang bisa membacanya",
             },
           ],

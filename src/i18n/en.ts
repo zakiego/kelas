@@ -260,7 +260,8 @@ export const en = {
   },
 
   order: {
-    how: "Drag the cards, or press one and move it with the arrows",
+    how: "Drag the cards, or press one and use the arrows",
+    howUnused: 'What doesn\'t belong goes under "Not needed"',
     run: "Run it",
     running: "Running",
     up: "Move up",
@@ -284,8 +285,9 @@ export const en = {
 
   trace: {
     start: "Run it",
+    how: "It stops at some lines and asks you for a value",
     again: "Run it again",
-    values: "Values now",
+    values: "Values now, old ones crossed out",
     output: "Output",
     after: "After this line",
     prints: "This line prints",
@@ -296,12 +298,15 @@ export const en = {
     show: "Show the value",
     right: (value: string) => `Right, ${value}`,
     was: (value: string) => `It's ${value}`,
+    goOn: "Go on",
     // The values someone got at the first try.
     first: (right: number, total: number) =>
       right === total
         ? `All ${total} right at the first try`
         : `${right} of ${total} right at the first try`,
-    missed: "The marked lines are the ones to look at again",
+    missed: "Look at these again:",
+    at: (line: number, round?: number) =>
+      round ? `Line ${line}, round ${round}` : `Line ${line}`,
     // Only spoken by screen readers.
     line: (n: number, code: string) => `Line ${n}: ${code}`,
     none: "no value",

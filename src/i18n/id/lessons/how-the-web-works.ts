@@ -265,14 +265,14 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
                 "DNS belum punya nama untuk dicari. Browser harus memberikannya dulu",
             },
             {
-              text: "Mengirim permintaan halaman ke alamat IP itu",
+              text: "Mengirim request halaman ke alamat IP itu",
               early:
-                "Browser tahu namanya tapi belum tahu alamat IP-nya, jadi permintaannya tidak tahu harus dikirim ke mana. Ini juga yang terjadi kalau DNS mati",
+                "Browser tahu namanya tapi belum tahu alamat IP-nya, jadi request-nya tidak tahu harus dikirim ke mana. Ini juga yang terjadi kalau DNS mati",
             },
             {
               text: "Menjawab dengan halamannya",
               early:
-                "Server belum menerima permintaan, dan server tidak pernah mengirim halaman sendiri",
+                "Server belum menerima request, dan server tidak pernah mengirim halaman sendiri",
             },
             {
               text: "Membaca halaman itu dan menemukan nama foto-fotonya",
@@ -280,7 +280,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
                 "Belum ada halaman yang bisa dibaca, jadi browser belum tahu foto mana yang dibutuhkan",
             },
             {
-              text: "Mengirim permintaan untuk setiap foto",
+              text: "Mengirim request untuk setiap foto",
               early:
                 "Browser belum tahu harus meminta foto apa. Nama fotonya ada di halaman",
             },
@@ -572,12 +572,12 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
             {
               text: "Meminta isi keranjang, dengan cookie di header `Cookie`",
               early:
-                "Browser belum punya cookie untuk dikirim. Tanpa cookie, server melihat pengunjung yang tidak dikenal dan meminta login",
+                "Browser belum menyimpan cookie untuk situs ini, jadi tidak ada yang bisa dikirim. Tanpa cookie, server melihat pengunjung yang tidak dikenal dan meminta login",
             },
             {
               text: "Menemukan login Ana lewat cookie itu, lalu mengirim keranjangnya",
               early:
-                "Server belum menerima permintaan dengan cookie, jadi belum tahu keranjang siapa yang harus dikirim",
+                "Server belum menerima request dengan cookie, jadi belum tahu keranjang siapa yang harus dikirim",
             },
           ],
           extra: [
@@ -587,7 +587,7 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
             },
           ],
           hint: "Ikuti cookie-nya: siapa yang membuatnya, siapa yang menyimpannya, dan kapan cookie itu kembali ke server?",
-          why: "Server tidak ingat sendiri siapa yang mengirim permintaan sebelumnya. Jadi browser menyertakan cookie di setiap permintaan ke situs ini, dan dari situ server tahu bahwa itu Ana. Cookie itu cuma ada di browser yang satu ini, jadi di tablet dia harus login lagi",
+          why: "Server tidak ingat sendiri siapa yang mengirim request sebelumnya. Jadi browser menyertakan cookie di setiap request ke situs ini, dan dari situ server tahu bahwa itu Ana. Cookie itu cuma ada di browser yang satu ini, jadi di tablet dia harus login lagi",
         },
         {
           title: "Memakai header untuk menolak robot",

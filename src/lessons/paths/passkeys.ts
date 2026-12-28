@@ -160,7 +160,7 @@ export const passkeys = definePath({
                   who: 1,
                   text: "Signs the challenge with the private key",
                   early:
-                    "The phone needs two things first: a challenge from the bank, and a yes from Ana. Without the challenge, a copy of the signature would work forever",
+                    "The phone signs a challenge from the bank, and only after Ana has unlocked the key. At least one of those is missing here",
                 },
                 {
                   who: 1,
@@ -184,7 +184,7 @@ export const passkeys = definePath({
                 {
                   who: 1,
                   text: "Sends the private key to the bank",
-                  why: "The private key never leaves the phone. The bank only needs the public key, which can check a signature but can't make one",
+                  why: "The private key never goes to the bank. The bank only needs the public key, which can check a signature but can't make one",
                 },
               ],
               start: [2, 4, 6, 0, 3, 5, 1],

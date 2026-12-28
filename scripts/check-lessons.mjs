@@ -421,6 +421,12 @@ async function checkTrace(where, block, twin, tries) {
       continue
     }
     if (want.length > 16) bad(ask, `${want} is too long to type`)
+    const onScreen = moments[at[i]].before.join(" ").split(/[\s,[\]]+/)
+    if (
+      asks[i].value === "prints" &&
+      want.split(/[\s,[\]]+/).every((part) => onScreen.includes(part))
+    )
+      bad(ask, `prints ${want}, and that's on screen already`)
     // `row[0] = 7` says nothing about `first[0]`, and that can be the question.
     const [made] = lines[asks[i].line - 1].split(/ :?= /)
     if (
@@ -442,7 +448,8 @@ async function checkTrace(where, block, twin, tries) {
       bad(where, `a row in scripts/tries needs ${asks.length} values: ${row}`)
     for (const [i, typed] of row.entries()) {
       if (typed === null || wants[i] === null) continue
-      const is = judge(typed, wants[i], block.strict)
+      const printed = asks[i].value === "prints"
+      const is = judge(typed, wants[i], { strict: block.strict, printed })
       const right = tries.right.includes(row)
       if (right !== (is === "right"))
         bad(where, `question ${i + 1} calls ${typed} ${is}`)

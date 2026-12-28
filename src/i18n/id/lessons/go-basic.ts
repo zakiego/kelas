@@ -273,12 +273,11 @@ fmt.Println(jar) // 10`,
       {
         title: "Loop yang berhenti di batas",
         prompt:
-          "Sebuah botol berisi 100 ml air, dan tiap gelas butuh 30. Loop ini mengisi gelas selama airnya masih lebih dari 10. Isi nilainya",
+          "Sebuah botol berisi 100 ml air, dan tiap gelas butuh 30. Loop ini mengisi gelas selama airnya masih lebih dari 10. `more` mengatakan apakah masih bisa lanjut, dengan `true` atau `false`. Isi nilainya",
         asks: [
           "`water -= 30` mengurangi 30 dari nilai `water` sekarang, yaitu 100",
-          "`glasses++` menambah 1 di setiap putaran, dan ini putaran kedua",
           "Sebelum putaran ini, `water` bernilai 40. Itu masih di atas batas, jadi loop-nya jalan lagi dan mengurangi 30",
-          "Loop-nya berhenti karena `water > 10` hasilnya false. Syaratnya dicek sebelum putaran dimulai, jadi setelah itu tidak ada gelas yang diisi lagi. `Println` memberi spasi di antara dua nilai",
+          "`>` artinya lebih dari, dan sekarang `water` tepat di batasnya. Karena itu juga loop-nya berhenti di sini",
         ],
       },
       {

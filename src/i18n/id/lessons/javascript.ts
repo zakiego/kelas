@@ -280,12 +280,12 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
         {
           title: "Ikuti pemanggilan function",
           prompt:
-            "`addTip` menambahkan 2 ke tagihan. Ikuti apa yang masuk ke function dan apa yang dikembalikan",
+            "`addTip` menambahkan 2 ke tagihan. Ikuti apa yang masuk ke function dan apa yang dikembalikan, lalu isi nilainya",
           asks: [
             "`amount` mendapat nilai `bill`, yaitu 10. Baris ini menambahkan 2",
             "Function-nya selesai. Nilai yang dikembalikan menjadi nilai `addTip(bill)`, lalu disimpan di `paid`",
             "Function tadi mengubah `amount`, bukan `bill`. Jadi sebelum baris ini `bill` masih 10, lalu ditambah 5",
-            "Baris ini mencetak kedua nilai dengan spasi di antaranya. `paid` disimpan sebelum `bill` berubah, dan setelah itu tidak ada yang mengubah `paid`",
+            "Baris ini mengurangi `bill` dengan `paid` dan mencetak hasilnya. `paid` disimpan sebelum `bill` naik, dan tidak ikut naik",
           ],
         },
       ],

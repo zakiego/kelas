@@ -46,7 +46,8 @@ const LAND_MS = 650
 const SEE_RESULT = 500
 const SHOW_AT = 2
 
-type Phase = "ready" | "running" | "asking" | "right" | "done"
+// "shown" is after they asked for the value. It waits, so the reason can be read.
+type Phase = "ready" | "running" | "asking" | "right" | "shown" | "done"
 
 // The learner is the computer. The program runs by itself, one line after the other, and
 // stops at the lines worth thinking about. There they type what a value is now, right
@@ -121,15 +122,17 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
     field.current?.focus({ preventScroll: true })
   }
 
+  const goOn = () => {
+    setTyped("")
+    setVerdict(undefined)
+    setAsk(ask + 1)
+    setPhase("running")
+  }
+
   // The lines between two questions run by themselves.
   useEffect(() => {
     if (phase === "right") {
-      const wait = setTimeout(() => {
-        setTyped("")
-        setVerdict(undefined)
-        setAsk(ask + 1)
-        setPhase("running")
-      }, LAND_MS)
+      const wait = setTimeout(goOn, LAND_MS)
       return () => clearTimeout(wait)
     }
     if (phase !== "running") return
@@ -165,7 +168,7 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
       })
   }, [phase, ask, verdict])
 
-  const asking = phase === "asking" || phase === "right"
+  const asking = ["asking", "right", "shown"].includes(phase)
   const question = asking ? asks[ask] : undefined
   const want = question && wantAt(block, moments[now], question.value)!
   const mine = wrongs.filter((w) => w.startsWith(`${ask}:`))
@@ -186,9 +189,13 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
   }
 
   const check = () => {
+    if (phase === "shown") return goOn()
     if (phase !== "asking" || !typed.trim() || want === undefined) return
     pressed.current = true
-    const is = judge(typed, want, strict)
+    const is = judge(typed, want, {
+      strict,
+      printed: question?.value === PRINTS,
+    })
     setVerdict({ is, typed: typed.trim() })
     if (is === "right") return pass(t.right(want))
     // The value itself was right, so it doesn't count.
@@ -204,14 +211,14 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
     setShown(next)
     setTyped(want!)
     setVerdict({ is: "right", typed: want! })
-    setSaid(t.was(want!))
-    setPhase("right")
+    setSaid(`${t.was(want!)}. ${question!.why.replaceAll("`", "")}`)
+    setPhase("shown")
     if (ask + 1 < asks.length) save({ ask: ask + 1, typed: "", shown: next })
   }
 
   useRunKey((e) => {
     if (phase === "ready") start()
-    else if (phase === "asking") check()
+    else if (phase === "asking" || phase === "shown") check()
     else if (phase === "done" && e.timeStamp - finished.current > SEE_RESULT)
       onNext?.()
   })
@@ -226,16 +233,10 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
   const printed = past.flatMap((m) => m.out ?? [])
   const line = phase === "ready" || phase === "done" ? undefined : moment?.line
   // The lines where a value was wrong or asked for. They stay marked.
-  const missed = new Set(
-    asks.flatMap((a, i) =>
-      shown.includes(i) || wrongs.some((w) => w.startsWith(`${i}:`))
-        ? [a.line]
-        : []
-    )
-  )
-  const firstTry = asks.filter(
-    (_, i) => !shown.includes(i) && !wrongs.some((w) => w.startsWith(`${i}:`))
-  ).length
+  const isMissed = (i: number) =>
+    shown.includes(i) || wrongs.some((w) => w.startsWith(`${i}:`))
+  const missed = new Set(asks.flatMap((a, i) => (isMissed(i) ? a.line : [])))
+  const firstTry = asks.filter((_, i) => !isMissed(i)).length
 
   // The computer stands next to the line it runs.
   const code = useRef<HTMLDivElement>(null)
@@ -264,6 +265,7 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
           aria-label={t.values}
           className="top-0 z-10 -mx-1 flex flex-wrap gap-2 bg-background px-1 py-2 split:static split:col-start-2 split:row-start-1 split:py-0 [@media(height>=32rem)]:sticky"
         >
+          <p className="basis-full text-xs text-muted-foreground">{t.values}</p>
           {watch.map((name, w) => {
             const value = values?.[w] ?? null
             const longest = Math.max(
@@ -272,11 +274,12 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
             const long = longest > 14
             // As wide as it'll ever need, so the boxes don't move while it runs.
             const room = Math.max(name.length, longest * 1.7)
+            // Inside a function a value is gone for a while, and that's no change.
             const old = past
-              .map((m) => m.after[w])
-              .filter((v, i, all) => v !== null && v !== all[i - 1])
+              .flatMap((m) => m.after[w] ?? [])
+              .filter((v, i, all) => v !== all[i - 1])
               .slice(0, value === null ? undefined : -1)
-              .slice(-3)
+              .slice(watch.length > 3 ? -2 : -3)
             const asked = question?.value === name && waiting
             return (
               <div
@@ -294,17 +297,7 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                     : TINT
                 )}
               >
-                <span className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
-                  <code className="shrink-0">{name}</code>
-                  {!long && old.length > 0 && (
-                    <s
-                      className="truncate font-mono opacity-70"
-                      aria-hidden="true"
-                    >
-                      {old.join(" ")}
-                    </s>
-                  )}
-                </span>
+                <code className="text-muted-foreground">{name}</code>
                 <span className="flex min-h-7 items-center font-mono text-lg leading-tight font-semibold [overflow-wrap:anywhere] sm:text-xl">
                   {asked && value === null ? (
                     <span aria-hidden="true">?</span>
@@ -319,20 +312,30 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                     </span>
                   )}
                 </span>
+                {!long && (
+                  <span className="min-h-[1lh] truncate text-muted-foreground">
+                    {old.length > 0 && (
+                      <>
+                        <s aria-hidden="true">{old.join(" ")}</s>
+                        <span className="sr-only">{t.old(old.join(", "))}</span>
+                      </>
+                    )}
+                  </span>
+                )}
               </div>
             )
           })}
         </section>
 
         <div className="flex min-w-0 flex-col gap-3 split:col-start-1 split:row-span-2 split:row-start-1">
-          <div className="overflow-hidden rounded-xl bg-code ring-1 ring-foreground/10">
+          <div className="overflow-clip rounded-xl bg-code ring-1 ring-foreground/10">
             <div
               ref={code}
               className={cn(
                 "relative grid grid-cols-1 py-2.5 font-mono code-text text-code-foreground [--ask:4.625rem]",
                 // The question has its place already, so the page doesn't jump when it
                 // opens.
-                !asking && phase !== "done" && "pb-[calc(0.625rem+var(--ask))]"
+                phase === "running" && "pb-[calc(0.625rem+var(--ask))]"
               )}
             >
               {lines.map((parts, i) => {
@@ -357,7 +360,7 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                       className={cn(
                         "w-9 shrink-0 pr-2.5 text-right text-code-muted select-none",
                         here && "opacity-0",
-                        miss && "text-bad font-semibold"
+                        miss && "font-semibold text-bad"
                       )}
                     >
                       {n}
@@ -394,10 +397,17 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                 </span>
               )}
               {phase === "ready" && (
-                <div className="absolute bottom-0 left-9 flex h-[calc(var(--ask)+0.25rem)] items-center font-sans">
+                // Over the end of a long program, so a phone always shows it.
+                <div
+                  style={{ gridRow: 2 * lines.length + 1 }}
+                  className="sticky bottom-[4.5rem] flex h-(--ask) items-center gap-3 bg-code pr-3 pl-9 font-sans"
+                >
                   <RunKeyTip>
                     <Button onClick={start}>{t.start}</Button>
                   </RunKeyTip>
+                  <p className="text-[0.8125rem] leading-snug text-muted-foreground">
+                    {t.how}
+                  </p>
                 </div>
               )}
               {/* One field for every question. It never goes away while the program runs,
@@ -482,7 +492,7 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                         "h-9 w-24 min-w-0 flex-1 rounded-lg border-2 border-foreground/25 bg-background px-2.5 font-mono text-base font-semibold outline-none focus:border-foreground/60 sm:max-w-56",
                         verdict?.is === "wrong" &&
                           "border-bad focus:border-bad",
-                        phase === "right" &&
+                        (phase === "right" || phase === "shown") &&
                           "border-ok bg-ok-soft focus:border-ok"
                       )}
                     />
@@ -490,25 +500,35 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                       type="submit"
                       className="h-9"
                       tabIndex={question ? 0 : -1}
-                      aria-disabled={phase !== "asking" || !typed.trim()}
+                      aria-disabled={
+                        phase !== "shown" &&
+                        (phase !== "asking" || !typed.trim())
+                      }
                     >
                       {phase === "right" ? (
                         <CheckIcon
                           strokeWidth={3}
                           aria-label={ui.common.correct}
                         />
+                      ) : phase === "shown" ? (
+                        t.goOn
                       ) : (
                         ui.common.check
                       )}
                     </Button>
                   </div>
                 </div>
+                {phase === "shown" && (
+                  <p className="pt-1 pb-0.5 leading-snug text-foreground/80">
+                    <RichText text={question!.why} />
+                  </p>
+                )}
                 <div id={`${id}-say`} aria-live="polite">
                   {verdict && verdict.is !== "right" && phase === "asking" && (
                     <p className="animate-rise pt-1 pb-0.5 leading-snug text-foreground/80">
                       {verdict.is === "wrong" ? (
                         <>
-                          <strong className="text-bad font-semibold">
+                          <strong className="font-semibold text-bad">
                             {t.not(verdict.typed)}
                           </strong>{" "}
                           {!solo && <RichText text={question!.why} />}
@@ -554,13 +574,31 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                       ? t.first(firstTry, asks.length)
                       : ui.common.correct}
                   </span>
-                  {missed.size > 0 && (
-                    <span className="block text-muted-foreground">
-                      {t.missed}
-                    </span>
-                  )}
                 </span>
               </p>
+              {missed.size > 0 && (
+                <ul className="flex basis-full flex-col gap-2 pl-[1.375rem] text-sm leading-snug">
+                  <li className="text-muted-foreground">{t.missed}</li>
+                  {asks.map(
+                    (a, i) =>
+                      isMissed(i) && (
+                        <li key={i}>
+                          <span className="font-medium">
+                            {t.at(a.line, a.round)}:{" "}
+                            <code className="font-mono">
+                              {a.value === PRINTS
+                                ? wantAt(block, moments[at[i]], a.value)
+                                : `${a.value} = ${wantAt(block, moments[at[i]], a.value)}`}
+                            </code>
+                          </span>
+                          <span className="block text-muted-foreground">
+                            <RichText text={a.why} />
+                          </span>
+                        </li>
+                      )
+                  )}
+                </ul>
+              )}
               <Button variant="outline" size="sm" onClick={start}>
                 <RotateCcwIcon data-icon="inline-start" />
                 {t.again}

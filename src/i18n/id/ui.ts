@@ -251,7 +251,8 @@ export const ui: Ui = {
   },
 
   order: {
-    how: "Seret kartunya, atau tekan satu kartu lalu pindahkan dengan panah",
+    how: "Seret kartunya, atau tekan satu kartu lalu pakai panahnya",
+    howUnused: 'Yang tidak cocok ditaruh di bawah "Tidak dipakai"',
     run: "Jalankan",
     running: "Sedang berjalan",
     up: "Pindahkan ke atas",
@@ -275,8 +276,9 @@ export const ui: Ui = {
 
   trace: {
     start: "Jalankan",
+    how: "Programnya berhenti di beberapa baris dan menanyakan nilainya",
     again: "Jalankan lagi",
-    values: "Nilai sekarang",
+    values: "Nilai sekarang, yang lama dicoret",
     output: "Keluaran",
     after: "Setelah baris ini",
     prints: "Baris ini mencetak",
@@ -287,11 +289,14 @@ export const ui: Ui = {
     show: "Tampilkan nilainya",
     right: (value) => `Benar, ${value}`,
     was: (value) => `Nilainya ${value}`,
+    goOn: "Lanjut",
     first: (right, total) =>
       right === total
         ? `Semua ${total} benar di percobaan pertama`
         : `${right} dari ${total} benar di percobaan pertama`,
-    missed: "Baris yang ditandai perlu kamu lihat lagi",
+    missed: "Yang perlu kamu lihat lagi:",
+    at: (line, round) =>
+      round ? `Baris ${line}, putaran ke-${round}` : `Baris ${line}`,
     line: (n, code) => `Baris ${n}: ${code}`,
     none: "belum ada nilai",
     old: (values) => `sebelumnya ${values}`,

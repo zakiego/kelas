@@ -398,14 +398,13 @@ export const python: LessonTexts["paths"]["python"] = {
           ],
         },
         {
-          title: "Total yang dicetak tiap putaran",
+          title: "Yang tersisa setelah loop",
           prompt:
-            "Di sini `print` ada di dalam loop. Jalankan kodenya baris demi baris dan isi nilainya",
+            "Loop ini menjumlahkan tiga angka dan mencetak totalnya di setiap putaran. Isi nilainya",
           asks: [
-            "Sisi kanan dihitung dulu: `total` yang lama, yaitu 0, ditambah `n`",
-            "Baris ini diawali 4 spasi seperti baris di atasnya, jadi ada di dalam loop dan jalan di setiap putaran. Yang dicetak adalah nilai `total` saat itu",
-            "Nilai `total` tetap tersimpan antarputaran. Baris ini menambahkan `n` dari putaran ketiga",
-            "Loop-nya sudah selesai, tapi `n` masih ada. Isinya nilai dari putaran terakhir",
+            "`total` masih berisi 4 dari putaran pertama. Di putaran ini `n` adalah angka kedua di list, lalu ditambahkan",
+            "Nilai `total` tetap tersimpan antarputaran. Baris ini menambahkan angka terakhir di list",
+            "Baris ini mulai dari tepi kiri, jadi cuma jalan sekali, setelah loop. `n` masih ada saat itu, dan isinya nilai dari putaran terakhir",
           ],
         },
       ],

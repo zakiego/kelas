@@ -844,7 +844,7 @@ export const auth = definePath({
               kind: "order",
               title: "When the access token runs out",
               prompt:
-                "Ana opens her orders, but her access token ran out a minute ago. She doesn't notice anything. Put the steps in order. One of them is a mistake",
+                "Ana opens her orders, but her access token ran out a minute ago. She doesn't notice anything. This browser doesn't look at `exp` itself, it waits for the server's answer. Put the steps in order. One of them is a mistake",
               actors: ["Browser", "Server"],
               pieces: [
                 {
@@ -861,7 +861,7 @@ export const auth = definePath({
                   who: 0,
                   text: "Asks for a new access token, with the refresh token from its HttpOnly cookie",
                   early:
-                    "The browser doesn't know yet that its access token ran out. The 401 tells it",
+                    "This browser only learns from the server that its access token ran out, and the server hasn't said that yet",
                 },
                 {
                   who: 1,
@@ -873,7 +873,7 @@ export const auth = definePath({
                   who: 0,
                   text: "Asks for the orders again with the new access token",
                   early:
-                    "The browser doesn't have a new access token yet, so it would only get another 401",
+                    "The browser doesn't have a new access token yet, so the server would answer 401",
                 },
                 {
                   who: 1,
@@ -885,7 +885,7 @@ export const auth = definePath({
               extra: [
                 {
                   who: 0,
-                  text: "Copies the refresh token to `localStorage`, so it's easy to find",
+                  text: "Keeps the new refresh token in `localStorage`, so it's easy to find",
                   why: "Every script on the page can read `localStorage`. A bad script could take the refresh token and keep making new access tokens with it. In an HttpOnly cookie no script can read it",
                 },
               ],

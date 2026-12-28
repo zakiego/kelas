@@ -693,7 +693,7 @@ export const howTheWebWorks = definePath({
                   who: 0,
                   text: "Asks for the cart, with the cookie in a `Cookie` header",
                   early:
-                    "The browser has no cookie to send yet. Without it the server sees a visitor it doesn't know, and asks for a login",
+                    "The browser hasn't kept a cookie for this site, so it has none to send. Without it the server sees a visitor it doesn't know, and asks for a login",
                 },
                 {
                   who: 1,
