@@ -95,7 +95,8 @@ const say = (d: ts.Diagnostic): Fault => {
   }
 }
 
-// Names from `typed` that were declared without a type written on them.
+// Names from `typed` that were declared without a type written on them. For a function
+// that's the type of what it gives back.
 function untyped(file: ts.SourceFile, typed: string[]) {
   const written = new Set<string>()
   const visit = (node: ts.Node) => {

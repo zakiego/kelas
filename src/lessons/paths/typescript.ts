@@ -696,7 +696,7 @@ export const typescript = definePath({
               kind: "write",
               title: "Weigh the van",
               prompt:
-                "Write the whole function `loadWeight`. It takes a list of parcels and gives back how many kilos they weigh together",
+                "Write the whole function `loadWeight`, with a type for what goes in and one for what comes out. It takes a list of parcels and gives back how many kilos they weigh together",
               lang: "ts",
               before:
                 'type Parcel = {\n  city: string\n  weight: number\n  speed: "normal" | "fast"\n  note?: string\n}',
