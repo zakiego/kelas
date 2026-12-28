@@ -28,6 +28,9 @@ export type GoError = {
   code: string
   // Other things the compiler found, one line each.
   more?: string[]
+  // In a step: the given code above the learner's, and what they wrote.
+  above?: string
+  mine?: string
 }
 
 export type GoTest = { name: string; fails?: string }
