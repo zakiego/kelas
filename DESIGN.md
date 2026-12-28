@@ -510,6 +510,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Twins: from the front `button` and `div` are the same kite. The back and the wind tell the difference.
   - Wall: padding has the color of the frame's inside, margin is only wall.
   - A picture is only for an idea the live page can't show by itself. The other lessons have none, because the page next to the editor already does it.
+- 2026-12-28, HTML and CSS Intermediate scenes: three drawn scenes in Pak Tarno's yard, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - Notes: the rules hang on a board, one below the other, like in a file. Above the kites, each note looked like it was about the kite below it.
+  - String: the numbers are places on the string. The kites move and the string doesn't, so it has to cross the sky. Budi says 1, Ana says 2, and both are right.
+  - Sign: words that don't fit hang in the air below the board, in red. The board that grows is as wide as the other one, only higher.
+  - A fresh reader saw only the pictures and got the idea of all three. After that one piece of the string goes over the kites, because two pieces on top of each other couldn't be followed.
 - 2026-12-28, React scenes for Intermediate: three more in the same attic, in `studio-app-scenes.tsx`. The agent's pick, not Zaki's.
   - Effect: a phone on a cord. Without a cleanup two plugs are in, and two rooms talk at once. With one, the old plug comes out before the new one goes in, and that's a step of its own.
   - Late answer: two snails with a sign, te and tea. What the page shows is written in it, in green when it fits the field and in red when it doesn't. The duck with the flag is the cleanup.
@@ -534,4 +539,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Cardboard is always brown with a dashed cut line, for the postman and for half a bridge. So a stand-in looks like one without a word.
   - A step that's another run, not the next moment, says run 2 on a yellow sign. A fresh reader thought the inspector had come back.
   - A fresh reader saw only the pictures, without captions, and got the idea of all five.
+- 2026-12-28, SQL scenes for Advanced: three more in the bookshop, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - Scattered: the drawer again, now with a city and a name on every card. A city is one piece of it, a name alone is spread over all of it, and at the end the same cards sort themselves by name. So the learner sees that it isn't about which columns are in an index, but which one comes first.
+  - Lost update: the board is what the database says, the books on the shelf are what's really there, and a yellow note is what someone read. Two notes with a 5 on them are the whole problem. With "one less" on the notes the tortoise does the sums herself.
+  - Skew: nobody writes over anything, and still the shop is empty. The rule hangs on the wall, because that's the thing the database doesn't know about.
+  - The last two have two people at once, which one SQLite can't do. The text next to them says it's a drawing. Never let one of these look like a real run.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that every search has its eyes, so the looks can be compared, the notes say `5-1=4` and "1 less" because -1 looked like a stock, and Budi's old answer gets a cross before he looks again.
 - 2026-12-28, ui-sdk on the learner's page: ui-sdk has no look, so the page gives its switch, dialog and icon buttons a plain one (`live-css.ts`). The dialog opens under its button, so the button's own color stays in sight. The agent's pick, not Zaki's.

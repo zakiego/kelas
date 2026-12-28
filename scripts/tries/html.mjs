@@ -661,4 +661,557 @@ export default {
       },
     ],
   },
+
+  // Intermediate
+  "html/who-wins step 3": {
+    right: [
+      ".price.sale { color: #b00020 }",
+      ".card p.sale { color: rgb(176 0 32); }",
+      ".card .price.sale { color: #b00020; }",
+    ],
+    wrong: [
+      { src: ".card .sale { color: red; }", say: 1 },
+      { src: ".sale { color: #b00020; }", say: 0 },
+      { src: "p.sale { color: #b00020; }", say: 0 },
+      { src: ".sale { color: #b00020 !important; }", say: 3 },
+      { src: ".card .price { color: #b00020; }", say: 2 },
+      { src: ".card.sale { color: #b00020; }", say: 0 },
+      { src: ".card .sale { color: #b00020 !important }", say: 3 },
+    ],
+  },
+  "html/one-place step 2": {
+    right: [
+      "html { --brand: darkslateblue }",
+      "body { --brand: #8b0000; }",
+      ":root { --main: #333; --brand: var(--main) }",
+    ],
+    wrong: [
+      { src: ".top { --brand: #0b6b63; }", say: 1 },
+      { src: ":root { brand: #0b6b63; }", say: 0 },
+      { src: ":root { --brand: gold; }", say: 2 },
+      { src: ":root { var(--brand): #0b6b63; }", say: 0 },
+      { src: "--brand: #0b6b63;", say: 0 },
+    ],
+  },
+  "html/one-place step 4": {
+    right: [
+      ".card.sale { --brand: crimson }",
+      ".sale > * { --brand: #b00020; }",
+      ".sale .price { color: darkred } .sale button { background: darkred }",
+    ],
+    wrong: [
+      { src: ".sale { --brand: navy }", say: 2 },
+      { src: ".sale { --brand: #b00020; background: #a00018 }", say: 3 },
+      { src: ":root { --brand: #b00020; }", say: 4 },
+      { src: ".sale { color: #b00020; }", say: 0 },
+      { src: ".card { --brand: #b00020; }", say: 4 },
+      { src: ".sale { --brand: salmon; }", say: 2 },
+      { src: ".sale { --brand: red; }", say: 3 },
+      { src: ".sale button { --brand: #b00020; }", say: 0 },
+    ],
+  },
+  "html/one-place step 5": {
+    right: [
+      "button { font-family: inherit; font-size: inherit; }",
+      "button { font-family: Georgia, serif; font-size: 1em; font-size: 1.25rem }",
+    ],
+    wrong: [
+      { src: "* { font: inherit; }", say: 2 },
+      { src: "button { font-size: inherit; }", say: 1 },
+      { src: "button { font-family: inherit; }", say: 0 },
+      { src: "button { font-family: inherit; font-size: 20px; }", say: 3 },
+      { src: "main { font: inherit; }", say: 0 },
+    ],
+  },
+  "html/photos-that-fit step 2": {
+    right: [
+      "img { width: 100%; height: auto; }",
+      "img { max-inline-size: 100%; block-size: auto }",
+      "img { inline-size: 100%; aspect-ratio: 4 / 3; height: auto }",
+    ],
+    wrong: [
+      { src: "img { max-width: 100%; }", say: 2 },
+      { src: "img { width: 300px; height: auto }", say: 1 },
+      { src: "img { width: 400px; height: auto }", say: 0 },
+      { src: "img { height: auto; }", say: 0 },
+      { src: "body { overflow: hidden; }", say: 0 },
+    ],
+  },
+  "html/photos-that-fit step 5": {
+    right: [
+      "img { inline-size: 100%; block-size: auto; aspect-ratio: 4/3; object-fit: cover; }",
+      ".card img { width: 100%; height: 11.25rem; object-fit: cover }",
+    ],
+    wrong: [
+      { src: "img { width: 100%; }", say: 1 },
+      {
+        src: "img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover }",
+        say: 1,
+      },
+      {
+        src: "img { width: 100%; height: auto; aspect-ratio: 4 / 3; }",
+        say: 2,
+      },
+      {
+        src: "img { height: auto; aspect-ratio: 4 / 3; object-fit: cover; }",
+        say: 0,
+      },
+    ],
+  },
+  "html/rows-and-columns step 2": {
+    right: [
+      ".kites { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px }",
+      ".kites { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem }",
+      ".kites { display: flex; flex-wrap: wrap; gap: 1rem } .card { width: calc((100% - 2rem) / 3) }",
+    ],
+    wrong: [
+      { src: ".kites { display: grid; }", say: 0 },
+      { src: ".kites { grid-template-columns: 1fr 1fr 1fr; }", say: 0 },
+      { src: ".kites { display: flex; gap: 1rem; }", say: 1 },
+      {
+        src: ".kites { display: grid; grid-template-columns: 1fr 1fr 1fr; }",
+        say: 3,
+      },
+      {
+        src: ".kites { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem }",
+        say: 2,
+      },
+      {
+        src: ".card { display: grid; grid-template-columns: 1fr 1fr 1fr; }",
+        say: 0,
+      },
+    ],
+  },
+  "html/rows-and-columns step 4": {
+    right: [
+      ".kite { display: grid; grid-template-columns: 2fr 1fr } .kite div { padding-left: 1rem }",
+      ".kite { display: grid; grid-template-columns: 2fr 1fr; column-gap: 1.5rem }",
+      ".kite { display: flex; gap: 1rem } .kite img { flex: 2; min-width: 0 } .kite div { flex: 1 }",
+      ".kite { display: grid; grid-template-columns: 66fr 33fr; gap: 1em }",
+    ],
+    wrong: [
+      {
+        src: ".kite { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; }",
+        say: 1,
+      },
+      {
+        src: ".kite { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }",
+        say: 1,
+      },
+      {
+        src: ".kite { display: grid; grid-template-columns: 2fr 1fr; }",
+        say: 2,
+      },
+      { src: ".kite { display: grid; gap: 1rem; }", say: 0 },
+      {
+        src: ".kite { display: grid; grid-template-columns: 200% 100%; gap: 1rem }",
+        say: 3,
+      },
+    ],
+  },
+  "html/rows-and-columns step 5": {
+    right: [
+      "h1 { grid-column: 1 / 3 }",
+      "h1 { grid-column: span 2; }",
+      ".kite h1 { grid-column-start: 1; grid-column-end: -1; }",
+    ],
+    wrong: [
+      { src: "h1 { grid-column: 1; }", say: 0 },
+      { src: "h1 { width: 100%; }", say: 0 },
+      { src: ".kite { grid-column: 1 / -1; }", say: 0 },
+      { src: ".kite { display: block }", say: 1 },
+    ],
+  },
+  "html/as-many-as-fit step 2": {
+    right: [
+      ".kites { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem }",
+      ".kites { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem }",
+      ".kites { display: flex; flex-wrap: wrap; gap: 1rem } .card { flex: 1 1 14rem }",
+    ],
+    wrong: [
+      {
+        src: ".kites { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }",
+        say: 2,
+      },
+      {
+        src: ".kites { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }",
+        say: 4,
+      },
+      {
+        src: ".kites { display: grid; grid-template-columns: repeat(3, 14rem); gap: 1rem; }",
+        say: 0,
+      },
+      {
+        src: ".kites { display: grid; grid-template-columns: repeat(auto-fit, 1fr); gap: 1rem; }",
+        say: 1,
+      },
+      {
+        src: ".kites { display: grid; grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr)); gap: 1rem; }",
+        say: 0,
+      },
+    ],
+  },
+  "html/as-many-as-fit step 4": {
+    right: [
+      ".kites { grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)) }",
+      ".kites { grid-template-columns: 1fr } @media (width >= 50rem) { .kites { grid-template-columns: 1fr 1fr } }",
+    ],
+    wrong: [
+      {
+        src: ".kites { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }",
+        say: 2,
+      },
+      {
+        src: ".kites { grid-template-columns: repeat(auto-fit, minmax(max(100%, 24rem), 1fr)); }",
+        say: 0,
+      },
+      { src: ".kites { grid-template-columns: 1fr; }", say: 1 },
+      { src: ".kites { overflow: hidden; }", say: 0 },
+    ],
+  },
+  "html/more-room step 2": {
+    right: [
+      "@media (min-width: 45rem) { .page { display: flex } nav { flex: 0 0 12rem } }",
+      "@media (width >= 720px) { .page { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1rem } }",
+    ],
+    wrong: [
+      {
+        src: ".page { display: grid; grid-template-columns: 12rem 1fr; }",
+        say: 1,
+      },
+      {
+        src: "@media (width >= 30rem) { .page { display: grid; grid-template-columns: 12rem 1fr } }",
+        say: 2,
+      },
+      {
+        src: "@media (width >= 50rem) { .page { display: grid; grid-template-columns: 12rem 1fr } }",
+        say: 3,
+      },
+      {
+        src: "@media (width <= 45rem) { .page { display: grid; grid-template-columns: 12rem 1fr } }",
+        say: 0,
+      },
+      {
+        src: "@media (width >= 45rem) { .page { display: grid; grid-template-columns: 1fr 1fr } }",
+        say: 4,
+      },
+      {
+        src: "@media (width >= 45rem) { display: grid; grid-template-columns: 12rem 1fr; }",
+        say: 0,
+      },
+    ],
+  },
+  "html/more-room step 4": {
+    right: [
+      "@media (width < 40rem) { button { width: 100% } }",
+      "button { display: block; width: 100% } @media (min-width: 40rem) { button { width: fit-content } }",
+    ],
+    wrong: [
+      { src: "button { width: 100%; }", say: 2 },
+      {
+        src: "@media (width >= 40rem) { button { width: auto; } } button { width: 100%; }",
+        say: 2,
+      },
+      { src: "@media (width >= 40rem) { button { width: 100%; } }", say: 0 },
+      { src: "button { width: 20rem; }", say: 1 },
+      {
+        src: "button { width: 100% } @media (width >= 21rem) { button { width: auto } }",
+        say: 1,
+      },
+      {
+        src: "button { width: 100% } @media (width >= 48rem) { button { width: auto } }",
+        say: 2,
+      },
+      {
+        src: "button { width: 100% } @media (width >= 40rem) { width: auto; }",
+        say: 2,
+      },
+    ],
+  },
+  "html/ask-the-box step 2": {
+    right: [
+      ".place { container-type: inline-size } @container (min-width: 22rem) { .card { display: flex; gap: 1rem } .card img { width: 50% } }",
+      ".place { container: box / inline-size } @container box (width >= 22rem) { .card { display: grid; grid-template-columns: 10rem 1fr } }",
+    ],
+    wrong: [
+      {
+        src: ".place { container-type: size } @container (width >= 22rem) { .card { display: grid; grid-template-columns: 1fr 1fr } }",
+        say: 3,
+      },
+      {
+        src: "@media (width >= 22rem) { .card { display: grid; grid-template-columns: 1fr 1fr } }",
+        say: 1,
+      },
+      {
+        src: "@container (width >= 22rem) { .card { display: grid; grid-template-columns: 1fr 1fr } }",
+        say: 0,
+      },
+      {
+        src: ".card { container-type: inline-size } @container (width >= 22rem) { .card { display: grid; grid-template-columns: 1fr 1fr } }",
+        say: 0,
+      },
+      {
+        src: ".place { container-type: inline-size } @container (width >= 22rem) { .place { display: grid; grid-template-columns: 1fr 1fr } }",
+        say: 0,
+      },
+      {
+        src: "main .card { display: grid; grid-template-columns: 1fr 1fr }",
+        say: 2,
+      },
+    ],
+  },
+  "html/order-you-hear step 3": {
+    right: [
+      ".kite > :is(h2, p, button) { order: 0 }",
+      ".kite h2 { order: 1 } .kite p { order: 2 } .kite button { order: 3 }",
+      ".kite { display: block }",
+    ],
+    wrong: [
+      { src: "h2, p, button { order: 0; }", say: 0 },
+      { src: ".kite { order: 0; }", say: 0 },
+      { src: ".kite h2 { order: 0; }", say: 0 },
+      { src: ".kite { flex-direction: column-reverse }", say: 0 },
+    ],
+  },
+  "html/order-you-hear step 4": {
+    right: [
+      '<h2>Bird</h2><p>$18</p><input type="button" value="Order Bird">',
+      '<h2>Bird</h2><p>$18</p><button type="button">Order Bird</button>',
+      "<header><h2>Bird</h2></header>\n<strong>$18</strong>\n<button>Order Bird</button>",
+    ],
+    wrong: [
+      { src: "<button>Order Bird</button><p>$18</p><h2>Bird</h2>", say: 3 },
+      { src: "<h2>Bird</h2><button>Order Bird</button><p>$18</p>", say: 3 },
+      { src: "<p>Bird</p><p>$18</p><button>Order Bird</button>", say: 0 },
+      { src: "<h1>Bird</h1><p>$18</p><button>Order Bird</button>", say: 0 },
+      { src: '<h2>Bird</h2><p>$18</p><a href="/order">Order Bird</a>', say: 1 },
+    ],
+  },
+  "html/longer-words step 2": {
+    right: [
+      ".card { height: fit-content; min-height: 6rem }",
+      ".card { block-size: auto; min-block-size: 6.5rem; overflow: visible }",
+    ],
+    wrong: [
+      {
+        src: ".card { width: 100rem; height: auto; min-height: 6rem }",
+        say: 4,
+      },
+      { src: ".card { min-height: 6rem; }", say: 0 },
+      { src: ".card { height: auto; }", say: 2 },
+      { src: ".card { height: 12rem; }", say: 1 },
+      { src: ".card { overflow: visible; }", say: 0 },
+      { src: ".card { overflow: auto; }", say: 0 },
+    ],
+  },
+  "html/longer-words step 3": {
+    right: [
+      "main { overflow-wrap: anywhere; }",
+      "p { word-break: break-all }",
+      "p { overflow-wrap: break-word }",
+    ],
+    wrong: [
+      { src: "p { display: none; }", say: 0 },
+      { src: "p { overflow: hidden; }", say: 2 },
+      { src: "p { overflow-x: auto; }", say: 2 },
+      { src: "p { white-space: normal; }", say: 1 },
+      { src: "p { max-width: 100%; }", say: 1 },
+      { src: "p { font-size: 6px; }", say: 3 },
+    ],
+  },
+  "html/longer-words step 5": {
+    right: [
+      ".note { border-inline-start: 0.25rem solid #0b6b63; padding-inline: 1rem 0; }",
+      ".note { border: 0 solid teal; border-inline-start-width: 4px; padding-inline: 1rem }",
+    ],
+    wrong: [
+      {
+        src: ".note { border-left: 4px solid teal; padding-left: 1rem; }",
+        say: 3,
+      },
+      {
+        src: ".note { border-inline-start: 4px solid teal; padding-left: 1rem; }",
+        say: 4,
+      },
+      { src: ".note { border-inline-start: 4px solid teal; }", say: 1 },
+      {
+        src: ".note { border-inline-start: 4px solid teal; margin-inline-start: 1rem; }",
+        say: 1,
+      },
+      { src: ".note { border: 4px solid teal; padding: 1rem; }", say: 2 },
+      { src: ".note { padding-inline-start: 1rem; }", say: 0 },
+    ],
+  },
+  "html/stay-in-view step 2": {
+    right: [
+      ".top { position: sticky; inset-block-start: 0; z-index: 1 }",
+      "header { position: sticky; top: 0px; }",
+      ".top { position: fixed; top: 0; inset-inline: 0 } main { padding-top: 5rem }",
+    ],
+    wrong: [
+      { src: ".top { position: sticky; top: 0; height: 100vh }", say: 2 },
+      { src: ".top { position: sticky; top: 0; z-index: -1 }", say: 3 },
+      { src: ".top { position: sticky; }", say: 0 },
+      { src: ".top { position: fixed; top: 0; width: 100% }", say: 1 },
+      { src: ".top { position: absolute; top: 0; }", say: 0 },
+      { src: ".top { top: 0; }", say: 0 },
+      { src: ".top { position: sticky; bottom: 0; }", say: 0 },
+      { src: ".top { position: sticky; top: 0; background: none }", say: 4 },
+    ],
+  },
+  "html/stay-in-view step 4": {
+    right: [
+      "html { scroll-padding-block-start: 5rem }",
+      "h2 { scroll-margin-top: 4.5rem }",
+      ":root { scroll-padding: 4rem 0 0 }",
+    ],
+    wrong: [
+      { src: ".top { position: static; }", say: 2 },
+      { src: "html { scroll-padding-top: 60px; }", say: 3 },
+      { src: "body { scroll-padding-top: 4.5rem; }", say: 0 },
+      { src: "html { scroll-padding-top: 30rem; }", say: 1 },
+      { src: "html { padding-top: 4.5rem; }", say: 0 },
+    ],
+  },
+  "html/where-am-i step 2": {
+    right: [
+      "a:focus-visible, button:focus-visible { outline: revert }",
+      "a:focus-visible, button:focus-visible { border: 3px solid navy }",
+      ":focus-visible { outline: 2px solid black !important }",
+      "a:focus, button:focus { outline: 3px dashed navy; }",
+      // Not with box-shadow alone: Safari leaves that out on a plain button.
+      "a:focus-visible { box-shadow: 0 0 0 3px black } button:focus-visible { outline: 2px solid black }",
+    ],
+    wrong: [
+      { src: "a, button { outline: 3px solid navy; }", say: 2 },
+      {
+        src: "a:focus-visible, button:focus-visible { outline: 3px solid rgb(0 0 0 / 0.05) }",
+        say: 4,
+      },
+      { src: "a:hover, button:hover { outline: 3px solid navy; }", say: 0 },
+      { src: "a:focus-visible { outline: 3px solid navy; }", say: 1 },
+      {
+        src: "a:focus-visible, button:focus-visible { outline: 1px solid navy; }",
+        say: 3,
+      },
+      {
+        src: "a:focus-visible, button:focus-visible { outline: 3px solid #ddd; }",
+        say: 4,
+      },
+      {
+        src: "a:focus-visible, button:focus-visible { outline-offset: 2px; }",
+        say: 0,
+      },
+    ],
+  },
+  "html/where-am-i step 4": {
+    right: [
+      ".skip:focus { top: 1rem }",
+      "a:focus { top: 0; }",
+      ".skip:focus-visible { inset-block-start: 0 }",
+      ".skip:focus { position: static; }",
+    ],
+    wrong: [
+      { src: ".skip:focus { top: 0; opacity: 0 }", say: 1 },
+      { src: ".skip:focus { top: 0; color: white }", say: 1 },
+      { src: ".skip { top: 0; }", say: 2 },
+      { src: ".skip:hover { top: 0; }", say: 0 },
+      { src: ".skip { display: none } .skip:focus { display: block; top: 0 }" },
+      { src: "a { top: 0; }", say: 0 },
+    ],
+  },
+  "html/where-am-i step 5": {
+    right: [
+      "a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px }",
+      "nav { display: flex; flex-wrap: wrap; gap: 0.5rem } a { display: grid; place-items: center; min-width: 3rem; min-height: 3rem }",
+      "a { display: inline-block; padding: 1rem 1.25rem; }",
+    ],
+    wrong: [
+      { src: "a { min-width: 2.75rem; min-height: 2.75rem; }", say: 0 },
+      {
+        src: "a { display: inline-block; min-width: 2.75rem; min-height: 2.75rem; }",
+        say: 1,
+      },
+      { src: "a { font-size: 1.5rem; }", say: 0 },
+      {
+        src: "a { display: inline-grid; place-items: center; width: 2.75rem; height: 1rem }",
+        say: 0,
+      },
+    ],
+  },
+  "html/checkpoint-intermediate step 2": {
+    right: [
+      "img { width: 100%; height: auto } .plant { display: block } @media (min-width: 45rem) { .plant { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) } }",
+      ".plant { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)) } .plant img { max-width: 100%; height: auto }",
+    ],
+    wrong: [
+      {
+        src: ".plant { grid-template-columns: 1fr 1fr; } img { max-width: 100%; height: auto; }",
+        say: 1,
+      },
+      {
+        src: "@media (width >= 45rem) { .plant { grid-template-columns: 1fr 1fr } }",
+        say: 0,
+      },
+      {
+        src: "img { max-width: 100%; } .plant { grid-template-columns: 1fr } @media (width >= 45rem) { .plant { grid-template-columns: 1fr 1fr } }",
+        say: 4,
+      },
+      {
+        src: "img { max-width: 100%; height: auto } .plant { grid-template-columns: 1fr }",
+        say: 2,
+      },
+    ],
+  },
+  "html/checkpoint-intermediate step 3": {
+    right: [
+      ".plants { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)) } .card { height: auto; min-height: 13rem }",
+      ".plants { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)) } .card { height: fit-content }",
+    ],
+    wrong: [
+      {
+        src: ".plants { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)) } .card { height: 21rem }",
+        say: 4,
+      },
+      {
+        src: ".plants { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }",
+        say: 3,
+      },
+      { src: ".card { height: auto; }", say: 0 },
+      {
+        src: ".plants { grid-template-columns: 1fr; } .card { height: auto; }",
+        say: 1,
+      },
+      {
+        src: ".plants { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); } .card { height: auto; }",
+        say: 5,
+      },
+    ],
+  },
+  "html/checkpoint-intermediate step 4": {
+    right: [
+      ".bar { position: sticky; bottom: 0 } :is(a, button):focus-visible { outline: 2px solid black }",
+      ".bar { position: sticky } a:focus, button:focus { outline: 4px solid #123c2e }",
+      "main { padding-bottom: 5rem } a:focus-visible, button:focus-visible { outline: 3px solid navy }",
+    ],
+    wrong: [
+      {
+        src: ".bar { position: sticky } a, button { outline: 3px solid navy }",
+        say: 2,
+      },
+      {
+        src: "a:focus-visible, button:focus-visible { outline: 3px solid navy; }",
+        say: 1,
+      },
+      { src: ".bar { position: sticky; }", say: 2 },
+      {
+        src: ".bar { position: static; } a:focus-visible, button:focus-visible { outline: 3px solid navy }",
+        say: 0,
+      },
+      {
+        src: ".bar { position: sticky } a:focus-visible, button:focus-visible { outline: 3px solid #cde }",
+        say: 3,
+      },
+    ],
+  },
 }

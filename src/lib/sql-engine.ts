@@ -27,6 +27,8 @@ export type SqlError = {
   // The statement it's in, and every table there is, so the message can help.
   src: string
   schema: Schema
+  // It went wrong in what's tried afterwards, so the learner didn't write it.
+  hidden?: true
 }
 export type SqlReply = {
   table?: Table
@@ -37,6 +39,8 @@ export type SqlReply = {
   unfinished?: true
   // In how many separate goes the learner's SQL changed rows. A transaction is one.
   goes?: number
+  // How many rows the learner's SQL changed.
+  changed?: number
   steps?: number
 }
 
@@ -163,7 +167,12 @@ export function makeEngine(sqlite3: Sqlite3Static) {
         "SELECT type FROM pragma_table_info(?) WHERE name = ? COLLATE NOCASE",
         [table, column]
       ) as string | undefined
-    for (const table of Object.keys(schemaOf(db)))
+    for (const table of Object.keys(schemaOf(db))) {
+      const loose = db.selectValue(
+        "SELECT name FROM pragma_table_info(?) WHERE type = 'ANY' COLLATE NOCASE",
+        [table]
+      )
+      if (loose) return { rule: "anyType", args: [String(loose)] }
       for (const key of db.selectObjects(
         `PRAGMA foreign_key_list(${QUOTE(table)})`
       )) {
@@ -182,6 +191,7 @@ export function makeEngine(sqlite3: Sqlite3Static) {
             args: [from, mine, `${to}.${target}`, theirs],
           }
       }
+    }
   }
 
   // The hidden part. A statement under a comment is something that's tried, and its
@@ -216,7 +226,8 @@ export function makeEngine(sqlite3: Sqlite3Static) {
             : "nothing changed"
       } catch (err) {
         if (isInterrupt(err)) throw err
-        if (!isRefusal(err)) throw new BadTable(errorOf(err, db, s.src))
+        if (!isRefusal(err))
+          throw new BadTable({ ...errorOf(err, db, s.src), hidden: true })
         refused = true
         row[1] = "refused"
         if (isOpen(db)) db.exec("ROLLBACK")
@@ -255,6 +266,7 @@ export function makeEngine(sqlite3: Sqlite3Static) {
     const tally = count ? { steps: 0 } : undefined
     const reply: SqlReply = {}
     const goes = new Set<number>()
+    const before = db.changes(true)
     let go = 0
     try {
       for (const s of splitSql(src)) {
@@ -272,7 +284,18 @@ export function makeEngine(sqlite3: Sqlite3Static) {
         const schema = schemaOf(db)
         const [wasOpen, had] = [isOpen(db), db.changes(true)]
         if (!wasOpen) go++
-        const lint = lintSql(s.toks, schema)
+        // ?1 is the first value, however often it's there.
+        const marks = s.toks.filter(
+          (t, i) => t.t === "op" && t.v === "?" && s.toks.at(i + 1)?.s !== t.e
+        ).length
+        const lint =
+          lintSql(s.toks, schema) ??
+          (values && marks > values.length
+            ? ({
+                rule: "manyMarks",
+                args: [String(marks), String(values.length)],
+              } as const)
+            : undefined)
         try {
           // A mistake SQLite sees too gets SQLite's own message first.
           const got = plain(step(db, code, tally, values))
@@ -280,7 +303,7 @@ export function makeEngine(sqlite3: Sqlite3Static) {
             lint ??
             (values && s.toks.some((t) => t.v === "'?'")
               ? ({ rule: "quotedMark", args: [] } as const)
-              : /^create$/i.test(s.toks[0].v)
+              : /^(?:create|alter)$/i.test(s.toks[0].v)
                 ? keyType(db)
                 : undefined)
           if (wrong) return { error: { lint: wrong, src: s.src, schema } }
@@ -300,6 +323,7 @@ export function makeEngine(sqlite3: Sqlite3Static) {
         reply.unfinished = true
       }
       reply.goes = goes.size
+      reply.changed = Number(db.changes(true)) - Number(before)
       if (sim) reply.table = look(db, sim, tally)
       if (tally) reply.steps = tally.steps
       return reply

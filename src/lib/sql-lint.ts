@@ -21,6 +21,8 @@ export type Rule =
   | "total"
   // These two need more than the text, so sql-engine.ts looks for them.
   | "keyType"
+  | "anyType"
+  | "manyMarks"
   | "quotedMark"
 
 const AGGREGATE =

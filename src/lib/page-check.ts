@@ -60,8 +60,17 @@ export type Page = {
   }
   // Runs `ask` while the pointer or the keyboard is on something.
   during: <T>(state: State, el: Element, ask: () => T) => T
+  // What shows that the keyboard is on something: how thick it is in px, and how far its
+  // color is from what's around it. `always` is when it's there without the keyboard too.
+  ring: (el: Element) => { px: number; contrast: number; always: boolean }
+  // Whether it's on top of what's in the same place, so people really see it.
+  onTop: (el: Element) => boolean
   // Runs `ask` after scrolling down this many px.
   scrolled: <T>(y: number, ask: () => T) => T
+  // Runs `ask` after a link jumped to something, or the keyboard got there.
+  jumped: <T>(to: Element, ask: () => T) => T
+  // Where it is on the screen right now, so after scrolling too.
+  seen: (el: Element) => DOMRect
 }
 
 export type LookGrade =
@@ -114,12 +123,28 @@ function rootSizes(css: string, text: number) {
   sheet.replaceSync(css)
   const walk = (rules: CSSRuleList) => {
     for (const rule of rules) {
+      // In @media, a rem is always the browser's own size, whatever the page says.
+      if ("media" in rule) {
+        const { media } = rule as CSSMediaRule
+        media.mediaText = media.mediaText.replace(
+          /([\d.]+)r?em\b/g,
+          (_, n: string) => `${Number(n) * text}em`
+        )
+      }
       if ("cssRules" in rule) walk(rule.cssRules as CSSRuleList)
       if (!("selectorText" in rule)) continue
       const { selectorText, style } = rule as CSSStyleRule
       const size = style.fontSize
+      const root = /(?:^|,)\s*(?:html|:root)\s*(?:,|$)/.test(selectorText)
+      // On <html> itself, Safari takes 16px for this one, whatever its size is.
+      if (root)
+        for (const name of [...style]) {
+          if (!name.startsWith("scroll-padding")) continue
+          const rem = /^([\d.]+)rem$/.exec(style.getPropertyValue(name))?.[1]
+          if (rem) style.setProperty(name, `${Number(rem) * 16 * text}px`)
+        }
       if (!size) continue
-      if (!/(?:^|,)\s*(?:html|:root)\s*(?:,|$)/.test(selectorText)) {
+      if (!root) {
         if (size in WORD_SIZES)
           style.fontSize = `${WORD_SIZES[size] * text * 16}px`
         continue
@@ -145,7 +170,10 @@ const STILL =
 const STATES = /:(hover|focus-visible|focus-within|focus|active)(?![\w-])/g
 const mark = (state: string) => `data-kelas-${state}`
 const listen = (css: string) =>
-  css.replace(STATES, (all, state: string) => `:is(${all}, [${mark(state)}])`)
+  css
+    // The browser's own ring only shows for a real keyboard.
+    .replace(/(outline(?:-style)?\s*:\s*)revert(?:-layer)?/g, "$1auto")
+    .replace(STATES, (all, state: string) => `:is(${all}, [${mark(state)}])`)
 
 const styled = (css: string, text: number) =>
   `${listen(withText(css, text))}\n${STILL}`
@@ -275,6 +303,46 @@ function askPage(frame: HTMLIFrameElement, source: Document): Page {
       )
     })
 
+  const during: Page["during"] = (state, el, ask) => {
+    const names =
+      state === "focus-visible" || state === "focus"
+        ? ["focus", "focus-visible"]
+        : state === "active"
+          ? ["active", "hover"]
+          : ["hover"]
+    const inside: Element[] = []
+    for (let at: Element | null = el; at; at = at.parentElement) inside.push(at)
+    for (const name of names) el.setAttribute(mark(name), "")
+    if (names[0] === "focus")
+      for (const at of inside) at.setAttribute(mark("focus-within"), "")
+    const answer = ask()
+    for (const name of names) el.removeAttribute(mark(name))
+    for (const at of inside) at.removeAttribute(mark("focus-within"))
+    return answer
+  }
+
+  // Everything around an element that can be a ring, as [thickness, color].
+  const rings = (el: Element): [px: number, color: string][] => {
+    const s = style(el)
+    const shadow =
+      /^((?:rgb|oklch|color|lab|hsl)[^)]*\)|#\w+|\w+)\s+\S+\s+\S+\s+\S+\s+([\d.]+)px(?!.*inset)/.exec(
+        s.boxShadow
+      )
+    return [
+      s.outlineStyle === "auto"
+        ? [3, "black"]
+        : [
+            s.outlineStyle === "none" ? 0 : parseFloat(s.outlineWidth),
+            s.outlineColor,
+          ],
+      shadow ? [parseFloat(shadow[2]), shadow[1]] : [0, "transparent"],
+      [
+        s.borderTopStyle === "none" ? 0 : parseFloat(s.borderTopWidth),
+        s.borderTopColor,
+      ],
+    ]
+  }
+
   return {
     width: frame.clientWidth,
     title: titleOf(source),
@@ -377,22 +445,41 @@ function askPage(frame: HTMLIFrameElement, source: Document): Page {
         bottom: least((r) => edge.bottom - r.bottom),
       }
     },
-    during: (state, el, ask) => {
-      const names =
-        state === "focus-visible" || state === "focus"
-          ? ["focus", "focus-visible"]
-          : state === "active"
-            ? ["active", "hover"]
-            : ["hover"]
-      const inside: Element[] = []
-      for (let at: Element | null = el; at; at = at.parentElement)
-        inside.push(at)
-      for (const name of names) el.setAttribute(mark(name), "")
-      if (names[0] === "focus")
-        for (const at of inside) at.setAttribute(mark("focus-within"), "")
+    during,
+    ring: (el) => {
+      const before = rings(el)
+      const around = behindOf(el.parentElement ?? el)
+      const now = during("focus-visible", el, () => rings(el)).map(
+        ([px, color], i) => {
+          const always = String([px, color]) === String(before[i])
+          return {
+            // A button has a border by itself, and nobody takes that for a ring.
+            px: always && i === 2 ? 0 : px,
+            contrast: ratio(over(rgb(color), around), around),
+            always,
+          }
+        }
+      )
+      // The one that says the most about where the keyboard is.
+      const worth = (r: (typeof now)[number]) =>
+        r.px ? Number(!r.always) * 100 + r.contrast : 0
+      return now.sort((a, b) => worth(b) - worth(a))[0]
+    },
+    onTop: (el) => {
+      const { left, top, width, height } = el.getBoundingClientRect()
+      const hit = doc.elementFromPoint(left + width / 2, top + height / 2)
+      return !!hit && (el.contains(hit) || hit.contains(el))
+    },
+    seen: (el) => el.getBoundingClientRect(),
+    jumped: (to, ask) => {
+      // Something near the end can't get to the top of a high screen. More page can.
+      const more = doc.createElement("div")
+      more.style.height = "2000px"
+      body.appendChild(more)
+      to.scrollIntoView({ block: "start", behavior: "instant" })
       const answer = ask()
-      for (const name of names) el.removeAttribute(mark(name))
-      for (const at of inside) at.removeAttribute(mark("focus-within"))
+      more.remove()
+      win.scrollTo({ top: 0, behavior: "instant" })
       return answer
     },
     scrolled: (y, ask) => {
