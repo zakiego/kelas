@@ -6,98 +6,98 @@ type Slug = (typeof level)["lessons"][number]["slug"]
 export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
   {
     once: {
-      title: "Tulis sekali saja",
-      summary: "Setiap fakta punya satu tempat",
+      title: "Menyimpan setiap fakta satu kali",
+      summary: "Pecah satu tabel besar, supaya perubahan cukup di satu tempat",
       blocks: [
         {
-          title: "Spreadsheet pertama",
-          body: "Kebanyakan toko mulai dengan satu tabel besar: setiap penjualan satu baris, lengkap dengan semua keterangannya. Gampang, sampai ada yang berubah. Kota Ana tertulis di tiga baris. Jadi kalau dia pindah, ketiganya harus dicari dan diubah. Dan ini bukan cuma soal Ana: fakta yang ditulis lebih dari sekali bisa benar di satu tempat dan salah di tempat lain.",
+          title: "Fakta yang ada di banyak baris bisa jadi salah",
+          body: "Banyak toko mulai dengan satu tabel besar. Setiap penjualan satu baris, dan semuanya ada di baris itu: pelanggannya, kotanya, bukunya, dan penulisnya.\n\nMasalahnya muncul kalau ada yang berubah. Ana punya tiga baris di sini, jadi kotanya tertulis tiga kali. Waktu dia pindah ke Solo, yang diubah cuma satu dari tiga baris itu. Sekarang isi tabelnya berbeda-beda, dan tabel ini tidak bisa memberi tahu mana yang benar.\n\nIni bukan cuma soal Ana. Kalau sebuah fakta ada di lebih dari satu baris, semuanya harus diubah. Kalau ada yang terlewat, isi tabelnya tidak cocok lagi, dan tidak ada error.",
         },
         {
-          title: "Dua versi",
+          title: "Tampilkan semua kota satu pelanggan",
           prompt:
-            "Menurut tabel ini, Ana tinggal di mana? Tampilkan semua kota yang tercatat untuk dia, masing-masing sekali saja",
-          cases: ["ada yang mencatat kota lain lagi"],
+            "Kota mana saja yang tercatat untuk Ana di tabel ini? Tampilkan setiap `city` satu kali saja, walaupun ada di lebih dari satu baris",
+          cases: ["ada penjualan dengan kota ketiga untuk Ana"],
           hints: [
-            "Setiap kota cukup muncul sekali, berapa pun barisnya",
-            "Ada satu kata yang membuang baris yang sama. Letaknya tepat setelah SELECT",
-            "SELECT DISTINCT kotanya, cuma dari baris milik Ana",
+            "Ana punya tiga baris, tapi setiap kota cuma boleh muncul satu kali di hasilnya",
+            "Di SQL Dasar kamu memakai sebuah kata untuk ini. Kata itu membuang duplikat, dan letaknya tepat setelah SELECT",
+            "Tulis SELECT DISTINCT dengan kotanya, dan pakai WHERE untuk mengambil baris Ana saja",
           ],
         },
         {
-          title: "Satu tempat untuk setiap fakta",
-          body: "Jalan keluarnya: pecah tabelnya. Kota itu milik pelanggan, jadi ditulis di baris pelanggan itu, sekali. Penulis itu milik buku. Penjualan cuma menyimpan yang berlaku untuk penjualan itu: tanggalnya, dan dua nomor yang menunjuk ke sisanya. Sekarang pindah kota cukup satu `UPDATE` di satu baris, dan tidak mungkin lagi ada dua versi. Ini namanya normalisasi.",
+          title: "Normalisasi memberi satu tempat untuk setiap fakta",
+          body: "Solusinya, tabel ini dipecah. Kota adalah fakta tentang pelanggan, jadi tempatnya di baris pelanggan itu. Penulis adalah fakta tentang buku, jadi tempatnya di baris buku itu.\n\nDi `sales` kamu cuma menyimpan yang khusus untuk satu penjualan itu: tanggalnya, serta nomor pelanggan dan nomor bukunya. Dengan `customer_id` dan `book_id`, sisanya bisa kamu cari di dua tabel lainnya.\n\nSekarang kalau Ana pindah, kamu cukup mengubah satu baris dengan satu `UPDATE`. Tidak mungkin lagi ada dua kota untuk Ana. Memecah tabel supaya setiap fakta ada di satu tempat disebut normalisasi.",
         },
         {
-          title: "Mana yang tinggal",
+          title: "Pilih kolom yang harus dipisah",
           question:
-            "Toko lain mengirim paket, dan menyimpan semuanya di satu tabel paket. Kolom mana yang tetap di situ, dan mana yang sebaiknya pindah ke tabelnya sendiri?",
-          groups: ["Tetap di sini", "Pindah"],
+            "Toko lain menyimpan semua hal tentang paketnya di satu tabel, satu baris untuk setiap paket. Kolom mana yang sebaiknya tetap di tabel itu, dan mana yang sebaiknya punya tabel sendiri?",
+          groups: ["Tetap di sini", "Tabel lain"],
           items: [
             {
               text: "Tanggal lahir orang yang menerimanya",
-              why: "Ini akan berulang setiap kali orang itu belanja, dan isinya selalu sama",
+              why: "Ini fakta tentang orangnya. Isinya sama di setiap paket yang dia terima",
             },
             {
               text: "Tanggal pengirimannya",
-              why: "Setiap paket punya tanggalnya sendiri, dan itu tidak bercerita tentang hal lain",
+              why: "Setiap paket dikirim di tanggalnya sendiri, jadi ini fakta tentang satu paket",
             },
             {
               text: "Alamat tujuannya",
-              why: "Orang bisa ganti rumah. Tujuan yang satu ini tidak ikut berubah",
+              why: "Tahun depan orangnya bisa punya alamat baru, tapi paket ini memang diantar ke alamat yang lama",
             },
             {
               text: "Negara asal penerbit bukunya",
-              why: "Ini tergantung penerbitnya. Seratus paket akan mengulang hal yang sama seratus kali",
+              why: "Ini fakta tentang penerbitnya. Seratus paket akan menulis negara yang sama seratus kali",
             },
             {
               text: "Berat yang tertulis di labelnya",
-              why: "Ini hasil menimbang yang satu ini, dan yang berikutnya beratnya lain",
+              why: "Setiap paket ditimbang, dan paket berikutnya beratnya lain",
             },
             {
               text: "Nomor telepon perusahaan pengirimannya",
-              why: "Sekali nomornya ganti, semua baris lama harus ikut diganti",
+              why: "Ini fakta tentang perusahaannya. Kalau nomornya ganti, semua baris lama harus ikut diubah",
             },
           ],
-          hint: "Kalau ini berubah besok, yang berubah satu paket atau banyak sekaligus?",
+          hint: "Kalau ini berubah besok, yang berubah satu paket atau banyak paket?",
         },
         {
-          title: "Menunjuk pakai apa",
+          title: "Kenapa penjualan memakai id pelanggan",
           question:
-            "Setelah dipecah, penjualan harus menunjuk ke seorang pelanggan. Kenapa pakai `id`, dan bukan namanya?",
+            "Setelah dipecah, setiap penjualan harus menyebut siapa pelanggannya. Kenapa memakai `id`, dan bukan namanya?",
           options: [
             "Angka lebih hemat tempat daripada nama, dan tabel sebaiknya kecil",
             "Database cuma bisa membandingkan angka antar tabel",
             "Nama bisa berubah, dan dua orang bisa punya nama yang sama",
             "Supaya orang yang melihat data penjualan tidak bisa tahu siapa yang membeli",
           ],
-          why: "Kalau menunjuk pakai nama, masalah lama datang lagi: begitu seseorang ganti nama, semua penjualannya harus ikut diubah. Dan kalau ada dua Budi, kamu tidak tahu penjualan itu milik siapa. `id` milik satu orang saja dan tidak punya arti apa-apa, jadi tidak pernah perlu berubah.",
+          why: "Kalau seseorang ganti nama, semua penjualannya harus ikut diubah, padahal itu masalah yang baru saja kamu selesaikan. Dan kalau ada dua pelanggan bernama Budi, kamu tidak tahu penjualan itu milik siapa. `id` milik satu pelanggan dan tidak punya arti lain, jadi tidak pernah perlu diubah",
         },
         {
-          title: "Tidak ada yang hilang",
+          title: "Gabungkan lagi tabel yang dipecah",
           prompt:
-            "Gabungkan lagi jadi tabel besar, supaya pemilik toko lihat tidak ada yang hilang. Untuk setiap penjualan: tanggalnya, nama pelanggannya, dan judul bukunya. JOIN yang kedua ditulis tepat setelah yang pertama, dengan ON-nya sendiri",
+            "Tunjukkan ke pemilik toko bahwa tidak ada yang hilang setelah tabelnya dipecah. Untuk setiap penjualan, tampilkan tanggalnya, nama pelanggannya, dan judul bukunya. Kamu butuh dua join. Tulis `JOIN` kedua di bawah yang pertama, dengan `ON`-nya sendiri",
           cases: ["penjualannya bertambah"],
           hints: [
-            "Mulai dari penjualan. Tabel itu yang menunjuk ke dua tabel lainnya",
-            "Join dulu pelanggannya seperti biasa. Lalu lakukan hal yang sama untuk buku, di baris berikutnya",
-            "ON pertama membandingkan customers.id dengan customer_id, yang kedua books.id dengan book_id",
+            "Mulai dari sales. Tabel itu punya nomor pelanggan dan nomor buku",
+            "Join dulu pelanggannya, seperti sebelumnya. Lalu lakukan hal yang sama untuk buku di baris berikutnya",
+            "ON pertama membandingkan customers.id dengan sales.customer_id. Yang kedua membandingkan books.id dengan sales.book_id",
           ],
         },
       ],
     },
     "make-table": {
-      title: "Buat tabelnya",
-      summary: "CREATE TABLE menentukan apa yang boleh masuk",
+      title: "Membuat tabel dengan aturan",
+      summary: "Tentukan kolom sebuah tabel, dan apa yang boleh diisi di situ",
       blocks: [
         {
-          title: "Aturan untuk setiap baris",
-          body: "`CREATE TABLE` memberi setiap kolom nama dan tipe: `INTEGER` untuk angka bulat, `TEXT` untuk teks, `REAL` untuk ukuran seperti 12.5. Jangan simpan uang di `REAL`, karena angkanya dibulatkan. `NOT NULL` artinya tidak boleh kosong, dan `PRIMARY KEY` adalah kolom penunjuk barisnya. SQLite baru mengecek tipenya kalau kamu menambahkan `STRICT`. Kebanyakan database lain selalu mengeceknya.",
+          title: "CREATE TABLE memberi setiap kolom tipe dan aturan",
+          body: "`CREATE TABLE` membuat tabel baru. Di dalam kurung, setiap kolom punya barisnya sendiri: namanya dulu, lalu tipenya, lalu aturannya.\n\nTipe menentukan apa yang boleh diisi. `INTEGER` untuk bilangan bulat, `TEXT` untuk teks, dan `REAL` untuk ukuran seperti 12.5. Jangan simpan uang di `REAL`, karena sebagian angkanya dibulatkan.\n\n`NOT NULL` artinya setiap baris harus punya nilai di situ. `PRIMARY KEY` dipakai untuk kolom yang menunjuk satu baris, jadi nilai yang sama tidak boleh ada dua kali.\n\nSQLite baru mengecek tipenya kalau kamu menulis `STRICT` di akhir. Kebanyakan database lain selalu mengeceknya.",
         },
         {
-          title: "Tempat untuk ulasan",
+          title: "Buat tabel untuk ulasan",
           prompt:
-            "Pembaca bisa menulis ulasan. Tulis kolom-kolom tabelnya: `id` sebagai penunjuk baris, nama pembacanya di `reader`, jumlah bintangnya di `stars` sebagai angka bulat, dan catatannya di `note`. Cuma catatan yang boleh kosong",
+            "Pembaca bisa menulis ulasan. Tulis kolom-kolom tabelnya: `id` adalah primary key, `reader` adalah nama pembacanya, `stars` adalah bilangan bulat, dan `note` adalah teks. Setiap ulasan harus punya pembaca dan bintang, tapi catatannya boleh kosong",
           outcomes: [
             "Ana, 5 bintang, dengan catatan",
             "Budi, 3 bintang, tanpa catatan",
@@ -109,42 +109,42 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
             "Catatan yang tersimpan",
           ],
           hints: [
-            "Empat kolom dengan koma di antaranya. Setelah nama kolom ada tipenya, lalu aturannya",
-            "Mana yang tidak boleh kosong? id punya aturannya sendiri",
-            "Bintangnya begini: stars INTEGER NOT NULL. Catatannya cuma punya tipe",
+            "Kamu butuh empat kolom dengan koma di antaranya. Setelah setiap nama, tulis tipenya, lalu aturannya",
+            "Kolom mana yang selalu butuh nilai? Dan aturan apa yang dipakai id di contoh tadi?",
+            "Baris untuk bintangnya: stars INTEGER NOT NULL. Catatannya cuma punya tipe, tanpa aturan",
           ],
         },
         {
-          title: "Masukkan sebuah baris",
-          body: "`INSERT INTO` menambah satu baris. Sebutkan kolom yang kamu isi, lalu nilainya dengan urutan yang sama. Yang tidak kamu sebut diisi `DEFAULT` kolomnya. Kalau tidak punya, isinya jadi `NULL`, atau barisnya ditolak kalau itu tidak boleh. SQLite memberi nomor sendiri untuk `INTEGER PRIMARY KEY`, jadi tidak ada yang perlu mencari nomor yang belum terpakai. Postgres dan MySQL juga bisa, tapi kamu memintanya waktu membuat tabel.",
+          title: "INSERT INTO menambah satu baris",
+          body: "`INSERT INTO` menambah satu baris ke tabel. Setelah nama tabelnya, tulis kolom yang kamu isi di dalam kurung. Setelah `VALUES`, tulis nilainya dengan urutan yang sama. Jadi di sini, Dewi masuk ke `reader`, 4 ke `stars`, dan teksnya ke `note`.\n\nKolom yang tidak kamu sebut diisi `DEFAULT`, yaitu nilai yang bisa kamu tentukan di `CREATE TABLE`. Tanpa `DEFAULT` isinya jadi `NULL`, dan kalau itu tidak boleh, barisnya ditolak.\n\nDi sini `id` juga tidak disebut. SQLite memberi sendiri nomor yang belum terpakai untuk `INTEGER PRIMARY KEY`. Postgres dan MySQL juga bisa, tapi kamu harus memintanya waktu membuat tabel.",
         },
         {
-          title: "Citra suka",
+          title: "Tambah ulasan tanpa catatan",
           prompt:
-            "Citra memberi 4 bintang dan tidak menulis catatan. Tambahkan ulasannya, dan biarkan database yang memilih `id`-nya",
-          cases: ["ada yang menulis ulasan tepat sebelum dia"],
+            "Citra memberi 4 bintang, dan tidak menulis catatan. Tambahkan ulasannya, dan biarkan database yang memilih `id`-nya",
+          cases: ["ada yang menambah ulasan tepat sebelum Citra"],
           hints: [
-            "Sebutkan kolom yang ada isinya saja",
-            "Memilih angka 3 sendiri berhasil hari ini. Besok bisa saja sudah dipakai orang lain",
-            "INSERT INTO reviews, lalu dua kolom di dalam kurung, VALUES, dan dua nilainya di dalam kurung",
+            "Kamu cuma perlu menyebut kolom yang nilainya kamu punya",
+            "Kalau kamu sendiri menulis 3 sebagai id, hari ini berhasil. Bagaimana kalau nomor itu sudah dipakai orang lain duluan?",
+            "Tulis INSERT INTO reviews, kedua kolomnya di dalam kurung, VALUES, lalu kedua nilainya di dalam kurung",
           ],
         },
         {
-          title: "Aturanmu sendiri",
+          title: "Harga mana yang ditolak CHECK",
           question:
-            "Dengan `CHECK` kamu menulis aturan sendiri, dan barisnya ditolak kalau hasil aturannya salah. Harga mana yang ditolak kolom ini?",
+            "Dengan `CHECK` kamu menulis aturan sendiri untuk sebuah kolom. Database menolak sebuah baris kalau aturan itu salah untuk baris tersebut. Dari harga 0, -5, dan `NULL`, mana yang ditolak kolom ini?",
           options: [
             "0, -5 dan NULL",
             "Cuma -5",
-            "0 dan -5. NULL diterima",
-            "Tidak ada, CHECK cuma memberi peringatan",
+            "0 dan -5, tapi NULL diterima",
+            "Tidak ada, karena CHECK cuma memberi peringatan",
           ],
-          why: "Apakah nilai yang tidak diketahui lebih dari 0? Jawabannya tidak diketahui, dan `CHECK` cuma menolak yang jelas-jelas salah. Jadi `NULL` lolos. Kalau harganya wajib ada, tambahkan `NOT NULL` juga. Di Postgres dan MySQL sama saja.",
+          why: "0 dan -5 tidak lebih dari 0, jadi aturannya salah dan keduanya ditolak. Untuk `NULL`, jawaban dari `price > 0` adalah tidak diketahui. `CHECK` cuma menolak yang hasilnya salah, jadi `NULL` diterima. Kalau harganya wajib ada, tambahkan `NOT NULL` juga. Di Postgres dan MySQL cara kerjanya sama",
         },
         {
-          title: "Satu sampai lima",
+          title: "Cuma boleh 1 sampai 5 bintang",
           prompt:
-            "Ada yang memberi 11 bintang. Tulis ulang kolom `stars`, supaya selalu ada isinya dan cuma menerima angka bulat dari 1 sampai 5",
+            "Ada yang memberi sebuah buku 11 bintang. Tulis ulang kolom `stars`, supaya setiap ulasan punya bintang, dan yang diterima cuma bilangan bulat dari 1 sampai 5",
           outcomes: [
             "1 bintang",
             "5 bintang",
@@ -156,25 +156,26 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
             "Tanpa bintang",
           ],
           hints: [
-            "Ada dua sisi: tidak terlalu kecil, dan tidak terlalu besar",
-            "CHECK tidak menangkap yang kosong. Itu butuh kata sendiri",
-            "Setelah tipe dan NOT NULL tulis CHECK, dengan kedua perbandingan di dalam kurung dan AND di tengahnya",
+            "Angkanya bisa terlalu kecil atau terlalu besar. Jadi kamu butuh berapa perbandingan?",
+            "CHECK tidak menolak baris tanpa bintang, karena jawabannya tidak diketahui. Aturan mana yang menolaknya?",
+            "Tulis tipenya dan NOT NULL dulu. Lalu tulis CHECK, dengan kedua perbandingan di dalam kurung dan AND di tengahnya",
           ],
         },
       ],
     },
     "foreign-key": {
-      title: "Baris yang harus ada",
-      summary: "Foreign key menolak pesanan yang tidak ada pemiliknya",
+      title: "Menunjuk ke baris yang ada",
+      summary:
+        "Biarkan database menolak pesanan untuk pelanggan yang tidak ada",
       blocks: [
         {
-          title: "Pelanggan 99",
-          body: "Bagaimana kalau sebuah pesanan menyebut pelanggan 99, padahal nomor itu tidak ada? Join membuang pesanan itu, jadi tidak ada yang sadar uangnya kurang. `REFERENCES customers (id)` menjadikan kolomnya foreign key: nomornya harus ada di tabel itu, atau barisnya ditolak. Postgres selalu mengeceknya. SQLite mengeceknya kalau programnya menyalakan fitur ini, seperti yang dilakukan Kelas. MySQL sebelum versi 9 cuma mengeceknya kalau ditulis di baris sendiri.",
+          title: "Foreign key harus cocok dengan baris di tabel lain",
+          body: "Bayangkan ada pesanan untuk pelanggan 99, padahal tidak ada pelanggan dengan nomor itu. Join membuang pesanan ini, jadi uangnya tidak ikut di hasilmu, dan tidak ada error.\n\nForeign key mencegah itu. Kalau kamu menulis `REFERENCES customers (id)` di belakang sebuah kolom, setiap nomor di kolom itu harus sama dengan `id` sebuah baris di `customers`. Kalau tidak, barisnya ditolak. Dengan tabel di bawah, kamu tidak bisa menyimpan alamat untuk pelanggan 99.\n\nPostgres selalu mengecek ini. SQLite baru mengeceknya kalau programnya menyalakan fitur itu, dan Kelas menyalakannya. MySQL sebelum versi 9 cuma mengeceknya kalau aturannya ditulis di baris sendiri.",
         },
         {
-          title: "Selalu ada yang memesan",
+          title: "Cuma terima pesanan dari pelanggan yang ada",
           prompt:
-            "Tabel pesanan dibuat ulang. Tulis kolom `customer_id`: angka bulat yang selalu ada, dan selalu nomor pelanggan yang benar-benar ada",
+            "Tabel pesanan dibuat ulang. Tulis kolom `customer_id`. Isinya bilangan bulat, setiap pesanan harus punya, dan nilainya harus `id` dari pelanggan yang memang ada",
           outcomes: [
             "Pesanan untuk Ana",
             "Satu lagi untuk Ana",
@@ -182,64 +183,64 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
             "Pesanan tanpa pelanggan",
           ],
           hints: [
-            "Kolomnya punya tipe dan dua aturan: tidak pernah kosong, dan menunjuk ke baris yang ada",
-            "Foreign key saja masih menerima NULL, karena NULL tidak menunjuk ke mana-mana",
-            "Nama, tipe, NOT NULL, lalu REFERENCES dengan tabelnya dan kolomnya di dalam kurung",
+            "Kolomnya butuh tipe dan dua aturan: selalu ada nilainya, dan menunjuk ke pelanggan yang ada",
+            "Foreign key saja masih menerima NULL, karena NULL tidak menunjuk ke mana-mana. Jadi kamu butuh satu aturan lagi",
+            "Tulis namanya, tipenya, dan NOT NULL. Lalu tulis REFERENCES, tabelnya, dan kolomnya di dalam kurung",
           ],
         },
         {
-          title: "Ana mau keluar",
+          title: "Menghapus pelanggan yang punya pesanan",
           question:
-            "Ana punya tiga pesanan. `orders.customer_id` adalah foreign key tanpa tambahan apa-apa. Seseorang menjalankan ini. Apa yang terjadi?",
+            "Ana adalah pelanggan 1, dan punya tiga pesanan. `orders.customer_id` adalah foreign key, tanpa tambahan apa-apa di belakangnya. Seseorang menjalankan query ini. Apa yang terjadi?",
           options: [
-            "Ana hilang, dan pesanannya tidak menunjuk ke siapa-siapa",
-            "Ditolak, karena masih ada pesanan yang membutuhkannya",
-            "Ana dan ketiga pesanannya hilang",
-            "Ana hilang, dan pelanggan di pesanannya jadi NULL",
+            "Ana terhapus, dan pesanannya berisi nomor orang yang tidak ada",
+            "Query-nya ditolak, karena ada pesanan yang menunjuk ke Ana",
+            "Ana terhapus, dan ketiga pesanannya ikut terhapus",
+            "Ana terhapus, dan pelanggan di pesanannya jadi NULL",
           ],
-          why: "Aturannya berlaku dari dua arah. Pesanan tidak boleh menunjuk ke orang yang tidak ada, jadi orang yang ditunjuk juga tidak bisa dibuang. Jawaban lainnya juga mungkin, tapi cuma kalau kamu memintanya. Itu langkah berikutnya.",
+          why: "Foreign key bilang setiap pesanan menunjuk ke pelanggan yang ada. Tanpa Ana, itu tidak berlaku lagi untuk ketiga pesanannya, jadi database menolak penghapusannya. Pesanannya juga bisa ikut terhapus, atau diisi `NULL`, tapi cuma kalau kamu memintanya. Caranya ada di langkah berikutnya",
         },
         {
-          title: "Apa yang ikut hilang",
-          body: "Kadang kamu tidak mau ditolak. Kalau sebuah pesanan dihapus, isi pesanannya tidak berarti lagi, jadi boleh ikut hilang. Itu `ON DELETE CASCADE`: semua yang menunjuk ke baris itu ikut terhapus. `ON DELETE SET NULL` menyimpan barisnya dan mengosongkan kolomnya. Hati-hati dengan `CASCADE`: satu `DELETE` bisa ikut menghapus banyak sekali baris, tanpa bertanya dulu.",
+          title: "ON DELETE menentukan nasib baris yang lain",
+          body: "Menolak penghapusan tidak selalu yang kamu mau. Setelah `REFERENCES` kamu bisa menulis apa yang harus terjadi dengan baris yang menunjuk ke baris yang dihapus.\n\n`ON DELETE CASCADE` ikut menghapus baris-baris itu. Di kode ini, setiap foto milik sebuah ulasan. Tanpa ulasannya, foto itu tidak ada gunanya, jadi ikut dihapus.\n\n`ON DELETE SET NULL` tetap menyimpan baris-baris itu, tapi kolomnya diisi `NULL`, jadi tidak menunjuk ke mana-mana lagi.\n\nHati-hati dengan `CASCADE`. Kalau ada baris lain yang menunjuk ke foto itu dengan cara yang sama, baris itu juga ikut terhapus. Jadi satu `DELETE` bisa menghapus banyak baris, dan database tidak bertanya dulu.",
         },
         {
-          title: "Kalau sudah tidak ada",
+          title: "Pilih apa yang terjadi saat menghapus",
           question:
-            "Di setiap kasus, yang pertama dihapus. Yang kedua sebaiknya diapakan?",
-          groups: ["Tolak", "Ikut hilang", "Kosongkan"],
+            "Di setiap kasus ini, seseorang menghapus yang pertama. Apa yang sebaiknya dilakukan database dengan yang kedua?",
+          groups: ["Tolak", "Hapus dua-duanya", "Isi NULL"],
           items: [
             {
               text: "Sebuah postingan, dan like di postingan itu",
-              why: "Like tanpa postingan tidak ada artinya, dan tidak akan ada yang mencarinya",
+              why: "Like itu tentang sebuah postingan. Tanpa postingannya, like itu tidak ada artinya",
             },
             {
               text: "Seorang pelanggan, dan faktur yang sudah dia bayar",
-              why: "Kantor pajak bisa memintanya bertahun-tahun kemudian, dan di situ harus ada siapa yang membayar",
+              why: "Kantor pajak bisa meminta faktur ini bertahun-tahun kemudian, dan di situ harus terlihat siapa yang membayar",
             },
             {
-              text: "Sebuah rak, dan buku yang tadinya ada di situ",
-              why: "Bukunya masih ada. Cuma sekarang belum punya tempat",
+              text: "Sebuah rak, dan buku yang ada di rak itu",
+              why: "Toko masih punya bukunya. Cuma untuk sekarang belum ada raknya",
             },
             {
               text: "Sebuah keranjang belanja, dan barang di dalamnya",
-              why: "Isinya cuma ada sebagai bagian dari keranjang itu, dan belum ada yang dibeli",
+              why: "Barang itu cuma ada di situ sebagai bagian dari keranjangnya, dan belum ada yang membelinya",
             },
             {
               text: "Sebuah rekening bank, dan pembayaran yang keluar dari situ",
-              why: "Uang yang berpindah harus bisa dijelaskan. Kalau catatannya hilang, tidak ada yang bisa menjelaskannya",
+              why: "Bank harus bisa menunjukkan uangnya pergi ke mana, jadi pembayaran ini selalu butuh rekeningnya",
             },
             {
-              text: "Orang yang berhenti kerja, dan pekerjaan yang masih menunggu atas namanya",
-              why: "Pekerjaannya tetap harus selesai, oleh orang yang belum ditentukan",
+              text: "Karyawan yang berhenti kerja, dan tugas yang belum selesai atas namanya",
+              why: "Tugasnya tetap harus dikerjakan, tapi belum diketahui siapa yang akan mengerjakannya",
             },
           ],
-          hint: "Apakah yang kedua masih berarti tanpa yang pertama? Dan apakah ada yang akan mencarinya?",
+          hint: "Apakah yang kedua masih dibutuhkan tanpa yang pertama? Kalau ya, apakah harus tetap terlihat itu milik siapa?",
         },
         {
-          title: "Isi sebuah pesanan",
+          title: "Buat tabel untuk isi pesanan",
           prompt:
-            "Pesanan punya isi: buku yang mana, dan berapa. Tulis dua kolom yang menunjuk ke tabel lain, `order_id` dan `book_id`. Keduanya tidak pernah kosong. Kalau pesanannya dihapus, isinya ikut hilang, tapi buku yang pernah terjual tidak bisa dihapus",
+            "Sebuah pesanan punya isi, dan setiap baris isi menyebut buku mana yang terjual dan berapa. Tulis dua kolom yang menunjuk ke tabel lain, `order_id` dan `book_id`. Keduanya harus selalu punya nilai. Kalau sebuah pesanan dihapus, isinya ikut terhapus. Tapi buku yang ada di sebuah isi pesanan tidak bisa dihapus",
           outcomes: [
             "Pesanan 1 berisi dua baris",
             "Pesanan 2 berisi satu",
@@ -252,64 +253,64 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
             "Isi yang tersisa",
           ],
           hints: [
-            "Dua kolom dengan awal yang sama: angka bulat, tidak pernah kosong, menunjuk ke tabel lain",
-            "Cuma satu yang dapat tambahan. Yang mana yang boleh menyeret isinya?",
-            "ON DELETE CASCADE ditulis setelah REFERENCES orders (id). Di buku tidak ada, jadi menghapusnya ditolak",
+            "Awal kedua kolom itu sama: bilangan bulat yang selalu ada dan menunjuk ke tabel lain",
+            "Cuma satu yang butuh tambahan. Untuk yang mana isi pesanannya harus ikut terhapus?",
+            "Tulis ON DELETE CASCADE setelah REFERENCES orders (id). Tanpa itu, penghapusan ditolak, dan memang itu yang kamu mau untuk buku",
           ],
         },
       ],
     },
     unique: {
-      title: "Cuma sekali",
-      summary: "UNIQUE membuat database menolak yang kedua",
+      title: "Memastikan sebuah nilai cuma ada satu",
+      summary: "Biarkan database menolak baris kedua dengan nilai yang sama",
       blocks: [
         {
-          title: "Lihat dulu, baru tulis",
-          body: "Dua orang mau username `luna`. Aplikasinya mengecek apakah masih kosong, baru menuliskannya. Di antara dua langkah itu, sebentar saja, belum ada yang tertulis. Kalau orang satunya mengecek tepat saat itu, buat dia juga masih kosong. Mengecek lebih teliti di aplikasi tidak menutup celah itu. Database melihat semua baris yang masuk, jadi database bisa menutupnya: dengan `UNIQUE`, `luna` pertama diterima dan yang kedua ditolak.",
+          title: "Mengecek dulu baru menyimpan menyisakan celah",
+          body: "Dua orang mau username `luna`. Aplikasinya mengecek dulu apakah nama itu masih kosong, lalu menyimpannya. Di antara dua langkah itu, namanya belum ada di tabel. Kalau orang satunya mengecek tepat saat itu, buat dia namanya juga kelihatan kosong, dan akhirnya ada dua akun bernama `luna`. Ini namanya race condition.\n\nPengecekan yang lebih teliti di aplikasi tidak menyelesaikannya, karena selalu ada jeda antara mengecek dan menyimpan.\n\nDatabase bisa, karena semua baris baru harus lewat situ. Dengan `UNIQUE` di belakang sebuah kolom, `luna` pertama diterima dan yang kedua ditolak. Di kode di bawah, tidak mungkin ada dua kupon dengan `code` yang sama.",
         },
         {
-          title: "Lolos semua tes",
+          title: "Situs yang ramai tanpa UNIQUE",
           question:
-            "Sebuah aplikasi tanpa `UNIQUE` mengecek dengan `SELECT` sebelum setiap `INSERT`. Waktu dites oleh tim, nama yang sama tidak pernah muncul dua kali. Lalu website-nya ramai. Apa yang terjadi?",
+            "Sebuah aplikasi tidak punya `UNIQUE` untuk namanya. Aplikasi itu menjalankan `SELECT` untuk mengecek nama, dan tepat setelahnya `INSERT`. Waktu dites oleh tim, nama yang sama tidak pernah muncul dua kali. Sekarang situsnya ramai. Apa yang terjadi?",
           options: [
             "Sesekali dua orang dapat nama yang sama, dan tidak ada yang melihat error",
-            "`INSERT` kedua menunggu yang pertama selesai, jadi tetap aman",
-            "Database menemukan dua baris yang sama, lalu menggabungkannya",
-            "Tidak ada, selama pengecekannya tepat sebelum `INSERT`",
+            "`INSERT` kedua menunggu yang pertama selesai, jadi semua nama tetap berbeda",
+            "Database menemukan dua baris dengan nama yang sama, lalu menggabungkannya",
+            "Tidak ada masalah, karena pengecekannya jalan tepat sebelum `INSERT`",
           ],
-          why: "Kalau yang mengetes cuma satu orang, kliknya satu per satu, jadi celahnya tidak pernah kelihatan. Kalau orangnya banyak, dua pengecekan bisa jalan sebelum salah satu barisnya ada. Dua-duanya bilang masih kosong. Dan dua baris dengan nama yang sama bukan error untuk tabel yang tidak punya aturan.",
+          why: "Orang yang mengetes melakukan satu hal setiap kali, jadi tidak pernah ada pengecekan lain di celah itu. Kalau orangnya banyak sekaligus, dua pengecekan bisa jalan sebelum salah satu namanya tersimpan, dan dua-duanya bilang namanya kosong. Lalu kedua baris itu tersimpan. Tabelnya tidak punya aturan yang melarang itu, jadi error juga tidak ada",
         },
         {
-          title: "Satu untuk setiap nama",
+          title: "Beri setiap akun username sendiri",
           prompt:
-            "Tulis kolom `username`: teks, tidak pernah kosong, dan tidak boleh ada yang sama dengan milik orang lain",
+            "Tulis kolom `username`. Isinya teks, setiap akun harus punya, dan tidak boleh ada dua akun dengan username yang sama",
           outcomes: ["luna", "luna lagi", "luna2", "Tanpa nama", "Jumlah akun"],
           hints: [
-            "Satu kolom dengan satu tipe dan dua aturan",
-            "UNIQUE saja masih menerima baris tanpa nama",
-            "Aturannya ditulis setelah tipe, dipisah spasi. Urutannya bebas",
+            "Kamu butuh satu kolom, dengan satu tipe dan dua aturan",
+            "Kalau cuma UNIQUE, akun tanpa username masih diterima",
+            "Tulis kedua aturannya setelah tipe, dipisah spasi. Mana yang duluan tidak berpengaruh",
           ],
         },
         {
-          title: "Dua kolom sekaligus",
-          body: "Kadang satu kolom boleh berulang, yang tidak boleh itu pasangannya. Seorang pelanggan menulis banyak ulasan, dan sebuah buku dapat banyak ulasan, tapi satu pelanggan cuma boleh satu ulasan per buku. Aturannya ditulis di baris sendiri setelah kolom-kolomnya, dengan kedua nama di dalamnya. `NULL` sering bikin kaget di sini: dua baris tanpa email tidak dianggap sama, karena dua nilai yang tidak diketahui tidak bisa dianggap sama.",
+          title: "UNIQUE bisa berlaku untuk dua kolom sekaligus",
+          body: "Kadang sebuah nilai boleh ada lebih dari sekali, tapi pasangan nilainya tidak. Seorang pelanggan boleh mengulas banyak buku, dan sebuah buku boleh punya banyak ulasan. Tapi satu pelanggan cuma boleh mengulas buku yang sama satu kali.\n\nAturannya ditulis di baris sendiri di bawah kolom-kolomnya, dengan kedua nama di dalamnya: `UNIQUE (customer_id, book_id)`. Pelanggan 1 dengan buku 1 dan pelanggan 1 dengan buku 2 sama-sama boleh. Baris kedua dengan pelanggan 1 dan buku 1 ditolak.\n\n`NULL` adalah pengecualian. Di kebanyakan database, kolom `UNIQUE` boleh punya banyak baris berisi `NULL`, karena database tidak bisa bilang bahwa dua nilai yang tidak diketahui itu sama.",
         },
         {
-          title: "Huruf kecil",
+          title: "Nama yang sama dengan huruf besar",
           question:
-            "`username` itu `UNIQUE`, dan `luna` sudah dipakai. Seseorang mendaftar sebagai `Luna`. Apa yang terjadi di SQLite dan Postgres?",
+            "Kolom `username` itu `UNIQUE`, dan sudah ada akun `luna`. Sekarang seseorang mendaftar sebagai `Luna`. Apa yang terjadi di SQLite dan di Postgres?",
           options: [
             "Ditolak, karena namanya sama",
             "Database mengubahnya jadi `luna`, lalu menolaknya",
             "Diterima, tapi login sebagai `luna` menemukan dua-duanya",
-            "Diterima. Buat mereka itu dua teks yang berbeda",
+            "Diterima, karena itu dua teks yang berbeda",
           ],
-          why: "`UNIQUE` membandingkan seperti `=`, dan di sana huruf besar berpengaruh. MySQL tidak membedakan huruf besar kecuali kamu memintanya, jadi dia akan menolak. Kalau `Luna` dan `luna` seharusnya satu orang, simpan semua nama dalam huruf kecil sebelum dimasukkan. MySQL juga minta panjang maksimal untuk teks yang `UNIQUE`, misalnya `VARCHAR(50)`.",
+          why: "`UNIQUE` membandingkan teks dengan cara yang sama seperti `=`, dan di kedua database ini `Luna` tidak sama dengan `luna`. MySQL biasanya mengabaikan perbedaan itu, jadi nama ini akan ditolak di sana. Kalau keduanya seharusnya orang yang sama, simpan semua nama dengan huruf kecil. Di MySQL, kolom teks dengan `UNIQUE` juga butuh panjang maksimal, misalnya `VARCHAR(50)`",
         },
         {
-          title: "Daftar keinginan",
+          title: "Buat daftar keinginan tanpa duplikat",
           prompt:
-            "Pelanggan bisa menaruh buku di daftar keinginan. Kedua kolomnya sudah ada. Tambahkan aturan supaya satu pelanggan tidak bisa menaruh buku yang sama dua kali",
+            "Pelanggan bisa menaruh buku di daftar keinginan, dan setiap baris adalah satu buku yang diinginkan satu pelanggan. Kolom-kolomnya sudah ada. Tambahkan aturan supaya seorang pelanggan tidak bisa menaruh buku yang sama dua kali",
           outcomes: [
             "Ana mau Emma",
             "Ana mau Dracula",
@@ -318,37 +319,37 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
             "Jumlah keinginan",
           ],
           hints: [
-            "Ana boleh muncul berkali-kali, Emma juga. Apa yang cuma boleh ada sekali?",
-            "Dua aturan, satu per kolom, akan menolak Budi atau Dracula juga",
-            "Satu baris: UNIQUE, dan kedua kolom di dalam kurung yang sama",
+            "Ana boleh punya banyak buku di daftarnya, dan banyak pelanggan boleh menginginkan Emma. Jadi apa yang cuma boleh ada satu kali di tabel?",
+            "Dengan satu aturan per kolom, Ana cuma bisa menginginkan satu buku, dan cuma satu pelanggan yang bisa menginginkan Emma",
+            "Tulis satu baris: UNIQUE, dengan kedua kolom di dalam kurung yang sama",
           ],
         },
       ],
     },
     between: {
-      title: "Tabel di tengah",
-      summary: "Pasangan antara dua tabel dicatat di tabel sendiri",
+      title: "Menghubungkan dua tabel dengan tabel ketiga",
+      summary: "Simpan buku mana yang ada di pesanan mana",
       blocks: [
         {
-          title: "Tiga buku di satu pesanan",
-          body: "Satu pesanan bisa berisi banyak buku, dan satu buku bisa ada di banyak pesanan. Di mana mencatatnya? Kolom seperti `book_1` dan `book_2` tidak cukup begitu ada buku ketiga. Daftar seperti `'1, 2'` di dalam satu sel tidak bisa dicek. Jadi pasangannya dapat tabel sendiri: satu baris untuk setiap buku di sebuah pesanan. Primary key-nya gabungan dua kolom itu, `PRIMARY KEY (order_id, book_id)`.",
+          title: "Setiap buku di sebuah pesanan punya baris sendiri",
+          body: "Satu pesanan bisa berisi banyak buku, dan satu buku bisa ada di banyak pesanan. Hubungan seperti ini disebut many-to-many. Jadi di mana kamu menyimpan buku apa saja yang ada di sebuah pesanan?\n\nDengan kolom seperti `book_1` dan `book_2` di `orders`, tidak ada tempat untuk buku ketiga. Daftar di dalam satu sel, misalnya `'1, 2'`, juga bikin masalah, dan soal berikutnya membahas itu.\n\nYang berhasil adalah tabel ketiga. Setiap baris di `order_items` bilang bahwa satu buku ada di satu pesanan, dan `quantity` adalah jumlah eksemplarnya. Primary key-nya gabungan kedua kolom itu: `PRIMARY KEY (order_id, book_id)`. Jadi buku yang sama tidak bisa ada di dua baris untuk pesanan yang sama.",
         },
         {
-          title: "Muat di satu sel",
+          title: "Daftar buku di dalam satu sel",
           question:
-            "Rekan kerjamu mau kolom `orders.book_ids`, berisi teks seperti `'1, 2'`, karena hemat satu tabel. Apa yang pertama kali jadi masalah?",
+            "Rekan kerjamu mau kolom `orders.book_ids` dengan teks seperti `'1, 2'`, karena jadi tidak butuh tabel lagi. Masalah apa yang pertama kali muncul?",
           options: [
             "Satu sel cuma bisa berisi satu angka, jadi buku kedua hilang",
             "Bisa jalan, tapi pesanan dengan banyak buku jadi lambat dibuka",
-            "Angkanya diurutkan, jadi kamu tidak tahu lagi buku mana yang duluan",
-            "Tidak ada yang mengecek apakah bukunya ada, dan kamu tidak bisa memakainya untuk join",
+            "Database mengurutkan angkanya, jadi kamu tidak tahu buku mana yang duluan",
+            "Tidak ada yang mengecek apakah buku itu ada, dan kamu tidak bisa memakainya untuk join",
           ],
-          why: "Buat database itu cuma teks. Tidak bisa jadi foreign key, dan mencari buku 1 berarti mencari di dalam setiap teks, padahal angka 1 juga ada di dalam 12. Satu nilai per sel itulah yang membuat semua yang lain bisa bekerja.",
+          why: "Buat database, `'1, 2'` cuma sebuah teks, bukan dua angka. Jadi tidak bisa jadi foreign key, dan `ON` tidak bisa membandingkannya dengan `id` sebuah buku. Untuk mencari buku 1, kamu harus mencari di dalam setiap teks, padahal di angka 12 juga ada 1. Makanya setiap sel sebaiknya berisi satu nilai",
         },
         {
-          title: "Buku dan genre",
+          title: "Hubungkan buku dan genre",
           prompt:
-            "Satu buku bisa punya lebih dari satu genre, dan satu genre punya banyak buku. Tulis tabel di tengahnya: `book_id` dan `genre_id`, masing-masing menunjuk ke baris yang ada. Gabungan keduanya jadi primary key, supaya sebuah buku tidak bisa dapat genre yang sama dua kali",
+            "Satu buku bisa punya lebih dari satu genre, dan satu genre bisa punya banyak buku. Tulis tabel yang menghubungkannya, dengan kolom `book_id` dan `genre_id`. Keduanya harus menunjuk ke baris yang ada. Gabungan keduanya jadi primary key, supaya sebuah buku tidak bisa mendapat genre yang sama dua kali",
           outcomes: [
             "Emma itu romance",
             "Emma itu classic",
@@ -359,307 +360,310 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
             "Genre tanpa buku",
           ],
           hints: [
-            "Dua kolom yang menunjuk ke tabel lain, seperti di pelajaran tentang foreign key. Lalu satu baris untuk primary key-nya",
-            "Emma boleh muncul berkali-kali dan genre Classic juga, jadi salah satu kolom saja tidak bisa jadi primary key",
-            "Setelah kedua kolom beserta REFERENCES-nya, tulis PRIMARY KEY dengan kedua nama di kurung yang sama",
+            "Kamu butuh dua kolom yang menunjuk ke tabel lain, seperti di pelajaran tentang foreign key, dan satu baris untuk primary key-nya",
+            "Emma bisa punya banyak genre, dan Classic bisa punya banyak buku. Jadi salah satu kolom saja tidak bisa jadi primary key",
+            "Tulis kedua kolomnya beserta REFERENCES. Di bawahnya, tulis PRIMARY KEY dengan kedua nama di dalam kurung yang sama",
           ],
         },
         {
-          title: "Yang paling laku",
+          title: "Hitung berapa eksemplar yang terjual",
           prompt:
-            "Tampilkan judul setiap buku yang pernah terjual, dan berapa eksemplar. Orang bisa membeli dua buku yang sama di satu pesanan, dan dua buku yang berbeda bisa punya judul yang sama",
+            "Tampilkan judul setiap buku yang pernah terjual, dan berapa eksemplar. Satu baris isi pesanan bisa untuk lebih dari satu eksemplar, dan dua buku yang berbeda bisa punya judul yang sama",
           cases: [
-            "sebuah sekolah membeli tiga puluh, dan ada buku lain yang judulnya Emma",
+            "sebuah sekolah membeli 30 eksemplar satu buku, dan ada buku lain yang berjudul Emma",
           ],
           hints: [
-            "Satu tumpukan per buku. Apa yang mau kamu tahu tentang tumpukannya?",
-            "Kalau cuma menghitung baris, dua eksemplar di satu pesanan dihitung satu",
-            "SUM dari quantity, dan GROUP BY id dan judulnya",
+            "Kamu butuh satu kelompok untuk setiap buku. Apa yang mau kamu tahu tentang semua baris di kelompok itu?",
+            "Pesanan 3 punya satu baris berisi 2 eksemplar. Kalau barisnya yang dihitung, hasilnya cuma 1",
+            "Ambil SUM dari quantity, dan pakai GROUP BY dengan id dan judul bukunya",
           ],
         },
         {
-          title: "Siapa yang membaca Dracula",
+          title: "Cari semua yang membeli Dracula",
           prompt:
-            "Penulis Dracula versi baru mampir ke toko. Tampilkan nama semua pelanggan yang pernah membeli Dracula, buku nomor 2, masing-masing sekali. Dua pelanggan bisa punya nama yang sama, dan kalau begitu dua-duanya harus muncul",
+            "Penulis Dracula versi baru mampir ke toko, dan toko mau mengundang para pembacanya. Tampilkan nama setiap pelanggan yang pernah membeli Dracula, buku nomor 2, satu kali per pelanggan. Kalau ada dua pelanggan dengan nama yang sama, keduanya harus ada di daftar",
           cases: [
-            "ada Ana lain yang membelinya, dan Citra membelinya dua kali",
+            "pelanggan lain yang bernama Ana membelinya, dan Citra membelinya dua kali",
           ],
           hints: [
-            "Ikuti nomornya dengan jarimu: dari pelanggan ke pesanannya, dan dari pesanan ke isinya",
-            "Itu dua join. Setelahnya, orang yang membeli dua kali muncul dua kali",
-            "Satu baris per pelanggan: GROUP BY id dan namanya. DISTINCT pada nama saja akan membuang Ana yang kedua",
+            "Ikuti nomornya: pelanggan punya pesanan, dan pesanan punya isi. Tabel mana yang harus di-join?",
+            "Itu butuh dua join. Setelahnya, orang yang membeli buku itu dua kali punya dua baris",
+            "Kamu mau satu baris untuk setiap pelanggan, jadi pakai GROUP BY dengan id dan nama. DISTINCT untuk nama saja akan membuang Ana yang kedua",
           ],
         },
       ],
     },
     copy: {
-      title: "Sengaja disalin",
-      summary: "Harga sekarang dan harga waktu itu adalah dua fakta",
+      title: "Menyimpan harga yang dibayar",
+      summary:
+        "Lihat kapan salinan sebuah angka itu benar, dan kapan itu berisiko",
       blocks: [
         {
-          title: "Harga bulan lalu",
-          body: "Emma sekarang harganya 8. Bulan Maret ada yang membayar 6. Lihat `order_items`: di situ juga ada `price`. Bukankah itu ditulis dua kali? Tidak. Harga di `books` artinya harganya sekarang, dan yang di isi pesanan artinya yang dibayar waktu itu. Kalau struk memakai `books`, semua struk lama ikut berubah begitu harganya diganti. Harga satu baris itu `quantity * price`, karena `*` artinya kali.",
+          title: "Harga sekarang dan harga yang dibayar itu dua fakta",
+          body: "Hari ini harga Emma 8, tapi bulan Maret ada yang membayar 6. Di `books` ada `price`, dan di `order_items` juga ada. Kelihatannya itu fakta yang sama di dua tempat, padahal artinya berbeda. Yang di `books` adalah harga bukunya sekarang. Yang di `order_items` adalah harga yang dibayar pelanggan waktu memesan.\n\nKalau struk memakai harga dari `books`, semua struk lama ikut berubah setiap kali harga sebuah buku diganti.\n\nDengan `*` kamu mengalikan dua kolom, jadi `quantity * price` adalah harga satu baris isi pesanan. Baris di pesanan 3 berisi 2 eksemplar seharga 12, jadi 2 × 12 = 24.",
         },
         {
-          title: "Yang mereka bayar",
+          title: "Hitung harga setiap pesanan",
           prompt:
-            "Tampilkan setiap `order_id`, dan total harga pesanan itu waktu dibuat. Satu baris bisa berisi lebih dari satu eksemplar",
+            "Untuk setiap `order_id`, tampilkan total harga pesanan itu waktu dibuat. Satu baris isi pesanan bisa untuk lebih dari satu eksemplar",
           cases: ["semua buku naik harga, dan ada pesanan baru"],
           hints: [
-            "Semua yang kamu butuhkan ada di satu tabel. Dari dua harga itu, mana yang mereka bayar?",
-            "Hitung satu baris dulu: berapa kali berapa. Lalu jumlahkan baris-baris satu pesanan",
-            "SUM boleh berisi hitungan: quantity * price. Lalu GROUP BY pesanannya",
+            "Semua yang kamu butuhkan ada di satu tabel. Harga mana yang dibayar pelanggan, yang di books atau yang di order_items?",
+            "Pikirkan dulu satu baris: dua kolom mana yang dikalikan? Lalu jumlahkan semua baris dari satu pesanan",
+            "Kamu bisa menulis quantity * price di dalam kurung SUM. Lalu pakai GROUP BY dengan pesanannya",
           ],
         },
         {
-          title: "Salin atau cari",
+          title: "Pilih apa yang disimpan di faktur lama",
           question:
-            "Semua ini dibutuhkan di sebuah faktur lama. Apakah fakturnya punya salinan sendiri, atau mencarinya waktu dibuka?",
-          groups: ["Salinan sendiri", "Cari saat dibuka"],
+            "Seseorang membuka faktur lama, dan semua ini ada di situ. Mana yang harus disimpan sendiri oleh fakturnya, dan mana yang bisa dicari waktu dibuka?",
+          groups: ["Simpan salinan", "Cari saat dibuka"],
           items: [
             {
-              text: "Alamat penagihannya",
-              why: "Tahun depan dia bisa pindah, dan kertasnya tetap harus menyebut tempat tinggalnya waktu itu",
+              text: "Alamat tujuan faktur itu dikirim",
+              why: "Tahun depan pelanggannya bisa pindah, tapi faktur ini tetap harus menunjukkan alamat waktu itu",
             },
             {
-              text: "Nomor telepon untuk bertanya tentang fakturnya",
-              why: "Nomor lama tidak membantu siapa-siapa. Yang kamu mau nomor yang aktif hari ini",
+              text: "Nomor telepon toko untuk bertanya",
+              why: "Pelanggan mau menelepon hari ini, jadi yang dibutuhkan nomor yang aktif hari ini",
             },
             {
-              text: "Tarif pajaknya",
-              why: "Tarif tahun depan tidak ada hubungannya dengan yang dibayar tahun ini",
+              text: "Tarif pajak yang dipakai",
+              why: "Kalau tarifnya berubah tahun depan, pajak yang dibayar tahun ini tetap sama",
             },
             {
-              text: "Logo toko di bagian atas halaman di layar",
-              why: "Ini cuma soal tampilan. Yang terbaru tidak masalah, juga untuk yang lama",
+              text: "Logo toko di bagian atas halaman",
+              why: "Logo cuma soal tampilan halamannya. Yang terbaru tidak masalah, juga untuk faktur lama",
             },
             {
-              text: "Diskon yang didapat seseorang di kasir",
-              why: "Itu diberikan sekali, untuk penjualan ini. Tidak tercatat di tempat lain",
+              text: "Diskon yang didapat pelanggan di kasir",
+              why: "Diskon ini cuma diberikan untuk penjualan ini, dan tidak tercatat di tempat lain",
             },
           ],
           hint: "Kalau ini berubah besok, apakah faktur lamanya harus ikut berubah?",
         },
         {
-          title: "Salinan supaya cepat",
-          body: "Ada alasan lain untuk menyalin: kecepatan. Halaman depan menampilkan berapa kali setiap buku terjual, dan menjumlahkannya dari semua baris jadi lambat kalau ada jutaan. Jadi seseorang menambah `books.sold` dan menaikkannya di setiap penjualan.\n\nSekarang fakta yang sama ada dua, dan satu `UPDATE` yang terlupa membuat keduanya tidak cocok. Jadi mulailah dengan satu tempat untuk setiap fakta, dan baru tambah salinan kalau kamu sudah mengukur bahwa itu perlu.",
+          title: "Total yang disimpan itu cepat tapi bisa salah",
+          body: "Ada satu alasan lagi untuk menyimpan sesuatu dua kali: kecepatan. Misalnya halaman depan toko menampilkan berapa eksemplar setiap buku yang terjual. Dengan jutaan baris isi pesanan, menjumlahkannya itu lambat. Jadi seseorang menambah kolom `sold` di `books`, dan menaikkannya di setiap penjualan. Sekarang halamannya cukup membaca satu angka untuk setiap buku.\n\nTapi kali ini memang fakta yang sama di dua tempat. Kalau di satu penjualan `sold` lupa diubah, angkanya salah, dan tidak ada error.\n\nJadi mulailah dengan satu tempat untuk setiap fakta. Baru tambah salinan kalau kamu sudah mengukur bahwa halamannya terlalu lambat tanpa itu.",
         },
         {
-          title: "Cari yang sudah melenceng",
+          title: "Cari buku yang totalnya salah",
           prompt:
-            "Periksa salinan itu. Tampilkan judul setiap buku yang `sold`-nya tidak sama dengan jumlah eksemplar di isi pesanan, dengan `sold` dan jumlah yang sebenarnya di sebelahnya. Cukup lihat buku yang pernah terjual",
-          cases: ["ada buku lain yang tidak cocok"],
+            "Periksa kolom `sold`. Cari setiap buku yang isinya tidak sama dengan jumlah eksemplar di isi pesanan. Tampilkan judulnya, `sold`, dan jumlah eksemplar yang sebenarnya. Cukup lihat buku yang pernah terjual",
+          cases: ["buku lain juga punya angka yang salah"],
           hints: [
-            "Dapatkan dulu jumlah yang sebenarnya per buku, di sebelah angka yang ada di tabel",
-            "Membandingkan dengan sebuah jumlah baru bisa setelah tumpukannya jadi",
-            "GROUP BY id, judul dan sold. HAVING membandingkan sold dengan SUM-nya, pakai <>",
+            "Dapatkan dulu jumlah eksemplar yang sebenarnya untuk setiap buku, lalu taruh di sebelah angka di sold",
+            "Kamu baru bisa membandingkan dengan sebuah jumlah setelah kelompoknya dibuat. Kata mana yang mengecek satu kelompok utuh?",
+            "Pakai GROUP BY dengan id, judul, dan sold. Di HAVING, bandingkan sold dengan SUM dari quantity, pakai <>",
           ],
         },
         {
-          title: "Semua harus dipecah",
+          title: "Pertahankan harga di isi pesanan",
           question:
-            "Rekan kerjamu membaca bahwa setiap fakta harus ada di satu tempat. Dia mau menghapus `order_items.price`, karena harganya sudah ada di `books`. Jelaskan apa yang akan rusak, dan kenapa dua harga itu bukan fakta yang sama. Kapan salinan kedua dari fakta yang sama boleh ada, dan apa biayanya?",
+            "Seorang rekan kerja membaca bahwa setiap fakta sebaiknya disimpan di satu tempat. Jadi dia mau menghapus `order_items.price`, karena di `books` sudah ada harga. Jelaskan apa yang akan salah, dan kenapa kedua harga itu bukan fakta yang sama. Kapan fakta yang sama boleh disimpan dua kali, dan apa biayanya?",
           sample:
-            "Kalau kolom itu dihapus, semua pesanan lama memakai harga hari ini. Bulan Maret Emma harganya 6 dan sekarang 8, jadi struk bulan Maret tiba-tiba bilang 8, dan kita tidak akan pernah tahu berapa yang sebenarnya dibayar. Kedua kolom itu mirip tapi artinya beda: yang satu harga bukunya sekarang, yang satu lagi yang dibayar waktu itu. Salinan sungguhan, misalnya penghitung berapa yang terjual, boleh saja kalau menjumlahkannya terlalu lambat dan kita sudah mengukurnya. Tapi setiap penjualan jadi harus mengubah dua tempat, dan kalau salah satunya terlupa, keduanya tidak cocok dan kita butuh pengecekan.",
+            "Kalau kolom itu dihapus, semua pesanan lama memakai harga hari ini. Bulan Maret ada yang membayar 6 untuk Emma, dan sekarang harganya 8. Jadi struk bulan Maret tiba-tiba menulis 8, dan kita tidak bisa tahu lagi berapa yang sebenarnya dibayar. Kedua harga itu fakta yang berbeda: yang satu harga bukunya sekarang, yang lain harga yang dibayar pelanggan waktu itu. Fakta yang sama boleh disimpan dua kali kalau itu membuat halaman lebih cepat, misalnya kolom berisi jumlah eksemplar yang terjual. Tapi kita harus mengukur dulu bahwa menjumlahkannya memang terlalu lambat. Setelah itu, setiap penjualan harus mengubah dua tempat. Kalau salah satunya terlupa, angkanya tidak cocok lagi, jadi kita juga butuh query yang mengeceknya.",
         },
       ],
     },
     "left-join": {
-      title: "Simpan yang tanpa pasangan",
-      summary: "LEFT JOIN menyimpan baris yang tidak punya pasangan",
+      title: "Menyimpan baris yang tidak punya pasangan",
+      summary: "Dapatkan semua pelanggan, juga yang belum pernah memesan",
       blocks: [
         {
-          title: "Tidak ada yang ditinggal",
-          body: "`JOIN` membuang semua yang tidak punya pasangan, seperti Dewi dan Eko yang belum pernah memesan. `LEFT JOIN` menyimpan semua baris dari tabel pertama, yang di kiri. Kalau tidak ada yang bisa disandingkan, kolom lainnya jadi `NULL`. Jadi di sini tabel yang disebut duluan memang berpengaruh.",
+          title: "LEFT JOIN menyimpan semua baris tabel pertama",
+          body: "`JOIN` biasa membuang baris yang tidak punya pasangan. Dewi dan Eko belum pernah memesan, jadi mereka tidak ada di hasilnya. Tapi kadang kamu butuh semuanya, misalnya untuk daftar semua pelanggan.\n\n`LEFT JOIN` menyimpan semua baris dari tabel pertama, yaitu yang ditulis setelah `FROM`. Tabel itu disebut juga tabel kiri. Kalau sebuah baris tidak punya pasangan di tabel kedua, baris itu tetap ada di hasilnya, dengan `NULL` di semua kolom dari tabel kedua.\n\nDi query di bawah, `customers` adalah tabel kiri. Ana, Budi, dan Citra mendapat satu baris untuk setiap pesanan mereka. Dewi dan Eko masing-masing mendapat satu baris, dengan `NULL` sebagai `order_id`. Jadi di `LEFT JOIN`, tabel yang ditulis duluan memang berpengaruh.",
         },
         {
-          title: "Belum pernah memesan",
+          title: "Cari pelanggan tanpa pesanan",
           prompt:
-            "Semua yang belum pernah memesan apa pun dapat voucer. Tampilkan namanya",
+            "Setiap pelanggan yang belum pernah memesan apa pun mendapat voucer. Tampilkan nama mereka",
           cases: ["Dewi memesan sesuatu dan Fitri mendaftar"],
           hints: [
-            "Lihat baris di langkah bacaan. Dari mana kamu tahu siapa yang belum pernah memesan?",
-            "Ada yang kosong di baris mereka. Bagaimana cara menanyakannya?",
-            "Setelah LEFT JOIN: WHERE, sebuah kolom dari orders yang biasanya tidak pernah kosong, IS NULL",
+            "Lihat hasil query di teks tadi. Dari mana kelihatan siapa yang belum pernah memesan?",
+            "order_id mereka NULL. Syarat apa yang kamu pakai untuk itu?",
+            "Setelah LEFT JOIN, tulis WHERE, sebuah kolom dari orders yang biasanya selalu punya nilai, dan IS NULL",
           ],
         },
         {
-          title: "Nol juga dihitung",
+          title: "Hitung pesanan, juga kalau tidak ada",
           prompt:
-            "Tampilkan setiap pelanggan dan berapa kali dia memesan. Yang belum pernah memesan harus muncul dengan angka 0",
+            "Tampilkan nama setiap pelanggan dan jumlah pesanannya. Pelanggan yang belum pernah memesan juga harus ada, dengan angka 0",
           cases: ["ada Eko lain yang mendaftar"],
           hints: [
-            "Simpan dulu semua orangnya, lalu buat satu tumpukan per pelanggan",
-            "Dewi dapat 1? Tumpukannya memang berisi satu baris, tapi tidak ada pesanan di dalamnya",
-            "COUNT(*) menghitung baris. COUNT dengan sebuah kolom dari orders melewati yang kosong",
+            "Pastikan dulu semua orang ada di hasilnya. Lalu buat satu kelompok untuk setiap pelanggan",
+            "Dewi mendapat 1? Di kelompoknya memang ada satu baris, tapi tidak ada pesanan di baris itu",
+            "COUNT(*) menghitung baris. Kalau diisi sebuah kolom dari orders, COUNT tidak menghitung baris yang kolomnya NULL",
           ],
         },
         {
-          title: "Siapa yang hilang",
+          title: "LEFT JOIN dengan WHERE",
           question:
-            "Seseorang mau semua pelanggan, dengan pesanan mereka mulai 5 Maret kalau ada. Siapa yang tidak muncul di hasil ini?",
+            "Seseorang mau daftar semua pelanggan, dengan pesanan mereka sejak 5 Maret di sebelah namanya, kalau ada. Siapa yang tidak muncul di hasil query ini?",
           options: [
             "Tidak ada, karena `LEFT JOIN` menyimpan semua pelanggan",
-            "Dewi dan Eko, karena tanggal mereka `NULL`",
-            "Cuma Eko, karena dia tidak punya kota",
-            "Pelanggan yang pesanan pertamanya sebelum 5 Maret",
+            "Dewi dan Eko, karena `day` mereka `NULL`",
+            "Cuma Eko, karena kotanya `NULL`",
+            "Semua pelanggan yang pesanan pertamanya sebelum 5 Maret",
           ],
-          why: "Join-nya memang menyimpan mereka. Lalu `WHERE` bertanya apakah `NULL` itu tanggal 5 Maret atau setelahnya, dan tidak diketahui itu bukan benar, jadi mereka tetap terbuang. Membandingkan kolom dari tabel kedua di dalam `WHERE` mengubah `LEFT JOIN` jadi join biasa lagi.",
+          why: "Setelah `LEFT JOIN`, Dewi dan Eko masih ada, dengan `NULL` di `day`. Lalu `WHERE` membandingkan `NULL` itu dengan 5 Maret. Hasilnya tidak diketahui, bukan benar, jadi baris mereka tetap terbuang. Kalau kamu membandingkan kolom dari tabel kedua di `WHERE`, `LEFT JOIN` jadi bekerja seperti `JOIN` biasa lagi",
         },
         {
-          title: "Mulai tanggal lima",
+          title: "Hitung pesanan sejak 5 Maret",
           prompt:
-            "Kerjakan dengan benar: semua pelanggan, dan berapa kali mereka memesan pada 5 Maret atau setelahnya, dengan 0 untuk yang tidak ada. Syarat yang menentukan apa yang dianggap pasangan ditulis di `ON`, dengan AND",
-          cases: ["pesanan terakhir Ana ternyata sudah lama"],
+            "Tampilkan nama setiap pelanggan dan jumlah pesanannya pada 5 Maret 2026 atau setelahnya, dengan 0 kalau tidak ada. Setelah `ON` kamu bisa menulis lebih dari satu syarat, dengan `AND` di antaranya. Syarat-syarat itu menentukan baris mana yang berpasangan",
+          cases: ["pesanan terakhir Ana dari sebelum 5 Maret"],
           hints: [
-            "Semua orang harus tetap ada, jadi tidak boleh ada syarat tentang orders di WHERE",
-            "Pesanan sebelum tanggal lima itu bukan pasangan. Sebutkan di tempat pasangan ditentukan",
-            "ON dapat dua-duanya: nomornya sama AND tanggalnya '2026-03-05' atau setelahnya",
+            "Semua pelanggan harus tetap ada di hasilnya, jadi tidak boleh ada syarat tentang orders di WHERE",
+            "Pesanan dari sebelum 5 Maret sama sekali tidak boleh jadi pasangan. Di mana kamu menentukan apa yang berpasangan?",
+            "Tulis dua syarat setelah ON: nomor pelanggannya sama, AND tanggalnya '2026-03-05' atau setelahnya",
           ],
         },
       ],
     },
     index: {
-      title: "Cari lebih cepat",
-      summary: "Index itu salinan yang terurut, dan tidak gratis",
+      title: "Mencari baris lebih cepat dengan index",
+      summary: "Lihat apa yang dilakukan index, dan apa biayanya",
       blocks: [
         {
-          title: "Laci berisi kartu",
-          body: "Untuk menemukan pesanan satu pelanggan, database membaca semua pesanan yang ada. Itu lambat untuk sepuluh juta. Index adalah salinan terurut dari sebuah kolom, dan setiap isinya tahu letak barisnya. Jadi database bisa langsung melompat ke tempat yang tepat, seperti kamu membuka kamus. Kamu membuatnya sekali, dan query memakainya sendiri. Primary key dan aturan `UNIQUE` sudah punya satu.",
+          title: "Index adalah salinan kolom yang terurut",
+          body: "Untuk mencari semua pesanan satu pelanggan, database membaca setiap pesanan di tabel. Kalau pesanannya sepuluh juta, itu lambat.\n\nIndex adalah salinan sebuah kolom yang terurut, dan setiap isinya tahu letak barisnya. Karena terurut, database bisa langsung ke tempat yang tepat, seperti waktu kamu membuka kamus. Index cukup dibuat sekali, dan query memakainya sendiri. Primary key dan kolom `UNIQUE` sudah punya index.\n\nDi gambar ini, raknya adalah tabel dan lacinya adalah index. Setiap kartu berisi nama penulis dan tempat bukunya. Kode ini membuat index itu. `books_author` adalah nama yang kamu pilih sendiri, dan `author` adalah kolomnya.",
         },
         {
-          title: "Halaman seorang pelanggan",
+          title: "Buat halaman Pesanan saya lebih cepat",
           prompt:
-            'Halaman "Pesanan saya" menjalankan query di bawah, dan kalau pesanannya banyak jadi lambat. Buat index yang membantunya. Namanya bebas',
+            'Halaman "Pesanan saya" menjalankan query di bawah. Kalau isi tabelnya banyak, halamannya jadi lambat. Buat index yang membantu query ini. Namanya boleh apa saja',
           work: "10.000 pesanan dan pelanggan lain",
           hints: [
-            "Index-nya harus terurut menurut apa yang dicari query itu",
-            "Ini bukan soal kolom yang kamu lihat di hasilnya, tapi soal kolom di WHERE",
-            "CREATE INDEX, sebuah nama, ON orders, dan customer_id di dalam kurung",
+            "Apa yang dicari query ini? Index-nya harus terurut menurut itu",
+            "Kolom setelah SELECT tidak berpengaruh di sini. Lihat kolom di WHERE",
+            "Tulis CREATE INDEX, sebuah nama, ON orders, dan customer_id di dalam kurung",
           ],
         },
         {
-          title: "Kalau begitu semuanya saja",
+          title: "Biaya index di setiap kolom",
           question:
-            "Hasilnya bagus sekali, jadi rekan kerjamu mau index di setiap kolom `orders`. Apa biayanya?",
+            "Index itu sangat membantu, jadi rekan kerjamu mau satu index di setiap kolom `orders`. Apa biayanya?",
           options: [
-            "Tidak ada, index yang tidak dipakai cuma diam di situ",
-            "Cuma tempat di disk, dan itu murah",
-            "Setiap pesanan baru harus ditulis juga ke semua index",
+            "Tidak ada, karena index yang tidak dipakai tidak melakukan apa-apa",
+            "Cuma sedikit tempat di disk, dan itu murah",
+            "Setiap pesanan baru juga harus ditulis di semua index",
             "Semua query jadi lebih lambat, karena database membaca semua index dulu",
           ],
-          why: "Index harus tetap terurut dan benar, jadi setiap `INSERT` dan `DELETE` mengubah semua index, dan `UPDATE` minimal mengubah index yang memuat kolom yang diganti. Tempatnya juga terpakai. Buat index untuk query yang kamu punya, bukan untuk yang mungkin ada nanti.",
+          why: "Index adalah salinan, dan isinya harus tetap terurut dan benar. Jadi setiap `INSERT` dan `DELETE` mengubah semua index di tabel itu, dan `UPDATE` minimal mengubah index yang memuat kolom tersebut. Index juga memakan tempat di disk. Jadi buat index untuk query yang memang kamu punya, bukan untuk yang mungkin ada nanti",
         },
         {
-          title: "Layak punya laci",
-          question: "Apakah kamu akan membuat index untuk ini?",
-          groups: ["Layak", "Tidak usah"],
+          title: "Tentukan di mana index membantu",
+          question: "Apakah ada gunanya membuat index untuk masing-masing ini?",
+          groups: ["Perlu index", "Tidak perlu"],
           items: [
             {
-              text: "Setiap halaman toko dengan sejuta buku mencari satu buku lewat alamat webnya",
-              why: "Ini terjadi sepanjang hari, dan setiap kali cuma satu baris dari sejuta",
+              text: "Sebuah toko punya sejuta buku, dan setiap halaman mencari satu buku lewat alamat webnya",
+              why: "Ini terjadi sepanjang hari, dan setiap kali database butuh satu baris dari sejuta",
             },
             {
-              text: "Tabel berisi 7 nama hari, dicari lewat namanya",
-              why: "Membaca tujuh baris hampir tidak makan waktu, jadi tidak ada yang bisa dihemat",
+              text: "Sebuah tabel berisi 7 nama hari, dan kamu mencarinya lewat namanya",
+              why: "Membaca 7 baris hampir tidak butuh waktu, jadi index tidak bisa menghemat apa-apa",
             },
             {
-              text: "Mencari pesanan lewat id-nya",
-              why: "Itu primary key-nya, dan salinan terurutnya sudah ada",
+              text: "Kamu mencari pesanan lewat `id`, primary key-nya",
+              why: "Primary key sudah punya index, jadi yang kedua cuma menambah kerja",
             },
             {
-              text: "Setiap halaman pesanan mengambil isinya lewat order_id, dari jutaan baris",
-              why: "SQLite dan Postgres tidak otomatis membuat index untuk foreign key, padahal ini dicari terus-menerus",
+              text: "Setiap halaman pesanan mengambil isinya lewat `order_id`, dari jutaan baris",
+              why: "SQLite dan Postgres tidak membuat index sendiri untuk foreign key, padahal pencarian ini jalan terus-menerus",
             },
             {
-              text: "Log yang dapat 5.000 baris baru per detik dan dibaca setahun sekali",
-              why: "Setiap baris baru ikut menanggungnya, padahal satu malam yang lambat dalam setahun tidak masalah",
+              text: "Sebuah log mendapat 5.000 baris baru setiap detik, dan dibaca setahun sekali",
+              why: "Setiap baris baru jadi lebih banyak kerjanya, cuma supaya satu pencarian dalam setahun lebih cepat",
             },
             {
-              text: "Mencari pelanggan lewat email di setiap login, di tabel berisi 300.000",
-              why: "Ini mengambil satu baris dari banyak, ribuan kali sehari. Aturan UNIQUE di kolom itu juga sudah cukup",
+              text: "Di setiap login, seorang pelanggan dicari lewat email di tabel berisi 300.000 orang",
+              why: "Ini mencari satu baris dari banyak, ribuan kali sehari. Aturan `UNIQUE` untuk emailnya juga sudah memberi index itu",
             },
           ],
-          hint: "Berapa baris yang bisa dilewati, seberapa sering, dan siapa yang menanggung biaya merawatnya?",
+          hint: "Berapa baris yang tidak harus dibaca lagi oleh database, dan seberapa sering itu terjadi? Lalu seberapa sering ada baris baru?",
         },
         {
-          title: "Mana yang membantu",
+          title: "Pilih kolom terbaik untuk index",
           prompt:
-            "Gudang punya layar berisi pesanan besar dari satu hari. Query-nya ada di bawah. Toko ini punya 10.000 pesanan dari setahun penuh, dan totalnya mulai dari 5 sampai 44. Buat index pada satu kolom yang paling membantu",
+            "Gudang punya layar berisi pesanan besar dari satu hari, dan layar itu menjalankan query di bawah. Toko ini punya 10.000 pesanan dari setahun penuh, dengan total dari 5 sampai 44. Buat index pada satu kolom. Pilih kolom yang paling membantu query ini",
           work: "10.000 pesanan",
           hints: [
-            "Kedua kolom ada di WHERE. Dari 10.000 pesanan, berapa yang tersisa setelah masing-masing syarat?",
-            "Setahun ada 365 hari. Dan kira-kira berapa pesanan yang totalnya di atas 20?",
-            "CREATE INDEX pada orders, dengan day di dalam kurung",
+            "Kedua syarat di WHERE sama-sama membuang pesanan. Dari 10.000, berapa yang tersisa setelah masing-masing?",
+            "Setahun ada 365 hari, jadi ada berapa pesanan dari satu hari? Dan kira-kira berapa pesanan yang totalnya di atas 20?",
+            "Tulis CREATE INDEX dengan sebuah nama, ON orders, dan kolom day di dalam kurung",
           ],
         },
       ],
     },
     transaction: {
-      title: "Semua atau tidak sama sekali",
-      summary: "Transaction tidak bisa berhenti di tengah jalan",
+      title: "Semua perubahan jadi, atau tidak sama sekali",
+      summary:
+        "Pakai transaction, supaya perubahanmu tidak bisa berhenti di tengah jalan",
       blocks: [
         {
-          title: "Di antara dua langkah",
-          body: "Ana memberi Budi 20 dari saldo di kartu tokonya, yang ada di kolom `credit`. Itu dua perubahan: punya Ana turun, punya Budi naik. Kalau listrik mati di tengahnya, 20 itu hilang.\n\nMasukkan keduanya ke dalam satu transaction: `BEGIN` memulainya, dan `COMMIT` membuat semuanya permanen sekaligus. Kalau berhenti sebelum itu, semuanya kembali seperti semula. Dengan `ROLLBACK` kamu sendiri yang menarik semuanya kembali. Contoh ini memindahkan buku ke gudang.",
+          title: "Transaction menyatukan beberapa perubahan",
+          body: "Ana memberi Budi 20 dari saldo di kartu tokonya, yaitu kolom `credit`. Itu butuh dua perubahan: saldo Ana turun 20, dan saldo Budi naik 20. Kalau listrik mati di antara keduanya, 20 itu sudah diambil dari Ana, tapi Budi tidak pernah menerimanya.\n\nDi dalam transaction, semua perubahan terjadi, atau tidak satu pun. `BEGIN` memulainya, dan `COMMIT` membuat semua perubahan permanen sekaligus. Kalau berhenti sebelum `COMMIT`, isi database kembali seperti sebelum `BEGIN`. Kamu juga bisa membatalkannya sendiri dengan `ROLLBACK`.\n\nKode ini memindahkan 3 eksemplar sebuah buku dari toko ke gudang dengan cara itu. Setiap perintah diakhiri titik koma.",
         },
         {
-          title: "Ana memberi 20",
+          title: "Pindahkan 20 dari satu kartu ke kartu lain",
           prompt:
-            "Pindahkan 20 dari saldo Ana (kartu 1) ke Budi (kartu 2), dengan cara yang tidak mungkin berhenti di tengah jalan. Pakai isi kartunya saat itu, berapa pun",
+            "Pindahkan 20 dari saldo di kartu Ana (kartu 1) ke kartu Budi (kartu 2). Tidak boleh terjadi bahwa cuma salah satu kartu yang berubah. Kodemu harus berhasil untuk berapa pun isi kartunya",
           cases: ["isi kartunya berbeda"],
           hints: [
-            "Empat baris: pembuka, dua perubahan, dan penutup",
-            "Kurangi dari satu kartu dan tambahkan ke kartu lain, dengan isinya yang sekarang",
-            "BEGIN, UPDATE dengan credit - 20 untuk kartu 1, satu lagi dengan credit + 20 untuk kartu 2, COMMIT. Masing-masing diakhiri titik koma",
+            "Kamu butuh empat perintah: pembuka, dua perubahan, dan penutup",
+            "Kurangi saldo di satu kartu dan tambah di kartu yang lain. Pakai saldo yang ada di kartu sekarang, jangan mengetik 30",
+            "Tulis BEGIN, UPDATE dengan credit - 20 untuk kartu 1, UPDATE dengan credit + 20 untuk kartu 2, dan COMMIT. Masing-masing diakhiri titik koma",
           ],
         },
         {
-          title: "Aturannya menolak",
+          title: "Kalau database menolak satu perubahan",
           question:
-            "Isi kartu tidak boleh di bawah 0. Budi punya 10 dan mau memberi 20 ke Citra. Kartu Citra dinaikkan duluan, lalu pengurangan di kartu Budi ditolak. Transaction-nya masih terbuka. Apa yang harus dilakukan aplikasinya?",
+            "Saldo di sebuah kartu tidak boleh di bawah 0. Budi punya 10, dan mau memberi 20 ke Citra. `UPDATE` pertama menaikkan saldo Citra, lalu yang kedua ditolak. Transaction-nya masih terbuka. Apa yang harus dikirim aplikasinya sekarang?",
           code: "BEGIN;\nUPDATE cards SET credit = credit + 20\nWHERE id = 3;\n-- berhasil\nUPDATE cards SET credit = credit - 20\nWHERE id = 2;\n-- ditolak: CHECK (credit >= 0)",
           options: [
-            "`COMMIT`, bagian yang ditolak otomatis membatalkan yang lain",
-            "`ROLLBACK`, yang menarik kembali semuanya sejak `BEGIN`",
-            "Tidak ada. Perintah yang ditolak selalu mengakhiri transaction",
-            "Jalankan lagi `UPDATE` yang kedua sampai berhasil",
+            "`COMMIT`, karena perubahan yang ditolak ikut membatalkan yang pertama",
+            "`ROLLBACK`, karena itu membatalkan semuanya sejak `BEGIN`",
+            "Tidak ada, karena perubahan yang ditolak selalu mengakhiri transaction",
+            "`UPDATE` yang kedua lagi, sampai berhasil",
           ],
-          why: "Di SQLite dan MySQL, `COMMIT` di sini menyimpan separuh yang pertama, dan Citra dapat 20 entah dari mana. Postgres mengubah `COMMIT` itu jadi rollback. Jangan mengandalkannya: kalau ada yang gagal, kirim `ROLLBACK`.",
+          why: "Perubahan pertama masih menunggu untuk dibuat permanen. Dengan `COMMIT`, SQLite dan MySQL akan menyimpannya, jadi Citra mendapat 20 yang tidak dibayar siapa pun. Di sini Postgres mengubah `COMMIT` jadi rollback, tapi jangan mengandalkan itu. Kalau ada yang gagal di dalam transaction, selalu kirim `ROLLBACK`",
         },
         {
-          title: "Bisa menyelamatkanmu",
-          question: "Ada yang salah. Apakah transaction membantu di sini?",
-          groups: ["Membantu", "Butuh backup"],
+          title: "Yang bisa dan tidak bisa dibatalkan transaction",
+          question:
+            "Setiap kali ada yang salah. Apakah transaction cukup untuk kembali ke keadaan semula, atau kamu butuh backup?",
+          groups: ["Sudah cukup", "Butuh backup"],
           items: [
             {
-              text: "Server mati setelah satu dari tiga perubahan",
-              why: "Belum ada yang permanen, jadi setelah menyala lagi rasanya ketiganya tidak pernah terjadi",
+              text: "Server mati setelah perubahan pertama dari tiga, sebelum `COMMIT`",
+              why: "Belum ada yang permanen. Setelah server menyala lagi, isi database seperti sebelum perubahan pertama",
             },
             {
-              text: "Kemarin seseorang mengubah semua harga jadi 9 dan sudah commit",
-              why: "Itu sudah dibuat permanen. Setelahnya tidak ada jalan kembali di dalam database",
+              text: "Kemarin seseorang mengubah semua harga jadi 9, dan sudah mengirim `COMMIT`",
+              why: "Perubahan itu sudah permanen sejak kemarin, dan database tidak punya harga lamanya lagi",
             },
             {
-              text: "Disk servernya rusak",
-              why: "Semua yang ada di situ hilang, juga yang sudah tersimpan dengan sempurna",
+              text: "Disk server-nya rusak",
+              why: "Semua yang ada di disk itu hilang, juga perubahan yang sudah tersimpan dengan benar",
             },
             {
-              text: "Di langkah ketiga ketahuan bukunya sudah habis",
-              why: "Saat itu semuanya masih terbuka, jadi dua langkah pertama bisa ditarik kembali",
+              text: "Perubahan ketiga dari empat ditolak, karena bukunya sudah habis",
+              why: "Transaction-nya masih terbuka, jadi dua perubahan pertama bisa dibatalkan dengan `ROLLBACK`",
             },
             {
-              text: "Seseorang menghapus tabel yang ternyata dibutuhkan bulan depan",
-              why: "Saat itu sudah lama permanen. Cuma salinan dari sebelum hari itu yang masih punya isinya",
+              text: "Sebulan lalu seseorang menghapus sebuah tabel, dan sekarang kamu membutuhkannya",
+              why: "Penghapusannya sudah permanen sejak sebulan lalu. Cuma salinan dari sebelum hari itu yang masih punya tabelnya",
             },
           ],
-          hint: "Waktu ada yang sadar, apakah perubahannya sudah permanen?",
+          hint: "Waktu ada yang sadar soal masalahnya, apakah perubahannya sudah permanen?",
         },
         {
-          title: "Jual sebuah buku",
+          title: "Simpan pesanan dalam satu transaction",
           prompt:
-            "Citra, pelanggan 3, membeli satu Emma, buku 1, seharga 8, pada 2026-03-10. Aplikasinya sudah dapat nomor untuk itu: pesanan 8. Simpan pesanan itu beserta isinya, dan kurangi stoknya satu. Ketiganya terjadi semua, atau tidak sama sekali",
-          cases: ["stoknya berbeda"],
+            "Citra (pelanggan 3) membeli satu eksemplar Emma (buku 1) seharga 8, pada 2026-03-10. Aplikasinya sudah memilih nomor pesanannya: 8. Simpan pesanannya, simpan isinya, dan kurangi stoknya satu. Ketiganya harus terjadi, atau tidak satu pun",
+          cases: ["jumlah eksemplar di toko berbeda"],
           outcomes: [
             "Pesanan 8",
             "Isinya",
@@ -668,102 +672,102 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
             "Isi semua pesanan lain",
           ],
           hints: [
-            "Ada tiga tabel yang berubah: pesanan, isi pesanan, dan buku",
-            "Isi pesanan menunjuk ke pesanannya, jadi pesanannya harus ada duluan",
-            "Di antara BEGIN dan COMMIT: INSERT pesanannya, INSERT isinya, UPDATE stoknya jadi stock - 1",
+            "Ada tiga tabel yang berubah di sini: orders, order_items, dan books",
+            "Isi pesanan menunjuk ke pesanannya dengan foreign key. Jadi mana yang harus ada duluan?",
+            "Di antara BEGIN dan COMMIT, INSERT pesanannya, lalu INSERT isinya, lalu UPDATE stoknya jadi stock - 1",
           ],
         },
       ],
     },
     placeholder: {
-      title: "Jangan tempel teks",
-      summary: "Placeholder menjaga ketikan orang tetap di luar query",
+      title: "Memisahkan teks yang diketik dari SQL",
+      summary: "Cegah SQL injection dengan placeholder",
       blocks: [
         {
-          title: "Yang diketik orang",
-          body: "Sebuah toko punya kotak pencarian. Aplikasinya menempelkan ketikanmu ke dalam query, di antara dua tanda kutip. Untuk `Emma` itu berhasil. Tapi lalu ada yang mengetik tanda kutip sendiri. Database tidak bisa melihat di mana teks dari aplikasi berakhir dan ketikan pengunjung mulai, jadi sisa ketikannya dibaca sebagai SQL. Ini SQL injection, dan sampai sekarang masih dipakai untuk mencuri seluruh isi database.",
-          code: "yang dilakukan aplikasi\n  \"SELECT title FROM books WHERE title = '\" + typed + \"'\"\n\nyang diketik seseorang\n  x' OR 'a' = 'a\n\nyang diterima database\n  SELECT title FROM books WHERE title = 'x' OR 'a' = 'a'",
+          title: "SQL injection mengubah teks yang diketik jadi kode",
+          body: "Sebuah toko punya kotak pencarian. Aplikasinya membuat query dengan menempelkan teks yang diketik di antara dua kutip tunggal, seperti di bagian pertama di bawah. Kalau yang diketik `Emma`, itu berhasil.\n\nTapi pengunjung juga bisa mengetik tanda kutip. Di SQL, kutip itu mengakhiri teksnya, jadi sisa ketikannya dibaca database sebagai bagian dari query. Di bagian terakhir kelihatan bahwa syaratnya sekarang berisi `OR`, dan itu berasal dari pengunjung, bukan dari aplikasi.\n\nIni namanya SQL injection. Dengan cara ini pengunjung bisa membaca data yang bukan miliknya, dan penyerang masih memakainya untuk mencuri seluruh isi database.",
+          code: "Aplikasinya membuat query seperti ini\n  \"SELECT title FROM books WHERE title = '\" + typed + \"'\"\n\nSeorang pengunjung mengetik ini\n  x' OR 'a' = 'a\n\nDatabase menerima ini\n  SELECT title FROM books WHERE title = 'x' OR 'a' = 'a'",
         },
         {
-          title: "Alamat milik orang lain",
+          title: "Yang dilihat pengunjung setelah injection",
           question:
-            "Kamu mengetik namamu, dan sebuah halaman menampilkan kota yang pernah kamu isi. Seseorang mengetik teks dari langkah sebelumnya, bukan sebuah nama, dan aplikasinya menempelkannya. Apa yang dia lihat?",
+            "Di halaman lain, kamu mengetik namamu dan melihat kota yang pernah kamu isi. Aplikasinya menempelkan nama itu ke dalam query. Seseorang tidak mengetik nama, tapi `x' OR 'a' = 'a`, jadi database menerima query di bawah. Apa yang dilihat pengunjung ini?",
           options: [
             "Tidak ada, karena tidak ada pelanggan bernama x",
-            "Error, karena dia mengetik satu tanda kutip kelebihan",
+            "Error, karena ada satu tanda kutip kelebihan",
             "Cuma pelanggan pertama di tabel",
             "Nama dan kota semua pelanggan",
           ],
-          why: "`'a' = 'a'` benar untuk setiap baris, jadi semua baris keluar. Kutip terakhirnya sengaja dibiarkan terbuka, lalu ditutup oleh kutip milik aplikasinya. Jadi error pun tidak ada.",
+          why: "`'a' = 'a'` benar untuk setiap baris, dan dengan `OR` satu syarat yang benar sudah cukup. Jadi database memberikan semua baris. Pengunjung itu sengaja tidak menulis kutip terakhirnya, karena aplikasinya sendiri yang menambahkannya. Makanya error pun tidak ada",
         },
         {
-          title: "Sisakan tempatnya",
+          title: "Tulis query dengan placeholder",
           prompt:
-            "Tulis query untuk kotak pencarian itu supaya ketikan siapa pun tidak bisa jadi SQL. Tampilkan judul dan harga buku yang judulnya persis sama dengan yang diketik. Taruh `?` di tempat nilainya. Nilainya tidak ditempel: database menerimanya terpisah, di samping query",
+            "Tulis query untuk kotak pencarian itu dengan cara yang aman. Hasilnya judul dan harga buku yang judulnya persis sama dengan yang diketik. Di tempat nilai yang diketik, tulis `?`. Itu namanya placeholder: database menerima nilainya terpisah dari query, jadi nilainya tidak pernah dibaca sebagai SQL",
           cases: [
             "seseorang mengetik x' OR 'a' = 'a",
             "seseorang mengetik %",
             "ada judul yang berisi tanda kutip",
           ],
           hints: [
-            "Tulis query-nya seolah kamu sudah tahu judulnya, lalu ganti judul itu dengan ?",
-            "Kutip di sekitar ? membuatnya jadi teks berisi tanda tanya, dan tidak ada buku yang judulnya begitu",
-            "WHERE title = ? dan tidak ada apa-apa di sekitarnya",
+            "Tulis dulu query untuk satu judul yang kamu tahu. Lalu ganti judul itu",
+            "Kalau diberi kutip, '?' jadi teks berisi tanda tanya, dan tidak ada buku dengan judul itu",
+            "Tulis WHERE title = ? tanpa kutip sama sekali",
           ],
         },
         {
-          title: "Bersihkan dulu",
+          title: "Membuang teks berbahaya sebelum ditempel",
           question:
-            "Rekan kerjamu tetap mau menempel, tapi semua tanda kutip dan kata `OR` dibuang dulu. Apa jawabanmu?",
+            "Seorang rekan kerja tidak mau memakai placeholder. Dia tetap mau menempel, tapi semua tanda kutip dan kata `OR` dibuang dulu dari teks yang diketik. Apa jawabanmu?",
           options: [
-            "Bagus, tanpa tanda kutip tidak ada yang bisa keluar dari teksnya",
-            "Lumayan, tapi `AND`, `DROP` dan `--` juga harus dibuang",
-            "Nama seperti O'Neill jadi rusak, dan satu trik yang terlewat sudah cukup",
-            "Tidak masalah selama yang bisa memakainya cuma orang yang sudah login",
+            "Itu aman, karena tanpa tanda kutip tidak ada yang bisa mengakhiri teksnya lebih awal",
+            "Itu hampir aman, tapi `AND`, `DROP`, dan `--` juga harus dibuang",
+            "Nama seperti O'Neill jadi rusak, dan satu trik yang tidak terpikir sudah cukup untuk masuk",
+            "Tidak masalah kalau halamannya cuma bisa dipakai orang yang sudah login",
           ],
-          why: "Daftar kata terlarang selalu kurang satu kata, dan angka seperti `customer_id = 1 OR 1 = 1` sama sekali tidak butuh tanda kutip. Dengan placeholder tidak ada yang perlu dibersihkan, karena nilainya tidak pernah dibaca sebagai SQL. Di beberapa database tandanya lain, misalnya `$1` di Postgres.",
+          why: "Kamu tidak bisa membuat daftar lengkap dari semua yang berbahaya. Di syarat dengan angka, misalnya `customer_id = 1 OR 1 = 1`, penyerang bahkan tidak butuh tanda kutip. Dengan placeholder tidak ada yang perlu dibuang, karena nilainya tidak pernah dibaca sebagai SQL. Di beberapa database tandanya lain, misalnya `$1` di Postgres",
         },
         {
-          title: "Dua tanda tanya",
+          title: "Mencari dengan dua placeholder",
           prompt:
-            "Sebuah form pencarian menanyakan penulis dan harga paling tinggi yang mau dibayar. Tampilkan judul dan harga buku yang cocok, yang termurah duluan. `?` pertama adalah penulisnya, yang kedua harganya",
+            "Sebuah form pencarian menanyakan penulis, dan harga tertinggi yang mau dibayar. Tampilkan judul dan harga semua buku yang cocok, yang termurah duluan. Pakai dua placeholder. `?` pertama mendapat nama penulisnya, dan yang kedua mendapat harganya",
           cases: [
-            "seseorang mau membayar sampai 20, dan ada buku murah yang sudah habis",
+            "harga tertingginya 20, dan ada buku murah yang sudah habis",
             "penulisnya x' OR 'a' = 'a",
           ],
           hints: [
-            "Dua syarat yang harus terpenuhi dua-duanya, masing-masing dengan satu ?",
-            "Tanda ? diisi dari kiri ke kanan, jadi penulisnya harus duluan",
-            "WHERE author = ? AND price <= ?, lalu ORDER BY",
+            "Ada dua syarat yang dua-duanya harus benar. Masing-masing membandingkan sebuah kolom dengan placeholder",
+            "Database mengisi placeholder dari kiri ke kanan. Jadi syarat mana yang duluan?",
+            "Tulis WHERE author = ? AND price <= ?, dan ORDER BY setelah itu",
           ],
         },
         {
-          title: "Urutkan sesuai pilihan mereka",
+          title: "Placeholder setelah ORDER BY",
           question:
-            "Pengunjung bisa memilih kolom untuk mengurutkan, `title` atau `price`. Aplikasinya mengirim pilihan itu sebagai nilai dari `?` ini. Apa yang terjadi?",
+            "Pengunjung bisa memilih bukunya diurutkan menurut apa, `title` atau `price`. Aplikasinya mengirim pilihan itu sebagai nilai untuk `?` di query ini. Apa yang terjadi?",
           options: [
-            "Hasilnya tidak terurut. Nilainya itu teks, dan tidak pernah jadi nama kolom",
-            "Berhasil, memang itu gunanya `?`",
-            "Itu injection, karena pengunjung yang menentukan isi query-nya",
-            "Cuma terurut kalau mereka memilih `title`",
+            "Bukunya tidak terurut, karena nilainya sebuah teks, bukan nama kolom",
+            "Bukunya terurut sesuai pilihan pengunjung",
+            "Itu injection, karena pengunjung menentukan isi query-nya",
+            "Bukunya cuma terurut kalau pengunjung memilih `title`",
           ],
-          why: "Placeholder menyimpan sebuah nilai, jadi ini mengurutkan semua baris dengan teks yang sama. Nama tabel dan kolom tidak bisa dikirim seperti itu. Beri aplikasinya daftar pendek sendiri, `title` dan `price`, dan cuma masukkan nama yang ada di daftar itu.",
+          why: "Placeholder selalu berupa nilai. Jadi ini mengurutkan setiap baris menurut teks yang sama, misalnya `'price'`, dan itu tidak mengubah apa-apa. Placeholder tidak bisa dipakai untuk nama tabel atau kolom. Beri aplikasinya daftar tetap berisi `title` dan `price`, dan cuma masukkan nama dari daftar itu ke dalam query",
         },
       ],
     },
     "checkpoint-intermediate": {
-      title: "Penjualan tiket",
+      title: "Tiket untuk teater kecil",
       summary:
-        "Tabel untuk teater yang tidak pernah menjual satu kursi dua kali",
+        "Buat database yang tidak pernah menjual kursi yang sama dua kali",
       blocks: [
         {
-          title: "Malam pembukaan",
-          body: "Sebuah teater kecil menjual tiketnya di kertas, dan bulan lalu dua keluarga duduk di kursi yang sama. Mereka mau punya website sebelum musim baru, dan kamu yang membuat database-nya. Sudah ada pertunjukan, sudah ada pengunjung, dan setiap pengunjung punya saldo di akunnya untuk membayar. Yang belum ada tiketnya. Di malam pembukaan, ratusan orang akan membeli di saat yang sama.",
+          title: "Teaternya butuh database untuk tiket",
+          body: "Sebuah teater kecil menjual tiketnya di kertas. Bulan lalu, dua keluarga punya tiket untuk kursi yang sama. Sebelum musim baru mulai, teater ini mau menjual tiket lewat website, dan kamu yang membuat database-nya.\n\nSudah ada dua tabel. `shows` berisi pertunjukan dan tanggalnya, dan `visitors` berisi pengunjung dan saldo mereka untuk membayar, di kolom `credit`. Tabel untuk tiketnya belum ada.\n\nKamu membuat tabel itu, menulis query yang menjual tiket, dan mengurus query untuk tiga halaman. Di malam pertama, ratusan orang akan membeli tiket di saat yang sama, dan waktu itu tidak boleh ada kursi yang terjual dua kali.",
         },
         {
-          title: "Tabel tiketnya",
+          title: "Buat tabel untuk tiketnya",
           prompt:
-            "Setiap tiket untuk satu pertunjukan, satu kursi dan satu pengunjung. Tulis kolom `show_id`, `seat` (teks seperti A1) dan `visitor_id`, dan aturan bahwa satu kursi cuma bisa dijual sekali untuk satu pertunjukan. Tidak ada yang boleh kosong, dan pertunjukan serta pengunjungnya harus benar-benar terdaftar",
+            "Sebuah tiket berlaku untuk satu pertunjukan, satu kursi, dan satu pengunjung. Tulis kolom `show_id`, `seat` (teks seperti A1), dan `visitor_id`. Semuanya harus punya nilai, dan pertunjukan serta pengunjungnya harus memang ada. Tulis juga aturan bahwa satu kursi cuma bisa dijual satu kali untuk setiap pertunjukan",
           outcomes: [
             "Ana, pertunjukan 1, kursi A1",
             "Budi, pertunjukan 1, kursi A1",
@@ -777,72 +781,72 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
             "Tanpa pertunjukan",
           ],
           hints: [
-            "Tiga kolom dengan tipe dan aturannya, dan satu baris untuk aturan tentang kursi",
-            "Nomor kursi muncul lagi di setiap pertunjukan, jadi apa yang sebenarnya cuma ada sekali?",
-            "Dua kolom dengan REFERENCES, ketiganya dengan NOT NULL, lalu UNIQUE dengan show_id dan seat di kurung yang sama",
+            "Kamu butuh tiga kolom dengan tipe dan aturannya, dan satu baris lagi untuk aturan tentang kursi",
+            "Kursi A1 ada di setiap pertunjukan, jadi boleh muncul berkali-kali di tabel. Apa yang cuma boleh ada satu kali?",
+            "Tulis NOT NULL untuk ketiga kolom, dan REFERENCES untuk dua di antaranya. Lalu tulis UNIQUE, dengan show_id dan seat di dalam kurung yang sama",
           ],
         },
         {
-          title: "Tekan tombolnya",
+          title: "Jual sebuah tiket",
           prompt:
-            "Citra, pengunjung 3, membeli kursi B2 untuk pertunjukan 1. Harganya 30, dan dia membayar dengan saldonya. Simpan tiketnya dan ambil uangnya, dan jangan sampai cuma salah satunya yang terjadi. Biarkan database memilih `id`-nya",
+            "Citra (pengunjung 3) membeli kursi B2 untuk pertunjukan 1. Harganya 30, dan dia membayar dengan saldonya. Simpan tiketnya dan kurangi saldonya 30. Tidak boleh terjadi bahwa cuma salah satunya yang jadi. Biarkan database yang memilih `id` tiketnya",
           cases: [
-            "saldonya lebih banyak, dan ada tiket lain yang terjual sebelum dia",
+            "saldonya lebih banyak, dan orang lain membeli tiket tepat sebelum dia",
           ],
           outcomes: [
             "Pemilik B2 di pertunjukan 1",
             "Tiket yang terjual",
-            "Kredit semua orang",
+            "Saldo semua orang",
           ],
           hints: [
-            "Dua perubahan di dua tabel, dan sesuatu yang membungkusnya",
-            "Kurangi 30 dari berapa pun yang dia punya sekarang",
-            "BEGIN, INSERT tiketnya, UPDATE saldonya dengan credit - 30, COMMIT",
+            "Ada dua tabel yang berubah di sini. Apa yang kamu tulis di sekeliling kedua perubahan itu supaya menyatu?",
+            "Kurangi 30 dari saldonya yang sekarang, berapa pun itu",
+            "Tulis BEGIN, INSERT tiketnya, UPDATE saldonya jadi credit - 30 untuk pengunjung 3, dan COMMIT",
           ],
         },
         {
-          title: "Seberapa penuh",
+          title: "Hitung tiket setiap pertunjukan",
           prompt:
-            "Teaternya mau daftar semua pertunjukan dengan `id`, `title`, dan berapa tiket yang terjual. Pertunjukan tanpa tiket harus ada juga, dengan angka 0",
+            "Teaternya mau halaman berisi semua pertunjukan. Untuk setiap pertunjukan, tampilkan `id`, `title`, dan jumlah tiket yang terjual. Pertunjukan yang belum punya tiket juga harus ada, dengan angka 0",
           cases: ["ada pertunjukan baru, dan tiket yang terjual bertambah"],
           hints: [
-            "Ada dua pertunjukan bernama Hamlet, dan malamnya berbeda",
+            "Ada dua pertunjukan yang sama-sama berjudul Hamlet, tapi tanggalnya berbeda. Jadi kamu harus mengelompokkan menurut apa?",
             "Join mana yang menyimpan pertunjukan yang belum ada pembelinya?",
-            "LEFT JOIN, GROUP BY id dan judulnya, dan COUNT sebuah kolom dari tickets, bukan *",
+            "Pakai LEFT JOIN, dan GROUP BY dengan id dan judulnya. Lalu COUNT sebuah kolom dari tickets, bukan *",
           ],
         },
         {
-          title: "Tiket saya",
+          title: "Buat halaman Tiket saya lebih cepat",
           prompt:
-            'Halaman "Tiket saya" menjalankan query di bawah untuk orang yang sedang login, dan makin lambat setiap minggu. Index yang ikut dari aturanmu tentang kursi tidak membantu di sini. Buat index yang membantu',
+            'Halaman "Tiket saya" menjalankan query di bawah untuk pengunjung yang sedang login, dan makin lambat setiap minggu. Aturanmu tentang kursi sudah membuat sebuah index, tapi index itu tidak membantu query ini. Buat index yang membantu',
           work: "10.000 tiket dan pengunjung lain",
           hints: [
-            "Apa yang dicari query ini? Bukan pertunjukan dan bukan kursi",
-            "Index-nya harus terurut menurut kolom di WHERE",
-            "CREATE INDEX, sebuah nama, ON tickets, dan visitor_id di dalam kurung",
+            "Apa yang dicari query ini? Bukan pertunjukan, dan bukan kursi",
+            "Index membantu kalau terurut menurut kolom di WHERE",
+            "Tulis CREATE INDEX, sebuah nama, ON tickets, dan visitor_id di dalam kurung",
           ],
         },
         {
-          title: "Cari namaku",
+          title: "Cari kursi untuk sebuah nama",
           prompt:
-            "Di pintu masuk seseorang mengetik sebuah nama, dan melihat kursi untuk nama itu malam ini, di pertunjukan 1. Tulis query-nya, dengan `?` untuk namanya. Tampilkan `seat`-nya saja",
+            "Di pintu masuk pertunjukan 1, seseorang mengetik sebuah nama dan mau melihat kursi untuk nama itu. Tulis query-nya, dengan `?` untuk namanya. Tampilkan `seat`-nya saja, dan cuma untuk pertunjukan 1",
           cases: [
-            "ada Budi lain yang punya tiket",
+            "ada pengunjung lain bernama Budi yang punya tiket",
             "Citra juga punya tiket untuk pertunjukan 1",
             "seseorang mengetik x' OR 'a' = 'a",
           ],
           hints: [
-            "Nama dan kursinya ada di dua tabel",
-            "Dua syarat: nama ini, dan pertunjukan ini. Namanya belum diketahui",
-            "Join lewat nomor pengunjungnya, lalu WHERE namanya = ? AND pertunjukannya 1",
+            "Namanya ada di satu tabel dan kursinya di tabel lain. Apa yang menghubungkan keduanya?",
+            "Kamu butuh dua syarat: satu untuk namanya, yang belum kamu ketahui, dan satu untuk pertunjukannya",
+            "Join kedua tabelnya lewat nomor pengunjung. Setelah WHERE, bandingkan namanya dengan ?, AND pertunjukannya dengan 1",
           ],
         },
         {
-          title: "Sudah kami cek",
+          title: "Jelaskan kenapa aturan UNIQUE harus tetap ada",
           question:
-            'Orang yang membuat website-nya bilang: "`UNIQUE` itu tidak perlu. Kodeku mengecek apakah kursinya kosong sebelum menjualnya." Jelaskan apa yang masih bisa salah di malam pembukaan, kenapa database bisa mencegahnya dan website tidak, dan apa yang harus dilakukan website-nya kalau database menolak.',
+            'Orang yang membuat website-nya bilang: "`UNIQUE` itu tidak perlu. Kodeku mengecek apakah kursinya masih kosong sebelum menjualnya." Jelaskan apa yang masih bisa salah di malam pertama, dan kenapa database bisa mencegahnya tapi website tidak. Apa yang harus dilakukan website kalau database menolak sebuah tiket?',
           sample:
-            "Pengecekanmu dan penjualannya itu dua langkah. Di malam pembukaan dua orang bisa mengecek kursi A1 di detik yang sama, sebelum salah satu tiketnya tersimpan. Dua-duanya melihat kursinya kosong, dan dua-duanya membelinya. Kodemu tidak bisa melihat yang satunya, apalagi kalau website-nya jalan di lebih dari satu server. Database menerima kedua baris itu, dan dengan UNIQUE dia menerima yang pertama dan menolak yang kedua, siapa pun yang mengirim. Kalau itu terjadi, lakukan rollback supaya saldonya tidak terambil, dan beri tahu pengunjungnya bahwa ada yang lebih cepat dan dia bisa memilih kursi lain. Pengecekanmu tetap pakai, karena lebih enak tahu kursinya sudah terjual sebelum menekan tombol. Cuma tidak boleh jadi satu-satunya.",
+            "Di kodemu, mengecek dan menjual itu dua langkah. Di malam pertama, dua orang bisa mengecek kursi A1 di saat yang sama, sebelum salah satu tiketnya tersimpan. Dua-duanya melihat kursinya kosong, dan dua-duanya membelinya. Kodemu tidak bisa melihat apa yang dilakukan pengunjung lain, apalagi kalau situsnya jalan di lebih dari satu server. Tapi semua tiket masuk ke database yang sama. Dengan UNIQUE, database menerima yang pertama dan menolak yang kedua, dari mana pun datangnya. Kalau itu terjadi, website harus melakukan rollback, supaya saldonya tidak terambil. Setelah itu beri tahu pengunjungnya bahwa kursi ini baru saja dibeli orang lain, dan biarkan dia memilih kursi lain. Pengecekanmu sendiri tetap dipakai, karena jadi kebanyakan orang tahu kursinya sudah terjual sebelum mencoba membeli. Tapi itu tidak boleh jadi satu-satunya pengecekan.",
         },
       ],
     },

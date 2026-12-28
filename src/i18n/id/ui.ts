@@ -211,6 +211,8 @@ export const ui: Ui = {
       "token-lab": "Coba",
       quiz: "Kuis",
       sort: "Kelompokkan",
+      trace: "Jadi komputernya",
+      order: "Susun urutannya",
       load: "Coba jalankan",
       essay: "Jelaskan",
       code: "Tulis kode",
@@ -240,6 +242,54 @@ export const ui: Ui = {
     raised: "menonjol",
     isRight: "benar",
     isWrong: "salah",
+  },
+
+  order: {
+    how: "Seret kartunya, atau tekan satu kartu lalu pindahkan dengan panah",
+    run: "Jalankan",
+    running: "Sedang berjalan",
+    up: "Pindahkan ke atas",
+    down: "Pindahkan ke bawah",
+    unused: "Tidak dipakai",
+    unusedHow: "Taruh yang tidak cocok di bawah sini",
+    missing:
+      "Berhenti di sini. Ada langkah yang dibutuhkan tapi belum masuk urutan",
+    works: "Urutan ini berhasil",
+    notYet: "Urutan ini belum berhasil",
+    prints: "Yang dicetak",
+    should: "Yang seharusnya dicetak",
+    nothing: "tidak ada",
+    said: "Jawaban Git",
+    place: (n, total) => `urutan ${n} dari ${total}`,
+    moved: (text, place) => `${text}, ${place}`,
+    raised: "terangkat, pindahkan dengan tombol panah atas dan bawah",
+    fine: "berhasil",
+    fails: "gagal di sini",
+  },
+
+  trace: {
+    start: "Jalankan",
+    again: "Jalankan lagi",
+    values: "Nilai sekarang",
+    output: "Keluaran",
+    after: "Setelah baris ini",
+    prints: "Baris ini mencetak",
+    round: (n) => `Putaran ke-${n}`,
+    not: (typed) => `Bukan ${typed}.`,
+    needsQuotes: "Ini teks, jadi diapit tanda kutip",
+    noQuotes: "Ini angka, jadi tanpa tanda kutip",
+    show: "Tampilkan nilainya",
+    right: (value) => `Benar, ${value}`,
+    was: (value) => `Nilainya ${value}`,
+    first: (right, total) =>
+      right === total
+        ? `Semua ${total} benar di percobaan pertama`
+        : `${right} dari ${total} benar di percobaan pertama`,
+    missed: "Baris yang ditandai perlu kamu lihat lagi",
+    line: (n, code) => `Baris ${n}: ${code}`,
+    none: "belum ada nilai",
+    old: (values) => `sebelumnya ${values}`,
+    missedLine: "meleset di percobaan pertama",
   },
 
   editor: {

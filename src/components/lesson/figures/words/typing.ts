@@ -2,13 +2,13 @@
 const en = {
   blank: {
     captions: [
-      "A machine passes pots on. The label is all you know about what's in one",
-      "With any, the pot comes out without its label",
-      "So Ana has to taste it to find out. It was chili",
-      "With <T>, the machine reads the label first, and puts the same one back on",
-      "Tea goes in, T becomes tea, and tea comes out",
+      "The machine is a function that passes pots on. The label says what's in the pot, like a type says what a value is",
+      "With any, the pot comes out without its label. TypeScript doesn't know anymore what's in it",
+      "Ana can only find out by tasting it, and it's chili. With any, you only find a mistake when the code runs",
+      "With <T>, the machine reads the label and fills it in for T. The pot comes out with the same label",
+      "Now tea goes in. For this call T is tea, so tea comes out",
     ],
-    actions: ["Send the pot in", "Try it", "Use <T> instead", "Send in tea"],
+    actions: ["Send the pot in", "Taste it", "Use <T> instead", "Send in tea"],
     alt: [
       "A pot labeled chili stands on a belt, in front of a machine called any. Ana waits at the other end",
       "The pot is on Ana's side with a question mark on it. Its label lies torn on the floor",
@@ -21,15 +21,15 @@ const en = {
   },
   dial: {
     captions: [
-      "Three switches decide what the page shows. Loading is on",
-      "Nothing stops all three from being on, so the page shows everything at once",
-      "A dial instead. It can only point at one",
-      "When it points at failed, the page only shows what went wrong",
-      "When it points at done, there's only the list",
+      "Three switches, one for each boolean. Only loading is on, so the page shows that it's loading",
+      "Now all three are on, because nothing stops that. The page shows a spinner, an error and a list at once",
+      "The dial is one field, state. It can only point at one of the three words, and now that's loading",
+      "The dial points at failed, so the page only shows what went wrong",
+      "The dial points at done, so the page only shows the list",
     ],
     actions: [
-      "Turn on the rest",
-      "Use a dial",
+      "Turn on the other two",
+      "Use a dial instead",
       "Turn to failed",
       "Turn to done",
     ],
@@ -44,16 +44,16 @@ const en = {
   },
   sealed: {
     captions: [
-      "A sealed parcel from a server. Nobody knows what's in it",
-      "as User: Budi puts a label on it, without looking",
-      "Ana opens it, and there's no name in it. The label didn't change that",
-      "The next one, he opens and checks first: is there a name, and is it text?",
-      "Now the label is true, and Ana can use what's in it",
+      "A parcel arrives from a server. It's closed, so nobody knows what's in it. That's a value of type unknown",
+      "With as User, Budi puts the label User on it. He didn't look inside",
+      "Ana opens the parcel, and there's no name in it. She gets undefined, because a label doesn't change what's inside",
+      "Budi opens the next parcel before he labels it. He checks two things: is there a name, and is it text?",
+      "Both checks passed, so the label User is right. Ana can use the name",
     ],
     actions: [
-      "Say as User",
+      "Use as User",
       "Open it",
-      "Look first this time",
+      "Check the next one first",
       "Put the label on",
     ],
     alt: [
@@ -68,13 +68,18 @@ const en = {
   },
   gate: {
     captions: [
-      "A union arrives at a gate that asks: does it fit in string?",
-      "They go one at a time. string says yes, and drops into never",
-      "number says no, and goes on",
-      "boolean says no too",
-      "What came through is a union again. What fell into never is gone",
+      "The union is string | number | boolean, and each crate is one option. The gate asks the same question for each: does it fit in string?",
+      "string fits, so the answer is yes. It becomes never, and falls through the floor",
+      "number doesn't fit in string, so the answer is no. It stays number and goes through the gate",
+      "boolean doesn't fit either, so it also stays what it is and goes through",
+      "What went through becomes a new union, number | boolean. The option that became never isn't in it",
     ],
-    actions: ["Send the first", "Next one", "Next one", "Tie them up"],
+    actions: [
+      "Check string",
+      "Check number",
+      "Check boolean",
+      "Make the new union",
+    ],
     alt: [
       "Three crates labeled string, number and boolean are piled up in front of a gate with the sign string?",
       "The gate says yes. The floor under it is open and the crate labeled string lies in the hole, marked never",
@@ -87,12 +92,12 @@ const en = {
   },
   vet: {
     captions: [
-      "This desk needs a vet for any animal. Budi only knows cats, and the first one is a cat",
-      "Then a dog walks in, and he has no idea what to do. So he doesn't fit here",
-      "This desk needs a vet for cats. Citra knows all animals",
-      "Only cats come in, and she can help every one. She fits",
+      "The sign asks for a Vet<Animal>, so any animal can come in. Budi only knows cats. The first patient is a cat, so that goes well",
+      "Then a dog comes in, and Budi can't help it. So a Vet<Cat> doesn't fit where a Vet<Animal> is needed",
+      "This sign asks for a Vet<Cat>, so only cats come in. Citra knows all animals",
+      "Citra can help every cat that comes in. So a Vet<Animal> does fit where a Vet<Cat> is needed",
     ],
-    actions: ["Next patient", "Go to the other desk", "Let her help"],
+    actions: ["Next patient", "Go to the other desk", "Help the cat"],
     alt: [
       "A sign over the desk says Vet<Animal>. Behind it stands Budi, and the desk says cats only. A cat sits in front",
       "A big dog stands in front of the desk. Budi throws up his hands, and there's a red cross",
@@ -105,17 +110,17 @@ const en = {
   },
   tags: {
     captions: [
-      "Two keys on the board. One is for a user, one for an order, but they look the same",
-      "Ana takes the user's key by mistake. It opens the order's locker, and the wrong order is canceled",
-      "Now each key gets a tag of its own",
-      "The same mistake again. The tag doesn't match, so the locker stays closed",
-      "Only the key with the order's tag opens it",
+      "The two keys are two ids, one for a user and one for an order. They look the same, because both are text",
+      "Ana takes the user's key by mistake, and it opens the locker for orders. The wrong order gets canceled",
+      "Now each key has a tag of its own. That's the brand. The locker only accepts the tag of an order",
+      "Ana makes the same mistake again. The tag doesn't match, so the locker stays closed. In TypeScript, that's the error",
+      "The key with the tag of an order does open the locker",
     ],
     actions: [
-      "Take the wrong one",
-      "Put tags on them",
-      "Take the wrong one again",
-      "Take the right one",
+      "Take the wrong key",
+      "Put tags on the keys",
+      "Take the wrong key again",
+      "Take the right key",
     ],
     alt: [
       "Two gold keys hang under the words user and order. Next to Ana is a locker that says OrderId",
@@ -131,11 +136,11 @@ const en = {
 const id: typeof en = {
   blank: {
     captions: [
-      "Sebuah mesin meneruskan stoples. Cuma labelnya yang memberi tahu isinya",
-      "Dengan any, stoplesnya keluar tanpa label",
-      "Jadi Ana harus mencicipinya dulu untuk tahu. Ternyata cabai",
-      "Dengan <T>, mesinnya membaca labelnya dulu, lalu memasang label yang sama",
-      "Teh masuk, T jadi teh, dan yang keluar juga teh",
+      "Mesin ini adalah function yang meneruskan stoples. Labelnya menyebut isi stoples, seperti type menyebut jenis nilai",
+      "Dengan any, stoplesnya keluar tanpa label. TypeScript tidak tahu lagi isinya apa",
+      "Ana cuma bisa tahu dengan mencicipinya, dan ternyata cabai. Dengan any, kesalahan baru ketahuan waktu kodenya jalan",
+      "Dengan <T>, mesinnya membaca label itu dan mengisikannya ke T. Stoplesnya keluar dengan label yang sama",
+      "Sekarang teh yang masuk. Untuk pemanggilan ini T adalah teh, jadi yang keluar juga teh",
     ],
     actions: ["Masukkan stoples", "Cicipi", "Ganti jadi <T>", "Masukkan teh"],
     alt: [
@@ -150,15 +155,15 @@ const id: typeof en = {
   },
   dial: {
     captions: [
-      "Tiga sakelar menentukan isi halaman. Yang menyala loading",
-      "Tidak ada yang mencegah ketiganya menyala, jadi halamannya menampilkan semuanya sekaligus",
-      "Sekarang pakai satu kenop putar. Dia cuma bisa menunjuk satu",
-      "Saat menunjuk failed, halamannya cuma menampilkan apa yang salah",
-      "Saat menunjuk done, yang ada cuma daftarnya",
+      "Tiga sakelar, satu untuk tiap boolean. Cuma loading yang menyala, jadi halamannya menampilkan tanda memuat",
+      "Sekarang ketiganya menyala, karena tidak ada yang mencegahnya. Halamannya menampilkan tanda memuat, error, dan daftar sekaligus",
+      "Kenop putar ini adalah satu field, state. Kenopnya cuma bisa menunjuk satu dari tiga kata, dan sekarang itu loading",
+      "Kenopnya menunjuk failed, jadi halamannya cuma menampilkan apa yang salah",
+      "Kenopnya menunjuk done, jadi halamannya cuma menampilkan daftarnya",
     ],
     actions: [
-      "Nyalakan sisanya",
-      "Pakai kenop putar",
+      "Nyalakan dua yang lain",
+      "Ganti dengan kenop putar",
       "Putar ke failed",
       "Putar ke done",
     ],
@@ -173,16 +178,16 @@ const id: typeof en = {
   },
   sealed: {
     captions: [
-      "Paket tersegel dari sebuah server. Tidak ada yang tahu isinya",
-      "as User: Budi menempel label, tanpa melihat isinya",
-      "Ana membukanya, dan tidak ada name di dalamnya. Labelnya tidak mengubah isinya",
-      "Yang berikutnya dia buka dan cek dulu: ada name tidak, dan isinya teks bukan?",
-      "Sekarang labelnya benar, dan Ana bisa memakai isinya",
+      "Sebuah paket datang dari server. Paketnya tertutup, jadi tidak ada yang tahu isinya. Ini nilai dengan type unknown",
+      "Dengan as User, Budi menempelkan label User. Dia tidak melihat isinya",
+      "Ana membuka paketnya, dan tidak ada name di dalamnya. Yang dia dapat undefined, karena label tidak mengubah isinya",
+      "Paket berikutnya dibuka Budi sebelum diberi label. Dia mengecek dua hal: apakah ada name, dan apakah isinya teks?",
+      "Kedua pengecekannya berhasil, jadi label User itu benar. Ana bisa memakai name-nya",
     ],
     actions: [
-      "Tulis as User",
+      "Pakai as User",
       "Buka paketnya",
-      "Kali ini cek dulu",
+      "Cek dulu paket berikutnya",
       "Tempel labelnya",
     ],
     alt: [
@@ -197,18 +202,13 @@ const id: typeof en = {
   },
   gate: {
     captions: [
-      "Sebuah union sampai di gerbang yang bertanya: cocok dengan string?",
-      "Mereka lewat satu per satu. string menjawab ya, dan jatuh ke never",
-      "number menjawab tidak, dan jalan terus",
-      "boolean juga menjawab tidak",
-      "Yang lolos jadi union lagi. Yang jatuh ke never hilang",
+      "Union-nya string | number | boolean, dan tiap peti adalah satu pilihan. Gerbangnya menanyakan hal yang sama untuk tiap peti: cocok dengan string?",
+      "string cocok, jadi jawabannya ya. Peti ini berubah jadi never, dan jatuh ke bawah lantai",
+      "number tidak cocok dengan string, jadi jawabannya tidak. Peti ini tetap number dan lewat gerbang",
+      "boolean juga tidak cocok, jadi tetap seperti semula dan ikut lewat",
+      "Yang lewat jadi union baru, number | boolean. Pilihan yang jadi never tidak ada di dalamnya",
     ],
-    actions: [
-      "Kirim yang pertama",
-      "Berikutnya",
-      "Berikutnya",
-      "Ikat jadi satu",
-    ],
+    actions: ["Cek string", "Cek number", "Cek boolean", "Buat union barunya"],
     alt: [
       "Tiga peti berlabel string, number, dan boolean ditumpuk di depan gerbang bertanda string?",
       "Gerbangnya menjawab ya. Lantai di bawahnya terbuka dan peti string ada di lubang bertanda never",
@@ -221,12 +221,12 @@ const id: typeof en = {
   },
   vet: {
     captions: [
-      "Meja ini butuh dokter untuk semua hewan. Budi cuma paham kucing, dan yang pertama datang kucing",
-      "Lalu seekor anjing masuk, dan dia tidak tahu harus apa. Jadi dia tidak cocok di sini",
-      "Meja ini butuh dokter kucing. Citra paham semua hewan",
-      "Yang datang cuma kucing, dan dia bisa menolong semuanya. Dia cocok",
+      "Papannya meminta Vet<Animal>, jadi hewan apa pun bisa datang. Budi cuma paham kucing. Pasien pertama kucing, jadi tidak ada masalah",
+      "Lalu seekor anjing datang, dan Budi tidak bisa menolongnya. Jadi Vet<Cat> tidak cocok di tempat yang butuh Vet<Animal>",
+      "Papan ini meminta Vet<Cat>, jadi yang datang cuma kucing. Citra paham semua hewan",
+      "Citra bisa menolong semua kucing yang datang. Jadi Vet<Animal> cocok di tempat yang butuh Vet<Cat>",
     ],
-    actions: ["Pasien berikutnya", "Ke meja sebelah", "Biar dia menolong"],
+    actions: ["Pasien berikutnya", "Ke meja sebelah", "Tolong kucingnya"],
     alt: [
       "Papan di atas meja bertuliskan Vet<Animal>. Di belakangnya ada Budi, dan di mejanya tertulis cuma kucing. Seekor kucing duduk di depan",
       "Seekor anjing besar berdiri di depan meja. Budi mengangkat kedua tangannya, dan ada silang merah",
@@ -239,17 +239,17 @@ const id: typeof en = {
   },
   tags: {
     captions: [
-      "Dua kunci di papan. Satu untuk user, satu untuk pesanan, tapi bentuknya sama",
-      "Ana salah ambil kunci user. Kunci itu bisa membuka loker pesanan, dan pesanan yang salah dibatalkan",
-      "Sekarang tiap kunci dapat gantungan sendiri",
-      "Kesalahan yang sama lagi. Gantungannya tidak cocok, jadi lokernya tetap tertutup",
-      "Cuma kunci dengan gantungan pesanan yang bisa membukanya",
+      "Kedua kunci ini adalah dua id, satu untuk user dan satu untuk pesanan. Bentuknya sama, karena keduanya teks",
+      "Ana salah mengambil kunci user, dan kunci itu bisa membuka loker pesanan. Pesanan yang salah jadi dibatalkan",
+      "Sekarang tiap kunci punya gantungannya sendiri. Itu brand-nya. Lokernya cuma menerima gantungan pesanan",
+      "Ana melakukan kesalahan yang sama lagi. Gantungannya tidak cocok, jadi lokernya tetap tertutup. Di TypeScript, itulah error-nya",
+      "Kunci dengan gantungan pesanan bisa membuka lokernya",
     ],
     actions: [
-      "Ambil yang salah",
-      "Beri gantungan",
-      "Ambil yang salah lagi",
-      "Ambil yang benar",
+      "Ambil kunci yang salah",
+      "Beri gantungan ke kuncinya",
+      "Ambil kunci yang salah lagi",
+      "Ambil kunci yang benar",
     ],
     alt: [
       "Dua kunci emas tergantung di bawah kata user dan order. Di sebelah Ana ada loker bertuliskan OrderId",

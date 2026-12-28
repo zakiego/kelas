@@ -199,20 +199,47 @@ func main() {
           ],
         },
         {
-          kind: "quiz",
-          title: "Twice as much",
-          question: "What does this print?",
+          kind: "trace",
+          title: "Double the prices",
+          prompt:
+            "Two loops try to double every price. Fill in the values and find out which one changes `prices`",
           code: {
             lang: "go",
             src: `prices := []int{5, 8}
 for _, p := range prices {
 	p = p * 2
 }
+for i := range prices {
+	prices[i] = prices[i] * 2
+}
 fmt.Println(prices)`,
           },
-          options: ["[10 16]", "[5 16]", "[5 8]"],
-          answer: 2,
-          why: "Every round, p is a copy of one value, and only the copy is doubled. To change the row itself, go through its slots: for i := range prices { prices[i] *= 2 }",
+          watch: ["p", "prices[0]", "prices[1]"],
+          asks: [
+            {
+              line: 3,
+              round: 1,
+              value: "p",
+              why: "`p` is a copy of the first price, 5. This line doubles the copy",
+            },
+            {
+              line: 3,
+              round: 2,
+              value: "prices[1]",
+              why: "`p` is a copy again, now of the second price. Doubling `p` leaves the slice as it was",
+            },
+            {
+              line: 6,
+              round: 1,
+              value: "prices[0]",
+              why: "`prices[i]` is the place in the slice itself, not a copy. `i` is 0 here, and the first loop never changed this price",
+            },
+            {
+              line: 8,
+              value: "prints",
+              why: "Only the second loop changed the slice, so every price was doubled once",
+            },
+          ],
         },
       ],
     },

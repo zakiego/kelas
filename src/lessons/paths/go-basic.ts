@@ -913,9 +913,10 @@ func main() {
           ],
         },
         {
-          kind: "quiz",
-          title: "Did it change",
-          question: "What does this print?",
+          kind: "trace",
+          title: "A function gets a copy",
+          prompt:
+            "`birthday` adds a year to the age it gets. Fill in what happens inside the function and outside it",
           code: {
             lang: "go",
             src: `func birthday(age int) {
@@ -923,14 +924,30 @@ func main() {
 }
 
 func main() {
-	age := 30
-	birthday(age)
-	fmt.Println(age)
+	ana := 30
+	birthday(ana)
+	ana = ana + 5
+	fmt.Println(ana)
 }`,
           },
-          options: ["30", "31", "Nothing, birthday has no return"],
-          answer: 0,
-          why: "birthday got a copy of the 30 and made that one 31. To get something out of a function, give it back and store it: age = birthday(age)",
+          watch: ["age", "ana"],
+          asks: [
+            {
+              line: 2,
+              value: "age",
+              why: "`age` started with the value of `ana`, 30. `age++` adds 1 to it",
+            },
+            {
+              line: 7,
+              value: "ana",
+              why: "Only a copy of the number went into the function. The copy grew, and it's gone now that the function is done",
+            },
+            {
+              line: 8,
+              value: "ana",
+              why: "This line adds 5 to `ana` itself. The call before it didn't change `ana`",
+            },
+          ],
         },
         {
           kind: "read",

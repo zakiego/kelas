@@ -3,649 +3,718 @@ import { intermediate } from "./how-the-web-works-intermediate"
 
 export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
   title: "Cara kerja web",
-  summary: "Ikuti sebuah halaman dari alamatnya sampai ke layarmu",
+  summary: "Lihat apa yang terjadi dari alamat dibuka sampai halamannya muncul",
   levels: {
     basic: {
-      goal: "mengikuti sebuah halaman dari alamatnya sampai ke layar, dan bilang langkah mana yang bermasalah",
+      goal: "menelusuri apa yang terjadi waktu sebuah halaman dibuka, dan menunjukkan langkah mana yang salah kalau halamannya bermasalah",
     },
     intermediate: {
-      goal: "membuat situs cepat untuk orang yang jauh, dan memanggil API-nya tanpa ada yang hilang atau terjadi dua kali",
+      goal: "membuat situs cepat dimuat untuk orang yang jauh, dan mengirim data ke API tanpa ada yang hilang atau terjadi dua kali",
       needs: "JavaScript Menengah",
     },
   },
   lessons: {
     "ask-and-answer": {
-      title: "Bertanya dan dijawab",
-      summary: "Di mana sebuah halaman berada sebelum kamu membukanya",
+      title: "Request dan response",
+      summary:
+        "Lihat apa yang dilakukan browser dan server waktu kamu membuka halaman",
       blocks: [
         {
-          title: "Tadinya tidak ada di HP-mu",
-          body: "Waktu kamu membuka halaman, rasanya seperti dia sudah ada di HP-mu dari tadi. Padahal tidak. Browser-mu (Chrome, Safari, atau aplikasi apa pun yang membuka halaman web) mengirim pesan pendek: request. Di tempat lain, komputer yang selalu menyala membacanya dan mengirim jawaban: response. Komputer itu disebut server. Mirip memesan roti dari toko di gunung seberang.",
+          title: "Browser-mu meminta setiap halaman ke server",
+          body: "Halaman sebuah situs tidak ada di HP-mu. Halaman itu ada di server, yaitu komputer di tempat lain yang selalu menyala dan menunggu pertanyaan. Aplikasi yang kamu pakai untuk membuka halaman, seperti Chrome atau Safari, disebut browser.\n\nWaktu kamu membuka halaman, browser mengirim pesan pendek ke server, isinya halaman mana yang kamu mau. Pesan itu disebut request. Server membacanya, mencari atau membuat halamannya, lalu mengirimnya kembali. Jawaban itu disebut response. Baru setelah itu browser-mu punya sesuatu untuk ditampilkan.\n\nDi gambar ini, sebuah browser meminta menu ke toko roti. Toko rotinya adalah server, kereta gantungnya membawa pesan, dan kabelnya adalah internet.",
         },
         {
-          title: "Mode pesawat",
+          title: "Halaman di layar tanpa internet",
           question:
-            "Kamu membuka sebuah resep, lalu menyalakan mode pesawat. Resepnya masih ada di layar. Kenapa?",
+            "Kamu membuka sebuah resep di HP, lalu menyalakan mode pesawat. Resepnya masih bisa dibaca. Kenapa?",
           options: [
             "Situsnya tetap mengirim lewat jalan lain",
             "Jawabannya sudah sampai, jadi sekarang ada di HP-mu",
             "Browser-mu menyimpan semua situs di HP",
           ],
-          why: "Satu request, satu jawaban, lalu selesai. Coba ketuk link ke halaman yang belum pernah kamu buka: itu request baru, dan dia tidak bisa keluar dari HP-mu",
+          why: "Browser-mu meminta halaman itu satu kali, dan seluruh jawabannya sudah sampai. Untuk membacanya tidak perlu internet. Kalau kamu mengetuk link ke halaman yang belum pernah dibuka, browser harus mengirim request baru, dan di mode pesawat itu tidak bisa",
         },
         {
-          title: "Siapa yang mengerjakan",
-          question: "Di mana masing-masing hal ini terjadi?",
+          title: "Yang dikerjakan browser dan yang dikerjakan server",
+          question:
+            "Untuk masing-masing hal ini, di mana pekerjaannya dilakukan?",
           groups: ["Browser", "Server"],
           items: [
             {
-              text: "Hurufnya jadi lebih besar waktu halamannya kamu zoom",
-              why: "Halamannya sudah ada di sini. Membesarkannya cuma soal menggambar ulang",
+              text: "Hurufnya jadi lebih besar waktu kamu zoom",
+              why: "Halamannya sudah ada di HP-mu. Untuk menampilkannya lebih besar, tidak perlu apa-apa lagi dari situsnya",
             },
             {
-              text: "Kamu mengetik kode diskon, dan sedetik kemudian muncul tulisan kodenya sudah habis",
-              why: "Munculnya memang di layarmu, tapi daftar kode yang masih berlaku tidak ada di HP-mu",
+              text: "Kamu mengetik kode diskon, dan halamannya bilang kodenya sudah tidak berlaku",
+              why: "Pesannya memang muncul di layarmu, tapi daftar kode yang berlaku tidak ada di HP-mu. Tokonya yang harus mengecek",
             },
             {
-              text: "Kolom alamat di situs yang baru buatmu kamu ketuk, dan nama jalanmu langsung muncul",
-              why: "Situs itu tidak mungkin tahu rumahmu, kamu belum pernah ke sana. Alamatnya tersimpan di laptop ini",
+              text: "Di situs yang belum pernah kamu pakai, kamu mengetuk kolom alamat dan nama jalanmu muncul",
+              why: "Situs ini belum mengenalmu, jadi tidak mungkin tahu alamatmu. Kamu pernah mengisinya di tempat lain, dan itu tersimpan di perangkatmu",
             },
             {
-              text: "Toko memilih 40 sepatu merah dari sejuta produk",
-              why: "Sejuta produk itu tidak pernah dikirim ke HP-mu. Yang dikirim cuma 40 yang cocok",
+              text: "Sebuah toko mencari 40 sepatu merah di antara sejuta produk",
+              why: "Sejuta produk terlalu banyak untuk dikirim ke HP-mu. Yang dikirim cuma 40 yang cocok",
             },
             {
-              text: "Pesanan semua pelanggan masuk ke satu daftar",
-              why: "Pesanan semua orang harus berkumpul di satu tempat yang bisa dijangkau semuanya",
+              text: "Pesanan semua pelanggan dikumpulkan di satu daftar",
+              why: "Pesanannya datang dari banyak HP, jadi harus dikumpulkan di satu tempat yang bisa dijangkau semuanya",
             },
             {
-              text: "Tab kemarin terbuka lagi pagi ini",
-              why: "Tidak ada situs yang mencatat tab-mu. Yang mencatat itu aplikasi tempat kamu membukanya",
+              text: "Tab yang kamu buka kemarin terbuka lagi pagi ini",
+              why: "Situs tidak tahu tab apa saja yang kamu buka. Aplikasi di perangkatmu sendiri yang mengingatnya",
             },
           ],
-          hint: "Tanya ini untuk tiap kartu: masih bisa jalan tidak kalau internetnya putus?",
+          hint: "Apakah ini masih bisa jalan tanpa koneksi internet?",
         },
         {
-          title: "Harga baru",
+          title: "Kapan harga baru muncul di layarmu",
           question:
-            "Kamu sedang membuka halaman toko biasa, yang tidak memperbarui dirinya sendiri. Pemiliknya mengubah harga dari 20 ribu jadi 15 ribu. Kapan kamu melihat harga 15 ribu itu?",
+            "Kamu sedang membuka halaman sebuah toko. Halamannya biasa, yang tidak memperbarui dirinya sendiri. Pemiliknya mengubah harga dari 20 ribu jadi 15 ribu. Kapan kamu melihat harga yang baru?",
           options: [
             "Saat itu juga, server mengubah layarmu",
             "Waktu browser-mu meminta halamannya lagi",
             "Begitu pemiliknya menyalakan ulang server",
           ],
-          why: "Server itu menjawab, bukan menelepon. Chat atau skor langsung cuma kelihatannya beda: di halamannya ada kode yang terus bertanya, atau yang membiarkan sambungannya terbuka",
+          why: "Di halaman biasa, server cuma menjawab kalau browser-mu meminta. Harga baru tidak dikirim dengan sendirinya, jadi kamu melihat 20 ribu sampai halamannya dimuat lagi. Di chat, pesan baru langsung muncul, karena halaman itu punya kode yang terus bertanya, atau yang membiarkan sambungannya terbuka",
         },
         {
-          title: "Dua orang, satu alamat",
+          title: "Satu alamat yang menampilkan dua nama",
           question:
-            "Ana dan Budi membuka alamat yang sama pada saat yang sama. Ana membaca Hi Ana, Budi membaca Hi Budi. Kok bisa?",
+            "Ana dan Budi sama-sama sudah login ke situs yang sama. Keduanya membuka alamat yang sama di saat yang sama. Ana melihat Hi Ana, dan Budi melihat Hi Budi. Kenapa bisa begitu?",
           options: [
             "Dua-duanya bertanya, dan tiap jawaban dibuat untuk request itu",
             "Situsnya ada dua, satu untuk masing-masing",
             "Halamannya sudah ada di HP mereka, lengkap dengan namanya",
           ],
-          why: "Halaman web bukan poster yang dilihat semua orang. Dia jawaban, dan server bisa menulis jawaban yang beda tiap kali",
+          why: "Browser Ana dan browser Budi masing-masing mengirim request, jadi server memberi dua jawaban. Server bisa membuat halaman yang berbeda untuk setiap request, misalnya dengan nama orang yang sedang login. Situsnya cuma satu, dan halamannya tidak ada di HP mereka sebelumnya",
         },
       ],
     },
     "many-asks": {
       title: "Satu halaman, banyak request",
-      summary: "Kenapa halaman bisa datang sepotong-sepotong, atau kurang satu",
+      summary:
+        "Cari tahu kenapa halaman bisa muncul sedikit demi sedikit, atau ada bagian yang hilang",
       blocks: [
         {
-          title: "Daftarnya dulu, baru bagiannya",
-          body: "Jawaban pertama cuma berisi teks, namanya HTML: kata-kata di halaman, nama untuk tab-nya, dan daftar apa lagi yang dibutuhkan. File untuk warna, semua foto, kode di balik tombol. Browser menelusuri daftar itu dan meminta tiap bagian yang belum dia punya, banyak sekaligus. Halaman biasa saja butuh puluhan.",
+          title: "Setiap bagian halaman butuh satu request",
+          body: "Response pertama sebuah halaman cuma berisi teks, dalam bahasa yang disebut HTML. Isinya tulisan di halaman itu dan nama untuk tab-nya. Di situ juga tertulis file apa lagi yang dibutuhkan, misalnya foto, file untuk warna dan tata letak, dan kode yang membuat tombolnya berfungsi.\n\nBrowser membaca teks itu, lalu mengirim request baru untuk setiap file yang belum ada, banyak sekaligus. Halaman biasa saja butuh puluhan. Setiap file datang sendiri-sendiri, jadi halamannya terisi sedikit demi sedikit. Kalau ada satu yang tidak sampai, cuma bagian itu yang hilang.\n\nGambar ini menunjukkan halaman yang butuh tiga file lagi. Setiap kereta gantung adalah satu request.",
         },
         {
-          title: "Halaman polos",
+          title: "Halaman tanpa warna dan tata letak",
           question:
-            "Halaman yang sering kamu buka tiba-tiba begini: semua tulisannya ada, tapi hitam di atas putih, dalam satu kolom panjang. Apa yang terjadi?",
+            "Kamu membuka halaman yang sering kamu lihat, dan tampilannya aneh. Semua tulisannya ada, tapi hitam di atas putih dan dalam satu kolom panjang. Apa yang terjadi?",
           options: [
             "Server-nya mati",
             "HP-mu terlalu tua untuk situs ini",
             "File yang mengatur warna dan tata letaknya tidak sampai",
           ],
-          why: "Tulisannya datang bersama jawaban pertama, jadi server-nya hidup. Tampilannya diminta lewat request sendiri, dan yang itu gagal",
+          why: "Tulisannya bisa dibaca, jadi response pertama sudah sampai dan server-nya jalan. Warna dan tata letaknya ada di file sendiri, dan browser memintanya dengan request lain. Request itulah yang gagal",
         },
         {
-          title: "Satu kotak abu-abu",
+          title: "Halaman dengan satu foto yang rusak",
           question:
-            "Satu foto di halaman cuma jadi ikon rusak. Yang lain baik-baik saja, dan dimuat ulang pun sama. Tebakan terbaiknya apa?",
+            "Satu foto di sebuah halaman cuma menampilkan ikon rusak. Yang lain baik-baik saja, dan memuat ulang halamannya tidak membantu. Apa penyebab yang paling mungkin?",
           options: [
-            "File itu tidak ada di tempat yang ditulis halamannya",
+            "File-nya tidak ada di alamat yang ditulis halaman itu",
             "Koneksimu terlalu lambat untuk foto",
-            "Fotonya terlalu besar untuk layarmu, jadi browser melewatinya",
+            "Fotonya terlalu besar untuk layarmu, jadi tidak ditampilkan browser",
           ],
-          why: "Koneksi lambat akan terasa sedikit di semua bagian. Kalau yang hilang selalu bagian yang sama, masalahnya di request yang satu itu. Bisa jadi tujuannya server perusahaan lain",
+          why: "Setiap foto punya request sendiri, dan di sini cuma satu yang gagal, setiap kali dicoba. Jadi yang perlu dicek file itu: misalnya sudah dihapus, atau alamatnya salah ditulis di halaman. Koneksi yang lambat akan membuat semua bagian jadi lambat, bukan cuma yang ini",
         },
         {
-          title: "Dua detik yang lama",
+          title: "Kalau response pertamanya lambat",
           question:
-            "Server butuh dua detik untuk jawaban pertama. Jawaban lainnya cepat semua. Apa yang kamu lihat dari halaman baru itu selama dua detik tadi?",
+            "Server butuh dua detik untuk response pertama sebuah halaman. Semua file lainnya sebenarnya cepat. Apa yang kamu lihat dari halaman baru itu selama dua detik tersebut?",
           options: [
-            "Foto-fotonya, tapi belum ada tulisannya",
+            "Foto-fotonya, tapi teksnya belum",
             "Belum ada sama sekali",
-            "Potongan-potongan yang pelan-pelan terisi",
+            "Bagian-bagian halaman yang terisi pelan-pelan",
           ],
-          why: "Daftar bagiannya ada di jawaban pertama. Selama itu belum sampai, browser bahkan tidak tahu ada foto. Jadi kalau jawaban pertama lambat, semua sesudahnya ikut telat",
+          why: "Response pertama berisi teksnya, dan juga daftar foto dan file lain yang dibutuhkan. Selama itu belum sampai, browser belum bisa meminta satu pun. Jadi kalau response pertamanya lambat, semua yang lain di halaman itu ikut terlambat",
         },
         {
-          title: "Sedang menunggu apa",
-          question: "Lima halaman yang lambat. Browser-nya masih menunggu apa?",
+          title: "Cari tahu apa yang ditunggu halaman yang lambat",
+          question:
+            "Kelima halaman ini lambat. Apa yang masih ditunggu browser-nya?",
           groups: ["Jawaban pertama", "Salah satu bagian"],
           items: [
             {
-              text: "Kamu mengetuk link lima detik lalu, dan nama di tab masih nama halaman yang lama",
-              why: "Nama barunya datang bersama tulisannya. Kalau itu saja belum ada, berarti belum ada apa-apa dari halaman barunya",
+              text: "Kamu mengetuk link lima detik lalu, dan di tab masih ada nama halaman yang lama",
+              why: "Nama untuk tab datang bersama teks halaman yang baru. Dua-duanya belum sampai",
             },
             {
-              text: "Kamu sudah membaca artikelnya, sementara video di bawahnya masih abu-abu",
-              why: "Kamu sudah bisa membaca, jadi tulisannya sudah sampai. Videonya jalan sendiri",
+              text: "Artikelnya sudah bisa dibaca, tapi video di bawahnya masih kotak abu-abu",
+              why: "Kamu sudah bisa membaca, jadi teksnya sudah sampai. Videonya ada di file sendiri",
             },
             {
-              text: "Tombolnya kelihatan normal, tapi waktu ditekan tidak terjadi apa-apa",
-              why: "Semua yang kelihatan sudah ada. Kode yang membuat tombol berfungsi datang di file sendiri",
+              text: "Tombolnya kelihatan normal, tapi tidak terjadi apa-apa waktu ditekan",
+              why: "Halamannya sudah kelihatan, jadi teksnya sudah sampai. Kode yang membuat tombolnya berfungsi ada di file lain",
             },
             {
-              text: "Layarnya putih, dan di tab cuma ada alamat dengan lingkaran yang berputar",
-              why: "Tulisan belum ada, nama tab juga belum, jadi teks halamannya belum masuk",
+              text: "Layarnya putih, dan di tab cuma ada alamat dan lingkaran yang berputar",
+              why: "Teksnya belum ada, dan tab-nya belum punya nama. Jadi belum ada apa-apa dari halaman itu yang sampai",
             },
             {
-              text: "Waktu kamu membaca, tulisannya terus melompat ke bawah",
-              why: "Kamu sudah membaca. Yang bikin melompat itu foto yang datang lebih lambat dari tulisan di sekitarnya",
+              text: "Waktu kamu membaca, teksnya terus bergeser ke bawah",
+              why: "Kamu sudah membaca, jadi teksnya sudah sampai. Teks itu bergeser karena fotonya datang belakangan dan butuh tempat",
             },
           ],
-          hint: "Sudah ada yang sampai belum dari halaman barunya? Cari tulisannya, atau namanya di tab",
+          hint: "Cari teks halaman yang baru, atau namanya di tab. Apakah salah satunya sudah ada?",
         },
       ],
     },
     addresses: {
-      title: "Isi sebuah alamat",
-      summary: "Baca alamat, dan lihat situs itu sebenarnya milik siapa",
+      title: "Bagian-bagian alamat web",
+      summary: "Membaca alamat web, dan mencari tahu siapa pemilik situsnya",
       blocks: [
         {
-          title: "Tiap bagian ada tugasnya",
-          body: "Alamat web, atau URL, mirip alamat di paket: tiap bagiannya untuk orang yang beda. Ambil `https://bakery.example/bread?page=2#prices`: lewat mana, ke server siapa, minta apa di sana. Setelah `?` ada permintaan tambahan, misalnya kata pencarian atau nomor halaman. Setelah `#` ada titik tertentu di halaman itu, dan bagian ini disimpan browser-mu sendiri.",
-          code: "https://         lewat mana\nbakery.example   server siapa\n/bread           minta apa\n?page=2          tambahannya\n#prices          titik di situ",
+          title: "Setiap bagian alamat punya arti sendiri",
+          body: "Alamat web juga disebut URL. Alamat itu memberi tahu browser harus bertanya ke server mana, dan meminta apa. Tabel ini membagi satu alamat jadi beberapa bagian: `https://bakery.example/bread?page=2#prices`.\n\nNama situsnya berakhir di `/` tunggal yang pertama. Setelah itu ada path, yang menyebut halaman atau file mana yang kamu mau dari server itu. Setelah tanda `?` bisa ada informasi tambahan untuk server, misalnya nomor halaman atau kata yang kamu cari.\n\nBagian setelah `#` ditujukan untuk browser-mu. Isinya bagian mana di halaman itu yang harus dituju. Bagian ini tidak dikirim browser ke server.",
+          table: {
+            caption:
+              "Bagian-bagian dari https://bakery.example/bread?page=2#prices",
+            head: ["Bagian", "Artinya"],
+            rows: [
+              ["https:// (protokol)", "Cara browser dan server berkomunikasi"],
+              ["bakery.example (nama domain)", "Situs mana yang kamu mau"],
+              ["/bread (path)", "Halaman atau file mana"],
+              ["?page=2 (query)", "Informasi tambahan untuk server"],
+              ["#prices (fragment)", "Bagian mana di halaman itu"],
+            ],
+          },
         },
         {
-          title: "Kirim link-nya",
+          title: "Kirim link ke halaman 3",
           question:
-            "Ana melihat-lihat roti gandum hitam (rye) di sebuah toko dan sudah sampai halaman 3. Dia menyalin alamat di bawah dan mengirimnya ke Budi, yang belum pernah ke situs itu. Apa yang Budi lihat?",
+            "Ana sedang melihat roti gandum hitam (rye) di sebuah toko, dan sudah di halaman 3. Ana menyalin alamat di bawah dan mengirimnya ke Budi, yang belum pernah membuka situs ini. Apa yang dilihat Budi waktu membukanya?",
           code: "bakery.example/rye?page=3",
           options: [
             "Halaman depan tokonya",
-            "Halaman 1, karena dia baru pertama kali",
+            "Halaman 1, karena baru pertama kali membukanya",
             "Roti gandum hitam, halaman 3",
           ],
-          why: "Semua yang perlu diketahui server ada di alamatnya, jadi siapa pun yang membukanya meminta hal yang sama. Karena itu halaman pencarian yang bagus menaruh pilihanmu di situ",
+          why: "Path `/rye` dan query `?page=3` adalah bagian dari alamatnya, jadi browser Budi meminta halaman yang persis sama. Server tidak perlu tahu apa yang dilakukan Ana sebelumnya. Itu sebabnya halaman pencarian sering menaruh pilihanmu di alamatnya: dengan begitu bisa dibagikan",
         },
         {
-          title: "Baca namanya dari belakang",
-          body: "Ada orang yang membayar untuk `bakery.example`, dan cuma dia yang menentukan apa yang ditulis di sebelah kirinya, misalnya `shop.bakery.example`. Jadi pemiliknya ada di ujung nama, dan nama itu berhenti di `/` tunggal, `?`, atau `#` yang pertama. Di `bakery.example.win.example` pemiliknya `win.example`, dan toko rotinya tidak ada hubungannya. Akhiran bisa dua kata, seperti `.co.id`. Pemiliknya kata tepat sebelum akhiran itu.",
+          title: "Pemiliknya ada di ujung nama",
+          body: "Ada yang membayar untuk nama `bakery.example`. Cuma pemilik itu yang menentukan nama apa yang boleh ada di depannya, misalnya `shop.bakery.example`. Jadi untuk tahu situs itu milik siapa, cari dulu di mana namanya berhenti. Itu di `/` tunggal, `?`, atau `#` yang pertama. Lalu baca namanya dari belakang: yang paling ujung adalah akhiran, dan kata sebelumnya bersama akhiran itu adalah nama pemiliknya.\n\nPenipu memanfaatkan ini. Di `bakery.example.win.example`, nama toko rotinya ada di depan, tapi ujungnya `win.example`. Jadi situs ini milik pemilik `win.example`, bukan milik toko roti.\n\nAda akhiran yang terdiri dari dua bagian, seperti `.co.id`. Kalau begitu, nama pemiliknya adalah kata sebelum keduanya.",
         },
         {
-          title: "Benar dari bankmu?",
+          title: "Cari link yang benar-benar ke bankmu",
           question:
-            "Situs bankmu mybank.example. Ada lima pesan, masing-masing dengan link. Server siapa yang terbuka?",
+            "Situs bankmu mybank.example. Kamu mendapat lima pesan yang berisi link. Situs siapa yang dibuka setiap link?",
           groups: ["Bankmu", "Orang lain"],
           items: [
             {
               text: "Konfirmasi nomormu: https://mybank.example.login.example",
-              why: "Depannya benar, tapi baca ujungnya: pemiliknya login.example, dan dia bebas menaruh kata apa pun di depan",
+              why: "Depannya nama yang benar, tapi ujungnya login.example. Pemilik nama itu bisa menaruh kata apa pun di depannya",
             },
             {
               text: "Laporan rekeningmu siap: https://my.mybank.example/2026/december",
-              why: "Ujungnya mybank.example. Cuma pemiliknya yang bisa menaruh my. di depan itu",
+              why: "Ujung namanya mybank.example, dan cuma pemiliknya yang bisa menaruh my. di depannya",
             },
             {
               text: "Ada login mencurigakan: https://mybank-secure.example/check",
-              why: "Tanda hubung tidak memotong nama. mybank-secure.example itu nama lain, dan siapa pun bisa membelinya",
+              why: "Tanda hubung termasuk bagian nama, jadi mybank-secure.example itu nama yang sama sekali berbeda. Siapa pun bisa membelinya",
             },
             {
               text: "Kamu dapat hadiah: https://mybank.example/win?gift=yes",
-              why: "Bunyinya mencurigakan, tapi namanya berhenti di garis miring tunggal. Yang sesudahnya tidak bisa mengubah pemilik",
+              why: "Pesannya memang mencurigakan, tapi namanya berhenti di garis miring tunggal, yaitu mybank.example. Yang ditulis setelah garis miring tidak mengubah pemiliknya",
             },
             {
-              text: "Baca kata orang: https://news.example/mybank.example",
-              why: "Nama yang kamu percaya ada setelah garis miring, jadi itu cuma sebuah halaman di news.example",
+              text: "Baca pendapat pengguna: https://news.example/mybank.example",
+              why: "Namanya berhenti di garis miring tunggal yang pertama, jadi situsnya news.example. Yang setelahnya cuma path sebuah halaman di situ",
             },
           ],
-          hint: "Cari di mana namanya berhenti, lalu baca dari belakang: akhirannya dulu, baru pemiliknya",
+          hint: "Cari di mana namanya berhenti, lalu baca dari belakang. Siapa pemilik bagian yang paling ujung?",
         },
         {
-          title: "Lihat keranjangku",
+          title: "Kirim alamat keranjang belanjamu",
           question:
-            "Ana mau Budi melihat isi keranjang belanjanya. Dia mengirim alamat di address bar-nya, yang di bawah ini. Apa yang Budi lihat?",
+            "Ana mau menunjukkan isi keranjang belanjanya ke Budi. Ana menyalin alamat di bawah dan mengirimnya. Apa yang dilihat Budi waktu membukanya?",
           code: "bakery.example/cart",
           options: [
             "Keranjangnya sendiri, atau keranjang kosong",
             "Keranjang Ana, lengkap dengan kuenya",
             "Error, karena halamannya pribadi",
           ],
-          why: "Alamatnya bilang keranjang, bukan keranjang siapa. Siapa yang meminta dikirim terpisah dari alamat, di bagian request yang akan kamu temui nanti. Jadi link yang sama bisa menampilkan dua hal untuk dua orang",
+          why: "Alamatnya cuma berisi `/cart`. Tidak disebut keranjang siapa. Server mengetahuinya dari bagian lain di request, yang memberi tahu siapa yang meminta, dan bagian itu dibahas di pelajaran tentang header. Request dari HP Budi tidak bilang kalau itu Ana, jadi keranjang Ana tidak muncul",
         },
       ],
     },
     dns: {
-      title: "Menemukan komputernya",
-      summary: "Kenapa situs bisa terbuka di satu HP tapi tidak di HP lain",
+      title: "DNS mencari server",
+      summary:
+        "Cari tahu kenapa sebuah situs bisa terbuka di satu HP, tapi tidak di HP lain",
       blocks: [
         {
-          title: "Nama dan nomor",
-          body: "Nama itu untuk manusia. Komputer saling mencari lewat nomor, yaitu alamat IP, misalnya `203.0.113.7`. Jadi browser-mu butuh dulu nomor dari nama itu, dan dia bertanya ke DNS, buku teleponnya internet. Buku telepon berisi nomor toko roti, bukan rotinya. Dan karena bertanya makan waktu, nomornya dicatat untuk sementara.",
+          title: "DNS mengubah nama jadi alamat IP",
+          body: "Manusia memakai nama, tapi komputer saling menghubungi dengan nomor. Nomor sebuah server disebut alamat IP, misalnya `203.0.113.7`. Jadi sebelum meminta halaman, browser harus tahu dulu nomor dari nama itu. Untuk itu browser bertanya ke DNS, sistem yang menyimpan nomor dari semua nama. DNS cuma tahu nomornya. Halamannya ada di server.\n\nBertanya itu makan waktu, jadi perangkatmu menyimpan nomornya untuk sementara. Jawaban dari DNS menyebut berapa lama nomor itu boleh disimpan. Waktu sebuah situs pindah ke server lain, sebagian orang masih memakai nomor lama sampai waktunya habis.\n\nDi gambar ini, burung hantu dengan bukunya adalah DNS, dan catatannya adalah nomor yang disimpan browser.",
         },
         {
-          title: "Buku teleponnya hilang",
-          question:
-            "DNS yang dipakai HP-mu rusak selama satu jam. Selain itu, koneksimu baik-baik saja. Bisa tidak kamu membuka situs yang belum pernah kamu kunjungi?",
-          options: [
-            "Bisa, server situsnya sendiri kan tidak apa-apa",
-            "Bisa, cuma sedikit lebih lama",
-            "Tidak, halaman depannya pun tidak",
+          title: "Dari nama sampai jadi halaman",
+          prompt:
+            "Kamu membuka `bakery.example` untuk pertama kali. Susun langkahnya, dari klik sampai fotonya muncul. Satu langkah tidak pernah terjadi",
+          actors: ["Browser", "DNS", "Server"],
+          pieces: [
+            { text: "Mengambil nama `bakery.example` dari alamatnya" },
+            {
+              text: "Mencari nama itu dan menjawab dengan alamat IP servernya",
+              early:
+                "DNS belum punya nama untuk dicari. Browser harus memberikannya dulu",
+            },
+            {
+              text: "Mengirim permintaan halaman ke alamat IP itu",
+              early:
+                "Browser tahu namanya tapi belum tahu alamat IP-nya, jadi permintaannya tidak tahu harus dikirim ke mana. Ini juga yang terjadi kalau DNS mati",
+            },
+            {
+              text: "Menjawab dengan halamannya",
+              early:
+                "Server belum menerima permintaan, dan server tidak pernah mengirim halaman sendiri",
+            },
+            {
+              text: "Membaca halaman itu dan menemukan nama foto-fotonya",
+              early:
+                "Belum ada halaman yang bisa dibaca, jadi browser belum tahu foto mana yang dibutuhkan",
+            },
+            {
+              text: "Mengirim permintaan untuk setiap foto",
+              early:
+                "Browser belum tahu harus meminta foto apa. Nama fotonya ada di halaman",
+            },
           ],
-          why: "Server-nya hidup dan koneksimu juga, tapi browser-mu tidak bisa tahu letaknya di mana. Situs yang baru saja kamu buka mungkin masih bisa, karena nomornya sudah dicatat",
+          extra: [
+            {
+              text: "Mengirim halamannya ke browser",
+              why: "DNS cuma tahu alamat IP mana milik sebuah nama. Halamannya ada di server",
+            },
+          ],
+          hint: "Tanyakan ini untuk setiap langkah: apa yang harus diketahui dulu, dan langkah mana yang menemukannya?",
+          why: "Setiap langkah butuh hasil langkah sebelumnya. Dari nama didapat alamat IP, alamat itu menuju server, dan halaman menyebut foto apa saja yang harus diminta. Jadi kalau DNS mati, situs yang belum pernah kamu buka tidak bisa dibuka, walaupun servernya baik-baik saja",
         },
         {
-          title: "Cat baru",
+          title: "Desain baru di server yang sama",
           question:
-            "Sebuah toko mengganti seluruh desain situsnya. Server-nya tetap yang sama. Apa yang harus diubah di DNS?",
+            "Sebuah toko mengganti seluruh desain situsnya. Situsnya tetap di server yang sama. Apa yang harus diubah di DNS?",
           options: [
             "Tidak ada",
             "Nomornya, kalau tidak orang tetap melihat desain lama",
-            "Halamannya, DNS butuh yang baru",
+            "Halamannya, karena DNS butuh yang baru",
           ],
-          why: "DNS cuma tahu nama ini nomornya berapa, dan itu tidak berubah. Halamannya ada di server, dan cuma di situ",
+          why: "DNS cuma menyimpan nomor untuk setiap nama. Situsnya masih di server yang sama, jadi nomornya juga tetap sama. Desain barunya ada di halaman-halamannya, dan itu ada di server",
         },
         {
-          title: "Masih yang lama",
+          title: "Kenapa Budi masih melihat toko yang lama",
           question:
-            "Sebuah toko pindah ke server baru jam dua belas siang, dan nomornya boleh dicatat selama satu jam. Jam lima sore, Budi bilang dia masih melihat toko yang lama. Tab-nya terbuka dari pagi. Apa yang sebaiknya dia coba dulu?",
+            "Sebuah toko pindah ke server baru jam 12 siang. Nomornya di DNS boleh disimpan selama satu jam. Jam 5 sore, Budi bilang masih melihat toko yang lama. Tab-nya terbuka sejak pagi. Apa yang sebaiknya dicoba Budi dulu?",
           options: [
-            "Tunggu sampai besok, DNS butuh berhari-hari",
-            "Muat ulang halamannya",
-            "Nyalakan ulang router wifi-nya",
+            "Menunggu sampai besok, karena DNS butuh berhari-hari",
+            "Memuat ulang halamannya",
+            "Menyalakan ulang router wifi-nya",
           ],
-          why: "Catatan dari sebelum jam dua belas sudah lama kedaluwarsa. Tapi browser-nya belum meminta apa-apa lagi sejak pagi, dan halaman di layar tidak berubah sendiri. Kalau dimuat ulang pun tetap sama, mungkin browser-nya menampilkan salinan yang dia simpan",
+          why: "Nomor lama paling lama disimpan sampai jam 1, jadi jam 5 penyebabnya bukan DNS lagi. Tapi browser Budi belum mengirim request sejak pagi, dan halaman di layar tidak berubah sendiri. Kalau sudah dimuat ulang dan masih sama, mungkin browser-nya menampilkan salinan halaman yang disimpannya",
         },
         {
-          title: "Hari pindahan",
+          title: "Jelaskan kapan server lama boleh dimatikan",
           question:
-            "Temanmu memindahkan tokonya ke server baru hari Senin jam dua belas siang. Nomor di DNS sudah diganti, dan nomor itu boleh dicatat selama sehari. Jam satu siang dia mau mematikan server lama supaya hemat. Apa yang akan bermasalah, untuk siapa, dan sebaiknya dia bagaimana?",
+            "Temanmu memindahkan tokonya ke server baru hari Senin jam 12 siang. Nomor di DNS sudah diganti dengan yang baru, dan sebuah nomor boleh disimpan selama sehari. Jam 1 siang, temanmu mau mematikan server lama supaya hemat. Apa yang jadi masalah, dan untuk siapa? Lalu sebaiknya bagaimana?",
           sample:
-            "Nomornya sudah ganti di DNS, tapi belum di semua HP. Orang yang membuka toko tadi pagi mungkin masih punya nomor lama, dan itu berlaku sehari. Mereka bakal sampai di server yang sudah mati dan tidak melihat apa-apa, padahal di HP temanmu tokonya normal. Jadi biarkan server lama menyala sampai Selasa sore. Setelah itu tidak ada lagi yang memegang nomor lama.",
+            "DNS sudah punya nomor baru, tapi belum semua perangkat memintanya. Orang yang membuka toko itu Senin pagi mungkin masih menyimpan nomor lama, dan itu boleh selama sehari. Browser mereka tetap menuju server lama. Kalau server itu mati, tokonya tidak terbuka untuk mereka, padahal di HP-mu normal. Jadi biarkan server lama menyala sampai Selasa sore. Saat itu nomor lamanya sudah kedaluwarsa di mana-mana, dan semua orang menuju server baru.",
         },
       ],
     },
     "get-and-post": {
-      title: "Jenis request",
-      summary: "Ada request yang cuma melihat, ada yang mengubah sesuatu",
+      title: "GET dan POST",
+      summary:
+        "Membedakan request yang cuma membaca dan request yang mengubah sesuatu",
       blocks: [
         {
-          title: "Melihat, atau menyerahkan sesuatu",
-          body: "Tiap request diawali satu kata yang bilang kamu mau apa. `GET` artinya: coba lihat, jangan ubah apa-apa. `POST` artinya: terima ini dan lakukan sesuatu. Bedanya seperti melihat-lihat etalase toko roti dan menyerahkan pesanan. Melihat sepuluh kali tidak masalah. Pesan sepuluh kali, dan kamu dapat sepuluh kue.",
+          title: "GET meminta sesuatu dan POST mengirim sesuatu",
+          body: "Setiap request diawali satu kata yang menyebut jenisnya. Kata itu disebut method. `GET` meminta server menampilkan sesuatu, dan seharusnya tidak mengubah apa-apa di sana. Waktu kamu membuka halaman atau mengeklik link, browser mengirim `GET`. `POST` mengirim sesuatu ke server, supaya server melakukan sesuatu dengannya, misalnya menyimpan pesanan.\n\n`GET` boleh diulang sesering apa pun. Kalau `POST` diulang, kamu bisa mendapat pesanan kedua.\n\nDi kode ini, semua isi `GET /cakes?sort=price` ada di alamatnya. `POST` punya alamat `/orders`, dan yang kamu isi ditulis setelah satu baris kosong. Bagian itu disebut body. Gambar ini menunjukkan kedua method di sebuah toko roti.",
           code: "GET /cakes?sort=price\n\nPOST /orders\n\ncake=lemon&count=1",
         },
         {
-          title: "Kirim lagi?",
+          title: "Kenapa browser bertanya sebelum mengirim formulir lagi",
           question:
-            "Kamu baru saja memesan, lalu memuat ulang halamannya. Browser berhenti dan bertanya: mau mengirim formulirnya lagi? Kenapa di halaman lain dia tidak bertanya begitu?",
+            "Kamu baru saja memesan sesuatu, lalu memuat ulang halamannya. Browser bertanya: mau mengirim formulirnya lagi? Di halaman lain tidak ada pertanyaan seperti itu. Kenapa di sini ada?",
           options: [
-            "Request ini bisa memesan untuk kedua kalinya",
-            "Halaman ini lebih besar dari biasanya, jadi memuatnya lama sekali",
-            "Pesananmu tidak sampai ke tokonya, jadi harus dikirim sekali lagi",
+            "Kalau request ini dikirim lagi, bisa ada pesanan kedua",
+            "Halaman ini lebih besar dari biasanya, jadi memuatnya lama",
+            "Tokonya tidak menerima pesananmu, jadi harus dikirim sekali lagi",
           ],
-          why: "Kebanyakan halaman datang dari GET, dan melihat lagi tidak merugikan siapa pun. Yang ini datang dari POST, dan browser tidak tahu apa kamu memang mau dua kali",
+          why: "Kebanyakan halaman berasal dari `GET`, dan itu seharusnya tidak mengubah apa-apa, jadi browser bisa mengulangnya tanpa bertanya. Halaman ini berasal dari `POST`. Kalau dikirim lagi, barang yang sama bisa terpesan dua kali, dan browser tidak tahu apakah kamu mau itu. Jadi kamu ditanya dulu",
         },
         {
-          title: "GET atau POST",
-          question: "Request jenis apa yang cocok untuk masing-masing?",
+          title: "Pilih GET atau POST",
+          question: "Method mana yang cocok untuk masing-masing ini?",
           groups: ["GET", "POST"],
           items: [
             {
               text: "Kamu menekan tanda hati di bawah sebuah foto",
-              why: "Cuma satu ketukan, tapi sesudahnya jumlah suka di foto itu bertambah, untuk semua orang",
+              why: "Setelah itu jumlah suka di foto itu bertambah satu, dan semua orang bisa melihatnya",
             },
             {
-              text: "Kamu mencari kue lemon dan membuka halaman 3",
-              why: "Memang ada yang kamu tulis dan kirim, tapi sesudahnya tidak ada yang beda. Kamu cuma melihat",
+              text: "Kamu mencari kue lemon dan membuka halaman 3 dari hasilnya",
+              why: "Kamu memang mengirim kata pencarian, tapi setelah itu tidak ada yang berbeda di situsnya",
             },
             {
               text: "Kamu logout di komputer perpustakaan",
-              why: "Hampir tidak ada yang kelihatan, tapi sekarang server menolak login yang tadi masih dia terima",
+              why: "Server tidak menerima login ini lagi, padahal sebelumnya diterima. Jadi ada yang berubah di sana",
             },
             {
               text: "Kamu membuka daftar pesanan lamamu sendiri",
-              why: "Cuma kamu yang boleh melihatnya, tapi bukan soal pribadi atau tidak. Sebelum dan sesudahnya daftar itu sama",
+              why: "Cuma kamu yang boleh melihat daftar ini, tapi bukan itu yang menentukan. Daftarnya sama saja, sebelum dan sesudahnya",
             },
             {
               text: "Kamu mengunduh lagi tagihan bulan lalu",
-              why: "Ada file masuk ke laptopmu, tapi di tokonya tidak ada yang berubah",
+              why: "Ada file baru di laptopmu, tapi di tokonya tidak ada yang berbeda",
             },
             {
-              text: "Kamu memasukkan kue ke keranjang, belum bayar",
-              why: "Belum ada uang yang pindah, tapi sekarang ada satu hal lagi yang diingat tokonya",
+              text: "Kamu memasukkan kue ke keranjang belanja, tapi belum bayar",
+              why: "Kamu belum bayar, tapi toko sekarang mengingat kue yang tadinya tidak ada di keranjangmu",
             },
           ],
-          hint: "Tanya ini untuk tiap kartu: sesudahnya, apakah ada yang beda di situsnya sendiri?",
+          hint: "Apakah ada yang berbeda di situsnya sendiri setelah itu?",
         },
         {
-          title: "Password di address bar",
+          title: "Formulir login yang memakai GET",
           question:
-            "Sebuah formulir login mengirim isinya dengan GET, jadi semuanya muncul setelah ? di alamat. Situsnya memakai https, jadi tidak ada yang bisa ikut membaca di jalan. Kenapa ini tetap ide buruk?",
+            "Sebuah formulir login mengirim isinya dengan GET, jadi password-nya ada di alamat, setelah tanda ?. Situsnya memakai https, jadi tidak ada yang bisa membaca request itu di jalan. Kenapa ini tetap ide yang buruk?",
           options: [
             "https tidak berlaku untuk request GET, cuma untuk POST",
-            "Password-nya masuk ke riwayat browser-mu",
-            "Semua orang yang membuka situs itu bisa melihat alamat tadi",
+            "Password-nya tersimpan di riwayat browser-mu",
+            "Semua orang yang membuka situs itu juga bisa melihat alamatnya",
           ],
-          why: "Alamat disimpan di riwayat, di catatan server, dan ikut di tiap link yang kamu salin. POST membawa isinya di dalam, bukan di alamat",
+          why: "Browser menyimpan alamat yang kamu buka, dan server juga sering mencatatnya. Password-nya juga ada di setiap link yang kamu salin dari address bar. `POST` mengirim isinya di body, jadi tidak masuk ke alamat. `https` melindungi `GET` sama baiknya dengan `POST`, tapi cuma selama request-nya di jalan",
         },
         {
-          title: "Album yang kosong",
+          title: "Situs yang semua fotonya hilang",
           question:
-            "Sebuah situs foto punya link Delete di bawah tiap foto, terbuka untuk siapa saja. Itu link biasa, jadi yang dikirim GET. Suatu pagi semua fotonya hilang, dan tidak ada yang mengekliknya. Siapa pelakunya?",
+            "Sebuah situs foto punya link Delete di bawah setiap foto, dan siapa pun bisa memakainya. Itu link biasa, jadi yang dikirim GET. Suatu pagi semua fotonya hilang, padahal tidak ada orang yang mengeklik Delete. Apa yang terjadi?",
           options: [
-            "DNS, waktu membuang catatan lamanya",
-            "Server, yang membersihkan hal yang tidak pernah dilihat orang",
-            "Mesin pencari yang membuka semua link yang dia temukan",
+            "DNS membuang nomor lamanya, dan fotonya ikut terbuang",
+            "Server menghapus foto yang tidak pernah dilihat orang",
+            "Mesin pencari membuka semua link di situs itu",
           ],
-          why: "Sepanjang hari ada program yang mengikuti link, karena GET seharusnya tidak mengubah apa-apa. Bukan robotnya yang melanggar aturan, tapi situsnya",
+          why: "Mesin pencari punya program yang mengikuti semua link yang ditemukannya, dengan `GET`. Biasanya itu aman, karena `GET` seharusnya tidak mengubah apa-apa. Di situs ini, setiap kali itu terjadi satu foto terhapus. Jadi yang salah situsnya: Delete harusnya mengirim `POST`, dan cuma dari orang yang boleh menghapus",
         },
       ],
     },
     "status-codes": {
-      title: "Arti angkanya",
-      summary: "Bedakan 404 dan 500, dan tahu siapa yang harus bertindak",
+      title: "Status code",
+      summary:
+        "Membaca angka di sebuah response, dan tahu siapa yang harus membereskan masalahnya",
       blocks: [
         {
-          title: "Tiap jawaban punya angka",
-          body: "Tiap jawaban diawali sebuah angka, namanya status code. Angka depannya bilang hasilnya bagaimana. 2 berarti beres, 3 berarti cari di tempat lain. 4 berarti ada yang tidak pas dengan permintaannya, 5 berarti masalahnya di server sendiri. Jadi 404 itu jawaban sungguhan: server sudah mencari, tapi halaman itu memang tidak ada. Tidak ada jawaban, tidak ada angka.",
-          code: "200  ini dia\n301  sudah pindah, cari di sana\n401  login dulu\n403  bukan untukmu\n404  saya tidak punya itu\n500  ada yang rusak di sini\n503  sedang terlalu ramai",
+          title: "Status code memberi tahu hasil sebuah request",
+          body: "Setiap response punya angka yang memberi tahu hasil request-nya. Namanya status code, dan angka pertamanya paling banyak memberi tahu. Angka 2 berarti berhasil. Angka 3 berarti kamu harus ke alamat lain. Angka 4 berarti ada yang salah dengan request-nya, misalnya halamannya tidak ada. Angka 5 berarti ada yang salah di server itu sendiri.\n\nJadi `404` itu jawaban sungguhan. Server-nya jalan dan sudah mencari, tapi tidak punya halaman di alamat itu. Kalau tidak ada server yang menjawab sama sekali, status code-nya juga tidak ada. Browser lalu menampilkan pesannya sendiri.\n\nTabel ini berisi kode yang paling sering muncul. Gambarnya menunjukkan arti 200, 404, dan 500 di sebuah toko roti.",
+          table: {
+            caption: "Status code yang sering muncul",
+            head: ["Status code", "Artinya"],
+            rows: [
+              ["200", "Berhasil, dan ini halamannya"],
+              ["301", "Halamannya punya alamat baru"],
+              ["401", "Kamu harus login dulu"],
+              ["403", "Kamu tidak boleh melihat ini"],
+              ["404", "Tidak ada apa-apa di alamat ini"],
+              ["500", "Ada yang salah di server"],
+              [
+                "503",
+                "Server sedang tidak bisa melayani, misalnya karena terlalu ramai",
+              ],
+            ],
+          },
         },
         {
-          title: "Tidak bisa dijangkau",
+          title: "Pesan error tanpa status code",
           question:
-            "Browser-mu bilang: situs ini tidak bisa dijangkau. Tidak ada angka di mana pun. Apa yang bisa kamu simpulkan?",
+            "Browser-mu bilang sebuah situs tidak bisa dijangkau. Tidak ada status code di halamannya. Apa yang kamu tahu sekarang?",
           options: [
             "Halamannya sudah dihapus",
-            "Tidak ada jawaban yang datang",
+            "Browser-mu tidak mendapat jawaban dari server",
             "Ada kesalahan di kode situsnya",
           ],
-          why: "Halaman yang dihapus jawabannya 404, dan kesalahan di kode jawabannya 500. Dua-duanya tetap jawaban. Pesan ini dari browser-mu, karena tidak ada yang lain yang bicara",
+          why: "Kalau halamannya dihapus, server akan menjawab 404, dan kalau ada kesalahan di kodenya, 500. Dua-duanya jawaban yang punya status code. Di sini tidak ada kodenya, jadi tidak ada jawaban yang datang, dan pesan ini ditulis browser-mu sendiri. Mungkin server-nya mati, misalnya, atau koneksimu terputus",
         },
         {
-          title: "Siapa yang harus bertindak",
-          question: "Siapa yang bisa membereskan masing-masing?",
+          title: "Siapa yang bisa menyelesaikan masalahnya",
+          question:
+            "Semua orang ini melihat status code. Siapa yang bisa menyelesaikannya?",
           groups: ["Pengunjung", "Tim situsnya"],
           items: [
             {
               text: "404, setelah kamu mengetik sebuah alamat dari ingatan",
-              why: "Cek dulu alamatnya. Satu huruf salah berarti meminta halaman yang memang tidak pernah ada",
+              why: "Mungkin ada salah ketik di alamatnya, jadi cek itu dulu. Situsnya tidak tahu halaman mana yang kamu maksud",
             },
             {
-              text: "404, dari link di menu situs itu sendiri",
-              why: "Kamu tidak melakukan apa-apa yang aneh. Menunya meminta halaman yang tidak ada, jadi menunya yang salah",
+              text: "404, setelah mengeklik link di menu situs itu",
+              why: "Link itu diberikan oleh situsnya sendiri, dan menuju halaman yang tidak ada. Jadi menunya yang harus diperbaiki",
             },
             {
               text: "500, tapi cuma untuk orang yang namanya pakai apostrof",
-              why: "O'Neil itu nama yang sah. Angka 5 di depan berarti kodenya yang gagal mengolah nama itu, orangnya tidak salah",
+              why: "Nama seperti O'Neil itu wajar. Angka pertamanya 5, jadi kode di server yang tidak bisa mengolah nama itu",
             },
             {
-              text: "401, di daftar pesananmu, sebulan setelah terakhir kali login",
-              why: "Tidak ada yang rusak. Cukup login lagi",
+              text: "401, di daftar pesananmu, sebulan setelah login terakhir",
+              why: "Login-nya sudah kedaluwarsa dan tidak ada yang rusak. Setelah login lagi, pesanannya muncul",
             },
             {
-              text: "503, semenit setelah tiket konser mulai dijual",
-              why: "Permintaannya tidak salah, cuma terlalu banyak orang. Menambah tempat itu pekerjaan di ujung sana",
+              text: "503, satu menit setelah penjualan tiket konser dimulai",
+              why: "Tidak ada yang salah dengan request-nya. Terlalu banyak orang datang sekaligus, jadi server-nya perlu diperbesar",
             },
           ],
-          hint: "Lihat angka depannya, lalu tanya: alamat ini datangnya dari mana?",
+          hint: "Lihat angka pertamanya. Dan kalau 404, alamat yang salah itu berasal dari mana?",
         },
         {
-          title: "Halamannya bilang begini, angkanya begitu",
+          title: "Produk yang tidak ada dengan status code 200",
           question:
-            "Sebuah halaman bilang: maaf, produk ini sudah tidak ada. Tapi angkanya 200. Siapa yang jadi salah paham?",
+            "Sebuah toko menampilkan halaman dengan tulisan: maaf, produk ini sudah tidak ada. Status code halaman itu 200. Siapa yang jadi salah paham karena ini?",
           options: [
-            "Kamu, waktu membacanya",
-            "Tidak ada, karena angkanya cuma untuk server sendiri",
-            "Mesin pencari, yang bisa terus menampilkannya",
+            "Kamu, waktu membaca halamannya",
+            "Tidak ada, karena status code cuma dipakai server",
+            "Mesin pencari, yang mungkin terus menampilkan halaman itu",
           ],
-          why: "Orang membaca tulisannya, program membaca angkanya. Dengan 200, mesin pencari harus menebak sendiri kalau produknya sudah tidak ada. 404 memberi tahu orang dan program hal yang sama",
+          why: "Kamu membaca tulisannya, jadi kamu tahu produknya sudah tidak ada. Program melihat status code dulu, dan 200 berarti semuanya beres. Jadi mesin pencari mungkin tetap menampilkan halaman itu di hasilnya. Dengan 404, mesin pencari tahu halamannya sudah tidak ada, dan pengunjung tetap bisa membaca tulisan yang sama",
         },
         {
-          title: "Sudah pindah",
+          title: "Membuka halaman yang sudah pindah",
           question:
-            "Sebuah link lama menuju halaman yang sekarang menjawab 301 dengan alamat baru. Apa yang kamu lihat?",
+            "Kamu mengeklik link lama. Server menjawab dengan 301 dan alamat baru halaman itu. Apa yang kamu lihat?",
           options: [
             "Halaman error dengan tulisan 301",
-            "Halaman yang benar, di alamat lain",
-            "Halaman lama yang agak ketinggalan, dengan catatan di atasnya",
+            "Halaman yang benar, di alamat barunya",
+            "Versi lama halaman itu, dengan catatan di atasnya",
           ],
-          why: "301 itu pesan untuk browser: tanya di sana. Dia mengirim request kedua sendiri, jadi yang kamu lihat cuma halaman yang benar. Karena itu toko yang mengganti nama halaman meninggalkan 301 di tempat lama",
+          why: "301 memberi tahu browser kalau halamannya punya alamat baru. Browser mengirim request kedua ke alamat itu dengan sendirinya, jadi kamu cuma melihat halaman yang kamu mau. Itu sebabnya situs yang mengganti alamat sebuah halaman sebaiknya menjawab dengan 301: semua link lama tetap berfungsi",
         },
       ],
     },
     headers: {
-      title: "Catatan di amplop",
-      summary: "Baris-baris yang ikut dengan setiap pesan",
+      title: "Header",
+      summary:
+        "Membaca baris tambahan yang ikut dengan setiap request dan response",
       blocks: [
         {
-          title: "Bagian luar dan isinya",
-          body: "Di luar tiap request dan tiap jawaban ada beberapa baris yang tidak pernah kamu lihat: header. Itu seperti catatan di amplop. Situs mana yang kamu mau, bahasa apa yang kamu baca. Dan di jawabannya: isinya apa. Untuk halaman, browser percaya pada catatan itu, tidak mengintip isinya: `text/html` berarti halaman, `text/plain` cuma huruf. Setelah baris kosong, baru isinya.",
+          title: "Header berisi informasi tentang pesannya",
+          body: "Isi request dan response bukan cuma halamannya. Di awalnya ada beberapa baris informasi tentang pesan itu, namanya header. Baris ini tidak kelihatan di layar. Setiap header punya nama, titik dua, dan nilai.\n\nDi request di bawah, `Host` menyebut situs mana yang kamu mau, dan `Accept-Language` menyebut bahasa yang ingin kamu baca, di sini bahasa Indonesia. Di response, `Content-Type` menyebut jenis isinya. `text/html` berarti halaman web, dan `text/plain` berarti teks biasa. Untuk sebuah halaman, browser percaya pada header ini, dan tidak mengecek apakah itu benar.\n\nSetelah header ada satu baris kosong, lalu isinya sendiri. Bandingkan dengan surat: header ditulis di amplop, dan isinya ada di dalam.",
           code: "REQUEST\nGET /menu HTTP/1.1\nHost: bakery.example\nAccept-Language: id\n\nRESPONSE\nHTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Our menu</h1>",
         },
         {
-          title: "Teks mentah",
+          title: "Halaman yang menampilkan kodenya sendiri",
           question:
-            "Kamu membuka halaman dan di layar tertulis <h1>Our menu</h1>, persis begitu, bukan judul besar. File-nya sendiri tidak salah. Apa yang keliru?",
+            "Kamu membuka sebuah halaman. Yang muncul di layar bukan judul besar, tapi <h1>Our menu</h1>, lengkap dengan tanda-tandanya. File halamannya tidak salah. Apa yang keliru?",
           options: [
             "Jawabannya bilang Content-Type: text/plain",
             "Foto-foto di halaman itu tidak sampai",
             "Request-nya tidak menyebut bahasa yang kamu baca",
           ],
-          why: "Catatannya bilang teks biasa, jadi browser menampilkan teks biasa, huruf demi huruf. File yang sama dengan text/html jadi halaman",
+          why: "`text/plain` memberi tahu browser kalau ini teks biasa. Jadi setiap karakter ditampilkan apa adanya, termasuk `<h1>` yang sebenarnya untuk membuat judul. Dengan `Content-Type: text/html`, browser membuat halaman dari file yang sama",
         },
         {
-          title: "Sepuluh toko, satu server",
+          title: "Sepuluh situs di satu server",
           question:
-            "Sepuluh toko kecil berbagi satu server, jadi DNS memberi nomor yang sama untuk kesepuluh nama. Dari mana server tahu toko mana yang kamu mau?",
+            "Sepuluh toko kecil berbagi satu server, jadi DNS memberi nomor yang sama untuk kesepuluh nama itu. Dari mana server tahu toko mana yang mau kamu lihat?",
           options: [
-            "Dia mengirim semuanya, dan browser-mu memilih satu",
+            "Server mengirim halaman semua toko, dan browser-mu memilih satu",
             "Browser-mu menulis namanya di header Host",
-            "Tidak bisa, sepuluh toko selalu butuh sepuluh server",
+            "Server tidak bisa tahu, jadi sepuluh toko selalu butuh sepuluh server",
           ],
-          why: "Nomornya cuma mengantarmu sampai ke gedungnya. Nama di amplop yang bilang untuk siapa",
+          why: "Nomor dari DNS cuma mengantar ke server-nya, dan nomor itu sama untuk semua toko. Tapi browser-mu tahu nama mana yang kamu buka, dan mengirimnya di header `Host`. Server membacanya, lalu menjawab dengan halaman toko yang benar",
         },
         {
-          title: "Header atau isi",
-          question: "Sebuah koran online. Masing-masing ini tempatnya di mana?",
+          title: "Apa saja yang ada di header",
+          question:
+            "Hal-hal ini dikirim antara sebuah situs berita dan pengunjungnya. Masing-masing tempatnya di mana?",
           groups: ["Di header", "Di dalam isi"],
           items: [
             {
-              text: "Jawaban ini boleh disimpan sepuluh menit",
-              why: "Ini soal pesannya, untuk siapa pun yang membawa atau menyimpannya. Pembaca tidak perlu melihatnya",
+              text: "Response ini boleh disimpan selama sepuluh menit",
+              why: "Ini memberi tahu browser apa yang boleh dilakukan dengan response-nya. Pembaca berita tidak perlu melihatnya",
             },
             {
-              text: "Berita ini terakhir diperbarui jam sembilan pagi, begitu tulisan di bawah judulnya",
-              why: "Bunyinya seperti catatan soal halaman, tapi dicetak di halamannya, untuk kamu baca",
+              text: "Tulisan di bawah judul berita: terakhir diperbarui jam sembilan pagi",
+              why: "Ini memang memberi tahu sesuatu tentang beritanya, tapi tulisannya ada di halaman itu sendiri, untuk pembaca",
             },
             {
               text: "Pengunjungnya memakai Firefox di Android",
-              why: "Tidak ada yang mengetiknya. Browser menambahkannya sendiri di tiap request",
+              why: "Pengunjungnya tidak mengetik ini. Browser menambahkannya sendiri ke setiap request",
             },
             {
-              text: "Komentar yang baru saja ditulis dan dikirim Budi",
-              why: "Arahnya ke server, bukan dari server, tapi inilah barang yang dikirim, bukan catatan soal barang itu",
+              text: "Komentar yang ditulis dan dikirim Budi",
+              why: "Arahnya dari Budi ke server, tapi ini tetap hal yang sedang dikirim, bukan informasi tentangnya",
             },
             {
               text: "Login ini punya Ana",
-              why: "Situsnya memberi catatan ini ke browser Ana, dan dia ikut kembali di tiap request ke situs itu. Namanya cookie",
+              why: "Waktu login, situsnya memberi browser Ana sebuah catatan yang disebut cookie. Browser mengirimnya bersama setiap request ke situs itu",
             },
           ],
-          hint: "Ini barang yang dikirim, atau catatan soal kiriman itu?",
+          hint: "Apakah ini hal yang sedang dikirim, atau informasi tentang pesannya?",
         },
         {
-          title: "Masih login",
+          title: "Cuma login di satu perangkat",
           question:
-            "Kemarin kamu login ke sebuah toko. Hari ini dia masih mengenalmu di HP ini, tapi di tablet kamu harus login lagi. Wifi-nya sama, alamatnya sama. Kenapa?",
+            "Kemarin kamu login ke sebuah toko di HP, dan hari ini tokonya masih mengenalmu di situ. Di tablet kamu harus login, padahal wifi dan alamatnya sama. Kenapa?",
           options: [
             "Tokonya mengenali HP-mu dari nomornya di wifi",
-            "Browser di tablet terlalu lama untuk bisa diingat",
-            "Browser di HP ini dapat catatan waktu login, dan selalu mengirimnya",
+            "Browser di tablet-mu terlalu tua untuk tetap login",
+            "Browser di HP-mu diberi sesuatu waktu login, dan selalu mengirimnya",
           ],
-          why: "Tiap request berdiri sendiri, jadi server langsung lupa kamu setelah menjawab. Waktu login dia memberi browser-mu cookie, dan browser menempelkannya di tiap request berikutnya. Tablet-mu belum pernah dapat",
+          why: "Server tidak mengingat dengan sendirinya siapa yang mengirim request sebelumnya. Jadi waktu login, toko memberi browser-mu cookie, dan browser menaruhnya di header setiap request berikutnya. Browser di HP-mu punya cookie itu. Browser di tablet-mu tidak, karena kamu belum pernah login di situ",
         },
         {
-          title: "Robot dilarang masuk",
+          title: "Memakai header untuk menolak robot",
           question:
-            "Sebuah situs tidak mau ada robot, jadi dia menolak semua request yang header User-Agent-nya tidak menyebut browser biasa. Berhasil tidak?",
+            "Browser mengirim header User-Agent, yang menyebut browser apa itu. Sebuah situs tidak mau didatangi robot, jadi semua request tanpa nama browser biasa di header itu ditolak. Apakah ini berhasil?",
           options: [
-            "Berhasil, karena tidak ada yang bisa mengubah header di jalan",
-            "Tidak, robot juga bisa menulis Chrome di situ",
-            "Berhasil, cuma browser asli yang bisa mengirim header",
+            "Ya, karena tidak ada yang bisa mengubah header selama di jalan",
+            "Tidak, karena robot juga bisa menulis Chrome di header itu",
+            "Ya, karena cuma browser asli yang bisa mengirim header",
           ],
-          why: "Yang menulis header adalah si pengirim request, sama seperti nama pengirim di amplop. Header tidak membuktikan apa-apa. Karena itu catatan yang membuatmu tetap login berisi rahasia panjang yang tidak bisa ditebak",
+          why: "Yang menulis header adalah pengirim request, dan isinya bisa apa saja. Jadi header sendiri tidak membuktikan apa-apa, sama seperti nama pengirim di amplop. Cookie yang membuatmu tetap login cuma bisa dipercaya karena berisi rahasia panjang yang tidak bisa ditebak orang",
         },
       ],
     },
     https: {
-      title: "Terkunci di jalan",
-      summary: "Apa yang dilindungi gembok itu, dan apa yang tidak",
+      title: "Yang dilindungi https",
+      summary:
+        "Lihat apa yang dirahasiakan https, dan apa yang tidak dijaminnya tentang sebuah situs",
       blocks: [
         {
-          title: "Kartu pos atau kotak terkunci",
-          body: "Request-mu lewat di tangan orang lain: wifi kafe, penyedia internetmu, kabel di dasar laut. Dengan `http` dia seperti kartu pos: siapa pun di jalan bisa membaca atau mengubahnya.\n\nDengan `https` semuanya, header juga, masuk kotak yang cuma bisa dibuka server yang benar. Sebelum itu server membuktikan namanya, dan pemilik nama apa pun bisa dapat bukti itu. Sebagian browser menandainya dengan gembok, yang lain cuma memperingatkan kalau tidak ada.",
+          title: "https mengenkripsi yang kamu kirim dan terima",
+          body: "Request-mu lewat di perangkat milik orang lain, misalnya wifi kafe. Dengan `http`, mereka bisa membacanya, dan bahkan mengubahnya. Dengan `https`, request dan response dienkripsi, header-nya juga. Cuma browser-mu dan server yang bisa membacanya.\n\nSebelum itu, server harus membuktikan kalau nama di alamat itu memang miliknya. Buktinya disebut sertifikat. Siapa pun yang punya sebuah nama bisa mendapat sertifikat untuk nama itu, jadi itu tidak berarti pemiliknya jujur. Sebagian browser menampilkan gembok untuk `https`, dan yang lain cuma memperingatkan kalau tidak ada.\n\nDi gambar ini, rubahnya adalah orang di tengah jalan. Kartu pos adalah `http`, kotak terkunci adalah `https`, dan kartu yang ditunjukkan toko adalah sertifikatnya.",
         },
         {
-          title: "Yang dilihat kafenya",
+          title: "Yang bisa dilihat pemilik wifi",
           question:
-            "Kamu pakai wifi kafe dan membuka situs sebuah klinik yang sudah https. Apa yang bisa diketahui pemilik wifi-nya?",
+            "Di sebuah kafe, kamu memakai wifi untuk membuka situs sebuah klinik. Situsnya memakai https. Apa yang bisa diketahui pemilik wifi-nya?",
           groups: ["Bisa dilihat", "Tersembunyi"],
           items: [
             {
-              text: "Kamu sedang membuka situs klinik yang ini",
-              why: "Kotaknya harus dikirim ke suatu tempat, jadi tujuannya biasanya kelihatan. DNS juga sering membocorkan namanya",
+              text: "Kamu membuka situs klinik ini",
+              why: "Pesanmu harus sampai ke server yang benar, jadi nama situsnya biasanya kelihatan. DNS juga sering menunjukkannya",
             },
             {
-              text: "Penyakit apa yang kamu cari di situ",
-              why: "Itu ada di halamannya dan di sisa alamatnya, dan dua-duanya ada di dalam kotak",
+              text: "Penyakit apa yang kamu cari di situs itu",
+              why: "Itu ada di halamannya dan di path alamatnya, dan https mengenkripsi dua-duanya",
             },
             {
               text: "Bagian alamat setelah namanya, misalnya /results/ana",
-              why: "Di address bar kamu memang melihatnya, tapi dia dikirim di dalam request. Yang dibutuhkan di luar cuma namanya",
+              why: "Path adalah bagian dari request, jadi ikut dienkripsi. Untuk sampai ke server, yang dibutuhkan cuma namanya",
             },
             {
-              text: "Kamu membuka situs itu selama dua puluh menit",
-              why: "Tidak ada yang bisa membuka kotaknya, tapi yang membawanya bisa menghitung ada berapa",
+              text: "Kamu memakai situs itu selama dua puluh menit",
+              why: "Pesannya dienkripsi, tapi tetap lewat di wifi itu. Jadi pemiliknya tahu kapan pesan dikirim dan ada berapa",
             },
             {
               text: "Password yang kamu pakai untuk login",
-              why: "Itu termasuk isi, sama seperti halamannya, dan sudah dikunci sebelum keluar dari HP-mu",
+              why: "Password-nya ada di isi request-mu, dan itu sudah dienkripsi sebelum keluar dari HP-mu",
             },
           ],
-          hint: "Ini bisa diketahui dari luar kotaknya tidak, tanpa membukanya?",
+          hint: "Untuk tahu ini, apakah pesannya harus dibuka, atau cukup tahu tujuan dan waktunya?",
         },
         {
-          title: "Tidak privat",
+          title: "Peringatan kalau koneksimu tidak privat",
           question:
-            "Di wifi hotel, browser-mu berhenti dan memperingatkan bahwa koneksi ke email-mu tidak privat. Apa yang dia temukan?",
+            "Kamu memakai wifi hotel dan membuka email. Browser-mu berhenti, dan memperingatkan kalau koneksinya tidak privat. Apa yang ditemukan browser-mu?",
           options: [
-            "Wifi hotelnya tidak pakai password",
-            "Ada orang lain yang sedang login ke email-mu di saat yang sama",
-            "Yang menjawab tidak bisa membuktikan namanya",
+            "Wifi hotelnya tidak punya password",
+            "Ada orang lain yang sedang login ke email-mu",
+            "Server yang menjawab tidak bisa membuktikan kalau nama itu miliknya",
           ],
-          why: "Namanya benar, buktinya tidak. Mungkin halaman login hotelnya menyela, mungkin ada yang berpura-pura. Yang mana pun, jangan ketik password-mu di situ",
+          why: "Browser-mu meminta situs email-mu, tapi sertifikat yang datang tidak sesuai untuk nama itu. Mungkin yang menjawab halaman login hotelnya, atau mungkin ada yang berpura-pura jadi email-mu. Kamu tidak bisa tahu yang mana, jadi jangan mengetik password di situ",
         },
         {
-          title: "Cuma menu",
+          title: "https untuk situs tanpa password",
           question:
-            "Situs sebuah kafe cuma berisi menu dan nomor teleponnya. Tidak ada yang login, tidak ada yang bayar. Pemiliknya bilang: https tidak ada gunanya di sini. Apa yang terlewat?",
+            "Situs sebuah kafe cuma menampilkan menu dan nomor telepon. Tidak ada yang login atau membayar di situ. Pemiliknya bilang https tidak ada gunanya untuk situs ini. Apa yang terlupa?",
           options: [
             "Orang di jalan bisa mengubah nomor teleponnya",
-            "Tanpa https situsnya tidak bisa ditemukan mesin pencari",
-            "Tidak ada, gembok cuma untuk password dan uang",
+            "Tanpa https, mesin pencari tidak bisa menemukan situsnya",
+            "Tidak ada, karena https cuma untuk password dan pembayaran",
           ],
-          why: "Kartu pos bisa dibaca, dan bisa ditulis ulang. Dengan https, yang sampai persis seperti yang dikirim server",
+          why: "Dengan `http`, orang di jalan juga bisa mengubah halamannya, bukan cuma membacanya. Misalnya, nomor teleponnya diganti dengan nomor mereka sendiri. Dengan `https`, browser tahu kalau ada yang diubah, jadi halaman yang kamu lihat sama dengan yang dikirim server",
         },
         {
-          title: "Tapi ada gemboknya",
+          title: "Jelaskan kenapa gembok tidak berarti situsnya aman",
           question:
-            "Pamanmu dapat pesan soal paket. Link-nya ke post-parcels.example, dan di situ dia mengetik nomor kartunya. Kantor pos yang asli alamatnya post.example. Dia bilang: ada https dan gemboknya, jadi pasti aman. Jelaskan apa yang sudah dilakukan gembok itu untuknya, apa yang tidak, dan apa yang seharusnya dia lihat.",
+            "Pamanmu mendapat pesan soal paket. Link-nya menuju post-parcels.example, dan di situ pamanmu mengisi nomor kartunya. Kantor pos yang asli alamatnya post.example. Pamanmu bilang: ada https dan gemboknya, jadi pasti aman. Jelaskan apa yang dilakukan https untuknya, apa yang tidak, dan apa yang seharusnya dicek.",
           sample:
-            "Gemboknya sudah bekerja: tidak ada orang di jalan yang bisa membaca nomor kartu Paman, dan nomor itu langsung sampai ke post-parcels.example. Masalahnya, itu situs milik penipu. Siapa pun yang membeli sebuah nama bisa dapat gembok untuk nama itu, jadi gembok tidak pernah berarti pemiliknya jujur. Lihat namanya dulu. Kantor pos itu post.example, sedangkan post-parcels.example punya orang lain. Telepon bank dan blokir kartunya.",
+            "Gemboknya sudah bekerja sesuai fungsinya. Tidak ada orang di jalan yang bisa membaca nomor kartu Paman, dan nomor itu terkirim ke situs yang sedang Paman buka, post-parcels.example. Tapi situs itu milik penipu. Siapa pun yang membeli sebuah nama bisa mendapat https untuk nama itu, jadi gembok tidak berarti pemiliknya jujur. Yang harus dicek adalah nama di alamatnya. Kantor pos itu post.example, sedangkan post-parcels.example adalah nama lain yang dibeli orang lain. Sekarang telepon bank dan minta kartunya diblokir.",
         },
       ],
     },
     "checkpoint-basic": {
-      title: "Hari pertama buka",
-      summary: "Cari tahu apa yang salah dengan sebuah toko, pesan demi pesan",
+      title: "Cari tahu kenapa situs toko kue bermasalah",
+      summary:
+        "Membaca pesan dari pelanggan, dan menjelaskan ke pemiliknya apa yang salah di situsnya",
       blocks: [
         {
-          title: "Toko kue Sari",
-          body: "Sari jago bikin kue, dan dia punya situs: `sari-cakes.example`. Semalam situsnya pindah ke server baru. Tadi pagi dia membagikan brosur, dan sekarang HP-nya bunyi terus. Untuk sebagian pelanggan situsnya jalan, untuk yang lain tidak. Dia bingung harus mulai dari mana. Kamu tahu.",
+          title: "Masalah di toko kue Sari",
+          body: "Sari menjual kue di situsnya, `sari-cakes.example`. Semalam situsnya pindah ke server baru, dan tadi pagi Sari membagikan brosur yang berisi alamatnya. Sekarang pesan masuk terus. Untuk sebagian pelanggan situsnya jalan, untuk yang lain tidak, dan yang mereka ceritakan beda-beda.\n\nSari tidak tahu penyebabnya, dan juga tidak tahu siapa yang harus memperbaikinya. Kamu akan membantu. Pertama, dari setiap pesan kamu mencari tahu langkah mana yang salah waktu halamannya dibuka. Setelah itu kamu menjelaskan sebuah error, menyelesaikan masalah pesanan yang berulang, dan menjawab pertanyaan Sari soal situs yang memakai foto-fotonya.",
         },
         {
-          title: "Tujuh pesan",
+          title: "Cari langkah yang salah",
           question:
-            "Sari meneruskan pesan dari pelanggannya. Untuk tiap pesan: langkah mana yang bermasalah waktu halamannya dibuka?",
-          groups: ["Mencarinya", "Jawaban pertama", "Satu bagian"],
+            "Sari meneruskan tujuh pesan dari pelanggan. Untuk setiap pesan, langkah mana yang salah waktu halamannya dibuka?",
+          groups: ["Mencari server", "Jawaban pertama", "Satu bagian"],
           items: [
             {
-              text: "HP saya bilang tidak kenal situs yang namanya sari-cakes.example",
-              why: "Belum ada yang dimintai halaman. Namanya tidak menuju ke sebuah nomor",
+              text: "HP saya bilang tidak kenal situs bernama sari-cakes.example",
+              why: "HP itu tidak mendapat nomor untuk nama ini dari DNS, jadi tidak bisa mengirim request",
             },
             {
-              text: "Bagus semua, tapi kue lemonnya cuma ikon rusak",
-              why: "Halamannya ada, satu fotonya tidak. Tiap foto diminta lewat request sendiri",
+              text: "Halamannya bagus, tapi kue lemonnya cuma ikon rusak",
+              why: "Halamannya sendiri sudah sampai. Setiap foto punya request sendiri, dan yang untuk kue lemon gagal",
             },
             {
-              text: "Saya dapat 503, tidak ada yang lain",
-              why: "Ada angkanya berarti server-nya ketemu dan sudah bicara. Dia cuma tidak punya halaman untuk diberikan",
+              text: "Di layar saya cuma ada 503, tidak ada yang lain",
+              why: "Ada status code berarti server-nya ketemu dan membalas. Tapi server itu terlalu sibuk untuk mengirim halamannya",
             },
             {
-              text: "Baru pertama kali buka, yang muncul halaman minggu lalu. Istri saya, di jaringan lain, tidak begitu",
-              why: "Situsnya pindah semalam. Di jaringannya nomor lama masih tercatat, jadi dia bertanya di tempat yang salah",
+              text: "Ini kunjungan pertama saya, dan yang muncul halaman minggu lalu. Istri saya, di jaringan lain, melihat yang baru",
+              why: "Situsnya pindah semalam. Jaringan orang ini masih memakai nomor lama, jadi request-nya sampai di mesin yang lama",
             },
             {
-              text: "Isinya tulisan hitam di atas putih, seperti surat",
-              why: "Tulisannya sudah masuk. Yang kurang file untuk warna dan tata letaknya",
+              text: "Yang muncul cuma tulisan hitam di halaman putih, seperti surat",
+              why: "Teksnya sudah sampai. Yang hilang file untuk warna dan tata letak, dan file itu punya request sendiri",
             },
             {
               text: "Saya melihat <h1>Sari's cakes</h1> dan banyak kode lain",
-              why: "Semua teksnya sampai, tapi catatan di amplopnya bilang ini teks biasa, bukan halaman",
+              why: "Semua teks halamannya sampai, tapi header Content-Type-nya bilang ini teks biasa, jadi browser tidak membuatnya jadi halaman",
             },
             {
-              text: "Panah di sebelah fotonya kelihatan normal, tapi ditekan tidak terjadi apa-apa",
-              why: "Yang kelihatan sudah ada. Kode di balik panah itu datang di file sendiri",
+              text: "Panah di sebelah fotonya kelihatan normal, tapi tidak terjadi apa-apa waktu ditekan",
+              why: "Halaman dan fotonya sudah ada. Kode yang membuat panahnya berfungsi ada di file lain, dan file itu tidak sampai",
             },
           ],
-          hint: "Server yang benar sudah ketemu belum? Kalau sudah, teks halamannya masuk sebagai halaman tidak?",
+          hint: "Apakah request-nya sampai ke server yang benar? Kalau ya, apakah teks halamannya sampai, dan jadi halaman?",
         },
         {
-          title: "Situsnya mati?",
+          title: "Jelaskan 404 ke Sari",
           question:
-            "Seorang pelanggan menulis: situsnya mati! Saya membuka alamat di brosur dan muncul 404. Kamu cek brosurnya. Di situ tercetak sari-cakes.example/lemmon, padahal nama halamannya /lemon. Sari mau menelepon perusahaan yang mengurus server-nya. Tulis ke dia apa yang bisa kamu simpulkan dari 404 itu, dan apa yang bisa dia lakukan karena brosurnya sudah telanjur dibagikan.",
+            "Seorang pelanggan menulis: situsnya mati! Saya membuka alamat di brosur dan muncul 404. Di brosurnya tertulis sari-cakes.example/lemmon, padahal alamat halamannya sari-cakes.example/lemon. Sari mau menelepon perusahaan yang mengurus server-nya. Tulis ke Sari apa arti 404 itu, dan apa yang bisa dilakukan karena brosurnya sudah dibagikan.",
           sample:
-            "Situsmu hidup. Angka 404 itu datang dari server-mu sendiri: dia mencari halaman bernama lemmon dan tidak punya. Yang salah brosurnya, jadi perusahaan server tidak bisa bantu. Brosur yang sudah dibagikan tidak bisa ditarik, jadi buat /lemmon menjawab 301 yang mengarahkan orang ke /lemon. Setelah itu brosurnya langsung bisa dipakai.",
+            "Situsmu tidak mati. 404 adalah jawaban dari server-mu sendiri, jadi server-nya jalan. Server sudah mencari halaman di /lemmon dan tidak ada, karena nama halamannya /lemon. Yang salah ada di brosur, jadi perusahaan itu tidak bisa memperbaikinya untukmu. Brosurnya sudah tidak bisa diubah, tapi yang dilakukan server bisa. Buat server menjawab request ke /lemmon dengan 301 dan alamat /lemon. Setelah itu browser pergi ke halaman yang benar dengan sendirinya, dan brosurnya bisa dipakai.",
         },
         {
-          title: "Empat kue lemon",
+          title: "Cegah pesanan yang dibuat berulang",
           question:
-            "Tombol pesannya cuma link biasa ke /order?cake=lemon. Seorang pelanggan tercatat punya empat pesanan. Dia bilang cuma pesan sekali, lalu beberapa kali membuka halaman itu lagi dari riwayat browser-nya. Apa yang harus Sari ubah?",
+            "Tombol pesan di situs Sari adalah link biasa ke /order?cake=lemon. Seorang pelanggan punya empat pesanan untuk kue yang sama. Katanya, dia cuma memesan sekali, lalu membuka halaman itu beberapa kali lagi dari riwayat browser. Apa yang harus diubah Sari?",
           options: [
-            "Tombolnya harus mengirim POST, dan pesanan cuma dibuat dari situ",
-            "Alamat halaman pesanannya harus pakai https",
-            "Kunjungan kedua harus dijawab 404",
+            "Tombolnya harus mengirim POST, dan cuma POST yang boleh membuat pesanan",
+            "Alamat halaman pesanannya harus diawali https",
+            "Server harus menjawab kunjungan kedua dengan 404",
           ],
-          why: "Link mengirim GET, dan membuka alamat lagi seharusnya tidak mengubah apa-apa. Pesanan mengubah sesuatu, jadi butuh request yang tidak terjadi cuma karena melihat",
+          why: "Link mengirim `GET`, dan membuka halaman dari riwayat juga mengirim `GET`. `GET` seharusnya tidak mengubah apa-apa, tapi di sini setiap kali terkirim, ada pesanan baru. Dengan `POST`, melihat halamannya lagi tidak membuat pesanan. `https` cuma melindungi request di jalan, dan pesanannya tetap akan dibuat setiap kali",
         },
         {
-          title: "Ada foto-foto kuemu",
+          title: "Jawab pertanyaan Sari soal situs palsu",
           question:
-            "Seorang pelanggan membayar kue di https://sari-cakes.example.orders.example dan kuenya tidak pernah datang. Dia bilang: di situ ada foto-foto kuemu, dan sudah https. Sari bertanya tiga hal. Itu situsku bukan? Kalau begitu, https-nya gunanya apa? Dan situsku sendiri masih http, dengan formulir untuk nama, alamat, dan nomor telepon: perlu kuganti tidak?",
+            "Seorang pelanggan membayar kue di https://sari-cakes.example.orders.example, dan kuenya tidak pernah datang. Katanya: di situs itu ada foto-fotomu, dan ada https-nya. Sari bertanya tiga hal. Apakah itu situsku? Kalau bukan, https-nya untuk apa? Dan situsku sendiri masih memakai http, dengan formulir untuk nama, alamat, dan nomor telepon. Apakah harus kuganti?",
           sample:
-            "Itu bukan situsmu. Baca namanya dari belakang: pemiliknya orders.example, dan mereka bebas menulis sari-cakes.example di depannya. https-nya cuma menyegel perjalanannya, jadi orang lain tidak bisa membaca pembayarannya, dan uangnya langsung sampai ke penipunya. Dan ya, ganti situsmu ke https. Sekarang pelanggan yang memesan lewat wifi kafe seperti mengirimmu kartu pos: orang lain bisa membaca rumahnya di mana, atau mengubah pesanannya di jalan.",
+            "Itu bukan situsmu. Namanya harus dibaca dari belakang, dan ujungnya orders.example. Pemilik nama itu bisa menaruh apa pun di depannya, termasuk sari-cakes.example. https memastikan tidak ada orang di jalan yang bisa membaca pembayarannya, tapi pembayarannya sampai ke penipu. https tidak berarti pemilik situsnya jujur. Dan ya, pasang https di situsmu sendiri. Dengan http, orang yang memakai wifi kafe yang sama dengan pelangganmu bisa membaca nama, alamat, dan nomor telepon di formulirnya, atau mengubah pesanannya sebelum sampai ke kamu.",
         },
       ],
     },

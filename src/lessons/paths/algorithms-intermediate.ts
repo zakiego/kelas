@@ -454,20 +454,30 @@ export const intermediate = defineLevel({
           },
         },
         {
-          kind: "quiz",
-          title: "What does it print",
-          question: "What happens here?",
-          code: {
-            lang: "js",
-            src: "function add(n) {\n  return n + add(n - 1)\n}\n\nconsole.log(add(3))",
-          },
-          options: [
-            "It prints 6, because 3 + 2 + 1 is 6",
-            "It stops with an error",
-            "It prints 3, because that's the first n",
+          kind: "order",
+          title: "Where the function stops",
+          prompt:
+            "`add(3)` should give 3 + 2 + 1. Put the lines of the function in order. One of them doesn't belong",
+          pieces: [
+            { text: "  if (n === 0) return 0" },
+            { text: "  const rest = add(n - 1)" },
+            { text: "  const sum = n + rest" },
+            { text: "  return sum" },
           ],
-          answer: 1,
-          why: "add(3) waits for add(2), that one for add(1), then add(0), add(-1) and so on. Every call that waits sits on a pile, the call stack, and that pile has a limit. With `if (n === 0) return 0` on top, it would print 6",
+          extra: [
+            {
+              text: "  const rest = add(n)",
+              why: "`add(n)` calls the function with the same `n` again, so it never gets to 0",
+            },
+          ],
+          start: [1, 4, 2, 0, 3],
+          hint: "A call runs from the top again. Which line has to come first, so the calls stop at some point?",
+          why: "The check on 0 has to come before the line that calls `add` again. Every call waits for the next one: `add(3)` for `add(2)`, then `add(1)`, then `add(0)`, which gives 0 and stops. Without that, the waiting calls pile up on the call stack until it's full",
+          run: {
+            lang: "js",
+            before: "function add(n) {",
+            after: "}\n\nconsole.log(add(3))",
+          },
         },
         {
           kind: "write",
