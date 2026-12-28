@@ -5,12 +5,12 @@ const en = {
     where: "where?",
     counts: ["0 steps", "1 step", "5 steps", "8 steps"],
     captions: [
-      "She wants honey, and a closed pot doesn't say what's in it",
-      "She opens the first one. A leaf. That's one step",
-      "The honey is in the fifth pot, so it takes five steps",
-      "Another day there's no honey at all. She only knows that after the last pot",
+      "The ant is looking for honey. She can't see what's in a closed pot, so she has to open them one by one",
+      "There's a leaf in the first pot. Opening one pot is 1 step",
+      "The honey is in the fifth pot. She opened 5 pots to find it, so this search took 5 steps",
+      "This time none of the pots has honey. She only knows that after opening all 8, so it took 8 steps",
     ],
-    actions: ["Open a pot", "Go on", "Try another day"],
+    actions: ["Open a pot", "Keep looking", "Try without honey"],
     alt: [
       "An ant stands in front of eight closed pots and thinks of honey. The sign says 0 steps",
       "The first pot is open, with a leaf in it. The sign says 1 step",
@@ -21,12 +21,12 @@ const en = {
   floors: {
     counts: ["0 steps", "4 steps", "16 steps", "64 steps"],
     captions: [
-      "Four photos. Each ant carries one past all four, on a floor of her own",
-      "The first ant walks past all of them. A lamp for every step: 4",
-      "The others do the same on their own floors. 4 times 4 is 16",
-      "Twice the photos: the floors get longer, and there are more of them. The red part is what you had",
+      "4 photos. Each ant holds one photo and has to compare it with all 4, on a floor of her own",
+      "The first ant compares her photo with all 4. Each lamp is one comparison, so that's 4 steps",
+      "The other ants do the same with their photos. 4 ants with 4 comparisons each is 4 × 4 = 16 steps",
+      "With 8 photos there are 8 ants, and each of them makes 8 comparisons: 64 steps. The red box shows the 16 from before",
     ],
-    actions: ["Walk one floor", "Walk them all", "Double the photos"],
+    actions: ["Compare one photo", "Compare them all", "Double the photos"],
     alt: [
       "An ant hill with four floors. On each floor stands an ant with a photo, and there are four dark lamps, one under each photo at the top",
       "The four lamps on the first floor are lit",
@@ -37,12 +37,12 @@ const en = {
   guard: {
     counts: ["0 steps", "4 steps", "4 names up", "1 step"],
     captions: [
-      "Someone at the door says she's budi. Is budi inside already?",
-      "The guard walks past everybody until she finds budi. Four steps",
-      "Now she has a board with a hook for every letter. Everyone hangs up their name on the way in, one step each",
-      "The same question again. She knows which hook to look at: one step, however many are inside",
+      "Someone at the door says she's budi. The guard has to find out if budi is already inside",
+      "The guard checks the guests one by one, like includes does. budi is the fourth, so it takes 4 steps",
+      "Now the guard has a board with a hook for each letter. Every guest hangs up their name when they come in, which is one step per guest",
+      "The same question again. The guard only looks at the hook for b, so it takes 1 step, however many guests are inside",
     ],
-    actions: ["Check everyone", "Put up a board", "Ask again"],
+    actions: ["Check one by one", "Put up a board", "Ask again"],
     alt: [
       "An ant outside a door says budi. Inside stands a guard, and behind her four ants with name tags: ana, cici, eka and budi",
       "The guard is at the fourth ant, whose tag says budi. The ants she passed are numbered 1 to 4",
@@ -54,11 +54,11 @@ const en = {
     wanted: "Find 47 grams",
     counts: ["0 looks", "1 look", "2 looks", "3 looks", "4 looks"],
     captions: [
-      "15 pots, from light to heavy. Which one weighs 47 grams?",
-      "The one in the middle weighs 30. Too light, so it and everything before it are out",
-      "The middle of what's left weighs 52. Too heavy, so the other side goes",
-      "41 is too light again. One pot is left",
-      "47, after 4 looks. From the first pot on it would have taken 11",
+      "15 pots, sorted from light to heavy. The ant has to find the one that weighs 47 grams",
+      "The pot in the middle weighs 30 grams. That's too light, so she can skip it and all the pots before it",
+      "The middle one of the pots that are left weighs 52. That's too heavy, so she can skip it and all the pots after it",
+      "41 grams is too light, so she skips everything up to there. Only one pot is left",
+      "It weighs 47 grams. She found it after 4 looks. From the first pot on, it would have taken 11",
     ],
     actions: [
       "Look in the middle",
@@ -78,9 +78,9 @@ const en = {
     unit: "1 rung = 1 step",
     counts: ["n = 4", "n = 8", "n = 16"],
     captions: [
-      "One rung on the ladder is one step. Four ants, four ways to grow, and a list of 4",
-      "The list doubles. O(1) stays, O(log n) digs one more, O(n) twice as deep. O(n²) is out of the picture",
-      "Doubled once more. The first two hardly moved, and the last one is four times as deep again",
+      "Every rung of a ladder is one step. These are the four kinds of growth, for a list with 4 items",
+      "The list has 8 items now. O(1) stays at 1 step, O(log n) gets one step more, and O(n) gets twice as many. O(n²) goes from 16 to 64, so it no longer fits in the picture",
+      "Now it has 16 items. O(1) and O(log n) hardly changed, and O(n) doubled again. O(n²) is four times as deep again: 256 steps",
     ],
     actions: ["Double the list", "Double it again"],
     alt: [
@@ -96,12 +96,12 @@ const id: typeof en = {
     where: "di mana?",
     counts: ["0 langkah", "1 langkah", "5 langkah", "8 langkah"],
     captions: [
-      "Dia mau madu, tapi kendi yang tertutup tidak memberi tahu isinya",
-      "Dia membuka yang pertama. Isinya daun. Itu satu langkah",
-      "Madunya ada di kendi kelima, jadi butuh lima langkah",
-      "Di hari lain madunya tidak ada. Dia baru tahu setelah kendi terakhir",
+      "Semutnya mencari madu. Isi kendi yang tertutup tidak kelihatan, jadi dia harus membukanya satu per satu",
+      "Isi kendi pertama daun. Membuka satu kendi itu 1 langkah",
+      "Madunya ada di kendi kelima. Dia membuka 5 kendi sampai ketemu, jadi pencarian ini 5 langkah",
+      "Kali ini tidak ada kendi yang berisi madu. Dia baru tahu setelah membuka semuanya, jadi 8 langkah",
     ],
-    actions: ["Buka satu kendi", "Lanjut", "Coba hari lain"],
+    actions: ["Buka satu kendi", "Cari terus", "Coba tanpa madu"],
     alt: [
       "Seekor semut berdiri di depan delapan kendi tertutup dan memikirkan madu. Papannya bertuliskan 0 langkah",
       "Kendi pertama terbuka, isinya daun. Papannya bertuliskan 1 langkah",
@@ -112,12 +112,16 @@ const id: typeof en = {
   floors: {
     counts: ["0 langkah", "4 langkah", "16 langkah", "64 langkah"],
     captions: [
-      "Empat foto. Tiap semut membawa satu foto melewati keempatnya, di lantainya sendiri",
-      "Semut pertama berjalan melewati semuanya. Satu lampu untuk tiap langkah: 4",
-      "Yang lain melakukan hal yang sama di lantainya sendiri. 4 kali 4 jadi 16",
-      "Fotonya dua kali lipat: lantainya makin panjang, dan jumlahnya juga nambah. Kotak merah itu yang tadi",
+      "Ada 4 foto. Setiap semut memegang satu foto dan harus membandingkannya dengan keempatnya, di lantainya sendiri",
+      "Semut pertama membandingkan fotonya dengan keempat foto. Satu lampu itu satu perbandingan, jadi 4 langkah",
+      "Semut yang lain melakukan hal yang sama dengan fotonya. 4 semut, masing-masing 4 perbandingan: 4 × 4 = 16 langkah",
+      "Kalau fotonya 8, semutnya juga 8, dan masing-masing membuat 8 perbandingan: 64 langkah. Kotak merah itu 16 langkah yang tadi",
     ],
-    actions: ["Jalani satu lantai", "Jalani semuanya", "Gandakan fotonya"],
+    actions: [
+      "Bandingkan satu foto",
+      "Bandingkan semuanya",
+      "Gandakan fotonya",
+    ],
     alt: [
       "Sarang semut dengan empat lantai. Di tiap lantai ada semut yang memegang foto dan empat lampu yang mati, masing-masing di bawah satu foto di atas",
       "Empat lampu di lantai pertama menyala",
@@ -128,15 +132,15 @@ const id: typeof en = {
   guard: {
     counts: ["0 langkah", "4 langkah", "4 nama", "1 langkah"],
     captions: [
-      "Ada yang datang dan bilang namanya budi. Apa budi sudah di dalam?",
-      "Penjaganya berjalan melewati semua orang sampai ketemu budi. Empat langkah",
-      "Sekarang dia punya papan dengan satu gantungan untuk tiap huruf. Semua yang masuk menggantungkan namanya, satu langkah per orang",
-      "Pertanyaannya sama. Dia tahu gantungan mana yang harus dilihat: satu langkah, sebanyak apa pun yang di dalam",
+      "Ada yang datang dan bilang namanya budi. Penjaga harus tahu apakah budi sudah ada di dalam",
+      "Penjaga mengecek tamunya satu per satu, seperti includes. budi ada di urutan keempat, jadi butuh 4 langkah",
+      "Sekarang penjaga punya papan dengan satu gantungan untuk setiap huruf. Setiap tamu menggantungkan namanya waktu masuk, satu langkah per tamu",
+      "Pertanyaannya sama lagi. Penjaga cuma melihat gantungan b, jadi butuh 1 langkah, sebanyak apa pun tamu di dalam",
     ],
-    actions: ["Cek semuanya", "Pasang papan", "Tanya lagi"],
+    actions: ["Cek satu per satu", "Pasang papan", "Tanya lagi"],
     alt: [
       "Seekor semut di luar pintu bilang budi. Di dalam ada penjaga, dan di belakangnya empat semut dengan tanda nama: ana, cici, eka, dan budi",
-      "Penjaganya ada di sebelah semut keempat, yang tanda namanya budi. Semut yang sudah dilewati diberi nomor 1 sampai 4",
+      "Penjaganya ada di sebelah semut keempat, yang tanda namanya budi. Semut yang sudah dicek diberi nomor 1 sampai 4",
       "Penjaganya kembali ke pintu. Di atasnya ada papan dengan gantungan dari a sampai f. Keempat nama tergantung di bawah huruf pertamanya",
       "Penjaganya melihat gantungan b, dan tanda nama budi menyala. Dia tidak beranjak dari tempatnya",
     ],
@@ -151,11 +155,11 @@ const id: typeof en = {
       "4 kali lihat",
     ],
     captions: [
-      "15 kendi, dari yang ringan sampai yang berat. Mana yang beratnya 47 gram?",
-      "Yang di tengah beratnya 30. Terlalu ringan, jadi kendi itu dan semua yang sebelumnya gugur",
-      "Tengah dari sisanya beratnya 52. Terlalu berat, jadi sisi satunya yang gugur",
-      "41 terlalu ringan lagi. Tinggal satu kendi",
-      "47, setelah 4 kali lihat. Kalau mulai dari kendi pertama, butuh 11",
+      "15 kendi, diurutkan dari yang ringan sampai yang berat. Semutnya harus mencari yang beratnya 47 gram",
+      "Kendi yang di tengah beratnya 30 gram. Itu terlalu ringan, jadi kendi itu dan semua yang sebelumnya bisa diabaikan",
+      "Kendi di tengah sisanya beratnya 52. Itu terlalu berat, jadi kendi itu dan semua yang setelahnya bisa diabaikan",
+      "41 gram masih terlalu ringan, jadi semua sampai kendi itu diabaikan. Tinggal satu kendi",
+      "Beratnya 47 gram. Ketemu setelah 4 kali lihat. Kalau mulai dari kendi pertama, butuh 11 kali",
     ],
     actions: [
       "Lihat yang di tengah",
@@ -175,9 +179,9 @@ const id: typeof en = {
     unit: "1 anak tangga = 1 langkah",
     counts: ["n = 4", "n = 8", "n = 16"],
     captions: [
-      "Satu anak tangga itu satu langkah. Empat semut, empat cara bertumbuh, dan daftar berisi 4",
-      "Daftarnya dobel. O(1) tetap, O(log n) nambah satu, O(n) dua kali lebih dalam. O(n²) sudah keluar dari gambar",
-      "Dobel sekali lagi. Dua yang pertama hampir tidak bergerak, dan yang terakhir jadi empat kali lebih dalam lagi",
+      "Setiap anak tangga itu satu langkah. Ini empat jenis pertumbuhan, untuk daftar berisi 4",
+      "Sekarang isi daftarnya 8. O(1) tetap 1 langkah, O(log n) bertambah satu langkah, dan O(n) jadi dua kali lipat. O(n²) naik dari 16 ke 64, jadi sudah tidak muat di gambar",
+      "Sekarang isinya 16. O(1) dan O(log n) hampir tidak berubah, dan O(n) jadi dua kali lipat lagi. O(n²) jadi empat kali lebih dalam lagi: 256 langkah",
     ],
     actions: ["Gandakan daftarnya", "Gandakan lagi"],
     alt: [
