@@ -120,6 +120,11 @@ function PathPage() {
               </span>
             )}
           </div>
+          {path.python && !stats.started && (
+            <p className="text-[0.8125rem] text-pretty text-muted-foreground">
+              {t.path.python}
+            </p>
+          )}
         </section>
 
         {/* The level to work on is open, or the one the link names. The others are one

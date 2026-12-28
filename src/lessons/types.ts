@@ -481,7 +481,11 @@ export type LessonOutline = Omit<Lesson, "blocks"> & {
   minutes: number
 }
 export type LevelOutline = Omit<Level, "lessons"> & { lessons: LessonOutline[] }
-export type PathOutline = Omit<Path, "levels"> & { levels: LevelOutline[] }
+export type PathOutline = Omit<Path, "levels"> & {
+  levels: LevelOutline[]
+  // Its code runs in Python, which is a big download the first time.
+  python?: true
+}
 export type Outline = { paths: PathOutline[]; tracks: Track[] }
 
 // This keeps the exact slugs and step counts in the type, so the compiler can tell

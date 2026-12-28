@@ -182,7 +182,11 @@ function PathLesson() {
         ) : next ? (
           <FinishLink
             render={
-              <Link to="/paths/$path" params={{ path: next.stats.path.slug }} />
+              <Link
+                to="/paths/$path"
+                params={{ path: next.stats.path.slug }}
+                search={{ level: next.at?.level.id }}
+              />
             }
           >
             {t.startPath(next.stats.path.title)}

@@ -83,6 +83,15 @@ export const ui: Ui = {
     roadmap: (title) => `Roadmap ${title}`,
   },
 
+  groups: {
+    start: "Mulai dari sini",
+    build: "Membuat sesuatu",
+    login: "Login dan keamanan",
+    think: "Cara komputer mencari",
+    ai: "AI dan data",
+    more: "Lainnya",
+  },
+
   notFound: {
     title: "Halaman tidak ditemukan",
     back: "Kembali ke pelajaran",
@@ -170,6 +179,8 @@ export const ui: Ui = {
     review: "Ulangi",
     open: "Buka",
     nextOnRoadmap: "Berikutnya di roadmap",
+    python:
+      "Kode di sini jalan dengan Python. Itu unduhan 5 MB, cuma sekali, jadi lebih enak pakai wifi",
     backToPath: "Kembali ke materi",
     finishFirst: (title) => `Selesaikan ${title} dulu`,
     lessonComplete: "Pelajaran selesai",
@@ -311,6 +322,7 @@ export const ui: Ui = {
     alsoRowsError: (when, error) =>
       `Dengan baris ini sudah benar, tapi kalau ${when} jadi error: ${error}`,
     oneWay: "Ini salah satu cara menulisnya. Sekarang ketik sendiri",
+    didYouMean: (name) => `Maksudmu ${name}?`,
     untyped: (name) =>
       `Tulis type untuk ${name}. Kalau itu function, tulis juga type yang dikembalikannya, setelah tanda kurung`,
     alsoWhen: (when, want, got) =>
