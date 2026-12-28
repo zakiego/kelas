@@ -35,7 +35,8 @@ export type Grade = {
   // What the learner's tests made of every copy of the code, in order: right is a pass
   // on one that works and a failure on a bad one. None when they don't pass on the
   // step's own code yet.
-  copies?: { right: boolean; failed?: TestResult }[]
+  // `late` is a mistake that only came out after the test was green.
+  copies?: { right: boolean; late?: Fault }[]
   // What React says in the console, in its own words. The code still runs.
   warnings?: string[]
   // How much work it was, for a step that counts it and an answer that's right.
@@ -360,8 +361,14 @@ async function checkTests(block: WriteBlock, src: string): Promise<Grade> {
   }
   const copies: Grade["copies"] = []
   for (const { bad, files } of block.copies ?? []) {
-    const res = await go(files)
-    copies.push({ right: res.fine === !bad, failed: res.failed })
+    const { error, failed, fine, tests } = await go(files)
+    // An error after the tests are done belongs to none of them. They were all green, so
+    // nothing got caught.
+    const caught = !!failed || !tests
+    copies.push({
+      right: bad ? caught : fine,
+      late: bad && !caught ? error : undefined,
+    })
   }
   const right = copies.every((c) => c.right)
   return { ...main, copies, status: right ? "right" : "wrong", notes: [] }
