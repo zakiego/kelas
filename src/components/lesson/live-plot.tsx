@@ -477,7 +477,7 @@ function marginsOf(plot: Plot, run: Drawing | null): Margins | null {
     return null
   return Array.from({ length: kinds }, (_, kind) =>
     (spots as number[][]).map(
-      (at) => at[kind] - Math.max(...at.filter((n, i) => i !== kind))
+      (at) => at[kind] - Math.max(...at.filter((_v, i) => i !== kind))
     )
   )
 }
