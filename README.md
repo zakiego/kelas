@@ -47,7 +47,7 @@ What to write is in [docs/CURRICULUM.md](docs/CURRICULUM.md), and how to write i
 
 Progress is saved as `path/lesson` with step numbers, in the browser, a cookie and the account. So a live lesson never gains a step, and `released.json` holds what's live so the check can tell. When a lesson moves or gets another slug, give it `was: ["old-path/old-lesson"]`: the old link redirects, and its progress stays under the first address. `src/lib/learner.ts` works out what's open, passed and next.
 
-The browser's copy has an owner (`src/lib/owner.ts`): the account's id, or nobody's. Anything personal you keep in the browser has to go in `handOver()` too, which clears it on sign-out and when another account signs in. The server only takes and gives steps when the browser says whose they are and that's the one signed in.
+The browser's copy has an owner (`src/lib/owner.ts`): the account's id, or nobody's. Anything personal you keep in the browser has to go in `handOver()` too, which clears it on sign-out and when another account signs in. The server only takes and gives steps when the browser says whose they are and that's the one signed in. It only takes steps of real lessons (`src/lib/real-steps.ts`), under any address a lesson has or had, and at most 60 saves a minute from one person. What it refuses stays in the browser and is tried again.
 
 Changing the words of an existing step means changing both files. Text outside the lessons (buttons, error messages) is in `src/i18n/en.ts` and `src/i18n/id/ui.ts`. Get it with `useUi()`.
 

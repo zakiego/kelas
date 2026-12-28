@@ -13,7 +13,7 @@
     "BETTER_AUTH_URL": "https://kelas.zakiego.com",
     "AI_BASE_URL": "https://simpang.zakiego.com/api"
   },
-  // How often one learner can ask the AI, counted per user id.
+  // How often one learner can ask the AI or save, counted per user id.
   "ratelimits": [
     {
       "name": "ESSAY_LIMIT",
@@ -24,6 +24,12 @@
       "name": "TUTOR_LIMIT",
       "namespace_id": "1226",
       "simple": { "limit": 10, "period": 60 }
+    },
+    // Saving progress. Every finished step is one save.
+    {
+      "name": "SYNC_LIMIT",
+      "namespace_id": "1227",
+      "simple": { "limit": 60, "period": 60 }
     }
   ],
   "routes": [{ "pattern": "kelas.zakiego.com", "custom_domain": true }]

@@ -121,7 +121,11 @@ function apply(ctx: Ctx, kept: Commit) {
   const loosely = touched.filter((p) => !mine.has(p) && folder.files.has(p))
   if (blocked.length || loosely.length) {
     say(
-      ...refuse({ changed: blocked, untracked: loosely }, "merge", "merge"),
+      ...refuse(
+        { changed: blocked, edited: [], untracked: loosely },
+        "merge",
+        "merge"
+      ),
       ...statusLines(ctx)
     )
     return false

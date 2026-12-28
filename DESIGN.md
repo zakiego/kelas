@@ -592,6 +592,12 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A file is three sheets: in the commit, staged, in the folder. The same letter is the same text, so nothing rests on color.
   - Room for the end result is there from the start, so nothing moves under the learner's hands.
   - Up and down walk through what was typed, and Tab finishes a command, a branch or a file on screen. It never knows the solution. Touch screens get a button to run a line and a row of signs.
+- 2026-12-28, Git scenes: five drawn scenes for Basic in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a pink workshop, in `jar-world.tsx`. The path's own hue is 337. A squirrel builds a little town on a table and keeps copies of it in jars. The town is the project, the table is the folder, a jar is a commit, a tray is the staging area, and a tag on a string is a branch. The tag you're on is dark, like in the drawing next to the terminal.
+  - A jar always holds the whole town, also the house nobody touched. That's the idea of the whole path, so never draw one with only what's new in it.
+  - Making a jar leaves the town on the table, and taking one back leaves the jar full. Nothing in the picture may look like it was moved away.
+  - The key stays in jar 2 until the end. What helps is another lock, never a cleaner jar.
+  - A fresh reader saw only the pictures and got the idea of all five. After that half a bridge became half a wall of bricks, because nobody could tell what it was, jar 2 got a shelf of its own, and the raccoon holds his magnifier.
 - 2026-12-28, Go is real Go: steps in Go run on Go's own compiler. The orchestrator thread asked for a decision with numbers. All of it is the agent's pick, not Zaki's.
   - Until now a small translator of ours turned Go into JavaScript. The release audit found that it added text to numbers, printed 2026.5 for `4053 / 2` and refused `fmt.Sprintf`. For a path that says "Learn Go" that's teaching something wrong.
   - Go's compiler and linker compiled to WebAssembly are 9.6 MB with the packages for most lessons. That's twice Python, and worth it: of Go's own 726 tests of the language that only need packages Kelas has, all pass. A program is built and started in 0.1 seconds on a laptop and in half a second on slow cores.
