@@ -420,7 +420,7 @@ export const intermediate: Pick<
         hints: [
           "Kalau namanya kamu tempel apa adanya, baris barunya ikut mendarat di log-mu",
           "Jangan menempel. Di soal ada sesuatu yang menulis seluruh object dan menjaganya di satu baris",
-          "Buat variabel text dan isi dengan JSON.stringify(entry)",
+          "Buat satu variabel, lalu isi dengan JSON.stringify(entry)",
         ],
       },
       {
