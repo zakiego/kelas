@@ -461,7 +461,10 @@ export const intermediate: Pick<
         title: "Coba sekali lagi",
         prompt:
           "`send(amount, key)` mengirim pembayarannya. Di sini uangnya terambil, tapi jawaban pertamanya hilang, jadi `send` gagal. Tulis isi `pay`: kalau pengiriman gagal, kirim sekali lagi, dan pelanggannya tetap bayar cuma sekali. `crypto.randomUUID()` membuat key yang tidak dimiliki siapa pun",
-        cases: ["pelanggannya membayar dua barang"],
+        cases: [
+          "pelanggannya membayar dua barang",
+          "dua pelanggan membayar di saat yang persis sama",
+        ],
         hints: [
           "Buat server, key baru berarti pembayaran baru. Satu pembayaran butuh berapa key?",
           "Buat key-nya sebelum percobaan pertama, dan pakai yang sama setelah gagal. Promise yang gagal juga cuma tertangkap di sini kalau kamu menunggunya di sini",

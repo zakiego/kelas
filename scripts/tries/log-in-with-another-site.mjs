@@ -47,6 +47,10 @@ export default {
       '  if (token.iss !== site) return "no"\n  if (token.aud !== "prints") return "no"\n  if (now > token.exp) return "no"\n  return token.sub',
     ],
     wrong: [
+      `if (!token.iss.includes("photos.example")) return "no"
+if (token.aud !== "prints") return "no"
+if (token.exp <= now) return "no"
+return token.sub`,
       '  if (token.iss !== site) return "no"\n  if (token.aud !== "prints") return "no"\n  return token.sub',
       '  if (token.aud !== "prints") return "no"\n  if (token.exp <= now) return "no"\n  return token.sub',
       '  if (token.iss !== site) return "no"\n  if (token.exp <= now) return "no"\n  return token.sub',
@@ -84,6 +88,10 @@ export default {
       '  if (token.iss === site && token.aud === "library" && token.exp > now) {\n    for (const m of members) {\n      if (m.iss === site && m.sub === token.sub) return m.card\n    }\n    return "new member"\n  }\n  return "stop"',
     ],
     wrong: [
+      `if (!token.iss.includes("photos.example") || token.aud !== "library") return "stop"
+if (token.exp <= now) return "stop"
+const m = members.find((x) => x.iss === site && x.sub === token.sub)
+return m ? m.card : "new member"`,
       '  if (token.iss !== site || token.aud !== "library" || token.exp <= now) return "stop"\n  for (const m of members) {\n    if (m.sub === token.sub) return m.card\n  }\n  return "new member"',
       '  for (const m of members) {\n    if (m.iss === token.iss && m.sub === token.sub) return m.card\n  }\n  return "new member"',
       '  if (token.exp <= now) return "stop"\n  for (const m of members) {\n    if (m.sub === token.sub) return m.card\n  }\n  return "new member"',

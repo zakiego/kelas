@@ -1106,6 +1106,17 @@ const triple = remember((n) => n * 3)
 console.log(double(2), triple(2))`,
               expected: "4 6",
             },
+            {
+              when: "an older question comes back after another one",
+              after: `}
+
+const square = remember((n) => {
+  console.log(\`working on \${n}\`)
+  return n * n
+})
+console.log(square(4), square(5), square(4))`,
+              expected: "working on 4\nworking on 5\n16 25 16",
+            },
           ],
           hints: [
             "Where do the notes live, so that every call sees the same ones?",
@@ -1210,6 +1221,15 @@ await wait(120000)
 console.log(await priceOf("cake"), await priceOf("cake"))`,
               expected:
                 "asked for tea\nasked for cake\n3 4\nasked for cake\n6 6",
+            },
+            {
+              when: "the note is exactly one minute old",
+              after: `}
+
+console.log(await priceOf("tea"))
+await wait(60000)
+console.log(await priceOf("tea"))`,
+              expected: "asked for tea\n3\nasked for tea\n4",
             },
           ],
           hints: [

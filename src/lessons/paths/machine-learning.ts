@@ -622,19 +622,19 @@ const path = definePath({
               lang: "js",
               fold: LOSS,
               before: `${LOSS}\n\nfunction slope(perRoom) {`,
-              after: "}\n\nconsole.log(slope(190))",
+              after: "}\n\nconsole.log(Math.round(slope(190)))",
               solution:
                 "  const above = loss(perRoom + 1)\n  const below = loss(perRoom - 1)\n  return (above - below) / 2",
               expected: "-150",
               cases: [
                 {
                   when: "you stand at 220",
-                  after: "}\n\nconsole.log(slope(220))",
+                  after: "}\n\nconsole.log(Math.round(slope(220)))",
                   expected: "300",
                 },
                 {
                   when: "you stand at 200",
-                  after: "}\n\nconsole.log(slope(200))",
+                  after: "}\n\nconsole.log(Math.round(slope(200)))",
                   expected: "0",
                 },
               ],

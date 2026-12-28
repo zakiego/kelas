@@ -349,6 +349,21 @@ export default {
        }`,
     ],
     wrong: [
+      `let last
+let answer
+return (q) => {
+  if (q !== last) {
+    last = q
+    answer = work(q)
+  }
+  return answer
+}`,
+      `let note
+return (q) => {
+  if (note?.q === q) return note.a
+  note = { q, a: work(q) }
+  return note.a
+}`,
       `return (q) => work(q)`,
       // 0 and undefined look like no note
       `const notes = new Map()
@@ -431,6 +446,11 @@ export default {
        return notes.get(id)`,
     ],
     wrong: [
+      `const note = notes.get(id)
+if (note && Date.now() - note.at <= 60000) return note.price
+const price = await loadPrice(id)
+notes.set(id, { price: price, at: Date.now() })
+return price`,
       `return await loadPrice(id)`,
       // Never throws it away
       `if (!notes.has(id)) notes.set(id, await loadPrice(id))

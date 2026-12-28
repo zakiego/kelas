@@ -88,7 +88,10 @@ export const intermediate: Pick<
         title: "Seberapa dekat tiap halaman",
         prompt:
           "Sebuah penginapan punya buku panduan untuk tamu. Model embedding kecil dari tahun 2021 memberi tempat untuk tiap halaman dan pertanyaan ini. Kami memerasnya jadi 6 angka, dan skornya tetap sama. Buat `scores`: tiap halaman seperti semula, ditambah `score` untuk seberapa cocok dia dengan pertanyaannya",
-        cases: ["pertanyaannya soal membawa anak anjing"],
+        cases: [
+          "pertanyaannya soal membawa anak anjing",
+          "langkah berikutnya butuh tempat halamannya lagi",
+        ],
         hints: [
           "Empat halaman masuk dan empat keluar, masing-masing dengan satu tambahan",
           "map membuat daftar barunya. Bongkar halamannya ke object baru, lalu tambahkan score setelahnya",
@@ -194,7 +197,10 @@ export const intermediate: Pick<
         title: "Kalau tidak ada yang dekat",
         prompt:
           "Halaman yang paling dekat selalu ada, bahkan untuk pertanyaan soal bola. Tulis isi `reply`: cuma halaman dengan skor 0.3 atau lebih yang dihitung. Angka itu kami dapat dengan mencoba-coba pertanyaan, dan model lain butuh angka lain. Kalau ada, kembalikan jawaban dari `ask` untuk halaman-halaman itu. Kalau tidak ada, kembalikan `Ask the front desk`, tanpa bertanya ke model",
-        cases: ["halamannya tidak ada sama sekali"],
+        cases: [
+          "halamannya tidak ada sama sekali",
+          "tiap pertanyaan ke model ada tagihannya",
+        ],
         hints: [
           "Buang dulu halaman yang terlalu jauh. Lalu lihat apa yang tersisa",
           "filter menyimpan yang dekat, dan panjangnya memberi tahu apakah ada. ask memberi promise, dan function async boleh langsung menyerahkannya",
@@ -487,7 +493,10 @@ export const intermediate: Pick<
         title: "Bukan reservasimu",
         prompt:
           "Modelnya yang mengisi `id`, dan orang bisa membujuknya mengisi id mana pun. `guest` datang dari login, jadi teks apa pun tidak bisa mengubahnya. Tulis isi `getBooking`: kembalikan `room` dari reservasi dengan id itu, tapi cuma kalau itu milik tamu ini. Kalau bukan, kembalikan `Not found`",
-        cases: ["Budi menanyakan miliknya, dan satu yang tidak ada"],
+        cases: [
+          "Budi menanyakan miliknya, dan satu yang tidak ada",
+          "Ana punya dua reservasi dan menanyakan yang kedua",
+        ],
         hints: [
           "Ada dua hal yang harus cocok sebelum kamu mengembalikan apa pun",
           "Datangi reservasinya satu per satu, atau pakai filter. id datang dari model, guest dari login, dan dua-duanya harus cocok",

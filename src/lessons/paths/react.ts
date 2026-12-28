@@ -793,7 +793,7 @@ const basic = defineLevel({
           kind: "write",
           title: "The name tag",
           prompt:
-            "Write a field with the label Name. What somebody types goes into `name`, so the tag under it follows along",
+            "Write a field with the label Name that always shows what's in `name`. What somebody types goes into `name`, so the tag under it follows along",
           lang: "jsx",
           before: `${STATE}function NameTag() {\n  const [name, setName] = useState("")\n  return (\n    <>`,
           after: "      <p>Hello, {name}</p>\n    </>\n  )\n}",
@@ -803,6 +803,14 @@ const basic = defineLevel({
             "Type An: the field says An, the tag says Hello, An\nType a: the field says Ana, the tag says Hello, Ana",
           app: "<NameTag />",
           sim: 'for (const text of ["An", "a"]) {\n  await app.type("Name", text)\n  console.log("Type " + text + ": the field says " + (app.value("Name") || "nothing") + ", the tag says " + app.text(app.query("p").at(-1)))\n}',
+          cases: [
+            {
+              when: "the name starts as Ana",
+              before: `${STATE}function NameTag() {\n  const [name, setName] = useState("Ana")\n  return (\n    <>`,
+              expected:
+                "Type An: the field says AnaAn, the tag says Hello, AnaAn\nType a: the field says AnaAna, the tag says Hello, AnaAna",
+            },
+          ],
           hints: [
             "The field shows what's in name, and tells you when somebody types",
             "Two props on the input, like in the reading step. And the word Name belongs in a label, with the input inside it",
@@ -1150,15 +1158,17 @@ const basic = defineLevel({
             '\n// Try it: in the app, the list decides what happens on a press\nfunction Try() {\n  const tell = (id) => console.log("toggle " + id)\n  return (\n    <ul>\n      <Thing thing={{ id: 7, name: "Socks", packed: true }} onToggle={tell} />\n      <Thing thing={{ id: 8, name: "Charger", packed: false }} onToggle={tell} />\n    </ul>\n  )\n}',
           solution:
             'function Thing({ thing, onToggle }) {\n  return (\n    <li>\n      <label>\n        <input\n          type="checkbox"\n          checked={thing.packed}\n          onChange={() => onToggle(thing.id)}\n        />\n        {thing.name}\n      </label>\n    </li>\n  )\n}',
-          expected: "- [x] Socks\n- [ ] Charger\ntoggle 8\ntoggle 7",
+          expected:
+            "- [x] Socks\n- [ ] Charger\ntoggle 8\ntoggle 7\nThe list said nothing back, so:\n- [x] Socks\n- [ ] Charger",
           app: "<Try />",
-          sim: 'console.log(app.screen())\nawait app.press("Charger")\nawait app.press("Socks")',
+          sim: 'console.log(app.screen())\nawait app.press("Charger")\nawait app.press("Socks")\nconsole.log("The list said nothing back, so:\\n" + app.screen())',
           cases: [
             {
               when: "the things and the ticks are others",
               after:
                 '\nfunction Try() {\n  return (\n    <ul>\n      <Thing\n        thing={{ id: 3, name: "Charger", packed: true }}\n        onToggle={(id) => console.log("toggle " + id)}\n      />\n      <Thing\n        thing={{ id: 4, name: "Socks", packed: false }}\n        onToggle={(id) => console.log("toggle " + id)}\n      />\n    </ul>\n  )\n}',
-              expected: "- [x] Charger\n- [ ] Socks\ntoggle 3\ntoggle 4",
+              expected:
+                "- [x] Charger\n- [ ] Socks\ntoggle 3\ntoggle 4\nThe list said nothing back, so:\n- [x] Charger\n- [ ] Socks",
             },
           ],
           hints: [
@@ -1224,6 +1234,25 @@ function Packing() {
             "Add a hat: 1 Socks: not yet, 2 Charger: in the bag, 3 Hat: not yet\nToggle 1: 1 Socks: in the bag, 2 Charger: in the bag, 3 Hat: not yet\nToggle 2: 1 Socks: in the bag, 2 Charger: not yet, 3 Hat: not yet",
           app: "<Packing />",
           sim: 'for (const name of ["Add a hat", "Toggle 1", "Toggle 2"]) {\n  await app.press(name)\n  console.log(name + ": " + app.query("p").map(app.text).join(", "))\n}',
+          cases: [
+            {
+              when: "a thing was taken off the list before",
+              before: `${STATE}let last = 7
+const newId = () => {
+  last = last + 1
+  return last
+}
+
+function Packing() {
+  const [things, setThings] = useState([
+    { id: 1, name: "Socks", packed: false },
+    { id: 2, name: "Charger", packed: true },
+    { id: 7, name: "Map", packed: true },
+  ])`,
+              expected:
+                "Add a hat: 1 Socks: not yet, 2 Charger: in the bag, 7 Map: in the bag, 8 Hat: not yet\nToggle 1: 1 Socks: in the bag, 2 Charger: in the bag, 7 Map: in the bag, 8 Hat: not yet\nToggle 2: 1 Socks: in the bag, 2 Charger: not yet, 7 Map: in the bag, 8 Hat: not yet",
+            },
+          ],
           hints: [
             "Two functions, and both hand setThings a new list. One list is longer, the other just as long",
             "Three dots for the one that adds, map for the one that changes. Don't write to a thing that's already in the list",

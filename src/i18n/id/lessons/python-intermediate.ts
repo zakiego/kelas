@@ -313,7 +313,10 @@ export const intermediate: Pick<
         title: "Diskon yang masuk akal",
         prompt:
           "Diskon itu antara 0 dan 100, dan kedua ujungnya boleh. Selain itu, berhenti dengan ValueError yang bilang `not a discount`. Di bawahnya, `as error` memberi nama ke error itu, supaya teksnya bisa dicetak",
-        cases: ["diskonnya 0, 100, -1, atau 101 persen"],
+        cases: [
+          "diskonnya 0, 100, -1, atau 101 persen",
+          "diskonnya 12.5 persen",
+        ],
         hints: [
           "Cek nilainya sebelum baris yang memakainya",
           "Diskon bisa salah dengan dua cara: terlalu rendah atau terlalu tinggi. Lalu raise, seperti di bacaan tadi",

@@ -308,7 +308,8 @@ export const ui: Ui = {
     alsoRowsError: (when, error) =>
       `Dengan baris ini sudah benar, tapi kalau ${when} jadi error: ${error}`,
     oneWay: "Ini salah satu cara menulisnya. Sekarang ketik sendiri",
-    untyped: (name) => `${name} belum punya type`,
+    untyped: (name) =>
+      `Tulis type untuk ${name}. Kalau itu function, tulis juga type yang dikembalikannya, setelah tanda kurung`,
     alsoWhen: (when, want, got) =>
       `Kodemu juga harus benar kalau ${when}. Harusnya ${want ? `tercetak ${want}` : "tidak ada yang tercetak"}, tapi punyamu ${got ? `mencetak ${got}` : "tidak mencetak apa-apa"}`,
     alsoWhenError: (when, want, error) =>

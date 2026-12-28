@@ -573,7 +573,7 @@ export const advanced: Pick<
       {
         title: "Kuncinya dulu",
         prompt:
-          "Ada tujuan yang harus menunggu tujuan lain. `waits` bilang menunggu berapa, `frees` siapa yang menunggu sebuah tujuan, dan `ready` berisi yang sudah bisa jalan. Tulis sisa dari `inOrder`: urutan di mana tidak ada yang kecepatan. Kalau ada yang saling menunggu dalam lingkaran, kembalikan `stuck`",
+          "Ada tujuan yang harus menunggu tujuan lain. `waits` bilang menunggu berapa, `frees` siapa yang menunggu sebuah tujuan, dan `ready` berisi yang sudah bisa jalan. Tulis sisa dari `inOrder`: urutan di mana tidak ada tujuan yang didatangi sebelum waktunya. Kalau ada beberapa yang bisa jalan, yang lebih dulu siap jalan duluan. Kalau ada yang saling menunggu dalam lingkaran, kembalikan `stuck`",
         cases: ["dua tujuan saling menunggu", "tidak ada yang menunggu"],
         hints: [
           "ready itu antrean, dan bisa bertambah selama kamu menelusurinya. Apa yang terjadi kalau satu selesai?",

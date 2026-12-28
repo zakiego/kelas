@@ -362,6 +362,16 @@ export default {
       `SELECT city, SUM(total) AS money ${JOIN} GROUP BY city HAVING SUM(total) >= 31 ORDER BY money DESC`,
     ],
     wrong: [
+      `SELECT customers.city, SUM(orders.total) AS money
+FROM orders
+JOIN customers ON customers.id = orders.customer_id
+GROUP BY customers.city
+HAVING SUM(orders.total) >= 30`,
+      `SELECT customers.city, SUM(orders.total) AS money
+FROM orders
+JOIN customers ON customers.id = orders.customer_id
+GROUP BY customers.city
+HAVING SUM(orders.total) > 27`,
       `SELECT city, SUM(total) ${JOIN} WHERE total > 30 GROUP BY city`,
       `SELECT city, SUM(total) ${JOIN} GROUP BY city`,
       `SELECT city, SUM(total) ${JOIN} GROUP BY city HAVING COUNT(*) > 30`,

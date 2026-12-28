@@ -671,6 +671,7 @@ export const intermediate: Pick<
         title: "Daftar yang mau diambil",
         prompt:
           "Tulis reducer untuk daftar judulnya. `saved` menaruh `title` di akhir, tapi judul yang sama tidak pernah dua kali. `removed` mengeluarkan `title` itu. Daftar lamanya tidak pernah berubah, dan action yang tidak dia kenal tidak mengubah apa-apa. Beri nama `reducer`",
+        cases: ["yang dikeluarkan judul terakhir"],
         hints: [
           "Dua slip, dan satu lagi yang belum pernah dia dengar",
           "Apa yang dia kembalikan kalau judulnya sudah ada?",

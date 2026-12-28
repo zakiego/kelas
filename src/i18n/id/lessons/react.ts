@@ -425,7 +425,8 @@ export const react: LessonTexts["paths"]["react"] = {
         {
           title: "Kartu nama",
           prompt:
-            "Tulis sebuah kolom isian dengan label `Name`. Yang diketik orang masuk ke `name`, supaya kartu di bawahnya ikut berubah",
+            "Tulis sebuah kolom isian dengan label `Name` yang selalu menampilkan isi `name`. Yang diketik orang masuk ke `name`, supaya kartu di bawahnya ikut berubah",
+          cases: ["namanya dari awal sudah Ana"],
           hints: [
             "Kolomnya menampilkan isi name, dan memberi tahu kamu saat ada yang mengetik",
             "Dua prop di input-nya, seperti di langkah bacaan. Dan kata Name ada di sebuah label, dengan input di dalamnya",
@@ -655,6 +656,7 @@ export const react: LessonTexts["paths"]["react"] = {
           title: "Masuk tas",
           prompt:
             "Daftarnya tinggal di `Packing`. Tulis `add` dan `toggle`. `add` menerima sebuah nama dan menaruh barang baru di akhir, dengan `newId()` sebagai `id` dan belum masuk tas. `toggle` menerima `id` dan membalik `packed` untuk barang itu saja",
+          cases: ["sebelumnya ada barang yang sudah dihapus dari daftar"],
           hints: [
             "Dua function, dan dua-duanya memberi setThings daftar baru. Yang satu lebih panjang, yang satu sama panjang",
             "Tiga titik untuk yang menambah, map untuk yang mengubah. Jangan menulis ke barang yang sudah ada di daftar",

@@ -190,6 +190,8 @@ const answers = {
       '    if percent > 100 or percent < 0:\n        problem = "not a discount"\n        raise ValueError(problem)',
     ],
     wrong: [
+      `    if percent not in range(0, 101):
+        raise ValueError("not a discount")`,
       '    if percent < 0 and percent > 100:\n        raise ValueError("not a discount")',
       '    if percent > 100:\n        raise ValueError("not a discount")',
       '    if percent < 0 or percent > 100:\n        return "not a discount"',

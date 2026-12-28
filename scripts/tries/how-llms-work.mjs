@@ -195,6 +195,7 @@ export default {
       "const scores = pages.map(({ title, vector }) => ({ title, vector, score: fit(question, vector) }))",
     ],
     wrong: [
+      "const scores = pages.map((page) => ({ title: page.title, score: fit(question, page.vector) }))",
       "const scores = pages.map((page) => fit(question, page.vector))",
       "const scores = pages.map((page) => ({ ...page, score: 0 }))",
       "const scores = pages.map((page) => { page.score })",
@@ -233,6 +234,10 @@ export default {
       "const near = []\nfor (const p of pages) { if (p.score >= 0.3) near.push(p) }\nreturn near.length > 0 ? ask(question, near) : 'Ask the front desk'",
     ],
     wrong: [
+      `const good = pages.filter((page) => page.score >= 0.3)
+const answer = await ask(question, good)
+if (good.length === 0) return "Ask the front desk"
+return answer`,
       "return ask(question, pages)",
       "const near = pages.filter((p) => p.score > 0.3)\nif (near.length === 0) return 'Ask the front desk'\nreturn ask(question, near)",
       "const near = pages.filter((p) => p.score >= 0.3)\nif (!near) return 'Ask the front desk'\nreturn ask(question, near)",
@@ -334,6 +339,9 @@ export default {
       "const found = bookings.find((b) => b.id === id)\nif (!found || found.guest !== guest) return 'Not found'\nreturn found.room",
     ],
     wrong: [
+      `const booking = bookings.find((b) => b.guest === guest)
+if (!booking || booking.id !== id) return "Not found"
+return booking.room`,
       "for (const b of bookings) { if (b.id === id) return b.room }\nreturn 'Not found'",
       "for (const b of bookings) { if (b.guest === guest) return b.room }\nreturn 'Not found'",
       "for (const b of bookings) { if (b.id === id && b.guest === guest) return b.room\nreturn 'Not found' }",

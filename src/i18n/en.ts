@@ -327,7 +327,8 @@ export const en = {
     alsoRowsError: (when: string, error: string) =>
       `Right with these rows, but when ${when} it's an error: ${error}`,
     oneWay: "One way to write it. Now type it in yourself",
-    untyped: (name: string) => `${name} has no type written on it`,
+    untyped: (name: string) =>
+      `Write a type on ${name}. For a function, that's also the type of what it gives back, after the parentheses`,
     // `when` comes from the lesson. The outputs are what the code prints, and an
     // empty one means it printed nothing.
     alsoWhen: (when: string, want: string, got: string) =>

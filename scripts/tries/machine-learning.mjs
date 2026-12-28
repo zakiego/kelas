@@ -126,6 +126,7 @@ const python = {
       "    return (loss(per_room + 1) - loss(per_room - 1)) / 2",
       "    up = loss(per_room + 1)\n    down = loss(per_room - 1)\n    return 0.5 * (up - down)",
       "    return (loss(per_room + 2) - loss(per_room - 2)) / 4",
+      "    return (loss(per_room + 0.001) - loss(per_room - 0.001)) / 0.002",
     ],
     wrong: [
       "    return loss(per_room + 1) - loss(per_room - 1)",
@@ -460,6 +461,7 @@ const javascript = {
     right: [
       "  return (loss(perRoom + 1) - loss(perRoom - 1)) / 2",
       "  return 0.5 * (loss(perRoom + 1) - loss(perRoom - 1))",
+      "  return (loss(perRoom + 0.001) - loss(perRoom - 0.001)) / 0.002",
     ],
     wrong: [
       "  return loss(perRoom + 1) - loss(perRoom - 1)",

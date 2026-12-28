@@ -434,7 +434,11 @@ export const advanced: Pick<
         title: "Sekali kerja per pertanyaan",
         prompt:
           "Tulis isi `remember`. Dia mengembalikan function yang jawabannya sama dengan `work`, tapi pekerjaannya cuma dilakukan saat pertanyaan itu muncul pertama kali",
-        cases: ["jawabannya 0 atau kosong", "ada dua function yang mengingat"],
+        cases: [
+          "jawabannya 0 atau kosong",
+          "ada dua function yang mengingat",
+          "pertanyaan lama muncul lagi setelah pertanyaan lain",
+        ],
         hints: [
           "Di mana catatannya disimpan, supaya semua panggilan melihat catatan yang sama?",
           "Di sebelah function yang kamu kembalikan. Dan tanyakan apakah catatannya ada, bukan apakah jawabannya kelihatan berisi, karena 0 juga jawaban",
@@ -469,6 +473,7 @@ export const advanced: Pick<
           "Harga kadang berubah. Tulis isi `priceOf`. Dia memakai catatannya selama umurnya kurang dari 60.000 ms, kalau tidak dia bertanya ke `loadPrice`",
         cases: [
           "ada yang bertanya soal cake juga, lalu bertanya lagi dua menit kemudian",
+          "catatannya berumur tepat satu menit",
         ],
         hints: [
           "Harga saja tidak memberi tahu umurnya. Apa lagi yang harus ada di catatan?",

@@ -226,10 +226,11 @@ const real = Object.fromEntries(NAMES.map((n) => [n, self[n]]))
 const pause = () => new Promise((done) => real.setTimeout(done, 0))
 // "tick" is how far the clock was turned. "shift" is what the date says on top of that.
 let fake = null, fixed = null
-const dates = (at) => new Proxy(real.Date, {
+const dates = (at, told) => new Proxy(real.Date, {
   construct: (T, args, self_) => Reflect.construct(T, args.length ? args : [at()], self_ === self.Date ? T : self_),
   apply: (T) => new T(at()).toString(),
-  get: (T, key) => (key === "now" ? at : T[key]),
+  get: (T, key) => (key === "now" ? (told ?? at) : T[key]),
+  set: (T, key, v) => { if (key === "now") told = v; else T[key] = v; return true },
 })
 const putBack = () => { Object.assign(self, real); fake = fixed = null }
 const turnedClock = () => { if (!fake) throw told("testNotFaked"); return fake }

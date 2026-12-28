@@ -1163,7 +1163,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "First the key",
           prompt:
-            "Some stops wait for others. `waits` says for how many, `frees` who waits for a stop, and `ready` has the ones that can go now. Write the rest of `inOrder`: an order in which nobody goes too early. When stops wait for each other in a circle, give back `stuck`",
+            "Some stops wait for others. `waits` says for how many, `frees` who waits for a stop, and `ready` has the ones that can go now. Write the rest of `inOrder`: an order in which nobody goes too early. When more than one can go, the one that was ready first goes first. When stops wait for each other in a circle, give back `stuck`",
           lang: "js",
           before:
             "function inOrder(stops) {\n  const waits = new Map()\n  const frees = new Map()\n  const ready = []\n  for (const stop of stops) frees.set(stop.name, [])\n  for (const stop of stops) {\n    waits.set(stop.name, stop.after.length)\n    for (const first of stop.after) {\n      frees.get(first).push(stop.name)\n    }\n    if (stop.after.length === 0) ready.push(stop.name)\n  }\n  let turn = 0",

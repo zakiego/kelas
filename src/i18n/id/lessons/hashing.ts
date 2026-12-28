@@ -214,7 +214,10 @@ export const hashing: LessonTexts["paths"]["hashing"] = {
           title: "Urutan ikut dihitung",
           prompt:
             "Huruf act dan cat sama, jadi jumlahnya juga sama. Buat letaknya ikut dihitung: huruf pertama satu kali, huruf kedua dua kali, huruf ketiga tiga kali. Tulis isi loop-nya",
-          cases: ["namanya ab dan ba"],
+          cases: [
+            "namanya ab dan ba",
+            "ada huruf yang muncul lagi, seperti di anna",
+          ],
           hints: [
             "Di tiap huruf ada dua hal yang berubah, bukan satu",
             "Satu huruf dihitung sebesar angkanya kali letaknya. Dan place juga harus benar untuk huruf berikutnya",

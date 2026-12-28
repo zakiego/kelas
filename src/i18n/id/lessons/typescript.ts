@@ -345,7 +345,7 @@ export const typescript: LessonTexts["paths"]["typescript"] = {
         {
           title: "Timbang mobilnya",
           prompt:
-            "Tulis seluruh function `loadWeight`. Dia menerima daftar paket dan mengembalikan berapa kilo berat semuanya",
+            "Tulis seluruh function `loadWeight`, dengan type untuk yang masuk dan type untuk yang keluar. Dia menerima daftar paket dan mengembalikan berapa kilo berat semuanya",
           probes: [
             "loadWeight harus mengembalikan angka",
             "loadWeight harus mengembalikan angka, bukan yang lain",
