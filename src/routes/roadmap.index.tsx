@@ -166,7 +166,7 @@ function GoalLink({ slug, children }: { slug: string; children: string }) {
     <Link
       to="/roadmap/$goal"
       params={{ goal: slug }}
-      className="underline-offset-4 outline-none after:absolute after:-inset-2 after:rounded-2xl hover:underline focus-visible:after:ring-3 focus-visible:after:ring-foreground/50"
+      className="underline-offset-4 outline-none after:absolute after:-inset-2 after:z-1 after:rounded-2xl hover:underline focus-visible:after:ring-3 focus-visible:after:ring-foreground/50"
     >
       {children.slice(0, cut)}
       <span className="whitespace-nowrap">

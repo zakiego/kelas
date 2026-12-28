@@ -30,16 +30,25 @@ export function goalList(
   snap: Snapshot
 ) {
   const { stats, current } = homeStats(paths, tracks, picked, snap)
+  // The level the learner is in: something in it is done, or they opened it last. One
+  // that only follows a passed level isn't it, because the goal may go elsewhere first.
+  const at = current?.at
+  const inside =
+    at &&
+    (at.started ||
+      (snap.last?.path === current.path.slug &&
+        at.level.lessons.some((l) => l.slug === snap.last?.lesson)))
   const goals = tracks.map((track): GoalStats => {
     const r = trackStats(track, stats)
-    const parts = r.stages.flatMap((s) => s.parts)
-    // Someone who hasn't started anything isn't anywhere yet.
-    const here = parts.find(
-      (p) =>
-        current?.started &&
-        p.path === current.path &&
-        p.levels.some((l) => l.level === current.at?.level)
-    )
+    const here = inside
+      ? r.stages
+          .flatMap((s) => s.parts)
+          .find(
+            (p) =>
+              p.path === current.path &&
+              p.levels.some((l) => l.level === at.level)
+          )
+      : undefined
     const spot = here ?? r.next
     const level =
       spot?.levels.findLast((l) => l.started && !l.passed) ??
