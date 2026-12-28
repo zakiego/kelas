@@ -110,9 +110,18 @@ function cssFaults(
     return [{ key: "noSelector", what: "" }]
 
   let at = inside ? 1 : 0
+  // What each open { belongs to. A line right in an @media is about nothing.
+  const open = [before.split("}").at(-1)?.split("{")[0].trim() ?? ""].slice(
+    0,
+    at
+  )
   for (const [, text, end] of src.matchAll(/([^{};]*)([{};]|$)/g)) {
     const part = text.trim()
     if (part && end !== "{" && at > 0) {
+      if (
+        open.every((rule) => /^@(?:media|container|supports|layer)/.test(rule))
+      )
+        return [{ key: "noSelector", what: "" }]
       const colon = part.indexOf(":")
       const name = part.slice(0, colon < 0 ? undefined : colon).trim()
       const value = part
@@ -130,8 +139,14 @@ function cssFaults(
           return [{ key: "noValue", what: name, value: value.split("\n")[0] }]
       }
     }
-    if (end === "{") at++
-    if (end === "}") at--
+    if (end === "{") {
+      at++
+      open.push(part)
+    }
+    if (end === "}") {
+      at--
+      open.pop()
+    }
   }
   return []
 }
