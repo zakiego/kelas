@@ -3,6 +3,7 @@
 // Git too.
 
 const menu = (...lines) => `cat > menu.txt <<'END'\n${lines.join("\n")}\nEND`
+const GOOD = ["tea 7", "coffee 8", "juice 6", "water 2"]
 
 export default {
   "git/save-points step 2": {
@@ -401,6 +402,413 @@ export default {
       {
         src: `git restore --source HEAD~2 hours.txt\ngit add .\ngit commit -m "Hours"\ngit merge catering`,
         say: 2,
+      },
+    ],
+  },
+  "git/another-copy step 2": {
+    right: ["git push origin main", "git status\ngit push -u origin main"],
+    wrong: [
+      { src: "git fetch", say: 0 },
+      { src: `git commit --allow-empty -m "Push"`, say: 0 },
+      { src: `git commit --amend -m "Later"\ngit push`, say: 1 },
+      { src: "git reset --hard HEAD~1\ngit push", say: 0 },
+    ],
+  },
+  "git/look-then-join step 2": {
+    right: [
+      "git fetch\ngit merge origin/main\ngit push",
+      "git pull --rebase\ngit push",
+      "git fetch\ngit rebase origin/main\ngit push",
+    ],
+    wrong: [
+      { src: "git push", say: 0 },
+      { src: "git push --force", say: 1 },
+      { src: "git pull --no-rebase", say: 0 },
+      { src: "git pull\ngit push", say: 0 },
+    ],
+  },
+  "git/undo-for-everybody step 4": {
+    right: [
+      "git reset --hard origin/main",
+      "git fetch\ngit reset --hard origin/main",
+      "git reset HEAD~2\ngit restore .",
+    ],
+    wrong: [
+      { src: "git reset --hard HEAD~1", say: 1 },
+      { src: "git reset HEAD~2", say: 2 },
+      { src: "git reset --soft HEAD~2", say: 2 },
+      { src: "git revert HEAD HEAD~1", say: 0 },
+      { src: "git push", say: 0 },
+    ],
+  },
+  "git/hard-to-lose step 2": {
+    right: [
+      "git switch -c catering HEAD@{2}",
+      "git checkout HEAD@{2}\ngit switch -c catering",
+      "git reflog\ngit checkout -b catering HEAD@{2}\ngit switch main",
+    ],
+    wrong: [
+      { src: "git branch catering", say: 1 },
+      { src: "git branch catering HEAD@{3}", say: 1 },
+      { src: "git switch catering", say: 0 },
+      { src: "git reset --hard HEAD@{2}\ngit branch catering", say: 2 },
+      {
+        src: "git branch catering HEAD@{2}\ngit push origin catering:main",
+        say: 3,
+      },
+    ],
+  },
+  "git/hard-to-lose step 3": {
+    right: [
+      "git merge HEAD@{2}",
+      "git reset --hard HEAD@{1}\ngit reset --hard HEAD~1",
+      "git reset --hard ORIG_HEAD~1",
+    ],
+    wrong: [
+      { src: "git reset --hard HEAD@{1}", say: 1 },
+      { src: "git reset --hard HEAD@{3}", say: 0 },
+      { src: "git reset --soft HEAD@{2}", say: 2 },
+      { src: "git branch back HEAD@{2}", say: 0 },
+      {
+        src: "git reset --hard HEAD@{1}\ngit push\ngit reset --hard HEAD~1",
+        say: 3,
+      },
+    ],
+  },
+  "git/another-copy step 5": {
+    right: [
+      "git pull",
+      "git fetch origin\ngit log origin/main\ngit pull --ff-only",
+      "git fetch\ngit rebase origin/main",
+      "git fetch\ngit reset --hard origin/main",
+      "git fetch\ngit merge",
+    ],
+    wrong: [
+      { src: "git status", say: 1 },
+      { src: "git fetch", say: 2 },
+      { src: "git push", say: 1 },
+      { src: "git merge origin/main", say: 1 },
+      { src: "git push --force", say: 0 },
+    ],
+  },
+  "git/look-then-join step 4": {
+    right: [
+      `git add menu.txt\ngit commit -m "Soup"\ngit pull --rebase`,
+      `git stash\ngit pull\ngit stash pop\ngit commit -am "Soup"`,
+      `git commit -am "Soup"\ngit fetch\ngit merge origin/main`,
+    ],
+    wrong: [
+      { src: "git pull", say: 1 },
+      { src: "git restore menu.txt\ngit pull", say: 1 },
+      { src: `git commit -am "Soup"`, say: 2 },
+      { src: "git stash\ngit pull", say: 1 },
+      {
+        src: `${menu("tea 6", "coffee 8", "juice 6", "water 2", "soup 9")}\ngit commit -am "Both"`,
+        say: 2,
+      },
+      { src: `git commit -am "Soup"\ngit push --force`, say: 0 },
+      {
+        src: `git restore menu.txt\ngit pull\n${menu("tea 6", "soup 9")}\ngit commit -am "Soup"`,
+        say: 3,
+      },
+    ],
+  },
+  "git/ask-first step 2": {
+    right: [
+      "git push --set-upstream origin jobs",
+      "git push origin jobs",
+      "git push -u origin HEAD:jobs",
+      `echo "Ask for Budi" >> jobs.txt\ngit commit -am "Say who to ask"\ngit push -u origin jobs`,
+      `git commit --amend -m "Add jobs"\ngit push -u origin jobs`,
+    ],
+    wrong: [
+      { src: "git push", say: 1 },
+      { src: "git push -u", say: 1 },
+      { src: "git push -u origin main", say: 1 },
+      { src: "git switch main\ngit merge jobs\ngit push", say: 0 },
+      { src: "git switch main\ngit push -u origin main:jobs", say: 2 },
+    ],
+  },
+  "git/ask-first step 3": {
+    right: [
+      `echo "Sunday closed" >> hours.txt\ngit add .\ngit commit -m "Sunday"\ngit push`,
+      `echo "Sun closed" >> hours.txt\ngit add .\ngit commit -m "Sunday"\ngit push`,
+      `echo "sunday 9 to 3" >> hours.txt\ngit commit -a --amend --no-edit\ngit push --force-with-lease`,
+    ],
+    wrong: [
+      { src: `echo "closes at 5" >> hours.txt`, say: 0 },
+      { src: `echo "sunday 9 to 3" >> hours.txt`, say: 1 },
+      {
+        src: `echo "sunday 9 to 3" >> hours.txt\ngit commit -am "Sunday"`,
+        say: 2,
+      },
+      {
+        src: `echo "sunday 9 to 3" > hours.txt\ngit commit -am "Sunday"\ngit push`,
+        say: 3,
+      },
+      {
+        src: `echo "sunday 9 to 3" >> hours.txt\ngit commit -am "Sunday"\ngit push\ngit switch main\ngit merge summer-hours\ngit push`,
+        say: 4,
+      },
+      {
+        src: `git switch -c sunday\necho "sunday 9 to 3" >> hours.txt\ngit commit -am "Sunday"\ngit push -u origin sunday`,
+        say: 1,
+      },
+    ],
+  },
+  "git/ask-first step 4": {
+    right: [
+      "git fetch\ngit switch main\ngit merge origin/main\ngit branch -d summer-hours",
+      "git checkout main && git pull && git branch -D summer-hours",
+      "git pull\ngit switch main\ngit pull --prune\ngit branch -d summer-hours",
+    ],
+    wrong: [
+      { src: "git branch -d summer-hours", say: 1 },
+      { src: "git pull", say: 1 },
+      { src: "git switch main\ngit branch -D summer-hours", say: 2 },
+      { src: "git switch main\ngit pull", say: 3 },
+      {
+        src: "git switch main\ngit merge summer-hours\ngit branch -d summer-hours",
+        say: 2,
+      },
+      {
+        src: "git switch main\ngit push --force\ngit branch -D summer-hours",
+        say: 0,
+      },
+    ],
+  },
+  "git/undo-for-everybody step 2": {
+    right: [
+      "git revert --no-edit HEAD~1\ngit push",
+      `git checkout HEAD~2 -- menu.txt\ngit commit -m "Old prices"\ngit push`,
+    ],
+    wrong: [
+      { src: "git revert HEAD\ngit push", say: 0 },
+      { src: "git revert HEAD~1", say: 3 },
+      {
+        src: `${menu("tea 2", "coffee 8", "juice 3", "water 1")}\ngit commit -am "Coffee"\ngit push`,
+        say: 0,
+      },
+      { src: "git reset --hard HEAD~2\ngit push --force", say: 1 },
+      {
+        src: `git reset --hard HEAD~2\necho "Jalan Melati 12" > address.txt\ngit add .\ngit commit -m "Address"\ngit push --force`,
+        say: 2,
+      },
+      { src: "git revert HEAD~1 HEAD\ngit push", say: 1 },
+    ],
+  },
+  "git/fix-the-last-one step 2": {
+    right: [
+      `git add pages.txt\ngit commit --amend -m "Add jobs"`,
+      `git reset --soft HEAD~1\ngit add .\ngit commit -m "Add jobs"`,
+      `git reset HEAD~1\ngit add .\ngit commit -m "Add jobs"`,
+      `git add pages.txt\ngit commit -m "Forgot one"\ngit reset HEAD~1\ngit add .\ngit commit --amend --no-edit`,
+      "git add pages.txt\ngit commit --amend --no-edit\ngit push",
+    ],
+    wrong: [
+      { src: `git add pages.txt\ngit commit -m "Forgot one"`, say: 2 },
+      { src: "git commit --amend --no-edit", say: 0 },
+      {
+        src: `git reset --hard HEAD~1\ngit add .\ngit commit -m "Pages"`,
+        say: 1,
+      },
+      {
+        src: "git add pages.txt\ngit rm hours.txt\ngit commit --amend --no-edit",
+        say: 3,
+      },
+      {
+        src: "git push\ngit add pages.txt\ngit commit --amend --no-edit",
+        say: 4,
+      },
+    ],
+  },
+  "git/fix-the-last-one step 3": {
+    right: [
+      "git switch -c terrace\ngit switch main\ngit reset --hard origin/main",
+      "git switch -c terrace\ngit branch -f main origin/main",
+      "git branch -m terrace\ngit switch -c main origin/main",
+      "git branch terrace\ngit reset HEAD~1\nrm terrace.txt",
+    ],
+    wrong: [
+      { src: "git switch -c terrace", say: 2 },
+      { src: "git reset --hard HEAD~1\ngit switch -c terrace", say: 1 },
+      { src: "git revert HEAD", say: 0 },
+      { src: "git push", say: 0 },
+      {
+        src: "git push\ngit branch terrace\ngit reset --hard HEAD~1",
+        say: 3,
+      },
+      { src: "git branch terrace\ngit reset HEAD~1", say: 4 },
+      { src: "git branch terrace\ngit reset --soft HEAD~1", say: 4 },
+    ],
+  },
+  "git/move-your-line step 2": {
+    right: [
+      "git fetch\ngit rebase main",
+      "git switch main\ngit switch cakes\ngit rebase main",
+    ],
+    wrong: [
+      { src: "git merge main", say: 2 },
+      { src: "git switch main\ngit rebase cakes", say: 0 },
+      { src: "git switch main\ngit merge cakes", say: 0 },
+      { src: "git reset --hard main", say: 3 },
+      { src: "git reset --hard main\ngit cherry-pick cakes@{1}", say: 3 },
+      { src: "git rebase main\ngit push origin cakes:main", say: 4 },
+    ],
+  },
+  "git/move-your-line step 3": {
+    right: [
+      `git rebase main\ngit checkout --theirs menu.txt\ngit add .\ngit rebase --continue`,
+      `git reset --hard main\n${menu(...GOOD)}\ngit commit -am "Tea costs 7"`,
+      `git rebase main\ngit add .\ngit rebase --continue\n${menu(...GOOD)}\ngit commit -a --amend --no-edit`,
+    ],
+    wrong: [
+      { src: "git rebase main", say: 1 },
+      { src: "git rebase main\ngit rebase --abort", say: 0 },
+      { src: "git rebase main\ngit rebase --skip", say: 2 },
+      {
+        src: `git rebase main\ngit checkout --ours menu.txt\ngit add .\ngit rebase --continue`,
+        say: 2,
+      },
+      { src: `git rebase main\n${menu(...GOOD)}\ngit add .`, say: 3 },
+      {
+        src: `git rebase main\ngit add .\ngit rebase --continue\n${menu(...GOOD)}`,
+        say: 4,
+      },
+      { src: `git reset --hard main\n${menu(...GOOD)}`, say: 4 },
+      {
+        src: `git rebase main\n${menu(...GOOD)}\necho "open 8 to 5" > hours.txt\ngit add .\ngit rebase --continue`,
+        say: 5,
+      },
+      {
+        src: `git merge main\n${menu(...GOOD)}\ngit commit -am "Join"`,
+        say: 6,
+      },
+      {
+        src: `git rebase main\n${menu(...GOOD)}\ngit add .\ngit rebase --continue\ngit switch main\ngit merge prices`,
+        say: 7,
+      },
+    ],
+  },
+  "git/push-over step 2": {
+    // --force ends up in the same place, and nothing here can tell. The next step can.
+    right: [
+      "git push --force",
+      "git push --force-with-lease origin summer-hours",
+    ],
+    wrong: [
+      { src: "git push", say: 0 },
+      { src: "git pull --no-rebase", say: 0 },
+      { src: "git push origin summer-hours:main --force", say: 0 },
+    ],
+  },
+  "git/push-over step 3": {
+    right: [
+      `git fetch\ngit reset --hard origin/summer-hours\necho "open 7 to 8" > hours.txt\necho "sunday 9 to 3" >> hours.txt\ngit add .\ngit commit -m "Until 8"\ngit push`,
+      `git pull --no-rebase\ncat > hours.txt <<'END'\nopen 7 to 8\nsunday 9 to 3\nEND\ngit commit -am "Join"\ngit push`,
+      `git pull --rebase\ncat > hours.txt <<'END'\nopen 7 to 8\nsunday 9 to 3\nEND\ngit add .\ngit rebase --continue\ngit push`,
+    ],
+    wrong: [
+      { src: "git push --force", say: 0 },
+      { src: "git fetch\ngit push --force-with-lease", say: 0 },
+      { src: "git push --force-with-lease", say: 1 },
+      { src: "git fetch\ngit reset --hard origin/summer-hours", say: 1 },
+      {
+        src: `git fetch\ngit reset --hard origin/summer-hours\necho "open 7 to 8" > hours.txt\ngit commit -am "Until 8"\ngit push`,
+        say: 2,
+      },
+      {
+        src: `git fetch\ngit reset --hard origin/summer-hours\necho "open 7 to 8" >> hours.txt\ngit commit -am "Until 8"\ngit push`,
+        say: 2,
+      },
+    ],
+  },
+  "git/push-over step 5": {
+    right: [
+      "git merge origin/main\ngit push",
+      "git pull --no-rebase\ngit push origin main",
+      "git merge\ngit push",
+    ],
+    wrong: [
+      { src: "git push", say: 0 },
+      { src: "git push --force", say: 1 },
+      { src: "git pull --no-rebase", say: 0 },
+      // Real Git drops the address here, because the server had it once.
+      { src: "git pull --rebase\ngit push", say: 0 },
+      { src: "git rebase origin/main\ngit push", say: 2 },
+      { src: "git reset --hard origin/main\ngit push", say: 0 },
+      {
+        src: "git reset --hard origin/main\ngit cherry-pick HEAD@{1}\ngit push",
+        say: 2,
+      },
+    ],
+  },
+  "git/checkpoint-intermediate step 2": {
+    right: [
+      "git revert --no-edit HEAD~2\ngit push",
+      `git checkout HEAD~3 -- menu.txt\ngit commit -m "Old prices"\ngit push origin main`,
+    ],
+    wrong: [
+      { src: "git revert HEAD~2", say: 0 },
+      {
+        src: `${menu("tea 5", "coffee 80", "juice 60", "water 20")}\ngit commit -am "Tea"\ngit push`,
+        say: 0,
+      },
+      {
+        src: `echo "tea 5" > menu.txt\ngit commit -am "Tea"\ngit push`,
+        say: 0,
+      },
+      { src: "git reset --hard HEAD~3\ngit push --force", say: 1 },
+      {
+        src: `git reset --hard HEAD~3\necho "Terrace is open" > terrace.txt\necho "Jalan Melati 12" > address.txt\ngit add .\ngit commit -m "Add the pages"\ngit push --force`,
+        say: 2,
+      },
+      { src: "git revert HEAD\ngit push", say: 0 },
+    ],
+  },
+  "git/checkpoint-intermediate step 3": {
+    right: [
+      `git branch prices\ngit switch prices\n${menu("tea 6", "coffee 8", "juice 6", "water 2")}\ngit add .\ngit commit -m "Tea"\ngit push -u origin prices`,
+      `${menu("tea 6", "coffee 8", "juice 6", "water 2")}\ngit checkout -b prices\ngit commit -am "Tea"\ngit push origin prices`,
+      `${menu("tea 6", "coffee 8", "juice 6", "water 2")}\ngit commit -am "Tea"\ngit branch prices\ngit reset --hard HEAD~1\ngit push -u origin prices`,
+    ],
+    wrong: [
+      {
+        src: `git switch -c prices\n${menu("tea 6", "coffee 8", "juice 6", "water 2")}\ngit commit -am "Tea"`,
+        say: 1,
+      },
+      { src: "git switch -c prices\ngit push -u origin prices", say: 2 },
+      {
+        src: `${menu("tea 6", "coffee 8", "juice 6", "water 2")}\ngit commit -am "Tea"\ngit push`,
+        say: 0,
+      },
+      {
+        src: `${menu("tea 6", "coffee 8", "juice 6", "water 2")}\ngit commit -am "Tea"\ngit switch -c prices\ngit push -u origin prices`,
+        say: 4,
+      },
+      {
+        src: `git switch -c prices\necho "tea 6" > menu.txt\ngit commit -am "Tea"\ngit push -u origin prices`,
+        say: 3,
+      },
+      {
+        src: `git switch -c prices\n${menu("tea 6", "coffee 8", "juice 6", "water 2")}\ngit rm hours.txt\ngit commit -am "Tea"\ngit push -u origin prices`,
+        say: 3,
+      },
+    ],
+  },
+  "git/checkpoint-intermediate step 4": {
+    right: [
+      "git switch -c music HEAD@{2}\ngit rebase main",
+      "git switch -c music\ngit cherry-pick HEAD@{3}",
+    ],
+    wrong: [
+      { src: "git branch music", say: 1 },
+      { src: "git branch music HEAD@{2}", say: 2 },
+      { src: "git switch -c music HEAD@{2}\ngit merge main", say: 3 },
+      { src: "git cherry-pick HEAD@{2}\ngit branch music", say: 4 },
+      {
+        src: "git switch -c music HEAD@{2}\ngit rebase main\ngit push origin music:main",
+        say: 5,
       },
     ],
   },

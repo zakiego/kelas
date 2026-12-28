@@ -20,6 +20,10 @@ export type PythonRequest = {
       walk?: string
       // Code like "chance(x, y)", when a spot is a place on the chart.
       side?: string
+      // The same with a number for each kind, for more than two.
+      sides?: string
+      // Code that gives a list of [answer, chance], one for each picture.
+      says?: string
       // Code that gives a list of curves, each one a list of places.
       curves?: string
       spots: number[] | number[][]
@@ -57,6 +61,8 @@ export type PythonReply = {
   drawing?: {
     line: (number | null)[]
     walk: (number | null)[][] | null
+    sides: (number | null)[][] | null
+    says: (number | null)[][] | null
     curves: (number | null)[][][] | null
   }
 }
@@ -245,7 +251,7 @@ def number(v):
 
 def draw(ask):
     out, names = execute(ask["src"], ask.get("files") or ())
-    drawing = {"line": [], "walk": None, "curves": None}
+    drawing = {"line": [], "walk": None, "sides": None, "says": None, "curves": None}
     if "error" not in out and "stopped" not in out:
         def places(spots):
             return [[number(v) for v in spot] for spot in spots]
@@ -257,6 +263,11 @@ def draw(ask):
             if ask.get("side"):
                 at = eval("lambda x, y: (" + ask["side"] + ")", names)
                 drawing["line"] = [number(at(x, y)) for x, y in spots]
+            if ask.get("sides"):
+                at = eval("lambda x, y: (" + ask["sides"] + ")", names)
+                drawing["sides"] = places(at(x, y) for x, y in spots)
+            if ask.get("says"):
+                drawing["says"] = places(eval(ask["says"], names))
             if ask.get("walk"):
                 drawing["walk"] = places(eval(ask["walk"], names))
             if ask.get("curves"):

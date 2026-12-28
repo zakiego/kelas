@@ -16,7 +16,8 @@ const en = {
   noCommits: "No commits yet",
   noRepo: "Git doesn't know this folder yet",
   more: (n: number) => (n === 1 ? "and 1 older" : `and ${n} older`),
-  by: (name: string) => `by ${name}`,
+  // The learner has no name of their own in here, and Git calls them You.
+  by: (name: string) => (name === "You" ? "by you" : `by ${name}`),
   lost: "No branch leads here anymore",
   here: "you're here",
   stashed: (n: number) => (n === 1 ? "1 stash" : `${n} stashes`),
@@ -126,7 +127,7 @@ const id: typeof en = {
   noCommits: "Belum ada commit",
   noRepo: "Git belum kenal folder ini",
   more: (n) => `dan ${n} yang lebih lama`,
-  by: (name) => `oleh ${name}`,
+  by: (name) => (name === "You" ? "oleh kamu" : `oleh ${name}`),
   lost: "Sudah tidak ada branch yang menuju ke sini",
   here: "kamu di sini",
   stashed: (n) => `${n} stash`,

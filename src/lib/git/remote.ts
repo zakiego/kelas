@@ -258,6 +258,26 @@ function getNew(
   return url
 }
 
+// Where your work left what you once got from the server. A rebase starts there, so a
+// commit that somebody threw off the server is dropped from yours too.
+export function forkOf(repo: Repo, ref: string) {
+  const head = headOf(repo)
+  const now = repo.refs.get(ref)
+  if (!head || !now) return
+  const moves = repo.moves.get(ref) ?? []
+  const seen = moves.length
+    ? [...moves.map((m) => m.to), moves.at(-1)!.from]
+    : [now]
+  const mine = reachable(repo, head)
+  const both = [...reachable(repo, ...seen)].filter((id) => mine.has(id))
+  const under = reachable(
+    repo,
+    ...both.flatMap((id) => repo.commits.get(id)!.parents)
+  )
+  const best = both.filter((id) => !under.has(id))
+  return best.length === 1 && seen.includes(best[0]) ? best[0] : undefined
+}
+
 const remoteFor = (repo: Repo) =>
   repo.config.get(`branch.${branchOf(repo)}.remote`) ?? "origin"
 
@@ -265,6 +285,7 @@ export function fetch(ctx: Ctx, args: string[]) {
   const { repo } = ctx
   const o = options("fetch", args, ["--all", "-p --prune"])
   const [name, only] = [o.rest.at(0), o.rest.at(1)]
+  if (only?.includes(":")) cant("fetchInto")
   const all = o.on.has("all") ? remotesOf(repo) : [name ?? remoteFor(repo)]
   for (const remote of all)
     getNew(ctx, remote, {
@@ -284,6 +305,7 @@ export function pull(ctx: Ctx, args: string[]) {
     "--no-rebase",
     "--no-edit",
     "--ff",
+    "-p --prune",
   ])
   if (repo.clashes.size)
     fail(
@@ -320,7 +342,9 @@ export function pull(ctx: Ctx, args: string[]) {
   if (how === "rebase") mustBeClean(ctx, "pull with rebase")
   const remote = name ?? up?.remote ?? "origin"
   const from = only ?? (name && name !== up?.remote ? undefined : up?.name)
-  const url = getNew(ctx, remote, { only, log })
+  const old = `refs/remotes/${remote}/${from}`
+  const fork = how === "rebase" ? forkOf(repo, old) : undefined
+  const url = getNew(ctx, remote, { only, log, prune: o.on.has("prune") })
   if (from === undefined) {
     if (!branch)
       fail(
@@ -346,7 +370,9 @@ export function pull(ctx: Ctx, args: string[]) {
       ""
     )
   }
-  const id = repo.refs.get(`refs/remotes/${remote}/${from}`)
+  const id = serverOf(ctx.world, repo, remote).there.refs.get(
+    `refs/heads/${from}`
+  )
   if (!id)
     return fail(
       1,
@@ -377,7 +403,8 @@ export function pull(ctx: Ctx, args: string[]) {
   if (how === "rebase") {
     if (isIn(repo, head, id) && head !== id)
       return joinWith(ctx, id, { message: "", ff: "may", log, name: id })
-    return rebase(ctx, [id], log)
+    const since = fork && !isIn(repo, fork, id) ? fork : id
+    return rebase(ctx, ["--onto", id, since], log)
   }
   if (isIn(repo, id, head)) return say("Already up to date.")
   const into = branch === "main" ? "" : ` into ${branch ?? "HEAD"}`
@@ -453,7 +480,7 @@ export function push(ctx: Ctx, args: string[]) {
         `    git push ${remote} HEAD:<name-of-remote-branch>`,
         ""
       )
-    if (!up && !o.on.has("set-upstream"))
+    if (!up)
       fatal(
         `The current branch ${branch} has no upstream branch.`,
         "To push the current branch and set the remote as upstream, use",
@@ -473,7 +500,14 @@ export function push(ctx: Ctx, args: string[]) {
       `error: src refspec ${up ? "refs/heads/" : ""}${branch} does not match any`,
       `error: failed to push some refs to '${url}'`
     )
-  type Job = { from?: string; id?: string; to: string; force: boolean }
+  type Job = {
+    from?: string
+    id?: string
+    to: string
+    force: boolean
+    // What push calls it, when that's not the name of the branch.
+    shown?: string
+  }
   const wanted = specs.length || o.on.has("tags") ? specs : [branch!]
   const jobs: Job[] = wanted.map((spec) => {
     const over = spec.startsWith("+")
@@ -500,7 +534,8 @@ export function push(ctx: Ctx, args: string[]) {
           ? b
           : `refs/heads/${b}`
         : (ref ?? mustFind(repo, a))
-    return { from: ref ? plainRef(ref) : a, id, to, force: over }
+    const from = ref ? plainRef(ref) : a
+    return { from, id, to, force: over, shown: a === "HEAD" ? a : from }
   })
   if (o.on.has("tags"))
     for (const ref of [...repo.refs.keys()].filter(isTag).sort())
@@ -513,6 +548,7 @@ export function push(ctx: Ctx, args: string[]) {
 
   const rows: string[] = []
   const linked: string[] = []
+  const said: string[] = []
   let why: keyof typeof HINTS | "stale info" | "already exists" | undefined
   let missing = false
   for (const job of jobs) {
@@ -527,6 +563,16 @@ export function push(ctx: Ctx, args: string[]) {
         missing = true
         continue
       }
+      if ("ref" in there.head && there.head.ref === job.to) {
+        said.push(
+          `remote: error: refusing to delete the current branch: ${job.to}`
+        )
+        rows.push(
+          ` ! [remote rejected] ${name} (deletion of the current branch prohibited)`
+        )
+        missing = true
+        continue
+      }
       there.refs.delete(job.to)
       repo.refs.delete(seen)
       repo.moves.delete(seen)
@@ -534,6 +580,7 @@ export function push(ctx: Ctx, args: string[]) {
       continue
     }
     const { from, id, to } = job
+    const shown = job.shown ?? from!
     const link = () => {
       if (o.on.has("set-upstream") && isBranch(to) && from)
         linked.push(setUpstream(repo, from, seen))
@@ -551,7 +598,7 @@ export function push(ctx: Ctx, args: string[]) {
     const forced = job.force || o.on.has("force")
     const refuse = (reason: NonNullable<typeof why>) => {
       why = reason
-      rows.push(line("!", "[rejected]", from!, name, ` (${reason})`))
+      rows.push(line("!", "[rejected]", shown, name, ` (${reason})`))
     }
     if (!quick && !forced) {
       if (isTag(to)) {
@@ -573,13 +620,13 @@ export function push(ctx: Ctx, args: string[]) {
     if (isBranch(to)) setRef(repo, seen, id, "update by push")
     rows.push(
       old === undefined
-        ? line("*", isTag(to) ? "[new tag]" : "[new branch]", from!, name)
+        ? line("*", isTag(to) ? "[new tag]" : "[new branch]", shown, name)
         : quick
-          ? line(" ", `${short(old)}..${short(id)}`, from!, name)
+          ? line(" ", `${short(old)}..${short(id)}`, shown, name)
           : line(
               "+",
               `${short(old)}...${short(id)}`,
-              from!,
+              shown,
               name,
               " (forced update)"
             )
@@ -592,7 +639,12 @@ export function push(ctx: Ctx, args: string[]) {
   }
   const lost = rows.filter((r) => r.startsWith("error:"))
   const told = rows.filter((r) => !r.startsWith("error:"))
-  say(...lost, ...(told.length ? [`To ${url}`, ...told] : []), ...linked)
+  say(
+    ...said,
+    ...lost,
+    ...(told.length ? [`To ${url}`, ...told] : []),
+    ...linked
+  )
   if (!why && !missing) return
   const onIt = jobs.some((j) => j.from === branch)
   fail(
