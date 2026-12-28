@@ -219,7 +219,7 @@ fmt.Println(none["a"])         // 0`,
     blocks: [
       {
         title: "Huruf é butuh dua",
-        body: "String di Go adalah deretan byte, dan `len` menghitung byte itu. Huruf `a` satu byte, `é` dua, dan emoji empat atau lebih. `range` pada string memberi rune, masing-masing dengan posisi byte pertamanya. Satu rune adalah satu huruf utuh, walaupun ada emoji yang terdiri dari beberapa. Untuk mengambil atau memotong huruf, ubah dulu jadi `[]rune`, lalu kembalikan dengan `string`.",
+        body: "String di Go adalah deretan byte, dan `len` menghitung byte itu. Huruf `a` satu byte, `é` dua, dan emoji tiga atau lebih. `range` pada string memberi rune, masing-masing dengan posisi byte pertamanya. Satu rune adalah satu huruf utuh, walaupun ada emoji dan aksen yang terdiri dari beberapa. Untuk mengambil atau memotong huruf, ubah dulu jadi `[]rune`, lalu kembalikan dengan `string`.",
         code: `word := "café"
 fmt.Println(len(word)) // 5
 
@@ -558,7 +558,7 @@ func main() {
       },
       {
         title: "Apa yang ada di baliknya",
-        body: "Di balik sebuah interface bisa ada banyak type, dan kadang kamu perlu tahu yang mana. `x.(Tea)` menanyakannya, dan dengan dua hasil pertanyaannya aman. Untuk beberapa type, `switch` pada `x.(type)` lebih enak dibaca: di tiap case, `v` punya type itu. `any` adalah interface tanpa method, jadi semuanya cocok.",
+        body: "Di balik sebuah interface bisa ada banyak type, dan kadang kamu perlu tahu yang mana. `x.(Tea)` menanyakannya. Ambil dua hasilnya, karena kalau cuma satu, tebakan yang salah jadi panic. Untuk beberapa type, `switch` pada `x.(type)` lebih enak dibaca: di tiap case, `v` punya type itu. `any` adalah interface tanpa method, jadi semuanya cocok.",
         code: `func describe(x any) string {
 	switch v := x.(type) {
 	case int:
@@ -667,7 +667,7 @@ func main() {
       },
       {
         title: "Disimpan untuk akhir",
-        body: "`defer` menyimpan sebuah pemanggilan untuk akhir function, bagaimana pun berakhirnya: di `return`, setelah error, bahkan saat panic. Jadi kamu menulis penutupnya tepat di belakang pembukanya, dan tidak ada yang lupa. Isi `( )`-nya dihitung saat itu juga. Kalau ada beberapa, yang terakhir jalan duluan.",
+        body: "`defer` menyimpan sebuah pemanggilan untuk akhir function, bagaimanapun berakhirnya: di `return`, setelah error, bahkan saat panic. Jadi kamu menulis penutupnya tepat di belakang pembukanya, dan tidak ada yang lupa. Isi `( )`-nya dihitung saat itu juga. Kalau ada beberapa, yang terakhir jalan duluan.",
         code: `func visit(room string) {
 	fmt.Println("open", room)
 	defer fmt.Println("close", room)
@@ -687,8 +687,11 @@ func main() {
       {
         title: "Tutup pintunya setelah keluar",
         prompt:
-          "Tulis `visit`. Dia membuka sebuah ruangan dengan `open`, dan mengembalikan apa yang dikembalikan `search`. Kalau `open` gagal, dia mengembalikan error itu dan tidak ada yang perlu ditutup. Kalau berhasil, ruangannya harus ditutup dengan `shut`, bagaimana pun pencariannya berakhir",
-        cases: ["ruangannya terlalu gelap"],
+          "Tulis `visit`. Dia membuka sebuah ruangan dengan `open`, dan mengembalikan apa yang dikembalikan `search`. Kalau `open` gagal, dia mengembalikan error itu dan tidak ada yang perlu ditutup. Kalau berhasil, ruangannya harus ditutup dengan `shut`, bagaimanapun pencariannya berakhir",
+        cases: [
+          "ruangannya terlalu gelap",
+          "pencariannya panic, karena lantainya ambruk",
+        ],
         hints: [
           "Ada tiga hal berurutan, dan yang pertama menentukan apakah sisanya terjadi",
           "Setelah return tidak ada lagi yang jalan, kecuali yang sudah kamu simpan untuk akhir. Kapan saat yang tepat untuk menyimpannya?",
@@ -732,7 +735,11 @@ func main() {
         title: "Tiga akhir cerita",
         prompt:
           "`err` datang dari sebuah pesanan. Cetak `Coming up` kalau tidak ada error, `Try again tomorrow` kalau ada yang habis, dan `Call us` untuk error lainnya",
-        cases: ["semuanya lancar", "dapurnya kebakaran"],
+        cases: [
+          "semuanya lancar",
+          "dapurnya kebakaran",
+          "error lain kebetulan berisi kata-kata yang sama",
+        ],
         hints: [
           "Ada tiga akhir, dan cuma satu yang boleh tercetak. Kamu sudah tahu dua cara menulisnya",
           "Error ini sudah diberi label, jadi == tidak akan menemukan yang di dalam",
@@ -742,6 +749,21 @@ func main() {
       {
         title: "Error yang membawa sesuatu",
         body: "Error bisa jadi type buatanmu sendiri, dengan fakta di dalamnya. Apa saja yang punya method `Error() string` cocok untuk `error`, karena itu sebuah interface. Untuk mengeluarkan faktanya lagi, pakai `errors.AsType`, dengan type yang kamu cari di dalam `[ ]`. Dia mencari di balik semua label dan memberi dua hasil: error-nya, dan apakah ketemu.",
+        code: `type TooLongError struct {
+	Most int
+}
+
+func (e *TooLongError) Error() string {
+	return fmt.Sprintf("more than %d letters", e.Most)
+}
+
+func main() {
+	err := fmt.Errorf("save title: %w", &TooLongError{Most: 80})
+	// Sejak Go 1.26. Di kode lama kamu akan melihat errors.As
+	if long, ok := errors.AsType[*TooLongError](err); ok {
+		fmt.Println("At most", long.Most) // At most 80
+	}
+}`,
       },
       {
         title: "Kurangnya berapa",
@@ -803,7 +825,7 @@ func discount(sum int) int {
           "`main.go` butuh kunci dengan kode rahasia. Tulis package `lock` untuknya: type `Lock`, `New` yang membuat satu, dan method `Open` yang bilang apakah sebuah kode benar. Kode rahasianya tidak boleh terbaca dari luar package",
         cases: ["kuncinya ada dua"],
         needs:
-          "Jalan, tapi main juga bisa membaca kodenya. Awali nama tempatnya dengan huruf kecil",
+          "Jalan, tapi main juga bisa membaca kodenya. Yang diawali huruf besar ada di etalase, jadi beri kodenya huruf kecil, dan jangan buat method yang menyerahkannya",
         hints: [
           "Tiga nama ada di etalase, dan satu tinggal di ruang belakang",
           "Ini struct dengan satu tempat, dan tempat itu diawali huruf kecil. New yang mengisinya, karena main tidak bisa",

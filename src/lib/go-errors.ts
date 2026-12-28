@@ -76,6 +76,14 @@ const HABITS: Rule[] = [
       ),
   ],
   [
+    /\btypeof\b/,
+    () =>
+      both(
+        "Go has no typeof. n, ok := x.(int) asks if x holds an int, and switch x.(type) picks one of several",
+        "Go tidak punya typeof. n, ok := x.(int) menanyakan apakah x berisi int, dan switch x.(type) memilih dari beberapa"
+      ),
+  ],
+  [
     /\b(?:undefined|null)\b/,
     () =>
       both(
@@ -636,8 +644,8 @@ const BUILD: Rule[] = [
     /\(no value\) used as value/,
     () =>
       both(
-        "This function gives nothing back. What comes out of it has to be behind the ( ) in its func line, and it needs a return",
-        "Function ini tidak mengembalikan apa-apa. Type hasilnya harus ditulis setelah ( ) di baris func-nya, dan dia butuh return"
+        "This function gives nothing back. One of Go's own, like slices.Sort, changes what you hand it. In one of yours, what comes out goes behind the ( ) in its func line, with a return",
+        "Function ini tidak mengembalikan apa-apa. Function bawaan Go seperti slices.Sort mengubah yang kamu serahkan. Di function-mu sendiri, type hasilnya ditulis setelah ( ) di baris func-nya, dengan return"
       ),
   ],
   [
@@ -844,7 +852,7 @@ const BUILD: Rule[] = [
     /mismatched types (?:(?:untyped )?string and (?:untyped )?(?:int|float|float64)|(?:untyped )?(?:int|float|float64) and (?:untyped )?string)\)/,
     () =>
       both(
-        "Go doesn't turn a number into text for you, so + can't join these. Println prints both with a comma between them, and fmt.Sprintf makes one text of them",
+        "Go doesn't turn a number into text for you, so + can't join these. Give Println both with a comma between them, or let fmt.Sprintf make one text of them",
         "Go tidak mengubah angka jadi teks sendiri, jadi + tidak bisa menggabungkannya. Println mencetak keduanya kalau dipisah koma, dan fmt.Sprintf menjadikannya satu teks"
       ),
   ],
@@ -991,7 +999,7 @@ const BUILD: Rule[] = [
   ],
   [
     /unexpected (?:newline|semicolon or newline).*(?:in composite literal|in argument list).*possibly missing comma/,
-    ([, ,]) =>
+    () =>
       both(
         "When the closing bracket is on a line of its own, the line above it ends with a comma too",
         "Kalau kurung tutupnya di baris sendiri, baris di atasnya juga diakhiri koma"
@@ -1263,7 +1271,14 @@ const find = (rules: Rule[], text: string, e: GoError) => {
 
 export function sentence(e: GoError): Record<Lang, string> | undefined {
   if (e.kind === "build")
-    return find(HABITS, bare(e.code), e) ?? find(BUILD, e.text, e)
+    return (
+      find(HABITS, bare(e.code), e) ??
+      // Go stumbles over a try one or more lines below it.
+      (/\btry\s*\{/.test(bare(e.mine ?? ""))
+        ? find(HABITS, "try {", e)
+        : undefined) ??
+      find(BUILD, e.text, e)
+    )
   return (
     (e.kind === "deadlock" && find(STUCK, bare(e.code), e)) ||
     (REST[e.kind] ?? find(CRASH, e.text, e))

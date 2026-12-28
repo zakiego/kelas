@@ -561,7 +561,7 @@ func main() {
             lang: "go",
             src: `visitors := 0
 var wg sync.WaitGroup
-for range 1000 {
+for range 1000 { // 1,000 times
 	wg.Go(func() { visitors++ }) // read, add, write
 }
 wg.Wait()
@@ -671,6 +671,10 @@ func main() {
               expected: "6 after 3 beeps",
             },
           ],
+          needs: {
+            match: /^(?:(?!\.sum\b)[\s\S])*\.Lock\(\)/,
+            say: "Nothing gets lost here, but you look at sum before you have the lock. On a server someone else can be changing it right then, and that's a race too. Take the lock first",
+          },
           hints: [
             "From reading until writing, nobody else may be at the till. So it's one lock around both",
             "The chalk is there already: t.mu. Take it before you read. Which word puts it back at the end, however the function ends?",
@@ -822,15 +826,35 @@ func main() {
 	half := len(nums) / 2`,
               expected: "6",
             },
+            {
+              when: "adding up half of them takes a second",
+              before: `${top("fmt", "time")}
+
+func sum(nums []int) int {
+	time.Sleep(time.Second)
+	total := 0
+	for _, n := range nums {
+		total += n
+	}
+	return total
+}
+
+func main() {
+	start := time.Now()
+	nums := []int{4, 8, 15, 16, 23, 42}
+	half := len(nums) / 2`,
+              after: "\tfmt.Println(time.Since(start).Round(time.Second))\n}",
+              expected: "108\n1s",
+            },
           ],
           needs: {
-            match: /\bgo\b|\.Go\(/,
-            say: "The sum is right. Now let a goroutine do the first half",
+            match: /^(?=[\s\S]*(?:\bgo\b|\.Go\())[\s\S]*(?:<-|\.Wait\(\))/,
+            say: "The sum is right. Now let a goroutine do the first half, and hand its sum over with a channel. Sleeping or looking again and again is no way to wait: on a server, two goroutines in one variable are a race",
           },
           hints: [
             "The goroutine has to get its answer to main somehow",
             "Make a channel for one number. The goroutine sends its sum in, and main takes it out when its own half is done",
-            "ch := make(chan int), then go func() { ch <- sum(nums[:half]) }(). At the end, print <-ch + sum(nums[half:])",
+            "ch := make(chan int), then go func() { ch <- sum(nums[:half]) }(). Then second := sum(nums[half:]), and at the end print <-ch + second",
           ],
         },
         {
@@ -868,8 +892,8 @@ func main() {
             },
           ],
           needs: {
-            match: /<-|\.Lock\(\)|make\(\[\]/,
-            say: "The price is right here, because goroutines take turns in this browser. On a server they change one variable at the same time, and that's a race. Send every price over a channel",
+            match: /<-|^(?=[\s\S]*(?:\.Lock\(\)|make\(\[\]))[\s\S]*\.Wait\(\)/,
+            say: "The price is right here, because goroutines take turns in this browser. On a server they change one variable at the same time, and that's a race. Send every price over a channel, and never guess how long they take",
           },
           hints: [
             "Start all of them first, and only then begin to take answers",
@@ -962,6 +986,12 @@ func main() {
               expected: "go",
             },
           ],
+          needs: {
+            // A goroutine that starts inside a loop.
+            match:
+              /^(?![\s\S]*\bfor\b[^{\n]*\{(?:\s*[\w, ]+:?=[^\n]*)*\s*(?:go\b|\w+\.Go\())/,
+            say: "The numbers come out in order here, because goroutines take turns in this browser. With a goroutine for every number, nobody says who's first. Let one goroutine send them all",
+          },
           hints: [
             "Whoever fills the channel can't be the same one who gives it back, or it waits forever",
             "Make the channel, start a goroutine that sends, and return the channel right away. How does the loop in main know it's over?",
@@ -1174,8 +1204,10 @@ func main() {
 	go func() {
 		time.Sleep(1 * time.Second)
 		ch <- "cloudy"
-	}()`,
-              expected: "cloudy",
+	}()
+	start := time.Now()`,
+              after: "\tfmt.Println(time.Since(start).Round(time.Second))\n}",
+              expected: "cloudy\n1s",
             },
             {
               when: "the answer comes after 3 seconds",
@@ -1301,6 +1333,7 @@ func main() {
 }
 
 func main() {
+	// With a number in n it's time.Duration(n) * time.Second.
 	// Background never sounds. This one does after 2 seconds, or when you
 	// call cancel. Always defer that, or its clock keeps running.
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
@@ -1735,7 +1768,8 @@ func TestSplitNobody(t *testing.T) {
 func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /hello/{name}", hello)
-	// A real server: log.Fatal(http.ListenAndServe(":8080", mux))
+	// A real server, with ReadHeaderTimeout in an http.Server against slow visitors:
+	// log.Fatal(http.ListenAndServe(":8080", mux))
 
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest("GET", "/hello/ana", nil))
@@ -2147,7 +2181,10 @@ func main() {
             },
           ],
           needs: {
-            match: /^(?![\s\S]*\.Lock\(\)\s*\w+\.Unlock\(\))[\s\S]*\.Lock\(\)/,
+            // The lock is taken before books changes, and isn't given back in between. Giving
+            // it back on the way out of the function is fine.
+            match:
+              /\.Lock\(\)(?:(?!(?<!defer\s+\w+)\.Unlock\(\)(?![^{}]*\breturn\b))[\s\S])*\bappend\(\s*books\b/,
             say: "It works, but two visitors can add a book at the same moment, and then one gets lost. Take the lock before you touch books, and give it back after that",
           },
           hints: [

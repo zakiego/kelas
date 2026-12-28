@@ -561,7 +561,7 @@ fmt.Println(seen["ana"])`,
         {
           kind: "read",
           title: "An é takes two",
-          body: "A string in Go is a row of bytes, and `len` counts those. An `a` is one byte, an `é` two, and an emoji four or more. `range` gives runes, each with the place of its first byte. A rune is a whole letter, though some emoji need several. To pick or cut letters, make a `[]rune` first, and go back with `string`.",
+          body: "A string in Go is a row of bytes, and `len` counts those. An `a` is one byte, an `é` two, and an emoji three or more. `range` gives runes, each with the place of its first byte. A rune is a whole letter, though some emoji and accents need several. To pick or cut letters, make a `[]rune` first, and go back with `string`.",
           code: {
             lang: "go",
             src: `word := "café"
@@ -1469,7 +1469,7 @@ func main() {
         {
           kind: "read",
           title: "What's behind it",
-          body: "An interface can hide many types, and sometimes you need to know which one it is. `x.(Tea)` asks for it, and with two results it's a safe question. With several types, a `switch` on `x.(type)` is easier to read: in each case, `v` has that type. `any` is an interface without methods, so everything fits in it.",
+          body: "An interface can hide many types, and sometimes you need to know which one it is. `x.(Tea)` asks for it. Take both results, because with only one, a wrong guess is a panic. With several types, a `switch` on `x.(type)` is easier to read: in each case, `v` has that type. `any` is an interface without methods, so everything fits in it.",
           code: {
             lang: "go",
             src: `func describe(x any) string {
@@ -1793,6 +1793,28 @@ func visit(room string) error {
               after: '\nfunc main() {\n\tfmt.Println(visit("cellar"))\n}',
               expected: "open cellar\nshut cellar\ntoo dark",
             },
+            {
+              when: "the search panics, because the floor gives way",
+              before: `${top("errors", "fmt")}
+
+func open(room string) error {
+	if room == "vault" {
+		return errors.New("no key")
+	}
+	fmt.Println("open", room)
+	return nil
+}
+
+func search(room string) error { panic("the floor gave way") }
+
+func shut(room string) { fmt.Println("shut", room) }`,
+              after: `
+func main() {
+	defer func() { fmt.Println("saved,", recover()) }()
+	fmt.Println(visit("attic"))
+}`,
+              expected: "open attic\nshut attic\nsaved, the floor gave way",
+            },
           ],
           hints: [
             "Three things in a row, and the first one decides if the others happen at all",
@@ -1925,6 +1947,16 @@ func main() {
 	err := errors.New("order tea: fire in the kitchen")`,
               expected: "Call us",
             },
+            {
+              when: "another error only happens to have the same words in it",
+              before: `${top("errors", "fmt")}
+
+var ErrSoldOut = errors.New("sold out")
+
+func main() {
+	err := errors.New("order tea: no paper left to print sold out signs")`,
+              expected: "Call us",
+            },
           ],
           hints: [
             "Three endings, and only one may be printed. You know two ways to write that",
@@ -1948,6 +1980,7 @@ func (e *TooLongError) Error() string {
 
 func main() {
 	err := fmt.Errorf("save title: %w", &TooLongError{Most: 80})
+	// Since Go 1.26. In older code you'll see errors.As
 	if long, ok := errors.AsType[*TooLongError](err); ok {
 		fmt.Println("At most", long.Most) // At most 80
 	}
@@ -2177,8 +2210,10 @@ func main() {
             },
           ],
           needs: {
-            match: /^(?![\s\S]*\bstruct\s*\{(?:[^}]*[\n;])?\s*[A-Z])/,
-            say: "It works, but main can read the code too. Start the name of its place with a small letter",
+            // A field with a capital, or a method with one that hands the number out.
+            match:
+              /^(?![\s\S]*\bstruct\s*\{(?:[^}]*[\n;])?\s*[A-Z])(?![\s\S]*\bfunc\s*\([^)]*\)\s*[A-Z]\w*\(\s*\)\s*int\b)/,
+            say: "It works, but main can read the code too. Whatever starts with a capital is on the counter, so give the code a small letter, and no method that hands it out",
           },
           hints: [
             "Three names lie on the counter, and one stays in the back room",
