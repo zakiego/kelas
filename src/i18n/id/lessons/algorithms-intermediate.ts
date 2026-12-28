@@ -29,12 +29,12 @@ export const intermediate: Pick<
       {
         title: "Tombol Back adalah stack",
         prompt:
-          "Browser menyimpan halaman di belakangmu di array `back`. Kamu membuka tiga halaman, menekan Back, membuka satu lagi, lalu menekan Back lagi. Isi nilainya",
+          "Browser menyimpan halaman di belakangmu di array `back`. Kamu membuka tiga halaman, menekan Back, membuka satu lagi, lalu menekan Back dua kali. Isi nilainya",
         asks: [
           "Setiap `push` menaruh satu halaman di atas stack, dan ini `push` kedua",
           "`pop` mengambil halaman yang paling akhir di-`push`. Yang ada di bawahnya tetap di sana",
-          "`pop` tadi mengambil satu halaman, dan `push` ini menaruh satu lagi",
-          "Sebelum membuka halaman terakhir, halaman tempat kamu berada ditaruh di stack. `pop` mengembalikan yang paling akhir di-`push`",
+          "Sebelum kamu membuka halaman terakhir, halaman tempat kamu berada di-`push` lagi. `pop` mengembalikan yang paling akhir di-`push`",
+          "Baris sebelumnya sudah mengambil halaman paling atas. Jadi sekarang `pop` mengambil halaman di bawahnya, yang pertama kali di-`push`",
         ],
       },
       {
@@ -217,7 +217,7 @@ export const intermediate: Pick<
             why: "`add(n)` memanggil function dengan `n` yang sama lagi, jadi `n` tidak pernah sampai 0",
           },
         ],
-        hint: "Setiap pemanggilan jalan dari baris paling atas lagi. Baris mana yang harus pertama, supaya pemanggilannya berhenti?",
+        hint: "Ikuti `add(3)` dari atas. Apakah tiap baris cuma memakai nilai yang sudah ada? Dan apakah `n` makin dekat ke 0 di setiap pemanggilan?",
         why: "Pemeriksaan 0 harus ada sebelum baris yang memanggil `add` lagi. Setiap pemanggilan menunggu yang berikutnya: `add(3)` menunggu `add(2)`, lalu `add(1)`, lalu `add(0)` yang menghasilkan 0 dan berhenti. Tanpa itu, pemanggilan yang menunggu menumpuk di call stack sampai penuh",
       },
       {

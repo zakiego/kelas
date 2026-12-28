@@ -296,7 +296,7 @@ export const passwords: LessonTexts["paths"]["passwords"] = {
         {
           title: "Reset password yang lupa",
           prompt:
-            "Ana lupa password dan meminta link reset. Susun langkahnya, dari permintaan sampai password baru. Satu di antaranya adalah kesalahan",
+            "Ana lupa password dan meminta link reset. Bagian acak di link itu disebut token. Susun langkahnya, dari permintaan sampai password baru. Satu di antaranya adalah kesalahan",
           actors: ["Situs", "Ana"],
           pieces: [
             { text: "Membuat token acak yang panjang" },
@@ -315,7 +315,7 @@ export const passwords: LessonTexts["paths"]["passwords"] = {
             {
               text: "Meng-hash token dari link, lalu mencari hash itu dan waktunya",
               early:
-                "Situs butuh dua hal untuk dibandingkan: token dari link Ana, dan hash yang disimpan sebelumnya. Salah satunya belum ada",
+                "Situs butuh dua hal untuk dibandingkan: token dari link Ana, dan hash yang disimpan sebelumnya. Setidaknya salah satunya belum ada",
             },
             {
               text: "Menyimpan hash password baru, dan membuat link tidak bisa dipakai lagi",
@@ -326,7 +326,7 @@ export const passwords: LessonTexts["paths"]["passwords"] = {
           extra: [
             {
               text: "Menyimpan token aslinya di database",
-              why: "Siapa pun yang bisa membaca database bisa meminta reset password Ana, membaca token di sana, lalu memakainya. Kalau di database cuma ada hash, itu tidak bisa",
+              why: "Siapa pun yang bisa membaca database bisa meminta reset password Ana, membaca token di sana, lalu memakainya. Kalau di database cuma ada hash, cara ini tidak berhasil",
             },
           ],
           hint: "Ikuti token-nya: siapa yang membuatnya, siapa yang memegangnya sekarang, dan kapan situs perlu mengenalinya?",

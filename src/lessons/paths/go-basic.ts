@@ -497,7 +497,7 @@ fmt.Println(jar) // 10`,
           kind: "trace",
           title: "A loop that stops at a limit",
           prompt:
-            "A bottle has 100 ml of water, and every glass takes 30. The loop fills glasses while there's more than 10 left. Fill in the values",
+            "A bottle has 100 ml of water, and every glass takes 30. The loop fills glasses while there's more than 10 left. `more` says if it could go on, with `true` or `false`. Fill in the values",
           code: {
             lang: "go",
             src: `water := 100
@@ -506,9 +506,10 @@ for water > 10 {
 	water -= 30
 	glasses++
 }
-fmt.Println(water, glasses)`,
+more := water > 10
+fmt.Println(glasses, more)`,
           },
-          watch: ["water", "glasses"],
+          watch: ["water", "glasses", "more"],
           asks: [
             {
               line: 4,
@@ -517,21 +518,15 @@ fmt.Println(water, glasses)`,
               why: "`water -= 30` takes 30 away from what `water` is now, which is 100",
             },
             {
-              line: 5,
-              round: 2,
-              value: "glasses",
-              why: "`glasses++` adds 1 every round, and this is the second one",
-            },
-            {
               line: 4,
               round: 3,
               value: "water",
-              why: "Before this round, `water` was 40. That's more than the limit, so the loop ran again and took 30 away",
+              why: "Before this round `water` was 40. That's more than the limit, so the loop ran again and took 30 away",
             },
             {
               line: 7,
-              value: "prints",
-              why: "The loop stopped because `water > 10` was false. It checks before a round starts, so no glass was filled after that. `Println` puts a space between the two values",
+              value: "more",
+              why: "`>` means more than, and `water` is exactly at the limit now. That's also why the loop stopped here",
             },
           ],
         },
@@ -940,7 +935,7 @@ func main() {
           kind: "trace",
           title: "A function gets a copy",
           prompt:
-            "`birthday` adds a year to the age it gets. Fill in what happens inside the function and outside it",
+            "`birthday` adds a year to the age it gets. Fill in `age` inside the function and `ana` outside it",
           code: {
             lang: "go",
             src: `func birthday(age int) {

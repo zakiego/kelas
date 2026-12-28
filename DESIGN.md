@@ -776,7 +776,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The question opens right under the line, not in a form below the code. So a wrong idea shows at the line it's about, and on a phone the line, the field and the keyboard fit on one screen.
   - Every value has a box with its own color, and the question has the same color. Old values stay in the box, crossed out, like on paper. A value that doesn't exist yet, or not anymore, is a box with a dashed edge.
   - A small computer walks from line to line. It's the learner's own part, so it's happy when the value is right.
-  - A wrong value says what the line did, never the value. After two, they can ask for it. The line stays marked in red until the end, also for a value they asked for, because those are the lines to look at again.
+  - A wrong value says what the line did, never the value. After two, they can ask for it, and then the program waits until they've read why. At the end every missed line is listed with its value and its reason. The line stays marked in red until the end, also for a value they asked for, because those are the lines to look at again.
   - Quotes and spaces don't count, because the idea is the value and not how to write it. After a right one the box shows how the language writes it.
   - The values come from a real run that's saved with the lessons, so a trace works before Python or Go is downloaded.
 - 2026-12-29, put it in order: a step where the learner puts events or lines of code in order and then runs them. Zaki picked it together with being the computer ("Pilih 2 teratas"). The rest of this entry is the agent's pick, not Zaki's.
@@ -785,7 +785,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Orders that are equally right all pass. For code it's what the program prints that counts, and for Git the commands really run.
   - When more than one party is involved, each has a color and a side, so a login reads like a conversation between two sites.
   - Pieces that don't belong go under a line, "Not needed". Using one shows why it's a mistake.
-  - Cards are dragged like in a sorting step. Pressing one raises it and shows two arrows, and the up and down keys do the same.
+  - Cards are dragged like in a sorting step. Pressing one raises it, and two arrows show up in a fixed place above the bar. On the card itself they'd move away from under the finger. The up and down keys do the same.
 - 2026-12-28, Browsing a path: a card per level on the path's page, and a page per level with its lessons as cards. Zaki, with a screenshot of the Algorithms path: "tidak ada tombol back. Kita perlu deh cards, lalu bisa klik detail, lalu back dll. Current flow very bad". The orchestrator thread read the flow from it: paths, a path, a level, a lesson, with a way back on every page. The rest of this entry is the agent's pick, not Zaki's.
   - The way back is in the header, in the same place on every page: an arrow with the name of the page above, then the name of this one. It stays in view on a long page, and it's where Zaki looked for it. The goal pages of the roadmap have the same one instead of "All goals". On the smallest phones only the way back fits.
   - Back means the page above, also after a direct link. When that page is where they came from, it goes back in the browser's history (`way-up.ts`), so a long list is where they left it. Else it replaces the page they leave. Either way the browser's own button doesn't lead down again.

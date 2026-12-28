@@ -69,6 +69,8 @@ Swapping a `write` step for a choice never makes it easier. The options have to 
 The learner is the computer. A program runs by itself, one line at a time, and stops at some lines. There they type what a value is once that line is done.
 
 - 3 to 6 questions ✓, only at the lines where someone can be wrong. Never every round of a loop, and never a value that's written on the line itself ✓.
+- The value can't be read off the screen. A line that prints what's in the boxes asks nothing ✓, so let it print a difference, or something that isn't in `watch`. The box of the value they're asked about shows its old value, so don't watch something that jumps to the answer by itself, like the `count` of another closure.
+- `round` is for a line in a loop. For a function that's called more than once, ask at the lines that call it.
 - Every question catches a way of thinking that's wrong: the copy that follows, the total that starts again, `price` as a place and not a value. Write those down in `scripts/tries/traces.mjs`: at least two wrong rows, and a wrong value for every question ✓. If you can't think of one, don't ask.
 - One question should be about something that doesn't change. People expect every line to do something to the value they're asked about.
 - You never write the value. `pnpm record:traces` runs the code and saves what happened, and the check runs it again ✓. Read what it prints before you write the reasons.
@@ -84,7 +86,7 @@ The learner puts pieces in order and runs them. The first piece that comes too e
 
 - 4 to 7 pieces, and at most 2 that don't belong ✓. An extra piece is a mistake people really make, like asking for a password that isn't yours to ask, and never a joke.
 - Every piece needs something the ones before it made. If two pieces can swap and nothing changes, say so with `needs`, and both orders are right ✓. If most pieces can swap, it's not an order step.
-- `early` says what really happens when the piece comes too soon: "The shop has no access token yet, so the photo site refuses the request". Never "this comes later" or which step was forgotten. It's true wherever the piece stands before something it needs.
+- `early` says what really happens when the piece comes too soon: "The shop has no access token yet, so the photo site refuses the request". Never "this comes later" or which step was forgotten. It's true wherever the piece stands before something it needs, also when it's the first card and everything is missing. When a piece needs two things, say "at least one of them isn't there yet".
 - `start` puts a tempting mistake at the top, and never the first two pieces in their right place ✓.
 - A piece is at most 16 words, or 40 letters of code ✓. It says who does it with `who`, not in the text.
 - The hint is the question to ask about every piece. `why` says why this order works, with the real name of what they just built, and what follows from it.

@@ -15,13 +15,13 @@ export default {
     ],
   },
   "javascript/functions step 4": {
-    right: [["12", "12", "15", '"15   12"']],
+    right: [["12", "12", "15", "3"]],
     wrong: [
       // the function changes bill itself
-      [null, null, "17", "17 12"],
+      [null, null, "17", "5"],
       // paid follows bill
-      ["2", "10", null, "15 17"],
-      ["10", "undefined", "5", "15, 12"],
+      ["2", "10", null, "0"],
+      ["10", "undefined", "5", "15 - 12"],
     ],
   },
   "javascript/copies step 2": {
@@ -34,14 +34,12 @@ export default {
     ],
   },
   "python/loops step 6": {
-    right: [["4.0", "5", "8", "3"]],
+    right: [["5", "8.0", "3"]],
     wrong: [
-      // print waits for the end of the loop
-      ["0", "8", "3", "8"],
       // total starts again every round
-      [null, "1", "3", null],
+      ["1", "3", null],
       // n is gone, or back at the start
-      ["1", "2", "6", "4"],
+      ["6", "7", "4"],
     ],
   },
   "python/two-tags step 3": {
@@ -62,14 +60,12 @@ export default {
     ],
   },
   "go/slices step 5": {
-    right: [
-      ["10", "8", "10", "[10, 16]"],
-      ["10", "8", "10", "10 16"],
-    ],
+    right: [["10", "8", "10", "16"]],
     wrong: [
+      // the first loop doubled the slice already
+      ["5", "16", "20", "32"],
       // p is the place in the slice
-      ["5", "16", "20", "[20 32]"],
-      ["0", "1", "5", "[5 8]"],
+      ["0", "1", "5", "8"],
     ],
   },
   "javascript/strings step 4": {
@@ -82,12 +78,12 @@ export default {
     ],
   },
   "javascript/closures step 2": {
-    right: [["1", "2", "1", "1"]],
+    right: [["1", "2", "1"]],
     wrong: [
       // one count for everybody
-      [null, null, "3", "3"],
+      ["0", null, "3"],
       // count starts again at every call
-      ["0", "1", "0", "2"],
+      ["undefined", "1", "0"],
     ],
   },
   "python/classes step 4": {
@@ -100,12 +96,11 @@ export default {
     ],
   },
   "go/until step 2": {
-    right: [["70", "2", "10", "10  3"]],
+    right: [["70", "10", "False"]],
     wrong: [
-      // it goes on until the water is gone
-      [null, null, "0", "-20 4"],
-      // it stops one round early
-      ["30", "1", "40", "40 2"],
+      // it goes on until the water is gone, and more than 10 counts the 10 too
+      ["30", "0", "true"],
+      ["100", "40", "10"],
     ],
   },
   "go/append step 3": {
@@ -117,12 +112,12 @@ export default {
     ],
   },
   "algorithms/last-in-first-out step 3": {
-    right: [["2", "shoes", "2", "'shoes'"]],
+    right: [["2", "shoes", "'shoes'", "home"]],
     wrong: [
       // back goes to the first page
-      ["3", "home", "3", "home"],
+      ["3", "home", "home", "shoes"],
       // pop gives the page they're on
-      ["1", "cart", "1", "sale"],
+      ["1", "cart", "sale", "cart"],
     ],
   },
 }

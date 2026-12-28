@@ -140,8 +140,18 @@ export function OrderBlock({ block, draftKey, done = false, ...props }: Props) {
     const next = moved(order, from, to)
     snapshot()
     change(next)
+    stepped.current = piece
     say(t.moved(nameOf(piece), placeOf(next, piece)))
   }
+  // A card that's moved with the arrows or the keys stays in view.
+  const stepped = useRef<number>(undefined)
+  useEffect(() => {
+    if (stepped.current === undefined) return
+    list.current
+      ?.querySelector(`[data-flip="${stepped.current}"]`)
+      ?.scrollIntoView({ block: "nearest" })
+    stepped.current = undefined
+  }, [order])
 
   // Where every row is when nothing moves, so the others can make room.
   const rows = () =>
@@ -202,7 +212,11 @@ export function OrderBlock({ block, draftKey, done = false, ...props }: Props) {
           !mine.error && mine.logs.join("\n") === right.logs.join("\n")
         // What it prints decides, so an order nobody thought of can be right too.
         next.works = next.right ? usedIn(order).length : 0
-        next.stops = undefined
+        // A line that doesn't belong says why. The rest shows in what it prints.
+        next.stops = next.right
+          ? undefined
+          : usedIn(order).find((i) => i >= pieces.length)
+        if (next.stops !== undefined) next.prints = undefined
       } catch {
         setRunning(false)
         void recover({ onlyIfNew: true })
@@ -210,7 +224,11 @@ export function OrderBlock({ block, draftKey, done = false, ...props }: Props) {
       }
     }
     if (run?.lang === "git") {
-      const commands = usedIn(order).map((i) => parts[i].text)
+      // Up to the one that goes wrong. After it, Git only trips over what's missing.
+      const upTo = next.right ? undefined : next.works + 1
+      const commands = usedIn(order)
+        .slice(0, upTo)
+        .map((i) => parts[i].text)
       next.says = git()!.transcript(run.setup, commands.join("\n"))
     }
     // A checkpoint without its lessons doesn't show how far it came.
@@ -299,6 +317,12 @@ export function OrderBlock({ block, draftKey, done = false, ...props }: Props) {
       <p id={`${id}-task`} className="font-medium">
         <RichText text={block.prompt} />
       </p>
+      {!solved && (
+        <p className="text-[0.8125rem] text-muted-foreground">
+          {t.how}
+          {block.extra && `. ${t.howUnused}`}
+        </p>
+      )}
       {run?.lang === "js" && run.before && <Given code={run.before} />}
       <ul ref={list} className="relative flex flex-col gap-2">
         {order.map((piece, row) => {
@@ -362,7 +386,7 @@ export function OrderBlock({ block, draftKey, done = false, ...props }: Props) {
               style={style}
               {...(!locked && grab(piece))}
               className={cn(
-                "group/row relative flex scroll-mt-4 scroll-mb-28 gap-3 data-drag:z-20",
+                "group/row relative flex scroll-mt-4 scroll-mb-36 gap-3 data-drag:z-20",
                 !locked &&
                   "touch-pan-y select-none [-webkit-touch-callout:none]"
               )}
@@ -449,30 +473,6 @@ export function OrderBlock({ block, draftKey, done = false, ...props }: Props) {
                         </span>
                         {text}
                       </Button>
-                      {up && (
-                        <span className="flex shrink-0 items-center">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={t.up}
-                            aria-disabled={row === 0}
-                            onClick={() => move(piece, -1)}
-                            className="h-full min-h-11 w-11 aria-disabled:opacity-30"
-                          >
-                            <ArrowUpIcon />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={t.down}
-                            aria-disabled={row === order.length - 1}
-                            onClick={() => move(piece, 1)}
-                            className="h-full min-h-11 w-11 aria-disabled:opacity-30"
-                          >
-                            <ArrowDownIcon />
-                          </Button>
-                        </span>
-                      )}
                     </div>
                   )}
                   {wrong && (
@@ -542,11 +542,6 @@ export function OrderBlock({ block, draftKey, done = false, ...props }: Props) {
                   {running ? t.running : t.run}
                 </Button>
               </RunKeyTip>
-              {!result && (
-                <p className="text-[0.8125rem] text-muted-foreground">
-                  {t.how}
-                </p>
-              )}
             </div>
             <p
               className="text-[0.8125rem] text-muted-foreground empty:hidden"
@@ -559,6 +554,36 @@ export function OrderBlock({ block, draftKey, done = false, ...props }: Props) {
           </>
         )}
       </div>
+      {/* In one place for every card, so the next press doesn't land on another one. */}
+      {held !== undefined && !locked && (
+        <div className="pointer-events-none sticky bottom-20 z-10 h-0">
+          <div className="pointer-events-auto absolute right-0 bottom-0 flex animate-pop items-center gap-1 rounded-xl border border-foreground/20 bg-popover p-1 pl-3 text-popover-foreground shadow-[0_6px_16px_-4px_rgb(0_0_0/0.25)]">
+            <span className="text-[0.8125rem] font-medium">
+              {placeOf(order, held)}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t.up}
+              aria-disabled={order.indexOf(held) === 0}
+              onClick={() => move(held, -1)}
+              className="size-11 aria-disabled:opacity-30"
+            >
+              <ArrowUpIcon />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t.down}
+              aria-disabled={order.indexOf(held) === order.length - 1}
+              onClick={() => move(held, 1)}
+              className="size-11 aria-disabled:opacity-30"
+            >
+              <ArrowDownIcon />
+            </Button>
+          </div>
+        </div>
+      )}
       <div className="sr-only" aria-live="polite">
         <p key={said.n}>{said.text}</p>
       </div>

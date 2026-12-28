@@ -269,12 +269,11 @@ fmt.Println(jar) // 10`,
       {
         title: "Loop yang berhenti di batas",
         prompt:
-          "Sebuah botol berisi 100 ml air, dan tiap gelas butuh 30. Loop ini mengisi gelas selama airnya masih lebih dari 10. Isi nilainya",
+          "Sebuah botol berisi 100 ml air, dan tiap gelas butuh 30. Loop ini mengisi gelas selama airnya masih lebih dari 10. `more` mengatakan apakah masih bisa lanjut, dengan `true` atau `false`. Isi nilainya",
         asks: [
           "`water -= 30` mengurangi 30 dari nilai `water` sekarang, yaitu 100",
-          "`glasses++` menambah 1 di setiap putaran, dan ini putaran kedua",
           "Sebelum putaran ini, `water` bernilai 40. Itu masih di atas batas, jadi loop-nya jalan lagi dan mengurangi 30",
-          "Loop-nya berhenti karena `water > 10` sudah salah. Pemeriksaannya terjadi sebelum putaran dimulai, jadi setelah itu tidak ada gelas yang diisi lagi. `Println` memberi spasi di antara dua nilai",
+          "`>` artinya lebih dari, dan sekarang `water` tepat di batasnya. Karena itu juga loop-nya berhenti di sini",
         ],
       },
       {
@@ -463,7 +462,7 @@ func main() {
       {
         title: "Function menerima salinan",
         prompt:
-          "`birthday` menambah satu tahun ke umur yang diterimanya. Isi apa yang terjadi di dalam dan di luar function",
+          "`birthday` menambah satu tahun ke umur yang diterimanya. Isi nilai `age` di dalam function dan nilai `ana` di luarnya",
         asks: [
           "Nilai awal `age` sama dengan `ana`, yaitu 30. `age++` menambahkan 1",
           "Yang masuk ke function cuma salinan angkanya. Salinan itu yang bertambah, dan sekarang sudah hilang karena function-nya selesai",

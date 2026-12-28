@@ -1139,19 +1139,19 @@ git merge cakes`,
                   text: "git switch main",
                   needs: [2],
                   early:
-                    "The page isn't in a commit on `cakes` yet, so there's nothing to come back for",
+                    "The page isn't in a commit on `cakes` yet, so there's nothing to bring to `main`",
                 },
                 {
                   text: "git merge cakes",
                   needs: [3],
                   early:
-                    "`git merge` changes the branch you're on. To bring the page to `main`, you have to be on `main` first, and the commit has to be on `cakes`",
+                    "`git merge cakes` brings the commits of `cakes` to the branch you're on. Here `cakes` has no commit with the page yet, or you're not on `main`",
                 },
                 {
                   text: "git branch -d cakes",
                   needs: [4],
                   early:
-                    "`main` doesn't have the commit of `cakes` yet. Removing the branch now would make that commit hard to find",
+                    "Git refuses. `-d` only deletes a branch that exists, that you're not on, and whose commits are already on the branch you're on",
                 },
               ],
               start: [4, 2, 5, 1, 3, 0],

@@ -214,7 +214,7 @@ export const intermediate: Pick<
       {
         title: "Diubah atau diganti",
         prompt:
-          "`b = a` memberi satu nilai dua nama. Isi nilainya untuk melihat kapan kedua nama ikut berubah",
+          "`b = a` memberi satu nilai dua nama. `+` di antara dua list membuat list baru dengan isi keduanya. Isi nilainya untuk melihat kapan kedua nama ikut berubah",
         asks: [
           "`b + 1` membuat angka baru, dan cuma nama `b` yang pindah ke situ. `a` tetap di angka yang lama",
           "`append` mengubah list-nya sendiri. `first` dan `second` adalah dua nama untuk list yang sama",
@@ -458,7 +458,7 @@ export const intermediate: Pick<
       {
         title: "Dua tangki dan tiga nama",
         prompt:
-          "`Tank` adalah versi pendek dari class buatanmu. Isi berapa air di tiap tangki selagi kodenya berjalan",
+          "`Tank` adalah versi pendek dari class buatanmu. Isi berapa liter air di tiap tangki selagi kodenya berjalan",
         asks: [
           "`Tank()` dipanggil dua kali, jadi ada dua object. `a.fill(10)` cuma mengubah `liters` milik `a`",
           "`c = a` tidak membuat tangki baru. `c` adalah nama kedua untuk tangki `a`, jadi 5 liter itu masuk ke sana",

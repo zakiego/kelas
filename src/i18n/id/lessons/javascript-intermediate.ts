@@ -304,12 +304,11 @@ export const intermediate: Pick<
       {
         title: "Dua penghitung dari satu function",
         prompt:
-          "`makeCounter` mengembalikan function yang menghitung. `front` dan `back` menghitung pengunjung di dua pintu. Isi nilainya",
+          "`makeCounter` mengembalikan function yang menghitung. `front` dan `back` menghitung pengunjung di dua pintu. Isi nilai yang dikembalikan tiap pemanggilan",
         asks: [
-          "`front` masih menyimpan `count` yang dibuat waktu `makeCounter` jalan untuknya. Isinya 0, dan baris ini menaikkannya satu",
-          "Ini `front` lagi, jadi `count`-nya sama dengan pemanggilan sebelumnya. Nilainya tetap tersimpan di antara dua pemanggilan",
-          "Ini `back`. Untuk `back`, `makeCounter` jalan sekali lagi, jadi dia punya `count` sendiri yang belum pernah ditambah",
-          "`c` berisi nilai yang dikembalikan `back`, yaitu `count` milik `back` saja",
+          "`front` menyimpan `count` yang dibuat waktu `makeCounter` dipanggil untuk membuat `front`. Isinya 0. Pemanggilan ini menaikkannya satu, lalu mengembalikannya",
+          "Ini `front` lagi, jadi yang dipakai `count` yang sama dengan pemanggilan sebelumnya. Nilainya tetap tersimpan di antara dua pemanggilan",
+          "Ini `back`. Untuk membuatnya, `makeCounter` dipanggil sekali lagi, jadi `back` punya `count` sendiri, dan isinya masih 0",
         ],
       },
       {

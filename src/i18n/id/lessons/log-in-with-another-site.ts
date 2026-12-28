@@ -122,7 +122,7 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
             extra: [
               {
                 text: "Meminta password situs foto milik Ana",
-                why: "Dengan password itu, toko bisa melakukan semua yang bisa dilakukan Ana. Ana cuma mengetiknya di situs foto sendiri",
+                why: "Dengan password itu, toko bisa melakukan semua yang bisa dilakukan Ana. Ana cuma mengetiknya langsung di situs foto itu",
               },
               {
                 text: "Menaruh access token di alamat browser Ana",

@@ -457,7 +457,7 @@ export const passwords = definePath({
               kind: "order",
               title: "Reset a forgotten password",
               prompt:
-                "Ana forgot her password and asks for a reset link. Put the steps in order, from her request to the new password. One of them is a mistake",
+                "Ana forgot her password and asks for a reset link. The random part of that link is called a token. Put the steps in order, from her request to the new password. One of them is a mistake",
               actors: ["The site", "Ana"],
               pieces: [
                 { who: 0, text: "Makes a long random token" },
@@ -483,7 +483,7 @@ export const passwords = definePath({
                   needs: [1, 3],
                   text: "Hashes the token from the link, and looks for that hash and its time",
                   early:
-                    "The site needs two things to compare: the token from Ana's link, and the hash it saved earlier. One of them isn't there yet",
+                    "The site needs two things to compare: the token from Ana's link, and the hash it saved earlier. At least one of them isn't there yet",
                 },
                 {
                   who: 0,
