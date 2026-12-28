@@ -135,9 +135,9 @@ function DrawerScene({ at, wide }: SceneProps) {
     104 + Math.floor(i / across) * 114,
   ]
   const added = at === 4
-  const cards = [
-    ...WRITERS.map((writer, i) => ({ writer: writer as string, place: i + 1 })),
-  ]
+  const cards: { writer: string; place: number }[] = WRITERS.map(
+    (writer, i) => ({ writer, place: i + 1 })
+  )
   if (added) cards.push({ writer: NEW, place: 13 })
   cards.sort((a, b) => (a.writer < b.writer ? -1 : 1))
   const cabinet: Point = wide ? [470, 30] : [92, 280]

@@ -285,7 +285,7 @@ export function WriteBlock({
             {lang !== "sql" ? t.yours : block.sim ? t.afterYours : t.rowsYours}
           </Label>
           {grade.table ? (
-            <Rows rows={grade.table} outcomes={block.outcomes} />
+            <Rows rows={grade.table} outcomes={program.outcomes} />
           ) : (
             grade.logs.map((l, i) => (
               <p
@@ -340,7 +340,7 @@ export function WriteBlock({
         <TestReport block={program} grade={grade} solved={right} />
       ) : lang === "sql" ? (
         <div aria-live="polite">
-          <Rows rows={program.expected} outcomes={block.outcomes} />
+          <Rows rows={program.expected} outcomes={program.outcomes} />
         </div>
       ) : (
         <p
@@ -492,14 +492,14 @@ export function WriteBlock({
                         <Label>
                           {program.sim ? t.afterYours : t.rowsYours}
                         </Label>
-                        <Rows rows={note.table} outcomes={block.outcomes} />
+                        <Rows rows={note.table} outcomes={program.outcomes} />
                         <div className="h-3" />
                         <Label>
                           {program.sim ? t.afterShould : t.rowsShould}
                         </Label>
                         <Rows
                           rows={program.cases![note.at].expected}
-                          outcomes={block.outcomes}
+                          outcomes={program.outcomes}
                         />
                       </div>
                     )}
@@ -538,7 +538,8 @@ export function WriteBlock({
 function Rows({
   rows,
   outcomes = [],
-}: Pick<ComponentProps<typeof RowsTable>, "rows"> & Pick<Block, "outcomes">) {
+}: Pick<ComponentProps<typeof RowsTable>, "rows"> &
+  Pick<CodeBlock, "outcomes">) {
   const t = useUi().write
   const table = typeof rows === "string" ? readTable(rows) : rows
   // What was tried afterwards is in English in the lesson, and so is how it went.

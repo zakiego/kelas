@@ -151,10 +151,10 @@ export function makeEngine(sqlite3: Sqlite3Static) {
 
   // A rule of a table said no. Everything else is a mistake in the table itself, like a
   // foreign key to a table that isn't there.
-  const isRefusal = (err: unknown) =>
-    [capi.SQLITE_CONSTRAINT, capi.SQLITE_MISMATCH].includes(
-      ((err as { resultCode?: number }).resultCode ?? 0) & 0xff
-    )
+  const isRefusal = (err: unknown) => {
+    const code = ((err as { resultCode?: number }).resultCode ?? 0) & 0xff
+    return code === capi.SQLITE_CONSTRAINT || code === capi.SQLITE_MISMATCH
+  }
 
   // SQLite lets a text point at a number, and Postgres refuses to make that table.
   function keyType(db: Database): LintError | undefined {
