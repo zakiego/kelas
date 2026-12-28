@@ -187,6 +187,7 @@ export const ui: Ui = {
       "token-lab": "Coba",
       quiz: "Kuis",
       sort: "Kelompokkan",
+      load: "Coba jalankan",
       essay: "Jelaskan",
       code: "Tulis kode",
       write: "Tulis sendiri",

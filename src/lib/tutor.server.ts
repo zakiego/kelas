@@ -173,6 +173,17 @@ function describe(block: Block, i: number) {
         ),
         `Hint shown on the second wrong try: ${block.hint}`,
       ]
+    case "load":
+      return [
+        head,
+        `Task: ${block.prompt}`,
+        `The learner changes a design and presses a button that sends a crowd through it. It's a simulation with the same crowd every time, and every design that meets the goals is right.`,
+        `The world: ${JSON.stringify(block.world)}`,
+        `What they can change, with the values: ${JSON.stringify(block.knobs)}. The rest stays: ${JSON.stringify(block.start)}`,
+        `Goals, each at most: ${block.goals.map((g) => `${g.metric} ${g.most}`).join(", ")}`,
+        `One design that works: ${JSON.stringify(block.solution)}`,
+        `Hints shown in the lesson, one per wrong try: ${block.hints.join(" | ")}`,
+      ]
     case "essay":
       return [
         head,
