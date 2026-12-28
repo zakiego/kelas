@@ -10,6 +10,7 @@ type Spot = readonly [x: number, y: number]
 type Drawing = {
   line: unknown[]
   walk: unknown[] | null
+  sides?: unknown[][] | null
   curves?: unknown[][] | null
 }
 
@@ -91,6 +92,7 @@ export function LivePlot({
   const t = useUi().plot
   const spoken = useLang()
   const { x, y, points = [], score, axes, kinds } = plot
+  const bordered = !!(plot.side || plot.sides)
   // The run on screen and the one before it.
   const [[drawn, last], setRuns] = useState<(Drawing | null)[]>([null, null])
 
@@ -103,7 +105,7 @@ export function LivePlot({
     )
     // The points come last, to know how far the line is from each one, or which side
     // they're on.
-    const all = plot.side
+    const all = bordered
       ? [...grid(plot), ...points.map(([a, b]) => [a, b])]
       : [...spots, ...points.map((p) => p[0])]
     void draw(plot, src, all, block).then((got) => {
@@ -121,19 +123,24 @@ export function LivePlot({
     // Only a new drawing counts, not a new function.
   }, [drawn])
 
-  const sides = plot.side ? lineOf(drawn) : null
-  const sidesWere = plot.side ? lineOf(last) : null
-  const target = plot.side ? null : lineOf(drawn)
+  const sides = marginsOf(plot, drawn)
+  const sidesWere = marginsOf(plot, last)
+  const target = bordered ? null : lineOf(drawn)
   const slid = useSlide(useSame(target))
   const line = target && slid
-  const was = plot.side ? null : lineOf(last)
+  const was = bordered ? null : lineOf(last)
   const moved = was && target && was.some((v, i) => v !== target[i])
   const walk = drawn?.walk?.filter(isSpot) ?? []
   const curves = (drawn?.curves ?? []).map((c) => c.filter(isSpot))
   // How many points are on the wrong side of a border.
-  const misses = (at: number[] | null) =>
+  const misses = (at: Margins | null) =>
     at &&
-    points.filter((p, i) => at[ACROSS * UP + i] >= 0.5 !== (p[2] === 1)).length
+    points.filter(([, , kind = 0], i) => {
+      const spot = ACROSS * UP + i
+      return at.length === 1
+        ? at[0][spot] >= 0 !== (kind === 1)
+        : at[kind][spot] < 0
+    }).length
 
   const number = (n: number, digits = 1) =>
     new Intl.NumberFormat(spoken === "id" ? "id-ID" : "en-US", {
@@ -158,10 +165,11 @@ export function LivePlot({
         .map((v, i) => [x[0] + ((x[1] - x[0]) * i) / (SPOTS - 1), v])
     )
   const guesses = line?.slice(SPOTS)
+  const borders = sides && bordersOf(sides)
 
   const say = () => {
     if (!drawn) return t.first
-    if (plot.side) {
+    if (bordered) {
       const [now, before] = [misses(sides), misses(sidesWere)]
       if (now === null) return t.none
       const said = t.wrong(number(now), number(points.length))
@@ -218,17 +226,19 @@ export function LivePlot({
               {!sides && <path d="M0 50H100" className="stroke-foreground/8" />}
               {sidesWere && sides && (
                 <path
-                  d={borderOf(sidesWere).line}
+                  d={bordersOf(sidesWere).line}
                   strokeWidth={2}
                   strokeDasharray="5 5"
                   className="stroke-foreground/35"
                 />
               )}
-              {sides && (
+              {borders && (
                 <g className="animate-in duration-200 fade-in">
-                  <path d={borderOf(sides).area} className="fill-brand/15" />
+                  {borders.areas.map((area, i) => (
+                    <path key={i} d={area} className={TINTS[i]} />
+                  ))}
                   <path
-                    d={borderOf(sides).line}
+                    d={borders.line}
                     strokeWidth={3}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -288,22 +298,29 @@ export function LivePlot({
                 />
               )}
             </svg>
-            {points.map((p, i) => (
-              <Dot
-                key={i}
-                left={left(p[0])}
-                top={top(p[1])}
-                className={cn(
-                  // A hundred of them need room.
-                  points.length > 40 ? "size-2" : "size-2.5",
-                  kinds && p[2] !== 1
-                    ? "border-2 border-foreground bg-card ring-0"
-                    : "bg-foreground",
-                  kinds && points.length > 40 && p[2] !== 1 && "border-[1.5px]",
-                  kinds && "ring-0"
-                )}
-              />
-            ))}
+            {points.map((p, i) =>
+              p[2] === 2 ? (
+                <Cross key={i} left={left(p[0])} top={top(p[1])} />
+              ) : (
+                <Dot
+                  key={i}
+                  left={left(p[0])}
+                  top={top(p[1])}
+                  className={cn(
+                    // A hundred of them need room.
+                    points.length > 40 ? "size-2" : "size-2.5",
+                    kinds && p[2] !== 1
+                      ? "border-2 border-foreground bg-card ring-0"
+                      : "bg-foreground",
+                    kinds &&
+                      points.length > 40 &&
+                      p[2] !== 1 &&
+                      "border-[1.5px]",
+                    kinds && "ring-0"
+                  )}
+                />
+              )
+            )}
             {curves.map((c, i) =>
               c.map((p) => (
                 <Dot
@@ -353,8 +370,22 @@ export function LivePlot({
               />
             </Key>
             <Key name={kinds[1]}>
+              {plot.sides && (
+                <rect width={18} height={10} className={TINTS[0]} />
+              )}
               <circle cx={9} cy={5} r={4} className="fill-foreground" />
             </Key>
+            {kinds[2] && (
+              <Key name={kinds[2]}>
+                <rect width={18} height={10} className={TINTS[1]} />
+                <path
+                  d="M5.500 1.500l7 7m0-7l-7 7"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  className="stroke-foreground"
+                />
+              </Key>
+            )}
           </>
         )}
         {kinds && plot.curves && (
@@ -372,7 +403,7 @@ export function LivePlot({
             </Key>
           </>
         )}
-        {plot.side && (
+        {bordered && (
           <Key name={t.border}>
             <path d="M0 5H18" strokeWidth={3} className="stroke-brand" />
           </Key>
@@ -430,6 +461,39 @@ export function LivePlot({
 const lineOf = (run: Drawing | null) =>
   run?.line.length && run.line.every(isNumber) ? run.line : null
 
+// For every kind, how far it's ahead of the best other kind at each place, so it wins
+// where that's 0 or more. Two kinds need only one of these, for the kind that's 1.
+type Margins = number[][]
+
+function marginsOf(plot: Plot, run: Drawing | null): Margins | null {
+  if (plot.side) return lineOf(run) && [lineOf(run)!.map((v) => v - 0.5)]
+  const spots = run?.sides
+  const kinds = plot.kinds?.length ?? 0
+  if (
+    !plot.sides ||
+    !spots?.length ||
+    !spots.every((at) => at.length === kinds && at.every(isNumber))
+  )
+    return null
+  return Array.from({ length: kinds }, (_, kind) =>
+    (spots as number[][]).map(
+      (at) => at[kind] - Math.max(...at.filter((_v, i) => i !== kind))
+    )
+  )
+}
+
+// The areas to tint, one for every kind but the first, and the line between them.
+function bordersOf(margins: Margins) {
+  const all = margins.map(borderOf)
+  return margins.length === 1
+    ? { areas: [all[0].area], line: all[0].line }
+    : {
+        areas: all.slice(1).map((b) => b.area),
+        line: all.map((b) => b.line).join(""),
+      }
+}
+const TINTS = ["fill-brand/15", "fill-foreground/12"]
+
 // The places a border is worked out at, row by row from the bottom.
 const grid = ({ x, y }: Plot) =>
   Array.from({ length: ACROSS * UP }, (_, i) => [
@@ -437,7 +501,7 @@ const grid = ({ x, y }: Plot) =>
     y[0] + ((y[1] - y[0]) * Math.floor(i / ACROSS)) / (UP - 1),
   ])
 
-// Where the chance crosses a half, and the area above it. Every square of the grid adds
+// Where the margin crosses 0, and the area above it. Every square of the grid adds
 // its own piece (marching squares), with the crossing between two corners worked out.
 function borderOf(at: number[]) {
   const area: string[] = []
@@ -452,7 +516,7 @@ function borderOf(at: number[]) {
         [c + 1, r + 1],
         [c, r + 1],
       ]
-      const v = corners.map(([a, b]) => at[b * ACROSS + a] - 0.5)
+      const v = corners.map(([a, b]) => at[b * ACROSS + a])
       const shape: Spot[] = []
       const cuts: Spot[] = []
       corners.forEach((p, i) => {
@@ -509,6 +573,21 @@ const Dot = ({
     )}
     style={{ left: `${left}%`, top: `${top}%` }}
   />
+)
+
+// The third kind of point. A shape of its own, so it doesn't rest on color.
+const Cross = ({ left, top }: { left: number; top: number }) => (
+  <svg
+    viewBox="0 0 10 10"
+    className="absolute size-2.5 -translate-1/2 fill-none stroke-foreground"
+    style={{ left: `${left}%`, top: `${top}%` }}
+  >
+    <path
+      d="M1.500 1.500l7 7m0-7l-7 7"
+      strokeWidth={2.2}
+      strokeLinecap="round"
+    />
+  </svg>
 )
 
 const Key = ({
