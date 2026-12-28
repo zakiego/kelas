@@ -8,6 +8,7 @@ import {
   makeCommit,
   makeTag,
   moveHead,
+  personOf,
   plainRef,
   short,
   titleOf,
@@ -210,7 +211,8 @@ export function tag(ctx: Ctx, args: string[]) {
       .sort()
     return ctx.say(...(o.rest.length ? all.filter(matcher(o.rest)) : all))
   }
-  const [name, at] = o.rest
+  const [name] = o.rest
+  const at = o.rest.at(1)
   const ref = `refs/tags/${name}`
   if (BAD_NAME.test(name)) fatal(`'${name}' is not a valid tag name.`)
   const to = at === undefined ? headOf(repo) : find(repo, at)
@@ -249,18 +251,21 @@ export function config(ctx: Ctx, args: string[]) {
   if (o.on.has("list") || o.rest[0] === "list") cant("configList")
   const [verb] = o.rest
   const said = ["set", "get", "unset"].includes(verb)
-  const [key, value] = said ? o.rest.slice(1) : o.rest
-  if (!key) cant("configList")
+  const rest = said ? o.rest.slice(1) : o.rest
+  const [key, value] = [rest.at(0), rest.at(1)]
+  if (!key) return cant("configList")
   if (!key.includes("."))
     fail(1, `error: key does not contain a section: ${key}`)
   if (!KEYS.test(key)) throw new Unknown("cant", "configKey")
   if (verb === "unset" || o.on.has("unset")) return void repo.config.delete(key)
   if (value !== undefined) return void repo.config.set(key, value)
-  const got = {
-    "user.name": "You",
-    "user.email": "you@kelas.example",
-    ...Object.fromEntries(repo.config),
-  }[key]
+  const { name, email } = personOf(repo)
+  const got =
+    key === "user.name"
+      ? name
+      : key === "user.email"
+        ? email
+        : repo.config.get(key)
   if (got === undefined) return fail(1)
   ctx.say(got)
 }

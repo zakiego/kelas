@@ -3,7 +3,7 @@ import { startSql, type Ask } from "./sql-boot"
 import type { SqlReply, SqlRequest } from "./sql-engine"
 
 // SQL in the browser: real SQLite, compiled to WebAssembly by the people who make it.
-// It's about 0.4 MB to download, so it starts when a lesson with SQL opens and stays
+// It's about 0.5 MB to download, so it starts when a lesson with SQL opens and stays
 // until the page closes. Every run gets a new database.
 
 export type SqlState = "off" | "loading" | "ready"

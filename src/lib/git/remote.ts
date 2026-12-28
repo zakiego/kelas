@@ -74,8 +74,8 @@ const isTag = (ref: string) => ref.startsWith("refs/tags/")
 export function clone(world: World, args: string[], say: Ctx["say"]) {
   const o = options("clone", args, ["-b= --branch="])
   if (o.get("branch") !== undefined) cant("cloneBranch")
-  const [url, named] = o.rest
-  if (!url) fatal("You must specify a repository to clone.")
+  const [url, named] = [o.rest.at(0), o.rest.at(1)]
+  if (!url) return fatal("You must specify a repository to clone.")
   if (world.at) cant("cloneInside")
   const name = named ?? bareUrl(url).split("/").at(-1)!
   const there = world.folders.get(url)?.repo
@@ -122,7 +122,7 @@ const remotesOf = (repo: Repo) =>
 export function remote(ctx: Ctx, args: string[]) {
   const { repo, say } = ctx
   const o = options("remote", args, ["-v --verbose"])
-  const [verb, name, url] = o.rest
+  const [verb, name, url] = [0, 1, 2].map((i) => o.rest.at(i))
   if (verb === undefined)
     return say(
       ...remotesOf(repo).flatMap((r) =>
@@ -264,7 +264,7 @@ const remoteFor = (repo: Repo) =>
 export function fetch(ctx: Ctx, args: string[]) {
   const { repo } = ctx
   const o = options("fetch", args, ["--all", "-p --prune"])
-  const [name, only] = o.rest
+  const [name, only] = [o.rest.at(0), o.rest.at(1)]
   const all = o.on.has("all") ? remotesOf(repo) : [name ?? remoteFor(repo)]
   for (const remote of all)
     getNew(ctx, remote, {
@@ -299,7 +299,7 @@ export function pull(ctx: Ctx, args: string[]) {
       "Please, commit your changes before you merge."
     )
   if (repo.doing) cant("mergeInside")
-  const [name, only] = o.rest
+  const [name, only] = [o.rest.at(0), o.rest.at(1)]
   const branch = branchOf(repo)
   const up = upstreamOf(repo, branch)
   const log = ["pull", ...args].join(" ")
@@ -427,7 +427,8 @@ export function push(ctx: Ctx, args: string[]) {
   if (o.on.has("all")) cant("pushAll")
   const branch = branchOf(repo)
   const up = upstreamOf(repo, branch)
-  const [named, ...specs] = o.rest
+  const named = o.rest.at(0)
+  const specs = o.rest.slice(1)
   const remote = named ?? up?.remote ?? "origin"
   if (named === undefined && !up && !urlOf(repo, "origin"))
     fail(
@@ -476,7 +477,8 @@ export function push(ctx: Ctx, args: string[]) {
   const wanted = specs.length || o.on.has("tags") ? specs : [branch!]
   const jobs: Job[] = wanted.map((spec) => {
     const over = spec.startsWith("+")
-    const [a, b] = spec.replace(/^\+/, "").split(":")
+    const [a, ...after] = spec.replace(/^\+/, "").split(":")
+    const b = after.at(0)
     if (o.on.has("delete") || a === "") {
       const name = o.on.has("delete") ? a : b
       const ref = there.refs.has(`refs/heads/${name}`)

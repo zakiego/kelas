@@ -18,6 +18,10 @@ type WriteText<TBlock> = {
     ? { again: Each<A> }
     : unknown) &
   (TBlock extends { needs: object } ? { needs: string } : unknown) &
+  // Only for an sql step with comments in its `sim`. The lesson check asks for them.
+  (TBlock extends { sim: string; lang: "sql" }
+    ? { outcomes?: string[] }
+    : unknown) &
   // Finishes "Dengan", like "1.000 nama".
   (TBlock extends { work: object } ? { work: string } : unknown) &
   (TBlock extends { copies: infer C } ? { copies: Each<C> } : unknown) &
@@ -113,6 +117,7 @@ type AnyBlockText = {
   probes?: string[]
   again?: string[]
   needs?: string
+  outcomes?: string[]
   work?: string
   copies?: string[]
   checks?: string[]

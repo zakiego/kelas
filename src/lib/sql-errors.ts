@@ -29,6 +29,11 @@ type Say = {
   aggregateWhere: (fn: string) => string
   aggregateIn: (fn: string) => string
   windowWhere: (fn: string) => string
+  // A column that the inner query doesn't give.
+  notPassed: (name: string) => string
+  aliasSame: (name: string) => string
+  withTwice: string
+  notHere: (what: string) => string
   unique: (name: string) => string
   notNull: (name: string) => string
   check: (rule: string) => string
@@ -102,7 +107,15 @@ export const says: Record<Lang, Say> = {
       `WHERE looks at one row at a time, so there's nothing for ${fn} to add up yet`,
     aggregateIn: (fn) => `${fn} can't be used in this spot`,
     windowWhere: (fn) =>
-      `${fn} with OVER can't be used in this spot. It's worked out after WHERE and GROUP BY`,
+      `${fn} is worked out with OVER, after WHERE and GROUP BY. Put this query in a WITH, and use ${fn} in the query around it`,
+    notPassed: (name) =>
+      `\`${name}\` is in the table, but the query inside doesn't give it. Add it to the SELECT in there`,
+    aliasSame: (name) =>
+      `\`${name}\` is a name you give in this SELECT, and the rest of it can't use that yet. Write out what it stands for, or make it in a WITH first`,
+    withTwice:
+      "There's one WITH, also for two queries. Put a comma between them, and leave the second WITH out",
+    notHere: (what) =>
+      `Some databases have ${what}, but SQLite doesn't. There's another way to say it`,
     unique: (name) =>
       `Refused: there's already a row with that ${name}, and it has to be unique`,
     notNull: (name) => `Refused: ${name} can't be left empty`,
@@ -160,6 +173,14 @@ export const says: Record<Lang, Say> = {
       bareDate: (date) =>
         `Without quotes ${date} is a sum: the year minus the month minus the day. Put it in single quotes: '${date}'`,
       total: () => "TOTAL only exists in SQLite. Use SUM",
+      keyType: (column, type, target, other) =>
+        `\`${column}\` is ${type} and points at \`${target}\`, which is ${other}. They need the same type. SQLite lets this pass, but Postgres doesn't`,
+      anyType: (column) =>
+        `The type ANY only exists in SQLite. Give \`${column}\` a real one, like TEXT or INTEGER`,
+      manyMarks: (marks, values) =>
+        `There are ${marks} ? in your query, and only ${values} to fill in`,
+      quotedMark: () =>
+        "With quotes around it, ? is just a text with a question mark in it. Leave the quotes out, and the value goes there",
     },
   },
   id: {
@@ -191,7 +212,15 @@ export const says: Record<Lang, Say> = {
       `WHERE melihat satu baris setiap kalinya, jadi belum ada yang bisa dihitung ${fn}`,
     aggregateIn: (fn) => `${fn} tidak bisa dipakai di tempat ini`,
     windowWhere: (fn) =>
-      `${fn} dengan OVER tidak bisa dipakai di tempat ini. Hasilnya baru dihitung setelah WHERE dan GROUP BY`,
+      `${fn} dihitung dengan OVER, setelah WHERE dan GROUP BY. Masukkan query ini ke dalam WITH, lalu pakai ${fn} di query yang membungkusnya`,
+    notPassed: (name) =>
+      `\`${name}\` ada di tabelnya, tapi query di dalam tidak memberikannya. Tambahkan ke SELECT yang di dalam`,
+    aliasSame: (name) =>
+      `\`${name}\` itu nama yang kamu beri di SELECT ini, dan bagian lainnya belum bisa memakainya. Tulis lagi isi aslinya, atau buat dulu di dalam WITH`,
+    withTwice:
+      "WITH cukup satu, juga untuk dua query. Beri koma di antaranya, dan buang WITH yang kedua",
+    notHere: (what) =>
+      `Beberapa database punya ${what}, tapi SQLite tidak. Ada cara lain untuk menulisnya`,
     unique: (name) =>
       `Ditolak: sudah ada baris dengan ${name} itu, padahal harus unik`,
     notNull: (name) => `Ditolak: ${name} tidak boleh kosong`,
@@ -248,6 +277,14 @@ export const says: Record<Lang, Say> = {
       bareDate: (date) =>
         `Tanpa kutip, ${date} jadi hitungan: tahun dikurangi bulan dikurangi hari. Tulis di dalam kutip tunggal: '${date}'`,
       total: () => "TOTAL cuma ada di SQLite. Pakai SUM",
+      keyType: (column, type, target, other) =>
+        `\`${column}\` itu ${type} dan menunjuk ke \`${target}\` yang tipenya ${other}. Tipenya harus sama. SQLite meloloskan ini, tapi Postgres tidak`,
+      anyType: (column) =>
+        `Tipe ANY cuma ada di SQLite. Beri \`${column}\` tipe sungguhan, misalnya TEXT atau INTEGER`,
+      manyMarks: (marks, values) =>
+        `Ada ${marks} ? di query-mu, padahal isinya cuma ${values}`,
+      quotedMark: () =>
+        "Kalau diberi kutip, ? cuma jadi teks berisi tanda tanya. Hapus kutipnya, dan nilainya masuk ke situ",
     },
   },
 }
@@ -323,6 +360,22 @@ function syntax(s: Say, near: string, src: string, schema: SqlError["schema"]) {
     }
   }
   const last = before.at(-1)
+  const other =
+    /\b(fetch\s+(?:first|next)|distinct\s+on|for\s+update|(?:=|<|>)\s*(?:all|any)\s*\()/i.exec(
+      src
+    )
+  if (other)
+    return s.notHere(
+      other[1]
+        .toUpperCase()
+        .replace(/[=<>(]/g, "")
+        .trim()
+    )
+  if (
+    before.filter((t) => /^with$/i.test(t.v)).length + (up === "WITH" ? 1 : 0) >
+    1
+  )
+    return s.withTwice
   if (up === "DISTINCT") return s.distinct
   if (/^delete$/i.test(last?.v ?? "") && before.length === 1)
     return s.deleteFrom(near)
@@ -346,7 +399,11 @@ function syntax(s: Say, near: string, src: string, schema: SqlError["schema"]) {
 
 export function explainSql(lang: Lang, error: SqlError): string {
   const s = says[lang]
-  const { text = "", src, schema, lint } = error
+  const { src, schema, lint, hidden } = error
+  const text = (error.text ?? "").replace(
+    /^error in table \S+ after add column: /,
+    ""
+  )
   if (lint) return s.rules[lint.rule](...lint.args)
   const tables = Object.keys(schema)
   const toks = lexSql(src).filter((t) => t.t !== "com")
@@ -379,6 +436,15 @@ export function explainSql(lang: Lang, error: SqlError): string {
         const name = full.split(".").at(-1)!
         const from = used.length ? used : tables
         const columns = from.flatMap((n) => schema[n].columns)
+        if (!hidden && full === name && columns.includes(name.toLowerCase()))
+          return s.notPassed(name)
+        if (
+          !hidden &&
+          toks.some(
+            (t, i) => i > 0 && t.v === name && /^as$/i.test(toks[i - 1].v)
+          )
+        )
+          return s.aliasSame(name)
         const meant = closest(name, columns)
         if (meant) return s.noColumn(name, meant)
         const other = tables.find(
@@ -389,6 +455,7 @@ export function explainSql(lang: Lang, error: SqlError): string {
         // Right after a comparison it was probably meant as text.
         const at = toks.findIndex((t) => t.v === name)
         if (
+          !hidden &&
           full === name &&
           /^(?:=|<>|!=|<|>|\()$/.test(toks.at(at - 1)?.v ?? "") &&
           at > 0 &&

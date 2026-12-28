@@ -5,6 +5,7 @@ import { git } from "./git"
 import { go } from "./go"
 import { hashTables } from "./hash-tables"
 import { hashing } from "./hashing"
+import { html } from "./html"
 import { howLlmsWork } from "./how-llms-work"
 import { howTheWebWorks } from "./how-the-web-works"
 import { javascript } from "./javascript"
@@ -12,6 +13,7 @@ import { jwt } from "./jwt"
 import { logInWithAnotherSite } from "./log-in-with-another-site"
 import { machineLearning } from "./machine-learning"
 import { passkeys } from "./passkeys"
+import { buildAnApi } from "./build-an-api"
 import { passwords } from "./passwords"
 import { python } from "./python"
 import { react } from "./react"
@@ -27,7 +29,7 @@ export const lessons: LessonTexts = {
       summary: "Dari baris JavaScript pertamamu sampai cara login tetap aman",
       stages: [
         "Tulis kode",
-        "Lihat cara kerja web",
+        "Buat halaman web",
         "Tulis program sungguhan",
         "Tambahkan type",
         "Bangun UI",
@@ -91,8 +93,10 @@ export const lessons: LessonTexts = {
     javascript,
     python,
     git,
+    html,
     sql,
     "how-the-web-works": howTheWebWorks,
+    "build-an-api": buildAnApi,
     typescript,
     react,
     "ui-sdk": uiSdk,

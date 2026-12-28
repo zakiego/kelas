@@ -270,7 +270,7 @@ export const en = {
       both: "Starting Python and NumPy",
     },
     power: "^ isn't a power in Python. That's **, like 3 ** 2",
-    sqlLoading: "Getting the database. It's 0.4 MB, and only the first time",
+    sqlLoading: "Getting the database. It's 0.5 MB, and only the first time",
     // In front of what a ? in the query stands for.
     boundOne: "What the ? is",
     boundMany: "What each ? is, in order",
@@ -290,6 +290,21 @@ export const en = {
     rowOrder: "The right rows, but in another order",
     unfinished:
       "BEGIN never got a COMMIT, so the database threw the changes away",
+    apart:
+      "The rows are right, but the power can still fail between the changes. Put them in one transaction",
+    // `when` comes from the lesson, like "it's sold out".
+    changesOff: (when: string | undefined, got: number, want: number) =>
+      `${when ? `When ${when}, the` : "The"} rows are right, but the database says ${got === 1 ? "1 row" : `${got} rows`} changed, and it should be ${want}. That number is how the app knows if it worked`,
+    // What an sql step tried afterwards, and how it went.
+    tried: "What",
+    triedYours: "Yours",
+    triedShould: "Should be",
+    outcomes: {
+      done: "done",
+      refused: "refused",
+      nothing: "nothing",
+      "nothing changed": "nothing changed",
+    } as Record<string, string | undefined>,
     // `when` comes from the lesson, like "a book has no price".
     alsoRows: (when: string) => `Right with these rows, but not when ${when}`,
     alsoRowsError: (when: string, error: string) =>
@@ -512,10 +527,33 @@ export const en = {
     testNeedsFunction: () =>
       "toThrow needs a function to call, like expect(() => pay(0))",
     testNoCheck: (name: string) => `expect has no ${name}`,
+    // About functions that vi.fn() made.
+    testCalled: () => "Wanted a call, but nobody called it",
+    testCalls: (want: string, got: string) =>
+      `Wanted ${want === "1" ? "1 call" : `${want} calls`}, got ${got}`,
+    testCalledWith: (want: string, got: string) =>
+      `Wanted a call with (${want}), got ${got || "no call"}`,
+    testNotCalls: (got: string) =>
+      got === "0"
+        ? "Wanted a call, but nobody called it"
+        : `Wanted no such call, got ${got === "1" ? "1 call" : `${got} calls`}`,
+    testNotCalledWith: (want: string) => `Wanted no call with (${want})`,
+    testNotMock: (got: string) =>
+      `Only a function from vi.fn() remembers its calls, and this is ${got}`,
+    testNotFunction: (name: string) => `There's no function ${name} to watch`,
+    testNotFaked: () =>
+      "The clock is still the real one. Call vi.useFakeTimers()",
+    testNoVi: (name: string) => `vi.${name} doesn't exist in this lesson`,
     testLate: () =>
       "An expect failed after its test was already over. Is there an await missing?",
+    testHook: () =>
+      "beforeEach and afterEach need a function, like beforeEach(() => clear())",
     testNotPromise: (got: string) =>
       `resolves and rejects need a promise, got ${got}`,
+    testNotAwaited: () =>
+      "There's no await in front of this expect, so the test didn't wait for it",
+    testAssertions: (want: string, got: string) =>
+      `Wanted ${want} checks in this test, and ${got} ran`,
     testInTest: () => "A test can't be inside another test",
     testEmpty: () => "This test has no function, so it checks nothing",
     testSlow: (seconds: string) =>
@@ -561,6 +599,8 @@ export const en = {
       `"${line}" can't be a first line. A request starts like GET /menu, an answer like HTTP/1.1 200 OK`,
     noRequest: () => "There's no request yet. It starts like GET /menu",
     noAnswer: () => "There's no answer yet. It starts like HTTP/1.1 200 OK",
+    noResponse: (name: string) =>
+      `${name} didn't give back a Response, so there's nothing to send`,
     methodCase: (method: string) =>
       `${method} isn't a method servers know. Methods are in capitals, like GET`,
     spaceBeforeColon: (name: string) =>

@@ -117,12 +117,15 @@ export function FocusPlayer({
   const hasPython = writes("py")
   const hasSql = writes("sql")
   const hasReact = writes("jsx")
+  const hasServer = blocks.some(
+    (b) => b.kind === "write" && b.lang === "jsx" && b.ssr !== undefined
+  )
   const hasNumpy = blocks.some(usesNumpy)
   useEffect(() => {
     if (hasPython) python()?.warm(hasNumpy)
     if (hasSql) sql()?.warm()
-    if (hasReact) react()?.warm()
-  }, [hasPython, hasNumpy, hasSql, hasReact])
+    if (hasReact) react()?.warm(hasServer)
+  }, [hasPython, hasNumpy, hasSql, hasReact, hasServer])
 
   const finished = index >= total
   const block = blocks[Math.min(index, total - 1)]
@@ -357,7 +360,7 @@ export function LessonFooter({
       // The tutor's window opens above this bar.
       data-lesson-bar
       className={cn(
-        "sticky bottom-0 border-t bg-background/95 backdrop-blur-md",
+        "sticky bottom-0 z-2 border-t bg-background/95 backdrop-blur-md",
         hidden && "hidden"
       )}
     >

@@ -119,7 +119,9 @@ export function options(
       continue
     }
     if (arg.startsWith("--")) {
-      const [option, value] = arg.split(/=([\s\S]*)/)
+      const cut = arg.indexOf("=")
+      const option = cut < 0 ? arg : arg.slice(0, cut)
+      const value = cut < 0 ? undefined : arg.slice(cut + 1)
       const hit = names.get(option)
       if (!hit || (!hit.value && value !== undefined)) return unknown(option)
       if (!hit.value) on.add(hit.name)
@@ -141,9 +143,9 @@ export function options(
         on.add(hit.name)
         continue
       }
-      const value = arg.slice(j + 1) || args[++i]
+      const value = arg.slice(j + 1) || args.at(++i)
       if (value === undefined)
-        fail(129, `error: switch \`${arg[j]}' requires a value`)
+        return fail(129, `error: switch \`${arg[j]}' requires a value`)
       put(hit.name, value)
       break
     }
@@ -188,7 +190,9 @@ const base = (repo: Repo, name: string): string | undefined => {
 export function find(repo: Repo, text: string): string | undefined {
   const [, name, places] = /^(.*?)((?:\^\d*|~\d*)*)$/.exec(text)!
   let id: string | undefined
-  const [, of, inside] = /^(.*)@\{(.*)\}$/.exec(name) ?? []
+  const moment = /^(.*)@\{(.*)\}$/.exec(name)
+  const of = moment?.[1] ?? ""
+  const inside = moment?.[2]
   if (inside === undefined) id = base(repo, name)
   else if (/^\d+$/.test(inside)) {
     const ref =

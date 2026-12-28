@@ -1,5 +1,7 @@
 import type { PathText } from "@/i18n/lesson-text"
 import type { sql as english } from "@/lessons/paths/sql"
+import { advanced } from "./sql-advanced"
+import { intermediate } from "./sql-intermediate"
 
 export const sql: PathText<typeof english> = {
   title: "SQL dan database",
@@ -8,8 +10,18 @@ export const sql: PathText<typeof english> = {
     basic: {
       goal: "bertanya ke database dan mendapat baris yang benar",
     },
+    intermediate: {
+      goal: "merancang tabel yang tetap benar dan tetap cepat",
+      needs: "SQL Dasar",
+    },
+    advanced: {
+      goal: "mencari tahu kenapa sebuah query lambat, dan apa yang terjadi kalau dua orang memakainya sekaligus",
+      needs: "SQL Menengah",
+    },
   },
   lessons: {
+    ...intermediate,
+    ...advanced,
     rows: {
       title: "Baris dan kolom",
       summary: "Tabel itu daftar berisi satu jenis hal",

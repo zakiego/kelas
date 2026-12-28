@@ -222,8 +222,6 @@ const trick = "x' OR 1 = 1 --"
 for (const [src, values, want] of [
   ["SELECT title FROM books WHERE title = ?", ["Emma"], "title\nEmma"],
   ["SELECT title FROM books WHERE title = ?", [trick], "title"],
-  // In quotes it's a question mark like any other.
-  ["SELECT title FROM books WHERE title = '?'", ["Emma"], "title"],
   [
     "SELECT title FROM books WHERE price > ? AND stock > ?",
     [9, 2],
@@ -236,6 +234,24 @@ for (const [src, values, want] of [
     error ? faultText(en, error) : writeTable(table),
     want
   )
+}
+
+// --- One transaction, or more ---
+
+const TWO =
+  "UPDATE books SET stock = 1 WHERE id = 1; UPDATE books SET stock = 1 WHERE id = 2"
+for (const [src, goes] of [
+  [TWO, 2],
+  [`BEGIN; ${TWO}; COMMIT`, 1],
+  [`START TRANSACTION; ${TWO}; COMMIT WORK;`, 1],
+  [`BEGIN; ${TWO.replace(";", "; COMMIT; BEGIN;")}; COMMIT`, 2],
+  [`BEGIN; COMMIT; ${TWO}; BEGIN; COMMIT`, 2],
+  [`BEGIN; ${TWO}; ROLLBACK; UPDATE books SET stock = 7`, 1],
+  ["UPDATE books SET stock = CASE id WHEN 1 THEN 1 ELSE 2 END", 1],
+  ["SELECT 1", 0],
+]) {
+  const res = await run(src)
+  same(`goes of ${src}`, res.error ? faultText(en, res.error) : res.goes, goes)
 }
 
 // --- What it says about a mistake ---
@@ -286,6 +302,13 @@ const BROKEN = [
   "SELECT id, DISTINCT title FROM books",
   "SELECT name FROM orders WHERE total > 5 JOIN customers ON customers.id = orders.customer_id",
   "SELECT title FROM books HAVING price > 5",
+  "SELECT title FROM books ORDER BY id FETCH FIRST 2 ROWS ONLY",
+  "SELECT DISTINCT ON (city) city, name FROM customers",
+  "SELECT id FROM books WHERE id = 1 FOR UPDATE",
+  "WITH a AS (SELECT id FROM books), WITH b AS (SELECT id FROM a) SELECT id FROM b",
+  "WITH a AS (SELECT id FROM books) SELECT title FROM a",
+  "SELECT city, COUNT(*) AS n, RANK() OVER (ORDER BY n) FROM customers GROUP BY city",
+  "ALTER TABLE books ADD COLUMN bought DATE",
   // SQLite would run the rest.
   "SELECT title FROM books WHERE price == 8",
   "SELECT name FROM customers WHERE city IS NOT 'Bandung'",
@@ -296,6 +319,8 @@ const BROKEN = [
   "SELECT id FROM orders WHERE day < 2026-03-08",
   "DELETE FROM orders WHERE day < 2026-03-08",
   "SELECT TOTAL(price) FROM books",
+  "CREATE TABLE gifts (id INTEGER PRIMARY KEY, book_id TEXT REFERENCES books (id)) STRICT",
+  "ALTER TABLE books ADD COLUMN bought ANY",
   "SELECT city, COUNT(*) FROM customers GROUP BY city IS NULL",
   "SELECT id, title, COUNT(*) FILTER (WHERE price > 10) FROM books",
   "SELECT name FROM customers JOIN orders",
@@ -326,6 +351,33 @@ for (const src of BROKEN) {
       problems.push(`${src}\n  has odd backticks: ${s}`)
   }
 }
+
+// A table that can't work says why, and not only that every row is refused.
+const lost = await run(
+  "CREATE TABLE gifts (id INTEGER PRIMARY KEY, book_id INTEGER REFERENCES book (id)) STRICT",
+  { sim: "-- A gift\nINSERT INTO gifts VALUES (1, 1)" }
+)
+same(
+  "a foreign key to nowhere",
+  lost.error && faultText(en, lost.error),
+  "There's no table called `book`. Did you mean `books`?"
+)
+const quoted = await run("SELECT title FROM books WHERE title = '?'", {
+  values: ["Emma"],
+})
+const marks = await run("SELECT title FROM books WHERE id = ? OR id = ?", {
+  values: [1],
+})
+if (marks.error?.sql?.lint?.rule !== "manyMarks")
+  problems.push("a ? too many isn't noticed")
+for (const [src, changed] of [
+  ["UPDATE books SET stock = stock - 1 WHERE id = 2 AND stock > 0", 0],
+  ["UPDATE books SET stock = MAX(stock - 1, 0) WHERE id = 2", 1],
+  ["DELETE FROM orders WHERE customer_id = 1", 2],
+])
+  same(`rows changed by ${src}`, (await run(src)).changed, changed)
+if (quoted.error?.sql?.lint?.rule !== "quotedMark")
+  problems.push("'?' isn't noticed")
 
 // --- Too much work ---
 

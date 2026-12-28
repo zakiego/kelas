@@ -1211,6 +1211,88 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A capsule goes down with a question, through one function, and up with an answer.
+  "build-an-api": {
+    hue: 70,
+    scene: (
+      <>
+        {["stroke-(--pic-line)", "stroke-(--pic-soft)"].map((c, i) => (
+          <path
+            key={c}
+            d="M116-20V150Q116 196 162 196H238Q284 196 284 150V-20"
+            strokeWidth={i ? 61 : 64}
+            className={cn("fill-none", c)}
+          />
+        ))}
+        {[
+          [116, 84, "GET", mid],
+          [284, 60, "200", ink],
+        ].map(([x, y, text, cap]) => (
+          <g key={text} transform={`translate(${x} ${y})`}>
+            <rect
+              x={-24}
+              y={-40}
+              width={48}
+              height={80}
+              rx={22}
+              strokeWidth={1.5}
+              className={card}
+            />
+            {[1, -1].map((side) => (
+              <path
+                key={side}
+                d="M-24-18Q-24-40 0-40T24-18Z"
+                transform={`scale(1 ${side})`}
+                className={cap as string}
+              />
+            ))}
+            <Text x={0} y={0} size={17}>
+              {text}
+            </Text>
+          </g>
+        ))}
+        <path
+          d="M116 140v18m-7-7 7 8 7-8M284 158v-18m-7 7 7-8 7 8"
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+        <rect
+          x={150}
+          y={160}
+          width={100}
+          height={72}
+          rx={16}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <Text x={200} y={196} size={26}>
+          {"{ }"}
+        </Text>
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M13 2V27Q13 38 24 38T35 27V2"
+          strokeWidth={13}
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <rect x={8.5} y={8} width={9} height={16} rx={4.5} className={ink} />
+        <rect
+          x={30.5}
+          y={5}
+          width={9}
+          height={16}
+          rx={4.5}
+          className="fill-card"
+        />
+        <circle cx={24} cy={38} r={6.5} className={ink} />
+      </>
+    ),
+  },
+
   // A line of commits, and one that goes its own way and comes back.
   git: {
     hue: 5,
@@ -1276,6 +1358,48 @@ const ART: Record<Slug, Art> = {
   },
 
   // Two mountains, a cable between them and an envelope on its way.
+  html: {
+    hue: 205,
+    scene: (
+      <>
+        <path d="M0 214q60-26 120-8t132-6 148 8v52H0Z" className={soft} />
+        <g className="fill-card">
+          <ellipse cx={74} cy={74} rx={42} ry={12} />
+          <ellipse cx={62} cy={64} rx={20} ry={13} />
+          <ellipse cx={334} cy={150} rx={36} ry={10} />
+          <ellipse cx={346} cy={141} rx={17} ry={11} />
+        </g>
+        <path d="M212 184Q190 220 118 236" strokeWidth={2.5} className={line} />
+        <g transform="rotate(10 214 112)">
+          <path d="M214 32 276 92 214 196 152 92Z" className={mid} />
+          <path d="M214 32 276 92H214ZM214 196 152 92H214Z" className={ink} />
+          <path
+            d="M214 32 276 92 214 196 152 92ZM214 32V196M152 92H276"
+            strokeWidth={4}
+            strokeLinejoin="round"
+            className="fill-none stroke-card"
+          />
+        </g>
+        <Text x={318} y={70} size={34}>
+          {"</>"}
+        </Text>
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M23 34q-2 8-12 9"
+          strokeWidth={2.8}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <g transform="rotate(12 24 21)">
+          <path d="M24 5 37 18 24 38 11 18Z" className={mid} />
+          <path d="M24 5 37 18H24ZM24 38 11 18H24Z" className={ink} />
+        </g>
+      </>
+    ),
+  },
   "how-the-web-works": {
     hue: 325,
     scene: (

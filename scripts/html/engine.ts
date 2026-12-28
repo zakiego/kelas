@@ -3,7 +3,7 @@
 import type { PageBlock, PageCheck } from "@/lessons/types"
 import { checkPage, type Page } from "@/lib/page-check"
 import { readPage, showPage } from "@/lib/page-dom"
-import { findFaults } from "@/lib/page-lint"
+import { findFaults, lostRule } from "@/lib/page-lint"
 import { readAloud } from "@/lib/page-reader"
 import { suggestCss, suggestHtml } from "@/lib/suggest-page"
 import { open } from "./escape"
@@ -101,6 +101,101 @@ async function pages() {
       { text: 2 }
     ),
     [48, 24, 32]
+  )
+  same(
+    "a page with its own size in %, em or a word does follow",
+    await Promise.all(
+      ["100%", "62.5%", "1.25em", "large"].map((size) =>
+        ask(
+          "<p>x</p>",
+          `:root { font-size: ${size} }`,
+          (p) => Math.round(p.px(p.one("p"), "font-size")),
+          { text: 2 }
+        )
+      )
+    ),
+    [32, 20, 40, 36]
+  )
+  same(
+    "a breakpoint in rem moves along with bigger text",
+    await Promise.all(
+      ["40rem", "40em", "640px"].map((width) =>
+        ask(
+          "<p>x</p>",
+          `p { width: 1px } @media (width >= ${width}) { p { width: 2px } }`,
+          (p) => p.px(p.one("p"), "width"),
+          { text: 2, at: 700 }
+        )
+      )
+    ),
+    [1, 1, 2]
+  )
+  same(
+    "a link jumps to where scroll-padding says",
+    await ask(
+      `<p id="a">a</p><p id="b">b</p>`,
+      "html { scroll-padding-top: 50px } p { margin: 0; height: 2000px }",
+      (p) => p.jumped(p.one("#b"), () => Math.round(p.seen(p.one("#b")).top))
+    ),
+    50
+  )
+  same(
+    "a card asks its own box how wide it is",
+    await ask(
+      `<div class="wide"><p>x</p></div><div class="thin"><p>x</p></div>`,
+      ".wide, .thin { container-type: inline-size } .wide { width: 600px } .thin { width: 200px } @container (width >= 25rem) { p { color: rgb(1, 2, 3) } }",
+      (p) => p.all("p").map((el) => p.css(el, "color") === "rgb(1, 2, 3)"),
+      { at: 800 }
+    ),
+    [true, false]
+  )
+  const ring = (css: string) =>
+    ask("<p><a href='/x'>x</a></p>", `a { outline: none } ${css}`, (p) => {
+      const { px, contrast, always } = p.ring(p.one("a"))
+      return [px, Math.round(contrast), always]
+    })
+  same(
+    "a ring for the keyboard, however it's made",
+    [
+      await ring("a:focus-visible { outline: 3px solid black }"),
+      await ring("a:focus { box-shadow: 0 0 0 4px #000 }"),
+      await ring("a:focus-visible { outline: revert }"),
+      await ring("a:focus-visible { border: 2px solid black }"),
+      await ring("a { outline: 3px solid black }"),
+      await ring("a:focus-visible { outline: 3px solid rgb(0 0 0 / 0.05) }"),
+      await ring("a:hover { outline: 3px solid black }"),
+    ],
+    [
+      [3, 21, false],
+      [4, 21, false],
+      [3, 21, false],
+      [2, 21, false],
+      [3, 21, true],
+      [3, 1, false],
+      [0, 9, true],
+    ]
+  )
+  same(
+    "something behind the rest isn't on top",
+    await Promise.all(
+      ["1", "-1"].map((z) =>
+        ask(
+          `<div class="a">a</div><div class="b">b</div>`,
+          `.a { position: absolute; inset: 0 0 auto; height: 50px; z-index: ${z} } .b { height: 50px; background: red }`,
+          (p) => p.onTop(p.one(".a"))
+        )
+      )
+    ),
+    [true, false]
+  )
+  same(
+    "faint text has less contrast",
+    await ask(
+      "<p>x</p>",
+      "p { opacity: 0.2 }",
+      (p) => p.contrast(p.one("p")) < 2
+    ),
+    true
   )
   same(
     "a page with its own size in px doesn't follow",
@@ -326,7 +421,9 @@ function slips() {
     ["<h1>Kites<h1>", "openTag h1"],
     ["<ul><li>a<li>b</ul>", undefined],
     ["<p>a<p>b", undefined],
-    ["<b><i>x</b></i>", "openTag i"],
+    ["<b><i>x</b></i>", "crossed i"],
+    ["<b><i>x</b>", "openTag i"],
+    ["<img></img>", "noClosing img"],
     ["<hi>x</hi>", "noTag hi"],
     ["x</p></div>", "strayTag p"],
     ['<a href="/x>Menu</a>', "quote <a"],
@@ -348,12 +445,17 @@ function slips() {
     ["p { color: rde }", "noValue color"],
     ["p { color: red", "noBrace "],
     ["color: red", "noSelector "],
-    ["p { padding: 1rem margin: 2rem }", "noValue padding"],
+    ["p { padding: 1rem margin: 2rem }", "noSemicolon padding: 1rem"],
+    ["p {\n  padding: 1rem\n  margin: 2rem;\n}", "noSemicolon padding: 1rem"],
+    ["p { font-family: a\n, b }", undefined],
     ["p { padding 1rem }", "noProperty padding 1rem"],
     ["p { --own: 3px; color: var(--own) }", undefined],
     ["@media (width >= 40rem) { p { gap: 1rem; } }", undefined],
     ["/* p { */ p { margin: 0 !important }", undefined],
     ["a:hover { color: red }", undefined],
+    ["@media (width >= 40rem) { width: auto; }", "noSelector "],
+    ["@media (width >= 40rem) { p { width: auto } }", undefined],
+    ["p { @media (width >= 40rem) { width: auto; } }", undefined],
   ]
   for (const [src, want] of css) {
     const [f] = findFaults(src, "css") as (
@@ -361,6 +463,14 @@ function slips() {
     )[]
     same(`slip in ${src}`, f && `${f.key} ${f.what}`, want)
   }
+  const finds = (selector: string) => (/^(?:p|\.note)$/.test(selector) ? 1 : 0)
+  same(
+    "a rule about nothing",
+    ["p { color: red }", "note { color: red }", "h9 { color: red }"].map(
+      (src) => lostRule(src, finds).at(0)?.key
+    ),
+    [undefined, "noDot", "noMatch"]
+  )
   same(
     "a line inside a rule that's given",
     findFaults("color: red", "css", { before: "p {", after: "}" }),

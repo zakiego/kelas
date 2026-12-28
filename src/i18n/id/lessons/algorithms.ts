@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { advanced } from "./algorithms-advanced"
 import { basic } from "./algorithms-basic"
 import { intermediate } from "./algorithms-intermediate"
 
@@ -15,6 +16,10 @@ export const algorithms: LessonTexts["paths"]["algorithms"] = {
       goal: "menyelesaikan masalah dengan memilih bentuk yang pas untuk datanya",
       needs: "Algoritma Dasar",
     },
+    advanced: {
+      goal: "melihat kapan masalah baru sebenarnya masalah yang sudah kamu kenal, dan menyebutkan biaya tiap cara",
+      needs: "Algoritma Menengah",
+    },
   },
-  lessons: { ...basic, ...intermediate },
+  lessons: { ...basic, ...intermediate, ...advanced },
 }

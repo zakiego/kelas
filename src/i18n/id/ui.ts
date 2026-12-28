@@ -264,7 +264,7 @@ export const ui: Ui = {
       both: "Menyalakan Python dan NumPy",
     },
     power: "^ bukan pangkat di Python. Pangkat ditulis **, misalnya 3 ** 2",
-    sqlLoading: "Mengambil database. Ukurannya 0,4 MB, dan cuma sekali ini",
+    sqlLoading: "Mengambil database. Ukurannya 0,5 MB, dan cuma sekali ini",
     boundOne: "Isi tanda ?",
     boundMany: "Isi setiap tanda ?, sesuai urutan",
     rowsYours: "Hasil punyamu",
@@ -279,6 +279,19 @@ export const ui: Ui = {
     rowOrder: "Barisnya sudah benar, tapi urutannya beda",
     unfinished:
       "BEGIN-nya tidak pernah diikuti COMMIT, jadi database membuang semua perubahannya",
+    apart:
+      "Barisnya sudah benar, tapi listrik masih bisa mati di antara perubahannya. Masukkan ke dalam satu transaction",
+    changesOff: (when, got, want) =>
+      `${when ? `Kalau ${when}, barisnya` : "Barisnya"} sudah benar, tapi menurut database ada ${got} baris yang berubah, padahal harusnya ${want}. Dari angka itu aplikasinya tahu berhasil atau tidak`,
+    tried: "Yang dicoba",
+    triedYours: "Punyamu",
+    triedShould: "Harusnya",
+    outcomes: {
+      done: "berhasil",
+      refused: "ditolak",
+      nothing: "kosong",
+      "nothing changed": "tidak ada yang berubah",
+    },
     alsoRows: (when) =>
       `Dengan baris ini sudah benar, tapi tidak kalau ${when}`,
     alsoRowsError: (when, error) =>
@@ -484,10 +497,31 @@ export const ui: Ui = {
     testNeedsFunction: () =>
       "toThrow butuh function untuk dipanggil, seperti expect(() => pay(0))",
     testNoCheck: (name) => `expect tidak punya ${name}`,
+    testCalled: () => "Harusnya dipanggil, tapi tidak ada yang memanggilnya",
+    testCalls: (want, got) =>
+      `Harusnya dipanggil ${want} kali, dapatnya ${got}`,
+    testCalledWith: (want, got) =>
+      `Harusnya dipanggil dengan (${want}), dapatnya ${got || "tidak dipanggil"}`,
+    testNotCalls: (got) =>
+      got === "0"
+        ? "Harusnya dipanggil, tapi tidak ada yang memanggilnya"
+        : `Harusnya tidak dipanggil begitu, dapatnya ${got} kali`,
+    testNotCalledWith: (want) => `Harusnya tidak dipanggil dengan (${want})`,
+    testNotMock: (got) =>
+      `Cuma function dari vi.fn() yang mengingat panggilannya, dan ini ${got}`,
+    testNotFunction: (name) => `Tidak ada function ${name} yang bisa diawasi`,
+    testNotFaked: () => "Jamnya masih yang asli. Panggil vi.useFakeTimers()",
+    testNoVi: (name) => `vi.${name} tidak ada di pelajaran ini`,
     testLate: () =>
       "Ada expect yang gagal setelah test-nya selesai. Apakah ada await yang kurang?",
+    testHook: () =>
+      "beforeEach dan afterEach butuh function, seperti beforeEach(() => clear())",
     testNotPromise: (got) =>
       `resolves dan rejects butuh promise, dapatnya ${got}`,
+    testNotAwaited: () =>
+      "Tidak ada await di depan expect ini, jadi test-nya tidak menunggunya",
+    testAssertions: (want, got) =>
+      `Harusnya ada ${want} pengecekan di test ini, yang jalan ${got}`,
     testInTest: () => "Test tidak bisa ada di dalam test lain",
     testEmpty: () =>
       "Test ini tidak punya function, jadi tidak mengecek apa-apa",
@@ -532,6 +566,8 @@ export const ui: Ui = {
       `"${line}" tidak bisa jadi baris pertama. Request diawali seperti GET /menu, jawaban seperti HTTP/1.1 200 OK`,
     noRequest: () => "Request-nya belum ada. Awalnya seperti GET /menu",
     noAnswer: () => "Jawabannya belum ada. Awalnya seperti HTTP/1.1 200 OK",
+    noResponse: (name: string) =>
+      `${name} tidak mengembalikan Response, jadi tidak ada yang bisa dikirim`,
     methodCase: (method) =>
       `Server tidak mengenal method ${method}. Method ditulis huruf besar, seperti GET`,
     spaceBeforeColon: (name) =>

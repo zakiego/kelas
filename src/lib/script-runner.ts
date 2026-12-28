@@ -72,7 +72,7 @@ const MAX_TURNS = 10000
 const READ = 0.01
 let start = 0, passed = 0, timers = [], lastId = 0, depth = 0
 const now = () => { passed += READ; return start + Math.floor(passed) }
-const resetClock = () => { start = native.Date.now(); passed = 0; timers = []; lastId = 0; depth = 0 }
+const resetClock = () => { ownClock(); start = native.Date.now(); passed = 0; timers = []; lastId = 0; depth = 0 }
 
 // Work that's in line right after what's waiting now, like React's own.
 const task = (fn) => { timers.push({ id: ++lastId, fn, args: [], at: passed, depth: 0, every: null, task: true }) }
@@ -93,13 +93,20 @@ const due = () => {
   return next
 }
 
-self.setTimeout = (fn, ms, ...args) => add(++lastId, fn, ms, args, false)
-self.setInterval = (fn, ms, ...args) => add(++lastId, fn, ms, args, true)
-self.clearTimeout = self.clearInterval = clear
+const clock = {
+  setTimeout: (fn, ms, ...args) => add(++lastId, fn, ms, args, false),
+  setInterval: (fn, ms, ...args) => add(++lastId, fn, ms, args, true),
+  clearTimeout: clear,
+  clearInterval: clear,
+}
+// Again before every run, because a test can swap the clock and break before it puts
+// it back.
+const ownClock = () => { Object.assign(self, clock) }
+ownClock()
 performance.now = () => now() - start
 // Everything else about a date is the real thing.
-self.Date = new Proxy(native.Date, {
-  construct: (T, args, self_) => Reflect.construct(T, args.length ? args : [now()], self_ === self.Date ? T : self_),
+clock.Date = self.Date = new Proxy(native.Date, {
+  construct: (T, args, self_) => Reflect.construct(T, args.length ? args : [now()], self_ === clock.Date ? T : self_),
   apply: (T) => new T(now()).toString(),
   get: (T, key) => (key === "now" ? now : T[key]),
 })
@@ -128,6 +135,27 @@ self.Promise = new Proxy(native.Promise, {
     return statics.get(key)
   },
 })
+
+// --- Bodies being read ---
+
+// The browser reads a body on its own time, not on our clock. Without this the code
+// would look done while it's still waiting for one.
+let reading = { now: 0 }
+for (const { prototype: at } of [self.Request, self.Response].filter(Boolean))
+  for (const name of ["text", "json", "arrayBuffer", "blob", "formData", "bytes"]) {
+    const read = at[name]
+    if (!read) continue
+    at[name] = function (...args) {
+      const mine = reading
+      mine.now++
+      return read.apply(this, args).then(
+        (v) => { mine.now--; return v },
+        (e) => { mine.now--; throw e }
+      )
+    }
+  }
+// A body that waits for a timer of ours would never come otherwise.
+const MOST_LOOKS = 100
 
 // --- Counting steps ---
 ${TALLY}
@@ -209,12 +237,14 @@ const startKit = (host) => {
 }
 
 // With a "most", the steps are counted, and the code stops when it takes more of them.
-const runScript = ({ id, src, files, most, main = "main.js", react }) => {
+const runScript = ({ id, src, files, most, main = "main.js", react, server }) => {
+  self.$server = server
   resetClock()
   lost = new Map()
   open = new Set()
+  reading = { now: 0 }
   const logs = []
-  let error, tests, waiting = false, turns = 0, settled = [], draws = 0, over = false
+  let error, tests, waiting = false, turns = 0, settled = [], draws = 0, over = false, looks = 0
   const tally = most ? makeTally(most) : null
   // Too many steps isn't an error of its own. The count says it.
   const say = react ? reactMsg : msg
@@ -254,6 +284,9 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
       all.forEach((done) => done())
       return soon(next)
     }
+    // It comes before any timer, like it nearly always does in a browser.
+    if (!reading.now) looks = 0
+    else if (looks++ < MOST_LOOKS) return native.setTimeout(() => soon(next), 0)
     const t = due()
     // The browser tells about promises nobody caught in a task of its own.
     if (!t) return native.setTimeout(() => soon(finish), 0)
@@ -304,7 +337,8 @@ const runFunction = ({ id, src, name, calls }) => {
 // --- A component someone uses for real ---
 
 // On the clock on the wall, because a person is looking.
-const runLive = ({ files, main }) => {
+const runLive = ({ files, main, server }) => {
+  self.$server = server
   const { setTimeout, setInterval, clearTimeout, clearInterval, Promise, Date, queueMicrotask } = native
   Object.assign(self, { setTimeout, setInterval, clearTimeout, clearInterval, Promise, Date, queueMicrotask })
   delete performance.now
