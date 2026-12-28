@@ -164,18 +164,18 @@ Status is `live`, `next` (nothing in the way) or `blocked` (needs something from
 | Values | Code works with numbers and text | Print a result the code worked out |
 | Variables | A name holds a value, and `let` may change | Update a score |
 | Strings | A template has blanks for values | Build a sentence from data |
-| Decisions | Code can take one of two roads | Print something only when it's true |
+| Decisions with if | Code can take one of two roads | Print something only when it's true |
 | Arrays | A list has numbered slots from 0 | Add to a list and take its last item |
 | Loops | Do the same thing for every item | Add up or count a list |
 | Functions | Name some steps and hand back a result | Write a function that decides |
 | Objects | Facts that belong together get names | Read and change a field, and loop over a list of objects |
-| Both, either, not | `&&`, `\|\|` and `!` join checks | Write one rule with two conditions |
+| Combine conditions | `&&`, `\|\|` and `!` join checks | Write one rule with two conditions |
 | Checkpoint: the shop receipt | | Total a cart with a discount rule |
 
-What writing Objects and Both, either, not showed, the agent's picks:
+What writing Objects and Combine conditions showed, the agent's picks:
 
-- They sit last, right before the checkpoint, so nothing that was open locks. Both, either, not comes after Objects because its rules read better with fields: `!order.paid && !order.canceled`.
-- `true` and `false` get their names in Both, either, not. Before it, a check only "is true".
+- They sit last, right before the checkpoint, so nothing that was open locks. Combine conditions comes after Objects because its rules read better with fields: `!order.paid && !order.canceled`.
+- `true` and `false` get their names in Combine conditions. Before it, a check only "is true".
 - The checkpoint's cart is a list of objects now, and the discount needs two things to be true. Same number of steps, so whoever passed it still has.
 - TypeScript, JWT and Auth steps don't explain `!`, `!==`, `&&` and `||` in their prompts anymore, and their `needs` line says JavaScript Basic. Their hints still say what the sign does.
 - Machine learning keeps its rows as arrays. That fits what a row of numbers is, and its lessons loop over the columns.
@@ -184,25 +184,25 @@ What writing Objects and Both, either, not showed, the agent's picks:
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A function is a value | You can hand a function to another one, and `=>` writes a short one | Pass a check to a function |
-| Change every item | `map` makes a new list of the same length | Turn users into names |
-| Keep some items | `filter` keeps what passes | List what's in stock |
-| Copies and links | Two names can point at the same object, and `...` makes a second one | Change a copy without changing the original |
-| Take it apart | Destructuring picks fields out, and the last value of a field wins | Update one field, or one item in a list, the safe way |
-| Functions that remember | A function keeps the variables around it (closure) | Make a counter with its own count |
-| When it goes wrong | `throw` stops, `try` catches | Handle bad input without crashing |
-| One job per file | `export` shares a name, `import` picks it up | Split a program over two files |
-| Later, not now | A promise is a value that isn't here yet | Say what prints first |
-| Wait for it | `await` pauses this function, not the page | Load one thing, then what depends on it |
-| Together, not in a row | Start everything first, then wait once (`Promise.all`) | Load a list as fast as its slowest item |
+| Functions as values | You can hand a function to another one, and `=>` writes a short one | Pass a check to a function |
+| Change every item with map | `map` makes a new list of the same length | Turn users into names |
+| Keep some items with filter | `filter` keeps what passes | List what's in stock |
+| Copy objects and arrays | Two names can point at the same object, and `...` makes a second one | Change a copy without changing the original |
+| Take fields out of an object | Destructuring picks fields out, and the last value of a field wins | Update one field, or one item in a list, the safe way |
+| Closures | A function keeps the variables around it (closure) | Make a counter with its own count |
+| Throw and catch errors | `throw` stops, `try` catches | Handle bad input without crashing |
+| Split code into files | `export` shares a name, `import` picks it up | Split a program over two files |
+| Promises | A promise is a value that isn't here yet | Say what prints first |
+| Wait with await | `await` pauses this function, not the page | Load one thing, then what depends on it |
+| Wait for several promises at once | Start everything first, then wait once (`Promise.all`) | Load a list as fast as its slowest item |
 | Checkpoint: the order report | | Load orders, survive a failed one, and report the totals |
 
 `reduce` is left out, because a loop from Basic does the same and reads easier.
 
 What writing it showed, all the agent's picks:
 
-- Wait for it was two ideas, so it's two lessons now. What people get wrong is `await` in a loop, and that needs a clock that says 3000 ms before `Promise.all` means anything.
-- One job per file became a lesson, because a step can have more than one file now. It comes before promises, so the slow server can live in `shop.js` with only its name on screen. Nobody has to read `new Promise` to use one. Writing one is for Advanced.
+- Wait with await was two ideas, so it's two lessons now. What people get wrong is `await` in a loop, and that needs a clock that says 3000 ms before `Promise.all` means anything.
+- Split code into files became a lesson, because a step can have more than one file now. It comes before promises, so the slow server can live in `shop.js` with only its name on screen. Nobody has to read `new Promise` to use one. Writing one is for Advanced.
 - That makes 11 lessons and a checkpoint, two more than any other level. Splitting it would leave a level without a job at the end: the report needs arrays, copies, errors and waiting together.
 - The wrong ideas it aims at, each with its own step: a backup that's only a second name, a copy that shares its inner list, `map` for printing, a forgotten `return` (also inside `map`), `save()` instead of `save`, an empty `catch`, `await` left out, `await` in a loop, and `return` without `await` in a `try`.
 - `console.log` shows `[undefined,undefined]` and `Promise` in this app, not `null` and `{}`. The lessons lean on that.
@@ -212,16 +212,16 @@ What writing it showed, all the agent's picks:
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| One thing at a time | Everything waits until the running code is done | Say what freezes a page, and cut work in pieces |
-| Ready promises go before timers | What waited for a promise has a faster line | Predict the order of any mix of `await` and `setTimeout` |
+| The event loop | Everything waits until the running code is done | Say what freezes a page, and cut work in pieces |
+| Microtasks | What waited for a promise has a faster line | Predict the order of any mix of `await` and `setTimeout` |
 | Make your own promise | `resolve` or `reject`, once | Turn a callback into something you can await, and give up in time |
-| What this points at | It depends on how a function is called | Fix a method that lost its object |
-| Where methods come from | An object asks one step up, at its prototype | Say why every array has `map`, and write a class |
-| One value when you ask | A generator makes a value when someone asks | Load pages of results only as far as needed |
-| Wait for a pause | A debounce runs once, after the last call | Write one, and say when it's wrong |
-| Remember the answer | A cache is only right while nothing changed | Share one question, forget a failure and an old price |
-| What stays in memory | Something is kept as long as it can be reached | Find the listener or cache that leaks |
-| Stop what nobody needs | An old answer can land last | Ignore it, or stop it with an `AbortController` |
+| What this refers to | It depends on how a function is called | Fix a method that lost its object |
+| Prototypes and classes | An object asks one step up, at its prototype | Say why every array has `map`, and write a class |
+| Generators | A generator makes a value when someone asks | Load pages of results only as far as needed |
+| Debounce and throttle | A debounce runs once, after the last call | Write one, and say when it's wrong |
+| Cache an answer | A cache is only right while nothing changed | Share one question, forget a failure and an old price |
+| Memory leaks | Something is kept as long as it can be reached | Find the listener or cache that leaks |
+| Stop work you don't need anymore | An old answer can land last | Ignore it, or stop it with an `AbortController` |
 | Checkpoint: the search box | | Fix a search that hangs, leaks and shows old results |
 
 What writing it showed, all the agent's picks:
@@ -238,25 +238,25 @@ What writing it showed, all the agent's picks:
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A list in one line | A comprehension is a loop that makes a list | Turn 3 lines into 1, and say when not to |
-| Two at once | A tuple holds a few values, and names can unpack it | Loop over names and prices with `zip` and `.items()` |
-| Say which is which | Arguments can have a name and a default | Call a function so a reader knows what `True` means |
-| Two tags on one list | `b = a` doesn't copy, and a default list is shared | Fix a list that grows by itself |
-| Read a file | `with open` gives you lines, `csv` splits them, and all of it is text | Add up a column |
-| When it goes wrong | `try` and `except` catch one kind of error, `raise` makes one | Skip one bad row, and let real mistakes through |
-| Use what's there | `import` brings in a module, also your own file | Pick the right thing out of `collections`, `statistics` and `datetime` |
-| Your own kind of thing | A class keeps data with the functions that use it | Write a small one, and say when a dictionary is enough |
-| Numbers in bulk | A NumPy array does one thing to every number at once | Replace a loop with one line |
-| Rows and columns | A shape, and which way a sum goes (`axis`) | Get a column, and the average of each |
-| Shapes that fit | Cut out `X` and `y`, and sizes that stretch without an error | Find out why a loss is wrong when the guesses are right |
-| Checkpoint: the messy sales file | | Read it, survive the bad rows, and report per month |
+| List comprehensions | A comprehension is a loop that makes a list | Turn 3 lines into 1, and say when not to |
+| Tuples and pairs of values | A tuple holds a few values, and names can unpack it | Loop over names and prices with `zip` and `.items()` |
+| Keyword arguments and defaults | Arguments can have a name and a default | Call a function so a reader knows what `True` means |
+| Two variables for one list | `b = a` doesn't copy, and a default list is shared | Fix a list that grows by itself |
+| Read a CSV file | `with open` gives you lines, `csv` splits them, and all of it is text | Add up a column |
+| Handle errors | `try` and `except` catch one kind of error, `raise` makes one | Skip one bad row, and let real mistakes through |
+| Import modules | `import` brings in a module, also your own file | Pick the right thing out of `collections`, `statistics` and `datetime` |
+| Classes | A class keeps data with the functions that use it | Write a small one, and say when a dictionary is enough |
+| NumPy arrays | A NumPy array does one thing to every number at once | Replace a loop with one line |
+| Tables with rows and columns | A shape, and which way a sum goes (`axis`) | Get a column, and the average of each |
+| Shapes of arrays | Cut out `X` and `y`, and sizes that stretch without an error | Find out why a loss is wrong when the guesses are right |
+| Checkpoint: a sales report from a messy file | | Read it, survive the bad rows, and report per month |
 
 NumPy comes last on purpose: nothing before it needs the download, so only three lessons and the checkpoint wait for it.
 
 What writing it showed, all the agent's picks:
 
 - Reading a file comes before errors. `except` only makes sense once a row has a price that says "n/a".
-- An engineer who reviewed it missed three things that every machine learning script has: cutting a table into `X` and `y`, shapes that stretch, and `nan`. The first two are a lesson of their own now, Shapes that fit, and `nan` is a question in Numbers in bulk. Guesses of shape `(3, 1)` against prices of `(3,)` give a loss of 1.33 for perfect guesses, without an error.
+- An engineer who reviewed it missed three things that every machine learning script has: cutting a table into `X` and `y`, shapes that stretch, and `nan`. The first two are a lesson of their own now, Shapes of arrays, and `nan` is a question in Numbers in bulk. Guesses of shape `(3, 1)` against prices of `(3,)` give a loss of 1.33 for perfect guesses, without an error.
 - "Machine learning tools look like this" is a class with `fit` and `predict` that gets a table, because scikit-learn refuses a plain list of sizes.
 - A net without a name is refused in the step about `except`, although it prints the right numbers. That's the point of the lesson.
 - The learner writes one whole class before the checkpoint asks for one.
@@ -272,30 +272,30 @@ An Advanced level isn't planned. Generators, decorators and types are worth it o
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Types you write | A type says what fits | Type a variable |
-| Typed functions | Type what goes in and what comes out | Write a function's first line |
-| Typed lists | Every item has the same type | Type a list that starts empty |
-| Shapes of objects | A `type` names a shape once | Write the shape of a book |
+| Types for variables | A type says what fits | Type a variable |
+| Types for functions | Type what goes in and what comes out | Write a function's first line |
+| Types for arrays | Every item has the same type | Type a list that starts empty |
+| Types for objects | A `type` names a shape once | Write the shape of a book |
 | Optional fields | `?` means it can be missing | Fall back when it is |
-| One of a few | A union lists what's allowed | Type a traffic light |
-| Check before you use | A check tells TypeScript which type it is | Handle text and numbers in one function |
+| Union types | A union lists what's allowed | Type a traffic light |
+| Narrowing | A check tells TypeScript which type it is | Handle text and numbers in one function |
 | Checkpoint: the delivery label | | Type a parcel and handle every kind |
 
 **Intermediate, live.** After this you can write types that stop a wrong state before the code runs.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Functions have types too | A function type says what goes in and what comes back | Type a function you hand to another one |
-| Read the error from the end | The last line says what's wrong, the ones above it say where | Let the errors lead you through a nested object |
-| Fill in the type later | A generic links the input's type to the output's | Type `first(list)` for any list, also an empty one |
-| Only types that have it | `extends` limits a generic | Find the cheapest of anything with a price |
-| Types from types | `Pick`, `Omit` and `Partial` reuse a shape | Type an update form without copying fields |
-| A value for every name | `Record` types a table of values | Get an error when a status has no text |
-| The names of the fields | `keyof`, and a second blank that remembers which one | Type `column(rows, "total")` |
-| States that can't clash | One shared field tells the shapes apart (discriminated union) | Type loading, failed and done |
-| Did I cover them all | `never` catches a case you forgot | Get an error when a new state is added |
-| Don't trust, check | `unknown` has to be checked before use | Read JSON from a server safely |
-| Check it, keep it exact | `satisfies` checks a value and keeps its own type | Type a config and still get its keys |
+| Function types | A function type says what goes in and what comes back | Type a function you hand to another one |
+| Read long type errors | The last line says what's wrong, the ones above it say where | Let the errors lead you through a nested object |
+| Generics | A generic links the input's type to the output's | Type `first(list)` for any list, also an empty one |
+| Limit a generic with extends | `extends` limits a generic | Find the cheapest of anything with a price |
+| Make types from other types | `Pick`, `Omit` and `Partial` reuse a shape | Type an update form without copying fields |
+| Tables with Record | `Record` types a table of values | Get an error when a status has no text |
+| Field names with keyof | `keyof`, and a second blank that remembers which one | Type `column(rows, "total")` |
+| Discriminated unions | One shared field tells the shapes apart (discriminated union) | Type loading, failed and done |
+| Check every case with never | `never` catches a case you forgot | Get an error when a new state is added |
+| Check data from outside | `unknown` has to be checked before use | Read JSON from a server safely |
+| Check a value with satisfies | `satisfies` checks a value and keeps its own type | Type a config and still get its keys |
 | Checkpoint: the payment status | | Model a payment so a wrong state is an error |
 
 What writing it showed, all the agent's picks:
@@ -312,16 +312,16 @@ What writing it showed, all the agent's picks:
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Every field at once | Mapped types make one shape follow another | Type the errors of any form |
-| A type with an if | Conditional types pick one of two, one union member at a time | Give a listener the right event, and say when two functions are better |
-| Pull a type out | `infer` names a part of a type | Get a type a library forgot to export |
-| Names made of names | Template literal types build strings | Turn `name` into `onNameChange` |
-| A type inside itself | A type can use its own name, as long as every round gets smaller | Split a key at its dots, and stop in time |
-| Let them write less | A blank has to link two things | Write a `parse` that doesn't lie |
-| When it fits, when it doesn't | A function's input goes the other way (variance) | Say why a handler is refused |
-| Two ids that look the same | Branding keeps a user id from being an order id | Stop two ids from being swapped |
-| Test what they see | A line that must be an error | Notice when a type turns into `any` |
-| Types are a promise | Asking for more or promising less breaks other people's builds | Add an option without breaking old calls |
+| Mapped types | Mapped types make one shape follow another | Type the errors of any form |
+| Conditional types | Conditional types pick one of two, one union member at a time | Give a listener the right event, and say when two functions are better |
+| Take a type apart with infer | `infer` names a part of a type | Get a type a library forgot to export |
+| Template literal types | Template literal types build strings | Turn `name` into `onNameChange` |
+| Recursive types | A type can use its own name, as long as every round gets smaller | Split a key at its dots, and stop in time |
+| Let TypeScript fill in the types | A blank has to link two things | Write a `parse` that doesn't lie |
+| Variance | A function's input goes the other way (variance) | Say why a handler is refused |
+| Branded types | Branding keeps a user id from being an order id | Stop two ids from being swapped |
+| Test your types | A line that must be an error | Notice when a type turns into `any` |
+| Change types without breaking projects | Asking for more or promising less breaks other people's builds | Add an option without breaking old calls |
 | Checkpoint: the typed API client | | Type `get("/orders/:id")` so the id and the answer are known |
 
 What writing it showed, all the agent's picks:
@@ -339,22 +339,22 @@ What writing it showed, all the agent's picks:
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A page is a tree | Tags say what a piece is, and elements hang from each other | Write a heading, text and a list |
-| Headings are a map | The number says where a part belongs, not how big it is | Give a long page signs to jump to |
-| Link or button | One goes somewhere, the other does something here | Say who a clickable `div` leaves out |
-| Pictures in words | `alt` says the same as the picture, or nothing at all | Describe a photo in one sentence |
-| Every field has a label | `for` and `id` tie words to a field | Build a sign-up form anyone can fill in |
-| Name the big areas | `main`, `nav`, `header` and `footer` let people skip | Put what people came for where they can jump to it |
-| What goes around the page | A title, a language and the viewport line | Write the top of a real file |
-| Pick and paint | A selector finds elements, a rule gives them their looks | Style one kind of thing, in colors people can read |
-| Sizes people can change | `rem` starts from the size somebody chose | Let text grow, and keep lines short enough |
-| Every element is a box | Padding is inside the frame, margin is wall | Say which of two gaps is wrong |
-| In a row | The box around things decides how they stand | Put a name left and a menu right, on a phone too |
-| Checkpoint: the bicycle doctor | | Build a page a blind customer and someone in the sun can both use |
+| Build a page from elements | Tags say what a piece is, and elements hang from each other | Write a heading, text and a list |
+| Headings and their levels | The number says where a part belongs, not how big it is | Give a long page signs to jump to |
+| Links and buttons | One goes somewhere, the other does something here | Say who a clickable `div` leaves out |
+| Describe a picture in words | `alt` says the same as the picture, or nothing at all | Describe a photo in one sentence |
+| Forms with a label on every field | `for` and `id` tie words to a field | Build a sign-up form anyone can fill in |
+| The four main areas of a page | `main`, `nav`, `header` and `footer` let people skip | Put what people came for where they can jump to it |
+| A complete HTML file | A title, a language and the viewport line | Write the top of a real file |
+| Style elements with CSS | A selector finds elements, a rule gives them their looks | Style one kind of thing, in colors people can read |
+| Text that people can make bigger | `rem` starts from the size somebody chose | Let text grow, and keep lines short enough |
+| Padding, border and margin | Padding is inside the frame, margin is wall | Say which of two gaps is wrong |
+| Put elements in a row with flex | The box around things decides how they stand | Put a name left and a menu right, on a phone too |
+| Checkpoint: a page for a bicycle repair shop | | Build a page a blind customer and someone in the sun can both use |
 
 What writing it showed, all the agent's picks:
 
-- Five lessons more than planned. Say what it is was four ideas: headings, links and buttons, pictures, and the big areas. Sizes people can change and What goes around the page weren't in the plan, and without them a page is tiny on a phone or deaf to somebody's text size.
+- Five lessons more than planned. Say what it is was four ideas: headings, links and buttons, pictures, and the big areas. Text that people can make bigger and A complete HTML file weren't in the plan, and without them a page is tiny on a phone or deaf to somebody's text size.
 - One page grows through the level, for Pak Tarno, who makes kites by hand. What the learner wrote is given in the next step.
 - Meaning comes before looks: the first six lessons have no CSS. The page looks like 1995 until then, on purpose.
 - Accessibility is in every lesson because the screen reader's words are on screen while they type. The checks say who a page leaves out, not which rule it breaks.
@@ -365,22 +365,22 @@ What writing it showed, all the agent's picks:
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Who wins | The more exact selector wins, and the order only decides a tie | Fix a style that does nothing, without `!important` |
-| A color with a name | Some properties are handed down, and so are your own | Change the look of a site in one place |
-| Photos that fit | Never wider than its box, in a shape you choose | Let any photo behave, before it has arrived too |
-| Rows and columns | Grid lines things up both ways | Divide a page in shares |
-| As many as fit | Say how small a column may get, and the browser counts | Build a gallery that fits any width with one rule |
-| When there's more room | Start narrow, and add in `@media` | Change a layout at the width where the content asks for it |
-| Ask the box, not the screen | `@container` asks what's around a card | Use one card in a wide place and a narrow one |
-| The order you hear | CSS moves the picture, not the Tab key or the voice | Say what `order` does to somebody with a keyboard |
-| Room for other words | Words decide how high a box is, and start and end turn along | Survive long names, translations and bigger text |
-| Stay in view | `sticky` keeps its place, `fixed` gives it away | Keep a header in view without covering a heading |
-| Show where you are | A ring for the keyboard, and room for a thumb | Make focus visible, and links big enough |
-| Checkpoint: Dewi's plants | | Fix a page that only works on its maker's laptop |
+| Which CSS rule wins | The more exact selector wins, and the order only decides a tie | Fix a style that does nothing, without `!important` |
+| Colors and fonts in one place | Some properties are handed down, and so are your own | Change the look of a site in one place |
+| Photos that fit every screen | Never wider than its box, in a shape you choose | Let any photo behave, before it has arrived too |
+| Rows and columns with grid | Grid lines things up both ways | Divide a page in shares |
+| As many columns as fit | Say how small a column may get, and the browser counts | Build a gallery that fits any width with one rule |
+| Another layout on a wide screen | Start narrow, and add in `@media` | Change a layout at the width where the content asks for it |
+| Change a card by the width of its box | `@container` asks what's around a card | Use one card in a wide place and a narrow one |
+| The order on the screen and in the HTML | CSS moves the picture, not the Tab key or the voice | Say what `order` does to somebody with a keyboard |
+| Leave room for longer text | Words decide how high a box is, and start and end turn along | Survive long names, translations and bigger text |
+| Keep a header on the screen | `sticky` keeps its place, `fixed` gives it away | Keep a header in view without covering a heading |
+| Focus, hover and links that are easy to press | A ring for the keyboard, and room for a thumb | Make focus visible, and links big enough |
+| Checkpoint: fix the page of a plant shop | | Fix a page that only works on its maker's laptop |
 
 What writing it showed, all the agent's picks:
 
-- Six lessons more than planned. Photos, long words and the order you hear are what breaks real pages, and none of them was in the plan. Rows and columns was two ideas: dividing a page, and letting the browser count.
+- Six lessons more than planned. Photos, long words and the order you hear are what breaks real pages, and none of them was in the plan. Rows and columns with grid was two ideas: dividing a page, and letting the browser count.
 - Every layout step is checked at a phone's width, a laptop's and right around the breakpoint, and most of them with text twice as big. Several also with other words, or from right to left. That's how a page meets people.
 - The wrong ideas it aims at, each with its own step: the last rule always wins, `!important` fixes it, a breakpoint is the width of a phone, `@media` knows how wide a card is, `order` changes the order for everybody, a box is as high as today's words, `sticky` works without an edge, the focus ring is ugly and can go, and hover is enough.
 - `@media` in `rem` moves along with bigger text here, like in a real browser.
@@ -393,20 +393,20 @@ What writing it showed, all the agent's picks:
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Ask and answer | A browser sends a request, a server answers | Say what still works without a connection, and why |
+| Requests and responses | A browser sends a request, a server answers | Say what still works without a connection, and why |
 | One page, many requests | The first answer is a list of parts, and each part is a request | Say if a slow page waits for its first answer or for a part |
-| What an address says | A URL has parts, and the owner is at the end of the name | Tell your bank's link from a stranger's |
-| Finding the computer | DNS turns a name into a number, and the number is kept for a while | Plan a move to another server |
-| What kind of request | GET looks, POST changes something | Pick the method, and say what goes wrong with the other one |
-| What the number means | A status code says who has to act | Tell a 404 from a 500, and both from no answer |
-| Notes on the envelope | Headers are facts about the message, written by the sender | Read a content type, and say what a cookie is for |
-| Sealed on the way | https seals the way and proves the name, not the owner | Say what the wifi's owner can see, and what a lock doesn't promise |
-| Checkpoint: opening day | | Sort seven complaints by the step that failed, and answer three of them |
+| The parts of an address | A URL has parts, and the owner is at the end of the name | Tell your bank's link from a stranger's |
+| DNS finds the server | DNS turns a name into a number, and the number is kept for a while | Plan a move to another server |
+| GET and POST | GET looks, POST changes something | Pick the method, and say what goes wrong with the other one |
+| Status codes | A status code says who has to act | Tell a 404 from a 500, and both from no answer |
+| Headers | Headers are facts about the message, written by the sender | Read a content type, and say what a cookie is for |
+| What https protects | https seals the way and proves the name, not the owner | Say what the wifi's owner can see, and what a lock doesn't promise |
+| Checkpoint: find out why a cake shop doesn't work | | Sort seven complaints by the step that failed, and answer three of them |
 
 What writing it showed, all the agent's picks:
 
 - One page, many requests is new. Without it a learner can't explain a slow page, a page without colors or one missing photo, and those are what people see most. It comes second, because everything after it is about one of those requests.
-- No step asks for code or a typed header, because nothing here is learned by typing it. So the level leans on sorting steps and essays: one in Finding the computer, one in Sealed on the way and two in the checkpoint, more than a level usually has.
+- No step asks for code or a typed header, because nothing here is learned by typing it. So the level leans on sorting steps and essays: one in DNS finds the server, one in What https protects and two in the checkpoint, more than a level usually has.
 - The owner of a name gets its own reading step. It's the one thing here that keeps people from being robbed. A name stops at `/`, `?` or `#`, not only at a `/`.
 - Say "https" for the seal and "some browsers show a lock" for the sign. Chrome dropped the lock in 2023.
 - Wrong ideas it aims at: the page was on my phone, a server changes my screen by itself, one missing photo means the site is down, DNS holds the site, GET is safe because nothing shows, a 404 means the server is down, a header proves who sent it, a lock means the owner is honest.
@@ -417,21 +417,21 @@ Intermediate can use: a page is many requests, GET and POST, status codes, heade
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Where the time goes | You wait for the trip, the server or the download, and each has another cure | Say why a faster server won't help Jakarta |
-| Don't ask twice | `Cache-Control` says how long an answer is good, and nobody can take that back | Cache a logo for a year, and give it a new address when it changes |
-| Has it changed | An `ETag` checks a copy without downloading it again | Tell `no-cache` from `no-store`, and read a 304 |
-| Close to you | A CDN shares one copy with a whole city | Say what may live there, and keep one person's page out |
-| Asking for data | `fetch` is happy with any answer, so look at `ok` | Load a list, and show the right message for each way to fail |
-| Sending data | An object has to become text, with a note that says which kind | Post JSON, and read what a 400 says |
-| Safe to send again | A retry needs the same key, or it's a second payment | Retry a payment that can't charge twice |
-| Another site's data | The answer says which site may read it (CORS), for the visitor's sake | Fix a CORS error in the right place |
-| May I send this | Before a `DELETE` or JSON to another site, the browser asks (preflight) | Answer an `OPTIONS` request |
-| Checkpoint: the slow shop | | Write the answers that make a shop quick in another country, and an order that survives a lost connection |
+| What makes a page slow | You wait for the trip, the server or the download, and each has another cure | Say why a faster server won't help Jakarta |
+| Let the browser keep a copy | `Cache-Control` says how long an answer is good, and nobody can take that back | Cache a logo for a year, and give it a new address when it changes |
+| Check if a copy is still right | An `ETag` checks a copy without downloading it again | Tell `no-cache` from `no-store`, and read a 304 |
+| Keep copies close to your visitors | A CDN shares one copy with a whole city | Say what may live there, and keep one person's page out |
+| Load data with fetch | `fetch` is happy with any answer, so look at `ok` | Load a list, and show the right message for each way to fail |
+| Send data with fetch | An object has to become text, with a note that says which kind | Post JSON, and read what a 400 says |
+| Requests you can safely repeat | A retry needs the same key, or it's a second payment | Retry a payment that can't charge twice |
+| CORS: read data from another site | The answer says which site may read it (CORS), for the visitor's sake | Fix a CORS error in the right place |
+| The preflight request | Before a `DELETE` or JSON to another site, the browser asks (preflight) | Answer an `OPTIONS` request |
+| Checkpoint: make a shop fast in another country | | Write the answers that make a shop quick in another country, and an order that survives a lost connection |
 
 What writing it showed, all the agent's picks:
 
-- Three lessons more than planned. Where the time goes comes first, because caching, a CDN and a smaller photo each fix another wait. Sending data came out of Asking for data, and the preflight out of CORS. Those are two ideas each.
-- It's really two halves, a fast site and an API. They stay one level, because the checkpoint needs both. If a tenth is ever needed, split it after Close to you.
+- Three lessons more than planned. What makes a page slow comes first, because caching, a CDN and a smaller photo each fix another wait. Send data with fetch came out of Load data with fetch, and the preflight out of CORS. Those are two ideas each.
+- It's really two halves, a fast site and an API. They stay one level, because the checkpoint needs both. If a tenth is ever needed, split it after Keep copies close to your visitors.
 - A header is only typed where something acts on it, see `web` in the README. Every typed step prints a story, like "Budi sees: Hi Ana".
 - `s-maxage` always comes with a `max-age` for browsers. Alone it lets them guess, and people think it means they don't keep the page.
 - CORS is told as a permission. The browser forbids reading, and the answer allows it. The other way round is the usual mistake, also in many articles.
@@ -446,17 +446,17 @@ Build an API and the security paths can use: methods and status codes in both di
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A screen is a function | Same data in, same screen out | Write a component, and hold two tags together |
-| Handing things down | Props are a component's inputs | Reuse one card for ten people |
-| Show it or not | `&&`, `?` and an early `return` decide what's there | Show Sold out only when it is |
-| Do something on a press | Hand over a function, don't call it | Give every row its own button |
-| What React remembers | State is what React keeps and draws again for | Build a counter that stops at four |
-| State is a snapshot | A draw's own numbers never change | Add 3 in one press |
-| Hand React a new one | Changing the old list or object goes unnoticed | Tick one thing, and undo it |
-| Who holds the text | State holds what's typed | Build a form that checks itself |
-| Which one is which | A key says which item is which | Keep every note with its guest |
-| Lift it up | Two components share state through their parent | Keep a search and a list in step |
-| Checkpoint: the packing list | | Add, tick and hide things |
+| Components return what's on the screen | Same data in, same screen out | Write a component, and hold two tags together |
+| Give a component values with props | Props are a component's inputs | Reuse one card for ten people |
+| Show an element only when it's needed | `&&`, `?` and an early `return` decide what's there | Show Sold out only when it is |
+| Run code when a button is pressed | Hand over a function, don't call it | Give every row its own button |
+| Remember values with state | State is what React keeps and draws again for | Build a counter that stops at four |
+| State stays the same during a render | A draw's own numbers never change | Add 3 in one press |
+| Change arrays and objects in state | Changing the old list or object goes unnoticed | Tick one thing, and undo it |
+| Keep the text of a field in state | State holds what's typed | Build a form that checks itself |
+| Give every row in a list a key | A key says which item is which | Keep every note with its guest |
+| Share state between components | Two components share state through their parent | Keep a search and a list in step |
+| Checkpoint: a packing list for a trip | | Add, tick and hide things |
 
 What writing it showed, all the agent's picks:
 
@@ -474,21 +474,21 @@ What writing it showed, all the agent's picks:
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Work it out, don't store it | What follows from other state isn't state | Remove state that can go wrong |
-| Reach the real tag | A ref is a pocket React doesn't look in | Put the cursor back where people expect it |
-| Stay in step with the outside | An effect plugs something in, and its cleanup pulls it out | Join and leave a chat |
-| What an effect reads | The list says what it reads, not when it runs | Fix a clock that stopped |
-| You may not need one | Most effects are a press or a calculation | Delete two effects from a page |
-| Waiting is a screen too | Loading, failed, empty and done are one state | Show all four, and try again |
-| The answer that came too late | The cleanup tells an old answer that nobody waits | Search without showing old results |
-| Your own hook | A hook shares code, not state | Write `useSaved` and `useLater` |
-| Skip the middle | Context is a radio, and props come first | Share who's signed in |
-| Say what happened | A reducer keeps every change in one place | Make a wrong state impossible |
-| Checkpoint: the library search | | Build a search that never lies |
+| Calculate a value instead of storing it | What follows from other state isn't state | Remove state that can go wrong |
+| Reach an element with a ref | A ref is a pocket React doesn't look in | Put the cursor back where people expect it |
+| Connect to something outside React | An effect plugs something in, and its cleanup pulls it out | Join and leave a chat |
+| The dependency array of an effect | The list says what it reads, not when it runs | Fix a clock that stopped |
+| When you don't need an effect | Most effects are a press or a calculation | Delete two effects from a page |
+| Show whether data is loading or failed | Loading, failed, empty and done are one state | Show all four, and try again |
+| Ignore an answer that comes too late | The cleanup tells an old answer that nobody waits | Search without showing old results |
+| Write your own hook | A hook shares code, not state | Write `useSaved` and `useLater` |
+| Share a value with context | Context is a radio, and props come first | Share who's signed in |
+| Change state with a reducer | A reducer keeps every change in one place | Make a wrong state impossible |
+| Checkpoint: a search page for a library | | Build a search that never lies |
 
 What writing it showed, all the agent's picks:
 
-- Three lessons more than planned. Refs come before effects, because focus is the first thing people need them for. What an effect reads is where everybody gets stuck, so it isn't half a lesson anymore. And a late answer is an idea of its own, next to loading.
+- Three lessons more than planned. Refs come before effects, because focus is the first thing people need them for. The dependency array of an effect is where everybody gets stuck, so it isn't half a lesson anymore. And a late answer is an idea of its own, next to loading.
 - Wrong ideas it aims at: an effect is a lifecycle method, the list is a schedule, Strict Mode is broken, a hook shares its state, context is for everything, a reducer is the grown-up `useState`.
 - `useEffectEvent` is in, with its rules, because otherwise people silence the linter. Suspense and `use` wait for Advanced.
 - Effects that load data are taught to show what goes wrong, and the lesson says that in a real app a framework or a library does it.
@@ -500,16 +500,16 @@ What writing it showed, all the agent's picks:
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| What a draw costs | React calls you, compares, then changes only what differs | Say what a state change costs |
-| Move the state down | State draws what's under it, nothing else | Fix a slow field without `memo` |
+| What happens in a render | React calls you, compares, then changes only what differs | Say what a state change costs |
+| Move state to where it's used | State draws what's under it, nothing else | Fix a slow field without `memo` |
 | When memo helps | `memo` compares props, and new ones let everybody through | Spot a `memo` that does nothing |
-| The compiler does it for you | It reuses what's the same, and can't take away new work | Say what still is yours |
-| Draw less of it | The first time nothing can be reused | Show a window of a long list |
-| Let typing go first | A deferred value lets the letter win | Keep a field quick next to a slow list |
-| Wait in the right place | A boundary says what waits together | Load two things at once, and catch a failure |
-| Drawn twice | The server's page and the first draw must match | Fix a hydration mismatch |
-| Server or browser | Some components never reach the browser | Decide where one runs, and check who's calling |
-| Checkpoint: the slow dashboard | | Find three causes and pick three fixes |
+| What the React Compiler does | It reuses what's the same, and can't take away new work | Say what still is yours |
+| Render fewer rows | The first time nothing can be reused | Show a window of a long list |
+| Let slow updates wait | A deferred value lets the letter win | Keep a field quick next to a slow list |
+| Show a fallback while a part loads | A boundary says what waits together | Load two things at once, and catch a failure |
+| Hydrate a page from the server | The server's page and the first draw must match | Fix a hydration mismatch |
+| Server components and client components | Some components never reach the browser | Decide where one runs, and check who's calling |
+| Checkpoint: a slow dashboard for a shop | | Find three causes and pick three fixes |
 
 What writing it showed, all the agent's picks:
 
@@ -520,11 +520,11 @@ What writing it showed, all the agent's picks:
 - A senior engineer ran the real compiler on the lessons and found that it skips a component with a wrong `useMemo` list instead of repairing it, and that three steps accepted a slow or wrong answer. A learner found that the checkpoint gave each cause away, so it starts with reading a profile now. All fixed.
 - Left out: virtualizing by hand, `ViewTransition`, `Activity`, and measuring with the real profiler, which needs a real page.
 
-### Learn ui-sdk
+### React components with ui-sdk
 
 **Basic, live.** After this you can build a control that works with a keyboard and a screen reader.
 
-What ui-sdk is, Compose a component, Default or controlled, Open a dialog, Style from state, Name every control, then Checkpoint: the settings dialog. One level is enough: the rest is in the library's own docs, and a lesson would only go stale. It needs React, so it comes after React Basic in the track.
+What ui-sdk gives you, Build a component from parts, Who keeps the state of a switch, Open and close a dialog, Style a component by its state, Give every control a name, then Checkpoint: build a settings dialog. One level is enough: the rest is in the library's own docs, and a lesson would only go stale. It needs React, so it comes after React Basic in the track.
 
 - 2026-12-28, the agent's pick on Zaki's go: the steps run the real ui-sdk on real React, and the learner can use the dialog and the switch. Before, a small copy of ours guessed what they would do. The questions and answers are the same, so progress stays.
 - One given line changed: the dialog in the last typed step of the checkpoint has `defaultOpen`, because nothing opens it and the real one stays closed.
@@ -537,17 +537,17 @@ What ui-sdk is, Compose a component, Default or controlled, Open a dialog, Style
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | What a hash is | Anything in, the same size out | Hash a word |
-| Same in, same out | It never changes its mind | Check that two files match |
-| Tiny change, new hash | It never says how close you are | Say why |
-| One way only | You can guess, not go back | Explain why a site keeps hashes |
+| The same text always gives the same hash | It never changes its mind | Check that two files match |
+| One letter changes the whole hash | It never says how close you are | Say why |
+| A hash can't be turned back into text | You can guess, not go back | Explain why a site keeps hashes |
 | Checkpoint: the bank's app | | Decide if a file was changed, and explain it |
 
 **Intermediate, live.** After this you can build a small hash and say why it's weak.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Letters are numbers | Every letter has a char code | Add up two letters |
-| Build a tiny hash | Add up, then wrap to fit | Turn a word into a bucket |
+| Every letter has a number | Every letter has a char code | Add up two letters |
+| Build a small hash function | Add up, then wrap to fit | Turn a word into a bucket |
 | Order matters (next) | Multiply by the place, so "act" and "cat" differ | Say why a plain sum clashes |
 | Checkpoint: the parcel lockers | | Fix a hash where "act" and "cat" always clash |
 
@@ -559,20 +559,20 @@ The lesson on `Map` moved up. Use one first, then open it and see how it works.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Why a table | A list is checked item by item | Count what a search costs |
-| JavaScript's Map | A key goes straight to its value | Update and look up a value |
+| Why a hash table is fast | A list is checked item by item | Count what a search costs |
+| Use a Map in JavaScript | A key goes straight to its value | Update and look up a value |
 | Checkpoint: the lost and found | | Replace a slow loop with a map |
 
 **Intermediate, live.** After this you can build one yourself.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Put a key in its bucket | The hash picks the bucket | Store a key |
-| Two keys, one bucket | A bucket holds a small list | Keep both keys |
-| Look a key up | Open one bucket, not the table | Find a key, and explain why it's quick |
-| Keep a value with it | A pair keeps the value next to its key | Store a price and get it back |
+| Store a key in its bucket | The hash picks the bucket | Store a key |
+| Two keys in one bucket | A bucket holds a small list | Keep both keys |
+| Look up a key | Open one bucket, not the table | Find a key, and explain why it's quick |
+| Store a value with every key | A pair keeps the value next to its key | Store a price and get it back |
 | Room to grow (next) | A full table gets slow, so it doubles and moves everything | Say when one insert is slow |
-| Checkpoint: your own Map | | Swap a value, count the keys, and explain a terrible hash |
+| Checkpoint: build your own Map | | Swap a value, count the keys, and explain a terrible hash |
 
 ### Algorithms and Big O
 
@@ -581,38 +581,38 @@ The lesson on `Map` moved up. Use one first, then open it and see how it works.
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | Count the steps | Steps matter, seconds don't | Count what a loop does, also when nothing is found |
-| A loop in a loop | Inside multiplies, one after the other adds | Say how many rounds a report takes |
+| Nested loops | Inside multiplies, one after the other adds | Say how many rounds a report takes |
 | Twice the data | Ask what happens when it doubles | Tell steady, growing and exploding apart |
-| Loops you don't see | `includes` is a walk too | Spot a loop in a loop with one `for` in it |
-| Remember what you saw | Trade memory for steps, with a `Set` | Find a duplicate in one pass |
-| Repeat until | `while` goes on until something is true | Halve a number until it's 1 |
-| Cut it in half | Binary search needs a sorted list | Find the release that broke an app in 10 tries |
+| Hidden loops | `includes` is a walk too | Spot a loop in a loop with one `for` in it |
+| Find things fast with a Set | Trade memory for steps, with a `Set` | Find a duplicate in one pass |
+| Repeat with while | `while` goes on until something is true | Halve a number until it's 1 |
+| Search with binary search | Binary search needs a sorted list | Find the release that broke an app in 10 tries |
 | Big O | Names for growth. Keep the part that grows, drop the rest | Name the cost of a loop in a loop |
-| Fast enough | The simple way is often the right one | Say what not to speed up |
+| When simple code is fast enough | The simple way is often the right one | Say what not to speed up |
 | Checkpoint: the guest list | | Make a slow gate quick, and defend it |
 
 What writing it showed, all the agent's picks:
 
 - The names come eighth, not third. By then the learner has felt, counted and fixed all four kinds of growth, so O(n²) is only a short name for something they know.
-- A loop in a loop and hidden loops became their own lessons. Someone who only knows JavaScript Basic hasn't seen `includes`, and it's how most slow code really looks.
-- Fast enough is new, because "the clever one is always right" is the wrong idea people leave an algorithms course with.
+- Nested loops and hidden loops became their own lessons. Someone who only knows JavaScript Basic hasn't seen `includes`, and it's how most slow code really looks.
+- When simple code is fast enough is new, because "the clever one is always right" is the wrong idea people leave an algorithms course with.
 - Binary search is for finding a place in something sorted. For one yes or no, a `Set` is quicker, and the lesson says so.
-- The slow examples have to be really slow. One walk past 100,000 names takes less than a millisecond, so nobody waits for that. A loop in a loop, on every key or every scan, is what people feel.
+- The slow examples have to be really slow. One walk past 100,000 names takes less than a millisecond, so nobody waits for that. Nested loops, on every key or every scan, is what people feel.
 - It stays with four names. O(n log n) comes with sorting, in Intermediate.
 
 **Intermediate, live.** After this you can solve a problem by picking the right shape for the data.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Last in, first out | A stack remembers where you were | Build undo, and check that brackets match |
-| First in, first out | A queue is fair, and nobody has to move | Serve orders in turn |
-| Find it by its name | A `Map` leads from a name to anything | Count, group, and put two lists together |
-| A function that calls itself | Recursion needs an end | Count comments in comments |
+| Stacks | A stack remembers where you were | Build undo, and check that brackets match |
+| Queues | A queue is fair, and nobody has to move | Serve orders in turn |
+| Look things up with a Map | A `Map` leads from a name to anything | Count, group, and put two lists together |
+| Recursion | Recursion needs an end | Count comments in comments |
 | Merge two sorted lists | Only the two in front can be next | Show two feeds as one |
-| What sorting costs | Rounds of merging: O(n log n) | Sort with a compare function, and know when not to sort |
+| The cost of sorting | Rounds of merging: O(n log n) | Sort with a compare function, and know when not to sort |
 | Trees | Everything has one parent | Find the way to a folder |
 | Graphs | Things connect any way they like, so remember where you've been | Find everyone you can reach |
-| Ring by ring | A queue finds the way with the fewest steps | Find the shortest path by steps |
+| Breadth-first search | A queue finds the way with the fewest steps | Find the shortest path by steps |
 | Checkpoint: the museum map | | Go from a list of doors to the way to the cafe |
 
 What writing it showed, all the agent's picks:
@@ -627,14 +627,14 @@ What writing it showed, all the agent's picks:
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Move the window | Keep a total up to date: one in, one out | Limit an API to 3 requests a minute |
-| Slow once, quick mostly | Spread one big cost over many small ones (amortized) | Say why `push` is cheap, and find a copy in a loop |
-| The next one, always | A heap keeps the smallest on top | Show the best scores live |
-| Roads with lengths | Always go on from the nearest (Dijkstra) | Find the shortest way, and say when a heap helps |
-| What comes first | Start with what waits for nothing (topological sort) | Order tasks, and notice a circle |
-| Don't solve it twice | Write down small answers (memoization) | Price a bike whose parts share a screw |
-| Build it up from small | A table from small to big, when greedy goes wrong | Pay with the fewest coins |
-| Good enough | Some problems have no way that stays quick | Improve a route, and say how much is left to win |
+| Sliding window | Keep a total up to date: one in, one out | Limit an API to 3 requests a minute |
+| Amortized cost | Spread one big cost over many small ones (amortized) | Say why `push` is cheap, and find a copy in a loop |
+| Heaps | A heap keeps the smallest on top | Show the best scores live |
+| Dijkstra's algorithm | Always go on from the nearest (Dijkstra) | Find the shortest way, and say when a heap helps |
+| Topological sort | Start with what waits for nothing (topological sort) | Order tasks, and notice a circle |
+| Memoization | Write down small answers (memoization) | Price a bike whose parts share a screw |
+| Dynamic programming with a table | A table from small to big, when greedy goes wrong | Pay with the fewest coins |
+| When the best answer takes too long | Some problems have no way that stays quick | Improve a route, and say how much is left to win |
 | Checkpoint: the delivery route | | Build a courier's planner and defend it |
 
 What writing it showed, all the agent's picks:
@@ -653,18 +653,18 @@ In JavaScript, with nothing but a function that takes a `Request` and gives back
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A request in, a response out | A server is a function that only knows what's in the request | Answer with text, and with JSON that says it's JSON |
-| Which door | Method and path pick the code (a route), and a GET never saves | Handle a list, one item and a wrong address |
-| Never trust the body | The form isn't the only way in | Send back a 400 that helps, and take only the fields a visitor may decide |
-| Say what went wrong | Errors have a number and one form, and what broke goes in the log | Give the visitor a number, and your team the story |
-| Whose is it | Logged in isn't enough, check the owner | Refuse someone else's order, also on a DELETE |
-| A page at a time | A list needs a limit and a way to go on | Cap the limit, and hand out the next page without showing anything twice |
-| Checkpoint: the chores list | | Write the server for an app that waits, and survive five strange requests |
+| Answer a request with a response | A server is a function that only knows what's in the request | Answer with text, and with JSON that says it's JSON |
+| Choose an answer with routes | Method and path pick the code (a route), and a GET never saves | Handle a list, one item and a wrong address |
+| Check the body of a request | The form isn't the only way in | Send back a 400 that helps, and take only the fields a visitor may decide |
+| Answer with a clear error | Errors have a number and one form, and what broke goes in the log | Give the visitor a number, and your team the story |
+| Check who owns something | Logged in isn't enough, check the owner | Refuse someone else's order, also on a DELETE |
+| Send a long list in pages | A list needs a limit and a way to go on | Cap the limit, and hand out the next page without showing anything twice |
+| Checkpoint: the server for a chores app | | Write the server for an app that waits, and survive five strange requests |
 
 What writing it showed, all the agent's picks:
 
 - A step sends real requests to the learner's `handle` and prints what came back, like `POST /chores: 400`. So any way to write it passes. `$web.call` in `web-lite.ts` does that, see the README.
-- The order saved twice is in Which door, as a link that saves. What a retry needs is in How the web works Intermediate and isn't repeated.
+- The order saved twice is in Choose an answer with routes, as a link that saves. What a retry needs is in How the web works Intermediate and isn't repeated.
 - Who's logged in comes from a given `whoIs(request)`. How a login works is in the auth paths, and this one is about what to ask after it. Web attacks picks it up from the other side: finding the check that's missing.
 - 403 and 404 both pass for someone else's thing, because the standard allows both. For a wrong method on a path that exists, 404 and 405 both pass in the checkpoint.
 - `null` is valid JSON, and a check that only catches broken JSON lets it through. It's in the lesson and in the checkpoint.
@@ -683,15 +683,15 @@ One bookshop for the whole path, with books, customers and orders, so tables onl
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | Rows and columns | A table is a list of things of one kind | Read a table and pick its columns |
-| Pick the rows | `WHERE` keeps the rows a condition is true for | Find what fits a voucher of exactly 12 |
-| Two conditions | `AND` goes before `OR`, and "and" in a question is often an `OR` | Put brackets where they belong |
-| Nothing isn't zero | `NULL` means unknown | Find the rows that `=` and `<>` miss |
-| Sort and cut | A table has no order until you ask for one | Get the newest three, ties included |
-| One row per group | A pile of rows becomes one row | Count and add up per customer |
-| Pick the groups | `WHERE` looks at rows, `HAVING` at groups | Say where a condition goes |
-| Two tables | A join puts matching rows side by side | Total sales per city |
-| A join makes rows | One match, one row | Count people and not matches |
-| Change one row | `UPDATE` without `WHERE` changes everything | Change and remove exactly what you mean |
+| Choose rows with WHERE | `WHERE` keeps the rows a condition is true for | Find what fits a voucher of exactly 12 |
+| Combine conditions with AND and OR | `AND` goes before `OR`, and "and" in a question is often an `OR` | Put brackets where they belong |
+| NULL means a value is missing | `NULL` means unknown | Find the rows that `=` and `<>` miss |
+| Sort rows and keep the first few | A table has no order until you ask for one | Get the newest three, ties included |
+| Count and add up rows | A pile of rows becomes one row | Count and add up per customer |
+| Choose groups with HAVING | `WHERE` looks at rows, `HAVING` at groups | Say where a condition goes |
+| Combine two tables with JOIN | A join puts matching rows side by side | Total sales per city |
+| Count correctly after a join | One match, one row | Count people and not matches |
+| Change and delete rows | `UPDATE` without `WHERE` changes everything | Change and remove exactly what you mean |
 | Checkpoint: Monday at the bookshop | | Answer four questions the owner asks, and say why 7 customers is wrong |
 
 That's three more than planned (the agent's pick). `AND` with `OR`, `HAVING`, and rows that show up twice after a join are each a mistake people keep making for years. `INSERT` moved to Intermediate, next to `CREATE TABLE`, because this level is about asking.
@@ -700,36 +700,36 @@ That's three more than planned (the agent's pick). `AND` with `OR`, `HAVING`, an
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Say it once | One fact lives in one place | Split a table that repeats itself |
-| Make the table | `CREATE TABLE` says what may be in it | Choose types and rules, and add a row |
-| Rows that must exist | A foreign key refuses an order for nobody | Decide what a delete takes along |
-| Only once | `UNIQUE` lets the database refuse a second one | Stop two people taking one name |
-| A table in between | When both sides can have many, the pair gets a table | Connect books and genres |
-| Copy it on purpose | The price now and the price then are two facts | Say when a copy is right, and what it costs |
-| Keep the ones without | `LEFT JOIN` keeps rows with no match | Find customers who never ordered |
-| Find it faster | An index is a sorted copy | Pick the column, and say what it costs |
-| All or nothing | A transaction can't stop halfway | Move credit without losing any |
-| Never glue text in | A placeholder keeps input out of the query | Fix an SQL injection |
-| Checkpoint: the ticket sale | | Design tables that can't sell a seat twice |
+| Store every fact once | One fact lives in one place | Split a table that repeats itself |
+| Create a table with rules | `CREATE TABLE` says what may be in it | Choose types and rules, and add a row |
+| Point at rows that exist | A foreign key refuses an order for nobody | Decide what a delete takes along |
+| Allow a value only once | `UNIQUE` lets the database refuse a second one | Stop two people taking one name |
+| Connect two tables with a third one | When both sides can have many, the pair gets a table | Connect books and genres |
+| Store the price that was paid | The price now and the price then are two facts | Say when a copy is right, and what it costs |
+| Keep rows without a match | `LEFT JOIN` keeps rows with no match | Find customers who never ordered |
+| Find rows faster with an index | An index is a sorted copy | Pick the column, and say what it costs |
+| Make all changes or none | A transaction can't stop halfway | Move credit without losing any |
+| Keep typed text out of your SQL | A placeholder keeps input out of the query | Fix an SQL injection |
+| Checkpoint: tickets for a small theater | | Design tables that can't sell a seat twice |
 
-Two more than planned (the agent's pick). Many to many is where most first designs go wrong, and "Copy it on purpose" is there because splitting everything is as wrong as splitting nothing.
+Two more than planned (the agent's pick). Many to many is where most first designs go wrong, and "Store the price that was paid" is there because splitting everything is as wrong as splitting nothing.
 
 **Advanced, live.** After this you can find out why a query is slow, and what two users do to each other.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Read the plan | `EXPLAIN` says scan or search | Rewrite a query so it can use its index |
-| Two columns, one index | The first column decides what an index is good for | Order one for a real query, and drop one that's too many |
-| The next page | `OFFSET` reads everything it skips | Page by where you were, also when values repeat |
-| Ask once | A hundred quick queries are slow, and one join can count twice | Replace a loop, and get both sums right with `WITH` |
-| Keep the detail | Window functions total without grouping | Rank inside a group, and keep a running total |
-| At the same time | Read, think, write back, and a change is gone | Put the check in the `UPDATE`, or use a version |
-| What others see | Isolation decides how alone you are | Say when Read Committed isn't enough, and what more costs |
-| Wait your turn | A changed row is locked until `COMMIT` | Keep a transaction short and avoid a deadlock |
-| Change it while it runs | A migration has to work with the old code too | Rename a column in safe steps |
-| Checkpoint: the slow report | | Take a report from a scan to a search, and stop two people taking one parcel |
+| See how the database runs a query | `EXPLAIN` says scan or search | Rewrite a query so it can use its index |
+| Make one index on two columns | The first column decides what an index is good for | Order one for a real query, and drop one that's too many |
+| Get the next page quickly | `OFFSET` reads everything it skips | Page by where you were, also when values repeat |
+| Use one query in place of a hundred | A hundred quick queries are slow, and one join can count twice | Replace a loop, and get both sums right with `WITH` |
+| Add a number next to every row | Window functions total without grouping | Rank inside a group, and keep a running total |
+| Two changes at the same moment | Read, think, write back, and a change is gone | Put the check in the `UPDATE`, or use a version |
+| What you see of other people's changes | Isolation decides how alone you are | Say when Read Committed isn't enough, and what more costs |
+| Wait for a locked row | A changed row is locked until `COMMIT` | Keep a transaction short and avoid a deadlock |
+| Change a table while the app runs | A migration has to work with the old code too | Rename a column in safe steps |
+| Checkpoint: the slow morning report | | Take a report from a scan to a search, and stop two people taking one parcel |
 
-Four more than planned (the agent's pick). Paging and asking once are the two things that make most real pages slow, and no plan shows them. "At the same time" was one lesson and is three now: a lost update, isolation and locks are three ideas. The first five and the checkpoint run on 10,000 orders and real plans. What needs two people at once is a drawing or a timeline, and says so, because one SQLite in one tab has nobody next to it.
+Four more than planned (the agent's pick). Paging and asking once are the two things that make most real pages slow, and no plan shows them. "Two changes at the same moment" was one lesson and is three now: a lost update, isolation and locks are three ideas. The first five and the checkpoint run on 10,000 orders and real plans. What needs two people at once is a drawing or a timeline, and says so, because one SQLite in one tab has nobody next to it.
 
 ### Git (new)
 
@@ -737,16 +737,16 @@ Four more than planned (the agent's pick). Paging and asking once are the two th
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Save points | A commit is a copy of the whole project, not a list of changes | Make one, also on your own computer |
-| Choose what goes in | The staging area is a tray, and a commit saves the tray | Commit one of two changes |
-| What changed | `status`, `diff` and `log` only look | Find out where you are, and read a minus |
-| Take it back | `restore` brings back the last save, and what was never saved is gone | Undo a change, also when it's staged |
-| Get an old version back | Every commit still has every file | Take one file out of last week |
-| Keep secrets out | Deleting a file doesn't take it out of the history | Say why a leaked key has to be replaced, and keep the next one out |
-| A line of its own | A branch is a name on a commit | Try something without breaking main |
-| Bring it back | A merge changes the branch you're on | Merge a branch and remove its name |
-| Both changed it | A conflict asks you to decide | Solve one, or get out of it |
-| Checkpoint: the two features | | Ship one branch while the other waits |
+| Save your work with commits | A commit is a copy of the whole project, not a list of changes | Make one, also on your own computer |
+| Choose what goes in a commit | The staging area is a tray, and a commit saves the tray | Commit one of two changes |
+| See what changed | `status`, `diff` and `log` only look | Find out where you are, and read a minus |
+| Undo changes you haven't committed | `restore` brings back the last save, and what was never saved is gone | Undo a change, also when it's staged |
+| Get an old version of a file back | Every commit still has every file | Take one file out of last week |
+| Keep secrets out of your commits | Deleting a file doesn't take it out of the history | Say why a leaked key has to be replaced, and keep the next one out |
+| Work on a branch | A branch is a name on a commit | Try something without breaking main |
+| Merge a branch | A merge changes the branch you're on | Merge a branch and remove its name |
+| Solve a merge conflict | A conflict asks you to decide | Solve one, or get out of it |
+| Checkpoint: put the summer drinks on the site | | Ship one branch while the other waits |
 
 What writing it showed, all the agent's picks:
 
@@ -761,15 +761,15 @@ What writing it showed, all the agent's picks:
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Another copy | The server only knows what you push, and you only what you fetch | Look at what's new before you take it in |
-| Look, then join | A pull is a fetch and a merge | Get your commit on the server when somebody was first |
-| Ask before you join | A pull request shows a branch, the way it is on the server now | Push a branch, change it after a review, and clean up |
-| Undo for everybody | `revert` adds the opposite, `reset` takes a step back | Pick the one that others can pull |
-| Fix the last one | An amended commit is a new commit in the same place | Add a forgotten file, and move a commit to its own branch |
-| Move your line | A rebase copies commits onto a new start | Say why you never rebase what others have |
-| Don't push over others | A force push throws away what's on the server | Use `--force-with-lease` on your own branch only, and put back what somebody pushed over |
-| Commits are hard to lose | The reflog remembers where you were, but only what was committed | Bring back a deleted branch |
-| Checkpoint: the bad release | | Undo a release without breaking a teammate |
+| Work with the copy on the server | The server only knows what you push, and you only what you fetch | Look at what's new before you take it in |
+| Get and merge with git pull | A pull is a fetch and a merge | Get your commit on the server when somebody was first |
+| Let others read your work before the merge | A pull request shows a branch, the way it is on the server now | Push a branch, change it after a review, and clean up |
+| Undo a commit with revert or reset | `revert` adds the opposite, `reset` takes a step back | Pick the one that others can pull |
+| Replace your last commit | An amended commit is a new commit in the same place | Add a forgotten file, and move a commit to its own branch |
+| Move your commits with a rebase | A rebase copies commits onto a new start | Say why you never rebase what others have |
+| Push without removing the work of others | A force push throws away what's on the server | Use `--force-with-lease` on your own branch only, and put back what somebody pushed over |
+| Find lost commits with the reflog | The reflog remembers where you were, but only what was committed | Bring back a deleted branch |
+| Checkpoint: undo the wrong prices | | Undo a release without breaking a teammate |
 
 What writing it showed, all the agent's picks:
 
@@ -784,13 +784,13 @@ What writing it showed, all the agent's picks:
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Code that checks code | A test says what should happen | Write one, and name it after what should be true |
-| See it fail first | A test that can't fail proves nothing | Spot a useless test, and choose numbers that show the mistake |
-| Compare what's inside | Two lists that look alike aren't the same list | Pick `toBe` or `toEqual`, and check that nothing else changed |
-| Test what goes wrong | Code that should stop is easy to break without noticing | Test an error, and see why an `expect` in a `catch` may never run |
-| Look at the edges | Mistakes live at nothing, one and the limit | Pick the values that find them |
-| Every line ran | Coverage counts what ran, not what was checked | Read a coverage report without believing it |
-| Test what it does | Not how it's built | Keep a test that survives a rewrite |
+| Write your first test | A test says what should happen | Write one, and name it after what should be true |
+| Make sure your test can fail | A test that can't fail proves nothing | Spot a useless test, and choose numbers that show the mistake |
+| Compare arrays and objects | Two lists that look alike aren't the same list | Pick `toBe` or `toEqual`, and check that nothing else changed |
+| Test that code stops with an error | Code that should stop is easy to break without noticing | Test an error, and see why an `expect` in a `catch` may never run |
+| Test the values at the edge | Mistakes live at nothing, one and the limit | Pick the values that find them |
+| What code coverage tells you | Coverage counts what ran, not what was checked | Read a coverage report without believing it |
+| Test what the code does, not how | Not how it's built | Keep a test that survives a rewrite |
 | Checkpoint: the discount bug | | Catch a bug with a red test, fix it and keep it out |
 
 What writing it showed, all the agent's picks:
@@ -805,15 +805,15 @@ What writing it showed, all the agent's picks:
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Wait before you check | A test that doesn't wait misses what goes wrong | Test a promise, also one that has to fail |
-| Pass it in | Code you can choose the postman for can be tested | Test code that sends an email |
-| Ask the stand-in | `vi.fn()` writes down its calls | Check what was sent, and leave alone how |
-| Order a storm | A stand-in can fail on purpose | Test the day the server is down |
-| Turn the clock | A clock the test turns | Test "over after 30 minutes" at once |
-| Nobody turns the clock | A turned clock and a promise wait for each other | Test timers, and a server that never answers |
-| Where the parts meet | A stand-in only knows what you told it | Decide where a test belongs |
-| Sometimes red | A flaky test leans on something it didn't choose | Find the shared state |
-| Checkpoint: the booking service | | Test it without a server, a clock or luck |
+| Test code that gives a promise | A test that doesn't wait misses what goes wrong | Test a promise, also one that has to fail |
+| Use a stand-in for the real thing | Code you can choose the postman for can be tested | Test code that sends an email |
+| Check calls with vi.fn | `vi.fn()` writes down its calls | Check what was sent, and leave alone how |
+| Make a mock fail on purpose | A stand-in can fail on purpose | Test the day the server is down |
+| Test code that uses the time | A clock the test turns | Test "over after 30 minutes" at once |
+| Test timers without waiting | A turned clock and a promise wait for each other | Test timers, and a server that never answers |
+| Test the real parts together | A stand-in only knows what you told it | Decide where a test belongs |
+| Tests that only fail sometimes | A flaky test leans on something it didn't choose | Find the shared state |
+| Checkpoint: the bike rental | | Test it without a server, a clock or luck |
 
 What writing it showed, all the agent's picks:
 
@@ -831,21 +831,21 @@ One app through the whole path: Loket, which sells the tickets of a night fair a
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Who keeps what | A phone, a server and a database, and what each one remembers | Say what's gone when a server restarts |
-| How many a second | Only the busiest moment counts | Go from people a day to requests a second |
-| How much it keeps | What people save stays, and photos are big | Work out a year of storage, and say where it goes |
-| When the line grows | A little over what fits is a line that never ends | Say how long people wait, and leave room |
-| The slowest part | More servers don't help when they all wait for one thing | Find the bottleneck |
-| Start small | Every part is one more that can break | Say when one server and one database is right |
-| Remember the answer | A cache is quick and can be out of date | Pick what may be old, and for how long |
-| What breaks first | Take every part away once | Name the single points of failure |
-| A copy you've tried | A second database copies mistakes too | Test a backup, and say what's still lost |
+| Phone, server and database | A phone, a server and a database, and what each one remembers | Say what's gone when a server restarts |
+| Requests per second | Only the busiest moment counts | Go from people a day to requests a second |
+| Estimate the storage | What people save stays, and photos are big | Work out a year of storage, and say where it goes |
+| More requests than a server can do | A little over what fits is a line that never ends | Say how long people wait, and leave room |
+| The bottleneck | More servers don't help when they all wait for one thing | Find the bottleneck |
+| Start with a simple design | Every part is one more that can break | Say when one server and one database is right |
+| Caching | A cache is quick and can be out of date | Pick what may be old, and for how long |
+| Single points of failure | Take every part away once | Name the single points of failure |
+| Backups you've tested | A second database copies mistakes too | Test a backup, and say what's still lost |
 | Checkpoint: the photo wall | | Design it, put it under load and defend it |
 
 What writing it showed, all the agent's picks:
 
 - The plan had four lessons and now there are nine. "Do the numbers" was three ideas: how many, how much, and what happens when it doesn't fit. The bottleneck has its own lesson, because "add servers" is the most common wrong answer.
-- "Start small" is new. Without it a path about system design teaches that more is better. Every design step also has a limit on the number of parts, and turning everything up never passes.
+- "Start with a simple design" is new. Without it a path about system design teaches that more is better. Every design step also has a limit on the number of parts, and turning everything up never passes.
 - Backups are in Basic. A second database looks like one, so the two are taught next to each other.
 - A step where you change a design and put a crowd on it does what `js` steps couldn't: try ten designs in a minute and see why each one fails. How it works is in the README under Designs under load.
 - The numbers of the fair (100 requests a server, 400 questions a database) are made up and say so. Real ones differ by a hundred times.
@@ -857,15 +857,15 @@ Sources: Martin Fowler on [the microservice premium](https://martinfowler.com/bl
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Servers that forget | Many of the same only work when none of them remembers you | Move logins and carts out |
-| When one goes quiet | A balancer has to notice, and the others need room | Say how many servers you need when one dies |
-| Do it later | A queue takes the wait away, not the work | Decide what may be late, and see a queue that never gets empty |
-| Twice is normal | Messages come again | Make a job safe to run twice |
-| The last seat | Between looking and writing there's a gap | Check and write in one step |
-| Slow them down | Saying no to a few keeps it working for the rest | Write a token bucket |
-| Copies of the data | A copy can be a moment behind | Say who has to read from the main one |
-| When the copy is gone | A cache you can't do without can take everything down | Let one ask for all |
-| Checkpoint: the ticket sale | | Survive ten o'clock, and explain a no to the band |
+| Stateless servers | Many of the same only work when none of them remembers you | Move logins and carts out |
+| Health checks | A balancer has to notice, and the others need room | Say how many servers you need when one dies |
+| Queues and workers | A queue takes the wait away, not the work | Decide what may be late, and see a queue that never gets empty |
+| Jobs that can run twice | Messages come again | Make a job safe to run twice |
+| Race conditions | Between looking and writing there's a gap | Check and write in one step |
+| Rate limits | Saying no to a few keeps it working for the rest | Write a token bucket |
+| Read replicas | A copy can be a moment behind | Say who has to read from the main one |
+| Cache stampedes | A cache you can't do without can take everything down | Let one ask for all |
+| Checkpoint: the big ticket sale | | Survive ten o'clock, and explain a no to the band |
 
 What writing it showed, all the agent's picks:
 
@@ -882,15 +882,15 @@ Sources: AWS on [at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQu
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Split the data | The key you split by decides what gets hard | Pick a key, and say which questions go to every database |
-| Move as little as you can | Consistent hashing moves few keys | Add a database, and say who gets what another one leaves behind |
-| When the network splits | Go on or stay right | Choose per feature, and find the way in between |
-| How many must agree | Every copy you wait for makes it safer and slower | Say what a quorum gives you, and what it doesn't |
-| Try again, gently | Retries can finish off a sick server | Get a system out of an overload that keeps itself going |
-| The slowest of many | One in a hundred is rare until you ask a hundred | Read p95, and say when to ask twice |
-| One app or many | You swap waiting for people for problems between machines | Say if cutting solves this problem |
-| Half done in two places | No transaction covers two services | Give every step a way back, and send a message for sure |
-| Checkpoint: the outage | | Explain 47 minutes, and change the design |
+| Sharding | The key you split by decides what gets hard | Pick a key, and say which questions go to every database |
+| Consistent hashing | Consistent hashing moves few keys | Add a database, and say who gets what another one leaves behind |
+| Network partitions | Go on or stay right | Choose per feature, and find the way in between |
+| Quorums | Every copy you wait for makes it safer and slower | Say what a quorum gives you, and what it doesn't |
+| Retries and circuit breakers | Retries can finish off a sick server | Get a system out of an overload that keeps itself going |
+| Tail latency | One in a hundred is rare until you ask a hundred | Read p95, and say when to ask twice |
+| Microservices or one app | You swap waiting for people for problems between machines | Say if cutting solves this problem |
+| Sagas | No transaction covers two services | Give every step a way back, and send a message for sure |
+| Checkpoint: the outage on Saturday | | Explain 47 minutes, and change the design |
 
 What writing it showed, all the agent's picks:
 
@@ -909,14 +909,14 @@ Sources: DeCandia and others, [Dynamo](https://www.allthingsdistributed.com/file
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Works on my machine | A container brings along what the app needs | Say what belongs in an image, and what's gone when a container goes |
-| The recipe | A Dockerfile says how to make the image, line by line | Write one for a small site |
-| Layers | What changes often goes at the end | Keep a typo from installing everything again |
-| Settings and secrets | The image is the same everywhere, the settings aren't | Keep a key out of an image, and out of its layers |
-| The line to live | Check, make, ship, and stop at the first problem | Read the last line of a red deploy and say where it stopped |
-| Swap without a gap | The new version starts before the old one stops | Say what a health check does, and which database change breaks the swap |
-| The way back | First get the site up again, then find out why | Go back, and know what doesn't come back |
-| Checkpoint: the failed deploy | | Repair the files, replace a leaked key and plan the way back |
+| Pack an app with everything it needs | A container brings along what the app needs | Say what belongs in an image, and what's gone when a container goes |
+| Write a Dockerfile | A Dockerfile says how to make the image, line by line | Write one for a small site |
+| Make images faster with layers | What changes often goes at the end | Keep a typo from installing everything again |
+| Keep settings and secrets out of the image | The image is the same everywhere, the settings aren't | Keep a key out of an image, and out of its layers |
+| From a merge to the live site | Check, make, ship, and stop at the first problem | Read the last line of a red deploy and say where it stopped |
+| Replace a version while the site stays up | The new version starts before the old one stops | Say what a health check does, and which database change breaks the swap |
+| Go back to the version that worked | First get the site up again, then find out why | Go back, and know what doesn't come back |
+| Checkpoint: repair a failed deploy | | Repair the files, replace a leaked key and plan the way back |
 
 What writing it showed, all the agent's picks:
 
@@ -935,65 +935,65 @@ Sources: Docker's docs on [what a container is](https://docs.docker.com/get-star
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Hello, Go | A program starts in `main` | Print two values |
+| Your first Go program | A program starts in `main` | Print two values |
 | Variables | `:=` makes, `=` changes | Declare what a line needs |
-| Loops | `range` gives the position and the value | Add up a list |
-| Decisions | Only a real true or false decides | Sort a score into a word |
-| One out of many | A `switch` stops by itself | Price what drives into a garage |
-| A loop without a count | `for` goes on until it's enough | Fill a bus without going over |
-| Two kinds of numbers | A whole number has no room for a half | Work out a real average |
-| Fill in the blanks | `Printf` prints, `Sprintf` hands you the text | Write a line of a receipt |
-| What goes in, what comes out | Say the types, and what comes out | Find the highest score |
-| Two answers at once | A result, and whether it worked | Turn what someone typed into a number |
+| Loops with for | `range` gives the position and the value | Add up a list |
+| Decisions with if | Only a real true or false decides | Sort a score into a word |
+| Choose with switch | A `switch` stops by itself | Price what drives into a garage |
+| Repeat until it's enough | `for` goes on until it's enough | Fill a bus without going over |
+| Whole numbers and decimals | A whole number has no room for a half | Work out a real average |
+| Format text with Printf | `Printf` prints, `Sprintf` hands you the text | Write a line of a receipt |
+| Functions | Say the types, and what comes out | Find the highest score |
+| Return two values | A result, and whether it worked | Turn what someone typed into a number |
 | Checkpoint: the step counter | | Turn a week of numbers into a report |
 
 **Intermediate, live.** After this you can model real data in Go, and say clearly what went wrong when it doesn't fit.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A window on a row | A slice is a frame on a row of values | Say when two slices share |
-| When the quay is full | `append` gives a new frame back | Take a name off a list without a trace |
-| Look it up by name | Ask with two results to know if it's there | Count votes |
-| Letters and bytes | `len` counts bytes, a rune is a letter | Cut a title without breaking an é |
-| Things that belong together | A struct is a value, so `=` copies it | Model a song, and change one in a map |
-| Where it lives | A pointer leads to the real one | Let a function change your struct |
-| What a thing can do | The thing in front of the dot goes in as a copy too | Give a type its own methods, or those of another |
-| Anything that fits | A type fits by what it can do, and nobody declares it | Write one function for many types |
-| Errors are values | Check it, and hand it back | Stop at the first bad price, and still close the door |
-| Say where it went wrong | `%w` adds words and keeps the error | Tell which item had the bad price |
-| What others may see | A capital letter opens a name to others | Hide a lock's code in a package |
+| Slices that share values | A slice is a frame on a row of values | Say when two slices share |
+| Add to a slice with append | `append` gives a new frame back | Take a name off a list without a trace |
+| Maps | Ask with two results to know if it's there | Count votes |
+| Letters, bytes and runes | `len` counts bytes, a rune is a letter | Cut a title without breaking an é |
+| Structs | A struct is a value, so `=` copies it | Model a song, and change one in a map |
+| Pointers | A pointer leads to the real one | Let a function change your struct |
+| Methods | The thing in front of the dot goes in as a copy too | Give a type its own methods, or those of another |
+| Interfaces | A type fits by what it can do, and nobody declares it | Write one function for many types |
+| Return errors | Check it, and hand it back | Stop at the first bad price, and still close the door |
+| Add context to an error | `%w` adds words and keeps the error | Tell which item had the bad price |
+| Split code into packages | A capital letter opens a name to others | Hide a lock's code in a package |
 | Checkpoint: the village bank | | Move money, or say exactly why not |
 
 **Advanced, live.** After this you can write Go that does many things at once, stops when it should, and proves it with tests.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| One function, any type | A function is a value, and a type can be a blank | Sort by anything, and filter a list of anything |
-| A nil that isn't nil | An interface with a nil pointer in it isn't nil | Repair a check that refuses everything |
-| More hands | Start it, and wait for it | Shrink ten photos in a second |
-| Two at one blackboard | A lock around reading and writing | Repair a till that loses money |
-| From hand to hand | Both sides of a channel have to be there | Ask every shop at once |
-| Nothing more is coming | The sender closes, and several can walk one channel | Never do more than two at a time |
-| Whoever comes first | A timeout is one more case | Take the fastest of two answers |
-| Stop, all of you | A context asks, and the code has to listen | Give slow work one second |
-| Let Go check it | A table of examples, also at the edge | Write tests that catch broken copies |
-| Answer the web | A handler gets a request and writes an answer | Count visitors who come at once |
-| Speak JSON | Only capitals go out, and what comes in needs a check | Add a book over the web |
+| Functions for any type | A function is a value, and a type can be a blank | Sort by anything, and filter a list of anything |
+| Different kinds of nil | An interface with a nil pointer in it isn't nil | Repair a check that refuses everything |
+| Goroutines | Start it, and wait for it | Shrink ten photos in a second |
+| Data races | A lock around reading and writing | Repair a till that loses money |
+| Channels | Both sides of a channel have to be there | Ask every shop at once |
+| Close a channel | The sender closes, and several can walk one channel | Never do more than two at a time |
+| Wait for several channels with select | A timeout is one more case | Take the fastest of two answers |
+| Stop work with context | A context asks, and the code has to listen | Give slow work one second |
+| Write tests in Go | A table of examples, also at the edge | Write tests that catch broken copies |
+| Answer requests with a handler | A handler gets a request and writes an answer | Count visitors who come at once |
+| Send and read JSON | Only capitals go out, and what comes in needs a check | Add a book over the web |
 | Checkpoint: the price watcher | | Ask every shop at once, and never wait too long |
 
 Not in it: shutting a server down without dropping anyone, errgroup, profiling and `testing/synctest`. The first belongs with Deploys. The browser has one thread, so a race doesn't show by itself. The steps about races look at whether the lock is held, and the text shows what a normal computer prints.
 
 ### How JWTs work
 
-**Basic, live.** After this you can read a token and say why it can't be faked. What a token is, Three parts, Read the payload, The seal, Checking a token, then Checkpoint: the festival gate. Next to write: The server picks the algorithm, because a token that says how it was sealed can lie (RFC 8725, section 3.1). One level is enough, because what comes next is in Auth.
+**Basic, live.** After this you can read a token and say why it can't be faked. What a token is, The three parts of a JWT, Read the payload, How the signature works, How a server checks a token, then Checkpoint: the scanner at the festival gate. Next to write: The server picks the algorithm, because a token that says how it was sealed can lie (RFC 8725, section 3.1). One level is enough, because what comes next is in Auth.
 
 ### How auth works
 
-**Basic, live.** After this you can tell who's asking and pick where a login lives. Who you are and what you may do, Session id or JWT, Where to keep a token, then Checkpoint: the library site.
+**Basic, live.** After this you can tell who's asking and pick where a login lives. Authentication and authorization, Session id or JWT, Where to keep a token, then Checkpoint: the login of a library.
 
-**Intermediate, live.** After this you can protect a login from bad scripts and other sites. How a token gets stolen, What HttpOnly stops, Three cookie flags, The cost of a cookie, then Checkpoint: the security review.
+**Intermediate, live.** After this you can protect a login from bad scripts and other sites. How a script steals a token, What HttpOnly stops, Three flags that protect a cookie, How another site can use your cookie, then Checkpoint: make a shop safe before it opens.
 
-**Advanced, live.** After this you can design a login and defend every choice. Short and long tokens, Logging out, Pick the storage, then Checkpoint: the bank's login. Pick the storage was going to be the checkpoint, but its cases never touch logging out.
+**Advanced, live.** After this you can design a login and defend every choice. Access tokens and refresh tokens, How to log someone out, Choose where to keep a login, then Checkpoint: the login of a bank. Choose where to keep a login was going to be the checkpoint, but its cases never touch logging out.
 
 ### Passwords (new)
 
@@ -1002,17 +1002,17 @@ Not in it: shutting a server down without dropping anyone, errgroup, profiling a
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | A plain hash isn't enough | The same password gives the same hash | Find everyone who shares a leaked password |
-| A salt for everyone | A random piece per person | Save and check a salted password, and say why the salt isn't a secret |
-| Slow on purpose | A guess has to cost something | Say why Argon2id and not SHA-256 |
-| What makes one strong | NIST asks for 15 characters when it's the only lock, 8 with a second one, a list of known bad ones, and no rules about symbols | Write a rule that helps people |
-| Forgot it | A reset link is a password for a short while | Refuse an old or used link, and say what else a reset has to do |
-| Too many tries | Slow down guessing without locking people out | Write the wait, and say what a limit never sees |
-| A second lock | Phone and site work out the same code from a secret and the time | Say what a code stops, and that a fake page can still pass it on |
+| Give everyone their own salt | A random piece per person | Save and check a salted password, and say why the salt isn't a secret |
+| Why password hashes are slow | A guess has to cost something | Say why Argon2id and not SHA-256 |
+| What makes a password strong | NIST asks for 15 characters when it's the only lock, 8 with a second one, a list of known bad ones, and no rules about symbols | Write a rule that helps people |
+| Reset a forgotten password | A reset link is a password for a short while | Refuse an old or used link, and say what else a reset has to do |
+| Limit wrong login tries | Slow down guessing without locking people out | Write the wait, and say what a limit never sees |
+| Add a code from your phone | Phone and site work out the same code from a secret and the time | Say what a code stops, and that a fake page can still pass it on |
 | Checkpoint: the choir's login | | Review a homemade login, fix what gets saved and the reset, and handle a leak |
 
 What writing it showed, all the agent's picks:
 
-- A second lock is new. Without it the path ends on a hole it never closes: a password from another site's leak is right on the first try. It also sets up Passkeys, because a code can still be typed on a fake page.
+- Add a code from your phone is new. Without it the path ends on a hole it never closes: a password from another site's leak is right on the first try. It also sets up Passkeys, because a code can still be typed on a fake page.
 - The hash in the code steps is `slowHash`, which gives back `hash of k3v9sunflower`. It says that it's a stand-in, and it shows what went in, which is the lesson. A small real hash would look like something to copy.
 - Speeds are measured on one core of a laptop and rounded: 10 million SHA-256 a second, and about 50 Argon2id at the smallest setting OWASP lists.
 - A wait that grows doesn't fully stop someone from keeping Ana out, so the text says a reset by mail always has to work.
@@ -1028,17 +1028,17 @@ Sources, checked on 2026-12-28: NIST SP 800-63B-4 (sections 3.1.1, 3.1.2, 3.2.2,
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Text that becomes an order | Glued in text can turn into code | Say where a visitor's text could become an order |
-| Into the database | The value goes next to the query, never in it | Write a query with blanks, also for a number |
-| Into the page | Escape for the place where the text ends up, when it's shown | Show a stranger's text and link, and say where escaping isn't enough |
-| Follow the text | A hole is on the way from who wrote it to where it does something | Find one that goes through your own database |
-| A button is no lock | The server asks at every request: may this person do this, with this one | Add the missing check, and find the function without one |
-| Checkpoint: the guest book | | Close three holes, and say which one goes first |
+| When text becomes an instruction | Glued in text can turn into code | Say where a visitor's text could become an order |
+| Stop SQL injection | The value goes next to the query, never in it | Write a query with blanks, also for a number |
+| Stop XSS in your pages | Escape for the place where the text ends up, when it's shown | Show a stranger's text and link, and say where escaping isn't enough |
+| Find a hole by following the text | A hole is on the way from who wrote it to where it does something | Find one that goes through your own database |
+| Check permission on the server | The server asks at every request: may this person do this, with this one | Add the missing check, and find the function without one |
+| Checkpoint: check a guest book before it opens | | Close three holes, and say which one goes first |
 
 What writing it showed, all the agent's picks:
 
 - It starts with Ma'ruf, whose name breaks the query by accident. Nobody attacks anything there, so it's clear that the gluing is the mistake and not the visitor.
-- Follow the text is new. The goal is to spot a hole, and that's a way of reading. Without it every hole had a label on it.
+- Find a hole by following the text is new. The goal is to spot a hole, and that's a way of reading. Without it every hole had a label on it.
 - SQL Intermediate has a lesson on placeholders too. This one explains the query from zero, for a track without SQL, and goes on to numbers and to a `DELETE`. How to sort by a column someone picks stays there, with one sentence here.
 - Auth teaches what a bad script does with a token, and how another site sends a form. That isn't repeated. Build an API writes an owner check in a server, and here it's about finding the one that's missing.
 - Owners are compared by id. Two people can have the same name, and people copy what they see.
@@ -1052,17 +1052,17 @@ Sources, checked on 2026-12-28: OWASP Top 10 2025 (A01 and A05), the OWASP cheat
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A list of allowed scripts | A policy tells the browser which scripts belong on the page | Write one for a small site, and say why it doesn't replace escaping |
-| A new word for every answer | A nonce lets your own inline script run, and nobody else's | Make one, try a policy without breaking anything, and say what it never stops |
-| Make the server fetch it | Your server can go where visitors can't (SSRF) | Allow only the sites you need, and check the number you connect to |
-| Only the keys it needs | A break-in is as bad as what the program may do | Decide what a program may do, and send only what the page shows |
-| Somebody else's code | A package runs with all your keys | Say when an update should wait, and what a lockfile and a hash in the tag stop |
-| Write it down | A log has to help you, and be worth nothing to a thief | Pick what goes in, and keep one event on one line |
-| Checkpoint: Monday morning | | Put a break-in in order, stop it, make the next one smaller, and say what the victims have to hear |
+| Decide which scripts may run | A policy tells the browser which scripts belong on the page | Write one for a small site, and say why it doesn't replace escaping |
+| Allow your own scripts with a nonce | A nonce lets your own inline script run, and nobody else's | Make one, try a policy without breaking anything, and say what it never stops |
+| Stop attackers from using your server | Your server can go where visitors can't (SSRF) | Allow only the sites you need, and check the number you connect to |
+| Give each program fewer rights | A break-in is as bad as what the program may do | Decide what a program may do, and send only what the page shows |
+| Use packages from other people safely | A package runs with all your keys | Say when an update should wait, and what a lockfile and a hash in the tag stop |
+| Write useful and safe logs | A log has to help you, and be worth nothing to a thief | Pick what goes in, and keep one event on one line |
+| Checkpoint: after an attack | | Put a break-in in order, stop it, make the next one smaller, and say what the victims have to hear |
 
 What writing it showed, all the agent's picks:
 
-- The policy became two lessons, because a list of sites and a nonce are two ideas. Only the keys it needs is new: it's what the goal of this level says, and it was missing.
+- The policy became two lessons, because a list of sites and a nonce are two ideas. Give each program fewer rights is new: it's what the goal of this level says, and it was missing.
 - A policy is judged by what a browser then runs, never by its text. The simulated one was compared with Chrome on 43 policies for scripts and 13 for forms, and they agree.
 - `script-src` alone lets a fake login form through, and learners believe the opposite. So the lesson says it, a card asks it, and the last header has `form-action` in it.
 - The nonce step reads the word from an earlier page and tries it in the next one, so one word for every page fails.
@@ -1081,18 +1081,18 @@ Sources, checked on 2026-12-28: CSP level 3, MDN on `form-action` and Subresourc
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Don't share the password | A key for one room opens less (OAuth) | Say what each side learns, and where to take the key back |
-| The round trip | A code comes back through the browser, then the servers trade it for a token | Say who carries what, and read what comes back |
-| Whose login is this | `state` ties the answer to the browser that asked | Refuse a login someone else started |
-| A stolen code | PKCE makes the code useless without its secret half | Check the pair, and say why a server needs it too |
-| Logging in isn't access | An ID token says who, and for which app (OpenID Connect) | Read one, and recognize someone by `iss` and `sub` |
-| Ask for less | Scopes | Choose the smallest one |
-| Checkpoint: the library's new button | | Find what's missing in a callback that works |
+| Give an app access without your password | A key for one room opens less (OAuth) | Say what each side learns, and where to take the key back |
+| How the shop gets a token | A code comes back through the browser, then the servers trade it for a token | Say who carries what, and read what comes back |
+| Check who started a login | `state` ties the answer to the browser that asked | Refuse a login someone else started |
+| Protect the code with PKCE | PKCE makes the code useless without its secret half | Check the pair, and say why a server needs it too |
+| Know who logged in with an ID token | An ID token says who, and for which app (OpenID Connect) | Read one, and recognize someone by `iss` and `sub` |
+| Ask only for the access you need | Scopes | Choose the smallest one |
+| Checkpoint: check a library's new login button | | Find what's missing in a callback that works |
 
 What writing it showed, all the agent's picks:
 
 - The valet key became a key for one room, because few people outside the US ever handed one over. The password is a big dark key, so the gold key is still the token, like in the auth scenes.
-- The addresses are shown in full twice: once with only the basics, and once in Logging in isn't access with `state`, the PKCE print and `openid` in them. Before that second time a learner knew the parts but not where they go.
+- The addresses are shown in full twice: once with only the basics, and once in Know who logged in with an ID token with `state`, the PKCE print and `openid` in them. Before that second time a learner knew the parts but not where they go.
 - `state` and PKCE overlap, and the text says so: PKCE also stops a login someone else started, if the other site supports it.
 - With SameSite=Strict the cookie is missing on the way back, but some browsers send it when nobody had to click at the other site. So the lesson says "logins break" and not "never works".
 - Wrong ideas it aims at: the button gives the site your password, the code is the token, a constant `state` is enough, a client secret makes PKCE pointless, an access token proves who someone is, the same email address is the same person.
@@ -1106,16 +1106,16 @@ Sources, checked on 2026-12-28: RFC 6749, RFC 6750 (section 3.1), RFC 7636, RFC 
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Two keys | One signs, the other checks | Say who has which, and why a finger never leaves the phone |
-| Sign this | A fresh number can't be used again | Check a signed answer |
-| Only for this site | The browser ties a key to an address | Say why a copy of the site gets nothing, and what still works for an attacker |
-| A new key to the door | Adding a passkey needs proof first | Add one safely, and tell the owner |
-| Lost phone | Synced keys, keys in one thing, and a way back in | Judge a way back in, and never lock someone out |
-| Checkpoint: the clinic's switch | | Check a login, fix a plan and move 8,000 people |
+| A passkey is a pair of keys | One signs, the other checks | Say who has which, and why a finger never leaves the phone |
+| Sign a new number at every login | A fresh number can't be used again | Check a signed answer |
+| A passkey works only on its own site | The browser ties a key to an address | Say why a copy of the site gets nothing, and what still works for an attacker |
+| Add a passkey to an account | Adding a passkey needs proof first | Add one safely, and tell the owner |
+| Get back in after losing a phone | Synced keys, keys in one thing, and a way back in | Judge a way back in, and never lock someone out |
+| Checkpoint: a clinic switches to passkeys | | Check a login, fix a plan and move 8,000 people |
 
 What writing it showed, all the agent's picks:
 
-- A new key to the door is new. Whoever adds a passkey has a login of their own, and a new password doesn't take it away. People who switch from passwords don't expect that.
+- Add a passkey to an account is new. Whoever adds a passkey has a login of their own, and a new password doesn't take it away. People who switch from passwords don't expect that.
 - The private key is a stamp and the public key a picture of its mark. That goes one step further than the seal in the JWT path, where the same stamp seals and checks.
 - Codes on paper are a way back in, not a way to log in: a fake page can ask for them too (NIST SP 800-63B-4, section 3.1.2). So someone without a phone gets a security key.
 - "Never leaves the phone" is wrong for most passkeys, because they're synced. The text says the site never gets it.
@@ -1144,14 +1144,14 @@ Which levels can be done in JavaScript too, the agent's picks:
 | --- | --- | --- |
 | Rules or examples | Learning is finding the rule from answers | Sort five problems into "write a rule" and "learn it" |
 | Features and labels | What you know, and what you want to know | Turn a house into numbers |
-| Draw a line | A model is a guess with a knob | Predict a price from a size |
-| How wrong | One number for all the mistakes (mean squared error) | Compare two lines |
-| Which way is down | Nudge the knob and see if the loss falls (the slope) | Take one step on the slope |
-| The step size | Too big jumps over, too small never arrives (gradient descent, learning rate) | Pick one that gets there |
-| Same scale | A knob for 150 square meters and one for 3 rooms need numbers of the same size | Scale a column, and watch it arrive |
-| Two knobs | The same step, for slope and start | Fit a line. Lib, with a note that `LinearRegression` solves it without steps |
-| Keep some back | Test on examples it never saw | Split the data, and beat always guessing the average |
-| Checkpoint: house prices | | Fit, test and explain a model |
+| A straight line as a model | A model is a guess with a knob | Predict a price from a size |
+| Measure how wrong a model is | One number for all the mistakes (mean squared error) | Compare two lines |
+| The slope of the loss | Nudge the knob and see if the loss falls (the slope) | Take one step on the slope |
+| The learning rate | Too big jumps over, too small never arrives (gradient descent, learning rate) | Pick one that gets there |
+| Scale the features | A knob for 150 square meters and one for 3 rooms need numbers of the same size | Scale a column, and watch it arrive |
+| A model with two knobs | The same step, for slope and start | Fit a line. Lib, with a note that `LinearRegression` solves it without steps |
+| Test a model on new houses | Test on examples it never saw | Split the data, and beat always guessing the average |
+| Checkpoint: a price tool for Sari | | Fit, test and explain a model |
 
 Tried while planning: on raw sizes from 50 to 200, two knobs either blow up or crawl for 10,000 steps. Scaled, they arrive within 1,000. So the scale lesson has to come before the second knob.
 
@@ -1177,24 +1177,24 @@ Intermediate can use: rows as lists, `loss`, `start` and `per_size`, the split, 
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Yes or no | Squeeze a score into a chance (logistic regression), and pay for being sure and wrong (log loss) | Train a small spam filter |
-| When 99% is bad | Rare things fool accuracy | Beat "always no" |
+| Guess yes or no | Squeeze a score into a chance (logistic regression), and pay for being sure and wrong (log loss) | Train a small spam filter |
+| When an accuracy of 99% is bad | Rare things fool accuracy | Beat "always no" |
 | Precision and recall | Two ways to be wrong | Pick one for a spam filter and one for a health check |
-| Where to cut | The threshold is your choice, not the model's | Send the bill for a cut, and find the cheapest |
-| Three piles | Choose with one set, judge with another (validation) | Say why the test set is opened once |
-| Closest neighbors | Similar things are near, once the scales match | Write a nearest neighbor with NumPy. Lib |
-| Twenty questions | A tree asks the best question first | Find that question. Lib |
-| Learned by heart | Overfitting: great on old data, bad on new | Read the two curves of a tree that grew too deep |
-| The answer leaked in | A feature from the future | Find the leak |
-| Checkpoint: who will leave | | Fix a model that's too good to be true |
+| Choose the threshold | The threshold is your choice, not the model's | Send the bill for a cut, and find the cheapest |
+| Three sets of data | Choose with one set, judge with another (validation) | Say why the test set is opened once |
+| Nearest neighbors | Similar things are near, once the scales match | Write a nearest neighbor with NumPy. Lib |
+| Decision trees | A tree asks the best question first | Find that question. Lib |
+| Overfitting | Overfitting: great on old data, bad on new | Read the two curves of a tree that grew too deep |
+| Data that gives the answer away | A feature from the future | Find the leak |
+| Checkpoint: find the members who will leave a gym | | Fix a model that's too good to be true |
 
 What writing it showed, all the agent's picks:
 
-- Three piles comes after Where to cut, not before it. A validation set only makes sense once there's something to choose, and the cut is the first thing the learner chooses. The depth of a tree and the k in the checkpoint use it again.
+- Three sets of data comes after Choose the threshold, not before it. A validation set only makes sense once there's something to choose, and the cut is the first thing the learner chooses. The depth of a tree and the k in the checkpoint use it again.
 - Its best step is 50 models that flip coins. The best one is right 85% of the time on 20 people and 46.5% on 200 others. Nobody has to be told what the test set is for after that.
 - Our own validation curve was a lucky draw at first: 60 people, and new ones did better than old ones. An engineer who reviewed it found out by drawing 20,000 more. It has 300 now, and depth 3 is wrong about 26% there and 26% on 40,000 fresh ones. Do that check for every curve.
 - Check numbers in a story too. "Precision 0.98, 12 people found" can't exist, because 12 of 13 is 0.92.
-- The formulas for the slopes of log loss are given, and the learner works them out with NumPy. Where they come from is for Advanced (Slopes multiply).
+- The formulas for the slopes of log loss are given, and the learner works them out with NumPy. Where they come from is for Advanced (The chain rule).
 - The tree in `tree.py` is 40 lines with Gini, and finds the same as scikit-learn on the lesson's people. The learner writes the first question and the finished tree, never `grow`.
 - In the checkpoint a cut at 0.1 is cheapest, because a lost member costs 12 needless calls. Calling everybody is the baseline there: 205 against 80.
 - The other wrong ideas each have their own step: 0.7 means yes, raising the cut always raises precision, one pure group is enough, 40 more columns can't hurt, and splitting photos instead of patients.
@@ -1203,37 +1203,37 @@ Forests and clustering (k-means) are cut from the first version. Both are worth 
 
 Advanced can use: `sigmoid`, log loss and its two slopes, `&` between checks, `chance(x, y)` with a border in the chart, two curves, the three sets, and `fit` and `predict` on a class. It needs, on top of that:
 
-- A chart where a hidden layer's border can bend, and three kinds of points for Many choices. Both are there: `side` and `sides`.
+- A chart where a hidden layer's border can bend, and three kinds of points for Choose between more than two answers. Both are there: `side` and `sides`.
 - A small picture made of numbers, for the digit in the checkpoint: 8 by 8 gray squares next to the code. It's there: `pictures`. scikit-learn's digits are that size (1,797 of them), and 500 fit in a file of 33 KB.
 - Training inside the 2 seconds a run gets. Measured on 2026-12-28: a network of 64, 16 and 10 on 300 digits, 20 epochs in batches of 20, takes 20 ms in the app's Python in Node on an M4, 60 ms on its slow cores, and reads 92% of 200 new digits. With all rows in every step it's 100 ms for the same. A phone that's 20 times slower still needs under half a second.
-- Data that changes over time, for The world moves, and two groups with other base rates, for Who it fails. Both made up with fixed dice, like here.
+- Data that changes over time, for Drift, and two groups with other base rates, for Compare the mistakes for each group. Both made up with fixed dice, like here.
 
 **Advanced, live, in Python only.** After this you can build a small neural network and say what each part does.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | A neuron | A weighted sum and a bend, with one `@` | Build AND, and see why 2,000 random neurons all fail at XOR |
-| Layers | Fold the problem first, then one cut is enough | Solve XOR, and say what a layer without a bend is worth |
-| Slopes multiply | A change passes through each step (chain rule) | Work out how a first step moves the last number |
-| Whose fault | Walk back from the mistake (backpropagation) | Follow one weight |
-| A whole layer at once | The same walk back, with tables and `.T` | Train a network that draws a closed border |
-| Many choices | Softmax turns scores into chances, and cross-entropy scores them | Pick between three. Lib |
-| A few at a time | Batches are noisy and quick | Read a loss curve |
-| The world moves | A model gets old (drift) | Pick two numbers to track, and when to act |
-| Who it fails | Old data keeps old unfairness (bias) | Compare the mistakes for two groups, and choose what's fair |
-| Checkpoint: read a digit | | Fix a small network that doesn't learn |
+| Hidden layers | Fold the problem first, then one cut is enough | Solve XOR, and say what a layer without a bend is worth |
+| The chain rule | A change passes through each step (chain rule) | Work out how a first step moves the last number |
+| Backpropagation | Walk back from the mistake (backpropagation) | Follow one weight |
+| Backpropagation with tables | The same walk back, with tables and `.T` | Train a network that draws a closed border |
+| Choose between more than two answers | Softmax turns scores into chances, and cross-entropy scores them | Pick between three. Lib |
+| Train in batches | Batches are noisy and quick | Read a loss curve |
+| Drift | A model gets old (drift) | Pick two numbers to track, and when to act |
+| Compare the mistakes for each group | Old data keeps old unfairness (bias) | Compare the mistakes for two groups, and choose what's fair |
+| Checkpoint: a digit reader | | Fix a small network that doesn't learn |
 
 What writing it showed, all the agent's picks:
 
-- Whose fault was too much for one lesson. It's single numbers now, and A whole layer at once does the same with tables.
+- Backpropagation was too much for one lesson. It's single numbers now, and Backpropagation with tables does the same with tables.
 - Every walk back is checked by nudging the knobs, the way Basic taught the slope. Two reviewers called that the best idea in the level, so keep it in every step where the learner writes a slope.
-- "Start" is the word for a bias of a neuron, because bias means something else in Who it fails.
+- "Start" is the word for a bias of a neuron, because bias means something else in Compare the mistakes for each group.
 - `@` has one rule, that the two numbers in the middle are the same, and it's in the text and not in a hint. The whole level rests on it.
-- Numbers from one training run can be luck. Network sizes in A whole layer at once are the middle of 20 random starts, and the text says that 4 neurons get stuck in about 1 of 8. In the checkpoint 9 of 13 eights are right, and the essay says that 13 is too few to be sure. The Machine learning Intermediate rule still holds: check every curve on more data.
+- Numbers from one training run can be luck. Network sizes in Backpropagation with tables are the middle of 20 random starts, and the text says that 4 neurons get stuck in about 1 of 8. In the checkpoint 9 of 13 eights are right, and the essay says that 13 is too few to be sure. The Machine learning Intermediate rule still holds: check every curve on more data.
 - The checkpoint's best step is a scanner that puts every digit one square to the right: from 92% to 44% right, and still 75% sure.
 - Training runs in batches of 20, and every run stays under 60 ms on a Mac, see Step types in the README.
 - The town, the loaves and the mushrooms are made up with fixed dice, and the text says so. The digits are real.
-- Who it fails uses two sides of a river, and the people in the drawing look the same. The group that pays back less had a flood, so nobody reads it as something about the people. The three numbers there (who gets a yes, what a yes is worth, how many good payers get a no) can't all be equal when one side pays back less often, because the first is the share that pays back, times what's found, divided by the second. A cut for each side uses the side in the decision, and the text says that this isn't allowed everywhere.
+- Compare the mistakes for each group uses two sides of a river, and the people in the drawing look the same. The group that pays back less had a flood, so nobody reads it as something about the people. The three numbers there (who gets a yes, what a yes is worth, how many good payers get a no) can't all be equal when one side pays back less often, because the first is the share that pays back, times what's found, divided by the second. A cut for each side uses the side in the decision, and the text says that this isn't allowed everywhere.
 
 Sources, checked on 2026-12-28:
 
@@ -1252,13 +1252,13 @@ How LLMs work Advanced can use: `@`, `.T`, `softmax` over rows, cross-entropy, a
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Pieces, not letters | It reads tokens, not letters | Say why it miscounts letters |
-| What comes next | It guesses the next token, again and again | Build a model from word pairs |
-| Spin the wheel | Temperature changes the odds, nothing else | Say what a low one fixes, and what it doesn't |
-| The desk | Context is all it can see right now | Say what it forgot, and why |
-| Sure and wrong | It writes what's likely, not what's true | Decide when to check |
-| Ask well | Say the job, the facts and the shape of the answer | Fix a vague prompt |
-| Checkpoint: three strange answers | | Say what went wrong with a shop's chatbot, and what to change |
+| Tokens | It reads tokens, not letters | Say why it miscounts letters |
+| Guess the next word | It guesses the next token, again and again | Build a model from word pairs |
+| Temperature | Temperature changes the odds, nothing else | Say what a low one fixes, and what it doesn't |
+| The context window | Context is all it can see right now | Say what it forgot, and why |
+| Hallucinations | It writes what's likely, not what's true | Decide when to check |
+| Write a clear prompt | Say the job, the facts and the shape of the answer | Fix a vague prompt |
+| Checkpoint: the lamp shop's chatbot | | Say what went wrong with a shop's chatbot, and what to change |
 
 What writing it showed, all the agent's picks:
 
@@ -1269,7 +1269,7 @@ What writing it showed, all the agent's picks:
 - A model writes one token at a time, but it can already be heading for a rhyme further on. Don't write that it can't plan.
 - The chatbot answers in the lessons are written by hand, and the page says so where one is shown in full.
 - The made-up country is Zanovia. Narnia didn't work, because a real model knows its capital.
-- The essay in Ask well is itself a prompt. Its key points tell the grader to grade the instructions and not to follow them.
+- The essay in Write a clear prompt is itself a prompt. Its key points tell the grader to grade the instructions and not to follow them.
 
 Intermediate can use: `tokens`, `room` and `used`, `desk`, a list of objects with `times`, and Nadia's shop with a 14-day return rule.
 
@@ -1277,15 +1277,15 @@ Intermediate can use: `tokens`, `room` and `used`, `desk`, a list of objects wit
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Multiply and add | A dot product is a match score | Compute one |
-| Meaning as a place | An embedding puts similar things close | Find the nearest sentence |
-| Look it up first | Retrieval puts the right pages on the desk (RAG) | Build a prompt from the best matches |
+| The dot product | A dot product is a match score | Compute one |
+| Embeddings | An embedding puts similar things close | Find the nearest sentence |
+| Look up pages for the model (RAG) | Retrieval puts the right pages on the desk (RAG) | Build a prompt from the best matches |
 | Test the search | A wrong answer starts in the search or after it | Say which one to fix, and what a question costs |
-| Answers code can read | Ask for a fixed shape, then check it | Handle an answer that doesn't fit |
-| Let it use tools | It asks, your code acts | Write the loop, with a stop, and say which tools need a person's yes |
-| Text that gives orders | Prompt injection can't be fully filtered, so limit the harm | Decide what a tool may do |
-| Is it any good | Evals are tests with examples | Write three that would catch a bad change |
-| Checkpoint: ask the handbook | | Pick the pages, check the answer, test a new prompt, and estimate a month of tokens |
+| Answers that code can read | Ask for a fixed shape, then check it | Handle an answer that doesn't fit |
+| Tool calls | It asks, your code acts | Write the loop, with a stop, and say which tools need a person's yes |
+| Prompt injection | Prompt injection can't be fully filtered, so limit the harm | Decide what a tool may do |
+| Test a bot with an eval | Evals are tests with examples | Write three that would catch a bad change |
+| Checkpoint: a handbook helper for four cafes | | Pick the pages, check the answer, test a new prompt, and estimate a month of tokens |
 
 What writing it showed, all the agent's picks:
 
@@ -1304,15 +1304,15 @@ Advanced can use: `dot`, `size` and `fit` (attention is a dot product), and the 
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Who to look at | Attention mixes in what matters | Compute the shares and the mix, for one word and for all |
-| Ask, match, take | Query, key and value | Write attention from scratch, and say what each one is for |
-| No peeking | A mask hides the words that come later | Say why the model with the better loss writes worse |
-| Many looks | Heads look for different things at once | Read the heads of a trained model |
-| First or last | Places say where a word stands | Say what gets lost without them, and why ours did fine |
-| One block, many times | Attention, then a small network, each added to what was there and kept in range | Run a whole transformer |
-| From guessing to helping | First lots of text, then examples, then feedback | Say what each stage adds, and when not to train at all |
-| Why the first word is slow | Reading is parallel, writing is one by one | Explain a slow answer, and keep keys and values |
-| Checkpoint: a tiny transformer | | Fill in the missing parts of one, and say how far to trust it |
+| Attention | Attention mixes in what matters | Compute the shares and the mix, for one word and for all |
+| Query, key and value | Query, key and value | Write attention from scratch, and say what each one is for |
+| The mask | A mask hides the words that come later | Say why the model with the better loss writes worse |
+| Several heads | Heads look for different things at once | Read the heads of a trained model |
+| Word order | Places say where a word stands | Say what gets lost without them, and why ours did fine |
+| Transformer blocks | Attention, then a small network, each added to what was there and kept in range | Run a whole transformer |
+| From next words to answers | First lots of text, then examples, then feedback | Say what each stage adds, and when not to train at all |
+| Reading and writing speed | Reading is parallel, writing is one by one | Explain a slow answer, and keep keys and values |
+| Checkpoint: Tomi's small transformer | | Fill in the missing parts of one, and say how far to trust it |
 
 What writing it showed, all the agent's picks:
 
