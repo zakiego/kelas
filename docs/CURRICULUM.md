@@ -141,7 +141,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` 
 | Web attacks | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
 | Go | Yes, with the real Go compiler, 9.6 MB. Goroutines, channels, deadlocks, tests and an HTTP server work. One thread, so no `-race` | Nothing |
 | Python | Yes, in real CPython, with given files, and NumPy (2.2 MB more) on the steps that import it | Nothing |
-| Machine learning | Basic and Intermediate, yes: the `plot` drawing shows points of two kinds, a line or a border, and two curves | For Advanced: three kinds of points, and a small picture made of numbers |
+| Machine learning | Yes. The `plot` drawing shows points of two or three kinds, a line or borders, and two curves, and `pictures` shows small pictures made of numbers | Nothing |
 | How LLMs work | Yes, with a tiny model in `js` and the real tokens of the `token-lab` step | Nothing |
 
 ## Paths
@@ -1126,9 +1126,9 @@ Forests and clustering (k-means) are cut from the first version. Both are worth 
 
 Advanced can use: `sigmoid`, log loss and its two slopes, `&` between checks, `chance(x, y)` with a border in the chart, two curves, the three sets, and `fit` and `predict` on a class. It needs, on top of that:
 
-- A chart where a hidden layer's border can bend, which is there, and three kinds of points for Many choices, which isn't.
-- A small picture made of numbers, for the digit in the checkpoint: 8 by 8 gray squares next to the code. scikit-learn's digits are that size (1,797 of them), so 200 fit in a file.
-- Training inside the 2 seconds a run gets. A network of 64, 16 and 10 with 300 rounds on 200 digits is well under that on a laptop, but measure it on a phone first.
+- A chart where a hidden layer's border can bend, and three kinds of points for Many choices. Both are there: `side` and `sides`.
+- A small picture made of numbers, for the digit in the checkpoint: 8 by 8 gray squares next to the code. It's there: `pictures`. scikit-learn's digits are that size (1,797 of them), and 500 fit in a file of 33 KB.
+- Training inside the 2 seconds a run gets. Measured on 2026-12-28: a network of 64, 16 and 10 on 300 digits, 20 epochs in batches of 20, takes 20 ms in the app's Python in Node on an M4, 60 ms on its slow cores, and reads 92% of 200 new digits. With all rows in every step it's 100 ms for the same. A phone that's 20 times slower still needs under half a second.
 - Data that changes over time, for The world moves, and two groups with other base rates, for Who it fails. Both made up with fixed dice, like here.
 
 **Advanced.** After this you can build a small neural network and say what each part does.
