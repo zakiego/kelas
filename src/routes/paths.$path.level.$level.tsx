@@ -85,7 +85,7 @@ function LevelPage() {
         >
           {/* The picture is next to the name on a phone, and next to all of it when
               there's room. */}
-          <header className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-3 sm:gap-x-6 gap-y-1.5 px-1 sm:grid-rows-[1fr_auto]">
+          <header className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-3 gap-y-1.5 px-1 sm:grid-rows-[1fr_auto] sm:gap-x-6">
             <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">
               {name}
             </h1>

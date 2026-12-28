@@ -190,6 +190,7 @@ export const en = {
       "The code here runs in Python. That's a 5 MB download, only once, so wifi helps",
     levels: "Levels",
     comingUp: "Coming up",
+    alwaysOpen: "always open",
     opens: "Each one opens after the one before it",
     backTo: (page: string) => `Back to ${page}`,
     lastStep: "See the last step",
@@ -207,7 +208,6 @@ export const en = {
 
   player: {
     replay: "Replay",
-    leave: "Leave lesson",
     progress: "Lesson progress",
     noHelp: "You skipped lessons to get here, so there are no hints",
     selectToAsk: "Select text to ask about it",

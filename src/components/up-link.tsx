@@ -8,7 +8,8 @@ import { stepsUp } from "@/lib/way-up"
 export type Up = Pick<LinkProps, "to" | "params">
 
 // A link to the page above. Coming from there it goes back in the browser's history, so
-// a long list is where they left it and the browser's own button doesn't lead back down.
+// a long list is where they left it. From anywhere else it takes the place of the page
+// they leave. Either way the browser's own button doesn't lead back down.
 export function UpLink({
   to,
   children,
@@ -26,7 +27,7 @@ export function UpLink({
     router.history.go(-steps)
   }
   return (
-    <Link {...props} {...to} onClick={onClick}>
+    <Link {...props} {...to} replace onClick={onClick}>
       {children}
     </Link>
   )

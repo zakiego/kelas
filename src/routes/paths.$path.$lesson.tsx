@@ -113,11 +113,12 @@ function PathLesson() {
         <header className="px-3 pt-3">
           <Button
             variant="ghost"
-            size="icon"
+            className="max-w-full px-2 text-muted-foreground"
             aria-label={t.backTo(page.name)}
             render={up}
           >
-            <XIcon />
+            <XIcon className="text-foreground" />
+            <span className="truncate text-[0.8125rem]">{page.name}</span>
           </Button>
         </header>
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-5 px-6 pb-16 text-center">

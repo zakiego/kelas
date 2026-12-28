@@ -184,6 +184,7 @@ export const ui: Ui = {
       "Kode di sini jalan dengan Python. Itu unduhan 5 MB, cuma sekali, jadi lebih enak pakai wifi",
     levels: "Level",
     comingUp: "Selanjutnya",
+    alwaysOpen: "selalu terbuka",
     opens: "Tiap pelajaran terbuka setelah yang sebelumnya selesai",
     backTo: (page) => `Kembali ke ${page}`,
     lastStep: "Lihat langkah terakhir",
@@ -200,7 +201,6 @@ export const ui: Ui = {
 
   player: {
     replay: "Ulangi",
-    leave: "Keluar dari pelajaran",
     progress: "Progres pelajaran",
     noHelp: "Kamu langsung ke checkpoint, jadi tidak ada petunjuk",
     selectToAsk: "Pilih teks untuk menanyakannya",

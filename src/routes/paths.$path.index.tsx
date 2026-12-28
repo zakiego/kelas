@@ -4,7 +4,7 @@ import {
   notFound,
   redirect,
 } from "@tanstack/react-router"
-import { CheckIcon } from "lucide-react"
+import { CheckIcon, ChevronRightIcon } from "lucide-react"
 import { AppShell } from "@/components/app-shell"
 import { LevelMark, useLevelRange } from "@/components/level"
 import {
@@ -39,7 +39,8 @@ export const Route = createFileRoute("/paths/$path/")({
     const level = LEVELS.find((id) => id === s.level)
     return level ? { level } : {}
   },
-  beforeLoad: ({ params, search: { level } }) => {
+  beforeLoad: ({ params, search }) => {
+    const { level } = search
     const path = english.getPath(params.path)
     if (!path) {
       // A path that got another address.
@@ -51,7 +52,11 @@ export const Route = createFileRoute("/paths/$path/")({
         )
       )
       if (!moved) throw notFound()
-      throw redirect({ to: "/paths/$path", params: { path: moved.slug } })
+      throw redirect({
+        to: "/paths/$path",
+        params: { path: moved.slug },
+        search,
+      })
     }
     if (level)
       throw redirect({
@@ -209,6 +214,10 @@ function LevelCard({
               className="underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-2xl hover:underline focus-visible:after:ring-3 focus-visible:after:ring-foreground/50 focus-visible:after:ring-inset"
             >
               {t.levels.names[id]}
+              <ChevronRightIcon
+                className="ml-0.5 inline size-[0.9em] align-[-0.1em] text-muted-foreground"
+                aria-hidden="true"
+              />
             </Link>
           </h3>
           <span className="flex shrink-0 items-center gap-1 text-[0.8125rem] font-medium">
@@ -241,6 +250,9 @@ function LevelCard({
             {l.done
               ? t.roadmap.doneOf(l.done, l.lessons.length)
               : t.common.lessons(l.lessons.length)}
+            {l.passed &&
+              l.done < l.lessons.length &&
+              ` · ${t.roadmap.skipped(l.lessons.length - l.done)}`}
           </span>
           <span>{t.common.minutes(minutesOf(l.level))}</span>
         </p>

@@ -108,7 +108,7 @@ export function NextLesson({
       <div className="flex flex-col gap-2">
         <Button
           size="lg"
-          className="h-11 px-6 text-[0.9375rem]"
+          className="h-11 px-6 text-[0.9375rem] has-data-[icon=inline-end]:pr-5"
           aria-describedby="next-lesson"
           render={
             <Link
@@ -172,6 +172,7 @@ export function LessonCards({
     (c) => !c.finished && c.lesson !== level.next?.lesson
   )
   const finished = cards.filter((c) => c.finished)
+  const locked = left.some((c) => !c.open)
 
   return (
     <>
@@ -181,7 +182,7 @@ export function LessonCards({
             <h2 id="left" className="font-semibold">
               {level.passed ? t.path.lessonsStay : t.path.comingUp}
             </h2>
-            {left.some((c) => !c.open) && (
+            {locked && (
               <p className="text-[0.8125rem] text-muted-foreground">
                 {t.path.opens}
               </p>
@@ -218,6 +219,7 @@ export function LessonCards({
                   <span className="text-[0.8125rem] text-muted-foreground">
                     {lesson.checkpoint && `${t.levels.checkpoint} · `}
                     {t.common.minutes(lesson.minutes)}
+                    {lesson.checkpoint && locked && ` · ${t.path.alwaysOpen}`}
                   </span>
                 </span>
               </li>
