@@ -78,7 +78,7 @@ hidden = max(0, w1 * x)
 guess = w2 * hidden
 back = 2 * (guess - real)
 `
-const line = (w1: number, w2: number, real: number) =>
+const walked = (w1: number, w2: number, real: number) =>
   `${LINE(w1, w2, real)}
 ${LOSS_AT}
 ${FORWARD}`
@@ -202,17 +202,23 @@ const DIGITS = {
   src: digitsFile(DIGIT_LINES),
   folded: true as const,
 }
-const CARDS = `${NP}from digits import X, y
+const TOOLS_ONLY = `${NP}from digits import X, y
 
 X_train, X_test = X[:300] / 16, X[300:] / 16
 y_train, y_test = y[:300], y[300:]
 right = np.eye(10)[y_train]
-`
-const READER = `${CARDS}
+
 def softmax(scores):
     # Taking off the highest first changes no chance, and keeps np.exp small
     parts = np.exp(scores - scores.max(axis=1, keepdims=True))
-    return parts / parts.sum(axis=1, keepdims=True)
+    return parts / parts.sum(axis=1, keepdims=True)`
+const RANDOM_START = (seed: number, size: number) =>
+  `rng = np.random.default_rng(${seed})
+W1 = rng.normal(0, ${size}, (64, 16))
+W2 = rng.normal(0, ${size}, (16, 10))
+start1 = np.zeros(16)
+start2 = np.zeros(10)`
+const READER = `${TOOLS_ONLY}
 
 def network(X):
     hidden = np.maximum(0, X @ W1 + start1)
@@ -305,18 +311,18 @@ print(today @ weights) # -2`,
           question:
             "It's named after the cells in a brain. What does it really have in common with one?",
           options: [
-            "It works the same way, only smaller, so a big network is a small brain",
-            "Many signals go in, and one comes out that's stronger when they add up",
-            "It learns the way a brain does, from its mistakes",
+            "It works the same way, only smaller, so a big enough network is a brain",
+            "Many signals go in, and together they decide what comes out",
+            "It learns the way a brain does, by turning weights after every mistake",
           ],
           answer: 1,
-          why: "That's what the people who drew the first one in 1943 took from a brain cell. The rest isn't alike. A real cell is a living thing that fires in time, and how brains learn isn't fully known. This one is a line of arithmetic",
+          why: "That idea is from 1943, and that first drawn neuron only fired or didn't. Weights that learn came later. A real cell is alive, it works with chemistry and timing, and how brains learn isn't fully known. This one is a line of arithmetic",
         },
         {
           kind: "write",
           title: "Two keys for one safe",
           prompt:
-            "A safe opens only when both keys are turned. Each row says which keys are. Choose `weights` and `start`, so that the chance is over a half for the last row and for no other",
+            "A safe opens only when both keys are turned. Each of the four rows says which keys are, and `rows @ weights` gives a score for each row. Choose `weights` and `start`, so that the chance is over a half for the last row and for no other",
           lang: "py",
           fold: SIGMOID,
           before: `${SIGMOID}\n\n${FOUR}\n`,
@@ -367,9 +373,9 @@ print(best)`,
           title: "Never all four",
           question: "None of the 2,000 got all four right. What would help?",
           options: [
-            "Trying a million of them, one will get it",
-            "Bigger weights, so it's surer of itself",
-            "Nothing you do to one neuron, its border is always one straight line",
+            "Trying a million of them, because one is bound to get it",
+            "Bigger weights, so that it's surer of what it says",
+            "Nothing, the border of one neuron is always one straight line",
           ],
           answer: 2,
           why: "The two rows where the lamp is on lie across from each other, and so do the other two. No straight line keeps those pairs apart. Bigger weights only make the change at the line sharper",
@@ -405,7 +411,7 @@ print(best)`,
           kind: "write",
           title: "Two neurons next to each other",
           prompt:
-            "The most used bend is simpler than the sigmoid: what's under 0 becomes 0, and the rest stays. It's called ReLU, and `np.maximum(0, scores)` does it. `W` has a column of weights for each neuron, so `X @ W` gives a row for each row of `X` and a column for each neuron. Write the inside of `layer`: the scores, the starts, and then ReLU",
+            "A very common bend is simpler than the sigmoid: what's under 0 becomes 0, and the rest stays. It's called ReLU, and `np.maximum(0, scores)` does it. `W` has a column of weights for each neuron, so `X @ W` gives a row for each row of `X` and a column for each neuron. Write the inside of `layer`: the scores, the starts, and then ReLU",
           lang: "py",
           before: LAYER,
           after: `
@@ -432,7 +438,7 @@ print(layer(rows, W, np.array([0, 1, 2])))`,
           kind: "write",
           title: "The last cut",
           prompt:
-            "In `hidden`, the rows with one switch up now lie on the same spot. The two dark ones are somewhere else. Choose `weights` and `start` for the last neuron, so the score is over 0 only when the lamp is on. Then look at the border",
+            "This layer folds another way than the drawing: here the two lit rows land on the same spot, and the dark ones lie on both sides of it. Choose `weights` and `start` for the last neuron, so the score is over 0 only when the lamp is on. Then look at the border",
           lang: "py",
           fold: `${NP}\n${FOUR}`,
           before: `${NP}\n${FOUR}
@@ -587,6 +593,10 @@ print(round((4.001 ** 2 - 3.999 ** 2) / 0.002, 2)) # 8.0`,
           after:
             "\nprint(slope(1), round(nudge(f, 1), 2))\nprint(slope(2), round(nudge(f, 2), 2))",
           solution: "    return 3 * 1 * 2 * b",
+          needs: {
+            match: /^(?![\s\S]*nudge)/,
+            say: "The nudge is only there to check. Multiply the slopes of the three steps",
+          },
           expected: "24 24.0\n42 42.0",
           cases: [
             {
@@ -647,6 +657,10 @@ def slope(x):
           after:
             "\nprint(slope(1), round(nudge(g, 1), 2))\nprint(slope(2), round(nudge(g, 2), 2))",
           solution: "    return 2 * b + 3 * a",
+          needs: {
+            match: /^(?![\s\S]*nudge)/,
+            say: "The nudge is only there to check. Follow both roads yourself",
+          },
           expected: "14 14.0\n26 26.0",
           cases: [
             {
@@ -706,7 +720,7 @@ def slope(x):
             "Now walk back. `back` is the slope of the last step: how the loss moves when the guess moves. Work out `slope_w2`, how the loss moves when you turn `w2`. The next line compares it with a nudge",
           lang: "py",
           fold: `${LINE(3, 0.5, 5)}\n${LOSS_AT}`,
-          before: line(3, 0.5, 5),
+          before: walked(3, 0.5, 5),
           after:
             "\nprint(back, slope_w2)\nprint(round((loss_at(w1, w2 + 0.001) - loss_at(w1, w2 - 0.001)) / 0.002, 2))",
           solution: "slope_w2 = back * hidden",
@@ -714,7 +728,7 @@ def slope(x):
           cases: [
             {
               when: "the guess is too high",
-              before: line(2, 3, 5),
+              before: walked(2, 3, 5),
               expected: "14 56\n56.0",
             },
           ],
@@ -731,7 +745,7 @@ def slope(x):
             "`w1` lies further back. From `back` you pass three steps: times `w2`, the ReLU, and times `x`. Work out `slope_w1`. A check like `(hidden > 0)` counts as 1 or 0 when you multiply with it",
           lang: "py",
           fold: `${LINE(3, 0.5, 5)}\n${LOSS_AT}`,
-          before: line(3, 0.5, 5),
+          before: walked(3, 0.5, 5),
           after:
             "\nprint(slope_w1)\nprint(round((loss_at(w1 + 0.001, w2) - loss_at(w1 - 0.001, w2)) / 0.002, 2))",
           solution: "slope_w1 = back * w2 * (hidden > 0) * x",
@@ -739,12 +753,12 @@ def slope(x):
           cases: [
             {
               when: "the hidden neuron is asleep",
-              before: line(-1, 0.5, -5),
+              before: walked(-1, 0.5, -5),
               expected: "0.0\n0.0",
             },
             {
               when: "the guess is too high",
-              before: line(2, 3, 5),
+              before: walked(2, 3, 5),
               expected: "84\n84.0",
             },
           ],
@@ -761,8 +775,8 @@ def slope(x):
             "Someone says: to train a network you need a second one, that finds the mistakes of the first. What really happens on the way back?",
           options: [
             "The same weights get used once more, from the end to the start",
-            "A second network guesses which knob was wrong",
-            "Every knob gets a random turn, and the good ones stay",
+            "A second network looks at the mistake and says which knob was wrong",
+            "Every knob gets a small random turn, and the turns that help are kept",
           ],
           answer: 0,
           why: "You multiplied with the w2 of the network itself. Nothing guesses and nothing is random. It's the chain rule, done in a handy order",
@@ -791,7 +805,7 @@ def slope(x):
         {
           kind: "read",
           title: "Turn the table on its side",
-          body: "A real layer has a table of weights and gets many rows at once. The walk back stays the same, only with `@`. Forward, this table goes from 2 inputs to 3 neurons. To walk back it has to go from 3 to 2, and `.T` does that: rows become columns. A handy check: the slopes of a table have the shape of that table.",
+          body: "A real layer has a table of weights and gets many rows at once. The walk back stays the same, only with `@` between tables. One rule: the two numbers in the middle must be the same. So (3, 2) @ (2, 1) works, and gives (3, 1). On the way back a table often has to turn first. `.T` does that: rows become columns.",
           code: {
             lang: "python",
             src: `import numpy as np
@@ -808,7 +822,7 @@ print(W.T)
           kind: "write",
           title: "The last table",
           prompt:
-            "With single numbers the slope was `back * hidden`. Now `hidden` has a row for each of 3 rows of data and a column for each of 2 neurons, and `back` has 1 column. Work out `slope_W2`. Each of its 2 numbers adds up `back * hidden` over all the rows",
+            "With single numbers the slope was `back * hidden`. Now `hidden` has a row for each of 3 rows of data and a column for each of 2 neurons, and `back` has 1 column. Work out `slope_W2`. Each of its 2 numbers adds up `back * hidden` over all the rows, and the slopes of a table always have the shape of that table. `W2` is (2, 1) here",
           lang: "py",
           before: SMALL("[[1, 0], [2, 1], [0, 3]]", "[[2], [-1], [1]]"),
           after: "\nprint(slope_W2.shape)\nprint(slope_W2)",
@@ -831,7 +845,7 @@ print(W.T)
           kind: "write",
           title: "One table further back",
           prompt:
-            "First send the fault through `W2` to the hidden neurons, and only where they're awake: `back_hidden`. It has the same shape as `hidden`. Then work out `slope_W1` from it, the way you did `slope_W2`. The lines below nudge all 6 knobs and compare",
+            "First send the fault through `W2` to the hidden neurons, and only where they're awake: `back_hidden`. It has the same shape as `hidden`. `@` and `*` go from left to right, so put the check for awake last. Then work out `slope_W1` from it, the way you did the last table. The lines below nudge all 6 knobs and compare",
           lang: "py",
           before: `${TABLES(3)}${TABLES_FORWARD}`,
           after: COMPARE,
@@ -855,7 +869,7 @@ print(W.T)
           kind: "write",
           title: "When does bread rise",
           prompt:
-            "We made up 80 loaves. They rise when the dough isn't too warm, too cold, too wet or too dry, so one line can't do it. The walk back is there. Finish the round: move `W1`, `start1`, `W2` and `start2` against their slopes, times `rate`. The slope of a start is what arrives there, added up over the rows, like `back.sum(axis=0)`. At the end it prints which part it gets right, and the loss",
+            "We made up 80 loaves. They rise when the dough isn't too warm, too cold, too wet or too dry, so one line can't do it. The walk back is there, and for a yes or no it starts with the chance minus the real answer, like with spam. Finish the round: move `W1`, `start1`, `W2` and `start2` against their slopes, times `rate`. The slope of a start is what arrives there, added up over the rows, like `back.sum(axis=0)`. At the end it prints which part it gets right, and the loss",
           lang: "py",
           files: [{ name: "bread.py", src: BREAD, folded: true }],
           before: BAKERY(1, 400),
@@ -899,18 +913,18 @@ print(round(np.mean((chances > 0.5) == real), 2), round(np.mean(-np.log(given)),
           kind: "quiz",
           title: "How many neurons",
           question:
-            "We trained the bakery with other sizes, and then baked 400 new loaves. Saying flat to everything is right for 74% of those. Which size do you take?",
+            "We trained the bakery with other sizes, 20 times each because the start is random, and took the middle result. Saying flat to every new loaf is right for 74%. With 4 neurons, about 1 in 8 runs got stuck near that. Which size do you take?",
           code: {
             lang: "text",
             src: "hidden neurons     1    4   16   64\ntraining loaves  78%  94%  96%  97%\nnew loaves       74%  88%  89%  89%",
           },
           options: [
             "64, because it's the best on the training loaves",
-            "16 or even 4, because more than that adds nothing on new ones",
+            "16, because more adds nothing on new ones, and 4 can get stuck",
             "1, because the simplest one is always the safest",
           ],
           answer: 1,
-          why: "One neuron does no better than always saying flat. From 4 on, new loaves hardly gain, and 64 only learns more of its own loaves by heart. Bigger costs time and memory with every answer",
+          why: "One neuron does no better than always saying flat. A few extra neurons make it less a matter of luck. But 64 only learns more of its own loaves by heart, and bigger costs time and memory with every answer",
         },
         {
           kind: "quiz",
@@ -923,7 +937,7 @@ print(round(np.mean((chances > 0.5) == real), 2), round(np.mean(-np.log(given)),
             "They started the same, so they get the same slopes in every round",
           ],
           answer: 2,
-          why: "Four copies do the work of one neuron. Nothing in the math ever tells them apart, whatever number they start with. The random start does, and that's why training twice gives two slightly different networks",
+          why: "Four copies do the work of one neuron, and nothing in the math ever tells them apart. If they all start at 0 it's worse: ReLU sleeps, and the tables never move at all. A random start makes them different, and that's why training twice gives two slightly different networks",
         },
         {
           kind: "quiz",
@@ -932,7 +946,7 @@ print(round(np.mean((chances > 0.5) == real), 2), round(np.mean(-np.log(given)),
             "Your loss goes down nicely. Then you nudge a few knobs of W1, and your slopes are off: 0.031 where the nudge says 0.017. What do you do?",
           options: [
             "Look for the mistake in the walk back",
-            "Nothing, the loss goes down, so it has to be right",
+            "Nothing, because a loss that goes down means the slopes have to be right",
             "Trust the formula, a nudge is only an estimate",
           ],
           answer: 0,
@@ -997,7 +1011,7 @@ print(round(7.39 / 10.48, 2)) # 0.71`,
             "The first one gets closer to 1, because 7 is a lot",
           ],
           answer: 0,
-          why: "Adding 5 makes every part 148 times as big, and then the total is 148 times as big too. Each share stays the same. So a score on its own means nothing",
+          why: "Adding 5 makes every part 148 times as big, and then the total is 148 times as big too. Each share stays the same. So inside a softmax, a score on its own means nothing",
         },
         {
           kind: "write",
@@ -1082,6 +1096,7 @@ loss = nn.CrossEntropyLoss()(scores, torch.tensor(kind))
 loss.backward()
 
 print(scores.shape) # torch.Size([36, 3])
+# PyTorch keeps this table on its side: a row for each neuron
 print(model[0].weight.grad.shape) # torch.Size([8, 2])`,
           },
         },
@@ -1091,12 +1106,12 @@ print(model[0].weight.grad.shape) # torch.Size([8, 2])`,
           question:
             "A child puts a shoe under the camera, 28 wide and 10 high. The mushroom model you just trained says parasol, with a chance of 1.00. Why is it so sure?",
           options: [
-            "A shoe looks a lot like a parasol, so that's a fair guess",
-            "The softmax is broken, it should have given three zeros",
-            "The whole cake goes to three mushrooms, and a shoe isn't one of the choices",
+            "It found real signs of a parasol, or it would have said 0.33 for each",
+            "The softmax made a mistake, for a shoe it should give three zeros",
+            "It has to share out the whole cake, and this far off one score is way ahead",
           ],
           answer: 2,
-          why: "It can only say which of the three fits best, never that none does. Far away from everything it has seen, one score is far ahead, and then it looks certain. So a high chance is not a promise, least of all for something new",
+          why: "It can only say which of the three fits best, never that none does. The scores grow with the numbers that go in, and 28 is far outside everything it learned from, so one score runs away from the others. A high chance is not a promise, least of all for something new",
         },
       ],
     },
@@ -1115,7 +1130,7 @@ print(model[0].weight.grad.shape) # torch.Size([8, 2])`,
           kind: "write",
           title: "Deal them out",
           prompt:
-            "`order` has the numbers of 10 rows, shuffled. Print them in batches of `size`, one batch on each line. The last one may be smaller. `range(0, 10, 4)` counts 0, 4, 8",
+            "`order` has the numbers of 10 rows, shuffled. Print them in batches of `size`, one batch on each line, for an `order` of any length. The last batch may be smaller. `range(0, 10, 4)` counts 0, 4, 8",
           lang: "py",
           before: `${NP}\nrng = np.random.default_rng(0)\norder = rng.permutation(10)\nsize = 4\n`,
           solution:
@@ -1138,7 +1153,7 @@ print(model[0].weight.grad.shape) # torch.Size([8, 2])`,
           kind: "write",
           title: "A race over the same loaves",
           prompt:
-            "This is the bakery again. `model.step(rows)` takes one step with the slopes of only those rows, and `model.loss()` gives the loss on all 80. Finish `train`: take a step with every batch, and at the end of each epoch add a pair to `curve`: the epoch and the loss. Both runs look at every loaf equally often",
+            "This is the bakery again. `model.step(picked)` gets the numbers of some rows, like a piece of `order`, and takes one step with the slopes of only those. `model.loss()` gives the loss on all 80. Finish `train`: take a step with every batch, and at the end of each epoch add a pair to `curve`: the epoch and the loss. Both runs look at every loaf equally often",
           lang: "py",
           files: [
             { name: "bread.py", src: BREAD, folded: true },
@@ -1222,7 +1237,7 @@ print(round(all_at_once[-1][1], 2), round(eight[-1][1], 2))`,
             {
               text: "For 30 epochs it bounces between 0.8 and 2.1, and never gets below that",
               group: 0,
-              why: "It's close, but each step carries it past the bottom again. That isn't batch noise, or it would still come down",
+              why: "Each step carries it past the bottom, or the batches keep pushing it around. Moving more carefully helps with both",
             },
             {
               text: "The training loss is almost 0, and on new rows it has been rising for a while",
@@ -1315,7 +1330,7 @@ print(round(all_at_once[-1][1], 2), round(eight[-1][1], 2))`,
           kind: "write",
           title: "How far did it move",
           prompt:
-            "Is 6 degrees warmer a lot? That depends on how much it normally goes up and down. `np.std` gives that: about how far a value usually is from the mean. Write the inside of `moved`: how much higher the mean of `new` is than the mean of `old`, counted in stds of `old`",
+            "Is almost 7 degrees warmer a lot? That depends on how much it normally goes up and down. `np.std` gives that: about how far a value usually is from the mean. Write the inside of `moved`: how much higher the mean of `new` is than the mean of `old`, counted in stds of `old`",
           lang: "py",
           before: `${NP}
 old = np.array([24, 27, 22, 30, 26, 25, 29, 21, 28, 28])
@@ -1362,12 +1377,12 @@ def moved(old, new):`,
               why: "Healthy skin is still healthy skin. But the numbers in every photo are lower than in training",
             },
             {
-              text: 'Mails with "invoice" used to be fine, until thieves started to write them too',
+              text: 'A mail says "your invoice is attached". That was nearly always fine, and now thieves send the same line',
               group: 1,
-              why: "The same word, in the same kind of mail, now says something different about the sender",
+              why: "Word for word the same mail, and now another kind of person is likely to have sent it",
             },
             {
-              text: "Since a new law, people who rent get the same loan terms as owners, and pay back more often",
+              text: "Since the factory closed, people with the same job and income pay back their loans less often",
               group: 1,
               why: "The same person with the same details now has another outcome. The rule between them changed",
             },
@@ -1385,11 +1400,11 @@ def moved(old, new):`,
           },
           options: [
             "Train again now, 85% is clearly too low",
-            "Nothing yet, with 60 guesses a week like that comes by itself",
+            "Nothing yet, with only 60 guesses a week like that is often luck",
             "Stop checking, it went back up on its own",
           ],
           answer: 1,
-          why: "With 60 guesses, 5 points up or down is only luck, like the coins in Three piles. Agree on a line before you look, like two weeks in a row under 84%, or check more than 60. If the line is too strict, you work for nothing. If it's too loose, customers find out first",
+          why: "With 60 guesses, 5 points up or down can easily be luck, like the coins in Three piles. Agree on a line before you look, like two weeks in a row under 84%, or check more than 60. If the line is too strict, you work for nothing. If it's too loose, customers find out first",
         },
         {
           kind: "essay",
@@ -1482,18 +1497,18 @@ side, bus = side[900:1200], bus[900:1200]
           question:
             "So the column is gone, and the bus line gives the side away 9 out of 10 times. What did deleting the column do?",
           options: [
-            "It can still treat the two sides differently, and nobody can check it anymore",
-            "It made the model fair, it can't know the side for sure",
-            "It made the model fair, but less accurate",
+            "It can still treat both sides differently, and that's harder to check now",
+            "It made the model fair, because it can't know the side for sure anymore",
+            "It made the model fair, but it pays for that with a lower accuracy",
           ],
           answer: 0,
-          why: "Addresses, shops and names tell on people in the same way, and a model picks that up without being asked. To measure who it fails, you need to know who's who. So keep that column away from the model, and use it to check",
+          why: "Addresses, shops and names tell on people in the same way, and a model picks that up without being asked. To measure who it fails, you need to know who's who. So don't throw the column away: keep it apart, at least to check with",
         },
         {
           kind: "write",
           title: "Repair one, move another",
           prompt:
-            "On the river side fewer people could pay back, because a flood took their work. Now give them a cut of their own: 0.6 for the hill side and 0.45 for the river side. For each side print three numbers, rounded to 2 decimals: which part gets a yes, which part of those pays back, and which part of the people who paid back gets a no",
+            "On the river side fewer people could pay back, because a flood took their work. Now give them a cut of their own: 0.6 for the hill side and 0.45 for the river side. That means the side counts in the decision, on purpose and in the open. For each side print three numbers, rounded to 2 decimals: which part gets a yes, which part of those pays back, and which part of the people who paid back gets a no",
           lang: "py",
           files: [{ name: "town.py", src: TOWN_FILE, folded: true }],
           before: `${NP}from town import side, chance, paid
@@ -1526,13 +1541,17 @@ for s, cut in [(0, 0.6), (1, 0.6)]:
           title: "All three at once",
           question:
             "Fair could mean three things: as many people get a yes on both sides, a yes means as much on both sides, or good payers get a no equally often. One cut makes the second about equal. Two cuts bring the other two close, and break that one. The bank wants all three. What do you tell them?",
+          code: {
+            lang: "text",
+            src: "             yes  pays back  good, got a no\none cut\n  hill side   62%     77%         28%\n  river side  34%     74%         50%\ntwo cuts\n  hill side   62%     77%         28%\n  river side  58%     65%         25%",
+          },
           options: [
             "Train it longer, a good enough model gets there",
             "There's a cut that does it, you only have to search",
             "That can't be done here, so you have to choose what fair means",
           ],
           answer: 2,
-          why: "The three hang together. When fewer people on one side pay back, at least one has to differ, whatever the model or the cut. In 2016 two groups of researchers proved nearly the same about false alarms. So it's not a bug to fix. People have to choose, and defend it",
+          why: "The three hang together. When fewer people on one side pay back, at least one has to differ, whatever the model or the cut. In 2016 two groups of researchers proved nearly the same about both kinds of mistakes. So it's not a bug to fix. People have to choose, and defend it",
         },
         {
           kind: "essay",
@@ -1541,10 +1560,10 @@ for s, cut in [(0, 0.6), (1, 0.6)]:
             "The bank asks you to decide: one cut of 0.6 for everyone, or 0.6 for the hill side and 0.45 for the river side. Use the numbers from the last steps. Say which one you'd pick, what it gets right, and who pays for it. There's no single right answer, but there are weak reasons",
           points: [
             "Picks one of the two and says what's equal or better with it, using the numbers (one cut: a yes means about the same on both sides, 0.77 and 0.74. Two cuts: good payers get a no about equally often, 0.28 and 0.25)",
-            "Says honestly what gets worse with that choice and who carries it (one cut: half of the good payers from the river side get a no. Two cuts: more loans there aren't paid back, 0.65 against 0.77, or two people with the same chance get another answer)",
+            "Says honestly what gets worse with that choice and who carries it (one cut: half of the good payers from the river side get a no. Two cuts: more loans there aren't paid back, 0.65 against 0.77, or two people with the same chance get another answer, or a rule per group may not be allowed)",
           ],
           sample:
-            "I'd take two cuts. With one cut, half of the people from the river side who would have paid back get a no, and on the hill side 28%. They pay for a flood, not for something they did. With 0.45 that's almost equal: 25% against 28%. It isn't free. Of the people from the river side who get a yes, 65% pay back instead of 74%, so the bank loses more loans, and some people end up with a debt they can't pay. Also, someone with a chance of 0.5 gets a yes on one side and a no on the other, and we have to be able to explain that. So I'd tell people about the rule, set money aside for it, and look at these three numbers again every few months.",
+            "I'd take two cuts. With one cut, half of the people from the river side who would have paid back get a no, and on the hill side 28%. They pay for a flood, not for something they did. With 0.45 that's almost equal: 25% against 28%. It isn't free. Of the people from the river side who get a yes, 65% pay back instead of 74%, so the bank loses more loans, and some people end up with a debt they can't pay. Also, someone with a chance of 0.5 gets a yes on one side and a no on the other, and we have to be able to explain that. And in many places a different rule for each group isn't allowed, so a lawyer looks at it first. Then I'd tell people about the rule, set money aside for it, and look at these three numbers again every few months.",
         },
       ],
     },
@@ -1562,27 +1581,34 @@ for s, cut in [(0, 0.6), (1, 0.6)]:
         },
         {
           kind: "write",
-          title: "64 numbers are a picture",
+          title: "64 numbers go in",
           prompt:
-            "`X` has 500 rows of 64 numbers from 0 to 16, and `y` says which digit each one is. This is one of them. Make `X_train` from the first 300 rows and `X_test` from the rest, both divided by 16. Make `y_train` and `y_test` too. Then print which part of the test set you'd get right by always saying 8",
+            "Every picture is 64 numbers from 0 to 16, like this one. They're divided by 16 already, and the last 200 are kept apart for the test. Write the inside of `network`: the hidden neurons with ReLU, and from those the chances of the ten digits with `softmax`. Give back both. The last line is the loss before any learning, and 2.3 is what plain guessing costs",
           lang: "py",
           files: [DIGITS],
-          before: `${NP}from digits import X, y\n`,
-          after:
-            "\nprint(X_train.shape, X_test.shape, X_train.max())\nprint(y_train[:3], y_test[:3])",
+          before: `${TOOLS_ONLY}
+
+${RANDOM_START(1, 0.1)}
+
+def network(X):`,
+          after: `
+hidden, chances = network(X_train)
+print(hidden.shape, chances.shape)
+print(round(np.mean(-np.log(chances[np.arange(300), y_train])), 2))`,
           solution:
-            "X_train, X_test = X[:300] / 16, X[300:] / 16\ny_train, y_test = y[:300], y[300:]\nprint(np.mean(y_test == 8))",
-          expected: "0.065\n(300, 64) (200, 64) 1.0\n[5 7 8] [7 5 4]",
+            "    hidden = np.maximum(0, X @ W1 + start1)\n    return hidden, softmax(hidden @ W2 + start2)",
+          expected: "(300, 16) (300, 10)\n2.31",
           cases: [
             {
-              when: "the cards are in another order",
-              files: [
-                {
-                  ...DIGITS,
-                  src: digitsFile(DIGIT_LINES.toReversed()),
-                },
-              ],
-              expected: "0.125\n(300, 64) (200, 64) 1.0\n[9 1 1] [6 6 1]",
+              when: "the weights are bigger, and the starts aren't 0",
+              before: `${TOOLS_ONLY}
+
+${RANDOM_START(2, 0.5)}
+start1 = rng.normal(size=16)
+start2 = rng.normal(size=10)
+
+def network(X):`,
+              expected: "(300, 16) (300, 10)\n4.18",
             },
           ],
           visual: {
@@ -1591,27 +1617,29 @@ for s, cut in [(0, 0.6), (1, 0.6)]:
             pictures: [picture(DIGIT_LINES[12])],
           },
           hints: [
-            "The first 300 rows are for training and the other 200 for the test, for X and for y",
-            "X[:300] and X[300:] cut the rows. Dividing by 16 works on a whole table at once",
-            "After the four pieces, print np.mean(y_test == 8)",
+            "Two layers after each other. The first one ends in a bend, and the second one in chances",
+            "The scores of a layer are what goes in @ its table, plus its starts. np.maximum(0, ...) goes around the first scores, and softmax around the second",
+            "hidden is np.maximum(0, X @ W1 + start1). Give back hidden, softmax(hidden @ W2 + start2)",
           ],
         },
         {
           kind: "write",
           title: "The walk back is wrong",
           prompt:
-            "The friend wrote the way forward well, but nudging shows that the slopes are off. So write the walk back yourself, for all 300 pictures: `back` at the scores, divided by the number of rows, `back_hidden` at the hidden neurons, and then `slope_W1` and `slope_W2`. The lines below nudge a few knobs of each table and compare",
+            "This is how the friend walks back, and nudging a few knobs shows that the slopes are off. Two things are missing. Write all four lines again, the way they should be: `back`, `back_hidden`, `slope_W1` and `slope_W2`. The loss is the mean over all the rows",
           lang: "py",
           files: [DIGITS],
-          fold: CARDS,
+          fold: TOOLS_ONLY,
           before: `${READER}
 
-rng = np.random.default_rng(1)
-W1 = rng.normal(0, 0.1, (64, 16))
-W2 = rng.normal(0, 0.1, (16, 10))
-start1 = np.zeros(16)
-start2 = np.zeros(10)
+${RANDOM_START(1, 0.1)}
 hidden, chances = network(X_train)
+
+# The friend's walk back:
+# back = chances - right
+# back_hidden = back @ W2.T
+# slope_W1 = X_train.T @ back_hidden
+# slope_W2 = hidden.T @ back
 `,
           after: `
 def loss():
@@ -1634,16 +1662,16 @@ print(same(W1, slope_W1), same(W2, slope_W2))`,
             "back = (chances - right) / len(X_train)\nback_hidden = back @ W2.T * (hidden > 0)\nslope_W1 = X_train.T @ back_hidden\nslope_W2 = hidden.T @ back",
           expected: "(64, 16) (16, 10)\nTrue True",
           hints: [
-            "Start at the end. At the scores the slopes are the chances minus what they should be",
-            "To get to the hidden neurons, go back through W2, and only where a neuron is awake. The slopes of a table have the shape of that table",
-            "back is (chances - right) / len(X_train), back_hidden is back @ W2.T * (hidden > 0). Then X_train.T @ back_hidden and hidden.T @ back",
+            "Go through the steps from the end to the start, and ask at each one what its slope is",
+            "One step is the mean over 300 rows, and one is the ReLU. Neither shows up in the friend's lines",
+            "back has to be divided by len(X_train), and back_hidden multiplied by (hidden > 0). The last two lines are fine",
           ],
         },
         {
           kind: "write",
           title: "It still says 8 to everything",
           prompt:
-            "The slopes are right now, and they're in `step(rows)`, which takes one step with only those rows of the training set. But the friend starts with `np.zeros((64, 16))` and `np.zeros((16, 10))`, and nothing in there ever gets different. Make a better `W1` and `W2` with `rng.normal(0, 0.1, shape)`. Then train for 20 epochs, in batches of 20, in a new order every time",
+            "The slopes are right now, and they're in `step(picked)`. It gets the numbers of some rows, and takes one step with only those. But the friend starts with `np.zeros((64, 16))` and `np.zeros((16, 10))`, and nothing in there ever gets different. Make a better `W1` and `W2` with `rng.normal(0, 0.1, shape)`. Then train for 20 epochs, in batches of 20, in a new order every time",
           lang: "py",
           files: [DIGITS],
           fold: READER,
@@ -1675,7 +1703,7 @@ for epoch in range(20):
           kind: "write",
           title: "Which digit does it fail",
           prompt:
-            "It reads 92% of the test cards. Rina wants to know what it's worst at. For each digit from 0 to 9, work out which part of the cards with that digit it gets right. Print the digit with the lowest part, and that part rounded to 2 decimals",
+            "It reads 92% of the test cards. Rina wants to know which digit did worst here. For each digit from 0 to 9, work out which part of the cards with that digit it gets right. Print the digit with the lowest part, and that part rounded to 2 decimals",
           lang: "py",
           files: [DIGITS],
           fold: READER,
@@ -1745,14 +1773,14 @@ X_moved = np.roll(X_test.reshape(-1, 8, 8), -1, axis=2).reshape(-1, 64)
           kind: "essay",
           title: "Can it do all the cards",
           question:
-            "Rina writes: \"92%! And for most cards it's over 90% sure. I'll let it read all the libraries tonight.\" Answer her with what you saw: 69% of the eights, 44% of the moved scans while it's still 75% sure. Tell her when she can trust it, when she can't, and what to do with new cards",
+            "Rina writes: \"92%! And for most cards it's over 90% sure. I'll let it read all the libraries tonight.\" Answer her with what you saw: 9 of only 13 eights were right, and 44% of the moved scans, while it was still 75% sure on average. Tell her when she can trust it, when she can't, and what to do with new cards",
           points: [
             "Being sure isn't being right: softmax always shares everything over ten digits, so on scans it never saw it can be sure and wrong (75% sure, 44% right)",
             "92% is only for cards like the ones it learned from. Another scanner changes what comes in, so first check some cards of every new library by hand, and keep checking",
-            "92% hides what it fails at: about 3 in 10 eights are read as something else. So it needs more examples of those, or a person has to read along",
+            "92% is a mean over all digits and hides where it fails: only 9 of 13 eights were right. That's a sign and no proof, because 13 is few, so check more eights before deciding",
           ],
           sample:
-            "Not tonight. The 92% is for cards from your own scanner. When every digit sat one square to the right, it got only 44%, and it was still 75% sure. It always divides 100% over the ten digits, also when a picture looks like nothing it knows. So how sure it says it is won't warn you. For every new library, read 200 cards yourself first and compare. If it's far below 92%, we train it again with cards from that scanner too. In your own library you can use it, but it reads about 3 in 10 eights as another digit. So I'd train it with more eights, let someone look at every card where it's unsure, and check a handful of the sure ones each week. Then you notice when something changes.",
+            "Not tonight. The 92% is for cards from your own scanner. When every digit sat one square to the right, it got only 44%, and it was still 75% sure. It always divides 100% over the ten digits, also when a picture looks like nothing it knows, so one sure answer proves nothing. For every new library, read 200 cards yourself first and compare. If it's far below 92%, we train it again with cards from that scanner too. In your own library you can start, but keep an eye on the eights: only 9 of 13 were right. That's too few to be certain, so let's check 100 more of them. And let someone look at every card where it's unsure, plus a handful of the sure ones each week. If it gets less sure on average, something changed.",
         },
       ],
     },

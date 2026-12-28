@@ -121,6 +121,7 @@ const answers = {
     ],
     wrong: [
       "    return 3 + 1 + 2 * b",
+      "    return round(nudge(f, x))",
       "    return 3 * 1 * 2 * x",
       "    return 2 * b",
       "    return 3 * 1 * b ** 2",
@@ -136,6 +137,7 @@ const answers = {
     ],
     wrong: [
       "    return 2 * b * 3 * a",
+      "    return round(nudge(g, x))",
       "    return 2 * 3",
       "    return 2 + 3",
       "    return 2 * a + 3 * b",
@@ -380,15 +382,15 @@ const answers = {
   },
   "checkpoint-advanced step 2": {
     right: [
-      "X = X / 16\nX_train = X[:300]\nX_test = X[300:]\ny_train = y[:300]\ny_test = y[300:]\nprint((y_test == 8).mean())",
-      "X_train, X_test = X[:300] / 16, X[-200:] / 16\ny_train, y_test = y[:300], y[-200:]\nprint(np.sum(y_test == 8) / 200)",
+      "    scores = X @ W1 + start1\n    hidden = scores * (scores > 0)\n    chances = softmax(hidden @ W2 + start2)\n    return hidden, chances",
+      "    hidden = np.maximum(X @ W1 + start1, 0)\n    return [hidden, softmax(start2 + hidden @ W2)]",
     ],
     wrong: [
-      "X_train, X_test = X[:300], X[300:]\ny_train, y_test = y[:300], y[300:]\nprint(np.mean(y_test == 8))",
-      "X_train, X_test = X[:300] / 16, X[300:] / 16\ny_train, y_test = y[:300], y[300:]\nprint(np.mean(y_train == 8))",
-      "X_train, X_test = X[:300] / 16, X[301:] / 16\ny_train, y_test = y[:300], y[301:]\nprint(np.mean(y_test == 8))",
-      "X_train, X_test = X[:300] / 16, X[300:] / 16\ny_train, y_test = y[:300], y[300:]\nprint(0.065)",
-      "X_train, X_test = X[:300] / 16, X[300:] / 16\ny_train, y_test = y[:300], y[300:]\nprint(np.mean(y == 8))",
+      "    hidden = X @ W1 + start1\n    return hidden, softmax(hidden @ W2 + start2)",
+      "    hidden = np.maximum(0, X @ W1)\n    return hidden, softmax(hidden @ W2)",
+      "    hidden = np.maximum(0, X @ W1 + start1)\n    return hidden, hidden @ W2 + start2",
+      "    hidden = np.maximum(0, X @ W1 + start1)\n    return softmax(hidden @ W2 + start2)",
+      "    hidden = softmax(X @ W1 + start1)\n    return hidden, softmax(hidden @ W2 + start2)",
     ],
   },
   "checkpoint-advanced step 3": {

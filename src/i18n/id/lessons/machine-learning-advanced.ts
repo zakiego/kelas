@@ -34,16 +34,16 @@ export const advanced: Pick<
         question:
           "Namanya diambil dari sel di otak. Apa yang benar-benar sama antara keduanya?",
         options: [
-          "Cara kerjanya sama, cuma lebih kecil, jadi jaringan yang besar itu otak kecil",
-          "Banyak sinyal masuk, dan yang keluar satu, makin kuat kalau sinyalnya saling mendukung",
-          "Dia belajar seperti otak, dari kesalahannya",
+          "Cara kerjanya sama, cuma lebih kecil, jadi jaringan yang cukup besar itu otak",
+          "Banyak sinyal masuk, dan bersama-sama mereka menentukan apa yang keluar",
+          "Dia belajar seperti otak, dengan memutar weight tiap kali salah",
         ],
-        why: "Cuma itu yang diambil dari sel otak oleh orang yang menggambar neuron pertama di tahun 1943. Sisanya tidak mirip. Sel sungguhan itu makhluk hidup yang berdenyut seiring waktu, dan cara otak belajar belum sepenuhnya diketahui. Yang ini cuma satu baris hitungan",
+        why: "Ide itu dari tahun 1943, dan neuron pertama yang digambar waktu itu cuma bisa menyala atau tidak. Weight yang belajar baru datang belakangan. Sel sungguhan itu hidup, bekerja dengan zat kimia dan waktu, dan cara otak belajar belum sepenuhnya diketahui. Yang ini cuma satu baris hitungan",
       },
       {
         title: "Dua kunci untuk satu brankas",
         prompt:
-          "Brankas cuma terbuka kalau kedua kuncinya diputar. Tiap baris menunjukkan kunci mana yang diputar. Pilih `weights` dan `start`, supaya peluangnya di atas setengah untuk baris terakhir saja",
+          "Brankas cuma terbuka kalau kedua kuncinya diputar. Tiap baris dari empat baris itu menunjukkan kunci mana yang diputar, dan `rows @ weights` memberi satu skor untuk tiap baris. Pilih `weights` dan `start`, supaya peluangnya di atas setengah untuk baris terakhir saja",
         axes: ["kunci pertama", "kunci kedua"],
         kinds: ["Tetap tertutup", "Terbuka"],
         hints: [
@@ -68,9 +68,9 @@ export const advanced: Pick<
         question:
           "Dari 2.000 neuron itu, tidak ada yang benar soal keempatnya. Apa yang bakal menolong?",
         options: [
-          "Mencoba sejuta neuron, pasti ada satu yang berhasil",
-          "Weight yang lebih besar, supaya dia lebih yakin",
-          "Tidak ada, apa pun yang kamu lakukan ke satu neuron, batasnya selalu satu garis lurus",
+          "Mencoba sejuta neuron, karena pasti ada satu yang berhasil",
+          "Weight yang lebih besar, supaya dia lebih yakin dengan jawabannya",
+          "Tidak ada, batas satu neuron selalu satu garis lurus",
         ],
         why: "Dua baris yang lampunya menyala letaknya berseberangan, dan dua yang lain juga. Tidak ada garis lurus yang memisahkan kedua pasangan itu. Weight yang lebih besar cuma membuat peralihan di garisnya lebih tajam",
       },
@@ -98,7 +98,7 @@ export const advanced: Pick<
       {
         title: "Dua neuron berjajar",
         prompt:
-          "Tekukan yang paling banyak dipakai lebih sederhana dari sigmoid: yang di bawah 0 jadi 0, dan sisanya tetap. Namanya ReLU, dan `np.maximum(0, scores)` melakukannya. `W` punya satu kolom weight untuk tiap neuron, jadi `X @ W` memberi satu baris untuk tiap baris `X` dan satu kolom untuk tiap neuron. Tulis isi `layer`: skornya, nilai awalnya, lalu ReLU",
+          "Ada tekukan yang sering dipakai dan lebih sederhana dari sigmoid: yang di bawah 0 jadi 0, dan sisanya tetap. Namanya ReLU, dan `np.maximum(0, scores)` melakukannya. `W` punya satu kolom weight untuk tiap neuron, jadi `X @ W` memberi satu baris untuk tiap baris `X` dan satu kolom untuk tiap neuron. Tulis isi `layer`: skornya, nilai awalnya, lalu ReLU",
         cases: ["neuronnya ada tiga, dengan weight lain"],
         hints: [
           "Ini neuron dari pelajaran lalu dengan tekukan lain. Tanda @ juga bisa untuk satu tabel weight sekaligus",
@@ -109,7 +109,7 @@ export const advanced: Pick<
       {
         title: "Potongan terakhir",
         prompt:
-          "Di `hidden`, baris dengan satu sakelar naik sekarang ada di titik yang sama. Dua yang gelap ada di tempat lain. Pilih `weights` dan `start` untuk neuron terakhir, supaya skornya di atas 0 cuma kalau lampunya menyala. Lalu lihat garis batasnya",
+          "Layer ini melipat dengan cara lain dari gambarnya: di sini kedua baris yang menyala jatuh di titik yang sama, dan yang gelap ada di kedua sisinya. Pilih `weights` dan `start` untuk neuron terakhir, supaya skornya di atas 0 cuma kalau lampunya menyala. Lalu lihat garis batasnya",
         axes: ["sakelar atas", "sakelar bawah"],
         kinds: ["Mati", "Menyala"],
         hints: [
@@ -187,6 +187,8 @@ export const advanced: Pick<
           "Kali 3 kemiringannya 3, dan tambah 1 kemiringannya 1. Dikuadratkan itu 2 kali angka yang masuk, dan yang masuk ke sana adalah b",
           "Kembalikan 3 * 1 * 2 * b",
         ],
+        needs:
+          "Senggolan di sini cuma untuk mengecek. Kalikan kemiringan ketiga langkahnya",
       },
       {
         title: "Tertidur",
@@ -220,6 +222,8 @@ export const advanced: Pick<
           "Jalan pertama lewat a: kali 2, lalu kali b. Yang kedua lewat b",
           "Kembalikan 2 * b + 3 * a",
         ],
+        needs:
+          "Senggolan di sini cuma untuk mengecek. Ikuti sendiri kedua jalannya",
       },
     ],
   },
@@ -270,8 +274,8 @@ export const advanced: Pick<
           "Ada yang bilang: untuk melatih jaringan kamu butuh jaringan kedua, yang mencari kesalahan yang pertama. Apa yang sebenarnya terjadi waktu jalan mundur?",
         options: [
           "Weight yang sama dipakai sekali lagi, dari ujung ke awal",
-          "Jaringan kedua menebak kenop mana yang salah",
-          "Tiap kenop diputar acak, dan yang bagus dipertahankan",
+          "Jaringan kedua melihat kesalahannya dan bilang kenop mana yang salah",
+          "Tiap kenop diputar sedikit secara acak, dan putaran yang membantu disimpan",
         ],
         why: "Kamu tadi mengalikan dengan w2 milik jaringan itu sendiri. Tidak ada yang menebak dan tidak ada yang acak. Ini aturan rantai, dikerjakan dengan urutan yang praktis",
       },
@@ -294,12 +298,12 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Rebahkan tabelnya",
-        body: "Layer sungguhan punya satu tabel weight dan menerima banyak baris sekaligus. Jalan mundurnya tetap sama, cuma dengan `@`. Waktu maju, tabel ini membawa 2 input ke 3 neuron. Untuk mundur dia harus dari 3 ke 2, dan `.T` melakukannya: baris jadi kolom. Pengecekan yang berguna: bentuk kemiringan sebuah tabel sama dengan bentuk tabel itu.",
+        body: "Layer sungguhan punya tabel weight dan menerima banyak baris sekaligus. Jalan mundurnya tetap sama, cuma dengan `@` di antara tabel. Aturannya satu: dua angka di tengah harus sama. Jadi (3, 2) @ (2, 1) bisa, dan hasilnya (3, 1). Waktu mundur, tabelnya sering harus direbahkan dulu. `.T` melakukannya: baris jadi kolom.",
       },
       {
         title: "Tabel terakhir",
         prompt:
-          "Dengan satu angka, kemiringannya `back * hidden`. Sekarang `hidden` punya satu baris untuk tiap baris data, ada 3, dan satu kolom untuk tiap neuron, ada 2. `back` punya 1 kolom. Hitung `slope_W2`. Masing-masing dari 2 angkanya menjumlahkan `back * hidden` dari semua baris",
+          "Dengan satu angka, kemiringannya `back * hidden`. Sekarang `hidden` punya satu baris untuk tiap baris data, ada 3, dan satu kolom untuk tiap neuron, ada 2. `back` punya 1 kolom. Hitung `slope_W2`. Masing-masing dari 2 angkanya menjumlahkan `back * hidden` dari semua baris, dan bentuk kemiringan sebuah tabel selalu sama dengan bentuk tabel itu. Di sini `W2` itu (2, 1)",
         cases: ["angkanya lain"],
         hints: [
           "Kalikan di tempat yang sama lalu jumlahkan: itulah yang dilakukan @. Sekarang lihat bentuknya",
@@ -310,7 +314,7 @@ export const advanced: Pick<
       {
         title: "Satu tabel lebih ke belakang",
         prompt:
-          "Kirim dulu kesalahannya lewat `W2` ke neuron hidden, dan cuma ke yang sedang bangun: `back_hidden`. Bentuknya sama dengan `hidden`. Lalu hitung `slope_W1` dari situ, seperti kamu menghitung `slope_W2`. Baris di bawah menyenggol keenam kenopnya dan membandingkan",
+          "Kirim dulu kesalahannya lewat `W2` ke neuron hidden, dan cuma ke yang sedang bangun: `back_hidden`. Bentuknya sama dengan `hidden`. `@` dan `*` jalan dari kiri ke kanan, jadi taruh pengecekan bangunnya paling belakang. Lalu hitung `slope_W1` dari situ, seperti tabel yang terakhir tadi. Baris di bawah menyenggol keenam kenopnya dan membandingkan",
         cases: ["baris dan weight-nya lain"],
         hints: [
           "Ini back * w2 * (hidden > 0) * x lagi. Biarkan bentuknya memberi tahu mana yang harus direbahkan",
@@ -321,7 +325,7 @@ export const advanced: Pick<
       {
         title: "Kapan roti mengembang",
         prompt:
-          "Kami mengarang 80 roti. Rotinya mengembang kalau adonannya tidak terlalu hangat, dingin, basah, atau kering, jadi satu garis tidak cukup. Jalan mundurnya sudah ada. Selesaikan putarannya: geser `W1`, `start1`, `W2`, dan `start2` melawan kemiringannya, dikali `rate`. Kemiringan sebuah nilai awal adalah yang sampai di sana, dijumlahkan dari semua baris, seperti `back.sum(axis=0)`. Di akhir dia mencetak bagian yang benar, lalu loss-nya",
+          "Kami mengarang 80 roti. Rotinya mengembang kalau adonannya tidak terlalu hangat, dingin, basah, atau kering, jadi satu garis tidak cukup. Jalan mundurnya sudah ada, dan untuk ya atau tidak dia mulai dari peluang dikurangi jawaban aslinya, seperti di soal spam. Selesaikan putarannya: geser `W1`, `start1`, `W2`, dan `start2` melawan kemiringannya, dikali `rate`. Kemiringan sebuah nilai awal adalah yang sampai di sana, dijumlahkan dari semua baris, seperti `back.sum(axis=0)`. Di akhir dia mencetak bagian yang benar, lalu loss-nya",
         cases: ["putarannya cuma 20", "weight awalnya lain"],
         axes: ["seberapa hangat", "seberapa basah"],
         kinds: ["Tetap bantat", "Mengembang"],
@@ -334,14 +338,14 @@ export const advanced: Pick<
       {
         title: "Berapa banyak neuron",
         question:
-          "Kami melatih toko roti ini dengan ukuran lain, lalu memanggang 400 roti baru. Bilang bantat ke semuanya sudah benar untuk 74% dari roti itu. Ukuran mana yang kamu ambil?",
+          "Kami melatih toko roti ini dengan ukuran lain, masing-masing 20 kali karena awalnya acak, dan mengambil hasil yang di tengah. Bilang bantat ke semua roti baru sudah benar 74%. Dengan 4 neuron, sekitar 1 dari 8 latihan mentok di dekat angka itu. Ukuran mana yang kamu ambil?",
         code: "neuron hidden      1    4   16   64\nroti latihan     78%  94%  96%  97%\nroti baru        74%  88%  89%  89%",
         options: [
           "64, karena dia yang terbaik di roti latihan",
-          "16 atau bahkan 4, karena lebih dari itu tidak menambah apa-apa di roti baru",
+          "16, karena lebih dari itu tidak membantu roti baru, dan 4 bisa mentok",
           "1, karena yang paling sederhana selalu paling aman",
         ],
-        why: "Satu neuron tidak lebih baik dari selalu bilang bantat. Mulai 4, roti baru hampir tidak membaik, dan 64 cuma menghafal lebih banyak roti latihannya. Lebih besar berarti lebih banyak waktu dan memori di tiap jawaban",
+        why: "Satu neuron tidak lebih baik dari selalu bilang bantat. Beberapa neuron tambahan membuat hasilnya tidak terlalu tergantung keberuntungan. Tapi 64 cuma menghafal lebih banyak roti latihannya, dan lebih besar berarti lebih banyak waktu dan memori di tiap jawaban",
       },
       {
         title: "Semuanya sama",
@@ -352,7 +356,7 @@ export const advanced: Pick<
           "400 putaran terlalu sedikit untuk empat neuron",
           "Awalnya sama, jadi di tiap putaran kemiringannya juga sama",
         ],
-        why: "Empat salinan mengerjakan tugas satu neuron. Tidak ada di hitungannya yang membedakan mereka, berapa pun angka awalnya. Awal yang acaklah yang membedakan, dan itu sebabnya melatih dua kali memberi dua jaringan yang sedikit berbeda",
+        why: "Empat salinan mengerjakan tugas satu neuron, dan tidak ada di hitungannya yang membedakan mereka. Kalau semuanya mulai dari 0 lebih parah lagi: ReLU tertidur, dan tabelnya tidak pernah bergerak sama sekali. Awal yang acak membuat mereka berbeda, dan itu sebabnya melatih dua kali memberi dua jaringan yang sedikit berbeda",
       },
       {
         title: "Dia belajar, tapi pengecekannya gagal",
@@ -360,7 +364,7 @@ export const advanced: Pick<
           "Loss-mu turun dengan bagus. Lalu kamu menyenggol beberapa kenop W1, dan kemiringanmu meleset: 0.031 padahal senggolannya bilang 0.017. Apa yang kamu lakukan?",
         options: [
           "Mencari kesalahannya di jalan mundur",
-          "Tidak apa-apa, loss-nya turun, jadi pasti benar",
+          "Tidak apa-apa, karena loss yang turun berarti kemiringannya pasti benar",
           "Percaya rumusnya, senggolan cuma perkiraan",
         ],
         why: "Kemiringan yang salah masih bisa kira-kira mengarah ke bawah, jadi dia tetap belajar, cuma lebih buruk, dan tidak ada error yang memberitahumu. Senggolan memang tidak persis, tapi melesetnya tipis sekali, bukan separuhnya",
@@ -381,7 +385,7 @@ export const advanced: Pick<
           "Tulis isi `softmax`, supaya dia mengembalikan satu peluang untuk tiap skor",
         cases: ["skornya empat, dan semuanya di bawah nol"],
         hints: [
-          "Dua gerakan: jadikan semuanya positif, lalu bagi rata menurut besarnya",
+          "Dua gerakan: jadikan semuanya positif, lalu bagi sesuai besarnya",
           "Simpan np.exp dari skornya di variabel, karena kamu butuh dua kali",
           "parts itu np.exp(scores). Kembalikan parts / parts.sum()",
         ],
@@ -395,7 +399,7 @@ export const advanced: Pick<
           "Ketiganya naik, karena ketiga skornya naik",
           "Yang pertama makin dekat ke 1, karena 7 itu besar",
         ],
-        why: "Menambah 5 membuat tiap bagian 148 kali lebih besar, dan totalnya juga jadi 148 kali lebih besar. Bagian masing-masing tetap sama. Jadi satu skor sendirian tidak berarti apa-apa",
+        why: "Menambah 5 membuat tiap bagian 148 kali lebih besar, dan totalnya juga jadi 148 kali lebih besar. Bagian masing-masing tetap sama. Jadi di dalam softmax, satu skor sendirian tidak berarti apa-apa",
       },
       {
         title: "Tagihan untuk tiga pilihan",
@@ -424,17 +428,18 @@ export const advanced: Pick<
       {
         title: "Sama di PyTorch",
         body: "Kebanyakan orang membuat jaringan dengan PyTorch. Kamu menuliskan layer-nya, dan `backward` mengerjakan seluruh jalan mundurnya, dengan aturan rantai yang sama. Ingat satu hal: cross-entropy-nya mau skor, karena dia melakukan softmax sendiri. Kalau softmax-nya dua kali, tidak ada error, cuma jaringan yang belajarnya lebih buruk.",
+        code: "import torch\nfrom torch import nn\n\nmodel = nn.Sequential(nn.Linear(2, 8), nn.ReLU(), nn.Linear(8, 3))\nscores = model(torch.tensor(X, dtype=torch.float32))\nloss = nn.CrossEntropyLoss()(scores, torch.tensor(kind))\nloss.backward()\n\nprint(scores.shape) # torch.Size([36, 3])\n# PyTorch menyimpan tabel ini rebah: satu baris untuk tiap neuron\nprint(model[0].weight.grad.shape) # torch.Size([8, 2])",
       },
       {
         title: "Itu sepatu",
         question:
           "Seorang anak menaruh sepatu di bawah kamera, lebar 28 dan tinggi 10. Model jamur yang baru kamu latih bilang payung, dengan peluang 1.00. Kenapa dia seyakin itu?",
         options: [
-          "Sepatu memang mirip jamur payung, jadi tebakannya masuk akal",
-          "Softmax-nya rusak, harusnya dia memberi tiga nol",
-          "Seluruh kuenya dibagi ke tiga jamur, dan sepatu tidak ada di pilihannya",
+          "Dia menemukan ciri jamur payung, kalau tidak pasti dia bilang 0.33 untuk semuanya",
+          "Softmax-nya salah hitung, untuk sepatu harusnya dia memberi tiga nol",
+          "Dia harus membagi seluruh kuenya, dan sejauh ini satu skor unggul jauh",
         ],
-        why: "Dia cuma bisa bilang mana dari ketiganya yang paling cocok, bukan bahwa tidak ada yang cocok. Jauh dari semua yang pernah dia lihat, satu skor unggul jauh, dan itu kelihatan seperti pasti. Jadi peluang tinggi bukan janji, apalagi untuk sesuatu yang baru",
+        why: "Dia cuma bisa bilang mana dari ketiganya yang paling cocok, bukan bahwa tidak ada yang cocok. Skornya membesar bersama angka yang masuk, dan 28 itu jauh di luar semua yang dia pelajari, jadi satu skor meninggalkan yang lain. Peluang tinggi bukan janji, apalagi untuk sesuatu yang baru",
       },
     ],
   },
@@ -444,12 +449,12 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Sesendok, bukan sepanci",
-        body: "Untuk tahu kuahnya kurang garam atau tidak, kamu tidak meminum sepanci. Sesendok cukup. Latihan juga bisa begitu: hitung kemiringannya dari beberapa baris, melangkah, lalu ambil beberapa berikutnya. Segenggam baris seperti itu disebut batch, dan sekali melewati semua baris disebut epoch. Satu sendok bisa meleset. Tapi banyak langkah kasar membawamu sampai lebih cepat.",
+        body: "Untuk tahu kuahnya kurang garam atau tidak, kamu tidak perlu menghabiskan sepanci. Sesendok cukup. Latihan juga bisa begitu: hitung kemiringannya dari beberapa baris, melangkah, lalu ambil beberapa berikutnya. Segenggam baris seperti itu disebut batch, dan sekali melewati semua baris disebut epoch. Satu sendok bisa meleset. Tapi banyak langkah kasar membawamu sampai lebih cepat.",
       },
       {
         title: "Bagikan",
         prompt:
-          "`order` berisi nomor 10 baris, sudah dikocok. Cetak dalam batch berisi `size`, satu batch per baris. Yang terakhir boleh lebih kecil. `range(0, 10, 4)` menghitung 0, 4, 8",
+          "`order` berisi nomor 10 baris, sudah dikocok. Cetak dalam batch berisi `size`, satu batch per baris, untuk `order` sepanjang apa pun. Batch terakhir boleh lebih kecil. `range(0, 10, 4)` menghitung 0, 4, 8",
         cases: ["ada 12 baris, dengan batch berisi 5"],
         hints: [
           "Kamu butuh tempat-tempat di mana batch dimulai, dan dari tiap tempat sepotong",
@@ -460,7 +465,7 @@ export const advanced: Pick<
       {
         title: "Balapan dengan roti yang sama",
         prompt:
-          "Ini toko roti tadi lagi. `model.step(rows)` melangkah sekali dengan kemiringan dari baris itu saja, dan `model.loss()` memberi loss untuk ke-80 rotinya. Selesaikan `train`: melangkah dengan tiap batch, dan di akhir tiap epoch tambahkan sepasang nilai ke `curve`: epoch-nya dan loss-nya. Kedua balapan melihat tiap roti sama seringnya",
+          "Ini toko roti tadi lagi. `model.step(picked)` menerima nomor beberapa baris, misalnya sepotong dari `order`, lalu melangkah sekali dengan kemiringan dari baris itu saja. `model.loss()` memberi loss untuk ke-80 rotinya. Selesaikan `train`: melangkah dengan tiap batch, dan di akhir tiap epoch tambahkan sepasang nilai ke `curve`: epoch-nya dan loss-nya. Kedua latihan melihat tiap roti sama seringnya",
         axes: ["epoch", "loss"],
         kinds: ["80 sekaligus", "8 setiap kali"],
         hints: [
@@ -472,7 +477,7 @@ export const advanced: Pick<
       {
         title: "Kenapa dia di depan",
         question:
-          "Kedua balapan melihat tiap roti 12 kali. Tapi yang 8 setiap kali berakhir di 0.25 dan yang sekaligus di 0.42. Kenapa?",
+          "Kedua latihan melihat tiap roti 12 kali. Tapi yang 8 setiap kali berakhir di 0.25 dan yang sekaligus di 0.42. Kenapa?",
         options: [
           "Kemiringannya lebih tepat, karena 8 roti lebih gampang dari 80",
           "Dia melangkah 120 kali, dan yang satunya cuma 12",
@@ -483,7 +488,7 @@ export const advanced: Pick<
       {
         title: "Kadang naik",
         question:
-          "Ini loss dari batch demi batch. Temanmu mau berhenti, karena angkanya naik terus-terusan. Apa yang kamu lihat?",
+          "Ini loss dari batch demi batch. Temanmu mau berhenti, karena angkanya sebentar-sebentar naik. Apa yang kamu lihat?",
         code: "0.69  0.55  0.61  0.48  0.52  0.41  0.47  0.36  0.40  0.31",
         options: [
           "Ada yang salah di kemiringannya, loss tidak boleh pernah naik",
@@ -511,7 +516,7 @@ export const advanced: Pick<
           },
           {
             text: "Selama 30 epoch dia memantul antara 0.8 dan 2.1, dan tidak pernah di bawah itu",
-            why: "Dia sudah dekat, tapi tiap kali terbawa melewati dasarnya lagi. Itu bukan goyangan dari batch, karena kalau begitu dia masih turun",
+            why: "Tiap langkah terbawa melewati dasarnya, atau batch-nya terus mendorongnya ke sana kemari. Bergerak lebih hati-hati membantu untuk keduanya",
           },
           {
             text: "Loss latihannya hampir 0, dan di baris baru sudah lama naik",
@@ -571,7 +576,7 @@ export const advanced: Pick<
       {
         title: "Seberapa jauh bergesernya",
         prompt:
-          "Apakah 6 derajat lebih panas itu banyak? Tergantung biasanya naik turunnya seberapa. `np.std` memberi angka itu: kira-kira seberapa jauh sebuah nilai biasanya dari rata-ratanya. Tulis isi `moved`: seberapa jauh rata-rata `new` di atas rata-rata `old`, dihitung dalam std dari `old`",
+          "Apakah hampir 7 derajat lebih panas itu banyak? Tergantung biasanya naik turunnya seberapa. `np.std` memberi angka itu: kira-kira seberapa jauh sebuah nilai biasanya dari rata-ratanya. Tulis isi `moved`: seberapa jauh rata-rata `new` di atas rata-rata `old`, dihitung dalam std dari `old`",
         cases: ["ini soal penghasilan, dan angkanya turun"],
         hints: [
           "Pertama seberapa jauh kedua rata-rata itu, lalu dalam ukuran yang normal",
@@ -598,11 +603,11 @@ export const advanced: Pick<
             why: "Kulit sehat tetap kulit sehat. Tapi angka di tiap foto lebih rendah dari waktu latihan",
           },
           {
-            text: 'Email berisi "invoice" dulu aman, sampai penipu ikut menulisnya',
-            why: "Kata yang sama, di email yang sejenis, sekarang memberi tahu hal lain soal pengirimnya",
+            text: 'Email bilang "invoice terlampir". Dulu itu hampir selalu aman, dan sekarang penipu mengirim kalimat yang sama',
+            why: "Kata demi kata emailnya sama, dan sekarang orang yang mengirimnya kemungkinan besar lain",
           },
           {
-            text: "Sejak ada aturan baru, penyewa dapat syarat pinjaman yang sama dengan pemilik rumah, dan lebih sering melunasi",
+            text: "Sejak pabriknya tutup, orang dengan pekerjaan dan penghasilan yang sama lebih jarang melunasi pinjaman",
             why: "Orang yang sama dengan data yang sama sekarang hasilnya lain. Hubungan di antara keduanya yang berubah",
           },
         ],
@@ -615,10 +620,10 @@ export const advanced: Pick<
         code: "minggu 1   92%\nminggu 2   90%\nminggu 3   85%\nminggu 4   92%",
         options: [
           "Latih ulang sekarang, 85% jelas terlalu rendah",
-          "Belum apa-apa, dengan 60 tebakan minggu seperti itu muncul dengan sendirinya",
+          "Belum apa-apa, dengan 60 tebakan saja minggu seperti itu sering cuma kebetulan",
           "Berhenti mengecek, angkanya naik lagi sendiri",
         ],
-        why: "Dengan 60 tebakan, naik turun 5 poin itu cuma soal keberuntungan, seperti koin di Tiga tumpukan. Sepakati batasnya sebelum melihat, misalnya dua minggu berturut-turut di bawah 84%, atau cek lebih dari 60. Kalau batasnya terlalu ketat, kamu kerja sia-sia. Kalau terlalu longgar, pelanggan yang duluan tahu",
+        why: "Dengan 60 tebakan, naik turun 5 poin gampang terjadi karena keberuntungan, seperti koin di Tiga tumpukan. Sepakati batasnya sebelum melihat, misalnya dua minggu berturut-turut di bawah 84%, atau cek lebih dari 60. Kalau batasnya terlalu ketat, kamu kerja sia-sia. Kalau terlalu longgar, pelanggan yang duluan tahu",
       },
       {
         title: "Dua angka untuk toko roti",
@@ -664,16 +669,16 @@ export const advanced: Pick<
         question:
           "Jadi kolomnya sudah hilang, dan jalur busnya membocorkan sisinya 9 dari 10 kali. Apa hasil dari menghapus kolom itu?",
         options: [
-          "Dia masih bisa memperlakukan kedua sisi dengan beda, dan tidak ada lagi yang bisa mengeceknya",
-          "Modelnya jadi adil, dia tidak bisa tahu pasti sisinya",
-          "Modelnya jadi adil, tapi kurang akurat",
+          "Dia masih bisa membedakan kedua sisi, dan sekarang itu lebih susah dicek",
+          "Modelnya jadi adil, karena dia tidak bisa lagi tahu pasti sisinya",
+          "Modelnya jadi adil, tapi bayarannya akurasi yang lebih rendah",
         ],
-        why: "Alamat, toko, dan nama juga membocorkan orang dengan cara itu, dan model menangkapnya tanpa disuruh. Untuk mengukur siapa yang dirugikan, kamu perlu tahu siapa masuk kelompok mana. Jadi jauhkan kolom itu dari modelnya, dan pakai untuk mengecek",
+        why: "Alamat, toko, dan nama juga membocorkan orang dengan cara itu, dan model menangkapnya tanpa disuruh. Untuk mengukur siapa yang dirugikan, kamu perlu tahu siapa masuk kelompok mana. Jadi jangan buang kolomnya: simpan terpisah, paling tidak untuk mengecek",
       },
       {
         title: "Betulkan satu, yang lain bergeser",
         prompt:
-          "Di sisi sungai lebih sedikit orang yang sanggup melunasi, karena banjir mengambil pekerjaan mereka. Sekarang beri mereka batas sendiri: 0.6 untuk sisi bukit dan 0.45 untuk sisi sungai. Untuk tiap sisi cetak tiga angka, dibulatkan 2 desimal: bagian yang dijawab ya, bagian dari mereka yang melunasi, dan bagian dari orang yang melunasi yang ditolak",
+          "Di sisi sungai lebih sedikit orang yang sanggup melunasi, karena banjir mengambil pekerjaan mereka. Sekarang beri mereka batas sendiri: 0.6 untuk sisi bukit dan 0.45 untuk sisi sungai. Artinya sisinya ikut menentukan, dengan sengaja dan terang-terangan. Untuk tiap sisi cetak tiga angka, dibulatkan 2 desimal: bagian yang dijawab ya, bagian dari mereka yang melunasi, dan bagian dari orang yang melunasi yang ditolak",
         cases: ["kedua sisi punya batas yang sama, 0.6"],
         hints: [
           "Ketiganya sudah kamu kenal: sebuah bagian, precision, dan yang kurang dari recall",
@@ -685,19 +690,20 @@ export const advanced: Pick<
         title: "Ketiganya sekaligus",
         question:
           "Adil bisa berarti tiga hal: yang dijawab ya sama banyaknya di kedua sisi, jawaban ya sama artinya di kedua sisi, atau orang yang bakal melunasi sama seringnya ditolak. Satu batas membuat yang kedua kira-kira sama. Dua batas mendekatkan dua yang lain, dan merusak yang itu. Bank mau ketiganya. Apa jawabmu?",
+        code: "               ya   melunasi  baik, ditolak\nsatu batas\n  sisi bukit   62%    77%         28%\n  sisi sungai  34%    74%         50%\ndua batas\n  sisi bukit   62%    77%         28%\n  sisi sungai  58%    65%         25%",
         options: [
           "Latih lebih lama, model yang cukup bagus bakal sampai ke sana",
           "Pasti ada batas yang bisa, kamu cuma perlu mencarinya",
           "Di sini itu tidak bisa, jadi kalian harus memilih apa arti adil",
         ],
-        why: "Ketiganya saling terkait. Kalau di satu sisi lebih sedikit orang yang melunasi, paling tidak satu di antaranya harus berbeda, apa pun model dan batasnya. Di tahun 2016 dua kelompok peneliti membuktikan hal yang hampir sama soal alarm palsu. Jadi ini bukan bug untuk diperbaiki. Orang yang harus memilih, dan mempertanggungjawabkannya",
+        why: "Ketiganya saling terkait. Kalau di satu sisi lebih sedikit orang yang melunasi, paling tidak satu di antaranya harus berbeda, apa pun model dan batasnya. Di tahun 2016 dua kelompok peneliti membuktikan hal yang hampir sama soal kedua macam kesalahan. Jadi ini bukan bug untuk diperbaiki. Orang yang harus memilih, dan mempertanggungjawabkannya",
       },
       {
         title: "Pilih, dan bilang siapa yang menanggung",
         question:
           "Bank memintamu memutuskan: satu batas 0.6 untuk semua orang, atau 0.6 untuk sisi bukit dan 0.45 untuk sisi sungai. Pakai angka dari langkah-langkah terakhir. Bilang mana yang kamu pilih, apa yang jadi beres, dan siapa yang menanggungnya. Tidak ada satu jawaban yang benar, tapi ada alasan yang lemah",
         sample:
-          "Aku pilih dua batas. Dengan satu batas, separuh orang dari sisi sungai yang sebenarnya bakal melunasi malah ditolak, dan di sisi bukit 28%. Mereka menanggung banjir, bukan sesuatu yang mereka perbuat. Dengan 0.45 jadinya hampir sama: 25% dibanding 28%. Ini tidak gratis. Dari orang sisi sungai yang dijawab ya, yang melunasi 65%, bukan 74%, jadi bank kehilangan lebih banyak uang, dan sebagian orang berakhir dengan utang yang tidak sanggup mereka bayar. Selain itu, orang dengan peluang 0.5 dijawab ya di satu sisi dan tidak di sisi lain, dan kita harus bisa menjelaskan itu. Jadi aku bakal memberi tahu orang soal aturannya, menyisihkan uang untuk itu, dan melihat ketiga angka ini lagi tiap beberapa bulan.",
+          "Aku pilih dua batas. Dengan satu batas, separuh orang dari sisi sungai yang sebenarnya bakal melunasi malah ditolak, dan di sisi bukit 28%. Mereka menanggung banjir, bukan sesuatu yang mereka perbuat. Dengan 0.45 jadinya hampir sama: 25% dibanding 28%. Ini tidak gratis. Dari orang sisi sungai yang dijawab ya, yang melunasi 65%, bukan 74%, jadi lebih banyak pinjaman bank yang tidak kembali, dan sebagian orang berakhir dengan utang yang tidak sanggup mereka bayar. Selain itu, orang dengan peluang 0.5 dijawab ya di satu sisi dan tidak di sisi lain, dan kita harus bisa menjelaskan itu. Dan di banyak tempat, aturan yang berbeda untuk tiap kelompok itu tidak boleh, jadi seorang ahli hukum harus melihatnya dulu. Setelah itu aku bakal memberi tahu orang soal aturannya, menyisihkan uang untuk itu, dan melihat ketiga angka ini lagi tiap beberapa bulan.",
       },
     ],
   },
@@ -710,30 +716,30 @@ export const advanced: Pick<
         body: "Rina punya ribuan kartu perpustakaan dengan nomor yang ditulis tangan, dan dia mau memasukkannya ke komputer. Tiap angka dipindai jadi 8 kali 8 kotak, dan tiap kotak itu sebuah angka: seberapa banyak tintanya. Seorang teman membuat jaringan dengan 64 input, 16 neuron hidden, dan 10 output. Jawabannya selalu angka yang sama untuk tiap gambar. Buat yang bisa membaca.",
       },
       {
-        title: "64 angka itu sebuah gambar",
+        title: "64 angka masuk",
         prompt:
-          "`X` punya 500 baris berisi 64 angka dari 0 sampai 16, dan `y` memberi tahu tiap baris itu angka berapa. Ini salah satunya. Buat `X_train` dari 300 baris pertama dan `X_test` dari sisanya, keduanya dibagi 16. Buat juga `y_train` dan `y_test`. Lalu cetak berapa bagian test set yang benar kalau kamu selalu bilang 8",
-        cases: ["urutan kartunya lain"],
+          "Tiap gambar itu 64 angka dari 0 sampai 16, seperti yang ini. Semuanya sudah dibagi 16, dan 200 yang terakhir disisihkan untuk diuji. Tulis isi `network`: neuron hidden dengan ReLU, lalu dari situ peluang kesepuluh angkanya dengan `softmax`. Kembalikan keduanya. Baris terakhir itu loss sebelum belajar apa pun, dan 2.3 itu harga dari asal menebak",
+        cases: ["weight-nya lebih besar, dan nilai awalnya bukan 0"],
         hints: [
-          "300 baris pertama untuk belajar dan 200 sisanya untuk diuji, untuk X dan untuk y",
-          "X[:300] dan X[300:] memotong barisnya. Membagi dengan 16 bisa untuk satu tabel sekaligus",
-          "Setelah keempat potongannya, cetak np.mean(y_test == 8)",
+          "Dua layer berurutan. Yang pertama berakhir dengan tekukan, dan yang kedua dengan peluang",
+          "Skor sebuah layer itu yang masuk @ tabelnya, ditambah nilai awalnya. np.maximum(0, ...) membungkus skor pertama, dan softmax yang kedua",
+          "hidden itu np.maximum(0, X @ W1 + start1). Kembalikan hidden, softmax(hidden @ W2 + start2)",
         ],
       },
       {
         title: "Jalan mundurnya salah",
         prompt:
-          "Jalan majunya sudah ditulis dengan benar oleh si teman, tapi senggolan menunjukkan kemiringannya meleset. Jadi tulis sendiri jalan mundurnya, untuk ke-300 gambar: `back` di skornya, dibagi jumlah baris, `back_hidden` di neuron hidden, lalu `slope_W1` dan `slope_W2`. Baris di bawah menyenggol beberapa kenop di tiap tabel dan membandingkan",
+          "Begini cara si teman jalan mundur, dan menyenggol beberapa kenop menunjukkan kemiringannya meleset. Ada dua hal yang kurang. Tulis lagi keempat barisnya, seperti seharusnya: `back`, `back_hidden`, `slope_W1`, dan `slope_W2`. Loss-nya rata-rata dari semua baris",
         hints: [
-          "Mulai dari ujung. Di skornya, kemiringannya peluang dikurangi yang seharusnya",
-          "Untuk sampai ke neuron hidden, mundur lewat W2, dan cuma ke yang sedang bangun. Bentuk kemiringan sebuah tabel sama dengan bentuk tabelnya",
-          "back itu (chances - right) / len(X_train), back_hidden itu back @ W2.T * (hidden > 0). Lalu X_train.T @ back_hidden dan hidden.T @ back",
+          "Lewati langkahnya dari ujung ke awal, dan di masing-masing tanyakan berapa kemiringannya",
+          "Satu langkah itu rata-rata dari 300 baris, dan satu lagi ReLU-nya. Dua-duanya tidak ada di baris si teman",
+          "back harus dibagi len(X_train), dan back_hidden dikali (hidden > 0). Dua baris terakhir sudah benar",
         ],
       },
       {
         title: "Dia masih bilang 8 ke semuanya",
         prompt:
-          "Kemiringannya sekarang benar, dan ada di `step(rows)`, yang melangkah sekali dengan baris itu saja dari training set. Tapi si teman mulai dengan `np.zeros((64, 16))` dan `np.zeros((16, 10))`, dan di sana tidak ada yang bisa jadi berbeda. Buat `W1` dan `W2` yang lebih baik dengan `rng.normal(0, 0.1, shape)`. Lalu latih 20 epoch, dalam batch berisi 20, dengan urutan baru tiap kali",
+          "Kemiringannya sekarang benar, dan ada di `step(picked)`. Dia menerima nomor beberapa baris, lalu melangkah sekali dengan baris itu saja. Tapi si teman mulai dengan `np.zeros((64, 16))` dan `np.zeros((16, 10))`, dan di sana tidak ada yang bisa jadi berbeda. Buat `W1` dan `W2` yang lebih baik dengan `rng.normal(0, 0.1, shape)`. Lalu latih 20 epoch, dalam batch berisi 20, dengan urutan baru tiap kali",
         hints: [
           "Ada dua hal: awal yang tiap neuronnya berbeda, dan loop dengan batch",
           "Di tiap epoch, rng.permutation(300) memberi urutan baru. Lalu lewati dalam potongan berisi 20, dan berikan tiap potongan ke step",
@@ -743,7 +749,7 @@ export const advanced: Pick<
       {
         title: "Angka mana yang gagal dia baca",
         prompt:
-          "Dia membaca 92% kartu di test set. Rina mau tahu dia paling payah di angka berapa. Untuk tiap angka dari 0 sampai 9, hitung berapa bagian kartu dengan angka itu yang dia baca dengan benar. Cetak angka yang bagiannya paling rendah, lalu bagian itu, dibulatkan 2 desimal",
+          "Dia membaca 92% kartu di test set. Rina mau tahu angka mana yang hasilnya paling jelek di sini. Untuk tiap angka dari 0 sampai 9, hitung berapa bagian kartu dengan angka itu yang dia baca dengan benar. Cetak angka yang bagiannya paling rendah, lalu bagian itu, dibulatkan 2 desimal",
         cases: ["weight awalnya lain"],
         hints: [
           "Ini kesalahan per kelompok lagi, dan sekarang kelompoknya ada sepuluh",
@@ -765,9 +771,9 @@ export const advanced: Pick<
       {
         title: "Bisakah dia mengerjakan semua kartu",
         question:
-          'Rina menulis: "92%! Dan untuk kebanyakan kartu dia lebih dari 90% yakin. Malam ini kusuruh dia membaca semua perpustakaan." Jawab dia dengan yang kamu lihat: 69% untuk angka delapan, 44% untuk pindaian yang bergeser padahal dia masih 75% yakin. Beri tahu kapan dia bisa dipercaya, kapan tidak, dan apa yang harus dilakukan dengan kartu baru',
+          'Rina menulis: "92%! Dan untuk kebanyakan kartu dia lebih dari 90% yakin. Malam ini kusuruh dia membaca semua perpustakaan." Jawab dia dengan yang kamu lihat: cuma 9 dari 13 angka delapan yang benar, dan 44% untuk pindaian yang bergeser, padahal rata-rata dia masih 75% yakin. Beri tahu kapan dia bisa dipercaya, kapan tidak, dan apa yang harus dilakukan dengan kartu baru',
         sample:
-          "Jangan malam ini. Angka 92% itu untuk kartu dari alat pindaimu sendiri. Waktu tiap angka bergeser satu kotak ke kanan, dia cuma benar 44%, dan dia masih 75% yakin. Dia selalu membagi 100% ke sepuluh angka, juga kalau gambarnya tidak mirip apa pun yang dia kenal. Jadi seberapa yakin dia tidak bakal memperingatkanmu. Untuk tiap perpustakaan baru, baca dulu 200 kartu sendiri lalu bandingkan. Kalau jauh di bawah 92%, kita latih lagi dengan kartu dari alat itu juga. Di perpustakaanmu sendiri kamu bisa memakainya, tapi sekitar 3 dari 10 angka delapan dia baca sebagai angka lain. Jadi aku mau melatihnya dengan lebih banyak angka delapan, menyuruh orang melihat tiap kartu yang dia ragukan, dan mengecek beberapa yang dia yakini tiap minggu. Dengan begitu kamu sadar kalau ada yang berubah.",
+          "Jangan malam ini. Angka 92% itu untuk kartu dari alat pindaimu sendiri. Waktu tiap angka bergeser satu kotak ke kanan, dia cuma benar 44%, dan dia masih 75% yakin. Dia selalu membagi 100% ke sepuluh angka, juga kalau gambarnya tidak mirip apa pun yang dia kenal, jadi satu jawaban yang yakin tidak membuktikan apa-apa. Untuk tiap perpustakaan baru, baca dulu 200 kartu sendiri lalu bandingkan. Kalau jauh di bawah 92%, kita latih lagi dengan kartu dari alat itu juga. Di perpustakaanmu sendiri kamu bisa mulai, tapi awasi angka delapannya: cuma 9 dari 13 yang benar. Itu terlalu sedikit untuk memastikan, jadi ayo kita cek 100 lagi. Lalu suruh orang melihat tiap kartu yang dia ragukan, ditambah beberapa yang dia yakini tiap minggu. Kalau rata-rata dia jadi kurang yakin, ada yang berubah.",
       },
     ],
   },

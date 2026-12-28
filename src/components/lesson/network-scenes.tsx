@@ -1113,7 +1113,7 @@ function BooksScene({ at, wide }: SceneProps) {
             [92, 158],
           ]
       ).map((p, i) => (
-        <g key={i} transform={at0(p as Point)}>
+        <g key={i} transform={at0([p[0], p[1]])}>
           <Home s={wide ? 1 : 0.8} />
         </g>
       ))}
@@ -1127,7 +1127,7 @@ function BooksScene({ at, wide }: SceneProps) {
             [296, 176],
           ]
       ).map((p, i) => (
-        <g key={i} transform={at0(p as Point)}>
+        <g key={i} transform={at0([p[0], p[1]])}>
           <Home s={wide ? 1 : 0.8} />
         </g>
       ))}
