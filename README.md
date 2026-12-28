@@ -13,7 +13,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 - **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, sort cards into groups, change a design and send a crowd through it, write a line or two of code from an empty editor, or explain it in your own words and have AI check it.
 - **Pages in the browser**: an HTML and CSS step shows the learner's page next to the editor while they type, and what a screen reader says about it. The page is in a frame where nothing can run or load.
 - **A terminal in the browser**: in Git steps the learner types real commands. A small Git of our own answers like the real one, and a drawing of the commits and files moves along.
-- **Code in the browser**: JavaScript, TypeScript, Python, SQL, small Go snippets, React and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
+- **Code in the browser**: JavaScript, TypeScript, Python, SQL, Go, React and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
 
 ## Stack
 
@@ -22,6 +22,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 - [Shiki](https://shiki.style) for the colors of code samples (while building, see `scripts/lessons`), [sugar-high](https://sugar-high.vercel.app) for the editor, [Sucrase](https://sucrase.io) to strip TypeScript types
 - [Pyodide](https://pyodide.org) for Python: real CPython, compiled to WebAssembly
 - [SQLite](https://sqlite.org/wasm/doc/trunk/index.md) for SQL, in the WebAssembly build its own makers publish
+- [Go](https://go.dev) for Go: its own compiler and linker, which `scripts/go/build.mjs` turns into WebAssembly
 
 ## Run it
 
@@ -30,7 +31,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check:lessons` checks the lessons (`--only=python` runs the code of one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), `pnpm check:sql` the SQL runner, `pnpm check:git` the small Git, next to the real one on your computer, and `pnpm check:home` what Home, the roadmap and the finish screens offer next for every goal.
+`pnpm check:lessons` checks the lessons (`--only=python` runs the code of one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), `pnpm check:sql` the SQL runner, `pnpm check:go` how Go runs, `pnpm check:git` the small Git, next to the real one on your computer, and `pnpm check:home` what Home, the roadmap and the finish screens offer next for every goal.
 
 ## Add a path
 
@@ -38,7 +39,7 @@ pnpm dev
 2. Add it to the list in `src/lessons/all.ts` and to a stage of at least one track in `src/lessons/tracks.ts`.
 3. Write the Indonesian in `src/i18n/id/lessons/`, one file per path, and add it to `src/i18n/id/lessons/index.ts`. It holds only the words, in the same step order. `pnpm typecheck` lists whatever is missing. The glossary and the voice are in [DESIGN.md](DESIGN.md) under Languages.
 4. Draw its picture in `src/components/path-picture.tsx`: a scene, a small mark and a hue, from the path's own subject. `pnpm typecheck` fails until it's there.
-5. Run `pnpm check:lessons --save` and commit `src/lessons/released.json`. Python, SQL and Git steps also need other right and wrong answers in `scripts/tries/`. The check looks for English left in the Indonesian text, checks that every `write` step accepts its own solution in both languages, and checks the teaching rules.
+5. Run `pnpm check:lessons --save` and commit `src/lessons/released.json`. Python, SQL, Git and Go steps also need other right and wrong answers in `scripts/tries/`. The check looks for English left in the Indonesian text, checks that every `write` step accepts its own solution in both languages, and checks the teaching rules.
 
 What to write is in [docs/CURRICULUM.md](docs/CURRICULUM.md), and how to write it in [docs/AUTHORING.md](docs/AUTHORING.md).
 
@@ -141,6 +142,29 @@ A js step with `tests` is about tests, not about output. `import { expect, test 
 - `see` draws a project in any step type: `graph`, `files` and `server`. A sample with `lang: "git"` and `run: true` shows what every command says. Both are worked out while building, so they can't be wrong.
 - The terminal has no editor. Where Git would open one with a message ready, that message is used as it is, and a line says so. Files are changed under Files next to it, which becomes a `cat > file <<'END'` in the session, so a draft is a list of commands.
 - In the drawing, the same letter is the same text, and a dashed dot is a commit no name leads to anymore.
+
+### How Go runs
+
+`lang: "go"` builds and runs real Go in a worker, so what a lesson prints, what the compiler refuses and what a crash says are what a learner sees on their own computer. A path with Go in it gets `src/lib/go-kit.ts` with its steps. Other paths download none of it.
+
+- The files are in `scripts/go/files/`, compressed: 5.9 MB for the compiler, the linker and gofmt in one program, 3.7 MB for the packages of Go's library, and two more that only load for lessons that need them, 0.5 MB for `testing` and 6.5 MB for `net/http`. `info.json` next to them has the version of Go, the packages, the sizes and the checksums. A build of Kelas needs no Go.
+- `src/server.ts` sends them from our own address and tells the browser they're compressed. Cloudflare squeezes less by itself, and takes no file over 25 MB.
+- A Run builds the program, links it and starts it, in about 0.1 seconds on a laptop and half a second on slow cores. The first one takes about a second longer. Only the time the learner's own code takes counts for the limit of 2 seconds.
+- `src/lib/go-wasi.ts` is the small system a program runs on. Time only passes when the program waits or looks at the clock, so an hour of `time.Sleep` takes no time. `go-engine.ts` calls the compiler, and adds a `main` around tests like `go test` does. The checks in Node use the same code.
+- There's one thread, like everywhere in WebAssembly. Goroutines take turns, and one that never waits keeps the others out. `-race` isn't there. A program gets 256 MB of memory, and a function can call itself about 2,000 times deep in Safari.
+- Given code is the whole program, with `package main` and the imports. Put those in `fold`. `go-imports.ts` adds an import the learner's answer needs and drops a given one it doesn't, like editors for Go do.
+- `files` are other files. `shop/shop.go` is a package of its own, imported as `example.com/shop`. `tests` works like in a js step, with files that end in `_test.go`.
+- A mistake shows Go's own words first, then the line, then a sentence from `go-errors.ts` in the learner's language.
+- After a change, run `pnpm check:go`. `--print` shows every sentence.
+
+For a new version of Go, get the archive for your computer from [go.dev/dl](https://go.dev/dl/), compare its SHA-256 with the one on that page, and unpack it somewhere outside the repo. Then:
+
+```bash
+node scripts/go/build.mjs /tmp/go /tmp/go-work
+pnpm check:go --go=/tmp/go --work=/tmp/go-work
+```
+
+The first one makes the files again, and stops when Go changed in a place `trim.mjs` touches. It takes about three minutes and 300 MB, all in the work folder. The second one runs the programs in `scripts/go/programs` in a normal Go too, and then the tests of the language that come with Go. Commit `scripts/go/files` and `programs/outputs.json`, change the version in `public/licenses.txt`, and delete the two folders.
 
 ### Lessons in two languages
 
@@ -266,7 +290,7 @@ expected: "The next day: copy",
 
 A release renames the files in `/assets/`, and Safari never tries a failed `import()` again until the page reloads. So every lazy import in the browser can fail, and that failure is the app's, never the learner's:
 
-- Import it statically if it's small. The Go, cookie, web and page runners are 12 KB together, so they ship with the lesson.
+- Import it statically if it's small. The cookie, web and page runners are 10 KB together, so they ship with the lesson.
 - If it's big, start the download when the step opens, like `warmRunner` and `warmTypes`, not when the learner presses the button.
 - Never catch a failed import in the same place as an error in the learner's code. In the grader, let it throw: `gradeWrite` turns it into "offline", which shows no output, costs no try and gives no hint. `pnpm check:lessons` makes every lazy import in `src/lib` fail and checks this.
 - Call `recover()` from `src/lib/release.ts` when something the learner pressed couldn't load. It reloads the page only when the server answers and what they typed is saved. Code that runs by itself uses `recoverOnce()`, so it can't loop. Never reload from `vite:preloadError`: it also fires for downloads nobody waits for.

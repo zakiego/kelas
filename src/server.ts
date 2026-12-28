@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers"
 import handler from "@tanstack/react-start/server-entry"
 
 // kelas.zakiego.com used to redirect to belajar.zakiego.com. Paths this app doesn't
@@ -36,11 +37,30 @@ function withPolicy(answer: Response) {
   })
 }
 
+// Go's compiler is saved compressed, because Cloudflare squeezes less and takes no file
+// over 25 MB. The page asks for it without the ".br", and the browser unpacks it.
+async function goFile(url: URL) {
+  const file = await env.ASSETS.fetch(new URL(`${url.pathname}.br`, url))
+  if (!file.ok) return
+  return new Response(file.body, {
+    encodeBody: "manual",
+    headers: {
+      "content-type": "application/octet-stream",
+      "content-encoding": "br",
+      "cache-control": "public, max-age=31536000, immutable",
+    },
+  })
+}
+
 export default {
   async fetch(request: Request) {
     const url = new URL(request.url)
     if (url.hostname === "kelas.zakiego.com" && !isOwn(url.pathname)) {
       return Response.redirect(`${OLD_HOME}${url.pathname}${url.search}`, 301)
+    }
+    if (/^\/assets\/go-[\w-]+$/.test(url.pathname)) {
+      const file = await goFile(url)
+      if (file) return file
     }
     // Files that exist are served before this runs. The app would answer with the login
     // page, and a browser can't import that.
