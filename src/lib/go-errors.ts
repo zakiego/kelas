@@ -172,6 +172,59 @@ HABITS.push(
 // The compiler's messages. The first one that fits is used.
 const BUILD: Rule[] = [
   [
+    /mismatched types int and time\.Duration/,
+    () =>
+      both(
+        "A length of time has a type of its own. Turn the number into one first: time.Duration(n) * time.Second",
+        "Lama waktu punya type sendiri. Ubah dulu angkanya: time.Duration(n) * time.Second"
+      ),
+  ],
+  [
+    /select case must be send or receive/,
+    () =>
+      both(
+        "A case in a select takes from a channel or sends to one. There's an arrow missing: case <-ch:",
+        "Case di dalam select mengambil dari channel atau mengirim ke sana. Panahnya belum ada: case <-ch:"
+      ),
+  ],
+  [
+    /cannot close receive-only channel/,
+    () =>
+      both(
+        "This side may only receive, and closing is for the side that sends. Look at the arrow in the type",
+        "Sisi ini cuma boleh menerima, dan yang menutup adalah pengirimnya. Lihat panah di type-nya"
+      ),
+  ],
+  [
+    /cannot (send to receive-only|receive from send-only) channel/,
+    ([, how]) =>
+      how.startsWith("send")
+        ? both(
+            "The arrow in the type says that this side only receives",
+            "Panah di type-nya bilang sisi ini cuma menerima"
+          )
+        : both(
+            "The arrow in the type says that this side only sends",
+            "Panah di type-nya bilang sisi ini cuma mengirim"
+          ),
+  ],
+  [
+    /unexpected keyword go, expected expression/,
+    () =>
+      both(
+        "go gives nothing back, because the work isn't done yet. Let the goroutine send its answer over a channel",
+        "go tidak mengembalikan apa-apa, karena pekerjaannya belum selesai. Biarkan goroutine-nya mengirim jawabannya lewat channel"
+      ),
+  ],
+  [
+    /type parameter (\w+) cannot use operator (\S+?)\)/,
+    ([, t, op]) =>
+      both(
+        `Not every type knows ${op}, and ${t} can be any of them. Say what it has to be able to do, like [${t} cmp.Ordered]`,
+        `Tidak semua type mengenal ${op}, dan ${t} bisa apa saja. Sebutkan apa yang harus dia bisa, misalnya [${t} cmp.Ordered]`
+      ),
+  ],
+  [
     /^undefined: (?:this|self)$/,
     () =>
       both(

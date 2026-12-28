@@ -54,8 +54,8 @@ if (normal) await writeFile(SAVED, `${JSON.stringify(saved, null, 2)}\n`)
 // --- Mistakes ---
 
 const START = "\tfmt.Print()\n"
-const inMain = (lines, more = "") =>
-  `package main\n\nimport "fmt"\n\n${more}func main() {\n${START}${lines}\n}\n`
+const inMain = (lines, more = "", also = "") =>
+  `package main\n\nimport "fmt"\n${also && `import ${also}\n`}\n${more}func main() {\n${START}${lines}\n}\n`
 const TYPES = `type Shape interface{ Area() int }
 type Box struct{ Side int }
 
@@ -133,6 +133,17 @@ const MISTAKES = [
     "map index",
     "position",
   ],
+  [
+    "\tn := 2\n\ttime.Sleep(n * time.Second)",
+    "time.Duration",
+    "type of its own",
+    "",
+    '"time"',
+  ],
+  ["\tc := make(chan int)\n\tselect {\n\tcase c:\n\t}", "", "arrow"],
+  ["\tc := make(<-chan int)\n\tclose(c)", "close", "only receive"],
+  ["\tc := make(<-chan int)\n\tc <- 1", "receive-only", "only receives"],
+  ["\tx := go two()\n\tfmt.Println(x)", "keyword go", "nothing back", TYPES],
   ["\tfmt.Println(two(1))", "too many arguments", "more values", TYPES],
 ]
 const withFunc = (code) =>
@@ -275,8 +286,8 @@ async function said(src, kind, words, sentence) {
   if (en && en === id) problems.push(`${what}\n  isn't in Indonesian`)
   if (print) console.log(`${go.explain("en", e)}\n${id}\n`)
 }
-for (const [lines, words, sentence, more] of MISTAKES)
-  await said(inMain(lines, more), "build", words, sentence)
+for (const [lines, words, sentence, more, also] of MISTAKES)
+  await said(inMain(lines, more, also), "build", words, sentence)
 for (const [src, words, sentence] of WHOLE)
   await said(src, "build", words, sentence)
 for (const [lines, kind, sentence, more] of CRASHES)

@@ -292,6 +292,7 @@ ${tests.map((name) => `		{Name: "${name}", F: it.${name}},`).join("\n")}
     const text = said
       .split(/\n\n?(?=goroutine \d)/)[0]
       .replace(/\n\[(?:recovered|signal)[\s\S]*/, "")
+      .replace(/ \[recovered[^\]]*\]/g, "")
       .trim()
     // The first line of the learner's own code in the trace.
     let file: string | undefined
