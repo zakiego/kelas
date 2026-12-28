@@ -231,5 +231,13 @@
   "ui-sdk/dialog": 4,
   "ui-sdk/intro": 3,
   "ui-sdk/names": 3,
-  "ui-sdk/style": 3
+  "ui-sdk/style": 3,
+  "testing/ask-the-stand-in": 4,
+  "testing/checkpoint-intermediate": 5,
+  "testing/order-a-storm": 4,
+  "testing/pass-it-in": 5,
+  "testing/sometimes-red": 5,
+  "testing/turn-the-clock": 5,
+  "testing/wait-for-it": 6,
+  "testing/where-parts-meet": 6
 }

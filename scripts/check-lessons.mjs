@@ -394,7 +394,7 @@ for (const [p, path] of english.paths.entries()) {
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5") for...in any { handle(event: T): void }',
-          "toPay(80, 0)",
+          "toPay(80, 0) vi.advanceTimersByTime(ms)",
           'a[a > 4] DRINKS.index("latte")',
           'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
         )
@@ -627,7 +627,9 @@ for (const [path, code] of english.paths.flatMap((p) =>
           const field =
             /^\.\w+$/.test(sign) &&
             (known.includes(name) || solution.includes(`${name} = `))
-          const given = known.includes(`def ${name}(`)
+          // Something the given code makes, like `isOver: () =>` in an object.
+          const given =
+            known.includes(`def ${name}(`) || known.includes(`${name}: (`)
           if (
             known.includes(sign) ||
             field ||
