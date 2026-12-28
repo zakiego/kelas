@@ -1,4 +1,4 @@
-import type { Snippet } from "@/lessons/types"
+import type { ColorRun, Snippet } from "@/lessons/types"
 import { codeColor } from "@/lib/code-colors"
 import { cn } from "@/lib/utils"
 import { RowsTable } from "./rows-table"
@@ -60,7 +60,7 @@ function colored({ src, colors }: Snippet) {
 
 // The same, one list for every line.
 export function codeLines(code: Snippet) {
-  const lines: [text: string, color: string][][] = [[]]
+  const lines: [text: string, color: ColorRun[1]][][] = [[]]
   for (const [text, color] of colored(code) ?? [[code.src, ""] as const])
     text.split("\n").forEach((part, i) => {
       if (i > 0) lines.push([])

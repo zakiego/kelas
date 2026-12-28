@@ -373,7 +373,7 @@ export function OrderBlock({ block, draftKey, done = false, ...props }: Props) {
           const text = (
             <span className="min-w-0 flex-1">
               {actors && part.who !== undefined && (
-                <span className="block text-xs font-medium text-muted-foreground">
+                <span className="block text-xs font-medium text-foreground/70">
                   {actors[part.who]}
                 </span>
               )}
@@ -455,7 +455,7 @@ export function OrderBlock({ block, draftKey, done = false, ...props }: Props) {
                     actors &&
                       "ml-[calc(var(--lane,0)*(100%-var(--fit)))] w-(--fit)",
                     part.who !== undefined && !code ? TINT : "border-border",
-                    !used && "border-dashed opacity-80",
+                    !used && "border-dashed",
                     !locked && "cursor-grab",
                     up &&
                       "border-foreground/60 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_16px_-4px_rgb(0_0_0/0.16)]",
