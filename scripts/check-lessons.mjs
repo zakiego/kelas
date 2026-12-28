@@ -120,6 +120,8 @@ function words(where, english, other) {
   if (
     english === other &&
     strip(other).trim() &&
+    // A cell of a table can be a name, like Status code.
+    !/\.table\./.test(where) &&
     !SAME_OK.test(other) &&
     !PRINTS.test(other)
   )
