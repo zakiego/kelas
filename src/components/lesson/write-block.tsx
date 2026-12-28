@@ -464,7 +464,7 @@ export function WriteBlock({
             <Button
               ref={runButton}
               size="sm"
-              className="h-8 bg-ok px-3 text-white hover:bg-ok/90"
+              className="h-8 bg-ok-strong px-3 text-white hover:bg-ok-strong/90"
               onClick={() => run()}
               disabled={running || !src.trim()}
             >

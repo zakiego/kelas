@@ -658,6 +658,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A yellow sign means the same moment told another way. Before that, readers thought the story went back in time.
   - Facts the drawings must keep: the jar holds what Budi paid, 20 or 40. The slip is crossed out only when somebody could see that it was done. However many rabbits come, no more get in than tokens dropped.
   - A fresh reader saw only the pictures and got five of six at once. After that the check mark for "done" fits its note, every cook has a pan, the riders carry their token, and one penguin writes the board again.
+- 2026-12-28, keyboard and contrast: the orchestrator thread asked for both, before Kelas opens to everybody. How is the agent's pick, not Zaki's.
+  - Tab writes in the code editor and in the terminal, so Escape and then Tab leaves them. Screen readers say so with the field, and someone who tabs into the editor and on again sees the same line under the code. A new field that takes Tab uses `useLeaveKey()`.
+  - After Continue and Back the focus is on the title of the step, without a ring, because it isn't something to press. In the Ask AI window it stays where it is.
+  - Text stands out at least 4.5 to 1. `text-ok`, `text-bad` and `bg-ok-strong` (under white text, like Run) are darker than `bg-ok`, and code colors go through `readable()`, for samples and the editor alike. Comments were at 2.1, and they often hold the answer.
 - 2026-12-28, scenes for Web attacks Intermediate: three more in the shelter, in `damage-scenes.tsx`. The agent's pick, not Zaki's.
   - Guest list: the browser is the helper with a window for a head, as in the auth scenes. The hole in the page stays open in every picture, also in the last one, because a policy doesn't close it. The list has a tag that says server, or it looks like the browser made it up.
   - Messenger: the wall stops Zed and the slot doesn't, because the server lives inside. What it finds goes back out to Zed, as a gold key.

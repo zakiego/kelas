@@ -232,6 +232,7 @@ export const en = {
     indent: "Move line right",
     dedent: "Move line left",
     suggestions: "Suggestions",
+    leave: "To leave the editor, press Escape, then Tab",
     // Only spoken by screen readers.
     suggested: (n: number) => `${n} ${n === 1 ? "suggestion" : "suggestions"}`,
     suggestedKeys: (n: number) =>
