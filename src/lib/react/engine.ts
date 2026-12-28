@@ -4,7 +4,7 @@
 // run before is left.
 //
 // The import order matters: React looks for a page as soon as it loads.
-import { awayFromBrowser, host, page, stage } from "./stage"
+import { awayFromBrowser, firstState, host, page, stage } from "./stage"
 import * as React from "react"
 import * as jsxRuntime from "react/jsx-runtime"
 import * as compilerRuntime from "react/compiler-runtime"
@@ -12,7 +12,7 @@ import * as ReactDOM from "react-dom"
 import { createRoot, hydrateRoot, type Root } from "react-dom/client"
 import {
   canFocus,
-  clickOn,
+  pressOn,
   elementsIn,
   isHidden,
   PageElement,
@@ -24,7 +24,7 @@ import {
   type Change,
   type PageNode,
 } from "./document"
-import { isTicked, linesOf, nameOf, roleOf, seen } from "./screen"
+import { backgroundOf, isTicked, linesOf, nameOf, roleOf, seen } from "./screen"
 
 const { fail, flawed, tell } = host
 
@@ -35,8 +35,26 @@ const MODULES: Record<string, object> = {
   "react/jsx-runtime": jsxRuntime,
   "react/compiler-runtime": compilerRuntime,
 }
+// A file that came along as text and shares this React. It gets the browser's own
+// promises, because one that never settles there isn't the learner's.
+const unpack = (name: "$server" | "$ui") => {
+  const src = (self as unknown as Record<string, string | undefined>)[name]
+  return (
+    src &&
+    (
+      new Function("$modules", "Promise", src) as (
+        ...own: [object, PromiseConstructor]
+      ) => unknown
+    )(MODULES, host.Promise)
+  )
+}
+let ui: Record<string, object | undefined> | undefined
+const inUi = (name: string) => {
+  ui ??= (unpack("$ui") as { parts: typeof ui } | undefined)?.parts ?? {}
+  return ui[name]
+}
 export const modules = (name: string) => {
-  const found = MODULES[name] as object | undefined
+  const found = (MODULES[name] as object | undefined) ?? inUi(name)
   return found && { __esModule: true, default: found, ...found }
 }
 
@@ -53,6 +71,13 @@ const PRESSABLE = [
 const TYPABLE = ["textbox", "searchbox", "spinbutton", "combobox", "slider"]
 
 const NATIVE = /^(?:button|a|input|summary|select|option)$/
+
+const slotOf = (name: string) =>
+  name.replace(/(?!^)[A-Z]/g, "-$&").toLowerCase()
+const iconOf = (node: PageElement) => {
+  const [, name] = /\blucide-([\w-]+)/.exec(node.className) ?? []
+  return name && `${name[0].toUpperCase()}${name.slice(1)} icon`
+}
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 
@@ -145,7 +170,20 @@ function handle(
     all,
     get: (role: string, name?: string) => all(role, name).at(0),
     query: (selector: string) => box.querySelectorAll(selector),
+    // A part of ui-sdk by the name it has in the code, like "DialogTrigger".
+    part: (name: string) =>
+      everyone().find((n) => n.getAttribute("data-slot") === slotOf(name)) ??
+      fail("noPart", name),
+    hasPart: (name: string) =>
+      everyone().some((n) => n.getAttribute("data-slot") === slotOf(name)),
     name: nameOf,
+    // What it looks like, with the names of its icons.
+    looks: (node: PageElement) =>
+      [...node.querySelectorAll("svg").map(iconOf), seen(node)]
+        .filter(Boolean)
+        .join(" "),
+    // The Tailwind background it has right now.
+    background: backgroundOf,
     text: (node?: PageNode) => (node ? seen(node) : "nothing"),
     ticked: isTicked,
     value: (name: string) => (find(TYPABLE, name) as PageField).value,
@@ -165,7 +203,7 @@ function handle(
       const node = find(PRESSABLE, name, nth)
       if (canFocus(node)) node.focus()
       // Something that only looks like a button has to work without a mouse too.
-      if (typeof name !== "string" || NATIVE.test(node.localName)) clickOn(node)
+      if (typeof name !== "string" || NATIVE.test(node.localName)) pressOn(node)
       else pressKey(node, "Enter")
       await settle()
     },
@@ -180,7 +218,7 @@ function handle(
     },
     // The same without waiting for what comes of it, for a person who doesn't either.
     now: {
-      press: (name: string) => clickOn(find(PRESSABLE, name)),
+      press: (name: string) => pressOn(find(PRESSABLE, name)),
     },
     letter: (name: string, letter: string) => {
       const node = find(TYPABLE, name)
@@ -208,6 +246,13 @@ function handle(
     tell: async (type: string, changes: Record<string, unknown> = {}) => {
       Object.assign(page.defaultView, changes)
       page.defaultView.dispatchEvent(new PageEvent(type))
+      await settle()
+    },
+    // The first piece of state on the page, when nothing on screen says it.
+    state: () => firstState()?.memoizedState,
+    // Changes it like the component's own code would.
+    setState: async (value: unknown) => {
+      firstState()?.queue?.dispatch?.(value)
       await settle()
     },
     // The same component again with other props, like when its parent changed.
@@ -255,16 +300,12 @@ function sayChange(change: Change) {
 
 // Draws it as HTML, where there's no page and nothing that belongs to a browser.
 export function onServer(shown: React.ReactNode) {
-  const { $server } = self as unknown as { $server?: string }
-  if (!$server) throw new Error("This step has no server")
-  const { renderToString } = (
-    new Function("$modules", $server) as (modules: object) => {
-      renderToString: (node: React.ReactNode) => string
-    }
-  )(MODULES)
+  const server = unpack("$server") as
+    { renderToString: (node: React.ReactNode) => string } | undefined
+  if (!server) throw new Error("This step has no server")
   const back = awayFromBrowser()
   try {
-    return renderToString(shown)
+    return server.renderToString(shown)
   } finally {
     back()
   }

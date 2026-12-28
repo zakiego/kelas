@@ -11,6 +11,7 @@ import {
   runScript,
   type Steps,
   type TestResult,
+  isReact,
 } from "./run-code"
 import { sql } from "./sql"
 import type { Table } from "./sql-table"
@@ -135,7 +136,7 @@ function start(
 ) {
   const { lang, page, sim } = block
   const given = [...(block.files ?? []), ...files].map((f) => [f.name, f.src])
-  if (lang === "jsx")
+  if (isReact(lang))
     return react()!.run({ src, block, files: Object.fromEntries(given), web })
   if (block.files) {
     if (block.tests) {

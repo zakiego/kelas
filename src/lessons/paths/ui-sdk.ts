@@ -79,7 +79,8 @@ export const uiSdk = definePath({
                 '  return (\n    <Input value={query} onValueChange={setQuery} aria-label="Search" />\n  )',
               expected:
                 "Screen readers say Search\nType shoes: the box shows shoes, query is shoes",
-              sim: 'const ui = __ui(SearchBox)\nconsole.log(`Screen readers say ${ui.name("Input")}`)\nui.type("Input", "shoes")\nconsole.log(`Type shoes: the box shows ${ui.value("Input") || "nothing"}, query is ${ui.state() || "empty"}`)',
+              app: "<SearchBox />",
+              sim: 'const box = app.part("Input")\nconsole.log(`Screen readers say ${app.name(box) || "no name"}`)\nawait app.type(box, "shoes")\nconsole.log(`Type shoes: the box shows ${app.part("Input").value || "nothing"}, query is ${app.state() || "empty"}`)',
               hints: [
                 "query has to go into the input, and every change has to come back out to query",
                 "You need three props: what it shows, what to call when it changes, and a name",
@@ -138,7 +139,8 @@ export const uiSdk = definePath({
                 "  return (\n    <Switch checked={on} onCheckedChange={setOn}>\n      <SwitchThumb />\n    </Switch>\n  )",
               expected:
                 "Press 1: the switch is off, on is false\nPress 2: the switch is on, on is true",
-              sim: 'const ui = __ui(Alerts)\nif (!ui.has("SwitchThumb")) __fail("noThumb")\nfor (const n of [1, 2]) {\n  ui.click("Switch")\n  console.log(`Press ${n}: the switch is ${ui.checked("Switch") ? "on" : "off"}, on is ${ui.state()}`)\n}',
+              app: "<Alerts />",
+              sim: 'app.part("Switch")\nif (!app.hasPart("SwitchThumb")) __fail("noThumb")\nfor (const n of [1, 2]) {\n  await app.press(app.part("Switch"))\n  console.log(`Press ${n}: the switch is ${app.ticked(app.part("Switch")) ? "on" : "off"}, on is ${app.state()}`)\n}',
               hints: [
                 "on decides what the switch shows, so the switch can't keep its own state",
                 "It has to be told its value, and it has to ask you when someone presses it",
@@ -201,7 +203,8 @@ export const uiSdk = definePath({
               solution: "    <Dialog open={open} onOpenChange={setOpen}>",
               expected:
                 "Press Share: open is true\nPress Escape: open is false",
-              sim: 'const ui = __ui(Share)\nfor (const [press, next] of [["Share", true], ["Escape", false]]) {\n  ui.openChange(next)\n  if (!ui.follows("Dialog", "open")) __fail("ignoresOpen")\n  console.log(`Press ${press}: open is ${ui.state()}`)\n}',
+              app: "<Share />",
+              sim: 'const shows = () => app.hasPart("DialogContent")\nfor (const next of [true, false]) {\n  await app.setState(next)\n  if (shows() !== next) __fail("ignoresOpen")\n}\nawait app.press("Share")\nconsole.log(`Press Share: open is ${app.state()}`)\nawait app.key("Escape")\nconsole.log(`Press Escape: open is ${app.state()}`)',
               hints: [
                 "This is the same deal as the switch: you hold the state, and the dialog asks to change it",
                 "A switch has checked and onCheckedChange. A dialog's value is called open, so what's its callback?",
@@ -247,7 +250,9 @@ export const uiSdk = definePath({
                 '  return (\n    <DialogTrigger className="bg-white data-open:bg-gray-100">\n      Share\n    </DialogTrigger>\n  )',
               expected:
                 "Share, dialog closed: bg-white\nShare, dialog open: bg-gray-100",
-              sim: 'const ui = __ui(ShareButton)\nconst text = ui.text("DialogTrigger") || "No text"\nconsole.log(`${text}, dialog closed: ${ui.background("DialogTrigger", false)}`)\nconsole.log(`${text}, dialog open: ${ui.background("DialogTrigger", true)}`)',
+              app: "<Dialog><ShareButton /><DialogContent><DialogTitle>Share link</DialogTitle></DialogContent></Dialog>",
+              uses: 'import { Dialog, DialogContent, DialogTitle } from "@ui-sdk/react/dialog"',
+              sim: 'const button = app.part("DialogTrigger")\nconst text = app.text(button) || "No text"\nconsole.log(`${text}, dialog closed: ${app.background(button)}`)\nawait app.press(button)\nconsole.log(`${text}, dialog open: ${app.background(button)}`)',
               hints: [
                 "You don't need state for this. The part already carries a sign that says it's open",
                 "The switch in the reading step used data-checked: before a class. A dialog's sign has another word",
@@ -292,7 +297,9 @@ export const uiSdk = definePath({
               solution:
                 '  return (\n    <DialogClose aria-label="Close">\n      <XIcon aria-hidden="true" />\n    </DialogClose>\n  )',
               expected: "On screen: X icon\nScreen readers say Close",
-              sim: 'const ui = __ui(CloseButton)\nconsole.log(`On screen: ${ui.text("DialogClose") || "nothing"}`)\nconsole.log(`Screen readers say ${ui.name("DialogClose")}`)',
+              app: "<Dialog defaultOpen><DialogContent><DialogTitle>Share link</DialogTitle><CloseButton /></DialogContent></Dialog>",
+              uses: 'import { Dialog, DialogContent, DialogTitle } from "@ui-sdk/react/dialog"',
+              sim: 'const button = app.part("DialogClose")\nconsole.log(`On screen: ${app.looks(button) || "nothing"}`)\nconsole.log(`Screen readers say ${app.name(button) || "no name"}`)',
               hints: [
                 "An icon has no words in it, so a screen reader has nothing to read out",
                 "The reading step names two ways to label a control. Which one works without visible text?",
@@ -334,7 +341,8 @@ export const uiSdk = definePath({
                 '  return (\n    <Switch checked={on} onCheckedChange={setOn} aria-label="Email me">\n      <SwitchThumb />\n    </Switch>\n  )',
               expected:
                 "Screen readers say Email me\nPress 1: the switch is on, on is true\nPress 2: the switch is off, on is false",
-              sim: 'const ui = __ui(EmailSwitch)\nif (!ui.has("SwitchThumb")) __fail("noThumb")\nconsole.log(`Screen readers say ${ui.name("Switch")}`)\nfor (const n of [1, 2]) {\n  ui.click("Switch")\n  console.log(`Press ${n}: the switch is ${ui.checked("Switch") ? "on" : "off"}, on is ${ui.state()}`)\n}',
+              app: "<EmailSwitch />",
+              sim: 'const button = app.part("Switch")\nif (!app.hasPart("SwitchThumb")) __fail("noThumb")\nconsole.log(`Screen readers say ${app.name(button) || "no name"}`)\nfor (const n of [1, 2]) {\n  await app.press(app.part("Switch"))\n  console.log(`Press ${n}: the switch is ${app.ticked(app.part("Switch")) ? "on" : "off"}, on is ${app.state()}`)\n}',
               hints: [
                 "It needs three things: what it shows, what to do when it's pressed, and a name",
                 "You hold the state here, so the switch asks you to change it. And without text on screen, the name goes in an attribute",
@@ -355,7 +363,8 @@ export const uiSdk = definePath({
                 '    <Dialog open={open} onOpenChange={setOpen}>\n      <DialogTrigger className="bg-white data-open:bg-gray-100">\n        Settings\n      </DialogTrigger>',
               expected:
                 "Press Settings: open is true\nPress Escape: open is false\nClosed: bg-white\nOpen: bg-gray-100",
-              sim: 'const ui = __ui(Settings)\nconst says = ui.text("DialogTrigger") || "nothing"\nfor (const [press, next] of [[says, true], ["Escape", false]]) {\n  ui.openChange(next)\n  if (!ui.follows("Dialog", "open")) __fail("ignoresOpen")\n  console.log(`Press ${press}: open is ${ui.state()}`)\n}\nconsole.log(`Closed: ${ui.background("DialogTrigger", false)}`)\nui.openChange(true)\nconsole.log(`Open: ${ui.background("DialogTrigger", true)}`)',
+              app: "<Settings />",
+              sim: 'const shows = () => app.hasPart("DialogContent")\nfor (const next of [true, false]) {\n  await app.setState(next)\n  if (shows() !== next) __fail("ignoresOpen")\n}\nconst button = app.part("DialogTrigger")\nawait app.press(button)\nconsole.log(`Press ${app.text(button) || "nothing"}: open is ${app.state()}`)\nconst opened = app.background(button)\nawait app.key("Escape")\nconsole.log(`Press Escape: open is ${app.state()}`)\nconsole.log(`Closed: ${app.background(button)}`)\nconsole.log(`Open: ${opened}`)',
               hints: [
                 "Two tags: one that holds the state, and one inside it that people press",
                 "The dialog follows the same deal as the switch, only its value is called open. The trigger's color can read the sign the part already carries",
@@ -369,13 +378,14 @@ export const uiSdk = definePath({
                 "Write what goes inside DialogContent: a title that says Settings, and a close button that shows only the XIcon. Screen readers should call it Close settings",
               lang: "tsx",
               before:
-                'import { XIcon } from "lucide-react"\nimport { Dialog, DialogClose, DialogContent, DialogTitle } from "@ui-sdk/react/dialog"\n\nfunction Settings() {\n  return (\n    <Dialog>\n      <DialogContent>',
+                'import { XIcon } from "lucide-react"\nimport { Dialog, DialogClose, DialogContent, DialogTitle } from "@ui-sdk/react/dialog"\n\nfunction Settings() {\n  return (\n    <Dialog defaultOpen>\n      <DialogContent>',
               after: "      </DialogContent>\n    </Dialog>\n  )\n}",
               solution:
                 '        <DialogTitle>Settings</DialogTitle>\n        <DialogClose aria-label="Close settings">\n          <XIcon aria-hidden="true" />\n        </DialogClose>',
               expected:
                 "The dialog is called Settings\nOn screen: X icon\nScreen readers say Close settings",
-              sim: 'const ui = __ui(Settings)\nconsole.log(`The dialog is called ${ui.text("DialogTitle") || "nothing"}`)\nconsole.log(`On screen: ${ui.text("DialogClose") || "nothing"}`)\nconsole.log(`Screen readers say ${ui.name("DialogClose")}`)',
+              app: "<Settings />",
+              sim: 'const button = app.part("DialogClose")\nconsole.log(`The dialog is called ${app.text(app.part("DialogTitle")) || "nothing"}`)\nconsole.log(`On screen: ${app.looks(button) || "nothing"}`)\nconsole.log(`Screen readers say ${app.name(button) || "no name"}`)',
               hints: [
                 "Two parts, one after the other. Both already have a name in the import",
                 "One of them has words in it. The other only has an icon, so where does its name come from?",

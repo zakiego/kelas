@@ -209,8 +209,8 @@ const startKit = (host) => {
 }
 
 // With a "most", the steps are counted, and the code stops when it takes more of them.
-const runScript = ({ id, src, files, most, main = "main.js", react, server }) => {
-  self.$server = server
+const runScript = ({ id, src, files, most, main = "main.js", react, server, ui }) => {
+  Object.assign(self, { $server: server, $ui: ui })
   resetClock()
   lost = new Map()
   open = new Set()
@@ -234,6 +234,7 @@ const runScript = ({ id, src, files, most, main = "main.js", react, server }) =>
     wait: (ms) => new native.Promise((done) => add(++lastId, done, ms, [], false)),
     drawn: () => { if (++draws > MAX_DRAWS) fail(fault("drawsForever")) },
     tell: { warnings, console: warningsOf(warnings) },
+    Promise: native.Promise,
   }
 
   const finish = () => {
@@ -305,8 +306,8 @@ const runFunction = ({ id, src, name, calls }) => {
 // --- A component someone uses for real ---
 
 // On the clock on the wall, because a person is looking.
-const runLive = ({ files, main, server }) => {
-  self.$server = server
+const runLive = ({ files, main, server, ui }) => {
+  Object.assign(self, { $server: server, $ui: ui })
   const { setTimeout, setInterval, clearTimeout, clearInterval, Promise, Date, queueMicrotask } = native
   Object.assign(self, { setTimeout, setInterval, clearTimeout, clearInterval, Promise, Date, queueMicrotask })
   delete performance.now
@@ -327,6 +328,7 @@ const runLive = ({ files, main, server }) => {
       if (++draws > MAX_DRAWS) flawed(fault("drawsForever"))
     },
     tell: { warnings: [], console: warningsOf([]) },
+    Promise: native.Promise,
   }
   self.addEventListener("unhandledrejection", (e) => flawed(e.reason))
   try {
