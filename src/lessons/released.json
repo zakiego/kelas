@@ -248,5 +248,16 @@
   "react/props": 6,
   "react/show-or-not": 5,
   "react/snapshot": 5,
-  "react/state": 6
+  "react/state": 6,
+  "react/checkpoint-intermediate": 5,
+  "react/context": 6,
+  "react/dependencies": 6,
+  "react/effects": 5,
+  "react/late-answer": 5,
+  "react/loading": 5,
+  "react/not-an-effect": 6,
+  "react/own-hook": 6,
+  "react/reducer": 6,
+  "react/refs": 5,
+  "react/work-it-out": 5
 }
