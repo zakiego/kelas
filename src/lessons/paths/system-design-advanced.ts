@@ -485,7 +485,7 @@ export const advanced = defineLevel({
           kind: "load",
           title: "A short hiccup",
           prompt:
-            "The only server is gone for 4 seconds, and comes back. Without retries, whoever came in those seconds is lost. Find out how the app has to try again, so that hardly anybody notices. These people only look around, so it's safe to ask twice",
+            "The only server is gone for 4 seconds, and comes back. There's no money for a second one. Without retries, whoever came in those seconds is lost. Find out how the app has to try again, so that hardly anybody notices. These people only look around, so it's safe to ask twice",
           world: {
             seconds: 90,
             crowd: [[0, 60]],
@@ -495,12 +495,12 @@ export const advanced = defineLevel({
             dies: { part: "server", at: 20, seconds: 4 },
           },
           start: { servers: 1, retries: 0, pause: 0 },
-          knobs: { retries: [0, 1, 3, 5], pause: [0, 1] },
+          knobs: { retries: [0, 1, 3, 5], pause: [0, 1], servers: [1, 2] },
           goals: [
             { metric: "failed", most: 1 },
             { metric: "parts", most: 2 },
           ],
-          solution: { retries: 3, pause: 1 },
+          solution: { retries: 3, pause: 1, servers: 1 },
           hints: [
             "Try again a few times first. How long do those tries last together, without a pause?",
             "Five tries within half a second are all over before the server is back",
@@ -631,7 +631,7 @@ export const advanced = defineLevel({
           kind: "write",
           title: "Not the average",
           prompt:
-            "An average hides the slow ones. So sort the times and look near the end: 95 out of 100 were at least as quick as the one you find there. Write the inside of `slowest`: `share` is 0.95 for that. `Math.ceil` rounds up. With 20 times and 0.95, it's the 19th. On a dashboard this one is called p95",
+            "An average hides the slow ones. So sort the times and look near the end: 95 out of 100 were at least as quick as the one you find there. `[...times].sort((a, b) => a - b)` gives a sorted copy. Write the inside of `slowest`: `share` is 0.95 for that. `Math.ceil` rounds up. With 20 times and 0.95, it's the 19th. On a dashboard this one is called p95",
           lang: "js",
           before: "function slowest(times, share) {",
           after:
@@ -791,7 +791,7 @@ export const advanced = defineLevel({
           after:
             '  }\n  return "bought"\n}\n\nconst step = (name, works) => ({\n  run() {\n    console.log(name)\n    return works\n  },\n  undo() {\n    console.log("undo " + name)\n  },\n})\nconsole.log(buy([step("hold seat", true), step("charge", true), step("print", false)]))',
           solution:
-            '    if (step.run()) {\n      done.push(step)\n      continue\n    }\n    for (const old of done.reverse()) old.undo()\n    return "undone"',
+            '    if (step.run()) {\n      done.push(step)\n    } else {\n      for (const old of done.reverse()) old.undo()\n      return "undone"\n    }',
           expected:
             "hold seat\ncharge\nprint\nundo charge\nundo hold seat\nundone",
           cases: [

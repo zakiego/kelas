@@ -298,7 +298,7 @@ export const advanced: Pick<
       {
         title: "Gangguan sebentar",
         prompt:
-          "Satu-satunya server hilang selama 4 detik, lalu kembali. Kalau aplikasinya tidak mencoba lagi, semua yang datang di detik-detik itu hilang. Cari tahu bagaimana aplikasinya harus mencoba lagi, supaya hampir tidak ada yang merasakannya. Orang-orang ini cuma melihat-lihat, jadi bertanya dua kali itu aman",
+          "Satu-satunya server hilang selama 4 detik, lalu kembali. Tidak ada uang untuk server kedua. Kalau aplikasinya tidak mencoba lagi, semua yang datang di detik-detik itu hilang. Cari tahu bagaimana aplikasinya harus mencoba lagi, supaya hampir tidak ada yang merasakannya. Orang-orang ini cuma melihat-lihat, jadi bertanya dua kali itu aman",
         hints: [
           "Coba dulu mencoba lagi beberapa kali. Tanpa jeda, semua percobaan itu berlangsung berapa lama?",
           "Lima percobaan dalam setengah detik sudah habis sebelum servernya kembali",
@@ -371,7 +371,7 @@ export const advanced: Pick<
       {
         title: "Bukan rata-ratanya",
         prompt:
-          "Rata-rata menyembunyikan yang lambat. Jadi urutkan waktunya dan lihat di dekat ujungnya: 95 dari 100 paling tidak secepat yang kamu temukan di sana. Tulis isi `slowest`: untuk itu `share` nilainya 0.95. `Math.ceil` membulatkan ke atas. Dengan 20 waktu dan 0.95, itu yang ke-19. Di dashboard yang ini namanya p95",
+          "Rata-rata menyembunyikan yang lambat. Jadi urutkan waktunya dan lihat di dekat ujungnya: 95 dari 100 sama cepat atau lebih cepat dari yang kamu temukan di sana. `[...times].sort((a, b) => a - b)` memberi salinan yang sudah urut. Tulis isi `slowest`: untuk itu `share` nilainya 0.95. `Math.ceil` membulatkan ke atas. Dengan 20 waktu dan 0.95, itu yang ke-19. Di dashboard yang ini namanya p95",
         cases: ["waktunya ada 20"],
         hints: [
           "Urutkan dulu, dari yang cepat ke yang lambat. Angka butuh function pembanding",
