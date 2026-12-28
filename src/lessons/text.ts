@@ -4,6 +4,8 @@ import type { FigureName } from "@/components/lesson/figures/names"
 import type { Lang } from "@/i18n/lang"
 import type { gitKit } from "@/lib/git-kit"
 import { setGit } from "@/lib/git-steps"
+import { setLoadKit } from "@/lib/load"
+import type { loadKit } from "@/lib/load-kit"
 import { setPageKit } from "@/lib/page"
 import type { pageKit } from "@/lib/page-kit"
 import { setPython } from "@/lib/python"
@@ -30,6 +32,8 @@ export type LevelSteps = {
   gitKit?: typeof gitKit
   // Only in a level with html steps.
   pageKit?: typeof pageKit
+  // Only in a level with load steps.
+  loadKit?: typeof loadKit
 }
 
 const loaded = new Map<string, LevelSteps["steps"]>()
@@ -59,6 +63,7 @@ export function loadSteps(
     if (got.sqlKit) setSql(got.sqlKit)
     if (got.gitKit) setGit(got.gitKit)
     if (got.pageKit) setPageKit(got.pageKit)
+    if (got.loadKit) setLoadKit(got.loadKit)
   })
 }
 
