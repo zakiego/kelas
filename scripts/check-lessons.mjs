@@ -193,7 +193,10 @@ function text(b) {
     asks: b.asks?.map((a) => a.why),
     actors: b.actors,
     // Code stays the same in every language.
-    pieces: b.pieces?.map((p) => [b.run ? undefined : p.text, p.early]),
+    pieces:
+      b.kind === "order"
+        ? b.pieces.map((p) => [b.run ? undefined : p.text, p.early])
+        : undefined,
     extra: b.extra?.map((p) => [b.run ? undefined : p.text, p.why]),
     sample: b.sample,
     table: b.table,
@@ -255,7 +258,11 @@ const logic = (b) =>
       items: b.items?.map((i) => i.group),
       asks: b.asks?.map((a) => ({ ...a, why: 0 })),
       actors: b.actors?.length,
-      pieces: b.pieces?.map((p) => [b.run && p.text, p.who, p.needs]),
+      // On a token step it's a number.
+      pieces:
+        b.kind === "order"
+          ? b.pieces.map((p) => [b.run && p.text, p.who, p.needs])
+          : b.pieces,
       extra: b.extra?.map((p) => [b.run && p.text, p.who]),
       hints: b.hints?.length,
       goal: Array.isArray(b.goal) ? b.goal.map((c) => String(c.ok)) : b.goal,
