@@ -62,7 +62,7 @@ function Name({ tag, t }: { tag: Tag; t: GitWords }) {
     <span
       data-name={tag.key}
       className={cn(
-        "inline-flex h-6 min-w-0 shrink-0 items-center gap-1 rounded-full px-2 font-mono text-[0.75rem] font-medium",
+        "inline-flex h-6 min-w-0 items-center gap-1 rounded-full px-2 font-mono text-[0.75rem] font-medium",
         tag.here
           ? "bg-foreground text-background"
           : tag.is === "server"
