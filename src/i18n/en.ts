@@ -477,6 +477,10 @@ export const en = {
     // Only for screen readers.
     picture: (n: string, real: string) => `Picture ${n}, a ${real}`,
     says: (n: string, chance: string) => `your code says ${n}, ${chance}`,
+    // A table of shares, where every row adds up to 1.
+    shares: "Every row shares out its attention. Darker is more",
+    most: (row: string, col: string, share: string) =>
+      `${row}: most to ${col}, ${share}`,
     // The lowest place of the second curve. Its name comes from the lesson.
     lowest: (curve: string, x: string) => `${curve}: lowest at ${x}`,
     line: "Your line",

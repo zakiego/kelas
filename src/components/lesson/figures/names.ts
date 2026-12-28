@@ -47,6 +47,7 @@ export const FIGURES = {
     "forged",
     "inspect",
   ],
+  looking: ["cabinet", "cover", "bag", "stations", "press-line"],
   web: [
     "cable",
     "parts",

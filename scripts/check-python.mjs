@@ -496,13 +496,21 @@ same(
     ],
     sides: null,
     says: null,
+    cells: null,
     curves: null,
   }
 )
 same(
   "nothing to draw",
   await python.draw("def guess(x):\n    pass", { line: "guess(x)" }, [1]),
-  { line: [null], walk: null, sides: null, says: null, curves: null }
+  {
+    line: [null],
+    walk: null,
+    sides: null,
+    says: null,
+    cells: null,
+    curves: null,
+  }
 )
 same(
   "a border and two curves",
@@ -520,6 +528,7 @@ same(
     walk: null,
     sides: null,
     says: null,
+    cells: null,
     curves: [[[1, 2]], [[3, 4]]],
   }
 )
@@ -545,6 +554,7 @@ same(
       [7, 0.5],
       [1, null],
     ],
+    cells: null,
     curves: null,
   }
 )
