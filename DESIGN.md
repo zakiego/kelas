@@ -124,6 +124,9 @@ Glossary, the same in every path:
 | ring (of a search) | lingkaran |
 | window (over a list) | jendela |
 | stop (on a route) | tujuan |
+| clerk, capsule, tube (of the post room) | petugas, kapsul, tabung |
+| get around (a check) | mengakali, never melewati: that's also to pass through |
+| stranger (someone unknown) | orang tak dikenal, never orang asing: that's a foreigner |
 | commit, branch, merge, stash | commit, branch, merge, stash |
 | conflict | konflik |
 | tray (the staging area) | nampan |
@@ -550,6 +553,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Skew: nobody writes over anything, and still the shop is empty. The rule hangs on the wall, because that's the thing the database doesn't know about.
   - The last two have two people at once, which one SQLite can't do. The text next to them says it's a drawing. Never let one of these look like a real run.
   - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that every search has its eyes, so the looks can be compared, the notes say `5-1=4` and "1 less" because -1 looked like a stock, and Budi's old answer gets a cross before he looks again.
+- 2026-12-28, API scenes: four drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a post room inside a coral reef, in `reef-world.tsx`. The path itself is amber (hue 70), because SQL already has coral. The server is an octopus with a clerk's cap, at the end of a glass tube. Requests and answers travel in a brass capsule, so the clerk only knows what's in it and never sees who sent it. That's the idea people miss most.
+  - Customers are fish: Ana is blue and Budi is green, like their browsers in the web scenes. The grey pike is whoever doesn't use the form. He isn't a hacker with tools, he just puts a capsule in the open end of the tube.
+  - Facts the drawings must keep: the form works, it only isn't the one way in. In the open wall, what leaks is the error text itself, and the number on the visitor's note is the same as in the log. With the invoice, the first question has a check mark every time, and only the second one is missing.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all four. After that the answer is seen going up the tube, the slip hangs next to the rule it breaks, and Ana is in the picture when her invoice goes to somebody else.
 - 2026-12-28, Git steps: a terminal where the learner types real commands. The orchestrator thread asked for it, for Zaki's "Jangan cuman basic dong, desain beneran lengkap semua muanya. Di semua path". How it works is the agent's pick, not Zaki's.
   - It answers like real Git, word for word, also the long and unfriendly answers. Learning to read those is half of not being afraid of Git. The app's own words come after them, start with "Kelas says", and look different.
   - Enter runs a line, and the step is done as soon as the project is right. Check is for who thinks it's done and sees nothing happen: it says what isn't true yet, and that earns a hint. Looking around with `git status` never counts as a try.

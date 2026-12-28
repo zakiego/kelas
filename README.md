@@ -216,6 +216,7 @@ A `sort` step has a question, two or three `groups`, 4 to 7 `items` and a `hint`
 
 - In an `http` step, everything on screen is read as real messages: a request line or a status line, headers, an empty line, content. `$web.answer()` and `$web.request()` are what the learner wrote, and `sim` prints what happens with it: who asked the server again, who got a page from the CDN, which page may read the answer. So `max-age=60`, `MAX-AGE=60, public` and a header order of their own all pass.
 - In a `js` step, `fetch` asks those servers. It answers on the runner's clock, a 404 isn't an error and a lost connection is, like in a browser.
+- In a `js` step where the learner writes the server, `await $web.call(handle, "POST /orders", { json, as })` sends their function a real `Request` and gives back what's in the `Response`. `as` is who's logged in, as a bearer token. What the code throws is the learner's error, like anywhere else. With `real: true` it's a 500, for a step about what a visitor gets then.
 - `carry` works next to it, for a step with a cookie and other headers. An `http` step without `web` is only about cookies and runs as before.
 - A case can have a `web` of its own, for a server that answers differently.
 - After changing it, run `pnpm check:web`. It compares caching, 304, CORS and `fetch` with the standards, and the cookie steps with how they graded before.
