@@ -123,7 +123,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | TypeScript | Yes. Probes check types, and `again` checks them once more after the given code changed | Nothing |
 | HTML and CSS | Yes. An `html` step shows the page live, at any width, and what a screen reader says about it. It's checked by asking the page what's in it and where it is | Nothing |
 | How the web works | Yes. `http` steps read whole messages, and a small browser, CDN and server act on them. `js` steps have a `fetch` | Nothing |
-| React | No. `ui-lite.ts` fakes `useState` and ui-sdk parts, one component at a time | Try real React first, in the worker, with a small renderer of our own that prints what's on screen. That keeps keys, effects and batching honest, and a loop can still be stopped. Measure the download. Only if that fails, grow the stand-in, and then React Advanced stays parked |
+| React | Yes. `jsx` steps run real React on a small page in the worker, and the learner can use the component. No layout there, so nothing has a size | A server half for React Advanced, about pages that are drawn twice |
 | Build an API | Yes: a function from `Request` to `Response` | Nothing |
 | ui-sdk | Yes | Nothing |
 | SQL | Yes. `sql` steps run on real SQLite, 0.4 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
@@ -400,20 +400,35 @@ What writing it showed, all the agent's picks:
 
 Build an API and the security paths can use: methods and status codes in both directions, JSON in a `POST`, `Idempotency-Key`, the login in a cookie or in `Authorization`, `private`, CORS with and without a login, and `Vary`. Left out on purpose: HTTP/2 and 3, service workers, and how to configure one real CDN.
 
-### React (new)
+### Learn React
 
-**Basic, blocked by a React that runs in the worker.** After this you can build a small interactive component.
+**Basic, live.** After this you can build a small list app that adds, ticks and filters, and works with a keyboard.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| UI is a function | Same data in, same screen out | Write a component |
+| A screen is a function | Same data in, same screen out | Write a component, and hold two tags together |
 | Handing things down | Props are a component's inputs | Reuse one card for ten people |
-| State | State is what React remembers and redraws for | Build a counter |
-| State is a snapshot | It doesn't change until the next draw | Add 3 in one press |
-| Fields | State holds what's typed | Build a form that checks itself |
-| Lists and keys | A key says which item is which | Show a list, and say why the index is a bad key |
-| Lift it up | Two components share state through their parent | Keep a filter and a list in step |
-| Checkpoint: the packing list | | Add, tick and filter items |
+| Show it or not | `&&`, `?` and an early `return` decide what's there | Show Sold out only when it is |
+| Do something on a press | Hand over a function, don't call it | Give every row its own button |
+| What React remembers | State is what React keeps and draws again for | Build a counter that stops at four |
+| State is a snapshot | A draw's own numbers never change | Add 3 in one press |
+| Hand React a new one | Changing the old list or object goes unnoticed | Tick one thing, and undo it |
+| Who holds the text | State holds what's typed | Build a form that checks itself |
+| Which one is which | A key says which item is which | Keep every note with its guest |
+| Lift it up | Two components share state through their parent | Keep a search and a list in step |
+| Checkpoint: the packing list | | Add, tick and hide things |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons more than planned. Showing or not, handing over instead of calling, and new instead of changed are where beginners lose hours, and none of the planned lessons had room for them.
+- Each lesson starts from a bug people really meet: two tags and one `return`, a lonely 0, a button that fires by itself, a number that never moves, a count that's one behind, a list that changed and didn't show it, a field that won't be typed in, notes that jump to another row, two counts that don't agree.
+- The word for a render is "draw", because that's what a beginner sees. Intermediate and Advanced keep it.
+- What's in state is frozen while an answer is checked, so `push` is an error that says why. Real React says nothing, and then the bug shows up three lessons later. The page a learner uses doesn't freeze anything, so there they see what really happens.
+- Answers run in Strict Mode, like on people's own computer.
+- Wrong ideas it aims at: setting state changes the variable, a new variable is a new list, `key={index}` is always fine or always wrong, a `div` with a click is a button, props are copies, the same component shares its state.
+- Accessibility is part of the steps: a field without a label and a button that a keyboard can't press don't pass, rows say what they remove, and a status stays on the page so it gets read out.
+- Two reviewers took it. A learner in Indonesian passed everything, and asked for better messages. A senior engineer found that changing state in place still passed, that random keys passed, and that the first version of the status was wrong. All of that is fixed.
+- Left for later: moving the focus when the row you were on disappears. It needs a ref, and that's Intermediate.
 
 **Intermediate.** After this you can load data and structure an app without fighting React.
 
@@ -444,7 +459,7 @@ Build an API and the security paths can use: methods and status codes in both di
 
 **Basic, live.** After this you can build a control that works with a keyboard and a screen reader.
 
-What ui-sdk is, Compose a component, Default or controlled, Open a dialog, Style from state, Name every control, then Checkpoint: the settings dialog. One level is enough: the rest is in the library's own docs, and a lesson would only go stale. It needs React, so it comes after React in the track once React exists.
+What ui-sdk is, Compose a component, Default or controlled, Open a dialog, Style from state, Name every control, then Checkpoint: the settings dialog. One level is enough: the rest is in the library's own docs, and a lesson would only go stale. It needs React, so it comes after React Basic in the track.
 
 ### How hashing works
 
@@ -1024,6 +1039,8 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic is live. Next to that: Build an API and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
+5. **On top of that.** NumPy and given files in the Python runner, then Python Intermediate, then Machine learning Intermediate. Next to that: Build an API, Testing Basic, and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
+6. **React in the worker.** Live, and React Basic too. Next: React Intermediate and Advanced. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.

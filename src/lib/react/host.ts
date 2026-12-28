@@ -8,6 +8,9 @@ export type Host = {
   // Done when nothing is left for this moment.
   settle: () => Promise<void>
   wait: (ms: number) => Promise<void>
+  // Not on a live page: what's in state can't be changed, and mistakes that only show
+  // in Strict Mode do.
+  careful: boolean
   // Stops the program with a message of ours.
   fail: (key: FaultKey, ...args: string[]) => never
   // An error nobody caught.

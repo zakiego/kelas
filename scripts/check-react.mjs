@@ -76,10 +76,37 @@ const RUNS = {
     `console.log(app.line())`,
     '- a · - b\n? Each child in a list should have a unique "key" prop. Check the render method of `List`.',
   ],
-  "the same list again draws nothing": [
-    `function App() { const [all, set] = useState(["a"]); return <><p>{all.join()}</p><button onClick={() => { all.push("b"); set(all) }}>Add</button></> }`,
-    `await app.press("Add"); console.log(app.line(), app.draws())`,
-    "a · [Add] 0",
+  "changing what's in state is an error": [
+    `function App() { const [all, set] = useState([{ n: 1 }]); return <><p>{all.length}</p><button onClick={() => { all.push({ n: 2 }); set([...all]) }}>Push</button></> }`,
+    `await app.press("Push")`,
+    "! You changed a list or an object that's in state. React doesn't notice that. Leave it as it is, and make a new one with the change in it",
+  ],
+  "also deep inside, and in a reducer": [
+    `function App() { const [all, send] = useReducer((all, by) => { all[0].n += by; return [...all] }, [{ n: 1 }]); return <button onClick={() => send(1)}>Add {all[0].n}</button> }`,
+    `await app.press("Add 1")`,
+    "! You changed a list or an object that's in state. React doesn't notice that. Leave it as it is, and make a new one with the change in it",
+  ],
+  "Strict Mode shows an updater that does more than math": [
+    `function App() { const [n, set] = useState(0); return <button onClick={() => set((c) => { console.log("save"); return c + 1 })}>Add {n}</button> }`,
+    `await app.press("Add 0"); console.log(app.line())`,
+    "save\nsave\n[Add 1]",
+    "<App />",
+    false,
+  ],
+  "a div with a role has to work from the keyboard": [
+    `function App() { return <><div role="button" onClick={() => console.log("a")}>One</div><div role="button" tabIndex={0} onClick={() => console.log("b")} onKeyDown={(e) => { if (e.key === "Enter") console.log("key") }}>Two</div></> }`,
+    `await app.press("Two"); await app.press("One")`,
+    "key\n! One is on the screen, but it isn't a button, so a keyboard can't press it",
+  ],
+  "a label next to its field": [
+    `function App() { return <><label htmlFor="a">Mail</label><input id="a" type="checkbox" defaultChecked /><label htmlFor="b">Name</label><input id="b" defaultValue="Ana" /></> }`,
+    `console.log(app.line())`,
+    "[x] Mail Name [Ana]",
+  ],
+  "a tag without a return": [
+    `function App() {\n  const a = 1\n  <p>{a}</p>\n}`,
+    ``,
+    "! There's a tag that isn't given back to anybody. Is there a return in front of it?",
   ],
   "an effect starts, cleans up and starts again": [
     `function App() { const [room, set] = useState("a"); useEffect(() => { console.log("join " + room); return () => console.log("leave " + room) }, [room]); return <button onClick={() => set("b")}>Move</button> }`,
@@ -100,7 +127,7 @@ const RUNS = {
   "a draw that sets state is stopped by React": [
     `function App() { const [n, set] = useState(0); return <button onClick={set(n + 1)}>Add</button> }`,
     ``,
-    "! Too many re-renders. React limits the number of renders to prevent an infinite loop.",
+    "! Every draw changes state, and that asks for the next draw. Is a function called right away, like onClick={save()}?",
   ],
   "a loop in a draw is stopped": [
     `function App() { while (true) {} }`,
@@ -149,7 +176,7 @@ const RUNS = {
      const Show = () => <p>{useContext(Theme)}</p>
      function App() { const [n, send] = useReducer((n, by) => n + by, 1); const id = useId(); const on = useSyncExternalStore((tell) => { window.addEventListener("online", tell); window.addEventListener("offline", tell); return () => { window.removeEventListener("online", tell); window.removeEventListener("offline", tell) } }, () => navigator.onLine); return <Theme value="dark"><Show /><p>{n} {on ? "on" : "off"}</p><label htmlFor={id}>Name</label><input id={id} /><button onClick={() => send(5)}>More</button></Theme> }`,
     `await app.press("More"); await app.type("Name", "x"); navigator.onLine = false; await app.tell("offline"); console.log(app.line())`,
-    "dark · 6 off · Name · [x] [More]",
+    "dark · 6 off · Name [x] [More]",
   ],
   "focus, Tab and Escape": [
     `function App() { const [open, set] = useState(false); const field = useRef(null); useEffect(() => { if (open) field.current.focus() }, [open]); return <div onKeyDown={(e) => { if (e.key === "Escape") set(false) }}><button onClick={() => set(true)}>Open</button>{open && <><input ref={field} aria-label="Note" /><button>Save</button></>}</div> }`,
@@ -197,11 +224,14 @@ const RUNS = {
 const only = process.argv[2]
 const problems = []
 let checked = 0
-for (const [name, [src, sim, want, app = "<App />"]] of Object.entries(RUNS)) {
+for (const [
+  name,
+  [src, sim, want, app = "<App />", loose = true],
+] of Object.entries(RUNS)) {
   if (only && !name.includes(only)) continue
   checked++
   const res = await runComponent(
-    { src: ALL + src, block: { app, sim }, files: {} },
+    { src: ALL + src, block: { app, sim, loose }, files: {} },
     1000
   )
   const got = [

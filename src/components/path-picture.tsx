@@ -292,6 +292,92 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A painting on an easel: a card with a tick, and the brush that just made it.
+  react: {
+    hue: 170,
+    scene: (
+      <>
+        <path
+          d="M150 178 122 232M250 178l28 54M200 178v44M200 40V22"
+          strokeWidth={7}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <rect
+          x={112}
+          y={38}
+          width={176}
+          height={142}
+          rx={10}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <rect x={96} y={176} width={208} height={12} rx={6} className={mid} />
+        {[0, 1, 2].map((i) => (
+          <g key={i}>
+            <rect
+              x={134}
+              y={60 + i * 36}
+              width={22}
+              height={22}
+              rx={7}
+              strokeWidth={2}
+              className={i < 2 ? "fill-(--pic-mid) stroke-none" : card}
+            />
+            {i < 2 && (
+              <path
+                d={`M139.500 ${71.5 + i * 36}l4 4 7.500-8`}
+                strokeWidth={2.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="fill-none stroke-card"
+              />
+            )}
+            <rect
+              x={168}
+              y={66 + i * 36}
+              width={[84, 60, 72][i]}
+              height={10}
+              rx={5}
+              className={i < 2 ? ink : soft}
+            />
+          </g>
+        ))}
+        <g transform="rotate(38 292 96)">
+          <rect x={287} y={14} width={10} height={64} rx={5} className={mid} />
+          <rect x={285} y={74} width={14} height={14} className={soft} />
+          <path d="M285 88h14q2 16-7 28-9-12-7-28Z" className={ink} />
+        </g>
+      </>
+    ),
+    mark: (
+      <g transform="scale(.48)">
+        <path
+          d="M34 66 26 88M66 66l8 22M50 22V12"
+          strokeWidth={5}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <rect
+          x={18}
+          y={20}
+          width={64}
+          height={48}
+          rx={6}
+          strokeWidth={3}
+          className="fill-card stroke-(--pic-ink)"
+        />
+        <path
+          d="M34 44l10 10 20-21"
+          strokeWidth={6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="fill-none stroke-(--pic-ink)"
+        />
+      </g>
+    ),
+  },
+
   // A table, and the one row a question picks out of it.
   sql: {
     hue: 38,

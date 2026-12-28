@@ -237,5 +237,16 @@
   "passkeys/lost-phone": 4,
   "passkeys/only-this-site": 5,
   "passkeys/sign-this": 4,
-  "passkeys/two-keys": 4
+  "passkeys/two-keys": 4,
+  "react/checkpoint-basic": 6,
+  "react/components": 6,
+  "react/fields": 5,
+  "react/keys": 6,
+  "react/lift-it-up": 6,
+  "react/new-not-changed": 6,
+  "react/press": 5,
+  "react/props": 6,
+  "react/show-or-not": 5,
+  "react/snapshot": 5,
+  "react/state": 6
 }

@@ -39,6 +39,11 @@ Glossary, the same in every path:
 | feature, label | fitur, label |
 | guess, miss, times itself | tebakan, selisih (meleset for being off), dikuadratkan |
 | object, field | object, field (KTP dan baris-barisnya) |
+| draw, draw again (a render) | gambar, menggambar ulang |
+| snapshot | potret |
+| notebook (state) | buku catatan |
+| name tag (a `key`) | tanda pengenal |
+| the parent (of a component) | induk |
 | both, either, not | dan, atau, bukan |
 | canceled | dibatalkan |
 | copy, original | salinan, yang asli |
@@ -103,7 +108,7 @@ Glossary, the same in every path:
 | recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
 | ring (of a search) | lingkaran |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, props, state, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -470,3 +475,13 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Facts the drawings must keep: the site never gets the stamp, only the picture. The thief's copy of a signed slip has Ana's real mark, only the number is old. The copy of the bank passes on a real number, and what stops it is the name, never Ana. No drawer opens for a name that isn't on it.
   - The copy of the bank has a cardboard clerk with the thief behind him, or it looks like Ana is blind.
   - A fresh reader saw only the pictures and got the idea of all three. After that the marks got bigger, and the slips visibly come from the phone and go through the copy.
+- 2026-12-28, a component you can use: React steps show the learner's component next to the code, and it reacts to their own finger. The orchestrator thread asked for that ("Learners should also see and use their component"). How it looks and works is the agent's pick, not Zaki's.
+  - It's a card called "Your page", under the task on a desktop and under the output on a phone, so it's in sight after Run. Its height is fixed from the start and says Press Run, so nothing moves. Restart gives the component a new life.
+  - Learners write no CSS here, so plain tags look like a finished app: blue buttons, soft rows, a thick orange ring for the focus. That's in `live-css.ts`, for every React step.
+  - What's graded is a text of what happens: "Press Add: 3 seats". Never the code, and never how it's laid out.
+  - What React says in its console shows under the output, in its own words, also when the answer is right. People have to learn to read those.
+- 2026-12-28, React scenes: three drawn scenes for Basic in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The attic of a painter (hue 170), in `studio-world.tsx`. The duck is React: it never decides anything, it only paints what the notebook says, and the painting on the wall is all that visitors see. State is the notebook. A paw presses the bell and never touches the painting.
+  - Snapshot: a slow snail carries a copy of an old painting. The copy never changes, however long the walk takes, and that's the whole idea.
+  - Keys: a balloon belongs to a place, or to a name tag. Ana looks sad when Zul has her balloon.
+  - A fresh reader saw only the pictures and got the idea of all three. After that the arm comes from outside the picture, the brush doesn't cross the beak, everybody holds their balloon with a paw, and it's clear that the snail is the one talking.
