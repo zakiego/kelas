@@ -400,32 +400,40 @@ export const javascript = definePath({
               ],
             },
             {
-              kind: "write",
-              title: "Keep a total",
+              kind: "trace",
+              title: "Add up in a loop",
               prompt:
-                "Add up every price in the cart, so `total` is right when it prints",
-              lang: "js",
-              before: "const prices = [5, 10, 15]\nlet total = 0",
-              after: "console.log(total)",
-              solution:
-                "for (const price of prices) {\n  total = total + price\n}",
-              expected: "30",
-              cases: [
+                "This code adds up the prices in a cart. Run it line by line and fill in the values",
+              code: {
+                lang: "js",
+                src: "const prices = [5, 10, 3]\nlet total = 0\nfor (const price of prices) {\n  total = total + price\n}\nconsole.log(total)",
+              },
+              watch: ["price", "total"],
+              asks: [
                 {
-                  when: "the prices are 7 and 3",
-                  before: "const prices = [7, 3]\nlet total = 0",
-                  expected: "10",
+                  line: 4,
+                  round: 1,
+                  value: "total",
+                  why: "The right side runs first: the old `total` plus `price`. `total` was 0 here",
                 },
                 {
-                  when: "the cart is empty",
-                  before: "const prices = []\nlet total = 0",
-                  expected: "0",
+                  line: 3,
+                  round: 2,
+                  value: "price",
+                  why: "Every round, `price` gets the next item of the array. This is the second round",
                 },
-              ],
-              hints: [
-                "total starts at 0 and should grow with every price",
-                "Visit each price with a loop, and change total inside the loop",
-                "Inside the loop, put total plus this price back into total",
+                {
+                  line: 4,
+                  round: 2,
+                  value: "total",
+                  why: "`total` still has the value from the round before. This line adds `price` to it and saves the result",
+                },
+                {
+                  line: 4,
+                  round: 3,
+                  value: "total",
+                  why: "The line does the same every round: the old `total` plus the `price` of this round",
+                },
               ],
             },
             {
@@ -525,16 +533,37 @@ export const javascript = definePath({
               ],
             },
             {
-              kind: "quiz",
-              title: "Check yourself",
-              question: "What does this print?",
+              kind: "trace",
+              title: "Follow a function call",
+              prompt:
+                "`addTip` adds 2 to a bill. Follow what goes into the function and what comes back",
               code: {
                 lang: "js",
-                src: 'function greet(name) {\n  return `Hi, ${name}`\n}\n\nconsole.log(greet("Budi"))',
+                src: "function addTip(amount) {\n  amount = amount + 2\n  return amount\n}\n\nlet bill = 10\nconst paid = addTip(bill)\nbill = bill + 5\nconsole.log(bill, paid)",
               },
-              options: ["Hi, name", "Hi, Budi", "greet"],
-              answer: 1,
-              why: '"Budi" goes in as name, so the blank becomes Budi',
+              watch: ["amount", "bill", "paid"],
+              asks: [
+                {
+                  line: 2,
+                  value: "amount",
+                  why: "`amount` got the value of `bill`, which is 10. This line adds 2 to it",
+                },
+                {
+                  line: 7,
+                  value: "paid",
+                  why: "The function is done. What it returned is now the value of `addTip(bill)`, and it's saved in `paid`",
+                },
+                {
+                  line: 8,
+                  value: "bill",
+                  why: "The function changed `amount`, not `bill`. So `bill` was still 10 before this line, and 5 is added",
+                },
+                {
+                  line: 9,
+                  value: "prints",
+                  why: "It prints both values with a space between them. `paid` was saved before `bill` changed, and nothing changed `paid` after that",
+                },
+              ],
             },
           ],
         },

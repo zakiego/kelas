@@ -385,10 +385,15 @@ export const python: LessonTexts["paths"]["python"] = {
           ],
         },
         {
-          title: "Masuk satu tingkat",
-          question: "Apa yang dicetak kode ini?",
-          options: ["6", "1, 2, dan 3", "1, 3, dan 6"],
-          why: "Dia mencetak setelah tiap putaran, jadi kamu melihat total bertambah. Kalau di tepi kiri, yang tercetak cuma 6",
+          title: "Total yang dicetak tiap putaran",
+          prompt:
+            "Di sini `print` ada di dalam loop. Jalankan kodenya baris demi baris dan isi nilainya",
+          asks: [
+            "Sisi kanan dihitung dulu: `total` yang lama, yaitu 0, ditambah `n`",
+            "Indentasi baris ini sama dengan baris di atasnya, jadi dia jalan tiap putaran. Yang dicetak adalah nilai `total` saat itu",
+            "Nilai `total` tetap tersimpan antarputaran. Baris ini menambahkan `n` dari putaran ketiga",
+            "Loop-nya sudah selesai, tapi `n` masih ada. Isinya nilai dari putaran terakhir",
+          ],
         },
       ],
     },

@@ -744,16 +744,40 @@ export const python = definePath({
               ],
             },
             {
-              kind: "quiz",
-              title: "One line further in",
-              question: "What does this print?",
+              kind: "trace",
+              title: "A total that prints every round",
+              prompt:
+                "The `print` is inside the loop here. Run the code line by line and fill in the values",
               code: {
                 lang: "python",
-                src: "total = 0\nfor n in [1, 2, 3]:\n    total = total + n\n    print(total)",
+                src: "total = 0\nfor n in [4, 1, 3]:\n    total = total + n\n    print(total)\nprint(n)",
               },
-              options: ["6", "1, 2 and 3", "1, 3 and 6"],
-              answer: 2,
-              why: "It prints after every round, so you see the total grow. At the left edge it would only print 6",
+              watch: ["n", "total"],
+              asks: [
+                {
+                  line: 3,
+                  round: 1,
+                  value: "total",
+                  why: "The right side runs first: the old `total`, which is 0, plus `n`",
+                },
+                {
+                  line: 4,
+                  round: 2,
+                  value: "prints",
+                  why: "This line has the same indent as the one above, so it runs every round. It prints what `total` is at that moment",
+                },
+                {
+                  line: 3,
+                  round: 3,
+                  value: "total",
+                  why: "`total` keeps its value between rounds. This line adds the `n` of the third round",
+                },
+                {
+                  line: 5,
+                  value: "prints",
+                  why: "The loop is over, but `n` still exists. It has the value of the last round",
+                },
+              ],
             },
           ],
         },

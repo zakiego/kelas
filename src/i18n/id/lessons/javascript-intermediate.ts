@@ -186,11 +186,14 @@ export const intermediate: Pick<
         body: "Kotak berlabel itu agak terlalu sederhana. Kalau isinya object, variabel cuma menyimpan jalan ke sana, seperti catatan berisi alamat. `const b = a` menyalin catatannya, bukan rumahnya. Kalau rumahnya dicat lewat satu catatan, yang datang lewat catatan lain juga melihat warna barunya. Angka dan teks lebih sederhana: itu benar-benar disalin.",
       },
       {
-        title: "Cadangan",
-        question:
-          "Ada yang membuat cadangan sebelum mengubah keranjang. Apa yang dicetak kode ini?",
-        options: ["1", "2", "Error"],
-        why: "Array juga object, jadi backup itu catatan kedua ke keranjang yang sama. Dari awal itu bukan cadangan",
+        title: "Dua nama untuk satu array",
+        prompt:
+          "Ada yang menyimpan cadangan keranjang, lalu cadangan sebuah harga. Isi nilainya selagi kodenya berjalan",
+        asks: [
+          "Baris 2 tidak menyalin array-nya. `cart` dan `backup` adalah dua nama untuk array yang sama, jadi item yang ditambahkan lewat satu nama juga ada di nama lainnya",
+          "Array-nya cuma satu. Isinya sudah dua item, dan baris ini menambah satu lagi",
+          "Angka itu disalin. `oldPrice` punya salinannya sendiri, dan baris ini cuma mengubah `price`",
+        ],
       },
       {
         title: "Bangun rumah kedua",

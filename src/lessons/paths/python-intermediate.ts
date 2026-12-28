@@ -409,16 +409,32 @@ export const intermediate = defineLevel({
           ],
         },
         {
-          kind: "quiz",
-          title: "The same with a number",
-          question: "What does this print?",
+          kind: "trace",
+          title: "Change it or replace it",
+          prompt:
+            "`b = a` gives one value two names. Fill in the values to see when both names notice a change",
           code: {
             lang: "python",
-            src: "a = 5\nb = a\nb = b + 1\nprint(a)",
+            src: 'a = 5\nb = a\nb = b + 1\n\nfirst = ["tea"]\nsecond = first\nsecond.append("cake")\nsecond = second + ["milk"]',
           },
-          options: ["5", "6", "It's an error"],
-          answer: 0,
-          why: "b + 1 makes a new number, and the tag b moves to it. The tag a still hangs on the 5. append is different: it changes the list both tags are on",
+          watch: ["a", "b", "len(first)", "len(second)"],
+          asks: [
+            {
+              line: 3,
+              value: "a",
+              why: "`b + 1` makes a new number, and only the name `b` moves to it. `a` still belongs to the old number",
+            },
+            {
+              line: 7,
+              value: "len(first)",
+              why: "`append` changes the list itself. `first` and `second` are two names for that one list",
+            },
+            {
+              line: 8,
+              value: "len(first)",
+              why: "`+` makes a new list, and only the name `second` moves to it. The old list didn't change on this line",
+            },
+          ],
         },
         {
           kind: "read",
