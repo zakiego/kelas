@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
 import type { TraceBlock as Block } from "@/lessons/types"
+import { codeColor } from "@/lib/code-colors"
 import { reduceMotion } from "@/lib/motion"
 import {
   askedAt,
@@ -297,7 +298,7 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                     : TINT
                 )}
               >
-                <code className="text-muted-foreground">{name}</code>
+                <code className="text-foreground/70">{name}</code>
                 <span className="flex min-h-7 items-center font-mono text-lg leading-tight font-semibold [overflow-wrap:anywhere] sm:text-xl">
                   {asked && value === null ? (
                     <span aria-hidden="true">?</span>
@@ -313,7 +314,7 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                   )}
                 </span>
                 {!long && (
-                  <span className="min-h-[1lh] truncate text-muted-foreground">
+                  <span className="min-h-[1lh] truncate text-foreground/70">
                     {old.length > 0 && (
                       <>
                         <s aria-hidden="true">{old.join(" ")}</s>
@@ -350,9 +351,9 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                     style={{ gridRow: 2 * i + 1 }}
                     className={cn(
                       "flex transition-colors duration-150",
-                      here && "bg-brand/12",
-                      miss && !here && "bg-bad-soft",
-                      verdict?.is === "wrong" && here && "bg-bad-soft"
+                      here && "bg-brand/10",
+                      miss && !here && "bg-bad-soft/60",
+                      verdict?.is === "wrong" && here && "bg-bad-soft/60"
                     )}
                   >
                     <span
@@ -367,7 +368,12 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                     </span>
                     <code className="min-w-0 flex-1 pr-3 [overflow-wrap:anywhere] whitespace-pre-wrap [tab-size:2]">
                       {parts.map(([text, color], k) => (
-                        <span key={k} style={color ? { color } : undefined}>
+                        <span
+                          key={k}
+                          style={
+                            color ? { color: codeColor(color) } : undefined
+                          }
+                        >
                           {text}
                         </span>
                       ))}
