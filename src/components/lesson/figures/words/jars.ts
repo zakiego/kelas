@@ -2,19 +2,19 @@
 const en = {
   jars: {
     captions: [
-      "The town on the table is your project",
-      "A commit puts a copy of the whole town in a jar. The town stays on the table",
-      "You go on: a blue roof and a tree",
-      "The next jar has the whole town again, also the house nobody touched",
-      "Then a mug falls over",
-      "Nothing is lost. A copy comes out of the last jar, and the jar stays full",
+      "The little town on the table is your project. There are no commits yet, so the shelf is empty",
+      "The commit puts a copy of the whole town in jar 1. Your project stays on the table, so you can go on with it",
+      "You change your project: the café gets a blue roof, and there's a new tree. Jar 1 doesn't change",
+      "The second commit is a copy of the whole town again. The house is in it too, even though you didn't change it",
+      "Coffee spills over the table, and your project is ruined. The commits are still fine",
+      "Git puts a copy of the last commit back on the table. The commit itself stays in its jar",
     ],
     actions: [
       "Make a commit",
-      "Change something",
+      "Change the project",
       "Make another commit",
-      "Bad luck",
-      "Get it back",
+      "Spill the coffee",
+      "Get the last commit back",
     ],
     alt: [
       "A squirrel at a table with a little town on it: a house and a café. The shelf is empty",
@@ -27,12 +27,12 @@ const en = {
   },
   tray: {
     captions: [
-      "Two things are new on the table: a tree that's done, and half a wall",
-      "git add puts the tree on the tray. The wall isn't ready",
-      "The commit takes what's on the tray, and only that",
-      "The half wall is still on the table. You can go on with it",
+      "There are two new things on the table: a finished tree and half a wall. The tray still looks like the last commit, jar 1",
+      "git add puts the tree in the staging area, which is the tray. The wall isn't ready, so you don't add it",
+      "The commit saves what's on the tray. So jar 2 has the tree, but not the wall",
+      "The half wall is still on the table, in your folder. You can finish it and add it later",
     ],
-    actions: ["Add the tree", "Make the commit", "And the wall?"],
+    actions: ["Add the tree", "Make the commit", "Look at the wall"],
     alt: [
       "On the table a town with a tree and an unfinished wall of bricks. On the tray next to it the town without either of them, the same as in jar 1",
       "The tree is on the tray now too. The wall is only on the table",
@@ -42,12 +42,12 @@ const en = {
   },
   oldKey: {
     captions: [
-      "Oh no. There's a key in jar 2",
-      "The next jar doesn't have it. Problem solved?",
-      "Whoever gets your project gets every jar. The key is still in the old one",
-      "What helps is another lock. The old key doesn't fit anymore",
+      "The key in jar 2 is a secret that got into a commit",
+      "You delete it and commit again. Jar 3 doesn't have the key, but jar 2 didn't change",
+      "Whoever gets your project gets all the commits. So a stranger can still find the key in jar 2",
+      "So you put a new lock on the chest. The stranger still has the old key, but it doesn't open anything anymore",
     ],
-    actions: ["Take the key out", "Let someone look", "Change the lock"],
+    actions: ["Take the key out", "Share the project", "Change the lock"],
     alt: [
       "Two jars on a shelf. In the second one there's a golden key in front of the town. A chest has a golden lock. The squirrel is shocked",
       "A third jar without a key. The squirrel is happy",
@@ -57,12 +57,12 @@ const en = {
   },
   labels: {
     captions: [
-      "Two commits, and a tag that says main on the newest one",
-      "A new branch is one more tag on the same jar. Nothing was copied",
-      "The next commit takes the tag you're on along. main stays where it is",
-      "Back on main, the table shows the town from main's jar. The cake is safe in the other one",
+      "There are two commits. The branch main is a label on the newest one, and it's dark because you're on main",
+      "A new branch is a second label on the same commit. No files were copied, and you're on cakes now",
+      "You add a cake and commit. The label cakes moves to the new commit, because you're on it. main stays where it was",
+      "You switch to main, so the table shows the town from main's commit. The cake isn't there, but it's still in jar 3",
     ],
-    actions: ["Make a branch", "Make a commit", "Go back to main"],
+    actions: ["Make a branch", "Make a commit", "Switch to main"],
     alt: [
       "Jars 1 and 2 on a shelf. A dark tag with main hangs under jar 2. The town on the table looks like jar 2",
       "Under jar 2 there are two tags now: main, and a dark one with cakes",
@@ -72,12 +72,12 @@ const en = {
   },
   roofs: {
     captions: [
-      "On main the café got a red roof, on prices a blue one",
-      "Git puts the tree and the bench together by itself. But which roof?",
-      "Only you know. You choose blue",
-      "Then you make the commit, and main has everything",
+      "On main the café got a red roof and there's a tree. On prices the same café got a blue roof, and there's a bench",
+      "Git takes both the tree and the bench, because only one branch changed each of them. But both changed the roof, so that's a conflict",
+      "You decide which roof is right. Here you keep the blue one and remove the red one",
+      "Your commit finishes the merge. Now main has the blue roof, the tree and the bench",
     ],
-    actions: ["Merge them", "Decide", "Finish the merge"],
+    actions: ["Merge the branches", "Choose a roof", "Finish the merge"],
     alt: [
       "Two jars. The one with the tag main has a red roof and a tree, the one with prices a blue roof and a bench. The table is empty",
       "The town on the table has the tree and the bench, and a café without a roof. A red and a blue roof float above it, with a question mark",
@@ -90,19 +90,19 @@ const en = {
 const id: typeof en = {
   jars: {
     captions: [
-      "Kota di atas meja itu proyekmu",
-      "Commit menaruh salinan seluruh kota di dalam toples. Kotanya tetap di meja",
-      "Kamu lanjut: atap biru dan sebuah pohon",
-      "Toples berikutnya berisi seluruh kota lagi, juga rumah yang tidak disentuh",
-      "Lalu sebuah cangkir tumpah",
-      "Tidak ada yang hilang. Salinannya keluar dari toples terakhir, dan toplesnya tetap penuh",
+      "Kota kecil di atas meja adalah proyekmu. Belum ada commit, jadi raknya kosong",
+      "Commit menaruh salinan seluruh kota di toples 1. Proyekmu tetap di meja, jadi bisa kamu lanjutkan",
+      "Kamu mengubah proyekmu: kafenya dapat atap biru, dan ada pohon baru. Toples 1 tidak berubah",
+      "Commit kedua juga salinan seluruh kota. Rumahnya ikut ada di dalamnya, walaupun tidak kamu ubah",
+      "Kopi tumpah di meja, dan proyekmu rusak. Commit-nya masih baik-baik saja",
+      "Git menaruh salinan commit terakhir kembali di meja. Commit-nya sendiri tetap ada di toplesnya",
     ],
     actions: [
       "Buat commit",
-      "Ubah sesuatu",
+      "Ubah proyeknya",
       "Buat commit lagi",
-      "Sial",
-      "Ambil lagi",
+      "Tumpahkan kopinya",
+      "Ambil lagi commit terakhir",
     ],
     alt: [
       "Seekor tupai di dekat meja dengan kota kecil di atasnya: sebuah rumah dan sebuah kafe. Raknya kosong",
@@ -115,12 +115,12 @@ const id: typeof en = {
   },
   tray: {
     captions: [
-      "Ada dua yang baru di meja: pohon yang sudah jadi, dan setengah tembok",
-      "git add menaruh pohonnya di nampan. Temboknya belum siap",
-      "Commit mengambil yang ada di nampan, dan cuma itu",
-      "Setengah temboknya masih di meja. Kamu bisa melanjutkannya",
+      "Ada dua hal baru di meja: pohon yang sudah jadi dan tembok yang baru setengah. Isi nampannya masih sama seperti commit terakhir, toples 1",
+      "git add menaruh pohonnya di staging area, yaitu nampannya. Temboknya belum siap, jadi tidak kamu tambahkan",
+      "Commit menyimpan yang ada di nampan. Jadi di toples 2 ada pohonnya, tapi tidak ada temboknya",
+      "Tembok yang setengah jadi masih di meja, yaitu di foldermu. Kamu bisa menyelesaikannya dan menambahkannya nanti",
     ],
-    actions: ["Tambahkan pohonnya", "Buat commit", "Lalu temboknya?"],
+    actions: ["Tambahkan pohonnya", "Buat commit", "Lihat temboknya"],
     alt: [
       "Di meja ada kota dengan pohon dan tembok bata yang belum jadi. Di nampan sebelahnya ada kota tanpa keduanya, sama seperti di toples 1",
       "Pohonnya sekarang juga ada di nampan. Temboknya cuma ada di meja",
@@ -130,12 +130,12 @@ const id: typeof en = {
   },
   oldKey: {
     captions: [
-      "Waduh. Ada kunci di toples 2",
-      "Toples berikutnya tidak punya. Beres?",
-      "Siapa pun yang menerima proyekmu menerima semua toples. Kuncinya masih ada di yang lama",
-      "Yang membantu itu gembok lain. Kunci lamanya tidak cocok lagi",
+      "Kunci di toples 2 adalah rahasia yang masuk ke sebuah commit",
+      "Kamu menghapusnya dan commit lagi. Toples 3 tidak berisi kunci, tapi toples 2 tidak berubah",
+      "Siapa pun yang menerima proyekmu menerima semua commit. Jadi orang tak dikenal masih bisa menemukan kuncinya di toples 2",
+      "Jadi kamu memasang gembok baru di petinya. Orang itu masih punya kunci lama, tapi kuncinya tidak bisa membuka apa pun lagi",
     ],
-    actions: ["Keluarkan kuncinya", "Biarkan orang melihat", "Ganti gemboknya"],
+    actions: ["Keluarkan kuncinya", "Bagikan proyeknya", "Ganti gemboknya"],
     alt: [
       "Dua toples di rak. Di toples kedua ada kunci emas di depan kota. Sebuah peti punya gembok emas. Tupainya kaget",
       "Toples ketiga tanpa kunci. Tupainya senang",
@@ -145,12 +145,12 @@ const id: typeof en = {
   },
   labels: {
     captions: [
-      "Dua commit, dan label bertuliskan main di yang terbaru",
-      "Branch baru itu satu label lagi di toples yang sama. Tidak ada yang disalin",
-      "Commit berikutnya membawa label tempatmu berada. main tetap di tempatnya",
-      "Kembali di main, meja menunjukkan kota dari toples main. Kuenya aman di toples yang lain",
+      "Ada dua commit. Branch main adalah label di commit terbaru, dan labelnya gelap karena kamu sedang di main",
+      "Branch baru adalah label kedua di commit yang sama. Tidak ada file yang disalin, dan sekarang kamu di cakes",
+      "Kamu menambahkan kue lalu commit. Label cakes pindah ke commit baru, karena kamu sedang di sana. main tetap di tempatnya",
+      "Kamu pindah ke main, jadi di meja ada kota dari commit milik main. Kuenya tidak ada di sana, tapi masih ada di toples 3",
     ],
-    actions: ["Buat branch", "Buat commit", "Kembali ke main"],
+    actions: ["Buat branch", "Buat commit", "Pindah ke main"],
     alt: [
       "Toples 1 dan 2 di rak. Label gelap bertuliskan main tergantung di bawah toples 2. Kota di meja sama seperti toples 2",
       "Di bawah toples 2 sekarang ada dua label: main, dan yang gelap bertuliskan cakes",
@@ -160,12 +160,12 @@ const id: typeof en = {
   },
   roofs: {
     captions: [
-      "Di main kafenya dapat atap merah, di prices atap biru",
-      "Pohon dan bangkunya digabungkan Git sendiri. Tapi atap yang mana?",
-      "Cuma kamu yang tahu. Kamu pilih biru",
-      "Lalu kamu membuat commit, dan main punya semuanya",
+      "Di main kafenya dapat atap merah, dan ada pohon. Di prices kafe yang sama dapat atap biru, dan ada bangku",
+      "Git mengambil pohon dan bangkunya, karena masing-masing cuma diubah satu branch. Tapi atapnya diubah kedua branch, jadi itu konflik",
+      "Kamu yang memutuskan atap mana yang benar. Di sini yang biru dipakai, dan yang merah dibuang",
+      "Commit-mu menyelesaikan merge-nya. Sekarang main punya atap biru, pohon, dan bangku",
     ],
-    actions: ["Gabungkan", "Putuskan", "Selesaikan merge"],
+    actions: ["Gabungkan kedua branch", "Pilih atapnya", "Selesaikan merge"],
     alt: [
       "Dua toples. Yang berlabel main punya atap merah dan pohon, yang berlabel prices atap biru dan bangku. Mejanya kosong",
       "Kota di meja punya pohon dan bangku, dan kafe tanpa atap. Atap merah dan atap biru melayang di atasnya, dengan tanda tanya",

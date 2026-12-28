@@ -2,10 +2,10 @@
 const en = {
   shelves: {
     captions: [
-      "Three shelves: Budi's, the server's and yours. Budi made a new commit",
-      "He pushes it to the server. Your shelf doesn't notice a thing",
-      "git fetch brings you a copy. origin/main moves, and your own main stays",
-      "Only a merge moves main too",
+      "There are three copies of the project: Budi's on the left, the server's in the middle and yours on the right. Budi just made commit 2",
+      "Budi pushes, so the server has commit 2 too. Your copy doesn't know that yet",
+      "git fetch gets commit 2 for you, and origin/main moves to it. Your own main is still on commit 1",
+      "After a merge, your own main is on commit 2 too",
     ],
     actions: ["Budi pushes", "Fetch", "Merge"],
     alt: [
@@ -17,10 +17,10 @@ const en = {
   },
   undo: {
     captions: [
-      "Commit 2 is a mistake, and Budi has it too",
-      "A reset takes it off your shelf. On Budi's it's still there, and now the two don't fit",
-      "So keep it, and add a commit that undoes it. Commit 3 looks like commit 1",
-      "Budi gets it with his next pull. Now everybody has the undo",
+      "Commit 2 is a mistake. It's in your copy, and Budi has it too",
+      "A reset removes commit 2 from your copy. Budi still has it, so your copies don't match anymore",
+      "A revert keeps commit 2 and adds commit 3, which undoes it. So commit 3 has the same town as commit 1",
+      "Budi gets commit 3 with his next pull. Now both copies are the same again, and the mistake is undone",
     ],
     actions: ["Try a reset", "Try a revert", "Budi pulls"],
     alt: [
@@ -32,10 +32,10 @@ const en = {
   },
   rebuild: {
     captions: [
-      "You made A and B on a branch. Meanwhile main went on with commit 2",
-      "A rebase makes A once more, on top of main. The copy has the blue roof too",
-      "Then the same with B",
-      "Your branch leads to the copies now. The old A and B are left behind",
+      "A and B are your commits on the branch cakes. In the meantime main got commit 2, with a blue roof",
+      "The rebase makes a copy of A and puts it after commit 2. So the copy has your cake and also the blue roof",
+      "Then it copies B the same way, and puts that copy after the copy of A",
+      "Now cakes points to the copies. No branch leads to the old A and B anymore",
     ],
     actions: ["Copy A", "Copy B", "Move the branch"],
     alt: [
@@ -47,12 +47,16 @@ const en = {
   },
   diary: {
     captions: [
-      "The branch cakes leads to commit 3",
-      "You remove the branch. Only the tag falls off, and the commit gets dusty",
-      "The reflog is a diary of where you've been. Commit 3 is in it",
-      "Give it a tag again, and everything is back",
+      "The branch cakes points to commit 3. The open book is the reflog, and it already lists the commits you've been on",
+      "You delete the branch. That only removes the label, and commit 3 still exists",
+      "You look in the reflog. It has a line with 3, so you know the name of the commit",
+      "You make the branch again on commit 3, and all the work is back",
     ],
-    actions: ["Remove the branch", "Open the diary", "Hang up a new tag"],
+    actions: [
+      "Delete the branch",
+      "Look in the reflog",
+      "Make the branch again",
+    ],
     alt: [
       "Three jars on a shelf. The tag main hangs under jar 2, the tag cakes under jar 3. Next to the squirrel is an open book with the numbers 3, 2 and 1",
       "The tag cakes lies on the floor. Jar 3 is still on the shelf, dusty and without a tag. The squirrel is shocked",
@@ -65,10 +69,10 @@ const en = {
 const id: typeof en = {
   shelves: {
     captions: [
-      "Tiga rak: punya Budi, punya server, dan punyamu. Budi membuat commit baru",
-      "Dia push ke server. Rakmu tidak tahu apa-apa",
-      "git fetch membawakanmu salinannya. origin/main pindah, dan main milikmu tetap",
-      "Cuma merge yang memindahkan main juga",
+      "Ada tiga salinan proyek: milik Budi di kiri, milik server di tengah, dan milikmu di kanan. Budi baru saja membuat commit 2",
+      "Budi push, jadi server juga punya commit 2. Salinanmu belum tahu itu",
+      "git fetch mengambilkan commit 2, dan origin/main pindah ke sana. main milikmu sendiri masih di commit 1",
+      "Setelah merge, main milikmu juga ada di commit 2",
     ],
     actions: ["Budi push", "Fetch", "Merge"],
     alt: [
@@ -80,10 +84,10 @@ const id: typeof en = {
   },
   undo: {
     captions: [
-      "Commit 2 itu kesalahan, dan Budi juga punya",
-      "Reset membuangnya dari rakmu. Di rak Budi masih ada, dan sekarang keduanya tidak cocok",
-      "Jadi biarkan saja, dan tambah commit yang membatalkannya. Commit 3 sama seperti commit 1",
-      "Budi mendapatkannya lewat pull berikutnya. Sekarang semua punya pembatalannya",
+      "Commit 2 adalah kesalahan. Commit itu ada di salinanmu, dan Budi juga punya",
+      "Reset membuang commit 2 dari salinanmu. Budi masih punya, jadi salinan kalian tidak cocok lagi",
+      "Revert membiarkan commit 2 dan menambah commit 3 yang membatalkannya. Jadi isi commit 3 sama seperti commit 1",
+      "Budi mendapat commit 3 lewat pull berikutnya. Sekarang kedua salinan sama lagi, dan kesalahannya sudah dibatalkan",
     ],
     actions: ["Coba reset", "Coba revert", "Budi pull"],
     alt: [
@@ -95,10 +99,10 @@ const id: typeof en = {
   },
   rebuild: {
     captions: [
-      "Kamu membuat A dan B di sebuah branch. Sementara itu main lanjut dengan commit 2",
-      "Rebase membuat A sekali lagi, di atas main. Salinannya juga punya atap biru",
-      "Lalu sama dengan B",
-      "Branch-mu sekarang menuju ke salinannya. A dan B yang lama tertinggal",
+      "A dan B adalah commit-mu di branch cakes. Sementara itu main mendapat commit 2, dengan atap biru",
+      "Rebase membuat salinan A dan menaruhnya setelah commit 2. Jadi salinannya punya kuemu dan juga atap biru",
+      "Lalu B disalin dengan cara yang sama, dan ditaruh setelah salinan A",
+      "Sekarang cakes menunjuk ke salinannya. Tidak ada branch lagi yang menuju ke A dan B yang lama",
     ],
     actions: ["Salin A", "Salin B", "Pindahkan branch-nya"],
     alt: [
@@ -110,12 +114,12 @@ const id: typeof en = {
   },
   diary: {
     captions: [
-      "Branch cakes menuju ke commit 3",
-      "Kamu menghapus branch-nya. Cuma labelnya yang jatuh, dan commit-nya jadi berdebu",
-      "Reflog itu buku harian tentang di mana kamu pernah berada. Commit 3 ada di sana",
-      "Beri label lagi, dan semuanya kembali",
+      "Branch cakes menunjuk ke commit 3. Buku yang terbuka adalah reflog, dan di sana sudah tercatat commit yang pernah kamu datangi",
+      "Kamu menghapus branch-nya. Yang hilang cuma labelnya, dan commit 3 masih ada",
+      "Kamu melihat di reflog. Di sana ada baris dengan angka 3, jadi kamu tahu nama commit-nya",
+      "Kamu membuat lagi branch-nya di commit 3, dan semua pekerjaannya kembali",
     ],
-    actions: ["Hapus branch-nya", "Buka buku harian", "Gantung label baru"],
+    actions: ["Hapus branch-nya", "Lihat reflog", "Buat lagi branch-nya"],
     alt: [
       "Tiga toples di rak. Label main tergantung di bawah toples 2, label cakes di bawah toples 3. Di sebelah tupai ada buku terbuka dengan angka 3, 2, dan 1",
       "Label cakes tergeletak di lantai. Toples 3 masih di rak, berdebu dan tanpa label. Tupainya kaget",
