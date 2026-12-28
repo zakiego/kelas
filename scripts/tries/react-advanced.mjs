@@ -94,7 +94,10 @@ export default {
     ],
   },
   "react/typing-first step 2": {
-    right: ["const slowText = useDeferredValue(text)\nconst late = slowText"],
+    right: [
+      "let late = useDeferredValue(text, text)",
+      "const slowText = useDeferredValue(text)\nconst late = slowText",
+    ],
     wrong: [
       "const late = text",
       "const [late] = useState(text)",

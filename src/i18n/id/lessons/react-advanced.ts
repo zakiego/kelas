@@ -158,7 +158,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
         hints: [
           "Jawabannya cuma bergantung pada satu hal",
           "Bentuknya seperti effect: sebuah function, dan daftar yang dia baca. Tapi dia mengembalikan jawaban",
-          "Sebuah const words dengan useMemo. Function-nya memanggil countWords(text), dan daftarnya berisi text",
+          "Sebuah const words dengan useMemo. Function-nya memanggil countWords(text), dan daftarnya berisi teksnya",
         ],
       },
       {
@@ -292,9 +292,9 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
         prompt:
           "Tiap `Row` butuh satu milidetik, dan ada 1.000. Buat `shown`, yaitu 20 `orders` mulai dari `from`. `slice(start, end)` mengembalikan sepotong daftar, tanpa yang di posisi `end`",
         hints: [
-          "Kamu cuma butuh sepotong daftarnya, dan from menyebut mulainya dari mana",
-          "Berakhirnya di mana, kalau mulainya dari from dan panjangnya 20?",
-          "Sebuah const shown dengan orders.slice dari from sampai from + 20",
+          "Kamu cuma butuh sepotong daftarnya, dan state-nya menyebut mulainya dari mana",
+          "Berakhirnya di mana, kalau panjangnya 20?",
+          "Sebuah const shown dengan orders.slice(from, from + 20)",
         ],
       },
       {
@@ -575,6 +575,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
         title: "Menyerahkan ke meja",
         question:
           "Sebuah server component memberikan ini ke client component. Apa yang salah?",
+        code: '// page.jsx, di server\n<LikeButton\n  song={song}\n  onLike={() => console.log("liked")}\n/>',
         options: [
           "Tidak ada, props ya props",
           "song tidak boleh berupa object",
@@ -586,6 +587,7 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
         title: "Tombolnya disembunyikan",
         question:
           "Rekan setimmu membuat ini untuk halaman admin. Katanya aman, karena cuma admin yang melihat tombol Hapus. Apa yang salah, dan apa yang harus diubah?",
+        code: '"use server"\n\nexport async function deleteUser(id) {\n  await db.users.delete(id)\n}\n\n// Di halamannya\n{user.isAdmin && <DeleteButton action={deleteUser} />}',
         sample:
           '"use server" mengubah function ini jadi sebuah alamat di server kita. Siapa pun bisa mengirim request ke sana dengan id apa pun, entah dia melihat tombolnya atau tidak. Jadi pengecekannya harus ada di dalam deleteUser: cari tahu dari session siapa yang memanggil, berhenti kalau bukan admin, dan cek juga id-nya. Menyembunyikan tombolnya cuma enak untuk orang yang memang tidak bisa memakainya.',
       },
