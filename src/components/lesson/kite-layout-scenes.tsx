@@ -186,6 +186,10 @@ function StringScene({ at, wide }: SceneProps) {
   const line = (i: number) => {
     const [bx, by] = i ? spots[i - 1] : [budi[0] + 10, budi[1] - 62]
     const [ex, ey] = spots[i]
+    // Once the kites have moved, this piece goes over them. Below, it would lie on top of
+    // the next one.
+    if (i === 1 && at > 0)
+      return `M${bx} ${by - 34}Q${(bx + ex) / 2} ${by - 112} ${ex} ${ey - 34}`
     const low = Math.max(by, ey) + (i ? 74 : 20)
     return `M${bx} ${by + (i ? 46 : 0)}Q${(bx + ex) / 2} ${low} ${ex} ${ey + 46}`
   }

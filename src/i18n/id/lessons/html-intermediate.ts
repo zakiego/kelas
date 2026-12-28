@@ -23,7 +23,7 @@ export const htmlIntermediate: Pick<
     blocks: [
       {
         title: "Dua catatan untuk satu layangan",
-        body: "Dua aturan bisa menginginkan hal yang beda untuk elemen yang sama. Kalau begitu, selector yang lebih spesifik yang menang. Class seperti `.sale` lebih spesifik dari tag seperti `p`, seberapa pun belakangan aturan `p` itu datang. Dua class, seperti `.card .sale`, mengalahkan satu class. Baru kalau seri, aturan yang belakangan menang. Aturan yang kalah bukan error. Dia cuma tidak berefek.",
+        body: "Dua aturan bisa menginginkan hal yang beda untuk elemen yang sama. Kalau begitu, selector yang lebih spesifik yang menang. Satu class mengalahkan berapa pun tag, dan dua class mengalahkan satu. `.card .sale` punya dua: spasinya berarti `.sale` di dalam sebuah `.card`. Baru kalau seri, aturan yang belakangan menang. Baris yang kalah bukan error. Dia dilewati tanpa kabar.",
       },
       {
         title: "Hijau atau hitam",
@@ -33,14 +33,15 @@ export const htmlIntermediate: Pick<
           "Hijau, karena class lebih spesifik dari tag",
           "Dua-duanya tidak, karena kedua aturan saling membatalkan",
         ],
-        why: "Datang belakangan cuma menolong kalau dua selector sama spesifiknya. Makanya memindahkan aturan ke akhir file sering tidak mengubah apa-apa",
+        why: "Datang belakangan cuma menolong kalau dua selector sama spesifiknya. Makanya memindahkan aturan ke akhir file sering tidak mengubah apa-apa. `id` lebih spesifik lagi, jadi hampir tidak ada yang memakainya untuk tampilan",
       },
       {
         title: "Diskon yang tidak kelihatan",
         prompt:
           "Naganya sedang diskon, jadi harganya harus `#b00020`, merah tua. Aturan paling bawah di kode yang sudah ada mencobanya, dan tidak terjadi apa-apa. Tulis yang berhasil, tanpa `!important`",
         checks: [
-          "Harga naganya masih abu-abu. Ada aturan lain yang lebih spesifik dari punyamu",
+          "Harga naganya masih abu-abu. Ada aturan yang lebih spesifik, atau aturanmu tidak menemukan harganya",
+          "Warnanya berubah, tapi bukan #b00020",
           "Sekarang ikannya juga kelihatan sedang diskon",
           "Berhasil, tapi dengan !important. Orang berikutnya yang mau warna lain harus berteriak lebih keras lagi",
         ],
@@ -69,7 +70,7 @@ export const htmlIntermediate: Pick<
             why: "Sama spesifiknya, jadi sekarang urutan di file yang menentukan",
           },
           {
-            text: "`.price.sale`, dan di bawahnya `.card p`",
+            text: "`.card .sale`, dan di bawahnya `.card p`",
             why: "Dua class lawan satu class dan satu tag",
           },
           {
@@ -89,7 +90,7 @@ export const htmlIntermediate: Pick<
           "Rekan setimmu menambahkan `!important` ke setiap aturan yang tidak berefek, dan itu selalu berhasil. Lama-lama apa yang terjadi?",
         options: [
           "Halamannya makin lambat dengan tiap aturan penting",
-          "Browser mengabaikannya kalau sudah terlalu banyak",
+          "Tidak apa-apa, karena aturan penting toh selalu menang",
           "Aturan berikutnya juga butuh itu, dan tidak ada yang tahu lagi kenapa sesuatu menang",
         ],
         why: "Dia mengalahkan semua aturan biasa, jadi cuma !important lain yang bisa mengalahkannya. Dia menutupi pertanyaan yang sebenarnya menolong: selector mana yang menang sekarang, dan kenapa?",
@@ -122,7 +123,7 @@ export const htmlIntermediate: Pick<
       {
         title: "Apa yang ikut",
         question:
-          "Kamu memberi `body` dua baris: `color: teal` dan `border: 1px solid`. Apa yang kamu lihat?",
+          "Sebuah halaman cuma berisi judul dan paragraf. Kamu memberi `body` dua baris: `color: teal` dan `border: 1px solid`. Apa yang kamu lihat?",
         options: [
           "Semua teks jadi teal, dan cuma halamannya secara utuh yang punya garis tepi",
           "Semua teks jadi teal, dan tiap elemen punya garis tepi",
@@ -133,10 +134,12 @@ export const htmlIntermediate: Pick<
       {
         title: "Merah untuk diskon",
         prompt:
-          "Kartu dengan class `sale` harus merah: harganya dan tombolnya. Kamu cuma butuh satu baris di satu aturan, karena dua-duanya sudah meminta `--brand`",
+          "Harga dan tombol di kartu dengan class `sale` harus merah tua. Kamu cuma butuh satu baris di satu aturan, karena dua-duanya sudah meminta `--brand`",
         checks: [
           "Tombol dan harga di kartu diskon masih memakai warna tokonya",
           "Tombol dan harga di kartu diskon harus berwarna sama",
+          "Sudah berubah, tapi ini bukan merah",
+          "Harganya tidak terbaca di atas latar ini",
           "Bagian lain tokonya ikut berubah warna",
           "Tulisan putih di atas merah ini susah dibaca. Kontrasnya di bawah 4,5",
         ],
@@ -149,10 +152,11 @@ export const htmlIntermediate: Pick<
       {
         title: "Tombol yang tidak menurut",
         prompt:
-          "Teks di halamannya 1.25 kali lebih besar, dengan font sendiri. Cuma tombolnya yang hurufnya kecil dan beda, karena browser memberi tombol sebuah font. Biarkan dia mengambil `font` dari sekitarnya. Nilai `inherit` artinya persis itu",
+          "Teksnya punya ukuran dan font sendiri, tapi tombolnya tidak ikut, karena browser memberi tombol `font` sendiri. Nilai `inherit` artinya: ambil dari sekitarmu",
         checks: [
           "Huruf di tombolnya masih lebih kecil dari teks di atasnya",
           "Ukurannya sudah pas, tapi tombolnya masih memakai font sendiri",
+          "Judulnya kehilangan ukurannya. Yang berubah harus cuma tombolnya",
           "Ada orang yang teksnya dua kali lebih besar, dan tombolnya tetap kecil",
         ],
         hints: [
@@ -187,19 +191,19 @@ export const htmlIntermediate: Pick<
         ],
       },
       {
-        title: "Teks yang melompat",
+        title: "Lebih lebar dari semuanya",
         question:
-          "Kamu mulai membaca, sebuah foto datang, dan teksnya melompat turun. Kamu mengetuk sebuah link, dan yang kena link lain. Apa yang mencegahnya?",
+          "Kotak ini harusnya persis selebar halamannya. Di HP dia keluar sedikit di kanan. Kenapa?",
         options: [
-          "Taruh semua foto di akhir halaman",
-          "Beri tiap foto lebar dan tingginya di HTML, jadi browser menyisakan tempatnya",
-          "Sembunyikan halamannya sampai semua foto datang",
+          "100% itu lebar layarnya, bukan lebar halamannya",
+          "Lebarnya cuma untuk isinya, dan padding-nya ditambahkan lagi",
+          "Padding mendorong halamannya sendiri ke kanan",
         ],
-        why: "Browser membaca HTML jauh sebelum fotonya sampai. Dengan dua angka itu dia tahu bentuknya, dan dengan CSS-mu dia menghitung setinggi apa fotonya di layar ini",
+        why: "Dengan `box-sizing: border-box`, lebarnya adalah seluruh kotaknya, termasuk padding dan border. Kebanyakan situs memberikannya ke semuanya, dengan `* { box-sizing: border-box; }` di awal file. Bintangnya berarti semua elemen",
       },
       {
         title: "Satu bentuk untuk semua",
-        body: "Tidak semua foto punya bentuk yang sama, dan kalau bersebelahan jadi kelihatan berantakan. `aspect-ratio` memberi kotak sebuah bentuk, misalnya `4 / 3`. Fotonya digencet supaya pas, kecuali kamu menambahkan `object-fit: cover`. Dengan itu dia mempertahankan bentuknya dan memenuhi kotaknya, dan yang berlebih dipotong. Jadi pastikan tidak ada hal penting di pinggirnya.",
+        body: "Tidak semua foto punya bentuk yang sama, dan kalau bersebelahan jadi kelihatan berantakan. `aspect-ratio` memberi kotak sebuah bentuk, misalnya `4 / 3`. Dia butuh `height: auto`, kalau tidak tinggi di HTML yang menang. Fotonya digencet supaya pas, kecuali kamu menambahkan `object-fit: cover`. Dengan itu dia memenuhi kotaknya, dan yang berlebih dipotong.",
       },
       {
         title: "Salah satunya jangkung",
@@ -211,9 +215,9 @@ export const htmlIntermediate: Pick<
           "Layangan ungunya sekarang tergencet jadi pipih",
         ],
         hints: [
-          "Tiga hal: selebar apa, bentuk apa, dan bagaimana kalau bentuk fotonya lain",
-          "Potret di langkah bacaan punya tiga baris yang sama, dengan bentuk lain",
-          "Aturan untuk img dengan width 100%, aspect-ratio 4 / 3, dan object-fit cover",
+          "Selebar apa, setinggi apa, bentuk apa, dan bagaimana kalau bentuk fotonya lain",
+          "Potret di langkah bacaan punya empat baris yang sama, dengan bentuk lain",
+          "Aturan untuk img dengan width 100%, height auto, aspect-ratio 4 / 3, dan object-fit cover",
         ],
       },
     ],
@@ -224,7 +228,7 @@ export const htmlIntermediate: Pick<
     blocks: [
       {
         title: "Selembar kertas bergaris",
-        body: "Flexbox membuat satu jajaran. Kalau pindah baris, tiap baris jalan sendiri-sendiri. Grid itu selembar kertas bergaris: isinya sejajar ke samping dan juga ke bawah. `grid-template-columns` menyebutkan kolomnya. `1fr` adalah satu bagian dari ruang yang ada. Jadi `1fr 1fr` membuat dua kolom sama lebar, dan di `2fr 1fr` yang pertama dua kali lebih lebar.",
+        body: "Flexbox membuat satu jajaran. Grid itu selembar kertas bergaris: isinya sejajar ke samping dan juga ke bawah. `grid-template-columns` menyebutkan kolomnya. `1fr` adalah satu bagian dari ruang yang ada. Jadi `1fr 1fr` membuat dua kolom sama lebar, selama isinya bisa menyempit. Di `2fr 1fr` yang pertama dua kali lebih lebar.",
       },
       {
         title: "Enam layangan, tiga kolom",
@@ -316,12 +320,12 @@ export const htmlIntermediate: Pick<
           "Tetap tiga, dan namanya terpotong",
           "Jadi lebih banyak, karena fotonya mengecil",
         ],
-        why: "Lebar paling sedikitnya dalam rem, jadi dia membesar bersama teksnya. Kata-katanya tetap punya ruang, dan kamu tidak perlu melakukan apa-apa",
+        why: "Lebar paling sedikitnya dalam rem, jadi dia membesar bersama teksnya, dan kata-katanya tetap punya ruang",
       },
       {
         title: "Terlalu lebar untuk HP",
         prompt:
-          "Kartu ini butuh paling sedikit `24rem`. Itu 384px, lebih lebar dari HP, jadi di sana mereka keluar. Kolom tidak boleh lebih lebar dari kotaknya. `min(100%, 24rem)` adalah yang lebih kecil dari keduanya",
+          "Kartu ini butuh paling sedikit `24rem`. Itu lebih lebar dari HP, jadi di sana mereka keluar, dan dengan teks besar `14rem` pun begitu. Kolom tidak boleh lebih lebar dari kotaknya: `min(100%, 24rem)` adalah yang lebih kecil dari keduanya",
         checks: [
           "Layangannya keluar dari halaman",
           "Di layar lebar, dua harus muat bersebelahan",
@@ -352,7 +356,7 @@ export const htmlIntermediate: Pick<
             why: "Satu garis, dan sisanya masuk di antaranya",
           },
           {
-            text: "Kalender dengan tujuh hari seminggu",
+            text: "Kalender sebulan, dengan nama hari di atasnya",
             why: "Tiap Senin berdiri di bawah Senin sebelumnya",
           },
           {
@@ -383,7 +387,7 @@ export const htmlIntermediate: Pick<
         checks: [
           "Di layar lebar, menunya belum bersebelahan dengan teksnya",
           "Di HP, menunya memakan tempat teksnya. Di sana dia harus tetap di atas",
-          "Berubahnya terlalu cepat. Di 640px, yaitu 40rem, menunya masih harus di atas teksnya",
+          "Berubahnya terlalu awal. Di 640px, yaitu 40rem, menunya masih harus di atas teksnya",
           "Berubahnya terlambat. Di 740px tempatnya sudah lebih dari 45rem",
           "Menunya memakan terlalu banyak tempat. Dia cuma butuh sekitar 12rem",
           "Ada yang keluar dari halaman",
@@ -411,6 +415,8 @@ export const htmlIntermediate: Pick<
           "Di HP, tombol pesannya harus selebar halaman, gampang dikenai jempol mana pun. Mulai `40rem` dia cuma selebar kata-katanya, yaitu `width: auto`",
         checks: [
           "Di HP, tombolnya belum selebar halaman",
+          "Berubahnya terlalu awal. Di 600px tempatnya belum sampai 40rem, jadi dia masih harus selebar halaman",
+          "Di layar lebar, tombolnya masih raksasa. Mulai 40rem, aturan mana yang datang terakhir?",
           "Di layar lebar, tombolnya masih raksasa. Aturan mana yang datang terakhir?",
           "Ada yang keluar dari halaman",
         ],
@@ -446,9 +452,10 @@ export const htmlIntermediate: Pick<
         prompt:
           "Naganya di tengah, ikannya di kolom sempit. Kalau kotak di sekeliling sebuah kartu lebarnya paling sedikit `22rem`, taruh foto dan tulisannya bersebelahan. Kalau tidak, biarkan tersusun ke bawah. Dua kotak itu punya class `place`",
         checks: [
-          "Untuk naganya ada tempat, tapi foto dan tulisannya masih tersusun ke bawah",
+          "Untuk naganya ada tempat, tapi foto dan tulisannya masih tersusun ke bawah. Apakah kotak di sekeliling kartunya boleh ditanya?",
           "Ikannya terjepit: di kolom sempitnya tidak ada tempat untuk foto di sebelah tulisan",
           "Di HP tidak ada kotak yang cukup lebar, jadi semuanya harus tersusun ke bawah",
+          "Dua kartunya saling menimpa",
           "Di layar 600px dua kotaknya lebar, jadi dua kartunya punya tempat",
           "Ada yang keluar dari halaman",
         ],
@@ -463,7 +470,7 @@ export const htmlIntermediate: Pick<
         question:
           "Seseorang menulis ini. Kartunya tidak pernah berubah, selebar apa pun dia. Kenapa?",
         options: [
-          "Kartunya bertanya ke kotak di sekelilingnya, dan tidak ada yang boleh ditanya",
+          "Kartunya tidak bisa bertanya ke dirinya sendiri, dan tidak ada kotak di sekelilingnya yang bilang boleh ditanya",
           "Container juga butuh tinggi, kalau tidak dia tidak punya ukuran",
           "Harusnya @media, karena flex bergantung pada layar",
         ],
@@ -521,9 +528,9 @@ export const htmlIntermediate: Pick<
       {
         title: "Namanya dulu",
         prompt:
-          "Seseorang memindah-mindahkan isinya dengan `order`. Di layar, tombolnya paling atas, lalu harganya, lalu namanya. Screen reader menyebutnya dengan urutan yang masuk akal. Samakan lagi layarnya dengan itu",
+          "Seseorang memindah-mindahkan isinya dengan `order`: angka terkecil datang duluan, dan tanpa itu nilainya `0`. Sekarang tombolnya paling atas, lalu harganya, lalu namanya. Screen reader menyebutnya dengan urutan yang masuk akal. Samakan lagi layarnya dengan itu",
         checks: [
-          "Urutan di layar masih beda dengan yang kamu dengar: nama, harga, tombol",
+          "Di layar urutannya belum nama, lalu harga, lalu tombol. Apakah aturanmu menang dari yang di atasnya?",
         ],
         hints: [
           "Tanpa order, semuanya berdiri sesuai urutan HTML",
@@ -570,10 +577,11 @@ export const htmlIntermediate: Pick<
         prompt:
           'Dengan Fish, kartunya kelihatan rapi. Layangan berikutnya bernama "The Great Dragon of the Southern Sea", dan separuh namanya hilang. Biarkan kartunya tumbuh mengikuti kata-katanya, dan jaga tingginya paling sedikit `6rem`',
         checks: [
-          "Dengan nama yang panjang, masih ada kata yang terpotong di bagian bawah kartunya",
+          "Nama yang panjang tidak muat di kartunya: ada kata yang terpotong, atau keluar dari kartu",
           "Nama ini sekarang muat, dan yang lebih panjang lagi terpotong lagi. Tidak ada tinggi patokan yang pas untuk semua nama",
           "Dengan nama yang pendek, kartunya jadi lebih rendah dari 6rem",
           "Kata-katanya menimpa yang ada di bawah kartunya",
+          "Sekarang kartunya lebih lebar dari HP",
         ],
         hints: [
           "Ada satu baris di kode yang sudah ada yang menahan kartunya",
@@ -584,8 +592,9 @@ export const htmlIntermediate: Pick<
       {
         title: "Kata tanpa ujung",
         prompt:
-          "Di HP alamat ini keluar layar, karena browser cuma pindah baris di spasi atau tanda hubung. Biarkan dia terpotong di tengah kata kalau tidak ada cara lain. Isi `overflow-wrap` biasanya `normal`, dan dia bisa diisi `anywhere`",
+          "Di HP alamat ini keluar layar, karena browser cuma pindah baris di spasi atau tanda hubung. Biarkan dia pindah baris di tengah kata kalau tidak ada cara lain. Isi `overflow-wrap` biasanya `normal`, dan dia bisa diisi `anywhere`",
         checks: [
+          "Alamatnya hilang",
           "Alamatnya masih keluar dari halaman",
           "Sebagian alamatnya tersembunyi, atau orang harus menggeser untuk melihatnya",
           "Sekarang muat karena hurufnya kecil sekali, dan tidak ada yang bisa membacanya",
@@ -608,7 +617,7 @@ export const htmlIntermediate: Pick<
         checks: [
           "Belum ada garis di depan catatannya",
           "Kata-katanya menempel di garisnya",
-          "Garisnya cuma di depan, bukan di sekelilingnya",
+          "Garisnya harus cuma di depan, bukan di sekelilingnya",
           "Di versi yang dibaca dari kanan ke kiri, garisnya ada di ujung kata-katanya",
           "Di versi yang dibaca dari kanan ke kiri, ruangnya ada di sisi yang salah",
         ],
@@ -626,15 +635,17 @@ export const htmlIntermediate: Pick<
     blocks: [
       {
         title: "Dia berhenti di tepi",
-        body: "`position: sticky` membiarkan sesuatu ikut bergulir sampai ke sebuah tepi, lalu dia bertahan di situ. Dia tetap punya tempat sendiri di halaman, jadi di awal tidak ada yang masuk ke bawahnya. Kamu harus menyebut tepi yang mana: `top: 0`. `position: fixed` kelihatannya mirip, tapi yang itu meninggalkan tempatnya. Halamannya merapat di belakangnya, dan dia menutupi apa pun yang ada di sana.",
+        body: "`position: sticky` membiarkan sesuatu ikut bergulir sampai ke sebuah tepi. Di situ dia bertahan, selama kotak di sekelilingnya masih ada di layar. Kamu harus menyebut tepi yang mana: `top: 0`, atau `bottom: 0`. Dia tetap punya tempat sendiri di halaman. `position: fixed` kelihatannya mirip, tapi yang itu melepas tempatnya. Isi lainnya naik, dan dia menutupi yang ada di sana.",
       },
       {
         title: "Header-nya ikut",
         prompt:
-          "Gulir halamannya: header dengan menunya menghilang. Biarkan dia bertahan di atas layar, tanpa menutupi awal halamannya",
+          "Gulir halamannya: header dengan menunya menghilang. Biarkan dia bertahan di bagian atas layar, tanpa menutupi awal halamannya",
         checks: [
           "Setelah digulir, header-nya hilang",
           "Sebelum digulir pun, header-nya sudah menutupi nama layangannya",
+          "Header-nya memakan sebagian besar layar",
+          "Waktu digulir, teksnya melintas di atas header-nya",
           "Teksnya tembus di balik header waktu kamu menggulir",
         ],
         hints: [
@@ -648,7 +659,7 @@ export const htmlIntermediate: Pick<
         question:
           "Seseorang menulis `position: sticky` dan tidak ada yang lain. Header-nya ikut bergulir seperti biasa. Apa yang kurang?",
         options: [
-          "z-index, supaya dia ada di atas yang lain",
+          "Warna latar, supaya browser tahu apa yang harus bertahan",
           "Tinggi yang dipatok, supaya browser tahu berapa ruang yang disisakan",
           "Tepi tempat dia harus berhenti, misalnya top: 0",
         ],
@@ -657,10 +668,11 @@ export const htmlIntermediate: Pick<
       {
         title: "Di balik header",
         prompt:
-          'Tekan Care di header-nya. Halamannya melompat ke "Taking care of it", dan judulnya tersembunyi di balik header. `scroll-padding-top` di `html` menjaga bagian atas layar tetap kosong. Tinggi header-nya sekitar `3.5rem`',
+          'Tekan Care di header-nya. Halamannya melompat ke "Taking care of it", dan judulnya tersembunyi di balik header. `scroll-padding-top` di `html` menjaga bagian atas layar tetap kosong, untuk lompatan dan untuk tombol Tab. Tinggi header-nya sekitar `3.5rem`',
         checks: [
           "Setelah melompat, judulnya masih ada di balik header",
-          "Sekarang judulnya mendarat jauh di bawah layar, jadi orang tidak tahu mereka di mana",
+          "Sekarang judulnya mendarat terlalu rendah di layar, jadi orang tidak tahu mereka di mana",
+          "Header-nya tidak bertahan lagi. Masalahnya selesai, tapi orang kehilangan menunya",
           "Ada orang yang teksnya lebih besar, jadi header-nya lebih tinggi, dan judulnya tertutup lagi",
         ],
         hints: [
@@ -693,10 +705,11 @@ export const htmlIntermediate: Pick<
       {
         title: "Garis yang hilang",
         prompt:
-          "Seseorang merasa garisnya jelek lalu menghapusnya. Klik halamannya, tekan Tab, dan kamu tersesat. Beri link dan tombol garisnya lagi waktu keyboard ada di sana: paling sedikit `2px`, dengan warna yang kelihatan di atas putih. Sedikit jarak di sekelilingnya bikin manis: `outline-offset`",
+          "Seseorang merasa garisnya jelek lalu menghapusnya. Klik halamannya, tekan Tab, dan kamu tersesat. Beri link dan tombol garisnya lagi waktu keyboard ada di sana: paling sedikit `2px`, dengan warna yang kelihatan di atas putih. Dengan koma di antaranya, dua selector berbagi satu aturan, seperti di atas",
         checks: [
           "Keyboard ada di sebuah link, dan tidak ada yang menunjukkannya",
           "Link-nya sudah punya garis, tapi di tombolnya tidak ada yang kelihatan",
+          "Garisnya selalu ada, jadi dia tidak menunjukkan keyboard ada di mana",
           "Garisnya begitu tipis sampai gampang terlewat",
           "Garisnya ada, tapi warnanya hampir sama dengan putih di sekelilingnya",
         ],
@@ -709,7 +722,7 @@ export const htmlIntermediate: Pick<
       {
         title: "Cuma waktu hover",
         question:
-          "Di tiap foto, harganya muncul waktu mouse ada di atasnya. Kelihatannya tenang dan bersih. Siapa yang tidak pernah melihat harganya?",
+          "Di tiap foto, harganya muncul waktu mouse ada di atasnya. Kelihatannya tenang dan bersih. Siapa yang belum tentu bisa melihat harganya?",
         options: [
           "Tidak ada, HP menampilkannya setelah ditekan lama",
           "Cuma orang dengan browser lama",
@@ -723,6 +736,7 @@ export const htmlIntermediate: Pick<
           "Link pertama di halaman ini membuat orang bisa melewati menunya. Dia ada di atas tepi layar, jadi tidak ada yang melihatnya, juga tidak waktu keyboard ada di sana. Munculkan dia di saat itu, dan cuma di saat itu",
         checks: [
           "Keyboard ada di link-nya, dan dia masih di atas tepi layar",
+          "Tempatnya sudah pas, tapi tulisannya tidak terbaca",
           "Sekarang dia selalu kelihatan. Harusnya dia muncul cuma waktu keyboard ada di sana",
           "Sekarang tidak ada yang bisa sampai ke sana, dengan keyboard maupun dengan screen reader",
         ],
@@ -755,19 +769,19 @@ export const htmlIntermediate: Pick<
     blocks: [
       {
         title: "Di rumah kelihatannya bagus",
-        body: "Dewi menjual tanaman. Sepupunya membuat situsnya di layar besar, dan di sana indah sekali. Lalu pelanggan pertama mulai menulis. Di HP mereka harus menggeser ke samping. Tanaman dengan nama panjang merusak daftarnya. Orang yang tidak bisa memakai mouse tidak tahu dia ada di mana. Dan bilah dengan tombol pesan menutupi baris terakhir. Sepupunya sedang liburan. Kamu tidak.",
+        body: "Dewi menjual tanaman. Sepupunya membuat situsnya di layar besar, dan di sana indah sekali. Lalu pelanggan pertama mulai menulis. Di HP mereka harus menggeser ke samping. Tanaman dengan nama panjang merusak daftarnya. Orang yang tidak memakai mouse tidak tahu dia ada di mana. Dan bilah dengan tombol pesan menutupi baris terakhir. Sepupunya sedang liburan. Kamu tidak.",
       },
       {
         title: "Halaman satu tanaman",
         prompt:
-          "Di HP semuanya tersusun ke bawah dan tidak ada yang keluar, fotonya juga tidak. Mulai `45rem`, foto dan tulisannya bersebelahan, sama lebarnya. Jangan gencet fotonya",
+          "Kolom yang sudah ada terlalu lebar. Di HP semuanya tersusun ke bawah dan tidak ada yang keluar, fotonya juga tidak. Mulai `45rem`, foto dan tulisannya bersebelahan, sama lebarnya. Jangan gencet fotonya",
         checks: [
-          "Masih ada yang keluar dari halaman",
+          "Masih ada yang keluar dari halaman. Lihat kolomnya, dan fotonya",
           "Di HP, foto dan tulisannya harus tersusun ke bawah",
           "Di layar lebar, foto dan tulisannya harus bersebelahan",
           "Lebar foto dan tulisannya belum sama",
           "Tanamannya tergencet. Tingginya tidak mengikuti lebarnya",
-          "Di 640px, yaitu 40rem, berubahnya terlalu cepat",
+          "Di 640px, yaitu 40rem, berubahnya terlalu awal",
           "Dengan teks yang lebih besar di HP, ada yang keluar",
         ],
         hints: [
@@ -785,7 +799,8 @@ export const htmlIntermediate: Pick<
           "Di layar lebar, ketiganya muat bersebelahan",
           "Di layar 480px, dua harus muat bersebelahan",
           "Nama yang panjang terpotong di bagian bawah kartunya",
-          "Dengan teks yang lebih besar, nama yang panjang tidak muat di HP",
+          "Nama yang lebih panjang lagi terpotong lagi. Biarkan kata-katanya menentukan setinggi apa kartunya",
+          "Dengan teks yang lebih besar di HP, ada kolom yang jadi lebih lebar dari layarnya",
           "Ada yang keluar dari halaman",
         ],
         hints: [
@@ -797,9 +812,9 @@ export const htmlIntermediate: Pick<
       {
         title: "Bilah dan garisnya",
         prompt:
-          "Bilah dengan tombolnya harus tetap di bawah layar selama orang membaca, dan di akhir halaman baris terakhirnya tidak boleh tersembunyi di baliknya. Dan orang yang memakai keyboard harus melihat dia ada di mana, di link dan di tombolnya",
+          "Bilah dengan tombolnya harus tetap di bagian bawah layar selama orang membaca, dan di akhir halaman baris terakhirnya tidak boleh tersembunyi di baliknya. Dan orang yang memakai keyboard harus melihat dia ada di mana, di link dan di tombolnya",
         checks: [
-          "Selama orang membaca, bilahnya tidak ada di bawah layar",
+          "Selama orang membaca, bilahnya tidak ada di bagian bawah layar",
           "Di akhir halaman, baris soal hari Jumat ada di balik bilahnya",
           "Keyboard ada di link atau tombolnya, dan tidak ada yang menunjukkannya dengan jelas",
           "Garisnya hampir sama dengan warna di sekelilingnya",

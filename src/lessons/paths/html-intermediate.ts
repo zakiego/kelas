@@ -5,27 +5,27 @@ import { defineLevel } from "../types"
 const KITES = `<h1>Kites</h1>
 <div class="kites">
   <article class="card">
-    <img src="red-kite.jpg" alt="Red and yellow kite">
+    <img src="red-kite.jpg" alt="Red and yellow kite" width="320" height="240">
     <h2>Red diamond</h2>
   </article>
   <article class="card">
-    <img src="fish-kite.jpg" alt="Orange kite with stripes">
+    <img src="fish-kite.jpg" alt="Orange kite with stripes" width="320" height="240">
     <h2>Fish</h2>
   </article>
   <article class="card">
-    <img src="bird-kite.jpg" alt="Blue kite with wide wings">
+    <img src="bird-kite.jpg" alt="Blue kite with wide wings" width="320" height="240">
     <h2>Bird</h2>
   </article>
   <article class="card">
-    <img src="green-kite.jpg" alt="Green and white kite">
+    <img src="green-kite.jpg" alt="Green and white kite" width="320" height="240">
     <h2>Green diamond</h2>
   </article>
   <article class="card">
-    <img src="dragon-kite.jpg" alt="Kite with a red dragon head">
+    <img src="dragon-kite.jpg" alt="Kite with a red dragon head" width="320" height="240">
     <h2>Dragon</h2>
   </article>
   <article class="card">
-    <img src="tall-kite.jpg" alt="Purple kite, high in the sky">
+    <img src="tall-kite.jpg" alt="Purple kite, high in the sky" width="240" height="400">
     <h2>Purple rain</h2>
   </article>
 </div>`
@@ -95,7 +95,7 @@ export const htmlIntermediate = defineLevel({
         {
           kind: "read",
           title: "Two notes for one kite",
-          body: "Two rules can want something else for the same element. Then the more exact selector wins. A class like `.sale` is more exact than a tag like `p`, however late the `p` rule comes. Two classes, like `.card .sale`, beat one class. Only when it's a tie does the later rule win. The losing rule isn't an error. It just does nothing.",
+          body: "Two rules can want something else for the same element. Then the more exact selector wins. One class beats any number of tags, and two classes beat one. `.card .sale` has two: the space means a `.sale` somewhere in a `.card`. Only on a tie does the later rule win. The line that loses isn't an error. It's skipped without a word.",
           figure: "notes",
         },
         {
@@ -113,7 +113,7 @@ export const htmlIntermediate = defineLevel({
             "Neither, because the two rules cancel each other out",
           ],
           answer: 1,
-          why: "Being later only helps when two selectors are equally exact. This is why moving a rule to the end of the file often changes nothing",
+          why: "Being later only helps when two selectors are equally exact. This is why moving a rule to the end of the file often changes nothing. An `id` is more exact still, so hardly anybody uses one for looks",
         },
         {
           kind: "write",
@@ -130,7 +130,12 @@ export const htmlIntermediate = defineLevel({
             quiet: true,
             checks: [
               {
-                say: "The price of the dragon is still gray. Another rule is more exact than yours",
+                say: "The price of the dragon is still gray. A more exact rule wins, or yours doesn't find the price",
+                ok: (page) =>
+                  page.css(page.one(".sale"), "color") !== "rgb(68, 68, 68)",
+              },
+              {
+                say: "The color changed, but it isn't #b00020",
                 ok: (page) =>
                   page.css(page.one(".sale"), "color") === "rgb(176, 0, 32)",
               },
@@ -183,7 +188,7 @@ export const htmlIntermediate = defineLevel({
               why: "Equally exact, so now the order in the file decides",
             },
             {
-              text: "`.price.sale`, and below it `.card p`",
+              text: "`.card .sale`, and below it `.card p`",
               group: 0,
               why: "Two classes against one class and a tag",
             },
@@ -207,7 +212,7 @@ export const htmlIntermediate = defineLevel({
             "A teammate adds `!important` to every rule that does nothing, and it always works. What happens in the long run?",
           options: [
             "The page gets slower with every important rule",
-            "Browsers ignore it once there are too many",
+            "Nothing, because an important rule wins anyway",
             "The next rule needs it too, and nobody can tell anymore why something wins",
           ],
           answer: 2,
@@ -286,7 +291,7 @@ export const htmlIntermediate = defineLevel({
           kind: "quiz",
           title: "What comes along",
           question:
-            "You give `body` two lines: `color: teal` and `border: 1px solid`. What do you see?",
+            "A page has only headings and paragraphs. You give `body` two lines: `color: teal` and `border: 1px solid`. What do you see?",
           options: [
             "All text is teal, and only the page as a whole has a border",
             "All text is teal, and every element has a border",
@@ -299,7 +304,7 @@ export const htmlIntermediate = defineLevel({
           kind: "write",
           title: "Red for the sale",
           prompt:
-            "The card with the class `sale` should be red: its price and its button. You need only one line in one rule, because both of them already ask for `--brand`",
+            "The price and the button on the card with the class `sale` should be dark red. You need only one line in one rule, because both of them already ask for `--brand`",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: BRAND, folded: true }],
@@ -322,6 +327,19 @@ export const htmlIntermediate = defineLevel({
                 ok: (page) =>
                   page.css(page.one(".sale button"), "background-color") ===
                   page.css(page.one(".sale .price"), "color"),
+              },
+              {
+                say: "They changed, but this isn't red",
+                ok: (page) => {
+                  const [r, g, b] = (
+                    page.behind(page.one(".sale button")).match(/\d+/g) ?? []
+                  ).map(Number)
+                  return r > 100 && r > g * 2 && r > b * 2
+                },
+              },
+              {
+                say: "The price can't be read on this background",
+                ok: (page) => page.contrast(page.one(".sale .price")) >= 4.5,
               },
               {
                 say: "The rest of the shop changed color too",
@@ -347,7 +365,7 @@ export const htmlIntermediate = defineLevel({
           kind: "write",
           title: "The button that doesn't listen",
           prompt:
-            "The text on the page is 1.25 times as big, in a font of its own. Only the button has its own small letters, because browsers give buttons a font. Let it take the `font` of what's around it. The value `inherit` means just that",
+            "The text has a size and a font of its own, but the button doesn't follow, because browsers give buttons their own `font`. The value `inherit` means: take it from what's around you",
           lang: "html",
           file: "style.css",
           files: [
@@ -373,6 +391,12 @@ export const htmlIntermediate = defineLevel({
                 ok: (page) =>
                   page.css(page.one("button"), "font-family") ===
                   page.css(page.one("p"), "font-family"),
+              },
+              {
+                say: "The heading lost its size. Only the button should change",
+                ok: (page) =>
+                  page.px(page.one("h1"), "font-size") >
+                  page.px(page.one("p"), "font-size") * 1.2,
               },
               {
                 text: 2,
@@ -452,24 +476,28 @@ export const htmlIntermediate = defineLevel({
         },
         {
           kind: "quiz",
-          title: "The jumping text",
+          title: "Wider than all of it",
           question:
-            "You start reading, a photo comes in, and the text jumps down. You tap a link, and hit another one. What prevents it?",
+            "This box should be exactly as wide as its page. On a phone it sticks out a little on the right. Why?",
+          code: {
+            lang: "css",
+            src: ".story {\n  width: 100%;\n  padding: 1rem;\n}",
+          },
           options: [
-            "Put all photos at the end of the page",
-            "Give each photo its width and height in the HTML, so the browser keeps its place free",
-            "Hide the page until all photos are there",
+            "100% is the width of the screen, not of the page",
+            "The width is only for what's inside, and the padding comes on top",
+            "Padding pushes the page itself to the right",
           ],
           answer: 1,
-          why: "The browser reads the HTML long before the photo. With both numbers it knows the shape, and with your CSS it works out how high that is on this screen",
+          why: "With `box-sizing: border-box`, the width is the whole box, padding and border too. Most sites give it to everything, with `* { box-sizing: border-box; }` on top of the file. The star means every element",
         },
         {
           kind: "read",
           title: "One shape for all",
-          body: "Not every photo has the same shape, and next to each other that looks messy. `aspect-ratio` gives a box a shape, like `4 / 3`. A photo gets squeezed to fit in it, unless you add `object-fit: cover`. Then it keeps its own shape and fills the box, and what sticks out is cut off. So check that nothing important is at the edge.",
+          body: "Not every photo has the same shape, and next to each other that looks messy. `aspect-ratio` gives a box a shape, like `4 / 3`. It needs `height: auto`, or the height in the HTML wins. A photo gets squeezed into it, unless you add `object-fit: cover`. Then it fills the box, and what sticks out is cut off.",
           code: {
             lang: "css",
-            src: ".portrait {\n  width: 100%;\n  aspect-ratio: 1;\n  object-fit: cover;\n}",
+            src: ".portrait {\n  width: 100%;\n  height: auto;\n  aspect-ratio: 1;\n  object-fit: cover;\n}",
           },
         },
         {
@@ -482,13 +510,13 @@ export const htmlIntermediate = defineLevel({
           files: [
             {
               name: "index.html",
-              src: '<div class="card">\n  <img src="fish-kite.jpg" alt="Orange kite with stripes">\n  <h2>Fish</h2>\n</div>\n<div class="card">\n  <img src="tall-kite.jpg" alt="Purple kite, high in the sky">\n  <h2>Purple rain</h2>\n</div>',
+              src: '<div class="card">\n  <img src="fish-kite.jpg" alt="Orange kite with stripes" width="320" height="240">\n  <h2>Fish</h2>\n</div>\n<div class="card">\n  <img src="tall-kite.jpg" alt="Purple kite, high in the sky" width="240" height="400">\n  <h2>Purple rain</h2>\n</div>',
               folded: true,
             },
           ],
           before: ".card {\n  width: 15rem;\n}",
           solution:
-            "img {\n  width: 100%;\n  aspect-ratio: 4 / 3;\n  object-fit: cover;\n}",
+            "img {\n  width: 100%;\n  height: auto;\n  aspect-ratio: 4 / 3;\n  object-fit: cover;\n}",
           look: {
             quiet: true,
             checks: [
@@ -529,9 +557,9 @@ export const htmlIntermediate = defineLevel({
             ],
           },
           hints: [
-            "Three things: how wide, what shape, and what to do when the photo has another one",
-            "The portrait in the reading step has the same three lines, with another shape",
-            "A rule for img with width 100%, aspect-ratio 4 / 3 and object-fit cover",
+            "How wide, how high, what shape, and what to do when the photo has another one",
+            "The portrait in the reading step has the same four lines, with another shape",
+            "A rule for img with width 100%, height auto, aspect-ratio 4 / 3 and object-fit cover",
           ],
         },
       ],
@@ -545,7 +573,7 @@ export const htmlIntermediate = defineLevel({
         {
           kind: "read",
           title: "A sheet with lines on it",
-          body: "Flexbox makes one row. When it wraps, each line goes its own way. Grid is a sheet with lines on it: things line up next to each other and below each other. `grid-template-columns` lists the columns. `1fr` is one share of the space there is. So `1fr 1fr` makes two equal columns, and in `2fr 1fr` the first is twice as wide.",
+          body: "Flexbox makes one row. Grid is a sheet with lines on it: things line up next to each other and below each other. `grid-template-columns` lists the columns. `1fr` is one share of the space there is. So `1fr 1fr` makes two equal columns, as long as what's in them can shrink. In `2fr 1fr` the first is twice as wide.",
           code: {
             lang: "css",
             src: ".menu-card {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 1rem;\n}",
@@ -560,7 +588,7 @@ export const htmlIntermediate = defineLevel({
           file: "style.css",
           files: [{ name: "index.html", src: KITES, folded: true }],
           before:
-            "img {\n  width: 100%;\n  aspect-ratio: 4 / 3;\n  object-fit: cover;\n}",
+            "img {\n  width: 100%;\n  height: auto;\n  aspect-ratio: 4 / 3;\n  object-fit: cover;\n}",
           solution:
             ".kites {\n  display: grid;\n  grid-template-columns: 1fr 1fr 1fr;\n  gap: 1rem;\n}",
           look: {
@@ -650,7 +678,10 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 say: "The words are stuck to the photo",
-                ok: (page) => page.gap(page.one("img"), page.one("div")) >= 8,
+                ok: (page) =>
+                  page.gap(page.one("img"), page.one("div")) +
+                    page.room(page.one("div")).left >=
+                  8,
               },
               {
                 say: "Something sticks out of the page",
@@ -729,7 +760,7 @@ export const htmlIntermediate = defineLevel({
           file: "style.css",
           files: [{ name: "index.html", src: KITES, folded: true }],
           before:
-            "img {\n  width: 100%;\n  aspect-ratio: 4 / 3;\n  object-fit: cover;\n}",
+            "img {\n  width: 100%;\n  height: auto;\n  aspect-ratio: 4 / 3;\n  object-fit: cover;\n}",
           solution:
             ".kites {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));\n  gap: 1rem;\n}",
           look: {
@@ -794,18 +825,18 @@ export const htmlIntermediate = defineLevel({
             "It shows more, because the photos get smaller",
           ],
           answer: 0,
-          why: "The least width is in rem, so it grows with their text. The words keep their room, and you did nothing for it",
+          why: "The least width is in rem, so it grows with their text, and the words keep their room",
         },
         {
           kind: "write",
           title: "Too wide for a phone",
           prompt:
-            "These cards need at least `24rem`. That's 384px, wider than a phone, so there they stick out. A column should never be wider than its box. `min(100%, 24rem)` is the smaller one of the two",
+            "These cards need at least `24rem`. That's wider than a phone, so there they stick out, and with big text even `14rem` does. A column should never be wider than its box: `min(100%, 24rem)` is the smaller one of the two",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: KITES, folded: true }],
           before:
-            "img {\n  width: 100%;\n  aspect-ratio: 4 / 3;\n  object-fit: cover;\n}\n.kites {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));\n  gap: 1rem;\n}",
+            "img {\n  width: 100%;\n  height: auto;\n  aspect-ratio: 4 / 3;\n  object-fit: cover;\n}\n.kites {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));\n  gap: 1rem;\n}",
           solution:
             ".kites {\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));\n}",
           look: {
@@ -863,7 +894,7 @@ export const htmlIntermediate = defineLevel({
               why: "One line, and what's left goes in between",
             },
             {
-              text: "A calendar with seven days in a week",
+              text: "A month on a calendar, with the days of the week on top",
               group: 1,
               why: "Every Monday stands under the Monday before it",
             },
@@ -982,7 +1013,8 @@ export const htmlIntermediate = defineLevel({
               src: "<main>\n  <h1>Fish</h1>\n  <p>Orange paper with white stripes</p>\n  <button>Order Fish</button>\n</main>",
             },
           ],
-          before: "button {\n  font: inherit;\n  padding: 0.75rem 1.5rem;\n}",
+          before:
+            "* {\n  box-sizing: border-box;\n}\nbutton {\n  font: inherit;\n  padding: 0.75rem 1.5rem;\n}",
           solution:
             "button {\n  width: 100%;\n}\n@media (width >= 40rem) {\n  button {\n    width: auto;\n  }\n}",
           look: {
@@ -994,6 +1026,18 @@ export const htmlIntermediate = defineLevel({
                 ok: (page) =>
                   page.box(page.one("button")).width >
                   page.box(page.one("main")).width - 4,
+              },
+              {
+                at: 600,
+                say: "It changes too early. At 600px there's less than 40rem, so it should still be as wide as the page",
+                ok: (page) =>
+                  page.box(page.one("button")).width >
+                  page.box(page.one("main")).width - 4,
+              },
+              {
+                at: 660,
+                say: "On a wide screen the button is still huge. From 40rem, which rule comes last?",
+                ok: (page) => page.box(page.one("button")).width < 300,
               },
               {
                 at: 800,
@@ -1064,7 +1108,7 @@ export const htmlIntermediate = defineLevel({
             checks: [
               {
                 at: 900,
-                say: "There's room for the dragon, but its photo and words are still below each other",
+                say: "There's room for the dragon, but its photo and words are still below each other. Can the box around the card be asked?",
                 ok: (page) =>
                   page.row([page.one("main img"), page.one("main .card div")]),
               },
@@ -1088,6 +1132,15 @@ export const htmlIntermediate = defineLevel({
                   page.column([
                     page.one("aside img"),
                     page.one("aside .card div"),
+                  ]),
+              },
+              {
+                at: 320,
+                say: "The two cards lie on top of each other",
+                ok: (page) =>
+                  page.column([
+                    page.one("main .card div"),
+                    page.one("aside img"),
                   ]),
               },
               {
@@ -1121,7 +1174,7 @@ export const htmlIntermediate = defineLevel({
             src: ".card {\n  container-type: inline-size;\n}\n@container (width >= 20rem) {\n  .card {\n    display: flex;\n  }\n}",
           },
           options: [
-            "The card asks a box around it, and none of those can be asked",
+            "The card can't ask itself, and no box around it said that it can be asked",
             "A container needs a height too, or it has no size",
             "It has to be @media, because flex depends on the screen",
           ],
@@ -1191,9 +1244,9 @@ export const htmlIntermediate = defineLevel({
         },
         {
           kind: "write",
-          title: "The price comes first",
+          title: "The name comes first",
           prompt:
-            "Somebody moved things around with `order`. On the screen the button is on top, then the price, then the name. The screen reader says it in the order that makes sense. Bring the screen back in line with it",
+            "Somebody moved things around with `order`: the lowest number comes first, and without one it's `0`. Now the button is on top, then the price, then the name. The screen reader says it in the order that makes sense. Bring the screen back in line with it",
           lang: "html",
           file: "style.css",
           files: [
@@ -1208,7 +1261,7 @@ export const htmlIntermediate = defineLevel({
           look: {
             checks: [
               {
-                say: "The screen still has another order than what you hear: the name, the price, the button",
+                say: "On the screen it isn't the name, then the price, then the button yet. Does your rule win from the ones above?",
                 ok: (page) =>
                   page.column([
                     page.one("h2"),
@@ -1257,10 +1310,15 @@ export const htmlIntermediate = defineLevel({
               },
               {
                 say: "Listen to the order: first the name, then the price, then the button",
-                ok: (page) =>
-                  /bird[\s\S]*18[\s\S]*order/i.test(
-                    page.text(page.one(".kite"))
-                  ),
+                ok: (page) => {
+                  const all = page.all("*", page.one(".kite"))
+                  const at = [
+                    all.indexOf(page.role("heading", /bird/i)[0]),
+                    all.findLastIndex((el) => /18/.test(page.text(el))),
+                    all.indexOf(page.role("button", /order/i)[0]),
+                  ]
+                  return at[0] >= 0 && at[0] < at[1] && at[1] < at[2]
+                },
               },
             ],
           },
@@ -1318,7 +1376,7 @@ export const htmlIntermediate = defineLevel({
             checks: [
               {
                 swap: [["Fish", "The Great Dragon of the Southern Sea"]],
-                say: "With the long name, words are still cut off at the bottom of the card",
+                say: "The long name doesn't fit in the card: words are cut off, or run out of it",
                 ok: (page) => {
                   const card = page.one(".card")
                   return (
@@ -1350,6 +1408,11 @@ export const htmlIntermediate = defineLevel({
                 ok: (page) =>
                   page.gap(page.one(".card p"), page.all("p").at(-1)!) >= 0,
               },
+              {
+                at: 320,
+                say: "Now the card is wider than a phone",
+                ok: (page) => page.fits(),
+              },
             ],
           },
           hints: [
@@ -1362,7 +1425,7 @@ export const htmlIntermediate = defineLevel({
           kind: "write",
           title: "A word without end",
           prompt:
-            "On a phone this address sticks out, because browsers only go to a next line at a space or a hyphen. Let it break in the middle of a word when there's no other way. `overflow-wrap` is `normal`, and it can be `anywhere`",
+            "On a phone this address sticks out, because in English a browser only goes to a next line at a space or a hyphen. Let it break in the middle of a word when there's no other way. `overflow-wrap` is `normal`, and it can be `anywhere`",
           lang: "html",
           file: "style.css",
           files: [
@@ -1376,6 +1439,10 @@ export const htmlIntermediate = defineLevel({
             quiet: true,
             widths: [320, 800],
             checks: [
+              {
+                say: "The address is gone",
+                ok: (page) => page.box(page.one("p")).height > 2,
+              },
               {
                 say: "The address still sticks out of the page",
                 ok: (page) => page.fits(),
@@ -1484,7 +1551,7 @@ export const htmlIntermediate = defineLevel({
         {
           kind: "read",
           title: "It stops at the edge",
-          body: "`position: sticky` lets something scroll along until it reaches an edge, and then it stays there. It keeps its own place on the page, so nothing slides under it at the start. You have to say which edge: `top: 0`. `position: fixed` looks similar, but that one leaves its place. The page closes up behind it, and it covers whatever is there.",
+          body: "`position: sticky` lets something scroll along until it reaches an edge. There it stays, as long as the box around it is on the screen. You have to say which edge: `top: 0`, or `bottom: 0`. It keeps its own place on the page. `position: fixed` looks similar, but gives its place away. The rest moves up, and it covers what's there.",
           code: {
             lang: "css",
             src: ".day {\n  position: sticky;\n  top: 0;\n}",
@@ -1519,6 +1586,15 @@ export const htmlIntermediate = defineLevel({
                   page.box(page.one("h1")).top > page.box(page.one(".top")).top,
               },
               {
+                say: "The header takes most of the screen",
+                ok: (page) => page.box(page.one(".top")).height < 160,
+              },
+              {
+                say: "While you scroll, the text slides over the header",
+                ok: (page) =>
+                  page.scrolled(300, () => page.onTop(page.one(".top"))),
+              },
+              {
                 say: "The text shows through the header while you scroll",
                 ok: (page) => page.contrast(page.one(".top a")) >= 4.5,
               },
@@ -1536,7 +1612,7 @@ export const htmlIntermediate = defineLevel({
           question:
             "Somebody writes `position: sticky` and nothing else. The header scrolls away as if nothing happened. What's missing?",
           options: [
-            "A z-index, so that it's on top of the rest",
+            "A background, so the browser knows what has to stay",
             "A fixed height, so the browser knows how much room to keep",
             "The edge where it should stop, like top: 0",
           ],
@@ -1547,7 +1623,7 @@ export const htmlIntermediate = defineLevel({
           kind: "write",
           title: "Under the header",
           prompt:
-            "Press Care in the header. The page jumps to Taking care of it, and the heading is hidden behind the header. `scroll-padding-top` on `html` keeps the top of the screen free. The header is about `3.5rem` high",
+            "Press Care in the header. The page jumps to Taking care of it, and the heading is hidden behind the header. `scroll-padding-top` on `html` keeps the top of the screen free, for a jump and for the Tab key. The header is about `3.5rem` high",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: LONG, folded: true }],
@@ -1573,6 +1649,14 @@ export const htmlIntermediate = defineLevel({
                   page.jumped(
                     page.one("#care"),
                     () => page.seen(page.one("#care")).top < 220
+                  ),
+              },
+              {
+                say: "The header doesn't stay in view anymore. That solves it, but people lose the menu",
+                ok: (page) =>
+                  page.scrolled(
+                    300,
+                    () => Math.abs(page.seen(page.one(".top")).top) < 2
                   ),
               },
               {
@@ -1628,7 +1712,7 @@ export const htmlIntermediate = defineLevel({
           kind: "write",
           title: "The missing ring",
           prompt:
-            "Somebody thought the ring was ugly and removed it. Click on the page, press Tab, and you're lost. Give links and buttons a ring again when the keyboard is on them: at least `2px`, in a color you can see on white. A little space around it looks nice: `outline-offset`",
+            "Somebody thought the ring was ugly and removed it. Click on the page, press Tab, and you're lost. Give links and buttons a ring again when the keyboard is on them: at least `2px`, in a color you can see on white. With a comma between them, two selectors share one rule, like above",
           lang: "html",
           file: "style.css",
           files: [
@@ -1645,66 +1729,28 @@ export const htmlIntermediate = defineLevel({
             checks: [
               {
                 say: "The keyboard is on a link, and nothing shows it",
-                ok: (page) =>
-                  page
-                    .all("a")
-                    .every((a) =>
-                      page.during(
-                        "focus-visible",
-                        a,
-                        () =>
-                          (page.css(a, "outline-style") !== "none" &&
-                            page.px(a, "outline-width") > 0) ||
-                          page.css(a, "box-shadow") !== "none"
-                      )
-                    ),
+                ok: (page) => page.all("a").every((a) => page.ring(a).px > 0),
               },
               {
                 say: "The links have a ring, but on the button nothing shows",
-                ok: (page) => {
-                  const b = page.one("button")
-                  return page.during(
-                    "focus-visible",
-                    b,
-                    () =>
-                      (page.css(b, "outline-style") !== "none" &&
-                        page.px(b, "outline-width") > 0) ||
-                      page.css(b, "box-shadow") !== "none"
-                  )
-                },
+                ok: (page) => page.ring(page.one("button")).px > 0,
+              },
+              {
+                say: "There's a line around them all the time, so it doesn't say where the keyboard is",
+                ok: (page) =>
+                  page.all("a, button").every((el) => !page.ring(el).always),
               },
               {
                 say: "The ring is so thin that it's easy to miss",
                 ok: (page) =>
-                  page
-                    .all("a, button")
-                    .every((el) =>
-                      page.during(
-                        "focus-visible",
-                        el,
-                        () =>
-                          page.px(el, "outline-width") >= 2 ||
-                          page.css(el, "box-shadow") !== "none"
-                      )
-                    ),
+                  page.all("a, button").every((el) => page.ring(el).px >= 2),
               },
               {
                 say: "The ring is there, but its color hardly differs from the white around it",
                 ok: (page) =>
                   page
                     .all("a, button")
-                    .every((el) =>
-                      page.during(
-                        "focus-visible",
-                        el,
-                        () =>
-                          page.css(el, "box-shadow") !== "none" ||
-                          page.between(
-                            page.css(el, "outline-color"),
-                            "white"
-                          ) >= 3
-                      )
-                    ),
+                    .every((el) => page.ring(el).contrast >= 3),
               },
             ],
           },
@@ -1718,7 +1764,7 @@ export const htmlIntermediate = defineLevel({
           kind: "quiz",
           title: "Only on hover",
           question:
-            "On each photo, the price shows when the mouse is above it. It looks calm and clean. Who never sees a price?",
+            "On each photo, the price shows when the mouse is above it. It looks calm and clean. Who can't count on seeing a price?",
           options: [
             "Nobody, a phone shows it after a long press",
             "Only people with an old browser",
@@ -1755,6 +1801,17 @@ export const htmlIntermediate = defineLevel({
                     const words = top + page.room(skip).top
                     return words >= 0 && words < 300 && left > -9 && width > 20
                   })
+                },
+              },
+              {
+                say: "It's in the right place, but you can't read it",
+                ok: (page) => {
+                  const skip = page.one(".skip")
+                  return page.during(
+                    "focus-visible",
+                    skip,
+                    () => page.contrast(skip) >= 4.5
+                  )
                 },
               },
               {
@@ -1843,7 +1900,7 @@ export const htmlIntermediate = defineLevel({
           kind: "write",
           title: "The page of one plant",
           prompt:
-            "On a phone everything goes below each other and nothing sticks out, the photo neither. From `45rem` the photo and the words stand next to each other, as wide as each other. Don't squeeze the photo",
+            "The given columns are far too wide. On a phone everything goes below each other and nothing sticks out, the photo neither. From `45rem` the photo and the words stand next to each other, as wide as each other. Don't squeeze the photo",
           lang: "html",
           file: "style.css",
           files: [{ name: "index.html", src: PLANT }],
@@ -1855,7 +1912,7 @@ export const htmlIntermediate = defineLevel({
             widths: [320, 900],
             checks: [
               {
-                say: "Something still sticks out of the page",
+                say: "Something still sticks out of the page. Look at the columns, and at the photo",
                 ok: (page) =>
                   page.fits() && page.box(page.one("img")).width > 100,
               },
@@ -1964,15 +2021,23 @@ export const htmlIntermediate = defineLevel({
                     ),
               },
               {
-                at: 320,
-                text: 2,
-                swap: [["<h2>Fern", "<h2>Philodendron xanadu variegata"]],
-                say: "With bigger text, the long name doesn't fit on a phone",
+                swap: [
+                  [
+                    "<h2>Fern",
+                    "<h2>The very old fern from the greenhouse behind the station that everybody asks about, now with a new pot, a stick and a bag of good dark soil to grow in for many more years",
+                  ],
+                ],
+                say: "An even longer name is cut off again. Let the words decide how high a card is",
                 ok: (page) =>
-                  page.fits() &&
                   page
                     .all(".card")
                     .every((c) => c.scrollHeight <= c.clientHeight + 1),
+              },
+              {
+                at: 320,
+                text: 2,
+                say: "With bigger text on a phone, a column gets wider than the screen",
+                ok: (page) => page.fits(),
               },
               {
                 say: "Something sticks out of the page",
@@ -2001,7 +2066,7 @@ export const htmlIntermediate = defineLevel({
             },
           ],
           before:
-            "body {\n  margin: 0;\n}\nimg {\n  width: 100%;\n}\n.bar {\n  position: fixed;\n  bottom: 0;\n  width: 100%;\n  background: #dff0ea;\n}\na,\nbutton {\n  font: inherit;\n  outline: none;\n}",
+            "html {\n  scroll-padding-bottom: 4rem;\n}\nbody {\n  margin: 0;\n}\nimg {\n  width: 100%;\n}\n.bar {\n  position: fixed;\n  bottom: 0;\n  width: 100%;\n  background: #dff0ea;\n}\na,\nbutton {\n  font: inherit;\n  outline: none;\n}",
           solution:
             ".bar {\n  position: sticky;\n}\na:focus-visible,\nbutton:focus-visible {\n  outline: 3px solid #123c2e;\n  outline-offset: 2px;\n}",
           look: {
@@ -2033,15 +2098,8 @@ export const htmlIntermediate = defineLevel({
                 ok: (page) =>
                   page
                     .all("a, button")
-                    .every((el) =>
-                      page.during(
-                        "focus-visible",
-                        el,
-                        () =>
-                          page.css(el, "box-shadow") !== "none" ||
-                          (page.css(el, "outline-style") !== "none" &&
-                            page.px(el, "outline-width") >= 2)
-                      )
+                    .every(
+                      (el) => page.ring(el).px >= 2 && !page.ring(el).always
                     ),
               },
               {
@@ -2049,18 +2107,7 @@ export const htmlIntermediate = defineLevel({
                 ok: (page) =>
                   page
                     .all("a, button")
-                    .every((el) =>
-                      page.during(
-                        "focus-visible",
-                        el,
-                        () =>
-                          page.css(el, "box-shadow") !== "none" ||
-                          page.between(
-                            page.css(el, "outline-color"),
-                            page.behind(el.parentElement ?? el)
-                          ) >= 3
-                      )
-                    ),
+                    .every((el) => page.ring(el).contrast >= 3),
               },
               {
                 text: 2,

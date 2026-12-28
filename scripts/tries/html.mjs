@@ -670,12 +670,13 @@ export default {
       ".card .price.sale { color: #b00020; }",
     ],
     wrong: [
+      { src: ".card .sale { color: red; }", say: 1 },
       { src: ".sale { color: #b00020; }", say: 0 },
       { src: "p.sale { color: #b00020; }", say: 0 },
-      { src: ".sale { color: #b00020 !important; }", say: 2 },
-      { src: ".card .price { color: #b00020; }", say: 1 },
+      { src: ".sale { color: #b00020 !important; }", say: 3 },
+      { src: ".card .price { color: #b00020; }", say: 2 },
       { src: ".card.sale { color: #b00020; }", say: 0 },
-      { src: ".card .sale { color: #b00020 !important }", say: 2 },
+      { src: ".card .sale { color: #b00020 !important }", say: 3 },
     ],
   },
   "html/one-place step 2": {
@@ -699,10 +700,13 @@ export default {
       ".sale .price { color: darkred } .sale button { background: darkred }",
     ],
     wrong: [
-      { src: ":root { --brand: #b00020; }", say: 2 },
+      { src: ".sale { --brand: navy }", say: 2 },
+      { src: ".sale { --brand: #b00020; background: #a00018 }", say: 3 },
+      { src: ":root { --brand: #b00020; }", say: 4 },
       { src: ".sale { color: #b00020; }", say: 0 },
-      { src: ".card { --brand: #b00020; }", say: 2 },
-      { src: ".sale { --brand: salmon; }", say: 3 },
+      { src: ".card { --brand: #b00020; }", say: 4 },
+      { src: ".sale { --brand: salmon; }", say: 2 },
+      { src: ".sale { --brand: red; }", say: 3 },
       { src: ".sale button { --brand: #b00020; }", say: 0 },
     ],
   },
@@ -712,9 +716,10 @@ export default {
       "button { font-family: Georgia, serif; font-size: 1em; font-size: 1.25rem }",
     ],
     wrong: [
+      { src: "* { font: inherit; }", say: 2 },
       { src: "button { font-size: inherit; }", say: 1 },
       { src: "button { font-family: inherit; }", say: 0 },
-      { src: "button { font-family: inherit; font-size: 20px; }", say: 2 },
+      { src: "button { font-family: inherit; font-size: 20px; }", say: 3 },
       { src: "main { font: inherit; }", say: 0 },
     ],
   },
@@ -734,14 +739,23 @@ export default {
   },
   "html/photos-that-fit step 5": {
     right: [
-      "img { inline-size: 100%; aspect-ratio: 4/3; object-fit: cover; }",
+      "img { inline-size: 100%; block-size: auto; aspect-ratio: 4/3; object-fit: cover; }",
       ".card img { width: 100%; height: 11.25rem; object-fit: cover }",
     ],
     wrong: [
       { src: "img { width: 100%; }", say: 1 },
-      { src: "img { width: 100%; aspect-ratio: 4 / 3; }", say: 2 },
-      { src: "img { aspect-ratio: 4 / 3; object-fit: cover; }", say: 0 },
-      { src: "img { width: 100%; object-fit: cover; }", say: 1 },
+      {
+        src: "img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover }",
+        say: 1,
+      },
+      {
+        src: "img { width: 100%; height: auto; aspect-ratio: 4 / 3; }",
+        say: 2,
+      },
+      {
+        src: "img { height: auto; aspect-ratio: 4 / 3; object-fit: cover; }",
+        say: 0,
+      },
     ],
   },
   "html/rows-and-columns step 2": {
@@ -770,6 +784,7 @@ export default {
   },
   "html/rows-and-columns step 4": {
     right: [
+      ".kite { display: grid; grid-template-columns: 2fr 1fr } .kite div { padding-left: 1rem }",
       ".kite { display: grid; grid-template-columns: 2fr 1fr; column-gap: 1.5rem }",
       ".kite { display: flex; gap: 1rem } .kite img { flex: 2; min-width: 0 } .kite div { flex: 1 }",
       ".kite { display: grid; grid-template-columns: 66fr 33fr; gap: 1em }",
@@ -892,13 +907,25 @@ export default {
       "button { display: block; width: 100% } @media (min-width: 40rem) { button { width: fit-content } }",
     ],
     wrong: [
-      { src: "button { width: 100%; }", say: 1 },
+      { src: "button { width: 100%; }", say: 2 },
       {
         src: "@media (width >= 40rem) { button { width: auto; } } button { width: 100%; }",
-        say: 1,
+        say: 2,
       },
       { src: "@media (width >= 40rem) { button { width: 100%; } }", say: 0 },
       { src: "button { width: 20rem; }", say: 1 },
+      {
+        src: "button { width: 100% } @media (width >= 21rem) { button { width: auto } }",
+        say: 1,
+      },
+      {
+        src: "button { width: 100% } @media (width >= 48rem) { button { width: auto } }",
+        say: 2,
+      },
+      {
+        src: "button { width: 100% } @media (width >= 40rem) { width: auto; }",
+        say: 2,
+      },
     ],
   },
   "html/ask-the-box step 2": {
@@ -907,6 +934,10 @@ export default {
       ".place { container: box / inline-size } @container box (width >= 22rem) { .card { display: grid; grid-template-columns: 10rem 1fr } }",
     ],
     wrong: [
+      {
+        src: ".place { container-type: size } @container (width >= 22rem) { .card { display: grid; grid-template-columns: 1fr 1fr } }",
+        say: 3,
+      },
       {
         src: "@media (width >= 22rem) { .card { display: grid; grid-template-columns: 1fr 1fr } }",
         say: 1,
@@ -944,6 +975,7 @@ export default {
   },
   "html/order-you-hear step 4": {
     right: [
+      '<h2>Bird</h2><p>$18</p><input type="button" value="Order Bird">',
       '<h2>Bird</h2><p>$18</p><button type="button">Order Bird</button>',
       "<header><h2>Bird</h2></header>\n<strong>$18</strong>\n<button>Order Bird</button>",
     ],
@@ -961,6 +993,10 @@ export default {
       ".card { block-size: auto; min-block-size: 6.5rem; overflow: visible }",
     ],
     wrong: [
+      {
+        src: ".card { width: 100rem; height: auto; min-height: 6rem }",
+        say: 4,
+      },
       { src: ".card { min-height: 6rem; }", say: 0 },
       { src: ".card { height: auto; }", say: 2 },
       { src: ".card { height: 12rem; }", say: 1 },
@@ -975,11 +1011,12 @@ export default {
       "p { overflow-wrap: break-word }",
     ],
     wrong: [
-      { src: "p { overflow: hidden; }", say: 1 },
-      { src: "p { overflow-x: auto; }", say: 1 },
-      { src: "p { white-space: normal; }", say: 0 },
-      { src: "p { max-width: 100%; }", say: 0 },
-      { src: "p { font-size: 6px; }", say: 2 },
+      { src: "p { display: none; }", say: 0 },
+      { src: "p { overflow: hidden; }", say: 2 },
+      { src: "p { overflow-x: auto; }", say: 2 },
+      { src: "p { white-space: normal; }", say: 1 },
+      { src: "p { max-width: 100%; }", say: 1 },
+      { src: "p { font-size: 6px; }", say: 3 },
     ],
   },
   "html/longer-words step 5": {
@@ -1012,12 +1049,14 @@ export default {
       ".top { position: fixed; top: 0; inset-inline: 0 } main { padding-top: 5rem }",
     ],
     wrong: [
+      { src: ".top { position: sticky; top: 0; height: 100vh }", say: 2 },
+      { src: ".top { position: sticky; top: 0; z-index: -1 }", say: 3 },
       { src: ".top { position: sticky; }", say: 0 },
       { src: ".top { position: fixed; top: 0; width: 100% }", say: 1 },
       { src: ".top { position: absolute; top: 0; }", say: 0 },
       { src: ".top { top: 0; }", say: 0 },
       { src: ".top { position: sticky; bottom: 0; }", say: 0 },
-      { src: ".top { position: sticky; top: 0; background: none }", say: 2 },
+      { src: ".top { position: sticky; top: 0; background: none }", say: 4 },
     ],
   },
   "html/stay-in-view step 4": {
@@ -1027,7 +1066,8 @@ export default {
       ":root { scroll-padding: 4rem 0 0 }",
     ],
     wrong: [
-      { src: "html { scroll-padding-top: 60px; }", say: 2 },
+      { src: ".top { position: static; }", say: 2 },
+      { src: "html { scroll-padding-top: 60px; }", say: 3 },
       { src: "body { scroll-padding-top: 4.5rem; }", say: 0 },
       { src: "html { scroll-padding-top: 30rem; }", say: 1 },
       { src: "html { padding-top: 4.5rem; }", say: 0 },
@@ -1035,21 +1075,28 @@ export default {
   },
   "html/where-am-i step 2": {
     right: [
+      "a:focus-visible, button:focus-visible { outline: revert }",
+      "a:focus-visible, button:focus-visible { border: 3px solid navy }",
       ":focus-visible { outline: 2px solid black !important }",
       "a:focus, button:focus { outline: 3px dashed navy; }",
       // Not with box-shadow alone: Safari leaves that out on a plain button.
       "a:focus-visible { box-shadow: 0 0 0 3px black } button:focus-visible { outline: 2px solid black }",
     ],
     wrong: [
+      { src: "a, button { outline: 3px solid navy; }", say: 2 },
+      {
+        src: "a:focus-visible, button:focus-visible { outline: 3px solid rgb(0 0 0 / 0.05) }",
+        say: 4,
+      },
       { src: "a:hover, button:hover { outline: 3px solid navy; }", say: 0 },
       { src: "a:focus-visible { outline: 3px solid navy; }", say: 1 },
       {
         src: "a:focus-visible, button:focus-visible { outline: 1px solid navy; }",
-        say: 2,
+        say: 3,
       },
       {
         src: "a:focus-visible, button:focus-visible { outline: 3px solid #ddd; }",
-        say: 3,
+        say: 4,
       },
       {
         src: "a:focus-visible, button:focus-visible { outline-offset: 2px; }",
@@ -1065,7 +1112,9 @@ export default {
       ".skip:focus { position: static; }",
     ],
     wrong: [
-      { src: ".skip { top: 0; }", say: 1 },
+      { src: ".skip:focus { top: 0; opacity: 0 }", say: 1 },
+      { src: ".skip:focus { top: 0; color: white }", say: 1 },
+      { src: ".skip { top: 0; }", say: 2 },
       { src: ".skip:hover { top: 0; }", say: 0 },
       { src: ".skip { display: none } .skip:focus { display: block; top: 0 }" },
       { src: "a { top: 0; }", say: 0 },
@@ -1121,6 +1170,10 @@ export default {
     ],
     wrong: [
       {
+        src: ".plants { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)) } .card { height: 21rem }",
+        say: 4,
+      },
+      {
         src: ".plants { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }",
         say: 3,
       },
@@ -1131,7 +1184,7 @@ export default {
       },
       {
         src: ".plants { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); } .card { height: auto; }",
-        say: 4,
+        say: 5,
       },
     ],
   },
@@ -1142,6 +1195,10 @@ export default {
       "main { padding-bottom: 5rem } a:focus-visible, button:focus-visible { outline: 3px solid navy }",
     ],
     wrong: [
+      {
+        src: ".bar { position: sticky } a, button { outline: 3px solid navy }",
+        say: 2,
+      },
       {
         src: "a:focus-visible, button:focus-visible { outline: 3px solid navy; }",
         say: 1,

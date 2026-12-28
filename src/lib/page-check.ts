@@ -60,6 +60,11 @@ export type Page = {
   }
   // Runs `ask` while the pointer or the keyboard is on something.
   during: <T>(state: State, el: Element, ask: () => T) => T
+  // What shows that the keyboard is on something: how thick it is in px, and how far its
+  // color is from what's around it. `always` is when it's there without the keyboard too.
+  ring: (el: Element) => { px: number; contrast: number; always: boolean }
+  // Whether it's on top of what's in the same place, so people really see it.
+  onTop: (el: Element) => boolean
   // Runs `ask` after scrolling down this many px.
   scrolled: <T>(y: number, ask: () => T) => T
   // Runs `ask` after a link jumped to something, or the keyboard got there.
@@ -165,7 +170,10 @@ const STILL =
 const STATES = /:(hover|focus-visible|focus-within|focus|active)(?![\w-])/g
 const mark = (state: string) => `data-kelas-${state}`
 const listen = (css: string) =>
-  css.replace(STATES, (all, state: string) => `:is(${all}, [${mark(state)}])`)
+  css
+    // The browser's own ring only shows for a real keyboard.
+    .replace(/(outline(?:-style)?\s*:\s*)revert(?:-layer)?/g, "$1auto")
+    .replace(STATES, (all, state: string) => `:is(${all}, [${mark(state)}])`)
 
 const styled = (css: string, text: number) =>
   `${listen(withText(css, text))}\n${STILL}`
@@ -295,6 +303,46 @@ function askPage(frame: HTMLIFrameElement, source: Document): Page {
       )
     })
 
+  const during: Page["during"] = (state, el, ask) => {
+    const names =
+      state === "focus-visible" || state === "focus"
+        ? ["focus", "focus-visible"]
+        : state === "active"
+          ? ["active", "hover"]
+          : ["hover"]
+    const inside: Element[] = []
+    for (let at: Element | null = el; at; at = at.parentElement) inside.push(at)
+    for (const name of names) el.setAttribute(mark(name), "")
+    if (names[0] === "focus")
+      for (const at of inside) at.setAttribute(mark("focus-within"), "")
+    const answer = ask()
+    for (const name of names) el.removeAttribute(mark(name))
+    for (const at of inside) at.removeAttribute(mark("focus-within"))
+    return answer
+  }
+
+  // Everything around an element that can be a ring, as [thickness, color].
+  const rings = (el: Element): [px: number, color: string][] => {
+    const s = style(el)
+    const [, shadow, spread] =
+      /^((?:rgb|oklch|color|lab|hsl)[^)]*\)|#\w+|\w+)\s+\S+\s+\S+\s+\S+\s+([\d.]+)px(?!.*inset)/.exec(
+        s.boxShadow
+      ) ?? []
+    return [
+      s.outlineStyle === "auto"
+        ? [3, "black"]
+        : [
+            s.outlineStyle === "none" ? 0 : parseFloat(s.outlineWidth),
+            s.outlineColor,
+          ],
+      [shadow ? parseFloat(spread) : 0, shadow ?? "transparent"],
+      [
+        s.borderTopStyle === "none" ? 0 : parseFloat(s.borderTopWidth),
+        s.borderTopColor,
+      ],
+    ]
+  }
+
   return {
     width: frame.clientWidth,
     title: titleOf(source),
@@ -397,23 +445,30 @@ function askPage(frame: HTMLIFrameElement, source: Document): Page {
         bottom: least((r) => edge.bottom - r.bottom),
       }
     },
-    during: (state, el, ask) => {
-      const names =
-        state === "focus-visible" || state === "focus"
-          ? ["focus", "focus-visible"]
-          : state === "active"
-            ? ["active", "hover"]
-            : ["hover"]
-      const inside: Element[] = []
-      for (let at: Element | null = el; at; at = at.parentElement)
-        inside.push(at)
-      for (const name of names) el.setAttribute(mark(name), "")
-      if (names[0] === "focus")
-        for (const at of inside) at.setAttribute(mark("focus-within"), "")
-      const answer = ask()
-      for (const name of names) el.removeAttribute(mark(name))
-      for (const at of inside) at.removeAttribute(mark("focus-within"))
-      return answer
+    during,
+    ring: (el) => {
+      const before = rings(el)
+      const around = behindOf(el.parentElement ?? el)
+      const now = during("focus-visible", el, () => rings(el)).map(
+        ([px, color], i) => {
+          const always = String([px, color]) === String(before[i])
+          return {
+            // A button has a border by itself, and nobody takes that for a ring.
+            px: always && i === 2 ? 0 : px,
+            contrast: ratio(over(rgb(color), around), around),
+            always,
+          }
+        }
+      )
+      // The one that says the most about where the keyboard is.
+      const worth = (r: (typeof now)[number]) =>
+        r.px ? Number(!r.always) * 100 + r.contrast : 0
+      return now.sort((a, b) => worth(b) - worth(a))[0]
+    },
+    onTop: (el) => {
+      const { left, top, width, height } = el.getBoundingClientRect()
+      const hit = doc.elementFromPoint(left + width / 2, top + height / 2)
+      return !!hit && (el.contains(hit) || hit.contains(el))
     },
     seen: (el) => el.getBoundingClientRect(),
     jumped: (to, ask) => {

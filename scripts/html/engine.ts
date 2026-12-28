@@ -149,6 +149,45 @@ async function pages() {
     ),
     [true, false]
   )
+  const ring = (css: string) =>
+    ask("<p><a href='/x'>x</a></p>", `a { outline: none } ${css}`, (p) => {
+      const { px, contrast, always } = p.ring(p.one("a"))
+      return [px, Math.round(contrast), always]
+    })
+  same(
+    "a ring for the keyboard, however it's made",
+    [
+      await ring("a:focus-visible { outline: 3px solid black }"),
+      await ring("a:focus { box-shadow: 0 0 0 4px #000 }"),
+      await ring("a:focus-visible { outline: revert }"),
+      await ring("a:focus-visible { border: 2px solid black }"),
+      await ring("a { outline: 3px solid black }"),
+      await ring("a:focus-visible { outline: 3px solid rgb(0 0 0 / 0.05) }"),
+      await ring("a:hover { outline: 3px solid black }"),
+    ],
+    [
+      [3, 21, false],
+      [4, 21, false],
+      [3, 21, false],
+      [2, 21, false],
+      [3, 21, true],
+      [3, 1, false],
+      [0, 9, true],
+    ]
+  )
+  same(
+    "something behind the rest isn't on top",
+    await Promise.all(
+      ["1", "-1"].map((z) =>
+        ask(
+          `<div class="a">a</div><div class="b">b</div>`,
+          `.a { position: absolute; inset: 0 0 auto; height: 50px; z-index: ${z} } .b { height: 50px; background: red }`,
+          (p) => p.onTop(p.one(".a"))
+        )
+      )
+    ),
+    [true, false]
+  )
   same(
     "faint text has less contrast",
     await ask(
@@ -414,6 +453,9 @@ function slips() {
     ["@media (width >= 40rem) { p { gap: 1rem; } }", undefined],
     ["/* p { */ p { margin: 0 !important }", undefined],
     ["a:hover { color: red }", undefined],
+    ["@media (width >= 40rem) { width: auto; }", "noSelector "],
+    ["@media (width >= 40rem) { p { width: auto } }", undefined],
+    ["p { @media (width >= 40rem) { width: auto; } }", undefined],
   ]
   for (const [src, want] of css) {
     const [f] = findFaults(src, "css") as (
