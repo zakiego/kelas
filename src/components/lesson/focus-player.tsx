@@ -133,7 +133,6 @@ export function FocusPlayer({
   useEffect(() => {
     if (hasGo) goSteps()?.warm(blocks.flatMap(goPacks))
     // Only when the lesson needs something else.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasGo, goNeeds])
 
   const finished = index >= total

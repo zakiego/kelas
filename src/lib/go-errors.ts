@@ -401,7 +401,7 @@ const BUILD: Rule[] = [
   ],
   [
     /operator (?:\|\||&&) not defined/,
-    ([], e) =>
+    (_, e) =>
       /^case\b/.test(e.code)
         ? both(
             "One case can have several values, with commas between them",

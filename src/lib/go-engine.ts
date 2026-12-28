@@ -81,10 +81,8 @@ export const importsOf = (src: string) =>
     ...src
       .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")
       .matchAll(/^\s*import\s*(?:\(([\s\S]*?)\)|([^\n;]*))/gm),
-  ].flatMap(([, many, one]) =>
-    [...(many ?? one).matchAll(/"([^"\n]+)"|`([^`]+)`/g)].map(
-      (m) => m[1] ?? m[2]
-    )
+  ].flatMap(([all]) =>
+    [...all.matchAll(/["`]([^"`\n]+)["`]/g)].map((m) => m[1])
   )
 
 // "main.go:9:2: declared and not used: x"
