@@ -105,18 +105,19 @@ const SPLIT_OK = SPLIT(
 
 export const goAdvanced = defineLevel({
   id: "advanced",
-  goal: "write Go that does many things at once, stops when it should, and proves it with tests",
+  goal: "write Go programs that do several things at once, stop work nobody needs anymore, and have tests",
   needs: "Go Intermediate",
   lessons: [
     {
       slug: "generics",
-      title: "One function, any type",
-      summary: "Hand over a function, and write one for any type",
+      title: "Functions for any type",
+      summary:
+        "Pass a function to another one, and write one that works for every type",
       blocks: [
         {
           kind: "read",
-          title: "The question comes along",
-          body: "A function is a value too. You can store it, hand it over or give it back. Its type is what its `func` line says: `func(int) bool` takes a number and answers yes or no. You can write one on the spot, without a name. It uses the variables around it, the real ones and not a copy.",
+          title: "A function is a value too",
+          body: "In Go, a function is a value, like in JavaScript. You can keep it in a variable, give it to another function, or return it. Its type says what goes in and what comes out. So `func(int) bool` takes a whole number and returns true or false.\n\nIn the code, `count` calls `ok` for each number in the list, and counts how often the answer is true. The caller decides what `ok` checks. Here that's `big`, which is true for numbers above `limit`.\n\n`big` is written inside `main`, so it can use the variables there. That's called a closure. It uses `limit` itself, and not a copy. When `limit` becomes 15, `big` uses 15 too, and only 20 is above that.",
           code: {
             lang: "go",
             src: `func count(list []int, ok func(int) bool) int {
@@ -134,16 +135,16 @@ func main() {
 	big := func(n int) bool { return n > limit }
 	fmt.Println(count([]int{5, 20, 13}, big)) // 2
 
-	limit = 15                                // big sees this too
+	limit = 15                                // big uses the new limit
 	fmt.Println(count([]int{5, 20, 13}, big)) // 1
 }`,
           },
         },
         {
           kind: "write",
-          title: "Shortest song first",
+          title: "Sort songs by length",
           prompt:
-            "Sort `songs`, the shortest one first. `slices.SortFunc(list, compare)` does it with a function of yours. That one gets two songs. It gives back a number below 0 when the first one goes first, above 0 when the second one does, and 0 when they're equal",
+            "Sort `songs` by `Seconds`, the shortest song first. `slices.SortFunc(list, compare)` sorts a list with a function that you write. That function takes two songs and returns a whole number: below 0 when the first song comes first, above 0 when the second one does, and 0 when they're equally long",
           lang: "go",
           fold: `${top("fmt", "slices")}\n\n${SONG}`,
           before: `${top("fmt", "slices")}
@@ -173,20 +174,20 @@ func main() {
             },
           ],
           hints: [
-            "SortFunc knows how to sort. It only doesn't know which of two songs goes first, so that's your part",
-            "It's a function without a name: func(a, b Song) int. Which subtraction is below 0 when a is the shorter one?",
-            "slices.SortFunc(songs, func(a, b Song) int { }), and between the braces return a.Seconds - b.Seconds",
+            "SortFunc does the sorting. You only write the function that says which of two songs comes first",
+            "You can write it right there, without a name: func(a, b Song) int. Which subtraction gives a number below 0 when a is shorter than b?",
+            "Call slices.SortFunc with songs and func(a, b Song) int. Inside that function, return a.Seconds - b.Seconds",
           ],
         },
         {
           kind: "read",
-          title: "A blank for the type",
-          body: "You have `first` for ages, and now you need it for names. The code is the same, only the type isn't. So leave a blank: `[T any]` says there's a type T, and you use it like any other. Go fills it in from what you pass. In the place of `any` goes what T has to be able to do, like `cmp.Ordered` for `<`.",
+          title: "A generic function leaves the type open",
+          body: "A function that takes a `[]int` can't take a `[]string`, even when the code inside would be the same. With a type parameter you write it only once. In `func first[T any](list []T)`, `T` stands for a type that isn't chosen yet. When you call `first` with a `[]string`, Go sees that `T` is `string` this time. This is called a generic function.\n\nAfter `T` you write what the type has to be able to do. `any` allows every type. `cmp.Ordered` only allows types that work with `<`, like numbers and texts.\n\nIn the code, `var zero T` is the zero value of that type. For a list of texts it's the empty text, and `%q` prints that with quotes.",
           code: {
             lang: "go",
             src: `func first[T any](list []T) (T, bool) {
 	if len(list) == 0 {
-		var zero T // the zero of whatever T is
+		var zero T // the zero value of T
 		return zero, false
 	}
 	return list[0], true
@@ -202,9 +203,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "Keep what fits",
+          title: "Filter a list of any type",
           prompt:
-            "Write `keep`. It gets a list of any type and a function that says yes or no to one value. It gives back a new list with the ones that got a yes, and leaves the first list alone",
+            "Write the function `keep`. It takes a list of any type, and a function that returns true or false for one value of that type. It returns a new list with only the values for which that function returns true, in the same order. The first list has to stay as it was",
           lang: "go",
           fold: top("fmt"),
           before: top("fmt"),
@@ -227,7 +228,7 @@ func keep[T any](list []T, fits func(T) bool) []T {
           expected: "[20 13] [5 20 13]\n[Ana]",
           cases: [
             {
-              when: "it's a type of your own, or nothing fits",
+              when: "the list has structs, or nothing is kept",
               after: `
 type Boat struct{ Fuel int }
 
@@ -239,15 +240,15 @@ func main() {
             },
           ],
           hints: [
-            "It's the loop from adults, with two things left open: the type, and the question",
-            "The blank goes between the name and the ( ). A function that takes a T and says yes or no has the type func(T) bool",
-            "func keep[T any](list []T, fits func(T) bool) []T, and in the loop: if fits(v), append it",
+            "You wrote this loop before in adults, for ages. Now both the type and the check come from the caller",
+            "The type parameter goes between the name and the parentheses. The second parameter is a function that takes a T and returns a bool. How do you write its type?",
+            "The first line is func keep[T any](list []T, fits func(T) bool) []T. In the loop, when fits(v) is true, append v to a new list",
           ],
         },
         {
           kind: "quiz",
-          title: "Which one is bigger",
-          question: "This doesn't build. Why?",
+          title: "Compare two values of any type",
+          question: "This function doesn't build. Why not?",
           code: {
             lang: "go",
             src: `func biggest[T any](a, b T) T {
@@ -259,57 +260,59 @@ func main() {
           },
           options: [
             "a and b could be two different types",
-            "It has to say int somewhere, because > is for numbers",
-            "any promises nothing, and not every type knows >",
+            "It has to use int somewhere, because > only works for numbers",
+            "any allows every type, and not every type works with >",
           ],
           answer: 2,
-          why: "T could be a struct, and those have no bigger or smaller. With [T cmp.Ordered] only types that know < and > fit, so also text. Go checks that before the program runs",
+          why: "With `any`, `T` can also be a struct, and Go doesn't know when one struct is bigger than another. With `[T cmp.Ordered]` you only allow types that work with `<` and `>`, and then it builds. Text is one of those too, so `>` isn't only for numbers. And `a` and `b` always have the same type, because both are a `T`",
         },
         {
           kind: "sort",
-          title: "A blank, an interface or neither",
-          question: "What fits best?",
+          title: "Generic, interface or neither",
+          question:
+            "You can write something generic, use an interface, or do neither. What fits each of these best?",
           groups: ["Generic", "Interface", "Neither"],
           items: [
             {
-              text: "Turn a list around, whatever is in it",
+              text: "Reverse the order of a list, with any kind of values in it",
               group: 0,
-              why: "The code never looks at the values, and what comes out has the same type as what went in",
+              why: "The code is the same for every type, and the list that comes out has the same type as the one that went in",
             },
             {
-              text: "Send a message by mail, text or letter, and each one works in its own way",
+              text: "Send a message by email, text message or letter, where each one works differently",
               group: 1,
-              why: "Every kind has code of its own, and the caller only knows that it can send",
+              why: "Each way of sending has its own code. The caller only needs to know that it has a method to send",
             },
             {
               text: "Work out the tax on an invoice",
               group: 2,
-              why: "There's one kind of thing here, so a normal function says it best",
+              why: "There's only one type here, the invoice. A normal function is enough",
             },
             {
-              text: "A stack that can hold numbers in one program and boats in another",
+              text: "A stack that holds numbers in one program and boats in another",
               group: 0,
-              why: "What you take out has to be the type you put in, and the rest of the code is the same",
+              why: "The code is the same for numbers and boats, and what you take out has the type of what you put in",
             },
             {
-              text: "Save something to a file today and to a database tomorrow",
+              text: "Save an order to a file today, and to a database later",
               group: 1,
-              why: "Two things that do the same job, with nothing the same inside",
+              why: "Both can save, but the code for a file and for a database is completely different",
             },
           ],
-          hint: "Is the code the same for every type, or does every type do the job in its own way?",
+          hint: "Is the code the same for every type, does each type need its own code, or is there only one type?",
         },
       ],
     },
     {
       slug: "nil",
-      title: "A nil that isn't nil",
-      summary: "Tell apart the empty things that look the same",
+      title: "Different kinds of nil",
+      summary:
+        "Know what you can do with nil, and why an error can look like one when it isn't",
       blocks: [
         {
           kind: "read",
-          title: "An envelope with a name on it",
-          body: "`nil` isn't one thing. A nil slice is ready for `append`. A nil map can be read, but not written to. A nil pointer leads nowhere. And an interface is an envelope with a type and a value in it. It's only `nil` when both are missing. Put a nil pointer in, and there's a type on the envelope, so it isn't nil anymore.",
+          title: "An interface with a nil pointer isn't nil",
+          body: "`nil` means that something is empty, but what you can do with it depends on the type. You can append to a nil slice. You can read a nil map, but writing to it gives a panic. A nil pointer points to nothing, so it has no fields to read.\n\nWith an interface it's harder to see. An interface value has two parts: the type of what's in it, and the value. It's only equal to `nil` when both parts are empty.\n\nIn the code, `p` is a nil pointer with the type `*TooLongError`. After `var err error = p`, the value in `err` is nil, but its type is filled in. So `err == nil` is false, although there's no real error in it.",
           code: {
             lang: "go",
             src: `type TooLongError struct{ Most int }
@@ -317,17 +320,17 @@ func main() {
 func (e *TooLongError) Error() string { return "too long" }
 
 func main() {
-	var p *TooLongError   // leads nowhere
+	var p *TooLongError   // points to nothing
 	fmt.Println(p == nil) // true
 
-	var err error = p       // in the envelope it goes
+	var err error = p       // now err has a type in it
 	fmt.Println(err == nil) // false
 }`,
           },
         },
         {
           kind: "quiz",
-          title: "All is well, or is it",
+          title: "A check for a title that's fine",
           question: "What does this print?",
           code: {
             lang: "go",
@@ -351,15 +354,15 @@ func main() {
 	}
 }`,
           },
-          options: ["refused", "fine", "It stops with a panic"],
+          options: ["refused", "fine", "The program stops with a panic"],
           answer: 0,
-          why: "check always gives back an envelope with *TooLongError on it, also when the pointer in it is nil. So err != nil is true, for every title there is",
+          why: "`check` returns `problem`, which is a nil pointer here. It gets the type `error`, which is an interface. So the value inside is nil, but the type `*TooLongError` is filled in, and `err != nil` is true. This happens for every title, also for short ones",
         },
         {
           kind: "write",
-          title: "Repair the check",
+          title: "Return a real nil",
           prompt:
-            "Write `check` so it gives back a real `nil` when the title is fine, and a `*TooLongError` when it has more than 10 letters. `TooLongError` remembers how many there may be",
+            "Write the function `check`. It takes a title and returns an `error`. When the title has more than 10 letters, it returns a `*TooLongError` whose field `Most` is 10. Otherwise it returns an error that's really equal to `nil`. Letters like é count as one",
           lang: "go",
           fold: `${top("errors", "fmt")}
 
@@ -389,7 +392,7 @@ func check(title string) error {
           expected: "true\nmore than 10 letters true 10",
           cases: [
             {
-              when: "it has exactly 10 letters, one of them an é",
+              when: "the title has exactly 10 letters, and one of them is an é",
               after: `
 func main() {
 	fmt.Println(check("Le café 12") == nil, check("Les cafés 1") == nil)
@@ -398,61 +401,63 @@ func main() {
             },
           ],
           hints: [
-            "Where does the envelope get its name? At the moment a pointer is handed back as an error",
-            "So don't carry a pointer around. Give back the error where you find it, and write the word nil where all is well",
-            "If len([]rune(title)) > 10, return &TooLongError{Most: 10}. After the if, return nil",
+            "The mistake in the last exercise was a pointer variable that was returned as an error, also when it was empty",
+            "So don't make a variable for the problem. Return the error right where you find it. What do you return when the title is fine?",
+            "When len([]rune(title)) is more than 10, return &TooLongError{Most: 10}. Below that if, return nil",
           ],
         },
         {
           kind: "sort",
-          title: "What can you do with this nil",
-          question: "Each of these is nil. What happens?",
+          title: "What you can do with nil",
+          question:
+            "Each of these does something with a value that's nil. What happens?",
           groups: ["Works fine", "Panics"],
           items: [
             {
-              text: "Take the len of a nil slice",
+              text: "Take the `len` of a nil slice",
               group: 0,
-              why: "A frame that shows nothing has a length of 0",
+              why: "A nil slice shows no values, so its length is 0",
             },
             {
-              text: "Put a first name in a nil map",
+              text: "Store a name in a nil map",
               group: 1,
-              why: "There's nowhere to write, because nobody made it yet",
+              why: "Nobody made the map with `make`, so there's no place to store the name",
             },
             {
               text: "Look up a name in a nil map",
               group: 0,
-              why: "Nothing is in there, so you get the zero, like for any key that's missing",
+              why: "There are no keys in it, so you get the zero value, like for any key that's missing",
             },
             {
-              text: "Read the name of a nil *Boat",
+              text: "Read the field `Name` of a nil `*Boat`",
               group: 1,
-              why: "The rope is tied to nothing, so there's no boat with a name",
+              why: "The pointer points to nothing, so there's no boat to read a name from",
             },
             {
-              text: "Walk over a nil slice with range",
+              text: "Loop over a nil slice with `range`",
               group: 0,
-              why: "There are no slots, so the loop does zero rounds",
+              why: "There are no values in it, so the loop runs zero times",
             },
             {
               text: "Append to a nil slice",
               group: 0,
-              why: "There's no room, and then a new row gets built anyway",
+              why: "`append` makes a new array when there's no room, and a nil slice never has room",
             },
           ],
-          hint: "Does it need something that's really there, or is empty good enough?",
+          hint: "Does this need a place in memory that has to be there already, or is empty good enough?",
         },
       ],
     },
     {
       slug: "goroutines",
-      title: "More hands",
-      summary: "Do things at the same time, and wait for all of them",
+      title: "Goroutines",
+      summary:
+        "Run functions at the same time, and wait until all of them are done",
       blocks: [
         {
           kind: "read",
-          title: "Put go in front",
-          body: "One helper packs one box after another. Write `go` in front of a call, and a new helper does it while you walk on. That's a goroutine. It isn't a thread: Go spreads thousands of them over a few. When `main` ends, everybody goes home, done or not. So start them with the `Go` of a `sync.WaitGroup`, and `Wait` stays until the last is done.",
+          title: "go runs a call at the same time",
+          body: "Normally, a call has to finish before the next line runs. With `go` in front of it, like `go pack(\"tea\")`, the call runs at the same time as the rest of your code. This is a goroutine. It's much lighter than a thread of the computer: Go runs thousands of goroutines on only a few threads.\n\nWhen `main` ends, the whole program stops, also goroutines that aren't done. So you have to wait for them. A `sync.WaitGroup` helps with that. `wg.Go` starts a function as a goroutine, and `wg.Wait()` waits until all of them are done.\n\nIn the code, each box takes one second. All three are packed at the same time, so together that's 1 second and not 3.",
           code: {
             lang: "go",
             src: `func pack(box string) {
@@ -473,8 +478,9 @@ func main() {
         },
         {
           kind: "quiz",
-          title: "Who's still here",
-          question: "What do you see, most of the time?",
+          title: "A goroutine nobody waits for",
+          question:
+            "You run this program many times. What do you see most of the time?",
           code: {
             lang: "go",
             src: `func main() {
@@ -484,13 +490,13 @@ func main() {
           },
           options: ["packed, then closing", "closing", "closing, then packed"],
           answer: 1,
-          why: "main doesn't wait for anyone. It prints its line and ends, and the helper hardly had time to start. Now and then it makes it, and that's worse, because then you think it works",
+          why: "`main` doesn't wait for the goroutine. It prints closing and ends, and then the program stops, usually before the goroutine could print anything. Now and then the goroutine is just fast enough. That makes this mistake hard to find, because the program seems to work",
         },
         {
           kind: "write",
-          title: "All photos at once",
+          title: "Shrink all photos at the same time",
           prompt:
-            "Fill `small` with what `shrink` makes of each of the `photos`, in the same order. All photos have to be done at the same time, so it takes one second and not three",
+            "`shrink` makes one photo smaller, and that takes a second. Call it for every photo in `photos`, all at the same time, so everything together takes one second. Put each result in `small`, in the same position as its photo",
           lang: "go",
           fold: `${top("fmt", "sync", "time")}\n\n${PHOTO}`,
           before: `${top("fmt", "sync", "time")}\n\n${PHOTO}
@@ -524,38 +530,39 @@ func main() {
           needs: {
             // Not with append, and not with a long sleep.
             match: /^(?![\s\S]*\bappend\()[\s\S]*(?:\.Wait\(\)|<-)/,
-            say: "The photos are right, but only because goroutines take turns in this browser. Let each one write in its own slot, and wait for all of them with wg.Wait()",
+            say: "The photos are right, but only because goroutines take turns in this browser. Let each goroutine write to its own position in small, and wait for all of them with wg.Wait()",
           },
           hints: [
-            "Every photo gets a helper of its own, and you wait for the last one",
-            "wg.Go wants a function. In it, the helper writes in a slot that nobody else touches. And where does wg.Wait go, in the loop or after it?",
-            "var wg sync.WaitGroup. For i, p := range photos: wg.Go(func() { small[i] = shrink(p) }). After the loop, wg.Wait()",
+            "Start one goroutine for each photo, and wait until all of them are done",
+            "wg.Go takes a function. Inside it, shrink one photo and write the result to the position of that photo. Does wg.Wait() go in the loop, or after it?",
+            "Write var wg sync.WaitGroup. Loop with for i, p := range photos, and call wg.Go with func() { small[i] = shrink(p) }. After the loop, call wg.Wait()",
           ],
         },
         {
           kind: "quiz",
-          title: "In which order",
+          title: "The order of three goroutines",
           question:
-            "Three goroutines each print their own name, and main waits for all of them. In which order do the names come?",
+            "You start three goroutines one after the other. Each prints its own name, and `main` waits for all of them. In which order are the names printed?",
           options: [
             "In the order you started them",
             "The last one you started goes first",
             "Go doesn't promise any order",
           ],
           answer: 2,
-          why: "Who gets a turn when is up to Go and the computer. If the order matters, let each one put its answer in its own slot, and print the slots afterwards, in a normal loop",
+          why: "Go and the computer decide which goroutine runs when, and that can be different every time. When you need a certain order, let each goroutine write its result to its own position in a slice. After `wg.Wait()`, print the slice in a normal loop",
         },
       ],
     },
     {
       slug: "races",
-      title: "Two at one blackboard",
-      summary: "Find a data race, and lock it out",
+      title: "Data races",
+      summary:
+        "See how two goroutines can lose a count, and stop that with a lock",
       blocks: [
         {
           kind: "read",
-          title: "Read, add, write",
-          body: "Two clerks count visitors on one blackboard. Both read 7. Both add one. Both write 8, and one visitor is gone. That's a data race: two goroutines use the same variable, at least one changes it, and nothing says who goes first. In this browser goroutines take turns, so it often stays hidden. A normal computer printed this for 1,000 visitors, three times.",
+          title: "Two goroutines, one variable",
+          body: "`visitors++` looks like one step, but it's three: read the number, add 1, and write it back. When two goroutines do that at the same moment, both can read 7, and both write 8. Then one visitor isn't counted. This is a data race. It happens when goroutines use the same variable without waiting for each other, and at least one of them changes it.\n\nIn the drawing, the pelicans are goroutines and the number on the blackboard is the variable.\n\nThe code counts 1,000 visitors. A normal computer printed 1000 twice, and then 963. In this browser goroutines take turns, so you often don't see a race here, even when there is one.",
           figure: "chalk",
           code: {
             lang: "go",
@@ -573,8 +580,8 @@ fmt.Println(visitors)
         },
         {
           kind: "read",
-          title: "One piece of chalk",
-          body: "Give them one piece of chalk, and only who holds it may use the board. That's a `sync.Mutex`: `Lock` takes the chalk and `Unlock` puts it back. With `defer` it goes back however the function ends. To find a race, use `go run -race` or `go test -race`. It tells you the line, but only for code that really ran.",
+          title: "A mutex lets one goroutine in at a time",
+          body: "A lock makes sure that only one goroutine at a time uses a variable. In Go that's a `sync.Mutex`. `Lock` takes the lock, and when another goroutine has it, `Lock` waits until it's free. `Unlock` gives it back. With `defer`, that happens however the function ends. In the drawing you just saw, the lock is the piece of chalk.\n\nIn the code, `Add` takes the lock before it changes `n`. No other goroutine can read or write `n` through `Add` until it's done, so no count gets lost.\n\nGo can also find races for you, with `go run -race` or `go test -race`. It names the lines that are in each other's way, but only for code that really ran.",
           code: {
             lang: "go",
             src: `type Counter struct {
@@ -588,7 +595,7 @@ func (c *Counter) Add() {
 	c.n++
 }
 
-// Without the lock, go run -race says, in short:
+// Without the lock, go run -race prints, in short:
 // WARNING: DATA RACE
 //   goroutine 10, main.go:13
 //   goroutine 7, main.go:13`,
@@ -596,9 +603,9 @@ func (c *Counter) Add() {
         },
         {
           kind: "write",
-          title: "The till that loses money",
+          title: "A till that loses no money",
           prompt:
-            "Customers pay at the same time, and money gets lost. Write the method `Pay`, so nothing gets lost. The till has a lock, `mu`. It adds the amount to `sum`, and calls `beep()` between reading `sum` and writing it, because the till does that too",
+            "Many customers pay at the same time. Write the method `Pay` for `Till`. It takes an amount and adds it to `sum`. This till beeps with every payment, so call `beep()` after you read `sum` and before you write the new value. No payment may get lost, so use the lock `mu`",
           lang: "go",
           fold: top("fmt", "sync", "time"),
           before: `${top("fmt", "sync", "time")}\n\n${TILL}`,
@@ -623,7 +630,7 @@ func (t *Till) Pay(amount int) {
           expected: "100",
           cases: [
             {
-              when: "everyone pays twice",
+              when: "everyone pays two times",
               after: `
 func main() {
 	var t Till
@@ -640,7 +647,7 @@ func main() {
               expected: "210",
             },
             {
-              when: "the beep looks if someone holds the lock",
+              when: "beep checks if someone has the lock",
               before: `${top("fmt", "sync", "time")}
 
 type Till struct {
@@ -673,72 +680,72 @@ func main() {
           ],
           needs: {
             match: /^(?:(?!\.sum\b)[\s\S])*\.Lock\(\)/,
-            say: "Nothing gets lost here, but you look at sum before you have the lock. On a server someone else can be changing it right then, and that's a race too. Take the lock first",
+            say: "No money gets lost here, but you read sum before you have the lock. On a server, another goroutine can be changing it at that moment, and that's a race too. Take the lock first",
           },
           hints: [
-            "From reading until writing, nobody else may be at the till. So it's one lock around both",
-            "The chalk is there already: t.mu. Take it before you read. Which word puts it back at the end, however the function ends?",
-            "t.mu.Lock(), defer t.mu.Unlock(), then sum := t.sum, beep(), and t.sum = sum + amount",
+            "While one goroutine reads the sum, beeps and writes the new sum, no other goroutine may do the same",
+            "Take the lock t.mu before you read the sum. Which word makes sure you give it back when the function ends?",
+            "Write t.mu.Lock() and defer t.mu.Unlock(). Then sum := t.sum, beep(), and t.sum = sum + amount",
           ],
         },
         {
           kind: "sort",
-          title: "Is it a race",
+          title: "Find the data races",
           question:
-            "Many goroutines do this at the same time. Is there a race?",
+            "Many goroutines do this at the same time. Is it a data race?",
           groups: ["A race", "Fine"],
           items: [
             {
               text: "They all read the same price list, and nobody changes it",
               group: 1,
-              why: "Reading together hurts nobody. It takes at least one who writes",
+              why: "Nobody changes the list, so everyone always reads the right prices. It needs at least one goroutine that writes",
             },
             {
-              text: "Each one puts a different name in the same map",
+              text: "Each one stores a different name in the same map",
               group: 0,
-              why: "The names differ, but the map itself moves things around when something comes in",
+              why: "The names are different, but they all change the same map. Storing a name can move other things in it",
             },
             {
-              text: "Each one writes in a slot of its own in a slice",
+              text: "Each one writes to its own position in a slice",
               group: 1,
-              why: "Different slots are different variables, as long as nobody appends",
+              why: "Every position is a variable of its own, so no two goroutines use the same one",
             },
             {
-              text: "One writes with the lock, and the others read without it",
+              text: "One writes a number with the lock, and the others read it without the lock",
               group: 0,
-              why: "A lock only helps when everybody uses it, also those who only look",
+              why: "A lock only helps when everyone takes it, also those who only read",
             },
             {
-              text: "They append their results to the same slice",
+              text: "They all append their result to the same slice variable",
               group: 0,
-              why: "append reads and changes the length, and that's one number they all share",
+              why: "Every `append` reads and changes the length of the slice, and all of them share that",
             },
           ],
-          hint: "Do two of them touch the same variable, does one of them change it, and does nothing keep them apart?",
+          hint: "Do two goroutines use the same variable, does at least one change it, and does nothing make them wait?",
         },
         {
           kind: "essay",
-          title: "It's always right on my laptop",
+          title: "The result is always right on my laptop",
           question:
-            "A teammate's counter goes up from many goroutines, without a lock. `It's right every time I run it`, they say, `so there's no race`. What do you answer, and how do you show it?",
+            "A teammate has a counter that many goroutines add to, without a lock. They say: it's right every time I run it, so there's no race. What do you answer, and how can you show it?",
           points: [
             "A race doesn't have to go wrong every time. It depends on who gets a turn when, so it can work here and lose counts on a busy server",
             "Run it with -race, which reports two goroutines that use the same variable without anything between them, even when the result was right",
           ],
           sample:
-            "That it comes out right only means that two goroutines didn't get in each other's way this time. On a server with more cores and more visitors they will, and then a few counts are gone and nobody sees an error. Let's run it with go test -race. That watches which goroutine reads and writes what, and it tells us the line, even when the number at the end is right. Then we put a mutex around it.",
+            "A right result only means that no two goroutines were in each other's way this time. On a server with more visitors they will be, and then some counts are lost without any error. Let's run it with go test -race. That watches which goroutine reads and writes which variable, and it reports the lines of a race even when the final number is right. After that, we put a mutex around the counter.",
         },
       ],
     },
     {
       slug: "channels",
-      title: "From hand to hand",
+      title: "Channels",
       summary: "Pass values from one goroutine to another",
       blocks: [
         {
           kind: "read",
-          title: "Both have to be there",
-          body: "A crate goes over the gap between ship and quay. Someone holds it out, and someone takes it. If one of them isn't there yet, the other waits. That's a channel: `ch <- crate` holds it out, and `<-ch` takes one. So a channel passes a value, and it also makes two goroutines meet. That's why you often don't need a lock.",
+          title: "A channel hands over a value",
+          body: "A channel passes values from one goroutine to another. `make(chan string)` makes one for texts. `ch <- \"rice\"` sends a value into it, and `<-ch` receives one.\n\nThe two sides wait for each other. Whoever sends waits until someone receives, and whoever receives waits until someone sends. So the value goes over at a moment when both are there. That's why you often don't need a lock.\n\nIn the drawing, the crate is the value, and the gap between ship and quay is the channel. In the code, `main` waits 2 seconds at `<-ch`, until the goroutine sends. After `go` you need a call, and the `()` behind the last `}` makes it one.",
           figure: "gap",
           code: {
             lang: "go",
@@ -746,18 +753,18 @@ func main() {
 	ch := make(chan string)
 	go func() {
 		time.Sleep(2 * time.Second)
-		ch <- "rice" // held out until someone takes it
+		ch <- "rice" // waits until someone receives it
 	}() // the ( ) calls it
 	fmt.Println("waiting")
-	crate := <-ch             // stands here for 2 seconds
+	crate := <-ch             // waits here for 2 seconds
 	fmt.Println("got", crate) // got rice
 }`,
           },
         },
         {
           kind: "quiz",
-          title: "Alone on the quay",
-          question: "What happens?",
+          title: "Send and receive in the same goroutine",
+          question: "What happens when you run this program?",
           code: {
             lang: "go",
             src: `func main() {
@@ -768,17 +775,17 @@ func main() {
           },
           options: [
             "It prints 7",
-            "It prints 0, because nobody took it",
-            "Go stops it: all goroutines are asleep - deadlock!",
+            "It prints 0, because nobody received the 7",
+            "Go stops it with: all goroutines are asleep - deadlock!",
           ],
           answer: 2,
-          why: "main holds out the 7 and waits for someone to take it. The one who would take it is main itself, one line further. Go sees that nobody can ever go on. It only notices when all goroutines are stuck. In a server that's busy, one that's stuck just stays there",
+          why: "`ch <- 7` waits until someone receives the 7. The only one who could is `main` itself, on the next line, but it never gets there. That's a deadlock: everyone waits, and nobody can go on. Go only reports it when all goroutines are waiting. In a busy server, one goroutine that waits forever isn't reported",
         },
         {
           kind: "write",
-          title: "Two halves",
+          title: "Split a sum between two goroutines",
           prompt:
-            "Let a goroutine add up the first half of `nums` while `main` adds up the second. `sum` is there already. Print both sums added together",
+            "Add up all `nums`, with the work split in two. A new goroutine adds up the part before position `half`, and at the same time `main` adds up the part from `half` on. The function `sum` adds up a list. Print the two results added together",
           lang: "go",
           fold: `${top("fmt")}
 
@@ -810,7 +817,7 @@ func main() {
           expected: "108",
           cases: [
             {
-              when: "there's an odd number of them",
+              when: "there's an odd number of values",
               before: `${top("fmt")}
 
 func sum(nums []int) int {
@@ -827,7 +834,7 @@ func main() {
               expected: "6",
             },
             {
-              when: "adding up half of them takes a second",
+              when: "adding up one half takes a second",
               before: `${top("fmt", "time")}
 
 func sum(nums []int) int {
@@ -849,19 +856,19 @@ func main() {
           ],
           needs: {
             match: /^(?=[\s\S]*(?:\bgo\b|\.Go\())[\s\S]*(?:<-|\.Wait\(\))/,
-            say: "The sum is right. Now let a goroutine do the first half, and hand its sum over with a channel. Sleeping or looking again and again is no way to wait: on a server, two goroutines in one variable are a race",
+            say: "The total is right. Now let a goroutine add up the first half, and send its result to main over a channel. Don't wait with Sleep, or by checking a variable again and again. On a server, two goroutines that use the same variable are a race",
           },
           hints: [
-            "The goroutine has to get its answer to main somehow",
-            "Make a channel for one number. The goroutine sends its sum in, and main takes it out when its own half is done",
-            "ch := make(chan int), then go func() { ch <- sum(nums[:half]) }(). Then second := sum(nums[half:]), and at the end print <-ch + second",
+            "The goroutine works out a number that main needs. How can it pass that number on?",
+            "Make a channel for whole numbers. The goroutine sends its result into it. main first adds up its own half, and then receives the other result",
+            "Write ch := make(chan int), and then go func() { ch <- sum(nums[:half]) }(). Put sum(nums[half:]) in second, and print <-ch + second",
           ],
         },
         {
           kind: "write",
-          title: "Ask every shop",
+          title: "Find the lowest price of all shops",
           prompt:
-            "Ask all `shops` for their price at the same time with `ask`, and print the lowest one. All together may take as long as the slowest shop, so 6 seconds",
+            "`ask` returns the price of one shop, and that can take a few seconds. Ask all `shops` at the same time, and print the lowest price. Together it may only take as long as the slowest shop, and that's 6 seconds here. There's always at least one shop",
           lang: "go",
           fold: `${top("fmt", "time")}\n\n${SHOPS}`,
           before: `${top("fmt", "time")}\n\n${SHOPS}
@@ -882,7 +889,7 @@ func main() {
           expected: "25\n6s",
           cases: [
             {
-              when: "there's one shop",
+              when: "there's only one shop",
               before: `${top("fmt", "time")}\n\n${SHOPS}
 
 func main() {
@@ -893,38 +900,39 @@ func main() {
           ],
           needs: {
             match: /<-|^(?=[\s\S]*(?:\.Lock\(\)|make\(\[\]))[\s\S]*\.Wait\(\)/,
-            say: "The price is right here, because goroutines take turns in this browser. On a server they change one variable at the same time, and that's a race. Send every price over a channel, and never guess how long they take",
+            say: "The price is right, but only because goroutines take turns in this browser. On a server they'd change one variable at the same time, and that's a race. Send every price over a channel, and don't guess how long the shops need",
           },
           hints: [
-            "Start all of them first, and only then begin to take answers",
-            "As many answers come as there are shops, in any order. You don't need to know who sent which",
-            "In one loop: go func() { ch <- ask(shop) }(). In a second loop, just as long, take <-ch and remember the lowest",
+            "Start a goroutine for every shop first. Only after that, start receiving answers",
+            "Every goroutine sends one price into the same channel. How many times do you have to receive then? It doesn't matter which shop a price came from",
+            "In one loop over shops, write go func() { ch <- ask(shop) }(). Then receive len(shops) prices from ch, and keep the lowest in a variable",
           ],
         },
         {
           kind: "quiz",
-          title: "The list I just sent",
+          title: "Send a slice and then change it",
           question:
-            "A goroutine sends a slice over a channel, and then changes slot 0 of it. The other one reads slot 0 at that moment. Is that safe?",
+            "A goroutine sends a slice over a channel. Right after that, it changes the first value in the slice, while the receiver reads that value. Is this safe?",
           options: [
-            "No, both look at the same row now",
-            "Yes, a channel makes everything that goes through it safe",
-            "Yes, the other one got a copy of all the values",
+            "No, because both use the same array now",
+            "Yes, because a channel protects everything you send through it",
+            "Yes, because the receiver got a copy of all the values",
           ],
           answer: 0,
-          why: "What went over is the frame, and both frames show the same row. So hand it over and then leave it alone: whoever sent something doesn't touch it anymore",
+          why: "Only the slice itself is copied when you send it, and not its values. So the sender and the receiver show the same array, and this is a data race. After you've sent a slice, don't change it anymore, or send a clone",
         },
       ],
     },
     {
       slug: "close",
-      title: "Nothing more is coming",
-      summary: "Close a channel, and share the work in it",
+      title: "Close a channel",
+      summary:
+        "Say that nothing more is coming, and share work between a few goroutines",
       blocks: [
         {
           kind: "read",
-          title: "The last crate",
-          body: "How does the quay know that the ship is empty? The ship calls it out: `close(ch)`. A `range` over a channel takes crates until that call, and then the loop ends. Only the side that sends may close, because sending after it is a panic. With several senders, wait for all of them first. And only close when the other side has to know.",
+          title: "close ends a loop over a channel",
+          body: "With `range` over a channel, you receive one value after another. But the loop can't know which value is the last. The sender says so with `close(ch)`. The loop then takes the values that are left, and ends. Without `close`, it would wait forever.\n\nOnly the sender should close a channel, because sending on a closed channel gives a panic. When several goroutines send, wait for all of them first. And you only need `close` when the receiver has to know that it's over.\n\nIn the code, `unload` starts a goroutine that sends the crates, and returns the channel right away. The type `<-chan string` means that the caller can only receive from it.",
           code: {
             lang: "go",
             src: `func unload(crates []string) <-chan string { // only to receive from
@@ -948,9 +956,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "Count down",
+          title: "Send a countdown over a channel",
           prompt:
-            "Write `countdown`. It gives back a channel with the numbers from `n` down to 1, one after another, and then nothing more",
+            "Write the function `countdown`. It takes a whole number `n` and returns a channel. Over that channel come the numbers from `n` down to 1, in that order. After that, a `range` loop over the channel has to end. When `n` is 0, no number comes at all",
           lang: "go",
           fold: top("fmt"),
           before: top("fmt"),
@@ -990,19 +998,19 @@ func main() {
             // A goroutine that starts inside a loop.
             match:
               /^(?![\s\S]*\bfor\b[^{\n]*\{(?:\s*[\w, ]+:?=[^\n]*)*\s*(?:go\b|\w+\.Go\())/,
-            say: "The numbers come out in order here, because goroutines take turns in this browser. With a goroutine for every number, nobody says who's first. Let one goroutine send them all",
+            say: "The numbers are in the right order, but only because goroutines take turns in this browser. With one goroutine for each number, any of them can be first. Let one goroutine send all the numbers",
           },
           hints: [
-            "Whoever fills the channel can't be the same one who gives it back, or it waits forever",
-            "Make the channel, start a goroutine that sends, and return the channel right away. How does the loop in main know it's over?",
-            "In the goroutine: defer close(ch), then a loop that sends n while it's above 0. Outside it: return ch",
+            "Sending waits until someone receives. So if countdown sends the numbers itself, it never gets to its return",
+            "Make the channel, start a goroutine that sends the numbers, and return the channel right away. What tells the loop in main that it's over?",
+            "In the goroutine, write defer close(ch), and then a loop that sends n and lowers it by 1, as long as n is above 0. Below the goroutine, return ch",
           ],
         },
         {
           kind: "quiz",
-          title: "A shelf in between",
+          title: "A channel with a buffer",
           question:
-            "make(chan int, 2) has a shelf with 2 places. What does this print?",
+            "`make(chan int, 2)` makes a channel with a buffer: room for 2 values that nobody has received yet. What does this program print?",
           code: {
             lang: "go",
             src: `ch := make(chan int, 2)
@@ -1014,15 +1022,15 @@ fmt.Println("done")`,
           },
           options: [
             "put away, then done",
-            "put away, and then it's a deadlock",
-            "Nothing, the first send waits already",
+            "put away, and then Go reports a deadlock",
+            "Nothing, because the first send already waits",
           ],
           answer: 1,
-          why: "With a shelf you can put something down without anyone there, until it's full. For the 3 there's no place, so main waits for somebody to take one, and nobody is there",
+          why: "With a buffer, sending only waits when the buffer is full. The 1 and the 2 fit, so put away is printed. For the 3 there's no room, so `main` waits until someone receives a value. There's no other goroutine that could do that, so it's a deadlock",
         },
         {
           kind: "quiz",
-          title: "Taking from a closed one",
+          title: "Receive from a closed channel",
           question: "What does this print?",
           code: {
             lang: "go",
@@ -1036,20 +1044,20 @@ fmt.Println(v, ok)`,
           options: [
             "5, and then 0 false",
             "0 false, and then 0 false",
-            "5, and then it's a deadlock",
+            "5, and then Go reports a deadlock",
           ],
           answer: 0,
-          why: "What's still in there comes out first. After that, a closed channel gives zeros right away, and the second result says it's a zero that nobody sent",
+          why: "Values that were sent before `close` can still be received, so first you get the 5. After that, the channel is empty and closed. Then `<-ch` doesn't wait, but gives the zero value right away. The second result is false, so you know that nobody sent that 0",
         },
         {
           kind: "read",
-          title: "Three at the conveyor belt",
-          body: "Goroutines are cheap, but what they use may not be. A thousand downloads at once, and the other side throws you out. So hire three helpers, and put the jobs on a belt. That's a channel with three goroutines that walk it with `range`: every job goes to just one of them. When the belt is closed and empty, they go home.",
+          title: "A few workers share the jobs",
+          body: "Goroutines are cheap, but what they use often isn't. When you start 1,000 downloads at once, the other server may refuse you. So you start a small number of goroutines, called workers, and give them the jobs through a channel. This is a worker pool.\n\nIn the code, three workers loop over `jobs` with `range`. Every job goes to only one of them, and a worker that's done takes the next one. After `close(jobs)`, the workers finish the last jobs, and then their loops end. `wg.Wait()` waits for that.\n\nThere are 9 jobs of 1 second each. Three are done at the same time, so it takes 9 ÷ 3 = 3 seconds.",
           code: {
             lang: "go",
             src: `jobs := make(chan int)
 var wg sync.WaitGroup
-for range 3 { // three helpers
+for range 3 { // three workers
 	wg.Go(func() {
 		for j := range jobs {
 			time.Sleep(time.Second)
@@ -1066,9 +1074,9 @@ wg.Wait() // 9 jobs of a second, done in 3 seconds`,
         },
         {
           kind: "write",
-          title: "Two at a time",
+          title: "Shrink two photos at a time",
           prompt:
-            "Shrink all `photos`, but never more than two at the same time. Put each answer in its own slot of `small`. Six photos take three seconds then",
+            "Call `shrink` for all `photos`, but never for more than two at the same time. Put each result in `small`, in the same position as its photo. One photo takes a second, so six photos take three seconds",
           lang: "go",
           fold: `${top("fmt", "sync", "time")}\n\n${PHOTO}`,
           before: `${top("fmt", "sync", "time")}\n\n${PHOTO}
@@ -1122,37 +1130,37 @@ func main() {
             // atomic or a channel anywhere. The variable of a loop is never shared.
             match:
               /<-|\.Lock\(\)|\batomic\.|^(?![\s\S]*(?<!\bfor\s+)\b(\w+)(?:\s*:=|\s+int\b)[^\n]*\n[\s\S]*(?:\bgo\s+func|\.Go\()(?:(?!\b\1\s*:=)[\s\S])*\b\1\b\s*(?:\+\+|\+=|=(?!=)))/,
-            say: "The answer is right here, because goroutines take turns in this browser. On a server, two helpers can read the same number at once and shrink the same photo. Hand the slots out over a channel, or lock the counter",
+            say: "The answer is right, but only because goroutines take turns in this browser. On a server, two workers could read the same number at the same time and shrink the same photo. Give out the positions over a channel, or put a lock around the counter",
           },
           hints: [
-            "What goes on the belt? A helper has to know which photo it is, and which slot to fill",
-            "The number of the slot is enough for both. Start the helpers first, then put the numbers on the belt",
-            "Two times wg.Go with for i := range slots { small[i] = shrink(photos[i]) }. Then send every i, close(slots), and wg.Wait()",
+            "Two workers can do this, with a channel that gives them the jobs. What does a worker need to know to find the photo and to store the result?",
+            "The position is enough for both. Start the two workers first, and then send all the positions into the channel. What has to happen after the last one?",
+            "Start two workers with wg.Go. Each one loops with for i := range slots and writes small[i] = shrink(photos[i]). After that, send every position into slots, close it, and call wg.Wait()",
           ],
         },
         {
           kind: "essay",
-          title: "Just add a buffer",
+          title: "Does a bigger buffer fix it",
           question:
-            "A program hangs now and then. A teammate changes `make(chan Job)` to `make(chan Job, 1000)`, and the problem seems gone. What do you think of that?",
+            "A program sometimes hangs. A teammate changes `make(chan Job)` to `make(chan Job, 1000)`, and it seems to work again. Is the problem solved? Explain what the change does, and what you'd do.",
           points: [
             "The buffer only puts off the moment. When more than 1,000 jobs pile up, or whoever receives is gone, it hangs again",
             "Find out why nobody takes the jobs: a worker that stopped, a channel that isn't closed, or work that comes in faster than it's done",
           ],
           sample:
-            "It hides the problem. Somewhere a goroutine sends and nobody takes it anymore, maybe because the workers stopped after an error. With room for 1,000 jobs it takes longer before the sender gets stuck, so it'll happen on a busy day and not on our laptops. I'd find out who should receive and why it doesn't. A buffer is fine for a short rush, when we can say why that size is enough.",
+            "No, the change only hides the problem. Somewhere a goroutine sends jobs and nobody receives them anymore, maybe because the workers stopped after an error. With room for 1,000 jobs it takes longer until the sender has to wait, so the program will hang on a busy day. I'd find out who should receive the jobs, and why that doesn't happen. A buffer is fine for a short peak, when we know why its size is enough.",
         },
       ],
     },
     {
       slug: "select",
-      title: "Whoever comes first",
-      summary: "Wait for more than one thing at the same time",
+      title: "Wait for several channels with select",
+      summary: "Go on with whatever comes first, or stop waiting after a while",
       blocks: [
         {
           kind: "read",
-          title: "One eye on each ship",
-          body: "You expect two ships. Waiting for the first means missing the second. `select` waits for all its cases, and goes with the one that can go first. If two can, it picks one by chance. A clock is a channel too: `time.After` gives you one that sends something after a while. So a limit is just one more case.",
+          title: "select takes the first one that's ready",
+          body: "With `<-ch` you wait for one channel. A `select` waits for several at once. Each `case` is one thing to wait for. As soon as one of them can go on, its code runs, and the `select` is done. When more than one is ready, Go picks one at random.\n\nYou can set a time limit with it too. `time.After(5 * time.Second)` gives you a channel that sends a value after 5 seconds. In the `select`, that's just one more `case`.\n\nIn the code, `north` sends after 3 seconds and `south` after 1. So the `case` for `south` runs, and it prints `south brings salt`.",
           code: {
             lang: "go",
             src: `func main() {
@@ -1173,9 +1181,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "Two seconds and no more",
+          title: "Stop waiting after 2 seconds",
           prompt:
-            "Print the answer that comes out of `ch`. When there's none after 2 seconds, print `too slow`",
+            "A weather report comes out of the channel `ch`, but it can take long. Print the report when it comes within 2 seconds. Otherwise, print `too slow`, right when the 2 seconds are over",
           lang: "go",
           fold: top("fmt", "time"),
           before: `${top("fmt", "time")}
@@ -1196,7 +1204,7 @@ func main() {
           expected: "too slow",
           cases: [
             {
-              when: "the answer comes after 1 second",
+              when: "the report comes after 1 second",
               before: `${top("fmt", "time")}
 
 func main() {
@@ -1210,7 +1218,7 @@ func main() {
               expected: "cloudy\n1s",
             },
             {
-              when: "the answer comes after 3 seconds",
+              when: "the report comes after 3 seconds",
               before: `${top("fmt", "time")}
 
 func main() {
@@ -1223,15 +1231,16 @@ func main() {
             },
           ],
           hints: [
-            "You're waiting for two things: an answer, and the end of your patience",
-            "time.After gives a channel. Each of the two gets a case of its own",
-            'select with case weather := <-ch: that prints it, and case <-time.After(2 * time.Second): that prints "too slow"',
+            "You wait for two things at once: the report, and the end of the 2 seconds",
+            "time.After gives you a channel that sends something when the time is over. In a select, each of the two channels gets its own case",
+            "Write a select with two cases. case weather := <-ch: prints weather. case <-time.After(2 * time.Second): prints too slow",
           ],
         },
         {
           kind: "quiz",
-          title: "With a default",
-          question: "Nobody has sent anything yet. What does select do here?",
+          title: "A select with a default",
+          question:
+            "Nobody has sent anything into `messages` yet. What does this `select` do?",
           code: {
             lang: "go",
             src: `select {
@@ -1247,13 +1256,13 @@ default:
             "It prints no mail after a while",
           ],
           answer: 1,
-          why: "A default means: when nothing can go right now, don't wait. In a loop without anything else to do that keeps the computer busy for nothing, so most selects don't have one",
+          why: "With a `default`, a `select` never waits. When no channel is ready at that moment, `default` runs right away. Be careful with it in a loop: when there's nothing else to do, the loop checks again and again, and keeps the computer busy for nothing",
         },
         {
           kind: "write",
-          title: "The faster mirror",
+          title: "Take the fastest of two answers",
           prompt:
-            "Two mirrors have the same file. Write `fastest`, which asks both at the same time with `get` and gives back the first answer. The slower one must be able to finish too, and not hang forever",
+            "Two servers have the same file. Such copies are called mirrors. Write the function `fastest`. It takes the names of two mirrors, asks both at the same time with `get`, and returns the answer that comes first. The goroutine of the slower mirror has to end too, and must not keep waiting forever",
           lang: "go",
           fold: `${top("fmt", "runtime", "time")}
 
@@ -1287,7 +1296,7 @@ func fastest(a, b string) string {
           expected: "from jakarta 1s\nstill hanging: 0",
           cases: [
             {
-              when: "the first one is faster",
+              when: "the first mirror is faster",
               after: `
 func main() {
 	before := runtime.NumGoroutine()
@@ -1301,25 +1310,25 @@ func main() {
           ],
           needs: {
             match: /<-/,
-            say: "It works here, but two goroutines that share a variable are a race. Let them hand over their answer with a channel",
+            say: "It works here, but two goroutines that use the same variable are a race. Let each one send its answer over a channel",
           },
           hints: [
-            "Both send, and you only take one. Where does the other one leave its answer?",
-            "Give the channel a shelf that's big enough for everyone. Then nobody has to wait for a hand that never comes",
-            "ch := make(chan string, 2). Start two goroutines that send get(a) and get(b) into it, and return <-ch",
+            "Both goroutines send an answer, but you only receive one. What happens to the goroutine that sends the second answer?",
+            "Without someone who receives, sending waits forever. Unless there's room in the channel. How many answers does it need room for?",
+            "Write ch := make(chan string, 2). Start two goroutines, one that sends get(a) and one that sends get(b). Then return <-ch",
           ],
         },
       ],
     },
     {
       slug: "context",
-      title: "Stop, all of you",
+      title: "Stop work with context",
       summary: "Cancel work that nobody waits for anymore",
       blocks: [
         {
           kind: "read",
-          title: "The horn over the harbor",
-          body: "A visitor closes the page. The server still asks three shops for a price nobody will read. A `context.Context` is the horn that tells everyone to stop. You pass it on, as the first value. `ctx.Done()` is a channel that closes when the horn sounds, and `ctx.Err()` says why. Nobody is stopped by force: whoever works has to listen.",
+          title: "A context says when to stop",
+          body: "Someone closes a page while your server still asks three shops for a price. Nobody needs the answer anymore, so that work should stop. For this, you pass a `context.Context` to every function that does slow work. It's the first parameter, usually called `ctx`.\n\n`ctx.Done()` is a channel that's closed when the work has to stop. `ctx.Err()` then says why. A context can't stop a goroutine by force. The goroutine has to watch `ctx.Done()` itself, for example in a `select`.\n\nIn the drawing, the horn is the context. The pelican with headphones doesn't watch it, so it goes on. In the code, `WithTimeout` makes a context that ends after 2 seconds, so `fish` stops long before its hour is over.",
           figure: "horn",
           code: {
             lang: "go",
@@ -1327,15 +1336,15 @@ func main() {
 	select {
 	case <-time.After(time.Hour): // the work
 		return nil
-	case <-ctx.Done(): // the horn
+	case <-ctx.Done(): // the context has ended
 		return ctx.Err()
 	}
 }
 
 func main() {
-	// With a number in n it's time.Duration(n) * time.Second.
-	// Background never sounds. This one does after 2 seconds, or when you
-	// call cancel. Always defer that, or its clock keeps running.
+	// For a number n, write time.Duration(n) * time.Second.
+	// Background never ends. This context ends after 2 seconds, or when you
+	// call cancel. Always defer cancel, or its timer keeps running.
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	fmt.Println(fish(ctx)) // context deadline exceeded
@@ -1344,9 +1353,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "Listen for the horn",
+          title: "Cook until it's done or canceled",
           prompt:
-            "Write `cook`. It takes `minutes` to cook something and gives back `nil`. When `ctx` is done earlier, it stops right away and gives back why",
+            "Write the function `cook`. It takes a context `ctx` and a whole number of `minutes`. It waits that long, as if it cooks something, and then returns `nil`. When `ctx` ends before that, it stops right away and returns the reason that the context gives",
           lang: "go",
           fold: top("context", "fmt", "time"),
           before: top("context", "fmt", "time"),
@@ -1371,7 +1380,7 @@ func cook(ctx context.Context, minutes int) error {
           expected: "<nil>\ncontext deadline exceeded\n10m0s",
           cases: [
             {
-              when: "someone calls it off",
+              when: "it's canceled after 5 and a half minutes",
               after: `
 func main() {
 	ctx, cancel := context.WithCancel(context.Background())
@@ -1385,7 +1394,7 @@ func main() {
               expected: "context canceled 5m30s",
             },
             {
-              when: "someone counts who's still cooking",
+              when: "goroutines that are still busy are counted",
               before: top("context", "fmt", "runtime", "time"),
               after: `
 func main() {
@@ -1400,16 +1409,16 @@ func main() {
             },
           ],
           hints: [
-            "Two things can end this: the food is ready, or the horn sounds",
-            "Both are channels. And a number of minutes becomes time with time.Duration(minutes) * time.Minute",
-            "A select with case <-time.After(...) that returns nil, and case <-ctx.Done() that returns ctx.Err()",
+            "Two things can end the waiting: the minutes are over, or the context has ended",
+            "You can watch both of them as a channel, so a select fits. To turn the number into a time, write time.Duration(minutes) * time.Minute",
+            "Write a select with two cases. The one with <-time.After(...) returns nil, and the one with <-ctx.Done() returns ctx.Err()",
           ],
         },
         {
           kind: "write",
-          title: "Not longer than a second",
+          title: "Give a slow page one second",
           prompt:
-            "`load` can take very long. Write `quick`, which gives it one second at most, and also stops earlier when its own `ctx` is done. It gives back what `load` gives back",
+            "`load` loads a page, and that can take very long. It watches the context you give it. Write the function `quick`. It takes a `ctx` and the name of a page, and returns what `load` returns. `load` gets one second at most, and it also has to stop when the `ctx` that `quick` got ends earlier",
           lang: "go",
           fold: top("context", "fmt", "time"),
           before: `${top("context", "fmt", "time")}
@@ -1440,7 +1449,7 @@ func quick(ctx context.Context, page string) (string, error) {
           expected: "page home <nil>\n context deadline exceeded\n1.8s",
           cases: [
             {
-              when: "the visitor is gone already",
+              when: "the visitor left before it started",
               after: `
 func main() {
 	ctx, cancel := context.WithCancel(context.Background())
@@ -1452,7 +1461,7 @@ func main() {
               expected: " context canceled\n0s",
             },
             {
-              when: "someone looks if the clock was given back",
+              when: "the new context has to be canceled at the end",
               before: `${top("context", "fmt", "time")}
 
 var seen context.Context
@@ -1471,60 +1480,61 @@ func main() {
           ],
           needs: {
             match: /^(?![\s\S]*,\s*_\s*:?=\s*context\.With)/,
-            say: "It works, but its clock keeps running after the answer is there. Take cancel as the second result, and write defer cancel() behind it",
+            say: "It works, but the timer of your context keeps running after load is done. WithTimeout returns a second value, cancel. Write defer cancel() right below it",
           },
           hints: [
-            "load listens already. It only needs a horn that sounds after a second",
-            "Make the new context from the one you got, not from Background. Then both of them can stop it",
-            "ctx, cancel := context.WithTimeout(ctx, time.Second), then defer cancel(), and return load(ctx, page)",
+            "load stops when its context ends. So give it a context that ends after one second",
+            "When you make the new context from the ctx you got, it ends together with that one too. With context.Background(), it wouldn't",
+            "Write ctx, cancel := context.WithTimeout(ctx, time.Second), and then defer cancel(). After that, return load(ctx, page)",
           ],
         },
         {
           kind: "sort",
-          title: "Does it stop",
+          title: "Which goroutines end with the context",
           question:
-            "The horn sounds. Which of these goroutines stop soon after?",
+            "A context is canceled. What does each of these goroutines do right after that?",
           groups: ["Stops", "Goes on"],
           items: [
             {
-              text: "It has ctx, and works through a million rows without ever looking at it",
+              text: "It has `ctx`, and works through a million rows without ever checking it",
               group: 1,
-              why: "Having the horn isn't the same as listening to it. It has to ask ctx.Err() now and then",
+              why: "Having a context changes nothing by itself. The goroutine would have to check `ctx.Err()` now and then",
             },
             {
-              text: "It waits in a select with a case for ctx.Done()",
+              text: "It waits in a `select` with a `case` for `ctx.Done()`",
               group: 0,
-              why: "That channel closes at the horn, and then its case can go",
+              why: "The channel from `ctx.Done()` is closed now, so that `case` is ready and its code runs",
             },
             {
-              text: "It sends its answer to a channel without a shelf, and nobody reads it anymore",
+              text: "It sends into a channel without a buffer, and nobody receives from it anymore",
               group: 1,
-              why: "It stands there with full hands until the program ends, and that's a leak",
+              why: "It waits at the send until the program ends. A goroutine that waits forever is a leak",
             },
             {
-              text: "It asks a website, with a request that was made with this ctx",
+              text: "It waits for a website, with a request that was made with this `ctx`",
               group: 0,
-              why: "net/http listens for you, and breaks off the request",
+              why: "The package `net/http` watches the context for you, and breaks off the request",
             },
             {
-              text: "It got context.Background() from whoever started it",
+              text: "It got `context.Background()` from whoever started it",
               group: 1,
-              why: "That one never ends. It isn't connected to the horn of this visitor",
+              why: "That context never ends, and it has nothing to do with the one that was canceled",
             },
           ],
-          hint: "Does it have this ctx, and is it looking at it?",
+          hint: "Does this goroutine have the context that was canceled, and does something in it watch that context?",
         },
       ],
     },
     {
       slug: "tests",
-      title: "Let Go check it",
-      summary: "Write tests that find the mistake",
+      title: "Write tests in Go",
+      summary:
+        "Check your code with a table of examples, and find mistakes at the edges",
       blocks: [
         {
           kind: "read",
-          title: "A table of examples",
-          body: "Tests are part of Go. Put them in a file that ends in `_test.go`, name them `TestSomething`, and `go test` runs them. There's no `expect`: you write an `if`, and `t.Errorf` says what you got and what you wanted. Many examples go in a table, each with a name for `t.Run`. Then a failure tells you which one.",
+          title: "Test a function with a table",
+          body: "Go has tests built in. You write them in a file whose name ends in `_test.go`. A test is a function whose name starts with `Test`, and it gets a `t *testing.T`. The command `go test` runs them all. There's no `expect`: you compare with an `if`, and `t.Errorf` makes the test fail with your message.\n\nTo check several examples, you put them in a table. That's a slice of structs, with one example per line. The loop goes through them, and `t.Run` runs each one as a test with its own name. When one fails, you see which one.\n\nIn the code, the test checks that `double(0)` is 0 and `double(-3)` is -6. `got` is what the function returned, and `want` is what it should be.",
           code: {
             lang: "go",
             src: `func TestDouble(t *testing.T) {
@@ -1547,9 +1557,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "Five off",
+          title: "Test a discount from 10 cups on",
           prompt:
-            "A cup costs 3, and from 10 cups on you get 5 off. Write tests for `Total` that find a mistake in it, also right at the edge",
+            "`Total` returns the price of a number of cups. A cup costs 3, and from 10 cups on, 5 goes off the total. Write a test for it. Your test has to pass for the right code, and fail for every version with a mistake, also when the discount starts at the wrong number of cups",
           lang: "go",
           tests: "mine",
           file: "price_test.go",
@@ -1573,7 +1583,7 @@ func TestTotal(t *testing.T) {
           expected: "",
           copies: [
             {
-              say: "10 cups get nothing off yet",
+              say: "With 10 cups there's no discount yet",
               bad: true,
               files: [
                 {
@@ -1583,7 +1593,7 @@ func TestTotal(t *testing.T) {
               ],
             },
             {
-              say: "9 cups get 5 off already",
+              say: "With 9 cups 5 goes off already",
               bad: true,
               files: [
                 {
@@ -1600,7 +1610,7 @@ func TestTotal(t *testing.T) {
               ],
             },
             {
-              say: "Nobody ever gets anything off",
+              say: "There's never a discount",
               bad: true,
               files: [
                 {
@@ -1610,7 +1620,7 @@ func TestTotal(t *testing.T) {
               ],
             },
             {
-              say: "It's written another way",
+              say: "The code is right, but written in another way",
               files: [
                 {
                   name: "price.go",
@@ -1622,29 +1632,29 @@ func TestTotal(t *testing.T) {
             },
           ],
           hints: [
-            "Work out what a few numbers of cups should cost, by hand",
-            "Mistakes sit at the edge. Which two numbers of cups are right next to it?",
-            "In func TestTotal(t *testing.T), check 1 cup and the two right next to the edge. When got isn't what you worked out, call t.Errorf with both",
+            "First work out by hand what a few numbers of cups should cost",
+            "A discount often starts one cup too early or too late. Which two numbers of cups show that?",
+            "Write func TestTotal(t *testing.T). Check the price of 1 cup, and of the last number without a discount and the first number with one. When a price isn't what you worked out, call t.Errorf",
           ],
         },
         {
           kind: "quiz",
-          title: "Error or Fatal",
+          title: "The difference between Errorf and Fatalf",
           question:
-            "t.Errorf and t.Fatalf both make a test fail. What's the difference?",
+            "`t.Errorf` and `t.Fatalf` both make a test fail. What's the difference?",
           options: [
             "Errorf only warns, and the test still passes",
-            "Errorf goes on with the rest of the test, and Fatalf stops it there",
-            "Fatalf stops all the other tests too",
+            "Errorf goes on with the rest of this test, and Fatalf ends this test right there",
+            "Fatalf also stops all the other tests",
           ],
           answer: 1,
-          why: "Use Errorf when the next check still means something, so you see everything that's wrong at once. Use Fatalf when going on makes no sense, like after an error where you wanted a value. It only works in the test itself, not in a goroutine you start there",
+          why: "After `Errorf` the test goes on, so you see everything that's wrong in one run. Use `Fatalf` when the rest makes no sense anymore, for example when you get an error and have no result to check. `Fatalf` only works in the goroutine of the test itself, and not in one that you started in it",
         },
         {
           kind: "write",
-          title: "Nobody pays",
+          title: "Test a function that can fail",
           prompt:
-            "`Split` says what each person pays, rounded up. With fewer than 1 person it gives an error, and otherwise none. Write tests that find a mistake in any of that",
+            "`Split` divides a `total` over a number of `people`, and returns what each person pays and an error. The amount is rounded up, so 10 for 3 people is 4 each. With fewer than 1 person it returns an error, and otherwise the error is `nil`. Write tests that pass for the right code, and fail for every version that breaks one of these rules",
           lang: "go",
           tests: "mine",
           file: "bill_test.go",
@@ -1684,7 +1694,7 @@ func TestSplitNobody(t *testing.T) {
           expected: "",
           copies: [
             {
-              say: "10 split by 3 is 3, so the shop gets 1 too little",
+              say: "10 for 3 people is 3 each, so the shop gets 1 too little",
               bad: true,
               files: [
                 {
@@ -1694,7 +1704,7 @@ func TestSplitNobody(t *testing.T) {
               ],
             },
             {
-              say: "30 split by 3 is 11, so everyone pays too much",
+              say: "30 for 3 people is 11 each, so everyone pays too much",
               bad: true,
               files: [
                 {
@@ -1707,7 +1717,7 @@ func TestSplitNobody(t *testing.T) {
               ],
             },
             {
-              say: "With 0 people it says 0 and no error",
+              say: "With 0 people it returns 0 and no error",
               bad: true,
               files: [
                 {
@@ -1720,7 +1730,7 @@ func TestSplitNobody(t *testing.T) {
               ],
             },
             {
-              say: "Someone who's alone can't pay",
+              say: "With 1 person it returns an error",
               bad: true,
               files: [
                 {
@@ -1730,7 +1740,7 @@ func TestSplitNobody(t *testing.T) {
               ],
             },
             {
-              say: "It's written another way",
+              say: "The code is right, but written in another way",
               files: [
                 {
                   name: "bill.go",
@@ -1742,22 +1752,22 @@ func TestSplitNobody(t *testing.T) {
             },
           ],
           hints: [
-            "There are three promises in that text. Each one needs an example that would break it",
-            "Rounding up only shows when it doesn't come out even. And with nobody there, the error is what you check, not the number",
-            "Check 30 by 3 (10), 10 by 3 (4) and 7 by 1 (7), each without an error. Then check that 0 people do give one: if err == nil, call t.Errorf",
+            "There are three rules in the text: rounding up, an error with fewer than 1 person, and no error otherwise. Find an example for each one",
+            "You only see the rounding when the total can't be shared evenly. With 0 people, check the error and not the amount. And what should happen with exactly 1 person?",
+            "Check 30 for 3 people (10), 10 for 3 people (4) and 7 for 1 person (7), and that the error is nil each time. Then call Split with 0 people, and call t.Errorf when err is nil",
           ],
         },
       ],
     },
     {
       slug: "handlers",
-      title: "Answer the web",
-      summary: "Write a small HTTP handler, and try it",
+      title: "Answer requests with a handler",
+      summary: "Write small HTTP handlers, and try them without a real server",
       blocks: [
         {
           kind: "read",
-          title: "A request in, an answer out",
-          body: "A web server needs nothing but Go's own library. A handler is a function that gets two things: `w`, to write the answer to, and `r`, what the visitor asked. A mux picks the handler by method and path, and `r.PathValue` gives what's in the `{ }`. `httptest` tries it without a network: it makes up a request and catches the answer.",
+          title: "A handler answers a request",
+          body: 'For a web server you only need Go\'s own library. A handler is a function that answers a request. It gets two values: `r` is the request, and you write the answer to `w`. `fmt.Fprintf` works like `Printf`, but it writes to the first value you give it, so here to `w`.\n\nA mux chooses the handler for each request, by its method and path. `"GET /hello/{name}"` fits the path `/hello/ana`, and then `r.PathValue("name")` is ana.\n\nTo try a handler, you don\'t need a real server. The package `httptest` can make a request and keep the answer, here in `rec`. The last line prints 200, the status that means OK, and the text `Hi ana`.',
           code: {
             lang: "go",
             src: `func hello(w http.ResponseWriter, r *http.Request) {
@@ -1779,9 +1789,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "On the menu or not",
+          title: "Answer with a price from the menu",
           prompt:
-            "Write the handler `price`. The path ends in the name of an item. Answer with its price from `menu`. When it isn't there, use `http.Error` with `not on the menu` and `http.StatusNotFound`",
+            'Write the handler `price`. The name of an item is in the path, at `{item}`. Answer with its price from `menu`. When the item isn\'t in `menu`, answer with `http.Error(w, "not on the menu", http.StatusNotFound)`. An item that costs 0 is on the menu',
           lang: "go",
           fold: top("fmt", "net/http", "net/http/httptest", "strings"),
           before: `${top("fmt", "net/http", "net/http/httptest", "strings")}
@@ -1808,15 +1818,15 @@ func price(w http.ResponseWriter, r *http.Request) {
 }`,
           expected: "200 3\n404 not on the menu\n200 0",
           hints: [
-            "What's in the { } of the path tells you what to look up",
-            "Water costs 0 and is on the menu. And after http.Error the function has to end, or it writes on",
-            'p, ok := menu[r.PathValue("item")]. When !ok: http.Error(w, "not on the menu", http.StatusNotFound) and return. After it, fmt.Fprint(w, p)',
+            "Get the name of the item from the path first. The reading step did the same with a name",
+            "Water costs 0, so the price alone doesn't tell you if an item is on the menu. After http.Error the function goes on, unless you end it. How do you do that?",
+            'Write p, ok := menu[r.PathValue("item")]. When ok is false, call http.Error and return. Below that, write fmt.Fprint(w, p)',
           ],
         },
         {
           kind: "quiz",
-          title: "The code comes too late",
-          question: "Which status does the visitor get?",
+          title: "Set the status after the text",
+          question: "Which status does the visitor of this handler get?",
           code: {
             lang: "go",
             src: `func save(w http.ResponseWriter, r *http.Request) {
@@ -1825,17 +1835,17 @@ func price(w http.ResponseWriter, r *http.Request) {
 }`,
           },
           options: [
-            "201, it's in the code",
+            "201, because that's in the code",
             "Both, first 200 and then 201",
             "200",
           ],
           answer: 2,
-          why: "The status is the first thing in an answer. With the first bit of text it goes out as 200, and after that it can't change anymore. So first headers, then the status, then the text",
+          why: "In an HTTP answer, the status comes before the text. When a handler writes text and hasn't set a status yet, Go sends 200. After that, the status is on its way to the visitor and `WriteHeader` can't change it anymore. So the order is: headers first, then the status, then the text",
         },
         {
           kind: "read",
-          title: "Everyone at the same time",
-          body: "Requests come in at the same time, each in a goroutine of its own. So what they share needs a lock. `r.Context()` is the horn of this one visitor: it sounds when they leave, so pass it on to slow work. A type with a method `ServeHTTP` is a handler too, and it can keep things between two visits.",
+          title: "Requests run at the same time",
+          body: "A Go server handles every request in its own goroutine, so many of them run at the same time. When handlers change the same variable, you need a lock.\n\nEvery request has its own context, `r.Context()`. It ends when the visitor leaves. Pass it on to slow work, like `measure` in the code, so that work can stop too.\n\nA handler can also be a type of your own, with a method `ServeHTTP`. Its fields then stay there between requests. In the code, `Tide` keeps the name of a place. Nobody changes that name, so it needs no lock. When measuring fails, the handler answers with `StatusBadGateway`. That's status 502: the server didn't get a good answer from somewhere else.",
           code: {
             lang: "go",
             src: `type Tide struct {
@@ -1856,9 +1866,9 @@ func (t *Tide) ServeHTTP(w http.ResponseWriter, r *http.Request) {
         },
         {
           kind: "write",
-          title: "Two visitors at once",
+          title: "Count visitors without losing one",
           prompt:
-            "Write the method `ServeHTTP` for `Visits`, so it can be a handler itself. It counts one more, and answers `visitor` and the number. `look()` has to come between reading and writing `n`, and many requests come at once. The lock is there already, `mu`",
+            "Write the method `ServeHTTP` for `Visits`, so a pointer to `Visits` is a handler. For every request, it adds 1 to `n` and answers with the new number, like `visitor 3`. Call `look()` after you read `n` and before you write it. Many requests come at the same time, and every visitor has to get a different number. There's a lock for that, `mu`",
           lang: "go",
           fold: top(
             "fmt",
@@ -1926,7 +1936,7 @@ func (v *Visits) ServeHTTP(w http.ResponseWriter, r *http.Request) {
             '["visitor 1" "visitor 2" "visitor 3" "visitor 4" "visitor 5"]',
           cases: [
             {
-              when: "look() sees if someone holds the lock",
+              when: "look checks if someone has the lock",
               before: `${top("fmt", "net/http", "net/http/httptest", "strings", "sync", "time")}
 
 type Visits struct {
@@ -1961,31 +1971,31 @@ func main() {
           ],
           needs: {
             match: /^(?![\s\S]*\n\s*\w+\.mu\.Unlock\(\)[\s\S]*\.n\b)/,
-            say: "It works here, but you read n after giving the lock back. On a server somebody else may have changed it by then. Keep the number in a variable of your own",
+            say: "It works here, but you read n after you gave the lock back. On a server, another request can have changed it by then. Keep the new number in a variable of your own, and answer with that",
           },
           hints: [
-            "It's the till again, with a visitor instead of an amount",
-            "Take the lock before you read n, and give it back after you wrote it. Keep the new number in a variable of your own, so you don't read v.n without the lock",
-            'func (v *Visits) ServeHTTP(w http.ResponseWriter, r *http.Request). Lock, n := v.n + 1, look(), v.n = n, Unlock, and fmt.Fprintf(w, "visitor %d", n)',
+            "It's the same problem as with the till: read, wait, write. Only the answer to the visitor is new",
+            "Take the lock before you read n, and give it back after you wrote it. Keep the new number in a variable, so you don't have to read v.n again without the lock",
+            'The first line is func (v *Visits) ServeHTTP(w http.ResponseWriter, r *http.Request). Lock, then n := v.n + 1, look(), v.n = n, and unlock. At the end, call fmt.Fprintf(w, "visitor %d", n)',
           ],
         },
       ],
     },
     {
       slug: "json",
-      title: "Speak JSON",
-      summary: "Send JSON, and check what comes in",
+      title: "Send and read JSON",
+      summary: "Answer with JSON, and check the JSON that comes in",
       blocks: [
         {
           kind: "read",
-          title: "Out in JSON",
-          body: "Apps talk to a server in JSON, and `encoding/json` turns a struct into it. It only sees names with a capital, because the others are private to your package. The tag behind a place says what it's called in JSON. Set the headers first: with the first bit of text they're on their way, and it's too late.",
+          title: "Turn a struct into JSON",
+          body: "Apps and servers often send data as JSON, a text format that looks like a JavaScript object. The package `encoding/json` can turn a struct into JSON. It only sees fields that start with a capital letter, because the others are private to your package. The tag behind a field says what it's called in the JSON, so `Name` becomes `name`.\n\n`json.NewEncoder(w).Encode(...)` writes the JSON right into the answer. Set the headers before that. As soon as the first text is written, the headers are sent, and it's too late to change them.\n\nIn the code, `code` starts with a small letter, so 4711 isn't in the answer.",
           code: {
             lang: "go",
             src: `type Boat struct {
 	Name string \`json:"name"\`
 	Fuel int    \`json:"fuel"\`
-	code int    // stays in here
+	code int    // isn't in the JSON
 }
 
 func boat(w http.ResponseWriter, r *http.Request) {
@@ -2001,7 +2011,7 @@ func boat(w http.ResponseWriter, r *http.Request) {
         },
         {
           kind: "quiz",
-          title: "What the app gets",
+          title: "A struct without tags",
           question: "What does this print?",
           code: {
             lang: "go",
@@ -2024,13 +2034,13 @@ func main() {
             "An error, because there are no tags",
           ],
           answer: 1,
-          why: "pages has a small letter, so the package json can't see it. It leaves it out without a word. Without a tag, Title keeps its own name",
+          why: "`pages` starts with a small letter, so the package `json` can't see it and leaves it out. You get no error or warning for that. A tag isn't needed: without one, the field keeps its own name in the JSON, so `Title` stays `Title`",
         },
         {
           kind: "write",
-          title: "An answer in JSON",
+          title: "Answer with a list of books",
           prompt:
-            "Write the handler `list`. It answers with all `books` as JSON. Set the header `Content-Type` to `application/json` first",
+            "Write the handler `list`. It answers with all `books` as JSON. The header `Content-Type` of the answer has to be `application/json`",
           lang: "go",
           fold: top(
             "encoding/json",
@@ -2080,15 +2090,15 @@ func main() {
             },
           ],
           hints: [
-            "It's the reading step with a list instead of one boat. The order matters",
-            "The headers are behind w.Header(), which is a kind of map with a Set. They have to be there before the first text goes out",
-            'w.Header().Set("Content-Type", "application/json"), and then json.NewEncoder(w).Encode(books). When that gives an error, log it',
+            "The reading step answered with one struct. A slice of structs works in the same way",
+            "You can set a header with w.Header().Set. Should that come before you write the JSON, or after?",
+            'Write w.Header().Set("Content-Type", "application/json"). After that, call json.NewEncoder(w).Encode(books), and log the error when there is one',
           ],
         },
         {
           kind: "read",
-          title: "And back in",
-          body: "What a visitor sends is in `r.Body`. `Decode(&ask)` puts it in your struct, with a `&` because it has to change yours. You get an error when it doesn't start with JSON, or when a text stands where a number should be. But a place that's missing just stays zero, so look at that yourself. For a bad question, the answer is a 400.",
+          title: "Read JSON from a request",
+          body: "What a visitor sends is in `r.Body`. `Decode(&ask)` reads the JSON there and puts the values in your struct. It needs the `&`, because it has to change your struct and not a copy. In the code, the type of `ask` is a struct that's written right there, without a name.\n\n`Decode` returns an error when the body doesn't start with JSON, or when a field has the wrong type, like a text instead of a number. A field that's missing gives no error. It just keeps its zero value, so you have to check that yourself.\n\nFor a request that isn't right, answer with `http.StatusBadRequest`, which is status 400. Then `return`, or the function goes on.",
           code: {
             lang: "go",
             src: `func refuel(w http.ResponseWriter, r *http.Request) {
@@ -2109,9 +2119,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "A new book",
+          title: "Add a book that a visitor sends",
           prompt:
-            "Write the handler `add`. It reads a `Book` from the body, puts it in `books`, and answers with the status `http.StatusCreated`. When it isn't JSON, or the title is empty, it answers with `http.StatusBadRequest` and adds nothing. `mu` guards `books`",
+            "Write the handler `add`. It reads a `Book` as JSON from the request and adds it to `books`. Then it answers with the status `http.StatusCreated`. When the body isn't right, or the title is missing or empty, it answers with `http.StatusBadRequest` and adds nothing. Many requests can come at the same time, and `mu` is the lock for `books`",
           lang: "go",
           fold: top(
             "encoding/json",
@@ -2163,7 +2173,7 @@ func add(w http.ResponseWriter, r *http.Request) {
           expected: "201 1\n400 1\n400 1",
           cases: [
             {
-              when: "the pages are a text",
+              when: "the pages are a text, or they're missing",
               after: `
 func main() {
 	for _, body := range []string{
@@ -2185,12 +2195,12 @@ func main() {
             // it back on the way out of the function is fine.
             match:
               /\.Lock\(\)(?:(?!(?<!defer\s+\w+)\.Unlock\(\)(?![^{}]*\breturn\b))[\s\S])*\bappend\(\s*books\b/,
-            say: "It works, but two visitors can add a book at the same moment, and then one gets lost. Take the lock before you touch books, and give it back after that",
+            say: "It works, but two visitors can add a book at the same moment, and then one book gets lost. Take the lock before you use books, and give it back after that",
           },
           hints: [
-            "Three ways to end: it isn't JSON, there's no title, or all is well. After the first two the function has to stop",
-            "Decode into a var b Book, with &b. Only then can you look at b.Title. Where does the lock go, around everything or only around books?",
-            "After both checks: mu.Lock(), books = append(books, b), mu.Unlock(), and w.WriteHeader(http.StatusCreated)",
+            "This can end in three ways: the JSON can't be read, there's no title, or the book is added. In the first two, the function has to stop there",
+            "Make var b Book, and decode into &b. After that you can check b.Title. You only need the lock while you use books",
+            "After both checks, call mu.Lock(), write books = append(books, b), and call mu.Unlock(). Then call w.WriteHeader(http.StatusCreated)",
           ],
         },
       ],
@@ -2198,19 +2208,20 @@ func main() {
     {
       slug: "checkpoint-advanced",
       title: "The price watcher",
-      summary: "Ask every shop at once, and never wait too long",
+      summary:
+        "Ask many shops at once, and answer in time, also when some don't reply",
       checkpoint: true,
       blocks: [
         {
           kind: "read",
-          title: "Before the ferry leaves",
-          body: "Travelers want to know which shop is cheapest before the ferry leaves. So your program asks all shops at the same time. Some are slow, one never answers, and one closed last year. The answer still has to be there in a few seconds, with what's known by then. Then it goes on the web, for everyone in the waiting room.",
+          title: "The cheapest shop before the ferry leaves",
+          body: "People in the waiting room of a ferry want to know which shop has the lowest price. Now they have to call the shops one by one, and that takes too long. Some shops are slow, one never answers, and one closed last year.\n\nYou write a program that asks all shops at the same time. It has to answer within a few seconds, with the prices it has by then.\n\nFirst you ask one shop, and give up in time. Then you ask all of them. After that you put it on the web, so everyone in the waiting room can use it. At the end you look at the code of another team, whose server runs out of memory.",
         },
         {
           kind: "write",
-          title: "One shop, three seconds",
+          title: "Ask one shop, for 3 seconds at most",
           prompt:
-            "Write `ask`. It gets a `ctx` and the name of a shop, and gives back the price from `fetch`. It waits 3 seconds at most, or shorter when `ctx` is done. An error gets the name of the shop and a colon in front, and `errors.Is` still has to find the first one",
+            "`fetch` asks a shop for its price, and stops when its context ends. Write the function `ask`. It takes a `ctx` and the name of a shop, and returns the price and an error. It waits 3 seconds at most, and stops earlier when `ctx` ends. When there's an error, return 0 and an error that starts with the name of the shop and a colon, like `castle: no such shop`. `errors.Is` still has to find the first error",
           lang: "go",
           fold: WATCH,
           before: `${WATCH}\n\n${FETCH}`,
@@ -2229,7 +2240,7 @@ func main() {
             "25 <nil>\nisland: context deadline exceeded true\n0 castle: no such shop\n5s",
           cases: [
             {
-              when: "the traveler walks away",
+              when: "the context was canceled before the start",
               after: `
 func main() {
 	ctx, cancel := context.WithCancel(context.Background())
@@ -2242,7 +2253,7 @@ func main() {
               expected: "north: context canceled true\n0s",
             },
             {
-              when: "someone looks if the clock was given back",
+              when: "the new context has to be canceled at the end",
               before: `${WATCH}
 
 var seen context.Context
@@ -2261,19 +2272,19 @@ func main() {
           ],
           needs: {
             match: /^(?![\s\S]*,\s*_\s*:?=\s*context\.With)/,
-            say: "It works, but its clock keeps running after the answer is there. Take cancel as the second result, and write defer cancel() behind it",
+            say: "It works, but the timer of your context keeps running after the answer is there. WithTimeout returns a second value, cancel. Write defer cancel() right below it",
           },
           hints: [
-            "fetch listens to a context already. It needs one that ends after 3 seconds",
-            "Make it from the ctx you got, and don't forget to let go of it. Which sign in fmt.Errorf keeps the first error inside?",
-            'ctx, cancel := context.WithTimeout(ctx, 3*time.Second), defer cancel(), and price, err := fetch(ctx, shop). When err != nil, return 0, fmt.Errorf("%s: %w", shop, err)',
+            "fetch stops when its context ends. So give it a context that ends after 3 seconds",
+            "Make the new context from the ctx you got, and cancel it at the end. For the error, which placeholder in fmt.Errorf keeps the first error inside?",
+            'Write ctx, cancel := context.WithTimeout(ctx, 3*time.Second) and defer cancel(). Then price, err := fetch(ctx, shop). When err isn\'t nil, return 0, fmt.Errorf("%s: %w", shop, err)',
           ],
         },
         {
           kind: "write",
-          title: "All of them at once",
+          title: "Ask all shops at the same time",
           prompt:
-            "Write `askAll`. It asks all shops at the same time with `ask`, and gives back a map from the shop to its price. A shop that gives an error is left out",
+            "Write the function `askAll`. It takes a `ctx` and a list of shops, and asks all of them at the same time with `ask`. It returns a map with the name of each shop as the key and its price as the value. A shop that gives an error isn't in the map. Without shops, the map is empty",
           lang: "go",
           fold: `${WATCH_ALL}\n\n${FETCH}\n\n${ASK}`,
           before: `${WATCH_ALL}\n\n${FETCH}\n\n${ASK}`,
@@ -2299,7 +2310,7 @@ func main() {
               expected: "0\nmap[harbor:28 north:30]\n1s",
             },
             {
-              when: "the travelers are gone already",
+              when: "the context was canceled before the start",
               after: `
 func main() {
 	ctx, cancel := context.WithCancel(context.Background())
@@ -2315,19 +2326,19 @@ func main() {
             // A lock that every goroutine makes for itself keeps nobody out.
             match:
               /^(?![\s\S]*\.Lock\(\)\s*\w+\.Unlock\(\))(?![\s\S]*func\(\)\s*\{\s*(?:var\s+\w+\s+sync\.Mutex|\w+\s*:=\s*sync\.Mutex))[\s\S]*(?:\.Lock\(\)|<-|make\(\[\])/,
-            say: "The answer is right here, because goroutines take turns in this browser. On a server, many that write in one map without the same lock can stop the program with: concurrent map writes. Share one lock, or send the prices over a channel",
+            say: "The answer is right, but only because goroutines take turns in this browser. On a server, goroutines that write to one map without the same lock can stop the program with: concurrent map writes. Use one lock for all of them, or send the prices over a channel",
           },
           hints: [
-            "Every shop gets a goroutine, and you wait for all of them. What do they share?",
-            "Two goroutines in one map is a race, also with different names. Lock it, or let each one send its answer over a channel",
-            "For each shop: wg.Go(func() { ... }) with price, err := ask(ctx, shop). When err != nil, return. Then mu.Lock(), defer mu.Unlock(), prices[shop] = price. After the loop wg.Wait()",
+            "Start one goroutine for each shop, and wait until all of them are done. Which variable do they all use?",
+            "Goroutines that write to the same map are a race, even when the names are different. Use a lock around the map, or let each goroutine send its answer over a channel",
+            "For each shop, call wg.Go with a function that calls ask(ctx, shop). When err isn't nil, return. Otherwise take the lock mu, store the price in prices[shop], and give the lock back. After the loop, call wg.Wait() and return the map",
           ],
         },
         {
           kind: "write",
-          title: "On the web",
+          title: "Put the cheapest shop on the web",
           prompt:
-            "Write the handler `cheapest`. The shops are in the query: `r.URL.Query()[\"shop\"]` is a list. Answer with the name of the cheapest shop and its price, like `south 25`. When there's no price at all, answer `no prices` with `http.StatusBadGateway`. When the visitor leaves, the asking has to stop. A real one also limits how many shops one request may name, but that's left out here",
+            'Write the handler `cheapest`. The shops to ask are in the query of the request, and `r.URL.Query()["shop"]` gives them as a list. Answer with the name of the cheapest shop and its price, like `south 25`. When no shop gave a price, answer with the text `no prices` and the status `http.StatusBadGateway`. When the visitor leaves, the asking has to stop. A real server would also limit the number of shops in one request, but you can leave that out here',
           lang: "go",
           fold: `${top(
             "context",
@@ -2382,7 +2393,7 @@ func cheapest(w http.ResponseWriter, r *http.Request) {
           expected: "200 south 25 2s\n502 no prices 0s\n502 no prices 500ms",
           cases: [
             {
-              when: "one shop never answers, or nobody is asked",
+              when: "one shop never answers, or the list is empty",
               after: `
 func try(ctx context.Context, query string) {
 	start := time.Now()
@@ -2399,16 +2410,16 @@ func main() {
             },
           ],
           hints: [
-            "Three parts: get the prices, find the lowest, and write the answer",
-            "The request brings its own horn: r.Context(). And start without a best shop, so an empty map is easy to tell",
-            'Walk askAll(r.Context(), r.URL.Query()["shop"]) and remember the lowest. Nothing found: http.Error(w, "no prices", http.StatusBadGateway) and return. Otherwise fmt.Fprintf(w, "%s %d", best, lowest)',
+            "The handler does three things: it gets the prices, finds the lowest one, and writes the answer",
+            "Which context ends when the visitor leaves? The request has it. And if you start without a cheapest shop, you can see at the end if there was any price",
+            'Loop over askAll(r.Context(), r.URL.Query()["shop"]), and keep the name and price of the cheapest shop. When there\'s no name, call http.Error(w, "no prices", http.StatusBadGateway) and return. Otherwise, call fmt.Fprintf(w, "%s %d", best, lowest)',
           ],
         },
         {
           kind: "essay",
-          title: "The server that fills up",
+          title: "A server that runs out of memory",
           question:
-            "Another team wrote this for the same job. It works, but after a week their server is out of memory, always after days when shops were slow. What goes wrong, and how would you repair it?",
+            "Another team wrote this function for the same job. It gives the right prices, but after about a week their server runs out of memory. It's always after days when the shops were slow. Explain what goes wrong, and how you'd fix it.",
           code: {
             lang: "go",
             src: `func price(shop string) (int, error) {
@@ -2430,7 +2441,7 @@ func main() {
             "Pass a context to the fetch, so the work itself stops instead of going on for nobody",
           ],
           sample:
-            "When a shop takes longer than 3 seconds, price returns, and nobody will ever take from ch. The goroutine finishes its fetch, holds out the answer and waits forever. That's one leaked goroutine for every slow shop, and in a week that fills the memory. With make(chan int, 1) it can put its answer down and go home. Better still is to give slowFetch a ctx with a timeout, so the request itself is broken off and we don't need the extra goroutine.",
+            "When a shop needs more than 3 seconds, price returns, and after that nobody receives from ch anymore. The goroutine still finishes its fetch, and then it waits forever to send the answer. So every slow shop leaves one goroutine behind, with its memory, and in a week that's a lot of them. With make(chan int, 1) the goroutine can put its answer in the buffer and end. It's even better to give slowFetch a ctx with a timeout. Then the request itself stops, and we don't need the extra goroutine.",
         },
       ],
     },

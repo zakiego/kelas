@@ -68,6 +68,7 @@ Glossary, the same in every path:
 | plank, barrier (of the bridge) | papan, palang |
 | stand-in, mock | pengganti, mock |
 | cardboard | karton |
+| lock (a mutex, in Go) | lock |
 | to swap (the clock) | menukar |
 | load (from a server) | muat, memuat |
 | address (of a page) | alamat |

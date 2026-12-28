@@ -77,23 +77,24 @@ const TWO = `	b := &Bank{}
 
 export const goIntermediate = defineLevel({
   id: "intermediate",
-  goal: "model real data in Go, and say clearly what went wrong when it doesn't fit",
+  goal: "model real data with your own types in Go, and return errors that say what went wrong",
   needs: "Go Basic",
   lessons: [
     {
       slug: "slices",
-      title: "A window on a row",
-      summary: "See when two slices share the same values",
+      title: "Slices that share values",
+      summary:
+        "Take part of a slice, and know when two slices show the same values",
       blocks: [
         {
           kind: "read",
-          title: "Two frames, one row",
-          body: "Picture crates in a row on the quay. A slice doesn't hold the crates. It's a frame you look through: where it starts, and how many it shows. `crates[1:3]` puts a second frame in front of the same row. So paint a crate you see in one, and the other shows the new color. `slices.Clone` gives you crates of your own.",
+          title: "A slice shows a part of an array",
+          body: 'The values of a slice are stored in an array, a row of places in memory. The slice itself only knows where in that array it starts, and how many values it shows.\n\n`crates[1:3]` makes a new slice that starts at position 1 and stops before position 3. The values aren\'t copied. Both slices show the same array, so when you change a value in one, the other shows it too. `crates[:2]` starts at the beginning, and `crates[2:]` goes on to the end.\n\n`slices.Clone` copies the values into a new array. After that, the two no longer share anything.\n\nIn the drawing, the row of crates is the array, and each frame is a slice. Painting a crate is what `two[0] = "gold"` does in the code.',
           figure: "frames",
           code: {
             lang: "go",
             src: `crates := []string{"red", "blue", "green", "gray"}
-two := crates[1:3]         // from slot 1, up to slot 3, without it
+two := crates[1:3]         // from position 1, stops before 3
 fmt.Println(two, len(two)) // [blue green] 2
 
 two[0] = "gold"
@@ -107,9 +108,9 @@ fmt.Println(crates[:2], crates[2:]) // [red gold] [green gray]`,
         },
         {
           kind: "write",
-          title: "First two, then the rest",
+          title: "Split a queue in two",
           prompt:
-            "Two people can go in. Make `now` with the first two of `queue`, and `later` with everyone behind them",
+            "The first two people in `queue` can go in. Make the slice `now` with those two, and the slice `later` with everyone after them. The queue has at least two people",
           lang: "go",
           fold: FMT,
           before: `${FMT}
@@ -121,7 +122,7 @@ func main() {
           expected: "[Ana Budi] [Citra Dodi]",
           cases: [
             {
-              when: "there are only two people",
+              when: "there are only two people in the queue",
               before: `${FMT}
 
 func main() {
@@ -130,14 +131,14 @@ func main() {
             },
           ],
           hints: [
-            "You don't need a loop. Both are a frame on the same row",
-            "One starts at the beginning and ends before slot 2. Where does the other one start?",
-            "Leave out the number on the side where it goes all the way: queue[:2] and queue[2:]",
+            "You don't need a loop. Both new slices are a part of queue",
+            "One part starts at the beginning and stops before position 2. At which position does the other part start?",
+            "Write queue[:2] for the first part and queue[2:] for the second. When you leave out a number, it goes all the way to that end",
           ],
         },
         {
           kind: "quiz",
-          title: "A discount inside a function",
+          title: "Change a slice inside a function",
           question: "What does this print?",
           code: {
             lang: "go",
@@ -157,13 +158,13 @@ func main() {
             "It doesn't build, because free gives nothing back",
           ],
           answer: 1,
-          why: "The function did get a copy, but only of the frame. Both frames look at the same row, so its first value is 0 for everyone",
+          why: "The function does get a copy, but only of the slice itself: where it starts and how long it is. The copy shows the same array, so `prices[0] = 0` changes the value for both. A number on its own would have been copied",
         },
         {
           kind: "write",
-          title: "The cheapest ones",
+          title: "Return the lowest prices",
           prompt:
-            "Write `cheapest`. It gives back the `n` lowest prices, the lowest first. `slices.Sort(list)` puts a list in order, right where it is, and the list of whoever calls `cheapest` has to stay as it was",
+            "Write the function `cheapest`. It takes a list of `prices` and a number `n`, and returns the `n` lowest prices, the lowest first. The list has at least `n` prices. `slices.Sort(list)` sorts a list, but it changes that list itself. The caller's list has to stay as it was",
           lang: "go",
           fold: SLICES,
           before: SLICES,
@@ -182,7 +183,7 @@ func cheapest(prices []int, n int) []int {
           expected: "[10 20]\n[30 10 20]",
           cases: [
             {
-              when: "someone wants just one",
+              when: "only the lowest price is asked for",
               after: `
 func main() {
 	prices := []int{7, 9, 3, 5}
@@ -193,16 +194,16 @@ func main() {
             },
           ],
           hints: [
-            "Sorting through your frame also sorts what the caller sees",
-            "So get a row of your own first. Which function does that? After sorting, you only need the first n",
-            "own := slices.Clone(prices), then slices.Sort(own), then return own[:n]",
+            "Your function and the caller show the same array. So if you sort that one, the caller's list is sorted too",
+            "Make a copy with its own array first. Which function from the reading step does that? After sorting the copy, you need its first n values",
+            "Write own := slices.Clone(prices), then slices.Sort(own), and then return own[:n]",
           ],
         },
         {
           kind: "trace",
-          title: "Double the prices",
+          title: "Which loop changes the slice",
           prompt:
-            "Two loops try to double every price. Fill in the values and find out which one changes `prices`",
+            "Two loops try to double every price. Run them line by line and fill in the values, to see which loop changes `prices`",
           code: {
             lang: "go",
             src: `prices := []int{5, 8}
@@ -220,24 +221,24 @@ fmt.Println(prices)`,
               line: 3,
               round: 1,
               value: "p",
-              why: "`p` is a copy of the first price, 5. This line doubles the copy",
+              why: "In every round, `p` gets a copy of a price. In the first round that was 5, and this line doubled the copy",
             },
             {
               line: 3,
               round: 2,
               value: "prices[1]",
-              why: "`p` is a copy again, now of the second price. Doubling `p` leaves the slice as it was",
+              why: "`p` is a copy again, this time of the second price. The line gave `p` a new value, and the slice stayed as it was",
             },
             {
               line: 6,
               round: 1,
               value: "prices[0]",
-              why: "`prices[i]` is the place in the slice itself, not a copy. `i` is 0 here, and the first loop never changed this price",
+              why: "`prices[i]` is the place in the slice itself, and not a copy. Here `i` is 0. The first loop never changed this price, so this is the first time it's doubled",
             },
             {
               line: 8,
               value: "prints",
-              why: "Only the second loop changed the slice, so every price was doubled once",
+              why: "Only the second loop wrote to the slice, so every price was doubled once",
             },
           ],
         },
@@ -245,31 +246,32 @@ fmt.Println(prices)`,
     },
     {
       slug: "append",
-      title: "When the quay is full",
-      summary: "Know what append gives back, and keep it",
+      title: "Add to a slice with append",
+      summary:
+        "Know what append returns, and when it changes someone else's slice",
       blocks: [
         {
           kind: "read",
-          title: "Room behind it, or not",
-          body: "`append` adds at the end and gives you a new frame. Is there room behind your crates? Then the new one is put right there. Is the quay full? Then Go builds a longer one and copies everything over. Your old frame still looks at the old quay. `cap(list)` says how much fits before that. Always keep what comes back.",
+          title: "append may need a bigger array",
+          body: "`append(list, 4)` returns a slice with 4 added at the end. What it does depends on the room in the array. How many values fit is called the capacity, and `cap(list)` tells you.\n\nIs there room after the last value? Then `append` writes the new one there, in the same array. If the array is full, Go makes a longer one and copies everything into it. The old slice still shows the old array, so `more[0] = 99` doesn't change `list`.\n\nIn both cases, keep what comes back: `list = append(list, 4)`. You can also start from an empty slice, like `var empty []int`.\n\nIn the drawing, the quay is the array, and the frame is the slice.",
           figure: "new-quay",
           code: {
             lang: "go",
-            src: `list := []int{1, 2, 3}  // full
-more := append(list, 4) // so this one is on a new quay
+            src: `list := []int{1, 2, 3}  // the array is full
+more := append(list, 4) // so this one gets a new array
 more[0] = 99
 fmt.Println(list, more) // [1 2 3] [99 2 3 4]
 
-var empty []int // no crates and no quay yet, and that's fine
+var empty []int // empty, without an array
 empty = append(empty, 7, 8)
 fmt.Println(empty, len(empty)) // [7 8] 2`,
           },
         },
         {
           kind: "write",
-          title: "Only the grown-ups",
+          title: "Keep only the adults",
           prompt:
-            "Write `adults`. It gets a list of ages and gives back a new list with the ones that are 18 or more, in the same order. The list of whoever calls it stays as it was",
+            "Write the function `adults`. It takes a list of ages and returns a new list with only those that are 18 or more, in the same order. The caller's list has to stay as it was",
           lang: "go",
           fold: FMT,
           before: FMT,
@@ -292,7 +294,7 @@ func adults(ages []int) []int {
           expected: "[30 18]\n[12 30 18 4]",
           cases: [
             {
-              when: "it's a children's party",
+              when: "nobody is 18, or the list is empty",
               after: `
 func main() {
 	fmt.Println(adults([]int{6, 7, 6}), len(adults(nil)))
@@ -301,9 +303,9 @@ func main() {
             },
           ],
           hints: [
-            "Start with nothing, and add the ones that may come in",
-            "var out []int is a good start. And append doesn't change out by itself, so where does its answer go?",
-            "Walk ages with range. If age >= 18, out = append(out, age). Return out after the loop",
+            "Start with an empty list, and add an age to it when it's 18 or more",
+            "var out []int gives you an empty list. append returns the longer list and doesn't change out by itself, so what do you do with the result?",
+            "Loop over ages with range. When age >= 18, write out = append(out, age). After the loop, return out",
           ],
         },
         {
@@ -330,19 +332,20 @@ long[0] = 8`,
             {
               line: 4,
               value: "first[0]",
-              why: "`first` and `row` look at the same places in memory. A change through one shows in the other",
+              why: "`first` and `row` show the same array. A change through one shows in the other",
             },
             {
               line: 6,
               value: "row[0]",
-              why: "`row` was full when line 5 ran, so `append` copied everything to a new place for `long`. This line only changes that copy",
+              why: "`row` was full when line 5 ran, so `append` copied everything to a new array for `long`. This line only changes that copy",
             },
           ],
         },
         {
           kind: "write",
-          title: "Add without a trace",
-          prompt: "Put `extra` at the end of `first`, and leave `row` as it is",
+          title: "Append without changing the other slice",
+          prompt:
+            "`first` is a part of `row`. Add `extra` at the end of `first`, but `row` has to stay as it is",
           lang: "go",
           fold: SLICES,
           before: `${SLICES}
@@ -356,7 +359,7 @@ func main() {
           expected: "[1 2 99] [1 2 3 4]",
           cases: [
             {
-              when: "first is just one of them",
+              when: "first has only one value",
               before: `${SLICES}
 
 func main() {
@@ -367,16 +370,16 @@ func main() {
             },
           ],
           hints: [
-            "The room behind first belongs to row. So first has to move out before anything is added",
-            "The lesson before this one has a function that gives a slice values of its own",
-            "Clone first, append extra to that, and store it in first again, all in one line",
+            "The place right after first belongs to row too. So first needs an array of its own before you add something",
+            "In the lesson about slices that share values, one function copied the values into a new array",
+            "Append extra to slices.Clone(first), and store the result in first again",
           ],
         },
         {
           kind: "write",
-          title: "One name off the list",
+          title: "Remove one name from a list",
           prompt:
-            "Write `without`. It gives back the list without slot `at`, and the list of whoever calls it stays as it was. `append(a, b...)` adds everything that's in `b`",
+            "Write the function `without`. It takes a list of names and a position `at`, and returns the list without the name at that position. The caller's list has to stay as it was. `append(a, b...)` adds all values of `b` to `a`",
           lang: "go",
           fold: SLICES,
           before: SLICES,
@@ -394,7 +397,7 @@ func without(list []string, at int) []string {
           expected: "[Ana Citra]\n[Ana Budi Citra]",
           cases: [
             {
-              when: "it's the first or the last one",
+              when: "the first or the last name is removed",
               after: `
 func main() {
 	guests := []string{"Ana", "Budi", "Citra"}
@@ -413,22 +416,22 @@ func main() {
             },
           ],
           hints: [
-            "What's left is everything in front of the slot, and everything behind it",
-            "list[:at] and list[at+1:] are those two. But append to the first one, and you write over the caller's list",
-            "Clone list[:at], and return append(that, list[at+1:]...) with the three dots at the end",
+            "The result has two parts: the names before the position, and the names after it",
+            "Those parts are list[:at] and list[at+1:]. But if you append to list[:at], you write into the caller's array. What do you have to do first?",
+            "Put slices.Clone(list[:at]) in out. Then return append(out, list[at+1:]...), with the three dots at the end",
           ],
         },
       ],
     },
     {
       slug: "maps",
-      title: "Look it up by name",
-      summary: "Count and find things with a map",
+      title: "Maps",
+      summary: "Store values under a key, and count things with them",
       blocks: [
         {
           kind: "read",
-          title: "A zero is not a no",
-          body: "A map finds a value by its key. Ask for a key that isn't there, and you get the zero of that type, not an error. So take two results: the second one says if the key was there. A map has no order: walk it twice, and it can be another one. And `b := a` gives the same map a second name.",
+          title: "A map stores values under a key",
+          body: 'A map stores each value under a key. In `map[string]int`, the keys are texts and the values are whole numbers. `make` makes an empty map, and `delete` removes a key. In JavaScript you\'d use an object or a `Map`.\n\nWhen you ask for a key that isn\'t there, you get no error. You get the zero value of the type, so 0 for an `int`. In the code, `milk` is also 0, because it\'s sold out. To see the difference, take two results: `left, ok := stock["milk"]`. `ok` is true when the key is there.\n\nMissing keys being 0 is handy too: `counts["a"]++` works right away.\n\nA map has no fixed order. And after `b := a`, both names stand for the same map, so nothing is copied.',
           code: {
             lang: "go",
             src: `stock := map[string]int{"tea": 4, "milk": 0}
@@ -442,14 +445,15 @@ fmt.Println(len(stock)) // 2
 
 counts := make(map[string]int) // an empty one
 counts["a"]++                  // from 0 to 1
-var none map[string]int        // not made yet, so only good for reading
+var none map[string]int        // not made yet, so you can only read it
 fmt.Println(none["a"])         // 0`,
           },
         },
         {
           kind: "write",
-          title: "Count the votes",
-          prompt: "Make the map `counts`, with how many votes every drink got",
+          title: "Count the votes for each drink",
+          prompt:
+            "Every item in `votes` is one vote for a drink. Make the map `counts`, with the name of each drink as the key and its number of votes as the value",
           lang: "go",
           fold: FMT,
           before: `${FMT}
@@ -474,16 +478,16 @@ func main() {
             },
           ],
           hints: [
-            "Every vote makes one number go up, and the drink says which one",
-            "A drink you haven't seen gives 0, so you don't have to check if it's there. But the map itself has to be made first",
-            "counts := make(map[string]int), then walk votes with range and write counts[v]++",
+            "Go through the votes one by one. Each vote adds 1 to the number of one drink",
+            "A drink that isn't in the map yet counts as 0, so you don't have to check for that. But the map has to exist before you can write in it",
+            "Make the map with counts := make(map[string]int). Then loop over votes with range, and write counts[v]++",
           ],
         },
         {
           kind: "write",
-          title: "Water is free",
+          title: "Free, or not on the menu",
           prompt:
-            "Print the price of `item`, or `not on the menu`. Water is on the menu, and costs 0",
+            "`menu` has the price of every drink. Print the price of `item`, or `not on the menu` when it isn't there. Water is on the menu and costs 0",
           lang: "go",
           fold: FMT,
           before: `${FMT}
@@ -520,16 +524,16 @@ func main() {
             },
           ],
           hints: [
-            "Cola and water both give 0, so the price alone can't tell you which is which",
-            "Take two results from the map. The second one is a yes or no",
-            "price, ok := menu[item]. When !ok, print not on the menu, otherwise print price",
+            "For cola and for water, menu[item] is 0. So the price alone doesn't tell you if the drink is on the menu",
+            "You can take two results from a map. What does the second one tell you?",
+            "Write price, ok := menu[item]. When ok is false, print not on the menu. Otherwise, print price",
           ],
         },
         {
           kind: "quiz",
-          title: "Ten times the same loop",
+          title: "The order of a map",
           question:
-            "You run this program ten times. In which order do the names come?",
+            "You run this program ten times. In which order does it print the names?",
           code: {
             lang: "go",
             src: `ages := map[string]int{"Citra": 28, "Ana": 31, "Budi": 25}
@@ -543,13 +547,13 @@ for name := range ages {
             "Always Ana, Budi, Citra",
           ],
           answer: 1,
-          why: "Go starts at a random place on purpose, so nobody builds on an order that isn't promised. Printing the whole map at once does sort the keys, and that fools people",
+          why: "A loop over a map starts at a random place. Go does that on purpose, so nobody writes code that needs a certain order. Don't be fooled by `fmt.Println(ages)`: when you print the whole map at once, Go does sort the keys",
         },
         {
           kind: "write",
-          title: "An order you can count on",
+          title: "Print a map sorted by name",
           prompt:
-            "Print every name with the age, sorted by name. `slices.Sorted(maps.Keys(m))` gives the keys of a map as a sorted list",
+            "Print every name in `ages` with its age, one per line, sorted by name. `slices.Sorted(maps.Keys(m))` returns the keys of a map `m` as a sorted list",
           lang: "go",
           fold: top("fmt", "maps", "slices"),
           before: `${top("fmt", "maps", "slices")}
@@ -563,7 +567,7 @@ func main() {
           expected: "Ana 31\nBudi 25\nCitra 28",
           cases: [
             {
-              when: "there are other people",
+              when: "there are four other people",
               before: `${top("fmt", "maps", "slices")}
 
 func main() {
@@ -572,15 +576,15 @@ func main() {
             },
           ],
           hints: [
-            "Walk something that does have an order, and look up the rest on the way",
-            "The sorted keys are a list, so range gives a position and a name. Which one do you need?",
-            "for _, name := range slices.Sorted(maps.Keys(ages)), and print name and ages[name] in it",
+            "The map has no order, but a sorted list of its keys does. So loop over that list",
+            "The list has only the names. How do you get the age for a name from the map?",
+            "Loop with for _, name := range slices.Sorted(maps.Keys(ages)), and print name and ages[name]",
           ],
         },
         {
           kind: "quiz",
-          title: "Nobody made it",
-          question: "What happens?",
+          title: "A map made with only var",
+          question: "What happens when you run this code?",
           code: {
             lang: "go",
             src: `var seen map[string]bool
@@ -594,19 +598,19 @@ fmt.Println(seen["ana"])`,
             "false, and then the program stops",
           ],
           answer: 2,
-          why: "This map is nil: it was never made. Reading from it gives zeros, but there's nowhere to write, so the program stops. Go calls that a panic. A nil slice is different, because append builds a new quay when it needs one",
+          why: "`var seen map[string]bool` doesn't make a map yet, so `seen` is nil. Reading from a nil map gives the zero value, here false. Writing to it stops the program, and Go calls that a panic. Make the map with `make` first. A nil slice is different, because `append` makes an array when it needs one",
         },
       ],
     },
     {
       slug: "letters",
-      title: "Letters and bytes",
+      title: "Letters, bytes and runes",
       summary: "Count and cut text without breaking a letter",
       blocks: [
         {
           kind: "read",
-          title: "An é takes two",
-          body: "A string in Go is a row of bytes, and `len` counts those. An `a` is one byte, an `é` two, and an emoji three or more. `range` gives runes, each with the place of its first byte. A rune is a whole letter, though some emoji and accents need several. To pick or cut letters, make a `[]rune` first, and go back with `string`.",
+          title: "One letter can take several bytes",
+          body: 'Go stores a string as bytes. A byte is a number from 0 to 255. An `a` fits in one byte, but an `é` needs two, and an emoji three or more. `len` counts bytes, so `len("café")` is 5.\n\nOne whole character is called a rune. With `range` on a string, each round gives you a rune and the position of its first byte. In `né!`, the `é` starts at position 1 and takes two bytes, so the `!` is at 3. `string(r)` turns a rune into text.\n\nWhen you want to count, pick or cut letters, turn the string into a `[]rune` first. Then every position is one rune, so `letters[3]` is the `é`. Careful: some emoji, and some letters with an accent, are made of several runes.',
           code: {
             lang: "go",
             src: `word := "café"
@@ -622,21 +626,21 @@ fmt.Println(string(letters[3])) // é`,
         },
         {
           kind: "quiz",
-          title: "The first three",
+          title: "Cut a name after 3",
           question: "What does this print?",
           code: {
             lang: "go",
             src: 'name := "Zoë"\nfmt.Println(name[:3])',
           },
-          options: ["All of Zoë", "Zo and a broken letter", "Zo"],
+          options: ["Zoë, the whole name", "Zo and a broken letter", "Zo"],
           answer: 1,
-          why: "name[:3] cuts after three bytes, and the ë is byte 3 and 4 together. Half a letter shows up as a question mark or an empty box",
+          why: "`name[:3]` cuts after 3 bytes. Z and o take one byte each, and ë takes two, so the cut goes through the middle of the ë. Half a letter isn't a valid character, and it shows up as a question mark or an empty box",
         },
         {
           kind: "write",
-          title: "The letter on the badge",
+          title: "The first letter of a name",
           prompt:
-            "Write `initial`. It gives back the first letter of a name, also when that's an `É`. For an empty name it gives back an empty text",
+            "Write the function `initial`. It takes a name and returns its first letter as a text, also when that letter takes more than one byte, like `É`. For an empty name it returns an empty text",
           lang: "go",
           fold: FMT,
           before: FMT,
@@ -663,16 +667,16 @@ func main() {
             },
           ],
           hints: [
-            "name[0] is one byte, and an É has two. So ask for a letter, not for a byte",
-            "[]rune(name) is a list of letters. What if it's empty?",
-            'letters := []rune(name). When len(letters) == 0, return "". Otherwise return string(letters[0])',
+            "name[0] gives you one byte, but É takes two. So you need the first rune",
+            "[]rune(name) gives you a list with the letters. With an empty name that list is empty too, and then there's no first one to take",
+            'Write letters := []rune(name). When len(letters) is 0, return "". Otherwise, return string(letters[0])',
           ],
         },
         {
           kind: "write",
-          title: "A title that's too long",
+          title: "Shorten a long title",
           prompt:
-            "Write `shorten`. A title with more than `most` letters is cut after `most`, and gets `...` behind it. Others stay as they are",
+            "Write the function `shorten`. It takes a `title` and a number `most`. When the title has more than `most` letters, it returns the first `most` letters with `...` after them. Otherwise it returns the title as it is. Letters like è and û count as one",
           lang: "go",
           fold: FMT,
           before: FMT,
@@ -692,7 +696,7 @@ func shorten(title string, most int) string {
           expected: "crème...\ntea",
           cases: [
             {
-              when: "the title fits exactly",
+              when: "the title has exactly the most letters allowed",
               after: `
 func main() {
 	fmt.Println(shorten("déjà", 4), shorten("déjà", 3))
@@ -701,22 +705,22 @@ func main() {
             },
           ],
           hints: [
-            "Counting and cutting both have to happen in letters",
-            "Once it's a []rune, len counts letters and [:most] cuts between two of them",
-            'letters := []rune(title). If len(letters) <= most, return title. Otherwise return string(letters[:most]) + "..."',
+            "len(title) counts bytes, and title[:most] cuts between bytes. You need both of them to work with letters",
+            "Turn the title into a []rune first. Then len counts letters, and [:most] takes whole letters",
+            'Write letters := []rune(title). When len(letters) <= most, return title. Otherwise, return string(letters[:most]) + "..."',
           ],
         },
       ],
     },
     {
       slug: "structs",
-      title: "Things that belong together",
-      summary: "Model a book with a struct",
+      title: "Structs",
+      summary: "Make a type with fields, for data that belongs together",
       blocks: [
         {
           kind: "read",
-          title: "A crate with labeled places",
-          body: "A title, a number of pages, and whether you've read it belong together. A `struct` is a crate with a labeled place for each. What you leave out gets its zero. A struct is a value, like a number: `b := a` packs a second crate. Only a slice or a map in it is still shared by both.",
+          title: "A struct keeps fields together",
+          body: 'A struct is a value with several fields, like an object in JavaScript. In Go you describe it first: `type Book struct` makes a new type, and each field has a name and a type.\n\n`Book{Title: "Dune", Pages: 412}` makes a book. A field you leave out gets its zero value, so `Read` is `false`. With a dot you read or change a field, like `dune.Pages = 420`. In `Printf`, `%+v` prints a struct with the names of its fields.\n\nA struct is copied like a number. After `b := a`, `b` has its own fields. But when a field is a slice or a map, both copies share what\'s in it.\n\nIn the last lines, `[]Book` is a list of books. You may leave out the field names there.',
           code: {
             lang: "go",
             src: `type Book struct {
@@ -731,7 +735,7 @@ func main() {
 	fmt.Println(dune.Title, dune.Read) // Dune false
 	fmt.Printf("%+v\\n", dune)          // {Title:Dune Pages:420 Read:false}
 
-	// Without labels it goes in the order of the type.
+	// Without names, the values go in the order of the fields.
 	shelf := []Book{dune, {"Emma", 474, true}}
 	fmt.Println(shelf[1].Title) // Emma
 }`,
@@ -739,9 +743,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "A song",
+          title: "Make a type for songs",
           prompt:
-            "Write the type `Song`, with the three places that `main` uses. The seconds are a whole number",
+            "Write the type `Song`. It needs the three fields that `main` uses, each with the type that fits. `Seconds` is a whole number",
           lang: "go",
           fold: FMT,
           before: FMT,
@@ -755,7 +759,7 @@ func main() {
           expected: "Halo by Ana 205",
           cases: [
             {
-              when: "nobody knows the artist",
+              when: "only the title is filled in",
               after: `
 func main() {
 	s := Song{Title: "Rain"}
@@ -765,14 +769,14 @@ func main() {
             },
           ],
           hints: [
-            "main tells you the names of the places. You decide what type each one is",
-            "It starts with type, the name and the word struct. Every place gets a line of its own, without commas",
-            "type Song struct { }, with Title string, Artist string and Seconds int on three lines inside it",
+            "The names of the fields are in main. For each one, look at what's filled in to choose its type",
+            "The first line has the word type, the name, the word struct and a {. Each field gets its own line, without commas",
+            "Between the curly braces of type Song struct, write Title string, Artist string and Seconds int, each on its own line",
           ],
         },
         {
           kind: "quiz",
-          title: "A second name",
+          title: "Assign a struct to another variable",
           question: "What does this print?",
           code: {
             lang: "go",
@@ -787,13 +791,13 @@ func main() {
           },
           options: ["Emma", "It doesn't build", "Dune"],
           answer: 2,
-          why: "b := a copied the whole struct, so b has a title of its own. An object in JavaScript would have been the same one with two names",
+          why: "`b := a` copies the whole struct, so `b` has a title of its own. Changing it leaves `a` as it was. In JavaScript, `a` and `b` would stand for the same object, and this would print Emma",
         },
         {
           kind: "write",
-          title: "The longest song",
+          title: "Find the longest song",
           prompt:
-            "Write `longest`. It gets a list of songs and gives back the longest one. For an empty list it gives back an empty `Song`",
+            "Write the function `longest`. It takes a list of songs and returns the one with the most `Seconds`. For an empty list, it returns a `Song` with only zero values",
           lang: "go",
           fold: `${FMT}\n\n${SONG}`,
           before: `${FMT}\n\n${SONG}`,
@@ -823,7 +827,7 @@ func main() {
               expected: "{Title: Artist: Seconds:0}",
             },
             {
-              when: "the first one is the longest",
+              when: "the first song is the longest",
               after: `
 func main() {
 	fmt.Println(longest([]Song{{"Long", "Eka", 500}, {"Short", "Eka", 20}}).Title)
@@ -832,16 +836,16 @@ func main() {
             },
           ],
           hints: [
-            "Remember the best one so far, and compare every song with it",
-            "var best Song starts with 0 seconds, so any song beats it. And an empty list gives you exactly that one back",
-            "Walk songs with range. When s.Seconds > best.Seconds, best = s. Return best after the loop",
+            "Go through the songs, and keep the longest one so far in a variable",
+            "var best Song makes a song with 0 seconds, so every real song is longer. What does the function return then, when the list is empty?",
+            "Loop over songs with range. When s.Seconds > best.Seconds, put s in best. After the loop, return best",
           ],
         },
         {
           kind: "write",
-          title: "The thin ones are done",
+          title: "Change structs in a slice",
           prompt:
-            "Mark every book with fewer than 100 pages as read, in `books` itself",
+            "Set `Read` to `true` for every book in `books` with fewer than 100 pages. The last line prints `books`, so the change has to be in that slice",
           lang: "go",
           fold: FMT,
           before: `${FMT}
@@ -878,14 +882,14 @@ func main() {
             },
           ],
           hints: [
-            "With for _, b := range books, b is a copy. What happens to a mark you put on a copy?",
-            "Go through the slots instead, like with the prices that had to be doubled",
-            "for i := range books. If books[i].Pages < 100, set books[i].Read = true",
+            "In for _, b := range books, b is a copy of a book. Changing the copy doesn't change the slice",
+            "You had the same problem when you doubled the prices in a slice. There the second loop used the position",
+            "Loop with for i := range books. When books[i].Pages is under 100, set books[i].Read to true",
           ],
         },
         {
           kind: "quiz",
-          title: "A boat out of a map",
+          title: "Change a struct from a map",
           question: "What does this print?",
           code: {
             lang: "go",
@@ -900,13 +904,13 @@ func main() {
           },
           options: ["100", "5", "0"],
           answer: 1,
-          why: 'A map hands you a copy. Writing fleet["Luna"].Fuel = 100 doesn\'t build either, and Go says: cannot assign to struct field fleet["Luna"].Fuel in map. Change the copy and put it back: fleet["Luna"] = b',
+          why: '`fleet["Luna"]` gives you a copy, so `b.Fuel = 100` only changes that copy. Writing `fleet["Luna"].Fuel = 100` doesn\'t work either. The program doesn\'t build, and Go says: cannot assign to struct field fleet["Luna"].Fuel in map. So change the copy and put it back in the map: `fleet["Luna"] = b`',
         },
         {
           kind: "write",
-          title: "One less on the shelf",
+          title: "Sell an item from the stock",
           prompt:
-            "Write `sell`. It takes one off `Left` for the item with that name, in `stock` itself, and gives back `true`. When there's no such item, or none left, it changes nothing and gives back `false`",
+            "Write the function `sell`. It takes a map `stock` and the name of an item. `Left` is how many of an item there still are. When there's at least one, it lowers `Left` by 1 in the map and returns `true`. When there are none left, or the item isn't in the map, it changes nothing and returns `false`",
           lang: "go",
           fold: FMT,
           before: `${FMT}
@@ -933,7 +937,7 @@ func sell(stock map[string]Item, name string) bool {
           expected: "true false false\nmap[tea:{3 0}]",
           cases: [
             {
-              when: "there are more left",
+              when: "there are still several left",
               after: `
 func main() {
 	stock := map[string]Item{"tea": {Price: 3, Left: 9}, "milk": {Price: 2, Left: 4}}
@@ -944,22 +948,22 @@ func main() {
             },
           ],
           hints: [
-            "First see if it can be sold at all. An item that isn't there has 0 left too",
-            "What you get out of the map is a copy. So where does the changed one have to go?",
-            "item := stock[name]. When item.Left == 0, return false. Then item.Left--, stock[name] = item, and return true",
+            "First find out if you can sell the item. What does the map give you for an item that isn't there, and what's its Left?",
+            "What you take out of the map is a copy. After you change it, how does the change get into the map?",
+            "Write item := stock[name]. When item.Left is 0, return false. Then lower item.Left by 1, write stock[name] = item, and return true",
           ],
         },
       ],
     },
     {
       slug: "pointers",
-      title: "Where it lives",
-      summary: "Let a function change your struct",
+      title: "Pointers",
+      summary: "Let a function change the real value, and not a copy",
       blocks: [
         {
           kind: "read",
-          title: "Send a rope, not the boat",
-          body: "A function gets a copy of your struct, so a new name or number in it is gone afterwards. Should it change yours? Then send a rope that's tied to it. `&boat` is such a rope, a pointer, and its type is `*Boat`. With a dot you're at the real boat. A rope that's tied to nothing is `nil`, and following it stops the program.",
+          title: "A pointer leads to the real value",
+          body: "When you give a struct to a function, the function gets a copy. Its changes are gone when the function is done. To let it change your struct, give it a pointer. That's a value that says where another value is in memory.\n\n`&boat` makes a pointer to `boat`. The type of that pointer is `*Boat`. In `fill`, `b.Fuel = 100` follows the pointer and changes the real boat. A pointer that points to nothing is `nil`. Asking a nil pointer for a field stops the program with a panic.\n\nIn the drawing, `fill(boat)` first gets a copy of the boat. Then `fill(&boat)` gets a rope that's tied to the real one, and that rope is the pointer. In the code, `same` points to `boat` too.",
           figure: "rope",
           code: {
             lang: "go",
@@ -985,9 +989,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "A new name on the side",
+          title: "Rename a boat",
           prompt:
-            "Write `rename`, which gives a boat a new name. `main` has to see it",
+            "Write the function `rename`. It takes a pointer to a boat and a new name, and gives the boat that name. It returns nothing. `main` prints the boat afterwards, so the real boat has to change",
           lang: "go",
           fold: `${FMT}\n\n${BOAT}`,
           before: `${FMT}\n\n${BOAT}`,
@@ -1001,7 +1005,7 @@ func main() {
           expected: "{Luna 40}",
           cases: [
             {
-              when: "the boat comes from a list",
+              when: "the boat is in a slice",
               after: `
 func main() {
 	boats := []Boat{{"Rosa", 40}, {"Mira", 10}}
@@ -1012,16 +1016,16 @@ func main() {
             },
           ],
           hints: [
-            "Look at the call: what does & hand over?",
-            "The type of a pointer to a Boat has a star in front. With a dot you're at the real boat",
-            "func rename(b *Boat, name string), and in it b.Name = name",
+            "Look at how main calls rename. What does the & in front of boat make?",
+            "The type of a pointer to a Boat is written with a * in front of Boat. After that you use a dot, just like with the boat itself",
+            "The first line is func rename(b *Boat, name string). Inside, put name in b.Name",
           ],
         },
         {
           kind: "write",
-          title: "The boat itself, please",
+          title: "Return a pointer into a list",
           prompt:
-            "Write `find`. It gives back a pointer to the boat with that name in the list, so whoever gets it can change the real one. When there's none, it gives back `nil`",
+            "Write the function `find`. It takes a list of boats and a name, and returns a pointer to the boat with that name in the list. The caller can then change the real boat. When there's no boat with that name, it returns `nil`",
           lang: "go",
           fold: `${FMT}\n\n${BOAT}`,
           before: `${FMT}\n\n${BOAT}`,
@@ -1045,7 +1049,7 @@ func find(boats []Boat, name string) *Boat {
           expected: "[{Rosa 40} {Luna 100}] true",
           cases: [
             {
-              when: "it's the first one",
+              when: "it's the first boat, or the list is empty",
               after: `
 func main() {
 	boats := []Boat{{"Rosa", 40}, {"Luna", 10}}
@@ -1056,14 +1060,14 @@ func main() {
             },
           ],
           hints: [
-            "The rope has to be tied to the boat in the list, not to a copy of it",
-            "In for _, b := range boats, b is a copy, so &b leads to that copy. Go through the slots instead",
-            "for i := range boats. When boats[i].Name == name, return &boats[i]. After the loop, return nil",
+            "The pointer has to lead to the boat in the list. A pointer to a copy of that boat would be useless to the caller",
+            "In for _, b := range boats, b is a copy, so &b leads to the copy. With the position you can get to the boat in the list",
+            "Loop with for i := range boats. When boats[i].Name is the name, return &boats[i]. After the loop, return nil",
           ],
         },
         {
           kind: "quiz",
-          title: "The rope and the new quay",
+          title: "A pointer, and then an append",
           question: "What does this print?",
           code: {
             lang: "go",
@@ -1079,53 +1083,54 @@ func main() {
           },
           options: ["5", "100", "7"],
           answer: 0,
-          why: "The quay was full, so append built a longer one and copied the boats over. The rope is still tied to the boat at the old quay. So use a pointer into a slice right away, and ask for it again after an append",
+          why: "The array of `boats` was full, so `append` made a longer one and copied the boats into it. `first` still points to the boat in the old array, so `first.Fuel = 100` doesn't change `boats`. Don't keep a pointer into a slice when you still want to append. Get a new one after that",
         },
         {
           kind: "sort",
-          title: "Copy or rope",
-          question: "What should the function get?",
+          title: "A copy or a pointer",
+          question:
+            "Each of these is the job of a function that gets a struct. What should you give it?",
           groups: ["A copy", "A pointer"],
           items: [
             {
               text: "Print a receipt for an order",
               group: 0,
-              why: "It only reads, and the order is the same afterwards",
+              why: "The function only reads the order. Nothing about it has to change",
             },
             {
-              text: "Take one ticket out of what a counter has left",
+              text: "Take one ticket off the number a counter has left",
               group: 1,
-              why: "The next customer has to find one ticket less",
+              why: "The number has to be lower for the next customer, so the function changes the real value",
             },
             {
               text: "Say which of two dates is earlier",
               group: 0,
-              why: "Two small values go in and a yes or no comes out",
+              why: "It only reads two small values and returns an answer",
             },
             {
               text: "Fill in the settings that the rest of the program uses",
               group: 1,
-              why: "What gets filled in here is read somewhere else later",
+              why: "The rest of the program reads these settings later, so they have to be in the real struct",
             },
             {
               text: "Work out the area of a room",
               group: 0,
-              why: "The room doesn't change by measuring it",
+              why: "Working out the area doesn't change anything about the room",
             },
           ],
-          hint: "Does the caller have to see a change afterwards?",
+          hint: "After the call, does the caller have to see that something changed?",
         },
       ],
     },
     {
       slug: "methods",
-      title: "What a thing can do",
-      summary: "Give a type functions of its own",
+      title: "Methods",
+      summary: "Write functions that belong to a type",
       blocks: [
         {
           kind: "read",
-          title: "In front of the name",
-          body: "A method is a function that belongs to a type. The type goes in front of the name, between `( )` of its own, with a short name for the thing itself, where JavaScript says `this`. Does the method change the thing? Then it needs the pointer. Most people then use the pointer for all methods of that type, so nobody has to wonder.",
+          title: "A method is a function of a type",
+          body: "A method is a function that belongs to a type. You write that type in front of the name, in parentheses of its own: `func (c *Counter) Click()`. You call it with a dot: `c.Click()`. Inside the method, `c` is the counter it was called on. That's called the receiver, and in JavaScript it's `this`.\n\n`Click` changes the counter, so its receiver is a pointer, `*Counter`. You don't have to write `&c` in the call, because Go does that for you.\n\n`Total` only reads, so it doesn't need a pointer. Still, when one method of a type has a pointer, most people use it for all of them. Then you never have to look up which is which.\n\nIn the code, `Click` runs twice, so `Total` returns 2.",
           code: {
             lang: "go",
             src: `type Counter struct {
@@ -1150,8 +1155,9 @@ func main() {
         },
         {
           kind: "quiz",
-          title: "One star less",
-          question: "Click lost its star. What does this print?",
+          title: "Click without the star",
+          question:
+            "In this code, the receiver of `Click` is `Counter`, without the `*`. What does it print?",
           code: {
             lang: "go",
             src: `type Counter struct{ clicks int }
@@ -1169,13 +1175,13 @@ func main() {
           },
           options: ["0", "2", "1"],
           answer: 0,
-          why: "The thing in front of the dot goes in like any other value, so Click gets a copy and counts on that. Twice",
+          why: "Without the `*`, the receiver is a copy, like any other struct you give to a function. Each `Click` adds 1 to its own copy, and that copy is gone afterwards. So `c` in `main` never changes",
         },
         {
           kind: "write",
-          title: "It can't overflow",
+          title: "Fill a tank up to its size",
           prompt:
-            "Write the method `Fill` for `Tank`. It adds an amount of liters, but there are never more in it than `size`",
+            "Write the method `Fill` for `Tank`. It takes a whole number of liters and adds them to `liters`. The tank can never hold more than `size`, so what doesn't fit is lost. `Fill` returns nothing",
           lang: "go",
           fold: FMT,
           before: `${FMT}
@@ -1198,7 +1204,7 @@ func (t *Tank) Fill(liters int) {
           expected: "30\n50",
           cases: [
             {
-              when: "it fits exactly",
+              when: "the liters fit exactly",
               after: `
 func main() {
 	t := Tank{size: 40, liters: 10}
@@ -1208,7 +1214,7 @@ func main() {
               expected: "40 40",
             },
             {
-              when: "it's a small tank",
+              when: "one fill is more than the whole tank",
               after: `
 func main() {
 	t := Tank{size: 8}
@@ -1219,16 +1225,16 @@ func main() {
             },
           ],
           hints: [
-            "The tank has to be fuller afterwards, so a copy won't do",
-            "In front of the name goes (t *Tank). Then add, and look if it's too much",
-            "func (t *Tank) Fill(liters int). Add liters to t.liters, and if that's more than t.size, set it to t.size",
+            "After Fill, the tank itself has to be fuller. So should the receiver be a copy or a pointer?",
+            "In front of the name you write (t *Tank). Then add the liters, and check if it's more than the size now",
+            "The first line is func (t *Tank) Fill(liters int). Add liters to t.liters. When that's more than t.size, set t.liters to t.size",
           ],
         },
         {
           kind: "write",
-          title: "Say how full it is",
+          title: "Choose how a tank is printed",
           prompt:
-            "`fmt.Println` looks if a value has a method `String() string`, and prints what that gives back. Here it gets a pointer to a `Tank`. Write the method, so it prints like `30 of 50 liters`",
+            "When a value has a method `String() string`, `fmt.Println` calls it and prints the text it returns. Write that method for `Tank`, so a tank is printed like `30 of 50 liters`. `main` gives `Println` a pointer to a tank",
           lang: "go",
           fold: FMT,
           before: `${FMT}
@@ -1248,7 +1254,7 @@ func (t *Tank) String() string {
           expected: "30 of 50 liters",
           cases: [
             {
-              when: "it's empty",
+              when: "the tank is empty",
               after: `
 func main() {
 	fmt.Println("Now:", &Tank{size: 8})
@@ -1257,15 +1263,15 @@ func main() {
             },
           ],
           hints: [
-            "Nobody calls your method here. fmt looks for it by name, so the name has to be exact",
-            "It gives a text back, and prints nothing itself. Which function from fmt hands you a text?",
-            'func (t *Tank) String() string, with return fmt.Sprintf("%d of %d liters", t.liters, t.size)',
+            "Your own code never calls this method. fmt looks for it by its name, so the name and the types have to be exactly right",
+            "The method returns the text and prints nothing itself. Which function from fmt returns a text with values in it?",
+            'The first line is func (t *Tank) String() string. Inside, return fmt.Sprintf("%d of %d liters", t.liters, t.size)',
           ],
         },
         {
           kind: "read",
-          title: "It has one, it isn't one",
-          body: "A struct can have another struct in it. Give it a name, like `Home Address`, and you go through that: `ana.Home.City`. Leave the name out, and Go embeds it: its places and methods work as if they're on the outside. It's not a parent, like a class can have. A ferry has a boat in it, but it isn't a `Boat`.",
+          title: "Embed one struct in another",
+          body: "A struct can have another struct as a field. When that field has a name, like `Home Address`, you go through the name: `ana.Home.City`.\n\nYou can also write only the type, without a name. That's called embedding. Then the fields and methods of the inner struct can be used on the outer one. In the code, `Ferry` embeds `Boat`. So `f.Fill()` works and is short for `f.Boat.Fill()`, and `f.Name` is short for `f.Boat.Name`.\n\nIt looks like a class in JavaScript that extends another one, but there's a difference. A `Ferry` has a `Boat` inside it, and it isn't a `Boat` itself. For Go they're two separate types.",
           code: {
             lang: "go",
             src: `type Boat struct {
@@ -1289,8 +1295,8 @@ func main() {
         },
         {
           kind: "quiz",
-          title: "The ferry goes out",
-          question: "What happens?",
+          title: "A Ferry where a Boat is asked for",
+          question: "What happens when you run this code?",
           code: {
             lang: "go",
             src: `type Boat struct{ Name string }
@@ -1306,17 +1312,17 @@ func main() {
           },
           options: [
             "It prints Rosa is out",
-            "It prints is out, without a name",
+            "It prints is out, with no name in front",
             "It doesn't build",
           ],
           answer: 2,
-          why: "A Ferry has a Boat, and launch wants a Boat. Hand over the one inside: launch(f.Boat). To let several types in, Go has something else, and that's the next lesson",
+          why: "`launch` asks for a `Boat`. A `Ferry` has a `Boat` inside it, but its own type is `Ferry`, so the program doesn't build. With a ferry `f` you can give it the boat inside: `launch(f.Boat)`. For a function that takes several types, Go has interfaces, and that's the next lesson",
         },
         {
           kind: "write",
-          title: "A member of the club",
+          title: "A member is a person with points",
           prompt:
-            "A `Member` is a person with points. Write the type, with `Person` embedded in it, so `main` can say hello right away",
+            "Write the type `Member`. It embeds `Person` and has a field `Points`, a whole number. After that, `main` can call `m.Hello()` right on the member",
           lang: "go",
           fold: FMT,
           before: `${FMT}
@@ -1334,7 +1340,7 @@ func main() {
           expected: "Hello, Ana 4",
           cases: [
             {
-              when: "someone changes their name",
+              when: "the name is changed on the member",
               after: `
 func main() {
 	m := Member{Person: Person{Name: "Ana"}}
@@ -1345,22 +1351,22 @@ func main() {
             },
           ],
           hints: [
-            "Two things go in it. One of them has a name and a type, and the other only a type",
-            "m.Hello() has to work without m.Person in between. When does Go do that?",
-            "type Member struct { }, with Person alone on a line, and Points int on the next",
+            "The struct has two parts: a person and a number. Only the number gets a field name of its own",
+            "main calls m.Hello(), without m.Person in between. How did Ferry in the reading step make that possible?",
+            "In type Member struct, write Person alone on the first line, and Points int on the second",
           ],
         },
       ],
     },
     {
       slug: "interfaces",
-      title: "Anything that fits",
-      summary: "Write one function for many types",
+      title: "Interfaces",
+      summary: "Write one function that works for many types",
       blocks: [
         {
           kind: "read",
-          title: "The ring on the quay",
-          body: "There's a ring on the quay, and any boat with a hook can tie up. Nobody asks a boat to sign up first. An interface is that ring: a short list of methods. Every type that has them fits, and it doesn't say so anywhere. `Price` only reads, so it's a method of `Tea` itself. If it was one of `*Tea`, only `&Tea{2}` would fit.",
+          title: "An interface asks for methods",
+          body: "An interface is a type that lists methods. `Priced` has one: `Price() int`. Every type with that method fits, and you don't write that down anywhere. So `total` can take a list with a `Tea` and a `Book` in it. It only uses `Price`, and both have that. The tea is 2 × 3 = 6 and the book is 12, together 18.\n\nIn the drawing, the ring is the interface, and the hook is the method `Price()`. Every boat with that hook can tie up.\n\nWatch the receiver. Here `Price` has `Tea` as its receiver, so a `Tea` fits. If it was `*Tea`, only a pointer like `&Tea{2}` would fit.",
           figure: "ring",
           code: {
             lang: "go",
@@ -1389,8 +1395,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "Cake on the bill",
-          prompt: "A slice of cake costs 4. Make a `Cake` fit on the bill too",
+          title: "Make Cake fit the interface",
+          prompt:
+            "`total` takes a list of `Priced` values. Make sure a `Cake` fits in that list too. One slice of cake costs 4, and `Slices` is the number of slices",
           lang: "go",
           fold: `${FMT}\n\n${PRICED}`,
           before: `${FMT}\n\n${PRICED}
@@ -1404,7 +1411,7 @@ func main() {
           expected: "11",
           cases: [
             {
-              when: "it's only cake",
+              when: "there's only cake",
               after: `
 func main() {
 	fmt.Println(total([]Priced{Cake{5}}))
@@ -1413,29 +1420,29 @@ func main() {
             },
           ],
           hints: [
-            "Priced asks for one thing only. What does Cake not have yet?",
-            "Nothing has to say that a Cake is Priced. The name of the method and what it gives back have to be right. It only reads, so it doesn't need a pointer",
-            "func (c Cake) Price() int, and return c.Slices * 4",
+            "Look at what the interface Priced asks for. Tea has it, and Cake doesn't have it yet",
+            "You don't have to write anywhere that Cake is Priced. It only needs a method with the right name and result. In this list there's a Cake and not a pointer, so what should the receiver be?",
+            "The first line is func (c Cake) Price() int. Inside, return c.Slices * 4",
           ],
         },
         {
           kind: "quiz",
-          title: "Who said so",
+          title: "When Go checks if a type fits",
           question:
-            "Nowhere in this code does it say that Cake is Priced. When does Go find out if it fits?",
+            "You never write anywhere that `Cake` fits `Priced`. When does Go check if it does?",
           options: [
             "While it builds, when a Cake is used as a Priced",
             "While it runs, at the first call of Price",
-            "Never, because Cake has to say it first",
+            "Never, because Cake has to say that it's Priced first",
           ],
           answer: 0,
-          why: "The compiler compares the methods at the place where you hand it over. If one is missing, the program doesn't build, and Go says which one. That's why people write a small interface where they need it, not next to the types",
+          why: "The compiler compares the methods at the place where you use a `Cake` as a `Priced`. When a method is missing, the program doesn't build, and the error says which one. So you find the mistake before anyone uses the program",
         },
         {
           kind: "write",
-          title: "Find the ring",
+          title: "Write an interface for things that speak",
           prompt:
-            "`announce` takes everything that can speak. Write the type `Speaker` for it",
+            "`announce` has to take a `Dog`, a `Robot`, and any other type that can speak. Write the interface `Speaker` that it uses. Ask for no more than `announce` needs",
           lang: "go",
           fold: FMT,
           before: `${FMT}
@@ -1457,16 +1464,16 @@ func main() {
           solution: "\ntype Speaker interface {\n\tSpeak() string\n}",
           expected: "Now: Woof\nNow: I am 7",
           hints: [
-            "What does announce do with s? It doesn't need more than that",
-            "An interface is a type with a list of methods in it: their names, what goes in and what comes out, without the code",
-            "type Speaker interface { }, with Speak() string on a line in it",
+            "Look at what announce does with s. The interface only has to list that",
+            "In an interface you write a method without func and without its code: the name, what goes in, and the type of the result. What does Speak return in Dog and Robot?",
+            "In type Speaker interface { }, write one line: Speak() string",
           ],
         },
         {
           kind: "write",
-          title: "A clock that stands still",
+          title: "A clock for testing",
           prompt:
-            "To test `greet` you'd have to wait for the evening. Write `Fixed`, a clock that always says the hour it was given",
+            "`greet` takes a `Clock` and says something else in the morning than later in the day. To test it, you don't want to wait for the right hour. Write the type `Fixed`, a clock whose `Hour` always returns the hour it was made with. `main` shows how it's made",
           lang: "go",
           fold: FMT,
           before: `${FMT}
@@ -1506,15 +1513,15 @@ func main() {
             },
           ],
           hints: [
-            "You need two things: a type, and what makes it fit",
-            "main shows which place the struct has. And greet only ever asks a clock for one thing",
-            "type Fixed struct { hour int }, and func (f Fixed) Hour() int that returns f.hour",
+            "You need two things: a type that keeps an hour, and the method that makes it fit Clock",
+            "The name of the field is in main, between the curly braces. The method you need is in the interface Clock",
+            "Write type Fixed struct with the field hour int. Then write func (f Fixed) Hour() int, which returns f.hour",
           ],
         },
         {
           kind: "read",
-          title: "What's behind it",
-          body: "An interface can hide many types, and sometimes you need to know which one it is. `x.(Tea)` asks for it. Take both results, because with only one, a wrong guess is a panic. With several types, a `switch` on `x.(type)` is easier to read: in each case, `v` has that type. `any` is an interface without methods, so everything fits in it.",
+          title: "Find out which type is inside",
+          body: "A variable with an interface type can hold values of many types. `any` is an interface without methods, so every value fits in it. Before you can calculate with such a value, you have to find out its type.\n\n`n, ok := x.(int)` asks if there's an `int` in `x`. This is a type assertion. If there isn't, `ok` is false and `n` is 0. Take both results, because with only one, the wrong type gives a panic.\n\nTo check several types, use a type switch: `switch v := x.(type)`. Each `case` names a type, and in that case `v` has that type. So for `describe(4)`, `v` is an `int`. 2.5 is a `float64`, which has no case here, so `default` runs.",
           code: {
             lang: "go",
             src: `func describe(x any) string {
@@ -1541,9 +1548,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "Sizes from a form",
+          title: "Read a size of any type",
           prompt:
-            "A form sends sizes as a number or as a text like `42`. Write `size`. It gives back the whole number for both, and `-1` for anything else",
+            'A form sends a size as a number like 40, or as a text like `"42"`. Write the function `size`. It takes a value of type `any` and returns the size as a whole number. For a text that isn\'t a number, and for any other type, it returns `-1`',
           lang: "go",
           fold: top("fmt", "strconv"),
           before: top("fmt", "strconv"),
@@ -1568,29 +1575,30 @@ func size(x any) int {
           expected: "40\n42\n-1",
           cases: [
             {
-              when: "someone types large",
+              when: "the text is large, or the size is 0 or 2.5",
               after:
                 '\nfunc main() {\n\tfmt.Println(size("large"), size(0), size("0"), size(2.5))\n}',
               expected: "-1 0 0 -1",
             },
           ],
           hints: [
-            "Ask first which type is behind x, and then you know what to do with it",
-            "In a switch v := x.(type), v is an int in one case and a string in the other. Which package makes a number of a text?",
-            "case int: return v. case string: n, err := strconv.Atoi(v), and return n when err is nil. After the switch, return -1",
+            "What you do depends on the type inside x. So find that out first",
+            "Use a type switch with v := x.(type). In case int, v is a number already. In case string, you still have to turn the text into a number, and that can fail",
+            "In case int, return v. In case string, write n, err := strconv.Atoi(v) and return n when err is nil. After the switch, return -1",
           ],
         },
       ],
     },
     {
       slug: "errors",
-      title: "Errors are values",
-      summary: "Give back an error, and deal with it",
+      title: "Return errors",
+      summary:
+        "Return an error when something fails, and check it after the call",
       blocks: [
         {
           kind: "read",
-          title: "Nothing is thrown",
-          body: "In Go nothing flies through the air. A function that can fail gives back an `error` as its last result, an ordinary value you can look at. `nil` means all went well. So after the call you check it, and often you hand it on to whoever called you. It's more typing than `try`, but you can see every place where something can go wrong.",
+          title: "An error is a value you return",
+          body: "In JavaScript, a function throws an error and `catch` gets it somewhere else. In Go, an error is a normal value. A function that can fail returns an `error` as its last result, and that's `nil` when all went well. `errors.New` makes an error with the text you give it.\n\nRight after the call, you check if `err` isn't `nil`. Then you deal with it there, or you return it to the function that called yours. That's more lines than `try` and `catch`, but you can see every place where something can fail.\n\nIn the code, 80 is more than the balance of 50. So `withdraw` returns the balance unchanged, together with an error. `main` prints that error and stops.",
           code: {
             lang: "go",
             src: `func withdraw(balance, amount int) (int, error) {
@@ -1612,9 +1620,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "An age that makes sense",
+          title: "Turn a text into an age",
           prompt:
-            "Write `parseAge`. It turns a text into an age. When that isn't a number, it gives back 0 and the error from `strconv.Atoi`. When it's below 0, it gives back 0 and an error that says `below zero`",
+            "Write the function `parseAge`. It takes a text and returns the age as a whole number, and an error. When all is well, the error is `nil`. When the text isn't a number, return 0 and the error that `strconv.Atoi` gives. When the number is below 0, return 0 and a new error with the text `below zero`",
           lang: "go",
           fold: top("errors", "fmt", "strconv"),
           before: top("errors", "fmt", "strconv"),
@@ -1640,7 +1648,7 @@ func parseAge(text string) (int, error) {
             '41 <nil>\n0 below zero\n0 strconv.Atoi: parsing "4o": invalid syntax',
           cases: [
             {
-              when: "a baby is 0",
+              when: "a baby of 0 years old",
               after: `
 func main() {
 	age, err := parseAge("0")
@@ -1649,7 +1657,7 @@ func main() {
               expected: "0 <nil>",
             },
             {
-              when: "the number is far too long",
+              when: "the number is too big for an int",
               after: `
 func main() {
 	age, err := parseAge("99999999999999999999")
@@ -1660,14 +1668,14 @@ func main() {
             },
           ],
           hints: [
-            "Two things can go wrong, and one of them already comes with an error",
-            "Hand on the first error as it is. The second one you make yourself, with errors.New. And what goes in the place of the error when all is well?",
-            'age, err := strconv.Atoi(text). If err != nil, return 0, err. If age < 0, return 0, errors.New("below zero"). At the end, return age, nil',
+            "Two things can go wrong here: the text isn't a number, or the number is below 0. Check them one after the other",
+            "For the first one you already have an error, so return that. For the second one you make it with errors.New. What's the second value when nothing went wrong?",
+            'Write age, err := strconv.Atoi(text). When err isn\'t nil, return 0, err. When age < 0, return 0, errors.New("below zero"). At the end, return age, nil',
           ],
         },
         {
           kind: "quiz",
-          title: "Nobody looked",
+          title: "An error that isn't checked",
           question: "What does this print?",
           code: {
             lang: "go",
@@ -1681,18 +1689,18 @@ func main() {
 }`,
           },
           options: [
-            "disk is full, and then it stops",
-            "Nothing, it doesn't build",
+            "disk is full, and then the program stops",
+            "Nothing, because it doesn't build",
             "Saved",
           ],
           answer: 2,
-          why: "An error is only a value, and nobody picked this one up. So the program goes on and says something that isn't true. A tool like errcheck finds calls like this",
+          why: "`save` returns an error, but `main` doesn't look at it. An error doesn't stop the program by itself, so the next line runs and prints Saved, although nothing was saved. Go also lets you build this. A tool like errcheck finds calls where the error is ignored",
         },
         {
           kind: "write",
-          title: "Stop at the first bad one",
+          title: "Add up prices until one is wrong",
           prompt:
-            "Write `sum`. It adds up prices that come in as text. At the first one that isn't a number, it stops and gives back 0 and that error",
+            "Write the function `sum`. It takes a list of prices as texts, and returns their total as a whole number, and an error. When all prices are numbers, the error is `nil`. At the first price that isn't a number, it stops and returns 0 and the error from `strconv.Atoi`",
           lang: "go",
           fold: top("fmt", "strconv"),
           before: top("fmt", "strconv"),
@@ -1716,12 +1724,12 @@ func sum(prices []string) (int, error) {
           expected: '17 <nil>\n0 strconv.Atoi: parsing "free": invalid syntax',
           cases: [
             {
-              when: "there's nothing to add",
+              when: "the list is empty",
               after: "\nfunc main() {\n\tfmt.Println(sum(nil))\n}",
               expected: "0 <nil>",
             },
             {
-              when: "the first price is far too long",
+              when: "the first price is too big for an int",
               after:
                 '\nfunc main() {\n\tfmt.Println(sum([]string{"99999999999999999999", "5"}))\n}',
               expected:
@@ -1729,50 +1737,50 @@ func sum(prices []string) (int, error) {
             },
           ],
           hints: [
-            "It's the loop you know, with a check in the middle",
-            "A return inside a loop ends the whole function, and here that's just what you want",
-            "In the loop: price, err := strconv.Atoi(text), and if err != nil, return 0, err. After the loop, return total, nil",
+            "Go through the prices like in any sum, but turn each text into a number first. That can fail, so check it in every round",
+            "A return inside the loop ends the whole function, so the prices after it are skipped. What do you return there?",
+            "In the loop, write price, err := strconv.Atoi(text). When err isn't nil, return 0, err. Otherwise, add price to total. After the loop, return total, nil",
           ],
         },
         {
           kind: "sort",
-          title: "Trouble or a bug",
+          title: "An error or a panic",
           question:
-            "Go has panic too. It's for mistakes in the code, and it stops the program unless something catches it. What is each of these?",
-          groups: ["Give an error", "A bug, panic"],
+            "Besides errors, Go has `panic`. It stops the program, unless something catches it, and it's meant for mistakes in the code itself. Which of the two fits here?",
+          groups: ["Return an error", "Use panic"],
           items: [
             {
               text: "The wifi drops while the menu is loading",
               group: 0,
-              why: "This happens to good programs every day, and the caller can try again",
+              why: "Wifi can always drop, even when the code is fine. The caller can try again",
             },
             {
-              text: "The code asks for slot 5 of a list with 3 in it",
+              text: "The code asks for position 5 of a list with 3 values",
               group: 1,
-              why: "Somebody counted wrong while writing it, and going on would only hide that",
+              why: "Whoever wrote this counted wrong. If the program goes on, nobody notices the mistake",
             },
             {
               text: "A customer types a birthday where the price goes",
               group: 0,
-              why: "People do that, and they should get a friendly message",
+              why: "People make typing mistakes. The program should tell them, and let them try again",
             },
             {
               text: "The bank refuses a card",
               group: 0,
-              why: "Nothing is broken here. It's one of the answers a bank can give",
+              why: "Nothing in the code is broken. A refused card is one of the normal answers of a bank",
             },
             {
               text: "Code writes into a map that nobody ever made",
               group: 1,
-              why: "No customer can cause this or solve it, only whoever wrote the code",
+              why: "No customer can cause this or fix it. Whoever wrote the code forgot to make the map",
             },
           ],
-          hint: "Can this also happen to a program without a single mistake in it?",
+          hint: "Can this also happen when there isn't a single mistake in the code?",
         },
         {
           kind: "read",
-          title: "Saved for the end",
-          body: "`defer` keeps a call for the end of the function, whichever way it ends: at a `return`, after an error, even with a panic. So you write the closing right behind the opening, and nobody forgets it. What you put between its `( )` is worked out right away. When there are several, the last one goes first.",
+          title: "Run something at the end with defer",
+          body: 'Some things have to be closed again, like a file. `defer` in front of a call saves that call until the function ends. It runs at every `return`, after the last line, and even after a panic. So you write the closing right below the opening, and it can\'t be forgotten.\n\nIn the code, `visit("cellar")` prints `too dark` and returns early. `close cellar` is still printed after that, because of the `defer`.\n\nThe values between the parentheses are worked out on the line with `defer`, and not at the end. When a function has more than one `defer`, the last one runs first. That way things close in the opposite order of how they were opened.',
           code: {
             lang: "go",
             src: `func visit(room string) {
@@ -1794,9 +1802,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "Close the door behind you",
+          title: "Always close the room again",
           prompt:
-            "Write `visit`. It opens a room with `open`, and gives back what `search` gives back. When `open` fails, it gives back that error and there's nothing to close. Otherwise the room has to be closed with `shut`, however the search ends",
+            "Write the function `visit`. It takes the name of a room and returns an error. First it opens the room with `open`. When that fails, it returns that error, and doesn't search or shut anything. Otherwise it returns what `search` returns, and the room is always closed with `shut`, even when `search` panics",
           lang: "go",
           fold: top("errors", "fmt"),
           before: `${top("errors", "fmt")}
@@ -1834,12 +1842,12 @@ func visit(room string) error {
           expected: "open attic\nfound a lamp\nshut attic\n<nil>\nno key",
           cases: [
             {
-              when: "it's too dark to search",
+              when: "the search returns an error",
               after: '\nfunc main() {\n\tfmt.Println(visit("cellar"))\n}',
               expected: "open cellar\nshut cellar\ntoo dark",
             },
             {
-              when: "the search panics, because the floor gives way",
+              when: "the search panics, and main catches it",
               before: `${top("errors", "fmt")}
 
 func open(room string) error {
@@ -1862,22 +1870,22 @@ func main() {
             },
           ],
           hints: [
-            "Three things in a row, and the first one decides if the others happen at all",
-            "After a return nothing runs anymore, unless you saved it for the end. When is the right moment to save it?",
-            "if err := open(room); err != nil, return err. Then defer shut(room), and return search(room)",
+            "There are three calls: open, search and shut. The first one decides if the other two happen at all",
+            "You return what search gives, and after a return no line runs anymore. So how do you save the call of shut for the end, and where do you write that?",
+            "Write if err := open(room); err != nil, and return err in it. Then write defer shut(room), and below that return search(room)",
           ],
         },
       ],
     },
     {
       slug: "wrap",
-      title: "Say where it went wrong",
-      summary: "Add to an error without losing it",
+      title: "Add context to an error",
+      summary: "Say what went wrong and where, and keep the first error inside",
       blocks: [
         {
           kind: "read",
-          title: "One more label on the parcel",
-          body: '`parsing "": invalid syntax`, says the log. Of what, and where? Every function on the way up can put words in front: `fmt.Errorf("open menu: %w", err)`. Think of a parcel that goes back: each desk adds a label. As long as every label uses `%w`, `errors.Is` still finds the first error inside. Only the desk that deals with it prints it.',
+          title: "Wrap an error to say where it happened",
+          body: "The error `parsing \"\": invalid syntax` doesn't tell you which price or which file it's about. So before you return an error, you can add what you were doing: `fmt.Errorf(\"open menu: %w\", err)`. That's called wrapping. It makes a new error with that text in front, and `%w` keeps the old error inside.\n\nBecause the old error is still inside, `errors.Is(err, ErrSoldOut)` finds it, however many times it was wrapped. With `==` that doesn't work, because the wrapped error is a new value.\n\nIn the code, `order` wraps `ErrSoldOut`, so the message is `order tea: sold out`. Print an error only in the place that deals with it in the end. Otherwise the same problem shows up in the log several times.",
           code: {
             lang: "go",
             src: `var ErrSoldOut = errors.New("sold out")
@@ -1889,16 +1897,16 @@ func order(item string) error {
 func main() {
 	err := order("tea")
 	fmt.Println(err)                        // order tea: sold out
-	fmt.Println(err == ErrSoldOut)          // false, there's a label on it
+	fmt.Println(err == ErrSoldOut)          // false, it's wrapped
 	fmt.Println(errors.Is(err, ErrSoldOut)) // true
 }`,
           },
         },
         {
           kind: "write",
-          title: "Which price was it",
+          title: "Say which price was wrong",
           prompt:
-            "Write `price`. It turns a text into a number. When that fails, it gives back 0 and an error that starts with `price of`, the item and a colon. The first error stays inside",
+            "Write the function `price`. It takes the name of an item and its price as a text, and returns the price as a whole number, and an error. When the text isn't a number, it returns 0 and an error. That error starts with the words price of, the item and a colon, like `price of tea:`, and then comes the error from `strconv.Atoi`. `errors.Is` still has to find that first error",
           lang: "go",
           fold: top("errors", "fmt", "strconv"),
           before: top("errors", "fmt", "strconv"),
@@ -1921,7 +1929,7 @@ func price(item, text string) (int, error) {
             '4 <nil>\nprice of tea: strconv.Atoi: parsing "free": invalid syntax\ntrue',
           cases: [
             {
-              when: "it's about cocoa",
+              when: "cocoa has an empty text as its price",
               after: `
 func main() {
 	_, err := price("cocoa", "")
@@ -1931,7 +1939,7 @@ func main() {
                 'price of cocoa: strconv.Atoi: parsing "": invalid syntax true',
             },
             {
-              when: "the number is far too long",
+              when: "the number is too big for an int",
               after: `
 func main() {
 	n, err := price("tea", "99999999999999999999")
@@ -1941,16 +1949,16 @@ func main() {
             },
           ],
           hints: [
-            "Only the way back with an error changes. The rest is like parseAge",
-            "One blank takes the item, and one takes the error. Which one keeps it inside, so errors.Is can find it?",
-            'When err != nil, return 0, fmt.Errorf("price of %s: %w", item, err)',
+            "It's almost the same as parseAge. Only the error you return when the text isn't a number is different",
+            "The text of the new error has two placeholders: one for the item, and one for the old error. Which one keeps the old error inside?",
+            'When err isn\'t nil, return 0 and fmt.Errorf("price of %s: %w", item, err)',
           ],
         },
         {
           kind: "write",
-          title: "Three ways to end",
+          title: "Choose a message for each error",
           prompt:
-            "`err` comes from an order. Print `Coming up` when there's none, `Try again tomorrow` when something is sold out, and `Call us` for any other error",
+            "`err` is what came back from an order. Print `Coming up` when there's no error. Print `Try again tomorrow` when it's `ErrSoldOut`, also when that was wrapped. For every other error, print `Call us`",
           lang: "go",
           fold: `${top("errors", "fmt")}
 
@@ -1973,7 +1981,7 @@ func main() {
           expected: "Try again tomorrow",
           cases: [
             {
-              when: "all went well",
+              when: "there's no error",
               before: `${top("errors", "fmt")}
 
 var ErrSoldOut = errors.New("sold out")
@@ -1983,7 +1991,7 @@ func main() {
               expected: "Coming up",
             },
             {
-              when: "the kitchen is on fire",
+              when: "it's a very different error",
               before: `${top("errors", "fmt")}
 
 var ErrSoldOut = errors.New("sold out")
@@ -1993,7 +2001,7 @@ func main() {
               expected: "Call us",
             },
             {
-              when: "another error only happens to have the same words in it",
+              when: "it's another error that happens to have the same words in it",
               before: `${top("errors", "fmt")}
 
 var ErrSoldOut = errors.New("sold out")
@@ -2004,15 +2012,15 @@ func main() {
             },
           ],
           hints: [
-            "Three endings, and only one may be printed. You know two ways to write that",
-            "There's a label on this error, so == won't find what's inside",
-            "Check err == nil first, then errors.Is(err, ErrSoldOut), and the rest is Call us",
+            "There are three messages, and only one may be printed. You can use if and else if, or a switch",
+            "The error can be wrapped, so == doesn't find the one inside. Which function does?",
+            "Check err == nil first, and then errors.Is(err, ErrSoldOut). Everything else gets Call us",
           ],
         },
         {
           kind: "read",
-          title: "An error that carries something",
-          body: "An error can be a type of your own, with facts in it. Anything with the method `Error() string` fits in `error`, because that's an interface. To get the facts out again, use `errors.AsType`, with the type you're looking for between `[ ]`. It looks under all the labels and gives two results: the error, and whether it was there.",
+          title: "Make your own type of error",
+          body: "`error` is an interface with one method: `Error() string`. So every type with that method can be an error, also a struct of your own. That's handy when the caller needs more than a text. In the code, `TooLongError` has a field `Most`, the number of letters that are allowed.\n\nTo get your error back out, use `errors.AsType`. Between the `[ ]` you write the type you're looking for. It looks through all the wrapped errors, and returns two results: the error, and whether it was found.\n\nHere the error was wrapped in `save title:`, and `AsType` still finds the `*TooLongError` inside. After that, `long.Most` gives you the 80.",
           code: {
             lang: "go",
             src: `type TooLongError struct {
@@ -2034,9 +2042,9 @@ func main() {
         },
         {
           kind: "write",
-          title: "How much is missing",
+          title: "An error that knows the amount",
           prompt:
-            "Write the type `ShortByError`, an error with one place, `Amount`. Its message is like `13 short`",
+            "Write the type `ShortByError`, an error with one field: `Amount`, the money that's missing, a whole number. Its message is the amount and the word short, like `13 short`. `pay` returns a pointer to it",
           lang: "go",
           fold: top("errors", "fmt"),
           before: top("errors", "fmt"),
@@ -2066,7 +2074,7 @@ func (e *ShortByError) Error() string {
           expected: "pay: 13 short\nStill to pay: 13",
           cases: [
             {
-              when: "only 1 is missing",
+              when: "the amount is 1, and nothing is wrapped",
               after: `
 func main() {
 	var err error = &ShortByError{Amount: 1}
@@ -2078,35 +2086,35 @@ func main() {
             },
           ],
           hints: [
-            "Two parts: the struct with its one place, and what makes it fit in error",
-            "pay hands over a pointer, with &. So the method belongs to *ShortByError, and it gives back a text",
-            'type ShortByError struct { Amount int }, and func (e *ShortByError) Error() string that returns fmt.Sprintf("%d short", e.Amount)',
+            "You need two things: a struct with the field, and the method that every error has",
+            "pay returns &ShortByError, which is a pointer, so the receiver is *ShortByError. What does the method have to be called, and what does it return?",
+            'Write type ShortByError struct with Amount int. Then write func (e *ShortByError) Error() string, which returns fmt.Sprintf("%d short", e.Amount)',
           ],
         },
         {
           kind: "essay",
-          title: "A log full of nothing",
+          title: "A log that doesn't say enough",
           question:
-            'At night the log only says `strconv.Atoi: parsing "": invalid syntax`, a hundred times. A teammate wants to fix it by printing the error in every function before handing it on. What would you do instead, and why is that better?',
+            'One night, the log of your program has the same line a hundred times: `strconv.Atoi: parsing "": invalid syntax`. Nobody can tell which price it\'s about. A teammate wants to print the error in every function before returning it. What would you do instead, and why is that better?',
           points: [
             "Put words in front of the error with fmt.Errorf and %w on the way up, so one message says what was being done and with what",
             "Only the place that finally deals with the error prints it. Printing it in every function gives the same error many times",
             "With %w the first error stays inside, so code further up can still ask with errors.Is what it was",
           ],
           sample:
-            'I\'d wrap it on the way up, like fmt.Errorf("price of %s: %w", item, err), so the message at the top tells the whole story: load menu: price of tea: strconv.Atoi: parsing "": invalid syntax. Only main or the request handler prints it, once. When everyone prints and hands it on, one problem shows up five times. And because of %w, the code at the top can still use errors.Is to see what it really was.',
+            'I\'d wrap the error in every function that returns it, like fmt.Errorf("price of %s: %w", item, err). Then one line in the log says everything: load menu: price of tea: strconv.Atoi: parsing "": invalid syntax. Only the place that deals with the error in the end prints it, for example main. If every function prints it, one problem is in the log five times. And because of %w, the first error stays inside, so the code can still check with errors.Is what it was.',
         },
       ],
     },
     {
       slug: "packages",
-      title: "What others may see",
-      summary: "Split a program into small packages",
+      title: "Split code into packages",
+      summary: "Decide what other code can use, and what stays inside",
       blocks: [
         {
           kind: "read",
-          title: "The counter and the back room",
-          body: "Every folder is a package, and a package is like a shop: a counter in front, and a back room. A name with a capital letter lies on the counter, so other packages can use it. A small letter stays in the back. That's why it's `fmt.Println`. To import your own, write your project's name from the file `go.mod`, then the folder: `example.com/cart`.",
+          title: "A capital letter makes a name public",
+          body: "A bigger Go program is split into packages, and each folder is one package. A name that starts with a capital letter is exported, so other packages can use it. A name with a small letter only works inside its own package. That's why it's `fmt.Println`, with a capital P. In JavaScript you write `export` for this.\n\nIn the code, `Total` is exported and `discount` isn't. Other code can call `cart.Total`, but with `cart.discount` it doesn't build. So you can change `discount` later without breaking other people's code.\n\nTo use your own package, import it with the name of your project, which is in the file `go.mod`, and then the folder: `example.com/cart`.",
           code: {
             lang: "go",
             src: `// cart/cart.go
@@ -2129,9 +2137,9 @@ func discount(sum int) int {
         },
         {
           kind: "write",
-          title: "At the counter",
+          title: "Use a function from another package",
           prompt:
-            "Print the total of `prices`, worked out by the package `cart`",
+            "The package `cart` can add up prices and take the discount off. Print the total of `prices` with it. The import is there already",
           lang: "go",
           files: [
             {
@@ -2168,7 +2176,7 @@ func main() {
           expected: "45",
           cases: [
             {
-              when: "there's one thing in the cart",
+              when: "there's only one price",
               before: `package main
 
 import (
@@ -2183,16 +2191,16 @@ func main() {
             },
           ],
           hints: [
-            "Look in cart.go: which of the two functions lies on the counter?",
-            "The import is there already. You use it by the last word of its path, then a dot",
-            "fmt.Println( ) with cart.Total(prices) in it",
+            "Look at the two functions in cart.go. Which one can you use from another package?",
+            "In your code you write the name of the package, a dot, and then the name of the function, like with fmt",
+            "Call cart.Total(prices), and print the result with fmt.Println",
           ],
         },
         {
           kind: "write",
-          title: "Behind the counter",
+          title: "A lock that keeps its code secret",
           prompt:
-            "`main.go` needs a lock with a secret code. Write the package `lock` for it: the type `Lock`, `New`, which makes one, and the method `Open`, which says if a code is right. Nobody outside the package may read the code",
+            "Write the package `lock`, the way `main.go` uses it. It has a type `Lock`, which keeps a secret code, a whole number. The function `New` takes a code and returns a pointer to a lock with that code. The method `Open` takes a code and returns `true` when it's the right one. Other packages must not be able to read the secret code",
           lang: "go",
           file: "lock/lock.go",
           files: [
@@ -2258,19 +2266,19 @@ func main() {
             // A field with a capital, or a method with one that hands the number out.
             match:
               /^(?![\s\S]*\bstruct\s*\{(?:[^}]*[\n;])?\s*[A-Z])(?![\s\S]*\bfunc\s*\([^)]*\)\s*[A-Z]\w*\(\s*\)\s*int\b)/,
-            say: "It works, but main can read the code too. Whatever starts with a capital is on the counter, so give the code a small letter, and no method that hands it out",
+            say: "It works, but main can read the secret code too. A name that starts with a capital letter can be used from outside. So start the field with a small letter, and don't write a method that returns the code",
           },
           hints: [
-            "Three names lie on the counter, and one stays in the back room",
-            "It's a struct with one place, and that place starts with a small letter. New fills it in, because main can't",
-            "type Lock struct { code int }. func New(code int) *Lock returns &Lock{code: code}. func (l *Lock) Open(code int) bool returns code == l.code",
+            "main uses three names, so those are exported. The secret code has to stay inside the package",
+            "Lock is a struct with one field, and that field starts with a small letter. main can't fill it in then, so which function does that?",
+            "Write type Lock struct with code int. New(code int) *Lock returns &Lock{code: code}. The method Open(code int) bool, with receiver (l *Lock), returns code == l.code",
           ],
         },
         {
           kind: "quiz",
-          title: "Reaching into the back room",
+          title: "What main can do with a Cart",
           question:
-            "The package cart has this type. main has c, one of them. What can main do?",
+            "The package `cart` has this code. In `main`, the variable `c` is a pointer to a `Cart`. What can `main` do with it?",
           code: {
             lang: "go",
             src: `type Cart struct {
@@ -2283,43 +2291,43 @@ func (c *Cart) Add(item string) {
 }`,
           },
           options: [
-            "Everything, because Cart has a capital",
-            "Use c.Owner and call c.Add, but not touch c.items",
+            "Everything, because Cart starts with a capital letter",
+            "Use c.Owner and call c.Add, but not use c.items",
             "Only call c.Add",
           ],
           answer: 1,
-          why: "The rule counts for every name on its own, also for the places of a struct and for methods. So Add is the only way for main to get something in items",
+          why: "Go looks at every name separately, also at fields and methods. `Owner` and `Add` start with a capital letter, so `main` can use them. `items` starts with a small one, so `main` can only put something in it by calling `Add`",
         },
         {
           kind: "essay",
-          title: "Capitals everywhere",
+          title: "Every name with a capital letter",
           question:
-            "A teammate starts every name in a package with a capital, just to be safe. Then nobody ever has to ask for access. What do you tell them?",
+            "A teammate starts every name in a package with a capital letter, to be safe. That way, other code can always use whatever it needs. What problems does that cause, and what would you tell them?",
           points: [
             "Once others can use a name, they will, and then you can't change or remove it without breaking their code",
             "With only a few names on the counter, it's clear how the package is meant to be used",
           ],
           sample:
-            "Everything with a capital is a promise. As soon as other code uses it, I can't rename or change it without breaking that code. When only a few names are on the counter, people see right away how to use the package, and I can still rebuild the back room. Making a small name bigger later is easy. The other way around isn't.",
+            "When a name starts with a capital letter, other code can use it, and then somebody will. After that I can't rename or change it without breaking their code. With only a few exported names, it's also clear how the package is meant to be used, and I can change everything else inside. So I'd start with small letters. Exporting a name later is easy, but taking it back isn't.",
         },
       ],
     },
     {
       slug: "checkpoint-intermediate",
       title: "The village bank",
-      summary: "Move money, or say exactly why not",
+      summary: "Write the program that moves money for a small bank",
       checkpoint: true,
       blocks: [
         {
           kind: "read",
-          title: "Money on paper",
-          body: "A small village bank keeps everything on paper, and wants a program now. Money goes from one person to another. When something isn't right, nothing may move at all, and the clerk has to know why. In the evening there's a list on the door. Write the part that does all this.",
+          title: "A bank that still works on paper",
+          body: "A small village bank writes everything down on paper. That takes a lot of time, and sometimes money is taken from one person without being added to the other. The bank wants a program for it.\n\nYou write the part that keeps the accounts. People can deposit money and send it to each other. When something isn't right, like an account that doesn't exist, no money may move, and the clerk has to see what's wrong. Every evening the bank also needs a list of all accounts. And for the village party, the program collects 10 from everyone who comes.",
         },
         {
           kind: "write",
-          title: "The first deposit",
+          title: "Deposit money into an account",
           prompt:
-            "Write the type `Bank`. It keeps a map `balances`, from a name to an amount. Its method `Deposit` gets a name and an amount, and adds that. It also has to work on a `Bank` that's just been made, with nothing in it",
+            "Write the type `Bank`. It has a field `balances`, a map with the name of a person as the key and their money as a whole number. Then write its method `Deposit`, which takes a name and an amount, and adds the amount to what that person has. It also has to work on a new `Bank` with nothing filled in",
           lang: "go",
           fold: FMT,
           before: FMT,
@@ -2335,7 +2343,7 @@ func main() {
           expected: "map[ana:70 budi:10]",
           cases: [
             {
-              when: "it isn't a pointer",
+              when: "the bank is made with var, and isn't a pointer",
               after: `
 func main() {
 	var b Bank
@@ -2346,16 +2354,16 @@ func main() {
             },
           ],
           hints: [
-            "Bank{} has a map in it that nobody made yet. What happens when you write in that one?",
-            "The method changes the bank, so it needs the pointer. And it can make the map itself, the first time",
-            "type Bank struct { balances map[string]int }. In Deposit: if b.balances == nil, make it. Then b.balances[name] += amount",
+            "In a new Bank, the map is nil, because nobody made it yet. What happens when you write to a nil map?",
+            "The method changes the bank, so its receiver is a pointer. When the map is still nil, the method can make it first",
+            "Write type Bank struct with balances map[string]int. In Deposit, when b.balances is nil, put make(map[string]int) in it. After that, add amount to b.balances[name]",
           ],
         },
         {
           kind: "write",
-          title: "From one to the other",
+          title: "Send money to someone else",
           prompt:
-            "Write the method `Transfer`. It gets who gives, who receives, and an amount above 0, and gives back an error. Someone without an account gives `ErrNoAccount`, a giver with too little gives `ErrNoMoney`. In front of it comes that person's name and a colon, like `zoe: no such account`. Nothing moves then",
+            "Write the method `Transfer`. It takes the name of the giver, the name of the receiver and an amount above 0, and returns an error, or `nil` when the money was moved. When one of the two has no account, the error is `ErrNoAccount`. When the giver has too little, it's `ErrNoMoney`. Put the name of that person in front, like `zoe: no such account`, so that `errors.Is` still finds the error. With an error, no money may move",
           lang: "go",
           fold: `${top("errors", "fmt")}\n\n${BANK}`,
           before: `${top("errors", "fmt")}\n\n${BANK}\n\n${ERRS}`,
@@ -2373,7 +2381,7 @@ ${TWO}
             "<nil>\nana: not enough money\nzoe: no such account true\nmap[ana:20 budi:40]",
           cases: [
             {
-              when: "the giver has no account, or gives everything",
+              when: "the giver has no account, or gives away everything",
               after: `
 func main() {
 ${TWO}
@@ -2399,16 +2407,16 @@ ${TWO}
             },
           ],
           hints: [
-            "Check everything first. Only when all of it is fine, touch the money",
-            "Someone with 0 on their account does have one, so take two results from the map. And %w keeps the error inside",
-            'For from and for to: _, ok := b.balances[name], and if !ok, return fmt.Errorf("%s: %w", name, ErrNoAccount). Then check the amount the same way. At the end take it off one, add it to the other, and return nil',
+            "Do all the checks first. Only change the balances when nothing can go wrong anymore",
+            "Someone with 0 in their account does have an account. So take two results from the map to check that. And which placeholder in fmt.Errorf keeps the error inside?",
+            'For both names, write _, ok := b.balances[name]. When ok is false, return fmt.Errorf("%s: %w", name, ErrNoAccount). When the giver has less than amount, do the same with ErrNoMoney. Then change both balances and return nil',
           ],
         },
         {
           kind: "write",
-          title: "The list on the door",
+          title: "List all accounts by name",
           prompt:
-            "Write the method `Report`. It gives back a list of texts like `ana: 20`, one for each person, sorted by name",
+            "Write the method `Report`. It returns a list of texts, one for every account, sorted by name. Each text has the name and the balance, like `ana: 20`. For a bank without accounts, the list is empty",
           lang: "go",
           fold: `${top("fmt", "maps", "slices")}\n\n${BANK}`,
           before: `${top("fmt", "maps", "slices")}\n\n${BANK}`,
@@ -2433,7 +2441,7 @@ func (b *Bank) Report() []string {
           expected: "ana: 20\nbudi: 40\ncitra: 7",
           cases: [
             {
-              when: "there are more people, or none",
+              when: "there are no accounts, and then six",
               after: `
 func main() {
 	b := &Bank{}
@@ -2446,7 +2454,7 @@ func main() {
               expected: "0\n[a: 1 b: 1 c: 1 d: 1 e: 1 f: 1]",
             },
             {
-              when: "one name starts like another",
+              when: "one name is the start of another",
               after: `
 func main() {
 	b := &Bank{}
@@ -2458,16 +2466,16 @@ func main() {
             },
           ],
           hints: [
-            "Walking the map itself gives another order every time",
-            "Sort the names first, and look up each amount on the way. What does append give back?",
-            'for _, name := range slices.Sorted(maps.Keys(b.balances)), and lines = append(lines, fmt.Sprintf("%s: %d", name, b.balances[name]))',
+            "A loop right over the map gives the names in a different order every time",
+            "Get the names from the map as a sorted list first. Then loop over that list, and make one text for each name",
+            'Loop with for _, name := range slices.Sorted(maps.Keys(b.balances)). In it, append fmt.Sprintf("%s: %d", name, b.balances[name]) to a list, and return that list at the end',
           ],
         },
         {
           kind: "write",
-          title: "Collect for the party",
+          title: "Collect money for the party",
           prompt:
-            "Everybody pays 10 into the account called `pot`. Write `collect`. It gets something that can move money and a list of names. At the first error it stops and gives that back, and who has paid by then has paid. Its first value is a `Mover`. Write that interface too, so a `Bank` and a `Practice` both fit",
+            "Everyone who comes to the party pays 10 into the account `pot`. Write the function `collect`. It takes a `Mover` and a list of names, and moves 10 from each person to `pot`, in the order of the list. At the first error it stops and returns that error. Whoever paid before that doesn't get the money back. When all went well, it returns `nil`. Also write the interface `Mover`, so that both a `*Bank` and a `Practice` fit in it",
           lang: "go",
           fold: `${top("errors", "fmt")}\n\n${BANK}\n\n${TRANSFER}`,
           before: `${top("errors", "fmt")}\n\n${BANK}\n\n${TRANSFER}
@@ -2504,16 +2512,16 @@ func collect(m Mover, people []string) error {
             "budi: not enough money\nmap[ana:40 budi:0 pot:20]\neka -> pot 10\ndodi -> pot 10\n<nil>",
           cases: [
             {
-              when: "nobody comes to the party",
+              when: "the list of names is empty",
               after:
                 "\nfunc main() {\n\tfmt.Println(collect(Practice{}, nil))\n}",
               expected: "<nil>",
             },
           ],
           hints: [
-            "What does collect need from its first value? Only one thing, and both types have it already",
-            "The interface has one line: the method without its code. In the loop, look at the error before you go on",
-            'type Mover interface { Transfer(from, to string, amount int) error }. In the loop: if err := m.Transfer(name, "pot", 10); err != nil, return err',
+            "Look for the method that Bank and Practice both have. That's the only thing collect needs, so it's the only thing in the interface",
+            "In the interface you write the first line of that method, without func, receiver and code. In the loop, check the error of each call before you go on",
+            'Mover has one line: Transfer(from, to string, amount int) error. In the loop, write if err := m.Transfer(name, "pot", 10); err != nil, and return err in it. After the loop, return nil',
           ],
         },
       ],

@@ -2,13 +2,18 @@
 const en = {
   frames: {
     captions: [
-      "Four crates in a row, and crates is the frame you see them through",
-      "two := crates[1:3] is a second frame, in front of the same crates",
-      "Paint the first one you see in two, and crates shows it gold as well",
-      "slices.Clone makes a second row, with a frame of its own",
-      "This paint stays in the row of mine. The row above doesn't change",
+      "The array has four values, drawn as crates. The slice crates is a frame that shows all four",
+      "two := crates[1:3] makes a second frame. It shows the crates at positions 1 and 2 of the same array",
+      'two[0] = "gold" paints the first crate in two. crates shows the same crate, so it\'s gold there as well',
+      "slices.Clone copies all values into a second array. mine is a frame around that one",
+      'mine[0] = "pink" only changes the second array. The first crate in crates is still red',
     ],
-    actions: ["Add a frame", "Paint one", "Clone the row", "Paint one of mine"],
+    actions: [
+      "Make two",
+      "Paint a crate in two",
+      "Clone crates",
+      "Paint a crate in mine",
+    ],
     alt: [
       "A quay with four crates in red, blue, green and gray. A dark frame called crates goes around all of them. A pelican stands next to it",
       "An orange frame called two goes around the second and third crate, inside the dark one",
@@ -19,13 +24,18 @@ const en = {
   },
   "new-quay": {
     captions: [
-      "Three crates on a quay with room for three. It's full",
-      "A fourth one has to be added, and there's no place for it",
-      "So a longer quay is built, and everything is copied over. list still looks at the old one",
-      "What changes on the new quay doesn't change on the old one",
-      "Now there's room left, so the next crate is just put down. Nothing has to move",
+      "The quay is the array, and it has room for three values. list shows all three, so the array is full",
+      "append has to add a 4, but there's no place left after the 3",
+      "So Go makes a longer array with six places, and copies the values into it. more shows the new array, and list still shows the old one",
+      "more[0] = 99 changes the first value in the new array. In the old one it's still 1",
+      "Now there's room after the 4, so the next append just writes the 5 there. Nothing has to be copied",
     ],
-    actions: ["Add a 4", "Build a new quay", "Change the first", "Add a 5"],
+    actions: [
+      "Add a 4",
+      "Make a longer array",
+      "Change the first value",
+      "Add a 5",
+    ],
     alt: [
       "A small quay in the sea with crates 1, 2 and 3 in a dark frame called `list`. A pelican in a boat is next to it",
       "A pelican stands on a plank at the end of the quay with crate 4 above the water",
@@ -36,13 +46,18 @@ const en = {
   },
   rope: {
     captions: [
-      "This is boat, and its tank is empty",
-      "fill(boat) gets a copy, and fills that one",
-      "The copy is gone, and the tank of the real boat is still empty",
-      "fill(&boat) gets a rope that's tied to the real one",
-      "At the end of the rope is the real boat, so now its tank is full",
+      "This is the struct boat. Its field Fuel is 0, so the tank is empty",
+      "fill(boat) gives the function a copy. It fills the tank of that copy",
+      "The function is done and the copy is gone. The tank of the real boat is still empty",
+      "fill(&boat) gives the function a pointer. The rope shows that it leads to the real boat",
+      "The function follows the pointer to the real boat, so now that tank is full",
     ],
-    actions: ["Send the boat", "Go back", "Send a rope", "Fill it"],
+    actions: [
+      "Call fill(boat)",
+      "End the function",
+      "Call fill(&boat)",
+      "Fill the tank",
+    ],
     alt: [
       "A red boat called Rosa with an empty tank, and a board that says boat. A pelican stands on the quay",
       "A gray boat with a dashed outline has come to the pelican, with a full tank. The red boat still has an empty one",
@@ -53,18 +68,13 @@ const en = {
   },
   ring: {
     captions: [
-      "Priced is a ring on the quay. It asks for one thing: a hook called Price()",
-      "Tea has that hook, so it can tie up",
-      "Book is a very different boat, but it has the hook too. Nobody had to sign up",
-      "Cake doesn't have it, so it can't tie up",
-      "Give Cake the method, and it fits. The ring didn't change",
+      "The ring is the interface Priced. It asks for one thing: a method Price(), drawn as a hook",
+      "The type Tea has the method Price(), so it fits and can tie up at the ring",
+      "Book is a very different type, but it has Price() too. That's enough, and it isn't written down anywhere that Book fits",
+      "Cake has no method Price(), so it doesn't fit. Go says what's missing: missing method Price",
+      "Now Cake has the method too, so it fits. The interface didn't have to change",
     ],
-    actions: [
-      "Here comes Tea",
-      "Here comes Book",
-      "Here comes Cake",
-      "Add the hook",
-    ],
+    actions: ["Try Tea", "Try Book", "Try Cake", "Add the method to Cake"],
     alt: [
       "The wall of a quay with a golden ring in it. A sign says Priced, Price(). A pelican stands on top",
       "A green boat called Tea hangs on the ring with its hook",
@@ -78,17 +88,17 @@ const en = {
 const id: typeof en = {
   frames: {
     captions: [
-      "Empat peti berjajar, dan crates adalah bingkai tempat kamu melihatnya",
-      "two := crates[1:3] adalah bingkai kedua, di depan peti yang sama",
-      "Cat peti pertama yang terlihat di two, dan di crates dia ikut jadi emas",
-      "slices.Clone membuat jajaran kedua, dengan bingkainya sendiri",
-      "Cat ini cuma ada di jajaran mine. Jajaran di atasnya tidak berubah",
+      "Array-nya berisi empat nilai, digambar sebagai peti. Slice crates adalah bingkai yang menunjukkan keempatnya",
+      "two := crates[1:3] membuat bingkai kedua. Yang ditunjukkannya peti di posisi 1 dan 2 dari array yang sama",
+      'two[0] = "gold" mengecat peti pertama di two. crates menunjukkan peti yang sama, jadi di situ warnanya juga jadi emas',
+      "slices.Clone menyalin semua nilainya ke array kedua. mine adalah bingkai di sekeliling array itu",
+      'mine[0] = "pink" cuma mengubah array kedua. Peti pertama di crates masih merah',
     ],
     actions: [
-      "Pasang bingkai",
-      "Cat satu",
-      "Salin jajarannya",
-      "Cat milik mine",
+      "Buat two",
+      "Cat peti di two",
+      "Salin crates",
+      "Cat peti di mine",
     ],
     alt: [
       "Sebuah dermaga dengan empat peti berwarna merah, biru, hijau, dan abu-abu. Bingkai gelap bernama crates mengelilingi semuanya. Seekor pelikan berdiri di sebelahnya",
@@ -100,16 +110,16 @@ const id: typeof en = {
   },
   "new-quay": {
     captions: [
-      "Tiga peti di dermaga yang cuma muat tiga. Sudah penuh",
-      "Peti keempat harus ditambahkan, dan tidak ada tempatnya",
-      "Jadi dibangun dermaga yang lebih panjang, dan semuanya disalin ke sana. Bingkai yang lama masih melihat dermaga lama",
-      "Yang berubah di dermaga baru tidak berubah di dermaga lama",
-      "Sekarang masih ada tempat, jadi peti berikutnya tinggal ditaruh. Tidak ada yang harus pindah",
+      "Dermaganya adalah array, dan muat tiga nilai. Slice di bingkai gelap menunjukkan ketiganya, jadi array-nya sudah penuh",
+      "append harus menambahkan 4, tapi setelah angka 3 tidak ada tempat lagi",
+      "Jadi Go membuat array dengan enam tempat dan menyalin nilainya ke sana. Bingkai oranye, slice yang baru, menunjukkan array itu. Slice lama tetap di array lama",
+      "Nilai pertama di array baru diubah jadi 99. Di array lama nilainya masih 1",
+      "Sekarang masih ada tempat setelah angka 4, jadi append berikutnya tinggal menulis 5 di situ. Tidak ada yang perlu disalin",
     ],
     actions: [
       "Tambah 4",
-      "Bangun dermaga baru",
-      "Ubah yang pertama",
+      "Buat array lebih panjang",
+      "Ubah nilai pertama",
       "Tambah 5",
     ],
     alt: [
@@ -122,13 +132,18 @@ const id: typeof en = {
   },
   rope: {
     captions: [
-      "Ini boat, dan tangkinya kosong",
-      "fill(boat) mendapat salinan, dan mengisi salinan itu",
-      "Salinannya hilang, dan tangki perahu yang asli masih kosong",
-      "fill(&boat) mendapat tali yang terikat ke perahu asli",
-      "Di ujung talinya ada perahu yang asli, jadi sekarang tangkinya penuh",
+      "Ini struct boat. Field Fuel-nya 0, jadi tangkinya kosong",
+      "fill(boat) memberi function itu sebuah salinan. Yang diisi tangki salinan itu",
+      "Function-nya selesai dan salinannya hilang. Tangki perahu yang asli masih kosong",
+      "fill(&boat) memberi function itu sebuah pointer. Talinya menunjukkan bahwa pointer itu menuju perahu yang asli",
+      "Function-nya mengikuti pointer ke perahu yang asli, jadi sekarang tangki itu yang penuh",
     ],
-    actions: ["Kirim perahunya", "Kembali", "Kirim talinya", "Isi"],
+    actions: [
+      "Panggil fill(boat)",
+      "Akhiri function-nya",
+      "Panggil fill(&boat)",
+      "Isi tangkinya",
+    ],
     alt: [
       "Perahu merah bernama Rosa dengan tangki kosong, dan papan bertuliskan boat. Seekor pelikan berdiri di dermaga",
       "Perahu abu-abu bergaris putus-putus datang ke pelikan itu, dengan tangki penuh. Tangki perahu merah masih kosong",
@@ -139,13 +154,13 @@ const id: typeof en = {
   },
   ring: {
     captions: [
-      "Priced adalah cincin di dermaga. Yang diminta cuma satu: kait bernama Price()",
-      "Tea punya kait itu, jadi dia bisa bersandar",
-      "Book perahu yang beda sekali, tapi kaitnya ada juga. Tidak ada yang perlu mendaftar",
-      "Cake tidak punya, jadi dia tidak bisa bersandar",
-      "Beri Cake method itu, dan dia cocok. Cincinnya tidak berubah",
+      "Cincinnya adalah interface Priced. Yang diminta cuma satu: method Price(), yang digambar sebagai kait",
+      "Type Tea punya method Price(), jadi cocok dan bisa bersandar di cincin itu",
+      "Book type yang beda sekali, tapi juga punya Price(). Itu sudah cukup, dan tidak perlu ditulis di mana pun bahwa Book cocok",
+      "Cake tidak punya method Price(), jadi tidak cocok. Go menyebutkan yang kurang: missing method Price",
+      "Sekarang Cake juga punya method itu, jadi cocok. Interface-nya tidak perlu diubah",
     ],
-    actions: ["Tea datang", "Book datang", "Cake datang", "Pasang kaitnya"],
+    actions: ["Coba Tea", "Coba Book", "Coba Cake", "Beri Cake method itu"],
     alt: [
       "Dinding dermaga dengan cincin emas. Di papannya tertulis Priced, Price(). Seekor pelikan berdiri di atasnya",
       "Perahu hijau bernama Tea tergantung di cincin itu dengan kaitnya",
