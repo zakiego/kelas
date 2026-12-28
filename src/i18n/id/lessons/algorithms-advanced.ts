@@ -402,7 +402,7 @@ export const advanced: Pick<
     blocks: [
       {
         title: "Koin terbesar duluan",
-        body: "Bayar 6 dengan koin sesedikit mungkin. Selalu mengambil yang terbesar namanya greedy, dan untuk uang sungguhan biasanya benar. Tapi dengan koin 1, 3, dan 4 jadinya 4 + 1 + 1, padahal 3 + 3 lebih sedikit. Jadi buat tabel dari kecil ke besar: yang terbaik untuk 6 itu satu koin lebih dari yang terbaik untuk 5, 3, atau 2. Itu cara satunya untuk dynamic programming.",
+        body: "Bayar 6 dengan koin sesedikit mungkin. Selalu mengambil yang terbesar namanya greedy, dan untuk uang sungguhan biasanya benar. Tapi dengan koin 1, 3, dan 4 jadinya 4 + 1 + 1, padahal 3 + 3 lebih sedikit.\n\nJadi buat tabel dari kecil ke besar: yang terbaik untuk 6 itu satu koin lebih dari yang terbaik untuk 5, 3, atau 2. Itu cara satunya untuk dynamic programming.",
       },
       {
         title: "Greedy di kasir",

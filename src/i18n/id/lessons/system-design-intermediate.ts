@@ -301,7 +301,7 @@ export const intermediate: Pick<
     blocks: [
       {
         title: "Tadi masih kosong",
-        body: "Ana dan Budi sama-sama mau kursi 14. Dua server melihat ke database di saat yang sama, dan dua-duanya melihat kursinya kosong. Dua-duanya menulis nama, dan yang terakhir yang menang. Sekarang Ana sudah membayar kursi yang tertulis nama Budi. Melihat dulu lalu menulis itu menyisakan celah, dan di hari yang ramai selalu ada yang masuk ke situ. Satu server pun bisa begini, kalau mengerjakan dua request sekaligus.",
+        body: "Ana dan Budi sama-sama mau kursi 14. Dua server melihat ke database di saat yang sama, dan dua-duanya melihat kursinya kosong. Dua-duanya menulis nama, dan yang terakhir yang menang.\n\nSekarang Ana sudah membayar kursi yang tertulis nama Budi. Melihat dulu lalu menulis itu menyisakan celah, dan di hari yang ramai selalu ada yang masuk ke situ. Satu server pun bisa begini, kalau mengerjakan dua request sekaligus.",
       },
       {
         title: "Urutannya bagaimana",
