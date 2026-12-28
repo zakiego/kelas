@@ -163,7 +163,7 @@ func main() {
         {
           kind: "read",
           title: "Every loop in Go is a for",
-          body: 'A loop runs the same code several times. In Go every loop starts with `for`. The first one below counts, and it has three parts. The start, `i := 0`, runs once. The condition, `i < 3`, is checked before every round, and the loop stops when it\'s false. The step, `i++`, adds 1 to `i` after every round.\n\n`[]string{"Ana", "Budi"}` is a list of texts. To go through a list, use `range`. Every round it gives you the position and the value: first 0 and Ana, then 1 and Budi. With only one name before `:=`, you get the position.\n\nGo refuses a variable in a function that you never use. When you don\'t need the position, write `_` in its place, like in the last loop.',
+          body: 'A loop runs the same code several times. In Go every loop starts with `for`. The first one counts, like in JavaScript Basic, and has three parts. The start, `i := 0`, runs once. The condition, `i < 3`, is checked before every round, and the loop stops when it\'s false. The step, `i++`, adds 1 to `i` after every round.\n\n`[]string{"Ana", "Budi"}` is a list of texts. To go through a list, use `range`. Every round it gives you the position and the value: first 0 and Ana, then 1 and Budi. With only one name before `:=`, you get the position.\n\nGo refuses a variable in a function that you never use. When you don\'t need the position, write `_` in its place, like in the last loop.',
           code: {
             lang: "go",
             src: `for i := 0; i < 3; i++ {

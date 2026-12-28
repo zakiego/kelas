@@ -14,6 +14,17 @@ export default {
       ["0", "5", "5", "15"],
     ],
   },
+  "javascript/counting-loop step 2": {
+    right: [["5", "1", "8", "80"]],
+    wrong: [
+      // i++ runs before the first round
+      ["6", "2", "11", "110"],
+      // there's a round with i at 3 too
+      [null, null, null, "110"],
+      // total becomes the i of this round
+      ["0", null, "2", "20"],
+    ],
+  },
   "javascript/functions step 4": {
     right: [["12", "12", "15", "3"]],
     wrong: [

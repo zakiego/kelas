@@ -695,7 +695,7 @@ export const advanced: Pick<
         cases: ["ada empat nama dan orang mencari cake"],
         hints: [
           "Tekanan tombol itu sebuah task. Gilirannya baru datang kalau kode yang jalan sudah selesai dan microtask-nya habis",
-          "Jadi await untuk sesuatu yang sudah siap tidak cukup. Apa yang harus kamu tunggu? Untuk menghitung, kamu bisa memakai for (let i = 0; i < 10; i = i + 1). i mulai dari 0, loop-nya lanjut selama i di bawah 10, dan i ditambah 1 setelah tiap putaran. Di sini lompatannya harus lebih besar",
+          "Jadi await untuk sesuatu yang sudah siap tidak cukup. Apa yang harus kamu tunggu? Untuk menghitung, kamu bisa memakai loop penghitung dari JavaScript Dasar: for (let i = 0; i < 10; i = i + 1). i mulai dari 0, loop-nya lanjut selama i di bawah 10, dan i ditambah 1 setelah tiap putaran. Di sini lompatannya harus lebih besar",
           "Mulai i dari 0 dan tambah 2 di tiap putaran, selama masih di bawah names.length. Yield nama yang cocok dari names.slice(i, i + 2). Lalu await new Promise yang di-resolve oleh setTimeout 0",
         ],
       },
