@@ -5,7 +5,6 @@ import {
   Awning,
   Counter,
   ink,
-  Name,
   Night,
   Penguin,
   Rabbit,
