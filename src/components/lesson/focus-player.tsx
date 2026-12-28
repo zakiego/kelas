@@ -17,6 +17,7 @@ import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
 import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
 import type { CodeLang } from "@/lessons/in-code"
+import { useAi } from "@/lib/ai-switch"
 import type { Block } from "@/lessons/types"
 import { go as goSteps, goPacks } from "@/lib/go"
 import { python, usesNumpy } from "@/lib/python"
@@ -147,6 +148,7 @@ export function FocusPlayer({
   const mine = kept.get(`${code}:${index}`)
   const shown = inOther ? !!mine : stepDone
   const contentRef = useRef<HTMLElement>(null)
+  const ai = useAi()
   const tutor = useLessonTutor({
     lessonKey: progressKey,
     step: Math.min(index, total - 1),
@@ -155,7 +157,7 @@ export function FocusPlayer({
     stepDone,
     code,
     content: contentRef,
-    enabled: loaded && !finished && !alone,
+    enabled: loaded && !finished && !alone && ai,
   })
   const tutorOn = tutor.open
   const [mac, setMac] = useState(true)
@@ -206,7 +208,7 @@ export function FocusPlayer({
             {Math.min(index + 1, total)}/{total}
           </span>
           {ready && !finished && <LessonSettings />}
-          {ready && !finished && !alone && (
+          {ready && !finished && !alone && ai && (
             <Tooltip>
               <TooltipTrigger
                 render={

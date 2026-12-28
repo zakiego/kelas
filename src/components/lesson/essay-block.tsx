@@ -31,6 +31,8 @@ type Props = {
   // The finished answer from earlier in a review.
   kept?: Kept
   onKeep?: (kept: Kept) => void
+  // AI is turned off, so the learner compares their answer with the sample.
+  unchecked?: boolean
   check: (answer: string, signal: AbortSignal) => Promise<EssayReply>
   done?: boolean
   onDone: () => void
@@ -75,6 +77,7 @@ export function EssayBlock({
   draftKey,
   kept,
   onKeep,
+  unchecked = false,
   check,
   done = false,
   onDone,
@@ -96,6 +99,7 @@ export function EssayBlock({
   const [tries, setTries] = useState(draft.first?.tries ?? 0)
   const [fails, setFails] = useState(0)
   const [checking, setChecking] = useState(false)
+  const [off, setOff] = useState(unchecked)
   const [reply, setReply] = useState<EssayReply | null>(null)
   // The last answer that got a grade. Checking the same words again is pointless.
   const [graded, setGraded] = useState("")
@@ -132,6 +136,7 @@ export function EssayBlock({
   const submit = async (e: FormEvent | KeyboardEvent) => {
     e.preventDefault()
     if (!canCheck) return
+    if (off) return finish()
     // On a phone, put the keyboard away so the feedback is in view.
     if (matchMedia("(pointer: coarse)").matches) field.current?.blur()
     const controller = new AbortController()
@@ -140,6 +145,7 @@ export function EssayBlock({
     const next = await check(answer, controller.signal)
     if (controller.signal.aborted) return
     setChecking(false)
+    if (next.kind === "off") return setOff(true)
     setReply(next)
     if (next.kind === "down") setFails((n) => n + 1)
     if (next.kind !== "graded") return
@@ -204,7 +210,7 @@ export function EssayBlock({
             </span>{" "}
             {reply.feedback}
           </p>
-        ) : failed && !finished ? (
+        ) : failed && !finished && !off ? (
           <p>{reply.kind === "busy" ? t.busy : t.down}</p>
         ) : null}
       </div>
@@ -220,13 +226,15 @@ export function EssayBlock({
             {checking && <Spinner data-icon="inline-start" />}
             {checking
               ? t.checking
-              : failed
-                ? ui.common.tryAgain
-                : ui.common.check}
+              : off
+                ? t.compare
+                : failed
+                  ? ui.common.tryAgain
+                  : ui.common.check}
           </Button>
           {/* When the check itself is down, comparing finishes the step, so it never
               holds anyone up, someone skipping ahead included. */}
-          {!checking && fails >= FAILS ? (
+          {!checking && !off && fails >= FAILS ? (
             <Button variant="ghost" type="button" onClick={finish}>
               {t.compare}
             </Button>

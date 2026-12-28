@@ -11,6 +11,7 @@ import { AccountProvider } from "@/components/account"
 import { NavProgress } from "@/components/nav-progress"
 import { Button } from "@/components/ui/button"
 import { LangProvider, langContext, uiIn, useUi } from "@/i18n"
+import { isAiOn } from "@/lib/ai-switch"
 import { requireSignIn } from "@/lib/auth-gate"
 import { attribute, loadCodeSize } from "@/lib/code-size"
 import { handOverScript } from "@/lib/owner"
@@ -28,7 +29,7 @@ export const Route = createRootRoute({
     ])
     return { ...context, learner }
   },
-  loader: () => loadCodeSize(),
+  loader: () => ({ codeSize: loadCodeSize(), ai: isAiOn() }),
   // Later changes go straight to <html>, so there's nothing to load again.
   staleTime: Infinity,
   head: ({ match }) => ({
@@ -80,10 +81,14 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     select: ({ context }) => ({ lang: context.lang, learner: context.learner }),
     structuralSharing: true,
   })
-  const codeSize = attribute(Route.useLoaderData())
+  const { codeSize, ai } = Route.useLoaderData()
 
   return (
-    <html lang={lang} data-code-size={codeSize}>
+    <html
+      lang={lang}
+      data-code-size={attribute(codeSize)}
+      data-ai={ai ? undefined : "off"}
+    >
       <head>
         <HeadContent />
       </head>

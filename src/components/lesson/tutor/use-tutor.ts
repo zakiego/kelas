@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useLang, useUi } from "@/i18n"
 import type { CodeLang } from "@/lessons/in-code"
+import { MAX_QUOTE_CHARS, recentTurns, type Turn } from "@/lib/tutor"
 import type { TutorEvent } from "@/routes/api/tutor"
 
 export type Quote = { text: string; range: Range | null }
@@ -20,7 +21,15 @@ export type Item =
       id: string
       step: number
       text: string
-      status: "waiting" | "streaming" | "done" | "stopped" | "error" | "refusal"
+      status:
+        | "waiting"
+        | "streaming"
+        | "done"
+        | "stopped"
+        | "error"
+        | "refusal"
+        // Too many questions in a row.
+        | "busy"
     }
   | { kind: "step"; id: string; step: number; title: string }
   | { kind: "unlock"; id: string; step: number }
@@ -77,8 +86,7 @@ export function useTutor({
       const controller = new AbortController()
       abortRef.current = controller
       setBusy(true)
-      type Turn = { role: "user" | "assistant"; content: string }
-      const messages = history.flatMap((i): Turn[] => {
+      const turns = history.flatMap((i): Turn[] => {
         if (i.kind === "user") {
           const content = i.quote
             ? `${aboutPart}\n> ${i.quote.replace(/\n/g, "\n> ")}\n\n${i.text}`
@@ -100,10 +108,11 @@ export function useTutor({
             solved: open,
             lang,
             code,
-            messages,
+            messages: recentTurns(turns),
           }),
           signal: controller.signal,
         })
+        if (res.status === 429) return patchAi(aiId, () => ({ status: "busy" }))
         if (!res.ok || !res.body) throw new Error(String(res.status))
         const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
         let buffer = ""
@@ -155,7 +164,7 @@ export function useTutor({
         step,
         solved,
         text: text.trim(),
-        quote,
+        quote: quote?.slice(0, MAX_QUOTE_CHARS),
       })
       const ai: Item = {
         kind: "ai",

@@ -227,19 +227,22 @@ const defined = (o) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined))
 const bareCode = (src) =>
   src
-    .replace(/\/\*.*?\*\//g, "")
+    .replace(/\/\*.*?\*\/|<!--[\s\S]*?-->/g, "")
     .split("\n")
     .map((l) => l.replace(/(^|\s)(?:\/\/|#|--) .*/, "").trimEnd())
     .join("\n")
-const comments = (src) =>
-  src
+const comments = (src) => [
+  // HTML's own can go on for a few lines.
+  ...[...src.matchAll(/<!--([\s\S]*?)-->/g)].map(([, text]) => text),
+  ...src
     .split("\n")
     .flatMap(
       (l) =>
         /(?:^|\s)(?:\/\/|#) (.*)/.exec(l)?.[1] ??
         /\/\* (.*?) \*\//.exec(l)?.[1].replace(/<.*>/, "") ??
         []
-    )
+    ),
+]
 
 // A sorting step has to fit a phone and can't give itself away.
 function checkSort(where, { groups, items, hint }) {
@@ -475,6 +478,7 @@ for (const [p, path] of english.paths.entries()) {
           // What a page says, without its tags.
           block.lang === "html" && block.solution.replace(/<[^>]*>/g, ""),
           block.types?.probes?.map((p) => p.code).join("\n"),
+          '3 OR 1 = 1 escapeHtml(text) <a href="..">website</a> WHERE writer = \'',
           'Response.json(value) ["", "teas", "7"] writeLog(id, text) /orders?user=budi GET Number(null) Number("abc") NaN save({ owner, text, done }) DELETE /chores/5',
           'String(5) Number("5") for...in any { handle(event: T): void }',
           'main div undefined null key={Math.random()} useMemo(() => work(a), [a]) slice(start, end) startTransition(() => { … }) disabled={true} { is: "done", books } { is: "failed" }',
