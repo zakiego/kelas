@@ -8,9 +8,9 @@ const en = {
     ],
     actions: ["Hang up .sale", "Hang up p again"],
     alt: [
-      "Three blue kites hang from a pole. A note above them says p with a blue dot. The kite in the middle has a tag that says .sale",
-      "A second note says .sale with a red dot. The kite in the middle is red now, the others are blue",
-      "A third note, on the right, says p with a blue dot again. Nothing changed: the kite in the middle is still red",
+      "Three blue kites hang from a pole. On a board next to them is a note: p with a blue dot. The kite in the middle has a tag that says .sale",
+      "Below it is a second note: .sale with a red dot. The kite in the middle is red now, the others are blue",
+      "Below that is a third note: p with a blue dot again. Nothing changed: the kite in the middle is still red",
     ],
   },
   string: {
@@ -54,9 +54,9 @@ const id: typeof en = {
     ],
     actions: ["Pasang .sale", "Pasang p lagi"],
     alt: [
-      "Tiga layangan biru tergantung di sebuah batang. Catatan di atasnya bertuliskan p dengan titik biru. Layangan yang di tengah punya label .sale",
-      "Catatan kedua bertuliskan .sale dengan titik merah. Layangan yang di tengah sekarang merah, yang lain biru",
-      "Catatan ketiga, di kanan, lagi-lagi bertuliskan p dengan titik biru. Tidak ada yang berubah: layangan yang di tengah tetap merah",
+      "Tiga layangan biru tergantung di sebuah batang. Di papan sebelahnya ada catatan: p dengan titik biru. Layangan yang di tengah punya label .sale",
+      "Di bawahnya ada catatan kedua: .sale dengan titik merah. Layangan yang di tengah sekarang merah, yang lain biru",
+      "Di bawahnya lagi ada catatan ketiga: p dengan titik biru lagi. Tidak ada yang berubah: layangan yang di tengah tetap merah",
     ],
   },
   string: {

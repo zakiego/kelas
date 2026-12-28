@@ -87,50 +87,68 @@ const Painted = ({ red, delay }: { red: boolean; delay: number }) => (
 function NotesScene({ at, wide }: SceneProps) {
   const [w, h] = wide ? [640, 270] : [320, 300]
   const ground = h - 30
-  const x0 = wide ? 170 : 60
-  const step = wide ? 120 : 92
-  const hang = wide ? 104 : 110
+  // The notes hang on a board, one below the other, like rules in a file.
+  const board = wide ? 80 : 56
+  const x0 = wide ? 232 : 148
+  const step = wide ? 104 : 66
+  const size = wide ? 1 : 0.86
+  const notes = [
+    { selector: "p", paint: ink.blue, from: 0 },
+    { selector: ".sale", paint: ink.red, from: 1 },
+    { selector: "p", paint: ink.blue, from: 2 },
+  ]
   return (
     <Yard w={w} h={h} ground={ground}>
-      <Cloud at={[w * 0.12, 64]} s={0.8} />
-      <Cloud at={[w * 0.93, 92]} s={0.7} />
-      <g transform={`translate(12 ${hang - 32})`}>
-        <Pole long={w - 24} thick={8} />
+      <Cloud at={[w * 0.6, 30]} s={0.8} />
+      <Cloud at={[w * 0.93, wide ? 60 : 190]} s={0.7} />
+      <path
+        d={`M${board} ${ground + 4}V190`}
+        stroke={ink.knot}
+        strokeWidth={9}
+        strokeLinecap="round"
+      />
+      <rect
+        x={board - 49}
+        y={14}
+        width={98}
+        height={184}
+        rx={8}
+        fill={ink.bamboo}
+        stroke={ink.dark}
+        strokeWidth={2}
+      />
+      {notes.map(({ selector, paint, from }, i) => (
+        <Move
+          key={i}
+          to={[board, at >= from ? 22 + i * 58 : 210]}
+          show={at >= from}
+          ms={480}
+        >
+          <Rule selector={selector} paint={paint} w={84} />
+        </Move>
+      ))}
+
+      <g transform={`translate(${board + 62} 56)`}>
+        <Pole long={w - board - 76} thick={8} />
       </g>
       {[0, 1, 2].map((i) => (
-        <g key={i} transform={`translate(${x0 + i * step} ${hang - 28})`}>
+        <g key={i} transform={`translate(${x0 + i * step} 60)`}>
           <path d="M0 0V24" stroke={ink.string} strokeWidth={1.6} />
-          <g transform="translate(0 56)">
-            <Painted red={i === 1 && at >= 1} delay={500} />
+          <g transform={`translate(0 54) scale(${size})`}>
+            <Painted red={i === 1 && at >= 1} delay={420} />
           </g>
           {i === 1 && (
-            <g transform="translate(0 112)">
+            <g transform="translate(0 106)">
               <Tag w={44}>.sale</Tag>
             </g>
           )}
         </g>
       ))}
 
-      {/* The note for every kite. In the last step another one like it comes, later. */}
-      <g transform={`translate(${wide ? 90 : 62} 8)`}>
-        <Rule selector="p" paint={ink.blue} w={wide ? 78 : 70} />
-      </g>
-      <Move to={[wide ? 290 : 152, at >= 1 ? 8 : -70]} show={at >= 1} ms={520}>
-        <Rule selector=".sale" paint={ink.red} w={wide ? 104 : 94} />
-      </Move>
-      <Move to={[wide ? 470 : 252, at >= 2 ? 8 : -70]} show={at >= 2} ms={520}>
-        <Rule selector="p" paint={ink.blue} w={wide ? 78 : 70} />
-      </Move>
-
       <g
-        transform={`translate(${wide ? 560 : 288} ${ground + 16}) scale(${wide ? 1 : 0.86})`}
+        transform={`translate(${wide ? 566 : 252} ${ground + 16}) scale(${wide ? 1 : 0.86})`}
       >
-        <Tarno
-          mood={at === 2 ? "calm" : "happy"}
-          eyes={-1}
-          left={at === 1 ? 118 : 12}
-          right={at === 2 ? -70 : -10}
-        />
+        <Tarno mood="happy" eyes={-1} left={at > 0 ? [0, 118, 84][at] : 12} />
       </g>
     </Yard>
   )
