@@ -11,6 +11,6 @@ export const figures = {
   signed: SignedFigure,
   cardboard: CardboardFigure,
   hands: HandsFigure,
-  halves: HalvesFigure,
+  "half-bridges": HalvesFigure,
   crate: CrateFigure,
 } satisfies FigureGroup<"standins">

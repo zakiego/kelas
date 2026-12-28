@@ -1,7 +1,8 @@
 import type { ComponentType } from "react"
 
 // Which file in this folder draws which figure. A lesson only downloads the files
-// its level uses, so put a new level's figures in a file of their own.
+// its level uses, so put a new level's figures in a file of their own. A name exists only
+// once, because a lesson has nothing else to say which drawing it means.
 export const FIGURES = {
   basics: ["box", "shelf"],
   hashing: ["fingerprint", "same", "change", "one-way", "letters", "buckets"],
@@ -14,7 +15,7 @@ export const FIGURES = {
   passkeys: ["stamp", "fresh-number", "other-name"],
   program: ["links", "backpack", "ticket"],
   engine: ["one-cook", "notes", "play", "balloons", "late-answer"],
-  standins: ["signed", "cardboard", "hands", "halves", "crate"],
+  standins: ["signed", "cardboard", "hands", "half-bridges", "crate"],
   testing: ["truck", "lamp", "limit", "planks", "rebuild"],
   python: ["hallway"],
   studio: ["notebook", "snapshot", "name-tags"],
@@ -68,7 +69,7 @@ export const FIGURES = {
   api: ["tube", "side-door", "open-wall", "wrong-invoice"],
   steps: ["pots", "floors", "guard", "halves", "shafts"],
   pages: ["mobile", "market", "twins", "wall"],
-  layout: ["notes", "string", "sign"],
+  layout: ["two-notes", "string", "sign"],
   shapes: ["brackets", "line", "rooms", "door", "rounds", "rings"],
   fair: ["booth", "queue", "one-book", "board", "two-books"],
   "fair-grow": [

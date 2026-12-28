@@ -1198,7 +1198,7 @@ test("gives up after 3 seconds", async () => {
           kind: "read",
           title: "Two halves of a bridge",
           body: "Two teams build a bridge from both sides. Each tests its half against a cardboard copy of the other one, and both are fine. Then the halves meet in the middle, and one is a meter higher. A stand-in only knows what you told it. If you were wrong about the other side, it's wrong too. So some tests need the real parts.",
-          figure: "halves",
+          figure: "half-bridges",
         },
         {
           kind: "quiz",
