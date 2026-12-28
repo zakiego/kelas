@@ -9,6 +9,7 @@ import {
 } from "@/i18n/lesson-text"
 import { algorithms } from "./paths/algorithms"
 import { auth } from "./paths/auth"
+import { dockerAndDeploys } from "./paths/docker-and-deploys"
 import { git } from "./paths/git"
 import { go } from "./paths/go"
 import { hashTables } from "./paths/hash-tables"
@@ -47,6 +48,7 @@ const paths = [
   react,
   uiSdk,
   testing,
+  dockerAndDeploys,
   hashing,
   hashTables,
   algorithms,

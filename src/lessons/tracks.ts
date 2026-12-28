@@ -56,6 +56,7 @@ export const tracks = [
         parts: [
           { path: "git", levels: ["intermediate"] },
           { path: "testing", levels: ["basic"] },
+          { path: "docker-and-deploys" },
           { path: "html", levels: ["intermediate"] },
         ],
       },
@@ -160,7 +161,11 @@ export const tracks = [
       },
       {
         title: "Ship it",
-        parts: [{ path: "git" }, { path: "testing" }],
+        parts: [
+          { path: "git" },
+          { path: "testing" },
+          { path: "docker-and-deploys" },
+        ],
       },
       { title: "Learn a language for servers", parts: [{ path: "go" }] },
       { title: "Grow", parts: [{ path: "system-design" }] },
