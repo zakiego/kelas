@@ -265,3 +265,15 @@ put(self, "__REACT_DEVTOOLS_GLOBAL_HOOK__", {
     host.drawn()
   },
 })
+
+// A server has none of this, not even the names. Gives back a function that brings it
+// all back.
+export function awayFromBrowser() {
+  const kept = Object.getOwnPropertyDescriptors(self)
+  const names = ["window", ...Object.keys(own)].filter((n) => n !== "FormData")
+  for (const name of names) Reflect.deleteProperty(self, name)
+  return () => {
+    for (const name of names)
+      Object.defineProperty(self, name, kept[name as keyof typeof kept])
+  }
+}

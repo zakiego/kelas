@@ -81,7 +81,7 @@ export function TestReport({
             <Row state={first}>{block.red ? t.red : t.pass}</Row>
             {ran?.copies ? (
               copies.map((copy, i) => {
-                const { right } = ran.copies![i]
+                const { right, late } = ran.copies![i]
                 const say = copy.bad
                   ? right
                     ? t.caught
@@ -92,6 +92,11 @@ export function TestReport({
                 return (
                   <Row key={i} state={right ? "yes" : "no"}>
                     {say(copy.say)}
+                    {late && (
+                      <span className="block font-mono code-text text-bad">
+                        {faultText(ui, late)}
+                      </span>
+                    )}
                   </Row>
                 )
               })

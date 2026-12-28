@@ -46,6 +46,8 @@ Glossary, the same in every path:
 | the parent (of a component) | induk |
 | to plug in, to pull out (an effect) | memasang, mencabut |
 | cleanup | pembersihan |
+| doorman (`memo`) | penjaga pintu |
+| kitchen, table (server, browser) | dapur, meja |
 | pocket (a ref) | saku |
 | slip (an action) | slip |
 | both, either, not | dan, atau, bukan |
@@ -63,6 +65,9 @@ Glossary, the same in every path:
 | broken copy, rewrite | salinan yang rusak, ditulis ulang |
 | edge, limit | batas |
 | plank, barrier (of the bridge) | papan, palang |
+| stand-in, mock | pengganti, mock |
+| cardboard | karton |
+| to swap (the clock) | menukar |
 | load (from a server) | muat, memuat |
 | address (of a page) | alamat |
 | answer (of a server) | jawaban |
@@ -529,6 +534,22 @@ Code and what it prints stay in English, comments in code are translated. When a
   - One idea each: a frame that slides over piles, pots that move to a room twice as big, a number that climbs and one that sinks, roads where a crossed out number shows a shorter way, coins next to a table, and three routes for the same seven stops.
   - Facts the drawings must keep: all of them are worked out by the real algorithm, also the best of the 5,040 routes. The stops are picked so that turning pieces around does not end at the best route. With most maps it does, and then the picture teaches that small changes always get there.
   - A fresh reader saw only the pictures and got all six. After that the coins leave the table before the second way starts, and "2 leaves" became "2 is taken out", because in a tree it read as two leaves.
+- 2026-12-28, React scenes for Advanced: three more in the same attic, in `studio-speed-scenes.tsx`. The agent's pick, not Zaki's.
+  - A draw: the whole table is sketched again on paper, and only the second apple goes on the wall.
+  - Typing first: a small sign with the letters, and a big wall of tiles that spells the same word. The duck drops the half te when an a comes, and starts again for tea.
+  - Drawn twice: the server's painting comes with a stamp, and the duck lays its own on top. When one shows the morning and the other the night, the duck paints it again.
+- 2026-12-28, scenes for Testing Intermediate: five more at the same bridge, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - They're in `standin-scenes.tsx`, with the bridge, the truck and the people of `bridge-world.tsx`.
+  - One idea each: an inspector who signs while the truck is halfway, a postman made of cardboard whose letters stay in his bag, a clock Ana turns by hand, two halves that are each fine against cardboard and don't meet, and a crate that the first truck leaves for the second.
+  - Cardboard is always brown with a dashed cut line, for the postman and for half a bridge. So a stand-in looks like one without a word.
+  - A step that's another run, not the next moment, says run 2 on a yellow sign. A fresh reader thought the inspector had come back.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all five.
+- 2026-12-28, SQL scenes for Advanced: three more in the bookshop, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - Scattered: the drawer again, now with a city and a name on every card. A city is one piece of it, a name alone is spread over all of it, and at the end the same cards sort themselves by name. So the learner sees that it isn't about which columns are in an index, but which one comes first.
+  - Lost update: the board is what the database says, the books on the shelf are what's really there, and a yellow note is what someone read. Two notes with a 5 on them are the whole problem. With "one less" on the notes the tortoise does the sums herself.
+  - Skew: nobody writes over anything, and still the shop is empty. The rule hangs on the wall, because that's the thing the database doesn't know about.
+  - The last two have two people at once, which one SQLite can't do. The text next to them says it's a drawing. Never let one of these look like a real run.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that every search has its eyes, so the looks can be compared, the notes say `5-1=4` and "1 less" because -1 looked like a stock, and Budi's old answer gets a cross before he looks again.
 - 2026-12-28, a design under load: a step where the learner changes a design, opens the doors and sees what happens to a crowd. The orchestrator thread asked for something to do and not only to read, for Zaki's "desain beneran lengkap semua muanya". How it looks and works is the agent's pick, not Zaki's.
   - The design is one list, in the order a request goes through it: a row for each part with its icon, a minus and a plus, and how busy it was. No canvas with boxes to drag, because that's fiddly on a phone and the order of the parts is never the question.
   - What can't be changed is in the list too, like the one database, or nobody sees that it's the full one. A bar turns red at 100%, and the number is next to it.

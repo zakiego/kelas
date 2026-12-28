@@ -124,6 +124,9 @@ export type WriteBlock = WriteStep &
     ordered?: true
     // Everything the learner changes has to happen in one transaction. Only for sql.
     together?: true
+    // How many rows the learner's SQL changes. An app looks at that number to know if it
+    // worked, so changing a row into itself isn't the same as changing none.
+    changes?: number
     // The comments in `sim` in another language, in the same order. Learners read them
     // next to what happened. Only a translation has them.
     outcomes?: readonly string[]
@@ -137,11 +140,13 @@ export type WriteBlock = WriteStep &
       after?: string
       // Take the place of the files with the same name.
       files?: GivenFile[]
-      // Take the place of the step's own `web` and `app`.
+      // Take the place of the step's own `web`, `app` and `ssr`.
       web?: string
       app?: string
+      ssr?: string
       // SQL that changes the rows, after the step's own `db` and `add`.
       add?: string
+      changes?: number
       values?: readonly (string | number)[]
       expected: string
     }[]
@@ -172,6 +177,9 @@ export type WriteBlock = WriteStep &
     // Without Strict Mode, for a step where drawing twice or starting an effect twice
     // would show.
     loose?: true
+    // Draws `app` on a server first, and lets React join that page in the browser. The
+    // code in it runs in between: what only the browser knows, like something saved.
+    ssr?: string
     // More room for what it shows.
     tall?: true
     // Hidden code that runs last and prints what the learner's code did: what a

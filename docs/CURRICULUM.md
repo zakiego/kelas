@@ -37,7 +37,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 6. Talk to a server: How the web works Intermediate
 7. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth Basic and Intermediate
 8. Ship it: Testing Basic, Deploys, HTML and CSS Intermediate
-9. Go deeper: TypeScript Intermediate, JavaScript Advanced, TypeScript Advanced
+9. Go deeper: TypeScript Intermediate, JavaScript Advanced, TypeScript Advanced, Testing Intermediate
 
 **Computer science basics.** Why some code stays fast when there's more data.
 
@@ -60,8 +60,8 @@ Written as path and level. A path without a level means all of it. Parts that do
 2. Answer requests: How the web works, Build an API
 3. Keep data: SQL Basic, SQL Intermediate
 4. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth
-5. Ship it: Git Basic, Testing Basic, Deploys
-6. Grow: System design, Go Intermediate, SQL Advanced
+5. Ship it: Git Basic, Testing, Deploys
+6. Grow: SQL Advanced, System design, Go Intermediate
 
 **AI and machine learning.** From fitting a line to knowing what a chatbot really does.
 
@@ -105,6 +105,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Log in with another site | Auth Intermediate |
 | Passkeys | Passwords, Auth Intermediate |
 | Testing Basic | JavaScript Intermediate |
+| Testing Intermediate | Testing Basic |
 | Deploys | How the web works Basic, Git Basic |
 | System design Basic | How the web works Basic, SQL Basic, Hash tables Basic |
 | Machine learning Basic | Python Basic or JavaScript Basic |
@@ -127,10 +128,10 @@ The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` 
 | React | Yes. `jsx` steps run real React on a small page in the worker, and the learner can use the component. No layout there, so nothing has a size | A server half for React Advanced, about pages that are drawn twice |
 | Build an API | Yes: a function from `Request` to `Response` | Nothing |
 | ui-sdk | Yes | Nothing |
-| SQL | Yes. `sql` steps run on real SQLite, 0.4 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
+| SQL | Yes. `sql` steps run on real SQLite, 0.5 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
 | Git | No | A `git` language: a small stand-in that keeps commits, branches and files, and prints the graph. isomorphic-git is 69 KB, but it has no commands and needs a file system, so most of the work would be left |
 | Algorithms | Yes. `work` on a `write` step counts steps, so "it gives the right answer but takes too many steps" can be told | Nothing |
-| Testing | Basic, yes. `tests` on a `write` step runs a learner's tests on the code and on other copies of it, see the README | For Intermediate: a fake clock and stand-ins (`vi`) in `src/lib/test-lite.ts` |
+| Testing | Yes. `tests` on a `write` step runs a learner's tests on the code and on other copies of it, with `vi` for stand-ins and a clock to turn, see the README | Nothing |
 | System design | Yes. `load` steps put a crowd on a design the learner changes, next to `js` steps and essays | Nothing |
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
 | Passwords, Log in with another site, Passkeys | Live, with `js` steps and essays | Nothing |
@@ -471,17 +472,29 @@ What writing it showed, all the agent's picks:
 - A learner and a senior engineer took it. The engineer found a quiz with a false answer (an early `return` above every hook doesn't crash), and four steps that let a broken effect pass. The learner found that an essay's story didn't happen like that in real React. All fixed: checks now make the old answer really come last, and count how often the server is asked.
 - The checkpoint's own solution works out idle and loading from the text, and sets no state right away in an effect, like the lessons say.
 
-**Advanced, only with real React.** After this you can explain and fix a slow screen. A stand-in can't show what `memo`, transitions or hydration really do.
+**Advanced, live.** After this you can find out why a screen is slow, and pick the fix that costs the least.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| What a render is | React calls you, compares, then touches the page | Say what a state change costs |
-| Render less | Move state down before you memoize | Fix a slow list without `memo` |
-| When memo helps | `memo` only works when its props stay the same | Spot a `memo` that does nothing |
-| Urgent and not | A transition lets typing win over drawing | Keep a field quick next to a big list |
-| Rendered twice | The server's HTML and the first render must match | Fix a hydration error |
-| Server or browser | Some components never reach the browser | Decide where a component runs |
-| Checkpoint: the slow dashboard | | Find the cause and fix it in the right order |
+| What a draw costs | React calls you, compares, then changes only what differs | Say what a state change costs |
+| Move the state down | State draws what's under it, nothing else | Fix a slow field without `memo` |
+| When memo helps | `memo` compares props, and new ones let everybody through | Spot a `memo` that does nothing |
+| The compiler does it for you | It reuses what's the same, and can't take away new work | Say what still is yours |
+| Draw less of it | The first time nothing can be reused | Show a window of a long list |
+| Let typing go first | A deferred value lets the letter win | Keep a field quick next to a slow list |
+| Wait in the right place | A boundary says what waits together | Load two things at once, and catch a failure |
+| Drawn twice | The server's page and the first draw must match | Fix a hydration mismatch |
+| Server or browser | Some components never reach the browser | Decide where one runs, and check who's calling |
+| Checkpoint: the slow dashboard | | Find three causes and pick three fixes |
+
+What writing it showed, all the agent's picks:
+
+- Three lessons more than planned: the compiler, because it changes what people should write today, drawing less, because no memo helps the first time, and Suspense.
+- What's honest here: real React, its scheduler and its server half run in the worker, on a clock where a slow component takes as long on every device. What isn't there: layout, painting and the browser's own work. The first lesson says so.
+- The compiler and server components are taught with quizzes, sorting and an essay. The compiler is a build step and server components need a server, so running a stand-in would be a lie.
+- `useSyncExternalStore` fixes the mismatch, not an effect that sets state, because that's what React's own linter says today.
+- A senior engineer ran the real compiler on the lessons and found that it skips a component with a wrong `useMemo` list instead of repairing it, and that three steps accepted a slow or wrong answer. A learner found that the checkpoint gave each cause away, so it starts with reading a profile now. All fixed.
+- Left out: virtualizing by hand, `ViewTransition`, `Activity`, and measuring with the real profiler, which needs a real page.
 
 ### Learn ui-sdk
 
@@ -660,16 +673,22 @@ That's three more than planned (the agent's pick). `AND` with `OR`, `HAVING`, an
 
 Two more than planned (the agent's pick). Many to many is where most first designs go wrong, and "Copy it on purpose" is there because splitting everything is as wrong as splitting nothing.
 
-**Advanced.** After this you can find out why a query is slow and what two users do to each other.
+**Advanced, live.** After this you can find out why a query is slow, and what two users do to each other.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Read the plan | `EXPLAIN` says scan or search | Tell if an index is used |
-| Two columns, one index | The order in an index matters | Order one for a real query |
-| Keep the detail | Window functions total without grouping | Rank sales inside each city |
-| At the same time | Isolation decides what others see | Spot a lost update on a timeline of two people |
-| Change it while it runs | A migration has to work with old code too | Rename a column in safe steps |
-| Checkpoint: the slow report | | Take a report from a scan to a search |
+| Read the plan | `EXPLAIN` says scan or search | Rewrite a query so it can use its index |
+| Two columns, one index | The first column decides what an index is good for | Order one for a real query, and drop one that's too many |
+| The next page | `OFFSET` reads everything it skips | Page by where you were, also when values repeat |
+| Ask once | A hundred quick queries are slow, and one join can count twice | Replace a loop, and get both sums right with `WITH` |
+| Keep the detail | Window functions total without grouping | Rank inside a group, and keep a running total |
+| At the same time | Read, think, write back, and a change is gone | Put the check in the `UPDATE`, or use a version |
+| What others see | Isolation decides how alone you are | Say when Read Committed isn't enough, and what more costs |
+| Wait your turn | A changed row is locked until `COMMIT` | Keep a transaction short and avoid a deadlock |
+| Change it while it runs | A migration has to work with the old code too | Rename a column in safe steps |
+| Checkpoint: the slow report | | Take a report from a scan to a search, and stop two people taking one parcel |
+
+Four more than planned (the agent's pick). Paging and asking once are the two things that make most real pages slow, and no plan shows them. "At the same time" was one lesson and is three now: a lost update, isolation and locks are three ideas. The first five and the checkpoint run on 10,000 orders and real plans. What needs two people at once is a drawing or a timeline, and says so, because one SQLite in one tab has nobody next to it.
 
 ### Git (new)
 
@@ -719,15 +738,27 @@ What writing it showed, all the agent's picks:
 - The wrong ideas it aims at, each with its own step: a red test means the code is wrong, `expect` without a matcher checks something, 100 is a good number to test 10 percent with, two equal lists are the same, `expect(ship())` can catch an error, no error in a `try` is noticed, the middle of a range finds bugs, 100% coverage means no bugs, a red test after a rewrite means the rewrite is wrong.
 - The tests look like Vitest, because that's what a new project uses today and Jest reads the same. What they learn runs in a real project as it is.
 
-**Intermediate.** After this you can test code that talks to the world.
+**Intermediate, live.** After this you can test code that waits, sends, pays and looks at the clock, without a server or luck.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Stand-ins | Pass in the thing you can't control | Test code that sends an email |
-| Time | A fake clock makes a test certain | Test "expires after 15 minutes" |
-| How much of each | Many small tests, a few big ones | Decide where a test belongs |
-| Tests that lie | A flaky test is a bug in the test or the code | Find the shared state |
+| Wait before you check | A test that doesn't wait misses what goes wrong | Test a promise, also one that has to fail |
+| Pass it in | Code you can choose the postman for can be tested | Test code that sends an email |
+| Ask the stand-in | `vi.fn()` writes down its calls | Check what was sent, and leave alone how |
+| Order a storm | A stand-in can fail on purpose | Test the day the server is down |
+| Turn the clock | A clock the test turns | Test "over after 30 minutes" at once |
+| Nobody turns the clock | A turned clock and a promise wait for each other | Test timers, and a server that never answers |
+| Where the parts meet | A stand-in only knows what you told it | Decide where a test belongs |
+| Sometimes red | A flaky test leans on something it didn't choose | Find the shared state |
 | Checkpoint: the booking service | | Test it without a server, a clock or luck |
+
+What writing it showed, all the agent's picks:
+
+- Four lessons more than the plan had. Nobody can test a service before they can wait for one, so that comes first. Stand-ins are three ideas: choosing who does it, asking what it was told, and making it fail. The clock is two, because a clock that stands still and a promise that waits for it hang together, and that's what people get stuck on in real projects.
+- A test that forgets to wait got credit in the first version, because the error that came too late counted as a catch. Now that copy slips through, and the report says that the expect came after its test was over.
+- `vi.mock` isn't taught. It swaps a whole file, and hides that the code reaches for something itself. The lesson says passing it in is the easiest way, not the only one.
+- The wrong ideas it aims at, each with its own step: a `.then` in a test is waited for, an `expect` in a `catch` notices when nothing fails, everything should be a stand-in, `toHaveBeenCalled` checks who got the mail, green tests with stand-ins say something about the real service, a fake clock makes a slow test quick by itself, trying a flaky test again costs nothing.
+- Reviewers ran the lessons next to real Vitest. An `expect(...).rejects` without `await` is red there, so it is here too.
 
 ### System design
 
@@ -1098,16 +1129,11 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
 3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic is live. Next to that: Build an API and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
-6. **React in the worker.** Live, and React Basic too. Next: React Intermediate and Advanced. The `html` steps and HTML and CSS Basic are live, Intermediate is next.
-6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
-5. **On top of that.** NumPy and given files in the Python runner, then Python Intermediate, then Machine learning Intermediate. Next to that: Build an API, Testing Basic, and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
-6. **React in the worker.** Live, and React Basic and Intermediate too. Next: React Advanced. The `html` steps and HTML and CSS Basic at the same time.
-7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
+5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic and Intermediate are live. Next to that: Build an API and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
+6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic at the same time.
+7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. Next: **the `git` steps** and Git.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
-10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Intermediate and Advanced (Basic is live), Deploys.
-
-Left for later, until someone needs them: SQL Advanced, Testing Intermediate.
+10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Intermediate and Advanced (Basic is live), Deploys.
 
 That's 25 paths and about 365 lessons with their checkpoints.

@@ -75,6 +75,8 @@ A js step with `tests` is about tests, not about output. `import { expect, test 
 - `tests: "mine"`: the learner writes the tests, in `file`, for the code in `files`. `copies` are other versions of those files, with `say` for what's different. On a `bad` copy one of their tests has to fail, on the others all have to pass. After a run they see which ones were caught and which slipped through. Every step needs a bad copy, and a copy that still works whenever someone could test how it's built.
 - `red: true` with it: the code on screen has the bug, so a test has to fail on it and pass on a copy that's fixed.
 - `tests: "given"`: the learner writes the code, and the tests are the file that ends with `.test.js`. Each of the `cases` has other tests, so code that only fits the ones on screen doesn't pass.
+- `vi` has `fn`, `spyOn` and a clock to turn. The clock goes back to normal after every run, whatever the learner's code did. `vi.mock` isn't there. Passing a stand-in is what the lessons teach.
+- An error that comes after a test is over doesn't count as catching a broken copy, because every test was green.
 - `scripts/tries` needs other good tests and useless ones for each of these steps, and `pnpm check:runner` compares the stand-in with what Vitest says.
 
 ### How code runs
@@ -104,7 +106,7 @@ A js step with `tests` is about tests, not about output. `import { expect, test 
 
 `lang: "sql"` runs real SQLite in a worker. A path with SQL in it gets `src/lib/sql-kit.ts` with its steps: the runner, the grader, the error messages, Format and the suggestions. Other paths download none of it.
 
-- SQLite is about 0.4 MB compressed and starts downloading when a lesson with SQL opens. Every Run gets a new database in memory, so nothing a learner breaks stays broken.
+- SQLite is about 0.5 MB compressed and starts downloading when a lesson with SQL opens. Every Run gets a new database in memory, so nothing a learner breaks stays broken.
 - `db` is hidden SQL that makes the tables, and `add` is more of it, for what's different in one step. `show` names the tables to show and `folded` the ones to show closed. They work on every step type. The rows on screen come from running that SQL while building, so they can't be wrong, and only `write` steps send it to the browser.
 - A code sample in a reading step with `run: true` shows its query and the rows it gives.
 - The answer is the rows of the last query. With `sim`, it's the rows of that query, run afterwards, for a step that changes the database. A statement in `sim` under a comment is tried, and gives a row that says "done", "nothing changed" or "refused".
@@ -113,7 +115,7 @@ A js step with `tests` is about tests, not about output. `import { expect, test 
 - `together: true` asks for one transaction. The runner counts in how many separate goes rows changed, so two transactions after each other don't pass, and one `UPDATE` that does it all does.
 - `cases` use `add` for other rows. A case that gives the same rows as the step fails the check, because it wouldn't catch an answer typed in by hand.
 - `values` is what the `?` in a query stand for, in order. They're bound, never glued in.
-- `work` counts the steps SQLite itself takes (its virtual machine's), so an index is something you can measure, and the number is the same on every device. Making tables and indexes is free.
+- `work` counts the steps SQLite itself takes (its virtual machine's), so an index is something you can measure, and the number is the same on every device. SQL Advanced does it on `BIG`, a shop with 10,000 orders that's made in the browser in a few hundredths of a second. Making tables and indexes is free.
 - SQLite runs things that Postgres refuses, and often gives a wrong answer without a word. `sql-lint.ts` refuses them too: a column that isn't in `GROUP BY`, a `JOIN` without `ON`, `==`, a name from `SELECT` in `WHERE` or `HAVING`, and a foreign key of another type than what it points at. Text in double quotes is turned off in SQLite itself. When it can't follow a query it says nothing, because a right answer that's refused is worse.
 - Foreign keys are on. A transaction that's still open at the end is rolled back, like when a connection closes, and the learner is told.
 - A query stops after 2 seconds, from inside SQLite.
@@ -139,6 +141,9 @@ A path can be done in Python and in JavaScript, like machine learning. The learn
 - Print what happens: `console.log("Press Add: " + app.line())`. Then any markup that shows the same passes. `app.changes()` says what React changed on the page, and `app.warnings()` what it said in the console. The learner sees those warnings too.
 - Time is the runner's clock, so a slow component has to use it up: `while (performance.now() < end) {}`. Then a slow draw takes as long on every device, and a transition gives way at the same moment.
 - A component that keeps drawing is stopped after 300 draws for one press.
+- `ssr` lets a server draw it first: `renderToString`, with no `window` or anything else of a browser around, and then React joins that page. Its own text is code that runs in between, for what only a browser knows. `app.first` is what the server said, and `app.matched()` whether both said the same. That half of React is another 54 KB, only for lessons that use it.
+- Every step runs in Strict Mode. `loose` turns that off, where drawing or starting twice would only confuse the output.
+- What's in state is frozen after every draw, so changing it in place is an error. React itself says nothing then. The page a learner uses for real doesn't freeze anything.
 - `files` are other modules, and `web` gives the step a `fetch`, see below.
 - After changing any of it, run `pnpm check:react`.
 
