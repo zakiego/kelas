@@ -126,7 +126,7 @@ export const webAttacks = definePath({
                 "`form.name` is what a visitor typed. Which line has the hole?",
               code: {
                 lang: "js",
-                src: 'const name = form.name          // 1\nconst day = "Sunday"            // 2\nconst sign = "<h1>" + day       // 3\nconst hello = "<p>Hi " + name   // 4',
+                src: '/* 1 */ const name = form.name\n/* 2 */ const day = "Sunday"\n/* 3 */ const sign = "<h1>" + day\n/* 4 */ const hello = "<p>Hi " + name',
               },
               options: ["Line 1", "Line 3", "Line 4"],
               answer: 2,
@@ -505,7 +505,7 @@ export const webAttacks = definePath({
                 "Anyone who brings a cat types in its name. `db.get` runs the query and gives the cat. Follow the texts. Where's the hole?",
               code: {
                 lang: "js",
-                src: 'const cat = db.get(                      // 1\n  "SELECT * FROM cats WHERE id = ?", [id])\nconst word = escapeHtml(typed)           // 2\nconst title = "<h1>" + cat.name          // 3\nreturn title + "<p>You looked for "      // 4\n  + word + "</p>"',
+                src: '/* 1 */ const cat = db.get(\n  "SELECT * FROM cats WHERE id = ?",\n  [id]\n)\n/* 2 */ const word = escapeHtml(typed)\n/* 3 */ const title = "<h1>" + cat.name\n/* 4 */ return title +\n  "<p>You looked for " + word + "</p>"',
               },
               options: [
                 "Line 1, because the id comes from the address",

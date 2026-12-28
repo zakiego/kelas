@@ -368,7 +368,7 @@ function GuestBookScene({ at, wide }: SceneProps) {
               <g transform="translate(20 38)">
                 <Face who={people[i]} />
               </g>
-              <Label at={[36, 42]} size={12.5} anchor="start">
+              <Label at={[33, 42]} size={12} anchor="start">
                 {t[people[i]]}
               </Label>
               <Move to={[0, 0]} show={here}>
