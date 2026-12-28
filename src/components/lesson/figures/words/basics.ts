@@ -14,6 +14,17 @@ const en = {
     put: (value: string, box: string) => `Put ${value} in ${box}`,
     noFit: "Doesn’t fit",
   },
+  // The same boxes in plain JavaScript, where any value fits. What counts is const or let.
+  seal: {
+    sealed: (box: string, value: string) =>
+      `${box} is const, so it keeps ${value}`,
+    swapped: (box: string, value: string, old: string) =>
+      `${box} is let, so ${value} takes the place of ${old}`,
+    first: (value: string, box: string) => `${value} is in ${box} now`,
+    done: "Both boxes are full. Now try to swap what’s inside",
+    start: "Drag a value into each box, then try to swap it",
+    noFit: "Sealed",
+  },
   shelf: {
     captions: [
       "An array keeps items in order, like a shelf",
@@ -44,6 +55,15 @@ const id: typeof en = {
     reset: "Mulai ulang",
     put: (value, box) => `Masukkan ${value} ke ${box}`,
     noFit: "Tidak cocok",
+  },
+  seal: {
+    sealed: (box, value) => `${box} itu const, jadi isinya tetap ${value}`,
+    swapped: (box, value, old) =>
+      `${box} itu let, jadi ${value} menggantikan ${old}`,
+    first: (value, box) => `Sekarang ${value} ada di ${box}`,
+    done: "Kedua kotak sudah terisi. Sekarang coba ganti isinya",
+    start: "Geser satu nilai ke tiap kotak, lalu coba ganti isinya",
+    noFit: "Tersegel",
   },
   shelf: {
     captions: [
