@@ -106,7 +106,7 @@ export function Quiz({
         {solved ? (
           <>
             <span className="font-semibold text-ok">{t.common.right}</span>{" "}
-            {why}
+            <RichText text={why} />
           </>
         ) : last !== undefined ? (
           <>
