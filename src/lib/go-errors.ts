@@ -108,6 +108,58 @@ const HABITS: Rule[] = [
 
 HABITS.push(
   [
+    /^var\s+\w+\s*:=/,
+    () =>
+      both(
+        "var goes with =, and := goes without var. Pick one of the two",
+        "var dipasangkan dengan =, dan := ditulis tanpa var. Pilih salah satu"
+      ),
+  ],
+  [
+    /^return\s*\([^()]*,[^()]*\)$/,
+    () =>
+      both(
+        "Two results go back without ( ) around them: return 0, false",
+        "Dua hasil dikembalikan tanpa ( ) di sekelilingnya: return 0, false"
+      ),
+  ],
+  [
+    /\b(int|string|float64|bool)\s*\[\]/,
+    ([, t]) =>
+      both(
+        `The [] comes in front of the type: []${t}`,
+        `Tanda [] ditulis di depan type-nya: []${t}`
+      ),
+  ],
+  [
+    /^func\b.*[(,]\s*(\[\]\w+)\s+(\w+)/,
+    ([, t, x]) =>
+      both(
+        `The name comes first and the type after it: ${x} ${t}`,
+        `Namanya dulu, baru type-nya: ${x} ${t}`
+      ),
+  ],
+  [
+    /^func\b.*\)\s*(\*?[\w.[\]]+)\s+(int|string|float64|bool|error)\s*\{/,
+    ([, a, b]) =>
+      both(
+        `Two results go between ( ), with a comma: (${a}, ${b})`,
+        `Dua hasil ditulis di dalam ( ), dipisah koma: (${a}, ${b})`
+      ),
+  ],
+  [
+    /^func\s+\w+\s*<(\w+)/,
+    ([, x]) =>
+      both(
+        `Go puts the blank for a type in [ ]: func name[${x} any](...)`,
+        `Di Go, bagian kosong untuk type ditulis di dalam [ ]: func nama[${x} any](...)`
+      ),
+  ],
+  [
+    /\b(?:elseif|elsif|elif)\b/,
+    () => both("It's two words: else if", "Tulisnya dua kata: else if"),
+  ],
+  [
     /^(?:export|public|private)\s/,
     () =>
       both(
@@ -169,8 +221,153 @@ HABITS.push(
   ]
 )
 
+// What other languages call the types that Go has under another name.
+const TYPES: Partial<Record<string, string>> = {
+  text: "string",
+  str: "string",
+  String: "string",
+  number: "int",
+  integer: "int",
+  Int: "int",
+  double: "float64",
+  float: "float64",
+  decimal: "float64",
+  boolean: "bool",
+  Boolean: "bool",
+}
+
 // The compiler's messages. The first one that fits is used.
 const BUILD: Rule[] = [
+  [
+    /^undefined: (\w+)$/,
+    ([, x], e) =>
+      TYPES[x] &&
+      new RegExp(
+        `^(?:func|var|type)\\b.*[\\w)\\]]\\s*\\b${x}\\b|^\\w+\\s+${x}$`
+      ).test(e.code)
+        ? both(
+            `Go calls this type ${TYPES[x]}`,
+            `Di Go, type ini namanya ${TYPES[x]}`
+          )
+        : undefined,
+  ],
+  [
+    /^undefined: ([A-Z])$/,
+    ([, x], e) =>
+      /^func\b/.test(e.code)
+        ? both(
+            `Say behind the name that there's a type ${x}: func name[${x} any](...)`,
+            `Sebutkan dulu setelah namanya bahwa ada type ${x}: func nama[${x} any](...)`
+          )
+        : undefined,
+  ],
+  [
+    /^(?:cannot use )?(\S+?)(?: \(value of type|\.\w+ undefined \(type) func\(/,
+    ([, x]) =>
+      both(
+        `${x} is a function here. Call it first, with ( ) behind it`,
+        `${x} di sini masih sebuah function. Panggil dulu, dengan ( ) di belakangnya`
+      ),
+  ],
+  [
+    /is pointer to interface, not interface/,
+    () =>
+      both(
+        "An interface doesn't need a star. Leave it out of the type",
+        "Interface tidak butuh bintang. Hapus dari type-nya"
+      ),
+  ],
+  [
+    /^(\S+) \(type\) is not an expression/,
+    ([, t]) =>
+      both(
+        `This is only the type. To make one, put { } behind it: ${t}{ }`,
+        `Ini baru type-nya. Untuk membuat isinya, beri { } di belakangnya: ${t}{ }`
+      ),
+  ],
+  [
+    /iter\.Seq/,
+    () =>
+      both(
+        "This is something to walk through, not a list. slices.Sorted or slices.Collect makes a list of it",
+        "Ini sesuatu untuk ditelusuri, bukan daftar. slices.Sorted atau slices.Collect mengubahnya jadi daftar"
+      ),
+  ],
+  [
+    /^(\w+) does not satisfy cmp\.Ordered/,
+    ([, t]) =>
+      both(
+        `Go can't tell which ${t} is bigger. Compare something in it that has an order, like a number`,
+        `Go tidak tahu ${t} mana yang lebih besar. Bandingkan isinya yang punya urutan, misalnya sebuah angka`
+      ),
+  ],
+  [
+    /^expression in (go|defer) must be function call/,
+    ([, how]) =>
+      both(
+        `${how} wants a call, so a function you write on the spot gets ( ) at the end: ${how} func() { ... }()`,
+        `${how} minta sebuah pemanggilan, jadi function yang ditulis di tempat diberi ( ) di ujungnya: ${how} func() { ... }()`
+      ),
+  ],
+  [
+    /unexpected newline, expected :$/,
+    () => both("Every case ends with a :", "Tiap case diakhiri titik dua"),
+  ],
+  [
+    /^syntax error: unexpected (?!newline|semicolon).*, expected \{$/,
+    () =>
+      both(
+        "Go always wants { } around what's in it, also when it's only one line",
+        "Go selalu minta { } di sekeliling isinya, walaupun cuma satu baris"
+      ),
+  ],
+  [
+    /^syntax error: unexpected name \w+, expected \($/,
+    (_, e) =>
+      /^func\s+\w+\(/.test(e.code)
+        ? both(
+            "In an interface a method has no word func in front: Speak() string",
+            "Di dalam interface, method ditulis tanpa kata func: Speak() string"
+          )
+        : undefined,
+  ],
+  [
+    /^cannot assign to (\w+) \(neither addressable/,
+    ([, x]) =>
+      both(
+        `${x} is a const, and that never changes. Make it with ${x} := when it has to`,
+        `${x} itu const, dan const tidak pernah berubah. Buat dengan ${x} := kalau isinya harus bisa berubah`
+      ),
+  ],
+  [
+    /^no new variables on left side of :=/,
+    (_, e) => {
+      const x = /^\w+/.exec(e.code)?.[0]
+      // The learner can't change a given line, so the way out is in their own code.
+      return e.mine && !e.mine.includes(e.code) && x
+        ? both(
+            `The given code makes ${x} here, and yours is still there. One you make between { }, or in the if itself, is gone by now`,
+            `Kode yang disediakan membuat ${x} di sini, dan punyamu masih ada. Yang dibuat di dalam { }, atau di if-nya sendiri, sudah hilang saat ini`
+          )
+        : undefined
+    },
+  ],
+  [
+    /^assignment mismatch: 1 variable but fmt\.(Print\w*) returns/,
+    ([, f]) =>
+      both(
+        `${f} only prints. The one that hands you the text is S${f.toLowerCase()}`,
+        `${f} cuma mencetak. Yang memberimu teksnya adalah S${f.toLowerCase()}`
+      ),
+  ],
+  [
+    /^assignment mismatch: 1 variable but (.+) returns 2 values/,
+    ([, f]) =>
+      both(
+        `${f} gives back two things, so take both, with two names and a comma. The second one says if it worked`,
+        `${f} mengembalikan dua hal, jadi ambil keduanya, dengan dua nama dan koma. Yang kedua bilang apakah berhasil`
+      ),
+  ],
   [
     /mismatched types int and time\.Duration/,
     () =>
@@ -436,15 +633,27 @@ const BUILD: Rule[] = [
   [
     /^declared and not used: (\w+)/,
     ([, x], e) =>
-      new RegExp(`^${x} := .*\\b${x}\\b`).test(e.code)
+      new RegExp(`\\$\\{\\s*${x}\\b`).test(e.mine ?? "")
         ? both(
-            `:= makes a second ${x} that only lives between these { }. To change the first one, use =`,
-            `:= membuat ${x} kedua yang cuma hidup di dalam { } ini. Untuk mengubah yang pertama, pakai =`
+            "Go doesn't fill in ${ } in a text. fmt.Sprintf does, with %s for text and %d for a whole number",
+            "Go tidak mengisi ${ } di dalam teks. Yang bisa fmt.Sprintf, dengan %s untuk teks dan %d untuk bilangan bulat"
           )
-        : both(
-            `You made ${x}, but nothing reads it. Go doesn't build a program with a variable nobody needs`,
-            `Kamu membuat ${x}, tapi tidak ada yang membacanya. Go tidak mau membangun program dengan variabel yang tidak dipakai`
-          ),
+        : madeTwice(x, e)
+          ? both(
+              `:= makes a second ${x} that only lives between these { }. To change the first one, use =`,
+              `:= membuat ${x} kedua yang cuma hidup di dalam { } ini. Untuk mengubah yang pertama, pakai =`
+            )
+          : new RegExp(`^(?:for\\s+)?(?:\\w+\\s*,\\s*)*${x}\\b[^=]*:=`).test(
+                e.code
+              ) && /^[^=]*,/.test(e.code)
+            ? both(
+                `Nothing reads ${x}. When you don't need it, write _ in its place`,
+                `Tidak ada yang membaca ${x}. Kalau tidak kamu butuhkan, tulis _ di tempatnya`
+              )
+            : both(
+                `You made ${x}, but nothing reads it. Go doesn't build a program with a variable nobody needs`,
+                `Kamu membuat ${x}, tapi tidak ada yang membacanya. Go tidak mau mem-build program dengan variabel yang tidak dipakai`
+              ),
   ],
   [
     /^"([^"]+)" imported and not used/,
@@ -481,7 +690,9 @@ const BUILD: Rule[] = [
   [
     /^undefined: (\w+)/,
     ([, x], e) =>
-      new RegExp(`^${x}\\s*(?:,\\s*\\w+\\s*)*=[^=]`).test(e.code)
+      new RegExp(
+        `^(?:(?:if|for|switch)\\s+(?:\\w+\\s*,\\s*)*)?${x}\\s*(?:,\\s*\\w+\\s*)*=[^=]`
+      ).test(e.code)
         ? both(
             `There's no ${x} yet, and = only changes what's already there. := makes it`,
             `${x} belum ada, dan = cuma mengubah yang sudah ada. := yang membuatnya`
@@ -516,8 +727,8 @@ const BUILD: Rule[] = [
     /does not implement (\S+) \(method (\w+) has pointer receiver\)/,
     ([, i, m]) =>
       both(
-        `${m} belongs to the pointer, so only a pointer fits in ${i}. Put an & in front of the value`,
-        `${m} milik pointer-nya, jadi cuma pointer yang cocok dengan ${i}. Taruh & di depan nilainya`
+        `${m} belongs to the pointer, so only a pointer fits in ${i}. Take the star off in front of the method, or put an & in front of the value`,
+        `${m} milik pointer-nya, jadi cuma pointer yang cocok dengan ${i}. Hapus bintang di depan method-nya, atau taruh & di depan nilainya`
       ),
   ],
   [
@@ -553,7 +764,7 @@ const BUILD: Rule[] = [
       ),
   ],
   [
-    /^cannot use .* \((?:.* )?(?:constant .*?of type|of type|untyped) ?(\S+)?.*\) as (\S+) value in (assignment|argument|return statement|variable declaration|struct literal|array or slice literal|map literal|send)/,
+    /^cannot use .* \((?:.* )?(?:constant .*?of type|of (?:struct |interface )?type|untyped) ?(\S+)?.*\) as (\S+) value in (assignment|argument|return statement|variable declaration|struct literal|array or slice literal|map literal|send)/,
     ([, , want, where]) => {
       const spot: Partial<Record<string, [string, string]>> = {
         argument: ["This function wants", "Function ini minta"],
@@ -581,8 +792,8 @@ const BUILD: Rule[] = [
     /mismatched types (?:(?:untyped )?string and (?:untyped )?(?:int|float|float64)|(?:untyped )?(?:int|float|float64) and (?:untyped )?string)\)/,
     () =>
       both(
-        "Go doesn't turn a number into text for you, so + can't join these. Println prints both with a comma between them",
-        "Go tidak mengubah angka jadi teks sendiri, jadi + tidak bisa menggabungkannya. Println mencetak keduanya kalau dipisah koma"
+        "Go doesn't turn a number into text for you, so + can't join these. Println prints both with a comma between them, and fmt.Sprintf makes one text of them",
+        "Go tidak mengubah angka jadi teks sendiri, jadi + tidak bisa menggabungkannya. Println mencetak keduanya kalau dipisah koma, dan fmt.Sprintf menjadikannya satu teks"
       ),
   ],
   [
@@ -599,8 +810,8 @@ const BUILD: Rule[] = [
     /^non-boolean condition in (if|for) statement/,
     () =>
       both(
-        "Only true or false decides in Go. 0, an empty text and nil don't count as false, so compare: n != 0",
-        "Di Go cuma true atau false yang bisa memutuskan. 0, teks kosong, dan nil tidak dianggap false, jadi bandingkan: n != 0"
+        "Only true or false decides in Go. 0, an empty text and nil don't count as false, so compare: n != 0 or err != nil",
+        "Di Go cuma true atau false yang bisa memutuskan. 0, teks kosong, dan nil tidak dianggap false, jadi bandingkan: n != 0 atau err != nil"
       ),
   ],
   [
@@ -906,10 +1117,54 @@ const CRASH: Rule[] = [
   ],
 ]
 
+// Everyone is waiting. The line that's stuck says what for.
+const STUCK: Rule[] = [
+  [
+    /^for\b.*\brange\b/,
+    () =>
+      both(
+        "This range goes on until the channel is closed, and nobody closes it. That's up to whoever sends, after the last one",
+        "range ini jalan terus sampai channel-nya ditutup, dan tidak ada yang menutupnya. Itu tugas pengirimnya, setelah kiriman terakhir"
+      ),
+  ],
+  [
+    /\.Wait\(\)/,
+    () =>
+      both(
+        "Wait stays until everyone is done, and somebody never gets there. Does one of them keep a lock, or wait for a channel?",
+        "Wait menunggu sampai semuanya selesai, dan ada yang tidak pernah selesai. Apakah ada yang masih memegang kunci, atau menunggu sebuah channel?"
+      ),
+  ],
+  [
+    /\.Lock\(\)/,
+    () =>
+      both(
+        "Somebody took this lock and never gave it back",
+        "Ada yang mengambil kunci ini dan tidak pernah mengembalikannya"
+      ),
+  ],
+  [
+    /^\w+\s*<-/,
+    () =>
+      both(
+        "This holds something out, and there's nobody left who takes it",
+        "Baris ini mengulurkan sesuatu, dan tidak ada lagi yang menerimanya"
+      ),
+  ],
+  [
+    /<-\s*\w/,
+    () =>
+      both(
+        "This waits for something from the channel, and there's nobody left who sends it",
+        "Baris ini menunggu sesuatu dari channel, dan tidak ada lagi yang mengirimnya"
+      ),
+  ],
+]
+
 const REST: Partial<Record<GoError["kind"], Record<Lang, string>>> = {
   deadlock: both(
-    "Every goroutine is waiting for another one, so nothing can ever happen again. Who should send, receive or be done here?",
-    "Semua goroutine saling menunggu, jadi tidak akan ada yang terjadi lagi. Siapa yang harusnya mengirim, menerima, atau selesai di sini?"
+    "Every goroutine is waiting for another one, so nothing can ever happen again. Who should send, receive, be done or give back a lock here?",
+    "Semua goroutine saling menunggu, jadi tidak akan ada yang terjadi lagi. Siapa yang harusnya mengirim, menerima, selesai, atau melepas kunci di sini?"
   ),
   memory: both(
     "The program keeps asking for more memory. Something grows and never stops",
@@ -919,6 +1174,21 @@ const REST: Partial<Record<GoError["kind"], Record<Lang, string>>> = {
     "A function keeps calling itself without an end",
     "Ada function yang memanggil dirinya sendiri tanpa akhir"
   ),
+}
+
+// Whether this line makes a variable with the name of one that's there already.
+function madeTwice(x: string, e: GoError) {
+  const code = `${e.above ?? ""}\n${e.mine ?? ""}`
+  const made = code.match(
+    new RegExp(
+      `(?:^|[\\s,;(])${x}(?:\\s*,\\s*\\w+)*\\s*:=|\\bvar\\s+${x}\\b`,
+      "g"
+    )
+  )
+  return (
+    new RegExp(`^${x} := .*\\b${x}\\b`).test(e.code) ||
+    (new RegExp(`^${x} :=`).test(e.code) && (made?.length ?? 0) > 1)
+  )
 }
 
 // What Go calls a value that's written out in the code.
@@ -942,7 +1212,10 @@ const find = (rules: Rule[], text: string, e: GoError) => {
 export function sentence(e: GoError): Record<Lang, string> | undefined {
   if (e.kind === "build")
     return find(HABITS, bare(e.code), e) ?? find(BUILD, e.text, e)
-  return REST[e.kind] ?? find(CRASH, e.text, e)
+  return (
+    (e.kind === "deadlock" && find(STUCK, bare(e.code), e)) ||
+    (REST[e.kind] ?? find(CRASH, e.text, e))
+  )
 }
 
 export const wordsOf = (e: GoError) =>

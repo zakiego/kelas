@@ -72,7 +72,7 @@ const KEPT = [
   /\b\w+=\{[^}]*\}/g, // a prop
   /\{ is: [^}]*\}/g, // the shape of a state
   /\bAna (?:Dewi|Putri)\b/g,
-  /\blist\[0\]/g,
+  /\blist(?:\[[^\]]*\]| \[\]\w+)/g, // list[0], and list []int in Go
   /\bphotos\.\w+/g, // scopes
   /\bPage\b/g, // a component in most lessons
   /\bfor \w+(?:, \w+)* in \w+/g,
