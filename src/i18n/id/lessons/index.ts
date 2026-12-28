@@ -1,6 +1,7 @@
 import type { LessonTexts } from "@/lessons/all"
 import { algorithms } from "./algorithms"
 import { auth } from "./auth"
+import { dockerAndDeploys } from "./docker-and-deploys"
 import { git } from "./git"
 import { go } from "./go"
 import { hashTables } from "./hash-tables"
@@ -105,6 +106,7 @@ export const lessons: LessonTexts = {
     react,
     "ui-sdk": uiSdk,
     testing,
+    "docker-and-deploys": dockerAndDeploys,
     hashing,
     "hash-tables": hashTables,
     algorithms,

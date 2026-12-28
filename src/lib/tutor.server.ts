@@ -104,6 +104,8 @@ function describe(block: Block, i: number) {
         head,
         `Task: ${block.prompt}`,
         block.lang === "py" && "The code is Python.",
+        block.lang === "docker" &&
+          `The learner writes a ${block.file}. No container runs here: the app reads the file and says in a sentence what would happen.`,
         block.lang === "sql" &&
           "The code is SQL, run by SQLite. Kelas also refuses what SQLite lets pass and Postgres doesn't, like a column that isn't in GROUP BY.",
         tablesIn(block),
