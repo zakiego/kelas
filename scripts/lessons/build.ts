@@ -27,7 +27,7 @@ import type {
   TraceMoment,
 } from "@/lessons/types"
 import traces from "@/lessons/traces.json"
-import { readable } from "@/lib/code-colors"
+import { nameOfColor, type CodeColor } from "@/lib/code-colors"
 import { viewOf } from "@/lib/git/view"
 import { startOf, transcript } from "@/lib/grade-git"
 import { makeEngine } from "@/lib/sql-engine"
@@ -75,7 +75,7 @@ function withColors(code: Snippet): Snippet {
     theme: "vitesse-light",
   })
   const colors: ColorRun[] = []
-  const add = (text: string, color: string) => {
+  const add = (text: string, color: ColorRun[1]) => {
     const last = colors.at(-1)
     // Spaces have no color of their own, so they join the word before them.
     if (last && (last[1] === color || !text.trim())) last[0] += text.length
@@ -83,7 +83,7 @@ function withColors(code: Snippet): Snippet {
   }
   tokens.forEach((line, i) => {
     if (i > 0) add("\n", "")
-    for (const t of line) add(t.content, t.color ? readable(t.color) : "")
+    for (const t of line) add(t.content, t.color ? nameOfColor(t.color) : "")
   })
   return { ...code, colors }
 }
@@ -154,8 +154,8 @@ function withRows(block: Block): Block {
 }
 
 // The color of what someone types, and of what Git says back.
-const TYPED = "#393A34"
-const SAID = "#6E7177"
+const TYPED: CodeColor = "text"
+const SAID: CodeColor = "said"
 
 // What a sample in a terminal shows comes from running it, so it can't be wrong.
 function withAnswers(setup: string, code: Snippet): Snippet {

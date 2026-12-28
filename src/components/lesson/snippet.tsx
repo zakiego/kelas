@@ -1,4 +1,5 @@
 import type { Snippet } from "@/lessons/types"
+import { codeColor } from "@/lib/code-colors"
 import { cn } from "@/lib/utils"
 import { RowsTable } from "./rows-table"
 
@@ -27,7 +28,7 @@ export function CodeSnippet({
     >
       <code>
         {colored(code)?.map(([text, color], i) => (
-          <span key={i} style={color ? { color } : undefined}>
+          <span key={i} style={color ? { color: codeColor(color) } : undefined}>
             {text}
           </span>
         )) ?? code.src}

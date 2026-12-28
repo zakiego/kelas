@@ -734,7 +734,7 @@ Code and what it prints stay in English, comments in code are translated. When a
 - 2026-12-28, keyboard and contrast: the orchestrator thread asked for both, before Kelas opens to everybody. How is the agent's pick, not Zaki's.
   - Tab writes in the code editor and in the terminal, so Escape and then Tab leaves them. Screen readers say so with the field, and someone who tabs into the editor and on again sees the same line under the code. A new field that takes Tab uses `useLeaveKey()`.
   - After Continue and Back the focus is on the title of the step, without a ring, because it isn't something to press. In the Ask AI window it stays where it is.
-  - Text stands out at least 4.5 to 1. `text-ok`, `text-bad` and `bg-ok-strong` (under white text, like Run) are darker than `bg-ok`, and code colors go through `readable()`, for samples and the editor alike. Comments were at 2.1, and they often hold the answer.
+  - Text stands out at least 4.5 to 1. `text-ok`, `text-bad` and `bg-ok-strong` (under white text, like Run) are darker than `bg-ok`, and code has its own colors, for samples and the editor alike. Comments were at 2.1, and they often hold the answer.
   - The focus ring of a button is half the text color, about 3.8 to 1. The gray one couldn't be seen on a button without a border.
   - The header and the tab bar lie over the page, so `scroll-padding` keeps what Tab reaches out from under them. A new bar like that needs the same.
 - 2026-12-28, scenes for Web attacks Intermediate: three more in the shelter, in `damage-scenes.tsx`. The agent's pick, not Zaki's.
@@ -799,3 +799,19 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The cards don't look alike, because each says something else. A level stands on a step in the path's color, and on a wide screen the steps go up like the sign of the levels. The next lesson is white on the color. Lessons to come are only an outline with a number, done ones are small and green, and the checkpoint is as wide as the level it ends.
   - Why a lesson is locked is said once above the cards and not on every one.
   - The path's page has its big picture. A level has the path's small mark standing on its step of the staircase.
+- 2026-12-29, dark mode: Kelas has a light and a dark look. Zaki: "Add dark mode". That's the whole request, so the rest of this entry is the agents' pick, not Zaki's.
+  - Three choices: Device (the default), Light and Dark. Everybody with a dark phone or laptop gets dark without doing anything.
+  - The control is three small pages, drawn the way they'll look, with a check on the picked one. Code size is a slider and language is two words, so each of the three settings still has its own kind of control. It has no label, because the pictures say what it is.
+  - It's behind the gear in a lesson, behind the account picture, and behind a sun or a moon on the landing and login pages.
+  - Saved in the `kelas_theme` cookie, like the code size. It's a setting of the device, so it stays after signing out.
+  - There's no flash and no script. The server writes a picked theme on `<html>`, and "Device" is a media query in the CSS, so the first paint is right and the security policy has nothing to allow.
+  - Everything changes at once when someone switches. A fade would run at a different speed in every button.
+  - Dark is the same cool gray at night, not the light page inverted. What's closer to you is lighter: the page, then code and cards, then what opens on top. No pure black and no glows.
+  - Green and red have a lighter tone for text in dark. Filled buttons and marks keep their color, because white has to be read on them.
+  - Code is one step lighter than the page, with the output in the same frame, like in light. That isn't the dark terminal block in a light page Zaki turned down on 2026-12-05.
+  - The drawn scenes keep their own colors. All 188 were looked at in dark: they're places you look into, many of them already at night, and changing a color would break what they say. Only the card around them is dark. So a scene never uses a color of the page, like `foreground`, because that one turns over.
+  - The path pictures do have a dark version, since they're signs on a tile and not places. Same hue, dark tile, light ink. The goals on the roadmap stand on the page by themselves, so only their darkest tone is a bit lighter.
+  - On the landing page it's night: the same stairs, and the ball is the lamp. The picture was made with `scripts/landing/night.c`, with the camera of the light one.
+  - A learner's own page stays white, because that's what a browser shows. So does a sheet of paper in the drawing of a Git project.
+  - Words never lean on the theme. "Darker is more" and "the dark name" were wrong on a dark page, so they say "stronger" and "filled" now.
+  - `pnpm check:colors` measures the contrast of both themes. A new color goes in both, and a new pair of colors goes in that list.

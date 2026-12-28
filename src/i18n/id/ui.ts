@@ -7,6 +7,12 @@ export const ui: Ui = {
   settings: {
     title: "Pengaturan",
     language: "Bahasa",
+    theme: "Tema",
+    themes: {
+      device: "Perangkat",
+      light: "Terang",
+      dark: "Gelap",
+    },
     codeSize: "Ukuran kode",
     codeSizes: {
       xs: "Terkecil",
@@ -137,7 +143,7 @@ export const ui: Ui = {
       intermediate: "Bangun sendiri",
       advanced: "Jelaskan alasan pilihanmu",
     },
-    art: "Tiga anak tangga putih dengan bola biru di salah satunya",
+    art: "Tiga anak tangga dengan bola biru di salah satunya",
     tools: "Alatnya ganti tiap tahun",
     ideas: "tapi ide di baliknya tetap",
     tryTitle: "Ubah satu huruf dan lihat apa yang terjadi",
@@ -522,7 +528,7 @@ export const ui: Ui = {
     really: (n) => `Aslinya ${n}`,
     picture: (n, real) => `Gambar ${n}, angka ${real}`,
     says: (n, chance) => `kodemu bilang ${n}, ${chance}`,
-    shares: "Tiap baris membagi perhatiannya. Makin gelap makin banyak",
+    shares: "Tiap baris membagi perhatiannya. Makin kuat warnanya, makin banyak",
     most: (row, col, share) => `${row}: paling banyak ke ${col}, ${share}`,
     lowest: (curve, x) => `${curve}: paling rendah di ${x}`,
     line: "Garismu",

@@ -7,6 +7,7 @@ import {
   SliderTrack,
 } from "@ui-sdk/react/slider"
 import { LanguageSwitch } from "@/components/language"
+import { ThemeSwitch } from "@/components/theme"
 import { Button } from "@/components/ui/button"
 import {
   Popover,
@@ -35,6 +36,8 @@ export function LessonSettings() {
       <PopoverContent align="end" className="w-60 gap-3 p-3">
         <PopoverTitle className="sr-only">{t.title}</PopoverTitle>
         <CodeSize />
+        <Separator />
+        <ThemeSwitch />
         <Separator />
         <LanguageSwitch />
       </PopoverContent>

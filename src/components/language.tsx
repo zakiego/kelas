@@ -52,7 +52,7 @@ export function LanguageButton() {
           <Button
             variant="ghost"
             size="sm"
-            className="px-2 text-muted-foreground"
+            className="relative px-2 text-muted-foreground pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2"
             aria-label={`${t.language}: ${LANG_NAMES[lang]}`}
           />
         }

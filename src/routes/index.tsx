@@ -16,7 +16,6 @@ export const Route = createFileRoute("/")({
       meta: [
         { title: t.landingTitle },
         { name: "description", content: t.landingDescription },
-        { name: "theme-color", content: "#e1eaee" },
         { property: "og:type", content: "website" },
         { property: "og:url", content: URL },
         { property: "og:title", content: t.landingTitle },

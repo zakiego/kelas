@@ -443,7 +443,7 @@ export const git: LessonTexts["paths"]["git"] = {
           ],
           hints: [
             "Commit masuk ke branch yang sedang kamu pakai. Jadi apa yang harus lebih dulu, branch atau commit?",
-            "Di gambar, nama yang gelap adalah branch yang sedang kamu pakai. Pastikan itu sudah benar sebelum commit",
+            "Di gambar, nama yang diwarnai penuh adalah branch yang sedang kamu pakai. Pastikan itu sudah benar sebelum commit",
             "Ketik git switch -c cakes, lalu tambahkan filenya dan commit seperti biasa",
           ],
         },

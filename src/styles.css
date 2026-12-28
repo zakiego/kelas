@@ -43,7 +43,18 @@
   size-adjust: 99.9837%;
 }
 
-@custom-variant dark (&:is(.dark *));
+/* Dark is on when the learner picked it, or when they left it to a device that's dark.
+   Both are plain CSS, so the first paint is already right, see src/lib/theme.ts. */
+@custom-variant dark {
+  &:is([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:is(html:not([data-theme]), html:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
 
 /* Room for the task and the code side by side. It asks for the width the lesson
    has, and rem here follows the root font: 880px while that's 16px, always met from
@@ -62,10 +73,10 @@
   --color-brand: var(--brand);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
-  /* For text, and under white text. A filled shape without any can be lighter. */
+  /* Under white text. A filled shape without any can be lighter. */
   --color-ok-strong: var(--ok-strong);
-  --text-color-ok: var(--ok-strong);
-  --text-color-bad: var(--bad-strong);
+  --text-color-ok: var(--ok-text);
+  --text-color-bad: var(--bad-text);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
   --color-code: var(--code);
@@ -156,6 +167,13 @@
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  /* What a field and an outline button are filled with. As a color of their own and not
+     as `dark:` in the component, so a step can still give a button another one. */
+  --color-field: var(--field);
+  --color-outline: var(--outline);
+  --color-outline-hover: var(--outline-hover);
+  --color-ghost-hover: var(--ghost-hover);
+  --color-outline-border: var(--outline-border);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -185,13 +203,28 @@
   --brand: oklch(0.52 0.1 190);
   --ok: oklch(0.6 0.15 155);
   --ok-strong: oklch(0.51 0.13 155);
+  --ok-text: var(--ok-strong);
   --ok-soft: oklch(0.965 0.03 155);
   --bad: oklch(0.58 0.2 25);
-  --bad-strong: oklch(0.55 0.2 25);
+  --bad-text: oklch(0.55 0.2 25);
   --bad-soft: oklch(0.965 0.02 25);
   --code: oklch(0.985 0.002 250);
   --code-foreground: oklch(0.32 0.01 250);
   --code-muted: oklch(0.54 0.01 250);
+  --syntax-text: #393a34;
+  --syntax-sign: #707070;
+  --syntax-name: #91673b;
+  --syntax-string: #a25e50;
+  --syntax-operator: #a95858;
+  --syntax-call: #517b35;
+  --syntax-keyword: #1e754f;
+  --syntax-number: #2f798a;
+  --syntax-comment: #6a736a;
+  --syntax-type: #287c71;
+  --syntax-property: #816f14;
+  --syntax-other: #a65e2b;
+  --syntax-error: #b31d28;
+  --syntax-said: #6e7177;
   --background: oklch(0.982 0.002 250);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -209,7 +242,13 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
+  --field: transparent;
+  --outline: var(--background);
+  --ghost-hover: var(--muted);
+  --outline-hover: var(--muted);
+  --outline-border: var(--border);
   --ring: oklch(0.708 0 0);
+  --lift: 0;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -238,46 +277,110 @@
   --muted-foreground: oklch(0.49 0.015 240);
   --border: oklch(0.905 0.008 230);
   --input: oklch(0.885 0.01 230);
+  --outline: var(--background);
+  --ghost-hover: var(--muted);
+  --outline-hover: var(--muted);
+  --outline-border: var(--border);
+  --quiet: oklch(0.58 0.025 240);
   --primary: oklch(0.3 0.02 240);
   --primary-foreground: oklch(0.98 0.004 230);
   --brand: oklch(0.5 0.1 245);
   --ok: oklch(0.5 0.055 240);
   --ok-strong: var(--ok);
+  --ok-text: var(--ok);
   --ring: oklch(0.5 0.055 240);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/* The dark page. It's the light one's cool gray at night: what's closer to you is lighter,
+   the page first, then code and cards, then what opens on top. Green and red get a
+   lighter tone for text, and the filled ones stay, because white has to be read on them. */
+:root {
+  color-scheme: light dark;
+  &[data-theme="light"] {
+    color-scheme: light;
+  }
+  &[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  @variant dark {
+    --brand: oklch(0.76 0.1 190);
+    --ok-text: oklch(0.78 0.14 155);
+    --ok-soft: oklch(0.275 0.045 155);
+    --bad-text: oklch(0.75 0.14 25);
+    --bad-soft: oklch(0.28 0.055 25);
+    --code: oklch(0.205 0.006 255);
+    --code-foreground: oklch(0.88 0.006 255);
+    --code-muted: oklch(0.7 0.01 255);
+    --syntax-text: #dbd7ca;
+    --syntax-sign: #8f939a;
+    --syntax-name: #d3a877;
+    --syntax-string: #d99584;
+    --syntax-operator: #de8484;
+    --syntax-call: #8fb472;
+    --syntax-keyword: #5dae8b;
+    --syntax-number: #62b3ac;
+    --syntax-comment: #849787;
+    --syntax-type: #6cb9a5;
+    --syntax-property: #c4b26b;
+    --syntax-other: #d59b7e;
+    --syntax-error: #fdaeb7;
+    --syntax-said: #a0a4ab;
+    --background: oklch(0.178 0.005 255);
+    --foreground: oklch(0.945 0.003 255);
+    --card: oklch(0.22 0.006 255);
+    --card-foreground: var(--foreground);
+    --popover: oklch(0.25 0.007 255);
+    --popover-foreground: var(--foreground);
+    --primary: oklch(0.945 0.003 255);
+    --primary-foreground: oklch(0.19 0.005 255);
+    --secondary: oklch(0.3 0.008 255);
+    --secondary-foreground: var(--foreground);
+    --muted: oklch(0.27 0.007 255);
+    --muted-foreground: oklch(0.73 0.009 255);
+    --accent: oklch(0.31 0.008 255);
+    --accent-foreground: var(--foreground);
+    --destructive: oklch(0.72 0.17 25);
+    --border: oklch(0.32 0.007 255);
+    --input: oklch(0.38 0.008 255);
+    --field: color-mix(in oklab, var(--input) 30%, transparent);
+    --outline: var(--field);
+    --ghost-hover: color-mix(in oklab, var(--muted) 50%, transparent);
+    --outline-hover: color-mix(in oklab, var(--input) 50%, transparent);
+    --outline-border: var(--input);
+    --ring: oklch(0.6 0.008 255);
+    --lift: 0.17;
+    --sidebar: oklch(0.16 0.005 255);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: oklch(0.25 0.007 255);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: oklch(0.28 0.007 255);
+    --sidebar-ring: var(--ring);
+  }
+}
+
+/* Mist at night. */
+.landing {
+  @variant dark {
+    --scene: #121a21;
+    --background: oklch(0.185 0.012 240);
+    --foreground: oklch(0.94 0.008 230);
+    --muted: oklch(0.26 0.014 240);
+    --muted-foreground: oklch(0.73 0.015 235);
+    --border: oklch(0.32 0.015 240);
+    --input: oklch(0.38 0.016 240);
+    --outline: color-mix(in oklab, var(--input) 30%, transparent);
+    --ghost-hover: color-mix(in oklab, var(--muted) 50%, transparent);
+    --outline-hover: color-mix(in oklab, var(--input) 50%, transparent);
+    --outline-border: var(--input);
+    --quiet: oklch(0.62 0.03 240);
+    --primary: oklch(0.93 0.01 230);
+    --primary-foreground: oklch(0.21 0.015 240);
+    --brand: oklch(0.76 0.1 245);
+    --ok: oklch(0.72 0.075 240);
+    --ring: oklch(0.65 0.05 240);
+  }
 }
 
 /* A goal's drawing: one hue in seven steps, and a second one for what matters. */
@@ -291,6 +394,12 @@
   --g-ink: oklch(0.33 0.055 var(--g-hue));
   --g-pop: oklch(0.79 0.14 var(--g-hue-pop));
   --g-pop-ink: oklch(0.56 0.12 var(--g-hue-pop));
+  /* The stop the learner is at. The road is light in both themes. */
+  --g-here: oklch(0.145 0 0);
+  /* The places stand right on the page, so what's dark in them has to show there too. */
+  @variant dark {
+    --g-ink: oklch(0.42 0.06 var(--g-hue));
+  }
 }
 
 /* A path's own color. Each picture sets only its hue, so all of them stay equally calm. */
@@ -300,6 +409,20 @@
   --pic-soft: oklch(0.9 0.05 var(--pic-hue));
   --pic-mid: oklch(0.79 0.085 var(--pic-hue));
   --pic-ink: oklch(0.43 0.08 var(--pic-hue));
+  --pic-card: oklch(1 0 0);
+  @variant dark {
+    --pic-bg: oklch(0.275 0.035 var(--pic-hue));
+    --pic-line: oklch(0.45 0.055 var(--pic-hue));
+    --pic-soft: oklch(0.37 0.055 var(--pic-hue));
+    --pic-mid: oklch(0.56 0.09 var(--pic-hue));
+    --pic-ink: oklch(0.85 0.075 var(--pic-hue));
+    --pic-card: oklch(0.21 0.022 var(--pic-hue));
+  }
+}
+
+/* While the theme changes, see src/lib/theme.ts. */
+html[data-theme-change] * {
+  transition: none !important;
 }
 
 @layer base {

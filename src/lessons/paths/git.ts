@@ -989,7 +989,7 @@ git commit -m "Add a page about cakes"`,
               ],
               hints: [
                 "A commit goes on the branch you're on. So what has to come first, the branch or the commit?",
-                "In the drawing, the dark name is the branch you're on. Make sure it's the right one before you commit",
+                "In the drawing, the filled name is the branch you're on. Make sure it's the right one before you commit",
                 "Type git switch -c cakes, and then add and commit like before",
               ],
             },

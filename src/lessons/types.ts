@@ -1,6 +1,7 @@
 import type { FigureName } from "@/components/lesson/figures/names"
 import type { Outcome } from "@/lib/git/look"
 import type { RepoView } from "@/lib/git/view"
+import type { CodeColor } from "@/lib/code-colors"
 import type { Design, Goal, Knob, World } from "@/lib/load-sim"
 import type { Page } from "@/lib/page-check"
 
@@ -18,7 +19,7 @@ export type Snippet = {
   run?: true
   gives?: string
 }
-export type ColorRun = [length: number, color: string]
+export type ColorRun = [length: number, color: CodeColor | ""]
 
 export type GivenFile = { name: string; src: string; folded?: true }
 
