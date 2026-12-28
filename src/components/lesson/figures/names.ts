@@ -9,6 +9,7 @@ export const FIGURES = {
   tables: ["pile", "collide", "look-up"],
   jwt: ["token", "check-token"],
   auth: ["storage", "steal", "http-only", "csrf", "refresh"],
+  damage: ["guest-list", "messenger", "new-cook"],
   attacks: ["blank-note", "guest-book", "curtain"],
   passwords: ["same-print", "salted", "slow-lock", "spare-key"],
   oauth: ["guest-key", "round-trip", "half-ticket", "own-finger"],
@@ -58,6 +59,7 @@ export const FIGURES = {
     "permission",
   ],
   jars: ["jars", "tray", "old-key", "labels", "two-roofs"],
+  shelves: ["two-shelves", "undo", "redo-on-top", "diary"],
   shop: [
     "photos",
     "price-stamp",

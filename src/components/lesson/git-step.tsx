@@ -17,6 +17,7 @@ import { reduceMotion } from "@/lib/motion"
 import { sameStart, suggestGit } from "@/lib/suggest-git"
 import type { GitBlock } from "@/lessons/types"
 import { cn } from "@/lib/utils"
+import { useLeaveKey } from "./leave-key"
 import { plain } from "./code-editor"
 import { noteWords, words, type GitWords } from "./git-words"
 import type { Kept } from "./kept"
@@ -226,8 +227,9 @@ export function GitStep({
     setBack(n ? { n, typing: held } : undefined)
     type(n ? older[older.length - n] : held)
   }
+  const leaves = useLeaveKey()
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.nativeEvent.isComposing) return
+    if (e.nativeEvent.isComposing || leaves(e)) return
     if (e.key === "Enter" && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
       e.preventDefault()
       run(splitLines(typing))
@@ -348,7 +350,7 @@ export function GitStep({
               <Button
                 ref={button}
                 size="sm"
-                className="h-8 bg-ok px-3 text-white hover:bg-ok/90"
+                className="h-8 bg-ok-strong px-3 text-white hover:bg-ok-strong/90"
                 disabled={!ran.length}
                 onClick={check}
               >

@@ -105,8 +105,8 @@ function lookAt(folder: Folder | undefined): RepoLook {
 
 // Everything a check can use.
 export type Outcome = RepoLook & {
-  // The same project before the learner touched it.
-  start: RepoLook
+  // The same project before the learner touched it, and the server then.
+  start: RepoLook & { server: RepoLook }
   // What the others have.
   in: (folder: string) => RepoLook
   server: RepoLook
@@ -130,7 +130,10 @@ export function outcome(
   const here = start.at || now.at
   return {
     ...lookAt(now.folders.get(here)),
-    start: lookAt(start.folders.get(start.at)),
+    start: {
+      ...lookAt(start.folders.get(start.at)),
+      server: lookAt(serverOf(start)),
+    },
     ...inside(now),
     next: { ...inside(next.world), worked: next.worked },
   }

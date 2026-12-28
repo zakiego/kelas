@@ -181,6 +181,7 @@ export function findRef(repo: Repo, name: string) {
 const base = (repo: Repo, name: string): string | undefined => {
   if (name === "HEAD" || name === "@") return headOf(repo)
   if (name === "ORIG_HEAD") return repo.before
+  if (name === "FETCH_HEAD") cant("fetchHead")
   if (name === "MERGE_HEAD" && repo.doing?.is === "merge") return repo.doing.id
   const ref = findRef(repo, name)
   if (ref) return target(repo, repo.refs.get(ref))
