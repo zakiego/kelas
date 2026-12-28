@@ -137,7 +137,7 @@ export const hashTables: LessonTexts["paths"]["hash-tables"] = {
         {
           title: "Buka satu bucket",
           prompt:
-            "table ini punya 3 bucket. Tulis isi `has`, supaya dia menjawab `true` atau `false` setelah membuka bucket milik key itu saja",
+            "Table ini punya 3 bucket. Tulis isi `has`, supaya dia menjawab `true` atau `false` setelah membuka bucket milik key itu saja",
           cases: [
             "yang dicari cat",
             "zoe ada di bucket yang salah, karena kamu cuma membuka satu",
@@ -277,9 +277,9 @@ export const hashTables: LessonTexts["paths"]["hash-tables"] = {
           title: "Hitung tiap jenis",
           prompt:
             "Kepala stasiun mau tahu berapa banyak barang dari tiap jenis. Isi `counts`, supaya tiap jenis menunjuk ke jumlahnya",
-          cases: ["yang ditemukan dua buku dan satu ponsel"],
+          cases: ["yang ditemukan dua buku dan satu HP"],
           hints: [
-            "Ponsel pertama dan ponsel kedua butuh perlakuan yang beda",
+            "HP pertama dan HP kedua butuh perlakuan yang beda",
             "Pertama kali, map belum punya jenis itu. Setelahnya, angkanya naik 1",
             "Di dalam loop: kalau counts sudah punya kind, set ke angka lamanya tambah 1. Kalau belum, set ke 1",
           ],

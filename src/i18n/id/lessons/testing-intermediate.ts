@@ -162,7 +162,7 @@ export const intermediate: Pick<
           },
           {
             text: "Layanan yang mengirim SMS ke pelanggan",
-            why: "Ponsel seseorang akan berbunyi di tiap test",
+            why: "HP seseorang akan berbunyi di tiap test",
           },
           {
             text: "`map` dan `filter` di daftar barangnya",
@@ -627,7 +627,7 @@ export const intermediate: Pick<
         question:
           "Semua test hijau, dan cuma butuh satu detik. Bank dan email-nya pengganti, dan jamnya diputar dengan tangan. Ana bertanya: jadi semuanya jalan, besok bisa buka? Apa yang dibuktikan test-test ini, apa yang tidak, dan satu atau dua test apa yang akan kamu tambahkan sebelum buka?",
         sample:
-          "Test ini membuktikan bahwa kode kita melakukan yang seharusnya: sepeda bisa dipesan lagi pas setelah 10 menit, dan tidak ada yang menerima email kalau bank menolak. Tapi jawaban bank-nya kita tulis sendiri. Kalau yang asli minta sen atau menjawab dengan bentuk lain, test ini tetap hijau. Jadi sebelum buka aku akan menambah satu yang memesan sepeda lewat seluruh aplikasi dan membayar dengan kartu uji coba dari bank, dan satu yang mengirim email sungguhan ke alamat kita sendiri. Kalau itu juga jalan, kita bisa buka.",
+          "Test ini membuktikan bahwa kode kita melakukan yang seharusnya: sepeda bisa dipesan lagi pas setelah 10 menit, dan tidak ada yang menerima email kalau bank menolak. Tapi jawaban banknya kita tulis sendiri. Kalau yang asli minta sen atau menjawab dengan bentuk lain, test ini tetap hijau. Jadi sebelum buka aku akan menambah satu yang memesan sepeda lewat seluruh aplikasi dan membayar dengan kartu uji coba dari bank, dan satu yang mengirim email sungguhan ke alamat kita sendiri. Kalau itu juga jalan, kita bisa buka.",
       },
     ],
   },

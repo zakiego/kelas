@@ -200,37 +200,53 @@ function text(b) {
   }
 }
 // What decides an answer. It has to be the same in every language.
+// Given code may have its comments in another language, and nothing else.
+const GIVEN = ["before", "after", "fold", "src"]
+const withoutComments = (v, key) =>
+  Array.isArray(v)
+    ? v.map((x) => withoutComments(x))
+    : v instanceof RegExp
+      ? String(v)
+      : v && typeof v === "object"
+        ? Object.fromEntries(
+            Object.entries(v).map(([k, x]) => [k, withoutComments(x, k)])
+          )
+        : typeof v === "string" && GIVEN.includes(key)
+          ? bareCode(v)
+          : v
 const logic = (b) =>
-  JSON.stringify({
-    ...b,
-    ...Object.fromEntries(Object.keys(text(b)).map((k) => [k, undefined])),
-    // Compared with the comments in `sim` further down.
-    outcomes: undefined,
-    code: b.code && b.code.lang,
-    cases: b.cases?.map((c) => ({ ...c, when: 0 })),
-    probes: b.types?.probes?.map((p) => ({ ...p, say: 0 })),
-    again: b.types?.again?.map((a) => ({ ...a, say: 0 })),
-    types: b.types?.typed,
-    needs: String(b.needs?.match),
-    work: b.work && { ...b.work, when: 0 },
-    copies: b.copies?.map((c) => ({ ...c, say: 0 })),
-    visual: b.visual && {
-      ...b.visual,
-      axes: 0,
-      kinds: 0,
-      rows: b.visual.rows?.length,
-      cols: b.visual.cols?.length,
-    },
-    options: b.options?.length,
-    groups: b.groups?.length,
-    items: b.items?.map((i) => i.group),
-    hints: b.hints?.length,
-    goal: Array.isArray(b.goal) ? b.goal.map((c) => String(c.ok)) : b.goal,
-    look: b.look && {
-      ...b.look,
-      checks: b.look.checks.map((c) => ({ ...c, say: 0, ok: String(c.ok) })),
-    },
-  })
+  JSON.stringify(
+    withoutComments({
+      ...b,
+      ...Object.fromEntries(Object.keys(text(b)).map((k) => [k, undefined])),
+      // Compared with the comments in `sim` further down.
+      outcomes: undefined,
+      code: b.code && b.code.lang,
+      cases: b.cases?.map((c) => ({ ...c, when: 0 })),
+      probes: b.types?.probes?.map((p) => ({ ...p, say: 0 })),
+      again: b.types?.again?.map((a) => ({ ...a, say: 0 })),
+      types: b.types?.typed,
+      needs: String(b.needs?.match),
+      work: b.work && { ...b.work, when: 0 },
+      copies: b.copies?.map((c) => ({ ...c, say: 0 })),
+      visual: b.visual && {
+        ...b.visual,
+        axes: 0,
+        kinds: 0,
+        rows: b.visual.rows?.length,
+        cols: b.visual.cols?.length,
+      },
+      options: b.options?.length,
+      groups: b.groups?.length,
+      items: b.items?.map((i) => i.group),
+      hints: b.hints?.length,
+      goal: Array.isArray(b.goal) ? b.goal.map((c) => String(c.ok)) : b.goal,
+      look: b.look && {
+        ...b.look,
+        checks: b.look.checks.map((c) => ({ ...c, say: 0, ok: String(c.ok) })),
+      },
+    })
+  )
 const keyOf = (path, lesson) => lesson.was?.[0] ?? `${path.slug}/${lesson.slug}`
 // Code without what's inside quotes and comments.
 const bareText = (src, lang) =>
@@ -394,6 +410,9 @@ const TRIES = Object.assign(
   ))
 )
 const tried = new Set()
+// Comments in exercises that nobody translated yet.
+const stillEnglish = new Set()
+const translated = new Set(Object.values(lessons.comments))
 
 let steps = 0
 let graded = 0
@@ -470,6 +489,18 @@ for (const [p, path] of english.paths.entries()) {
         for (const b of [block, mine]) checkSort(where, b)
       if (block.kind === "load") checkLoad(where, block)
       if (block.kind !== "write") continue
+      for (const src of [
+        mine.before,
+        mine.after,
+        ...(mine.files ?? []).map((f) => f.src),
+      ])
+        for (const line of comments(src ?? "")) {
+          const words = strip(
+            ["py"].includes(block.lang) ? line.replace(PYTHON, " ") : line
+          )
+          if (!translated.has(line) && ENGLISH.test(words))
+            stillEnglish.add(`${where}: ${line}`)
+        }
       // Folded code is only hidden, so it has to be the start of what's on screen.
       if (block.fold && !block.before?.startsWith(block.fold))
         bad(where, "folds code that isn't at the start")
@@ -893,6 +924,10 @@ if (saving)
 if (byHand.length)
   console.log(
     `Minutes are worked out from the steps now, so delete \`minutes\` here: ${byHand.join(", ")}`
+  )
+if (stillEnglish.size)
+  console.log(
+    `These comments in exercises are still English. Add them to src/i18n/id/comments.ts:\n${[...stillEnglish].join("\n")}`
   )
 if (Object.keys(TRIES).some((k) => /^html\//.test(k)))
   console.log(

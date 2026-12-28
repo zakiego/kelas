@@ -407,7 +407,7 @@ export const advanced: Pick<
       {
         title: "Greedy di kasir",
         question:
-          "Sebuah negara punya koin 1, 10, dan 25. Kamu mengembalikan 30. Cara greedy memakai berapa koin, dan paling sedikit cukup berapa?",
+          "Sebuah negara punya koin 1, 10, dan 25. Kamu memberi kembalian 30. Cara greedy memakai berapa koin, dan paling sedikit cukup berapa?",
         options: [
           "6, padahal 3 sudah cukup",
           "3, dan itu yang paling sedikit",

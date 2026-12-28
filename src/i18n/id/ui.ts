@@ -307,7 +307,7 @@ export const ui: Ui = {
       "nothing changed": "tidak ada yang berubah",
     },
     alsoRows: (when) =>
-      `Dengan baris ini sudah benar, tapi tidak kalau ${when}`,
+      `Untuk baris ini sudah benar, tapi jadi salah kalau ${when}`,
     alsoRowsError: (when, error) =>
       `Dengan baris ini sudah benar, tapi kalau ${when} jadi error: ${error}`,
     oneWay: "Ini salah satu cara menulisnya. Sekarang ketik sendiri",
@@ -321,7 +321,7 @@ export const ui: Ui = {
     stepsOver: (n) => `lebih dari ${n.toLocaleString("id")} langkah`,
     took: (when, steps) => `Dengan ${when}: ${steps}`,
     slow: (when, steps, enough) =>
-      `Jawabanmu benar, tapi kerjanya terlalu banyak. Dengan ${when} butuh ${steps}, padahal ${enough} bisa cukup`,
+      `Jawabanmu benar, tapi kerjanya terlalu banyak. Dengan ${when} butuh ${steps}, padahal ${enough} saja sudah cukup`,
     slowIn: (name) =>
       `Kebanyakan ada di dalam ${name}, karena dia juga memeriksa isinya satu per satu`,
     slowSort: () =>

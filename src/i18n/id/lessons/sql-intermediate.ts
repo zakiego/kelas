@@ -601,12 +601,12 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
       blocks: [
         {
           title: "Di antara dua langkah",
-          body: "Ana memberi Budi 20 dari kredit di kartu tokonya. Itu dua perubahan: punya Ana turun, punya Budi naik. Kalau listrik mati di tengahnya, 20 itu hilang. Masukkan keduanya ke dalam satu transaction: `BEGIN` memulainya, dan `COMMIT` membuat semuanya permanen sekaligus. Kalau berhenti sebelum itu, semuanya kembali seperti semula. Dengan `ROLLBACK` kamu sendiri yang menarik semuanya kembali. Contoh ini memindahkan buku ke gudang.",
+          body: "Ana memberi Budi 20 dari saldo di kartu tokonya, yang ada di kolom `credit`. Itu dua perubahan: punya Ana turun, punya Budi naik. Kalau listrik mati di tengahnya, 20 itu hilang. Masukkan keduanya ke dalam satu transaction: `BEGIN` memulainya, dan `COMMIT` membuat semuanya permanen sekaligus. Kalau berhenti sebelum itu, semuanya kembali seperti semula. Dengan `ROLLBACK` kamu sendiri yang menarik semuanya kembali. Contoh ini memindahkan buku ke gudang.",
         },
         {
           title: "Ana memberi 20",
           prompt:
-            "Pindahkan 20 dari kredit Ana (kartu 1) ke Budi (kartu 2), dengan cara yang tidak mungkin berhenti di tengah jalan. Pakai isi kartunya saat itu, berapa pun",
+            "Pindahkan 20 dari saldo Ana (kartu 1) ke Budi (kartu 2), dengan cara yang tidak mungkin berhenti di tengah jalan. Pakai isi kartunya saat itu, berapa pun",
           cases: ["isi kartunya berbeda"],
           hints: [
             "Empat baris: pembuka, dua perubahan, dan penutup",
@@ -758,7 +758,7 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
       blocks: [
         {
           title: "Malam pembukaan",
-          body: "Sebuah teater kecil menjual tiketnya di kertas, dan bulan lalu dua keluarga duduk di kursi yang sama. Mereka mau punya website sebelum musim baru, dan kamu yang membuat database-nya. Sudah ada pertunjukan, sudah ada pengunjung, dan setiap pengunjung punya kredit di akunnya untuk membayar. Yang belum ada tiketnya. Di malam pembukaan, ratusan orang akan membeli di saat yang sama.",
+          body: "Sebuah teater kecil menjual tiketnya di kertas, dan bulan lalu dua keluarga duduk di kursi yang sama. Mereka mau punya website sebelum musim baru, dan kamu yang membuat database-nya. Sudah ada pertunjukan, sudah ada pengunjung, dan setiap pengunjung punya saldo di akunnya untuk membayar. Yang belum ada tiketnya. Di malam pembukaan, ratusan orang akan membeli di saat yang sama.",
         },
         {
           title: "Tabel tiketnya",
@@ -785,9 +785,9 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
         {
           title: "Tekan tombolnya",
           prompt:
-            "Citra, pengunjung 3, membeli kursi B2 untuk pertunjukan 1. Harganya 30, dan dia membayar dengan kreditnya. Simpan tiketnya dan ambil uangnya, dan jangan sampai cuma salah satunya yang terjadi. Biarkan database memilih `id`-nya",
+            "Citra, pengunjung 3, membeli kursi B2 untuk pertunjukan 1. Harganya 30, dan dia membayar dengan saldonya. Simpan tiketnya dan ambil uangnya, dan jangan sampai cuma salah satunya yang terjadi. Biarkan database memilih `id`-nya",
           cases: [
-            "kreditnya lebih banyak, dan ada tiket lain yang terjual sebelum dia",
+            "saldonya lebih banyak, dan ada tiket lain yang terjual sebelum dia",
           ],
           outcomes: [
             "Pemilik B2 di pertunjukan 1",
@@ -797,7 +797,7 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
           hints: [
             "Dua perubahan di dua tabel, dan sesuatu yang membungkusnya",
             "Kurangi 30 dari berapa pun yang dia punya sekarang",
-            "BEGIN, INSERT tiketnya, UPDATE kreditnya dengan credit - 30, COMMIT",
+            "BEGIN, INSERT tiketnya, UPDATE saldonya dengan credit - 30, COMMIT",
           ],
         },
         {
@@ -842,7 +842,7 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
           question:
             'Orang yang membuat website-nya bilang: "`UNIQUE` itu tidak perlu. Kodeku mengecek apakah kursinya kosong sebelum menjualnya." Jelaskan apa yang masih bisa salah di malam pembukaan, kenapa database bisa mencegahnya dan website tidak, dan apa yang harus dilakukan website-nya kalau database menolak.',
           sample:
-            "Pengecekanmu dan penjualannya itu dua langkah. Di malam pembukaan dua orang bisa mengecek kursi A1 di detik yang sama, sebelum salah satu tiketnya tersimpan. Dua-duanya melihat kursinya kosong, dan dua-duanya membelinya. Kodemu tidak bisa melihat yang satunya, apalagi kalau website-nya jalan di lebih dari satu server. Database menerima kedua baris itu, dan dengan UNIQUE dia menerima yang pertama dan menolak yang kedua, siapa pun yang mengirim. Kalau itu terjadi, lakukan rollback supaya kreditnya tidak terambil, dan beri tahu pengunjungnya bahwa ada yang lebih cepat dan dia bisa memilih kursi lain. Pengecekanmu tetap pakai, karena lebih enak tahu kursinya sudah terjual sebelum menekan tombol. Cuma tidak boleh jadi satu-satunya.",
+            "Pengecekanmu dan penjualannya itu dua langkah. Di malam pembukaan dua orang bisa mengecek kursi A1 di detik yang sama, sebelum salah satu tiketnya tersimpan. Dua-duanya melihat kursinya kosong, dan dua-duanya membelinya. Kodemu tidak bisa melihat yang satunya, apalagi kalau website-nya jalan di lebih dari satu server. Database menerima kedua baris itu, dan dengan UNIQUE dia menerima yang pertama dan menolak yang kedua, siapa pun yang mengirim. Kalau itu terjadi, lakukan rollback supaya saldonya tidak terambil, dan beri tahu pengunjungnya bahwa ada yang lebih cepat dan dia bisa memilih kursi lain. Pengecekanmu tetap pakai, karena lebih enak tahu kursinya sudah terjual sebelum menekan tombol. Cuma tidak boleh jadi satu-satunya.",
         },
       ],
     },

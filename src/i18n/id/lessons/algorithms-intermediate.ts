@@ -183,7 +183,7 @@ export const intermediate: Pick<
       {
         title: "Dari Maa sampai Mez",
         question:
-          "Tim bantuan sering butuh semua pelanggan yang namanya di antara Maa dan Mez. Bentuk apa yang paling pas untuk data pelanggannya?",
+          "Customer service sering butuh semua pelanggan yang namanya di antara Maa dan Mez. Bentuk apa yang paling pas untuk data pelanggannya?",
         options: [
           "Map dari nama ke pelanggannya",
           "Array yang diurutkan menurut nama",

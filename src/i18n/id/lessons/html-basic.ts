@@ -221,7 +221,7 @@ export const htmlBasic: Pick<
           "Tidak ada masalah, karena semua yang bisa diklik itu tombol",
           "Lama-lama browser memblokir klik di sebuah div",
         ],
-        why: "Tanpa mouse, kamu tidak bisa sampai ke sana, dan orang yang mendengarkan tidak tahu bahwa dia bisa apa-apa. Elemen button sudah membawa semuanya sendiri: Tab, Enter, spasi, dan namanya bersama kata tombol",
+        why: "Tanpa mouse, kamu tidak bisa sampai ke sana, dan orang yang mendengarkan tidak tahu bahwa kotak itu bisa ditekan. Elemen button sudah membawa semuanya sendiri: Tab, Enter, spasi, dan namanya bersama kata tombol",
       },
       {
         title: "Yang mana ini",
@@ -662,7 +662,7 @@ export const htmlBasic: Pick<
       },
       {
         title: "Baris yang bisa diikuti",
-        body: "Baris yang panjang susah dibaca, karena matamu kehilangan jalan pulang. `ch` selebar satu angka 0. Kebanyakan huruf lebih sempit, jadi di `max-width: 60ch` muat sekitar 75 huruf. Max artinya tidak pernah lebih lebar, jadi di HP dia tetap boleh lebih sempit. `line-height: 1.5` memberi tiap baris satu setengah kali ukuran hurufnya, dan ikut membesar.",
+        body: "Baris yang panjang susah dibaca, karena matamu susah menemukan awal baris berikutnya. `ch` selebar satu angka 0. Kebanyakan huruf lebih sempit, jadi di `max-width: 60ch` muat sekitar 75 huruf. Max artinya tidak pernah lebih lebar, jadi di HP dia tetap boleh lebih sempit. `line-height: 1.5` memberi tiap baris satu setengah kali ukuran hurufnya, dan ikut membesar.",
       },
       {
         title: "Dari ujung ke ujung",
