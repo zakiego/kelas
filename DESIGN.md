@@ -598,6 +598,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Making a jar leaves the town on the table, and taking one back leaves the jar full. Nothing in the picture may look like it was moved away.
   - The key stays in jar 2 until the end. What helps is another lock, never a cleaner jar.
   - A fresh reader saw only the pictures and got the idea of all five. After that half a bridge became half a wall of bricks, because nobody could tell what it was, jar 2 got a shelf of its own, and the raccoon holds his magnifier.
+- 2026-12-28, Git scenes for working together: four more in the same workshop, under the same words of Zaki. The rest is the agent's pick, not Zaki's.
+  - The server is a shelf in a tower, and Budi is a hedgehog with a shelf. Everybody's copy is whole, so every shelf has the same jars once they're brought there.
+  - A copy travels and the jar it came from stays. Only a tag ever moves.
+  - A mistake is a town that's knocked over. After a revert the new jar looks like the first one, and the knocked over one is still between them.
+  - What nobody leads to anymore gets dusty, but stays where it was. It's never thrown away in the picture, because that's the idea people miss.
 - 2026-12-28, Go is real Go: steps in Go run on Go's own compiler. The orchestrator thread asked for a decision with numbers. All of it is the agent's pick, not Zaki's.
   - Until now a small translator of ours turned Go into JavaScript. The release audit found that it added text to numbers, printed 2026.5 for `4053 / 2` and refused `fmt.Sprintf`. For a path that says "Learn Go" that's teaching something wrong.
   - Go's compiler and linker compiled to WebAssembly are 9.6 MB with the packages for most lessons. That's twice Python, and worth it: of Go's own 726 tests of the language that only need packages Kelas has, all pass. A program is built and started in 0.1 seconds on a laptop and in half a second on slow cores.

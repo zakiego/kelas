@@ -54,6 +54,7 @@ export const tracks = [
       {
         title: "Ship it",
         parts: [
+          { path: "git", levels: ["intermediate"] },
           { path: "testing", levels: ["basic"] },
           { path: "html", levels: ["intermediate"] },
         ],
@@ -162,7 +163,7 @@ export const tracks = [
       },
       {
         title: "Ship it",
-        parts: [{ path: "git", levels: ["basic"] }, { path: "testing" }],
+        parts: [{ path: "git" }, { path: "testing" }],
       },
       { title: "Grow", parts: [{ path: "system-design" }] },
     ],

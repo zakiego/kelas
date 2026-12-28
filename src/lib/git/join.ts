@@ -10,15 +10,16 @@ import {
   makeCommit,
   moveHead,
   noteMove,
-  plainRef,
   setRef,
   short,
   titleOf,
+  upstreamOf,
   type Clash,
   type Commit,
   type Files,
   type Repo,
 } from "./repo"
+import { forkOf } from "./remote"
 import { mustBeWhole, summary, tidy } from "./save"
 import {
   baseOf,
@@ -135,7 +136,7 @@ function nameFor(repo: Repo, text: string) {
   const end = into === "main" ? "" : ` into ${into ?? "HEAD"}`
   if (ref?.startsWith("refs/heads/")) return `Merge branch '${text}'${end}`
   if (ref?.startsWith("refs/remotes/"))
-    return `Merge remote-tracking branch '${plainRef(ref)}'${end}`
+    return `Merge remote-tracking branch '${text}'${end}`
   if (ref?.startsWith("refs/tags/")) return `Merge tag '${text}'${end}`
   return `Merge commit '${text}'${end}`
 }
@@ -175,8 +176,13 @@ export function merge(ctx: Ctx, args: string[]) {
     )
   if (repo.doing) cant("mergeInside")
   if (o.rest.length > 1) cant("octopus")
-  const text = o.rest.at(0)
-  if (text === undefined) return cant("mergeUpstream")
+  const branch = branchOf(repo)
+  const text = o.rest.at(0) ?? upstreamOf(repo, branch)?.ref
+  if (text === undefined)
+    return fatal(
+      branch ? "No remote for the current branch." : "No current branch."
+    )
+  if (text === "-") cant("mergeDash")
   const id = find(repo, text)
   if (!id)
     return fail(
@@ -587,8 +593,28 @@ export function rebase(ctx: Ctx, args: string[], log = "rebase") {
 
   if (doing) cant("mergeInside")
   if (o.rest.length > 1) cant("rebaseOther")
-  const upstream = o.rest.at(0)
-  if (upstream === undefined) return cant("rebaseUpstream")
+  const branch = branchOf(repo)
+  const upstream = o.rest.at(0) ?? upstreamOf(repo, branch)?.ref
+  if (upstream === undefined)
+    return fail(
+      1,
+      ...(branch
+        ? ["There is no tracking information for the current branch."]
+        : ["You are not currently on a branch."]),
+      "Please specify which branch you want to rebase against.",
+      "See git-rebase(1) for details.",
+      "",
+      "    git rebase '<branch>'",
+      "",
+      ...(branch
+        ? [
+            "If you wish to set tracking information for this branch you can do so with:",
+            "",
+            `    git branch --set-upstream-to=origin/<branch> ${branch}`,
+            "",
+          ]
+        : [])
+    )
   const head = headOf(repo)
   const base = find(repo, upstream)
   if (!base) return fatal(`invalid upstream '${upstream}'`)
@@ -597,11 +623,13 @@ export function rebase(ctx: Ctx, args: string[], log = "rebase") {
   if (!onto) return fatal(`Does not point to a valid commit: ${target}`)
   if (!head) return cant("mergeEmpty")
   mustBeClean(ctx, "rebase")
-  const branch = branchOf(repo)
-  const mine = history(repo, [head], [base]).reverse()
+  // Without a name, what the server had once and threw away stays behind.
+  const fork = o.rest.length ? undefined : forkOf(repo, upstream)
+  const mine = history(repo, [head], [base, ...(fork ? [fork] : [])]).reverse()
   const split = baseOf(repo, head, base)
   const linear = mine.every((c) => c.parents.length < 2)
-  if (split === onto && base === onto && linear)
+  const whole = !fork || isIn(repo, fork, base)
+  if (split === onto && base === onto && linear && whole)
     return say(
       branch ? `Current branch ${branch} is up to date.` : "HEAD is up to date."
     )
@@ -663,8 +691,8 @@ function pickAll(
     const result = joinFiles(base, mine, c.files, ["HEAD", label])
     const no = bring(ctx, mine, result, "merge")
     if (no) cant("rebaseUntracked")
-    say(...result.said)
     if (result.clashes.size) {
+      say(...result.said)
       repo.doing = {
         is: "rebase",
         branch,
