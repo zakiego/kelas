@@ -186,7 +186,8 @@ const hasPython = (b: Block) =>
 const usesGit = (b: Block) =>
   (b.kind === "write" && b.lang === "git") || ("view" in b && !!b.view)
 const hasPage = (b: Block) => b.kind === "write" && b.lang === "html"
-const hasReact = (b: Block) => b.kind === "write" && b.lang === "jsx"
+const hasReact = (b: Block) =>
+  b.kind === "write" && (b.lang === "jsx" || b.lang === "tsx")
 const hasSql = (b: Block) => b.kind === "write" && b.lang === "sql"
 
 // One file per level and language: its steps, and an import for each figure file they

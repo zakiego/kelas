@@ -156,6 +156,7 @@ A path can be done in Python and in JavaScript, like machine learning. The learn
 - Time is the runner's clock, so a slow component has to use it up: `while (performance.now() < end) {}`. Then a slow draw takes as long on every device, and a transition gives way at the same moment.
 - A component that keeps drawing is stopped after 300 draws for one press.
 - `ssr` lets a server draw it first: `renderToString`, with no `window` or anything else of a browser around, and then React joins that page. Its own text is code that runs in between, for what only a browser knows. `app.first` is what the server said, and `app.matched()` whether both said the same. That half of React is another 54 KB, only for lessons that use it.
+- `lang: "tsx"` is the same with types and with the real ui-sdk, for the ui-sdk path. The parts it can import are listed in `src/lib/react/ui.ts`, another 49 KB that only those lessons download. `app.part("DialogTrigger")` finds a part, `app.state()` is the component's first piece of state, and `app.background()` reads its Tailwind background. When `app` needs an import the learner shouldn't see, put it in `uses`. A new version of ui-sdk in `package.json` is a new version in the lessons too, so run `pnpm check:lessons` and `pnpm check:react` after an upgrade.
 - Every step runs in Strict Mode. `loose` turns that off, where drawing or starting twice would only confuse the output.
 - What's in state is frozen after every draw, so changing it in place is an error. React itself says nothing then. The page a learner uses for real doesn't freeze anything.
 - `files` are other modules, and `web` gives the step a `fetch`, see below.
@@ -258,7 +259,7 @@ expected: "The next day: copy",
 
 A release renames the files in `/assets/`, and Safari never tries a failed `import()` again until the page reloads. So every lazy import in the browser can fail, and that failure is the app's, never the learner's:
 
-- Import it statically if it's small. The Go, cookie, web, page and ui-sdk runners are 12 KB together, so they ship with the lesson.
+- Import it statically if it's small. The Go, cookie, web and page runners are 12 KB together, so they ship with the lesson.
 - If it's big, start the download when the step opens, like `warmRunner` and `warmTypes`, not when the learner presses the button.
 - Never catch a failed import in the same place as an error in the learner's code. In the grader, let it throw: `gradeWrite` turns it into "offline", which shows no output, costs no try and gives no hint. `pnpm check:lessons` makes every lazy import in `src/lib` fail and checks this.
 - Call `recover()` from `src/lib/release.ts` when something the learner pressed couldn't load. It reloads the page only when the server answers and what they typed is saved. Code that runs by itself uses `recoverOnce()`, so it can't loop. Never reload from `vite:preloadError`: it also fires for downloads nobody waits for.
