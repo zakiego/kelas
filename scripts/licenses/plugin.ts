@@ -25,9 +25,10 @@ export const notePackages = (): Plugin => ({
     for (const file of Object.values(bundle)) {
       if (file.type !== "chunk") continue
       for (const [id, { renderedLength }] of Object.entries(file.modules)) {
-        const folder = /^\0?(.*\/node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(
-          id
-        )?.[1]
+        // Not a cache, which is in a folder with a dot. What we keep there is on the
+        // list by hand.
+        const folder =
+          /^\0?(.*\/node_modules\/(?:@[^/]+\/)?[^/.@][^/]*)\//.exec(id)?.[1]
         if (folder && renderedLength) folders.add(folder)
       }
     }
