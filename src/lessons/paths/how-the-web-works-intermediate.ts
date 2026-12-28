@@ -836,6 +836,12 @@ $web.server().on("POST /reviews", (request) => {
                 "}\n\nawait pay(30)\nconst response = await pay(30)\nconsole.log(response.status)",
               expected: "201\nMoney taken: 60",
             },
+            {
+              when: "two customers pay at the very same moment",
+              after:
+                "}\n\nconst [response] = await Promise.all([pay(30), pay(30)])\nconsole.log(response.status)",
+              expected: "201\nMoney taken: 60",
+            },
           ],
           hints: [
             "To the server, a new key is a new payment. How many keys does one payment need?",

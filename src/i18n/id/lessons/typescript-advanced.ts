@@ -864,7 +864,7 @@ export const advanced: Pick<
       {
         title: "Jaga supaya tetap begitu",
         prompt:
-          "Bulan depan orang lain yang mengerjakan `get`. Tulis test type yang sadar kalau dia mengembalikan `any`, dan kalau dia meloloskan nama yang salah di `params`. Dua baris yang harus error, masing-masing dengan komentarnya. Barisnya juga ikut jalan, jadi simpan hasilnya di variabel, jangan memanggil sesuatu dari situ",
+          "Bulan depan orang lain yang mengerjakan `get`. Tulis test type yang sadar kalau dia mengembalikan `any`, dan kalau dia meloloskan nama yang salah di `params` di sebelah nama yang benar. Dua baris yang harus error, masing-masing dengan komentarnya. Barisnya juga ikut jalan, jadi simpan hasilnya di variabel, jangan memanggil sesuatu dari situ",
         again: [
           "get sekarang mengembalikan any, dan test-mu tetap tidak protes",
           "get sekarang menerima nama apa pun di params, dan test-mu tetap tidak protes",

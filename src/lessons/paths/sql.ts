@@ -1208,8 +1208,8 @@ export const sql = definePath({
               expected: "city | money\nBandung | 74",
               cases: [
                 {
-                  when: "Medan orders three small things and Makassar one big one",
-                  add: "UPDATE orders SET total = 5 WHERE customer_id = 2; INSERT INTO orders VALUES (8, 2, '2026-03-10', 14, NULL), (9, 4, '2026-03-10', 50, NULL)",
+                  when: "Medan ends up at exactly 30, and Makassar at 50",
+                  add: "UPDATE orders SET total = 5 WHERE customer_id = 2; INSERT INTO orders VALUES (8, 2, '2026-03-10', 20, NULL), (9, 4, '2026-03-10', 50, NULL)",
                   expected: "city | money\nBandung | 74\nMakassar | 50",
                 },
               ],

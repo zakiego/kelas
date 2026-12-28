@@ -666,6 +666,12 @@ export const intermediate = defineLevel({
               expected:
                 "price 50.0\nprice 0.0\nstopped: not a discount\nstopped: not a discount",
             },
+            {
+              when: "it's 12.5 percent",
+              after:
+                "    return price - price * percent / 100\n\nprint(price_after(50, 12.5))",
+              expected: "43.75",
+            },
           ],
           hints: [
             "Check the value before the line that uses it",

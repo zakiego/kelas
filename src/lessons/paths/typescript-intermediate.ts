@@ -1564,6 +1564,12 @@ function show(page: Page): string {
                 '}\n\nconsole.log(messageOf(null))\nconsole.log(messageOf(new Error("Sold out")))\nconsole.log(messageOf(undefined))',
               expected: "Something went wrong\nSold out\nSomething went wrong",
             },
+            {
+              when: "something was thrown that only looks like an error",
+              after:
+                '}\n\nconsole.log(messageOf({ message: "I am no error" }))',
+              expected: "Something went wrong",
+            },
           ],
           hints: [
             "Three kinds of things can come in, and you can only tell by looking",
@@ -1928,11 +1934,10 @@ function show(page: Page): string {
           before: `${PAYMENT}\n\nfunction toPayment(data: unknown): Payment {`,
           fold: PAYMENT,
           after:
-            '}\n\nconst good = JSON.parse(\'{"amount":40,"receipt":"r-7"}\')\nconst wrong = JSON.parse(\'{"amount":"40","receipt":"r-7"}\')\nconsole.log(toPayment(good))\nconsole.log(toPayment(wrong))\nconsole.log(toPayment(null))',
+            '}\n\nconst good = JSON.parse(\'{"amount":40,"receipt":"r-7"}\')\nconst wrong = JSON.parse(\'{"amount":"40","receipt":"r-7"}\')\nconst paid = toPayment(good)\nif (paid.status === "paid") console.log(paid.status, paid.amount, paid.receipt)\nconsole.log(toPayment(wrong).status)\nconsole.log(toPayment(null).status)',
           solution:
             '  if (\n    typeof data === "object" &&\n    data !== null &&\n    "amount" in data &&\n    typeof data.amount === "number" &&\n    "receipt" in data &&\n    typeof data.receipt === "string"\n  ) {\n    return {\n      status: "paid",\n      amount: data.amount,\n      receipt: data.receipt,\n    }\n  }\n  return { status: "waiting" }',
-          expected:
-            '{"status":"paid","amount":40,"receipt":"r-7"}\n{"status":"waiting"}\n{"status":"waiting"}',
+          expected: "paid 40 r-7\nwaiting\nwaiting",
           cases: [
             {
               when: "the receipt is missing, the answer is only text, or the amount is 0",

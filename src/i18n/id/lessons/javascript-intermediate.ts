@@ -360,7 +360,10 @@ export const intermediate: Pick<
         title: "Tidak ada yang dikirim",
         prompt:
           "Pesanan tanpa barang tidak bisa dikirim. Tulis baris pertama `ship`, supaya dia berhenti di situ dengan pesan `Empty order`",
-        cases: ["pesanannya berisi 3 barang"],
+        cases: [
+          "pesanannya berisi 3 barang",
+          "kurirnya dipanggil tepat setelah itu",
+        ],
         hints: [
           "Ada dua pesanan yang masuk. Cuma satu yang bermasalah",
           "Langkah bacaan berhenti saat uangnya kurang. Di sini return tidak cukup, karena pemanggilnya akan mengira pesanannya terkirim",
@@ -618,7 +621,7 @@ export const intermediate: Pick<
         title: "Minta semuanya",
         prompt:
           "Tiap pesanan butuh satu detik, dan Ana tidak mau menunggu sedetik untuk masing-masing. Tulis isi `loadAll`: dia mengembalikan hasil `tryLoad` untuk tiap id, dengan urutan yang sama, secepat mungkin",
-        cases: ["tidak ada pesanan"],
+        cases: ["tidak ada pesanan", "pesanan pertama paling lama datangnya"],
         hints: [
           "Waktu di bawah harus tetap satu detik, berapa pun jumlah id-nya",
           "Mulai semuanya sebelum menunggu satu pun. Kamu butuh satu promise untuk tiap id",

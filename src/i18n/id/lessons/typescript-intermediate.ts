@@ -768,7 +768,10 @@ export const intermediate: Pick<
         title: "Apa yang kamu tangkap",
         prompt:
           "Apa pun bisa dilempar, jadi yang kamu terima di `catch` itu `unknown`. Tulis isi `messageOf`: error sungguhan mengembalikan `message`-nya, teks mengembalikan dirinya sendiri, dan sisanya mengembalikan `Something went wrong`. `error instanceof Error` memberi tahu apakah itu error sungguhan",
-        cases: ["yang masuk null, atau error dengan teks lain"],
+        cases: [
+          "yang masuk null, atau error dengan teks lain",
+          "yang dilempar cuma mirip error",
+        ],
         hints: [
           "Ada tiga jenis yang bisa masuk, dan kamu baru tahu setelah melihatnya",
           "Pengecekan untuk error sungguhan ada di soalnya. Untuk teks, kamu sudah tahu dari level Dasar",

@@ -1718,7 +1718,7 @@ console.log(cats[0].indoor)`,
           kind: "write",
           title: "Keep it that way",
           prompt:
-            "Next month someone else works on `get`. Write type tests that notice when it gives back `any`, and when it lets a wrong name in `params` through. Two lines that must be an error, each with its comment. They run too, so put a result in a variable instead of calling something on it",
+            "Next month someone else works on `get`. Write type tests that notice when it gives back `any`, and when it lets a wrong name in `params` through next to the right ones. Two lines that must be an error, each with its comment. They run too, so put a result in a variable instead of calling something on it",
           lang: "ts",
           before: `${API}\n\n${PARAMS}\n\n${SERVER}\n\n${GET}`,
           fold: `${API}\n\n${PARAMS}\n\n${SERVER}\n\n${GET}`,

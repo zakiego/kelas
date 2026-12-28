@@ -285,7 +285,11 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
             title: "Baca suratnya",
             prompt:
               "Segelnya sudah dicek oleh kode siap pakai. Tulis isi `whoIs`: kembalikan `sub` milik penggunanya, atau `no` kalau suratnya bukan dari situs foto, bukan untuk aplikasi `prints`, atau sudah kedaluwarsa",
-            cases: ["situs lain yang bilang ini Ana", "ini Budi"],
+            cases: [
+              "situs lain yang bilang ini Ana",
+              "ini Budi",
+              "yang bilang ini Ana situs dengan alamat yang hampir sama",
+            ],
             hints: [
               "Segel yang baik cuma berarti isinya tidak diubah. Masih ada tiga hal lain yang harus benar",
               "Siapa yang bilang, untuk siapa, dan sampai kapan. Masing-masing punya baris sendiri di token-nya",
@@ -462,6 +466,7 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
             cases: [
               "token itu dibuat untuk aplikasi kuis",
               "ini Budi, lalu nomor yang sama dari situs lain",
+              "token itu dari situs dengan alamat yang hampir sama",
             ],
             hints: [
               "Putuskan dulu apakah token-nya bisa dipercaya. Baru cari anggotanya",

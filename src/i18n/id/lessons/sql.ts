@@ -636,9 +636,7 @@ export const sql: PathText<typeof english> = {
           title: "Buka cabang di mana",
           prompt:
             '"Kota mana yang total pesanannya lebih dari 30?" Tampilkan kota dan jumlahnya',
-          cases: [
-            "Medan punya tiga pesanan kecil dan Makassar satu yang besar",
-          ],
+          cases: ["Medan totalnya pas 30, dan Makassar 50"],
           hints: [
             "Dapatkan dulu satu baris per kota dengan jumlahnya. Setelah itu lihat baris mana yang disimpan",
             "Angka 30 itu tentang seluruh kota, bukan tentang satu pesanan",

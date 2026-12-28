@@ -44,7 +44,7 @@ const OTHER_SHOP = shop(
 )
 
 // The checkpoint's server and the file the learner builds up step by step.
-const kiosk = (failure: string, ...orders: string[]) => [
+const kiosk = (failure: string, orders: string[], wait = "1000") => [
   {
     name: "shop.js",
     src: `const orders = [\n${orders.map((o) => `  ${o},\n`).join("")}]
@@ -55,22 +55,29 @@ export const loadOrder = (id) =>
       const found = orders.find((o) => o.id === id)
       if (found) resolve({ ...found })
       else reject(new Error(${failure}))
-    }, 1000)
+    }, ${wait})
   })`,
     folded: true as const,
   },
 ]
-const KIOSK = kiosk(
-  "`No order ${id}`",
+const KIOSK = kiosk("`No order ${id}`", [
   '{ id: 7, name: "Ana", canceled: false, items: [{ price: 8, count: 2 }, { price: 15, count: 1 }] }',
   '{ id: 8, name: "Budi", canceled: true, items: [{ price: 5, count: 1 }] }',
-  '{ id: 10, name: "Dodi", canceled: false, items: [{ price: 20, count: 3 }] }'
-)
-const OTHER_KIOSK = kiosk(
-  BUSY,
+  '{ id: 10, name: "Dodi", canceled: false, items: [{ price: 20, count: 3 }] }',
+])
+const OTHER_KIOSK = kiosk(BUSY, [
   '{ id: 7, name: "Eka", canceled: true, items: [{ price: 8, count: 2 }] }',
   '{ id: 9, name: "Fani", canceled: false, items: [{ price: 6, count: 2 }] }',
-  '{ id: 10, name: "Gita", canceled: false, items: [{ price: 9, count: 1 }] }'
+  '{ id: 10, name: "Gita", canceled: false, items: [{ price: 9, count: 1 }] }',
+])
+// The same one, where the first order somebody asks for takes the longest.
+const SLOW_FIRST = kiosk(
+  "`No order ${id}`",
+  [
+    '{ id: 7, name: "Ana", canceled: false, items: [{ price: 8, count: 2 }] }',
+    '{ id: 10, name: "Dodi", canceled: false, items: [{ price: 20, count: 3 }] }',
+  ],
+  "id * 100"
 )
 const TRY_LOAD = `import { loadOrder } from "./shop.js"
 
@@ -881,6 +888,12 @@ export const intermediate = defineLevel({
                 '  return `Shipping ${order.items.length}`\n}\n\nconsole.log(ship({ items: ["a", "b", "c"] }))',
               expected: "Shipping 3",
             },
+            {
+              when: "someone calls the driver right after it",
+              after:
+                '  return `Shipping ${order.items.length}`\n}\n\ntry {\n  ship({ items: [] })\n  console.log("The driver is on the way")\n} catch (error) {\n  console.log(`Stopped: ${error.message}`)\n}',
+              expected: "Stopped: Empty order",
+            },
           ],
           hints: [
             "Two orders come in. Only one of them is a problem",
@@ -1436,6 +1449,13 @@ export const intermediate = defineLevel({
               after:
                 "}\n\nconst orders = await loadAll([])\nconsole.log(orders.length)",
               expected: "0",
+            },
+            {
+              when: "the first order takes the longest",
+              files: SLOW_FIRST,
+              after:
+                "}\n\nconst orders = await loadAll([10, 9, 7])\nconsole.log(orders[0].name, orders[1].problem, orders[2].name)",
+              expected: "Dodi No order 9 Ana",
             },
           ],
           hints: [

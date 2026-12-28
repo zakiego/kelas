@@ -382,6 +382,12 @@ export const hashing = definePath({
                     '  }\n  return sum % count\n}\n\nconsole.log(locker("ab", 8))\nconsole.log(locker("ba", 8))',
                   expected: "5\n4",
                 },
+                {
+                  when: "a letter comes back, like in anna",
+                  after:
+                    '  }\n  return sum % count\n}\n\nconsole.log(locker("anna", 8))',
+                  expected: "3",
+                },
               ],
               hints: [
                 "Two things change with every letter, not one",

@@ -248,13 +248,13 @@ export const pythonSteps: Record<
     4: {
       fold: LOSS,
       before: `${LOSS}\n\ndef slope(per_room):`,
-      after: "\nprint(slope(190))",
+      after: "\nprint(round(slope(190)))",
       solution:
         "    above = loss(per_room + 1)\n    below = loss(per_room - 1)\n    return (above - below) / 2",
-      expected: "-150.0",
+      expected: "-150",
       cases: [
-        { after: "\nprint(slope(220))", expected: "300.0" },
-        { after: "\nprint(slope(200))", expected: "0.0" },
+        { after: "\nprint(round(slope(220)))", expected: "300" },
+        { after: "\nprint(round(slope(200)))", expected: "0" },
       ],
     },
     5: {

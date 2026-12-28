@@ -361,6 +361,11 @@ export default {
       'function reducer(state, action) {\n  switch (action.type) {\n    case "saved":\n      return state.includes(action.title) ? state : [...state, action.title]\n    case "removed":\n      return state.filter((t) => t !== action.title)\n    default:\n      return state\n  }\n}',
     ],
     wrong: [
+      `function reducer(titles, action) {
+  if (action.type === "saved") return titles.includes(action.title) ? titles : [...titles, action.title]
+  if (action.type === "removed") return titles.slice(1)
+  return titles
+}`,
       'function reducer(titles, action) {\n  if (action.type === "saved") return [...titles, action.title]\n  if (action.type === "removed") return titles.filter((t) => t !== action.title)\n  return titles\n}',
       'function reducer(titles, action) {\n  if (action.type === "saved" && !titles.includes(action.title)) titles.push(action.title)\n  if (action.type === "removed") return titles.filter((t) => t !== action.title)\n  return titles\n}',
       'function reducer(titles, action) {\n  if (action.type === "saved") {\n    if (titles.includes(action.title)) return titles\n    return [...titles, action.title]\n  }\n  return titles.filter((t) => t !== action.title)\n}',

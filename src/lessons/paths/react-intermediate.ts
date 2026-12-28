@@ -1300,6 +1300,15 @@ ${SEARCH_FIELD}
           expected:
             "saved: Tea for two\nsaved: Tea for two, Ten birds\nsaved: Tea for two, Ten birds\nremoved: Ten birds\nsneezed: Ten birds",
           sim: 'let titles = []\nfor (const action of log) {\n  const was = titles.join()\n  const next = reducer(titles, action)\n  if (titles.join() !== was) console.log("The old list changed")\n  titles = next\n  console.log(action.type + ": " + (titles?.join(", ") || "nothing"))\n}',
+          cases: [
+            {
+              when: "the last title is taken out",
+              after:
+                '\nconst log = [\n  { type: "saved", title: "Tea for two" },\n  { type: "saved", title: "Ten birds" },\n  { type: "removed", title: "Ten birds" },\n]',
+              expected:
+                "saved: Tea for two\nsaved: Tea for two, Ten birds\nremoved: Tea for two",
+            },
+          ],
           hints: [
             "Two slips, and a third one it has never heard of",
             "What does it give back when the title is there already?",

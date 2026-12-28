@@ -421,6 +421,12 @@ export const logInWithAnotherSite = definePath({
                     '}\n\nconst budi = { iss: site, aud: "prints", sub: "u_7710", exp: 5000 }\nconsole.log(whoIs(budi, 4999))',
                   expected: "u_7710",
                 },
+                {
+                  when: "a site with almost the same address says it's Ana",
+                  after:
+                    '}\n\nconst other = { iss: "https://photos.example.evil.example", aud: "prints", sub: "u_2482", exp: 1900 }\nconsole.log(whoIs(other, 1000))',
+                  expected: "no",
+                },
               ],
               hints: [
                 "A good seal only says that nobody changed it. Three more things have to be right",
@@ -686,6 +692,12 @@ export const logInWithAnotherSite = definePath({
                   after:
                     '}\n\nconst budi = { iss: site, aud: "library", sub: "u_7710", exp: 900 }\nconsole.log(member(budi, 100))\nconst other = { iss: "https://other.example", aud: "library", sub: "u_7710", exp: 900 }\nconsole.log(member(other, 100))',
                   expected: "32\nstop",
+                },
+                {
+                  when: "the token is from a site with almost the same address",
+                  after:
+                    '}\n\nconst other = { iss: "https://photos.example.evil.example", aud: "library", sub: "u_2482", exp: 900 }\nconsole.log(member(other, 100))',
+                  expected: "stop",
                 },
               ],
               hints: [

@@ -277,9 +277,12 @@ export default {
       '<label htmlFor="n">Name</label>\n<input id="n" value={name} onChange={(e) => setName(e.target.value)} />',
       '<input aria-label="Name" value={name} onChange={(e) => { setName(e.target.value) }} />',
       '<label>\n  Name <input type="text" value={name} onInput={(e) => setName(e.target.value)} />\n</label>',
-      "<label>Name <input onChange={(e) => setName(e.target.value)} /></label>",
     ],
     wrong: [
+      `<label>
+  Name
+  <input onChange={(e) => setName(e.target.value)} />
+</label>`,
       "<label>Name <input value={name} /></label>",
       "Name <input value={name} onChange={(e) => setName(e.target.value)} />",
       "<label>Name <input value={name} onChange={(e) => setName(e)} /></label>",
@@ -390,6 +393,28 @@ export default {
       'const Thing = (props) => <li>\n<input type="checkbox" aria-label={props.thing.name} checked={props.thing.packed} onChange={() => props.onToggle(props.thing.id)} /> {props.thing.name}\n</li>',
     ],
     wrong: [
+      `import { useState } from "react"
+function Thing({ thing, onToggle }) {
+  const [on, setOn] = useState(thing.packed)
+  return (
+    <li>
+      <label>
+        <input type="checkbox" checked={on} onChange={() => { setOn(!on); onToggle(thing.id) }} />
+        {thing.name}
+      </label>
+    </li>
+  )
+}`,
+      `function Thing({ thing, onToggle }) {
+  return (
+    <li>
+      <label>
+        <input type="checkbox" defaultChecked={thing.packed} onChange={() => onToggle(thing.id)} />
+        {thing.name}
+      </label>
+    </li>
+  )
+}`,
       'function Thing({ thing, onToggle }) {\n  return <li><label><input type="checkbox" checked={thing.packed} onChange={onToggle(thing.id)} />{thing.name}</label></li>\n}',
       'function Thing({ thing, onToggle }) {\n  return <li><label><input type="checkbox" checked={thing.packed} onChange={onToggle} />{thing.name}</label></li>\n}',
       'function Thing({ thing, onToggle }) {\n  return <li><input type="checkbox" checked={thing.packed} onChange={() => onToggle(thing.id)} />{thing.name}</li>\n}',
@@ -415,6 +440,8 @@ export default {
       "const add = (name) => setThings(things.concat({ id: newId(), name, packed: false }))\nconst toggle = (id) => {\n  const next = things.map((t) => {\n    if (t.id !== id) return t\n    return { ...t, packed: !t.packed }\n  })\n  setThings(next)\n}",
     ],
     wrong: [
+      `const add = (name) => setThings([...things, { id: things.length + 1, name, packed: false }])
+const toggle = (id) => setThings(things.map((t) => (t.id === id ? { ...t, packed: !t.packed } : t)))`,
       "const add = (name) => {\n  things.push({ id: newId(), name, packed: false })\n  setThings(things)\n}\nconst toggle = (id) => {\n  setThings(things.map((t) => (t.id === id ? { ...t, packed: !t.packed } : t)))\n}",
       "const add = (name) => {\n  setThings([...things, name])\n}\nconst toggle = (id) => {\n  setThings(things.map((t) => (t.id === id ? { ...t, packed: !t.packed } : t)))\n}",
       "const add = (name) => {\n  setThings([...things, { id: newId(), name, packed: false }])\n}\nconst toggle = (id) => {\n  setThings(things.map((t) => (t.id === id ? { ...t, packed: true } : t)))\n}",
