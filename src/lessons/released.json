@@ -427,5 +427,14 @@
   "go/pointers": 5,
   "go/slices": 5,
   "go/structs": 7,
-  "go/wrap": 6
+  "go/wrap": 6,
+  "system-design/checkpoint-advanced": 5,
+  "system-design/half-done-in-two-places": 5,
+  "system-design/how-many-must-agree": 6,
+  "system-design/move-as-little-as-you-can": 5,
+  "system-design/one-app-or-many": 5,
+  "system-design/split-the-data": 5,
+  "system-design/the-slowest-of-many": 5,
+  "system-design/try-again-gently": 6,
+  "system-design/when-the-network-splits": 5
 }
