@@ -65,6 +65,8 @@ export type Note =
   | { kind: "rowOrder" }
   // BEGIN without COMMIT.
   | { kind: "unfinished" }
+  // Changes that belong together, but can still stop halfway.
+  | { kind: "apart" }
 
 const norm = (s: string) =>
   s
@@ -98,7 +100,7 @@ export const guard = (src: string, lang: WriteBlock["lang"] | "html" = "js") =>
 // Drops comments and what's inside quotes, so `needs` only sees code.
 const bare = (src: string, lang: WriteBlock["lang"]) => {
   if (lang === "sql")
-    return src.replace(/'(?:''|[^'])*'|--.*/g, (s) =>
+    return src.replace(/'(?:''|[^'])*'|--.*|\/\*[\s\S]*?\*\//g, (s) =>
       s[0] === "'" ? "''" : ""
     )
   // In one pass, or a quote in a comment would open a string. The blanks of an
@@ -275,6 +277,8 @@ export function noteText(t: Ui, block: WriteBlock | PageBlock, note: Note) {
       return t.write.rowOrder
     case "unfinished":
       return t.write.unfinished
+    case "apart":
+      return t.write.apart
     case "work": {
       const { when, expected } = block.work!
       if (block.lang === "sql")

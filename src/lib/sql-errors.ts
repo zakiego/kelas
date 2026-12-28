@@ -160,6 +160,10 @@ export const says: Record<Lang, Say> = {
       bareDate: (date) =>
         `Without quotes ${date} is a sum: the year minus the month minus the day. Put it in single quotes: '${date}'`,
       total: () => "TOTAL only exists in SQLite. Use SUM",
+      keyType: (column, type, target, other) =>
+        `\`${column}\` is ${type} and points at \`${target}\`, which is ${other}. They need the same type. SQLite lets this pass, but Postgres doesn't`,
+      quotedMark: () =>
+        "With quotes around it, ? is just a text with a question mark in it. Leave the quotes out, and the value goes there",
     },
   },
   id: {
@@ -248,6 +252,10 @@ export const says: Record<Lang, Say> = {
       bareDate: (date) =>
         `Tanpa kutip, ${date} jadi hitungan: tahun dikurangi bulan dikurangi hari. Tulis di dalam kutip tunggal: '${date}'`,
       total: () => "TOTAL cuma ada di SQLite. Pakai SUM",
+      keyType: (column, type, target, other) =>
+        `\`${column}\` itu ${type} dan menunjuk ke \`${target}\` yang tipenya ${other}. Tipenya harus sama. SQLite meloloskan ini, tapi Postgres tidak`,
+      quotedMark: () =>
+        "Kalau diberi kutip, ? cuma jadi teks berisi tanda tanya. Hapus kutipnya, dan nilainya masuk ke situ",
     },
   },
 }
