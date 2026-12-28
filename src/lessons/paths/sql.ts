@@ -1,4 +1,5 @@
 import { definePath } from "../types"
+import { advanced } from "./sql-advanced"
 import { intermediate } from "./sql-intermediate"
 import { SHOP } from "./sql-shop"
 
@@ -1269,5 +1270,6 @@ export const sql = definePath({
       ],
     },
     intermediate,
+    advanced,
   ],
 })
