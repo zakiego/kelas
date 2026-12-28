@@ -16,19 +16,19 @@ const en = {
   },
   first: {
     captions: [
-      "The field says te, and the duck is halfway through a big painting for it",
+      "The field says te, and the duck is halfway through a big painting of it",
       "Somebody types an a. The duck drops the painting and does the letter first, because people are waiting for that",
-      "Then it starts the big one again, for tea. The half painting for te is never finished",
+      "Then it starts the big one again, now for tea. The half te is never finished",
     ],
     actions: ["Type an a", "Back to the big one"],
     alt: [
-      "A small sign says te. Next to it a duck works on a big wall of tiles, and about half of them are purple",
+      "A small sign says te. A duck works on a big wall of tiles that spells the same word, and it's half done",
       "The duck stands at the small sign, which now says tea. The big wall is empty again",
-      "The duck is back at the big wall, and all its tiles are green",
+      "The duck is back at the big wall, and its tiles spell tea in green",
     ],
   },
   twice: {
-    again: "Once more",
+    again: "Painted again",
     captions: [
       "The server painted this page and sent it, so people see something right away",
       "In the browser React makes its own version",
@@ -47,7 +47,7 @@ const en = {
       "Next to it a duck holds a sheet with the same sunny morning",
       "The sheet lies on the painting and fits. A green check mark",
       "The duck's sheet shows a night with a moon, and the painting still shows the morning. A red sign says they differ",
-      "The painting on the wall shows the night, without the stamp. The duck says once more",
+      "The painting on the wall shows the night, without the stamp. The duck says painted again",
     ],
   },
 }
@@ -69,19 +69,19 @@ const id: typeof en = {
   },
   first: {
     captions: [
-      "Kolomnya bertuliskan te, dan bebeknya sudah setengah jalan dengan lukisan besar untuk itu",
+      "Kolomnya bertuliskan te, dan bebeknya sudah setengah jalan dengan lukisan besarnya",
       "Ada yang mengetik a. Bebeknya meninggalkan lukisannya dan mengerjakan hurufnya dulu, karena itu yang ditunggu orang",
-      "Lalu dia mulai lagi yang besar, untuk tea. Lukisan setengah jadi untuk te tidak pernah selesai",
+      "Lalu dia mulai lagi yang besar, sekarang untuk tea. Lukisan te yang setengah jadi tidak pernah selesai",
     ],
     actions: ["Ketik huruf a", "Kembali ke yang besar"],
     alt: [
-      "Papan kecil bertuliskan te. Di sebelahnya seekor bebek mengerjakan dinding besar dari ubin, dan kira-kira setengahnya sudah ungu",
+      "Papan kecil bertuliskan te. Seekor bebek mengerjakan dinding besar dari ubin yang mengeja kata yang sama, dan baru setengah jadi",
       "Bebeknya berdiri di papan kecil, yang sekarang bertuliskan tea. Dinding besarnya kosong lagi",
-      "Bebeknya kembali di dinding besar, dan semua ubinnya hijau",
+      "Bebeknya kembali di dinding besar, dan ubinnya mengeja tea dengan warna hijau",
     ],
   },
   twice: {
-    again: "Sekali lagi",
+    again: "Dilukis lagi",
     captions: [
       "Server melukis halaman ini dan mengirimnya, jadi orang langsung melihat sesuatu",
       "Di browser, React membuat versinya sendiri",
@@ -95,7 +95,7 @@ const id: typeof en = {
       "Di sebelahnya seekor bebek memegang lembaran dengan pagi yang sama",
       "Lembarannya menutupi lukisan itu dan pas. Ada tanda centang hijau",
       "Lembaran bebeknya menampilkan malam dengan bulan, sedangkan lukisannya masih pagi. Tanda merah menunjukkan keduanya berbeda",
-      "Lukisan di dinding menampilkan malam, tanpa prangko. Bebeknya bilang sekali lagi",
+      "Lukisan di dinding menampilkan malam, tanpa prangko. Bebeknya bilang dilukis lagi",
     ],
   },
 }
