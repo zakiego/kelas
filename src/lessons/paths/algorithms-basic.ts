@@ -14,7 +14,6 @@ export const basic = defineLevel({
       slug: "count-the-steps",
       title: "Count the steps",
       summary: "Measure work without a clock",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -122,7 +121,6 @@ export const basic = defineLevel({
       slug: "loop-in-a-loop",
       title: "A loop in a loop",
       summary: "See why comparing everything with everything gets out of hand",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -222,7 +220,6 @@ export const basic = defineLevel({
       slug: "twice-the-data",
       title: "Twice the data",
       summary: "Ask what happens to the steps when the list doubles",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -326,7 +323,6 @@ export const basic = defineLevel({
       slug: "hidden-loops",
       title: "Loops you don't see",
       summary: "One word in your code can be a long walk",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -425,7 +421,6 @@ export const basic = defineLevel({
       slug: "remember",
       title: "Remember what you saw",
       summary: "Know in one step if you've seen it before",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -564,7 +559,6 @@ export const basic = defineLevel({
       slug: "repeat-until",
       title: "Repeat until",
       summary: "Go on until something is true, however many rounds that takes",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -665,7 +659,6 @@ export const basic = defineLevel({
       slug: "cut-in-half",
       title: "Cut it in half",
       summary: "Find one in a million with 20 looks",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -816,7 +809,6 @@ export const basic = defineLevel({
       slug: "big-o",
       title: "Big O",
       summary: "Short names for how the work grows",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -923,7 +915,6 @@ export const basic = defineLevel({
       slug: "fast-enough",
       title: "Fast enough",
       summary: "Know when the simple way is the right one",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -1029,7 +1020,6 @@ export const basic = defineLevel({
       slug: "checkpoint-basic",
       title: "The guest list",
       summary: "Make the door of a festival quick again",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

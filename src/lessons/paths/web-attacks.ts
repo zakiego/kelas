@@ -42,7 +42,6 @@ export const webAttacks = definePath({
           slug: "text-that-orders",
           title: "Text that becomes an order",
           summary: "What goes wrong when you glue text in",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -139,7 +138,6 @@ export const webAttacks = definePath({
           slug: "into-the-database",
           title: "Into the database",
           summary: "Send the value next to the query, never in it",
-          minutes: 11,
           blocks: [
             {
               kind: "read",
@@ -278,7 +276,6 @@ export const webAttacks = definePath({
           slug: "into-the-page",
           title: "Into the page",
           summary: "Escape for the place where the text ends up",
-          minutes: 13,
           blocks: [
             {
               kind: "read",
@@ -440,7 +437,6 @@ export const webAttacks = definePath({
           slug: "follow-the-text",
           title: "Follow the text",
           summary: "From where it comes in to where it does something",
-          minutes: 9,
           blocks: [
             {
               kind: "read",
@@ -556,7 +552,6 @@ export const webAttacks = definePath({
           slug: "a-button-is-no-lock",
           title: "A button is no lock",
           summary: "Ask on the server if this person may do this",
-          minutes: 10,
           blocks: [
             {
               kind: "read",
@@ -643,7 +638,6 @@ export const webAttacks = definePath({
           slug: "checkpoint-basic",
           title: "The guest book",
           summary: "Find what's open, close it, and say what goes first",
-          minutes: 14,
           checkpoint: true,
           blocks: [
             {

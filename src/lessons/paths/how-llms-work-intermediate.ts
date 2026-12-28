@@ -253,7 +253,6 @@ export const intermediate = defineLevel({
       slug: "multiply-and-add",
       title: "Multiply and add",
       summary: "One number for how well two things fit",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -377,7 +376,6 @@ export const intermediate = defineLevel({
       slug: "meaning-as-a-place",
       title: "Meaning as a place",
       summary: "Texts that mean the same land close together",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -497,7 +495,6 @@ export const intermediate = defineLevel({
       slug: "look-it-up-first",
       title: "Look it up first",
       summary: "Put the right pages on the desk before you ask",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -620,7 +617,6 @@ export const intermediate = defineLevel({
       slug: "test-the-search",
       title: "Test the search",
       summary: "Find out if it brings the right page, and what that costs",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -748,7 +744,6 @@ export const intermediate = defineLevel({
       slug: "answers-code-can-read",
       title: "Answers code can read",
       summary: "Ask for a fixed shape, then check it anyway",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -886,7 +881,6 @@ export const intermediate = defineLevel({
       slug: "let-it-use-tools",
       title: "Let it use tools",
       summary: "It asks, your code acts",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -1028,7 +1022,6 @@ export const intermediate = defineLevel({
       slug: "text-that-gives-orders",
       title: "Text that gives orders",
       summary: "Why a filter is never enough",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -1129,7 +1122,6 @@ export const intermediate = defineLevel({
       slug: "is-it-any-good",
       title: "Is it any good",
       summary: "Test a bot with examples, before and after a change",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -1238,7 +1230,6 @@ export const intermediate = defineLevel({
       slug: "checkpoint-intermediate",
       title: "Ask the handbook",
       summary: "Plan, build and test a helper for four cafes",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

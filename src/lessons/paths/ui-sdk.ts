@@ -14,7 +14,6 @@ export const uiSdk = definePath({
           slug: "intro",
           title: "What ui-sdk is",
           summary: "Behaviors first, styles yours",
-          minutes: 3,
           blocks: [
             {
               kind: "read",
@@ -55,7 +54,6 @@ export const uiSdk = definePath({
           slug: "compose",
           title: "Compose a component",
           summary: "Roots, parts, render and onValueChange",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -106,7 +104,6 @@ export const uiSdk = definePath({
           slug: "control",
           title: "Default or controlled",
           summary: "Let it keep its state, or keep it yourself",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -166,7 +163,6 @@ export const uiSdk = definePath({
           slug: "dialog",
           title: "Open a dialog",
           summary: "Trigger, content, and closing for free",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -226,7 +222,6 @@ export const uiSdk = definePath({
           slug: "style",
           title: "Style from state",
           summary: "Read the data attributes it sets",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -274,7 +269,6 @@ export const uiSdk = definePath({
           slug: "names",
           title: "Name every control",
           summary: "Labels and keys you get for free",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -320,7 +314,6 @@ export const uiSdk = definePath({
           slug: "checkpoint-basic",
           title: "The settings dialog",
           summary: "A dialog that works without a mouse and without a screen",
-          minutes: 10,
           checkpoint: true,
           blocks: [
             {

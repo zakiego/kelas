@@ -19,7 +19,6 @@ export const jwt = definePath({
           slug: "what",
           title: "What a token is",
           summary: "Proof you already logged in",
-          minutes: 2,
           blocks: [
             {
               kind: "read",
@@ -56,7 +55,6 @@ export const jwt = definePath({
           slug: "parts",
           title: "Three parts",
           summary: "Header, payload, signature",
-          minutes: 3,
           blocks: [
             {
               kind: "read",
@@ -101,7 +99,6 @@ export const jwt = definePath({
           slug: "payload",
           title: "Read the payload",
           summary: "Anyone can read it",
-          minutes: 3,
           blocks: [
             {
               kind: "read",
@@ -152,7 +149,6 @@ export const jwt = definePath({
           slug: "signature",
           title: "The seal",
           summary: "Why nobody can fake a token",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -184,7 +180,6 @@ export const jwt = definePath({
           slug: "check",
           title: "Checking a token",
           summary: "Re-seal, compare, check the time",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -252,7 +247,6 @@ export const jwt = definePath({
           slug: "checkpoint-basic",
           title: "The festival gate",
           summary: "Scan a token and decide who comes in",
-          minutes: 9,
           checkpoint: true,
           blocks: [
             {

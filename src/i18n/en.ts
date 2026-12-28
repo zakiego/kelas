@@ -47,7 +47,9 @@ export const en = {
     tryAgain: "Try again",
     run: "Run",
     code: "Code",
-    minutes: (n: number) => `${n} min`,
+    // From an hour and a half on in hours, by the half.
+    minutes: (n: number) =>
+      n < 90 ? `${n} min` : `${Math.round(n / 30) / 2} h`,
     lessons: (n: number) => `${n} ${n === 1 ? "lesson" : "lessons"}`,
     pathProgress: "Path progress",
     roadmapProgress: "Roadmap progress",

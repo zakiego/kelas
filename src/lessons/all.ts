@@ -32,6 +32,7 @@ import { testing } from "./paths/testing"
 import { typescript } from "./paths/typescript"
 import { uiSdk } from "./paths/ui-sdk"
 import { webAttacks } from "./paths/web-attacks"
+import { minutesOf } from "./minutes"
 import { tracks } from "./tracks"
 import type { LevelOutline, Outline, Path } from "./types"
 
@@ -96,14 +97,18 @@ export function buildLessons(texts?: LessonTexts) {
   }
 }
 
+const english = (n: number): Path => paths[n]
+
 export const outlineOf = (all: ReturnType<typeof buildLessons>): Outline => ({
-  paths: all.paths.map((p) => ({
+  paths: all.paths.map((p, n) => ({
     ...p,
-    levels: p.levels.map((level): LevelOutline => ({
+    levels: p.levels.map((level, v): LevelOutline => ({
       ...level,
-      lessons: level.lessons.map(({ blocks, ...l }) => ({
+      lessons: level.lessons.map(({ blocks, ...l }, i) => ({
         ...l,
         steps: blocks.length,
+        // From the English, so both languages say the same.
+        minutes: minutesOf(english(n).levels[v].lessons[i], level.id),
       })),
     })),
   })),

@@ -72,7 +72,6 @@ export const intermediate = defineLevel({
       slug: "work-it-out",
       title: "Work it out, don't store it",
       summary: "The total that forgot to change",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -184,7 +183,6 @@ export const intermediate = defineLevel({
       slug: "refs",
       title: "Reach the real tag",
       summary: "Put the cursor where people expect it",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -291,7 +289,6 @@ export const intermediate = defineLevel({
       slug: "effects",
       title: "Stay in step with the outside",
       summary: "The chat that never hung up",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -389,7 +386,6 @@ export const intermediate = defineLevel({
       slug: "dependencies",
       title: "What an effect reads",
       summary: "The clock that stopped",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -516,7 +512,6 @@ export const intermediate = defineLevel({
       slug: "not-an-effect",
       title: "You may not need one",
       summary: "The message that came back after a reload",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -653,7 +648,6 @@ ${SEARCH_FIELD}
       slug: "loading",
       title: "Waiting is a screen too",
       summary: "The shop that said it had nothing",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -764,7 +758,6 @@ ${SEARCH_FIELD}
       slug: "late-answer",
       title: "The answer that came too late",
       summary: "Two questions, and one screen",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -874,7 +867,6 @@ ${SEARCH_FIELD}
       slug: "own-hook",
       title: "Your own hook",
       summary: "Three copies of the same code, and one with the fix",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -980,7 +972,6 @@ ${SEARCH_FIELD}
       slug: "context",
       title: "Skip the middle",
       summary: "The prop that went through five hands",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -1116,7 +1107,6 @@ ${SEARCH_FIELD}
       slug: "reducer",
       title: "Say what happened",
       summary: "Five states that all have to change together",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -1223,7 +1213,6 @@ ${SEARCH_FIELD}
       slug: "checkpoint-intermediate",
       title: "The library search",
       summary: "A search that never lies",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

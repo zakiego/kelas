@@ -76,7 +76,6 @@ export const intermediate = defineLevel({
       slug: "function-types",
       title: "Functions have types too",
       summary: "Say what a function you hand over takes and gives back",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -243,7 +242,6 @@ export const intermediate = defineLevel({
       slug: "read-errors",
       title: "Read the error from the end",
       summary: "Find the one line that says what's wrong",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -373,7 +371,6 @@ export const intermediate = defineLevel({
       slug: "generics",
       title: "Fill in the type later",
       summary: "Keep the type of what goes in with <T>",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -583,7 +580,6 @@ export const intermediate = defineLevel({
       slug: "constraints",
       title: "Only types that have it",
       summary: "Limit a generic with extends",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -728,7 +724,6 @@ export const intermediate = defineLevel({
       slug: "types-from-types",
       title: "Types from types",
       summary: "Cut a new shape out of one you have",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -930,7 +925,6 @@ export const intermediate = defineLevel({
       slug: "lookups",
       title: "A value for every name",
       summary: "Type a table of values with Record",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -1074,7 +1068,6 @@ export const intermediate = defineLevel({
       slug: "keyof",
       title: "The names of the fields",
       summary: "Ask for a field that's really there with keyof",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -1223,7 +1216,6 @@ export const intermediate = defineLevel({
       slug: "states",
       title: "States that can't clash",
       summary: "Let one shared field tell the shapes apart",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -1403,7 +1395,6 @@ function show(page: Page): string {
       slug: "never",
       title: "Did I cover them all",
       summary: "Get an error for the case you forgot",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -1516,7 +1507,6 @@ function show(page: Page): string {
       slug: "unknown",
       title: "Don't trust, check",
       summary: "Look inside data from outside before you use it",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -1658,7 +1648,6 @@ function show(page: Page): string {
       slug: "satisfies",
       title: "Check it, keep it exact",
       summary: "Check a value without losing what it is",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -1816,7 +1805,6 @@ function show(page: Page): string {
       slug: "checkpoint-intermediate",
       title: "The payment status",
       summary: "Model a payment so a wrong state is an error",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

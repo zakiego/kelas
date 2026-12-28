@@ -63,7 +63,6 @@ export const testing = definePath({
           slug: "first-test",
           title: "Code that checks code",
           summary: "Say what should happen and let the computer compare",
-          minutes: 8,
           blocks: [
             {
               kind: "read",
@@ -183,7 +182,6 @@ test("a small order pays 5", () => {
           slug: "see-it-fail",
           title: "See it fail first",
           summary: "A test that can't fail proves nothing",
-          minutes: 11,
           blocks: [
             {
               kind: "read",
@@ -328,7 +326,6 @@ test("others pay the full amount", () => {
           slug: "compare",
           title: "Compare what's inside",
           summary: "Two lists that look alike aren't the same list",
-          minutes: 12,
           blocks: [
             {
               kind: "read",
@@ -490,7 +487,6 @@ test("leaves the old cart alone", () => {
           slug: "errors",
           title: "Test what goes wrong",
           summary: "Make sure the code stops when it should",
-          minutes: 10,
           blocks: [
             {
               kind: "read",
@@ -601,7 +597,6 @@ test("stops when there isn't enough", () => {
           slug: "edges",
           title: "Look at the edges",
           summary: "Mistakes live at nothing, one and the limit",
-          minutes: 14,
           blocks: [
             {
               kind: "read",
@@ -785,7 +780,6 @@ test("from 10 cups on, 5 comes off once", () => {
           slug: "covered",
           title: "Every line ran",
           summary: "What a coverage report can and can't tell you",
-          minutes: 12,
           blocks: [
             {
               kind: "read",
@@ -934,7 +928,6 @@ test("nobody pays less than 0", () => {
           slug: "behavior",
           title: "Test what it does",
           summary: "Keep tests that survive a rewrite",
-          minutes: 14,
           blocks: [
             {
               kind: "read",
@@ -1129,7 +1122,6 @@ test("a new cart is empty, whatever is in another one", () => {
           slug: "checkpoint-basic",
           title: "The discount bug",
           summary: "Catch a bug with a test, fix it and keep it out",
-          minutes: 15,
           checkpoint: true,
           blocks: [
             {

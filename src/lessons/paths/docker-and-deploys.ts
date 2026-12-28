@@ -28,7 +28,6 @@ export const dockerAndDeploys = definePath({
           slug: "works-on-my-machine",
           title: "Works on my machine",
           summary: "A container brings along what the app needs",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -121,7 +120,6 @@ export const dockerAndDeploys = definePath({
           slug: "the-recipe",
           title: "The recipe",
           summary: "A Dockerfile says how to make the image, line by line",
-          minutes: 9,
           blocks: [
             {
               kind: "read",
@@ -192,7 +190,6 @@ CMD ["node", "server.js"]`,
           slug: "layers",
           title: "Layers",
           summary: "What changes often goes at the end",
-          minutes: 9,
           blocks: [
             {
               kind: "read",
@@ -296,7 +293,6 @@ Another library: slow, the libraries are installed again`,
           slug: "settings-and-secrets",
           title: "Settings and secrets",
           summary: "The image is the same everywhere, the settings aren't",
-          minutes: 12,
           blocks: [
             {
               kind: "read",
@@ -409,7 +405,6 @@ RUN rm key.txt`,
           slug: "the-line-to-live",
           title: "The line to live",
           summary: "Check, build, ship, and stop at the first problem",
-          minutes: 13,
           blocks: [
             {
               kind: "read",
@@ -540,7 +535,6 @@ RUN rm key.txt`,
           slug: "swap-without-a-gap",
           title: "Swap without a gap",
           summary: "The new version starts before the old one stops",
-          minutes: 9,
           blocks: [
             {
               kind: "read",
@@ -615,7 +609,6 @@ RUN rm key.txt`,
           slug: "the-way-back",
           title: "The way back",
           summary: "First get the site up again, then find out why",
-          minutes: 8,
           blocks: [
             {
               kind: "read",
@@ -675,7 +668,6 @@ RUN rm key.txt`,
           slug: "checkpoint-basic",
           title: "The failed deploy",
           summary: "Find out what went wrong and plan the way back",
-          minutes: 15,
           checkpoint: true,
           blocks: [
             {

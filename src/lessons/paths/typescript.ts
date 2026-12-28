@@ -16,7 +16,6 @@ export const typescript = definePath({
           slug: "types",
           title: "Types you write",
           summary: "Say what a value can hold",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -78,7 +77,6 @@ export const typescript = definePath({
           slug: "functions",
           title: "Typed functions",
           summary: "Type the inputs and the result",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -166,7 +164,6 @@ export const typescript = definePath({
           slug: "arrays",
           title: "Typed lists",
           summary: "A list where every item has the same type",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -265,7 +262,6 @@ export const typescript = definePath({
           slug: "objects",
           title: "Shapes of objects",
           summary: "Name an object's shape once with type",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -362,7 +358,6 @@ export const typescript = definePath({
           slug: "optional",
           title: "Optional fields",
           summary: "Fields you can leave out",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -447,7 +442,6 @@ export const typescript = definePath({
           slug: "unions",
           title: "One of a few",
           summary: "Allow only the values you list",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -551,7 +545,6 @@ export const typescript = definePath({
           slug: "narrowing",
           title: "Check before you use",
           summary: "Find out which type you have",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -633,7 +626,6 @@ export const typescript = definePath({
           slug: "checkpoint-basic",
           title: "The delivery label",
           summary: "Type a parcel and handle every kind that comes in",
-          minutes: 11,
           checkpoint: true,
           blocks: [
             {

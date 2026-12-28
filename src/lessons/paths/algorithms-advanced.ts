@@ -84,7 +84,6 @@ export const advanced = defineLevel({
       slug: "move-the-window",
       title: "Move the window",
       summary: "Keep a total up to date instead of adding it up again",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -224,7 +223,6 @@ export const advanced = defineLevel({
       slug: "slow-once",
       title: "Slow once, quick mostly",
       summary: "Spread one big cost over many small ones",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -338,7 +336,6 @@ export const advanced = defineLevel({
       slug: "next-smallest",
       title: "The next one, always",
       summary: "Keep the smallest on top with a heap",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -477,7 +474,6 @@ export const advanced = defineLevel({
       slug: "roads-with-lengths",
       title: "Roads with lengths",
       summary: "Find the cheapest way by always going on from the nearest",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -632,7 +628,6 @@ export const advanced = defineLevel({
       slug: "what-comes-first",
       title: "What comes first",
       summary: "Put things in order when some wait for others",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -727,7 +722,6 @@ export const advanced = defineLevel({
       slug: "save-the-answer",
       title: "Don't solve it twice",
       summary: "Write down small answers, and use them again",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -839,7 +833,6 @@ export const advanced = defineLevel({
       slug: "fewest-coins",
       title: "Build it up from small",
       summary: "Find the best answer when the obvious pick is wrong",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -977,7 +970,6 @@ export const advanced = defineLevel({
       slug: "good-enough",
       title: "Good enough",
       summary: "Know when to stop looking for the best answer",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -1097,7 +1089,6 @@ export const advanced = defineLevel({
       slug: "checkpoint-advanced",
       title: "The delivery route",
       summary: "Plan a day for a bike courier, and defend your choices",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

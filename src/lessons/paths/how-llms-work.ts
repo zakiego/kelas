@@ -144,7 +144,6 @@ const path = definePath({
           slug: "tokens",
           title: "Pieces, not letters",
           summary: "What a chatbot gets when you type a word",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -244,7 +243,6 @@ const path = definePath({
           slug: "what-comes-next",
           title: "What comes next",
           summary: "Build a model that writes one word at a time",
-          minutes: 9,
           blocks: [
             {
               kind: "read",
@@ -378,7 +376,6 @@ const path = definePath({
           slug: "spin-the-wheel",
           title: "Spin the wheel",
           summary: "Why the same question gets different answers",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -472,7 +469,6 @@ const path = definePath({
           slug: "the-desk",
           title: "The desk",
           summary: "What it can see, and what it forgot",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -582,7 +578,6 @@ const path = definePath({
           slug: "sure-and-wrong",
           title: "Sure and wrong",
           summary: "It writes what's likely, not what's true",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -700,7 +695,6 @@ const path = definePath({
           slug: "ask-well",
           title: "Ask well",
           summary: "Say the job, the facts and the shape",
-          minutes: 8,
           blocks: [
             {
               kind: "read",
@@ -806,7 +800,6 @@ const path = definePath({
           slug: "checkpoint-basic",
           title: "Three strange answers",
           summary: "Find out what went wrong with a shop's chatbot",
-          minutes: 14,
           checkpoint: true,
           blocks: [
             {

@@ -76,7 +76,6 @@ export const advanced = defineLevel({
       slug: "mapped-types",
       title: "Every field at once",
       summary: "Make one shape follow another, field by field",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -230,7 +229,6 @@ export const advanced = defineLevel({
       slug: "conditional-types",
       title: "A type with an if",
       summary: "Pick one of two types, and know when not to",
-      minutes: 15,
       blocks: [
         {
           kind: "read",
@@ -336,7 +334,6 @@ export const advanced = defineLevel({
       slug: "infer",
       title: "Pull a type out",
       summary: "Name a part of a type with infer",
-      minutes: 15,
       blocks: [
         {
           kind: "read",
@@ -493,7 +490,6 @@ export const advanced = defineLevel({
       slug: "template-types",
       title: "Names made of names",
       summary: "Build text types out of other types",
-      minutes: 15,
       blocks: [
         {
           kind: "read",
@@ -654,7 +650,6 @@ export const advanced = defineLevel({
       slug: "recursive-types",
       title: "A type inside itself",
       summary: "Type things that go on and on, and stop in time",
-      minutes: 15,
       blocks: [
         {
           kind: "read",
@@ -803,7 +798,6 @@ export const advanced = defineLevel({
       slug: "inference",
       title: "Let them write less",
       summary: "Give every blank a reason to be there",
-      minutes: 15,
       blocks: [
         {
           kind: "read",
@@ -999,7 +993,6 @@ export const advanced = defineLevel({
       slug: "variance",
       title: "When it fits, when it doesn't",
       summary: "See why a function's input goes the other way",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -1131,7 +1124,6 @@ console.log(cats[0].indoor)`,
       slug: "branding",
       title: "Two ids that look the same",
       summary: "Keep a user id from being an order id",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -1300,7 +1292,6 @@ console.log(cats[0].indoor)`,
       slug: "type-tests",
       title: "Test what they see",
       summary: "Notice when your types quietly stop working",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -1419,7 +1410,6 @@ console.log(cats[0].indoor)`,
       slug: "public-types",
       title: "Types are a promise",
       summary: "Change a library without breaking who uses it",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -1543,7 +1533,6 @@ console.log(cats[0].indoor)`,
       slug: "checkpoint-advanced",
       title: "The typed API client",
       summary: "Write a client that knows every address and its answer",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

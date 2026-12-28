@@ -132,7 +132,6 @@ export const intermediate = defineLevel({
       slug: "wait-for-it",
       title: "Wait before you check",
       summary: "A test that doesn't wait misses what goes wrong",
-      minutes: 15,
       blocks: [
         {
           kind: "read",
@@ -306,7 +305,6 @@ test("fails when there's too little", async () => {
       slug: "pass-it-in",
       title: "Pass it in",
       summary: "Let the test decide who sends the mail",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -506,7 +504,6 @@ test("says hi by name", () => {
       slug: "ask-the-stand-in",
       title: "Ask the stand-in",
       summary: "vi.fn writes down who called it and with what",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -676,7 +673,6 @@ test("does nothing with an empty order", () => {
       slug: "order-a-storm",
       title: "Order a storm",
       summary: "Make a stand-in fail on purpose",
-      minutes: 15,
       blocks: [
         {
           kind: "read",
@@ -859,7 +855,6 @@ test("gives up after two tries, and says so", async () => {
       slug: "turn-the-clock",
       title: "Turn the clock",
       summary: "Test half an hour in a millisecond",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -1015,7 +1010,6 @@ ${CLOCK}`,
       slug: "timers",
       title: "Nobody turns the clock",
       summary: "Test timers and slow answers without waiting",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -1192,7 +1186,6 @@ test("gives up after 3 seconds", async () => {
       slug: "where-parts-meet",
       title: "Where the parts meet",
       summary: "Many small tests and a few big ones",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -1327,7 +1320,6 @@ test("gives up after 3 seconds", async () => {
       slug: "sometimes-red",
       title: "Sometimes red",
       summary: "Find out why a test can't make up its mind",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -1453,7 +1445,6 @@ test("counts two orders", () => {
       slug: "checkpoint-intermediate",
       title: "The booking service",
       summary: "Test bookings without a bank, a clock or luck",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

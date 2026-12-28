@@ -90,7 +90,6 @@ export const htmlIntermediate = defineLevel({
       slug: "who-wins",
       title: "Who wins",
       summary: "Why a style sometimes does nothing, and what to do about it",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -224,7 +223,6 @@ export const htmlIntermediate = defineLevel({
       slug: "one-place",
       title: "A color with a name",
       summary: "Change the look of a whole site in one place",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -419,7 +417,6 @@ export const htmlIntermediate = defineLevel({
       slug: "photos-that-fit",
       title: "Photos that fit",
       summary: "Let any photo behave, whatever size it was made in",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -568,7 +565,6 @@ export const htmlIntermediate = defineLevel({
       slug: "rows-and-columns",
       title: "Rows and columns",
       summary: "Lay things out in both directions at once",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -740,7 +736,6 @@ export const htmlIntermediate = defineLevel({
       slug: "as-many-as-fit",
       title: "As many as fit",
       summary: "One rule for a phone, a laptop and everything in between",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -917,7 +912,6 @@ export const htmlIntermediate = defineLevel({
       slug: "more-room",
       title: "When there's more room",
       summary: "Start with the phone, and add when it gets wider",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -1075,7 +1069,6 @@ export const htmlIntermediate = defineLevel({
       slug: "ask-the-box",
       title: "Ask the box, not the screen",
       summary: "One card that works in a wide place and in a narrow one",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -1221,7 +1214,6 @@ export const htmlIntermediate = defineLevel({
       slug: "order-you-hear",
       title: "The order you hear",
       summary: "What moves on the screen doesn't move for everyone",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -1347,7 +1339,6 @@ export const htmlIntermediate = defineLevel({
       slug: "longer-words",
       title: "Room for other words",
       summary: "Names, translations and bigger text that don't break the page",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -1546,7 +1537,6 @@ export const htmlIntermediate = defineLevel({
       slug: "stay-in-view",
       title: "Stay in view",
       summary: "Keep a header on the screen without covering the text",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -1697,7 +1687,6 @@ export const htmlIntermediate = defineLevel({
       slug: "where-am-i",
       title: "Show where you are",
       summary: "A ring for the keyboard, and room for a thumb",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -1888,7 +1877,6 @@ export const htmlIntermediate = defineLevel({
       slug: "checkpoint-intermediate",
       title: "Dewi's plants",
       summary: "Fix a page that only works on its maker's laptop",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

@@ -21,7 +21,6 @@ export const auth = definePath({
           slug: "who",
           title: "Who you are, what you may do",
           summary: "Two questions every request answers",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -111,7 +110,6 @@ export const auth = definePath({
           slug: "session",
           title: "Session id or JWT",
           summary: "Two ways to remember a login",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -197,7 +195,6 @@ export const auth = definePath({
           slug: "storage",
           title: "Where to keep a token",
           summary: "localStorage, a variable or a cookie",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -275,7 +272,6 @@ export const auth = definePath({
           slug: "checkpoint-basic",
           title: "The library site",
           summary: "Decide who gets in, and where the login lives",
-          minutes: 9,
           checkpoint: true,
           blocks: [
             {
@@ -349,7 +345,6 @@ export const auth = definePath({
           slug: "steal",
           title: "How a token gets stolen",
           summary: "XSS, a stranger's script on your page",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -420,7 +415,6 @@ export const auth = definePath({
           slug: "http-only",
           title: "What HttpOnly stops",
           summary: "And the part it doesn't",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -500,7 +494,6 @@ export const auth = definePath({
           slug: "flags",
           title: "Three cookie flags",
           summary: "HttpOnly, Secure and SameSite",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -569,7 +562,6 @@ export const auth = definePath({
           slug: "csrf",
           title: "The cost of a cookie",
           summary: "CSRF, a request you didn't mean to send",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -657,7 +649,6 @@ export const auth = definePath({
           slug: "checkpoint-intermediate",
           title: "The security review",
           summary: "Close three holes before the shop opens",
-          minutes: 11,
           checkpoint: true,
           blocks: [
             {
@@ -767,7 +758,6 @@ export const auth = definePath({
           slug: "refresh",
           title: "Short and long tokens",
           summary: "Access tokens and refresh tokens",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -861,7 +851,6 @@ export const auth = definePath({
           slug: "logout",
           title: "Logging out",
           summary: "Why a JWT is hard to cancel",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -948,7 +937,6 @@ export const auth = definePath({
           slug: "pick",
           title: "Pick the storage",
           summary: "Five real cases, you decide",
-          minutes: 9,
           blocks: [
             {
               kind: "read",
@@ -1060,7 +1048,6 @@ export const auth = definePath({
           slug: "checkpoint-advanced",
           title: "The bank's login",
           summary: "Catch a copied card, and cut someone off right now",
-          minutes: 12,
           checkpoint: true,
           blocks: [
             {

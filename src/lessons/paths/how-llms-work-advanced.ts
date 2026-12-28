@@ -188,7 +188,6 @@ export const advanced = defineLevel({
       slug: "who-to-look-at",
       title: "Who to look at",
       summary: "A word takes home a mix of the others",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -317,7 +316,6 @@ print(shares @ words) # [3. 2. 2.]`,
       slug: "ask-match-take",
       title: "Ask, match, take",
       summary: "Every word gets three roles, and learns each one",
-      minutes: 13,
       blocks: [
         {
           kind: "read",
@@ -480,7 +478,6 @@ def attention(X):
       slug: "no-peeking",
       title: "No peeking",
       summary: "Cover the words that come later",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -592,7 +589,6 @@ def attention(X):
       slug: "many-looks",
       title: "Many looks",
       summary: "Several small attentions that look for different things",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -704,7 +700,6 @@ def attention(X):
       slug: "first-or-last",
       title: "First or last",
       summary: "Tell the model where each word stands",
-      minutes: 10,
       blocks: [
         {
           kind: "read",
@@ -803,7 +798,6 @@ print(np.allclose(x[0], x[2]), np.allclose(x[1] - PLACE[1], WORD[1]))`,
       slug: "one-block-many-times",
       title: "One block, many times",
       summary: "Look around, think, add it up, and again",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -968,7 +962,6 @@ print(WORDS[chances.argmax()], round(chances.max(), 2))`,
       slug: "from-guessing-to-helping",
       title: "From guessing to helping",
       summary: "Lots of text, then examples, then feedback",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -1088,7 +1081,6 @@ other = np.array([0.0, -1.0])
       slug: "why-the-first-word-is-slow",
       title: "Why the first word is slow",
       summary: "Reading goes all at once, writing one by one",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -1202,7 +1194,6 @@ other = np.array([0.0, -1.0])
       title: "A tiny transformer",
       summary:
         "Fill in the missing parts of one, and find out what it can't do",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

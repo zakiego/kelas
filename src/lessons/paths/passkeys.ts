@@ -17,7 +17,6 @@ export const passkeys = definePath({
           slug: "two-keys",
           title: "Two keys",
           summary: "One signs, the other can only check",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -92,7 +91,6 @@ export const passkeys = definePath({
           slug: "sign-this",
           title: "Sign this",
           summary: "A fresh number makes an old answer worthless",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -173,7 +171,6 @@ export const passkeys = definePath({
           slug: "only-this-site",
           title: "Only for this site",
           summary: "Ana can be fooled by looks, her browser isn't",
-          minutes: 8,
           blocks: [
             {
               kind: "read",
@@ -292,7 +289,6 @@ export const passkeys = definePath({
           slug: "add-one",
           title: "A new key to the door",
           summary: "Who may add a passkey, and who hears about it",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -358,7 +354,6 @@ export const passkeys = definePath({
           slug: "lost-phone",
           title: "Lost phone",
           summary: "The way back in is a door too",
-          minutes: 9,
           blocks: [
             {
               kind: "read",
@@ -457,7 +452,6 @@ export const passkeys = definePath({
           slug: "checkpoint-intermediate",
           title: "The clinic's switch",
           summary: "Move 8,000 patients without locking anyone out",
-          minutes: 14,
           checkpoint: true,
           blocks: [
             {

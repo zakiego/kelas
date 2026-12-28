@@ -593,6 +593,10 @@ for (const where of Object.keys(TRIES))
 
 // --- Teaching rules, see docs/AUTHORING.md ---
 
+const { minutesOf } = await load("/src/lessons/minutes.ts")
+// Nobody reads these anymore.
+const byHand = []
+
 const LEVELS = ["basic", "intermediate", "advanced"]
 const own = (b) => b.kind === "write" || b.kind === "essay" || b.kind === "code"
 
@@ -648,10 +652,16 @@ for (const path of english.paths) {
 
     for (const lesson of level.lessons) {
       const where = `${path.slug}/${lesson.slug}`
-      const { blocks, minutes } = lesson
+      const { blocks } = lesson
+      const minutes = minutesOf(lesson, level.id)
       if (blocks.length < 3 || blocks.length > 7)
         bad(where, `has ${blocks.length} steps, not 3 to 7`)
-      if (minutes < 2 || minutes > 15) bad(where, `takes ${minutes} minutes`)
+      if (minutes > (lesson.checkpoint ? 45 : 30))
+        bad(
+          where,
+          `takes about ${minutes} minutes, so split it or make it smaller`
+        )
+      if ("minutes" in lesson) byHand.push(where)
       if (blocks.filter((b) => b.kind === "read").length > 2)
         bad(where, "has more than two reading steps")
       for (const [i, b] of blocks.entries()) {
@@ -879,6 +889,10 @@ if (saving)
   await writeFile(
     RELEASED,
     `${JSON.stringify({ ...released, ...now }, null, 2)}\n`
+  )
+if (byHand.length)
+  console.log(
+    `Minutes are worked out from the steps now, so delete \`minutes\` here: ${byHand.join(", ")}`
   )
 if (Object.keys(TRIES).some((k) => /^html\//.test(k)))
   console.log(

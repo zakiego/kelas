@@ -14,7 +14,6 @@ export const howTheWebWorks = definePath({
           slug: "ask-and-answer",
           title: "Ask and answer",
           summary: "Where a page is before you open it",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -106,7 +105,6 @@ export const howTheWebWorks = definePath({
           slug: "many-asks",
           title: "One page, many requests",
           summary: "Why a page can arrive in pieces, or with a piece missing",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -194,7 +192,6 @@ export const howTheWebWorks = definePath({
           slug: "addresses",
           title: "What an address says",
           summary: "Read an address, and see whose site it really is",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -282,7 +279,6 @@ export const howTheWebWorks = definePath({
           slug: "dns",
           title: "Finding the computer",
           summary: "Why a site can work on one phone and not on another",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -348,7 +344,6 @@ export const howTheWebWorks = definePath({
           slug: "get-and-post",
           title: "What kind of request",
           summary: "Some requests only look, others change something",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -444,7 +439,6 @@ export const howTheWebWorks = definePath({
           slug: "status-codes",
           title: "What the number means",
           summary: "Tell a 404 from a 500, and know who has to act",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -535,7 +529,6 @@ export const howTheWebWorks = definePath({
           slug: "headers",
           title: "Notes on the envelope",
           summary: "The lines that travel along with every message",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -638,7 +631,6 @@ export const howTheWebWorks = definePath({
           slug: "https",
           title: "Sealed on the way",
           summary: "What the lock protects, and what it doesn't",
-          minutes: 7,
           blocks: [
             {
               kind: "read",
@@ -726,7 +718,6 @@ export const howTheWebWorks = definePath({
           slug: "checkpoint-basic",
           title: "Opening day",
           summary: "Find out what's wrong with a shop, message by message",
-          minutes: 12,
           checkpoint: true,
           blocks: [
             {

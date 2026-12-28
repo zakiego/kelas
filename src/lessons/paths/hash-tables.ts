@@ -17,7 +17,6 @@ export const hashTables = definePath({
           slug: "why",
           title: "Why a table",
           summary: "Stop checking every item",
-          minutes: 2,
           blocks: [
             {
               kind: "read",
@@ -65,7 +64,6 @@ export const hashTables = definePath({
           slug: "map",
           title: "JavaScript's Map",
           summary: "A hash table that's already built",
-          minutes: 3,
           blocks: [
             {
               kind: "read",
@@ -140,7 +138,6 @@ export const hashTables = definePath({
           slug: "checkpoint-basic",
           title: "The lost and found",
           summary: "Replace a slow search with a map",
-          minutes: 8,
           checkpoint: true,
           blocks: [
             {
@@ -247,7 +244,6 @@ export const hashTables = definePath({
           slug: "put",
           title: "Put a key in its bucket",
           summary: "The hash picks the bucket",
-          minutes: 3,
           blocks: [
             {
               kind: "write",
@@ -330,7 +326,6 @@ export const hashTables = definePath({
           slug: "collide",
           title: "Two keys, one bucket",
           summary: "What happens when keys collide",
-          minutes: 3,
           blocks: [
             {
               kind: "read",
@@ -417,7 +412,6 @@ export const hashTables = definePath({
           slug: "lookup",
           title: "Look a key up",
           summary: "One bucket, not the whole table",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -509,7 +503,6 @@ export const hashTables = definePath({
           slug: "pairs",
           title: "Keep a value with it",
           summary: "A price or a number for every key",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -596,7 +589,6 @@ export const hashTables = definePath({
           slug: "checkpoint-intermediate",
           title: "Your own Map",
           summary: "Swap a value, count the keys, break the hash",
-          minutes: 9,
           checkpoint: true,
           blocks: [
             {

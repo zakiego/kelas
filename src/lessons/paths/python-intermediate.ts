@@ -55,7 +55,6 @@ export const intermediate = defineLevel({
       slug: "list-in-one-line",
       title: "A list in one line",
       summary: "Turn a loop that fills a list into one line",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -173,7 +172,6 @@ export const intermediate = defineLevel({
       slug: "two-at-once",
       title: "Two at once",
       summary: "Walk along pairs and hand back two answers",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -282,7 +280,6 @@ export const intermediate = defineLevel({
       slug: "named-arguments",
       title: "Say which is which",
       summary: "Give values a name when you call a function",
-      minutes: 6,
       blocks: [
         {
           kind: "read",
@@ -377,7 +374,6 @@ export const intermediate = defineLevel({
       slug: "two-tags",
       title: "Two tags on one list",
       summary: "Find out why a list changes by itself",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -464,7 +460,6 @@ export const intermediate = defineLevel({
       slug: "read-a-file",
       title: "Read a file",
       summary: "Get rows out of a file and numbers out of text",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -580,7 +575,6 @@ export const intermediate = defineLevel({
       slug: "when-it-goes-wrong",
       title: "When it goes wrong",
       summary: "Skip one bad row without hiding real mistakes",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -720,7 +714,6 @@ export const intermediate = defineLevel({
       slug: "use-whats-there",
       title: "Use what's there",
       summary: "Bring in code that somebody already wrote",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -840,7 +833,6 @@ export const intermediate = defineLevel({
       slug: "classes",
       title: "Your own kind of thing",
       summary: "Keep data and the code that works on it together",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -986,7 +978,6 @@ export const intermediate = defineLevel({
       slug: "numbers-in-bulk",
       title: "Numbers in bulk",
       summary: "Do the same thing to every number at once",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -1123,7 +1114,6 @@ export const intermediate = defineLevel({
       slug: "rows-and-columns",
       title: "Rows and columns",
       summary: "Take a column and squeeze a table the right way",
-      minutes: 7,
       blocks: [
         {
           kind: "read",
@@ -1232,7 +1222,6 @@ export const intermediate = defineLevel({
       slug: "shapes-that-fit",
       title: "Shapes that fit",
       summary: "Cut a table for a model and catch a wrong shape",
-      minutes: 8,
       blocks: [
         {
           kind: "read",
@@ -1336,7 +1325,6 @@ export const intermediate = defineLevel({
       slug: "checkpoint-intermediate",
       title: "The messy sales file",
       summary: "Read it, survive the bad rows and report per month",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

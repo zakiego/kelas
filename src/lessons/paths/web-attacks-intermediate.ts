@@ -50,7 +50,6 @@ export const intermediate = defineLevel({
       slug: "allowed-scripts",
       title: "A list of allowed scripts",
       summary: "Tell the browser which scripts belong on your page",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -150,7 +149,6 @@ const names = ["https://stats.example/count.js", "steal()"]`,
       slug: "word-of-the-day",
       title: "A new word for every answer",
       summary: "Let your own inline scripts run, and only those",
-      minutes: 11,
       blocks: [
         {
           kind: "read",
@@ -283,7 +281,6 @@ const comments = ['<img src="x" onerror="steal()">']`,
       slug: "send-the-server",
       title: "Make the server fetch it",
       summary: "Your server can go where visitors can't",
-      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -400,7 +397,6 @@ ${NETWORK}`,
       slug: "fewer-keys",
       title: "Only the keys it needs",
       summary: "A break-in is as bad as what the program may do",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -511,7 +507,6 @@ for (const key of Object.keys(sent).sort()) console.log(key + ": " + sent[key])`
       slug: "somebody-elses-code",
       title: "Somebody else's code",
       summary: "A package can turn on you, so look before you update",
-      minutes: 9,
       blocks: [
         {
           kind: "read",
@@ -603,7 +598,6 @@ for (const key of Object.keys(sent).sort()) console.log(key + ": " + sent[key])`
       slug: "write-it-down",
       title: "Write it down",
       summary: "Logs that help, and never hold secrets",
-      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -735,7 +729,6 @@ ${LOG}`,
       slug: "checkpoint-intermediate",
       title: "Monday morning",
       summary: "Find out what happened, stop it, and make the next one smaller",
-      minutes: 15,
       checkpoint: true,
       blocks: [
         {

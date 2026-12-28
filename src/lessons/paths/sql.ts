@@ -16,7 +16,6 @@ export const sql = definePath({
           slug: "rows",
           title: "Rows and columns",
           summary: "A table is a list of things of one kind",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -123,7 +122,6 @@ export const sql = definePath({
           slug: "where",
           title: "Pick the rows",
           summary: "WHERE keeps the rows a condition is true for",
-          minutes: 4,
           blocks: [
             {
               kind: "read",
@@ -230,7 +228,6 @@ export const sql = definePath({
           slug: "conditions",
           title: "Two conditions",
           summary: "AND, OR and the brackets that keep them apart",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -339,7 +336,6 @@ export const sql = definePath({
           slug: "null",
           title: "Nothing isn't zero",
           summary: "NULL means unknown, and you look for it another way",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -434,7 +430,6 @@ export const sql = definePath({
           slug: "sort",
           title: "Sort and cut",
           summary: "ORDER BY puts rows in order, LIMIT keeps the first few",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -547,7 +542,6 @@ export const sql = definePath({
           slug: "groups",
           title: "One row per group",
           summary: "COUNT and SUM turn a pile of rows into one",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -675,7 +669,6 @@ export const sql = definePath({
           slug: "having",
           title: "Pick the groups",
           summary: "WHERE looks at rows, HAVING looks at groups",
-          minutes: 5,
           blocks: [
             {
               kind: "read",
@@ -800,7 +793,6 @@ export const sql = definePath({
           slug: "join",
           title: "Two tables",
           summary: "JOIN puts rows that belong together side by side",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -916,7 +908,6 @@ export const sql = definePath({
           slug: "join-rows",
           title: "A join makes rows",
           summary: "One match, one row, so people show up twice or not at all",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -1012,7 +1003,6 @@ export const sql = definePath({
           slug: "change",
           title: "Change one row",
           summary: "UPDATE without WHERE changes everything",
-          minutes: 6,
           blocks: [
             {
               kind: "read",
@@ -1133,7 +1123,6 @@ export const sql = definePath({
           slug: "checkpoint-basic",
           title: "Monday at the bookshop",
           summary: "Four questions from the owner, and one from a colleague",
-          minutes: 12,
           checkpoint: true,
           blocks: [
             {
