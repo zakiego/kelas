@@ -6,44 +6,45 @@ import { SHOP } from "./sql-shop"
 export const sql = definePath({
   slug: "sql",
   title: "SQL and databases",
-  summary: "Ask a database a question and trust the answer",
+  summary: "Get data out of a database, change it, and keep it right and fast",
   levels: [
     {
       id: "basic",
-      goal: "ask a database a question and get the right rows",
+      goal: "get the right rows out of a database, count them, and change them",
       lessons: [
         {
           slug: "rows",
           title: "Rows and columns",
-          summary: "A table is a list of things of one kind",
+          summary:
+            "See how a database keeps data in tables, and ask for a part of it",
           blocks: [
             {
               kind: "read",
-              title: "What a shop has to remember",
-              body: "A bookshop has to remember a lot: its books, its customers, their orders. A database keeps all that in tables. A table is a list of things of one kind. Every row is one thing, here one title in the shop. Every column is one fact, and every row has the same columns. The `id` is a number only one row in this table has.",
+              title: "A database keeps data in tables",
+              body: "A bookshop has to remember its books, its customers and their orders. It keeps them in a database, a program that stores data and answers questions about it. The data is in tables, and each table is a list of one kind of thing.\n\nBelow you see the table `books`. Every row is one title in the shop. Every column is one fact about it, like the author or the price, and all rows have the same columns. So the first row says that Emma is by Austen, that it costs 8, and that there are 5 copies.\n\nThe `id` is a number that only one row in this table has. With it you can point at exactly one book, even when two have the same title.",
               db: SHOP,
               show: ["books"],
             },
             {
               kind: "quiz",
-              title: "A box arrives",
+              title: "One more copy of Emma",
               question:
                 "The shop gets one more copy of `Emma`. What has to change in this table?",
               db: SHOP,
               show: ["books"],
               options: [
-                "A new row, because it's one more book",
+                "A new row, because there's one more book",
                 "The `stock` in the row of Emma, from 5 to 6",
                 "A new column for the new copy",
                 "Nothing, because Emma is already in there",
               ],
               answer: 1,
-              why: "A row here is a title, not a copy on the shelf. How many copies there are is a fact about that title, so it's in a column. It helps to say out loud what one row stands for.",
+              why: "In this table, a row is a title and not a copy on the shelf, and Emma has a row already. The number of copies is a fact about that title. It's in the column `stock`, so only that number changes. With any table, first ask yourself what one row stands for",
             },
             {
               kind: "read",
-              title: "Ask for it",
-              body: "You don't scroll through a table to find something. You ask, in a language called SQL. `SELECT` says which columns you want, with commas between them, and `FROM` says which table they're in. The database gives you rows back, so the answer is a table too. Capital letters don't matter for SQL's own words, but they make a query easier to read.",
+              title: "SELECT asks for columns of a table",
+              body: "You get data out of a database with SQL, a language for asking questions about tables. One such question is called a query.\n\n`SELECT` says which columns you want, with commas between them. `FROM` says which table they're in. So the query below asks for the title and the stock of all books. The answer is a table too. It has these two columns, and one row for each of the 6 books.\n\nFor the database it's the same if you write `SELECT` or `select`. Most people write SQL's own words in capitals, so you see quickly which words are SQL and which are names of tables and columns.",
               db: SHOP,
               code: {
                 lang: "sql",
@@ -53,9 +54,9 @@ export const sql = definePath({
             },
             {
               kind: "write",
-              title: "The price list",
+              title: "Make a price list",
               prompt:
-                "The shop needs a price list for its window. Give the title and the price of every book, and nothing else",
+                "The shop wants a price list for its window. Write a query that gives the title and the price of every book, and no other columns",
               lang: "sql",
               db: SHOP,
               show: ["books"],
@@ -71,62 +72,62 @@ export const sql = definePath({
                 },
               ],
               hints: [
-                "A query has two parts: what you want to see, and where it is",
-                "The reading step asks for the title and the stock. Only one of those two is different here",
-                "SELECT, the two columns with a comma between them, then FROM and the table",
+                "A query says two things: which columns you want, and which table they're in",
+                "The example in the text asks for the title and the stock. Which column do you need to swap?",
+                "Write SELECT and the two columns with a comma between them, then FROM and the name of the table",
               ],
             },
             {
               kind: "sort",
-              title: "Where does it live",
+              title: "Choose the right table for each fact",
               question:
-                "The shop has three tables: one about its titles, one about people, and one about what was bought when. In which table is each fact a column?",
+                "The shop has three tables. In `books`, a row is one title. In `customers`, a row is one person. In `orders`, a row is one purchase. In which table should each of these facts be a column?",
               groups: ["books", "customers", "orders"],
               items: [
                 {
                   text: "The city someone lives in",
                   group: 1,
-                  why: "It says something about a person, and it stays true whatever they buy",
+                  why: "This is about a person. It stays the same, whatever they buy",
                 },
                 {
                   text: "The day something was paid",
                   group: 2,
-                  why: "Someone can buy ten times, and each time has a day of its own",
+                  why: "The same person can buy ten times, and each purchase is paid on its own day",
                 },
                 {
-                  text: "Who wrote it",
+                  text: "The name of the writer",
                   group: 0,
-                  why: "It's true for the title, even when nobody ever buys it",
+                  why: "This is about the title. It's true even when nobody ever buys it",
                 },
                 {
                   text: "How much someone had to pay last Monday",
                   group: 2,
-                  why: "It's about one purchase. The same person paid something else on Friday",
+                  why: "This is about one purchase. The same person can pay something else on Friday",
                 },
                 {
                   text: "How many copies are left on the shelf",
                   group: 0,
-                  why: "Every title has its own number of copies, and who bought the others doesn't matter here",
+                  why: "Each title has its own number of copies. Who bought the other ones doesn't matter for that",
                 },
                 {
                   text: "Someone's phone number",
                   group: 1,
-                  why: "The number belongs to a person. It's the same for every parcel they get",
+                  why: "A phone number is about a person. It's the same for everything they buy",
                 },
               ],
-              hint: "Of what is there exactly one for this fact: one title, one person, or one purchase?",
+              hint: "What is this a fact about: one title, one person, or one purchase?",
             },
           ],
         },
         {
           slug: "where",
-          title: "Pick the rows",
-          summary: "WHERE keeps the rows a condition is true for",
+          title: "Choose rows with WHERE",
+          summary: "Get only the rows that fit a condition",
           blocks: [
             {
               kind: "read",
-              title: "Only the ones you need",
-              body: "`SELECT` picks columns, and `WHERE` picks rows. The database goes past every row and only keeps the ones where the condition is true. You can compare with `=`, `<>` for not equal, `<`, `>`, `<=` and `>=`. Text goes in single quotes and has to match exactly, so `'emma'` doesn't find Emma. A number has no quotes.",
+              title: "WHERE keeps the rows that fit",
+              body: "Often you don't need all rows. After `WHERE` you write a condition, and the database checks it for every row. When it's true, the row is in the answer. When it isn't, the row is left out. The query below asks for books that cost more than 10, so 3 of the 6 books are left.\n\nYou can compare with `=`, `<>` (not equal), `<`, `>`, `<=` (less than or equal) and `>=` (greater than or equal).\n\nText goes in single quotes, like `title = 'Emma'`. A number has no quotes. Text has to be exactly the same, so `'emma'` doesn't find Emma. MySQL usually isn't that strict, and ignores the difference between capitals and small letters.",
               db: SHOP,
               folded: ["books"],
               code: {
@@ -137,9 +138,9 @@ export const sql = definePath({
             },
             {
               kind: "write",
-              title: "Sold out",
+              title: "Find the books that are sold out",
               prompt:
-                "Someone calls the publisher today. Give them only the titles of the books that are sold out",
+                "Someone wants to order new copies from the publisher. Give the titles of all books that are sold out, and only the titles",
               lang: "sql",
               db: SHOP,
               show: ["books"],
@@ -153,15 +154,15 @@ export const sql = definePath({
                 },
               ],
               hints: [
-                "The answer has one column, and the condition is about another one. That's fine",
-                "Which column says how many copies there are, and what's in it when a book is sold out?",
-                "Ask for title, from books, where the stock is equal to 0",
+                "The condition can be about a column that isn't in the answer",
+                "Which column has the number of copies? And which number is in it when a book is sold out?",
+                "SELECT the title FROM books, and compare stock with 0 after WHERE",
               ],
             },
             {
               kind: "quiz",
-              title: "Right on the line",
-              question: "How many rows does this give?",
+              title: "Count the books that cost less than 12",
+              question: "How many rows does this query give?",
               db: SHOP,
               show: ["books"],
               code: {
@@ -170,13 +171,13 @@ export const sql = definePath({
               },
               options: ["3", "5", "6", "1"],
               answer: 0,
-              why: "Emma, Persuasion and Walden. Dracula and Frankenstein cost exactly 12, and 12 isn't less than 12. With `<=` they'd be in there too.",
+              why: "Only Emma (8), Persuasion (9) and Walden (7) cost less than 12. Dracula and Frankenstein cost exactly 12, and 12 isn't less than 12. With `<=` you'd get those two as well, so 5 rows",
             },
             {
               kind: "write",
-              title: "One writer",
+              title: "Find all books by one writer",
               prompt:
-                "A reading club wants to read Austen this month. Give the title and the stock of every book by Austen",
+                "A reading club wants to read Austen this month. Give the title and the stock of all books by Austen",
               lang: "sql",
               db: SHOP,
               show: ["books"],
@@ -192,16 +193,16 @@ export const sql = definePath({
                 },
               ],
               hints: [
-                "The condition is about the writer, and that's a column too",
-                "Austen is text, and not the name of a column. How does SQL tell the two apart?",
-                "Compare the author with 'Austen', in single quotes",
+                "The condition is about the writer. Which column has that?",
+                "Austen is a text and not the name of a column. How do you show that to the database?",
+                "After WHERE, compare author with 'Austen', in single quotes",
               ],
             },
             {
               kind: "write",
-              title: "A voucher",
+              title: "Books for a voucher of 12",
               prompt:
-                "Someone has a voucher that's worth 12. Give the title and the price of every book they can get with it, without paying extra",
+                "A customer has a voucher that's worth 12. Give the title and the price of every book they can get with it without paying extra",
               lang: "sql",
               db: SHOP,
               show: ["books"],
@@ -217,22 +218,23 @@ export const sql = definePath({
                 },
               ],
               hints: [
-                "Go down the list yourself first. Which books would you hand over for this voucher?",
-                "Think about the books that cost exactly 12",
-                "You need the sign for smaller than or equal to",
+                "First go through the list yourself. Which books could you give for this voucher?",
+                "What about a book that costs exactly 12?",
+                "You need the sign for less than or equal to",
               ],
             },
           ],
         },
         {
           slug: "conditions",
-          title: "Two conditions",
-          summary: "AND, OR and the brackets that keep them apart",
+          title: "Combine conditions with AND and OR",
+          summary:
+            "Use more than one condition, and brackets when you mix them",
           blocks: [
             {
               kind: "read",
-              title: "Both, or one is enough",
-              body: 'With `AND` a row has to pass both conditions. With `OR` one is enough. Be careful with the word "and" in a question: "the customers from Medan and Makassar" are people who live in one of the two. Nobody\'s row says both, so in SQL that\'s an `OR`.',
+              title: "AND needs both, OR needs one",
+              body: 'You can write two conditions in one `WHERE`. With `AND`, both have to be true for a row. With `OR`, it\'s enough when one of them is true.\n\nBe careful with the word "and" in a question. "The customers from Medan and Makassar" sounds like an `AND`. But the database checks one row at a time, and no customer has two cities in one row. So with `AND` you\'d get nothing.\n\nThe question means that the city is Medan or that it\'s Makassar, so you need `OR`. The query below gives Budi from Medan and Dewi from Makassar. You have to write the whole comparison on both sides, so `city =` is there twice.',
               db: SHOP,
               folded: ["customers"],
               code: {
@@ -243,9 +245,9 @@ export const sql = definePath({
             },
             {
               kind: "write",
-              title: "The voucher again",
+              title: "Find a book to take home today",
               prompt:
-                "The voucher of 12 is back, and this time the customer wants to take the book home today. Give the title and the price of every book that works",
+                "A customer has a voucher that's worth 12, and wants to take the book home today. Give the title and the price of every book they can choose, without paying extra",
               lang: "sql",
               db: SHOP,
               show: ["books"],
@@ -262,16 +264,16 @@ export const sql = definePath({
                 },
               ],
               hints: [
-                "There are two reasons why a book doesn't work. Which columns are they about?",
-                "A book has to pass both, so one of the two words from the reading step fits",
-                "After WHERE comes the condition about the price, then AND, then one about the stock",
+                "There are two reasons why a book can't be chosen. Which columns are they about?",
+                "A book has to pass both checks. Which word do you need for that, AND or OR?",
+                "After WHERE, write the condition for the price, then AND, then the condition for the stock",
               ],
             },
             {
               kind: "write",
-              title: "The flyer",
+              title: "Find customers in two cities",
               prompt:
-                "A flyer goes to the customers in Bandung and in Medan. Give their names and cities",
+                "The shop sends a flyer to its customers in Bandung and in Medan. Give their names and cities",
               lang: "sql",
               db: SHOP,
               show: ["customers"],
@@ -288,15 +290,15 @@ export const sql = definePath({
                 },
               ],
               hints: [
-                "Look at one row. What has to be true about it to get a flyer?",
-                "No rows at all? Then you're asking for people who live in two cities at once",
-                "Write the whole comparison twice, one for each city, with OR between them",
+                "Look at one customer. What has to be true about that row to send them a flyer?",
+                "Do you get no rows? Then your query asks for people who live in two cities at the same time",
+                "Write the whole comparison twice, once for each city, with OR between them",
               ],
             },
             {
               kind: "read",
-              title: "AND goes first",
-              body: "Mix the two and `AND` is worked out first, like times before plus. This query looks like it asks for books over 10 by one of two writers. But the database reads it as: anything by Austen, or something by Shelley over 10. So two cheap books are in there. Brackets say what belongs together, and you can always add them.",
+              title: "AND is worked out before OR",
+              body: "When you use `AND` and `OR` together, the database works out `AND` first, like × before + in a sum. The query below looks like it asks for books over 10 by Austen or Shelley. But the database reads it as: all books by Austen, or books by Shelley that cost more than 10.\n\nSo Emma for 8 and Persuasion for 9 are in the answer too, because the price is only checked for Shelley.\n\nWith brackets you say what belongs together, and that part is worked out first. With brackets around the two writers, the price is checked for both of them, and only Frankenstein for 12 is left. When you mix `AND` and `OR`, always add brackets, so nobody has to guess what you mean.",
               db: SHOP,
               folded: ["books"],
               code: {
@@ -307,9 +309,9 @@ export const sql = definePath({
             },
             {
               kind: "write",
-              title: "The table by the door",
+              title: "Books for the table by the door",
               prompt:
-                "The table by the door is for books by Austen or Melville. A book that's sold out can't be on it. Give the titles that go there",
+                "The table by the door is for books by Austen or Melville. A book that's sold out can't be on it. Give the titles of the books that can go there",
               lang: "sql",
               db: SHOP,
               add: "UPDATE books SET stock = 0 WHERE id = 3",
@@ -325,30 +327,30 @@ export const sql = definePath({
                 },
               ],
               hints: [
-                "There are three conditions. Two of them belong together",
-                "Is a book that's sold out still in your answer? Then the stock is only checked for one of the writers",
-                "Put brackets around the part about the two writers, and the stock after it with AND",
+                "There are three conditions here, and two of them belong together. Which two?",
+                "Is there a sold-out book in your answer? Then the stock is only checked for one of the two writers",
+                "Put brackets around the part with the two writers. After that, write AND and the condition for the stock",
               ],
             },
           ],
         },
         {
           slug: "null",
-          title: "Nothing isn't zero",
-          summary: "NULL means unknown, and you look for it another way",
+          title: "NULL means a value is missing",
+          summary: "Find the rows where something isn't filled in",
           blocks: [
             {
               kind: "read",
-              title: "Not paid yet",
-              body: "Here's the table of orders. Every row is one order, and `customer_id` is the number of the customer. Some orders aren't paid yet. What should be in `paid_on` then? A zero isn't a day, and neither is an empty text. So the database has a sign for \"there's nothing here\": `NULL`. It isn't a value. It says that the value is missing.",
+              title: "NULL isn't a zero or an empty text",
+              body: "Below is the table `orders`. Every row is one order, and `customer_id` is the `id` of the customer who made it. In `paid_on` is the day when the order was paid.\n\nSome orders aren't paid yet, so there's no day to put there. A 0 isn't a day, and an empty text isn't one either. For this, databases have `NULL`. It isn't a value itself. It says that the value is missing or not known. In the table, `paid_on` is `NULL` for the orders 3, 5 and 7.\n\n`NULL` also isn't the same as zero. A price of 0 means that a book is free, and a price of `NULL` means that nobody filled in the price.",
               db: SHOP,
               show: ["orders"],
             },
             {
               kind: "quiz",
-              title: "Looking for nothing",
+              title: "Search for orders that aren't paid",
               question:
-                "Someone wants to see the orders that aren't paid. What does this give?",
+                "Someone wants to see the orders that aren't paid. What does this query give?",
               db: SHOP,
               folded: ["orders"],
               code: {
@@ -362,12 +364,12 @@ export const sql = definePath({
                 "An error, because NULL isn't text",
               ],
               answer: 2,
-              why: "It's not an error, and that makes it a nasty one: the answer looks like everybody paid. The next step shows why.",
+              why: "The condition isn't true for any row, not even for the three orders with `NULL` in `paid_on`. The next step explains why. The database shows no error, and that makes this mistake dangerous: an empty answer looks like everyone has paid",
             },
             {
               kind: "read",
-              title: "Unknown and unknown",
-              body: "You don't know when Ana was born, and you don't know when Budi was born. Were they born on the same day? You can't say yes, and you can't say no. That's how `NULL` works: comparing with it gives unknown, never true. And `WHERE` only keeps what's true. So there's a question of its own for it: `IS NULL`, or `IS NOT NULL`.",
+              title: "Find missing values with IS NULL",
+              body: "Imagine that you don't know Ana's birthday, and you don't know Budi's. Do they have the same birthday? You can't say yes or no. SQL works the same way: when you compare something with `NULL`, the result isn't true or false, but unknown. That goes for `=` and for `<>`, and even for `NULL = NULL`.\n\n`WHERE` only keeps a row when the condition is true. Unknown isn't true, so the row is left out.\n\nThat's why SQL has another way to check this. `paid_on IS NULL` is true when there's no value, and `paid_on IS NOT NULL` is true when there is one. The query below gives the three orders that aren't paid.",
               db: SHOP,
               folded: ["orders"],
               code: {
@@ -378,9 +380,9 @@ export const sql = definePath({
             },
             {
               kind: "write",
-              title: "Money that came in",
+              title: "Find the orders that are paid",
               prompt:
-                "Give the `id` and the `total` of every order that has been paid",
+                "Give the `id` and the `total` of every order that's paid",
               lang: "sql",
               db: SHOP,
               show: ["orders"],
@@ -395,16 +397,16 @@ export const sql = definePath({
                 },
               ],
               hints: [
-                "An order that's paid has a day in one of its columns. Which day it is doesn't matter",
-                "Comparing with `<>` gives unknown for every row, so nothing comes back",
-                "Use the question from the reading step, the one with NOT in it",
+                "An order that's paid has a day in one of its columns. It doesn't matter which day",
+                "Comparing with `<> NULL` gives unknown for every row, so you get no rows. You need the other way to check",
+                "Look at the text above for the check with NOT in it, and use it on the column paid_on",
               ],
             },
             {
               kind: "write",
-              title: "Everyone but Bandung",
+              title: "Find everyone outside Bandung",
               prompt:
-                "The shop in Bandung is closing, and everyone who doesn't live there gets a letter. Eko never told us his city, and he should get one too. Give the names",
+                "The shop in Bandung is closing, and every customer who doesn't live in that city gets a letter. Eko never told the shop where he lives, and he has to get a letter too. Give the names",
               lang: "sql",
               db: SHOP,
               show: ["customers"],
@@ -419,22 +421,23 @@ export const sql = definePath({
                 },
               ],
               hints: [
-                "First ask for everyone who doesn't live in Bandung, and look who's missing",
-                "Is NULL not equal to Bandung? The database says: unknown",
-                "You need two conditions with OR between them. The second one is only for people like Eko",
+                "First ask for everyone whose city isn't Bandung. Who's missing from the answer?",
+                "For Eko the city is NULL. A comparison with that gives unknown, so his row is left out",
+                "You need two conditions with OR between them. The second one is for people without a city, like Eko",
               ],
             },
           ],
         },
         {
           slug: "sort",
-          title: "Sort and cut",
-          summary: "ORDER BY puts rows in order, LIMIT keeps the first few",
+          title: "Sort rows and keep the first few",
+          summary:
+            "Put rows in order with ORDER BY, and cut the list with LIMIT",
           blocks: [
             {
               kind: "read",
-              title: "A pile has no order",
-              body: "A table is a pile, not a queue. Without `ORDER BY` the rows can come in any order. `ORDER BY price` goes from small to large, `DESC` turns that around. A second column only decides when the first is the same: here Dracula and Frankenstein both cost 12. `LIMIT 3` keeps the first three, and it comes last. Where `NULL` ends up differs per database.",
+              title: "Without ORDER BY, rows can come in any order",
+              body: "A table has no fixed order, so without `ORDER BY` the rows of an answer can come in any order. `ORDER BY price` sorts them from the lowest price to the highest. With `DESC` behind it, they go from high to low.\n\nYou can add a second column. It only counts for rows where the first one is the same. In the query below, Dracula and Frankenstein both cost 12, so there the `title` decides, and Dracula goes first.\n\n`LIMIT 3` keeps the first three rows after sorting. You write it at the end of the query.\n\nWhere rows with `NULL` go is different in each database: some put them first, and others put them last.",
               db: SHOP,
               folded: ["books"],
               code: {
@@ -445,9 +448,9 @@ export const sql = definePath({
             },
             {
               kind: "write",
-              title: "What just came in",
+              title: "Show the three newest orders",
               prompt:
-                "The screen in the back room shows the three newest orders, the newest one on top. Give their `id` and `day`",
+                "A screen in the back of the shop shows the three newest orders, with the newest one on top. Give their `id` and `day`",
               lang: "sql",
               db: SHOP,
               show: ["orders"],
@@ -458,37 +461,37 @@ export const sql = definePath({
               ordered: true,
               cases: [
                 {
-                  when: "an old order is typed in late, so ids don't follow the days",
+                  when: "an old order is typed in late, so a higher id isn't always a newer order",
                   add: "INSERT INTO orders VALUES (8, 4, '2026-03-01', 9, NULL), (9, 2, '2026-03-12', 9, NULL)",
                   expected:
                     "id | day\n9 | 2026-03-12\n7 | 2026-03-09\n6 | 2026-03-08",
                 },
               ],
               hints: [
-                "The days are written year first, so sorting them as text also sorts them in time",
-                "Newest on top means from large to small",
-                "ORDER BY the day with DESC, and then LIMIT",
+                "Which column tells you when an order was made? The days start with the year, so sorting them as text also puts them in order of time",
+                "With the newest on top, the days go from high to low",
+                "Use ORDER BY with the day and DESC, and LIMIT after that",
               ],
             },
             {
               kind: "quiz",
-              title: "It always worked",
+              title: "A page without ORDER BY",
               question:
-                "A page shows orders without `ORDER BY`. For a year they came back sorted by `id`. What does that tell you?",
+                "A page shows orders with a query that has no `ORDER BY`. For a year, they always came back sorted by `id`. What does that tell you about tomorrow?",
               options: [
-                "Rows are kept in the order of their id, so this is safe",
-                "The database remembers how you asked for it before",
-                "It's only safe as long as nobody deletes a row",
-                "Nothing. Tomorrow it can be another order, with the same rows",
+                "They'll be sorted again, because rows are stored in the order of their id",
+                "They'll be sorted again, because the database remembers the order you asked for before",
+                "They'll be sorted again, as long as nobody deletes a row",
+                "Nothing. The same rows can come in another order",
               ],
               answer: 3,
-              why: "The database takes the quickest way to the rows, and that way can change: with more data, with an index or with a new version. If the order matters to you, say so.",
+              why: "Without `ORDER BY`, the database gives you the rows in the way that's fastest for it. That can change when there's more data, when someone adds an index, which makes searching faster, or with a new version of the database. So when the order matters for your page, write `ORDER BY`",
             },
             {
               kind: "write",
-              title: "Same price",
+              title: "Sort the price list",
               prompt:
-                "Print the price list from cheap to expensive. Books with the same price go in the order of the alphabet. Give the `title` and the `price`",
+                "Make a price list that goes from cheap to expensive. When books have the same price, sort those by title, in the order of the alphabet. Give the `title` and the `price`",
               lang: "sql",
               db: SHOP,
               show: ["books"],
@@ -507,16 +510,16 @@ export const sql = definePath({
                 },
               ],
               hints: [
-                "Two books cost 12, and sorting by price alone doesn't say which comes first",
-                "You can sort by more than one column. The second one only counts when the first is the same",
-                "After ORDER BY come both columns, with a comma between them. The price goes first",
+                "Two books cost 12. When you only sort by price, nothing says which of them goes first",
+                "You can sort by more than one column. The second one is only used where the first one is the same",
+                "After ORDER BY, write both columns with a comma between them, and the price first",
               ],
             },
             {
               kind: "write",
-              title: "The big gift",
+              title: "The most expensive book to take home",
               prompt:
-                "Someone wants the most expensive book they can take home right now. If two cost the same, take the first one in the alphabet. Give its `title`",
+                "Someone wants to buy the most expensive book that they can take home right now. When two cost the same, take the one that comes first in the alphabet. Give its `title`",
               lang: "sql",
               db: SHOP,
               show: ["books"],
@@ -525,28 +528,29 @@ export const sql = definePath({
               expected: "title\nMoby Dick",
               cases: [
                 {
-                  when: "the most expensive one is sold out, and the next two cost the same",
+                  when: "the most expensive book is sold out, and the next two cost the same",
                   add: "UPDATE books SET stock = 0 WHERE id = 4; INSERT INTO books VALUES (7, 'Dubliners', 'Joyce', 12, 2)",
                   expected: "title\nDubliners",
                 },
               ],
               hints: [
-                "Take it apart: which books can they take home, and which of those is on top when you sort?",
-                "Picking rows goes before sorting them, in the query too",
-                "The order is SELECT, FROM, WHERE, ORDER BY, LIMIT. One row is enough",
+                "Do it in two parts: which books can they take home, and which of those comes first when you sort them?",
+                "Choose the rows first and sort them after that. You also write them in that order",
+                "The parts go in this order: SELECT, FROM, WHERE, ORDER BY, LIMIT. You only need one row",
               ],
             },
           ],
         },
         {
           slug: "groups",
-          title: "One row per group",
-          summary: "COUNT and SUM turn a pile of rows into one",
+          title: "Count and add up rows",
+          summary:
+            "Get one number from many rows, or one number for each group",
           blocks: [
             {
               kind: "read",
-              title: "Many rows, one answer",
-              body: "`COUNT(*)` counts rows and `SUM(total)` adds up a column. The whole pile becomes one row. `COUNT(paid_on)` only counts rows with something in that column, so `NULL` doesn't count. `AS` gives a column in the answer a name.",
+              title: "COUNT and SUM give one row for the whole table",
+              body: "So far, the answer had rows from the table. With `COUNT` and `SUM` you get a number about many rows at once. `COUNT(*)` counts the rows, and `SUM(total)` adds up all numbers in the column `total`.\n\nWith a column in it, `COUNT` only counts rows that have a value there. So `COUNT(paid_on)` leaves out the rows where `paid_on` is `NULL`.\n\nThe query below gives one row with three numbers. There are 7 orders, and 4 of them are paid. The totals of all 7 add up to 101. With `AS` you choose the name of a column in the answer, here `orders`, `paid` and `money`.",
               db: SHOP,
               folded: ["orders"],
               code: {
@@ -557,9 +561,9 @@ export const sql = definePath({
             },
             {
               kind: "write",
-              title: "Still to come",
+              title: "Add up what isn't paid yet",
               prompt:
-                "How much money is the shop still waiting for? Give one number: everything that isn't paid yet, added up",
+                "How much money does the shop still have to get? Give one number: the totals of all orders that aren't paid yet, added up",
               lang: "sql",
               db: SHOP,
               show: ["orders"],
@@ -574,15 +578,15 @@ export const sql = definePath({
                 },
               ],
               hints: [
-                "First pick the right rows, then add them up. One query can do both",
-                "How did you find the orders that aren't paid, two lessons ago?",
-                "SUM goes around the column after SELECT, and the condition with IS NULL goes after WHERE",
+                "First choose the right rows, then add up their totals. You can do both in one query",
+                "In the lesson about NULL you found the orders that aren't paid. Which condition did you use there?",
+                "Write SUM with the column between brackets after SELECT, and the condition with IS NULL after WHERE",
               ],
             },
             {
               kind: "read",
-              title: "A pile for each",
-              body: "One number for the whole shop is nice, but usually you want one for each writer or each customer. `GROUP BY author` puts rows with the same author on one pile, and every pile becomes one row. So after `SELECT` there's room for two things: what the piles were made by, and something about the whole pile, like `COUNT(*)` or the highest price, `MAX(price)`.",
+              title: "GROUP BY makes one row for each group",
+              body: "Often you don't want one number for the whole table, but one for each writer or each customer. `GROUP BY author` puts the rows with the same author together in a group. In the answer, every group is one row.\n\nThe query below makes 5 groups out of the 6 books. Austen has 2 books, so that row says 2. The other four writers have 1 book each.\n\nAfter `SELECT` you can use two kinds of things. One is the column you group by, here `author`. The other is something about the whole group, like `COUNT(*)`, `SUM(price)`, or `MAX(price)` for the highest price in it.",
               db: SHOP,
               folded: ["books"],
               code: {
@@ -593,9 +597,9 @@ export const sql = definePath({
             },
             {
               kind: "quiz",
-              title: "One too many",
+              title: "A query that most databases refuse",
               question:
-                "Most databases refuse this query. What's the problem with it?",
+                "Most databases give an error for this query. What's the problem with it?",
               db: SHOP,
               folded: ["books"],
               code: {
@@ -603,19 +607,19 @@ export const sql = definePath({
                 src: "SELECT author, title, COUNT(*)\nFROM books\nGROUP BY author",
               },
               options: [
-                "There are two titles by Austen, and her pile has only one row to show them in",
-                "`COUNT(*)` counts all the books, so it can't be next to one writer and one title",
-                "`GROUP BY` needs a number to work with, and a writer is text",
-                "The groups have no order, so the database doesn't know which row goes first",
+                "Austen has two titles, but the group of Austen is only one row in the answer",
+                "`COUNT(*)` counts all books, so it can't be in one row with a writer and a title",
+                "`GROUP BY` only works with numbers, and a writer is text",
+                "The groups have no order, so the database doesn't know which one goes first",
               ],
               answer: 0,
-              why: "One pile is one row. Which of the two titles should it show? SQLite, the database behind these lessons, just picks one. Kelas refuses it, like Postgres does.",
+              why: "Each group is one row, and that row has room for one title. The group of Austen has two, Emma and Persuasion, and the query doesn't say which one to show. SQLite, the database in these lessons, just picks one. Kelas refuses the query, like Postgres does",
             },
             {
               kind: "write",
-              title: "Per customer",
+              title: "Orders and money for each customer",
               prompt:
-                "Give every `customer_id` in the orders, with how many orders they made and how much those add up to",
+                "For every `customer_id` in the table, give the number of orders that customer made, and the sum of their totals",
               lang: "sql",
               db: SHOP,
               show: ["orders"],
@@ -625,23 +629,23 @@ export const sql = definePath({
                 "customer_id | orders | money\n1 | 3 | 39\n2 | 2 | 27\n3 | 2 | 35",
               cases: [
                 {
-                  when: "customer 4 orders twice on one day",
+                  when: "customer 4 makes two orders on one day",
                   add: "INSERT INTO orders VALUES (8, 4, '2026-03-10', 30, NULL), (9, 4, '2026-03-10', 30, NULL)",
                   expected:
                     "customer_id | orders | money\n1 | 3 | 39\n2 | 2 | 27\n3 | 2 | 35\n4 | 2 | 60",
                 },
               ],
               hints: [
-                "What is one pile here, and what do you want to know about it?",
-                "Three columns: the one you make the piles by, a count and a sum",
-                "GROUP BY customer_id, and after SELECT that same column, COUNT(*) and SUM(total)",
+                "Which rows belong together in one group here? And what do you want to know about a group?",
+                "You need three columns: the one you group by, a count and a sum",
+                "Use GROUP BY customer_id. After SELECT, write that same column, COUNT(*) and SUM(total)",
               ],
             },
             {
               kind: "write",
-              title: "Who pays",
+              title: "Orders and paid orders for each customer",
               prompt:
-                "For every `customer_id`, give how many orders they made, and next to it how many of those are paid",
+                "For every `customer_id`, give the number of orders that customer made, and next to it how many of those are paid",
               lang: "sql",
               db: SHOP,
               show: ["orders"],
@@ -651,29 +655,29 @@ export const sql = definePath({
                 "customer_id | orders | paid\n1 | 3 | 2\n2 | 2 | 1\n3 | 2 | 1",
               cases: [
                 {
-                  when: "someone hasn't paid yet, and someone else pays twice on one day",
+                  when: "one customer hasn't paid anything yet, and another one pays twice on one day",
                   add: "INSERT INTO orders VALUES (8, 4, '2026-03-10', 30, NULL), (9, 2, '2026-03-10', 5, '2026-03-05')",
                   expected:
                     "customer_id | orders | paid\n1 | 3 | 2\n2 | 3 | 2\n3 | 2 | 1\n4 | 1 | 0",
                 },
               ],
               hints: [
-                "With WHERE you'd lose the orders that aren't paid, and you need those for the first number",
-                "There are two ways to count. One of them skips rows with nothing in a column",
-                "COUNT(*) counts every row of the pile. Put the column with the day in the other COUNT",
+                "If you use WHERE for the paid orders, the others are gone, and you need them for the first number",
+                "There are two ways to use COUNT. One of them leaves out rows where a column is NULL",
+                "COUNT(*) counts all rows of the group. Put the column with the day it was paid in a second COUNT",
               ],
             },
           ],
         },
         {
           slug: "having",
-          title: "Pick the groups",
-          summary: "WHERE looks at rows, HAVING looks at groups",
+          title: "Choose groups with HAVING",
+          summary: "WHERE checks single rows, and HAVING checks whole groups",
           blocks: [
             {
               kind: "read",
-              title: "First rows, then piles",
-              body: "Which writers have more than one title in the shop? `WHERE COUNT(*) > 1` can't work. `WHERE` looks at one row at a time, before there are any piles, so there's nothing to count yet. `HAVING` comes after the piles are made and throws away whole piles. So the order is: `WHERE` picks rows, `GROUP BY` makes piles, `HAVING` picks piles.",
+              title: "HAVING is a condition for groups",
+              body: "Imagine that you want to know which writers have more than one title in the shop. `WHERE COUNT(*) > 1` gives an error. `WHERE` checks one row at a time, and that happens before the groups are made, so there's nothing to count yet.\n\n`HAVING` is also a condition, but for a whole group. The database checks it after `GROUP BY`, and leaves out the groups that don't fit. The query below makes 5 groups, and only the group of Austen has more than one row.\n\nSo the database works in this order: `WHERE` chooses rows, `GROUP BY` makes groups of the rows that are left, and `HAVING` chooses groups. You write them in the same order.",
               db: SHOP,
               folded: ["books"],
               code: {
@@ -684,49 +688,49 @@ export const sql = definePath({
             },
             {
               kind: "sort",
-              title: "Row or pile",
+              title: "Check a row or a whole group",
               question:
-                "Each of these is a condition in a question for the shop. Where does it go?",
+                "Each of these is a condition in a query. Where does it go?",
               groups: ["WHERE", "HAVING"],
               items: [
                 {
                   text: "Only count orders from March",
                   group: 0,
-                  why: "Every order has its own day, so one row is enough to decide",
+                  why: "Every order has its own day, so you can check each order by itself",
                 },
                 {
                   text: "Only customers who ordered at least twice",
                   group: 1,
-                  why: "One order doesn't tell you how many others there are. You have to count first",
+                  why: "One order doesn't tell you how many others there are. You have to count them first",
                 },
                 {
                   text: "Only orders over 20",
                   group: 0,
-                  why: "The total is written in the order itself. No adding up is needed",
+                  why: "The total is in the row of the order itself, so nothing has to be added up",
                 },
                 {
-                  text: "Only customers who spent over 20 in all",
+                  text: "Only customers who spent over 20 on all their orders together",
                   group: 1,
-                  why: "That amount isn't in any row. It's there once their orders are added up",
+                  why: "No row has that amount in it. You only know it after adding up all orders of a customer",
                 },
                 {
                   text: "Only writers whose cheapest book costs over 10",
                   group: 1,
-                  why: "To know which one is the cheapest, you need all the books of that writer",
+                  why: "To know the cheapest book of a writer, you have to look at all books by that writer",
                 },
                 {
                   text: "Leave out the books that are sold out",
                   group: 0,
-                  why: "The stock is in the row of the book, so you can tell right there",
+                  why: "The stock is in the row of the book, so you can check each book by itself",
                 },
               ],
-              hint: "Can you decide it with one row in your hand, or do you need the others too?",
+              hint: "Can you check this when you see only one row, or do you need the other rows too?",
             },
             {
               kind: "write",
-              title: "The regulars",
+              title: "Find customers with three orders or more",
               prompt:
-                "Everyone who made three orders or more gets a card. Give their `customer_id` and how many orders they made",
+                "Every customer who made three orders or more gets a card. Give their `customer_id` and the number of orders they made",
               lang: "sql",
               db: SHOP,
               show: ["orders"],
@@ -735,39 +739,39 @@ export const sql = definePath({
               expected: "customer_id | orders\n1 | 3",
               cases: [
                 {
-                  when: "customer 2 orders twice more",
+                  when: "customer 2 makes two more orders",
                   add: "INSERT INTO orders VALUES (8, 2, '2026-03-10', 30, NULL), (9, 2, '2026-03-11', 5, NULL)",
                   expected: "customer_id | orders\n1 | 3\n2 | 4",
                 },
               ],
               hints: [
-                "First make a pile for each customer, then decide which piles stay",
-                "You need the number of rows in a pile, and that's only known after GROUP BY",
-                "GROUP BY the customer, then HAVING with a count that's at least 3",
+                "First make a group for each customer. After that, decide which groups stay",
+                "You have to check the number of rows in a group, and you only know that after GROUP BY",
+                "Use GROUP BY with the customer, and then HAVING with a count that's 3 or more",
               ],
             },
             {
               kind: "quiz",
-              title: "Read it back",
+              title: "Find the question behind a query",
               question: "Which question does this query answer?",
               code: {
                 lang: "sql",
                 src: "SELECT customer_id\nFROM orders\nWHERE total > 10\nGROUP BY customer_id\nHAVING COUNT(*) > 1",
               },
               options: [
-                "Who has more than one order, and spent over 10 in all?",
-                "Who has more than one order, and at least one of them is over 10?",
+                "Who has more than one order, and spent more than 10 in total?",
+                "Who has more than one order, with at least one of them over 10?",
                 "Who has more than one order over 10?",
-                "Who has only orders over 10?",
+                "Who only has orders over 10?",
               ],
               answer: 2,
-              why: "`WHERE` goes first, so the small orders are gone before anything is counted. What's left in the piles are orders over 10, and there have to be at least two.",
+              why: "`WHERE` comes first, so all orders of 10 or less are gone before the groups are made. After that, `COUNT(*)` only counts orders over 10, and there have to be at least two. For the first two options, the small orders would have to be counted too",
             },
             {
               kind: "write",
-              title: "A friendly reminder",
+              title: "Find customers who owe more than 12",
               prompt:
-                "Some customers have orders that aren't paid. Whoever owes more than 12 in all gets a reminder. Give their `customer_id` and what they owe",
+                "Some orders aren't paid yet. A customer gets a reminder when their unpaid orders add up to more than 12. Give the `customer_id` and the amount they owe",
               lang: "sql",
               db: SHOP,
               show: ["orders"],
@@ -776,28 +780,28 @@ export const sql = definePath({
               expected: "customer_id | owes\n3 | 27",
               cases: [
                 {
-                  when: "customer 1 has two small orders open and customer 4 owes 13",
+                  when: "customer 1 has two small orders that aren't paid, and customer 4 owes 13",
                   add: "UPDATE orders SET paid_on = NULL WHERE id = 6; INSERT INTO orders VALUES (8, 4, '2026-03-10', 13, NULL)",
                   expected: "customer_id | owes\n1 | 19\n3 | 27\n4 | 13",
                 },
               ],
               hints: [
-                "There are two conditions here. One is about an order, the other about everything someone owes",
-                "Orders that are paid shouldn't be in the sum at all, so they have to go before the piles are made",
-                "WHERE for what isn't paid, GROUP BY the customer, HAVING for the sum",
+                "There are two conditions here. One is about a single order, and the other is about everything a customer owes",
+                "Paid orders can't be in the sum, so you have to leave them out before the groups are made",
+                "Use WHERE for the orders that aren't paid, GROUP BY for the customer, and HAVING for the sum",
               ],
             },
           ],
         },
         {
           slug: "join",
-          title: "Two tables",
-          summary: "JOIN puts rows that belong together side by side",
+          title: "Combine two tables with JOIN",
+          summary: "Put every order next to the customer who made it",
           blocks: [
             {
               kind: "read",
-              title: "Who is number 3",
-              body: "An order only has the number of a customer. The name is in another table, so it's written down once and not in every order. `JOIN` puts an order and its customer side by side, like a photo of the two, and `ON` says who belong together: the ones where the numbers match. Both tables have an `id`, so write the table in front: `orders.id`.",
+              title: "JOIN puts matching rows side by side",
+              body: "An order only has the number of its customer, in `customer_id`. The name is in the table `customers`. That way the name is stored once, and not again in every order.\n\n`JOIN` combines the two tables. It puts each order side by side with its customer, as one row. After `ON` you write when two rows belong together. Here that's when the `id` of the customer is the same as the `customer_id` of the order.\n\nBoth tables have a column called `id`, so you write the table in front: `orders.id` or `customers.id`.\n\nIn the drawing, each parcel is an order, and the number on it is the `customer_id`. Each photo is one row of the answer.",
               figure: "photos",
               db: SHOP,
               code: {
@@ -808,9 +812,9 @@ export const sql = definePath({
             },
             {
               kind: "write",
-              title: "The parcels",
+              title: "Make a list for packing the parcels",
               prompt:
-                "Someone packs the parcels and needs a list. For every order, give its `id`, and the name and the city of the customer",
+                "Someone packs the parcels, and needs to know who they're for. For every order, give the `id` of the order, and the name and the city of the customer",
               lang: "sql",
               db: SHOP,
               show: ["orders", "customers"],
@@ -820,23 +824,23 @@ export const sql = definePath({
                 "id | name | city\n1 | Ana | Bandung\n2 | Citra | Bandung\n3 | Ana | Bandung\n4 | Budi | Medan\n5 | Citra | Bandung\n6 | Ana | Bandung\n7 | Budi | Medan",
               cases: [
                 {
-                  when: "Eko orders something",
+                  when: "Eko makes an order",
                   add: "INSERT INTO orders VALUES (8, 5, '2026-03-10', 30, NULL)",
                   expected:
                     "id | name | city\n1 | Ana | Bandung\n2 | Citra | Bandung\n3 | Ana | Bandung\n4 | Budi | Medan\n5 | Citra | Bandung\n6 | Ana | Bandung\n7 | Budi | Medan\n8 | Eko | NULL",
                 },
               ],
               hints: [
-                "Follow one order with your finger: from its customer_id to a row in the other table",
-                "After ON you compare two columns, one from each table. They hold the same kind of number",
-                "FROM orders JOIN customers ON, then customers.id = orders.customer_id",
+                "Take one order and find its customer yourself: which number do you look up in the other table?",
+                "After ON you compare two columns, one from each table. Both have to hold the number of a customer",
+                "Write FROM orders JOIN customers ON, and after that customers.id = orders.customer_id",
               ],
             },
             {
               kind: "quiz",
-              title: "It runs, so it's right",
+              title: "Check a join that gives no error",
               question:
-                "This query gives no error, and a neat list of names. What's wrong with it?",
+                "This query gives no error, and the answer is a neat list of names. But something is wrong. What is it?",
               db: SHOP,
               folded: ["orders", "customers"],
               code: {
@@ -845,19 +849,19 @@ export const sql = definePath({
                 run: true,
               },
               options: [
-                "Nothing. Both sides of `ON` are an id, so every order finds its customer",
-                "Order 1 goes with customer 1, order 2 with customer 2. That has nothing to do with who ordered",
-                "The names are in customers, so that table has to be in `FROM` and orders in `JOIN`",
-                "There are more orders than customers, so the last orders get the wrong name",
+                "Nothing, both sides of `ON` are an id, so every order finds its customer",
+                "Order 1 goes with customer 1, and order 2 with customer 2, but they didn't make those orders",
+                "The names are in customers, so that table has to come after `FROM`, and orders after `JOIN`",
+                "There are more orders than customers, so the last orders get a wrong name",
               ],
               answer: 1,
-              why: "The database does what `ON` says, even when it makes no sense. Order 2 was made by customer 3, Citra, and here it says Budi. Orders 6 and 7 are gone, because nobody has that number. Check one row by hand before you trust a join.",
+              why: "This `ON` compares the number of an order with the number of a customer, and those have nothing to do with each other. Order 2 was made by customer 3, Citra, but here it says Budi. Orders 6 and 7 are missing, because no customer has the number 6 or 7. The database can't see that you meant something else, so always check one row yourself before you trust a join",
             },
             {
               kind: "write",
-              title: "Who to call",
+              title: "Get names for the unpaid orders",
               prompt:
-                "Give the name of the customer and the `total` for every order that isn't paid yet",
+                "The shop wants to call everyone who still has to pay. For every order that isn't paid yet, give the name of the customer and the `total`",
               lang: "sql",
               db: SHOP,
               show: ["orders", "customers"],
@@ -866,22 +870,22 @@ export const sql = definePath({
               expected: "name | total\nAna | 12\nCitra | 27\nBudi | 12",
               cases: [
                 {
-                  when: "Ana pays for order 3, and Dewi has a small one open",
+                  when: "Ana pays for order 3, and Dewi has a small order that isn't paid",
                   add: "UPDATE orders SET paid_on = '2026-03-10' WHERE id = 3; INSERT INTO orders VALUES (8, 4, '2026-03-10', 6, NULL)",
                   expected: "name | total\nCitra | 27\nBudi | 12\nDewi | 6",
                 },
               ],
               hints: [
-                "Make the join first and look at it. Then only keep the rows you need",
-                "After the join it's one big table, and WHERE works on it like before",
-                "WHERE goes after the whole JOIN with its ON, and asks IS NULL",
+                "First write only the join, and look at the rows it gives. Which of those do you need?",
+                "You can use the answer of a join like one big table, so WHERE works on it as before",
+                "WHERE goes below the JOIN and its ON. Check there if the column with the day it was paid IS NULL",
               ],
             },
             {
               kind: "write",
-              title: "City by city",
+              title: "Add up the money for each city",
               prompt:
-                "The owner wants to know where the money comes from. Give every city that has orders, and what all the orders from there add up to",
+                "The owner wants to know which cities the money comes from. Give every city that has orders, and the sum of the totals of all orders from there",
               lang: "sql",
               db: SHOP,
               show: ["orders", "customers"],
@@ -890,29 +894,30 @@ export const sql = definePath({
               expected: "city | money\nBandung | 74\nMedan | 27",
               cases: [
                 {
-                  when: "Dewi from Makassar orders the same thing twice",
+                  when: "Dewi from Makassar orders for the same amount twice",
                   add: "INSERT INTO orders VALUES (8, 4, '2026-03-10', 30, NULL), (9, 4, '2026-03-11', 30, NULL)",
                   expected:
                     "city | money\nBandung | 74\nMakassar | 60\nMedan | 27",
                 },
               ],
               hints: [
-                "The money is in one table and the city in the other, so they have to be side by side first",
-                "Then it's a question about piles. What is one pile here?",
-                "Join the two, GROUP BY the city, and take the SUM of the total",
+                "The money is in one table and the city in the other. So you have to combine them first",
+                "Once every order has a city next to it, you want one row for each city. Which word makes groups?",
+                "Join the two tables, use GROUP BY with the city, and take the SUM of the total",
               ],
             },
           ],
         },
         {
           slug: "join-rows",
-          title: "A join makes rows",
-          summary: "One match, one row, so people show up twice or not at all",
+          title: "Count correctly after a join",
+          summary:
+            "See why a customer can be in the answer three times, or not at all",
           blocks: [
             {
               kind: "read",
-              title: "A row for every match",
-              body: "It's easy to think that a join only puts extra columns next to a table. It doesn't: it makes a row for every match. Ana has three orders, so there are three rows with Ana. Dewi and Eko never ordered. They have no match, so they aren't in the answer at all. Which table you name first makes no difference here.",
+              title: "A join gives one row for each match",
+              body: "It's easy to think that a join keeps the rows of the first table and only adds columns to them. But it makes one row for every match, so for every two rows that fit the `ON`.\n\nThe query below starts with `customers`, a table with 5 rows. Still, the answer has 7 rows, one for each order. Ana has three orders, so she's in there three times. Dewi and Eko never ordered, so they have no match, and they aren't in the answer at all.\n\nIt doesn't matter here which table you write first. With `FROM orders JOIN customers` you get the same 7 matches.",
               db: SHOP,
               folded: ["customers", "orders"],
               code: {
@@ -923,22 +928,22 @@ export const sql = definePath({
             },
             {
               kind: "quiz",
-              title: "Count before you run",
+              title: "Predict the number of rows",
               question:
-                "Two more orders come in, both from Ana. Now there are 5 customers and 9 orders. How many rows does the same join give?",
+                "Ana makes two more orders. Now there are 5 customers and 9 orders. How many rows does the same join give?",
               options: [
                 "5, one for every customer",
                 "9, one for every order",
-                "14, the two tables together",
+                "14, the rows of both tables together",
                 "45, every customer with every order",
               ],
               answer: 1,
-              why: "Every order has exactly one customer, so every order gives one match. That 45 is what you'd get without a sensible `ON`: every row next to every other.",
+              why: "Every order has exactly one customer, so every order gives one match, and 9 orders give 9 rows. The number of customers doesn't change that. You'd only get 45 when every customer is put next to every order, and the `ON` prevents that here",
             },
             {
               kind: "read",
-              title: "Each one once",
-              body: "So counting rows after a join counts matches, not people. `DISTINCT` leaves out rows that are the same. Inside a count it does that too: `COUNT(DISTINCT customers.id)` counts every customer once. Use the `id` for it, because two people can have the same name.",
+              title: "DISTINCT counts every customer once",
+              body: "After a join, `COUNT(*)` counts the matches. Ana has three, so she's counted three times. To count the customers themselves, you need `DISTINCT`, which leaves out doubles.\n\nAfter this join, the column `customers.id` has the numbers 1, 1, 1, 2, 2, 3 and 3. `COUNT(DISTINCT customers.id)` counts each different number once, and that gives 3. So the query below says that there are 7 matches, made by 3 people.\n\nUse the `id` for this, and not the name. When two customers are both called Ana, a count of the names sees them as one person.",
               db: SHOP,
               code: {
                 lang: "sql",
@@ -948,9 +953,9 @@ export const sql = definePath({
             },
             {
               kind: "write",
-              title: "Orders by name",
+              title: "Count the orders of each customer by name",
               prompt:
-                "Give the `id` and the `name` of every customer who ever ordered, with how many orders they made. Two customers can share a name, so make the piles by both, with a comma between them",
+                "Give the `id` and the `name` of every customer who made an order, and the number of orders they made. Two customers can have the same name, so group by both columns, with a comma between them",
               lang: "sql",
               db: SHOP,
               show: ["customers", "orders"],
@@ -960,23 +965,23 @@ export const sql = definePath({
                 "id | name | orders\n1 | Ana | 3\n2 | Budi | 2\n3 | Citra | 2",
               cases: [
                 {
-                  when: "a second Ana orders something",
+                  when: "another customer called Ana makes an order",
                   add: "INSERT INTO customers VALUES (6, 'Ana', 'Solo'); INSERT INTO orders VALUES (8, 6, '2026-03-10', 30, NULL)",
                   expected:
                     "id | name | orders\n1 | Ana | 3\n2 | Budi | 2\n3 | Citra | 2\n6 | Ana | 1",
                 },
               ],
               hints: [
-                "Make the join first. It has a row for every order, and that's exactly what you want to count",
-                "One pile per customer. By name alone, two people called Ana would end up on the same pile",
-                "GROUP BY with the id and the name, and after SELECT those two and COUNT(*)",
+                "Write the join first. It gives one row for each order, and those are the rows you want to count",
+                "You need one group for each customer. If you only group by name, two people called Ana end up in the same group",
+                "Use GROUP BY with the id and the name. After SELECT, write those two and COUNT(*)",
               ],
             },
             {
               kind: "write",
-              title: "Buyers per city",
+              title: "Count the buyers in each city",
               prompt:
-                "For every city that has orders, give how many customers there ordered something. Someone with three orders is still one customer",
+                "For every city that has orders, give the number of customers there who ordered something. A customer with three orders still counts as one",
               lang: "sql",
               db: SHOP,
               show: ["customers", "orders"],
@@ -985,29 +990,29 @@ export const sql = definePath({
               expected: "city | buyers\nBandung | 2\nMedan | 1",
               cases: [
                 {
-                  when: "Dewi and a second Budi from Medan order too",
+                  when: "Dewi makes an order, and so does a second Budi from Medan",
                   add: "INSERT INTO customers VALUES (6, 'Budi', 'Medan'); INSERT INTO orders VALUES (8, 6, '2026-03-10', 30, NULL), (9, 4, '2026-03-11', 9, NULL)",
                   expected:
                     "city | buyers\nBandung | 2\nMakassar | 1\nMedan | 2",
                 },
               ],
               hints: [
-                "Bandung has five orders, but not five customers who ordered",
-                "Make a pile per city. What do you want to count in it, rows or people?",
-                "COUNT(DISTINCT ...) with the id of the customer in it, and GROUP BY the city",
+                "There are five orders from Bandung, but those weren't made by five different customers",
+                "Make a group for each city. What do you have to count in a group, rows or people?",
+                "Use COUNT(DISTINCT ...) with the id of the customer in it, and GROUP BY with the city",
               ],
             },
           ],
         },
         {
           slug: "change",
-          title: "Change one row",
-          summary: "UPDATE without WHERE changes everything",
+          title: "Change and delete rows",
+          summary: "See why UPDATE and DELETE need a WHERE",
           blocks: [
             {
               kind: "read",
-              title: "Every row that fits",
-              body: "`UPDATE` changes rows: `SET` says what they become, and it can use the old value. `WHERE` says which rows. It changes every row that fits, so without `WHERE` that's the whole table, and nobody asks if you're sure. That's why people first run a `SELECT` with the same `WHERE`. This one makes book 3 cost 1 more.",
+              title: "UPDATE changes every row that fits",
+              body: "`UPDATE` changes rows that are in a table already. After `SET` you write the column and its new value. After `WHERE` you write which rows to change. The query below makes book 3 cost 1 more. On the right side of `SET`, `price` is the price before the change, so 9 becomes 10.\n\nEvery row that fits is changed. Without `WHERE` that's the whole table, and the database doesn't ask if you're sure. That's why many people first run a `SELECT` with the same `WHERE`, to see which rows they'll change.\n\nIn the drawing, the note is the query. The stamp puts the new price on every book that fits.",
               figure: "price-stamp",
               code: {
                 lang: "sql",
@@ -1016,9 +1021,9 @@ export const sql = definePath({
             },
             {
               kind: "write",
-              title: "A new price",
+              title: "Make one book cheaper",
               prompt:
-                "Walden, book 6, gets cheaper: from now on it costs 5. Change it, and leave the other books alone",
+                "Walden, book 6, gets cheaper: from now on it costs 5. Change the price, and don't change any other book",
               lang: "sql",
               db: SHOP,
               show: ["books"],
@@ -1035,29 +1040,29 @@ export const sql = definePath({
                 },
               ],
               hints: [
-                "Which table, what does it become, and which row? That's also the order of the words",
-                "Point at the row with something only that row has",
-                "UPDATE the table, SET the price, WHERE the id is 6",
+                "Say which table you change, what the new value is, and which row it's for. You write them in that order too",
+                "How do you point at exactly one row? Use something that no other row has",
+                "UPDATE the table, SET the price to 5, WHERE the id is 6",
               ],
             },
             {
               kind: "quiz",
-              title: "Everything costs 9",
+              title: "Get the old prices back",
               question:
-                "Someone ran this by mistake on the real shop. Now every book costs 9. How do they get the old prices back?",
+                "Someone ran this query on the real shop by mistake, and now every book costs 9. How can they get the old prices back?",
               code: { lang: "sql", src: "UPDATE books SET price = 9" },
               options: [
-                "Run it again, this time with a `WHERE`",
-                "Ask the database to undo the last query",
-                "From a backup, or from wherever else the prices are written down",
+                "Run the query again, this time with a `WHERE`",
+                "Tell the database to undo the last query",
+                "From a backup, or from another place where the prices are written down",
                 "Restart the database, because it keeps the old rows until then",
               ],
               answer: 2,
-              why: "The old prices were written over, and the change was final right away. Later you'll meet transactions, which let you take a change back, but only if you start one before it.",
+              why: "The 9 was written over the old prices, and that was final right away. So the database doesn't have them anymore, and you need another place that does. There's a way to make a change that you can still take back, called a transaction, but you have to start it before the change. You'll learn that in Intermediate",
             },
             {
               kind: "write",
-              title: "One copy sold",
+              title: "Take one copy off the stock",
               prompt:
                 "Someone buys one copy of Moby Dick, book 4. Make its stock one lower, whatever the number is right now",
               lang: "sql",
@@ -1069,22 +1074,22 @@ export const sql = definePath({
                 "id | title | price | stock\n1 | Emma | 8 | 5\n2 | Dracula | 12 | 0\n3 | Persuasion | 9 | 2\n4 | Moby Dick | 15 | 2\n5 | Frankenstein | 12 | 1\n6 | Walden | 7 | 4",
               cases: [
                 {
-                  when: "there are 13 now, and there's another edition of Moby Dick",
+                  when: "there are 13 copies, and there's another edition of Moby Dick",
                   add: "UPDATE books SET stock = 13 WHERE id = 4; INSERT INTO books VALUES (7, 'Moby Dick', 'Melville', 9, 8)",
                   expected:
                     "id | title | price | stock\n1 | Emma | 8 | 5\n2 | Dracula | 12 | 0\n3 | Persuasion | 9 | 2\n4 | Moby Dick | 15 | 12\n5 | Frankenstein | 12 | 1\n6 | Walden | 7 | 4\n7 | Moby Dick | 9 | 8",
                 },
               ],
               hints: [
-                "Writing a 2 works today. What if the stock was something else?",
-                "The right side of SET can use the column itself, like it is now",
-                "SET the stock to the stock minus 1, for the row with id 4",
+                "The stock is 3 now, so writing 2 would work today. What if it's another number tomorrow?",
+                "On the right side of SET you can use the column itself, with the value it has now",
+                "SET stock to stock minus 1, for the row with id 4",
               ],
             },
             {
               kind: "read",
-              title: "Take it away",
-              body: "`DELETE` works the same way. It takes whole rows, so there are no columns to name, only a table and a `WHERE`. And without the `WHERE`, the table is empty. Dates written like `'2026-03-05'` can be compared with `<` and `>`, because the year comes first, then the month, then the day.",
+              title: "DELETE removes whole rows",
+              body: "`DELETE FROM` removes rows from a table. It always takes the whole row, so you don't name any columns, only the table and a `WHERE`. The query below removes order 7.\n\nHere too, every row that fits is gone. Without `WHERE`, the table is empty afterwards. So run a `SELECT` with the same `WHERE` first.\n\nOften you want to delete everything from before or after a certain day. In this shop, a day is written like `'2026-03-05'`. You can compare that with `<` and `>`, because the year comes first, then the month, and then the day. So `day > '2026-03-05'` is true for every day after 5 March.",
               code: {
                 lang: "sql",
                 src: "DELETE FROM orders\nWHERE id = 7",
@@ -1092,9 +1097,9 @@ export const sql = definePath({
             },
             {
               kind: "write",
-              title: "Clean up",
+              title: "Delete orders that aren't real",
               prompt:
-                "Someone tried out the new website and made orders that aren't real: everything from before 8 March that isn't paid. Take those out of the table",
+                "Someone tried out the new website, and made orders that aren't real. Those are all the orders from before 8 March 2026 that aren't paid. Delete them from the table",
               lang: "sql",
               db: SHOP,
               show: ["orders"],
@@ -1105,16 +1110,16 @@ export const sql = definePath({
                 "id | day | paid_on\n1 | 2026-03-02 | 2026-03-02\n2 | 2026-03-03 | 2026-03-05\n4 | 2026-03-05 | 2026-03-05\n6 | 2026-03-08 | 2026-03-08\n7 | 2026-03-09 | NULL",
               cases: [
                 {
-                  when: "an order from 8 March isn't paid, and an old one was typed in late",
+                  when: "an order from 8 March isn't paid, and an older order was typed in late",
                   add: "UPDATE orders SET paid_on = NULL WHERE id = 6; INSERT INTO orders VALUES (8, 2, '2026-03-01', 5, NULL)",
                   expected:
                     "id | day | paid_on\n1 | 2026-03-02 | 2026-03-02\n2 | 2026-03-03 | 2026-03-05\n4 | 2026-03-05 | 2026-03-05\n6 | 2026-03-08 | NULL\n7 | 2026-03-09 | NULL",
                 },
               ],
               hints: [
-                "Write it as a SELECT in your head first. Which rows do you want to lose?",
-                "Two things have to be true about an order: nothing is paid, and the day is early enough",
-                "DELETE FROM the table, WHERE the paid day IS NULL, AND the day is before '2026-03-08'",
+                "First think of the SELECT that shows these orders. Which rows should it give?",
+                "Two things have to be true about an order: it isn't paid, and its day is before 8 March",
+                "DELETE FROM the table, WHERE the day it was paid IS NULL, AND the day of the order is before '2026-03-08'",
               ],
             },
           ],
@@ -1122,19 +1127,19 @@ export const sql = definePath({
         {
           slug: "checkpoint-basic",
           title: "Monday at the bookshop",
-          summary: "Four questions from the owner, and one from a colleague",
+          summary: "Answer the owner's questions with your own queries",
           checkpoint: true,
           blocks: [
             {
               kind: "read",
-              title: "The owner needs answers",
-              body: "It's Monday, and the owner of a small bookshop has questions. She doesn't write SQL, you do. There's a table with books, one with customers and one with orders. An order has the number of the customer, and `paid_on` is `NULL` when it isn't paid yet. She'll use your answers right away, so they have to be right tomorrow too, with other rows.",
+              title: "The owner has questions about the shop",
+              body: "It's Monday, and the owner of a small bookshop wants to know how the shop is doing. The answers are in the database, but she can't write SQL. So you write the queries for her.\n\nThere are three tables: `books`, `customers` and `orders`. An order has the number of its customer in `customer_id`, and `paid_on` is `NULL` when it isn't paid yet.\n\nShe's going to use your queries again next week. So they have to give the right answer today, and also when there are other rows in the tables.",
             },
             {
               kind: "write",
-              title: "What to buy",
+              title: "Books that are almost gone",
               prompt:
-                '"Which books are almost gone? I mean two copies or fewer. Skip the ones that cost over 12, they sell too slowly." Give the title and the stock, the fewest copies on top. With the same stock, go by the alphabet',
+                '"Which books are almost gone? I mean two copies or fewer. Leave out the ones that cost more than 12, because they sell too slowly." Give the title and the stock, with the fewest copies on top. When the stock is the same, sort by title',
               lang: "sql",
               db: SHOP,
               show: ["books"],
@@ -1153,16 +1158,16 @@ export const sql = definePath({
                 },
               ],
               hints: [
-                "Split her sentence: which books are in, and how should they be sorted?",
-                "Two conditions that both have to be true, and two columns to sort by",
-                "WHERE with stock and price and AND between them, then ORDER BY stock, title",
+                "Take her question apart: which books does she want to see, and how should they be sorted?",
+                "There are two conditions that both have to be true, and two columns to sort by",
+                "Use WHERE with a condition for stock, AND, and a condition for price. Then ORDER BY stock, title",
               ],
             },
             {
               kind: "write",
-              title: "Who owes money",
+              title: "Customers who still have to pay",
               prompt:
-                '"Who still has to pay me, and how much altogether?" Give the name and the amount, one row for each customer, the largest amount on top. With the same amount, go by the name',
+                '"Who still has to pay me, and how much in total?" Give the name and the amount, with one row for each customer and the largest amount on top. When the amounts are the same, sort by name',
               lang: "sql",
               db: SHOP,
               show: ["customers", "orders"],
@@ -1172,23 +1177,23 @@ export const sql = definePath({
               ordered: true,
               cases: [
                 {
-                  when: "Ana has a second order open, and another customer is called Ana too",
+                  when: "Ana has a second unpaid order, and another customer is also called Ana",
                   add: "UPDATE orders SET paid_on = NULL WHERE id = 1; INSERT INTO customers VALUES (6, 'Ana', 'Solo'); INSERT INTO orders VALUES (8, 6, '2026-03-10', 14, NULL)",
                   expected:
                     "name | owes\nAna | 32\nCitra | 27\nAna | 14\nBudi | 12",
                 },
               ],
               hints: [
-                "The name and the amount are in two tables",
-                "Leave out what's paid first, then add up per customer. Two customers can have the same name",
-                "Join, WHERE with IS NULL, GROUP BY the id and the name, ORDER BY the sum with DESC and then the name",
+                "The name is in one table, and the amounts are in another. What do you need first?",
+                "Leave out the paid orders first, and then add up for each customer. Two customers can have the same name",
+                "Join the tables, use WHERE with IS NULL, and GROUP BY with the id and the name. Then ORDER BY the sum with DESC, and after it the name",
               ],
             },
             {
               kind: "write",
-              title: "Where to open next",
+              title: "Cities that ordered for more than 30",
               prompt:
-                '"In which cities did people order for more than 30 in all?" Give the city and the amount',
+                '"I want to open a second shop. In which cities do all orders together come to more than 30?" Give the city and the amount',
               lang: "sql",
               db: SHOP,
               folded: ["customers", "orders"],
@@ -1197,22 +1202,22 @@ export const sql = definePath({
               expected: "city | money\nBandung | 74",
               cases: [
                 {
-                  when: "Medan ends up at exactly 30, and Makassar at 50",
+                  when: "the orders from Medan come to exactly 30, and those from Makassar to 50",
                   add: "UPDATE orders SET total = 5 WHERE customer_id = 2; INSERT INTO orders VALUES (8, 2, '2026-03-10', 20, NULL), (9, 4, '2026-03-10', 50, NULL)",
                   expected: "city | money\nBandung | 74\nMakassar | 50",
                 },
               ],
               hints: [
-                "First get one row per city with its amount. Then look at which rows stay",
-                "The 30 is about a whole city, and not about one order",
-                "Join, GROUP BY the city, HAVING the sum over 30",
+                "First get one row for each city, with its amount. Then decide which of those rows stay",
+                "The 30 is about all orders of a city together, and not about one order",
+                "Join the tables, GROUP BY the city, and use HAVING with a sum over 30",
               ],
             },
             {
               kind: "write",
-              title: "Dewi moved",
+              title: "Change the city of a customer",
               prompt:
-                '"Oh, and Dewi moved to Bandung. She\'s customer 4." Change it',
+                '"Oh, and Dewi moved to Bandung. She\'s customer 4." Change that in the table',
               lang: "sql",
               db: SHOP,
               show: ["customers"],
@@ -1222,23 +1227,23 @@ export const sql = definePath({
                 "id | name | city\n1 | Ana | Bandung\n2 | Budi | Medan\n3 | Citra | Bandung\n4 | Dewi | Bandung\n5 | Eko | NULL",
               cases: [
                 {
-                  when: "there's another Dewi",
+                  when: "there's another customer called Dewi",
                   add: "INSERT INTO customers VALUES (6, 'Dewi', 'Solo')",
                   expected:
                     "id | name | city\n1 | Ana | Bandung\n2 | Budi | Medan\n3 | Citra | Bandung\n4 | Dewi | Bandung\n5 | Eko | NULL\n6 | Dewi | Solo",
                 },
               ],
               hints: [
-                "This one changes a row instead of asking for it",
-                "Make sure it's only this row. What does she say about it that nobody else has?",
+                "This time you don't ask for rows, but you change one that's there",
+                "Only one row may change. What does the owner say about Dewi that no other customer has?",
                 "UPDATE customers, SET the city, WHERE the id is 4",
               ],
             },
             {
               kind: "essay",
-              title: "Seven customers",
+              title: "Explain a wrong number of customers",
               question:
-                "A colleague ran this and told the owner that the shop has 7 customers. There are 5 rows in the customers table. Explain to them where the 7 comes from, who's missing, and how to count the customers.",
+                "A colleague ran this query, and told the owner that the shop has 7 customers. But the customers table has 5 rows. Explain to your colleague where the 7 comes from, which customers weren't counted, and how to count the customers.",
               db: SHOP,
               folded: ["customers", "orders"],
               code: {
@@ -1252,7 +1257,7 @@ export const sql = definePath({
                 "To count customers, count the rows of the customers table without the join. COUNT(DISTINCT customers.id) after the join is also fine if they say it only counts customers who ordered",
               ],
               sample:
-                "The join makes one row for every order that has a customer, so you counted 7 orders. Ana is in there three times. Dewi and Eko never ordered, so the join leaves them out and you didn't count them at all. If you want to know how many customers there are, just count the rows of the customers table, without the join. If you want to know how many of them ever ordered, keep the join and use COUNT(DISTINCT customers.id). That gives 3.",
+                "The join makes one row for every order that has a customer, so your query counted 7 orders and not 7 customers. Ana has three orders, so she was counted three times. Dewi and Eko never ordered. They have no match, so the join left them out and they weren't counted at all. To know how many customers there are, count the rows of the customers table without the join. That gives 5. To know how many of them ever ordered, keep the join and use COUNT(DISTINCT customers.id). That gives 3.",
             },
           ],
         },

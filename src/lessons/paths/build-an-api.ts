@@ -42,22 +42,24 @@ const chores = [
 export const buildAnApi = definePath({
   slug: "build-an-api",
   title: "Build an API",
-  summary: "The code that answers when an app or a page asks for something",
+  summary:
+    "Write the code on a server that answers requests from apps and pages",
   levels: [
     {
       id: "basic",
-      goal: "write an API that answers right, also when the question is wrong",
+      goal: "write an API that gives the right answer, and a clear error when a request is wrong",
       needs: "JavaScript Intermediate, and how the web works",
       lessons: [
         {
           slug: "request-response",
-          title: "A request in, a response out",
-          summary: "A server is a function that answers",
+          title: "Answer a request with a response",
+          summary:
+            "Write the function that runs on a server and answers every request",
           blocks: [
             {
               kind: "read",
-              title: "A clerk at the end of a tube",
-              body: "A server sounds like a big machine, but your part is one function. Think of a clerk at the end of a tube. A capsule drops in with a question, the `Request`. It goes back up with an answer, the `Response`. The clerk never sees who sent it, only what's inside. Cloudflare Workers, Deno and Bun run a function like this one.",
+              title: "A server runs a function for every request",
+              body: 'An API is a way for one program to ask another program for something. For example, a page sends a request to a server to get the opening hours, and gets a response back. The code that makes this response can be one function, here `handle`.\n\n`handle` gets a `Request`, an object with everything that was asked. It returns a `Response`, an object with the answer. `new Response("Hi, we sell tea")` makes one with that text in it. Cloudflare Workers, Deno and Bun all run a function like this.\n\nIn the drawing, the octopus is your function. The capsule that comes out of the tube is a request, and what goes back up is the response.',
               figure: "tube",
               code: {
                 lang: "js",
@@ -66,9 +68,9 @@ export const buildAnApi = definePath({
             },
             {
               kind: "write",
-              title: "Until when",
+              title: "Answer with the closing time",
               prompt:
-                "People keep asking the tea shop until when it's open. Write the inside of `handle`, so everyone gets a text like the one below, with the hour from `shop`",
+                "Customers ask until when the tea shop is open. Write the inside of `handle`: return a response with a text like the one below, with the hour from `shop`. The 200 in the result is the status, a number that says how it went. 200 means it worked, and you get it when you don't set another one",
               lang: "js",
               web: 'const asks = ["GET /hours"]',
               before:
@@ -86,29 +88,29 @@ export const buildAnApi = definePath({
                 },
               ],
               hints: [
-                "The function gets a question and has to give something back",
-                "What goes back is a new Response with the text in it. The hour is a field of shop",
-                'Return new Response, with "Open until " and shop.closes glued together',
+                "handle gets a request and has to return a response. What should that response have in it?",
+                "new Response makes a response out of a text. The hour is in the field closes of shop",
+                'Return a new Response, with "Open until " and shop.closes added together as its text',
               ],
             },
             {
               kind: "quiz",
-              title: "Two at once",
+              title: "What handle knows about a visitor",
               question:
-                "Ana and Budi both ask for something. While `handle` works on Budi's request, what does it know about Budi?",
+                "Ana and Budi both send a request. While `handle` works on Budi's request, what does it know about Budi?",
               options: [
-                "Only what's written in his request",
+                "Only what's in his request",
                 "What he sees on his screen right now",
-                "Everything he clicked on before this",
+                "Everything he clicked on before",
               ],
               answer: 0,
-              why: "A method, an address, headers and maybe a body: that's all a request carries. Anything else your code has to look up. And what it keeps in a variable is gone when the server restarts. That's fine in these lessons, but real orders go in a database",
+              why: "A request has a method, an address, headers and sometimes a body, and that's all your function gets. What Budi sees or clicked before isn't in there, so your code has to look up anything else. You could keep things in a variable, but it's empty again when the server restarts. That's fine in these lessons, but real orders go in a database",
             },
             {
               kind: "write",
-              title: "Data, not a sentence",
+              title: "Send a list as JSON",
               prompt:
-                "A page wants the list of teas, to make its own table of it. Write the inside of `handle`, so the answer is `teas` as JSON, and its `Content-Type` says so. `Response.json(value)` does both at once",
+                "A page wants to show the teas in a table, so it needs the data and not a sentence. Write the inside of `handle`: return `teas` as JSON, with a header `Content-Type` that says it's JSON. `Response.json(value)` makes a response with both",
               lang: "js",
               web: "",
               before:
@@ -131,39 +133,40 @@ console.log(json ? JSON.stringify(json) : text)`,
                 },
               ],
               hints: [
-                "A page can't use a list that's only an array in your code. It has to travel as text, with a note that says which kind",
-                "The prompt names something that makes the text and the note. It takes the value",
-                "Return what Response.json gives for teas",
+                "An array only exists inside your code. To send it, you need a text, and a header that says what kind of text it is",
+                "The prompt names a function that makes the text and the header together. You only give it the value",
+                "Return what Response.json gives you for teas",
               ],
             },
             {
               kind: "quiz",
-              title: "An empty tube",
+              title: "A page that doesn't get the teas",
               question:
-                "This runs without a red line anywhere. But the page shows an error instead of the teas. Why?",
+                "Your editor finds no mistake in this code. But the page shows an error, and not the teas. Why?",
               code: {
                 lang: "js",
                 src: "function handle(request) {\n  Response.json(teas)\n}",
               },
               options: [
-                "The page has to ask a second time",
-                "The answer is made, but never given back",
-                "A list needs a page of its own",
+                "The page has to send the request a second time",
+                "The response is made, but it never leaves the function",
+                "The list has to be turned into text first",
               ],
               answer: 1,
-              why: "Without `return` the function gives back nothing, and there's nothing to put in the tube. Most hosts then send a 500 themselves. When you see one, look for a missing `return` first",
+              why: "`Response.json(teas)` makes the response, and it also turns the list into text. But there's no `return` in front of it, so `handle` gives back `undefined` and the server has nothing to send. Most hosts then answer with a 500, which means that something broke on the server. When you see one, look for a missing `return` first",
             },
           ],
         },
         {
           slug: "routes",
-          title: "Which door",
-          summary: "The method and the path pick the code",
+          title: "Choose an answer with routes",
+          summary:
+            "Look at the method and the path to know what a request wants",
           blocks: [
             {
               kind: "read",
-              title: "What to do, and with what",
-              body: "Every request for the shop drops out of the same tube. So the clerk looks at two things first: the method, what to do, and the path, with what. Together they're a route, like `GET /teas`. When no route fits, the answer is a 404. Without that last line, somebody with a typo gets a 500, as if your server broke.",
+              title: "A route is a method and a path",
+              body: "All requests for the shop come in at the same function, so your code has to find out what each one wants. The method says what to do: `GET` reads something, and `POST` sends something new. The path says what it's about, like `/teas`. Together they're a route: `GET /teas`.\n\n`request.url` is the whole address as text. `new URL(...)` splits it into parts, and `pathname` is the path. The `if` checks both parts of the route, and answers with the list when they fit.\n\nThe last line runs when no route fits. It sets the status to 404, which means not found. Without it, someone with a typo in the address gets a 500, as if your server is broken.",
               code: {
                 lang: "js",
                 src: 'function handle(request) {\n  // Only the path, without the site\n  const { pathname } = new URL(request.url)\n\n  if (request.method === "GET" && pathname === "/teas") {\n    return Response.json(teas)\n  }\n  return new Response("Not here", { status: 404 })\n}',
@@ -171,9 +174,9 @@ console.log(json ? JSON.stringify(json) : text)`,
             },
             {
               kind: "write",
-              title: "Two doors and a wall",
+              title: "Answer two paths and refuse the others",
               prompt:
-                "`GET /teas` gives the list as JSON, `GET /hours` gives the text in `hours`. Every other path gets a 404",
+                "Write the rest of `handle`. `GET /teas` gets the list in `teas` as JSON, and `GET /hours` gets the text in `hours`. Any other path gets a response with status 404",
               lang: "js",
               web: 'const asks = ["GET /teas", "GET /hours", "GET /cake"]',
               before:
@@ -187,36 +190,36 @@ console.log(json ? JSON.stringify(json) : text)`,
                 'GET /teas: 200 ["Sencha","Oolong"]\nGET /hours: 200 Open until 18:00\nGET /cake: 404',
               cases: [
                 {
-                  when: "the address has something behind a question mark, or only starts the same",
+                  when: "the address has a question mark with something behind it, or the path only starts the same",
                   web: 'const asks = ["GET /teas?sort=price", "GET /teaspoons", "GET /"]',
                   expected:
                     'GET /teas?sort=price: 200 ["Sencha","Oolong"]\nGET /teaspoons: 404\nGET /: 404',
                 },
               ],
               hints: [
-                "Three ways to answer. Look at the path to pick one, and don't forget everybody else",
-                "pathname is the path as text, without what's behind a question mark. Compare it with ===",
+                "There are three possible answers. The path decides which one a request gets, and the third is for all paths you don't know",
+                "pathname is the path as text, without the question mark and what's behind it. Compare it with ===",
                 'One if for "/teas", one if for "/hours", each with its own return. After those, return a Response with { status: 404 }',
               ],
             },
             {
               kind: "quiz",
-              title: "Yesterday's tabs",
+              title: "A link that saves an order",
               question:
-                "The shop saves an order at `GET /buy?tea=2`, because a link is so easy. Ana buys a tea. The next morning her browser opens yesterday's tabs again. What's in the list of orders?",
+                "The shop saves an order at `GET /buy?tea=2`, so that customers can buy with a normal link. Ana opens the link and buys a tea. The next morning, her browser opens yesterday's tabs again. How many orders are saved now?",
               options: [
-                "One order, because the browser knows it's the same",
-                "One order, because a GET can't save anything",
-                "Two orders, and she pays twice",
+                "One, because the browser knows it's the same request",
+                "None, because a GET can't save anything",
+                "Two, so she pays twice",
               ],
               answer: 2,
-              why: "Your code saves whatever you tell it to, on a GET too. But browsers, mail scanners and chat apps open links again whenever they like, because a GET should only look. Whatever changes something never belongs behind a GET. Use POST here",
+              why: "Opening the tab again sends the same GET again, so your code runs a second time and saves a second order. Nothing stops a GET from saving something. But everyone expects that it only reads, so browsers, chat apps and programs that check emails open links again whenever they like. So never change anything with a GET. Use POST here",
             },
             {
               kind: "write",
-              title: "One path, two jobs",
+              title: "Read and add likes on one path",
               prompt:
-                "At `/likes`, a `GET` gives the number in `likes`. A `POST` adds one, and gives the new number. What happens with any other method is written already: a 405, with the ones that do work in `Allow`",
+                "The path `/likes` answers two methods. A `GET` gets the number in `likes`. A `POST` adds 1 to `likes`, and gets the new number. For all other methods the code is there already: a 405, which means that this path exists but doesn't take this method. The header `Allow` says which methods it does take",
               lang: "js",
               web: 'const asks = ["GET /likes", "POST /likes", "POST /likes", "GET /likes", "DELETE /likes"]',
               before: "let likes = 41\n\nfunction handle(request) {",
@@ -229,7 +232,7 @@ console.log(json ? JSON.stringify(json) : text)`,
                 "GET /likes: 200 41\nPOST /likes: 200 42\nPOST /likes: 200 43\nGET /likes: 200 43\nDELETE /likes: 405",
               cases: [
                 {
-                  when: "nobody liked it yet, and it's asked for twice",
+                  when: "nobody liked it yet, and two requests in a row ask for the number",
                   web: 'const asks = ["GET /likes", "GET /likes", "POST /likes"]',
                   before: "let likes = 0\n\nfunction handle(request) {",
                   expected:
@@ -237,16 +240,16 @@ console.log(json ? JSON.stringify(json) : text)`,
                 },
               ],
               hints: [
-                "Same path, so this time it's the other half of the route that tells you what to do",
-                "request.method is the method as text, in capitals. Only one of the two may change the number",
+                "The path is always the same here, so look at the other half of the route",
+                "request.method is the method as text, in capitals. Only one of the two methods changes the number",
                 'If the method is "GET", return Response.json(likes). If it\'s "POST", add 1 to likes first, then return the same',
               ],
             },
             {
               kind: "write",
-              title: "Tea number 7",
+              title: "Find one tea by its id",
               prompt:
-                '`GET /teas/7` gives the tea with that `id`, and a 404 when there\'s no such tea. `pathname.split("/")` cuts `/teas/7` into `["", "teas", "7"]`. Those are all texts, and an `id` is a number',
+                '`GET /teas/7` gets the tea that has `id` 7, as JSON. When no tea has that `id`, the answer is a 404. `pathname.split("/")` cuts `/teas/7` into `["", "teas", "7"]`. These parts are texts, but an `id` in the list is a number. `Number("5")` turns a text into the number 5',
               lang: "js",
               web: 'const asks = ["GET /teas/7", "GET /teas/99"]',
               before:
@@ -260,42 +263,42 @@ console.log(json ? JSON.stringify(json) : text)`,
                 'GET /teas/7: 200 {"id":7,"name":"Oolong"}\nGET /teas/99: 404',
               cases: [
                 {
-                  when: "it's tea 3, or there are letters where the number goes",
+                  when: "someone asks for tea 3, or types letters where the number goes",
                   web: 'const asks = ["GET /teas/3", "GET /teas/green"]',
                   expected:
                     'GET /teas/3: 200 {"id":3,"name":"Sencha"}\nGET /teas/green: 404',
                 },
               ],
               hints: [
-                "Get the number out of the path, look for that tea, and think of what to say when it isn't there",
-                "The piece you need is at place 2. Number(...) turns it into a number. find gives undefined when nothing fits",
-                "Keep teas.find((t) => t.id === id) in a variable. If it's missing, return a 404. Otherwise return it with Response.json",
+                "First get the number out of the path, then look for that tea. What do you answer when it isn't there?",
+                "The part you need has index 2, and Number(...) turns it into a number. find gives undefined when no tea fits",
+                "Keep teas.find((t) => t.id === id) in a variable. If that's undefined, return a 404. Otherwise return the tea with Response.json",
               ],
             },
             {
               kind: "quiz",
-              title: "An hour of looking",
+              title: "The answer that helps to find a mistake",
               question:
-                "A teammate sends a `PUT` to `/likes` on another server, and gets a 404. They spend an hour looking for a typo in the address. Which answer would have helped them?",
+                "A teammate sends a `PUT` to `/likes` on another server, which only takes GET and POST there. The server answers with a 404, so your teammate looks for a typo in the address for an hour. Which answer would have helped them?",
               options: [
-                "A 405, with the methods that do work",
-                "A 500, so they know that it isn't their fault",
-                "A 200 with nothing in it, because the address was right",
+                "A 405, with a list of the methods it takes",
+                "A 500, so they know it isn't their fault",
+                "A 200 without a body, because the address was right",
               ],
               answer: 0,
-              why: "A 404 says: nothing lives at this address. A 405 says: right door, wrong thing to do, and `Allow` lists what does work. The number is a message to whoever wrote the other side",
+              why: "A 404 says that there's nothing at this address, so your teammate looked in the wrong place. A 405 says that the address is right but the method isn't, and `Allow` lists the methods that work. A 500 would be wrong too, because nothing broke on the server",
             },
           ],
         },
         {
           slug: "check-the-body",
-          title: "Never trust the body",
-          summary: "Check what comes in before you use it",
+          title: "Check the body of a request",
+          summary: "Make sure the data is right before your code uses it",
           blocks: [
             {
               kind: "read",
-              title: "A capsule nobody checked",
-              body: "The shop's page has a form, and it only lets you pick 1 to 10 packs. That's friendly, it catches typos. But the tube is open to everybody: an old app, a script, somebody who's curious. Their capsule never went past your form. So the server checks everything again. It's the one check nobody can walk around.",
+              title: "The server has to check the data itself",
+              body: "The shop's page has a form where you can only pick 1 to 10 packs. That helps people who make a typo. But anyone can send a request without that page: an old app, a script, or someone who wants to cheat. So your server has to check everything again. It's the only check that nobody can get around.\n\nIn the code, `request.json()` reads the body and turns it into an object. The body arrives later than the rest, so you need `await`. Then `order.count` is whatever they sent, even -3 or a text.\n\nIn the drawing, the open end of the tube is the way in without the form.",
               figure: "side-door",
               code: {
                 lang: "js",
@@ -304,22 +307,22 @@ console.log(json ? JSON.stringify(json) : text)`,
             },
             {
               kind: "quiz",
-              title: "It's checked already",
+              title: "Who can get around the form",
               question:
-                "A teammate says: the form can't send more than 10, so checking again on the server is double work. Who gets past the form?",
+                "The form only sends 1 to 10 packs. So a teammate says that checking the number on the server too is double work. Who can still order 5000 packs when the server doesn't check?",
               options: [
-                "Someone who types 5000 in the field",
+                "Someone who types 5000 in the form",
                 "Someone with a slow connection",
                 "Someone who sends the request without the page",
               ],
               answer: 2,
-              why: "The form stops the first one, and that's its job. But it runs on the visitor's side, where anyone can change it or leave it out. One line of `fetch` with a count of 5000 does it. So the form is there to be nice, and the server to be sure",
+              why: "The form refuses someone who types 5000, because that's what it's for. But it runs in the visitor's browser, where anyone can change it or leave it out. One line of `fetch` with a count of 5000 is enough. So the form helps people to fill in the right number, and the server makes sure that it is right",
             },
             {
               kind: "write",
-              title: "One to ten",
+              title: "Refuse a wrong count",
               prompt:
-                'Someone ordered -3 packs, and the shop owed them money. A good order gets a 201 here: something new was made. `count` has to be a whole number from 1 to 10. Anything else gets a 400, with a text that says what\'s wrong and names `count`. `Number.isInteger(count)` is false for 2.5, for `"2"` and for nothing at all',
+                "Someone ordered -3 packs, and the shop had to pay them. Write the check: `count` has to be a whole number from 1 to 10. For anything else, return a 400, which means that something in the request is wrong. Its text says what's wrong, and has the word count in it. `Number.isInteger(count)` is true for a whole number, and false for 2.5, for `\"2\"` and when there's no count. The code below saves a good order, and answers with a 201: something new was made",
               lang: "js",
               web: 'const bodies = [{ tea: "Sencha", count: 2 }, { tea: "Sencha", count: -3 }, { tea: "Sencha", count: 5000 }, { tea: "Sencha", count: "2" }]',
               before:
@@ -339,29 +342,29 @@ console.log("Saved: " + orders.length)`,
                 '2: 201\n-3: 400, and it names count\n5000: 400, and it names count\n"2": 400, and it names count\nSaved: 1',
               cases: [
                 {
-                  when: "it's right on the edge: 0, 1, 10 or 11",
+                  when: "the count is 0, 1, 10 or 11, so right at the edge",
                   web: 'const bodies = [0, 1, 10, 11].map((count) => ({ tea: "Chai", count }))',
                   expected:
                     "0: 400, and it names count\n1: 201\n10: 201\n11: 400, and it names count\nSaved: 2",
                 },
                 {
-                  when: "it's half a pack, or count is missing",
+                  when: "it's half a pack, or there's no count",
                   web: 'const bodies = [{ tea: "Chai", count: 2.5 }, { tea: "Chai" }]',
                   expected:
                     "2.5: 400, and it names count\nundefined: 400, and it names count\nSaved: 0",
                 },
               ],
               hints: [
-                "Say no as early as you can. What are all the ways a count can be wrong?",
-                "Not a whole number, or below 1, or above 10. One of them is enough to refuse, and || means or",
+                "A count can be wrong in several ways. Write them down first. When do you have to refuse the order?",
+                "It's wrong when it isn't a whole number, when it's below 1, or when it's above 10. One of these is enough, and || means or",
                 "If !Number.isInteger(count) || count < 1 || count > 10, return a new Response with a text about count and { status: 400 }",
               ],
             },
             {
               kind: "write",
-              title: "Cut off halfway",
+              title: "Handle a body that isn't JSON",
               prompt:
-                "A phone lost its connection while sending, so only half of the JSON arrived. `request.json()` throws an error then, and the visitor gets a 500, as if the server broke. Put the body in `order`, and answer a 400 when it isn't JSON. Do the same for a body that's only `null`: that's JSON too, but it's no order",
+                "A phone lost its connection while it was sending, so only half of the JSON arrived. Then `request.json()` throws an error, and the visitor gets a 500, as if your server is broken. Put the body in `order`. When it isn't JSON, return a 400. Do the same when the body is only `null`: that's valid JSON, but there's no order in it",
               lang: "js",
               web: `const bodies = ['{"tea":"Sencha"}', '{"tea":"Sen', "null"]`,
               before: "async function handle(request) {\n  let order\n",
@@ -377,63 +380,63 @@ for (const body of bodies) {
                 '{"tea":"Sencha"}\n  201 {"tea":"Sencha"}\n{"tea":"Sen\n  400\nnull\n  400',
               cases: [
                 {
-                  when: "the body is empty, and the one after it is fine",
+                  when: "the first body is empty and the second one is fine",
                   web: `const bodies = ["", '{"tea":"Chai"}']`,
                   expected:
                     'nothing\n  400\n{"tea":"Chai"}\n  201 {"tea":"Chai"}',
                 },
               ],
               hints: [
-                "An error that's thrown can be caught. Then it's your code that decides what the visitor gets",
-                "The waiting has to happen inside the try, or the error comes when you've already left it",
-                "In the try, order = await request.json(). In the catch, return a new Response with { status: 400 }. After that, return the same when there's no order",
+                "You can catch an error that's thrown. Then your own code decides what the visitor gets",
+                "The await has to be inside the try. Otherwise the error comes when the code has already left it",
+                "In the try, write order = await request.json(). In the catch, return a new Response with { status: 400 }. Below that, return a 400 too when there's nothing in order",
               ],
             },
             {
               kind: "sort",
-              title: "Who decides",
+              title: "What you can take from an order",
               question:
-                "An order comes in as JSON. Which of these may you take from it, once it's checked?",
-              groups: ["Take it", "Work it out"],
+                "An order comes in as JSON. Which of these may the server take from the body, after a check? And which does it have to find out itself?",
+              groups: ["From the body", "Find out itself"],
               items: [
                 {
-                  text: "Which tea they want, out of the ones you sell",
+                  text: "Which of your teas the customer wants",
                   group: 0,
-                  why: "That's their choice. You only check that it's really on your list",
+                  why: "Only the customer can choose that. You check that the tea is really on your list",
                 },
                 {
                   text: "What one pack costs today",
                   group: 1,
-                  why: "It's on your own list. If you believe the order, somebody pays one cent",
+                  why: "Your own list has the price. If you used the one they send, someone would pay one cent",
                 },
                 {
-                  text: "The street the parcel should go to",
+                  text: "The street where the parcel has to go",
                   group: 0,
-                  why: "Only they know where they live",
+                  why: "Only the customer knows where they want to get it",
                 },
                 {
-                  text: "Whether it's been paid",
+                  text: "Whether the order is paid",
                   group: 1,
-                  why: "Anyone can write true there. The company that handles the payment tells you if the money came",
+                  why: "Anyone can send `true` here. The company that handles the payment tells you if the money came in",
                 },
                 {
-                  text: "Whose account it belongs to",
+                  text: "Whose account the order belongs to",
                   group: 1,
-                  why: "Any name fits in a body. The login says who's really asking",
+                  why: "Anyone can send another person's name. The login tells the server who's really asking",
                 },
                 {
                   text: "A note for the driver: the bell is broken",
                   group: 0,
-                  why: "These are their own words, and nothing else depends on them. Keep an eye on how long it is",
+                  why: "It's only a message to the driver, and nothing else depends on it. Just check that it isn't too long",
                 },
               ],
-              hint: "If they lied about it, who would win something?",
+              hint: "Imagine the customer sends something that isn't true. Could they win something with it, or act as someone else?",
             },
             {
               kind: "write",
-              title: "A price of one cent",
+              title: "Save an order with the right price",
               prompt:
-                "The old code saved the whole `body`. Then an order came in with its own `price`, and `paid: true`. Add an order to `orders` with only what belongs there: `tea` and `count` from the body, `price` from your own list, and `paid`, which is `false` for now",
+                "The old code saved the whole `body`. Then someone sent an order with a `price` of their own, and with `paid: true`. Add an order to `orders` that has only these four fields: `tea` and `count` from the body, `price` from your own list, and `paid`, which is `false` for now",
               lang: "js",
               web: 'const json = { tea: "Oolong", count: 2, price: 0.01, paid: true, discount: 100 }',
               before:
@@ -449,14 +452,14 @@ for (const order of orders) {
               expected: 'count: 2\npaid: false\nprice: 6\ntea: "Oolong"',
               cases: [
                 {
-                  when: "it's an honest order for one Sencha",
+                  when: "it's a normal order for one Sencha",
                   web: 'const json = { tea: "Sencha", count: 1 }',
                   expected: 'count: 1\npaid: false\nprice: 4\ntea: "Sencha"',
                 },
               ],
               hints: [
-                "Don't copy the body and repair it afterwards. Start with an empty object and put in what you know is right",
-                "tea is the one from your own list, so its price is yours. body only knows what they typed",
+                "Don't save the body and repair it afterwards. Make a new object, with only the fields you want",
+                "The variable tea comes from your own list, so its price is the right one. body only has what the customer sent",
                 "Push an object with four fields: tea: tea.name, count: body.count, price: tea.price and paid: false",
               ],
             },
@@ -464,23 +467,23 @@ for (const order of orders) {
         },
         {
           slug: "say-what-went-wrong",
-          title: "Say what went wrong",
-          summary: "Every error has a number and the same form",
+          title: "Answer with a clear error",
+          summary: "Give every error the right status and the same fields",
           blocks: [
             {
               kind: "read",
-              title: "An error is an answer too",
-              body: "When something goes wrong, somebody has to know what to do next. The number says whose turn it is: a 4xx for whoever asked, a 5xx for your own side. The body says what exactly. Give it the same form every time, like the forms at one office. Then a page needs only one piece of code to show any error.",
+              title: "An error needs a status and a message",
+              body: "When something goes wrong, the answer has to tell the other side what to do next. The status says who has to act. A 4xx, like 400 or 404, means that the one who asked has to change something. A 5xx, like 500, means that something is wrong on your side.\n\nThe body says what exactly happened. In the code, `error` is a short code that a page can check, and `message` is a sentence for people. The status 409 means that it isn't possible the way things are now, because the Oolong is sold out.\n\nUse the same two fields for every error. Then a page needs only one piece of code to show any error it gets.",
               code: {
                 lang: "js",
-                src: '// A short code for the page to check,\n// a sentence for whoever reads it.\n// 409: not possible the way things are now\nreturn Response.json(\n  { error: "sold_out", message: "No Oolong left" },\n  { status: 409 }\n)',
+                src: '// error: a short code for the page to check\n// message: a sentence for whoever reads it\n// 409: not possible the way things are now\nreturn Response.json(\n  { error: "sold_out", message: "No Oolong left" },\n  { status: 409 }\n)',
               },
             },
             {
               kind: "quiz",
-              title: "An error in a good mood",
+              title: "What the customer reads when the tea is gone",
               question:
-                "The server answers like this, and the page checks `response.ok`, which is true for every number from 200 to 299. The Oolong is gone. What does the customer read?",
+                "The Oolong is sold out, and this is how the server answers. The page checks `response.ok`, which is true for every status from 200 to 299. What does the customer read?",
               code: {
                 lang: "js",
                 src: '// The server\nreturn Response.json({ error: "sold_out" })\n\n// The page\nif (response.ok) show("Thanks for your order!")\nelse show("Something went wrong")',
@@ -488,55 +491,55 @@ for (const order of orders) {
               options: [
                 "That something went wrong",
                 "That the order worked",
-                "Nothing, the page can't read it",
+                "Nothing, because the page can't read this answer",
               ],
               answer: 1,
-              why: "Without a status it's a 200, and that says: it worked. Pages, caches and the tools that watch your site go by the number. A 200 with an error inside fools all of them, and the customer waits for tea that never comes",
+              why: "The server doesn't set a status here, so it's 200, and `response.ok` is true. The page shows the thank you, and the customer waits for tea that never comes. Caches and tools that watch your site look at the status too, and they think everything is fine. So an error always needs its own status",
             },
             {
               kind: "sort",
-              title: "Whose turn is it",
-              question: "What number does each of these get?",
+              title: "Choose the status for an error",
+              question: "Which status fits each of these situations?",
               groups: ["400", "404", "500"],
               items: [
                 {
                   text: "The body stops in the middle of a word",
                   group: 0,
-                  why: "Nobody can read this as JSON. Sending it once more, but whole, is up to them",
+                  why: "Half a body can't be read as JSON. The one who sent it has to send it again, complete this time",
                 },
                 {
-                  text: "They ask for a tea you stopped selling, by its old id",
+                  text: "They ask for a tea you stopped selling, with its old id",
                   group: 1,
-                  why: "The question is fine and easy to read. There's only nothing there anymore",
+                  why: "The request is written the right way. But there's no tea with that id anymore",
                 },
                 {
-                  text: "Your code reads a field of something that's undefined",
+                  text: "Your code reads a field of something that's `undefined`",
                   group: 2,
-                  why: "The request was fine. This one is your bug, and nothing they change will help",
+                  why: "The request was fine. This is a mistake in your code, so it doesn't help when they change something",
                 },
                 {
-                  text: "The birthday is the 31st of February",
+                  text: "The birthday in the body is the 31st of February",
                   group: 0,
-                  why: "You understood them, and it can't be right. They have to fix it. Some APIs use 422 for this one",
+                  why: "The JSON is fine, but this date doesn't exist, so they have to correct it. Some APIs use 422 for this",
                 },
                 {
                   text: "The database says that its disk is full",
                   group: 2,
-                  why: "The visitor can't clean up your disk. It's your side that has to act",
+                  why: "The visitor can't make room on your disk. Your own team has to do something",
                 },
                 {
-                  text: "Someone typed /taes instead of /teas",
+                  text: "Someone asks for `/taes` instead of `/teas`",
                   group: 1,
-                  why: "No route fits this path. It's their typo, but all your server can say is that nothing lives here",
+                  why: "No route fits this path. It's their typo, but your server can only say that there's nothing here",
                 },
               ],
-              hint: "Who can fix it? And if it's them: is the question wrong, or is there just nothing there?",
+              hint: "Who has to act, you or the one who asked? If it's them: is something in the request wrong, or is there just nothing to find?",
             },
             {
               kind: "write",
-              title: "One form for all of them",
+              title: "Write one function for every error",
               prompt:
-                "Three places in this code need an error. Write the inside of `problem`, so each one goes out as JSON with `error` and `message`, and with its own number",
+                "`handle` calls `problem` in three places, each time with a status, a short code and a message. Write the inside of `problem`: return a response with that status, and with `error` and `message` in it as JSON. In `const [, first, id]`, the comma skips the first part of the path, which is always empty. `Number.isNaN` is true when the id isn't a number",
               lang: "js",
               web: 'const asks = ["GET /teas/7", "GET /cake", "GET /teas/x"]',
               before: "function problem(status, error, message) {",
@@ -562,15 +565,15 @@ for (const ask of asks) {
                 },
               ],
               hints: [
-                "The function gets three things. Two of them go in the body, and one isn't part of the body",
-                "Response.json takes the value first, and then an object with the status",
-                "Return Response.json with an object that has error and message, and { status: status } behind it",
+                "The function gets three values. Two of them go in the body. Where does the third one go?",
+                "Response.json takes the value for the body first, and after that an object with the status",
+                "Return Response.json with two objects: one with error and message, and behind it { status: status }",
               ],
             },
             {
               kind: "read",
-              title: "The page that says too much",
-              body: "When your own code breaks, the error knows a lot: names of tables, files, servers. That helps you, and any stranger who's looking for a way in. So the visitor gets a plain 500 and a number, like the ticket at a repair shop. What happened goes in the log, a list only your team reads, under the same number. Passwords never go in there.",
+              title: "Keep the details of a 500 inside",
+              body: "When your own code breaks, the error message often names tables, files and servers. Your team needs that to find the mistake. But someone who wants to break in can use it too.\n\nSo the visitor and your team get different things. The visitor gets a 500 with a general message and a number, like 8c1f in the code. The details go in the log, a list of messages that only your team reads, under the same number. When a visitor tells you the number, you can find the right line. Never write passwords in the log.\n\nIn the drawing, the wall stands between your server and the visitors. The broken pipe is the mistake, and the open hatch is an answer with all the details.",
               figure: "open-wall",
               code: {
                 lang: "json",
@@ -579,9 +582,9 @@ for (const ask of asks) {
             },
             {
               kind: "write",
-              title: "The visitor's half and yours",
+              title: "Log the details and send a number",
               prompt:
-                "`work` can break, and then `error.message` has things in it that nobody outside should read. Write what happens then. `writeLog(id, text)` puts one line in the log. The visitor gets a 500 from `problem`, with the number in `id` in its message, so your team can find the line",
+                "`work` can throw an error, and `error.message` then has details that visitors shouldn't read. Write the inside of the `catch`. `writeLog(id, text)` adds one line to the log: put the number in `id` there, and what went wrong. The visitor gets a 500 from `problem`, with the same number in its message, so your team can find the line",
               lang: "js",
               web: `${HELPERS}
 let id = "8c1f", what = "no such column: totl in table customers", inside = ["totl", "table customers"]
@@ -603,7 +606,7 @@ console.log("Log: " + (log.some((l) => l.includes(id) && l.includes(what)) ? id 
                 "Visitor: 500, with number 8c1f\nLog: 8c1f, no such column: totl in table customers",
               cases: [
                 {
-                  when: "it's the connection to the database",
+                  when: "the connection to the database breaks",
                   web: `${HELPERS}
 let id = "77ab", what = "connect db.internal:5432 refused", inside = ["db.internal", "5432"]
 const log = []
@@ -615,29 +618,30 @@ const work = async () => { throw new Error(what) }`,
                 },
               ],
               hints: [
-                "Two readers, two texts. Which one goes to your team, and which one outside?",
-                "First writeLog with the id and error.message. Then give back a problem that says nothing about the inside, only the id",
-                'Call writeLog(id, error.message), then return problem(500, "server_error", ...) with a sentence that has id glued to it',
+                "There are two texts here for two readers. Which one is for your team, and which one is for the visitor?",
+                "First call writeLog with the id and error.message. Then return a problem with a general message, and the id in it",
+                'Call writeLog(id, error.message). Then return problem(500, "server_error", ...), and add id to the end of the message',
               ],
             },
           ],
         },
         {
           slug: "whose-is-it",
-          title: "Whose is it",
-          summary: "Logged in isn't enough, check the owner",
+          title: "Check who owns something",
+          summary:
+            "See why a login alone isn't enough to show someone an invoice",
           blocks: [
             {
               kind: "read",
-              title: "Someone else's invoice",
-              body: "Budi logs in and opens his invoice at `/invoices/42`. Then he changes the 42 in the address to 41, and there's Ana's, with her street on it. The server asked: who are you? It never asked: is this yours? Without a login the answer is a 401. With one, but for something that isn't theirs, it's a 403.",
+              title: "A login doesn't say what someone may see",
+              body: "Budi logs in and opens his invoice at `/invoices/42`. Then he changes the 42 in the address to 41, and gets Ana's invoice, with her street on it. The server checked that Budi is logged in, but not that this invoice is his.\n\nSo the server has to check two things. The first is authentication: who is this? Without a valid login, the answer is a 401. The second is authorization: may this person have this? When the server knows who it is but the answer is no, it's a 403.\n\nIn the drawing, blue belongs to Ana and green to Budi. The signs on the wall are the checks that the server does.",
               figure: "wrong-invoice",
             },
             {
               kind: "write",
-              title: "The second question",
+              title: "Give an invoice only to its owner",
               prompt:
-                "This code already asks for a login, and looks for the invoice. Write the rest. Only the `owner` gets it, as JSON, and everybody else is refused with a 403",
+                "This code already checks the login and finds the invoice. Write the rest of `handle`. When the user is the `owner` of the invoice, the answer is the invoice as JSON. Any other user gets a 403",
               lang: "js",
               web: HELPERS,
               before:
@@ -654,13 +658,13 @@ for (const [as, id] of [["budi", 42], ["budi", 41], ["ana", 41], [undefined, 41]
               expected:
                 "budi asks for 42: total 8\nbudi asks for 41: refused\nana asks for 41: total 12\nnobody asks for 41: 401",
               hints: [
-                "The server knows who's asking and whose invoice it is. It only has to compare the two",
-                "invoice.owner and user are both names. When they differ, stop before the invoice goes out",
+                "The server knows who's asking, and it knows whose invoice this is. What do you have to compare?",
+                "invoice.owner and user are both names. When they're different, the function has to stop before it returns the invoice",
                 'If invoice.owner !== user, return problem(403, "not_yours", ...). After that, return Response.json(invoice)',
               ],
               cases: [
                 {
-                  when: "Siti has invoice 41 now",
+                  when: "invoice 41 belongs to Siti",
                   before:
                     INVOICES.replace('"ana", total: 12', '"siti", total: 30') +
                     '\nfunction handle(request) {\n  const user = whoIs(request)\n  if (!user) return problem(401, "no_login", "Log in first")\n\n  const id = Number(new URL(request.url).pathname.split("/")[2])\n  const invoice = invoices.find((i) => i.id === id)\n  if (!invoice) return problem(404, "no_invoice", "No such invoice")\n',
@@ -671,48 +675,48 @@ for (const [as, id] of [["budi", 42], ["budi", 41], ["ana", 41], [undefined, 41]
             },
             {
               kind: "sort",
-              title: "At the door",
-              question: "What does each of them get?",
+              title: "Decide who gets an answer",
+              question: "What does the server do with each of these requests?",
               groups: ["401", "403", "Let them in"],
               items: [
                 {
-                  text: "Budi's login ran out an hour ago, and he opens his orders",
+                  text: "Budi's login expired an hour ago, and he opens his orders",
                   group: 0,
-                  why: "The server can't tell anymore who this is. Logging in again is all it takes, and the header `WWW-Authenticate` says how",
+                  why: "The server can't tell anymore who this is, so Budi has to log in again. The header `WWW-Authenticate` says how",
                 },
                 {
-                  text: "Siti is logged in and wants to cancel an order Ana made",
+                  text: "Siti is logged in, and wants to cancel an order that Ana made",
                   group: 1,
-                  why: "It's clear who she is, and it isn't hers. Logging in again won't change that",
+                  why: "The server knows it's Siti, but the order is Ana's. Logging in again won't change that",
                 },
                 {
-                  text: "Somebody without an account looks at the list of teas",
+                  text: "Someone without an account opens the list of teas",
                   group: 2,
-                  why: "That list is for everyone. Not every door needs a login",
+                  why: "The list of teas is for everyone, so this doesn't need a login",
                 },
                 {
-                  text: "A driver is logged in and opens the page with everyone's pay",
+                  text: "A driver is logged in, and opens the page with everyone's salary",
                   group: 1,
-                  why: "He really works there, but not on that. A login says who you are, not what you may see",
+                  why: "The login shows that this is a real driver. But drivers aren't allowed to see what others earn",
                 },
                 {
-                  text: "A script asks for order 12 and sends no login at all",
+                  text: "A script asks for order 12, and doesn't send a login",
                   group: 0,
-                  why: "It might be the owner, it might be anybody. First it has to say who it is",
+                  why: "This could be the owner or anyone else. The server has to know who's asking before it can decide more",
                 },
                 {
-                  text: "Ana is logged in and opens an invoice she paid three years ago",
+                  text: "Ana is logged in, and opens an invoice she paid three years ago",
                   group: 2,
-                  why: "Old or not, it's hers, and the server knows it's her",
+                  why: "The invoice belongs to Ana, and the server knows it's her. It doesn't matter how old it is",
                 },
               ],
-              hint: "Two questions, in this order: do you know who it is? And may this person have it?",
+              hint: "Ask this in order: does it need a login, does the server know who this is, and may this person have it?",
             },
             {
               kind: "write",
-              title: "My orders",
+              title: "Show people only their own orders",
               prompt:
-                "The app asks for `/orders?user=budi`, and the old code believed that name. Anyone could type another one. Give back only the orders of whoever is logged in, as JSON",
+                "The app asks for `/orders?user=budi`, and the old code used the name in that address. But anyone can type another name there. Write the rest of `handle`: answer with only the orders of the person who's logged in, as JSON",
               lang: "js",
               web: HELPERS,
               before:
@@ -737,16 +741,16 @@ for (const [as, name] of [["ana", "ana"], ["budi", "ana"], ["siti", "budi"]]) {
                 },
               ],
               hints: [
-                "The address says one name and the login says another. Which one can't be made up?",
-                "You already have that name, in user. Now keep only the orders where it's the owner",
+                "There's a name in the address and a name from the login. Which of the two can't be made up?",
+                "The name from the login is in user already. Now keep only the orders with that name as the owner",
                 "Return Response.json with orders.filter, and keep the ones where o.owner === user",
               ],
             },
             {
               kind: "write",
-              title: "They forgot about DELETE",
+              title: "Check who may cancel an order",
               prompt:
-                "Reading an order was safe, but canceling wasn't: only the `GET` had the check. Here `user` has a `name` and a `role`. The owner may cancel an order, and so may anyone with the role `staff`. Everybody else is refused. Write what has to happen before `cancel`",
+                "The `GET` for an order checks the owner, but someone forgot that check for `DELETE`. Now anyone who's logged in can cancel any order. Here `user` is an object with a `name` and a `role`. The owner may cancel an order, and anyone with the role `staff` may too. All others get a 403. Write what has to happen before `cancel`",
               lang: "js",
               web: `${HELPERS.replace(
                 /const whoIs = .*\n/,
@@ -775,7 +779,7 @@ console.log("Left: " + orders.map((o) => o.id).join(", "))`,
                 "budi cancels 1: refused\nana cancels 1: done\nsiti, staff cancels 2: done\nLeft: 3",
               cases: [
                 {
-                  when: "a customer calls themselves staff",
+                  when: "Siti is a customer and not staff",
                   after:
                     "\n  cancel(order)\n  // 204: it worked, and there's nothing to say\n  return new Response(null, { status: 204 })\n}\n",
                   web: `${HELPERS.replace(
@@ -794,35 +798,36 @@ const cancel = (order) => { orders.splice(orders.indexOf(order), 1) }`,
                 },
               ],
               hints: [
-                "When do you say no? Only when two things are both true about this person",
-                "They aren't the owner, and they aren't staff. && means and. This time the name is in user.name",
+                "When do you have to refuse someone? Two things have to be true about them at the same time",
+                "They aren't the owner, and they aren't staff. && means and. The name is in user.name this time",
                 'If order.owner !== user.name && user.role !== "staff", return problem(403, "not_yours", ...)',
               ],
             },
             {
               kind: "quiz",
-              title: "Two ways to say no",
+              title: "Refuse with a 403 or with a 404",
               question:
-                "Budi asks for `/invoices/41`, which is Ana's. One teammate answers 403, another one answers 404. What does Budi learn from the 403 that the 404 doesn't tell him?",
+                "Budi asks for `/invoices/41`, which belongs to Ana. One teammate wants to answer with a 403, and another one with a 404. What can Budi learn from the 403, but not from the 404?",
               options: [
-                "Nothing, both mean that he can't have it",
+                "Nothing, both only say that he can't have it",
                 "Who the invoice belongs to",
-                "That there is an invoice 41",
+                "That invoice 41 exists",
               ],
               answer: 2,
-              why: "Both keep him out. For an invoice number that hardly matters. For a page called `/projects/buying-acme` it does, so some sites answer 404 for both. The standard allows that. Pick one and do it everywhere",
+              why: "Budi doesn't get the invoice either way. But a 403 says that it's there and he may not see it, and a 404 says that nothing was found. For an invoice number that hardly matters. For a page called `/projects/buying-acme` it does, because the address already tells a secret. So some sites answer with a 404 in both cases, and the standard allows that. Choose one and use it everywhere",
             },
           ],
         },
         {
           slug: "a-page-at-a-time",
-          title: "A page at a time",
-          summary: "A list needs a limit and a way to go on",
+          title: "Send a long list in pages",
+          summary:
+            "Send part of a list, and tell the app where the next part starts",
           blocks: [
             {
               kind: "read",
-              title: "Forty thousand orders",
-              body: "With ten orders in your test, a list is quick. Two years later there are forty thousand, and every visit sends all of them. It's like asking for one file and getting a whole truck at your door. So a list gives one page at a time, with a note that says where it stopped. Whoever wants more hands that note back.",
+              title: "Pagination sends a list in parts",
+              body: "When you test with ten orders, sending the whole list is quick. Two years later there are 40,000, and every visit sends all of them. So an API sends only one part at a time. This is called pagination, and each part is a page.\n\nThe code shows a request and its response. What's behind the question mark are values for your server. `limit=2` asks for at most two orders, and `after=8` asks for the ones that come after the order with `id` 8.\n\nThe response has orders 9 and 15. `next` is the `id` of the last one, so the app knows where to go on. For the next page it sends `after=15`.",
               code: {
                 lang: "http",
                 src: 'GET /orders?limit=2&after=8 HTTP/1.1\n\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{ "orders": [{ "id": 9 }, { "id": 15 }],\n  "next": 15 }',
@@ -830,9 +835,9 @@ const cancel = (order) => { orders.splice(orders.indexOf(order), 1) }`,
             },
             {
               kind: "write",
-              title: "Ask for a million",
+              title: "Set a limit on the number of orders",
               prompt:
-                "Make `limit` from what they `asked` for. Without a number, or with one below 1, it's 20. And it never gets over 100, whatever they ask. `Number(null)` is 0, and `Number(\"abc\")` is `NaN`, and with > or < that's always false",
+                "`asked` is the number behind `limit=` in the address. Make a variable `limit`, with the number of orders to send. It's the number they asked for, but never more than 100. When that number is below 1, or when there isn't one, it's 20. Without a limit in the address, `asked` is `Number(null)`, and that's 0. For a text it's `Number(\"abc\")`, and that's `NaN`. A comparison with `NaN`, like > or <, is always false",
               lang: "js",
               web: 'const orders = Array.from({ length: 250 }, (_, i) => ({ id: i + 1 }))\nconst asks = ["", "?limit=5", "?limit=1000000", "?limit=abc"]',
               before:
@@ -856,29 +861,29 @@ for (const ask of asks) {
                 },
               ],
               hints: [
-                "Start with what most people get. Then change it only when the number makes sense",
-                "let limit = 20 first. After that, two questions: is it 1 or more, and is it too many?",
+                "Start with the number that people get when they don't ask for one. Then change it only when asked is a number you can use",
+                "Write let limit = 20 first. After that there are two things to check: is asked 1 or more, and is it over 100?",
                 "Make limit 20. If asked >= 1, it becomes asked. If asked > 100, it becomes 100",
               ],
             },
             {
               kind: "quiz",
-              title: "On to page 2",
+              title: "A new order between page 1 and page 2",
               question:
-                "The newest orders come first, ten on a page. Siti reads page 1. Then a new order comes in, and she asks for page 2, so the server skips ten and gives the ten after that. What's at the top of page 2?",
+                "The newest orders come first, with ten on a page. Siti reads page 1. Then a new order comes in, and Siti asks for page 2. The server skips the first ten orders of the list, and sends the ten after that. Which order is at the top of page 2?",
               options: [
                 "The new order",
-                "The last one of page 1, once more",
-                "The one right after the last of page 1",
+                "The last order of page 1, a second time",
+                "The order right after the last one of page 1",
               ],
               answer: 1,
-              why: "The new order pushed everything down, so number ten became number eleven. Asking for what comes after a certain order can't slip like that. And in a database, the limit goes in the query, so it doesn't read more than it sends",
+              why: "The new order goes to the top, so all the others move down one place. Number ten becomes number eleven, and that's the first one after the ten that are skipped. This can't happen when you ask for what comes after a certain order, like with `after`. When the orders are in a database, put the limit in the query too, so it doesn't read more than you send",
             },
             {
               kind: "write",
-              title: "The note at the end",
+              title: "Make a page and say if there's more",
               prompt:
-                "`after` is the note they handed back, and `rest` has every order that comes after it. Make `page`, with at most `limit` of them. And make `next`: the `id` of the last one on this page, or `null` when nothing comes after it",
+                "`rest` has all orders that come after the `id` in `after`. Make two variables from it. `page` has the first orders of `rest`, at most `limit` of them. `next` is the `id` of the last order on this page, or `null` when no order comes after it. The result shows an app that keeps asking for the next page until `next` is `null`",
               lang: "js",
               web: "",
               before:
@@ -907,8 +912,8 @@ console.log(ask ? "And it still goes on" : "That's all")`,
                 },
               ],
               hints: [
-                "How do you know there's more? Look at how many are left, not at how full this page is",
-                "rest.slice(0, limit) is the page. When rest has more than limit in it, the last one on the page has the id you need",
+                "How do you know that there's more after this page? Look at how many orders are in rest, and not at how full the page is",
+                "rest.slice(0, limit) gives the orders for this page. There's a next page only when rest has more than limit orders",
                 "Make page with slice. Let next start as null, and when rest.length > limit it becomes page[limit - 1].id",
               ],
             },
@@ -916,20 +921,20 @@ console.log(ask ? "And it still goes on" : "That's all")`,
         },
         {
           slug: "checkpoint-basic",
-          title: "The chores list",
-          summary: "Write the server for an app that's already waiting",
+          title: "The server for a chores app",
+          summary: "Write an API that shows, adds and removes chores",
           checkpoint: true,
           blocks: [
             {
               kind: "read",
-              title: "The app is done, the server isn't",
-              body: "Ana, Budi and Siti share a house, and an app for their chores. It asks for `/chores`, and nothing answers yet. You write it in four pieces. `whoIs(request)` gives a name, or `undefined` without a login. `problem(status, error, message)` makes the answer for an error. The house is on the internet, so strangers will knock too.",
+              title: "The app is ready, but its server isn't",
+              body: "Ana, Budi and Siti live in one house, and they have an app for their chores. The app sends requests to `/chores`, but there's no server yet that answers them.\n\nYou write that server in four parts. The first shows people their own chores, the second adds one, and the third removes one. The last part sends every request to the right place. Anyone on the internet can send a request here, not only the three of them.\n\nTwo functions are there already. `whoIs(request)` gives the name of the one who's logged in, or `undefined` without a login. `problem(status, error, message)` makes the response for an error.",
             },
             {
               kind: "write",
-              title: "Show my chores",
+              title: "Show people their own chores",
               prompt:
-                "Write the inside of `list`. `user` is the name of whoever is logged in. They get only their own chores, two at most, and only with an `id` bigger than `after`. The answer is JSON with `chores` and `next`, and `next` is `null` when there's nothing left",
+                "Write the inside of `list`. `user` is the name of the one who's logged in. The answer is JSON with `chores` and `next`. In `chores` are only the chores of this user that have an `id` bigger than `after`, and at most two of them. `next` is the `id` of the last one you send, or `null` when this user has no more after it",
               lang: "js",
               web: HELPERS,
               before: `${CHORES}\nfunction list(request, user) {\n  const { searchParams } = new URL(request.url)\n  const after = Number(searchParams.get("after"))\n`,
@@ -949,23 +954,23 @@ for (const user of ["ana", "budi", "siti"]) {
                 "ana, /chores: Water the plants, Buy soap\nana, /chores?after=5: Call the landlord\nbudi, /chores: Take out the glass\nsiti, /chores: none",
               cases: [
                 {
-                  when: "Ana has only two",
+                  when: "Ana has only two chores",
                   before: `${CHORES.replace('  { id: 9, owner: "ana", text: "Call the landlord", done: false },\n', "")}\nfunction list(request, user) {\n  const { searchParams } = new URL(request.url)\n  const after = Number(searchParams.get("after"))\n`,
                   expected:
                     "ana, /chores: Water the plants, Buy soap\nbudi, /chores: Take out the glass\nsiti, /chores: none",
                 },
               ],
               hints: [
-                "First whose they are, then where to go on, then how many",
-                "Filter on the owner and on the id. More than two left means there's a next page",
+                "First pick out the chores that belong to this user and come after the last page. Then take the first two, and see if any are left",
+                "Filter on the owner and on the id. When that gives more than two, there's a next page",
                 "Keep the filtered ones in rest. next is rest[1].id when rest.length > 2, else null. Answer with rest.slice(0, 2)",
               ],
             },
             {
               kind: "write",
-              title: "Add a chore",
+              title: "Add a new chore",
               prompt:
-                "Write the inside of `add`. A body that isn't JSON or is only `null` gets a 400, and so does a `text` that isn't a text of 1 to 100 characters. `typeof text` is `\"string\"` for a text. Everything else is saved with `save({ owner, text, done })`, with the user as `owner` and `done` as `false`. `save` gives back the new chore, and it goes out as JSON with a 201",
+                'Write the inside of `add`. The body has a `text`, for example "Fix the lamp". Return a 400 when the body isn\'t JSON or is only `null`, and also when `text` isn\'t a text of 1 to 100 characters. `typeof text` is `"string"` for a text. Save a good chore with `save({ owner, text, done })`, with the user as `owner` and with `done` as `false`. `save` returns the new chore. Send that as JSON, with a 201',
               lang: "js",
               web: `${HELPERS}
 const saved = []
@@ -985,7 +990,7 @@ for (const chore of saved) console.log("Saved: " + Object.keys(chore).sort().map
                 '{"text":"Fix the lamp"}: 201\n{"text":: 400\n{"text":""}: 400\n{"text":"aaa...: 400\n{"text":7}: 400\nnull: 400\nSaved: done false, owner ana, text Fix the lamp',
               cases: [
                 {
-                  when: "someone sends an owner of their own, and a chore that's done",
+                  when: "the body has an owner and says that the chore is done already",
                   web: `${HELPERS}
 const saved = []
 const save = (chore) => { saved.push(chore); return { id: 10 + saved.length, ...chore } }
@@ -994,16 +999,16 @@ const bodies = ['{"text":"Clean","owner":"budi","done":true,"id":1}', '{"text":"
                 },
               ],
               hints: [
-                "Three parts, in this order: can you read it, is it right, and only then save it",
-                "Reading goes in a try, with the await in it. null is no chore either. Then refuse a text that isn't a string, is empty, or is over 100. What you save, you put together yourself",
-                "After the two checks, give save an object with owner: user, text and done: false. Send what comes back with Response.json and { status: 201 }",
+                "There are three parts, in this order: read the body, check it, and only then save the chore",
+                "Read the body inside a try, with the await in it. Then refuse null, and a text that isn't a string, is empty or is over 100. Make the object you save yourself, and don't copy the body",
+                "After the checks, give save an object with owner: user, text and done: false. Send what it returns with Response.json and { status: 201 }",
               ],
             },
             {
               kind: "write",
-              title: "Take one off the list",
+              title: "Remove a chore",
               prompt:
-                "Write the inside of `remove`, for `DELETE /chores/5`. No such chore gets a 404. Someone else's is refused. For the owner, `drop(chore)` takes it off the list, and the answer is a 204 with `null` as its body",
+                "Write the inside of `remove`, for a request like `DELETE /chores/5`. When there's no chore with that `id`, the answer is a 404. When the chore belongs to someone else, it's a 403. For the owner, `drop(chore)` takes the chore off the list, and the answer is a 204 with `null` as its body",
               lang: "js",
               web: `${HELPERS}
 const drop = (chore) => { chores.splice(chores.indexOf(chore), 1) }
@@ -1023,7 +1028,7 @@ console.log("Left: " + chores.map((c) => c.id).join(", "))`,
                 "budi, /chores/5: refused\nana, /chores/77: 404\nana, /chores/5: gone\nana, /chores/5: 404\nLeft: 1, 2, 9",
               cases: [
                 {
-                  when: "Budi takes his own, and then one of Ana's",
+                  when: "Budi removes his own chore, and then tries one of Ana's",
                   web: `${HELPERS}
 const drop = (chore) => { chores.splice(chores.indexOf(chore), 1) }
 const tries = [["budi", "/chores/2"], ["budi", "/chores/1"]]`,
@@ -1032,16 +1037,16 @@ const tries = [["budi", "/chores/2"], ["budi", "/chores/1"]]`,
                 },
               ],
               hints: [
-                "Which chore is it, does it exist, and is it theirs? Only then does it go",
-                "The id is the piece at place 2 of the path, as a number. Look for the chore with find",
-                "Two ifs with a return problem(...), one for a missing chore and one for another owner. Then drop(chore) and new Response(null, { status: 204 })",
+                "Find the chore first. Then check two things before you remove it: is it there, and does it belong to this user?",
+                "Split the path. The id is the part with index 2, and it has to be a number. Look for the chore with find",
+                "Write two ifs that return problem(...), one for a chore that isn't there and one for another owner. Below them, call drop(chore) and return new Response(null, { status: 204 })",
               ],
             },
             {
               kind: "write",
-              title: "Five strange requests",
+              title: "Send every request to the right part",
               prompt:
-                "Put it together in `handle`. Without a login everything gets a 401. `GET /chores` goes to `list`, `POST /chores` to `add`, and a `DELETE` on something under `/chores/` to `remove`. All three take the request and the user, and they're async now. `startsWith` says if a text begins with another one. Any other path is a 404. When only the method is wrong, a 404 or a 405 are both fine. When something breaks, use `writeLog` and `newId()` like before: the visitor gets a 500 with the number, and what happened goes in the log",
+                "Write the rest of `handle`. Without a login, every request gets a 401. `GET /chores` goes to `list`, `POST /chores` to `add`, and a `DELETE` of one chore, like `DELETE /chores/5`, to `remove`. All three take the request and the user, and they're async now. `startsWith` is true when a text begins with another text. Any other path gets a 404. When only the method is wrong, a 404 and a 405 are both fine. When one of the three throws an error, use `writeLog` and `newId()` like in the lessons: the visitor gets a 500 with the number, and what went wrong goes in the log",
               lang: "js",
               web: `${HELPERS}
 const log = []
@@ -1078,7 +1083,7 @@ console.log("Log: " + (log.map((l) => (/8c1f/.test(l) && /disk full/.test(l) ? "
                 "nobody, GET /chores: 401\nbudi, GET /cake: 404\nbudi, DELETE /chores: not like this\nsiti, POST /chores: 500, with a number\nana, PUT /chores/5: not like this\nana, GET /chores: 200, list for ana\nLog: 8c1f, what happened",
               cases: [
                 {
-                  when: "the list and the removing break",
+                  when: "the parts for showing and removing throw an error",
                   web: `${HELPERS}
 const log = []
 const writeLog = (...line) => { log.push(line.join(" ")) }
@@ -1096,7 +1101,7 @@ const tries = [
                     "siti, POST /chores: 200, add for siti\nbudi, DELETE /chores/2: 500, with a number\nana, GET /chores?after=5: 500, with a number\nLog: 8c1f, what happened / 8c1f, what happened",
                 },
                 {
-                  when: "nothing breaks",
+                  when: "nothing goes wrong",
                   web: `${HELPERS}
 const log = []
 const writeLog = (...line) => { log.push(line.join(" ")) }
@@ -1115,22 +1120,22 @@ const tries = [
                 },
               ],
               hints: [
-                "First who, then where. And all of it with something around it that catches what breaks",
-                'route is a text like "GET /chores". startsWith("DELETE /chores/") is true for a path with something behind it. And without an await inside the try, what breaks later slips past the catch',
-                "After the 401, one try with an if per route: return await list(...), and the same for add and remove, with a 404 at the end. In the catch: newId, writeLog, and a problem with 500 and the number",
+                "Check the login first, then pick the part by its route. All of the parts can throw an error, so what goes around them?",
+                'route is a text like "GET /chores". startsWith("DELETE /chores/") is true when there\'s an id behind it. And without an await inside the try, the catch doesn\'t get the errors that come later',
+                "After the 401, write one try with an if for each route: return await list(...), and the same for add and remove. End it with a 404. In the catch, make a number with newId, call writeLog, and return a problem with 500 and the number",
               ],
             },
             {
               kind: "essay",
-              title: "Two shortcuts",
+              title: "Answer two wishes from the app's author",
               question:
-                "The one who wrote the app has two wishes. Always answer 200, with an `error` field when something's wrong, because that's easier to read. And leave out the check for 100 characters, because the app does that already. What do you say to each?",
+                "The person who wrote the app asks you for two things. First: always answer with a 200, and put an `error` field in the body when something is wrong, because that's easier to read. Second: leave out the check for 100 characters, because the app checks that already. What do you say to each of them, and why?",
               points: [
                 "The status says if it worked. With a 200, code that looks at the number (the page, caches, monitoring) treats a failed request as a success",
                 "The check in the app only covers people who use the app as it is. Anyone can send a request without it, so the server has to check as well",
               ],
               sample:
-                "A 200 means it worked, and more than your code looks at it. If saving fails with a 200, response.ok is true, so the app says it's saved when it isn't, and our monitoring sees nothing wrong. You still get the same error and message in every body, only with the right number. And the check stays. The one in the app is good, because people see right away what's wrong. But it runs on their phone, and anybody can send a request without the app, or with an old version of it. The server is the only place everyone has to pass.",
+                "I'd keep the statuses. A 200 means that it worked, and your app isn't the only one that looks at it. If saving fails and we send a 200, response.ok is true, so the app tells people their chore is saved when it isn't. Our monitoring sees nothing wrong either. You still get error and message in every body, only with the right status. I'd keep the check for 100 characters too. The one in the app is useful, because people see right away what's wrong. But it runs on their phone, and anyone can send a request without the app, or with an old version of it. Every request goes through the server, so that's where the check has to be.",
             },
           ],
         },
